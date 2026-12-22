@@ -349,7 +349,7 @@
     <string name="new_song_placeholder_title">Nova música</string>
     <string name="new_song_placeholder_artist">Artista desconhecido</string>
     <string name="paste_clipboard_empty">Não há texto na área de transferência para colar.</string>
-    <string name="paste_only_links">Um link não é uma música, e o Campfire não abre páginas. Copie os próprios acordes e a letra.</string>
+    <string name="paste_only_links">Um link não é uma música, e o Campfire não abre páginas. Copie diretamente a letra e os acordes.</string>
     <string name="page_link_title">Copiar do navegador</string>
     <string name="page_link_intro">O Campfire não consegue ler esta página sozinho, mas o seu navegador consegue. Traga a música de lá:</string>
     <string name="page_link_step_open">Abra a página no navegador.</string>
@@ -436,7 +436,7 @@
     <string name="followed_unfollow_confirmation">Deixar de seguir “%1$s”? O item some do Campfire, junto com o que você ajustou ao tocar. Você pode seguir o link de novo enquanto ele funcionar.</string>
     <string name="followed_unfollow_setlist_confirmation">Deixar de seguir “%1$s”? Um repertório seguido só pode ser removido por inteiro: as músicas dele somem do Campfire junto, com o que você ajustou ao tocá-las. Você pode seguir o link de novo enquanto ele funcionar.</string>
     <string name="followed_follow">Seguir</string>
-    <string name="followed_follow_explanation">Seguir mostra as alterações de quem compartilhou conforme são feitas, somente para leitura. Importar adiciona uma cópia sua, que continua como está.</string>
+    <string name="followed_follow_explanation">“Seguir” mostra as alterações de quem compartilhou conforme são feitas, somente para leitura. “Importar” adiciona uma cópia sua, que continua como está.</string>
     <string name="followed_follow_held_title">Seguir este link?</string>
     <string name="followed_follow_held">Tudo o que ele traz já está na sua biblioteca, e a sua cópia continua como está. Se você também seguir o link, a versão de quem compartilhou aparece ao lado da sua, somente para leitura, e mostra as alterações conforme são feitas.</string>
     <string name="followed_keep_copy_only">Só a minha cópia</string>
@@ -579,7 +579,7 @@
     <string name="settings_chord_change_lines">Linhas nas trocas de acorde</string>
     <string name="settings_chord_change_lines_description">Uma linha fina de cada acorde para baixo, atravessando a letra, onde o acorde muda. Mais útil em músicas escritas da direita para a esquerda.</string>
     <string name="settings_chord_diagrams">Diagramas de acordes</string>
-    <string name="settings_chord_diagrams_description">Mostra como se toca cada acorde da música, junto com a música e no seu PDF.</string>
+    <string name="settings_chord_diagrams_description">Mostra como se toca cada acorde da música, junto com a música e no PDF dela.</string>
     <string name="settings_chord_degrees">Graus dos acordes</string>
     <string name="settings_chord_degrees_description">Mostra em cada diagrama o grau do acorde no tom da música, como V7 ao lado de G7.</string>
     <string name="settings_chord_names">Nomes dos acordes com capotraste</string>
@@ -595,7 +595,7 @@
     <string name="settings_scale_suggestions">Sugestões de escalas</string>
     <string name="settings_scale_suggestions_description">Mostra as escalas que combinam com cada seção de uma música e, na folha de um acorde, as que combinam com esse acorde.</string>
     <string name="settings_group_dock">Dock</string>
-    <string name="settings_dock_metronome_description">Mostra o andamento da música e toca o seu clique a partir da música. A aba Metrônomo não é afetada.</string>
+    <string name="settings_dock_metronome_description">Mostra o andamento da música e toca o clique na própria tela dela. A aba Metrônomo não é afetada.</string>
     <string name="settings_dock_tuner_description">Mostra o afinador ao lado do instrumento no dock. Desativado, o afinador fica no menu da música.</string>
     <string name="settings_setlists_description">A aba Repertórios e a adição de músicas a repertórios. Desativados, eles ficam apenas ocultos: nenhum repertório é excluído.</string>
     <string name="settings_random_picks_description">Cinco músicas aleatórias no topo de uma lista com mais de 20, renovadas a cada hora</string>
@@ -639,7 +639,7 @@
     <string name="settings_title_links">Links ao lado do título</string>
     <string name="settings_title_links_description">Mostra os links e anexos de uma música ao lado do título quando há espaço. Eles estão sempre em “Sobre a música”.</string>
     <string name="settings_song_layout">Layout</string>
-    <string name="settings_song_layout_description">Páginas mostra o máximo possível da música na tela de uma vez. Contínuo é uma coluna que pode rolar sozinha no ritmo da música.</string>
+    <string name="settings_song_layout_description">“Páginas” mostra o máximo possível da música na tela de uma vez. “Contínuo” é uma coluna que pode rolar sozinha no ritmo da música.</string>
     <string name="settings_line_spacing">Espaçamento entre linhas</string>
     <string name="settings_line_spacing_description">A distância entre as linhas de uma música. Um espaçamento mais apertado mostra mais da música na tela.</string>
     <string name="settings_bold_lyrics">Letra em negrito</string>
@@ -665,10 +665,10 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, contados a partir do tom da música, sendo Sa a tônica: os swaras komal (bemóis) em minúsculas (re, ga, dha, ni) e o Ma tivra como Ma♯. Uma música sem tom indicado é contada a partir do tom que os acordes sugerem, e o editor usa sempre letras.</string>
     <string name="settings_accidentals">Acidentes</string>
-    <string name="settings_accidentals_description">Se um acorde numa tecla preta é escrito com bemol (%1$s) ou com sustenido (%2$s). Com “Original”, o Campfire escolhe o que combina com o tom da música.</string>
+    <string name="settings_accidentals_description">Os acordes nas teclas pretas são escritos com bemol (%1$s) ou com sustenido (%2$s). Com “Original”, o Campfire escolhe o que combina com o tom da música.</string>
     <string name="settings_accidentals_original">Original</string>
-    <string name="settings_accidentals_flats">Bemóis</string>
-    <string name="settings_accidentals_sharps">Sustenidos</string>
+    <string name="settings_accidentals_flats">Bemóis (♭)</string>
+    <string name="settings_accidentals_sharps">Sustenidos (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Escolher instrumento</string>
     <string name="instrument_tuning_standard">Padrão</string>
@@ -832,11 +832,11 @@
     <string name="metronome_stopped_failed">O metrônomo parou porque a saída de som falhou.</string>
     <string name="metronome_stopped_silent">O metrônomo parou quando o Campfire saiu de vista, já que, com o volume no zero ou todos os tempos mudos, não havia nada para ouvir.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metrônomo e faixas de acompanhamento</string>
-    <string name="backing_notification_title">Faixa de acompanhamento</string>
+    <string name="metronome_notification_channel">Metrônomo e bases de acompanhamento</string>
+    <string name="backing_notification_title">Base de acompanhamento</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
-    <string name="backing_tracks">Faixas de acompanhamento</string>
+    <string name="backing_tracks">Bases de acompanhamento</string>
     <string name="settings_backing_tracks_description">Uma banda sintetizada em loop sobre uma progressão de acordes, numa tela própria</string>
     <string name="backing_drums">Bateria</string>
     <string name="backing_melodic_instruments">Instrumentos melódicos</string>
@@ -920,13 +920,13 @@
     <string name="backing_section_other_name">Outro…</string>
     <string name="backing_section_times">Vezes tocada</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
-    <string name="backing_section_repeats_written">As repetições desta seção estão escritas nos seus compassos e ficam como estão.</string>
+    <string name="backing_section_repeats_written">As repetições desta seção estão escritas nos compassos dela e ficam como estão.</string>
     <string name="backing_chord_lengths">Duração dos acordes</string>
     <string name="backing_chords_shorter">Metade da duração</string>
     <string name="backing_chords_longer">Dobro da duração</string>
-    <string name="backing_lengths_strum_row">Uma batida toca sob estes compassos, por isso os seus acordes mantêm a duração.</string>
+    <string name="backing_lengths_strum_row">Há uma batida tocando sob estes compassos, por isso os acordes deles mantêm a duração.</string>
     <string name="backing_lengths_unpaired">“Metade da duração” precisa de um número par de compassos em cada linha, sem sinal de repetição nem casa de repetição entre dois compassos que se unem.</string>
-    <string name="backing_lengths_split_cell">Aqui uma parte do compasso é dividida entre três acordes, o que não se pode escrever noutra duração.</string>
+    <string name="backing_lengths_split_cell">Aqui uma parte do compasso é dividida entre três acordes, o que não se pode escrever em outra duração.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Repetir compasso</string>
@@ -949,7 +949,7 @@
     <string name="backing_sung_over_title">Tocada sobre</string>
     <string name="backing_sung_matching">Tem os acordes desta seção</string>
     <string name="backing_grids_style">Estilo da grade</string>
-    <string name="backing_bars_style">O mesmo dos seus compassos</string>
+    <string name="backing_bars_style">O mesmo dos compassos</string>
     <string name="backing_add">Adicionar base</string>
     <string name="backing_add_to">Adicionar base a %1$s</string>
     <string name="backing_offer_matching">Compassos com os acordes desta seção</string>
@@ -1124,7 +1124,7 @@
     <string name="tuner_strings_description">Selecione uma corda para ouvir a nota dela e selecione de novo para parar.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">Corda %1$d, %2$s</string>
-    <string name="tuner_string_pair">Par de cordas %1$d, %2$s</string>
+    <string name="tuner_string_pair">Par da corda %1$d, %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$s sustenido</string>
@@ -1304,7 +1304,7 @@
     <string name="scale_aliases_lydian_dominant">Acústica, Harmônicos, Lídio ♭7, Mixolídio ♯4</string>
     <string name="scale_aliases_mixolydian_flat_6">Eólio dominante, Hindu</string>
     <string name="scale_aliases_locrian_natural_2">Meio-diminuta</string>
-    <string name="scale_aliases_altered">Superlócrio, Diminuta tons inteiros</string>
+    <string name="scale_aliases_altered">Superlócrio, Diminuta de tons inteiros</string>
     <string name="scale_aliases_double_harmonic">Bizantina, Hijaz Kar, Árabe, Cigana maior</string>
     <string name="scale_aliases_hungarian_minor">Cigana menor, Dupla harmônica menor</string>
     <string name="scale_aliases_egyptian">Pentatônica suspensa</string>
@@ -1421,7 +1421,7 @@
     <string name="field_problem_unknown_instrument">O Campfire não conhece este instrumento, por isso esta faixa fica em silêncio.</string>
     <string name="field_problem_unknown_tune_instrument">O Campfire não toca melodias neste instrumento, por isso é o vibrafone que a toca.</string>
     <string name="field_problem_unreadable_step">Este passo não pode ser lido, por isso soa como uma pausa.</string>
-    <string name="field_problem_needs_newer_version">Este estilo precisa de uma versão mais recente do Campfire, por isso toca o automático no seu lugar.</string>
+    <string name="field_problem_needs_newer_version">Este estilo precisa de uma versão mais recente do Campfire, por isso o automático toca no lugar dele.</string>
     <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam nos passos por tempo, por isso ele soa como está escrito, mas não pode ser editado na grade de passos.</string>
     <string name="field_problem_meter_not_filled">Os compassos de nenhuma faixa se encaixam nesta fórmula de compasso.</string>
     <string name="field_problem_unreadable_meter">Isto não é uma fórmula de compasso, por isso o estilo soa como está escrito para 4/4.</string>
@@ -1429,24 +1429,24 @@
     <string name="field_problem_line_outside_style">Esta linha está fora de qualquer estilo, por isso nada dela soa.</string>
     <string name="field_problem_unreadable_cell">Isto não é um acorde nem uma batida, por isso soa como uma pausa.</string>
     <string name="field_problem_repeat_left_open">Este |: nunca é fechado com :|, por isso os compassos depois dele soam uma vez.</string>
-    <string name="field_problem_repeat_without_start">Este :| não tem um |: antes, por isso repete desde o início da grade ou desde a repetição anterior.</string>
+    <string name="field_problem_repeat_without_start">Este :| não tem um |: antes, por isso repete a partir do início da grade ou da repetição anterior.</string>
     <string name="field_problem_count_with_text">Um número de repetições entre outras palavras não é lido, por isso esta linha soa uma vez.</string>
     <string name="field_problem_stray_attribute">Por causa disso, outros apps de ChordPro descartam o nome da seção; remova-o para manter o nome em todos os lugares.</string>
     <string name="field_problem_unclosed_quote">Estas aspas nunca são fechadas, por isso outros apps de ChordPro ignoram a linha inteira. Acrescente as aspas de fechamento.</string>
-    <string name="field_problem_grid_shape_without_cells">Uma grade não pode ter 0 células, por isso outros apps de ChordPro ignoram esta linha e o seu nome. Remova a forma.</string>
-    <string name="field_problem_uneven_bar">As células deste compasso não dividem os seus tempos por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
+    <string name="field_problem_grid_shape_without_cells">Uma grade não pode ter 0 células, por isso outros apps de ChordPro ignoram esta linha e o nome dela. Remova a forma.</string>
+    <string name="field_problem_uneven_bar">As células deste compasso não dividem os tempos dele por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
     <string name="field_problem_sung_chords_unmatched">Os acordes desta seção não são os dos compassos sobre os quais é tocada, por isso nenhum se acende enquanto toca.</string>
     <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma seção pode ser tocada sobre uma grade com este nome. Renomeie-a.</string>
     <string name="field_problem_reserved_style_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Renomeie-o.</string>
     <string name="field_problem_unknown_grid">Nenhuma grade tem este nome, por isso a base pula esta seção.</string>
     <string name="field_problem_shadowed_grid">Uma grade mais acima já tem este nome, por isso as seções tocadas sobre ele usam essa. Renomeie uma delas.</string>
-    <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>
+    <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso o automático toca no lugar dele.</string>
     <string name="field_problem_shadowed_style">Um estilo mais acima já tem este nome, por isso este nunca toca. Renomeie-o.</string>
     <string name="field_problem_unreadable_tab_bar">As notas aqui não estão espaçadas por igual, por isso nada diz quando tocá-las. Dê a cada tempo do compasso o mesmo número de hifens.</string>
     <string name="field_problem_tab_without_bar_lines">Não há barras de compasso aqui, por isso nada diz onde começa cada compasso. Adicione um | entre os compassos em todas as cordas.</string>
     <string name="field_problem_uneven_tab_bar_lines">As barras de compasso não estão alinhadas em todas as cordas, por isso talvez as notas também não. Adicione ou retire hifens até coincidirem.</string>
     <string name="field_problem_unsettled_tab_tuning">Nenhum instrumento tem tantas cordas, por isso nada diz como soam estas notas. Escreva todas as cordas, mesmo as que não têm notas.</string>
-    <string name="field_problem_unnamed_tab_strings">Só algumas cordas têm nome, por isso nada diz como estão afinadas as outras. Escreva o nome de cada corda antes do seu primeiro |.</string>
+    <string name="field_problem_unnamed_tab_strings">Só algumas cordas têm nome, por isso nada diz como estão afinadas as outras. Escreva o nome de cada corda antes do primeiro | dela.</string>
     <string name="field_problem_plain_tab_repeat">O Campfire não lê esta repetição numa tablatura, por isso ela soa como uma simples barra de compasso.</string>
 
     <!-- Song details screen -->
@@ -1496,7 +1496,7 @@
     <string name="song_details_capo_decrease">Descer capotraste</string>
     <string name="song_details_capo_increase">Subir capotraste</string>
     <string name="song_details_capo_reset">Redefinir capotraste</string>
-    <string name="song_details_playing_edit">Editar padrões da música</string>
+    <string name="song_details_playing_edit">Editar valores padrão</string>
     <string name="song_details_playing_description_setlist">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam só para este repertório.</string>
     <string name="song_details_playing_description_library">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam quando ela é aberta pela biblioteca, sem alterar nenhum repertório.</string>
     <string name="song_details_playing_override_setlist">Ajustado para este repertório</string>
@@ -1506,8 +1506,8 @@
     <string name="song_details_playing_override_reset">Redefinir</string>
     <string name="song_details_playing_key_error">Não é um tom</string>
     <plurals name="song_details_playing_key_transposed">
-        <item quantity="one">O tom em que os acordes estão escritos. O arquivo os move %1$s semitom ao exibir a música.</item>
-        <item quantity="other">O tom em que os acordes estão escritos. O arquivo os move %1$s semitons ao exibir a música.</item>
+        <item quantity="one">O tom em que os acordes estão escritos. O arquivo os move em %1$s semitom ao exibir a música.</item>
+        <item quantity="other">O tom em que os acordes estão escritos. O arquivo os move em %1$s semitons ao exibir a música.</item>
     </plurals>
     <string name="song_details_playing_tempo">Andamento (BPM)</string>
     <string name="song_details_back_to_top">Voltar ao topo</string>
@@ -1661,8 +1661,8 @@
     <string name="song_details_capo_shapes">%1$s (formatos de %2$s)</string>
     <string name="song_details_chord_defined">Definido nesta música</string>
     <plurals name="song_details_chord_defined_moved">
-        <item quantity="one">Definido nesta música, movido %1$d casa</item>
-        <item quantity="other">Definido nesta música, movido %1$d casas</item>
+        <item quantity="one">Definido nesta música, movido em %1$d casa</item>
+        <item quantity="other">Definido nesta música, movido em %1$d casas</item>
     </plurals>
     <string name="song_details_timing">A partir daqui: %1$s</string>
     <string name="song_details_timing_pick">Ajustar o metrônomo a este andamento e compasso</string>
@@ -1783,7 +1783,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Novidades do Campfire %1$s</string>
-    <string name="whats_new_message">• **A busca encontra letras** Digite algumas palavras de uma música para encontrá-la pela letra; a lista mostra a linha encontrada e destaca o que você buscou.\n• **Músicas mais fáceis de ler** A nova opção Letra em negrito ajuda à distância, linhas longas ganham colunas mais largas em telas largas e os compassos de uma grade têm a mesma largura.\n• **Melhorias no acompanhamento** O acompanhamento de uma música pausa e continua no mesmo compasso, com os compassos já tocados esmaecidos, e Bases saiu de Ferramentas para sua própria aba.\n• **Melhorias no editor de músicas** No painel Visual, digite um acorde entre colchetes para colocá-lo e mova os acordes letra por letra; ao digitar rápido, as letras não se perdem mais.\n• **Mova as mudanças para o arquivo da música** O andamento, a transposição ou o capotraste que você mudou ao tocar já podem ser gravados no arquivo da música, e desfeitos logo depois.\n• **Melhorias na importação** Mais tablaturas coladas são lidas, um título como Refrão x2 mantém o número e as tablaturas não fazem mais uma música ser lida em notação alemã.</string>
+    <string name="whats_new_message">• **A busca encontra letras** Digite algumas palavras de uma música para encontrá-la pela letra; a lista mostra a linha encontrada e destaca o que você buscou.\n• **Músicas mais fáceis de ler** A nova opção Letra em negrito ajuda à distância, linhas longas ganham colunas mais largas em telas largas e os compassos de uma grade têm a mesma largura.\n• **Melhorias nas bases** A base de uma música pausa e continua no mesmo compasso, com os compassos já tocados esmaecidos, e Bases saiu de Ferramentas para sua própria aba.\n• **Melhorias no editor de músicas** No painel Visual, digite um acorde entre colchetes para colocá-lo e mova os acordes letra por letra; ao digitar rápido, as letras não se perdem mais.\n• **Mova as mudanças para o arquivo da música** O andamento, a transposição ou o capotraste que você mudou ao tocar já podem ser gravados no arquivo da música, e desfeitos logo depois.\n• **Melhorias na importação** Mais tablaturas coladas são lidas, um título como Refrão x2 mantém o número e as tablaturas não fazem mais uma música ser lida em notação alemã.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Oito canções de Natal clássicas em inglês com letra, acordes e acompanhamento, para baixar grátis.</string>
     <string name="whats_new_card_button">Obter o repertório</string>
@@ -1829,7 +1829,7 @@
     <string name="app_update_available">Atualização disponível</string>
     <string name="app_update_available_hint">Uma versão mais nova do Campfire está pronta para baixar. O download acontece em segundo plano, então você pode continuar usando o app enquanto isso.</string>
     <string name="app_update_update">Atualizar</string>
-    <string name="app_update_continue_offline">Continuar off-line</string>
+    <string name="app_update_continue_offline">Continuar sem conexão</string>
     <string name="app_update_later">Mais tarde</string>
     <string name="app_update_new_version">Saiu o Campfire %1$s</string>
     <string name="app_update_new_version_hint">Você pode baixar a versão mais nova no mesmo lugar onde conseguiu o Campfire.</string>
@@ -1945,8 +1945,8 @@
     <string name="share_network_google_drive">Não foi possível acessar o Google Drive. Verifique a conexão e tente de novo.</string>
     <string name="share_remote_full">Seu Dropbox está cheio.</string>
     <string name="share_remote_full_google_drive">Seu Google Drive está cheio.</string>
-    <string name="share_newer_version">Uma versão mais nova do Campfire alterou por último os links desta conta do Dropbox. Atualize o Campfire para compartilhar daqui.</string>
-    <string name="share_newer_version_google_drive">Uma versão mais nova do Campfire alterou por último os links desta conta do Google Drive. Atualize o Campfire para compartilhar daqui.</string>
+    <string name="share_newer_version">Os links desta conta do Dropbox foram alterados pela última vez por uma versão mais nova do Campfire. Atualize o Campfire para compartilhar daqui.</string>
+    <string name="share_newer_version_google_drive">Os links desta conta do Google Drive foram alterados pela última vez por uma versão mais nova do Campfire. Atualize o Campfire para compartilhar daqui.</string>
     <string name="share_missing">Isto não está mais na sua biblioteca.</string>
     <string name="share_copy_missing">Este link não funciona mais: a cópia dele foi removida do seu Dropbox. Crie um novo link para compartilhar de novo.</string>
     <string name="share_copy_missing_google_drive">Este link não funciona mais: a cópia dele foi removida do seu Google Drive. Crie um novo link para compartilhar de novo.</string>
@@ -2067,7 +2067,7 @@
     <string name="shortcut_move_line">Mover a linha para cima ou para baixo</string>
     <string name="shortcut_new_section_here">Nova seção do mesmo tipo a partir daqui</string>
     <string name="shortcut_play">Iniciar ou parar a rolagem automática da música</string>
-    <string name="shortcut_play_or_backing">Iniciar ou parar a rolagem automática da música ou a sua base</string>
+    <string name="shortcut_play_or_backing">Iniciar ou parar a rolagem automática da música ou a base dela</string>
     <string name="shortcut_song_step_page">Página anterior ou próxima</string>
     <string name="shortcut_song_step_column">Coluna anterior ou próxima</string>
     <string name="shortcut_song_step_nudge">Rolar um pouco para cima ou para baixo</string>
@@ -2135,7 +2135,7 @@
     <string name="duplicate_style">Duplicar estilo</string>
     <string name="name_style">Dê um nome ao estilo</string>
     <string name="delete_style">Excluir estilo</string>
-    <string name="delete_style_confirmation">Excluir “%1$s”? Ele será removido da sua biblioteca; as músicas que o tocam mantêm sua própria cópia.</string>
+    <string name="delete_style_confirmation">Excluir “%1$s”? Ele será removido da sua biblioteca; as músicas que o tocam mantêm uma cópia própria.</string>
     <string name="backing_nothing_to_play">Ainda não há nada para tocar. Adicione primeiro um compasso com um acorde.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Descartar as alterações?</string>
