@@ -289,7 +289,7 @@ internal class PrepareImportUseCaseImpl(
                 // All sources share the same formatter after conversion and splitting, and before naming or
                 // comparing. The editor's manual action uses it too. Notation conversion still precedes formatting.
                 val (text, songImages) = IncomingImages.rewritten(
-                    text = part.prettified(),
+                    text = (if (isConverted && !file.isPageText) part.titledIfUntitled(fallbackTitle) else part).prettified(),
                     planned = images,
                     plannedAttachments = attachments,
                 )

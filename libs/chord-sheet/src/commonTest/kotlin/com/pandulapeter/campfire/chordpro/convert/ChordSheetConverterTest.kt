@@ -1741,6 +1741,13 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a plain text’s artist longer than its title is its artist where the key follows and stays a line elsewhere`() {
+        val result = convert("Riverlight\nThe Invented Band\nKey: C\n\nAm     C\nHello world")
+        assertTrue(result.startsWith("{title: Riverlight}\n{key: C}\n{artist: The Invented Band}\n\n"), result)
+        assertFalse("{artist" in convert("Riverlight\nDown along the water\n\nAm     C\nHello world"))
+    }
+
+    @Test
     fun `a caller that knows the title has the first lines read as lines`() {
         val text = "Hum along softly now\nG        D\nWalking down the road"
 

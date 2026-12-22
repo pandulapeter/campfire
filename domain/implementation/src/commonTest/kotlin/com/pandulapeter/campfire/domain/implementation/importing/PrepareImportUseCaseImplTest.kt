@@ -482,6 +482,18 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a converted file that names no title keeps its file’s name as one - a page and a ChordPro file do not`() = runTest {
+        val untitled = "[Verse]\n$SHEET"
+
+        val converted = prepare()(listOf(ImportedFile("Lantern Road.txt", untitled.encodeToByteArray()))).songs.single()
+        assertEquals("Lantern Road", converted.title)
+        assertTrue(converted.text.startsWith("{title: Lantern Road}\n"), converted.text)
+
+        assertTrue("{title" !in prepare()(listOf(page(untitled))).songs.single().text)
+        assertTrue("{title" !in prepare()(listOf(ImportedFile("Lantern Road.cho", "[G]Down by the [D]river\n".encodeToByteArray()))).songs.single().text)
+    }
+
+    @Test
     fun `ChordPro from a page is never cropped`() = runTest {
         val cropper = FakePageCropper { songLines(0) }
 
