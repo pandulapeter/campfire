@@ -365,7 +365,7 @@
     <string name="page_unreachable">Campfire konnte diese Seite nicht erreichen. Prüfe die Internetverbindung und versuche es erneut.</string>
     <string name="shared_link_from_newer_version">Dieser Link wurde mit einer neueren Version von Campfire erstellt. Aktualisiere Campfire, um ihn zu öffnen.</string>
     <string name="clipboard_not_campfire_link">Das ist kein Campfire-Link.</string>
-    <string name="paste_refused_ios">Campfire durfte nicht einfügen. Das legt „Einsetzen aus anderen Apps“ unter Campfire in der Einstellungen-App fest.</string>
+    <string name="paste_refused_ios">Campfire durfte nicht einfügen. Das legt „Aus anderen Apps einsetzen“ unter Campfire in der Einstellungen-App fest.</string>
     <string name="paste_refused_web">Der Browser hat Campfire nicht erlaubt, die Zwischenablage zu lesen. Drücke stattdessen in der Songliste Strg+V (Cmd+V auf einem Mac).</string>
     <string name="songs_new_song">Neuer Song</string>
     <string name="app_shortcut_paste_song">Song einfügen</string>

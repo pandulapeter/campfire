@@ -406,7 +406,7 @@
     <string name="page_unreachable">Campfire se k této stránce nedokázal připojit. Zkontroluj připojení k internetu a zkus to znovu.</string>
     <string name="shared_link_from_newer_version">Tento odkaz vytvořila novější verze Campfire. Pokud ho chceš otevřít, aktualizuj Campfire.</string>
     <string name="clipboard_not_campfire_link">To není odkaz Campfire.</string>
-    <string name="paste_refused_ios">Campfire nemá povolené vkládání. Rozhoduje o tom volba Vložit z jiných aplikací u Campfire v aplikaci Nastavení.</string>
+    <string name="paste_refused_ios">Campfire nemá povolené vkládání. Rozhoduje o tom volba Vkládání z jiných aplikací u Campfire v aplikaci Nastavení.</string>
     <string name="paste_refused_web">Prohlížeč nedovolil Campfire číst schránku. Místo toho stiskni v seznamu písní Ctrl+V (na Macu Cmd+V).</string>
     <string name="songs_new_song">Nová píseň</string>
     <string name="app_shortcut_paste_song">Vložit píseň</string>
