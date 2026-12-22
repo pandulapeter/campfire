@@ -62,7 +62,7 @@ internal object OnSongFile {
 
     fun read(text: String, fallbackTitle: String, details: Details?): Read {
         val lines = text.replace("\r\n", "\n").replace('\r', '\n').lines().dropWhile { it.isBlank() }
-        val header = mutableMapOf<String, String>()
+        val labelled = mutableMapOf<String, String>()
         val bare = mutableListOf<String>()
         val directives = mutableListOf<String>()
         var bodyStart = lines.size
@@ -78,7 +78,7 @@ internal object OnSongFile {
             val label = LABELLED_LINE.matchEntire(line.trim())?.takeIf { it.groupValues[1].lowercase() in LABELS }
             if (label != null) {
                 val name = label.groupValues[1].lowercase()
-                if (name !in header) header[name] = label.groupValues[2].trim()
+                if (labelled[name].isNullOrEmpty()) labelled[name] = label.groupValues[2].trim()
                 continue
             }
             // A file with no header starts with its first chord row, unless that row is the one word the song is
@@ -90,7 +90,7 @@ internal object OnSongFile {
                 else -> line.isSameAs(details?.artist) || !lines.getOrElse(index + 1) { "" }.isSung()
             }
             val isChordRow = !isNamed && ChordSheetConverter.isChordLine(line)
-            if (isChordRow || bare.size == 2 || header.isNotEmpty() || directives.isNotEmpty()) {
+            if (isChordRow || bare.size == 2 || labelled.isNotEmpty() || directives.isNotEmpty()) {
                 bodyStart = index
                 break
             }
@@ -98,7 +98,9 @@ internal object OnSongFile {
         }
         // The library names the song whatever its text starts with, so bare lines that are neither its title nor its
         // artist, with no label to say they are a header, are the first lines of the song, their chords over the same words.
-        val isHeader = details == null || header.isNotEmpty() || bare.getOrNull(0).isSameAs(details.title) || bare.getOrNull(1).isSameAs(details.artist)
+        val isHeader = details == null || labelled.isNotEmpty() || bare.getOrNull(0).isSameAs(details.title) || bare.getOrNull(1).isSameAs(details.artist)
+        // A label left empty says nothing, so the library may, and a key may be written as the chord it is.
+        val header = labelled.filterValues { it.isNotEmpty() }.mapValues { (name, value) -> if (name == "key") value.removeSurrounding("[", "]").trim() else value }
         val bodyLines = if (isHeader) lines.drop(bodyStart) else lines.filterIndexed { index, line -> index >= bodyStart || !DIRECTIVE.matches(line.trim()) }
         val body = ForeignSongBody.chordProOf(if (directives.isEmpty()) OnSongBody.cleaned(bodyLines) else directives + "" + OnSongBody.cleaned(bodyLines))
         val metadata = ChordProParser.parseMetadata(body)

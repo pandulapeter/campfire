@@ -43,6 +43,21 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `a key in brackets is read as the key it names`() {
+        val text = read("Riverlight\nKey: [A]\nCapo: 2\n\n[A]Down by the [E]river")
+
+        assertEquals("G", ChordProParser.parseMetadata(text).key, text)
+    }
+
+    @Test
+    fun `a label with nothing after it leaves its value to the library`() {
+        val text = OnSongFile.read("Riverlight\nKey:\nTempo:\n\n$SHEET", "x", details(title = "Riverlight", key = "G")).text
+
+        assertEquals("G", ChordProParser.parseMetadata(text).key, text)
+        assertFalse("Tempo" in text, text)
+    }
+
+    @Test
     fun `a header the body declares is not written twice`() {
         val text = read("Riverlight\n\n{title: Riverlight}\n$SHEET")
 
