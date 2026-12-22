@@ -134,6 +134,7 @@ fun CampfireAndroidApp(
         )
     }
     AppLinksEffect(viewModel = viewModel, appLinks = appLinks)
+    AudiencePresentationEffect(controller = viewModel.audienceController)
     val activity = LocalActivity.current as? ComponentActivity
     // Android clears the view model with every activity that is destroyed outside a configuration change, finishing
     // or not ("Don't keep activities" destroys it on every trip to the background), and only a finishing one is the
