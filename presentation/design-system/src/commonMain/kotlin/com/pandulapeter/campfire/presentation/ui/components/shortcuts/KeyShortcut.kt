@@ -176,6 +176,9 @@ enum class KeyShortcut(
      */
     TUNER(KeyChord.plain(Key.U, "U"), ShortcutScope.SONG),
 
+    /** Blacks out the audience screen while there is one, and shows it again: B, as in presentation software. */
+    BLACKOUT(KeyChord.plain(Key.B, "B"), ShortcutScope.SONG),
+
     /** The print preview's pages: the previous and the next, the first and the last, and the one lying either way. */
     PREVIEW_PAGE_UP(KeyChord.plain(Key.PageUp, label = null), ShortcutScope.PRINT_PREVIEW),
     PREVIEW_PAGE_DOWN(KeyChord.plain(Key.PageDown, label = null), ShortcutScope.PRINT_PREVIEW),

@@ -61,6 +61,11 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.TUNER
     }
 
+    /** B while the song is on an audience screen, see [toggleBlackoutByKey]. */
+    data object ToggleBlackout : AppShortcut {
+        override val keyShortcut = KeyShortcut.BLACKOUT
+    }
+
     /** Ctrl / Cmd + V on the song list, see `PastedSongController.newSongFromClipboard`. */
     data object PasteSong : AppShortcut {
         override val keyShortcut = KeyShortcut.PASTE
@@ -111,6 +116,7 @@ internal fun appShortcutOf(shortcut: KeyShortcut): AppShortcut? = when (shortcut
     KeyShortcut.METRONOME -> AppShortcut.ToggleMetronome
     KeyShortcut.TAP_TEMPO -> AppShortcut.TapTempo
     KeyShortcut.TUNER -> AppShortcut.OpenTuner
+    KeyShortcut.BLACKOUT -> AppShortcut.ToggleBlackout
     KeyShortcut.UNDO -> AppShortcut.UndoBacking
     KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE -> AppShortcut.RedoBacking(shortcut)
     KeyShortcut.PASTE -> AppShortcut.PasteSong
@@ -132,6 +138,7 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
     AppShortcut.ToggleMetronome -> metronomeController.toggleMetronomeByKey()
     AppShortcut.TapTempo -> metronomeController.tapTempoByKey()
     AppShortcut.OpenTuner -> openTunerByKey()
+    AppShortcut.ToggleBlackout -> toggleBlackoutByKey()
     AppShortcut.UndoBacking -> undoBackingByKey(isRedo = false)
     is AppShortcut.RedoBacking -> undoBackingByKey(isRedo = true)
     AppShortcut.PasteSong -> pastedSongController.isNewSongPasteKeyAvailable.also { isAvailable ->
@@ -173,6 +180,16 @@ internal fun CampfireViewModel.openTunerByKey(): Boolean {
     println("Keyboard: tuner")
     openTunerSheet()
     return true
+}
+
+/**
+ * Blackout of the audience screen and back, over a song: over any other screen the audience's is black already. Under the
+ * rules of U ([openTunerByKey]); with no audience screen it does nothing.
+ */
+internal fun CampfireViewModel.toggleBlackoutByKey(): Boolean {
+    val overlayState = dialogHost.overlayState
+    if (!isUncovered || top !is CampfireDestination.SongDetails || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    return audienceController.toggleBlackout()
 }
 
 /**

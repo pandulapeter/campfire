@@ -90,6 +90,7 @@ class SavedDialogTest {
             DialogType.ConfirmExit,
             DialogType.Export(song = song),
             DialogType.Tuner,
+            DialogType.AudienceScreen,
             DialogType.DeleteSong(song),
             DialogType.Unfollow(key = "key", title = "Title", isSetlist = false),
             DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName)),

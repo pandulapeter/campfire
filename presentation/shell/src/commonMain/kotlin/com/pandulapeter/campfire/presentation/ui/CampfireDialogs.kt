@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteLibraryDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSetlistConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSongConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DisconnectSyncConfirmation
+import com.pandulapeter.campfire.presentation.ui.dialogs.audience.AudienceScreenSheet
 import com.pandulapeter.campfire.presentation.ui.state.importing.importOffer
 import com.pandulapeter.campfire.presentation.ui.sync.PreferenceSyncSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -211,7 +212,7 @@ private fun CampfireDialog(
         -> PreferenceDialog(viewModel = viewModel, dialog = dialog, dismissSheet = dismissSheet)
 
         DialogType.Tuner -> SongTunerSheet(viewModel = viewModel, onDismiss = dismissSheet)
-
+        DialogType.AudienceScreen -> AudienceScreenSheet(controller = viewModel.audienceController, onDismiss = dismissSheet)
         DialogType.AppLanguage -> AppLanguageSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
         DialogType.KeyboardShortcuts -> KeyboardShortcutsSheet(preferencesController, viewModel.metronomeController.songSpaceBackings, dismissSheet)
         DialogType.OpenSourceLicenses -> OpenSourceLicensesSheet(dialogHost = dialogHost)

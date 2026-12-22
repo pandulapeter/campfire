@@ -13,6 +13,8 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.audience_screen
+import com.pandulapeter.campfire.presentation.resources.ic_audience_screen
 import com.pandulapeter.campfire.presentation.resources.ic_draw
 import com.pandulapeter.campfire.presentation.resources.ic_info
 import com.pandulapeter.campfire.presentation.resources.ic_tune
@@ -59,14 +61,23 @@ internal fun preferencesAction(onClick: () -> Unit) = ActionsMenuItem(
 
 /**
  * The tools the menu holds because the dock does not open them, each left out where its callback is null: the tuner
- * ([onTunerClicked], `SongDetailsTools.isTunerInMenu`), and drawing on the song ([onDrawClicked]). Never let out of the menu.
+ * ([onTunerClicked], `SongDetailsTools.isTunerInMenu`), drawing on the song ([onDrawClicked]), and
+ * the audience screen ([onAudienceScreenClicked]). Never let out of the menu.
  */
 @Composable
-internal fun songToolActions(onDrawClicked: (() -> Unit)?, onTunerClicked: (() -> Unit)?): List<ActionsMenuItem> = listOfNotNull(
+internal fun songToolActions(onDrawClicked: (() -> Unit)?, onAudienceScreenClicked: (() -> Unit)?, onTunerClicked: (() -> Unit)?): List<ActionsMenuItem> = listOfNotNull(
     onDrawClicked?.let { onClick ->
         ActionsMenuItem(
             title = stringResource(Res.string.song_details_draw),
             icon = painterResource(Res.drawable.ic_draw),
+            isAlwaysInMenu = true,
+            onClick = onClick,
+        )
+    },
+    onAudienceScreenClicked?.let { onClick ->
+        ActionsMenuItem(
+            title = stringResource(Res.string.audience_screen),
+            icon = painterResource(Res.drawable.ic_audience_screen),
             isAlwaysInMenu = true,
             onClick = onClick,
         )

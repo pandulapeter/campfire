@@ -87,6 +87,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.Playing(song = song, setlistFileName = null) to overSong,
         DialogType.Tempo(song = song, setlistFileName = null) to overSong,
         DialogType.Tuner to overSong,
+        DialogType.AudienceScreen to overSong,
         DialogType.SongTags(song = song, target = target) to overSong,
         DialogType.SongMetadata(song = song, values = emptyMap(), target = target) to overSong,
         DialogType.SongLinks(song = song, links = emptyList(), target = target) to overSong,

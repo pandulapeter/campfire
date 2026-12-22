@@ -21,18 +21,21 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * The sections of an [AudienceFrame] that show [shown] of a song's [sections] in [mode].
  *
  * [AudienceMode.LYRICS] keeps the words that are sung and the headings, a section of nothing but chords or tablature
- * leaving its heading alone as it does on the page of a reader without chords: a room waits through a solo better for
- * knowing it is one. [AudienceMode.LYRICS_AND_CHORDS] adds the chords, the lines and the grids of nothing else, and the
+ * leaving its heading alone: a room waits through a solo better for knowing it is one. On a page with words such a
+ * heading stays only between them, those before the first and after the last taking the room the words are read by. [AudienceMode.LYRICS_AND_CHORDS] adds the chords, the lines and the grids of nothing else, and the
  * comments, which are the band's. Neither shows tablature, staff notation, or pictures: they are read by one player from
  * an arm's length, and would shrink the words everybody else came for.
  */
-internal fun audienceSectionsOf(sections: List<RenderSection>, shown: List<ShownItems>, mode: AudienceMode): List<AudienceFrame.Section> = shown.flatMap { (index, items) ->
+internal fun audienceSectionsOf(sections: List<RenderSection>, shown: List<ShownItems>, mode: AudienceMode) = shown.flatMap { (index, items) ->
     when (val section = sections.getOrNull(index)) {
         is RenderSection.Lines -> section.toAudienceSections(items, mode)
         is RenderSection.Comment -> if (mode == AudienceMode.LYRICS_AND_CHORDS) listOf(AudienceFrame.Section(lines = listOf(section.toNote()))) else emptyList()
         else -> emptyList()
     }
-}
+}.withoutOuterHeadings()
+
+private fun List<AudienceFrame.Section>.withoutOuterHeadings() =
+    if (hasLines) dropWhile { it.lines.isEmpty() }.dropLastWhile { it.lines.isEmpty() } else this
 
 /** Whether [this] holds a word to sing or a chord to play, rather than headings alone. */
 internal val List<AudienceFrame.Section>.hasLines get() = any { it.lines.isNotEmpty() }

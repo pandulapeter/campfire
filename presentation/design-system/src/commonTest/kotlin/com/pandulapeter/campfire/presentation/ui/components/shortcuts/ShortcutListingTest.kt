@@ -28,6 +28,7 @@ class ShortcutListingTest {
         areSongsEnabled = true,
         isMetronomeEnabled = true,
         isTunerEnabled = true,
+        isAudienceScreenEnabled = true,
         areBackingTracksEnabled = true,
         isReadOnly = false,
         songStep = SongStep.NUDGE,
@@ -113,6 +114,9 @@ class ShortcutListingTest {
         assertFalse(ShortcutScope.METRONOME in listed(AppBuild.WINDOWS, everything.copy(isMetronomeEnabled = false)).map { it.scope })
         val tunerOff = listed(AppBuild.WINDOWS, everything.copy(isTunerEnabled = false)).flatMap { group -> group.rows.flatMap { it.shortcuts } }
         assertFalse(KeyShortcut.TUNER in tunerOff)
+        assertTrue(KeyShortcut.BLACKOUT in tunerOff)
+        val audienceScreenOff = listed(AppBuild.WINDOWS, everything.copy(isAudienceScreenEnabled = false)).flatMap { group -> group.rows.flatMap { it.shortcuts } }
+        assertFalse(KeyShortcut.BLACKOUT in audienceScreenOff)
         assertTrue(KeyShortcut.TUNER in listed(AppBuild.WINDOWS).single { it.scope == ShortcutScope.SONG }.rows.flatMap { it.shortcuts })
         val readOnly = listed(AppBuild.WINDOWS, everything.copy(isReadOnly = true))
         assertFalse(ShortcutScope.EDITOR in readOnly.map { it.scope })

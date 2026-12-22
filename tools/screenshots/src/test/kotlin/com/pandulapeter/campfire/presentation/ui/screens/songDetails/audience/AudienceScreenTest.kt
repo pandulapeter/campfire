@@ -1,0 +1,190 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.audience_blackout
+import com.pandulapeter.campfire.presentation.resources.audience_lyrics
+import com.pandulapeter.campfire.presentation.resources.audience_lyrics_and_chords
+import com.pandulapeter.campfire.presentation.resources.audience_screen
+import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
+import com.pandulapeter.campfire.presentation.resources.audience_screen_none
+import com.pandulapeter.campfire.presentation.resources.audience_stop
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openSong
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
+import org.jetbrains.compose.resources.StringResource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** The audience screen driven from song details: chosen in the menu's sheet, changed from the bar's pill, and by B. */
+@OptIn(ExperimentalTestApi::class)
+internal class AudienceScreenTest {
+
+    @Test
+    fun `the page read is on the audience's screen and follows its turns`() = runAppTest(window = TestWindow.DESKTOP) {
+        openSong()
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        waitUntil { audienceController.frame.value?.isFirstPage == true }
+        val first = assertNotNull(audienceController.frame.value)
+        assertEquals(RISING_SUN_TITLE, first.title)
+        assertEquals(AudienceMode.LYRICS, first.mode)
+        assertTrue(first.sections.flatMap { it.lines }.all { it.chords.isEmpty() })
+        repeat(MOST_PAGES) {
+            onRoot().performKeyInput { pressKey(Key.PageDown) }
+            waitForIdle()
+        }
+        waitUntil { audienceController.frame.value?.isFirstPage == false }
+        val last = assertNotNull(audienceController.frame.value)
+        assertNotEquals(first.sections, last.sections)
+        assertEquals("To that house of the Rising Sun", last.sections.last { it.lines.isNotEmpty() }.lines.last().text)
+    }
+
+    @Test
+    fun `the pill changes what is shown, blacks it out, and ends it, on a phone too`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
+        runAppTest(window = window) {
+            openSong()
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            waitUntil { audienceController.frame.value != null }
+            choose(state = Res.string.audience_lyrics, entry = Res.string.audience_lyrics_and_chords)
+            waitUntil { audienceController.frame.value?.mode == AudienceMode.LYRICS_AND_CHORDS }
+            choose(state = Res.string.audience_lyrics_and_chords, entry = Res.string.audience_blackout)
+            waitUntil { audienceController.frame.value == null }
+            choose(state = Res.string.audience_blackout, entry = Res.string.audience_stop)
+            waitUntil { audienceController.target.value == null }
+            waitForIdle()
+            onNode(pill(Res.string.audience_lyrics_and_chords)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `B blacks the audience's screen out and shows it again, and does nothing without one`() = runAppTest {
+        openSong()
+        offerScreens(PROJECTOR)
+        onRoot().performKeyInput { pressKey(Key.B) }
+        waitForIdle()
+        assertTrue(!audienceController.isBlackedOut.value)
+        present(PROJECTOR.name)
+        waitUntil { audienceController.frame.value != null }
+        onRoot().performKeyInput { pressKey(Key.B) }
+        waitUntil { audienceController.frame.value == null }
+        onRoot().performKeyInput { pressKey(Key.B) }
+        waitUntil { audienceController.frame.value != null }
+    }
+
+    @Test
+    fun `a screen unplugged leaves the song as it is with a word about it`() = runAppTest {
+        openSong()
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        waitUntil { audienceController.frame.value != null }
+        offerScreens()
+        waitUntil { audienceController.target.value == null }
+        waitUntil { viewModel.messageSink.messageQueue.value.isNotEmpty() }
+        onNode(hasContentDescription(string(Res.string.songs_actions))).assertExists()
+    }
+
+    @Test
+    fun `leaving the song leaves the audience's screen black until the next one`() = runAppTest {
+        openSong()
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        waitUntil { audienceController.frame.value != null }
+        pressBack()
+        waitUntil { audienceController.frame.value == null }
+        assertEquals<AudienceTarget?>(PROJECTOR, audienceController.target.value)
+        waitForIdle()
+        openSong()
+        waitUntil { audienceController.frame.value != null }
+    }
+
+    @Test
+    fun `with no screen connected the sheet says what to connect beside the window it offers`() = runAppTest {
+        openSong()
+        offerScreens()
+        openPicker()
+        onNode(hasText(string(Res.string.audience_screen_none))).assertExists()
+        tap(hasText(string(Res.string.audience_screen_new_window)) and hasClickAction())
+        waitUntil { audienceController.target.value == AudienceTarget.NewWindow }
+    }
+
+    @Test
+    fun `read only mode offers it and the switch takes it away`() {
+        runAppTest(extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true))) {
+            openSong()
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            waitUntil { audienceController.frame.value != null }
+        }
+        runAppTest(extraPreferences = mapOf("isAudienceScreenEnabled" to JsonPrimitive(false))) {
+            openSong()
+            offerScreens(PROJECTOR)
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            onNode(hasText(string(Res.string.audience_screen)) and hasAnyAncestor(isPopup())).assertDoesNotExist()
+        }
+    }
+
+    private val AppTestScope.audienceController get() = viewModel.audienceController
+
+    private fun AppTestScope.offerScreens(vararg screens: AudienceTarget.Screen) {
+        waitForIdle()
+        runOnIdle { audienceController.onTargetsChanged(screens.toList() + AudienceTarget.NewWindow) }
+        waitForIdle()
+    }
+
+    private fun AppTestScope.openPicker() {
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.audience_screen)) and hasAnyAncestor(isPopup()))
+        waitForIdle()
+    }
+
+    private fun AppTestScope.present(name: String) {
+        openPicker()
+        tap(hasText(name) and hasClickAction())
+        waitForIdle()
+    }
+
+    private fun AppTestScope.pill(state: StringResource) = hasContentDescription("${string(Res.string.audience_screen)}: ${string(state)}")
+
+    private fun AppTestScope.choose(state: StringResource, entry: StringResource) {
+        tap(pill(state))
+        tap(hasText(string(entry)) and hasAnyAncestor(isPopup()))
+        waitForIdle()
+    }
+
+    private companion object {
+        val PROJECTOR = AudienceTarget.Screen(id = "1", name = "Projector", size = 1920 to 1080)
+
+        /** More than the song has in a window of the test's size. */
+        const val MOST_PAGES = 12
+    }
+}

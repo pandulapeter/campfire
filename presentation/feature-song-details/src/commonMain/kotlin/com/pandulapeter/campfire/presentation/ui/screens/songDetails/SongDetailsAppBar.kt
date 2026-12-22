@@ -34,6 +34,9 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHandler
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience.AppBarAudiencePill
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience.rememberAppBarAudience
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DOCK_COMPACT_WINDOW_WIDTH
 
 /**
  * The song details screen's app bar: the way back, the title block that opens the sheet of what the song is, the links
@@ -89,15 +92,13 @@ internal fun SongDetailsAppBar(
     // cover and the star do not come and go during a navigation transition or a page change. The cover's room is
     // reserved for every song of the pager, so that paging to a song without one does not move the star in and out of
     // the menu.
-    val appBarButtons = appBarButtons(
-        appBarWidth = widthInside(contentPadding, settledWidth),
-        hasCover = isCoverArtEnabled && songs.any { it.coverArtUrl != null },
-        isReadOnly = isContentLocked,
-        hasKeyChip = isKeyShown,
-    )
+    val appBarWidth = widthInside(contentPadding, settledWidth)
+    val audience = rememberAppBarAudience(holders, userPreferences, isCompact = appBarWidth < DOCK_COMPACT_WINDOW_WIDTH, isImportPreview = destination.importPreview != null)
+    val hasCover = isCoverArtEnabled && songs.any { it.coverArtUrl != null }
+    val appBarButtons = appBarButtons(appBarWidth, hasCover, isReadOnly = isContentLocked, hasKeyChip = isKeyShown, audiencePillRoom = audience.pillRoom)
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val openPreferences = { page: PreferencesPage -> holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
-    val toolActions = songToolActions(onDrawClicked = onDrawClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
+    val toolActions = songToolActions(onDrawClicked = onDrawClicked, onAudienceScreenClicked = audience.onPickerClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
     CampfireTopAppBar(
         navigationIcon = {
             CampfireIconButton(
@@ -138,6 +139,7 @@ internal fun SongDetailsAppBar(
         actions = {
             SongDetailsActions(
                 keyChip = {
+                    AppBarAudiencePill(controller = holders.audienceController, isCompact = audience.isCompact)
                     AppBarKeyChip(
                         isShown = isKeyShown,
                         songs = songs,

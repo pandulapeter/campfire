@@ -197,6 +197,10 @@ sealed interface DialogType {
      * chip, or its overflow menu; it listens while it is up.
      */
     data object Tuner : DialogType
+
+    /** Which screen to show the song on to an audience, opened from the song's menu; what is shown there is the app bar's to choose. */
+    data object AudienceScreen : DialogType
+
     /**
      * Opened from the song details overflow menu, and offers the song's own tags and
      * the rest of the library's.

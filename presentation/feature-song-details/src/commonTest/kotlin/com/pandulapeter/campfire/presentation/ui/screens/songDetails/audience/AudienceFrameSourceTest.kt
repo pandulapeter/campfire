@@ -32,7 +32,6 @@ internal class AudienceFrameSourceTest {
         listOf(true, false).forEach { performerHasChords ->
             assertEquals(
                 listOf(
-                    AudienceFrame.Section(heading = "Intro"),
                     section("Verse", "First line", "Second line"),
                     section("Chorus", "Sing along"),
                     AudienceFrame.Section(heading = "Solo"),
@@ -41,6 +40,12 @@ internal class AudienceFrameSourceTest {
                 frameOf(SONG, performerHasChords, AudienceMode.LYRICS).sections,
             )
         }
+    }
+
+    @Test
+    fun `a page without words names what is played on it`() {
+        val sections = frameOf("{start_of_verse: Intro}\n[Am] [G]\n{end_of_verse}\n{start_of_verse: Solo}\n[C] [D]\n{end_of_verse}", true, AudienceMode.LYRICS).sections
+        assertEquals(listOf(AudienceFrame.Section(heading = "Intro"), AudienceFrame.Section(heading = "Solo")), sections)
     }
 
     @Test

@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
  * is what the entry is found by, and takes its width first.
  */
 @Composable
-internal fun menuShortcutHint(shortcut: KeyShortcut?): (@Composable () -> Unit)? {
+fun menuShortcutHint(shortcut: KeyShortcut?): (@Composable () -> Unit)? {
     val hint = shortcut?.hint() ?: return null
     return {
         // Material sets the trailing slot in a box at least as wide as an icon and puts what it holds at that box's start,

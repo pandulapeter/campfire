@@ -103,6 +103,13 @@ class AudienceController(
         messageSink.sendMessage(Message.AudienceScreenGone)
     }
 
+    /** Ends a presentation that never began, the browser having refused the window it was to be in, and says why. */
+    fun onTargetRefused() {
+        println("Audience screen: the browser blocked its window")
+        end()
+        messageSink.sendMessage(Message.AudienceWindowBlocked)
+    }
+
     /** Picks what is shown, which ends a blackout: whoever picks a mode wants to see it. */
     fun setMode(mode: AudienceMode) {
         println("Audience screen: ${mode.name}")

@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.presentation.ui.audience.isAudienceScreenOffered
 import com.pandulapeter.campfire.presentation.ui.backing.SongSpaceBackings
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.ShortcutFeatures
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.SongStep
@@ -32,6 +33,7 @@ fun shortcutFeatures(preferencesController: PreferencesController, songSpaceBack
         areSongsEnabled = userPreferences?.areSongsEnabled != false,
         isMetronomeEnabled = userPreferences?.isMetronomeEnabled != false,
         isTunerEnabled = userPreferences?.isTunerEnabled != false,
+        isAudienceScreenEnabled = userPreferences.isAudienceScreenOffered,
         areBackingTracksEnabled = areBackingTracksEnabled,
         isReadOnly = isReadOnly,
         songStep = when {

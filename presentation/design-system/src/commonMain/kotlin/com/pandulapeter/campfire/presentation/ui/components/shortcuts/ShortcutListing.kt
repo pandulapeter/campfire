@@ -35,7 +35,7 @@ data class ShortcutRow(val shortcuts: List<KeyShortcut>) {
 /**
  * What the features switched on leave of the table, since the sheet lists only keys that do something: no song's keys
  * with the songs off, no click's with the metronome off, no tuner's with the Tuner feature off ([isTunerEnabled]; a song
- * shows a way to it otherwise, in the dock, the app bar, or the menu), no Backing screen's with the Backing tracks off
+ * shows a way to it otherwise, in the dock, the app bar, or the menu), no blackout with the audience screen off, no Backing screen's with the Backing tracks off
  * ([areBackingTracksEnabled]), nothing that changes the library, a song's transposition, or
  * the selection in read only mode, which hides their controls, and no Space unless a song is read in one scrolling
  * column ([SongStep.NUDGE]), the only layout auto-scroll plays in, or the song has a backing it plays ([hasSongBacking]).
@@ -49,6 +49,7 @@ data class ShortcutFeatures(
     val areSongsEnabled: Boolean,
     val isMetronomeEnabled: Boolean,
     val isTunerEnabled: Boolean,
+    val isAudienceScreenEnabled: Boolean,
     val areBackingTracksEnabled: Boolean,
     val isReadOnly: Boolean,
     val songStep: SongStep,
@@ -68,6 +69,7 @@ fun shortcutGroups(
     val listed = KeyShortcut.entries.filter { shortcut ->
         shortcut.platforms.includes(build) &&
             !(!features.isTunerEnabled && shortcut == KeyShortcut.TUNER) &&
+            !(!features.isAudienceScreenEnabled && shortcut == KeyShortcut.BLACKOUT) &&
             !(isApple && shortcut == KeyShortcut.REDO_ALTERNATE)
     }
     return ShortcutScope.entries.filter { features.lists(it) }.mapNotNull { scope ->

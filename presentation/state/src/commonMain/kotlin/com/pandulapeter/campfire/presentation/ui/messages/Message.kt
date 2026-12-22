@@ -62,6 +62,9 @@ sealed interface Message {
     /** The screen the song was shown to an audience on was unplugged, or its window closed by something else. */
     data object AudienceScreenGone : Message
 
+    /** The browser refused to open the audience's window, which only its own settings can change. */
+    data object AudienceWindowBlocked : Message
+
     data object SongExported : Message
     data object SongsExported : Message
     data object SetlistExported : Message
