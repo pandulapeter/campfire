@@ -162,7 +162,7 @@ internal class AudienceTypesetter(
         val rowTop = row.top * size
         val chords = mutableListOf<PreparedAudiencePage.PlacedText>()
         if (row.hasChords) {
-            var previousEnd: Float? = null
+            val isRowReadLeft = layout.getParagraphDirection(0) == ResolvedTextDirection.Rtl
             line.chords.filter { chord -> measured.words.indexOfLast { it.start <= chord.position }.coerceAtLeast(0) in row.words }.forEach { chord ->
                 val position = (chord.position - start).coerceIn(0, rowText.length)
                 val chordLayout = chordLayout(chord.name, size)
@@ -170,16 +170,33 @@ internal class AudienceTypesetter(
                 val x = textLeft + layout.getHorizontalPosition(position, true)
                 val runsLeft = layout.getBidiRunDirection(position.coerceAtMost(rowText.length - 1)) == ResolvedTextDirection.Rtl
                 val gap = AudienceChordStyle.GAP * size
-                // Nearly touching chords move apart in the direction the row is read in.
-                val chordLeft = if (runsLeft) {
-                    minOf(x - width, previousEnd?.let { it - gap - width } ?: Float.POSITIVE_INFINITY).also { previousEnd = it }
-                } else {
-                    max(x, previousEnd?.let { it + gap } ?: Float.NEGATIVE_INFINITY).also { previousEnd = it + width }
-                }
+                val natural = if (runsLeft) x - width else x
+                // Nearly touching chords move apart in the direction the words under them are read in. In a line of both
+                // directions that can lead out of the row, whose own direction is where the room was made for them.
+                val chordLeft = chords.besideOthers(natural, width, gap, movesLeft = runsLeft)
+                    .takeIf { runsLeft == isRowReadLeft || it >= textLeft && it + width <= textLeft + layout.size.width }
+                    ?: chords.besideOthers(natural, width, gap, movesLeft = isRowReadLeft)
                 chords += PreparedAudiencePage.PlacedText(chordLayout, chordLeft, rowTop + (chordHeight - chordLayout.size.height) / 2 + CHORD_DROP * size)
             }
         }
-        return chords + PreparedAudiencePage.PlacedText(layout, textLeft, rowTop + chordHeight + (line.style.height * size - layout.size.height) / 2)
+        val texts = chords + PreparedAudiencePage.PlacedText(layout, textLeft, rowTop + chordHeight + (line.style.height * size - layout.size.height) / 2)
+        // Words read against the page's direction have their chords reach past the edge the row stands at, where there is no
+        // room for them: it is on the row's other side, so the row moves there with its chords.
+        val shift = if (isRightToLeft) {
+            (left + row.width * size - texts.maxOf { it.left + it.layout.size.width }).coerceAtMost(0f)
+        } else {
+            (left - texts.minOf { it.left }).coerceAtLeast(0f)
+        }
+        return if (shift == 0f) texts else texts.map { PreparedAudiencePage.PlacedText(it.layout, it.left + shift, it.top) }
+    }
+
+    /** The nearest place to [left] for a chord [width] wide, a [gap] clear of these, moved past every one of them in its way. */
+    private fun List<PreparedAudiencePage.PlacedText>.besideOthers(left: Float, width: Float, gap: Float, movesLeft: Boolean): Float {
+        var x = left
+        while (true) {
+            val touched = firstOrNull { x + ROUNDING < it.left + it.layout.size.width + gap && it.left + ROUNDING < x + width + gap } ?: return x
+            x = if (movesLeft) touched.left - gap - width else touched.left + touched.layout.size.width + gap
+        }
     }
 
     /** The name of the song over its first page, in one line of [width], cut short rather than broken. */
@@ -254,6 +271,9 @@ internal class AudienceTypesetter(
 
         /** How far a chord is moved from the middle of its row towards the words it is over, rather than those above it. */
         const val CHORD_DROP = 0.07f
+
+        /** In pixels: a chord moved right beside another, a gap away, does not touch it. */
+        const val ROUNDING = 0.1f
         val DIM_COLOR = Color(0xFFB4B4B4)
     }
 }

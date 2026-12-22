@@ -59,6 +59,21 @@ internal class AudienceTypesetterTest {
     }
 
     @Test
+    fun `chords over a line of both directions stand clear of each other and on the screen`() {
+        listOf("על שלום love", "2026 שלום על", "love על a").forEach { text ->
+            val starts = text.indices.filter { it == 0 || text[it - 1] == ' ' }
+            listOf("G", "F#m7b5/C#").forEach { name ->
+                val page = prepare(line(text, *starts.map { it to name }.toTypedArray()), isRightToLeft = true)
+                val chords = page.texts.filter { it.layout.layoutInput.text.text == name }.sortedBy { it.left }
+                assertTrue(chords.size == starts.size)
+                chords.zipWithNext().forEach { (one, next) -> assertTrue(one.left + one.layout.size.width <= next.left, "Two chords of $text overlap") }
+                val reach = chords.last().left + chords.last().layout.size.width - chords.first().left
+                assertTrue(reach <= 1920f - 2 * audienceMarginsOf(Size(1920f, 1080f)).width, "The chords of $text take $reach")
+            }
+        }
+    }
+
+    @Test
     fun `the search for the size of a full page lets go of the thread between the sizes it tries`() = runBlocking {
         val lines = Array(60) { line("One of the sixty lines of this song") }
         // Every line is measured once and set once, and lets go once for each.
@@ -69,10 +84,12 @@ internal class AudienceTypesetterTest {
 
     private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, accentColor = Color.Yellow)
 
-    private fun frame(vararg lines: AudienceFrame.Line) =
-        AudienceFrame(mode = AudienceMode.LYRICS_AND_CHORDS, title = "Song", accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))
+    private fun frame(vararg lines: AudienceFrame.Line, isRightToLeft: Boolean = false) =
+        AudienceFrame(mode = AudienceMode.LYRICS_AND_CHORDS, title = "Song", isRightToLeft = isRightToLeft, accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))
 
-    private fun prepare(vararg lines: AudienceFrame.Line) = runBlocking { assertNotNull(typesetter().prepare(frame(*lines), screen = Size(1920f, 1080f), previousSize = null, breathe = {})) }
+    private fun prepare(vararg lines: AudienceFrame.Line, isRightToLeft: Boolean = false) = runBlocking {
+        assertNotNull(typesetter().prepare(frame(*lines, isRightToLeft = isRightToLeft), screen = Size(1920f, 1080f), previousSize = null, breathe = {}))
+    }
 
     private fun line(text: String, vararg chords: Pair<Int, String>) = AudienceFrame.Line(text = text, chords = chords.map { (position, name) -> AudienceFrame.Chord(position, name) })
 }
