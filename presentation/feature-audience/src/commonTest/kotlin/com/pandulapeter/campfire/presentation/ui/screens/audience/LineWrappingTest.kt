@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.audience
 
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal class LineWrappingTest {
 
@@ -48,6 +50,13 @@ internal class LineWrappingTest {
 
     @Test
     fun `a word wider than the row fits in none`() = assertNull(measured("Clementine").words.balancedRows(3f))
+
+    @Test
+    fun `a song written as one line takes time in proportion to its words`() = assertTakesTimeInProportion(
+        wholeSize = 4096,
+        inputOf = { size -> measured(List(size) { "word" }.joinToString(" ")).words },
+        read = { words -> assertTrue(words.balancedRows(30f)!!.size > 1) },
+    )
 
     private fun piecesOf(text: String) = unbreakableRunsOf(text).map { text.substring(it) }
 

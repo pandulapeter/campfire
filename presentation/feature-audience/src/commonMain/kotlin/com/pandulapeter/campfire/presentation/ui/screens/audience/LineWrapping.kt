@@ -50,37 +50,70 @@ internal fun List<MeasuredWord>.rowCount(limit: Float): Int? {
 internal fun List<MeasuredWord>.balancedRows(limit: Float): List<IntRange>? {
     val rowCount = rowCount(limit) ?: return null
     if (rowCount == 1) return listOf(indices)
-    // costs[row][end]: the least cost of the words before `end` in `row` rows; starts[row][end]: where the last of them begins.
-    val costs = Array(rowCount + 1) { FloatArray(size + 1) { Float.POSITIVE_INFINITY } }
-    val starts = Array(rowCount + 1) { IntArray(size + 1) }
+    // Where each word begins, and its chord ends, were the line one endless row. Added up in doubles, a line may be a whole song.
+    val lefts = DoubleArray(size + 1)
+    forEachIndexed { index, word -> lefts[index + 1] = lefts[index] + word.width + word.space }
+    val rights = DoubleArray(size) { lefts[it] + this[it].width + this[it].overhang }
+    fun roomOf(row: Int) = (if (row == 1) limit else limit - CONTINUATION_INDENT) + ROUNDING
+
+    // Where a row can end at all: no further than the rows up to it can be filled, and not so early that the rest needs more
+    // rows than there are. In the fewest rows there is little between the two, so a long line is not tried word against word.
+    val latest = IntArray(rowCount + 1)
+    for (row in 1..rowCount) {
+        var end = latest[row - 1]
+        while (end < size && rights[end] - lefts[latest[row - 1]] <= roomOf(row)) end++
+        latest[row] = end
+    }
+    val earliest = IntArray(rowCount + 1)
+    earliest[rowCount] = size
+    for (row in rowCount downTo 2) {
+        var start = earliest[row]
+        var right = Double.NEGATIVE_INFINITY
+        while (start > row - 1) {
+            right = max(right, rights[start - 1])
+            if (right - lefts[start - 1] > roomOf(row)) break
+            start--
+        }
+        earliest[row - 1] = start
+    }
+    if ((1..rowCount).any { earliest[it] > latest[it] }) return null
+
+    // costs[row][end - earliest[row]]: the least cost of the words before `end` in `row` rows; starts: where the last of them begins.
+    val costs = Array(rowCount + 1) { FloatArray(latest[it] - earliest[it] + 1) { Float.POSITIVE_INFINITY } }
+    val starts = Array(rowCount + 1) { IntArray(latest[it] - earliest[it] + 1) }
     costs[0][0] = 0f
     for (row in 1..rowCount) {
-        val room = if (row == 1) limit else limit - CONTINUATION_INDENT
-        for (end in row..size) {
-            for (start in end - 1 downTo row - 1) {
-                val width = rowWidth(start until end)
+        val room = roomOf(row) - ROUNDING
+        for (end in earliest[row]..latest[row]) {
+            var right = Double.NEGATIVE_INFINITY
+            for (start in end - 1 downTo earliest[row - 1]) {
+                right = max(right, rights[start])
+                val width = (right - lefts[start]).toFloat()
                 if (width > room + ROUNDING) break
-                if (costs[row - 1][start] == Float.POSITIVE_INFINITY) continue
+                if (start > latest[row - 1]) continue
+                val before = costs[row - 1][start - earliest[row - 1]]
+                if (before == Float.POSITIVE_INFINITY) continue
                 val slack = (room - width) / room
                 val breakCost = when {
                     end == size || this[end - 1].endsPhrase -> 0f
                     this[end - 1].space > 0f -> MID_PHRASE_COST
                     else -> MID_WORD_COST
                 }
-                val cost = costs[row - 1][start] + slack * slack + breakCost
-                if (cost < costs[row][end]) {
-                    costs[row][end] = cost
-                    starts[row][end] = start
+                val cost = before + slack * slack + breakCost
+                if (cost < costs[row][end - earliest[row]]) {
+                    costs[row][end - earliest[row]] = cost
+                    starts[row][end - earliest[row]] = start
                 }
             }
         }
     }
-    if (costs[rowCount][size] == Float.POSITIVE_INFINITY) return null
+    if (costs[rowCount][0] == Float.POSITIVE_INFINITY) return null
     val rows = ArrayDeque<IntRange>()
     var end = size
     for (row in rowCount downTo 1) {
-        rows.addFirst(starts[row][end] until end)
-        end = starts[row][end]
+        val start = starts[row][end - earliest[row]]
+        rows.addFirst(start until end)
+        end = start
     }
     return rows
 }

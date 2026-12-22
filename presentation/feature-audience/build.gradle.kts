@@ -10,3 +10,12 @@
 plugins {
     id("campfire-presentation")
 }
+
+kotlin {
+    sourceSets {
+        commonTest.dependencies {
+            // The breaking of long lines is timed against itself, see :libs:testing.
+            implementation(project(":libs:testing"))
+        }
+    }
+}
