@@ -17,7 +17,8 @@ internal object MusicXmlChordNames {
 
     /**
      * The chord [harmony] names, its root and bass moved [fifthsShift] steps around the circle of fifths, or null where it
-     * names none (a function in Roman numerals, `N.C.`). The score's own suffix wins where it reads as a chord.
+     * names none (a function in Roman numerals, `N.C.`). The score's own suffix wins where it reads as a chord, unless it
+     * is only what follows a symbol (the 7 after a drawn triangle), which reads as another chord.
      */
     fun nameOf(harmony: XmlElement, fifthsShift: Int): String? {
         val kind = harmony.child("kind")
@@ -26,7 +27,7 @@ internal object MusicXmlChordNames {
         val root = harmony.child("root")?.noteName("root", fifthsShift) ?: return null
         val bass = harmony.child("bass")?.noteName("bass", fifthsShift)?.let { "/$it" }.orEmpty()
         val degrees = harmony.children.filter { it.localName == "degree" }
-        val written = kind?.attribute("text")?.trim().orEmpty().replace('♭', 'b').replace('♯', '#')
+        val written = kind?.takeIf { it.attribute("use-symbols") != "yes" }?.attribute("text")?.trim().orEmpty().replace('♭', 'b').replace('♯', '#')
         val suffix = SUFFIXES[kindName].orEmpty()
         val candidates = listOfNotNull(
             written.takeIf { it.isNotEmpty() && degrees.isEmpty() },

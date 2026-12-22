@@ -58,6 +58,15 @@ class MusicXmlReaderTest {
     }
 
     @Test
+    fun `a chord printed with a symbol is named by its kind`() {
+        fun nameOf(kind: String) = measureOf("$DIVISIONS<harmony><root><root-step>C</root-step></root>$kind</harmony>${note("C")}").chords.single().name
+
+        assertEquals("Cmaj7", nameOf("<kind use-symbols=\"yes\" text=\"7\">major-seventh</kind>"))
+        assertEquals("Cm7b5", nameOf("<kind use-symbols=\"yes\" text=\"7\">half-diminished</kind>"))
+        assertEquals("Cmin7", nameOf("<kind text=\"min7\">minor-seventh</kind>"))
+    }
+
+    @Test
     fun `a chord over a transposing part is written as it sounds`() {
         val transpose = DIVISIONS.replace("</attributes>", "<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>")
         val harmony = "<harmony><root><root-step>D</root-step></root><kind>major</kind></harmony>"
