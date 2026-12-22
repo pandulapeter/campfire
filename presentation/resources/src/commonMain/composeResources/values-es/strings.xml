@@ -419,6 +419,8 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Etiquetas</string>
     <string name="songs_tags_none">Sin etiquetas</string>
+    <string name="songs_tags_followed">Seguido</string>
+    <string name="songs_tags_no_longer_updated">Ya no se actualiza</string>
     <string name="songs_filters_show_all">Mostrar todo (%1$d)</string>
     <string name="songs_filters_show_less">Mostrar menos</string>
     <string name="songs_tags_search">Buscar una etiqueta</string>

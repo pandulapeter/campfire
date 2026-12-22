@@ -419,6 +419,8 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Címkék</string>
     <string name="songs_tags_none">Nincs címke</string>
+    <string name="songs_tags_followed">Követett</string>
+    <string name="songs_tags_no_longer_updated">Már nem frissül</string>
     <string name="songs_filters_show_all">Mind a(z) %1$d megjelenítése</string>
     <string name="songs_filters_show_less">Kevesebb</string>
     <string name="songs_tags_search">Címke keresése</string>

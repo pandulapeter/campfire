@@ -195,7 +195,7 @@ class LaunchState(
             .first { it != null && it !is DataState.Loading }
             ?.data
         val isPerformanceModeEnabled = userPreferencesState.first { it !is DataState.Loading }.data.isReadOnlyInEffect
-        val destination = resolve(state?.unfilteredSongs.orEmpty(), state?.setlists.orEmpty(), isPerformanceModeEnabled)
+        val destination = resolve(state?.run { unfilteredSongs + followedSongs }.orEmpty(), state?.listedSetlists.orEmpty(), isPerformanceModeEnabled)
         // A draft reopened on launch is unsaved text on screen, which an address does not get to replace.
         editorDraftRecovery.await()
         return destination

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.navigation
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
@@ -138,8 +139,8 @@ object BrowserRoutes {
      * The place [path] names in the given library, or null for a path that is not one of the addresses above, or one
      * naming a song or a setlist the library does not hold. Only the things a path names are looked up: whatever it
      * leaves open - the tab of the settings screen, for a bare `settings` - is taken from [current]. An editor's address
-     * opens only the song under it while performance mode is on, since the mode leaves no way into the editor and an
-     * address typed or bookmarked is no exception.
+     * opens only the song under it while performance mode is on and for a followed song, since neither leaves a way into
+     * the editor and an address typed or bookmarked is no exception.
      */
     fun resolve(
         path: String,
@@ -191,7 +192,7 @@ object BrowserRoutes {
                     val songDetails = CampfireDestination.SongDetails(songFileNames = listOf(fileName), setlistFileName = null, initialIndex = 0)
                     // An address of the retired Edit backing opens the editor on its Visual pane, under the editor's own address.
                     val editor = CampfireDestination.SongEditor(fileName = fileName, startsOnBacking = segments[2] == BACKING)
-                    home.copy(backStack = home.backStack + listOfNotNull(songDetails, editor.takeUnless { isPerformanceModeEnabled }))
+                    home.copy(backStack = home.backStack + listOfNotNull(songDetails, editor.takeUnless { isPerformanceModeEnabled || FollowedName.isFollowed(fileName) }))
                 }
 
                 SETLIST -> {
@@ -274,7 +275,7 @@ object BrowserRoutes {
                 }
 
                 // An entry gone forward into again keeps its whole state, while its editor's one-shot memory went with it.
-                is CampfireDestination.SongEditor -> destination.takeIf { !isPerformanceModeEnabled && it.fileName in songFileNames }?.copy(addsBacking = false, startLine = null)
+                is CampfireDestination.SongEditor -> destination.takeIf { !isPerformanceModeEnabled && it.fileName in songFileNames && !FollowedName.isFollowed(it.fileName) }?.copy(addsBacking = false, startLine = null)
                 CampfireDestination.ImportReport -> destination.takeIf { hasImportReport }
                 // The onboarding is opened by a start up that owes it or from Settings, never by an address: an entry left by
                 // finishing, skipping or closing it is not one to go forward into again. One that is still open stays, since a

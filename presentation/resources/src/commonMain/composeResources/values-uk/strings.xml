@@ -465,6 +465,8 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Теги</string>
     <string name="songs_tags_none">Без тегів</string>
+    <string name="songs_tags_followed">Відстежується</string>
+    <string name="songs_tags_no_longer_updated">Більше не оновлюється</string>
     <string name="songs_filters_show_all">Показати всі (%1$d)</string>
     <string name="songs_filters_show_less">Показати менше</string>
     <string name="songs_tags_search">Знайти тег</string>

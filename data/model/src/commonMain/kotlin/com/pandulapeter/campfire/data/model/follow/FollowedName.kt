@@ -40,5 +40,8 @@ data class FollowedName(
             val fileName = name.substringAfter(SEPARATOR, "")
             return FollowedName(key = key, fileName = fileName).takeIf { key.isNotEmpty() && fileName.isNotEmpty() }
         }
+
+        /** Whether [name] is one of a followed link, whose content is only the sender's to change. */
+        fun isFollowed(name: String) = parse(name) != null
     }
 }

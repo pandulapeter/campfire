@@ -340,7 +340,7 @@ private fun CampfireDialog(
         )
 
         is DialogType.ImportTags -> ImportTagsSheet(
-            libraryTags = viewModel.libraryState.tags,
+            libraryTags = viewModel.libraryState.libraryTags,
             preferencesController = preferencesController,
             songRenderer = viewModel.songRenderer,
             importReportState = viewModel.importReportState,

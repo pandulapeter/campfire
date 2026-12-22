@@ -26,11 +26,12 @@ fun <T> List<T>.sortedAlphabeticallyBy(label: (T) -> String): List<T> =
 
 /**
  * The library's tags in the order the user picked for them. They arrive most used first (`ScreenData.tags`), so only
- * the alphabet has anything to do. [Tag.NONE] stays last either way: it is not a tag.
+ * the alphabet has anything to do. [Tag.NONE] stays last either way, and the marks of the followed songs first: they are not
+ * tags.
  */
 fun List<Tag>.orderedBy(sortingMode: LabelSortingMode) = when (sortingMode) {
     LabelSortingMode.BY_USAGE -> this
-    LabelSortingMode.ALPHABETICAL -> partition { !it.isNone }.let { (tags, none) -> tags.sortedAlphabeticallyBy { it.name } + none }
+    LabelSortingMode.ALPHABETICAL -> filter { it.isMark } + filterNot { it.isMark || it.isNone }.sortedAlphabeticallyBy { it.name } + filter { it.isNone }
 }
 
 /**

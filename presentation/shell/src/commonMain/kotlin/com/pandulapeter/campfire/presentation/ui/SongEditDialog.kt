@@ -36,7 +36,7 @@ internal fun SongEditDialog(
 ) {
     when (dialog) {
         is DialogType.SongTags -> SongTagsDialog(
-            libraryTags = viewModel.libraryState.tags,
+            libraryTags = viewModel.libraryState.libraryTags,
             preferencesController = viewModel.preferencesController,
             songRenderer = viewModel.songRenderer,
             songMetadataEditing = viewModel.songMetadataEditing,

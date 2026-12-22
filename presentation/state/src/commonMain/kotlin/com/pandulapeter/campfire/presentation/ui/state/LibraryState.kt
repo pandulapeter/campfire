@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.data.model.DataState
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.LibraryFileSizes
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -77,15 +78,22 @@ class LibraryState(
         .map { it.isLoading }
         .asState(scope, true)
 
-    /** Every setlist, its entries naming their songs as the library does ([setlistsSpeltAsLibrary]). */
-    val setlists = screenData
+    /**
+     * Every setlist of the library and of the followed links in the order the setlists screen lists them, the library's
+     * entries naming their songs as the library does ([setlistsSpeltAsLibrary]): what a screen looks a setlist up in to
+     * show it, where [setlists] is what may be written.
+     */
+    val knownSetlists = screenData
         .runningFold(emptyList<Setlist>() to SongNames(emptyList())) { (_, names), state ->
             val songs = state.data?.unfilteredSongs.orEmpty()
             val currentNames = if (names.songs === songs) names else SongNames(songs)
-            setlistsSpeltAsLibrary(setlists = state.data?.setlists.orEmpty(), names = currentNames) to currentNames
+            setlistsSpeltAsLibrary(setlists = state.data?.listedSetlists.orEmpty(), names = currentNames) to currentNames
         }
         .map { (setlists) -> setlists }
         .asState(scope, emptyList())
+
+    /** Every setlist of the library itself. */
+    val setlists = knownSetlists.map { setlists -> setlists.filterNot { FollowedName.isFollowed(it.fileName) } }.asState(scope, emptyList())
 
     /**
      * The file names of every song that is in at least one setlist, which is what decides whether the "add to
@@ -96,12 +104,11 @@ class LibraryState(
         .map { setlists -> setlists.flatMapTo(mutableSetOf()) { setlist -> setlist.entries.map { it.songFileName } } }
         .asState(scope, emptySet())
 
-    /**
-     * The whole library, whatever the filters hide, which is what everything that looks a song up by its file name
-     * reads: a setlist lists what somebody wrote down rather than what the song list is currently narrowed to, and
-     * the details screen it opens has to find every one of those songs.
-     */
+    /** The whole library, whatever the filters hide, without the followed songs, which are in [songsByFileName]. */
     val allSongs = screenData.map { it.data?.unfilteredSongs.orEmpty() }.asState(scope, emptyList())
+
+    /** The links the followed songs and setlists come from by their keys, which is what marks them (`FollowedMark.of`). */
+    val followedLinks = screenData.map { it.data?.followedLinks.orEmpty() }.asState(scope, emptyMap())
 
     /**
      * The labels every song in the library carries, which the song rows leave off: a tag that is on every song tells
@@ -112,14 +119,14 @@ class LibraryState(
      */
     val labelsOnEverySong = allSongs.map(::labelsOnEverySongOf).flowOn(Dispatchers.Default).asState(scope, LabelsOnEverySong())
 
-    /**
-     * Every tag the library uses, most used first, as both the filter controls and the suggestions of the tag
-     * dialog offer them.
-     */
+    /** Every tag the filter controls offer, the marks of the followed songs first (`ScreenData.tags`). */
     val tags = screenData.map { it.data?.tags.orEmpty() }.asState(scope, emptyList())
 
+    /** Every tag of the library's own songs, most used first, as the tag sheets suggest them. */
+    val libraryTags = screenData.map { it.data?.libraryTags.orEmpty() }.asState(scope, emptyList())
+
     /**
-     * Every language the library sings in, most used first and the songs that declare none last, as the filter
+     * Every language the songs are sung in, most used first and the songs that declare none last, as the filter
      * controls offer them. Empty, or a single entry, is a library with nothing to filter by.
      */
     val languages = screenData.map { it.data?.languages.orEmpty() }.asState(scope, emptyList())
@@ -127,7 +134,7 @@ class LibraryState(
     /**
      * The library as the song list shows it and as the search reads it, taken from one [screenData] value: the sections
      * as the domain layer cut them, the filtered songs with their title, artist and tags normalized for searching, and
-     * the whole library by file name, which is what the setlists and the song details screen read - a setlist names its
+     * the whole library and every followed song by file name, which is what the setlists and the song details screen read - a setlist names its
      * songs whatever the song filters hide. Built from one value so that a library change can never pair a new filtered
      * list with an old lookup, and normalized once per library rather than once per keystroke, a song whose searchable
      * text did not change keeping what it was folded to.
@@ -143,7 +150,7 @@ class LibraryState(
         // arrive in the same value as the lookup built from it, see songLookup.
         val data = latch.state?.data
         IndexedSongInput(
-            all = data?.unfilteredSongs.orEmpty(),
+            all = data?.run { if (followedSongs.isEmpty()) unfilteredSongs else unfilteredSongs + followedSongs }.orEmpty(),
             filtered = data?.songs.orEmpty(),
             sections = data?.songSections.orEmpty(),
             sorted = data?.sortedSongs.orEmpty(),
@@ -169,7 +176,7 @@ class LibraryState(
     )
 
     /**
-     * The whole library by file name, together with whether it has been read: one value, so that a screen resolving
+     * The whole library and every followed song by file name, together with whether it has been read: one value, so that a screen resolving
      * songs from a destination never hears "read" before the songs it names are in the lookup (the index is built on
      * Dispatchers.Default and arrives after screenData, and with it isLoading).
      */

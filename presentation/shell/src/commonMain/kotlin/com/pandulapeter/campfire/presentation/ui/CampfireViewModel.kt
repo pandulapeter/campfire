@@ -382,7 +382,7 @@ class CampfireViewModel(
     internal val overrides: PlayingOverrides = PlayingOverrides(
         scope = viewModelScope,
         userPreferences = userPreferences,
-        setlists = libraryState.setlists,
+        setlists = libraryState.knownSetlists,
         songsByFileName = libraryState.songsByFileName,
         songFiles = songTextStore,
         updateUserPreferences = updateUserPreferences,
@@ -533,7 +533,7 @@ class CampfireViewModel(
         savedStateStore = savedStateStore,
         backStack = navigator.backStack,
         userPreferences = userPreferences,
-        setlists = libraryState.setlists,
+        setlists = libraryState.knownSetlists,
         allSongs = libraryState.allSongs,
         indexedSongs = libraryState.indexedSongs,
         screenData = libraryState.screenData,
@@ -663,7 +663,7 @@ class CampfireViewModel(
         }
         importController.startQueue(firstRunController.demoLibraryDecision)
         dialogHost.startClosingWithSong(
-            allSongs = libraryState.allSongs,
+            songsByFileName = libraryState.songsByFileName,
             isLoading = libraryState.isLoading,
             songsBeingRenamed = songTextStore.songsBeingRenamed,
         )

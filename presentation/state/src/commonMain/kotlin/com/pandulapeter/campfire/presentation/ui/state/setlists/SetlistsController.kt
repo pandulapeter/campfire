@@ -59,6 +59,7 @@ import kotlinx.datetime.LocalDate
  * The setlists screen: its search, its scroll position and the reorder mode, what the list shows, and every change
  * made to a setlist.
  *
+ * @param setlists The library's setlists and the followed ones (`LibraryState.knownSetlists`).
  * @param isImporting Whether an import is running, which an empty library is waiting for.
  * @param followReportedFileNames Keeps the import screen's result naming what the library holds, see
  *   `ImportReportState.followReportedFileNames`.
@@ -211,7 +212,7 @@ class SetlistsController(
      * first one arrives, or that there are none as an import into an empty library ends.
      */
     val setlistsPlaceholder = combine(screenData, setlistsWithSongs, isImporting) { screenData, listed, isImporting -> Triple(screenData, listed, isImporting) }
-        .filterNot { (screenData, listed, _) -> isListBehind(screenData = screenData, listedCount = listed.libraryCount) { it.setlists.size } }
+        .filterNot { (screenData, listed, _) -> isListBehind(screenData = screenData, listedCount = listed.libraryCount) { it.listedSetlists.size } }
         .map { (screenData, listed, isImporting) -> setlistListPlaceholder(screenData = screenData, listed = listed, isImporting = isImporting) }
         .asState(scope, Placeholder.LOADING)
 

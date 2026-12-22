@@ -41,7 +41,7 @@ fun SelectionTagsSheet(
     val tagsByFileName = remember(dialog) { dialog.songFileNames.mapNotNull { fileName -> songsByFileName[fileName]?.let { fileName to it.tags } }.toMap() }
     val originalKeys = remember(tagsByFileName) { tagsByFileName.mapValues { (_, tags) -> tags.mapTo(hashSetOf()) { it.lowercase() } } }
     TagsSheet(
-        libraryTagsFlow = libraryState.tags,
+        libraryTagsFlow = libraryState.libraryTags,
         preferencesController = preferencesController,
         songRenderer = songRenderer,
         tagsPerSong = tagsByFileName.values.toList(),

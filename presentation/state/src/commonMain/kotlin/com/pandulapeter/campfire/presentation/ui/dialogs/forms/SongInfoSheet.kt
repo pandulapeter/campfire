@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -68,14 +69,14 @@ fun SongInfoSheet(
     urlOpener: (String) -> Unit,
 ) {
     val isDraft = dialog.target is SongEditTarget.EditorDraft
-    val songs by libraryState.allSongs.collectAsStateWithLifecycle()
+    val songs by libraryState.songsByFileName.collectAsStateWithLifecycle()
     val songTexts by songTextsFlow.collectAsStateWithLifecycle()
     val editorDraft by editorSession.editorDraft.collectAsStateWithLifecycle()
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     val setlists by libraryState.setlists.collectAsStateWithLifecycle()
     // The editor's own song is the text being typed, which neither has the overrides of a setlist nor is read only.
     val setlistFileName = if (isDraft) null else (backStack.lastOrNull() as? CampfireDestination.SongDetails)?.setlistFileName
-    val isReadOnly = !isDraft && (isPerformanceModeEnabled || setlists.any { it.fileName == setlistFileName && it.isArchived })
+    val isReadOnly = !isDraft && (isPerformanceModeEnabled || FollowedName.isFollowed(dialog.song.fileName) || setlists.any { it.fileName == setlistFileName && it.isArchived })
     val text = if (isDraft) editorDraft?.takeIf { it.fileName == dialog.song.fileName }?.text else songTexts[dialog.song.fileName]
     val metadata = remember(text) { text?.let(songMetadataEditing::songMetadataOf) }
     // Over the editor the header names the song the way the editor's title does, from the text being typed.
@@ -88,7 +89,7 @@ fun SongInfoSheet(
             )
         } ?: dialog.song
     } else {
-        songs.firstOrNull { it.fileName == dialog.song.fileName } ?: dialog.song
+        songs[dialog.song.fileName] ?: dialog.song
     }
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val shouldShowChords = userPreferences?.areChordsEnabled != false

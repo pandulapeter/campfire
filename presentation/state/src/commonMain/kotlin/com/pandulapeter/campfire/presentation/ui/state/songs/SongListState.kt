@@ -157,7 +157,7 @@ class SongListState(
      * searched for a query no name answers, which would otherwise say that nothing matches just before something does.
      */
     val songsPlaceholder = combine(screenData, songGroups, isImporting) { screenData, songGroups, isImporting -> Triple(screenData, songGroups, isImporting) }
-        .filterNot { (screenData, songGroups, _) -> isListBehind(screenData = screenData, listedCount = songGroups.librarySongCount) { it.unfilteredSongs.size } || songGroups.areLyricsAwaited }
+        .filterNot { (screenData, songGroups, _) -> isListBehind(screenData = screenData, listedCount = songGroups.librarySongCount) { it.unfilteredSongs.size + it.followedSongs.size } || songGroups.areLyricsAwaited }
         .map { (screenData, songGroups, isImporting) -> songListPlaceholder(screenData = screenData, songGroups = songGroups, isImporting = isImporting) }
         .asState(scope, Placeholder.LOADING)
 

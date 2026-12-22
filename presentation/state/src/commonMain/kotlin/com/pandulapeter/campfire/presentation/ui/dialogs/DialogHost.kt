@@ -92,13 +92,13 @@ class DialogHost(
      * this app is renaming, which is missing from the library for a few writes on purpose ([songsBeingRenamed]).
      */
     fun startClosingWithSong(
-        allSongs: Flow<List<Song>>,
+        songsByFileName: Flow<Map<String, Song>>,
         isLoading: Flow<Boolean>,
         songsBeingRenamed: Flow<Map<String, Song>>,
     ) = scope.launch {
-        combine(_visibleDialog, allSongs, isLoading, songsBeingRenamed) { dialog, songs, isLoading, songsBeingRenamed ->
+        combine(_visibleDialog, songsByFileName, isLoading, songsBeingRenamed) { dialog, songs, isLoading, songsBeingRenamed ->
             val fileName = dialog?.songFileName
-            dialog?.takeIf { fileName != null && !isLoading && fileName !in songsBeingRenamed && songs.none { it.fileName == fileName } }
+            dialog?.takeIf { fileName != null && !isLoading && fileName !in songsBeingRenamed && fileName !in songs }
         }.filterNotNull().collect { dialog ->
             // The song disappearing closes the whole stack, every dialog in which is about that song.
             if (_visibleDialog.value == dialog) setVisibleDialog(null)

@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode
 import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_all
 import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_any
 import com.pandulapeter.campfire.presentation.resources.songs_tags_no_search_results
-import com.pandulapeter.campfire.presentation.resources.songs_tags_none
 import com.pandulapeter.campfire.presentation.resources.songs_tags_search
 
 /**
@@ -45,7 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_tags_search
  * A selected tag is always among the ones shown, whatever its position: the filter that is on has to be visible to
  * be turned off. That holds while the group's search field above the chips narrows them ([chipsMatching]) to the
  * tags spelling what is typed, folded the way the song search folds it ([normalizeForSearch]). [Tag.NONE] is among them
- * too, since it comes last, where the fold would take it away: it is the way to the songs still to be tagged.
+ * too, since it comes last, where the fold would take it away: it is the way to the songs still to be tagged. So are the marks of the followed songs.
  *
  * It is not one layout but the children of [FilterGroupsLayout] that the group is made of, since that is what shares
  * the room out between the groups' chips.
@@ -68,9 +67,9 @@ internal fun TagFilters(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val selected = remember(selectedTags) { selectedTags.mapTo(mutableSetOf(), ::tagKey) }
     val orderedTags = remember(tags, sortingMode) { tags.orderedBy(sortingMode) }
-    val noneLabel = stringResource(Res.string.songs_tags_none)
-    val searchKeys = remember(tags, noneLabel, normalizeForSearch) {
-        tags.associate { it.name to listOf(normalizeForSearch(if (it.isNone) noneLabel else it.name)) }
+    val labels = tags.associate { it.name to tagLabel(it) }
+    val searchKeys = remember(labels, normalizeForSearch) {
+        labels.mapValues { (_, label) -> listOf(normalizeForSearch(label)) }
     }
     val shownTags = remember(orderedTags, selected, searchKeys, searchQuery) {
         chipsMatching(
@@ -80,7 +79,7 @@ internal fun TagFilters(
             searchKeys = { searchKeys[it.name].orEmpty() },
         )
     }
-    val isPinned = remember(shownTags, selected) { shownTags.map { it.isNone || tagKey(it.name) in selected } }
+    val isPinned = remember(shownTags, selected) { shownTags.map { it.isNone || it.isMark || tagKey(it.name) in selected } }
     // A tag the library no longer has stays selected, and clearing deliberately leaves it alone
     // (SongListState.clearTagFilter), so what the clear action and the match mode are offered for is a selection
     // among the chips rather than whatever the filter still holds - a button that cleared nothing visible, or an

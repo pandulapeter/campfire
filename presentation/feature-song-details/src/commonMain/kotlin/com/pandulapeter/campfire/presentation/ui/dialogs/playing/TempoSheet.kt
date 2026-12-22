@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -77,8 +78,8 @@ fun TempoSheet(
     onTunerClicked: () -> Unit,
     dialog: DialogType.Tempo,
 ) {
-    val songs by libraryState.allSongs.collectAsStateWithLifecycle()
-    val song = songs.firstOrNull { it.fileName == dialog.song.fileName } ?: dialog.song
+    val songs by libraryState.songsByFileName.collectAsStateWithLifecycle()
+    val song = songs[dialog.song.fileName] ?: dialog.song
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val playingOverrides by overrides.playingOverrides.collectAsStateWithLifecycle()
     val playback = songPlaybackOf(song = song, setlistFileName = dialog.setlistFileName, overrides = playingOverrides)
@@ -100,7 +101,7 @@ fun TempoSheet(
         songTextStore = songTextStore,
         preferencesController = preferencesController,
         song = song,
-        isInLibrary = songs.any { it.fileName == song.fileName },
+        isInLibrary = song.fileName in songs && !FollowedName.isFollowed(song.fileName),
         setlistFileName = dialog.setlistFileName,
         playback = playback,
         part = SongSavePart.TEMPO,

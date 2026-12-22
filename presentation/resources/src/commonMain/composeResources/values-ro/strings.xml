@@ -465,6 +465,8 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Etichete</string>
     <string name="songs_tags_none">Fără etichete</string>
+    <string name="songs_tags_followed">Urmărit</string>
+    <string name="songs_tags_no_longer_updated">Nu se mai actualizează</string>
     <string name="songs_filters_show_all">Arată toate cele %1$d</string>
     <string name="songs_filters_show_less">Arată mai puține</string>
     <string name="songs_tags_search">Caută o etichetă</string>

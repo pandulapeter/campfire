@@ -227,8 +227,8 @@ private class BrowserHistory(
 
     private suspend fun goForward(to: Int, path: String?) {
         val entry = entries.getOrNull(to)
-        val songs = libraryState.allSongs.value
-        val setlists = libraryState.setlists.value
+        val songs = libraryState.songsByFileName.value.values.toList()
+        val setlists = libraryState.knownSetlists.value
         val isPerformanceModeEnabled = preferencesController.isPerformanceModeEnabled.value
         val features = FeatureSwitches.of(preferencesController.userPreferencesState.value.data)
         val openOnboarding = navigator.backStack.lastOrNull { it is CampfireDestination.Onboarding } as? CampfireDestination.Onboarding

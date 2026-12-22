@@ -419,6 +419,8 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Tags</string>
     <string name="songs_tags_none">Geen tags</string>
+    <string name="songs_tags_followed">Gevolgd</string>
+    <string name="songs_tags_no_longer_updated">Wordt niet meer bijgewerkt</string>
     <string name="songs_filters_show_all">Alle %1$d tonen</string>
     <string name="songs_filters_show_less">Minder tonen</string>
     <string name="songs_tags_search">Tag zoeken</string>
