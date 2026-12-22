@@ -64,6 +64,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.SelectionTags(songFileNames = listOf(song.fileName)) to emptyList(),
         DialogType.SelectionLanguages(songFileNames = listOf(song.fileName)) to emptyList(),
         DialogType.DeleteSetlist(setlist = setlist) to emptyList(),
+        DialogType.Unfollow(key = "", title = setlist.title) to emptyList(),
         DialogType.RemoveSongFromSetlist(songFileName = song.fileName, songTitle = song.title, setlistFileName = setlist.fileName) to emptyList(),
         DialogType.EditSetlist(setlist = setlist) to emptyList(),
         DialogType.SetlistDate(setlist = setlist) to emptyList(),

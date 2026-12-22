@@ -54,6 +54,7 @@ internal fun CampfireViewModel.songsHolders() = SongsHolders(
 internal fun CampfireViewModel.setlistsHolders() = SetlistsHolders(
     dialogHost = dialogHost,
     editorSession = editorSession,
+    followedLinksController = followedLinksController,
     importController = importController,
     libraryState = libraryState,
     navigator = navigator,

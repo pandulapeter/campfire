@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.setlists
 
+import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
@@ -187,6 +188,11 @@ class SetlistsController(
             )
         }
     }.flowOn(Dispatchers.Default).asState(scope, ListedSetlists.Empty)
+
+    /** The setlist the screen shows open, which is on screen while the screen is; see [ListedSetlists.openSetlistFileName]. */
+    val openSetlistFileName = combine(setlistsWithSongs, snapshotFlow { setlistExpansion to reorderingFileName }) { listed, (expansion, reordering) ->
+        listed.openSetlistFileName(expansion, reordering)
+    }.distinctUntilChanged()
 
     init {
         // A search narrowed to one setlist opens it as the one listed alone, and it is kept the open one once the search

@@ -55,6 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.isLibraryEditableOutsi
 import com.pandulapeter.campfire.presentation.localization.ApplyLanguagePreference
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.layoutDirection
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksEffects
 import com.pandulapeter.campfire.presentation.ui.theme.CampfireTheme
 import com.pandulapeter.campfire.presentation.ui.theme.ProvideInterfaceScale
 import com.pandulapeter.campfire.presentation.ui.update.AppUpdateGate
@@ -119,6 +120,7 @@ fun CampfireApp(
     ProvideCoverArtImageLoader()
     LibraryRefreshEffects(viewModel)
     SyncLifecycleEffects(viewModel.syncController)
+    FollowedLinksEffects(viewModel.followedLinksController)
     // The editor's unsaved text goes to disk whenever the app stops being the one in front, and a waiting sync run
     // starts, see AppExitController.onAppPaused. ON_PAUSE rather than ON_STOP: it always comes first, and an app swiped
     // away from iOS's app switcher may never have got any further. The run is handed to the platform right here, while

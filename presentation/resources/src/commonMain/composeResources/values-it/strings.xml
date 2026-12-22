@@ -423,6 +423,12 @@
     <string name="songs_tags_no_longer_updated">Non più aggiornato</string>
     <string name="followed_updated_on">Aggiornato il %1$s</string>
     <string name="followed_needs_newer_campfire">Aggiorna Campfire per avere l\'ultima versione</string>
+    <string name="followed_save_copy">Salva una copia</string>
+    <string name="followed_unfollow">Smetti di seguire</string>
+    <string name="followed_unfollow_confirmation">Smettere di seguire «%1$s»? Sparisce da questo dispositivo, insieme a ciò che hai impostato suonando. Puoi seguire di nuovo il link finché funziona.</string>
+    <string name="followed_follow">Segui</string>
+    <string name="followed_follow_explanation">Segui mostra le modifiche di chi condivide man mano che le fa, in sola lettura. Importa aggiunge una copia tua, che resta com\'è.</string>
+    <string name="followed_follow_failed">Impossibile seguire il link.</string>
     <string name="songs_filters_show_all">Mostra tutto (%1$d)</string>
     <string name="songs_filters_show_less">Mostra meno</string>
     <string name="songs_tags_search">Cerca un tag</string>

@@ -16,12 +16,6 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.SharingFailure
-import com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase
-import com.pandulapeter.campfire.domain.api.sharing.GetPendingShareStopsUseCase
-import com.pandulapeter.campfire.domain.api.sharing.GetSharedLinksUseCase
-import com.pandulapeter.campfire.domain.api.sharing.LoadSharedLinksUseCase
-import com.pandulapeter.campfire.domain.api.sharing.StopSharingEverythingUseCase
-import com.pandulapeter.campfire.domain.api.sharing.StopSharingUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.asState
@@ -41,16 +35,11 @@ import kotlinx.coroutines.launch
 class ShareLinkController(
     private val scope: CoroutineScope,
     private val messageSink: MessageSink,
-    getSharedLinks: GetSharedLinksUseCase,
-    getPendingShareStops: GetPendingShareStopsUseCase,
-    private val createShareLink: CreateShareLinkUseCase,
-    private val stopSharing: StopSharingUseCase,
-    private val stopSharingEverything: StopSharingEverythingUseCase,
-    private val loadSharedLinks: LoadSharedLinksUseCase,
+    private val useCases: ShareLinkUseCases,
 ) {
 
     /** Everything shared from the connected account, as this device last saw it, most recently shared first. */
-    val shares: StateFlow<List<Share>> = getSharedLinks().asState(scope, emptyList())
+    val shares: StateFlow<List<Share>> = useCases.getSharedLinks().asState(scope, emptyList())
 
     /**
      * The songs shared as links of their own, by [LibraryFiles.identityKey], for the lists that mark them: looked up per
@@ -66,8 +55,8 @@ class ShareLinkController(
         shares.filter { it.kind == kind && it.state != ShareState.COPY_MISSING }.mapTo(mutableSetOf()) { LibraryFiles.identityKey(it.fileName) }.toSet()
     }.asState(scope, emptySet())
 
-    /** Whether disconnecting now would leave a deleted item's link working, see [GetPendingShareStopsUseCase]. */
-    val hasPendingStops: StateFlow<Boolean> = getPendingShareStops().asState(scope, false)
+    /** Whether disconnecting now would leave a deleted item's link working, see [com.pandulapeter.campfire.domain.api.sharing.GetPendingShareStopsUseCase]. */
+    val hasPendingStops: StateFlow<Boolean> = useCases.getPendingShareStops().asState(scope, false)
 
     private val _creations = MutableStateFlow<Map<ShareTarget, ShareCreation>>(emptyMap())
 
@@ -94,7 +83,7 @@ class ShareLinkController(
     val stoppingShareIds = _stoppingShareIds.asStateFlow()
 
     /**
-     * Shares [target] as a link, see [CreateShareLinkUseCase]; one at a time per item, a second request for the same item
+     * Shares [target] as a link, see [com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase]; one at a time per item, a second request for the same item
      * while it runs ignored.
      */
     fun create(target: ShareTarget, title: String) {
@@ -102,7 +91,7 @@ class ShareLinkController(
         _creations.update { it + (target to ShareCreation(target = target, result = null)) }
         scope.launch {
             println("Sharing: create a ${target.kind.name.lowercase()} link")
-            val result = createShareLink(kind = target.kind, fileName = target.fileName, title = title)
+            val result = useCases.createShareLink(kind = target.kind, fileName = target.fileName, title = title)
             println(
                 "Sharing: " + when (result) {
                     is CreateShareResult.Shared -> "shared"
@@ -128,7 +117,7 @@ class ShareLinkController(
         scope.launch {
             println("Sharing: stop a link")
             try {
-                stopSharing(share.shareId)?.let { messageSink.sendMessage(Message.StopSharingFailed(it, share.link.provider)) }
+                useCases.stopSharing(share.shareId)?.let { messageSink.sendMessage(Message.StopSharingFailed(it, share.link.provider)) }
             } finally {
                 _stoppingShareIds.update { it - share.shareId }
             }
@@ -165,7 +154,7 @@ class ShareLinkController(
             println("Sharing: stop everything")
             var isSettled = false
             try {
-                val failure = stopSharingEverything()
+                val failure = useCases.stopSharingEverything()
                 // Taken in the same step as the stop ends, so that a request arriving after it starts one of its own.
                 val followers = onEverythingStopped.toList().also { onEverythingStopped.clear() }
                 _isStoppingEverything.value = false
@@ -186,8 +175,8 @@ class ShareLinkController(
         }
     }
 
-    /** Reads the account's list of shares again, see [LoadSharedLinksUseCase]. Null when it worked. */
-    suspend fun refresh(): SharingFailure? = loadSharedLinks()
+    /** Reads the account's list of shares again, see [com.pandulapeter.campfire.domain.api.sharing.LoadSharedLinksUseCase]. Null when it worked. */
+    suspend fun refresh(): SharingFailure? = useCases.loadSharedLinks()
 }
 
 /** A request to share [target], and its [result] once it is in. */

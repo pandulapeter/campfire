@@ -264,16 +264,18 @@ class ShareLinkControllerTest {
         val controller = ShareLinkController(
             scope = backgroundScope,
             messageSink = messages,
-            getSharedLinks = object : GetSharedLinksUseCase {
-                override fun invoke() = shares
-            },
-            getPendingShareStops = object : GetPendingShareStopsUseCase {
-                override fun invoke() = pendingStops
-            },
-            createShareLink = creations,
-            stopSharing = stops,
-            stopSharingEverything = stops,
-            loadSharedLinks = Unused,
+            useCases = ShareLinkUseCases(
+                getSharedLinks = object : GetSharedLinksUseCase {
+                    override fun invoke() = shares
+                },
+                getPendingShareStops = object : GetPendingShareStopsUseCase {
+                    override fun invoke() = pendingStops
+                },
+                createShareLink = creations,
+                stopSharing = stops,
+                stopSharingEverything = stops,
+                loadSharedLinks = Unused,
+            ),
         )
         return controller to messages
     }

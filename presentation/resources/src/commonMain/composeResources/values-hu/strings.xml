@@ -423,6 +423,12 @@
     <string name="songs_tags_no_longer_updated">Már nem frissül</string>
     <string name="followed_updated_on">Frissítve: %1$s</string>
     <string name="followed_needs_newer_campfire">Frissítsd a Campfire-t a legújabb változathoz</string>
+    <string name="followed_save_copy">Másolat mentése</string>
+    <string name="followed_unfollow">Követés leállítása</string>
+    <string name="followed_unfollow_confirmation">Leállítod a(z) „%1$s” követését? Lekerül erről az eszközről, a játék közben beállított értékeiddel együtt. Amíg a link működik, újra követheted.</string>
+    <string name="followed_follow">Követés</string>
+    <string name="followed_follow_explanation">A követés mindig a küldő legfrissebb változatát mutatja, csak olvasásra. Az importálás saját másolatot ad hozzá, amely nem változik.</string>
+    <string name="followed_follow_failed">Nem sikerült követni a linket.</string>
     <string name="songs_filters_show_all">Mind a(z) %1$d megjelenítése</string>
     <string name="songs_filters_show_less">Kevesebb</string>
     <string name="songs_tags_search">Címke keresése</string>

@@ -423,6 +423,12 @@
     <string name="songs_tags_no_longer_updated">Δεν ενημερώνεται πλέον</string>
     <string name="followed_updated_on">Ενημερώθηκε στις %1$s</string>
     <string name="followed_needs_newer_campfire">Ενημέρωσε το Campfire για την πιο πρόσφατη έκδοση</string>
+    <string name="followed_save_copy">Αποθήκευση αντιγράφου</string>
+    <string name="followed_unfollow">Διακοπή παρακολούθησης</string>
+    <string name="followed_unfollow_confirmation">Διακοπή παρακολούθησης για «%1$s»; Φεύγει από αυτή τη συσκευή, μαζί με ό,τι ρύθμισες παίζοντας. Μπορείς να ακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
+    <string name="followed_follow">Παρακολούθηση</string>
+    <string name="followed_follow_explanation">Η παρακολούθηση δείχνει τις αλλαγές του αποστολέα καθώς γίνονται, μόνο για ανάγνωση. Η εισαγωγή προσθέτει ένα δικό σου αντίγραφο, που μένει όπως είναι.</string>
+    <string name="followed_follow_failed">Δεν ήταν δυνατή η παρακολούθηση του συνδέσμου.</string>
     <string name="songs_filters_show_all">Εμφάνιση όλων (%1$d)</string>
     <string name="songs_filters_show_less">Εμφάνιση λιγότερων</string>
     <string name="songs_tags_search">Αναζήτηση ετικέτας</string>

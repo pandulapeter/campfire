@@ -423,6 +423,12 @@
     <string name="songs_tags_no_longer_updated">Wordt niet meer bijgewerkt</string>
     <string name="followed_updated_on">Bijgewerkt op %1$s</string>
     <string name="followed_needs_newer_campfire">Update Campfire voor de nieuwste versie</string>
+    <string name="followed_save_copy">Een kopie opslaan</string>
+    <string name="followed_unfollow">Niet meer volgen</string>
+    <string name="followed_unfollow_confirmation">‘%1$s’ niet meer volgen? Het verdwijnt van dit apparaat, samen met wat je tijdens het spelen hebt ingesteld. Zolang de link werkt, kun je hem opnieuw volgen.</string>
+    <string name="followed_follow">Volgen</string>
+    <string name="followed_follow_explanation">Volgen toont de wijzigingen van de afzender zodra die er zijn, alleen-lezen. Importeren voegt een eigen kopie toe, die blijft zoals ze is.</string>
+    <string name="followed_follow_failed">Kon de link niet volgen.</string>
     <string name="songs_filters_show_all">Alle %1$d tonen</string>
     <string name="songs_filters_show_less">Minder tonen</string>
     <string name="songs_tags_search">Tag zoeken</string>

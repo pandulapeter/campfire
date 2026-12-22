@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
 import com.pandulapeter.campfire.presentation.ui.firstRun.isFirstLaunchAsync
+import com.pandulapeter.campfire.presentation.ui.share.ShareLinkUseCases
 import com.pandulapeter.campfire.presentation.ui.spreadTheWord.SpreadTheWordController
 import com.pandulapeter.campfire.presentation.ui.launch.LaunchState
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
@@ -34,12 +35,6 @@ import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
 import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
-import com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase
-import com.pandulapeter.campfire.domain.api.sharing.GetPendingShareStopsUseCase
-import com.pandulapeter.campfire.domain.api.sharing.GetSharedLinksUseCase
-import com.pandulapeter.campfire.domain.api.sharing.LoadSharedLinksUseCase
-import com.pandulapeter.campfire.domain.api.sharing.StopSharingEverythingUseCase
-import com.pandulapeter.campfire.domain.api.sharing.StopSharingUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.EditSongsUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.GetCoverArtCacheSizeUseCase
@@ -63,6 +58,8 @@ import com.pandulapeter.campfire.domain.api.sync.WatchRemoteChangesUseCase
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksUseCases
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
@@ -167,12 +164,8 @@ class CampfireViewModel(
     clearCoverArtCache: ClearCoverArtCacheUseCase,
     searchSongDetails: SearchSongDetailsUseCase,
     loadSongCredits: LoadSongCreditsUseCase,
-    getSharedLinks: GetSharedLinksUseCase,
-    getPendingShareStops: GetPendingShareStopsUseCase,
-    createShareLink: CreateShareLinkUseCase,
-    stopSharing: StopSharingUseCase,
-    stopSharingEverything: StopSharingEverythingUseCase,
-    loadSharedLinks: LoadSharedLinksUseCase,
+    shareLinkUseCases: ShareLinkUseCases,
+    followedLinksUseCases: FollowedLinksUseCases,
     /** What the screens draw a song, a key and a search with, see [SongRenderer]. */
     internal val songRenderer: SongRenderer,
     private val metronome: Metronome,
@@ -255,6 +248,7 @@ class CampfireViewModel(
         endSongSelection = { songSelection.end() },
         onTransitionEnded = {
             songTextStore.pruneSongTexts()
+            followedLinksController.onTransitionEnded()
             spreadTheWordController.onTransitionEnded()
         },
     ).apply {
@@ -269,6 +263,7 @@ class CampfireViewModel(
         addOnBackStackChanged { previousTop, _ -> editorSession.onBackStackChanged(previousTop) }
         addOnBackStackChanged { _, stack -> metronomeController.onBackStackChanged(stack) }
         addOnBackStackChanged { _, _ -> importController.onBackStackChanged() }
+        addOnBackStackChanged { _, _ -> followedLinksController.onBackStackChanged() }
     }
 
     internal val chordTools = ChordToolStates()
@@ -296,12 +291,7 @@ class CampfireViewModel(
     internal val shareLinkController: ShareLinkController = ShareLinkController(
         scope = viewModelScope,
         messageSink = messageSink,
-        getSharedLinks = getSharedLinks,
-        getPendingShareStops = getPendingShareStops,
-        createShareLink = createShareLink,
-        stopSharing = stopSharing,
-        stopSharingEverything = stopSharingEverything,
-        loadSharedLinks = loadSharedLinks,
+        useCases = shareLinkUseCases,
     )
 
     private val syncConsentOrigins: SyncConsentOrigins = SyncConsentOrigins(savedStateStore)
@@ -465,6 +455,16 @@ class CampfireViewModel(
         isLeaving = { isLeaving },
         work = importWork,
         deleteLibrary = deleteLibrary,
+    )
+
+    internal val followedLinksController: FollowedLinksController = FollowedLinksController(
+        scope = viewModelScope,
+        useCases = followedLinksUseCases,
+        links = libraryState.followedLinks,
+        backStack = navigator.backStack,
+        openSetlistFileName = { setlistsController.openSetlistFileName },
+        messageSink = messageSink,
+        enqueueImport = { importController.enqueueImport(it) },
     )
 
     internal val pastedSongController: PastedSongController = PastedSongController(

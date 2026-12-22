@@ -88,7 +88,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.rememberHasLoad
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.ui.screens.rememberSetlistActionHandler
+import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActionHandler
 import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -109,6 +109,7 @@ internal fun SetlistList(
     preferencesController: PreferencesController,
     playingOverridesFlow: StateFlow<PlayingOverridesSnapshot>,
     dialogHost: DialogHost,
+    setlistActions: SetlistActionHandler,
     editorSession: EditorSession,
     songFilesController: SongFilesController,
     importController: ImportController,
@@ -124,7 +125,6 @@ internal fun SetlistList(
     onReorderingSetlistChanged: (String?) -> Unit,
 ) {
     val songActions = rememberSongActionHandler(editorSession, songFilesController, dialogHost)
-    val setlistActions = rememberSetlistActionHandler(dialogHost, setlistsController)
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     val removal = remember { StagedRemoval() }
     val listedSetlists = removal.shownSetlists(setlistsController, listState, isPerformanceModeEnabled, reorderingSetlistFileName.takeIf { isReordering })

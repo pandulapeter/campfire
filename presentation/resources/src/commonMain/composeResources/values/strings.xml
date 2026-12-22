@@ -423,6 +423,12 @@
     <string name="songs_tags_no_longer_updated">No longer updated</string>
     <string name="followed_updated_on">Updated on %1$s</string>
     <string name="followed_needs_newer_campfire">Update Campfire to get the latest version</string>
+    <string name="followed_save_copy">Save a copy</string>
+    <string name="followed_unfollow">Unfollow</string>
+    <string name="followed_unfollow_confirmation">Unfollow "%1$s"? It leaves this device, along with what you set while playing it. You can follow the link again as long as it works.</string>
+    <string name="followed_follow">Follow</string>
+    <string name="followed_follow_explanation">Follow shows the sender\'s changes as they make them, read only. Import adds a copy of your own, which stays as it is.</string>
+    <string name="followed_follow_failed">Couldn\'t follow the link.</string>
     <string name="songs_filters_show_all">Show all %1$d</string>
     <string name="songs_filters_show_less">Show fewer</string>
     <string name="songs_tags_search">Find a tag</string>

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteLibraryDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSetlistConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSongConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DisconnectSyncConfirmation
+import com.pandulapeter.campfire.presentation.ui.dialogs.UnfollowConfirmation
 import com.pandulapeter.campfire.presentation.ui.sync.PreferenceSyncSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
@@ -271,20 +272,17 @@ private fun CampfireDialog(
 
         is DialogType.SongEdit -> SongEditDialog(viewModel = viewModel, dialog = dialog)
 
-        is DialogType.RemoveSongFromSetlist -> ConfirmationDialog(
-            title = stringResource(Res.string.setlists_remove_song),
-            text = textResource(Res.string.setlists_remove_song_confirmation, dialog.songTitle),
-            confirmLabel = stringResource(Res.string.setlists_remove_song),
-            onDismiss = viewModel.dialogHost::dismissDialog,
-            onConfirm = {
-                viewModel.setlistsController.removeSongFromSetlist(songFileName = dialog.songFileName, setlistFileName = dialog.setlistFileName)
-                viewModel.dialogHost.dismissDialog()
-            },
-        )
+        is DialogType.RemoveSongFromSetlist -> RemoveSongFromSetlistConfirmation(viewModel = viewModel, dialog = dialog)
 
         is DialogType.DeleteSetlist -> DeleteSetlistConfirmation(
             sharesFlow = viewModel.shareLinkController.shares,
             deleteSetlist = viewModel.setlistsController::deleteSetlist,
+            onDismiss = dialogHost::dismissDialog,
+            dialog = dialog,
+        )
+
+        is DialogType.Unfollow -> UnfollowConfirmation(
+            unfollow = { viewModel.followedLinksController.unfollow(it) },
             onDismiss = dialogHost::dismissDialog,
             dialog = dialog,
         )
@@ -480,3 +478,18 @@ private fun PreferenceDialog(
         else -> Unit
     }
 }
+
+@Composable
+private fun RemoveSongFromSetlistConfirmation(
+    viewModel: CampfireViewModel,
+    dialog: DialogType.RemoveSongFromSetlist,
+) = ConfirmationDialog(
+    title = stringResource(Res.string.setlists_remove_song),
+    text = textResource(Res.string.setlists_remove_song_confirmation, dialog.songTitle),
+    confirmLabel = stringResource(Res.string.setlists_remove_song),
+    onDismiss = viewModel.dialogHost::dismissDialog,
+    onConfirm = {
+        viewModel.setlistsController.removeSongFromSetlist(songFileName = dialog.songFileName, setlistFileName = dialog.setlistFileName)
+        viewModel.dialogHost.dismissDialog()
+    },
+)

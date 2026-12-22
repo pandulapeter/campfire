@@ -27,6 +27,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.presentation.ui.screens.belowTopInset
+import com.pandulapeter.campfire.presentation.ui.screens.rememberSetlistActionHandler
 import com.pandulapeter.campfire.presentation.ui.screens.withoutTopInset
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -110,6 +111,7 @@ fun SetlistsScreen(
                 preferencesController = holders.preferencesController,
                 playingOverridesFlow = holders.overrides.playingOverrides,
                 dialogHost = holders.dialogHost,
+                setlistActions = rememberSetlistActionHandler(holders.dialogHost, holders.setlistsController, holders.followedLinksController),
                 editorSession = holders.editorSession,
                 songFilesController = holders.songFilesController,
                 importController = holders.importController,

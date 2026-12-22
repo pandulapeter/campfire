@@ -71,6 +71,9 @@ sealed interface DialogType {
     /** The languages of the songs ticked in the selection mode, the way [SelectionTags] asks about their tags. */
     data class SelectionLanguages(val songFileNames: List<String>) : DialogType
     data class DeleteSetlist(val setlist: Setlist) : DialogType
+
+    /** Whether to stop following the link [key], whose song or setlist is called [title]. */
+    data class Unfollow(val key: String, val title: String) : DialogType
     data class RemoveSongFromSetlist(val songFileName: String, val songTitle: String, val setlistFileName: String) : DialogType
     data class EditSetlist(val setlist: Setlist) : DialogType
 

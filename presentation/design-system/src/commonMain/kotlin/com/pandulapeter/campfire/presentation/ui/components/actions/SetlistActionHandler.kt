@@ -27,4 +27,10 @@ interface SetlistActionHandler {
     fun export(setlist: Setlist)
 
     fun delete(setlist: Setlist)
+
+    /** Imports a followed [setlist] as the library's own. */
+    fun saveCopy(setlist: Setlist)
+
+    /** Asks whether to stop following the link of a followed [setlist]. */
+    fun unfollow(setlist: Setlist)
 }
