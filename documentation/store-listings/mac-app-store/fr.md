@@ -26,7 +26,7 @@ Nouveau en 6.2 : recherche dans les paroles, accompagnement mis en pause et repr
 ## Description (4,000 characters max)
 
 ```
-Campfire est le chansonnier des morceaux que tu joues : paroles et accords à lire les mains sur l'instrument, un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
+Campfire est le recueil des chansons que tu joues : paroles et accords à lire les mains sur l'instrument, un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
 
 Les accords se posent sur leurs syllabes, et une chanson remplit autant de colonnes que l'écran le permet : moins de pages à tourner.
 
@@ -39,25 +39,25 @@ Lecture
 • Images sur les pages d'une chanson, comme une photo de la partition
 • Taille du texte réglable, sections repliables, pochettes et liens d'écoute
 • Affichage Paroles seules pour les chanteurs
-• Lecture seule protège d'un clic égaré en plein concert
+• Lecture seule protège d'un clic accidentel en plein concert
 
 Accords et gammes
 • Diagrammes d'accords pour guitare, ukulélé, mandoline, banjo ou clavier, même en accordage alternatif, aux doigtés que tu joues
 • Onglet Accords : les accords courants de chaque tonalité. Onglet Gammes : chaque gamme dessinée et jouée sur ton instrument
 • Chaque chanson suggère ses gammes, et ses tablatures s'adaptent à ton instrument
-• Transpose et place le capo : Campfire nomme la tonalité qu'entend le groupe
+• Transpose et place le capo : Campfire nomme la tonalité réelle
 • Notation standard, allemande (H), latine (Do Ré Mi), Nashville, romaine ou Sargam
 
 Accordeur
 • Guitare, basse, ukulélé, violon, mandoline ou banjo corde par corde, en de nombreux accordages, ou tout instrument en chromatique
 • Sons de référence pour accorder à l'oreille
-• Il n'écoute qu'à l'écran, et ne garde rien
+• Il n'écoute que s'il est affiché, et ne garde rien
 
 Métronome et pistes d'accompagnement
 • Chaque chanson a son tempo, sa mesure et ses accents, changements de tempo compris
 • Tap tempo, subdivisions et cinq sons
 • Un flash à chaque temps, et il tourne même derrière d'autres apps
-• Un groupe joue les accords et tablatures d'une chanson ou une progression, en styles modifiables
+• Un groupe synthétisé joue accords et tablatures, ou une progression, dans des styles modifiables
 
 Setlists
 • Enchaîne toute la setlist, le tempo changeant à la mesure ou au temps suivant
@@ -75,8 +75,8 @@ Organisation et édition
 • Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le de là
 
 Import, export, partage et synchro
-• Colle une grille d'accords, une page web ou juste son lien, ou glisse-la sur la fenêtre : sans le superflu de la page, avec des accords transposables
-• Importe ChordPro, texte, PDF, Word, ABC, archives zip et sauvegardes d'autres apps de chansonnier
+• Colle des paroles avec accords, une page web ou juste son lien, ou glisse-les sur la fenêtre : sans le superflu de la page, avec des accords transposables
+• Importe ChordPro, texte, PDF, Word, ABC, archives zip et sauvegardes d'autres apps de recueil
 • Export PDF prêt à imprimer, à ton format de papier et tes colonnes
 • Partage une chanson ou une setlist par lien ou code QR, ouvert par tous dans Campfire et tenu à jour
 • Synchro automatique facultative via ton Dropbox ou Google Drive

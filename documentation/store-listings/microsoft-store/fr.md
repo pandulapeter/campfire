@@ -26,17 +26,17 @@ Campfire : Paroles et accords
 ## Short description (1,000 characters max)
 
 ```
-Un chansonnier pour les morceaux que tu joues : paroles et accords mis en page pour être lus en jouant, diagrammes d'accords, gammes, setlists, un métronome qui connaît le tempo de chaque chanson et un accordeur. Hors ligne, sans compte et sans publicité.
+Le recueil des chansons que tu joues : paroles et accords mis en page pour être lus en jouant, diagrammes d'accords, gammes, setlists, un métronome qui connaît le tempo de chaque chanson et un accordeur. Hors ligne, sans compte et sans publicité.
 ```
 
 ## Description (10,000 characters max)
 
 ```
-Campfire est un chansonnier pour les morceaux que tu joues : tes paroles et tes accords, mis en page pour être lus pendant que tes mains sont occupées par ton instrument, avec un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
+Campfire est le recueil des chansons que tu joues : tes paroles et tes accords, mis en page pour être lus pendant que tes mains sont occupées par ton instrument, avec un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
 
 Les accords sont placés juste au-dessus des syllabes auxquelles ils appartiennent, et une chanson se répartit sur autant de colonnes que l'écran peut en contenir, pour tourner le moins de pages possible.
 
-Campfire n'est pas livré avec ses propres chansons. C'est une maison pour les tiennes. Écris-les dans l'éditeur intégré, colle une chanson d'une page web, ou juste le lien de la page, ou apporte celles que tu as déjà, même la sauvegarde d'une autre application de chansonnier.
+Campfire n'est pas livré avec ses propres chansons. Il est là pour les tiennes. Écris-les dans l'éditeur intégré, colle une chanson d'une page web, ou juste le lien de la page, ou apporte celles que tu as déjà, même la sauvegarde d'une autre app de recueil de chansons.
 
 Lecture
 • Tourne une page ou une colonne d'un clic, avec les flèches du clavier ou avec une pédale tourne-page Bluetooth, et atteins chaque ligne rien qu'avec Haut et Bas
@@ -52,7 +52,7 @@ Accords et gammes
 • Un onglet Accords avec les accords courants de chaque tonalité, et n'importe quel accord trouvé par son nom. Le doigté que tu choisis sert partout
 • Un onglet Gammes qui dessine et joue chaque gamme et chaque mode sur ton instrument et ton accordage
 • Chaque chanson suggère les gammes qui lui vont, et ses tablatures sont adaptées à ton instrument
-• Transpose et place le capo, et Campfire nomme la tonalité qu'entend le groupe
+• Transpose et place le capo, et Campfire nomme la tonalité réelle
 • Lis les accords en notation standard, allemande (H) ou latine (Do Ré Mi), en chiffres de Nashville, en chiffres romains ou en Sargam
 
 Accordeur
@@ -87,9 +87,9 @@ Organisation
 • Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le depuis la chanson
 
 Import, export, partage et synchronisation
-• Colle une grille d'accords ou fais-la glisser sur la fenêtre, et elle s'ouvre dans l'éditeur. Les accords écrits au-dessus des paroles deviennent de vrais accords transposables
+• Colle des paroles avec accords ou fais-les glisser sur la fenêtre, et elles s'ouvrent dans l'éditeur. Les accords écrits au-dessus des paroles deviennent de vrais accords transposables
 • Colle une page web entière, ou juste son lien : Campfire n'en garde que la chanson, sans le superflu de la page, comme pour les PDF et les documents Word
-• Importe des fichiers ChordPro, texte brut, PDF, Word et ABC, des archives zip entières et les sauvegardes d'autres applications de chansonnier, vérifiés avant que rien ne soit enregistré
+• Importe des fichiers ChordPro, texte brut, PDF, Word et ABC, des archives zip entières et les sauvegardes d'autres apps de recueil, à vérifier avant que rien ne soit enregistré
 • Exporte des chansons ou une setlist en PDF prêt à imprimer, avec ton format de papier, tes colonnes et tes options
 • Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, tenu à jour avec tes modifications
 • Sauvegarde toute la bibliothèque dans un zip
@@ -99,7 +99,7 @@ Import, export, partage et synchronisation
 • Thèmes clair et sombre, un curseur sépia qui réchauffe le fond, et dix palettes de couleurs
 • L'icône de la barre des tâches suit la couleur que tu choisis
 • Désactive le métronome, l'accordeur, les pistes d'accompagnement, les gammes, les setlists, les accords ou les pochettes si tu ne t'en sers jamais
-• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais, grec et persan, au choix dans l'application
+• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais, grec et persan, au choix dans l'app
 
 Tes chansons t'appartiennent
 Ta bibliothèque est un dossier de simples fichiers texte ChordPro sur ton appareil. Campfire fonctionne hors ligne, ne demande aucun compte et ne collecte rien de personnel : ni publicité, ni pistage. Il ne se connecte que pour une vérification anonyme quotidienne des mises à jour et pour ce que tu lui demandes : synchroniser et partager via ton propre Dropbox ou Google Drive, sans serveur intermédiaire, ouvrir un lien partagé, récupérer des pochettes, des infos sur les chansons et les images vers lesquelles elles renvoient, et lire sur ton appareil la page web dont tu colles le lien. Tu peux tout exporter à tout moment.
@@ -140,7 +140,7 @@ Des setlists avec leur propre tonalité, capo et tempo pour chaque chanson, une 
 Sélectionne plusieurs chansons à la fois pour les ajouter à des setlists, les étiqueter, définir leurs langues ou les exporter
 ```
 ```
-Pistes d'accompagnement : un groupe synthétisé joue les accords, les tablatures et les mélodies ABC d'une chanson, et un écran Accompagnement fait jouer des progressions comme le blues en 12 mesures
+Pistes d'accompagnement : un groupe synthétisé joue les accords, les tablatures et les mélodies ABC d'une chanson, et un écran Accompagnement pour jouer sur des grilles comme le blues en 12 mesures
 ```
 ```
 Des images sur les pages d'une chanson, comme une photo de la partition, et des PDF, enregistrements ou vidéos qui lui sont joints
@@ -149,10 +149,10 @@ Des images sur les pages d'une chanson, comme une photo de la partition, et des 
 Modifie une chanson telle qu'elle s'affiche, en faisant glisser les accords sur leurs syllabes, ou en texte ChordPro avec coloration syntaxique et erreurs signalées
 ```
 ```
-Colle ou dépose une grille d'accords ou une page web entière, ou colle juste son lien : la chanson s'ouvre dans l'éditeur sans le superflu de la page, avec de vrais accords transposables
+Colle ou dépose des paroles avec accords ou une page web entière, ou colle juste son lien : la chanson s'ouvre dans l'éditeur sans le superflu de la page, avec de vrais accords transposables
 ```
 ```
-Importe des fichiers ChordPro, texte brut, PDF, Word et ABC (dessinés en partition), des archives zip et les sauvegardes d'autres applications de chansonnier
+Importe des fichiers ChordPro, texte brut, PDF, Word et ABC (dessinés en partition), des archives zip et les sauvegardes d'autres apps de recueil
 ```
 ```
 Exporte chansons et setlists en PDF prêts à imprimer, avec ton format de papier, tes colonnes et tes options
@@ -167,17 +167,17 @@ Synchronisation facultative via ton propre Dropbox ou Google Drive, sans aucun a
 Thèmes clair et sombre, un fond sépia et dix palettes de couleurs que suit l'icône de la barre des tâches
 ```
 ```
-Fonctionne hors ligne, sans compte, sans publicité et sans pistage, et reste open source, sous licence Mozilla Public License 2.0
+Fonctionne hors ligne, sans compte, sans publicité et sans pistage, et est open source, sous licence Mozilla Public License 2.0
 ```
 
 ## Search terms (7 max, 30 characters each, 21 words in all)
 
 ```
-chordpro, accords, paroles, setlist, accordeur guitare, métronome, chansonnier
+chordpro, accords, paroles, setlist, accordeur guitare, métronome, recueil de chansons
 ```
 
 ## Copyright and trademark info (200 characters max)
 
 ```
-© 2026 Péter Pandula. Libre et open source, sous licence Mozilla Public License 2.0.
+© 2026 Péter Pandula. Gratuit et open source, sous licence Mozilla Public License 2.0.
 ```

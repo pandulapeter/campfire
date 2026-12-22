@@ -126,5 +126,5 @@ Synchro via Dropbox ou Google Drive
 ## search-results headline (60 characters max)
 
 ```
-Paroles, accords et le clic, où que tu joues
+Paroles, accords et métronome, où que tu joues
 ```
