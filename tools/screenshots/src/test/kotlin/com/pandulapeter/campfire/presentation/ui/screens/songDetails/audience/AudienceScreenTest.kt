@@ -19,6 +19,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
 import com.pandulapeter.campfire.presentation.resources.audience_lyrics
@@ -164,6 +165,31 @@ internal class AudienceScreenTest {
         onNode(hasText(string(Res.string.audience_screen))).assertExists()
     }
 
+    @Test
+    fun `a window resized turns the audience's page once at the most and never through the places in between`() =
+        runAppTest(window = TestWindow.DESKTOP, songs = listOf("campfire_tests-the_long_road_north.cho")) {
+            tap(hasText("The Long Road North") and hasClickAction())
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            waitUntil { audienceController.frame.value != null }
+            repeat(3) {
+                onRoot().performKeyInput { pressKey(Key.PageDown) }
+                waitForIdle()
+            }
+            mainClock.autoAdvance = false
+            listOf(500.dp to 600.dp, 1200.dp to 700.dp, 700.dp to 400.dp).forEach { (width, height) ->
+                val shown = mutableListOf(audienceController.frame.value)
+                resizeWindow(width, height)
+                repeat(FRAMES_TO_SETTLE) {
+                    mainClock.advanceTimeByFrame()
+                    // The page is made on another thread, on the time of the real clock.
+                    Thread.sleep(2)
+                    audienceController.frame.value.let { if (it != shown.last()) shown += it }
+                }
+                assertTrue(shown.size <= 2, "The audience saw ${shown.size - 1} pages: $shown")
+            }
+        }
+
     private val AppTestScope.audienceController get() = viewModel.audienceController
 
     private fun AppTestScope.offerScreens(vararg screens: AudienceTarget.Screen) {
@@ -197,5 +223,6 @@ internal class AudienceScreenTest {
 
         /** More than the song has in a window of the test's size. */
         const val MOST_PAGES = 12
+        const val FRAMES_TO_SETTLE = 200
     }
 }

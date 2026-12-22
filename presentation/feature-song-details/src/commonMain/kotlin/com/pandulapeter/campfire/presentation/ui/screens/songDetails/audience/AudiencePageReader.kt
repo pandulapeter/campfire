@@ -30,7 +30,8 @@ internal class AudiencePageReader(
     /**
      * The page to show, or null while there is nothing to say yet and the one before stays: a finger is still moving the
      * song or turning to another, which may yet be let go of, or a song is still being read or laid out. A step is
-     * followed as it starts, since it says at once where it ends.
+     * followed as it starts, since it says at once where it ends. A song laid out anew, its window or its text of another
+     * size, is not where its scroll says until it has been brought back to the place it was read at.
      */
     fun read(dock: SongDockState, steps: SongDetailsSteps, songs: List<Song>): AudienceSource? {
         if (pagerState.isScrollInProgress && !steps.pageStepper.isStepping) return null
@@ -38,6 +39,7 @@ internal class AudiencePageReader(
         val song = songs.getOrNull(page) ?: return null
         val content = dock.contents[page] ?: return null
         val stepper = dock.steppers[page] ?: return null
+        if (stepper.flingBehavior.isFollowingLayout) return null
         val rows = stepper.flingBehavior.rows
         val shown = when {
             content.model.song.blocks.isEmpty() -> emptyList()
