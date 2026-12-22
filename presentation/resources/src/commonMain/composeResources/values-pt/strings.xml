@@ -669,8 +669,8 @@
     <string name="settings_accidentals">Acidentes</string>
     <string name="settings_accidentals_description">Os acordes nas teclas pretas são escritos com bemol (%1$s) ou com sustenido (%2$s). Com “Original”, o Campfire escolhe o que combina com o tom da música.</string>
     <string name="settings_accidentals_original">Original</string>
-    <string name="settings_accidentals_flats">Bemóis (♭)</string>
-    <string name="settings_accidentals_sharps">Sustenidos (♯)</string>
+    <string name="settings_accidentals_flats">Bemóis</string>
+    <string name="settings_accidentals_sharps">Sustenidos</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Escolher instrumento</string>
     <string name="instrument_tuning_standard">Padrão</string>
