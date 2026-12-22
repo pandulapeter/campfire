@@ -1605,8 +1605,8 @@
     <string name="tab_notice_hidden_instrument">Κρυμμένη ταμπλατούρα (%1$s)</string>
     <string name="song_details_dock_playing">Παίξιμο</string>
     <string name="song_details_dock_tempo">Τέμπο</string>
-    <string name="song_details_backing_offer">Αυτό το τραγούδι δεν έχει ακόμη συνοδεία (μια μπάντα που παίζει μαζί). Ο επεξεργαστής μπορεί να φτιάξει μία από τις συγχορδίες του.</string>
-    <string name="song_details_backing_offer_partial">Ορισμένες ενότητες του τραγουδιού δεν έχουν ακόμη συνοδεία (μια μπάντα που παίζει μαζί). Ο επεξεργαστής μπορεί να την προσθέσει από τις συγχορδίες τους.</string>
+    <string name="song_details_backing_offer">Το Campfire μπορεί να παίξει συνοδεία για αυτό το τραγούδι: συνθετικά όργανα που ακολουθούν τις συγχορδίες του. Η προσθήκη γίνεται στον επεξεργαστή.</string>
+    <string name="song_details_backing_offer_partial">Το Campfire μπορεί να παίξει συνοδεία και για το υπόλοιπο τραγούδι: συνθετικά όργανα που ακολουθούν τις συγχορδίες του. Η προσθήκη γίνεται στον επεξεργαστή.</string>
     <string name="song_details_backing_offer_dismiss">Κατάλαβα</string>
     <string name="song_details_overrides_move">Μεταφορά στο αρχείο του τραγουδιού</string>
     <string name="song_details_moved_to_file">Μεταφέρθηκε στο αρχείο του τραγουδιού</string>

@@ -1665,8 +1665,8 @@
     <string name="tab_notice_hidden_instrument">Tabulatură pentru %1$s ascunsă</string>
     <string name="song_details_dock_playing">Interpretare</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Cântecul nu are încă acompaniament (o trupă cu care se poate cânta). Editorul poate face unul din acordurile lui.</string>
-    <string name="song_details_backing_offer_partial">Unele secțiuni ale cântecului nu au încă acompaniament (o trupă cu care se poate cânta). Editorul îl poate adăuga din acordurile lor.</string>
+    <string name="song_details_backing_offer">Campfire poate cânta un acompaniament pentru acest cântec: instrumente sintetizate care îi urmează acordurile. Îl poți adăuga în editor.</string>
+    <string name="song_details_backing_offer_partial">Campfire poate cânta un acompaniament și pentru restul acestui cântec: instrumente sintetizate care îi urmează acordurile. Îl poți adăuga în editor.</string>
     <string name="song_details_backing_offer_dismiss">Am înțeles</string>
     <string name="song_details_overrides_move">Mută în fișierul cântecului</string>
     <string name="song_details_moved_to_file">Mutat în fișierul cântecului</string>

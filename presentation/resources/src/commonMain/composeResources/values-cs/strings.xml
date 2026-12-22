@@ -1661,8 +1661,8 @@
     <string name="tab_notice_hidden_instrument">Tabulatura (%1$s) skrytá</string>
     <string name="song_details_dock_playing">Hraní</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Tato píseň ještě nemá doprovod (kapelu, se kterou se dá hrát). Editor ho umí vytvořit z jejích akordů.</string>
-    <string name="song_details_backing_offer_partial">Některé části písně ještě nemají doprovod (kapelu, se kterou se dá hrát). Editor ho umí přidat z jejich akordů.</string>
+    <string name="song_details_backing_offer">Campfire umí k této písni hrát doprovod: syntetické nástroje, které sledují její akordy. Přidej ho v editoru.</string>
+    <string name="song_details_backing_offer_partial">Campfire umí hrát doprovod i ke zbytku této písně: syntetické nástroje, které sledují její akordy. Přidej ho v editoru.</string>
     <string name="song_details_backing_offer_dismiss">Rozumím</string>
     <string name="song_details_overrides_move">Přesunout do souboru písně</string>
     <string name="song_details_moved_to_file">Přesunuto do souboru písně</string>

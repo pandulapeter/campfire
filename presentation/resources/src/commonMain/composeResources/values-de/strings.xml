@@ -1605,8 +1605,8 @@
     <string name="tab_notice_hidden_instrument">Tab für %1$s ausgeblendet</string>
     <string name="song_details_dock_playing">Spielweise</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Dieses Lied hat noch keine Begleitung (eine Band zum Mitspielen). Der Editor kann eine aus seinen Akkorden erstellen.</string>
-    <string name="song_details_backing_offer_partial">Einige Abschnitte des Lieds haben noch keine Begleitung (eine Band zum Mitspielen). Der Editor kann sie aus ihren Akkorden ergänzen.</string>
+    <string name="song_details_backing_offer">Campfire kann dieses Lied begleiten: mit synthetischen Instrumenten, die seinen Akkorden folgen. Die Begleitung lässt sich im Editor hinzufügen.</string>
+    <string name="song_details_backing_offer_partial">Campfire kann auch den Rest dieses Lieds begleiten: mit synthetischen Instrumenten, die seinen Akkorden folgen. Die Begleitung lässt sich im Editor hinzufügen.</string>
     <string name="song_details_backing_offer_dismiss">Verstanden</string>
     <string name="song_details_overrides_move">In Song-Datei verschieben</string>
     <string name="song_details_moved_to_file">In die Song-Datei verschoben</string>
