@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -76,7 +77,7 @@ internal val promoShots: List<PromoShot> by lazy {
         clip(
             name = "import",
             files = mapOf("library/songs/$DECK_THE_HALLS" to null),
-            preferences = mapOf("sortingMode" to JsonPrimitive(UserPreferences.SortingMode.BY_TITLE.id)),
+            preferences = mapOf("sortingMode" to JsonPrimitive(SortingMode.BY_TITLE.id)),
             prepare = {
                 val unfiltered = awaitSongGroups { it.groups.isNotEmpty() }.filterKey
                 viewModel.songListState.toggleTagFilter(CHRISTMAS_TAG)

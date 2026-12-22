@@ -376,11 +376,6 @@ data class UserPreferences(
         const val MAX_BACKGROUND_WARMTH = 4
     }
 
-    enum class SortingMode(val id: String) {
-        BY_TITLE("by_title"),
-        BY_ARTIST("by_artist"),
-    }
-
     enum class UiMode(val id: String) {
         LIGHT("light"),
         DARK("dark"),

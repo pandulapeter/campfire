@@ -14,6 +14,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -183,7 +184,7 @@ internal val shots = listOf(
     Shot(
         id = "songs",
         uiMode = UserPreferences.UiMode.LIGHT,
-        preferences = { mapOf("sortingMode" to JsonPrimitive(UserPreferences.SortingMode.BY_ARTIST.id)) },
+        preferences = { mapOf("sortingMode" to JsonPrimitive(SortingMode.BY_ARTIST.id)) },
         prepare = {
             val unfiltered = awaitSongGroups { it.groups.isNotEmpty() }.filterKey
             viewModel.songListState.toggleLanguageFilter("en")

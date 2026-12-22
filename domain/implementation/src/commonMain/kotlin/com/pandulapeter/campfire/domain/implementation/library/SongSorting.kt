@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.library
 
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 
@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.domain.api.text.NaturalOrder
  * The whole library in the order [sortingMode] asks for. The keys are computed once per song, since the selector of a
  * comparator runs on every comparison.
  */
-internal fun List<Song>.sortedFor(sortingMode: UserPreferences.SortingMode, normalize: (String) -> String): SortMemo {
+internal fun List<Song>.sortedFor(sortingMode: SortingMode, normalize: (String) -> String): SortMemo {
     // One artist is one section of the list, so a sort name any of their songs gives them is the one they all sort by;
     // of several, the first in the alphabet, whatever order the library is read in. The songs that name no artist are no
     // artist's, so one of them names a sort name for nobody.
@@ -48,7 +48,7 @@ internal fun List<Song>.sortedFor(sortingMode: UserPreferences.SortingMode, norm
  */
 internal class SortMemo(
     val input: List<Song>,
-    val sortingMode: UserPreferences.SortingMode,
+    val sortingMode: SortingMode,
     val songs: List<Song>,
     val byFileName: Map<String, SortableSong>,
 )
@@ -60,15 +60,15 @@ internal class SortMemo(
  * thing they are filed by, so a section is one run of the list, and collecting the runs in a map keyed by it means
  * that no header can come up twice whatever a title starts with.
  */
-internal fun List<SortableSong>.cutIntoSections(sortingMode: UserPreferences.SortingMode): List<SongSection> {
+internal fun List<SortableSong>.cutIntoSections(sortingMode: SortingMode): List<SongSection> {
     val sections = linkedMapOf<String, MutableList<SortableSong>>()
     forEach { sections.getOrPut(it.sectionKey) { mutableListOf() } += it }
     return sections.map { (key, songs) ->
         val first = songs.first()
         SongSection(
             header = when (sortingMode) {
-                UserPreferences.SortingMode.BY_ARTIST -> SongSection.Header.Artist(name = first.song.filedArtist, initial = first.initial, key = key)
-                UserPreferences.SortingMode.BY_TITLE -> first.initial?.let { SongSection.Header.Letter(it) } ?: SongSection.Header.Symbols
+                SortingMode.BY_ARTIST -> SongSection.Header.Artist(name = first.song.filedArtist, initial = first.initial, key = key)
+                SortingMode.BY_TITLE -> first.initial?.let { SongSection.Header.Letter(it) } ?: SongSection.Header.Symbols
             },
             songs = songs.map { it.song },
         )
@@ -82,14 +82,14 @@ internal fun List<SortableSong>.cutIntoSections(sortingMode: UserPreferences.Sor
  */
 internal class SortableSong(
     val song: Song,
-    sortingMode: UserPreferences.SortingMode,
+    sortingMode: SortingMode,
     artist: String,
     artistSortName: String,
     title: String,
 ) {
     /** The text the list is sorted by, and the one that orders the songs the first one ties. */
-    val primaryText = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) artistSortName else title
-    val secondaryText = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) title else artistSortName
+    val primaryText = if (sortingMode == SortingMode.BY_ARTIST) artistSortName else title
+    val secondaryText = if (sortingMode == SortingMode.BY_ARTIST) title else artistSortName
 
     /** The upper case first character of [primaryText] where that is a letter, of any script. */
     val initial = primaryText.firstOrNull()?.takeIf { it.isLetter() }?.uppercaseChar()
@@ -99,10 +99,10 @@ internal class SortableSong(
      * has none. The upper case initial rather than the first character: two lower case letters can share an
      * upper case one (`ı` and `i`), and they share a header then.
      */
-    val sectionKey = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) artist else initial?.toString().orEmpty()
+    val sectionKey = if (sortingMode == SortingMode.BY_ARTIST) artist else initial?.toString().orEmpty()
 
     /** Where the section stands among the others: by its artist's sort name, or by the initial itself. */
-    private val sectionOrder = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) artistSortName else sectionKey
+    private val sectionOrder = if (sortingMode == SortingMode.BY_ARTIST) artistSortName else sectionKey
 
     companion object {
 

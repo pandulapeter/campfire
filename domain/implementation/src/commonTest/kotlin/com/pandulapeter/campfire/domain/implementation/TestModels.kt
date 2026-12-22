@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlinx.datetime.LocalDate
 
@@ -65,7 +66,7 @@ internal val TEST_PREFERENCES = UserPreferences(
     areSetlistsEnabled = true,
     isMetronomeEnabled = true,
     fontScale = 1f,
-    sortingMode = UserPreferences.SortingMode.BY_TITLE,
+    sortingMode = SortingMode.BY_TITLE,
     setlistSortingMode = SetlistSortingMode.BY_DATE,
     uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
     themeColor = UserPreferences.ThemeColor.CAMPFIRE,

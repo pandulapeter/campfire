@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.ChordSpelling
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Notation
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.screenshots.Setting
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.combinedWindows

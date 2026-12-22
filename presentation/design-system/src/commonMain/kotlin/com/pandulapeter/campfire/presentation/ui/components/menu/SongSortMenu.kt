@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components.menu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.songs_sort
@@ -27,15 +27,15 @@ import com.pandulapeter.campfire.presentation.resources.songs_sorting_mode_by_ti
 @Composable
 fun SongSortMenu(
     modifier: Modifier = Modifier,
-    selected: UserPreferences.SortingMode?,
-    onSelected: (UserPreferences.SortingMode) -> Unit,
+    selected: SortingMode?,
+    onSelected: (SortingMode) -> Unit,
 ) {
     SortMenu(
         modifier = modifier,
         title = stringResource(Res.string.songs_sort),
         options = listOf(
-            UserPreferences.SortingMode.BY_ARTIST to stringResource(Res.string.songs_sorting_mode_by_artist),
-            UserPreferences.SortingMode.BY_TITLE to stringResource(Res.string.songs_sorting_mode_by_title),
+            SortingMode.BY_ARTIST to stringResource(Res.string.songs_sorting_mode_by_artist),
+            SortingMode.BY_TITLE to stringResource(Res.string.songs_sorting_mode_by_title),
         ),
         selected = selected,
         onSelected = onSelected,

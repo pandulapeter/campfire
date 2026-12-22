@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSet
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.takesAccent
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
@@ -53,7 +54,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     fontScale = fontScale.takeIf { it.isFinite() }?.coerceIn(UserPreferences.MIN_FONT_SCALE, UserPreferences.MAX_FONT_SCALE)
         ?: UserPreferences.DEFAULT_FONT_SCALE,
     lineSpacing = lineSpacing.coerceIn(LineSpacing.MIN, LineSpacing.MAX),
-    sortingMode = UserPreferences.SortingMode.entries.firstOrNull { it.id == sortingMode } ?: UserPreferences.SortingMode.BY_ARTIST,
+    sortingMode = SortingMode.entries.firstOrNull { it.id == sortingMode } ?: SortingMode.BY_ARTIST,
     setlistSortingMode = SetlistSortingMode.entries.firstOrNull { it.id == setlistSortingMode } ?: SetlistSortingMode.BY_DATE,
     uiMode = UserPreferences.UiMode.entries.firstOrNull { it.id == uiMode } ?: UserPreferences.UiMode.SYSTEM_DEFAULT,
     themeColor = UserPreferences.ThemeColor.entries.firstOrNull { it.id == themeColor } ?: UserPreferences.ThemeColor.CAMPFIRE,

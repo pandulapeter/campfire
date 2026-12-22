@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -206,7 +207,7 @@ internal class GetScreenDataUseCaseImpl(
         val unfilteredSongs: List<Song>,
         val sortedSongs: List<Song>,
         val songFilter: SongFilter,
-        val sortingMode: UserPreferences.SortingMode,
+        val sortingMode: SortingMode,
         val tagMatchMode: MatchMode,
         val languageMatchMode: MatchMode,
     )
@@ -231,13 +232,13 @@ internal class GetScreenDataUseCaseImpl(
     )
 
     /** The library sorted for [sortingMode], sorted again only when the library or the mode has changed (see [sortMemo]). */
-    private fun List<Song>.sorted(sortingMode: UserPreferences.SortingMode): SortMemo =
+    private fun List<Song>.sorted(sortingMode: SortingMode): SortMemo =
         sortMemo?.takeIf { it.input === this && it.sortingMode == sortingMode }
             ?: sortedFor(sortingMode, normalizeText::invoke).also { sortMemo = it }
 
     /** The part of the preferences the song list depends on. */
     private data class SongListPreferences(
-        val sortingMode: UserPreferences.SortingMode,
+        val sortingMode: SortingMode,
         val tagMatchMode: MatchMode,
         val languageMatchMode: MatchMode,
     )
@@ -252,7 +253,7 @@ internal class GetScreenDataUseCaseImpl(
 
         /** What `UserPreferencesDocument().toModel()` gives a device that has never saved any, see `:data:source:local`. */
         val DEFAULT_SONG_LIST_PREFERENCES = SongListPreferences(
-            sortingMode = UserPreferences.SortingMode.BY_ARTIST,
+            sortingMode = SortingMode.BY_ARTIST,
             tagMatchMode = MatchMode.ANY,
             languageMatchMode = MatchMode.ANY,
         )

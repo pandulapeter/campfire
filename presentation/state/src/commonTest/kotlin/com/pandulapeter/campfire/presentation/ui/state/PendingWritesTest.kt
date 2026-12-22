@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.PendingOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.SongOverrides
@@ -136,7 +137,7 @@ class PendingWritesTest {
             areSetlistsEnabled = true,
             isMetronomeEnabled = true,
             fontScale = UserPreferences.DEFAULT_FONT_SCALE,
-            sortingMode = UserPreferences.SortingMode.BY_TITLE,
+            sortingMode = SortingMode.BY_TITLE,
             setlistSortingMode = SetlistSortingMode.BY_DATE,
             uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
             themeColor = UserPreferences.ThemeColor.CAMPFIRE,

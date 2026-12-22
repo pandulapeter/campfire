@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.screenshots
 
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -95,7 +96,7 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
     }
 }
 
-private val byArtist = mapOf("sortingMode" to JsonPrimitive(UserPreferences.SortingMode.BY_ARTIST.id))
+private val byArtist = mapOf("sortingMode" to JsonPrimitive(SortingMode.BY_ARTIST.id))
 
 private val setlists = Shot(
     id = "setlists",

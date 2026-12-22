@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.library.SongFilter
@@ -130,7 +131,7 @@ class GetScreenDataUseCaseImplTest {
         val latest = collectScreenData()
         val first = latest.idle()
 
-        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(sortingMode = UserPreferences.SortingMode.BY_ARTIST))
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(sortingMode = SortingMode.BY_ARTIST))
         val second = latest.first { it?.data != null && it.data !== first }?.data
 
         assertNotSame(first.songSections, second?.songSections)
@@ -205,7 +206,7 @@ class GetScreenDataUseCaseImplTest {
         val screenData = collectScreenData().first { it?.data?.tagMatchMode == MatchMode.ALL }?.data
 
         assertEquals(SongFilter(selectedTags = setOf("Folk"), selectedLanguages = setOf("ru")), screenData?.songFilter)
-        assertEquals(UserPreferences.SortingMode.BY_TITLE, screenData?.sortingMode)
+        assertEquals(SortingMode.BY_TITLE, screenData?.sortingMode)
         assertEquals(MatchMode.ALL, screenData?.tagMatchMode)
         assertEquals(MatchMode.ANY, screenData?.languageMatchMode)
     }
@@ -379,8 +380,8 @@ class GetScreenDataUseCaseImplTest {
         assertEquals(listOf("1999", "¿Quién será?", "Hey Jude", "Yesterday"), byTitle.sortedSongs.map { it.title })
         assertEquals(byTitle.songs, byTitle.sortedSongs)
 
-        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(sortingMode = UserPreferences.SortingMode.BY_ARTIST))
-        val byArtist = latest.first { it?.data?.sortingMode == UserPreferences.SortingMode.BY_ARTIST }?.data
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(sortingMode = SortingMode.BY_ARTIST))
+        val byArtist = latest.first { it?.data?.sortingMode == SortingMode.BY_ARTIST }?.data
         assertEquals(byArtist?.songs, byArtist?.sortedSongs)
         assertEquals(listOf("¿Quién será?", "1999", "Hey Jude", "Yesterday"), byArtist?.sortedSongs?.map { it.title })
     }

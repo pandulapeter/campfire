@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.SortingMode
 
 data class ScreenData(
     /**
@@ -80,7 +80,7 @@ data class ScreenData(
      * place) would otherwise never hear about a filter that left every song where it was.
      */
     val songFilter: SongFilter = SongFilter(),
-    val sortingMode: UserPreferences.SortingMode = UserPreferences.SortingMode.BY_ARTIST,
+    val sortingMode: SortingMode = SortingMode.BY_ARTIST,
     val tagMatchMode: MatchMode = MatchMode.ANY,
     val languageMatchMode: MatchMode = MatchMode.ANY,
 )
