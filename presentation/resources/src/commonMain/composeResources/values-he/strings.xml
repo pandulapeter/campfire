@@ -409,7 +409,7 @@
     <string name="shared_link_from_newer_version">הקישור הזה נוצר בגרסה חדשה יותר של Campfire. כדי לפתוח אותו, עדכנו את Campfire.</string>
     <string name="clipboard_not_campfire_link">זה לא קישור של Campfire.</string>
     <string name="paste_refused_ios">ל־Campfire אין הרשאה להדביק. ההגדרה “הדבקה מאפליקציות אחרות”, תחת Campfire באפליקציית ההגדרות, קובעת זאת.</string>
-    <string name="paste_refused_web">הדפדפן לא איפשר ל־Campfire לקרוא את הלוח. במקום זאת, הקישו Ctrl+V (או Cmd+V ב־Mac) ברשימת השירים.</string>
+    <string name="paste_refused_web">הדפדפן לא נתן ל־Campfire לקרוא את הלוח. במקום זאת, הקישו Ctrl+V (או Cmd+V ב־Mac) ברשימת השירים.</string>
     <string name="songs_new_song">שיר חדש</string>
     <string name="app_shortcut_paste_song">הדבקת שיר</string>
     <string name="app_shortcut_withdrawn">כבוי בהגדרות של Campfire</string>
@@ -753,8 +753,8 @@
     <string name="settings_accent_color_description">הצבע של האקורדים, של הטונליות ושל הכותרות ברשימות ובהגדרות</string>
     <string name="settings_background_warmth">ספיה</string>
     <string name="settings_background_warmth_description">מטה את הרקע לגוון החם של נייר ישן, שיכול להיות נעים יותר לעיניים. הניגודיות נשארת זהה בכל שלב.</string>
-    <string name="settings_app_icon_launcher">צביעת סמל המשגר</string>
-    <string name="settings_app_icon_launcher_description">הסמל במסך הבית מקבל את הצבע שלמעלה. השינוי הראשון נכנס לתוקף אחרי היציאה מ־Campfire, וחלק מהמשגרים מסירים את הסמל ממסך הבית כשהוא משתנה.</string>
+    <string name="settings_app_icon_launcher">צביעת סמל הלאנצ׳ר</string>
+    <string name="settings_app_icon_launcher_description">הסמל במסך הבית מקבל את הצבע שלמעלה. השינוי הראשון נכנס לתוקף אחרי היציאה מ־Campfire, וחלק מהלאנצ׳רים מסירים את הסמל ממסך הבית כשהוא משתנה.</string>
     <string name="settings_app_icon_home_screen">צביעת סמל האפליקציה</string>
     <string name="settings_app_icon_home_screen_description">הסמל במסך הבית מקבל את הצבע שלמעלה. iOS מאשר כל שינוי בהודעה.</string>
     <string name="settings_app_icon_window">צביעת סמל החלון</string>
@@ -996,7 +996,7 @@
     <string name="backing_sung_over_bars">מנוגן על התיבות “%1$s”</string>
     <string name="backing_no_backing">ללא ליווי</string>
     <string name="backing_sung_over_title">מנוגן על</string>
-    <string name="backing_sung_matching">יש בו את האקורדים של קטע זה</string>
+    <string name="backing_sung_matching">האקורדים זהים לאלה של הקטע הזה</string>
     <string name="backing_grids_style">סגנון הגריד</string>
     <string name="backing_bars_style">כמו התיבות שלו</string>
     <string name="backing_add">הוספת ליווי</string>
@@ -1020,7 +1020,7 @@
     <string name="style_plays_in">נשמע בקטעים: %1$s</string>
     <string name="style_plays_nowhere">אף קטע לא מנגן אותו</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
-    <string name="backing_show_in_song_off">מוסתרת: נשמעת רק מתחת לקטעים המנוגנים עליה.</string>
+    <string name="backing_show_in_song_off">מוסתרות: נשמעות רק מתחת לקטעים המנוגנים עליהן.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">חזרה</string>
@@ -1083,9 +1083,9 @@
     <string name="visual_chord_move_left">הזזת %1$s שמאלה</string>
     <string name="visual_chord_move_right">הזזת %1$s ימינה</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">לקטע אחד יש את האקורדים של %2$s</item>
-        <item quantity="two">לשני קטעים יש את האקורדים של %2$s</item>
-        <item quantity="other">ל־%1$d קטעים יש את האקורדים של %2$s</item>
+        <item quantity="one">בקטע אחד האקורדים זהים לאלה של %2$s</item>
+        <item quantity="two">בשני קטעים האקורדים זהים לאלה של %2$s</item>
+        <item quantity="other">ב־%1$d קטעים האקורדים זהים לאלה של %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">לנגן אותם על %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
@@ -1220,7 +1220,7 @@
     <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->
     <string name="chords_search_heading">אקורדים שתואמים ל“%1$s” בטונליות %2$s</string>
     <string name="chords_instrument_other">בחרו כלי כדי לראות איך מנגנים בו את האקורדים.</string>
-    <string name="chords_instrument_without_diagrams">%1$s: אין דיאגרמות אקורד. בחרו כלי אחר כדי לראות איך מנגנים בו את האקורדים.</string>
+    <string name="chords_instrument_without_diagrams">%1$s: אין דיאגרמות אקורדים. בחרו כלי אחר כדי לראות איך מנגנים בו את האקורדים.</string>
     <!-- A search no chord of the picked key matches, e.g. "No chord in this key matches “Emaj7”." -->
     <string name="chords_search_no_chord">אין אקורד בטונליות הזו שתואם ל“%1$s”.</string>
 
@@ -1294,7 +1294,7 @@
     <string name="scale_dorian_sharp_4">דורי ♯4</string>
     <string name="scale_phrygian_dominant">פריגי דומיננטי</string>
     <string name="scale_lydian_sharp_2">לידי ♯2</string>
-    <string name="scale_ultralocrian">אולטרה-לוקרי</string>
+    <string name="scale_ultralocrian">אולטרה־לוקרי</string>
     <string name="scale_melodic_minor">מינור מלודי</string>
     <string name="scale_dorian_flat_2">דורי ♭2</string>
     <string name="scale_lydian_augmented">לידי מוגדל</string>
@@ -1342,9 +1342,9 @@
     <string name="scale_oriental">אוריינטלי</string>
     <string name="scale_major_locrian">לוקרי מז׳ור</string>
     <string name="scale_lydian_minor">לידי מינור</string>
-    <string name="scale_leading_whole_tone">טונים שלמים מוביל</string>
+    <string name="scale_leading_whole_tone">טונים שלמים עם טון מוביל</string>
     <string name="scale_flamenco">פלמנקו</string>
-    <string name="scale_spanish_eight_tone">ספרדי שמונה-צלילי</string>
+    <string name="scale_spanish_eight_tone">ספרדי שמונה־צלילי</string>
     <!-- The other names a scale is known by, comma-separated, shown as "Also called …" and found by the search. -->
     <string name="scale_aliases_major">יוני</string>
     <string name="scale_aliases_mixolydian">סולם דומיננטי</string>
@@ -1697,7 +1697,7 @@
     <string name="song_details_move_undo_gone">קובץ השיר השתנה מאז, ולכן כבר אי אפשר לבטל</string>
     <string name="song_details_song_file_not_written">לא ניתן היה לכתוב לקובץ השיר. ייתכן שהוא פתוח באפליקציה אחרת.</string>
     <string name="song_details_dock_key">טונליות</string>
-    <string name="song_details_dock_key_short">סולם %1$s</string>
+    <string name="song_details_dock_key_short">טונליות %1$s</string>
     <string name="song_details_dock_shapes_short">צורות %1$s</string>
     <string name="song_details_shapes_of">צורות %1$s</string>
     <string name="song_details_dock_transposition">טרנספוזיציה: %1$s</string>
@@ -1847,8 +1847,8 @@
     <string name="settings_sync_redirect_page_message">אפשר לסגור את הלשונית הזו ולחזור לאפליקציה.</string>
 
     <!-- What's new, shown once per version after the first installed version -->
-    <string name="whats_new_title">מה חדש ב-Campfire %1$s</string>
-    <string name="whats_new_message">• **החיפוש מוצא מילים של שירים** כתבו כמה מילים מתוך שיר כדי למצוא אותו לפי המילים; הרשימה מציגה את השורה המתאימה ומדגישה את מה שחיפשתם.\n• **שירים קריאים יותר** המתג החדש \"מילים מודגשות\" עוזר לקרוא ממרחק, שורות ארוכות מקבלות עמודות רחבות יותר במסכים רחבים, וכל התיבות בגריד באותו רוחב.\n• **שיפורים בליווי** הליווי של שיר מושהה וממשיך מאותה תיבה, התיבות שכבר נוגנו מעומעמות, והליווי עבר מ\"כלים\" ללשונית משלו.\n• **שיפורים בעורך השירים** בחלונית החזותית, כתבו אקורד בסוגריים מרובעים כדי למקם אותו והזיזו אקורדים אות אחר אות; הקלדה מהירה כבר לא מאבדת אותיות.\n• **העברת שינויים לקובץ השיר** טמפו, טרנספוזיציה או קאפו ששיניתם תוך כדי נגינה אפשר עכשיו לכתוב לקובץ השיר, ולבטל מיד אחר כך.\n• **שיפורים בייבוא** יותר טאבים מודבקים נקראים, כותרת כמו \"פזמון x2\" שומרת על המספר שלה, וטאבים כבר לא גורמים לשיר להיקרא בכתיב גרמני.</string>
+    <string name="whats_new_title">מה חדש ב־Campfire %1$s</string>
+    <string name="whats_new_message">• **החיפוש מוצא מילים של שירים** כתבו כמה מילים מתוך שיר כדי למצוא אותו לפי המילים; הרשימה מציגה את השורה המתאימה ומדגישה את מה שחיפשתם.\n• **שירים קריאים יותר** המתג החדש \"מילים מודגשות\" עוזר לקרוא ממרחק, שורות ארוכות מקבלות טורים רחבים יותר במסכים רחבים, וכל התיבות בגריד באותו רוחב.\n• **שיפורים בליווי** הליווי של שיר מושהה וממשיך מאותה תיבה, התיבות שכבר נוגנו מעומעמות, והליווי עבר מ\"כלים\" ללשונית משלו.\n• **שיפורים בעורך השירים** בחלונית החזותית, כתבו אקורד בסוגריים מרובעים כדי למקם אותו והזיזו אקורדים אות אחר אות; הקלדה מהירה כבר לא מאבדת אותיות.\n• **העברת שינויים לקובץ השיר** טמפו, טרנספוזיציה או קאפו ששיניתם תוך כדי נגינה אפשר עכשיו לכתוב לקובץ השיר, ולבטל מיד אחר כך.\n• **שיפורים בייבוא** יותר טאבים מודבקים נקראים, כותרת כמו \"פזמון x2\" שומרת על המספר שלה, וטאבים כבר לא גורמים לשיר להיקרא בכתיב גרמני.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">שמונה שירי חג מולד קלאסיים באנגלית עם מילים, אקורדים וליווי, להורדה בחינם.</string>
     <string name="whats_new_card_button">לקבלת הסט־ליסט</string>
@@ -2189,8 +2189,8 @@
     <string name="backing_style_name_taken">בספרייה שלכם כבר יש סגנון בשם הזה. אפשר להחליף אותו או לבחור שם אחר.</string>
     <string name="backing_style_another_name">שם אחר</string>
     <string name="backing_style_changed_title">הסגנון השתנה</string>
-    <string name="backing_style_changed">“%1$s” השתנה מאז שבחרתם בו, בסנכרון ממכשיר אחר. אפשר לשמור מעליו, או לשמור את שלכם כחדש ולהשאיר את שניהם.</string>
-    <string name="backing_style_save_over">שמירה מעליו</string>
+    <string name="backing_style_changed">“%1$s” השתנה מאז שבחרתם בו, בסנכרון ממכשיר אחר. אפשר לשמור במקומו, או לשמור את שלכם כחדש ולהשאיר את שניהם.</string>
+    <string name="backing_style_save_over">שמירה במקומו</string>
     <string name="backing_style_saved">הסגנון נשמר</string>
     <string name="edit_style">עריכת סגנון</string>
     <string name="style_starting_point">נקודת התחלה</string>

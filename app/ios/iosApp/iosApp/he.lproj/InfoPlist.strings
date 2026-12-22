@@ -9,4 +9,4 @@
  */
 
 /* The question the system asks before the tuner first listens. Keep it in step with NSMicrophoneUsageDescription in Info.plist. */
-"NSMicrophoneUsageDescription" = "בזמן שהטיונר פתוח, Campfire מאזין דרך המיקרופון כדי לשמוע את הכלי שלך. הצליל מנותח במכשיר הזה, ולעולם לא מוקלט או נשלח לשום מקום.";
+"NSMicrophoneUsageDescription" = "בזמן שהטיונר פתוח, Campfire מאזין דרך המיקרופון כדי לשמוע את הכלי שלכם. הצליל מנותח במכשיר הזה, ולעולם לא מוקלט או נשלח לשום מקום.";
