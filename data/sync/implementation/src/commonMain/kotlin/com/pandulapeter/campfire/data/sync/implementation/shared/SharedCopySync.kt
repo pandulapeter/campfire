@@ -76,21 +76,25 @@ internal class SharedCopySync(
                 changes.takeFromJournal(entry, folder, document)
                 applied += entry
             }
+            val names = IndexedNames(index)
+            val contested = mutableSetOf<String>()
             val pass = Pass(
                 folder = folder,
-                index = IndexedNames(index),
+                index = names,
                 sharedFiles = sharedFiles.associateBy { it.shareId },
                 // A registry read after the listing may name a share created since, whose copy the listing could not
                 // have seen: missing from it, such a copy is not missing from the folder.
                 isListingCurrent = revision == registryRevision,
                 changes = changes,
                 uploaded = uploaded,
+                onContested = { contested += it },
             )
             val links = changes.applyTo(document).links
             links.forEach { entry ->
                 if (!pass.settle(entry)) isSettled = false
             }
-            logger.log("Sync: shared copies: ${links.size} links, ${applied.size} noted changes applied, ${uploaded.size} copies uploaded")
+            if (!settleContested(links.filter { it.shareId in contested }, folder, names, changes)) isSettled = false
+            logger.log("Sync: shared copies: ${links.size} links, ${applied.size} noted changes applied, ${uploaded.size} copies uploaded, ${contested.size} contested")
             null
         } catch (exception: CancellationException) {
             throw exception
@@ -108,6 +112,33 @@ internal class SharedCopySync(
         }
         failure?.let { throw it }
         isSettled && isWritten
+    }
+
+    /**
+     * Looks once more at the entries [contested] by another device's upload, most likely of the same bytes, since both
+     * devices bring the same change to the same copy. It only looks: a copy that holds anything else is not uploaded
+     * over, since [index] may be older than the library the other device built from, and answers false, as one the
+     * folder does not list does. The files that differ start a run on the device lacking them, which builds it again.
+     */
+    private suspend fun settleContested(
+        contested: List<SharedLinksEntry>,
+        folder: SyncFolder,
+        index: IndexedNames,
+        changes: SharedCopyChanges,
+    ): Boolean {
+        if (contested.isEmpty()) return true
+        val sharedFiles = folder.list().sharedFiles.associateBy { it.shareId }
+        val pass = Pass(
+            folder = folder,
+            index = index,
+            sharedFiles = sharedFiles,
+            // Newer than the registry read, so a copy missing from it was never found missing from the folder.
+            isListingCurrent = false,
+            changes = changes,
+            uploaded = null,
+            onContested = {},
+        )
+        return contested.map { it.shareId in sharedFiles && pass.settle(it) }.all { it }
     }
 
     private suspend fun read(folder: SyncFolder, registryRevision: String?, isJournalEmpty: Boolean): Pair<String?, SharedLinksDocument>? {
@@ -157,14 +188,19 @@ internal class SharedCopySync(
         return true
     }
 
-    /** One step's look at every entry: what it found in the folder and the library, and what it changes. */
+    /**
+     * One look at a step's entries: what it found in the folder and the library, and what it changes. A copy it writes
+     * is added to [uploaded], null for a look that uploads nothing, and one another device wrote since [sharedFiles] were
+     * listed is left to [onContested].
+     */
     private inner class Pass(
         private val folder: SyncFolder,
         private val index: IndexedNames,
         private val sharedFiles: Map<String, RemoteSharedFile>,
         private val isListingCurrent: Boolean,
         private val changes: SharedCopyChanges,
-        private val uploaded: MutableSet<String>,
+        private val uploaded: MutableSet<String>?,
+        private val onContested: (shareId: String) -> Unit,
     ) {
 
         /** False where the entry could not be settled this time, which the next run tries again. */
@@ -240,7 +276,7 @@ internal class SharedCopySync(
             return build(entry, kind, localName, itemBytes, songNames, remote)
         }
 
-        /** False where another device's upload got in between. */
+        /** False where the copy holds other bytes and this look uploads nothing. */
         private suspend fun build(
             entry: SharedLinksEntry,
             kind: SharedLinkKind,
@@ -270,11 +306,14 @@ internal class SharedCopySync(
             val revision = if (isCurrent) {
                 remote.revision
             } else {
+                if (uploaded == null) return false
                 when (val written = folder.uploadSharedFile(shareId = entry.shareId, bytes = copy, expectedRevision = remote.revision)) {
                     is RemoteWriteResult.Written -> written.revision.also { uploaded += entry.shareId }
-                    // Another device uploaded in between, most likely the same bytes; whichever is newer, the next run
-                    // compares against it. Until then nothing says the copy holds what this library does.
-                    RemoteWriteResult.Conflict -> return false
+                    // Nothing says yet that the copy holds what this library does, so nothing is recorded for it here.
+                    RemoteWriteResult.Conflict -> {
+                        onContested(entry.shareId)
+                        return true
+                    }
                 }
             }
             changes.update(entry.shareId) { current ->

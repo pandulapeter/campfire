@@ -86,8 +86,9 @@
   edit at the end, also after a failure; journal entries are forgotten only once written.
 - A copy is skipped unread when its `built` has the inputs fingerprint, a build no older than this one, and the listed
   hash. Otherwise it is packed (undated, so the same files give the same bytes) and uploaded only when its hash differs;
-  a `Conflict`, or a
-  newer version's registry, leaves the step failed (the link screen's status needs to know). A copy
+  after a `Conflict` the step lists once more and only looks: the bytes it builds settle the copy, and any others leave
+  the step failed and are never uploaded over (this run's index may be the older one), as a newer version's registry
+  leaves it (the link screen's status needs to know). A copy
   listed without a hash (Google Drive may list one so, and a copy updated in place keeps it) counts as holding
   `built.hash` while it is at `built.revision`, the revision the build uploaded or found (the owner's ruling); at
   another revision it is built, and uploaded, once.

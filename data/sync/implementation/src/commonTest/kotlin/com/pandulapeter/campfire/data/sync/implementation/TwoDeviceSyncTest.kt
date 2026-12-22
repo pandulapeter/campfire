@@ -32,7 +32,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -726,9 +725,6 @@ abstract class TwoDeviceSyncTest {
         }
         a.sync(cloud)
 
-        // A cannot tell what B uploaded, which its next run finds to be what it built.
-        assertFalse(a.areSharedCopiesSettled)
-        a.sync(cloud)
         assertTrue(a.areSharedCopiesSettled)
         assertTrue("Edited on both" in cloud.view().copyOf(SHARED_SETLIST.shareId))
         assertEquals(sharedContents() + ("song_1.cho" to "Edited on both") + (GIG.name to "Gig\nsong_1.cho"), a.contents)

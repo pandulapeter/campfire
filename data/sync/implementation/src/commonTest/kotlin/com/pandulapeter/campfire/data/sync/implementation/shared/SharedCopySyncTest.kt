@@ -381,11 +381,72 @@ class SharedCopySyncTest {
         device.library.files[song(1)] = "One, edited".encodeToByteArray()
         device.sync(cloud)
         assertFalse(device.areSharedCopiesSettled)
+        assertEquals("Another device’s", cloud.copyOf(SETLIST.shareId))
 
         cloud.onUploadSharedFile = {}
         device.sync(cloud)
         assertTrue(device.areSharedCopiesSettled)
         assertTrue("One, edited" in cloud.copyOf(SETLIST.shareId))
+    }
+
+    @Test
+    fun `an upload another device got ahead of with the same bytes settles the copy within the run`() = runTest {
+        val device = sharedDevice()
+        val edited = "One, edited".encodeToByteArray()
+        val copy = FakeSharedCopyContents().pack(linkedMapOf(GIG.name to library().getValue(GIG), "song_1.cho" to edited, "song_2.cho" to TWO))
+        var uploadAttempts = 0
+        cloud.onUploadSharedFile = {
+            uploadAttempts++
+            cloud.sharedFiles[it] = copy to "s-elsewhere"
+        }
+
+        device.library.files[song(1)] = edited
+        device.sync(cloud)
+
+        assertTrue(device.areSharedCopiesSettled)
+        assertEquals(1, uploadAttempts)
+        val built = cloud.entryOf(SETLIST.shareId).built
+        assertEquals(cloud.contentHashOf(copy), built?.hash)
+        assertEquals("s-elsewhere", built?.revision)
+    }
+
+    @Test
+    fun `a copy gone after another device’s upload got ahead stays unsettled and is not marked missing`() = runTest {
+        sharedDevice()
+        val listed = cloud.list().sharedFiles
+        cloud.onUploadSharedFile = { cloud.sharedFiles[it] = "Another device’s".encodeToByteArray() to "s-elsewhere" }
+        cloud.onList = { cloud.sharedFiles.clear() }
+
+        val isSettled = sharedCopySync(
+            library = FakeLibraryFileLocalSource(library() + (song(1) to "One, edited".encodeToByteArray())),
+            environment = testEnvironment(),
+        ).synchronize(
+            folder = cloud,
+            index = emptyMap(),
+            sharedFiles = listed,
+            registryRevision = cloud.documents.getValue(SharedLinksFormat.NAME).second,
+        )
+
+        assertFalse(isSettled)
+        assertFalse(cloud.entryOf(SETLIST.shareId).copyMissing)
+    }
+
+    @Test
+    fun `a run no other device got ahead of lists the folder no second time`() = runTest {
+        val device = sharedDevice()
+        device.library.files[song(1)] = "One, edited".encodeToByteArray()
+        val lists = cloud.listCount
+        val copy = cloud.copyOf(SETLIST.shareId)
+
+        sharedCopySync(library = device.library, environment = testEnvironment()).synchronize(
+            folder = cloud,
+            index = emptyMap(),
+            sharedFiles = cloud.list().sharedFiles,
+            registryRevision = cloud.documents.getValue(SharedLinksFormat.NAME).second,
+        )
+
+        assertFalse(copy == cloud.copyOf(SETLIST.shareId))
+        assertEquals(lists + 1, cloud.listCount)
     }
 
     @Test
