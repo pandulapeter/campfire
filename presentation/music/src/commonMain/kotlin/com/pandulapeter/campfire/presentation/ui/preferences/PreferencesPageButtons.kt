@@ -23,6 +23,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
@@ -48,6 +50,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
 import com.pandulapeter.campfire.presentation.ui.components.controls.connectedButtonShapes
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
@@ -151,6 +154,8 @@ private fun PreferencesPageButton(
                     text = label,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    // "Accompagnement" outgrows the picked button of a 360dp phone at full size, however wide it is.
+                    autoSize = ShrinkToFit(minFontSize = 11.sp, maxFontSize = LocalTextStyle.current.fontSize),
                 )
             }
         }
@@ -168,8 +173,8 @@ private fun PreferencesPage.label() = stringResource(
     },
 )
 
-/** How much wider than each of the others the picked button is: enough for "Metronome" beside its icon at 360dp. */
-private const val SELECTED_BUTTON_WEIGHT = 2.5f
+/** How much wider than each of the others the picked button is: at 360dp as wide as leaves the others their icon and padding. */
+private const val SELECTED_BUTTON_WEIGHT = 3.6f
 
 /** Material's 16dp at each side of a small button's content left the picked one's name too little room. */
-private val BUTTON_CONTENT_PADDING = PaddingValues(horizontal = 12.dp, vertical = ButtonDefaults.ContentPadding.calculateTopPadding())
+private val BUTTON_CONTENT_PADDING = PaddingValues(horizontal = 11.dp, vertical = ButtonDefaults.ContentPadding.calculateTopPadding())
