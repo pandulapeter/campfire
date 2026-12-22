@@ -40,6 +40,7 @@ class ChordSheetConverterTest {
     fun `chords against their syllables or a directive make ChordPro and a chord sheet or prose does not`() {
         assertTrue(ChordSheetConverter.isChordPro("[Am]There is a [C]house"))
         assertTrue(ChordSheetConverter.isChordPro("Words\n{comment: Slowly}\nMore words"))
+        assertTrue(ChordSheetConverter.isChordPro("{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" path=\"0 0\"}\nJust some words"))
         assertFalse(ChordSheetConverter.isChordPro("G        C\nPaper boat on the river"))
         assertFalse(ChordSheetConverter.isChordPro("[Verse 1]\nPaper boat on the river"))
         assertFalse(ChordSheetConverter.isChordPro("Just some words\nand more words"))

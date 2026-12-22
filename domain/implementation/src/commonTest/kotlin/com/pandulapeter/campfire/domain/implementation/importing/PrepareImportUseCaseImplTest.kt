@@ -355,6 +355,18 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `the songs of a songbook keep the strokes drawn on their lines`() = runTest {
+        fun strokes(word: String) = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" to=\"3\" span=\"90\" path=\"0 0 90 5\"}\n$word"
+        val text = "{title: One}\n${strokes("Down by the river")}\n{new_song}\n{title: Two}\n\n{start_of_chorus}\n${strokes("[G]Sing")}\n{end_of_chorus}\n"
+
+        val songs = prepare()(listOf(ImportedFile("Songbook.cho", text.encodeToByteArray()))).songs
+
+        assertEquals(2, songs.size)
+        assertTrue(strokes("Down by the river") in songs[0].text)
+        assertTrue(strokes("[G]Sing") in songs[1].text)
+    }
+
+    @Test
     fun `a song an archive’s setlist plays twice from two files arrives as two`() = runTest {
         val staging = FakeStaging()
         val encore = song("Encore.cho")
