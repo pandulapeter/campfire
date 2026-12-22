@@ -126,10 +126,13 @@ private fun startWatchingScreens(
     }"""
 )
 
-/** Whether the browser opened the window, which it refuses where the user has it block them. */
+/**
+ * Whether the browser opened the window, which it refuses where the user has it block them. Always a new one: by a name it
+ * could be the one just closed, or that of the app in another tab.
+ */
 private fun openAudienceWindow(query: String, features: String): Boolean = js(
     """{
-        window.campfireAudienceWindow = window.open(new URL('.', document.baseURI).href + query, 'campfire-audience', features);
+        window.campfireAudienceWindow = window.open(new URL('.', document.baseURI).href + query, '_blank', features);
         return !!window.campfireAudienceWindow;
     }"""
 )
