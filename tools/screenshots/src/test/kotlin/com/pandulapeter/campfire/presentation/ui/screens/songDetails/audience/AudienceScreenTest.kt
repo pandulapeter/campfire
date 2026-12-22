@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
@@ -18,8 +19,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
 import com.pandulapeter.campfire.presentation.resources.audience_lyrics
@@ -31,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -203,17 +208,40 @@ internal class AudienceScreenTest {
             }
             mainClock.autoAdvance = false
             listOf(500.dp to 600.dp, 1200.dp to 700.dp, 700.dp to 400.dp).forEach { (width, height) ->
-                val shown = mutableListOf(audienceController.frame.value)
                 resizeWindow(width, height)
-                repeat(FRAMES_TO_SETTLE) {
-                    mainClock.advanceTimeByFrame()
-                    // The page is made on another thread, on the time of the real clock.
-                    Thread.sleep(2)
-                    audienceController.frame.value.let { if (it != shown.last()) shown += it }
-                }
+                val shown = framesUntilSettled()
                 assertTrue(shown.size <= 2, "The audience saw ${shown.size - 1} pages: $shown")
             }
         }
+
+    @Test
+    fun `a fling back through a song in one column turns the audience's page once at the most`() =
+        runAppTest(window = TestWindow.DESKTOP, songs = listOf("campfire_tests-the_long_road_north.cho"), songLayout = SongLayout.CONTINUOUS) {
+            tap(hasText("The Long Road North") and hasClickAction())
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            waitUntil { audienceController.frame.value != null }
+            mainClock.autoAdvance = false
+            repeat(6) {
+                onRoot().performKeyInput { pressKey(Key.PageDown) }
+                framesUntilSettled()
+            }
+            onRoot().performTouchInput { swipe(start = Offset(centerX, height * 0.3f), end = Offset(centerX, height * 0.75f), durationMillis = 200) }
+            val shown = framesUntilSettled()
+            assertTrue(shown.size <= 2, "The audience saw ${shown.size - 1} pages: $shown")
+        }
+
+    /** The page shown now and every other one there is until the performer's page has settled, the clock driven by hand. */
+    private fun AppTestScope.framesUntilSettled(): List<AudienceFrame?> {
+        val shown = mutableListOf(audienceController.frame.value)
+        repeat(FRAMES_TO_SETTLE) {
+            mainClock.advanceTimeByFrame()
+            // The page is made on another thread, on the time of the real clock.
+            Thread.sleep(2)
+            audienceController.frame.value.let { if (it != shown.last()) shown += it }
+        }
+        return shown
+    }
 
     private val AppTestScope.audienceController get() = viewModel.audienceController
 

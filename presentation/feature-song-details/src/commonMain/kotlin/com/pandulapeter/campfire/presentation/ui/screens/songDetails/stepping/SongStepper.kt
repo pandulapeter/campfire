@@ -82,16 +82,19 @@ internal class SongStepper(
      * Changes with every pixel scrolled, so it is to be read through derived state, which tells only of new pieces.
      */
     val shownPieces get() = piecesOnScreen(
-        offset = stepTarget ?: flingBehavior.flingTarget ?: scrollState.value,
+        offset = shownOffset,
         viewport = scrollState.viewportSize,
         rows = flingBehavior.rows,
         window = flingBehavior.readingWindow,
     )
 
-    /** Where the line being played is with the song in one column ([ReadingWindow.readingLine]). */
-    val readingLine get() = flingBehavior.readingWindow.readingLine(scrollState.value, scrollState.viewportSize)
-    val isAtStart get() = scrollState.value == 0
-    val isAtEnd get() = scrollState.value >= scrollState.maxValue
+    /** Where the line being played is with the song in one column ([ReadingWindow.readingLine]), on the screen of [shownPieces]. */
+    val readingLine get() = flingBehavior.readingWindow.readingLine(shownOffset, scrollState.viewportSize)
+
+    /** Whether the screen of [shownPieces] is the song's first, or its last. */
+    val isAtStart get() = shownOffset <= 0
+    val isAtEnd get() = shownOffset >= scrollState.maxValue
+    private val shownOffset get() = stepTarget ?: flingBehavior.flingTarget ?: scrollState.value
 
     /** Whether there is anything to step to in [direction] from [from], or from [origin] where it is null. */
     fun canStep(direction: Int, from: Int? = null) = when {
