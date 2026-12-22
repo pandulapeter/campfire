@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">Setlist löschen</string>
     <string name="setlists_add_to_home_screen">Zum Startbildschirm hinzufügen</string>
     <string name="setlists_delete_setlist_confirmation">Setlist „%1$s“ löschen? Die Songs bleiben in deiner Bibliothek.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Setlist „%1$s“ löschen? Die Songs bleiben in deiner Bibliothek. Ihr geteilter Link funktioniert dann nicht mehr.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Setlist „%1$s“ löschen? Die Songs bleiben in deiner Bibliothek. Ihr geteilter Link funktioniert dann endgültig nicht mehr.</string>
+    <string name="setlists_setlist_deleted">Setlist „%1$s“ gelöscht</string>
     <string name="setlists_search">In Setlists suchen</string>
     <string name="setlists_no_search_results">Keine passenden Setlists</string>
     <string name="setlists_no_search_results_hint">Keine Setlist passt zu dieser Suche, weder nach ihrem Namen noch nach den Songs darin.</string>

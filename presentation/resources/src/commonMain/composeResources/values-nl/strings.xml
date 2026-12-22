@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">Setlist verwijderen</string>
     <string name="setlists_add_to_home_screen">Toevoegen aan startscherm</string>
     <string name="setlists_delete_setlist_confirmation">Setlist ‘%1$s’ verwijderen? De nummers blijven in je bibliotheek.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Setlist ‘%1$s’ verwijderen? De nummers blijven in je bibliotheek. De gedeelde link ervan werkt dan niet meer.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Setlist ‘%1$s’ verwijderen? De nummers blijven in je bibliotheek. De gedeelde link ervan werkt dan voorgoed niet meer.</string>
+    <string name="setlists_setlist_deleted">Setlist ‘%1$s’ verwijderd</string>
     <string name="setlists_search">Zoeken in setlists</string>
     <string name="setlists_no_search_results">Geen overeenkomende setlists</string>
     <string name="setlists_no_search_results_hint">Geen setlist komt overeen met deze zoekopdracht, niet op naam en niet op de nummers erin.</string>

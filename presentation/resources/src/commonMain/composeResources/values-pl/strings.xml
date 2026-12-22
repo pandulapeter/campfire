@@ -550,7 +550,8 @@
     <string name="setlists_delete_setlist">Usuń setlistę</string>
     <string name="setlists_add_to_home_screen">Dodaj do ekranu głównego</string>
     <string name="setlists_delete_setlist_confirmation">Usunąć setlistę „%1$s”? Piosenki zostaną w bibliotece.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Usunąć setlistę „%1$s”? Piosenki zostaną w bibliotece. Jej udostępniony link przestanie działać.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Usunąć setlistę „%1$s”? Piosenki zostaną w bibliotece. Jej udostępniony link na zawsze przestanie działać.</string>
+    <string name="setlists_setlist_deleted">Usunięto setlistę „%1$s”</string>
     <string name="setlists_search">Szukaj w setlistach</string>
     <string name="setlists_no_search_results">Brak pasujących setlist</string>
     <string name="setlists_no_search_results_hint">Żadna setlista nie pasuje do wyszukiwania ani nazwą, ani zawartymi w niej piosenkami.</string>

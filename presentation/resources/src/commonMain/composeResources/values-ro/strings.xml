@@ -559,7 +559,8 @@
     <string name="setlists_delete_setlist">Șterge lista</string>
     <string name="setlists_add_to_home_screen">Adaugă pe ecranul de pornire</string>
     <string name="setlists_delete_setlist_confirmation">Ștergi lista „%1$s”? Cântecele rămân în bibliotecă.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Ștergi lista „%1$s”? Cântecele rămân în bibliotecă. Linkul ei partajat nu va mai funcționa.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Ștergi lista „%1$s”? Cântecele rămân în bibliotecă. Linkul ei partajat nu va mai funcționa niciodată.</string>
+    <string name="setlists_setlist_deleted">Lista „%1$s” a fost ștearsă</string>
     <string name="setlists_search">Caută în liste</string>
     <string name="setlists_no_search_results">Nicio listă potrivită</string>
     <string name="setlists_no_search_results_hint">Nicio listă nu se potrivește căutării, nici după nume, nici după cântecele din ea.</string>

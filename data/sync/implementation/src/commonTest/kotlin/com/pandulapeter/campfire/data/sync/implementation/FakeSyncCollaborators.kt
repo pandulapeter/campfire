@@ -318,7 +318,7 @@ internal class RecordingSetlistRepository : SetlistRepository {
 
     override suspend fun loadSetlistDocument(fileName: String): String? = throw UnsupportedOperationException()
 
-    override suspend fun deleteSetlist(fileName: String): Unit = throw UnsupportedOperationException()
+    override suspend fun deleteSetlist(fileName: String): Setlist? = throw UnsupportedOperationException()
     override suspend fun deleteAllSetlists(): Unit = throw UnsupportedOperationException()
 }
 

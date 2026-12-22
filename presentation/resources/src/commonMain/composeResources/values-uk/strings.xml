@@ -559,7 +559,8 @@
     <string name="setlists_delete_setlist">Видалити сетлист</string>
     <string name="setlists_add_to_home_screen">Додати на головний екран</string>
     <string name="setlists_delete_setlist_confirmation">Видалити сетлист «%1$s»? Пісні залишаться в бібліотеці.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Видалити сетлист «%1$s»? Пісні залишаться в бібліотеці. Його спільне посилання перестане працювати.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Видалити сетлист «%1$s»? Пісні залишаться в бібліотеці. Його спільне посилання назавжди перестане працювати.</string>
+    <string name="setlists_setlist_deleted">Видалено сетлист «%1$s»</string>
     <string name="setlists_search">Пошук у сетлистах</string>
     <string name="setlists_no_search_results">Немає відповідних сетлистів</string>
     <string name="setlists_no_search_results_hint">Жоден сетлист не відповідає цьому пошуку ні за назвою, ні за піснями в ньому.</string>

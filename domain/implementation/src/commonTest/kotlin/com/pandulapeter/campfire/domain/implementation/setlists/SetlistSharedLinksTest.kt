@@ -43,7 +43,7 @@ class SetlistSharedLinksTest {
     fun `a deleted setlist stops being shared`() = runTest {
         DeleteSetlistUseCaseImpl(
             setlistRepository = object : SetlistRepositoryStub() {
-                override suspend fun deleteSetlist(fileName: String) = Unit
+                override suspend fun deleteSetlist(fileName: String) = testSetlist(fileName)
             },
             sharedLinksRepository = sharedLinks,
         ).invoke("gig.setlist.json")

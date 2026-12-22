@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">Διαγραφή setlist</string>
     <string name="setlists_add_to_home_screen">Προσθήκη στην αρχική οθόνη</string>
     <string name="setlists_delete_setlist_confirmation">Να διαγραφεί η setlist «%1$s»; Τα τραγούδια παραμένουν στη βιβλιοθήκη σου.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Να διαγραφεί η setlist «%1$s»; Τα τραγούδια παραμένουν στη βιβλιοθήκη σου. Ο κοινόχρηστος σύνδεσμός της παύει να λειτουργεί.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Να διαγραφεί η setlist «%1$s»; Τα τραγούδια παραμένουν στη βιβλιοθήκη σου. Ο κοινόχρηστος σύνδεσμός της παύει οριστικά να λειτουργεί.</string>
+    <string name="setlists_setlist_deleted">Η setlist «%1$s» διαγράφηκε</string>
     <string name="setlists_search">Αναζήτηση setlist</string>
     <string name="setlists_no_search_results">Δεν βρέθηκαν setlist</string>
     <string name="setlists_no_search_results_hint">Καμία setlist δεν ταιριάζει με αυτή την αναζήτηση, ούτε από το όνομά της ούτε από τα τραγούδια της.</string>

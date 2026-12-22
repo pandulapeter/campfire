@@ -120,7 +120,7 @@ internal open class SetlistRepositoryStub : SetlistRepository {
     override suspend fun adoptImported(setlists: Collection<Setlist>): Unit = unexpected()
     override suspend fun loadSetlistFileSizes(): Map<String, Long> = unexpected()
     override suspend fun loadSetlistDocument(fileName: String): String? = unexpected()
-    override suspend fun deleteSetlist(fileName: String): Unit = unexpected()
+    override suspend fun deleteSetlist(fileName: String): Setlist? = unexpected()
     override suspend fun deleteAllSetlists(): Unit = unexpected()
 }
 

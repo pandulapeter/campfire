@@ -558,7 +558,8 @@
     <string name="setlists_delete_setlist">מחיקת הסט־ליסט</string>
     <string name="setlists_add_to_home_screen">הוספה למסך הבית</string>
     <string name="setlists_delete_setlist_confirmation">למחוק את הסט־ליסט “%1$s”? השירים יישארו בספרייה.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">למחוק את הסט־ליסט “%1$s”? השירים יישארו בספרייה. קישור השיתוף שלו יפסיק לעבוד.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">למחוק את הסט־ליסט “%1$s”? השירים יישארו בספרייה. קישור השיתוף שלו יפסיק לעבוד לתמיד.</string>
+    <string name="setlists_setlist_deleted">הסט־ליסט “%1$s” נמחק</string>
     <string name="setlists_search">חיפוש בסט־ליסטים</string>
     <string name="setlists_no_search_results">אין סט־ליסטים תואמים</string>
     <string name="setlists_no_search_results_hint">אין סט־ליסט שתואם לחיפוש, לא בשמו ולא בשירים שבו.</string>

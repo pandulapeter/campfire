@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.domain.api.catalogue.ClearCoverArtCacheUseCase
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
 import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
-import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
+import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistDeletionUseCases
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionUseCases
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
@@ -149,7 +149,7 @@ class CampfireViewModel(
     private val editSetlist: EditSetlistUseCase,
     private val updateSetlist: UpdateSetlistUseCase,
     renameSongFile: RenameSongFileUseCase,
-    private val deleteSetlist: DeleteSetlistUseCase,
+    setlistDeletionUseCases: SetlistDeletionUseCases,
     saveSongContent: SaveSongContentUseCase,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val setChordProTag: SetChordProTagUseCase,
@@ -538,11 +538,10 @@ class CampfireViewModel(
         saveSetlist = saveSetlist,
         editSetlist = editSetlist,
         updateSetlist = updateSetlist,
-        deleteSetlist = deleteSetlist,
         normalizeSearchText = normalizeSearchText,
-        followReportedFileNames = { importReportState.followReportedFileNames(it) },
         changeUserPreferences = { preferencesController.changeUserPreferences(it) },
     )
+    internal val setlistDeletionController = setlistDeletionController(useCases = setlistDeletionUseCases)
 
     internal val exportController: ExportController = ExportController(
         scope = viewModelScope,

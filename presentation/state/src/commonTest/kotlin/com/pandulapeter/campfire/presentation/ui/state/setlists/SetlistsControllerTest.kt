@@ -240,9 +240,7 @@ class SetlistsControllerTest {
         saveSetlist = files,
         editSetlist = files,
         updateSetlist = files,
-        deleteSetlist = files,
         normalizeSearchText = LowercaseSearchText,
-        followReportedFileNames = {},
         changeUserPreferences = {},
     )
 }

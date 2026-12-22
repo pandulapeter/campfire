@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">Elimina scaletta</string>
     <string name="setlists_add_to_home_screen">Aggiungi alla schermata Home</string>
     <string name="setlists_delete_setlist_confirmation">Eliminare la scaletta «%1$s»? Le canzoni restano nella tua libreria.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Eliminare la scaletta «%1$s»? Le canzoni restano nella tua libreria. Il suo link condiviso smetterà di funzionare.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Eliminare la scaletta «%1$s»? Le canzoni restano nella tua libreria. Il suo link condiviso smetterà di funzionare per sempre.</string>
+    <string name="setlists_setlist_deleted">Scaletta «%1$s» eliminata</string>
     <string name="setlists_search">Cerca nelle scalette</string>
     <string name="setlists_no_search_results">Nessuna scaletta trovata</string>
     <string name="setlists_no_search_results_hint">Nessuna scaletta corrisponde a questa ricerca, né per il titolo né per le canzoni che contiene.</string>

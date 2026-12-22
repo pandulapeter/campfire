@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">Lista törlése</string>
     <string name="setlists_add_to_home_screen">Hozzáadás a kezdőképernyőhöz</string>
     <string name="setlists_delete_setlist_confirmation">Törlöd a(z) „%1$s” listát? A dalok a könyvtárban maradnak.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Törlöd a(z) „%1$s” listát? A dalok a könyvtárban maradnak. A megosztott linkje többé nem működik.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Törlöd a(z) „%1$s” listát? A dalok a könyvtárban maradnak. A megosztott linkje végleg megszűnik működni.</string>
+    <string name="setlists_setlist_deleted">„%1$s” lista törölve</string>
     <string name="setlists_search">Keresés a listákban</string>
     <string name="setlists_no_search_results">Nincs találat</string>
     <string name="setlists_no_search_results_hint">Egyetlen lista sem felel meg a keresésnek, sem a neve, sem a rajta lévő dalok alapján.</string>

@@ -95,11 +95,12 @@ class SetlistRepositoryImplTest {
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
         runCurrent()
-        launch { repository.deleteSetlist(FILE_NAME) }
+        val deletion = async { repository.deleteSetlist(FILE_NAME) }
         runCurrent()
         gate.complete(Unit)
         advanceUntilIdle()
 
+        assertEquals(listOf("a.cho", "b.cho"), deletion.await()?.entries?.map { it.songFileName })
         assertTrue(localSource.files.isEmpty())
         assertTrue(repository.setlists.first().data.orEmpty().isEmpty())
     }

@@ -222,6 +222,9 @@ sealed interface Message {
     /** The Undo of a deletion brought the song back, but not into every setlist, or not everything kept for it. */
     data object SongRestoredPartly : Message
 
+    /** A setlist was deleted; [title] and [undo] as in [SongDeleted]. */
+    class SetlistDeleted(val title: String, val undo: (() -> Unit)?) : Message
+
     /** A link nothing on this machine would open. The address is shown, since reading it is all that is left. */
     data class LinkNotOpened(val url: String) : Message
 

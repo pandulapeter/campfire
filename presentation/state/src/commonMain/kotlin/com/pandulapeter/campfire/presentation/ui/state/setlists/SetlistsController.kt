@@ -27,7 +27,6 @@ import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
-import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.domain.api.setlists.SaveSetlistUseCase
@@ -62,8 +61,6 @@ import kotlinx.datetime.LocalDate
  *
  * @param setlists The library's setlists and the followed ones (`LibraryState.knownSetlists`).
  * @param isImporting Whether an import is running, which an empty library is waiting for.
- * @param followReportedFileNames Keeps the import screen's result naming what the library holds, see
- *   `ImportReportState.followReportedFileNames`.
  * @param changeUserPreferences See [PreferencesController.changeUserPreferences].
  */
 class SetlistsController(
@@ -82,9 +79,7 @@ class SetlistsController(
     private val saveSetlist: SaveSetlistUseCase,
     private val editSetlist: EditSetlistUseCase,
     private val updateSetlist: UpdateSetlistUseCase,
-    private val deleteSetlist: DeleteSetlistUseCase,
     private val normalizeSearchText: NormalizeSearchTextUseCase,
-    private val followReportedFileNames: ((String) -> String?) -> Unit,
     private val changeUserPreferences: (UserPreferences.() -> UserPreferences) -> Unit,
 ) {
 
@@ -344,12 +339,6 @@ class SetlistsController(
     fun setSetlistArchived(setlist: Setlist, isArchived: Boolean) = messageSink.launchLibraryChange(if (isArchived) "archive a setlist" else "restore an archived setlist") {
         reorderingSetlistFileName = null
         updateSetlist(setlist.fileName) { it.copy(isArchived = isArchived) } ?: messageSink.sendMessage(Message.OperationFailed)
-    }
-
-    fun deleteSetlist(setlistFileName: String) = messageSink.launchLibraryChange("delete a setlist") {
-        if (reorderingSetlistFileName == setlistFileName) reorderingSetlistFileName = null
-        deleteSetlist.invoke(setlistFileName)
-        followReportedFileNames { it.takeUnless { it == setlistFileName } }
     }
 
     /** The transposition of the song travels in the entry, so removing it takes the transposition with it. */

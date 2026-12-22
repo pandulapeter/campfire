@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.sync.isShared
 @Composable
 fun DeleteSetlistConfirmation(
     sharesFlow: StateFlow<List<Share>>,
-    deleteSetlist: (fileName: String) -> Unit,
+    deleteSetlist: (fileName: String, title: String) -> Unit,
     onDismiss: () -> Unit,
     dialog: DialogType.DeleteSetlist,
 ) {
@@ -46,7 +46,7 @@ fun DeleteSetlistConfirmation(
         confirmLabel = stringResource(Res.string.delete),
         onDismiss = onDismiss,
         onConfirm = {
-            deleteSetlist(dialog.setlist.fileName)
+            deleteSetlist(dialog.setlist.fileName, dialog.setlist.title)
             onDismiss()
         },
     )

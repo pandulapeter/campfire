@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">Delete setlist</string>
     <string name="setlists_add_to_home_screen">Add to home screen</string>
     <string name="setlists_delete_setlist_confirmation">Delete the \"%1$s\" setlist? The songs stay in your library.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Delete the \"%1$s\" setlist? The songs stay in your library. Its shared link stops working.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Delete the \"%1$s\" setlist? The songs stay in your library. Its shared link stops working for good.</string>
+    <string name="setlists_setlist_deleted">Deleted the \"%1$s\" setlist</string>
     <string name="setlists_search">Search in setlists</string>
     <string name="setlists_no_search_results">No matching setlists</string>
     <string name="setlists_no_search_results_hint">No setlist matches this search, either by what it is called or by the songs in it.</string>

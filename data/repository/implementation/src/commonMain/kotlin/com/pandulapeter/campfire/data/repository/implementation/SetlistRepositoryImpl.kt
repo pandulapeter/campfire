@@ -159,9 +159,11 @@ internal class SetlistRepositoryImpl(
     override suspend fun loadSetlistDocument(fileName: String) = setlistLocalSource.loadSetlistDocument(fileName)
 
     override suspend fun deleteSetlist(fileName: String) = writing {
+        val deleted = latest(fileName)
         setlistLocalSource.deleteSetlist(fileName)
         dropFromCache(fileName)
         libraryChanges.onLibraryChanged()
+        deleted
     }
 
     override suspend fun deleteAllSetlists() = writing {

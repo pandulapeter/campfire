@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.state.setlists
 
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
-import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.SaveSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
@@ -26,8 +25,7 @@ internal class FakeSetlistFiles(vararg initial: Setlist) :
     CreateSetlistUseCase,
     SaveSetlistUseCase,
     EditSetlistUseCase,
-    UpdateSetlistUseCase,
-    DeleteSetlistUseCase {
+    UpdateSetlistUseCase {
 
     val setlists = MutableStateFlow(initial.toList())
 
@@ -56,10 +54,6 @@ internal class FakeSetlistFiles(vararg initial: Setlist) :
         }
 
     override suspend fun invoke(fileName: String, transform: (Setlist) -> Setlist) = get(fileName)?.let(transform)?.also(::write)
-
-    override suspend fun invoke(fileName: String) {
-        setlists.value = setlists.value.filterNot { it.fileName == fileName }
-    }
 
     private fun write(setlist: Setlist) {
         setlists.value = setlists.value.filterNot { it.fileName == setlist.fileName } + setlist

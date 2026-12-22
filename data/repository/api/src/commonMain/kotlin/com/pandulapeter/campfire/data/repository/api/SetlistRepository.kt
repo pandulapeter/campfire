@@ -94,8 +94,11 @@ interface SetlistRepository {
     /** The stored document of one setlist, for exporting it unchanged, whether it decodes or not. Null if it is missing. */
     suspend fun loadSetlistDocument(fileName: String): String?
 
-    /** Waits for a change to the setlist that is being written, which would otherwise put the file back. */
-    suspend fun deleteSetlist(fileName: String)
+    /**
+     * Waits for a change to the setlist that is being written, which would otherwise put the file back. Returns the
+     * setlist as its file held it last, for an Undo; null where there was none this version could read.
+     */
+    suspend fun deleteSetlist(fileName: String): Setlist?
 
     /** Deletes every setlist file in the folder, the way [SongRepository.deleteAllSongs] deletes the songs. */
     suspend fun deleteAllSetlists()

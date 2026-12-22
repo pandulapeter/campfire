@@ -555,7 +555,8 @@
     <string name="setlists_delete_setlist">Smazat setlist</string>
     <string name="setlists_add_to_home_screen">Přidat na plochu</string>
     <string name="setlists_delete_setlist_confirmation">Smazat setlist „%1$s“? Písně zůstanou v knihovně.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">Smazat setlist „%1$s“? Písně zůstanou v knihovně. Jeho sdílený odkaz přestane fungovat.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Smazat setlist „%1$s“? Písně zůstanou v knihovně. Jeho sdílený odkaz natrvalo přestane fungovat.</string>
+    <string name="setlists_setlist_deleted">Setlist „%1$s“ smazán</string>
     <string name="setlists_search">Hledat v setlistech</string>
     <string name="setlists_no_search_results">Žádné odpovídající setlisty</string>
     <string name="setlists_no_search_results_hint">Hledání neodpovídá žádný setlist, ani názvem, ani písněmi, které obsahuje.</string>

@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.resources.followed_already
 import com.pandulapeter.campfire.presentation.resources.followed_follow_failed
 import com.pandulapeter.campfire.presentation.resources.followed_save_copy
+import com.pandulapeter.campfire.presentation.resources.setlists_setlist_deleted
 import com.pandulapeter.campfire.presentation.resources.songs_restore_song_partly
 import com.pandulapeter.campfire.presentation.resources.songs_song_deleted
 import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
@@ -163,7 +164,12 @@ fun Messages(
     val importFinished = head?.value as? Message.ImportFinished
     val isClipboardLinkOffer = head?.value == Message.ClipboardLinkOffered
     val alreadyFollowed = head?.value as? Message.AlreadyFollowed
-    val undo = (head?.value as? Message.MovedToSongFile)?.undo ?: (head?.value as? Message.SongDeleted)?.undo
+    val undo = when (val current = head?.value) {
+        is Message.MovedToSongFile -> current.undo
+        is Message.SongDeleted -> current.undo
+        is Message.SetlistDeleted -> current.undo
+        else -> null
+    }
     val unfollowableKeys by sharedLinkFollowing.unfollowableKeys.collectAsStateWithLifecycle()
     val linkToFollow = (head?.value as? Message.AlreadyInLibrary)?.followableLink?.takeIf { FollowedName.keyOf(it) !in unfollowableKeys }
     val actionLabel = when {
@@ -279,6 +285,7 @@ private fun messageText(current: Message?): String? =
         is Message.SongDeleted ->
             if (current.haveReferencesBeenRemoved) textResource(Res.string.songs_song_deleted, current.title) else stringResource(Res.string.songs_delete_song_partly)
         Message.SongRestoredPartly -> stringResource(Res.string.songs_restore_song_partly)
+        is Message.SetlistDeleted -> textResource(Res.string.setlists_setlist_deleted, current.title)
         is Message.LinkNotOpened -> textResource(Res.string.error_link_not_opened, current.url)
         is Message.MetronomeStopped -> stringResource(
             when (current.reason) {

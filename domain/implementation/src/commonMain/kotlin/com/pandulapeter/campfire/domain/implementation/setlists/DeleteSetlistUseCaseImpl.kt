@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.setlists
 
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
@@ -24,8 +25,9 @@ internal class DeleteSetlistUseCaseImpl(
 ) : DeleteSetlistUseCase {
 
     /** A setlist shared as a link stops being shared, once the file is gone, whatever happens to the screen meanwhile. */
-    override suspend operator fun invoke(fileName: String) {
-        setlistRepository.deleteSetlist(fileName)
+    override suspend operator fun invoke(fileName: String): Setlist? {
+        val deleted = setlistRepository.deleteSetlist(fileName)
         withContext(NonCancellable) { sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SETLIST, fileName) }
+        return deleted
     }
 }

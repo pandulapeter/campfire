@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">Eliminar repertorio</string>
     <string name="setlists_add_to_home_screen">Añadir a la pantalla de inicio</string>
     <string name="setlists_delete_setlist_confirmation">¿Eliminar el repertorio «%1$s»? Las canciones siguen en tu biblioteca.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">¿Eliminar el repertorio «%1$s»? Las canciones siguen en tu biblioteca. Su enlace compartido dejará de funcionar.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">¿Eliminar el repertorio «%1$s»? Las canciones siguen en tu biblioteca. Su enlace compartido dejará de funcionar para siempre.</string>
+    <string name="setlists_setlist_deleted">Se eliminó el repertorio «%1$s»</string>
     <string name="setlists_search">Buscar en repertorios</string>
     <string name="setlists_no_search_results">No hay repertorios que coincidan</string>
     <string name="setlists_no_search_results_hint">Ningún repertorio coincide con esta búsqueda, ni por su nombre ni por las canciones que contiene.</string>

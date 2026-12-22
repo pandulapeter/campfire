@@ -511,7 +511,8 @@
     <string name="setlists_delete_setlist">حذف فهرست اجرا</string>
     <string name="setlists_add_to_home_screen">افزودن به صفحهٔ اصلی</string>
     <string name="setlists_delete_setlist_confirmation">فهرست اجرای «%1$s» حذف شود؟ آهنگ‌ها در کتابخانهٔ شما می‌مانند.</string>
-    <string name="setlists_delete_setlist_confirmation_shared">فهرست اجرای «%1$s» حذف شود؟ آهنگ‌ها در کتابخانهٔ شما می‌مانند. پیوند اشتراکی‌اش دیگر کار نمی‌کند.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">فهرست اجرای «%1$s» حذف شود؟ آهنگ‌ها در کتابخانهٔ شما می‌مانند. پیوند اشتراکی‌اش برای همیشه از کار می‌افتد.</string>
+    <string name="setlists_setlist_deleted">فهرست اجرای «%1$s» حذف شد</string>
     <string name="setlists_search">جستجو در فهرست‌های اجرا</string>
     <string name="setlists_no_search_results">فهرست اجرایی پیدا نشد</string>
     <string name="setlists_no_search_results_hint">هیچ فهرست اجرایی، نه با نامش و نه با آهنگ‌هایش، با این جستجو جور نیست.</string>

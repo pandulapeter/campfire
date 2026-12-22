@@ -9,7 +9,14 @@
  */
 package com.pandulapeter.campfire.domain.api.setlists
 
+import com.pandulapeter.campfire.data.model.setlist.Setlist
+
 interface DeleteSetlistUseCase {
 
-    suspend operator fun invoke(fileName: String)
+    /**
+     * Deletes the file and stops sharing the setlist. Throws when the file could not be deleted, with nothing else touched.
+     *
+     * @return What [RestoreSetlistUseCase] brings back, null where the file could not be read before it went.
+     */
+    suspend operator fun invoke(fileName: String): Setlist?
 }

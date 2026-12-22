@@ -276,7 +276,7 @@ private fun CampfireDialog(
 
         is DialogType.DeleteSetlist -> DeleteSetlistConfirmation(
             sharesFlow = viewModel.shareLinkController.shares,
-            deleteSetlist = viewModel.setlistsController::deleteSetlist,
+            deleteSetlist = viewModel.setlistDeletionController::deleteSetlist,
             onDismiss = dialogHost::dismissDialog,
             dialog = dialog,
         )
