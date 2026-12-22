@@ -140,12 +140,18 @@ enum class SongSavePart {
     EVERYTHING,
 }
 
-/** What [part] writes of [playback] into its song's file, or null where the file already says it all. */
-fun songSaveOf(playback: SongPlayback, preferences: UserPreferences?, part: SongSavePart) = songAsPlayedOf(playback, preferences)?.let { asPlayed ->
-    when (part) {
-        SongSavePart.TEMPO -> asPlayed.tempoAlone()
-        SongSavePart.PLAYING -> asPlayed.withoutTempo()
-        SongSavePart.EVERYTHING -> asPlayed
+/**
+ * What [part] writes of [playback] into its song's file, or null where the file already says it all. With the chords
+ * switched off, a key shown all the same ([isKeyShown], see [songAsPlayedOf]) moves the chords by the transposition alone:
+ * a capo override nobody is shown stays, and goes on raising the song as it did.
+ */
+fun songSaveOf(playback: SongPlayback, preferences: UserPreferences?, part: SongSavePart, isKeyShown: Boolean): SongAsPlayed? {
+    val asPlayed = songAsPlayedOf(playback, preferences, isKeyShown) ?: return null
+    val written = if (preferences?.areChordsEnabled == false && isKeyShown) asPlayed.copy(semitones = wrapTransposition(playback.transposition)) else asPlayed
+    return when (part) {
+        SongSavePart.TEMPO -> written.tempoAlone()
+        SongSavePart.PLAYING -> written.withoutTempo()
+        SongSavePart.EVERYTHING -> written.takeIf { it.semitones != 0 || it.capo != null || it.tempo != null }
     }
 }
 

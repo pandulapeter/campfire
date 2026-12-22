@@ -51,8 +51,8 @@ internal fun rememberSaveToSong(
     val read = playingOverrides.readingOf(song)
     val selectors = userPreferences?.instrument?.selectors.orEmpty()
     val file = remember(text, selectors) { text?.let { SongFileReadings(text = it, selectors = selectors) } }
-    val isWritable = remember(playback, userPreferences, part, file, read) {
-        file != null && songSaveOf(playback, userPreferences, part)?.writtenInto(file, read) != null
+    val isWritable = remember(playback, userPreferences, part, setlistFileName, file, read) {
+        file != null && songSaveOf(playback, userPreferences, part, isKeyShown = setlistFileName != null)?.writtenInto(file, read) != null
     }
     return remember(overrides, song.fileName, isInLibrary, setlistFileName, part, isReadOnly, isWritable) {
         if (!isInLibrary || isReadOnly || !isWritable || FollowedName.isFollowed(song.fileName)) {

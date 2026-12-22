@@ -52,7 +52,7 @@ internal fun rememberMoveToSongFile(holders: ExportHolders, dialog: DialogType.E
     val read = overrides.readingOf(song)
     val isWritable = remember(playback, preferences, text, read) {
         val file = SongFileReadings(text = text, selectors = preferences?.instrument?.selectors.orEmpty())
-        songSaveOf(playback, preferences, SongSavePart.EVERYTHING)?.writtenInto(file, read) != null
+        songSaveOf(playback, preferences, SongSavePart.EVERYTHING, isKeyShown = dialog.songSetlistFileName != null)?.writtenInto(file, read) != null
     }
     if (isReadOnly || !isWritable || FollowedName.isFollowed(song.fileName)) return null
     return {

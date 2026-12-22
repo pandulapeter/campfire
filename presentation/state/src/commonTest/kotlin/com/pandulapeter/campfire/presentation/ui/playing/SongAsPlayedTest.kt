@@ -64,6 +64,20 @@ class SongAsPlayedTest {
     }
 
     @Test
+    fun `the key a setlist shows without the chords is moved into the file by its transposition alone`() {
+        val lyricsOnly = guitar.copy(areChordsEnabled = false)
+        fun saved(playback: SongPlayback, isKeyShown: Boolean = true) = songSaveOf(playback, lyricsOnly, SongSavePart.EVERYTHING, isKeyShown)
+        assertEquals(2, saved(playback(transposition = 2))?.semitones)
+        assertNull(saved(playback(transposition = 2), isKeyShown = false))
+        // The hidden capo stays an override, so the pitch it raises the song by is not written as well.
+        assertNull(saved(playback(capo = 4)))
+        val withCapo = assertNotNull(saved(playback(transposition = 2, capo = 4)))
+        assertEquals(2, withCapo.semitones)
+        assertEquals(2, withCapo.transposition)
+        assertNull(withCapo.capo)
+    }
+
+    @Test
     fun `a transposition moves the chords and the key - the capo staying`() =
         assertEquals("{title: Song}\n{key: A}\n{capo: 2}\n[A]One [D]two\n", asPlayed(playback(transposition = 2)))
 

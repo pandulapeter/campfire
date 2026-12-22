@@ -321,7 +321,7 @@ class PlayingOverrides(
         val fileName = place.songFileName
         val song = songsByFileName.value[fileName]?.let(holds::readingOf)
         val preferences = userPreferences.value
-        val asPlayed = song?.let { songSaveOf(songPlaybackOf(it, place.setlistFileName, snapshotNow()), preferences, part) }
+        val asPlayed = song?.let { songSaveOf(songPlaybackOf(it, place.setlistFileName, snapshotNow()), preferences, part, isKeyShown = place.setlistFileName != null) }
         if (song == null || asPlayed == null) {
             println("Save to song: nothing to write")
             return
