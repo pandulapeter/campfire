@@ -47,7 +47,7 @@
     <string name="import_progress_bytes_unpacking">חולצו %1$s מתוך %2$s</string>
     <string name="import_progress_bytes_unpacking_so_far">חולצו %1$s עד עכשיו</string>
     <string name="import_progress_wait">יש להשאיר את Campfire פתוח עד שהייבוא יסתיים.</string>
-    <string name="import_progress_wait_tab">השאירו את הכרטיסייה פתוחה עד שהייבוא יסתיים; סגירתה עוצרת את הייבוא.</string>
+    <string name="import_progress_wait_tab">השאירו את הלשונית פתוחה עד שהייבוא יסתיים; סגירתה עוצרת את הייבוא.</string>
     <string name="import_status_title">הייבוא הושלם</string>
     <string name="import_status_stopped">הייבוא נעצר</string>
     <string name="import_status_partial">הייבוא נעצר בעקבות כשל. הקבצים שכבר יובאו נמצאים בספרייה; שאר הקבצים לא עובדו.</string>
@@ -68,9 +68,9 @@
         <item quantity="other">%1$d קבצים כבר נמצאים בספרייה</item>
     </plurals>
     <plurals name="import_status_left_out">
-        <item quantity="one">קובץ אחד הושמט לפי בחירתך</item>
-        <item quantity="two">שני קבצים הושמטו לפי בחירתך</item>
-        <item quantity="other">%1$d קבצים הושמטו לפי בחירתך</item>
+        <item quantity="one">קובץ אחד הושמט לפי בחירתכם</item>
+        <item quantity="two">שני קבצים הושמטו לפי בחירתכם</item>
+        <item quantity="other">%1$d קבצים הושמטו לפי בחירתכם</item>
     </plurals>
     <plurals name="import_status_skipped">
         <item quantity="one">קובץ אחד לא נתמך או לא תקין</item>
@@ -116,7 +116,7 @@
     <string name="import_files_empty">אין קבצים תואמים</string>
     <string name="import_report_clean">שום דבר לא הושמט.</string>
     <string name="import_report_left_out">חלק מהקבצים לא יובאו. כל אחד מהם מופיע למטה, תחת הסיבה.</string>
-    <string name="import_report_converted">הומרו, כדאי להציץ בהם בעורך</string>
+    <string name="import_report_converted">הומר, כדאי להציץ בו בעורך</string>
     <string name="import_report_edit">פתיחה בעורך</string>
     <string name="import_details">פרטים</string>
     <plurals name="import_replace_title">
@@ -213,7 +213,7 @@
         <item quantity="other">%1$d קבצים גדולים מדי ואי אפשר לייבא אותם.</item>
     </plurals>
     <string name="import_conflicts_keep_both">שמירת שניהם</string>
-    <string name="import_conflicts_keep_both_description">ייבוא לצד הקבצים שהם מתנגשים בהם, עם המספור “_2”</string>
+    <string name="import_conflicts_keep_both_description">ייבוא לצד הקבצים שהם מתנגשים בהם, עם המספור “&#x2066;_2&#x2069;”</string>
     <string name="import_conflicts_replace">החלפה</string>
     <string name="import_conflicts_replace_description">דריסה של מה שיש בספרייה. הקבצים שהוחלפו יימחקו.</string>
     <string name="import_conflicts_mixed">משולב</string>
@@ -270,7 +270,7 @@
         <item quantity="two">שניים כבר נמצאים בספרייה ונשארים כמו שהם</item>
         <item quantity="other">%1$d כבר נמצאים בספרייה ונשארים כמו שהם</item>
     </plurals>
-    <string name="import_review_left_out_count">הושמטו לפי בחירתך: %1$d</string>
+    <string name="import_review_left_out_count">הושמטו לפי בחירתכם: %1$d</string>
     <string name="import_review_tags">תגיות לשירים המיובאים</string>
     <plurals name="import_review_conflicts">
         <item quantity="one">שם אחד כבר תפוס</item>
@@ -360,7 +360,7 @@
     <string name="songs_random_picks">בחירות אקראיות</string>
     <string name="songs_random_picks_refresh">בחירה חדשה</string>
     <string name="random_picks_question_title">להשאיר את הבחירות האקראיות?</string>
-    <string name="random_picks_question_text">חמישה שירים מהספרייה שלך, שנבחרים מחדש בכל שעה או כשמבקשים אחרים. אפשר להפעיל או לכבות אותן בכל עת בהגדרות, תחת תכונות.</string>
+    <string name="random_picks_question_text">חמישה שירים מהספרייה שלכם, שנבחרים מחדש בכל שעה או כשמבקשים אחרים. אפשר להפעיל או לכבות אותן בכל עת בהגדרות, תחת תכונות.</string>
     <string name="random_picks_question_keep">להשאיר</string>
     <string name="random_picks_question_turn_off">לכבות</string>
     <string name="songs_sorting_mode_by_artist">אמן</string>
@@ -588,20 +588,20 @@
     <string name="settings_export_all">ייצוא הספרייה כ־zip</string>
     <string name="settings_preferences">העדפות</string>
     <string name="settings_features">תכונות</string>
-    <string name="settings_group_performance">הופעה</string>
+    <string name="settings_group_performance">על הבמה</string>
     <string name="settings_read_only_mode">קריאה בלבד</string>
-    <string name="settings_read_only_mode_description">נועל את האפליקציה בזמן הנגינה: עריכה, מחיקה, סידור והעברת טונליות מוסתרים, כך ששום דבר לא ישתנה בטעות</string>
-    <string name="settings_read_only_mode_description_without_setlists">נועל את האפליקציה בזמן הנגינה: עריכה, מחיקה והעברת טונליות מוסתרות, כך ששום דבר לא ישתנה בטעות</string>
+    <string name="settings_read_only_mode_description">נועל את האפליקציה בזמן הנגינה: עריכה, מחיקה, סידור וטרנספוזיציה מוסתרים, כך ששום דבר לא ישתנה בטעות</string>
+    <string name="settings_read_only_mode_description_without_setlists">נועל את האפליקציה בזמן הנגינה: עריכה, מחיקה וטרנספוזיציה מוסתרות, כך ששום דבר לא ישתנה בטעות</string>
     <string name="settings_songs_description">הלשוניות “שירים” ו“סט־ליסטים”. כיבוי שלהן משאיר את Campfire רק כמטרונום, טיונר ומדריך לאקורדים ולסולמות: השירים רק מוסתרים, אף אחד מהם לא נמחק.</string>
     <string name="settings_songs_description_without_setlists">הלשונית “שירים”. כיבוי שלה משאיר את Campfire רק כמטרונום, טיונר ומדריך לאקורדים ולסולמות: השירים רק מוסתרים, אף אחד מהם לא נמחק.</string>
     <string name="settings_everything_off">הכול כבוי, אז Campfire הוא עכשיו אפליקציה לשינוי ההגדרות של Campfire. הפעילו משהו מחדש כדי שיהיה בו שוב תועלת.</string>
     <string name="settings_chords">אקורדים</string>
     <string name="settings_show_chords">הצגת אקורדים</string>
-    <string name="settings_chords_description">יחד עם הטונליות, העברת הטונליות והקאפו. כשהאפשרות כבויה, השירים מוצגים עם מילים בלבד, ובסט־ליסט גם עם הטונליות.</string>
+    <string name="settings_chords_description">יחד עם הטונליות, הטרנספוזיציה והקאפו. כשהאפשרות כבויה, השירים מוצגים עם מילים בלבד, ובסט־ליסט גם עם הטונליות.</string>
     <string name="settings_chord_change_lines">קווים בחילופי אקורדים</string>
     <string name="settings_chord_change_lines_description">קו דק מכל אקורד כלפי מטה דרך המילים, במקום שבו האקורד מתחלף. מועיל במיוחד בשירים שנכתבים מימין לשמאל.</string>
     <string name="settings_chord_diagrams">דיאגרמות אקורדים</string>
-    <string name="settings_chord_diagrams_description">מציג איך מנגנים כל אקורד של השיר, יחד עם השיר וב-PDF שלו.</string>
+    <string name="settings_chord_diagrams_description">מציג איך מנגנים כל אקורד של השיר, יחד עם השיר וב־PDF שלו.</string>
     <string name="settings_chord_degrees">דרגות האקורדים</string>
     <string name="settings_chord_degrees_description">ציון הדרגה בטונליות של השיר שעליה עומד כל אקורד בדיאגרמה, למשל V7 ליד G7.</string>
     <string name="settings_chord_names">שמות האקורדים עם קאפו</string>
@@ -628,7 +628,7 @@
     <string name="settings_picture_links">תמונות מקישורים</string>
     <string name="settings_picture_links_description">הורדת התמונות ששיר מיובא מציין בכתובת אינטרנט, ושמירת עותק שלהן בשיר</string>
     <string name="settings_page_links">דפים מקישורים</string>
-    <string name="settings_page_links_description">קריאת הדף שאליו מוביל קישור ששותף או הודבק במכשיר הזה, ולקיחת השיר ממנו</string>
+    <string name="settings_page_links_description">קריאה, במכשיר הזה, של הדף שאליו מוביל קישור ששותף או הודבק, ולקיחת השיר ממנו</string>
     <string name="settings_update_check">בדיקת עדכונים</string>
     <string name="settings_update_check_description">בדיקה פעם ביום מול campfire-songbook.com אם יצאה גרסה חדשה יותר, בשליחת הפלטפורמה והגרסה בלבד</string>
     <string name="settings_update_check_description_android">בדיקה יומית מול campfire-songbook.com אם יש גרסה חדשה יותר, בשליחת הפלטפורמה והגרסה בלבד; Google Play ממשיך להציע את העדכונים שלו</string>
@@ -638,7 +638,7 @@
     <string name="settings_group_diagrams">דיאגרמות</string>
     <string name="settings_group_chord_names">שמות</string>
     <string name="settings_instrument">כלי נגינה</string>
-    <string name="settings_instrument_description">הכלי שבידיך והכיוון שלו, שלפיהם מוצגים הדיאגרמות, הטאבים והטיונר</string>
+    <string name="settings_instrument_description">הכלי שבידיכם והכיוון שלו, שלפיהם מוצגים הדיאגרמות, הטאבים והטיונר</string>
     <string name="read_only_mark">קריאה בלבד מופעלת: פתיחת העדפות</string>
     <string name="settings_group_appearance">מראה</string>
     <string name="settings_group_screens">מסכים</string>
@@ -653,13 +653,13 @@
     <string name="settings_confirm_next_song">אישור השיר הבא</string>
     <string name="settings_confirm_next_song_description">בסט־ליסט, צעד מעבר לסוף השיר מציג קודם איזה שיר הבא, ורק הצעד שאחריו עובר אליו</string>
     <string name="settings_auto_scroll_through_setlist">המשך גלילה לאורך הסט־ליסט</string>
-    <string name="settings_auto_scroll_through_setlist_description">בעמודה אחת, שיר שנגלל מעצמו ממשיך להיגלל כשהסט־ליסט עובר לשיר הבא. הוא אף פעם לא עובר הלאה מעצמו</string>
+    <string name="settings_auto_scroll_through_setlist_description">בטור אחד, שיר שנגלל מעצמו ממשיך להיגלל כשהסט־ליסט עובר לשיר הבא. הוא אף פעם לא עובר הלאה מעצמו</string>
     <string name="settings_number_sections">מספור קטעים</string>
     <string name="settings_number_sections_description">הבחנה בין קטעים חוזרים שאין להם שם משלהם, כמו בית 1 ובית 2</string>
     <string name="settings_collapsible_sections">קטעים מתכווצים</string>
-    <string name="settings_collapsible_sections_description">כיווץ קטעים שאין צורך לראות, כך שרק השם שלהם מוצג. כשהאפשרות כבויה כל קטע מוצג במלואו, והקטעים שכיווצת נשמרים בזיכרון.</string>
+    <string name="settings_collapsible_sections_description">כיווץ קטעים שאין צורך לראות, כך שרק השם שלהם מוצג. כשהאפשרות כבויה כל קטע מוצג במלואו, והקטעים שכיווצתם נשמרים בזיכרון.</string>
     <string name="settings_title_links">קישורים ליד הכותרת</string>
-    <string name="settings_title_links_description">הצגת הקישורים והקבצים המצורפים של שיר ליד הכותרת שלו כשיש מקום. הם תמיד נמצאים תחת "על השיר".</string>
+    <string name="settings_title_links_description">הצגת הקישורים והקבצים המצורפים של שיר ליד הכותרת שלו כשיש מקום. הם תמיד נמצאים תחת “על השיר”.</string>
     <string name="settings_song_layout">פריסה</string>
     <string name="settings_song_layout_description">“עמודים” מציג על המסך כמה שיותר מהשיר בבת אחת. “רציף” הוא טור אחד שיכול לגלול מעצמו בקצב של השיר.</string>
     <string name="settings_line_spacing">ריווח שורות</string>
@@ -667,7 +667,7 @@
     <string name="settings_bold_lyrics">מילים מודגשות</string>
     <string name="settings_bold_lyrics_description">מילות כל שיר מוצגות בהדגשה, כדי שאפשר יהיה לקרוא אותן גם ממרחק.</string>
     <string name="settings_page_turn">העברה לפי</string>
-    <string name="settings_page_turn_description">חשוב רק כשכמה טורים מוצגים על המסך: “טור” מזיז את השיר בטור אחד בכל פעם, כך שהטור הבא תמיד גלוי.</string>
+    <string name="settings_page_turn_description">כשכמה טורים מוצגים על המסך, “טור” מזיז את השיר בטור אחד בכל פעם, כך שהטור הבא תמיד גלוי.</string>
     <string name="settings_auto_scroll_lead_in">המתנה לפני הגלילה</string>
     <string name="settings_auto_scroll_lead_in_description">שיר שמתחיל מתחילתו נשאר במקומו בזמן שהשורות בראש המסך מתנגנות, כך שהפתיחה מסתיימת לפני שמשהו זז</string>
     <string name="settings_notation">כתיב אקורדים</string>
@@ -681,19 +681,19 @@
     <string name="settings_notation_latin">לטיני</string>
     <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, כמו בדפי אקורדים בדרום אירופה ובאמריקה הלטינית</string>
     <string name="settings_notation_nashville">מספרי נאשוויל</string>
-    <string name="settings_notation_nashville_description">1 4 5 6-, נספרים מהטונליות של השיר, ושיר במינור מהטוניקה שלו. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
+    <string name="settings_notation_nashville_description">&#x2066;1 4 5 6-&#x2069;, נספרים מהטונליות של השיר, ושיר במינור מהטוניקה שלו. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
     <string name="settings_notation_roman">ספרות רומיות</string>
     <string name="settings_notation_roman_description">I IV V vi, נספרות מהטונליות של השיר: אותיות גדולות לאקורדי מז׳ור, קטנות למינור. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
     <string name="settings_notation_sargam">Sargam</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, נספרים מהטונליות של השיר, ו־Sa הוא הטוניקה שלה: סוורות komal (מונמכות) באותיות קטנות (re, ga, dha, ni), ו־Ma tivra כ־Ma♯. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, נספרים מהטונליות של השיר, ו־Sa הוא הטוניקה שלה: סוורות komal (מונמכות) באותיות קטנות (re, ga, dha, ni), ו־Ma tivra כ־&#x2066;Ma♯&#x2069;. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
     <string name="settings_accidentals">סימני היתק</string>
-    <string name="settings_accidentals_description">האם אקורד על קליד שחור נכתב כבמול (%1$s) או כדיאז (%2$s). כשהוא נשאר כפי שנכתב, Campfire בוחר את מה שמתאים לטונליות של השיר.</string>
+    <string name="settings_accidentals_description">האם אקורד על קליד שחור נכתב כבמול (&#x2066;%1$s&#x2069;) או כדיאז (&#x2066;%2$s&#x2069;). כשהוא נשאר כפי שנכתב, Campfire בוחר את מה שמתאים לטונליות של השיר.</string>
     <string name="settings_accidentals_original">כפי שנכתב</string>
     <string name="settings_accidentals_flats">במולים (♭)</string>
     <string name="settings_accidentals_sharps">דיאזים (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">בחירת כלי</string>
-    <string name="instrument_tuning_standard">רגיל</string>
+    <string name="instrument_tuning_standard">סטנדרטי</string>
     <string name="instrument_tuning_choose">בחירת כיוון</string>
     <string name="instrument_guitar">גיטרה</string>
     <string name="instrument_guitar_strings">גיטרה עם %1$d מיתרים</string>
@@ -714,7 +714,7 @@
     <string name="instrument_strings_pairs">ארבעה זוגות מיתרים</string>
     <string name="instrument_strings_six_pairs">שישה זוגות מיתרים</string>
     <string name="instrument_no_chord_diagrams">%1$s · בלי דיאגרמות אקורדים</string>
-    <string name="instrument_keyboard_description">התווים של כל אקורד, כשהקאפו נכלל בהעברת הטונליות</string>
+    <string name="instrument_keyboard_description">התווים של כל אקורד, כשהקאפו נכלל בטרנספוזיציה</string>
     <string name="instrument_other_description">בלי מיתרים, בלי דיאגרמות אקורדים</string>
     <string name="settings_general">כללי</string>
     <string name="settings_onboarding">הגדרת Campfire מחדש</string>
@@ -736,7 +736,7 @@
     <string name="settings_app_icon_window_description">סמל החלון מקבל את הצבע שלמעלה כל עוד Campfire פתוח</string>
     <string name="settings_app_icon_browser_tab">צביעת סמל הלשונית</string>
     <string name="settings_app_icon_browser_tab_description">הסמל של לשונית הדפדפן מקבל את הצבע שלמעלה</string>
-    <string name="settings_tooltips">תיאורי כלים</string>
+    <string name="settings_tooltips">תיאורי כפתורים</string>
     <string name="settings_tooltips_description">מציג מה עושה כפתור שמוצג כסמל בלבד כשמתעכבים עליו</string>
     <string name="settings_user_interface_theme_color_campfire">Campfire</string>
     <string name="settings_user_interface_theme_color_gray">אפור</string>
@@ -762,7 +762,7 @@
     <string name="settings_user_interface_language_hebrew">עברית</string>
     <string name="settings_user_interface_language_portuguese">פורטוגזית</string>
     <string name="settings_user_interface_language_polish">פולנית</string>
-    <string name="settings_user_interface_language_czech">צ\'כית</string>
+    <string name="settings_user_interface_language_czech">צ׳כית</string>
     <string name="settings_user_interface_language_slovak">סלובקית</string>
     <string name="settings_user_interface_language_ukrainian">אוקראינית</string>
     <string name="settings_user_interface_language_dutch">הולנדית</string>
@@ -770,7 +770,7 @@
     <string name="settings_user_interface_language_persian">פרסית</string>
     <string name="settings_website">אתר האינטרנט</string>
     <string name="settings_distributions_all">כל הגרסאות של Campfire</string>
-    <string name="settings_distributions_all_description">למכשירים האחרים שלך</string>
+    <string name="settings_distributions_all_description">למכשירים האחרים שלכם</string>
     <string name="settings_distribution_play_store">Google Play</string>
     <string name="settings_distribution_app_store">App Store</string>
     <string name="settings_distribution_mac_app_store">Mac App Store</string>
@@ -834,14 +834,14 @@
     <string name="metronome_subdivision">חלוקה</string>
     <string name="metronome_subdivision_description">קליקים בכל פעמה</string>
     <string name="metronome_change_timing">שינוי טמפו</string>
-    <string name="metronome_change_timing_description">במעבר לשיר אחר או לשינוי בתוכו</string>
+    <string name="metronome_change_timing_description">מתי טמפו חדש נכנס לתוקף: במעבר לשיר אחר או בשינוי טמפו בתוך שיר</string>
     <string name="metronome_change_next_bar">התיבה הבאה</string>
     <string name="metronome_change_next_beat">הפעמה הבאה</string>
     <string name="metronome_sound">צליל</string>
     <string name="metronome_sound_click">קליק</string>
     <string name="metronome_sound_woodblock">וודבלוק</string>
     <string name="metronome_sound_beep">ביפ</string>
-    <string name="metronome_sound_hi_hat">הַיי-האט</string>
+    <string name="metronome_sound_hi_hat">היי־הט</string>
     <string name="metronome_sound_cowbell">קאובל</string>
     <string name="metronome_volume">עוצמת קול</string>
     <string name="metronome_animate">הנפשה על הפעמה</string>
@@ -879,7 +879,7 @@
     <string name="backing_style_none_for_meter">אין סגנון מובנה שנכתב במשקל %1$s.</string>
     <string name="backing_kick">תוף בס</string>
     <string name="backing_snare">תוף סנר</string>
-    <string name="backing_open_hat">הייהט פתוח</string>
+    <string name="backing_open_hat">היי־הט פתוח</string>
     <string name="backing_rim">חישוק</string>
     <string name="backing_clap">מחיאת כף</string>
     <string name="backing_low_tom">טום נמוך</string>
@@ -889,8 +889,8 @@
     <string name="backing_ride">מצילת רייד</string>
     <string name="backing_shaker">שייקר</string>
     <string name="backing_tambourine">טמבורין</string>
-    <string name="backing_click_sound">הפעלת המטרונום</string>
-    <string name="backing_click_silence">השתקת המטרונום</string>
+    <string name="backing_click_sound">הפעלת הקליק</string>
+    <string name="backing_click_silence">השתקת הקליק</string>
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
     <string name="backing_style">סגנון ליווי</string>
     <string name="backing_style_for_part">סגנון ליווי עבור %1$s</string>
@@ -981,9 +981,9 @@
     <string name="backing_new_bars">תיבות חדשות מהאקורדים של חלק זה</string>
     <string name="backing_new_bars_name">שם התיבות החדשות</string>
     <plurals name="backing_sung_similar">
-        <item quantity="one">אקורד %1$s שונה</item>
-        <item quantity="two">%1$s אקורדים שונים</item>
-        <item quantity="other">%1$s אקורדים שונים</item>
+        <item quantity="one">הבדל באקורד אחד</item>
+        <item quantity="two">הבדל בשני אקורדים</item>
+        <item quantity="other">הבדל ב־%1$s אקורדים</item>
     </plurals>
     <string name="backing_add_everywhere">הוספת ליווי לכל קטע</string>
     <string name="backing_hidden">הסתרה בשיר</string>
@@ -992,8 +992,8 @@
     <string name="backing_hidden_unsung">עדיין לא נשמעות מתחת לאף חלק</string>
     <string name="backing_played_under">נשמעות מתחת לחלקים: %1$s</string>
     <string name="backing_go_to_part">מעבר אל %1$s</string>
-    <string name="style_plays_in">נשמע בחלקים: %1$s</string>
-    <string name="style_plays_nowhere">אף חלק לא מנגן אותו</string>
+    <string name="style_plays_in">נשמע בקטעים: %1$s</string>
+    <string name="style_plays_nowhere">אף קטע לא מנגן אותו</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
     <string name="backing_show_in_song_off">מוסתרת: נשמעת רק מתחת לחלקים המנוגנים עליה.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -1021,13 +1021,13 @@
     <string name="visual_paste_lyrics">הדבקת מילים</string>
     <string name="visual_part_repeated">%1$s (חזרה)</string>
     <string name="visual_part_text_block">גוש טקסט</string>
-    <string name="visual_content_grid">טבלת אקורדים</string>
+    <string name="visual_content_grid">גריד אקורדים</string>
     <string name="visual_content_tab_for">טאב · %1$s</string>
     <string name="visual_content_tune_for">לחן · %1$s</string>
     <string name="visual_content_other">שורות אחרות</string>
     <plurals name="visual_written_more">
-        <item quantity="one">עוד %1$s שורה</item>
-        <item quantity="two">עוד %1$s שורות</item>
+        <item quantity="one">עוד שורה אחת</item>
+        <item quantity="two">עוד שתי שורות</item>
         <item quantity="other">עוד %1$s שורות</item>
     </plurals>
     <string name="visual_edit_source">עריכת הטקסט</string>
@@ -1058,15 +1058,15 @@
     <string name="visual_chord_move_left">הזזת %1$s שמאלה</string>
     <string name="visual_chord_move_right">הזזת %1$s ימינה</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">לחלק %1$d יש את האקורדים של %2$s</item>
-        <item quantity="two">ל־%1$d חלקים יש את האקורדים של %2$s</item>
+        <item quantity="one">לחלק אחד יש את האקורדים של %2$s</item>
+        <item quantity="two">לשני חלקים יש את האקורדים של %2$s</item>
         <item quantity="other">ל־%1$d חלקים יש את האקורדים של %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">לנגן אותם על %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">גריד מאקורדים</string>
-    <string name="backing_add_everywhere_suggestion">צור תיבות לליווי מהאקורדים של השיר.</string>
+    <string name="backing_add_everywhere_suggestion">צרו תיבות ליווי מהאקורדים של השיר.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">ערך צעד עבור %1$s</string>
     <string name="backing_step_set">הגדרה ל־%1$s</string>
@@ -1393,7 +1393,7 @@
     <string name="picture_source_link">מקישור</string>
     <string name="picture_link_address">כתובת התמונה</string>
     <string name="picture_link_hint">כתובת של תמונה ברשת. Campfire מוריד אותה פעם אחת ושומר עותק בשיר, כך שהיא מוצגת גם בלי חיבור.</string>
-    <string name="picture_link_invalid">הזינו כתובת שמתחילה ב־https://</string>
+    <string name="picture_link_invalid">הזינו כתובת שמתחילה ב־&#x2066;https://&#x2069;</string>
     <string name="song_editor_insert_chorus_recall">חזרה על הפזמון</string>
     <string name="song_editor_insert_comment">הערה</string>
     <string name="song_editor_insert_comment_italic">הערה נטויה</string>
@@ -1453,31 +1453,31 @@
     <string name="field_problem_unknown_tune_instrument">Campfire לא מנגן מנגינות בכלי הזה, ולכן הוויברפון מנגן אותה.</string>
     <string name="field_problem_unreadable_step">אי אפשר לקרוא את הצעד הזה, ולכן הוא מתנגן כהפסקה.</string>
     <string name="field_problem_needs_newer_version">הסגנון הזה דורש גרסה חדשה יותר של Campfire, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
-    <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים למספר הצעדים לפעמה, ולכן היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה ברשת הצעדים.</string>
+    <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים למספר הצעדים לפעמה, ולכן היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה בגריד הצעדים.</string>
     <string name="field_problem_meter_not_filled">התיבות של אף ערוץ לא מתאימות למשקל הזה.</string>
     <string name="field_problem_unreadable_meter">זה לא משקל, ולכן הסגנון מתנגן כפי שנכתב ל־4/4.</string>
     <string name="field_problem_unreadable_track">השורה הזו לא מציינת כלי לפני נקודתיים, ולכן שום דבר ממנה לא מתנגן.</string>
     <string name="field_problem_line_outside_style">השורה הזו נמצאת מחוץ לכל סגנון, ולכן שום דבר ממנה לא מתנגן.</string>
     <string name="field_problem_unreadable_cell">זה לא אקורד ולא פריטה, ולכן מתנגנת כאן שתיקה.</string>
-    <string name="field_problem_repeat_left_open">ה־|: הזה לא נסגר אף פעם ב־:|, ולכן התיבות שאחריו מתנגנות פעם אחת.</string>
-    <string name="field_problem_repeat_without_start">ל־:| הזה אין |: לפניו, ולכן הוא חוזר מתחילת הרשת או מהחזרה שלפניו.</string>
+    <string name="field_problem_repeat_left_open">ה־&#x2066;|:&#x2069; הזה לא נסגר אף פעם ב־&#x2066;:|&#x2069;, ולכן התיבות שאחריו מתנגנות פעם אחת.</string>
+    <string name="field_problem_repeat_without_start">ל־&#x2066;:|&#x2069; הזה אין &#x2066;|:&#x2069; לפניו, ולכן הוא חוזר מתחילת הגריד או מהחזרה שלפניו.</string>
     <string name="field_problem_count_with_text">מספר חזרות בין מילים אחרות לא נקרא, ולכן השורה הזו מתנגנת פעם אחת.</string>
     <string name="field_problem_stray_attribute">בגלל זה אפליקציות ChordPro אחרות משמיטות את שם הקטע, אז כדאי להסיר את זה כדי שהשם יישמר בכל מקום.</string>
     <string name="field_problem_unclosed_quote">המירכאות האלה לא נסגרות, ולכן אפליקציות ChordPro אחרות מתעלמות מכל השורה. הוסיפו מירכאות סוגרות.</string>
-    <string name="field_problem_grid_shape_without_cells">לרשת לא יכולות להיות 0 משבצות, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
-    <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הרשת, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
+    <string name="field_problem_grid_shape_without_cells">לגריד לא יכולים להיות 0 תאים, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
+    <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הגריד, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
     <string name="field_problem_sung_chords_unmatched">האקורדים של חלק זה אינם אלה של התיבות שעליהן הוא מנוגן, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
-    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא יכול להתנגן על רשת בשם הזה. שנו את שמה.</string>
+    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא יכול להתנגן על גריד בשם הזה. שנו את שמו.</string>
     <string name="field_problem_reserved_style_label">המילה “none” פירושה ללא סגנון, ולכן אף סגנון לא מתנגן בשם הזה. שנו את שמו.</string>
-    <string name="field_problem_unknown_grid">אין רשת בשם הזה, ולכן הליווי מדלג על החלק הזה.</string>
-    <string name="field_problem_shadowed_grid">לרשת שמופיעה מעל כבר יש השם הזה, ולכן חלקים שמנוגנים עליה מקבלים אותה. שנו את שמה של אחת מהן.</string>
+    <string name="field_problem_unknown_grid">אין גריד בשם הזה, ולכן הליווי מדלג על החלק הזה.</string>
+    <string name="field_problem_shadowed_grid">לגריד שמופיע מעל כבר יש את השם הזה, ולכן חלקים שמנוגנים עליו מקבלים את הגריד ההוא. שנו את השם של אחד מהם.</string>
     <string name="field_problem_unknown_style">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
     <string name="field_problem_shadowed_style">לסגנון שמופיע מעל כבר יש את השם הזה, ולכן הסגנון הזה לעולם לא מתנגן. שנו את שמו.</string>
     <string name="field_problem_unreadable_tab_bar">הרווחים בין התווים כאן לא שווים, ולכן שום דבר לא אומר מתי לנגן אותם. כתבו בכל פעמה של התיבה אותו מספר מקפים.</string>
     <string name="field_problem_tab_without_bar_lines">אין כאן קווי תיבה, ולכן שום דבר לא אומר איפה כל תיבה מתחילה. הוסיפו | בין התיבות בכל מיתר.</string>
     <string name="field_problem_uneven_tab_bar_lines">קווי התיבה לא נמצאים זה מתחת לזה בכל המיתרים, ולכן אולי גם התווים לא. הוסיפו או הסירו מקפים עד שיתיישרו.</string>
     <string name="field_problem_unsettled_tab_tuning">לאף כלי אין מספר כזה של מיתרים, ולכן שום דבר לא אומר איך התווים האלה נשמעים. כתבו את כל המיתרים, גם כאלה בלי תווים.</string>
-    <string name="field_problem_unnamed_tab_strings">רק לחלק מהמיתרים יש שם, ולכן שום דבר לא אומר איך האחרים מכוונים. כתבו את שם כל מיתר לפני ה-| הראשון שלו.</string>
+    <string name="field_problem_unnamed_tab_strings">רק לחלק מהמיתרים יש שם, ולכן שום דבר לא אומר איך האחרים מכוונים. כתבו את שם כל מיתר לפני ה־| הראשון שלו.</string>
     <string name="field_problem_plain_tab_repeat">Campfire לא קורא את החזרה הזאת בטאב, ולכן היא מתנגנת כקו תיבה רגיל.</string>
 
     <!-- Song details screen -->
@@ -1504,14 +1504,14 @@
     <string name="song_layout_message">בחרו איך שיר ממלא את המסך בזמן שאתם מנגנים אותו.</string>
     <string name="song_preference_change_hint">זה חל על כל השירים. אפשר לשנות את זה בכל עת בהעדפות, מההגדרות או מהתפריט של כל שיר.</string>
     <string name="song_layout_pages">עמודים</string>
-    <string name="song_layout_pages_description">כמה שיותר מהשיר על המסך בבת אחת, בעמודות שמתחלפות עמוד אחר עמוד</string>
+    <string name="song_layout_pages_description">כמה שיותר מהשיר על המסך בבת אחת, בטורים שמתחלפים עמוד אחר עמוד</string>
     <string name="song_layout_continuous">רציף</string>
-    <string name="song_layout_continuous_description">עמודה אחת שנגללת מעצמה בקצב של השיר, במהירות שנקבעת לכל שיר בנפרד</string>
+    <string name="song_layout_continuous_description">טור אחד שנגלל מעצמו בקצב של השיר, במהירות שנקבעת לכל שיר בנפרד</string>
     <string name="page_turn_page">עמוד</string>
     <string name="page_turn_column">טור</string>
     <string name="chord_names_title">איך קוראים אקורדים עם קאפו?</string>
     <string name="chord_names_example">בשיר הזה הקאפו על סריג %1$s: אפשר לקרוא לאקורדים לפי הצורות שמנגנים או לפי איך שהם נשמעים, או להשאיר את השיר בטונליות שלו כך שהקאפו משנה רק את הצורות.</string>
-    <string name="chord_names_shapes_description">האקורדים שלוחצים מעל הקאפו, כמו שכותבים תווים לקאפו</string>
+    <string name="chord_names_shapes_description">האקורדים שלוחצים מעל הקאפו, כמו שהם כתובים בדפי אקורדים עם קאפו</string>
     <string name="chord_names_sounding_description">האקורדים שנשמעים, לנגינה יחד עם אחרים בלי קאפו</string>
     <string name="chord_names_keep_key">שמירה על הטונליות</string>
     <string name="chord_names_keep_key_description">השיר נשאר בטונליות שלו והקאפו משנה רק את הצורות שנלחצות, והאקורדים נקראים לפי איך שהם נשמעים</string>
@@ -1624,26 +1624,26 @@
     <string name="song_details_link_move_up">העברת הקישור אל %1$s למעלה</string>
     <string name="song_details_link_move_down">העברת הקישור אל %1$s למטה</string>
     <string name="song_details_link_address">כתובת אינטרנט</string>
-    <string name="song_details_link_address_hint">סרטון, הקלטה, טאב או כל עמוד אחר על השיר</string>
+    <string name="song_details_link_address_hint">סרטון, הקלטה, טאב או כל דף אחר על השיר</string>
     <string name="song_details_language_search">חיפוש שפה</string>
     <string name="song_details_language_no_search_results">אין שפה שמתאימה לחיפוש הזה. הקוד בן שתיים או שלוש האותיות שלה ימצא אותה גם כשאין לה שם.</string>
     <string name="song_details_set_cover_art">הוספת תמונת עטיפה</string>
     <string name="song_details_change_cover_art">החלפת תמונת העטיפה</string>
     <string name="cover_art_search">חיפוש</string>
-    <string name="cover_art_search_hint">שם האלבום, או של השיר לבדו, כדי למצוא את התקליטים שבהם יצא</string>
+    <string name="cover_art_search_hint">הקלידו את שם האלבום, או רק את שם השיר, כדי למצוא את האלבומים שבהם יצא</string>
     <string name="cover_art_search_loading">מחפשים ב־MusicBrainz וב־iTunes…</string>
     <string name="cover_art_search_busy">MusicBrainz עמוס, מנסים שוב בעוד רגע…</string>
-    <string name="cover_art_search_no_results">לא נמצא תקליט עם עטיפה. נסו את שם האלבום, או פחות מילים.</string>
+    <string name="cover_art_search_no_results">לא נמצא אלבום עם עטיפה. נסו את שם האלבום, או פחות מילים.</string>
     <string name="cover_art_search_failed">לא ניתן היה להשלים את החיפוש.</string>
     <string name="cover_art_search_remove">הסרת העטיפה</string>
-    <string name="cover_art_search_attribution">תקליטים מ־MusicBrainz ומ־iTunes, עטיפות מ־Cover Art Archive ומ־Apple</string>
+    <string name="cover_art_search_attribution">אלבומים מ־MusicBrainz ומ־iTunes, עטיפות מ־Cover Art Archive ומ־Apple</string>
     <string name="cover_art_address_mode">כתובת אינטרנט</string>
     <string name="cover_art_address">כתובת התמונה</string>
     <string name="cover_art_address_hint">הדביקו כתובת של תמונה ברשת</string>
     <string name="cover_art_address_failed">לא ניתן היה לטעון תמונה מהכתובת הזו</string>
     <string name="song_details_lookup">חיפוש פרטי השיר ברשת</string>
     <string name="song_details_lookup_fill_in">מילוי</string>
-    <string name="song_details_lookup_hint">שם השיר, ושם האמן אם ידוע, כדי למצוא את ההקלטות שמתאימות לו</string>
+    <string name="song_details_lookup_hint">הקלידו את שם השיר, ואת שם האמן אם ידוע, כדי למצוא את ההקלטות שמתאימות לו</string>
     <string name="song_details_lookup_no_results">לא נמצאה הקלטה של השיר הזה. נסו פחות מילים, או בלי האלבום.</string>
     <string name="song_details_lookup_now">כעת: %1$s</string>
     <string name="song_details_lookup_credits_loading">מבקשים מ־MusicBrainz את כותבי השיר…</string>
@@ -1658,9 +1658,9 @@
     <string name="song_details_key_change">טונליות: %1$s</string>
     <string name="tab_notice_octave_up">הועבר אוקטבה למעלה כדי להישאר על הצוואר</string>
     <string name="tab_notice_octave_down">הועבר אוקטבה למטה כדי להישאר על הצוואר</string>
-    <string name="tab_notice_other_instrument">טאב ל־%1$s, הועבר לכלי שלך</string>
-    <string name="tab_notice_not_moved">מוצג כפי שנכתב: אי אפשר להעביר אותו לכיוון שלך</string>
-    <string name="tab_notice_not_moved_instrument">טאב ל־%1$s, מוצג כפי שנכתב: אי אפשר להעביר אותו לכלי שלך</string>
+    <string name="tab_notice_other_instrument">טאב ל־%1$s, הועבר לכלי שלכם</string>
+    <string name="tab_notice_not_moved">מוצג כפי שנכתב: אי אפשר להעביר אותו לכיוון שלכם</string>
+    <string name="tab_notice_not_moved_instrument">טאב ל־%1$s, מוצג כפי שנכתב: אי אפשר להעביר אותו לכלי שלכם</string>
     <string name="tab_notice_hidden">הטאב מוסתר</string>
     <string name="tab_notice_hidden_instrument">טאב ל־%1$s מוסתר</string>
     <string name="song_details_dock_playing">נגינה</string>
@@ -1682,7 +1682,7 @@
     <string name="song_details_chord_tuning">כיוון: %1$s</string>
     <string name="song_details_chord_defined_standard_tuning">מוגדר בשיר הזה לכיוון סטנדרטי</string>
     <string name="song_details_chord_defined_standard_tuning_show">הצגת הצורה מהשיר</string>
-    <string name="song_details_chord_defined_standard_tuning_hide">הצגת הצורות לכיוון שלך</string>
+    <string name="song_details_chord_defined_standard_tuning_hide">הצגת הצורות לכיוון שלכם</string>
     <string name="song_details_chord_diagram">%1$s: %2$s</string>
     <string name="song_details_chord_diagram_none">%1$s: אין דיאגרמה</string>
     <string name="song_details_chord_letters">%1$s, כלומר %2$s</string>
@@ -1699,7 +1699,7 @@
         <item quantity="other">מוגדר בשיר הזה, הוזז ב־%1$d סריגים</item>
     </plurals>
     <string name="song_details_timing">מכאן: %1$s</string>
-    <string name="song_details_timing_pick">כיוון המטרונום לקצב ולמשקל האלה</string>
+    <string name="song_details_timing_pick">כיוון הקליק לטמפו ולמשקל האלה</string>
     <string name="song_details_composer">מלחין</string>
     <string name="song_details_lyricist">כותב המילים</string>
     <string name="song_details_arranger">מעבד</string>
@@ -1722,7 +1722,7 @@
     <string name="song_image_not_found">התמונה לא נמצאה: %1$s</string>
     <string name="song_image_add">הוספת תמונה</string>
     <string name="song_file_remove">הסרה</string>
-    <string name="song_file_remove_confirmation">להסיר את %1$s מהשיר? אם הקובץ עדיין נמצא במכשיר אחר שלך, הוא יימחק גם שם.</string>
+    <string name="song_file_remove_confirmation">להסיר את %1$s מהשיר? אם הקובץ עדיין נמצא במכשיר אחר שלכם, הוא יימחק גם שם.</string>
     <string name="song_image_download">הורדה</string>
     <string name="picture_link_missing">אין תמונה להורדה בכתובת הזאת.</string>
     <string name="picture_link_not_picture">הכתובת הזאת מובילה לדף, לא לתמונה. השתמשו בכתובת של התמונה עצמה.</string>
@@ -1735,17 +1735,17 @@
     <string name="song_attachment_refused_too_large">הקובץ הזה גדול מ־&#x2066;50 MB&#x2069;, המרב ששיר יכול לשאת. כדאי להוסיף במקומו קישור אליו.</string>
     <string name="song_attachment_refused_format">אי אפשר לצרף קבצים מהסוג הזה. שיר מקבל מסמכים, הקלטות, סרטונים, תמונות וקובצי תווים.</string>
     <string name="song_attachment_not_opened">אין במכשיר הזה דבר שפותח קובץ מהסוג הזה.</string>
-    <string name="song_attachment_pick_lost">Campfire נסגר בזמן שבחרת את הקובץ, ולכן הוא לא צורף. יש לבחור אותו שוב.</string>
+    <string name="song_attachment_pick_lost">Campfire נסגר בזמן שבחרתם את הקובץ, ולכן הוא לא צורף. יש לבחור אותו שוב.</string>
     <string name="song_image_shrunk">התמונה הזאת הייתה גדולה מדי לשיר, ולכן נוסף עותק קטן יותר שלה.</string>
     <string name="song_image_converted">לא ניתן להציג סוג תמונה זה בכל מכשיר, ולכן נוסף עותק שלה שניתן להציג בכל מקום.</string>
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">גרסה זו של Campfire נבנתה בלי פרטי גישה לסנכרון, כך שאין למה להתחבר.</string>
-    <string name="settings_sync_description">הספרייה נשארת זהה בכל מכשיר דרך תיקיית ענן בבעלותכם, יחד עם הטרנספוזיציה, הקאפו והטמפו של כל שיר. ל-Campfire אין שרת: הקבצים עוברים ישירות בין המכשירים שלכם לאחסון שלכם. תיקייה מחוברת מאפשרת גם לשתף שירים וסט־ליסטים כקישורים שכל אחד יכול לפתוח.</string>
+    <string name="settings_sync_description">הספרייה נשארת זהה בכל מכשיר דרך תיקיית ענן בבעלותכם, יחד עם הטרנספוזיציה, הקאפו והטמפו של כל שיר. ל־Campfire אין שרת: הקבצים עוברים ישירות בין המכשירים שלכם לאחסון שלכם. תיקייה מחוברת מאפשרת גם לשתף שירים וסט־ליסטים כקישורים שכל אחד יכול לפתוח.</string>
     <string name="settings_sync_connect_dropbox">חיבור Dropbox</string>
     <string name="settings_sync_connect_google_drive">חיבור Google Drive</string>
-    <string name="settings_sync_connecting">מתחבר…</string>
-    <string name="settings_sync_disconnecting">מתנתק…</string>
+    <string name="settings_sync_connecting">מתחברים…</string>
+    <string name="settings_sync_disconnecting">מתנתקים…</string>
     <string name="settings_sync_connection_failed_network">אין גישה לשירות. בדקו את החיבור לאינטרנט ונסו שוב.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox דחה את החיבור.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive דחה את החיבור.</string>
@@ -1799,9 +1799,9 @@
     </plurals>
 
     <string name="settings_sync_cancel">עצירת הסנכרון</string>
-    <string name="settings_sync_progress">מסנכרן {completed} מתוך {total}…</string>
-    <string name="settings_sync_preparing">מחפש שינויים…</string>
-    <string name="settings_sync_checking">בודק {completed} מתוך {total} קבצים…</string>
+    <string name="settings_sync_progress">מסנכרנים {completed} מתוך {total}…</string>
+    <string name="settings_sync_preparing">מחפשים שינויים…</string>
+    <string name="settings_sync_checking">בודקים {completed} מתוך {total} קבצים…</string>
     <string name="settings_sync_interrupted">הסנכרון האחרון נעצר לפני שהסתיים. כל מה שכבר הועבר נשמר.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">הקובץ שסונכרן נעלם מתיקיית הענן. למחוק אותו גם כאן, או לשמור אותו ולהעלות אותו שוב?</item>
@@ -1818,9 +1818,9 @@
     <string name="settings_sync_delete_remotely">למחוק גם מהענן</string>
     <string name="settings_sync_keep_and_download">לשמור ולהוריד</string>
     <string name="settings_sync_notification_channel">סנכרון</string>
-    <string name="settings_sync_notification_title">מסנכרן את הספרייה</string>
-    <string name="settings_sync_redirect_page_title">חזרה ל-Campfire</string>
-    <string name="settings_sync_redirect_page_message">אפשר לסגור את הכרטיסייה הזו ולחזור לאפליקציה.</string>
+    <string name="settings_sync_notification_title">מסנכרנים את הספרייה</string>
+    <string name="settings_sync_redirect_page_title">חזרה ל־Campfire</string>
+    <string name="settings_sync_redirect_page_message">אפשר לסגור את הלשונית הזו ולחזור לאפליקציה.</string>
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">מה חדש ב-Campfire %1$s</string>
@@ -1838,7 +1838,7 @@
     <string name="onboarding_skip">דילוג</string>
     <string name="onboarding_next">הבא</string>
     <string name="onboarding_start_playing">בואו ננגן</string>
-    <string name="onboarding_welcome_title">ברוכים הבאים ל-Campfire!</string>
+    <string name="onboarding_welcome_title">ברוכים הבאים ל־Campfire!</string>
     <string name="onboarding_welcome_message">כמה שאלות קצרות כדי להתאים את האפליקציה אליכם.\nקודם כול, ודאו שהן מוצגות בשפה שלכם.</string>
     <string name="onboarding_language">שפה: %1$s</string>
     <string name="onboarding_settings_note">כל בחירה בשלבים האלה אפשר לשנות אחר כך בהגדרות.</string>
@@ -1852,7 +1852,7 @@
     <string name="onboarding_instrument_message">דיאגרמות האקורדים והטיונר מותאמים לבחירה.</string>
     <string name="onboarding_instrument_strings">הטיונר יקשיב למיתרים %1$s</string>
     <string name="onboarding_notation_title">איך כותבים אקורדים?</string>
-    <string name="onboarding_notation_message">בחרו איך יוצגו האקורדים. השירים תמיד נשמרים בכתיב הסטנדרטי, כך שהם נקראים אותו דבר בכל אפליקציה.</string>
+    <string name="onboarding_notation_message">בחרו איך יוצגו האקורדים. השירים תמיד נשמרים בכתיב הרגיל, כך שהם נקראים אותו דבר בכל אפליקציה.</string>
     <string name="onboarding_feature_chords_description">אקורדים מעל המילים, בכל טונליות, עם דיאגרמות לכלי שלכם. רק שרים? בטלו את הסימון כדי להציג מילים בלבד.</string>
     <string name="onboarding_feature_metronome_description">שומר על הקצב בטמפו של כל שיר, בתוך השירים ובמסך משלו</string>
     <string name="onboarding_feature_tuner_description">מכוון את הכלי דרך המיקרופון, בתוך השירים ובמסך משלו</string>
@@ -1890,16 +1890,16 @@
     <string name="print_format_pdf_description">הכי טוב להדפסה, ולמי שאין לו אפליקציית שירים</string>
     <string name="print_format_chordpro_description">פורמט קובץ סטנדרטי שעובד עם רוב אפליקציות השירים</string>
     <string name="print_format_zip_description">קובצי ChordPro בארכיון אחד, לרוב אפליקציות השירים</string>
-    <string name="print_files_song_description">מילים ואקורדים כטקסט פשוט שנשאר ניתן לעריכה ולהעברת טונליות, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</string>
-    <string name="print_files_song_with_pictures_description">מילים ואקורדים כטקסט פשוט שנשאר ניתן לעריכה ולהעברת טונליות, דחוסים יחד עם התמונות של השיר, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</string>
+    <string name="print_files_song_description">מילים ואקורדים כטקסט פשוט שנשאר ניתן לעריכה ולטרנספוזיציה, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</string>
+    <string name="print_files_song_with_pictures_description">מילים ואקורדים כטקסט פשוט שנשאר ניתן לעריכה ולטרנספוזיציה, דחוסים יחד עם התמונות של השיר, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</string>
     <string name="print_as_played">כפי שמנוגן כאן</string>
-    <string name="print_as_played_songs_description">כל שיר עם הטרנספוזיציה, הקאפו והטמפו שבהם הוא מנוגן כאן, כפי שה-PDF מדפיס אותו</string>
+    <string name="print_as_played_songs_description">כל שיר עם הטרנספוזיציה, הקאפו והטמפו שבהם הוא מנוגן כאן, כפי שה־PDF מדפיס אותו</string>
     <string name="print_as_written">כפי שנכתב</string>
-    <string name="print_as_written_description">כל קובץ בדיוק כפי שהוא בספרייה שלך, כפי שקישור משתף אותו</string>
+    <string name="print_as_written_description">כל קובץ בדיוק כפי שהוא בספרייה שלכם, כפי שקישור משתף אותו</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">השיר היחיד בסט־ליסט כקובץ ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש-Campfire קורא בחזרה כסט־ליסט.</item>
-        <item quantity="two">שני השירים בסט־ליסט כקובצי ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש-Campfire קורא בחזרה כסט־ליסט.</item>
-        <item quantity="other">%1$d השירים בסט־ליסט כקובצי ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש-Campfire קורא בחזרה כסט־ליסט.</item>
+        <item quantity="one">השיר היחיד בסט־ליסט כקובץ ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש־Campfire קורא בחזרה כסט־ליסט.</item>
+        <item quantity="two">שני השירים בסט־ליסט כקובצי ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש־Campfire קורא בחזרה כסט־ליסט.</item>
+        <item quantity="other">%1$d השירים בסט־ליסט כקובצי ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש־Campfire קורא בחזרה כסט־ליסט.</item>
     </plurals>
     <plurals name="print_files_songs_description">
         <item quantity="one">שיר אחד כקובץ ChordPro, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</item>
@@ -1921,9 +1921,9 @@
     <string name="print_margin">%1$d מ״מ</string>
     <string name="print_margin_decrease">הקטנת השוליים</string>
     <string name="print_margin_increase">הגדלת השוליים</string>
-    <string name="print_columns">עמודות</string>
-    <string name="print_columns_decrease">פחות עמודות</string>
-    <string name="print_columns_increase">יותר עמודות</string>
+    <string name="print_columns">טורים</string>
+    <string name="print_columns_decrease">פחות טורים</string>
+    <string name="print_columns_increase">יותר טורים</string>
     <string name="print_chords">אקורדים וגרידים</string>
     <string name="print_tabs">טאבים</string>
     <string name="print_sheet_music">תווים</string>
@@ -1941,7 +1941,7 @@
     <string name="print_song_sheet">דף שיר</string>
     <string name="print_new_page">כל שיר בעמוד חדש</string>
     <string name="print_missing">קובץ השיר חסר או לא קריא</string>
-    <string name="print_load_failed">לא ניתן היה להכין את ה-PDF.</string>
+    <string name="print_load_failed">לא ניתן היה להכין את ה־PDF.</string>
     <string name="print_setlist_empty">בסט־ליסט הזה עדיין אין שירים.</string>
     <string name="print_page">עמוד %1$d מתוך %2$d</string>
     <string name="print_previous">הקודם</string>
@@ -1953,16 +1953,16 @@
     <!-- Export: link -->
     <string name="print_format_link">קישור</string>
     <string name="print_format_link_description">מומלץ למשתמשי Campfire של היום ושל המחר</string>
-    <string name="share_not_connected">שתפו קישור שנפתח ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב-Dropbox שלכם, אז קודם חברו אותו; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
-    <string name="share_not_connected_google_drive">שתפו קישור שנפתח ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב-Google Drive שלכם, אז קודם חברו אותו; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
-    <string name="share_not_connected_any">שתפו קישור שנפתח ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב-Dropbox או ב-Google Drive שלכם, אז קודם חברו אחד מהם; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
+    <string name="share_not_connected">שתפו קישור שנפתח ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב־Dropbox שלכם, אז קודם חברו אותו; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
+    <string name="share_not_connected_google_drive">שתפו קישור שנפתח ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב־Google Drive שלכם, אז קודם חברו אותו; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
+    <string name="share_not_connected_any">שתפו קישור שנפתח ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב־Dropbox או ב־Google Drive שלכם, אז קודם חברו אחד מהם; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
     <string name="share_connect_again">חיבור מחדש</string>
     <string name="share_create">יצירת קישור</string>
-    <string name="share_try_again">ניסיון נוסף</string>
+    <string name="share_try_again">ניסיון חוזר</string>
     <string name="share_copy">העתקת הקישור</string>
     <string name="share_send">שליחת הקישור</string>
-    <string name="share_not_shared_song">כל מי שיש לו את הקישור יכול לפתוח את השיר ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישור עוקב אחרי השינויים שלכם: פתיחה חוזרת מביאה את הגרסה העדכנית, ועותקים שכבר יובאו נשארים כמו שהם.</string>
-    <string name="share_not_shared_setlist">כל מי שיש לו את הקישור יכול לפתוח את הסט־ליסט ואת השירים שבו ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישור עוקב אחרי השינויים שלכם: פתיחה חוזרת מביאה את הגרסה העדכנית, ועותקים שכבר יובאו נשארים כמו שהם.</string>
+    <string name="share_not_shared_song">כל מי שיש לו את הקישור יכול לפתוח את השיר ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. הקישור עוקב אחרי השינויים שלכם: פתיחה חוזרת מביאה את הגרסה העדכנית, ועותקים שכבר יובאו נשארים כמו שהם.</string>
+    <string name="share_not_shared_setlist">כל מי שיש לו את הקישור יכול לפתוח את הסט־ליסט ואת השירים שבו ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. הקישור עוקב אחרי השינויים שלכם: פתיחה חוזרת מביאה את הגרסה העדכנית, ועותקים שכבר יובאו נשארים כמו שהם.</string>
     <string name="share_shared_on">שותף בתאריך %1$s</string>
     <string name="share_too_large_to_update">הגרסה העדכנית גדולה מדי לשיתוף; הקישור מביא את הגרסה האחרונה שנכנסה במגבלה.</string>
     <!-- Export: whether a shared link carries the latest changes -->
@@ -1978,22 +1978,22 @@
         <item quantity="two">שני קבצים מצורפים לא נכללו בקישור: גדולים מדי לשיתוף</item>
         <item quantity="other">%1$d קבצים מצורפים לא נכללו בקישור: גדולים מדי לשיתוף</item>
     </plurals>
-    <string name="share_scope_missing">חברו את Dropbox מחדש כדי לאפשר ל-Campfire ליצור קישורים.</string>
-    <string name="share_scope_missing_google_drive">חברו את Google Drive מחדש כדי לאפשר ל-Campfire ליצור קישורים.</string>
+    <string name="share_scope_missing">חברו את Dropbox מחדש כדי לאפשר ל־Campfire ליצור קישורים.</string>
+    <string name="share_scope_missing_google_drive">חברו את Google Drive מחדש כדי לאפשר ל־Campfire ליצור קישורים.</string>
     <string name="share_authorization">Dropbox כבר לא מקבל את החיבור. חברו מחדש כדי ליצור קישורים.</string>
     <string name="share_authorization_google_drive">Google Drive כבר לא מקבל את החיבור. חברו מחדש כדי ליצור קישורים.</string>
-    <string name="share_too_large">גדול מדי לשיתוף כקישור (יותר מ-&#x2066;%1$d MB&#x2069;).</string>
-    <string name="share_not_public">חשבון ה-Dropbox שלכם לא מאפשר קישורים ציבוריים.</string>
-    <string name="share_not_public_google_drive">חשבון ה-Google Drive שלכם לא מאפשר קישורים ציבוריים.</string>
-    <string name="share_network">אין גישה ל-Dropbox. בדקו את החיבור ונסו שוב.</string>
-    <string name="share_network_google_drive">אין גישה ל-Google Drive. בדקו את החיבור ונסו שוב.</string>
-    <string name="share_remote_full">ה-Dropbox שלכם מלא.</string>
-    <string name="share_remote_full_google_drive">ה-Google Drive שלכם מלא.</string>
-    <string name="share_newer_version">גרסה חדשה יותר של Campfire שינתה לאחרונה את הקישורים בחשבון ה-Dropbox הזה. עדכנו את Campfire כדי לשתף מכאן.</string>
-    <string name="share_newer_version_google_drive">גרסה חדשה יותר של Campfire שינתה לאחרונה את הקישורים בחשבון ה-Google Drive הזה. עדכנו את Campfire כדי לשתף מכאן.</string>
+    <string name="share_too_large">גדול מדי לשיתוף כקישור (יותר מ־&#x2066;%1$d MB&#x2069;).</string>
+    <string name="share_not_public">חשבון ה־Dropbox שלכם לא מאפשר קישורים ציבוריים.</string>
+    <string name="share_not_public_google_drive">חשבון ה־Google Drive שלכם לא מאפשר קישורים ציבוריים.</string>
+    <string name="share_network">אין גישה ל־Dropbox. בדקו את החיבור ונסו שוב.</string>
+    <string name="share_network_google_drive">אין גישה ל־Google Drive. בדקו את החיבור ונסו שוב.</string>
+    <string name="share_remote_full">ה־Dropbox שלכם מלא.</string>
+    <string name="share_remote_full_google_drive">ה־Google Drive שלכם מלא.</string>
+    <string name="share_newer_version">גרסה חדשה יותר של Campfire שינתה לאחרונה את הקישורים בחשבון ה־Dropbox הזה. עדכנו את Campfire כדי לשתף מכאן.</string>
+    <string name="share_newer_version_google_drive">גרסה חדשה יותר של Campfire שינתה לאחרונה את הקישורים בחשבון ה־Google Drive הזה. עדכנו את Campfire כדי לשתף מכאן.</string>
     <string name="share_missing">הפריט הזה כבר לא נמצא בספרייה שלכם.</string>
-    <string name="share_copy_missing">הקישור הזה כבר לא עובד: העותק שלו הוסר מה-Dropbox שלכם. צרו קישור חדש כדי לשתף שוב.</string>
-    <string name="share_copy_missing_google_drive">הקישור הזה כבר לא עובד: העותק שלו הוסר מה-Google Drive שלכם. צרו קישור חדש כדי לשתף שוב.</string>
+    <string name="share_copy_missing">הקישור הזה כבר לא עובד: העותק שלו הוסר מה־Dropbox שלכם. צרו קישור חדש כדי לשתף שוב.</string>
+    <string name="share_copy_missing_google_drive">הקישור הזה כבר לא עובד: העותק שלו הוסר מה־Google Drive שלכם. צרו קישור חדש כדי לשתף שוב.</string>
     <string name="share_failed">לא ניתן היה ליצור את הקישור. נסו שוב בעוד רגע.</string>
     <string name="share_qr_code">קוד QR של הקישור</string>
     <string name="share_save_qr_code">שמירת קוד QR</string>
@@ -2001,20 +2001,20 @@
     <string name="share_stop_confirmation">להפסיק לשתף את “%1$s”? הקישור יפסיק לעבוד לכולם. עותקים שאנשים כבר ייבאו נשארים אצלם.</string>
     <string name="share_link_copied">הקישור הועתק</string>
     <string name="share_link_not_copied">לא ניתן היה להעתיק את הקישור. נסו שוב.</string>
-    <string name="share_qr_code_saved">קוד ה-QR נשמר</string>
+    <string name="share_qr_code_saved">קוד ה־QR נשמר</string>
     <string name="share_stop_failed">לא ניתן היה להפסיק את השיתוף. הקישור עדיין עובד.</string>
-    <string name="share_stop_failed_network">הפסקת שיתוף דורשת חיבור ל-Dropbox. הקישור עדיין עובד.</string>
-    <string name="share_stop_failed_network_google_drive">הפסקת שיתוף דורשת חיבור ל-Google Drive. הקישור עדיין עובד.</string>
+    <string name="share_stop_failed_network">הפסקת שיתוף דורשת חיבור ל־Dropbox. הקישור עדיין עובד.</string>
+    <string name="share_stop_failed_network_google_drive">הפסקת שיתוף דורשת חיבור ל־Google Drive. הקישור עדיין עובד.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
-    <string name="share_creating">יוצר קישור…</string>
-    <string name="share_stopping">מפסיק את השיתוף…</string>
+    <string name="share_creating">יוצרים קישור…</string>
+    <string name="share_stopping">מפסיקים את השיתוף…</string>
 
     <!-- Settings: sharing -->
     <string name="settings_group_shared_links">קישורי שיתוף</string>
     <string name="settings_sharing_nothing_shared">עדיין לא שותף כלום. בחרו “קישור” כשמשתפים שיר או סט־ליסט.</string>
-    <string name="settings_sharing_stale">לא ניתן היה לקרוא את הקישורים מ-Dropbox. הרשימה הזו היא מה שהמכשיר ראה לאחרונה.</string>
-    <string name="settings_sharing_stale_google_drive">לא ניתן היה לקרוא את הקישורים מ-Google Drive. הרשימה הזו היא מה שהמכשיר ראה לאחרונה.</string>
+    <string name="settings_sharing_stale">לא ניתן היה לקרוא את הקישורים מ־Dropbox. הרשימה הזו היא מה שהמכשיר ראה לאחרונה.</string>
+    <string name="settings_sharing_stale_google_drive">לא ניתן היה לקרוא את הקישורים מ־Google Drive. הרשימה הזו היא מה שהמכשיר ראה לאחרונה.</string>
     <string name="settings_sharing_orphaned">כבר לא בספרייה שלכם</string>
     <string name="settings_sharing_copy_missing">הקישור כבר לא עובד</string>
     <string name="settings_sharing_too_large">גדול מדי לעדכון</string>
@@ -2027,8 +2027,8 @@
         <item quantity="other">להפסיק לשתף את כל %1$d הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם.</item>
     </plurals>
     <string name="share_stop_all_failed">לא ניתן היה להפסיק את כל השיתופים. הקישורים שעדיין ברשימה עדיין עובדים.</string>
-    <string name="share_stop_all_failed_network">הפסקת שיתופים דורשת חיבור ל-Dropbox. הקישורים שעדיין ברשימה עדיין עובדים.</string>
-    <string name="share_stop_all_failed_network_google_drive">הפסקת שיתופים דורשת חיבור ל-Google Drive. הקישורים שעדיין ברשימה עדיין עובדים.</string>
+    <string name="share_stop_all_failed_network">הפסקת שיתופים דורשת חיבור ל־Dropbox. הקישורים שעדיין ברשימה עדיין עובדים.</string>
+    <string name="share_stop_all_failed_network_google_drive">הפסקת שיתופים דורשת חיבור ל־Google Drive. הקישורים שעדיין ברשימה עדיין עובדים.</string>
     <string name="settings_sync_disconnect_shared_links">קישורי השיתוף ממשיכים לעבוד, אבל מפסיקים להתעדכן. חברו שוב את אותו חשבון כדי לעדכן ולנהל אותם.</string>
     <string name="settings_sync_disconnect_pending_stops">חלק מהשירים או הסט־ליסטים שנמחקו במכשיר הזה עדיין לא סונכרנו. אם אחד מהם משותף, הקישור שלו ימשיך לעבוד אלא אם מסנכרנים לפני הניתוק.</string>
     <string name="settings_sync_disconnect_stop_sharing">קודם להפסיק את השיתוף של הכול</string>
@@ -2042,10 +2042,10 @@
     <string name="settings_sync_library_moved_keep">המשך סנכרון כאן</string>
     <string name="preference_sync_title">סנכרון העדפות</string>
     <string name="preference_sync_off">לכל מכשיר העדפות משלו</string>
-    <string name="preference_sync_on">משותפות עם שאר המכשירים שלך</string>
-    <string name="preference_sync_waiting">בהמתנה לבחירה שלך</string>
+    <string name="preference_sync_on">משותפות עם שאר המכשירים שלכם</string>
+    <string name="preference_sync_waiting">בהמתנה לבחירה שלכם</string>
     <string name="preference_sync_switch">סנכרון במכשיר הזה</string>
-    <string name="preference_sync_description">שיתוף הגדרות האפליקציה עם שאר המכשירים שלך. הבחירה אילו מהן בידיך.</string>
+    <string name="preference_sync_description">שיתוף הגדרות האפליקציה עם שאר המכשירים שלכם. הבחירה אילו מהן בידיכם.</string>
     <string name="preference_sync_question">אלה שונות בין המכשיר הזה להעדפות המשותפות: %1$s. באילו להשתמש?</string>
     <string name="preference_sync_use_shared">שימוש בהעדפות המשותפות</string>
     <string name="preference_sync_use_device">שימוש בהעדפות המכשיר הזה בכל המכשירים</string>
@@ -2054,7 +2054,7 @@
     <string name="preference_sync_colors_description">צבע ערכת הנושא, צבע ההדגשה, ספיה וסמל האפליקציה</string>
     <string name="preference_sync_light_or_dark">בהיר או כהה</string>
     <string name="preference_sync_light_or_dark_description">אם האפליקציה בהירה, כהה או לפי המערכת</string>
-    <string name="preference_sync_features_description">מסכים, תוספות, תכונות מקוונות ותיאורי כלים</string>
+    <string name="preference_sync_features_description">מסכים, תוספות, תכונות מקוונות ותיאורי כפתורים</string>
     <string name="preference_sync_sorting">מיון</string>
     <string name="preference_sync_sorting_description">הסדר של שירים, סט־ליסטים, תגיות ושפות</string>
     <string name="preference_sync_song_layout">פריסת השירים</string>
@@ -2131,10 +2131,10 @@
     <string name="list_with_last">%1$s ו־%2$s</string>
     <!-- Backing styles: the picker and saving -->
     <string name="backing_style_built_in">מובנים</string>
-    <string name="backing_style_yours">שלך</string>
+    <string name="backing_style_yours">שלכם</string>
     <string name="backing_style_from_songs">משירים</string>
     <string name="backing_style_yours_empty">עדיין לא נשמרו סגנונות. סגנונות שנשמרו מופיעים כאן.</string>
-    <string name="backing_style_yours_none_for_meter">אף אחד מהסגנונות שלך לא כתוב במשקל %1$s.</string>
+    <string name="backing_style_yours_none_for_meter">אף אחד מהסגנונות שלכם לא כתוב במשקל %1$s.</string>
     <string name="backing_style_songs_empty">לאף שיר בספרייה אין סגנון משלו.</string>
     <string name="backing_style_songs_none_for_meter">אף סגנון של שיר לא כתוב במשקל %1$s.</string>
     <string name="backing_style_search">חיפוש סגנון</string>
@@ -2143,11 +2143,11 @@
     <string name="backing_chart_replace_title">החלפת האקורדים</string>
     <string name="backing_chart_replace_chart">החלפת האקורדים</string>
     <string name="backing_chart_progressions">מהלכים</string>
-    <string name="backing_chart_progressions_none_for_meter">אף מהלך אקורדים לא כתוב במשקל %1$s. שנה את המשקל כדי להשתמש באחד מאלה.</string>
+    <string name="backing_chart_progressions_none_for_meter">אף מהלך אקורדים לא כתוב במשקל %1$s. שנו את המשקל כדי להשתמש באחד מאלה.</string>
     <string name="backing_chart_search">חיפוש אקורדים</string>
     <string name="backing_chart_no_search_results">שום דבר לא תואם לחיפוש הזה.</string>
-    <string name="backing_chart_songs_empty">לאף שיר בספרייה אין טבלת אקורדים.</string>
-    <string name="backing_chart_songs_none_for_meter">אקורדים של אף שיר לא כתובים במשקל %1$s. שנה את המשקל כדי להשתמש באחד מאלה.</string>
+    <string name="backing_chart_songs_empty">לאף שיר בספרייה אין גריד אקורדים.</string>
+    <string name="backing_chart_songs_none_for_meter">אקורדים של אף שיר לא כתובים במשקל %1$s. שנו את המשקל כדי להשתמש באחד מאלה.</string>
     <string name="backing_chart_songs_none_for_meter_only">אקורדים של אף שיר לא כתובים במשקל %1$s.</string>
     <string name="backing_chart_song_other_meter">במשקל %1$s</string>
     <string name="backing_chart_take">החלפה</string>
@@ -2156,15 +2156,15 @@
     <string name="backing_start_over">התחלה מחדש</string>
     <string name="backing_new_style">סגנון חדש</string>
     <string name="backing_save_as_new_title">שמירה כסגנון חדש</string>
-    <string name="style_save_to_yours">שמירה בסגנונות שלך…</string>
-    <string name="style_save_to_yours_title">שמירה בסגנונות שלך</string>
+    <string name="style_save_to_yours">שמירה בסגנונות שלכם…</string>
+    <string name="style_save_to_yours_title">שמירה בסגנונות שלכם</string>
     <string name="backing_save_as_song_title">שמירה כשיר</string>
     <string name="backing_style_name">שם</string>
     <string name="backing_style_name_taken_title">“%1$s” כבר קיים</string>
-    <string name="backing_style_name_taken">בספרייה שלך כבר יש סגנון בשם הזה. אפשר להחליף אותו או לבחור שם אחר.</string>
+    <string name="backing_style_name_taken">בספרייה שלכם כבר יש סגנון בשם הזה. אפשר להחליף אותו או לבחור שם אחר.</string>
     <string name="backing_style_another_name">שם אחר</string>
     <string name="backing_style_changed_title">הסגנון השתנה</string>
-    <string name="backing_style_changed">“%1$s” השתנה מאז שבחרת בו, בסנכרון ממכשיר אחר. אפשר לשמור מעליו, או לשמור את שלך כחדש ולהשאיר את שניהם.</string>
+    <string name="backing_style_changed">“%1$s” השתנה מאז שבחרתם בו, בסנכרון ממכשיר אחר. אפשר לשמור מעליו, או לשמור את שלכם כחדש ולהשאיר את שניהם.</string>
     <string name="backing_style_save_over">שמירה מעליו</string>
     <string name="backing_style_saved">הסגנון נשמר</string>
     <string name="edit_style">עריכת סגנון</string>
@@ -2180,11 +2180,11 @@
     <string name="duplicate_style">שכפול הסגנון</string>
     <string name="name_style">מתן שם לסגנון</string>
     <string name="delete_style">מחיקת הסגנון</string>
-    <string name="delete_style_confirmation">למחוק את “%1$s”? הוא יוסר מהספרייה שלך; שירים שמנגנים אותו שומרים עותק משלהם.</string>
+    <string name="delete_style_confirmation">למחוק את “%1$s”? הוא יוסר מהספרייה שלכם; שירים שמנגנים אותו שומרים עותק משלהם.</string>
     <string name="backing_nothing_to_play">עדיין אין מה לנגן. הוסיפו קודם תיבה עם אקורד.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">להתעלם מהשינויים?</string>
-    <string name="backing_discard_changes_text">השינויים שביצעת ב־%1$s יאבדו.</string>
+    <string name="backing_discard_changes_text">השינויים שביצעתם ב־%1$s יאבדו.</string>
     <string name="backing_style_automatic">אוטומטי</string>
     <string name="backing_tab_played">לנגן בשיר</string>
     <string name="backing_tab_not_played">לא מנוגן בשיר</string>
@@ -2207,10 +2207,10 @@
     <string name="style_default">סגנון ברירת המחדל</string>
     <string name="style_default_for_song">סגנון ברירת המחדל של השיר</string>
     <string name="style_default_named">ברירת מחדל · %1$s</string>
-    <string name="style_default_other_meter">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן רק חלק במשקל %1$s יכול לנגן אותו.</string>
-    <string name="style_default_unfit">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן חלקים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
-    <string name="style_default_automatic_instead">אוטומטי, כי „%1$s” אינו במשקל %2$s</string>
-    <string name="backing_songs_style_automatic_note">לשיר אין סגנון ברירת מחדל, ולכן חלקים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
+    <string name="style_default_other_meter">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן רק קטע במשקל %1$s יכול לנגן אותו.</string>
+    <string name="style_default_unfit">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן קטעים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
+    <string name="style_default_automatic_instead">אוטומטי, כי “%1$s” אינו במשקל %2$s</string>
+    <string name="backing_songs_style_automatic_note">לשיר אין סגנון ברירת מחדל, ולכן קטעים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
     <string name="song_details_backing_play">הפעלת הליווי</string>
     <string name="song_details_backing_play_from_start">הפעלת הליווי מההתחלה</string>
     <string name="song_details_backing_stop">עצירת הליווי</string>
@@ -2218,7 +2218,7 @@
     <string name="song_details_backing_resume">המשך הליווי</string>
     <string name="song_details_backing_heard_part">מתנגן: %1$s</string>
     <string name="song_details_backing_style">סגנון ליווי: %1$s</string>
-    <string name="song_details_backing_style_choose">בחירת סגנון הליווי של החלק הזה</string>
+    <string name="song_details_backing_style_choose">בחירת סגנון הליווי של הקטע הזה</string>
     <string name="backing_style_heard">מתנגן</string>
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
     <string name="style_play">לנגן את הסגנון הזה בלולאה</string>
