@@ -174,7 +174,7 @@ fun SongDetailsScreen(
     )
     val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
-    AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences)
+    AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences, isImportPreview)
     Column(
         modifier = modifier
             .fillMaxSize().keepScreenOn()

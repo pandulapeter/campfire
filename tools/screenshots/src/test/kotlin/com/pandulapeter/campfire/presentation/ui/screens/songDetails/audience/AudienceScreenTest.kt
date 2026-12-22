@@ -17,12 +17,14 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
@@ -32,9 +34,13 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none
 import com.pandulapeter.campfire.presentation.resources.audience_stop
+import com.pandulapeter.campfire.presentation.resources.import_files
+import com.pandulapeter.campfire.presentation.resources.import_preview_import
+import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
@@ -134,6 +140,24 @@ internal class AudienceScreenTest {
         waitForIdle()
         openSong()
         waitUntil { audienceController.frame.value != null }
+    }
+
+    @Test
+    fun `a song an import has not written yet is not shown to the audience before it is imported`() = runAppTest(
+        pickedFiles = listOf(ImportedFile(name = "stranger.cho", bytes = "{title: A Stranger}\nNobody has read this yet\n".encodeToByteArray())),
+    ) {
+        openSong()
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        waitUntil { audienceController.frame.value != null }
+        pressBack()
+        waitUntil { audienceController.frame.value == null }
+        tap(hasContentDescription(string(Res.string.songs_new_song)))
+        tap(hasText(string(Res.string.import_files)) and hasAnyAncestor(isPopup()))
+        waitUntil { onAllNodesWithText(string(Res.string.import_preview_title)).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf<AudienceFrame?>(null), framesUntilSettled())
+        tap(hasText(string(Res.string.import_preview_import)))
+        waitUntil { audienceController.frame.value?.title == "A Stranger" }
     }
 
     @Test

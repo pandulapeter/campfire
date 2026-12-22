@@ -37,6 +37,9 @@ import kotlinx.coroutines.withContext
  * Keeps the audience screen on the page the performer reads, for as long as there is one ([AudienceController.target]):
  * with none, nothing here is composed, watched, or built. Only the reading of the page ([AudiencePageReader]) runs where
  * the performer's page is drawn; the audience's is made of it in the background, the last one asked for winning.
+ *
+ * @param isImportPreview Whether [songs] are an import's, which are for the performer alone to look through: the audience's
+ *   screen is black until one is in the library.
  */
 @Composable
 internal fun AudiencePublisher(
@@ -47,9 +50,10 @@ internal fun AudiencePublisher(
     steps: SongDetailsSteps,
     songRenderer: SongRenderer,
     userPreferences: UserPreferences?,
+    isImportPreview: Boolean,
 ) {
     val target by controller.target.collectAsStateWithLifecycle()
-    if (target == null) return
+    if (target == null || isImportPreview) return
     // The dock's state and the steps are new instances on every change of theirs, which must not start the page over.
     val reader = remember(pagerState) { AudiencePageReader(pagerState = pagerState) }
     val latestDock by rememberUpdatedState(dock)
