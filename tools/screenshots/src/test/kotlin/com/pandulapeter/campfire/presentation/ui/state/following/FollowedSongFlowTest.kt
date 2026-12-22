@@ -49,7 +49,6 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /** One song followed from the preview of its import: read, filtered for, and let go. */
@@ -120,6 +119,7 @@ internal class FollowedSongFlowTest {
         val folder = SharedFolder(setlist = null, SONG)
         runAppTest(window = TestWindow.PHONE, extraFakes = listOf(folder.module())) {
             follow()
+            awaitFollowedSongOnTop()
             pressBack()
             openEditor()
             onNode(hasSetTextAction()).performTextInput("\nTyped")
@@ -132,7 +132,7 @@ internal class FollowedSongFlowTest {
             pressBack()
             tap(hasText(string(Res.string.save)) and hasClickAction() and hasAnyAncestor(isDialog()))
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { opening.isCompleted }
-            assertFollowedSongOnTop()
+            awaitFollowedSongOnTop()
         }
     }
 
@@ -141,6 +141,7 @@ internal class FollowedSongFlowTest {
         val folder = SharedFolder(setlist = null, SONG)
         runAppTest(window = TestWindow.PHONE, extraFakes = listOf(folder.module())) {
             follow()
+            awaitFollowedSongOnTop()
             pressBack()
             tap(hasContentDescription(string(Res.string.songs_filter)))
             val opening = runOnIdle { viewModel.sharedLinkFollowing.open(link) }
@@ -150,13 +151,13 @@ internal class FollowedSongFlowTest {
 
             pressBack()
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { opening.isCompleted }
-            assertFollowedSongOnTop()
+            awaitFollowedSongOnTop()
         }
     }
 
-    private fun AppTestScope.assertFollowedSongOnTop() {
-        val song = assertIs<CampfireDestination.SongDetails>(viewModel.navigator.backStack.last())
-        assertTrue(FollowedName.isFollowed(song.songFileNames.single()))
+    /** Waited for after [follow] too, whose preview only gives way to the song once the lists hold it. */
+    private fun AppTestScope.awaitFollowedSongOnTop() = waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        (viewModel.navigator.backStack.last() as? CampfireDestination.SongDetails)?.songFileNames?.singleOrNull()?.let(FollowedName::isFollowed) == true
     }
 
     private fun AppTestScope.follow() {
