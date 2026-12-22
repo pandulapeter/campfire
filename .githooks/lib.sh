@@ -123,6 +123,10 @@ ui_test_args() {
             printf ' --tests %s' "$(echo "${class%.kt}" | tr / .)"
         done
     done
+    # A preference added without its class there fails it whichever screen the preference is on.
+    if echo "$1" | grep -q '/data/model/preferences/UserPreferences\.kt$'; then
+        printf ' --tests com.pandulapeter.campfire.screenshots.PreferencesClassedTest'
+    fi
 }
 
 # The web build's compilation of the common tests of the modules whose commonTest the given files change. desktopTest
