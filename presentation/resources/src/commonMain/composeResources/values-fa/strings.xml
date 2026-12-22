@@ -103,8 +103,8 @@
     <string name="import_report_search">جستجوی فایل‌ها</string>
     <string name="import_files_empty">فایلی پیدا نشد</string>
     <string name="import_report_clean">چیزی کنار گذاشته نشد.</string>
-    <string name="import_report_left_out">برخی از فایل‌ها وارد نشدند. هر کدام در زیر، ذیل دلیلش، آمده است.</string>
-    <string name="import_report_converted">تبدیل‌شده، ارزش نگاهی در ویرایشگر را دارد</string>
+    <string name="import_report_left_out">برخی از فایل‌ها وارد نشدند. هر کدام در پایین، زیر دلیلش، فهرست شده است.</string>
+    <string name="import_report_converted">تبدیل‌شده، بهتر است در ویرایشگر نگاهی به آن بیندازید</string>
     <string name="import_report_edit">باز کردن در ویرایشگر</string>
     <string name="import_details">جزئیات</string>
     <plurals name="import_replace_title">
@@ -145,7 +145,7 @@
         <item quantity="other">%1$d مورد رد شد</item>
     </plurals>
     <string name="import_result_nothing">چیزی وارد نشد</string>
-    <string name="import_converted">تبدیل‌شده: %1$d — ارزش نگاهی در ویرایشگر را دارد.</string>
+    <string name="import_converted">تبدیل‌شده: %1$d — بهتر است در ویرایشگر بررسی شود.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">%1$d سند متنی ندارد که Campfire بتواند بخواند (یک اسکن، یک PDF محافظت‌شده یا قالب قدیمی Word).</item>
         <item quantity="other">%1$d سند متنی ندارد که Campfire بتواند بخواند (اسکن‌ها، PDFهای محافظت‌شده یا قالب قدیمی Word).</item>
@@ -172,7 +172,7 @@
     <string name="export_library_saved">از کتابخانه خروجی گرفته شد</string>
     <string name="export_library_too_large">این کتابخانه بزرگ‌تر از آن است که در یک بایگانی خروجی گرفته شود.</string>
     <string name="export_log_saved">گزارش ذخیره شد</string>
-    <string name="export_too_large_to_import">این بایگانی بیش از آن چیزی دارد که Campfire بتواند یک‌جا وارد کند: 24 مگابایت آهنگ و 16 گیگابایت تصویر و پیوست، در بایگانی‌ای حداکثر 16 گیگابایتی و 200,000 فایلی. این یک رونوشت کامل از کتابخانهٔ شما است؛ برای بازگرداندنش، آن را از حالت فشرده خارج کنید و هر بار چند هزار آهنگ را، همراه تصویرها و پیوست‌هایی که نام می‌برند در یک zip، وارد کنید.</string>
+    <string name="export_too_large_to_import">این بایگانی بیش از آن چیزی دارد که Campfire بتواند یک‌جا وارد کند: 24 مگابایت آهنگ و 16 گیگابایت تصویر و پیوست، در بایگانی‌ای حداکثر 16 گیگابایتی و 200,000 فایلی. این یک رونوشت کامل از کتابخانهٔ شما است؛ برای بازگرداندنش، آن را از حالت فشرده خارج کنید و هر بار چند هزار آهنگ را، همراه تصویرها و پیوست‌هایشان در یک zip، وارد کنید.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">%1$d فایل خوانده نشد و در بایگانی نیست: %2$s</item>
         <item quantity="other">%1$d فایل خوانده نشد و در بایگانی نیستند. از جمله: %2$s</item>
@@ -186,7 +186,7 @@
         <item quantity="other">%1$d فایل بیش از حد بزرگ هستند و وارد نمی‌شوند.</item>
     </plurals>
     <string name="import_conflicts_keep_both">نگه داشتن هر دو</string>
-    <string name="import_conflicts_keep_both_description">آن‌ها را کنار فایل‌هایی که با آن‌ها تداخل دارند وارد کنید، با شمارهٔ «_2»</string>
+    <string name="import_conflicts_keep_both_description">آن‌ها را کنار فایل‌هایی که با آن‌ها تداخل دارند وارد کنید، با شمارهٔ «&#x2066;_2&#x2069;»</string>
     <string name="import_conflicts_replace">جایگزینی</string>
     <string name="import_conflicts_replace_description">آن‌ها را روی آنچه کتابخانهٔ شما دارد بنویسید. فایل‌های جایگزین‌شده از بین می‌روند.</string>
     <string name="import_conflicts_mixed">ترکیبی</string>
@@ -199,18 +199,18 @@
     <string name="import_failed_not_found">در آن نشانی چیزی برای دانلود نیست. شاید پیوند منقضی یا حذف شده باشد.</string>
     <string name="import_failed_too_large">این فایل از 16 گیگابایتی که Campfire می‌تواند یک‌جا وارد کند بزرگ‌تر است.</string>
     <string name="import_failed_unreadable">فایل‌ها خوانده نشدند. چیزی وارد نشد.</string>
-    <string name="import_failed_link_gone">این پیوند دیگر کار نمی‌کند. شاید کسی که آن را هم‌رسانی کرده، اشتراکش را متوقف کرده باشد.</string>
+    <string name="import_failed_link_gone">این پیوند دیگر کار نمی‌کند. شاید کسی که آن را به اشتراک گذاشته بود، اشتراک‌گذاری‌اش را متوقف کرده باشد.</string>
     <string name="import_failed_link_unreachable">دانلود «%1$s» ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
-    <string name="import_failed_link_unreachable_untitled">دانلود آنچه پیوند هم‌رسانی می‌کند ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
-    <string name="import_failed_no_space">این وارد کردن به %1$s فضای خالی نیاز دارد، بیش از آنچه این دستگاه دارد؛ کمی فضا آزاد کنید و دوباره امتحان کنید.</string>
-    <string name="import_failed_no_space_unknown">فضای خالی کافی برای این وارد کردن روی این دستگاه نیست؛ کمی فضا آزاد کنید و دوباره امتحان کنید.</string>
-    <string name="import_failed_no_space_import_again">این وارد کردن به %1$s فضای خالی نیاز دارد، بیش از آنچه این دستگاه دارد؛ کمی فضا آزاد کنید و فایل‌ها را دوباره وارد کنید.</string>
-    <string name="import_failed_no_space_unknown_import_again">فضای خالی کافی برای این وارد کردن روی این دستگاه نیست؛ کمی فضا آزاد کنید و فایل‌ها را دوباره وارد کنید.</string>
+    <string name="import_failed_link_unreachable_untitled">دانلود محتوای این پیوند ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="import_failed_no_space">برای وارد کردن این فایل‌ها %1$s فضای خالی لازم است، بیش از آنچه این دستگاه دارد؛ کمی فضا آزاد کنید و دوباره امتحان کنید.</string>
+    <string name="import_failed_no_space_unknown">فضای خالی این دستگاه برای وارد کردن این فایل‌ها کافی نیست؛ کمی فضا آزاد کنید و دوباره امتحان کنید.</string>
+    <string name="import_failed_no_space_import_again">برای وارد کردن این فایل‌ها %1$s فضای خالی لازم است، بیش از آنچه این دستگاه دارد؛ کمی فضا آزاد کنید و فایل‌ها را دوباره وارد کنید.</string>
+    <string name="import_failed_no_space_unknown_import_again">فضای خالی این دستگاه برای وارد کردن این فایل‌ها کافی نیست؛ کمی فضا آزاد کنید و فایل‌ها را دوباره وارد کنید.</string>
     <string name="import_failed_wrapped_archive">این بایگانی بزرگ‌تر از 4 گیگابایت است و با ابزاری ساخته شده که بایگانی‌هایی به این بزرگی را خراب می‌کند؛ فایل‌ها را در بخش‌های کوچک‌تر یا با ابزار دیگری دوباره zip کنید.</string>
-    <string name="import_failed_interrupted">وارد کردن متوقف شد، چون Campfire نتوانست در پس‌زمینه به کار ادامه دهد. چیزی وارد نشد؛ برای شروع دوباره، دوباره امتحان کنید.</string>
-    <string name="import_notification_channel">وارد کردن‌ها</string>
+    <string name="import_failed_interrupted">وارد کردن متوقف شد، چون Campfire نتوانست در پس‌زمینه به کار ادامه دهد. چیزی وارد نشد؛ برای شروع از ابتدا، دوباره امتحان کنید.</string>
+    <string name="import_notification_channel">وارد کردن فایل‌ها</string>
     <string name="import_retry">دوباره امتحان کنید</string>
-    <string name="import_review_title">بازبینی وارد کردن</string>
+    <string name="import_review_title">بازبینی پیش از وارد کردن</string>
     <string name="import_review_title_empty">چیزی برای وارد کردن نیست</string>
     <plurals name="import_review_from_files">
         <item quantity="one">از %1$d فایل</item>
@@ -221,8 +221,8 @@
     <string name="import_warning_setlists_off">فهرست‌های اجرا در تنظیمات خاموش هستند، پس تا دوباره روشنشان نکنید فهرست‌های اجرای واردشده نمایش داده نمی‌شوند.</string>
     <string name="import_review_demo_library">کتابخانهٔ نمونه</string>
     <plurals name="import_review_shared_updates">
-        <item quantity="one">%1$d فایل که پیش‌تر از این پیوند وارد کرده‌اید به نسخهٔ هم‌رسانی‌شده به‌روز می‌شود. برای حفظ تغییرات خودتان «نگه داشتن هر دو» را انتخاب کنید.</item>
-        <item quantity="other">%1$d فایل که پیش‌تر از این پیوند وارد کرده‌اید به نسخهٔ هم‌رسانی‌شده به‌روز می‌شوند. برای حفظ تغییرات خودتان «نگه داشتن هر دو» را انتخاب کنید.</item>
+        <item quantity="one">%1$d فایل که پیش‌تر از این پیوند وارد کرده‌اید به نسخهٔ اشتراکی به‌روز می‌شود. برای حفظ تغییرات خودتان «نگه داشتن هر دو» را انتخاب کنید.</item>
+        <item quantity="other">%1$d فایل که پیش‌تر از این پیوند وارد کرده‌اید به نسخهٔ اشتراکی به‌روز می‌شوند. برای حفظ تغییرات خودتان «نگه داشتن هر دو» را انتخاب کنید.</item>
     </plurals>
     <plurals name="import_review_text_cut">
         <item quantity="one">فقط %1$d خط اول متن خوانده شد. بقیه کنار گذاشته شد.</item>
@@ -263,7 +263,7 @@
         <item quantity="one">%1$d آهنگ</item>
         <item quantity="other">%1$d آهنگ</item>
     </plurals>
-    <string name="import_review_setlist_songs_in_import">%1$d تا از آن‌ها در این وارد کردن</string>
+    <string name="import_review_setlist_songs_in_import">%1$d تا از آن‌ها در همین فایل‌ها</string>
     <plurals name="import_review_repeated">
         <item quantity="one">%1$d بار در فایل‌ها آمده است</item>
         <item quantity="other">%1$d بار در فایل‌ها آمده است</item>
@@ -287,11 +287,11 @@
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">پیش‌نمایش: هنوز در کتابخانهٔ شما نیست</string>
     <string name="import_preview_name_taken">آهنگ دیگری با همین نام از قبل در کتابخانهٔ شما است.</string>
-    <string name="import_preview_shared_update">این آهنگ هم‌رسانی‌شده را پیش‌تر وارد کرده‌اید. «جایگزینی» آن را به این نسخه به‌روز می‌کند.</string>
+    <string name="import_preview_shared_update">این آهنگ اشتراکی را پیش‌تر وارد کرده‌اید. «جایگزینی» آن را به این نسخه به‌روز می‌کند.</string>
     <string name="import_preview_include">وارد کردن این آهنگ</string>
     <string name="import_preview_choices">گزینه‌های این آهنگ</string>
     <string name="import_preview_name_taken_choice">نام تکراری: %1$s</string>
-    <string name="import_preview_left_out">کنار گذاشته‌شده از وارد کردن</string>
+    <string name="import_preview_left_out">کنار گذاشته شده</string>
     <string name="import_preview_already_there">از قبل در کتابخانهٔ شما است، چیزی برای وارد کردن نیست</string>
     <string name="import_preview_import">وارد کردن</string>
     <string name="import_preview_import_as_copy">وارد کردن به‌صورت رونوشت</string>
@@ -333,7 +333,7 @@
     <string name="add_songs_hint_title">آهنگ‌های خودتان را بیفزایید</string>
     <string name="add_songs_tip_paste_title">افزودن آهنگ از هر وب‌سایتی</string>
     <string name="add_songs_tip_paste_hint">کل صفحهٔ یک آهنگ را کپی کنید و اینجا بچسبانید. Campfire فقط خود آهنگ را نگه می‌دارد، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>
-    <string name="add_songs_tip_paste_hint_with_links">پیوند یا محتوای یک آهنگ را کپی کنید و اینجا بچسبانید، یا صفحه را با Campfire هم‌رسانی کنید. فقط خود آهنگ نگه داشته می‌شود، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>
+    <string name="add_songs_tip_paste_hint_with_links">پیوند یا محتوای یک آهنگ را کپی کنید و اینجا بچسبانید، یا صفحه را با Campfire به اشتراک بگذارید. فقط خود آهنگ نگه داشته می‌شود، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">پیوند یا محتوای یک آهنگ را کپی کنید و اینجا بچسبانید. Campfire فقط خود آهنگ را نگه می‌دارد، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>
     <string name="add_songs_tip_import_title">آهنگ‌هایتان را از برنامهٔ دیگری بیاورید</string>
     <string name="add_songs_tip_import_hint">آهنگ‌هایتان را از برنامهٔ آهنگ‌نامهٔ دیگری، ترجیحاً به‌صورت فایل zip یا پشتیبان، خروجی بگیرید و اینجا وارد کنید. فایل‌های ChordPro، PDF، Word و متنی هم کار می‌کنند.</string>
@@ -356,8 +356,8 @@
     <string name="page_link_app_offer">یا برنامهٔ Campfire را بگیرید که آهنگ را فقط از پیوندش می‌خواند.</string>
     <string name="page_link_get_app">دریافت برنامه</string>
     <string name="page_not_copied_yet">کلیپ‌بورد هنوز پیوند را دارد. خود صفحه را کپی کنید، سپس بچسبانید.</string>
-    <string name="paste_too_large">متن از 8 مگابایتی که یک وارد کردن می‌پذیرد طولانی‌تر است.</string>
-    <string name="shared_link_not_imported">Campfire صفحه‌های وب را باز نمی‌کند. متن برگهٔ آکورد را انتخاب و همان را هم‌رسانی کنید.</string>
+    <string name="paste_too_large">این متن از 8 مگابایت، بیشترین اندازه برای یک بار وارد کردن، طولانی‌تر است.</string>
+    <string name="shared_link_not_imported">Campfire صفحه‌های وب را باز نمی‌کند. متن برگهٔ آکورد را انتخاب کنید و همان را به اشتراک بگذارید.</string>
     <string name="page_not_read">Campfire در این صفحه آهنگی پیدا نکرد، اما هنوز می‌توانید آن را از مرورگرتان کپی کنید.</string>
     <string name="page_unreachable">Campfire به این صفحه دسترسی پیدا نکرد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="shared_link_from_newer_version">این پیوند با نسخهٔ جدیدتری از Campfire ساخته شده است. برای باز کردنش Campfire را به‌روز کنید.</string>
@@ -426,7 +426,7 @@
     <string name="songs_tags_no_search_results">هیچ برچسبی با این جستجو جور نیست.</string>
     <string name="songs_tags_clear">پاک کردن انتخاب</string>
     <string name="songs_tags_match_mode">آهنگ باید داشته باشد</string>
-    <string name="songs_tags_match_mode_any">هر برچسبی</string>
+    <string name="songs_tags_match_mode_any">یکی از برچسب‌ها</string>
     <string name="songs_tags_match_mode_all">همهٔ برچسب‌ها</string>
     <string name="songs_languages">زبان‌ها</string>
     <string name="songs_languages_none">بدون زبان</string>
@@ -434,7 +434,7 @@
     <string name="songs_languages_no_search_results">هیچ زبانی با این جستجو جور نیست.</string>
     <string name="songs_languages_clear">پاک کردن انتخاب</string>
     <string name="songs_languages_match_mode">آهنگ باید باشد به</string>
-    <string name="songs_languages_match_mode_any">هر زبانی</string>
+    <string name="songs_languages_match_mode_any">یکی از زبان‌ها</string>
     <string name="songs_languages_match_mode_all">همهٔ زبان‌ها</string>
     <string name="songs_labels_sorted_by_usage">مرتب‌شده بر اساس کاربرد</string>
     <string name="songs_labels_sorted_alphabetically">مرتب‌شده بر اساس الفبا</string>
@@ -556,14 +556,14 @@
     <string name="settings_chord_diagrams">نمودارهای آکورد</string>
     <string name="settings_chord_diagrams_description">نشان دادن روش نواختن هر آکورد آهنگ، کنار آهنگ و در PDF آن.</string>
     <string name="settings_chord_degrees">درجه‌های آکورد</string>
-    <string name="settings_chord_degrees_description">درجه‌ای از گام آهنگ که هر نمودار آکورد روی آن است را نام ببرید، مثلاً V7 کنار G7.</string>
+    <string name="settings_chord_degrees_description">نمایش درجه‌ای از گام آهنگ که هر نمودار آکورد روی آن است، مثلاً V7 کنار G7.</string>
     <string name="settings_chord_names">نام آکوردها با کاپو</string>
-    <string name="settings_chord_names_description">آکوردهای آهنگی با کاپو را با شکل‌هایی که بالای کاپو می‌گیرید نام ببرید، یا با صدایی که می‌دهند. گام همیشه صدای آهنگ را می‌گوید، آکوردهای کیبورد هم همین‌طور.</string>
+    <string name="settings_chord_names_description">آکوردهای آهنگی که کاپو دارد بر اساس شکل‌هایی که بالای کاپو می‌گیرید نامیده شوند، یا بر اساس صدایی که می‌دهند. گام همیشه نشان می‌دهد آهنگ چه صدایی دارد، و آکوردهای کیبورد هم همین‌طور.</string>
     <string name="settings_chord_names_shapes">شکل‌ها</string>
     <string name="settings_chord_names_sounding">صدا</string>
     <string name="settings_capo_keeps_key">کاپو گام را نگه می‌دارد</string>
     <string name="settings_capo_keeps_key_description">کاپویی که روی آهنگ گذاشته شود فقط شکل‌هایی را که می‌گیرید تغییر می‌دهد و آهنگ در گام خودش می‌ماند. کاپویی که در فایل آهنگ نوشته شده باشد همچنان گامش را تعیین می‌کند.</string>
-    <string name="settings_metronome_description">زبانهٔ مترونوم و کلیک در صفحهٔ آهنگ، همراه با تمپو و میزان هر آهنگ</string>
+    <string name="settings_metronome_description">زبانهٔ مترونوم و کلیک در صفحهٔ آهنگ، همراه با تمپو و میزان‌نمای هر آهنگ</string>
     <string name="settings_tuner_description">زبانهٔ تیونر و میکروفونی که از آن می‌شنود</string>
     <string name="settings_scales_description">زبانهٔ گام‌ها: هر گام و مُدی که برنامه می‌شناسد، روی ساز شما</string>
     <string name="settings_chord_library_description">زبانهٔ آکوردها: هر آکوردی که برنامه می‌شناسد، روی ساز شما</string>
@@ -577,11 +577,11 @@
     <string name="settings_song_details_lookup">جزئیات آنلاین آهنگ</string>
     <string name="settings_song_details_lookup_description">هنگام ویرایش جزئیات آهنگ، پیشنهاد جستجوی هنرمند، آلبوم، سال و ترانه‌سرایانش در MusicBrainz و iTunes</string>
     <string name="settings_cover_art">تصویر جلد</string>
-    <string name="settings_cover_art_description">نمایش جلد آلبومی که آهنگ نام می‌برد کنار آن، با یک بار دانلود و نگه داشتن رونوشتی روی این دستگاه</string>
+    <string name="settings_cover_art_description">نمایش جلد آلبوم کنار آهنگی که آن را مشخص کرده است، با یک بار دانلود و نگه داشتن رونوشتی روی این دستگاه</string>
     <string name="settings_picture_links">تصویرها از پیوند</string>
-    <string name="settings_picture_links_description">دانلود تصویرهایی که آهنگ واردشده با نشانی وب نام می‌برد و نگه داشتن رونوشتی در آهنگ</string>
+    <string name="settings_picture_links_description">دانلود تصویرهایی که نشانی وبشان در آهنگ واردشده آمده است و نگه داشتن رونوشتی در آهنگ</string>
     <string name="settings_page_links">صفحه‌ها از پیوند</string>
-    <string name="settings_page_links_description">خواندن صفحه‌ای که پیوند هم‌رسانی‌شده یا چسبانده‌شده به آن اشاره دارد روی همین دستگاه، و برداشتن آهنگ از آن</string>
+    <string name="settings_page_links_description">خواندن صفحهٔ پیوندی که به اشتراک گذاشته یا چسبانده‌اید روی همین دستگاه، و برداشتن آهنگ از آن</string>
     <string name="settings_update_check">بررسی به‌روزرسانی</string>
     <string name="settings_update_check_description">پرسیدن از campfire-songbook.com روزی یک بار که آیا نسخهٔ جدیدتری آمده است، فقط با فرستادن سکو و نسخه</string>
     <string name="settings_update_check_description_android">پرسیدن روزانه از campfire-songbook.com برای نسخهٔ جدیدتر، فقط با فرستادن سکو و نسخه؛ Google Play همچنان به‌روزرسانی‌های خودش را پیشنهاد می‌دهد</string>
@@ -614,7 +614,7 @@
     <string name="settings_title_links">پیوندها کنار عنوان</string>
     <string name="settings_title_links_description">نمایش پیوندها و پیوست‌های آهنگ کنار عنوان آن، هر جا که فضا باشد. همیشه در «دربارهٔ آهنگ» هستند.</string>
     <string name="settings_song_layout">چیدمان</string>
-    <string name="settings_song_layout_description">صفحه‌ها هر قدر از آهنگ را که در صفحه جا شود نشان می‌دهند. پیوسته یک ستون است که می‌تواند با سرعت آهنگ خودش پیمایش کند.</string>
+    <string name="settings_song_layout_description">«صفحه‌ها» هر قدر از آهنگ را که روی صفحهٔ نمایش جا شود نشان می‌دهد. «پیوسته» یک ستون است که می‌تواند با سرعت آهنگ خودش پیمایش کند.</string>
     <string name="settings_line_spacing">فاصلهٔ خطوط</string>
     <string name="settings_line_spacing_description">فاصلهٔ خطوط آهنگ از هم. فاصلهٔ کمتر بخش بیشتری از آهنگ را در صفحه جا می‌دهد.</string>
     <string name="settings_bold_lyrics">متن پررنگ</string>
@@ -634,13 +634,13 @@
     <string name="settings_notation_latin">لاتین</string>
     <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si، همان‌طور که در جنوب اروپا و آمریکای لاتین می‌نویسند</string>
     <string name="settings_notation_nashville">اعداد نشویل</string>
-    <string name="settings_notation_nashville_description">1 4 5 6-، شمرده از گام آهنگ، آهنگ مینور از تونیک خودش. آهنگی که گامی نام نمی‌برد از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
+    <string name="settings_notation_nashville_description">&#x2066;1 4 5 6-&#x2069;، شمرده از گام آهنگ، آهنگ مینور از تونیک خودش. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_notation_roman">اعداد رومی</string>
-    <string name="settings_notation_roman_description">I IV V vi، شمرده از گام آهنگ: حروف بزرگ برای آکوردهای ماژور و حروف کوچک برای مینور. آهنگی که گامی نام نمی‌برد از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
+    <string name="settings_notation_roman_description">I IV V vi، شمرده از گام آهنگ: حروف بزرگ برای آکوردهای ماژور و حروف کوچک برای مینور. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_notation_sargam">سرگم</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سوارهای کومال (بمل) با حروف کوچک (re، ga، dha و ni)، و Ma تیورا به‌صورت Ma♯. آهنگی که گامی نام نمی‌برد از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
-    <string name="settings_accidentals">عرضی‌ها</string>
-    <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (%1$s) نوشته شود یا با دیز (%2$s). اگر همان‌طور که نوشته شده بماند، Campfire هر کدام را که با گام آهنگ جور باشد انتخاب می‌کند.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سوارهای کومال (بمل) با حروف کوچک (re، ga، dha و ni)، و Ma تیورا به‌صورت &#x2066;Ma♯&#x2069;. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
+    <string name="settings_accidentals">علامت‌های عرضی</string>
+    <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (&#x2066;%1$s&#x2069;) نوشته شود یا با دیز (&#x2066;%2$s&#x2069;). اگر همان‌طور که نوشته شده بماند، Campfire هر کدام را که با گام آهنگ جور باشد انتخاب می‌کند.</string>
     <string name="settings_accidentals_original">مانند متن</string>
     <string name="settings_accidentals_flats">بمل‌ها (♭)</string>
     <string name="settings_accidentals_sharps">دیزها (♯)</string>
@@ -690,7 +690,7 @@
     <string name="settings_app_icon_browser_tab">رنگ کردن نماد زبانه</string>
     <string name="settings_app_icon_browser_tab_description">نماد زبانهٔ مرورگر رنگ بالا را می‌گیرد</string>
     <string name="settings_tooltips">راهنمای ابزار</string>
-    <string name="settings_tooltips_description">وقتی روی دکمه‌ای که فقط نماد دارد مکث کنید، کارش را نام می‌برد</string>
+    <string name="settings_tooltips_description">وقتی روی دکمه‌ای که فقط نماد دارد مکث کنید، نشان می‌دهد چه کاری انجام می‌دهد</string>
     <string name="settings_user_interface_theme_color_campfire">Campfire</string>
     <string name="settings_user_interface_theme_color_gray">خاکستری</string>
     <string name="settings_user_interface_theme_color_system">سیستم</string>
@@ -735,11 +735,11 @@
     <string name="settings_about">درباره</string>
     <string name="settings_git_hub">Campfire در GitHub</string>
     <string name="settings_git_hub_description">کد منبع و پیگیری مشکلات</string>
-    <string name="settings_log_email">ایمیل گزارش برنامه</string>
+    <string name="settings_log_email">فرستادن گزارش برنامه با ایمیل</string>
     <string name="settings_log_share">اشتراک‌گذاری گزارش برنامه</string>
     <string name="settings_log_save">ذخیرهٔ گزارش برنامه</string>
     <string name="settings_log_description">به توسعه‌دهنده کمک می‌کند بفهمد چه مشکلی پیش آمده</string>
-    <string name="log_dialog_text">گزارش نشان می‌دهد Campfire اخیراً چه کرده است: صفحه‌هایی که باز کرده‌اید، نام آهنگ‌هایتان و هر خطایی. چیز دیگری دربارهٔ شما ندارد و فقط کسی که آن را برایش بفرستید می‌تواند بخواندش.</string>
+    <string name="log_dialog_text">گزارش نشان می‌دهد Campfire اخیراً چه کرده است: صفحه‌هایی که باز کرده‌اید، نام آهنگ‌هایتان و هر خطایی. چیز دیگری دربارهٔ شما ندارد و فقط کسی که آن را برایش بفرستید می‌تواند آن را بخواند.</string>
     <string name="log_dialog_send_to">لطفاً آن را به %1$s بفرستید.</string>
     <string name="log_dialog_email">ایمیل</string>
     <string name="log_dialog_share">اشتراک‌گذاری</string>
@@ -747,7 +747,7 @@
     <string name="log_dialog_address_copied">نشانی کپی شد</string>
     <string name="crash_report_title">Campfire ناگهان بسته شد</string>
     <string name="crash_report_text">Campfire دفعهٔ قبل که از آن استفاده کردید از کار افتاد. فرستادن گزارشش برای توسعه‌دهنده به رفع آن کمک می‌کند.</string>
-    <string name="crash_report_not_now">الان نه</string>
+    <string name="crash_report_not_now">اکنون نه</string>
     <string name="settings_help">راهنما و پشتیبانی</string>
     <string name="settings_help_description">پرسش‌های رایج و روش گزارش مشکل</string>
     <string name="settings_privacy_policy">سیاست حریم خصوصی</string>
@@ -768,10 +768,10 @@
     <string name="metronome_start">شروع</string>
     <string name="metronome_stop">توقف</string>
     <string name="metronome_tempo_slider">تمپو بر حسب ضرب در دقیقه</string>
-    <string name="metronome_tap_description">تمپو را ضربه بزنید</string>
+    <string name="metronome_tap_description">ضربه زدن برای تعیین تمپو</string>
     <string name="metronome_group_rhythm">ریتم</string>
     <string name="metronome_group_click">کلیک</string>
-    <string name="metronome_time_signature">میزان</string>
+    <string name="metronome_time_signature">میزان‌نما</string>
     <string name="metronome_accent_hint">یک ضرب را در میزان بالا انتخاب کنید تا تأکیددار یا بی‌صدا شود.</string>
     <string name="metronome_beats_decrease">ضرب کمتر</string>
     <string name="metronome_beats_increase">ضرب بیشتر</string>
@@ -801,7 +801,7 @@
     <string name="metronome_vibrate">لرزش روی ضرب</string>
     <string name="metronome_audio_unavailable">خروجی صدا نیست، پس ضرب فقط نمایش داده می‌شود.</string>
     <string name="metronome_audio_waiting">هر چیزی را در صفحه انتخاب کنید یا کلیدی را بزنید تا مرورگر اجازهٔ پخش صدا بدهد.</string>
-    <string name="metronome_stopped_refused">مترونوم الان نتوانست صدا پخش کند، شاید به‌خاطر یک تماس.</string>
+    <string name="metronome_stopped_refused">مترونوم نتوانست صدا پخش کند، شاید به‌خاطر یک تماس.</string>
     <string name="metronome_stopped_interrupted">مترونوم به‌خاطر یک تماس یا برنامهٔ دیگری متوقف شد.</string>
     <string name="metronome_stopped_disconnected">مترونوم متوقف شد، چون دستگاه صوتی قطع شد.</string>
     <string name="metronome_stopped_failed">مترونوم متوقف شد، چون خروجی صدا از کار افتاد.</string>
@@ -862,14 +862,14 @@
     <string name="backing_reference_pitch_description">زیر و بمی %1$s که همراهی با آن کوک می‌شود، مشترک با تیونر</string>
     <string name="backing_add_track">افزودن ترک</string>
     <string name="backing_track_mute">بی‌صدا</string>
-    <string name="backing_track_solo">تک‌نوازی</string>
+    <string name="backing_track_solo">سولو</string>
     <string name="backing_track_level">سطح</string>
     <string name="backing_track_settings">تنظیمات ترک</string>
     <string name="backing_track_select">انتخاب ترک</string>
     <string name="backing_track_step">%1$s، قدم %2$s</string>
     <string name="backing_track_muted">بی‌صدا</string>
-    <string name="backing_track_soloed">تک‌نوازی</string>
-    <string name="backing_track_not_heard">وقتی ترک دیگری تک‌نوازی است شنیده نمی‌شود</string>
+    <string name="backing_track_soloed">سولو</string>
+    <string name="backing_track_not_heard">وقتی ترک دیگری سولو است شنیده نمی‌شود</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <string name="backing_pattern_fewer_bars">میزان کمتر</string>
@@ -923,10 +923,10 @@
          grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch, naming the parts played over it; a part's name in those, a link read as "Go to Verse 1"; the one-press
          suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">نواخته روی %1$s</string>
-    <string name="backing_sung_over_bars">نواخته روی میزان‌های «%1$s»</string>
+    <string name="backing_sung_over">روی %1$s نواخته می‌شود</string>
+    <string name="backing_sung_over_bars">روی میزان‌های «%1$s» نواخته می‌شود</string>
     <string name="backing_no_backing">بدون همراهی</string>
-    <string name="backing_sung_over_title">نواخته روی</string>
+    <string name="backing_sung_over_title">نواختن روی</string>
     <string name="backing_sung_matching">آکوردهای این بخش را دارد</string>
     <string name="backing_grids_style">سبک جدول</string>
     <string name="backing_bars_style">همان سبک میزان‌هایش</string>
@@ -945,9 +945,9 @@
     <string name="backing_toggle_hidden">نمایش یا پنهان کردن در آهنگ</string>
     <string name="backing_hidden_note">پنهان در آهنگ</string>
     <string name="backing_hidden_unsung">هنوز زیر هیچ بخشی شنیده نمی‌شود</string>
-    <string name="backing_played_under">شنیده زیر %1$s</string>
+    <string name="backing_played_under">زیر %1$s شنیده می‌شود</string>
     <string name="backing_go_to_part">رفتن به %1$s</string>
-    <string name="style_plays_in">نواخته در %1$s</string>
+    <string name="style_plays_in">در %1$s نواخته می‌شود</string>
     <string name="style_plays_nowhere">هیچ بخشی آن را نمی‌نوازد</string>
     <string name="backing_show_in_song">نمایش در آهنگ</string>
     <string name="backing_show_in_song_off">پنهان: فقط زیر بخش‌هایی شنیده می‌شود که رویشان نواخته می‌شوند.</string>
@@ -1046,8 +1046,8 @@
     <string name="backing_step_upstroke">زخمهٔ بالا</string>
     <string name="backing_step_muted_stroke">زخمهٔ خفه</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
-    <string name="backing_track_fill">فیل %1$s</string>
-    <string name="backing_track_fill_switch">پر کردن آخرین میزان هر بخش</string>
+    <string name="backing_track_fill">فیل‌این %1$s</string>
+    <string name="backing_track_fill_switch">فیل‌این در آخرین میزان هر بخش</string>
     <string name="backing_track_steps">قدم‌ها</string>
     <string name="backing_track_every_step">%1$s روی هر قدم</string>
     <string name="backing_track_every_beat">%1$s روی هر ضرب</string>
@@ -1348,7 +1348,7 @@
     <string name="picture_source_link">از پیوند</string>
     <string name="picture_link_address">نشانی تصویر</string>
     <string name="picture_link_hint">نشانی یک تصویر در وب. Campfire آن را یک بار دانلود می‌کند و رونوشتی در آهنگ نگه می‌دارد تا آفلاین هم نمایش داده شود.</string>
-    <string name="picture_link_invalid">نشانی‌ای وارد کنید که با https:// شروع شود</string>
+    <string name="picture_link_invalid">نشانی‌ای وارد کنید که با &#x2066;https://&#x2069; شروع شود</string>
     <string name="song_editor_insert_chorus_recall">تکرار ترجیع‌بند</string>
     <string name="song_editor_insert_comment">توضیح</string>
     <string name="song_editor_insert_comment_italic">توضیح کج</string>
@@ -1411,12 +1411,12 @@
     <string name="field_problem_bar_off_resolution">قدم‌های این میزان با قدم‌های هر ضرب جور نیستند، پس همان‌طور که نوشته شده نواخته می‌شود اما در جدول قدم‌ها ویرایش‌پذیر نیست.</string>
     <string name="field_problem_meter_not_filled">میزان‌های هیچ ترکی با این میزان‌نما جور نیستند.</string>
     <string name="field_problem_unreadable_meter">این میزان‌نما نیست، پس سبک همان‌طور که برای 4/4 نوشته شده نواخته می‌شود.</string>
-    <string name="field_problem_unreadable_track">این خط پیش از دونقطه هیچ سازی را نام نمی‌برد، پس هیچ بخشی از آن نواخته نمی‌شود.</string>
+    <string name="field_problem_unreadable_track">در این خط پیش از دونقطه نام هیچ سازی نیامده، پس هیچ بخشی از آن نواخته نمی‌شود.</string>
     <string name="field_problem_line_outside_style">این خط بیرون از یک سبک است، پس هیچ بخشی از آن نواخته نمی‌شود.</string>
     <string name="field_problem_unreadable_cell">این نه آکورد است و نه زخمه، پس به‌صورت سکوت نواخته می‌شود.</string>
-    <string name="field_problem_repeat_left_open">این |: هرگز با :| بسته نشده، پس میزان‌های پس از آن یک بار نواخته می‌شوند.</string>
-    <string name="field_problem_repeat_without_start">پیش از این :| هیچ |: نیست، پس از ابتدای جدول یا از تکرار پیش از آن تکرار می‌شود.</string>
-    <string name="field_problem_count_with_text">شماره‌ای میان کلمه‌های دیگر خوانده نمی‌شود، پس این خط یک بار نواخته می‌شود.</string>
+    <string name="field_problem_repeat_left_open">این &#x2066;|:&#x2069; هرگز با &#x2066;:|&#x2069; بسته نشده، پس میزان‌های پس از آن یک بار نواخته می‌شوند.</string>
+    <string name="field_problem_repeat_without_start">پیش از این &#x2066;:|&#x2069; هیچ &#x2066;|:&#x2069; نیست، پس از ابتدای جدول یا از تکرار پیش از آن تکرار می‌شود.</string>
+    <string name="field_problem_count_with_text">تعداد تکراری که میان کلمه‌های دیگر نوشته شده باشد خوانده نمی‌شود، پس این خط یک بار نواخته می‌شود.</string>
     <string name="field_problem_stray_attribute">برنامه‌های دیگر ChordPro به‌خاطر این، نام بخش را حذف می‌کنند؛ پس برای حفظ نام در همه‌جا آن را بردارید.</string>
     <string name="field_problem_unclosed_quote">این نقل‌قول هرگز بسته نشده، پس برنامه‌های دیگر ChordPro کل خط را نادیده می‌گیرند. علامت بستن نقل‌قول را بیفزایید.</string>
     <string name="field_problem_grid_shape_without_cells">جدول نمی‌تواند 0 خانه داشته باشد، پس برنامه‌های دیگر ChordPro این خط و نامش را نادیده می‌گیرند. شکل را بردارید.</string>
@@ -1464,9 +1464,9 @@
     <string name="page_turn_page">صفحه</string>
     <string name="page_turn_column">ستون</string>
     <string name="chord_names_title">آکوردها را با کاپو چگونه می‌خوانید؟</string>
-    <string name="chord_names_example">با کاپو روی فرت %1$s، آکوردهای این آهنگ را می‌توان با شکل‌هایی که می‌نوازید یا با صدایی که می‌دهند نام برد، یا آهنگ در گام خودش بماند و کاپو فقط شکل‌هایی را که می‌گیرید تغییر دهد.</string>
+    <string name="chord_names_example">با کاپو روی فرت %1$s، آکوردهای این آهنگ را می‌توان بر اساس شکل‌هایی که می‌نوازید یا صدایی که می‌دهند نامید، یا آهنگ می‌تواند در گام خودش بماند و کاپو فقط شکل‌هایی را که می‌گیرید تغییر دهد.</string>
     <string name="chord_names_shapes_description">آکوردهایی که بالای کاپو می‌گیرید، همان‌طور که چارت‌های کاپو نوشته می‌شوند</string>
-    <string name="chord_names_sounding_description">آکوردهایی که شنیده می‌شوند، برای همراهی بدون کاپو</string>
+    <string name="chord_names_sounding_description">آکوردهایی که شنیده می‌شوند، برای نواختن با دیگران بدون کاپو</string>
     <string name="chord_names_keep_key">حفظ گام</string>
     <string name="chord_names_keep_key_description">آهنگ در گام خودش می‌ماند و کاپو فقط شکل‌هایی را که می‌گیرید تغییر می‌دهد، با آکوردهایی که به نام صدایشان خوانده می‌شوند</string>
     <string name="song_details_song_position">%1$d / %2$d</string>
@@ -1585,7 +1585,7 @@
     <string name="cover_art_search">جستجو</string>
     <string name="cover_art_search_hint">نام آلبوم، یا خود آهنگ را بنویسید تا آلبوم‌هایی که در آن‌ها منتشر شده پیدا شوند</string>
     <string name="cover_art_search_loading">در حال جستجو در MusicBrainz و iTunes…</string>
-    <string name="cover_art_search_busy">MusicBrainz سرش شلوغ است، تا لحظه‌ای دیگر دوباره امتحان می‌شود…</string>
+    <string name="cover_art_search_busy">MusicBrainz اکنون شلوغ است، تا لحظه‌ای دیگر دوباره امتحان می‌شود…</string>
     <string name="cover_art_search_no_results">هیچ آلبومی با جلد پیدا نشد. نام آلبوم یا کلمه‌های کمتری را امتحان کنید.</string>
     <string name="cover_art_search_failed">جستجو کامل نشد.</string>
     <string name="cover_art_search_remove">برداشتن جلد</string>
@@ -1600,7 +1600,7 @@
     <string name="song_details_lookup_no_results">هیچ ضبطی از این آهنگ پیدا نشد. کلمه‌های کمتری را امتحان کنید یا آلبوم را ننویسید.</string>
     <string name="song_details_lookup_now">اکنون: %1$s</string>
     <string name="song_details_lookup_credits_loading">در حال پرسیدن نام ترانه‌سرایان و آهنگسازان از MusicBrainz…</string>
-    <string name="song_details_lookup_credits_none">MusicBrainz برای این ضبط ترانه‌سرا یا آهنگسازی نام نمی‌برد</string>
+    <string name="song_details_lookup_credits_none">MusicBrainz برای این ضبط ترانه‌سرا یا آهنگسازی ثبت نکرده است</string>
     <string name="song_details_lookup_credits_failed">جستجوی ترانه‌سرایان و آهنگسازان ممکن نشد</string>
     <string name="song_details_lookup_nothing_new">این ضبط چیزی نمی‌گوید که فرم از قبل نگفته باشد</string>
     <string name="song_details_lookup_attribution">داده‌ها از MusicBrainz و iTunes.</string>
@@ -1618,8 +1618,8 @@
     <string name="tab_notice_hidden_instrument">تبلچر %1$s پنهان است</string>
     <string name="song_details_dock_playing">نواختن</string>
     <string name="song_details_dock_tempo">تمپو</string>
-    <string name="song_details_backing_offer">Campfire می‌تواند برای این آهنگ همراهی بنوازد: سازهای الکترونیکی که آکوردهایش را دنبال می‌کنند. آن را در ویرایشگر اضافه کنید.</string>
-    <string name="song_details_backing_offer_partial">Campfire می‌تواند برای بقیهٔ این آهنگ هم همراهی بنوازد: سازهای الکترونیکی که آکوردهایش را دنبال می‌کنند. آن را در ویرایشگر اضافه کنید.</string>
+    <string name="song_details_backing_offer">Campfire می‌تواند برای این آهنگ همراهی بنوازد: سازهای سنتزشده‌ای که آکوردهایش را دنبال می‌کنند. آن را در ویرایشگر بیفزایید.</string>
+    <string name="song_details_backing_offer_partial">Campfire می‌تواند برای بقیهٔ این آهنگ هم همراهی بنوازد: سازهای سنتزشده‌ای که آکوردهایش را دنبال می‌کنند. آن را در ویرایشگر بیفزایید.</string>
     <string name="song_details_backing_offer_dismiss">متوجه شدم</string>
     <string name="song_details_overrides_move">انتقال به فایل آهنگ</string>
     <string name="song_details_moved_to_file">به فایل آهنگ منتقل شد</string>
@@ -1651,7 +1651,7 @@
         <item quantity="other">در این آهنگ تعریف شده، %1$d فرت جابه‌جا شده</item>
     </plurals>
     <string name="song_details_timing">از اینجا: %1$s</string>
-    <string name="song_details_timing_pick">تنظیم کلیک روی این تمپو و میزان</string>
+    <string name="song_details_timing_pick">تنظیم کلیک روی این تمپو و میزان‌نما</string>
     <string name="song_details_composer">آهنگساز</string>
     <string name="song_details_lyricist">ترانه‌سرا</string>
     <string name="song_details_arranger">تنظیم‌کننده</string>
@@ -1693,7 +1693,7 @@
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">این نسخه از Campfire بدون اطلاعات همگام‌سازی ساخته شده، پس چیزی برای اتصال نیست.</string>
-    <string name="settings_sync_description">کتابخانه را از راه پوشه‌ای ابری که مال خودتان است در همهٔ دستگاه‌ها یکسان نگه دارید، همراه با تغییر گام، کاپو و شیوهٔ نواختن هر آهنگ. Campfire سروری ندارد: فایل‌ها مستقیم میان دستگاه‌ها و فضای ذخیره‌سازی خودتان جابه‌جا می‌شوند. پوشهٔ متصل همچنین به شما امکان می‌دهد آهنگ‌ها و فهرست‌های اجرا را به‌صورت پیوندهایی که هر کسی می‌تواند باز کند هم‌رسانی کنید.</string>
+    <string name="settings_sync_description">کتابخانه را از راه پوشه‌ای ابری که مال خودتان است در همهٔ دستگاه‌ها یکسان نگه دارید، همراه با تغییر گام، کاپو و شیوهٔ نواختن هر آهنگ. Campfire سروری ندارد: فایل‌ها مستقیم میان دستگاه‌ها و فضای ذخیره‌سازی خودتان جابه‌جا می‌شوند. پوشهٔ متصل همچنین به شما امکان می‌دهد آهنگ‌ها و فهرست‌های اجرا را به‌صورت پیوندهایی که هر کسی می‌تواند باز کند به اشتراک بگذارید.</string>
     <string name="settings_sync_connect_dropbox">اتصال به Dropbox</string>
     <string name="settings_sync_connect_google_drive">اتصال به Google Drive</string>
     <string name="settings_sync_connecting">در حال اتصال…</string>
@@ -1710,7 +1710,7 @@
     <string name="settings_sync_disconnect_confirmation_google_drive">اتصال حساب Google Drive %1$s قطع شود؟ Campfire حساب را فراموش می‌کند و همگام‌سازی را متوقف می‌کند. چیزی از کتابخانه یا پوشهٔ ابری برداشته نمی‌شود.</string>
     <string name="settings_sync_disconnect_confirmation_failed">اتصال حساب Dropbox قطع شود؟ Campfire حساب را فراموش می‌کند و همگام‌سازی را متوقف می‌کند. چیزی از کتابخانه یا پوشهٔ ابری برداشته نمی‌شود.</string>
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">اتصال حساب Google Drive قطع شود؟ Campfire حساب را فراموش می‌کند و همگام‌سازی را متوقف می‌کند. چیزی از کتابخانه یا پوشهٔ ابری برداشته نمی‌شود.</string>
-    <string name="settings_sync_now">همگام‌سازی اکنون</string>
+    <string name="settings_sync_now">اکنون همگام‌سازی شود</string>
     <string name="settings_sync_never">هنوز همگام‌سازی نشده</string>
     <string name="settings_sync_last_synced_moments_ago">آخرین همگام‌سازی موفق لحظاتی پیش</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
@@ -1840,7 +1840,7 @@
     <string name="print_as_played">همان‌طور که اینجا نواخته می‌شود</string>
     <string name="print_as_played_songs_description">هر آهنگ با تغییر گام، کاپو و تمپویی که اینجا با آن نواخته می‌شود، همان‌طور که PDF چاپش می‌کند</string>
     <string name="print_as_written">همان‌طور که نوشته شده</string>
-    <string name="print_as_written_description">هر فایل دقیقاً همان‌طور که کتابخانهٔ شما نگهش می‌دارد، همان‌طور که پیوند هم‌رسانی‌اش می‌کند</string>
+    <string name="print_as_written_description">هر فایل دقیقاً همان‌طور که کتابخانهٔ شما نگهش می‌دارد، همان‌طور که پیوند آن را به اشتراک می‌گذارد</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d آهنگ فهرست اجرا به‌صورت فایل ChordPro برای هر برنامهٔ آهنگ‌نامه، با ترتیب اجرایی که Campfire دوباره به‌عنوان فهرست اجرا می‌خواند.</item>
         <item quantity="other">%1$d آهنگ فهرست اجرا به‌صورت فایل‌های ChordPro برای هر برنامهٔ آهنگ‌نامه، با ترتیب اجرایی که Campfire دوباره به‌عنوان فهرست اجرا می‌خواند.</item>
@@ -1895,9 +1895,9 @@
     <!-- Export: link -->
     <string name="print_format_link">پیوند</string>
     <string name="print_format_link_description">پیشنهادی برای کاربران کنونی و آیندهٔ Campfire</string>
-    <string name="share_not_connected">پیوندی هم‌رسانی کنید که مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز می‌شود. پیوندها در Dropbox خودتان ساخته می‌شوند، پس اول آن را متصل کنید؛ این کار کل کتابخانهٔ شما را هم در همهٔ دستگاه‌هایتان همگام نگه می‌دارد.</string>
-    <string name="share_not_connected_google_drive">پیوندی هم‌رسانی کنید که مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز می‌شود. پیوندها در Google Drive خودتان ساخته می‌شوند، پس اول آن را متصل کنید؛ این کار کل کتابخانهٔ شما را هم در همهٔ دستگاه‌هایتان همگام نگه می‌دارد.</string>
-    <string name="share_not_connected_any">پیوندی هم‌رسانی کنید که مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز می‌شود. پیوندها در Dropbox یا Google Drive خودتان ساخته می‌شوند، پس اول یکی از آن‌ها را متصل کنید؛ این کار کل کتابخانهٔ شما را هم در همهٔ دستگاه‌هایتان همگام نگه می‌دارد.</string>
+    <string name="share_not_connected">پیوندی به اشتراک بگذارید که مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز می‌شود. پیوندها در Dropbox خودتان ساخته می‌شوند، پس اول آن را متصل کنید؛ این کار کل کتابخانهٔ شما را هم در همهٔ دستگاه‌هایتان همگام نگه می‌دارد.</string>
+    <string name="share_not_connected_google_drive">پیوندی به اشتراک بگذارید که مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز می‌شود. پیوندها در Google Drive خودتان ساخته می‌شوند، پس اول آن را متصل کنید؛ این کار کل کتابخانهٔ شما را هم در همهٔ دستگاه‌هایتان همگام نگه می‌دارد.</string>
+    <string name="share_not_connected_any">پیوندی به اشتراک بگذارید که مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز می‌شود. پیوندها در Dropbox یا Google Drive خودتان ساخته می‌شوند، پس اول یکی از آن‌ها را متصل کنید؛ این کار کل کتابخانهٔ شما را هم در همهٔ دستگاه‌هایتان همگام نگه می‌دارد.</string>
     <string name="share_connect_again">اتصال دوباره</string>
     <string name="share_create">ساختن پیوند</string>
     <string name="share_try_again">دوباره امتحان کنید</string>
@@ -1905,8 +1905,8 @@
     <string name="share_send">فرستادن پیوند</string>
     <string name="share_not_shared_song">هر کسی که پیوند را داشته باشد می‌تواند این آهنگ را مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز کند. پیوند تغییرات شما را دنبال می‌کند: باز کردن دوباره‌اش تازه‌ترین نسخه را می‌آورد، و رونوشت‌هایی که وارد شده‌اند همان‌طور می‌مانند.</string>
     <string name="share_not_shared_setlist">هر کسی که پیوند را داشته باشد می‌تواند این فهرست اجرا و آهنگ‌هایش را مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز کند. پیوند تغییرات شما را دنبال می‌کند: باز کردن دوباره‌اش تازه‌ترین نسخه را می‌آورد، و رونوشت‌هایی که وارد شده‌اند همان‌طور می‌مانند.</string>
-    <string name="share_shared_on">هم‌رسانی‌شده در %1$s</string>
-    <string name="share_too_large_to_update">تازه‌ترین نسخه برای هم‌رسانی بیش از حد بزرگ است؛ پیوند آخرین نسخه‌ای را می‌دهد که جا شد.</string>
+    <string name="share_shared_on">تاریخ اشتراک‌گذاری: %1$s</string>
+    <string name="share_too_large_to_update">تازه‌ترین نسخه برای اشتراک‌گذاری بیش از حد بزرگ است؛ پیوند آخرین نسخه‌ای را می‌دهد که جا شد.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">پیوند به‌روز است</string>
     <string name="share_status_updating">در حال به‌روزرسانی پیوند…</string>
@@ -1916,62 +1916,62 @@
     <string name="share_status_open_settings">باز کردن تنظیمات</string>
     <string name="share_plays_differently">پیوند آهنگ را همان‌طور که در فایلش هست در بر دارد، بدون گام، تمپو یا کاپویی که برایش تنظیم کرده‌اید.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای هم‌رسانی بیش از حد بزرگ است</item>
-        <item quantity="other">%1$d پیوست از پیوند کنار گذاشته شدند: برای هم‌رسانی بیش از حد بزرگ‌اند</item>
+        <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای اشتراک‌گذاری بیش از حد بزرگ است</item>
+        <item quantity="other">%1$d پیوست از پیوند کنار گذاشته شدند: برای اشتراک‌گذاری بیش از حد بزرگ‌اند</item>
     </plurals>
     <string name="share_scope_missing">Dropbox را دوباره متصل کنید تا Campfire اجازهٔ ساختن پیوند داشته باشد.</string>
     <string name="share_scope_missing_google_drive">Google Drive را دوباره متصل کنید تا Campfire اجازهٔ ساختن پیوند داشته باشد.</string>
     <string name="share_authorization">Dropbox دیگر اتصال را نمی‌پذیرد. برای ساختن پیوند دوباره متصل شوید.</string>
     <string name="share_authorization_google_drive">Google Drive دیگر اتصال را نمی‌پذیرد. برای ساختن پیوند دوباره متصل شوید.</string>
-    <string name="share_too_large">برای هم‌رسانی به‌صورت پیوند بیش از حد بزرگ است (بیش از %1$d مگابایت).</string>
+    <string name="share_too_large">برای اشتراک‌گذاری به‌صورت پیوند بیش از حد بزرگ است (بیش از %1$d مگابایت).</string>
     <string name="share_not_public">حساب Dropbox شما اجازهٔ پیوند عمومی نمی‌دهد.</string>
     <string name="share_not_public_google_drive">حساب Google Drive شما اجازهٔ پیوند عمومی نمی‌دهد.</string>
     <string name="share_network">دسترسی به Dropbox ممکن نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="share_network_google_drive">دسترسی به Google Drive ممکن نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="share_remote_full">Dropbox شما پر است.</string>
     <string name="share_remote_full_google_drive">Google Drive شما پر است.</string>
-    <string name="share_newer_version">آخرین بار نسخهٔ جدیدتری از Campfire پیوندهای این حساب Dropbox را تغییر داده است. برای هم‌رسانی از اینجا Campfire را به‌روز کنید.</string>
-    <string name="share_newer_version_google_drive">آخرین بار نسخهٔ جدیدتری از Campfire پیوندهای این حساب Google Drive را تغییر داده است. برای هم‌رسانی از اینجا Campfire را به‌روز کنید.</string>
+    <string name="share_newer_version">آخرین بار نسخهٔ جدیدتری از Campfire پیوندهای این حساب Dropbox را تغییر داده است. برای اشتراک‌گذاری از اینجا Campfire را به‌روز کنید.</string>
+    <string name="share_newer_version_google_drive">آخرین بار نسخهٔ جدیدتری از Campfire پیوندهای این حساب Google Drive را تغییر داده است. برای اشتراک‌گذاری از اینجا Campfire را به‌روز کنید.</string>
     <string name="share_missing">این دیگر در کتابخانهٔ شما نیست.</string>
-    <string name="share_copy_missing">این پیوند دیگر کار نمی‌کند: رونوشتش از Dropbox شما برداشته شده. برای هم‌رسانی دوباره پیوند تازه‌ای بسازید.</string>
-    <string name="share_copy_missing_google_drive">این پیوند دیگر کار نمی‌کند: رونوشتش از Google Drive شما برداشته شده. برای هم‌رسانی دوباره پیوند تازه‌ای بسازید.</string>
+    <string name="share_copy_missing">این پیوند دیگر کار نمی‌کند: رونوشتش از Dropbox شما برداشته شده. برای اشتراک‌گذاری دوباره پیوند تازه‌ای بسازید.</string>
+    <string name="share_copy_missing_google_drive">این پیوند دیگر کار نمی‌کند: رونوشتش از Google Drive شما برداشته شده. برای اشتراک‌گذاری دوباره پیوند تازه‌ای بسازید.</string>
     <string name="share_failed">ساختن پیوند ممکن نشد. لحظه‌ای دیگر دوباره امتحان کنید.</string>
     <string name="share_qr_code">کد QR پیوند</string>
     <string name="share_save_qr_code">ذخیرهٔ کد QR</string>
-    <string name="share_stop">توقف هم‌رسانی</string>
-    <string name="share_stop_confirmation">هم‌رسانی «%1$s» متوقف شود؟ پیوند برای همه از کار می‌افتد. رونوشت‌هایی که دیگران وارد کرده‌اند برای خودشان می‌ماند.</string>
+    <string name="share_stop">توقف اشتراک‌گذاری</string>
+    <string name="share_stop_confirmation">اشتراک‌گذاری «%1$s» متوقف شود؟ پیوند برای همه از کار می‌افتد. رونوشت‌هایی که دیگران وارد کرده‌اند برای خودشان می‌ماند.</string>
     <string name="share_link_copied">پیوند کپی شد</string>
     <string name="share_link_not_copied">پیوند کپی نشد. دوباره امتحان کنید.</string>
     <string name="share_qr_code_saved">کد QR ذخیره شد</string>
-    <string name="share_stop_failed">توقف هم‌رسانی ممکن نشد. پیوند هنوز کار می‌کند.</string>
-    <string name="share_stop_failed_network">توقف هم‌رسانی به اتصال به Dropbox نیاز دارد. پیوند هنوز کار می‌کند.</string>
-    <string name="share_stop_failed_network_google_drive">توقف هم‌رسانی به اتصال به Google Drive نیاز دارد. پیوند هنوز کار می‌کند.</string>
+    <string name="share_stop_failed">توقف اشتراک‌گذاری ممکن نشد. پیوند هنوز کار می‌کند.</string>
+    <string name="share_stop_failed_network">توقف اشتراک‌گذاری به اتصال به Dropbox نیاز دارد. پیوند هنوز کار می‌کند.</string>
+    <string name="share_stop_failed_network_google_drive">توقف اشتراک‌گذاری به اتصال به Google Drive نیاز دارد. پیوند هنوز کار می‌کند.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">در حال ساختن پیوند…</string>
-    <string name="share_stopping">در حال توقف هم‌رسانی…</string>
+    <string name="share_stopping">در حال توقف اشتراک‌گذاری…</string>
 
     <!-- Settings: sharing -->
     <string name="settings_group_shared_links">پیوندهای اشتراکی</string>
-    <string name="settings_sharing_nothing_shared">هنوز چیزی هم‌رسانی نشده. هنگام اشتراک‌گذاری آهنگ یا فهرست اجرا «پیوند» را انتخاب کنید.</string>
+    <string name="settings_sharing_nothing_shared">هنوز چیزی به اشتراک گذاشته نشده. هنگام اشتراک‌گذاری آهنگ یا فهرست اجرا «پیوند» را انتخاب کنید.</string>
     <string name="settings_sharing_stale">خواندن پیوندها از Dropbox ممکن نشد. این فهرست همان است که این دستگاه آخرین بار دید.</string>
     <string name="settings_sharing_stale_google_drive">خواندن پیوندها از Google Drive ممکن نشد. این فهرست همان است که این دستگاه آخرین بار دید.</string>
     <string name="settings_sharing_orphaned">دیگر در کتابخانهٔ شما نیست</string>
     <string name="settings_sharing_copy_missing">پیوند دیگر کار نمی‌کند</string>
     <string name="settings_sharing_too_large">برای به‌روزرسانی بیش از حد بزرگ است</string>
-    <string name="settings_sharing_actions">کارهای هم‌رسانی</string>
+    <string name="settings_sharing_actions">کارهای اشتراک‌گذاری</string>
     <string name="settings_sharing_show_qr_code">نمایش کد QR</string>
-    <string name="settings_sharing_stop_all">توقف هم‌رسانی همه‌چیز</string>
+    <string name="settings_sharing_stop_all">توقف اشتراک‌گذاری همه‌چیز</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">هم‌رسانی %1$d مورد متوقف شود؟ پیوندش برای همه از کار می‌افتد، همین‌طور پیوندهایی که از هم‌رسانی‌های ناموفق مانده‌اند. رونوشت‌هایی که دیگران وارد کرده‌اند برای خودشان می‌ماند.</item>
-        <item quantity="other">هم‌رسانی همهٔ %1$d مورد متوقف شود؟ پیوندهایشان برای همه از کار می‌افتد، همین‌طور پیوندهایی که از هم‌رسانی‌های ناموفق مانده‌اند. رونوشت‌هایی که دیگران وارد کرده‌اند برای خودشان می‌ماند.</item>
+        <item quantity="one">اشتراک‌گذاری %1$d مورد متوقف شود؟ پیوندش برای همه از کار می‌افتد، همین‌طور پیوندهایی که از اشتراک‌گذاری‌های ناموفق مانده‌اند. رونوشت‌هایی که دیگران وارد کرده‌اند برای خودشان می‌ماند.</item>
+        <item quantity="other">اشتراک‌گذاری همهٔ %1$d مورد متوقف شود؟ پیوندهایشان برای همه از کار می‌افتد، همین‌طور پیوندهایی که از اشتراک‌گذاری‌های ناموفق مانده‌اند. رونوشت‌هایی که دیگران وارد کرده‌اند برای خودشان می‌ماند.</item>
     </plurals>
-    <string name="share_stop_all_failed">توقف هم‌رسانی همه‌چیز ممکن نشد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
-    <string name="share_stop_all_failed_network">توقف هم‌رسانی‌ها به اتصال به Dropbox نیاز دارد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
-    <string name="share_stop_all_failed_network_google_drive">توقف هم‌رسانی‌ها به اتصال به Google Drive نیاز دارد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
+    <string name="share_stop_all_failed">توقف اشتراک‌گذاری همه‌چیز ممکن نشد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
+    <string name="share_stop_all_failed_network">توقف اشتراک‌گذاری‌ها به اتصال به Dropbox نیاز دارد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
+    <string name="share_stop_all_failed_network_google_drive">توقف اشتراک‌گذاری‌ها به اتصال به Google Drive نیاز دارد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
     <string name="settings_sync_disconnect_shared_links">پیوندهای اشتراکی همچنان کار می‌کنند، اما دیگر به‌روز نمی‌شوند. برای به‌روزرسانی و مدیریتشان همان حساب را دوباره متصل کنید.</string>
-    <string name="settings_sync_disconnect_pending_stops">برخی آهنگ‌ها یا فهرست‌های اجرایی که روی این دستگاه حذف شده‌اند هنوز همگام‌سازی نشده‌اند. اگر هر کدام هم‌رسانی شده باشد، پیوندش کار می‌کند مگر اینکه پیش از قطع اتصال همگام‌سازی کنید.</string>
-    <string name="settings_sync_disconnect_stop_sharing">اول توقف هم‌رسانی همه‌چیز</string>
+    <string name="settings_sync_disconnect_pending_stops">برخی آهنگ‌ها یا فهرست‌های اجرایی که روی این دستگاه حذف شده‌اند هنوز همگام‌سازی نشده‌اند. اگر هر کدام به اشتراک گذاشته شده باشد، پیوندش همچنان کار می‌کند، مگر اینکه پیش از قطع اتصال همگام‌سازی کنید.</string>
+    <string name="settings_sync_disconnect_stop_sharing">اول اشتراک‌گذاری همه‌چیز متوقف شود</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">اتصال دوبارهٔ Dropbox ممکن نشد. اتصالی که داشتید هنوز کار می‌کند.</string>
     <string name="settings_sync_reconnect_failed_google_drive">اتصال دوبارهٔ Google Drive ممکن نشد. اتصالی که داشتید هنوز کار می‌کند.</string>
@@ -2005,7 +2005,7 @@
     <string name="preference_sync_song_contents_description">آکوردها، خط‌های تغییر آکورد، بخش‌های شماره‌دار و جمع‌شدنی، و پیوندها</string>
     <string name="preference_sync_dock_description">نمودارهای آکورد، گام‌ها، مترونوم و تیونر</string>
     <string name="preference_sync_chord_names">نام آکوردها</string>
-    <string name="preference_sync_chord_names_description">نام‌گذاری، عرضی‌ها، درجه‌ها و شیوهٔ خواندن کاپو</string>
+    <string name="preference_sync_chord_names_description">نام‌گذاری، علامت‌های عرضی، درجه‌ها و شیوهٔ خواندن کاپو</string>
     <string name="preference_sync_instrument_description">ساز، کوک‌ها و زیر و بمی مرجع</string>
     <string name="preference_sync_metronome_and_backing">مترونوم و همراهی</string>
     <string name="preference_sync_metronome_and_backing_description">صدای کلیک، تقسیم ضرب، نمایش ضرب و شمارش آغاز</string>
@@ -2059,7 +2059,7 @@
     <string name="shortcut_song_neighbours">آهنگ قبلی یا بعدی فهرست اجرا</string>
     <string name="shortcut_metronome">شروع یا توقف کلیک</string>
     <string name="shortcut_backing_play">شروع یا توقف همراهی</string>
-    <string name="shortcut_tap_tempo">تمپو را ضربه بزنید</string>
+    <string name="shortcut_tap_tempo">ضربه زدن برای تعیین تمپو</string>
     <string name="shortcut_tuner">باز کردن تیونر</string>
     <string name="shortcut_find_step">مورد بعدی یا قبلی</string>
     <string name="shortcut_find_step_from_query">مورد بعدی یا قبلی، از متن مورد جستجو</string>
