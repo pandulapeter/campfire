@@ -16,6 +16,8 @@
   `.onsong` and ChordPro Manager's `.cpm` have no iOS system type, so on iOS they come only through the in-app picker,
   never the share extension; the other apps' backups (`LIBRARY_BACKUP_EXTENSIONS`) and OpenSong's `.osts`
   (`FOREIGN_SETLIST_EXTENSIONS`, read with the text limit) are iOS imported types, so the share extension takes them.
+  OnSong's `.backup` is in no list, since other programs use the extension: it is recognised by the database in it, and
+  is an iOS imported type for the share extension alone.
   JustChords' `.justchords` (`FOREIGN_JSON_EXTENSIONS`, read with the text limit and as JSON by its name) is one app's
   format, unlike JSON in general: an iOS imported type and document type, so iOS offers Campfire for it in Open with as
   well.

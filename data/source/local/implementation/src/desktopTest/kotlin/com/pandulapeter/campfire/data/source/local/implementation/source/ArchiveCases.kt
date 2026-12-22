@@ -36,7 +36,7 @@ internal object ArchiveCases {
         val archives = linkedMapOf<String, ByteArray>()
         archiveRecorder = { archive -> archives.putIfAbsent(Sha256.hashToHex(archive), archive.copyOf()) }
         try {
-            listOf(ArchiveLocalSourceTest::class.java, ArchiveImagesTest::class.java, StreamingArchiveUnpackTest::class.java, OpenSongSetImportTest::class.java).forEach(::runEveryTest)
+            listOf(ArchiveLocalSourceTest::class.java, ArchiveImagesTest::class.java, StreamingArchiveUnpackTest::class.java, OpenSongSetImportTest::class.java, OnSongBackupUnpackTest::class.java).forEach(::runEveryTest)
         } finally {
             archiveRecorder = null
         }

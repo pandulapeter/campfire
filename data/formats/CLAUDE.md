@@ -10,8 +10,8 @@
 
 # :data:formats
 
-Pure-Kotlin PDF and Word text extractors, MusicXML reader, zip reader/writer, and image header reader, on no third-party library (only
-`kotlinx.coroutines`) and no module but `:data:model`, `:libs:chordpro`, and `:libs:chord-sheet` (a document is
+Pure-Kotlin PDF and Word text extractors, MusicXML reader, zip reader/writer, SQLite table reader, and image header
+reader, on no third-party library (only `kotlinx.coroutines`) and no module but `:data:model`, `:libs:chordpro`, and `:libs:chord-sheet` (a document is
 extracted into its `ChordSheet`): no `FileStorage`, no Koin, no network. Public is only what
 `:data:source:local:implementation` uses, the `Deflater` `:presentation` compresses PDFs and PNGs with, and the
 `ImageFormats` it tells a picture to shrink or convert by. Documents are read locally, never rendered, uploaded, or
@@ -106,6 +106,12 @@ ZIP64 included; encrypted or otherwise compressed entries are left out.
   an unwalkable archive is a `ZipException`, one past its caller's caps an `ArchiveLimitException`.
 - Entry names are UTF-8 where flagged or valid (macOS does not flag), else code page 437. A backslash is a separator too
   (Windows PowerShell 5.1).
+
+## `sqlite/`
+
+- For other apps' libraries only: tables read front to back, never a query, an index, or a write.
+- Damage fails the table whole, never the row. The write-ahead log beside a database is part of it: without it the rows
+  are those of its last checkpoint.
 
 ## `image/`
 

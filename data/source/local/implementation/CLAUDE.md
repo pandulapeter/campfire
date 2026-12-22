@@ -144,6 +144,11 @@ with type but on iOS, for the share extension. Input shapes are in each reader's
 - **SongbookPro's chords and key are what sounds**: a song with a capo has its chords and key moved down into the shapes
   Campfire's capo raises, unless its text declares a `{capo}` itself. A set's other capo keeps the key there, so its
   entry is transposed by the difference the other way.
+- **OnSong's chords and key are what sounds** too, in an `.onsong` file's header as in its library: the same rule. A capo
+  switched off there is a comment over the chords as written, as OnSong shows it.
+- OnSong's `.backup`: its database alone says what the songs are, since most have a file beside it as well; an entry is
+  read only for a song the database holds no text of, and the rest go unreported. A database that cannot be read, or
+  whose write-ahead log cannot, refuses the archive: an older or shorter library would pass for the whole one.
 - JSON is bounded in depth and tokens before parsing (deeper overflows the parser's stack, more builds a tree past the
   heap) and when walked. Only OpenSong's sets become setlists. JustChords' `.justchords` is read as JSON by its name,
   never sniffed.

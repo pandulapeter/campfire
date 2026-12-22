@@ -42,6 +42,8 @@ internal object OnSongFile {
         val key: String?,
         val capo: Int?,
         val isCapoOff: Boolean,
+        val tempo: Int?,
+        val time: String?,
         val duration: Duration?,
         val keywords: String?,
     )
@@ -51,8 +53,9 @@ internal object OnSongFile {
      *
      * @param soundingKey The key it sounds in, where it names one.
      * @param capo The capo in its file.
+     * @param areShapesMoved Whether its chords are the shapes [capo] raises to what OnSong plays.
      */
-    class Read(val text: String, val soundingKey: String?, val capo: Int)
+    class Read(val text: String, val soundingKey: String?, val capo: Int, val areShapesMoved: Boolean)
 
     /** The song as ChordPro; [fallbackTitle], the file's name, titles one whose header names no title. */
     fun read(text: String, fallbackTitle: String): String = read(text, fallbackTitle, details = null).text
@@ -101,8 +104,8 @@ internal object OnSongFile {
             directive("artist", header["artist"] ?: bare.getOrNull(1)?.takeIf { isHeader } ?: details?.artist)
             directive("key", header["key"] ?: details?.key)
             directive("capo", capo.takeIf { it > 0 && !isCapoOff }?.toString())
-            directive("tempo", header["tempo"]?.toIntOrNull()?.takeIf { it in MetronomeSettings.TEMPO_RANGE }?.toString())
-            directive("time", header["time"]?.takeIf { ChordProTime.parse(it) != null })
+            directive("tempo", (header["tempo"]?.toIntOrNull()?.takeIf { it in MetronomeSettings.TEMPO_RANGE } ?: details?.tempo)?.toString())
+            directive("time", header["time"]?.takeIf { ChordProTime.parse(it) != null } ?: details?.time)
             directive("duration", (header["duration"]?.let(ChordProDuration::parse) ?: details?.duration)?.let(ChordProDuration::format))
             directive("copyright", header["copyright"] ?: header["footer"])
             tags((listOfNotNull(header["keywords"], header["topic"]).ifEmpty { listOfNotNull(details?.keywords) }).flatMap { it.split(',', ';') })
@@ -113,6 +116,7 @@ internal object OnSongFile {
             text = if (shift == 0) written else ChordProTransposer.transposeText(written, semitones = shift, capo = shift),
             soundingKey = metadata.key ?: header["key"] ?: details?.key,
             capo = if (isCapoOff) 0 else capo,
+            areShapesMoved = metadata.capo == null,
         )
     }
 

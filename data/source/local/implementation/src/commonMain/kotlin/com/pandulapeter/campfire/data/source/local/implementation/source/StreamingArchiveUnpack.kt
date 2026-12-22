@@ -139,6 +139,10 @@ internal class StreamingArchiveUnpack(
     }
 
     private suspend fun readEntries(directory: ZipDirectory, archiveName: String?, depth: Int): Level {
+        OnSongBackupUnpack(fileStorage, staging, logger, request).unpack(directory, maxSize = maxSize - textCharged)?.let { library ->
+            textCharged += library.textSize
+            return Level(files = library.files, unread = emptyList(), directorySize = directory.centralDirectorySize)
+        }
         val walk = FirstWalk(directory, stagesNestedArchives = depth < ArchiveEntryPolicy.MAX_DEPTH)
         val unread = walk.walk()
         val entries = walk.entries()
