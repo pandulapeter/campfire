@@ -1904,7 +1904,7 @@
     <string name="share_status_orphaned">Nicht mehr in deiner Bibliothek; der Link liefert die letzte Version.</string>
     <string name="share_status_attention">Die Synchronisierung braucht deine Aufmerksamkeit, deshalb fehlen dem Link vielleicht deine letzten Änderungen.</string>
     <string name="share_status_open_settings">Einstellungen öffnen</string>
-    <string name="share_plays_differently">Der Link enthält den Song, wie er in seiner Datei steht, ohne die Tonart, das Tempo oder den Kapodaster, die du eingestellt hast.</string>
+    <string name="share_plays_differently">Der Link enthält den Song, wie er in seiner Datei steht, ohne die Tonart, das Tempo oder den Capo, die du eingestellt hast.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d Anhang fehlt im Link: zu groß zum Teilen</item>
         <item quantity="other">%1$d Anhänge fehlen im Link: zu groß zum Teilen</item>

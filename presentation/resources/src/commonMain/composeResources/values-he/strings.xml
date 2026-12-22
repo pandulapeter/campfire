@@ -1972,7 +1972,7 @@
     <string name="share_status_orphaned">כבר לא בספרייה שלכם; הקישור מביא את הגרסה האחרונה.</string>
     <string name="share_status_attention">הסנכרון דורש את תשומת לבכם, ולכן ייתכן שהשינויים האחרונים שלכם אינם בקישור.</string>
     <string name="share_status_open_settings">פתיחת ההגדרות</string>
-    <string name="share_plays_differently">הקישור מביא את השיר כפי שהוא בקובץ שלו, בלי הסולם, הטמפו או הקאפו שקבעתם לו.</string>
+    <string name="share_plays_differently">הקישור מביא את השיר כפי שהוא בקובץ שלו, בלי הטונליות, הטמפו או הקאפו שקבעתם לו.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">קובץ מצורף אחד לא נכלל בקישור: גדול מדי לשיתוף</item>
         <item quantity="two">שני קבצים מצורפים לא נכללו בקישור: גדולים מדי לשיתוף</item>

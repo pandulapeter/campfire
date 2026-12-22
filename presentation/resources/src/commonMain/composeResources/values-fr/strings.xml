@@ -1907,8 +1907,8 @@
     <string name="share_status_up_to_date">Le lien est à jour</string>
     <string name="share_status_updating">Mise à jour du lien…</string>
     <string name="share_status_waiting">En attente de connexion pour mettre à jour le lien</string>
-    <string name="share_status_orphaned">N\'est plus dans ta bibliothèque ; le lien donne la dernière version.</string>
-    <string name="share_status_attention">La synchronisation demande ton attention : le lien n\'a peut-être pas tes dernières modifications.</string>
+    <string name="share_status_orphaned">N\'est plus dans ta bibliothèque ; le lien donne la dernière version.</string>
+    <string name="share_status_attention">La synchronisation demande ton attention : le lien n\'a peut-être pas tes dernières modifications.</string>
     <string name="share_status_open_settings">Ouvrir les réglages</string>
     <string name="share_plays_differently">Le lien contient la chanson telle qu\'elle est dans son fichier, sans la tonalité, le tempo ou le capo que tu lui as donnés.</string>
     <plurals name="share_attachments_left_out">
