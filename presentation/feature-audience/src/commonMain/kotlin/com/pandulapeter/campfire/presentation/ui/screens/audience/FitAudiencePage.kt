@@ -225,5 +225,7 @@ private const val COLUMN_RATING = 0.96f
 /** The part of the best rating that is good enough to keep the size of the page before. */
 internal const val KEPT_SIZE_RATING = 0.88f
 internal const val SIZE_STEP = 0.97f
-internal const val SMALLEST_SIZE = 4f
+
+/** In pixels, and too small to be read: a page this long in a window this small still shows where it is and that it turns. */
+internal const val SMALLEST_SIZE = 0.5f
 private const val HEIGHT_SEARCH_STEPS = 10

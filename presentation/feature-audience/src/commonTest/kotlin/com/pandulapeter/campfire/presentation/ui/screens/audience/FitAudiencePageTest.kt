@@ -88,7 +88,17 @@ internal class FitAudiencePageTest {
     }
 
     @Test
-    fun `a screen with no room shows nothing`() = assertNull(fitAudiencePage(page(verse("Words")), width = 3f, height = 3f, largest = 1f))
+    fun `a long page is all there in the smallest of windows`() {
+        val page = page(*Array(8) { verse(*Array(6) { "A line of a verse that goes on for longer than a small window is wide" }, hasChords = true) })
+        listOf(150f to 100f, 300f to 180f, 850f to 100f, 100f to 850f).forEach { (width, height) ->
+            val layout = assertNotNull(fitAudiencePage(page, width = width, height = height, largest = height * 0.1f), "Nothing at $width x $height")
+            assertTrue(layout.width * layout.size <= width + 0.5f && layout.height * layout.size <= height + 0.5f)
+            assertEquals(page.sections.indices.flatMap { section -> (0..5).map { section to it } }, layout.shownLines())
+        }
+    }
+
+    @Test
+    fun `a screen with no room shows nothing`() = assertNull(fitAudiencePage(page(verse("Words")), width = 0f, height = 0f, largest = 1f))
 
     private fun fit(page: MeasuredPage, previousSize: Float? = null) = assertNotNull(fitAudiencePage(page, WIDTH, HEIGHT, LARGEST, previousSize))
 
