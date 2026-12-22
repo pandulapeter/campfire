@@ -9,11 +9,11 @@
 -->
 # Plan: following a shared link
 
-**Status:** researched, no code written; start with step 1. The recipient of a shared setlist or song may follow its
-link instead of importing it: the sender's later changes then arrive by themselves, the item is marked and cannot be
-edited, and a copy of it can be saved to the library. The sender sees what they share and that it stays current. `ui/`
-is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it. Line numbers
-are left out on purpose: names were checked on 2026-12-22, at `bcbc281b58`.
+**Status:** researched, no code written; step 1 is done for Dropbox, so start with step 2. The recipient of a shared
+setlist or song may follow its link instead of importing it: the sender's later changes then arrive by themselves, the
+item is marked and cannot be edited, and a copy of it can be saved to the library. The sender sees what they share and
+that it stays current. `ui/` is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation`
+module holds it. Line numbers are left out on purpose: names were checked on 2026-12-22, at `bcbc281b58`.
 
 ## Decisions
 
@@ -68,8 +68,11 @@ are left out on purpose: names were checked on 2026-12-22, at `bcbc281b58`.
   has none). The website's own links are not followed.
 - A dead link is a 404 on both (Dropbox also 403). Drive's 403 for its quota is `Unreachable`, as
   `ImportDownloadRemoteSourceImpl` already tells apart.
-- **Not measured**: a real shared copy updated in place, which needs the test accounts (step 1). Dropbox's `ETag` reads
-  as the upload's time in microseconds, so it should change with each.
+- **A real copy replaced in place** (Dropbox, the test account): the link and the file's id stay, the new `ETag` and bytes
+  were served within a second, and the end of the zip told apart two versions of the same size. The `ETag` is the
+  upload's time, so uploading the same bytes again changes it: compare the download with the kept zip before calling it
+  an update. A deleted copy answered 404 within a second.
+- **Not measured**: Google Drive's MD5 after an update in place.
 - **One rule**: a link is checked when the app comes to the front, when its item is opened, and every five minutes while
   that item is on screen (a rehearsal), never more than once a minute (Dropbox's own `max-age`). Nothing runs in the
   background. A few links are asked at once; a 429 or a 5xx waits for the next occasion.
@@ -113,7 +116,8 @@ place under the same link. What does not, found in `data/sync/implementation`:
 
 - **Two silent failures to fix** in `SharedCopySync`: an upload answered `Conflict` counts as settled and waits for
   whatever run comes next, and a list of shares written by a newer Campfire stops every update while the step reports
-  success. Both should answer false, so that the run names `LibrarySyncSteps.SHARED_COPIES` as failed.
+  success. Both should answer false, so that the run names `LibrarySyncSteps.SHARED_COPIES` as failed. Fixed with the
+  status line (step 2), in a commit of their own: until something shows that failure, nobody would see the difference.
 - A song whose own upload failed is not in the copy until it succeeds, and nothing is updated while sync is
   disconnected, failing, or waiting for an answer about deletions. This is right, but has to be said (the status line).
 
@@ -138,9 +142,8 @@ Each lands on its own, with its tests, and leaves the app releasable: the sender
 
 ### 1. Confirm with the test accounts
 
-Needs the browser signed in to the test Dropbox (the `platform-verification` skill's `sync.md`): share a setlist, change
-it, and see the `ETag`, the 304, the end of the zip, and Drive's MD5 change; then Stop sharing and see the 404. Under an
-hour; if an `ETag` survived a change, native would use the web's check.
+Done for Dropbox (above). What is left is Google Drive: share a setlist from the test account, change it, and see the
+MD5 change under the same link. Nothing in step 2 waits for it; do it before the check is written in step 3.
 
 ### 2. The sender's side
 
