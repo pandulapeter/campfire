@@ -78,7 +78,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
     data:repository:api / :implementation
     data:sync:implementation          the sync engine, planner, index, synced preferences, shared links
       data:source:local:api -> :implementation    files on Android/desktop/iOS, OPFS on web
-        data:formats                  pure-Kotlin zip, PDF, Word, and MusicXML readers, the zip writer and its deflater
+        data:formats                  pure-Kotlin zip, PDF, Word, MusicXML, and SQLite readers, the zip writer
       data:source:remote:api -> :implementation   every network call
       data:source:remote:testing      FakeDrive, an in-memory Google Drive for any module's tests
         data:model                    domain models
