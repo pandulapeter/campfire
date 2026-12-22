@@ -120,6 +120,21 @@ class NavigatorTest {
     }
 
     @Test
+    fun `the songs switched off elsewhere leave an editor with unsaved text open and the song under it leads back to the new home screen`() = runTest {
+        val navigator = navigator(backgroundScope)
+        navigator.openSong(song("a.cho"))
+        navigator.updateBackStack { add(CampfireDestination.SongEditor(fileName = "a.cho")) }
+        hasUnsavedText = true
+        navigator.followFeatureSwitches(FeatureSwitches.of(testPreferences().copy(areSongsEnabled = false)))
+        assertTrue(navigator.backStack.last() is CampfireDestination.SongEditor)
+        hasUnsavedText = false
+        navigator.navigateBack()
+        assertTrue(navigator.backStack.last() is CampfireDestination.SongDetails)
+        navigator.navigateBack()
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Backing), navigator.backStack.toList())
+    }
+
+    @Test
     fun `switching a screen back on from the settings screen leaves the user there`() = runTest {
         val navigator = navigator(backgroundScope)
         val allOff = testPreferences().copy(

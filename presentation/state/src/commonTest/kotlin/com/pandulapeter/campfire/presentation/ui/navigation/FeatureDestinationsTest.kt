@@ -194,6 +194,29 @@ internal class FeatureDestinationsTest {
     }
 
     @Test
+    fun `switches that change under an open song or editor take only the main screens under it`() {
+        val songsOff = features(areSongsEnabled = false, areSetlistsEnabled = false)
+        val setlistsOff = features(areSetlistsEnabled = false)
+        val song = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
+        val setlistSong = song.copy(setlistFileName = "set.setlist.json")
+        val editor = CampfireDestination.SongEditor(fileName = "a.cho")
+        val preview = CampfireDestination.SongDetails(songFileNames = emptyList(), setlistFileName = null, initialIndex = 0, importPreview = ImportPreview.singleSong(reviewId = "review"))
+
+        assertEquals(listOf(CampfireDestination.Backing, song, editor), listOf(CampfireDestination.Songs, song, editor).keepingOpenSongs(songsOff))
+        assertEquals(listOf(CampfireDestination.Backing, setlistSong, editor), listOf(CampfireDestination.Songs, CampfireDestination.Setlists, setlistSong, editor).keepingOpenSongs(songsOff))
+        assertEquals(listOf(CampfireDestination.Songs, setlistSong), listOf(CampfireDestination.Songs, CampfireDestination.Setlists, setlistSong).keepingOpenSongs(setlistsOff))
+        assertEquals(listOf(CampfireDestination.Songs, song), listOf(CampfireDestination.Songs, song).keepingOpenSongs(setlistsOff))
+        assertEquals(
+            listOf(CampfireDestination.Songs, CampfireDestination.ImportReport, song),
+            listOf(CampfireDestination.Songs, CampfireDestination.Tuner, CampfireDestination.ImportReport, song).keepingOpenSongs(features(isTunerEnabled = false)),
+        )
+        assertEquals(
+            listOf(CampfireDestination.Backing, CampfireDestination.ImportReport, preview),
+            listOf(CampfireDestination.Songs, CampfireDestination.ImportReport, preview).keepingOpenSongs(songsOff),
+        )
+    }
+
+    @Test
     fun `an address of any screen switched off opens the home screen alone`() {
         val home = NavigationState(backStack = listOf(CampfireDestination.Songs), isSongsSearchOpen = false, isSetlistsSearchOpen = false, settingsTab = SettingsTab.HOME)
         val allOff = features(

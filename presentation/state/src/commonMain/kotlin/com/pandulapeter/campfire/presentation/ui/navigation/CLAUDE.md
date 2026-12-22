@@ -27,9 +27,11 @@
   `SongDetails` with an `importPreview` is dropped on restore the same way.
 - Top level selection resets the stack to `[home, tab?]`, so Back always returns there. **The bottom of every stack is
   the home screen** (`TopLevel.home`: the first top level screen switched on, so Settings once everything is off);
-  `Navigator.followFeatureSwitches` swaps it whenever the switches change (`rootedAt`), so code asking whether nothing
-  has been built on the stack asks for one entry, never for `[Songs]`. A switch never navigates: an old root that is the
-  tab on screen stays on top of the new one.
+  `Navigator.followFeatureSwitches` swaps it whenever the switches change (`keepingOpenSongs`), so code asking whether
+  nothing has been built on the stack asks for one entry, never for `[Songs]`. A switch never navigates: an old root
+  that is the tab on screen stays on top of the new one, and an open song, its editor, and an import's preview stay
+  whatever the switches say: they may arrive through sync, over unsaved text or a song being played. Only an address is
+  cut at them.
 - A disabled tab leaves the chrome (animated by `chrome/NavigationItemPresence.kt`); a restored stack or opened address
   is cut at the first screen of a disabled feature (`NavigationState.withoutDisabledFeatures`), so `/metronome` with the
   metronome off opens the home screen and rewrites the address.

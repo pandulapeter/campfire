@@ -52,9 +52,20 @@ fun NavigationState.withoutDisabledFeatures(features: FeatureSwitches): Navigati
  * The old bottom is kept over the new one where it is still switched on and no tab is over it, since then it is the tab
  * the user is on: Settings with everything else off, where switching a screen back on must not take them to it.
  */
-internal fun List<CampfireDestination>.rootedAt(features: FeatureSwitches): List<CampfireDestination> {
+internal fun List<CampfireDestination>.rootedAt(features: FeatureSwitches) =
+    rootedAt(features, above = drop(1).takeWhile { CampfireDestination.isEnabled(it, features) })
+
+/**
+ * This back stack as the switches changing under it leave it: rooted as by the other [rootedAt], but with only the top level
+ * screens switched off taken out of it. They may arrive from another device at any moment, so an open song, its editor, and
+ * an import's preview stay whatever the switches say: a song may be being played, an editor may hold unsaved text that only
+ * its own ways out may drop, and a closed preview drops its import.
+ */
+internal fun List<CampfireDestination>.keepingOpenSongs(features: FeatureSwitches) =
+    rootedAt(features, above = drop(1).filter { it !is CampfireDestination.TopLevel || CampfireDestination.isEnabled(it, features) })
+
+private fun List<CampfireDestination>.rootedAt(features: FeatureSwitches, above: List<CampfireDestination>): List<CampfireDestination> {
     val home = CampfireDestination.TopLevel.home(features)
-    val above = drop(1).takeWhile { CampfireDestination.isEnabled(it, features) }
     val currentTab = firstOrNull()?.takeIf { root ->
         root != home && root is CampfireDestination.TopLevel && CampfireDestination.isEnabled(root, features) &&
             above.none { it is CampfireDestination.TopLevel }
