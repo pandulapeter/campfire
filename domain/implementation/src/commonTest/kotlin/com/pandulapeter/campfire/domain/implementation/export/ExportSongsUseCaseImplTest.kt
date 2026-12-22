@@ -9,14 +9,19 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
 import com.pandulapeter.campfire.domain.implementation.FakeExportFileRepository
+import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.data.model.library.ExportedContent
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.domain.implementation.testFollowedItem
+import com.pandulapeter.campfire.domain.implementation.testSong
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -134,10 +139,28 @@ class ExportSongsUseCaseImplTest {
         assertEquals(recording.size.toLong(), exported.unpackedAttachmentSize)
     }
 
+    @Test
+    fun `a followed song leaves as a song of the library would - with the pictures its link brought`() = runTest {
+        val picture = "0123456789abcdef.png"
+        val text = "{title: A}\n{image: src=$picture}\n"
+        val item = testFollowedItem(songs = listOf(testSong(fileName = "a.cho").copy(imageNames = setOf(picture))))
+        val followed = object : FollowedRepositoryStub() {
+            override suspend fun loadIfNeeded() = listOf(item)
+            override suspend fun loadSongText(name: FollowedName) = text.takeIf { name.fileName == "a.cho" }
+            override suspend fun loadLibraryFile(fileName: String) = byteArrayOf(1, 2, 3).takeIf { fileName == picture }
+        }
+
+        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), followed = followed).invoke(listOf(item.bundle!!.songs.single().fileName), isArchive = false, rewrite = asStored))
+
+        assertEquals("a.zip", exported.name)
+        assertEquals(listOf("a.cho", "images/$picture"), archive.packed.keys.toList())
+        assertEquals(text, archive.packed.getValue("a.cho").decodeToString())
+    }
+
     private val asStored = { _: String, text: String -> text }
 
     /** @param names What the import would name a song, by the fallback title it is asked with. */
-    private fun useCase(names: Map<String, String>, vararg files: Pair<String, String>) = ExportSongsUseCaseImpl(
+    private fun useCase(names: Map<String, String>, vararg files: Pair<String, String>, followed: FollowedRepository = FollowedRepositoryStub()) = ExportSongsUseCaseImpl(
         songRepository = object : SongRepositoryStub() {
             override fun importFileName(fallbackTitle: String, text: String) = names.getValue(fallbackTitle)
         },
@@ -147,5 +170,6 @@ class ExportSongsUseCaseImplTest {
         archiveRepository = archive,
         exportFileRepository = FakeExportFileRepository(),
         imageRepository = images,
+        followedRepository = followed,
     )
 }

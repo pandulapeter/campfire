@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.importing.StagedFile
+import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.source.local.api.FollowedTake
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
@@ -125,6 +126,23 @@ class FollowedLocalSourceImplTest {
         assertContentEquals(gig(SONG), storage.readBytes(StorageDirectory.IMPORTS, staged.name))
         assertNotNull(source.load(KEY))
         assertNull(source.stage("other"))
+    }
+
+    @Test
+    fun `a copy is written out for an export byte for byte`() = runTest {
+        take(gig(SONG))
+        val written = mutableListOf<Byte>()
+        val sink = object : ExportSink {
+            override val position get() = written.size.toLong()
+
+            override suspend fun write(bytes: ByteArray, offset: Int, length: Int) {
+                written += bytes.copyOfRange(offset, offset + length).asList()
+            }
+        }
+
+        assertTrue(source.write(KEY, sink))
+        assertContentEquals(gig(SONG), written.toByteArray())
+        assertFalse(source.write("other", sink))
     }
 
     @Test

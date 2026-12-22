@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.follow.FollowedItem
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.StagedFile
+import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import kotlinx.coroutines.flow.Flow
 
@@ -53,4 +54,7 @@ interface FollowedRepository {
 
     /** The copy of [key] staged for an import, or null where it is not there; the caller settles its staging request. */
     suspend fun stageCopy(key: String): StagedFile?
+
+    /** Writes the zip of [key]'s copy into [sink]; false where it is not there or could not be written whole. */
+    suspend fun writeCopy(key: String, sink: ExportSink): Boolean
 }

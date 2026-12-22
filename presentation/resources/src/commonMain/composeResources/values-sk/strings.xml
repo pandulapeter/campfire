@@ -1968,9 +1968,10 @@
     <string name="share_create">Vytvoriť odkaz</string>
     <string name="share_copy">Kopírovať odkaz</string>
     <string name="share_send">Poslať odkaz</string>
-    <string name="share_not_shared_song">Ktokoľvek s odkazom môže túto pieseň otvoriť priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkaz sleduje tvoje zmeny: keď sa znova otvorí, prinesie najnovšiu verziu, kým už importované kópie zostanú tak, ako sú.</string>
-    <string name="share_not_shared_setlist">Ktokoľvek s odkazom môže tento setlist a jeho piesne otvoriť priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkaz sleduje tvoje zmeny: keď sa znova otvorí, prinesie najnovšiu verziu, kým už importované kópie zostanú tak, ako sú.</string>
+    <string name="share_not_shared_song">Ktokoľvek s odkazom môže túto pieseň otvoriť priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Tvoje zmeny sa dostanú ku všetkým, ktorí odkaz sledujú, kým už importované kópie zostanú tak, ako sú.</string>
+    <string name="share_not_shared_setlist">Ktokoľvek s odkazom môže tento setlist a jeho piesne otvoriť priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Tvoje zmeny sa dostanú ku všetkým, ktorí odkaz sledujú, kým už importované kópie zostanú tak, ako sú.</string>
     <string name="share_shared_on">Zdieľané %1$s</string>
+    <string name="share_followed_link">Toto je odkaz odosielateľa: kto ho otvorí, dostane jeho najnovšiu verziu.</string>
     <string name="share_too_large_to_update">Najnovšia verzia je na zdieľanie príliš veľká; odkaz ponúka poslednú, ktorá sa zmestila.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Odkaz je aktuálny</string>
@@ -2005,7 +2006,7 @@
     <string name="share_qr_code">QR kód odkazu</string>
     <string name="share_save_qr_code">Uložiť QR kód</string>
     <string name="share_stop">Zastaviť zdieľanie</string>
-    <string name="share_stop_confirmation">Zastaviť zdieľanie „%1$s“? Odkaz prestane fungovať pre všetkých. Kópie, ktoré si ľudia už importovali, im zostanú.</string>
+    <string name="share_stop_confirmation">Zastaviť zdieľanie „%1$s“? Odkaz prestane fungovať pre všetkých. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</string>
     <string name="share_link_copied">Odkaz skopírovaný</string>
     <string name="share_link_not_copied">Odkaz sa nepodarilo skopírovať. Skús to znova.</string>
     <string name="share_qr_code_saved">QR kód uložený</string>
@@ -2029,9 +2030,9 @@
     <string name="settings_sharing_show_qr_code">Zobraziť QR kód</string>
     <string name="settings_sharing_stop_all">Zastaviť zdieľanie všetkého</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Zastaviť zdieľanie %1$d položky? Jej odkaz prestane fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú.</item>
-        <item quantity="few">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú.</item>
-        <item quantity="other">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú.</item>
+        <item quantity="one">Zastaviť zdieľanie %1$d položky? Jej odkaz prestane fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="few">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="other">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</item>
     </plurals>
     <string name="share_stop_all_failed">Zdieľanie všetkého sa nepodarilo zastaviť. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>

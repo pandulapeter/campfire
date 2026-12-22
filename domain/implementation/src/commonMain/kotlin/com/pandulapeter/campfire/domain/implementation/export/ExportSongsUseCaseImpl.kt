@@ -9,11 +9,14 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.ExportFileRepository
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -28,6 +31,7 @@ internal class ExportSongsUseCaseImpl(
     private val archiveRepository: ArchiveRepository,
     private val exportFileRepository: ExportFileRepository,
     private val imageRepository: ImageRepository,
+    private val followedRepository: FollowedRepository,
 ) : ExportSongsUseCase {
 
     override suspend operator fun invoke(
@@ -39,10 +43,10 @@ internal class ExportSongsUseCaseImpl(
         // One song leaves as itself, named by its own header: a zip around a single text file would only be something
         // to unpack again. Not where a zip is what the caller's screen showed and the user picked, which is what saving
         // has to give them however many of the songs are left.
-        val images = ExportedImages.of(imageRepository)
+        val images = ExportedImages.of(imageRepository, followedRepository)
         if (fileNames.size == 1 && !isArchive) {
-            val content = songContentRepository.loadSongContent(fileNames.single(), useCache = false) ?: return null
-            val name = songRepository.songExportFileName(content)
+            val content = contentOf(fileNames.single()) ?: return null
+            val name = songRepository.songExportFileName(content.copy(fileName = FollowedName.shownFileName(content.fileName)))
             val text = rewrite(content.fileName, content.text)
             // A song showing pictures is a zip of itself and them, which opens the same in any ChordPro program: a
             // lone file would show a missing picture wherever it went.
@@ -63,13 +67,18 @@ internal class ExportSongsUseCaseImpl(
             name = ARCHIVE_NAME,
             entries = fileNames.map { fileName ->
                 {
-                    songContentRepository.loadSongContent(fileName, useCache = false)?.let {
-                        ArchiveEntry(name = it.fileName, bytes = rewrite(it.fileName, it.text).also(images::named).encodeToByteArray())
+                    contentOf(fileName)?.let {
+                        ArchiveEntry(name = FollowedName.shownFileName(it.fileName), bytes = rewrite(it.fileName, it.text).also(images::named).encodeToByteArray())
                     }
                 }
             },
             images = images,
         )
+    }
+
+    private suspend fun contentOf(fileName: String): SongContent? {
+        val followed = FollowedName.parse(fileName) ?: return songContentRepository.loadSongContent(fileName, useCache = false)
+        return followedRepository.loadSongText(followed)?.let { SongContent(fileName = fileName, text = it) }
     }
 
     private companion object {

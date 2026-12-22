@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 
 /**
@@ -33,7 +34,7 @@ import com.pandulapeter.campfire.data.repository.api.ImageRepository
  * shows as a picture counts as a picture, whatever else names it, as the import reads it.
  */
 internal class ExportedImages private constructor(
-    private val imageRepository: ImageRepository,
+    private val loadImage: suspend (name: String) -> ByteArray?,
     libraryImageNames: List<String>,
 ) {
 
@@ -66,7 +67,7 @@ internal class ExportedImages private constructor(
             if (name !in named || (name !in shown && name !in attached)) {
                 null
             } else {
-                imageRepository.loadImage(name)?.let { bytes ->
+                loadImage(name)?.let { bytes ->
                     if (name in shown) size += bytes.size else attachmentSize += bytes.size
                     ArchiveEntry(name = "${LibraryFiles.ARCHIVE_FILES_FOLDER}$name", bytes = bytes)
                 }
@@ -76,6 +77,14 @@ internal class ExportedImages private constructor(
 
     companion object {
 
-        suspend fun of(imageRepository: ImageRepository) = ExportedImages(imageRepository, imageRepository.loadLibraryImageNames())
+        suspend fun of(imageRepository: ImageRepository) = ExportedImages(imageRepository::loadImage, imageRepository.loadLibraryImageNames())
+
+        /** With the pictures and attachments of followed links too, which a followed song leaves with. */
+        suspend fun of(imageRepository: ImageRepository, followedRepository: FollowedRepository) = ExportedImages(
+            loadImage = { imageRepository.loadImage(it) ?: followedRepository.loadLibraryFile(it) },
+            libraryImageNames = (imageRepository.loadLibraryImageNames() + followedRepository.loadIfNeeded().flatMap { item -> item.bundle?.songs.orEmpty().flatMap { it.libraryFileNames } })
+                .distinct()
+                .sorted(),
+        )
     }
 }

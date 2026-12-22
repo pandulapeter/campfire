@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.importing
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
 import com.pandulapeter.campfire.domain.implementation.FakeStaging
 import com.pandulapeter.campfire.domain.implementation.FakeExportFileRepository
+import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.export.ExportSongsUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.FakeImportDownloadRepository
 import com.pandulapeter.campfire.domain.implementation.FakeStyleRepository
@@ -1146,6 +1147,7 @@ class ImportFilesUseCaseImplTest {
             archiveRepository = archive,
             exportFileRepository = FakeExportFileRepository(),
             imageRepository = source,
+            followedRepository = FollowedRepositoryStub(),
         ).invoke(listOf("a.cho"), isArchive = false) { _, text -> text }
         // What unpacking finds for the song: the picture its directive names, in the archive's images/ folder.
         val exported = ImportedFile(

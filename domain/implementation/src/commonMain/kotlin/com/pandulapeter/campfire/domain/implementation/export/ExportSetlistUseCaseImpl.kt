@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.ExportFileRepository
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
@@ -30,6 +32,7 @@ internal class ExportSetlistUseCaseImpl(
     private val archiveRepository: ArchiveRepository,
     private val exportFileRepository: ExportFileRepository,
     private val imageRepository: ImageRepository,
+    private val followedRepository: FollowedRepository,
 ) : ExportSetlistUseCase {
 
     /**
@@ -38,6 +41,7 @@ internal class ExportSetlistUseCaseImpl(
      * the setlist still names it, and importing it somewhere the song does exist will find it again.
      */
     override suspend operator fun invoke(setlistFileName: String): ExportedFile? {
+        FollowedName.parse(setlistFileName)?.let { return exportFollowed(it.key) }
         val setlist = setlistRepository.loadSetlistsIfNeeded().orEmpty().firstOrNull { it.fileName == setlistFileName } ?: return null
         val document = setlistRepository.loadSetlistDocument(setlistFileName) ?: return null
         // The entries keep their library names, accents and all: the setlist document points at its songs by file
@@ -66,5 +70,23 @@ internal class ExportSetlistUseCaseImpl(
             entries = listOf<suspend () -> ArchiveEntry?>({ ArchiveEntry(name = setlistFileName, bytes = document.encodeToByteArray()) }) + songs,
             images = images,
         )
+    }
+
+    /** The copy of a followed link is such an archive already, so it goes out as it arrived. */
+    private suspend fun exportFollowed(key: String): ExportedFile? {
+        val setlist = followedRepository.loadIfNeeded().firstOrNull { it.link.key == key }?.bundle?.setlist ?: return null
+        val name = exportFileName(base = setlist.title, extension = LibraryFiles.ARCHIVE_EXTENSION)
+        val writer = exportFileRepository.createUnique(name)
+        val content = try {
+            if (followedRepository.writeCopy(key, writer)) writer.finish() else null
+        } catch (throwable: Throwable) {
+            writer.abandon()
+            throw throwable
+        }
+        if (content == null) {
+            writer.abandon()
+            return null
+        }
+        return ExportedFile(name = name, mimeType = ExportedFile.ZIP_MIME_TYPE, content = content)
     }
 }

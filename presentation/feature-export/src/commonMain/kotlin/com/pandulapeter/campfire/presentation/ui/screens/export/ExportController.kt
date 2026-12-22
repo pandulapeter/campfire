@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.data.model.DataState
@@ -160,7 +161,7 @@ class ExportController(
             dialog.songs.isNotEmpty() -> dialog.songs.map { Setlist.Entry(it.fileName) }
             else -> listOf(Setlist.Entry(requireNotNull(dialog.song).fileName))
         }
-        val songs = screenData.value.data?.unfilteredSongs.orEmpty().associateBy { it.fileName }
+        val songs = screenData.value.data?.run { unfilteredSongs + followedSongs }.orEmpty().associateBy { it.fileName }
         // Read the way the viewer reads it, so that the page is in the key the screen shows: wrapped, and for a song a
         // setlist names more than once, the one amount the viewer settles on rather than whichever entry comes first.
         val setlistFileName = setlist?.fileName ?: dialog.songSetlistFileName
@@ -243,7 +244,7 @@ class ExportController(
             } else {
                 emptyList()
             }
-            PrintSong(entry.songFileName, song?.title ?: entry.songFileName.substringBeforeLast('.'), song?.artist,
+            PrintSong(entry.songFileName, song?.title ?: FollowedName.shownFileName(entry.songFileName).substringBeforeLast('.'), song?.artist,
                 filedArtist = song?.filedArtist, index = if (setlist == null) null else index + 1, transposition = playedTransposition, song = rendered, text = content?.text, chords = chords,
                 scaleGroups = scaleGroups, asPlayed = songAsPlayedOf(playback, preferences, isKeyShown = setlistFileName != null),
                 shapesKey = shapeNames?.shapesKey,

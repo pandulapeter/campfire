@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.StagedFile
+import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.recovering
@@ -121,14 +122,7 @@ internal class FollowedLocalSourceImpl(
             try {
                 val sink = importStaging.openArchive(request, announcedSize = source.size)
                 try {
-                    val buffer = ByteArray(COPY_CHUNK_SIZE)
-                    var position = 0L
-                    while (position < source.size) {
-                        val read = source.read(position, buffer, 0, buffer.size)
-                        if (read <= 0) throw LibraryStorageException("A followed link's file ended before the size it was opened with.")
-                        sink.write(buffer, 0, read)
-                        position += read
-                    }
+                    source.copyWhole(sink::write)
                     sink.finish()
                 } catch (throwable: Throwable) {
                     withContext(NonCancellable) { sink.abandon() }
@@ -141,6 +135,10 @@ internal class FollowedLocalSourceImpl(
         }
     }
 
+    override suspend fun write(key: String, sink: ExportSink): Boolean = locked {
+        open(nameOf(key))?.use { source -> source.copyWhole(sink::write) } != null
+    }
+
     override suspend fun delete(key: String) = locked {
         fileStorage.delete(DIRECTORY, waitingNameOf(key))
         fileStorage.delete(DIRECTORY, nameOf(key))
@@ -149,6 +147,17 @@ internal class FollowedLocalSourceImpl(
     override suspend fun deleteAllBut(keys: Set<String>) = locked {
         val kept = keys.flatMapTo(mutableSetOf()) { listOf(nameOf(it), waitingNameOf(it)) }
         fileStorage.listNames(DIRECTORY).filterNot { it in kept }.forEach { fileStorage.delete(DIRECTORY, it) }
+    }
+
+    private suspend fun FileSource.copyWhole(write: suspend (bytes: ByteArray, offset: Int, length: Int) -> Unit) {
+        val buffer = ByteArray(COPY_CHUNK_SIZE)
+        var position = 0L
+        while (position < size) {
+            val read = read(position, buffer, 0, buffer.size)
+            if (read <= 0) throw LibraryStorageException("A followed link's file ended before the size it was opened with.")
+            write(buffer, 0, read)
+            position += read
+        }
     }
 
     private suspend fun readEntry(key: String, entryName: String, maxSize: Long): ByteArray? = open(nameOf(key))?.use { source ->

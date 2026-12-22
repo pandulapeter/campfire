@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.export
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.ShareState
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
@@ -52,8 +53,20 @@ internal sealed interface LinkExportState {
     /** The share is being stopped. */
     data object Stopping : LinkExportState
 
+    /** There is a link to pass on, at [landingUrl]. */
+    sealed interface Linked : LinkExportState {
+        val landingUrl: String
+    }
+
     /** The item is shared as [share]; whether its copy still follows the item is [linkStatusOf]'s to say. */
-    data class Shared(val share: Share) : LinkExportState
+    data class Shared(val share: Share) : Linked {
+        override val landingUrl get() = share.link.landingUrl
+    }
+
+    /** The item is followed from [link], somebody else's, which is passed on as it is and needs no account. */
+    data class Followed(val link: SharedLink.CloudCopy) : Linked {
+        override val landingUrl get() = link.landingUrl
+    }
 
     /** The last attempt to share the item failed, for [problem]. */
     data class Failed(val problem: LinkProblem) : LinkExportState
@@ -157,7 +170,7 @@ internal fun linkActionOf(state: LinkExportState) = when (state) {
     is LinkExportState.ConnectionFailed -> LinkAction.CONNECT_AGAIN
     LinkExportState.NotShared, LinkExportState.CopyMissing -> LinkAction.CREATE
     LinkExportState.Creating, LinkExportState.Stopping -> null
-    is LinkExportState.Shared -> LinkAction.COPY
+    is LinkExportState.Linked -> LinkAction.COPY
     is LinkExportState.Failed -> when (state.problem) {
         LinkProblem.SCOPE_MISSING, LinkProblem.AUTHORIZATION -> LinkAction.CONNECT_AGAIN
         LinkProblem.NETWORK, LinkProblem.OTHER -> LinkAction.TRY_AGAIN

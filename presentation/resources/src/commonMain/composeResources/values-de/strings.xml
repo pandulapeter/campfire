@@ -1900,9 +1900,10 @@
     <string name="share_create">Link erstellen</string>
     <string name="share_copy">Link kopieren</string>
     <string name="share_send">Link senden</string>
-    <string name="share_not_shared_song">Wer den Link hat, kann diesen Song direkt in Campfire öffnen oder im Browser, ganz ohne Installation. Der Link folgt deinen Änderungen: Beim erneuten Öffnen kommt die neueste Version, bereits importierte Kopien bleiben, wie sie sind.</string>
-    <string name="share_not_shared_setlist">Wer den Link hat, kann diese Setlist und ihre Songs direkt in Campfire öffnen oder im Browser, ganz ohne Installation. Der Link folgt deinen Änderungen: Beim erneuten Öffnen kommt die neueste Version, bereits importierte Kopien bleiben, wie sie sind.</string>
+    <string name="share_not_shared_song">Wer den Link hat, kann diesen Song direkt in Campfire öffnen oder im Browser, ganz ohne Installation. Deine Änderungen erreichen alle, die dem Link folgen, bereits importierte Kopien bleiben, wie sie sind.</string>
+    <string name="share_not_shared_setlist">Wer den Link hat, kann diese Setlist und ihre Songs direkt in Campfire öffnen oder im Browser, ganz ohne Installation. Deine Änderungen erreichen alle, die dem Link folgen, bereits importierte Kopien bleiben, wie sie sind.</string>
     <string name="share_shared_on">Geteilt am %1$s</string>
+    <string name="share_followed_link">Das ist der Link des Absenders: Wer ihn öffnet, bekommt dessen neueste Version.</string>
     <string name="share_too_large_to_update">Die neueste Version ist zu groß zum Teilen; der Link liefert die letzte, die gepasst hat.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Der Link ist aktuell</string>
@@ -1936,7 +1937,7 @@
     <string name="share_qr_code">QR-Code des Links</string>
     <string name="share_save_qr_code">QR-Code speichern</string>
     <string name="share_stop">Teilen beenden</string>
-    <string name="share_stop_confirmation">Teilen von „%1$s“ beenden? Der Link funktioniert dann für niemanden mehr. Bereits importierte Kopien bleiben bei ihren Empfängern.</string>
+    <string name="share_stop_confirmation">Teilen von „%1$s“ beenden? Der Link funktioniert dann für niemanden mehr. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer folgt, behält die letzte Version.</string>
     <string name="share_link_copied">Link kopiert</string>
     <string name="share_link_not_copied">Der Link konnte nicht kopiert werden. Versuche es noch einmal.</string>
     <string name="share_qr_code_saved">QR-Code gespeichert</string>
@@ -1960,8 +1961,8 @@
     <string name="settings_sharing_show_qr_code">QR-Code anzeigen</string>
     <string name="settings_sharing_stop_all">Alle Freigaben beenden</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Teilen von %1$d Element beenden? Sein Link funktioniert dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern.</item>
-        <item quantity="other">Teilen aller %1$d Elemente beenden? Ihre Links funktionieren dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern.</item>
+        <item quantity="one">Teilen von %1$d Element beenden? Sein Link funktioniert dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer folgt, behält die letzte Version.</item>
+        <item quantity="other">Teilen aller %1$d Elemente beenden? Ihre Links funktionieren dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer folgt, behält die letzte Version.</item>
     </plurals>
     <string name="share_stop_all_failed">Nicht alle Freigaben konnten beendet werden. Die noch aufgeführten Links funktionieren weiterhin.</string>
     <string name="share_stop_all_failed_network">Zum Beenden des Teilens ist eine Verbindung zu Dropbox nötig. Die noch aufgeführten Links funktionieren weiterhin.</string>

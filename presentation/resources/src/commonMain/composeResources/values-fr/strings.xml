@@ -1906,9 +1906,10 @@
     <string name="share_create">Créer le lien</string>
     <string name="share_copy">Copier le lien</string>
     <string name="share_send">Envoyer le lien</string>
-    <string name="share_not_shared_song">Toute personne disposant du lien peut ouvrir cette chanson directement dans Campfire, ou dans un navigateur sans rien installer. Le lien suit tes modifications : l\'ouvrir à nouveau donne la dernière version, tandis que les copies déjà importées restent telles quelles.</string>
-    <string name="share_not_shared_setlist">Toute personne disposant du lien peut ouvrir cette setlist et ses chansons directement dans Campfire, ou dans un navigateur sans rien installer. Le lien suit tes modifications : l\'ouvrir à nouveau donne la dernière version, tandis que les copies déjà importées restent telles quelles.</string>
+    <string name="share_not_shared_song">Toute personne disposant du lien peut ouvrir cette chanson directement dans Campfire, ou dans un navigateur sans rien installer. Tes modifications parviennent à tous ceux qui suivent le lien, tandis que les copies déjà importées restent telles quelles.</string>
+    <string name="share_not_shared_setlist">Toute personne disposant du lien peut ouvrir cette setlist et ses chansons directement dans Campfire, ou dans un navigateur sans rien installer. Tes modifications parviennent à tous ceux qui suivent le lien, tandis que les copies déjà importées restent telles quelles.</string>
     <string name="share_shared_on">Partagé le %1$s</string>
+    <string name="share_followed_link">C\'est le lien de l\'expéditeur : l\'ouvrir donne sa dernière version.</string>
     <string name="share_too_large_to_update">La dernière version est trop volumineuse pour être partagée ; le lien donne la dernière qui tenait.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Le lien est à jour</string>
@@ -1942,7 +1943,7 @@
     <string name="share_qr_code">Code QR du lien</string>
     <string name="share_save_qr_code">Enregistrer le code QR</string>
     <string name="share_stop">Arrêter le partage</string>
-    <string name="share_stop_confirmation">Arrêter le partage de « %1$s » ? Le lien cessera de fonctionner pour tout le monde. Les copies déjà importées restent à ceux qui les ont.</string>
+    <string name="share_stop_confirmation">Arrêter le partage de « %1$s » ? Le lien cessera de fonctionner pour tout le monde. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent gardent la dernière version.</string>
     <string name="share_link_copied">Lien copié</string>
     <string name="share_link_not_copied">Impossible de copier le lien. Réessaie.</string>
     <string name="share_qr_code_saved">Code QR enregistré</string>
@@ -1966,8 +1967,8 @@
     <string name="settings_sharing_show_qr_code">Afficher le code QR</string>
     <string name="settings_sharing_stop_all">Arrêter tous les partages</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Arrêter le partage de %1$d élément ? Son lien cessera de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont.</item>
-        <item quantity="other">Arrêter le partage des %1$d éléments ? Leurs liens cesseront de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont.</item>
+        <item quantity="one">Arrêter le partage de %1$d élément ? Son lien cessera de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent gardent la dernière version.</item>
+        <item quantity="other">Arrêter le partage des %1$d éléments ? Leurs liens cesseront de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent gardent la dernière version.</item>
     </plurals>
     <string name="share_stop_all_failed">Impossible d\'arrêter tous les partages. Les liens encore listés fonctionnent toujours.</string>
     <string name="share_stop_all_failed_network">Arrêter des partages nécessite une connexion à Dropbox. Les liens encore listés fonctionnent toujours.</string>

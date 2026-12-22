@@ -1968,9 +1968,10 @@
     <string name="share_create">יצירת קישור</string>
     <string name="share_copy">העתקת הקישור</string>
     <string name="share_send">שליחת הקישור</string>
-    <string name="share_not_shared_song">כל מי שיש לו את הקישור יכול לפתוח את השיר ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. הקישור עוקב אחרי השינויים שלכם: פתיחה חוזרת מביאה את הגרסה העדכנית, ועותקים שכבר יובאו נשארים כמו שהם.</string>
-    <string name="share_not_shared_setlist">כל מי שיש לו את הקישור יכול לפתוח את הסט־ליסט ואת השירים שבו ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. הקישור עוקב אחרי השינויים שלכם: פתיחה חוזרת מביאה את הגרסה העדכנית, ועותקים שכבר יובאו נשארים כמו שהם.</string>
+    <string name="share_not_shared_song">כל מי שיש לו את הקישור יכול לפתוח את השיר ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. השינויים שלכם מגיעים לכל מי שעוקב אחרי הקישור, ועותקים שכבר יובאו נשארים כמו שהם.</string>
+    <string name="share_not_shared_setlist">כל מי שיש לו את הקישור יכול לפתוח את הסט־ליסט ואת השירים שבו ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. השינויים שלכם מגיעים לכל מי שעוקב אחרי הקישור, ועותקים שכבר יובאו נשארים כמו שהם.</string>
     <string name="share_shared_on">שותף בתאריך %1$s</string>
+    <string name="share_followed_link">זה הקישור של השולח: מי שפותח אותו מקבל את הגרסה העדכנית של השולח.</string>
     <string name="share_too_large_to_update">הגרסה העדכנית גדולה מדי לשיתוף; הקישור מביא את הגרסה האחרונה שנכנסה במגבלה.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">הקישור מעודכן</string>
@@ -2005,7 +2006,7 @@
     <string name="share_qr_code">קוד QR של הקישור</string>
     <string name="share_save_qr_code">שמירת קוד QR</string>
     <string name="share_stop">הפסקת השיתוף</string>
-    <string name="share_stop_confirmation">להפסיק לשתף את “%1$s”? הקישור יפסיק לעבוד לכולם. עותקים שאנשים כבר ייבאו נשארים אצלם.</string>
+    <string name="share_stop_confirmation">להפסיק לשתף את “%1$s”? הקישור יפסיק לעבוד לכולם. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב שומר את הגרסה האחרונה.</string>
     <string name="share_link_copied">הקישור הועתק</string>
     <string name="share_link_not_copied">לא ניתן היה להעתיק את הקישור. נסו שוב.</string>
     <string name="share_qr_code_saved">קוד ה־QR נשמר</string>
@@ -2029,9 +2030,9 @@
     <string name="settings_sharing_show_qr_code">הצגת קוד QR</string>
     <string name="settings_sharing_stop_all">הפסקת השיתוף של הכול</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">להפסיק לשתף פריט אחד? הקישור שלו יפסיק לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם.</item>
-        <item quantity="two">להפסיק לשתף את שני הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם.</item>
-        <item quantity="other">להפסיק לשתף את כל %1$d הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם.</item>
+        <item quantity="one">להפסיק לשתף פריט אחד? הקישור שלו יפסיק לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב שומר את הגרסה האחרונה.</item>
+        <item quantity="two">להפסיק לשתף את שני הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב שומר את הגרסה האחרונה.</item>
+        <item quantity="other">להפסיק לשתף את כל %1$d הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב שומר את הגרסה האחרונה.</item>
     </plurals>
     <string name="share_stop_all_failed">לא ניתן היה להפסיק את כל השיתופים. הקישורים שעדיין ברשימה עדיין עובדים.</string>
     <string name="share_stop_all_failed_network">הפסקת שיתופים דורשת חיבור ל־Dropbox. הקישורים שעדיין ברשימה עדיין עובדים.</string>

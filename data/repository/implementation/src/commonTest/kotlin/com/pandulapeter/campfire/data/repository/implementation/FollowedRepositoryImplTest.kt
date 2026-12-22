@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.ReceivedArchive
 import com.pandulapeter.campfire.data.model.importing.StagedFile
+import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
@@ -322,6 +323,8 @@ class FollowedRepositoryImplTest {
         override suspend fun readLibraryFile(key: String, fileName: String): ByteArray? = null
 
         override suspend fun stage(key: String): StagedFile? = null
+
+        override suspend fun write(key: String, sink: ExportSink) = false
 
         private fun bundleOf(content: String) = FollowedBundle(
             setlist = Setlist(fileName = "x", title = content, description = "", date = LocalDate(2026, 12, 24), isArchived = false, entries = emptyList(), size = 0),

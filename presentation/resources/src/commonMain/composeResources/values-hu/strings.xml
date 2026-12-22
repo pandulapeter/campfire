@@ -1899,9 +1899,10 @@
     <string name="share_create">Link létrehozása</string>
     <string name="share_copy">Link másolása</string>
     <string name="share_send">Link küldése</string>
-    <string name="share_not_shared_song">Bárki, akinél ott a link, egyből megnyithatja ezt a dalt a Campfire-ben, vagy telepítés nélkül a böngészőben. A link követi a változtatásaidat: újra megnyitva a legfrissebb változatot adja, a már importált példányok viszont nem változnak.</string>
-    <string name="share_not_shared_setlist">Bárki, akinél ott a link, egyből megnyithatja ezt a listát és a dalait a Campfire-ben, vagy telepítés nélkül a böngészőben. A link követi a változtatásaidat: újra megnyitva a legfrissebb változatot adja, a már importált példányok viszont nem változnak.</string>
+    <string name="share_not_shared_song">Bárki, akinél ott a link, egyből megnyithatja ezt a dalt a Campfire-ben, vagy telepítés nélkül a böngészőben. A változtatásaid mindenkihez eljutnak, aki követi a linket, a már importált példányok viszont nem változnak.</string>
+    <string name="share_not_shared_setlist">Bárki, akinél ott a link, egyből megnyithatja ezt a listát és a dalait a Campfire-ben, vagy telepítés nélkül a böngészőben. A változtatásaid mindenkihez eljutnak, aki követi a linket, a már importált példányok viszont nem változnak.</string>
     <string name="share_shared_on">Megosztva: %1$s</string>
+    <string name="share_followed_link">Ez a küldő saját linkje: aki megnyitja, a küldő legfrissebb változatát kapja.</string>
     <string name="share_too_large_to_update">A legújabb változat túl nagy a megosztáshoz; a link a legutóbbi, még beleférő változatot adja.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">A link naprakész</string>
@@ -1935,7 +1936,7 @@
     <string name="share_qr_code">A link QR-kódja</string>
     <string name="share_save_qr_code">QR-kód mentése</string>
     <string name="share_stop">Megosztás leállítása</string>
-    <string name="share_stop_confirmation">Leállítod a(z) „%1$s” megosztását? A link senkinek sem fog működni. A már importált példányok azoké maradnak, akik importálták.</string>
+    <string name="share_stop_confirmation">Leállítod a(z) „%1$s” megosztását? A link senkinek sem fog működni. A már importált példányok megmaradnak, akik pedig követik, azoknál az utolsó változat marad.</string>
     <string name="share_link_copied">Link kimásolva</string>
     <string name="share_link_not_copied">A linket nem sikerült kimásolni. Próbáld újra.</string>
     <string name="share_qr_code_saved">QR-kód elmentve</string>
@@ -1959,8 +1960,8 @@
     <string name="settings_sharing_show_qr_code">QR-kód megjelenítése</string>
     <string name="settings_sharing_stop_all">Minden megosztás leállítása</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Leállítod %1$d elem megosztását? A linkje senkinek sem fog működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok azoké maradnak, akik importálták.</item>
-        <item quantity="other">Leállítod mind a(z) %1$d elem megosztását? A linkjeik senkinek sem fognak működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok azoké maradnak, akik importálták.</item>
+        <item quantity="one">Leállítod %1$d elem megosztását? A linkje senkinek sem fog működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig követik, azoknál az utolsó változat marad.</item>
+        <item quantity="other">Leállítod mind a(z) %1$d elem megosztását? A linkjeik senkinek sem fognak működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig követik, azoknál az utolsó változat marad.</item>
     </plurals>
     <string name="share_stop_all_failed">Nem sikerült minden megosztást leállítani. A még listázott linkek továbbra is működnek.</string>
     <string name="share_stop_all_failed_network">A megosztások leállításához kapcsolat kell a Dropboxszal. A még listázott linkek továbbra is működnek.</string>

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.share
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
@@ -34,9 +35,10 @@ fun shareOf(shares: List<Share>, target: ShareTarget) =
 
 /**
  * What [dialog] would be shared as a link: a song or a setlist, never several songs at once, which have no file of
- * their own to follow.
+ * their own to follow, and never one followed from another's link, which only its sender shares.
  */
 fun shareTargetOf(dialog: DialogType.Export) = when {
+    FollowedName.isFollowed(dialog.setlist?.fileName ?: dialog.song?.fileName.orEmpty()) -> null
     dialog.setlist != null -> ShareTarget(SharedLinkKind.SETLIST, dialog.setlist.fileName)
     dialog.songs.isNotEmpty() -> null
     dialog.song != null -> ShareTarget(SharedLinkKind.SONG, dialog.song.fileName)

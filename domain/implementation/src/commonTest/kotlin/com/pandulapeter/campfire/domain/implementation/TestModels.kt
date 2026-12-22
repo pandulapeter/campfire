@@ -9,14 +9,21 @@
  */
 package com.pandulapeter.campfire.domain.implementation
 
+import com.pandulapeter.campfire.data.model.follow.FollowedBundle
+import com.pandulapeter.campfire.data.model.follow.FollowedItem
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import kotlinx.datetime.LocalDate
 
 /** A song as the scan lists it, titled after its file name unless the test cares about the title. */
@@ -82,3 +89,24 @@ internal val TEST_PREFERENCES = UserPreferences(
     tagSortingMode = LabelSortingMode.BY_USAGE,
     languageSortingMode = LabelSortingMode.BY_USAGE,
 )
+
+/** A followed link that brought [setlist] and [songs], whose file names are given as they are inside the shared copy. */
+internal fun testFollowedItem(songs: List<Song>, setlist: Setlist? = null): FollowedItem {
+    val link = checkNotNull(
+        ShareLinks.create(
+            provider = SyncProviderId.GOOGLE_DRIVE,
+            kind = if (setlist == null) SharedLinkKind.SONG else SharedLinkKind.SETLIST,
+            shareId = "k3jq7abcdz2m5x6y",
+            parts = listOf("1AbCdEfGhIjKlMnOpQrStUvWxYz012345"),
+            title = "Followed",
+        ),
+    )
+    val nameOf = { fileName: String -> FollowedName(key = FollowedName.keyOf(link), fileName = fileName).toString() }
+    return FollowedItem(
+        link = FollowedLink(link = link, updatedAtEpochMillis = 0),
+        bundle = FollowedBundle(
+            setlist = setlist?.copy(fileName = nameOf(setlist.fileName)),
+            songs = songs.map { it.copy(fileName = nameOf(it.fileName)) },
+        ),
+    )
+}

@@ -56,6 +56,7 @@ import com.pandulapeter.campfire.presentation.resources.share_copy_missing
 import com.pandulapeter.campfire.presentation.resources.share_copy_missing_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_creating
 import com.pandulapeter.campfire.presentation.resources.share_failed
+import com.pandulapeter.campfire.presentation.resources.share_followed_link
 import com.pandulapeter.campfire.presentation.resources.share_missing
 import com.pandulapeter.campfire.presentation.resources.share_network
 import com.pandulapeter.campfire.presentation.resources.share_network_google_drive
@@ -87,7 +88,7 @@ import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 
 /**
- * The preview of the Link format: what sharing [kind] does and what it takes, or what went wrong, until it is shared,
+ * The preview of the Link format: what sharing the item does and what it takes, or what went wrong, until it is shared,
  * then the link itself, as a QR code to be read off the screen and as text to be read or selected. States fade into one
  * another, each a user's tap or the connection's answer to one. Each state is padded by [contentPadding] for itself, so
  * that one fading out stays where it was while the next takes room of its own, and a padding that changes as the window
@@ -103,7 +104,6 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 internal fun LinkPreview(
     modifier: Modifier,
     link: LinkExport,
-    kind: SharedLinkKind,
     isInList: Boolean,
     contentPadding: (LinkExportState) -> PaddingValues,
 ) = AnimatedContent(
@@ -130,9 +130,9 @@ internal fun LinkPreview(
         when (shown) {
             LinkExportState.Creating -> DelayedLoadingIndicator(label = stringResource(Res.string.share_creating))
             LinkExportState.Stopping -> DelayedLoadingIndicator(label = stringResource(Res.string.share_stopping))
-            is LinkExportState.Shared -> SharedLink(state = shown, link = link, isInList = isInList)
+            is LinkExportState.Linked -> SharedLink(state = shown, link = link, isInList = isInList)
             is LinkExportState.NotConnected -> NotConnected(state = shown, isInList = isInList, onConnect = link.onConnect)
-            else -> LinkMessage(text = linkMessageOf(shown, kind, link.provider), isInList = isInList)
+            else -> LinkMessage(text = linkMessageOf(shown, link.kind, link.provider), isInList = isInList)
         }
     }
 }
@@ -155,7 +155,7 @@ private fun linkMessageOf(state: LinkExportState, kind: SharedLinkKind, provider
         LinkProblem.MISSING -> stringResource(Res.string.share_missing)
         LinkProblem.OTHER -> stringResource(Res.string.share_failed)
     }
-    LinkExportState.Creating, LinkExportState.Stopping, is LinkExportState.Shared -> ""
+    LinkExportState.Creating, LinkExportState.Stopping, is LinkExportState.Linked -> ""
 }
 
 /** What a shared link needs, naming every service the build offers, so that none reads as the way to share. */
@@ -236,7 +236,7 @@ private fun ConnectionFailure(
  */
 @Composable
 private fun SharedLink(
-    state: LinkExportState.Shared,
+    state: LinkExportState.Linked,
     link: LinkExport,
     isInList: Boolean,
 ) = BoxWithConstraints {
@@ -260,11 +260,11 @@ private fun SharedLink(
 
 @Composable
 private fun SharedLinkContent(
-    state: LinkExportState.Shared,
+    state: LinkExportState.Linked,
     link: LinkExport,
     qrCodeSize: Dp,
 ) {
-    val qrCode = remember(state.share.link.landingUrl) { QrCode.encode(state.share.link.landingUrl) }
+    val qrCode = remember(state.landingUrl) { QrCode.encode(state.landingUrl) }
     if (qrCode != null) {
         QrCodeImage(
             modifier = Modifier.width(qrCodeSize),
@@ -274,30 +274,30 @@ private fun SharedLinkContent(
     }
     SelectionContainer {
         Text(
-            text = state.share.link.landingUrl,
+            text = state.landingUrl,
             modifier = Modifier.widthIn(max = MAX_LINK_TEXT_WIDTH),
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = LocalMonospaceFontFamily.current),
             textAlign = TextAlign.Center,
         )
     }
     link.status?.let { LinkStatusLine(status = it, onOpenSettings = link.onOpenSettings) }
-    state.share.sharedAt?.let { day ->
-        Text(
-            text = sharedOnText(day),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    leftOutAttachmentsText(state.share)?.let { text ->
-        Text(
-            text = text,
-            modifier = Modifier.widthIn(max = MAX_LINK_TEXT_WIDTH),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+    when (state) {
+        is LinkExportState.Shared -> {
+            state.share.sharedAt?.let { SharedLinkNote(sharedOnText(it)) }
+            leftOutAttachmentsText(state.share)?.let { SharedLinkNote(it) }
+        }
+        is LinkExportState.Followed -> SharedLinkNote(stringResource(Res.string.share_followed_link))
     }
 }
+
+@Composable
+private fun SharedLinkNote(text: String) = Text(
+    text = text,
+    modifier = Modifier.widthIn(max = MAX_LINK_TEXT_WIDTH),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign = TextAlign.Center,
+)
 
 /** The widest a text of the link's preview runs. */
 internal val MAX_LINK_TEXT_WIDTH = 480.dp

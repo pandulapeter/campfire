@@ -1900,9 +1900,10 @@
     <string name="share_create">Crear enlace</string>
     <string name="share_copy">Copiar enlace</string>
     <string name="share_send">Enviar enlace</string>
-    <string name="share_not_shared_song">Cualquiera con el enlace puede abrir esta canción directamente en Campfire, o en un navegador sin instalar nada. El enlace sigue tus cambios: al volver a abrirlo se obtiene la última versión, mientras que las copias ya importadas se quedan como están.</string>
-    <string name="share_not_shared_setlist">Cualquiera con el enlace puede abrir este repertorio y sus canciones directamente en Campfire, o en un navegador sin instalar nada. El enlace sigue tus cambios: al volver a abrirlo se obtiene la última versión, mientras que las copias ya importadas se quedan como están.</string>
+    <string name="share_not_shared_song">Cualquiera con el enlace puede abrir esta canción directamente en Campfire, o en un navegador sin instalar nada. Tus cambios llegan a quienes siguen el enlace, mientras que las copias ya importadas se quedan como están.</string>
+    <string name="share_not_shared_setlist">Cualquiera con el enlace puede abrir este repertorio y sus canciones directamente en Campfire, o en un navegador sin instalar nada. Tus cambios llegan a quienes siguen el enlace, mientras que las copias ya importadas se quedan como están.</string>
     <string name="share_shared_on">Compartido el %1$s</string>
+    <string name="share_followed_link">Este es el enlace de quien lo comparte: al abrirlo se obtiene su última versión.</string>
     <string name="share_too_large_to_update">La última versión es demasiado grande para compartirla; el enlace ofrece la última que cabía.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">El enlace está al día</string>
@@ -1936,7 +1937,7 @@
     <string name="share_qr_code">Código QR del enlace</string>
     <string name="share_save_qr_code">Guardar código QR</string>
     <string name="share_stop">Dejar de compartir</string>
-    <string name="share_stop_confirmation">¿Dejar de compartir «%1$s»? El enlace dejará de funcionar para todos. Las copias que otros ya importaron siguen siendo suyas.</string>
+    <string name="share_stop_confirmation">¿Dejar de compartir «%1$s»? El enlace dejará de funcionar para todos. Las copias que otros ya importaron siguen siendo suyas, y quienes lo siguen conservan la última versión.</string>
     <string name="share_link_copied">Enlace copiado</string>
     <string name="share_link_not_copied">No se pudo copiar el enlace. Inténtalo de nuevo.</string>
     <string name="share_qr_code_saved">Código QR guardado</string>
@@ -1960,8 +1961,8 @@
     <string name="settings_sharing_show_qr_code">Mostrar código QR</string>
     <string name="settings_sharing_stop_all">Dejar de compartir todo</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">¿Dejar de compartir %1$d elemento? Su enlace dejará de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas.</item>
-        <item quantity="other">¿Dejar de compartir los %1$d elementos? Sus enlaces dejarán de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas.</item>
+        <item quantity="one">¿Dejar de compartir %1$d elemento? Su enlace dejará de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes lo siguen conservan la última versión.</item>
+        <item quantity="other">¿Dejar de compartir los %1$d elementos? Sus enlaces dejarán de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes lo siguen conservan la última versión.</item>
     </plurals>
     <string name="share_stop_all_failed">No se pudo dejar de compartir todo. Los enlaces que siguen en la lista siguen funcionando.</string>
     <string name="share_stop_all_failed_network">Para dejar de compartir se necesita conexión con Dropbox. Los enlaces que siguen en la lista siguen funcionando.</string>

@@ -83,7 +83,6 @@ import com.pandulapeter.campfire.presentation.ui.print.PrintRenderer
 import com.pandulapeter.campfire.presentation.ui.print.pdfFileName
 import com.pandulapeter.campfire.presentation.ui.print.withinFeatures
 import com.pandulapeter.campfire.presentation.ui.share.StopSharingConfirmation
-import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabNoticeLabels
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -106,7 +105,8 @@ internal fun ExportScreen(
 ) {
     val preferences by holders.userPreferences.collectAsStateWithLifecycle()
     val initialSettings = preferences?.printSettings ?: return
-    val formats = exportFormatsOf(dialog, isSyncAvailable = holders.syncController.syncProviders.isNotEmpty())
+    val followedLink = followedLinkOf(dialog, preferences?.followedLinks.orEmpty())
+    val formats = exportFormatsOf(dialog, isSyncAvailable = holders.syncController.syncProviders.isNotEmpty(), followedLink = followedLink)
     val state = rememberExportState(dialog) { pickedFormat ->
         openingSettingsOf(
             stored = holders.exportController.pendingPrintSettings.value ?: initialSettings,
@@ -181,16 +181,7 @@ internal fun ExportScreen(
     val isPdf = state.settings.format == PrintSettings.Format.PDF
     // The floating controls of the format the screen opened on come with the screen; one the user picks animates in.
     val isFirstShownAtOnce = state.pickedFormat == null
-    val link = shareTargetOf(dialog)?.let { target ->
-        rememberLinkExport(
-            holders = holders,
-            dialog = dialog,
-            target = target,
-            title = dialog.setlist?.title ?: dialog.song?.title.orEmpty(),
-            source = state.source,
-            isOpen = isOpen,
-        )
-    }
+    val link = rememberLinkExport(holders = holders, dialog = dialog, followedLink = followedLink, source = state.source, isOpen = isOpen)
     val canExportFiles = canExportFiles(source = state.source)
     val hasPages = laidOut?.document?.pages?.isNotEmpty() == true
     val pageCount = laidOut?.document?.pages?.size ?: 0
@@ -267,7 +258,7 @@ internal fun ExportScreen(
     val content = exportContentOf(isFailed = state.failed, isLayoutFailed = state.layoutFailed, isPdf = isPdf, hasSource = state.source != null)
     val canSaveNow = content == PrintScreenContent.LOADED && when {
         // The QR code is what a link saves, by Ctrl / Cmd + S, and Share in the app bar shares the link.
-        isLink -> link?.shared != null
+        isLink -> link?.hasLink == true
         isFiles -> canExportFiles
         else -> hasPages
     }
@@ -372,13 +363,12 @@ internal fun ExportScreen(
                                                 LinkPreview(
                                                     modifier = if (isSideBySide) Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
                                                     link = link,
-                                                    kind = shareTargetOf(dialog)!!.kind,
                                                     isInList = !isSideBySide,
                                                     contentPadding = { shown ->
                                                         linkPreviewPaddingFor(
                                                             isSideBySide = isSideBySide,
                                                             isShortWindow = isShortWindow,
-                                                            isShared = shown is LinkExportState.Shared,
+                                                            isShared = shown is LinkExportState.Linked,
                                                             bottomInset = bottomInset,
                                                         )
                                                     },
@@ -402,7 +392,8 @@ internal fun ExportScreen(
                                         onSettings = update,
                                         linkOptions = {
                                             LinkOptions(
-                                                isShared = link?.shared != null,
+                                                hasLink = link?.hasLink == true,
+                                                isShared = link?.isShared == true,
                                                 onMoveToSongFile = moveToSongFile?.takeIf { isOpen && link?.isConnected == true },
                                                 onSaveQrCode = { link?.onSaveQrCode?.invoke() },
                                                 onStopSharing = { link?.isStopAsked = true },
@@ -454,7 +445,7 @@ internal fun ExportScreen(
             }
         }
     }
-    link?.takeIf { it.isStopAsked && it.shared != null }?.let {
+    link?.takeIf { it.isStopAsked && it.isShared }?.let {
         StopSharingConfirmation(
             title = dialog.setlist?.title ?: dialog.song?.title.orEmpty(),
             onDismiss = { it.isStopAsked = false },

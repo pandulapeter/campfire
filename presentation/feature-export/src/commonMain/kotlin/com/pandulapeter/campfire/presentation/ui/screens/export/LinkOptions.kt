@@ -34,11 +34,12 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What the Link format offers besides making and copying the link. A song played another way than its file has it says
  * that its link does not carry that, before it is shared too, with the way to write it into the file
- * ([onMoveToSongFile], null where there is nothing to write). Once the item is shared, its QR code saved as a picture and
- * the end of the share, which asks first, fold out under it, and away once it is not.
+ * ([onMoveToSongFile], null where there is nothing to write). Once there is a link ([hasLink]), its QR code saved as a
+ * picture folds out under it, with the end of the share, which asks first, where it is the user's own ([isShared]).
  */
 @Composable
 internal fun LinkOptions(
+    hasLink: Boolean,
     isShared: Boolean,
     onMoveToSongFile: (() -> Unit)?,
     onSaveQrCode: () -> Unit,
@@ -54,7 +55,7 @@ internal fun LinkOptions(
             onClick = { onMoveToSongFile?.invoke() },
         )
     }
-    AnimatedVisibility(isShared, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+    AnimatedVisibility(hasLink, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         Column(Modifier.padding(top = 8.dp)) {
             ActionListItem(
                 title = stringResource(Res.string.share_save_qr_code),
@@ -62,12 +63,14 @@ internal fun LinkOptions(
                 isEmphasized = false,
                 onClick = onSaveQrCode,
             )
-            ActionListItem(
-                title = stringResource(Res.string.share_stop),
-                icon = painterResource(Res.drawable.ic_delete),
-                isEmphasized = false,
-                onClick = onStopSharing,
-            )
+            if (isShared) {
+                ActionListItem(
+                    title = stringResource(Res.string.share_stop),
+                    icon = painterResource(Res.drawable.ic_delete),
+                    isEmphasized = false,
+                    onClick = onStopSharing,
+                )
+            }
         }
     }
 }

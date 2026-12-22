@@ -1900,9 +1900,10 @@
     <string name="share_create">Crea link</string>
     <string name="share_copy">Copia link</string>
     <string name="share_send">Invia link</string>
-    <string name="share_not_shared_song">Chiunque abbia il link può aprire questa canzone direttamente in Campfire, o in un browser senza installare nulla. Il link segue le tue modifiche: aprirlo di nuovo porta l\'ultima versione, mentre le copie già importate restano come sono.</string>
-    <string name="share_not_shared_setlist">Chiunque abbia il link può aprire questa scaletta e le sue canzoni direttamente in Campfire, o in un browser senza installare nulla. Il link segue le tue modifiche: aprirlo di nuovo porta l\'ultima versione, mentre le copie già importate restano come sono.</string>
+    <string name="share_not_shared_song">Chiunque abbia il link può aprire questa canzone direttamente in Campfire, o in un browser senza installare nulla. Le tue modifiche arrivano a chiunque segua il link, mentre le copie già importate restano come sono.</string>
+    <string name="share_not_shared_setlist">Chiunque abbia il link può aprire questa scaletta e le sue canzoni direttamente in Campfire, o in un browser senza installare nulla. Le tue modifiche arrivano a chiunque segua il link, mentre le copie già importate restano come sono.</string>
     <string name="share_shared_on">Condiviso il %1$s</string>
+    <string name="share_followed_link">Questo è il link di chi condivide: aprirlo porta la sua ultima versione.</string>
     <string name="share_too_large_to_update">L\'ultima versione è troppo grande da condividere; il link porta all\'ultima che ci stava.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Il link è aggiornato</string>
@@ -1936,7 +1937,7 @@
     <string name="share_qr_code">Codice QR del link</string>
     <string name="share_save_qr_code">Salva codice QR</string>
     <string name="share_stop">Interrompi condivisione</string>
-    <string name="share_stop_confirmation">Interrompere la condivisione di «%1$s»? Il link smette di funzionare per tutti. Le copie già importate restano a chi le ha.</string>
+    <string name="share_stop_confirmation">Interrompere la condivisione di «%1$s»? Il link smette di funzionare per tutti. Le copie già importate restano a chi le ha, e chi segue conserva l\'ultima versione.</string>
     <string name="share_link_copied">Link copiato</string>
     <string name="share_link_not_copied">Impossibile copiare il link. Riprova.</string>
     <string name="share_qr_code_saved">Codice QR salvato</string>
@@ -1960,8 +1961,8 @@
     <string name="settings_sharing_show_qr_code">Mostra codice QR</string>
     <string name="settings_sharing_stop_all">Interrompi tutte le condivisioni</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Interrompere la condivisione di %1$d elemento? Il suo link smette di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha.</item>
-        <item quantity="other">Interrompere la condivisione di tutti i %1$d elementi? I loro link smettono di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha.</item>
+        <item quantity="one">Interrompere la condivisione di %1$d elemento? Il suo link smette di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue conserva l\'ultima versione.</item>
+        <item quantity="other">Interrompere la condivisione di tutti i %1$d elementi? I loro link smettono di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue conserva l\'ultima versione.</item>
     </plurals>
     <string name="share_stop_all_failed">Impossibile interrompere tutte le condivisioni. I link ancora elencati funzionano ancora.</string>
     <string name="share_stop_all_failed_network">Per interrompere le condivisioni serve una connessione a Dropbox. I link ancora elencati funzionano ancora.</string>

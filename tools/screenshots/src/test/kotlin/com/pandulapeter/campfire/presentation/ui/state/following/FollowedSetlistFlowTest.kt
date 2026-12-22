@@ -31,10 +31,14 @@ import com.pandulapeter.campfire.presentation.resources.followed_follow
 import com.pandulapeter.campfire.presentation.resources.followed_save_copy
 import com.pandulapeter.campfire.presentation.resources.followed_unfollow
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
+import com.pandulapeter.campfire.presentation.resources.print_format_link
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.setlists_choose_songs
 import com.pandulapeter.campfire.presentation.resources.setlists_edit_details
+import com.pandulapeter.campfire.presentation.resources.setlists_share
+import com.pandulapeter.campfire.presentation.resources.share_or_export
+import com.pandulapeter.campfire.presentation.resources.share_stop
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_tags_followed
@@ -143,6 +147,20 @@ internal class FollowedSetlistFlowTest {
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SETLIST) and hasClickAction()).fetchSemanticsNodes().size == 1 }
             onAllNodes(followedHeader()).assertCountEquals(0)
             assertEquals(library, libraryFiles())
+        }
+    }
+
+    @Test
+    fun `a followed setlist is passed on by its sender's own link, with no account and no way to stop it`() {
+        val folder = SharedFolder()
+        runAppTest(extraFakes = listOf(folder.module())) {
+            follow()
+            awaitNode(hasText(FIRST))
+            pressMenu(string(Res.string.share_or_export))
+            awaitNode(hasText(string(Res.string.setlists_share)))
+            tap(hasText(string(Res.string.print_format_link)) and hasClickAction())
+            awaitNode(hasText(link.landingUrl))
+            onAllNodes(hasText(string(Res.string.share_stop))).assertCountEquals(0)
         }
     }
 

@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.StagedFile
+import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
@@ -233,6 +234,8 @@ internal class FollowedRepositoryImpl(
         .firstNotNullOfOrNull { key -> quietly("read a followed song’s file") { followedLocalSource.readLibraryFile(key, fileName) } }
 
     override suspend fun stageCopy(key: String) = quietly("copy a followed link for an import") { followedLocalSource.stage(key) }
+
+    override suspend fun writeCopy(key: String, sink: ExportSink) = quietly("export a followed link") { followedLocalSource.write(key, sink) } == true
 
     private suspend fun linkOf(key: String) = userPreferencesRepository.loadUserPreferencesIfNeeded()?.followedLinks?.firstOrNull { it.key == key }
 

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.domain.api.export.IsExportedWithPicturesUseCase
 import org.koin.core.annotation.Factory
@@ -16,7 +17,8 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class IsExportedWithPicturesUseCaseImpl(
     private val imageRepository: ImageRepository,
+    private val followedRepository: FollowedRepository,
 ) : IsExportedWithPicturesUseCase {
 
-    override suspend operator fun invoke(text: String) = ExportedImages.of(imageRepository).isNamedBy(text)
+    override suspend operator fun invoke(text: String) = ExportedImages.of(imageRepository, followedRepository).isNamedBy(text)
 }

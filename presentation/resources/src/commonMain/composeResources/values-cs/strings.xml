@@ -1964,9 +1964,10 @@
     <string name="share_create">Vytvořit odkaz</string>
     <string name="share_copy">Kopírovat odkaz</string>
     <string name="share_send">Poslat odkaz</string>
-    <string name="share_not_shared_song">Kdokoli s odkazem může tuto píseň otevřít přímo v Campfire nebo v prohlížeči bez nutnosti cokoli instalovat. Odkaz sleduje tvoje změny: po dalším otevření ukáže nejnovější verzi, zatímco už importované kopie zůstanou, jak jsou.</string>
-    <string name="share_not_shared_setlist">Kdokoli s odkazem může tento setlist i jeho písně otevřít přímo v Campfire nebo v prohlížeči bez nutnosti cokoli instalovat. Odkaz sleduje tvoje změny: po dalším otevření ukáže nejnovější verzi, zatímco už importované kopie zůstanou, jak jsou.</string>
+    <string name="share_not_shared_song">Kdokoli s odkazem může tuto píseň otevřít přímo v Campfire nebo v prohlížeči bez nutnosti cokoli instalovat. Tvoje změny se dostanou ke všem, kdo odkaz sledují, zatímco už importované kopie zůstanou, jak jsou.</string>
+    <string name="share_not_shared_setlist">Kdokoli s odkazem může tento setlist i jeho písně otevřít přímo v Campfire nebo v prohlížeči bez nutnosti cokoli instalovat. Tvoje změny se dostanou ke všem, kdo odkaz sledují, zatímco už importované kopie zůstanou, jak jsou.</string>
     <string name="share_shared_on">Sdíleno %1$s</string>
+    <string name="share_followed_link">Tohle je odkaz odesílatele: kdo ho otevře, dostane jeho nejnovější verzi.</string>
     <string name="share_too_large_to_update">Nejnovější verze je na sdílení příliš velká; odkaz vede na poslední, která se vešla.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Odkaz je aktuální</string>
@@ -2001,7 +2002,7 @@
     <string name="share_qr_code">QR kód odkazu</string>
     <string name="share_save_qr_code">Uložit QR kód</string>
     <string name="share_stop">Přestat sdílet</string>
-    <string name="share_stop_confirmation">Přestat sdílet „%1$s“? Odkaz přestane fungovat pro všechny. Kopie, které si už lidé importovali, jim zůstanou.</string>
+    <string name="share_stop_confirmation">Přestat sdílet „%1$s“? Odkaz přestane fungovat pro všechny. Kopie, které si už lidé importovali, jim zůstanou, a kdo sleduje, tomu zůstane poslední verze.</string>
     <string name="share_link_copied">Odkaz zkopírován</string>
     <string name="share_link_not_copied">Odkaz se nepodařilo zkopírovat. Zkus to znovu.</string>
     <string name="share_qr_code_saved">QR kód uložen</string>
@@ -2025,9 +2026,9 @@
     <string name="settings_sharing_show_qr_code">Zobrazit QR kód</string>
     <string name="settings_sharing_stop_all">Přestat sdílet vše</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Přestat sdílet %1$d položku? Její odkaz přestane fungovat pro všechny, stejně jako odkazy, které zůstaly po nezdařených sdíleních. Kopie, které si už lidé importovali, jim zůstanou.</item>
-        <item quantity="few">Přestat sdílet všechny %1$d položky? Jejich odkazy přestanou fungovat pro všechny, stejně jako odkazy, které zůstaly po nezdařených sdíleních. Kopie, které si už lidé importovali, jim zůstanou.</item>
-        <item quantity="other">Přestat sdílet všech %1$d položek? Jejich odkazy přestanou fungovat pro všechny, stejně jako odkazy, které zůstaly po nezdařených sdíleních. Kopie, které si už lidé importovali, jim zůstanou.</item>
+        <item quantity="one">Přestat sdílet %1$d položku? Její odkaz přestane fungovat pro všechny, stejně jako odkazy, které zůstaly po nezdařených sdíleních. Kopie, které si už lidé importovali, jim zůstanou, a kdo sleduje, tomu zůstane poslední verze.</item>
+        <item quantity="few">Přestat sdílet všechny %1$d položky? Jejich odkazy přestanou fungovat pro všechny, stejně jako odkazy, které zůstaly po nezdařených sdíleních. Kopie, které si už lidé importovali, jim zůstanou, a kdo sleduje, tomu zůstane poslední verze.</item>
+        <item quantity="other">Přestat sdílet všech %1$d položek? Jejich odkazy přestanou fungovat pro všechny, stejně jako odkazy, které zůstaly po nezdařených sdíleních. Kopie, které si už lidé importovali, jim zůstanou, a kdo sleduje, tomu zůstane poslední verze.</item>
     </plurals>
     <string name="share_stop_all_failed">Nepodařilo se zastavit sdílení všeho. Odkazy, které jsou stále v seznamu, stále fungují.</string>
     <string name="share_stop_all_failed_network">Zastavení sdílení vyžaduje připojení k Dropboxu. Odkazy, které jsou stále v seznamu, stále fungují.</string>

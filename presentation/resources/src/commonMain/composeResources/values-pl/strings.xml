@@ -1959,9 +1959,10 @@
     <string name="share_create">Utwórz link</string>
     <string name="share_copy">Kopiuj link</string>
     <string name="share_send">Wyślij link</string>
-    <string name="share_not_shared_song">Każdy, kto ma link, może otworzyć tę piosenkę prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Link uwzględnia twoje zmiany: ponowne otwarcie daje najnowszą wersję, a już zaimportowane kopie pozostają bez zmian.</string>
-    <string name="share_not_shared_setlist">Każdy, kto ma link, może otworzyć tę setlistę i jej piosenki prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Link uwzględnia twoje zmiany: ponowne otwarcie daje najnowszą wersję, a już zaimportowane kopie pozostają bez zmian.</string>
+    <string name="share_not_shared_song">Każdy, kto ma link, może otworzyć tę piosenkę prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Twoje zmiany docierają do wszystkich, którzy obserwują link, a już zaimportowane kopie pozostają bez zmian.</string>
+    <string name="share_not_shared_setlist">Każdy, kto ma link, może otworzyć tę setlistę i jej piosenki prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Twoje zmiany docierają do wszystkich, którzy obserwują link, a już zaimportowane kopie pozostają bez zmian.</string>
     <string name="share_shared_on">Udostępniono %1$s</string>
+    <string name="share_followed_link">To link nadawcy: kto go otworzy, dostanie najnowszą wersję nadawcy.</string>
     <string name="share_too_large_to_update">Najnowsza wersja jest za duża, by ją udostępnić; link prowadzi do ostatniej, która się zmieściła.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Link jest aktualny</string>
@@ -1996,7 +1997,7 @@
     <string name="share_qr_code">Kod QR linku</string>
     <string name="share_save_qr_code">Zapisz kod QR</string>
     <string name="share_stop">Zakończ udostępnianie</string>
-    <string name="share_stop_confirmation">Zakończyć udostępnianie „%1$s”? Link przestanie działać dla wszystkich. Kopie już zaimportowane przez innych pozostaną u nich.</string>
+    <string name="share_stop_confirmation">Zakończyć udostępnianie „%1$s”? Link przestanie działać dla wszystkich. Kopie już zaimportowane przez innych pozostaną u nich, a obserwujący zachowają ostatnią wersję.</string>
     <string name="share_link_copied">Skopiowano link</string>
     <string name="share_link_not_copied">Nie udało się skopiować linku. Spróbuj ponownie.</string>
     <string name="share_qr_code_saved">Zapisano kod QR</string>
@@ -2020,8 +2021,8 @@
     <string name="settings_sharing_show_qr_code">Pokaż kod QR</string>
     <string name="settings_sharing_stop_all">Zakończ całe udostępnianie</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Zakończyć udostępnianie %1$d elementu? Jego link przestanie działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich.</item>
-        <item quantity="other">Zakończyć udostępnianie wszystkich %1$d elementów? Ich linki przestaną działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich.</item>
+        <item quantity="one">Zakończyć udostępnianie %1$d elementu? Jego link przestanie działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich, a obserwujący zachowają ostatnią wersję.</item>
+        <item quantity="other">Zakończyć udostępnianie wszystkich %1$d elementów? Ich linki przestaną działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich, a obserwujący zachowają ostatnią wersję.</item>
     </plurals>
     <string name="share_stop_all_failed">Nie udało się zakończyć całego udostępniania. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="share_stop_all_failed_network">Zakończenie udostępniania wymaga połączenia z Dropboksem. Linki nadal widoczne na liście wciąż działają.</string>

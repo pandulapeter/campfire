@@ -14,12 +14,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.share.SharedLink
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -31,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.print.qrCodeFileName
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
 import com.pandulapeter.campfire.presentation.ui.print.qrCodePng
+import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import kotlinx.coroutines.launch
 
@@ -43,6 +47,7 @@ import kotlinx.coroutines.launch
  */
 internal class LinkExport(
     val state: LinkExportState,
+    val kind: SharedLinkKind,
     val provider: SyncProviderId?,
     val status: LinkStatus?,
     isStopAsked: MutableState<Boolean>,
@@ -57,10 +62,92 @@ internal class LinkExport(
 
     val action get() = linkActionOf(state)
 
-    val shared get() = state as? LinkExportState.Shared
+    val isShared get() = state is LinkExportState.Shared
 
-    /** Whether an account is there to make the link in, so that what the link would carry is worth saying. */
-    val isConnected get() = state !is LinkExportState.NotConnected && state != LinkExportState.Connecting && state !is LinkExportState.ConnectionFailed
+    val hasLink get() = state is LinkExportState.Linked
+
+    /** Whether an account of the user's is there to make the link in, so that what the link would carry is worth saying. */
+    val isConnected get() = state !is LinkExportState.NotConnected && state != LinkExportState.Connecting && state !is LinkExportState.ConnectionFailed && state !is LinkExportState.Followed
+}
+
+/** The Link format of [dialog], null where it has none: the user's own share of it, or the link it is followed from ([followedLink]). */
+@Composable
+internal fun rememberLinkExport(
+    holders: ExportHolders,
+    dialog: DialogType.Export,
+    followedLink: SharedLink.CloudCopy?,
+    source: PrintSource?,
+    isOpen: Boolean,
+): LinkExport? {
+    val title = dialog.setlist?.title ?: dialog.song?.title.orEmpty()
+    if (followedLink != null) return rememberFollowedLinkExport(holders = holders, dialog = dialog, link = followedLink, title = title, source = source, isOpen = isOpen)
+    val target = shareTargetOf(dialog) ?: return null
+    return rememberSharedLinkExport(holders = holders, dialog = dialog, target = target, title = title, source = source, isOpen = isOpen)
+}
+
+/** The link [dialog]'s item is followed from, which is only ever passed on. */
+@Composable
+private fun rememberFollowedLinkExport(
+    holders: ExportHolders,
+    dialog: DialogType.Export,
+    link: SharedLink.CloudCopy,
+    title: String,
+    source: PrintSource?,
+    isOpen: Boolean,
+): LinkExport {
+    val state = LinkExportState.Followed(link)
+    val handOver = rememberLinkHandOver(holders = holders, dialog = dialog, url = state.landingUrl, title = title, source = source, isOpen = isOpen)
+    return LinkExport(
+        state = state,
+        kind = link.kind,
+        provider = null,
+        status = null,
+        isStopAsked = remember { mutableStateOf(false) },
+        onAction = { if (it == LinkAction.COPY) handOver.copy() },
+        onConnect = {},
+        onShare = handOver.share,
+        onSaveQrCode = handOver.saveQrCode,
+        onStopSharing = {},
+        onOpenSettings = {},
+    )
+}
+
+/** The ways a link leaves the screen, none of which does anything while there is no link or the screen is on its way out. */
+private class LinkHandOver(
+    val copy: () -> Unit,
+    val share: () -> Unit,
+    val saveQrCode: () -> Unit,
+)
+
+@Composable
+private fun rememberLinkHandOver(
+    holders: ExportHolders,
+    dialog: DialogType.Export,
+    url: String?,
+    title: String,
+    source: PrintSource?,
+    isOpen: Boolean,
+): LinkHandOver {
+    val filePicker = LocalFilePicker.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val shownUrl by rememberUpdatedState(url.takeIf { isOpen })
+    return LinkHandOver(
+        copy = {
+            shownUrl?.let {
+                scope.launch {
+                    linkCopyMessageOf(isCopied = clipboard.copyText(it))?.let(holders.messageSink::sendMessage)
+                }
+            }
+        },
+        share = { shownUrl?.let { holders.exportController.shareLink(filePicker, dialog, link = it, subject = title) } },
+        saveQrCode = {
+            val qrCode = shownUrl?.let { QrCode.encode(it) }
+            if (qrCode != null && source != null) {
+                holders.exportController.exportQrCode(filePicker, dialog, fileName = qrCodeFileName(source)) { qrCodePng(qrCode) }
+            }
+        },
+    )
 }
 
 /**
@@ -68,7 +155,7 @@ internal class LinkExport(
  * being the dialog on screen ([isOpen]), as Save is: the screen stays drawn while it slides away.
  */
 @Composable
-internal fun rememberLinkExport(
+private fun rememberSharedLinkExport(
     holders: ExportHolders,
     dialog: DialogType.Export,
     target: ShareTarget,
@@ -92,16 +179,13 @@ internal fun rememberLinkExport(
     )
     // Into the process log, so that a report says when an open screen followed a share made or stopped elsewhere.
     LaunchedEffect(state::class) { println("Share screen: link ${state::class.simpleName}") }
-    val link = (state as? LinkExportState.Shared)?.share?.link?.landingUrl
+    val handOver = rememberLinkHandOver(holders = holders, dialog = dialog, url = (state as? LinkExportState.Linked)?.landingUrl, title = title, source = source, isOpen = isOpen)
     val isStopAsked = rememberSaveable(dialog) { mutableStateOf(false) }
     // A question restored after process death over a share stopped meanwhile is dropped, so it does not come back over
     // the next link made here.
     LaunchedEffect(state) {
         if (state == LinkExportState.NotShared) isStopAsked.value = false
     }
-    val filePicker = LocalFilePicker.current
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
     val completionPage = rememberAuthorizationCompletionPage()
     val isOpenNow by rememberUpdatedState(isOpen)
     val provider = when (val current = syncState) {
@@ -118,6 +202,7 @@ internal fun rememberLinkExport(
     }
     return LinkExport(
         state = state,
+        kind = target.kind,
         provider = provider,
         status = (syncState as? SyncState.Connected)?.let { connected ->
             (state as? LinkExportState.Shared)?.let { linkStatusOf(it.share, connected, fileNames = listOf(target.fileName) + dialog.setlist?.entries.orEmpty().map { entry -> entry.songFileName }) }
@@ -129,20 +214,11 @@ internal fun rememberLinkExport(
                 LinkAction.CONNECT, LinkAction.CONNECT_AGAIN -> provider?.let(connect)
                 LinkAction.CANCEL -> syncController.cancelSyncConnection()
                 LinkAction.CREATE, LinkAction.TRY_AGAIN -> controller.create(target, title)
-                LinkAction.COPY -> link?.let {
-                    scope.launch {
-                        linkCopyMessageOf(isCopied = clipboard.copyText(it))?.let(holders.messageSink::sendMessage)
-                    }
-                }
+                LinkAction.COPY -> handOver.copy()
             }
         },
-        onShare = { if (isOpenNow && link != null) holders.exportController.shareLink(filePicker, dialog, link = link, subject = title) },
-        onSaveQrCode = {
-            val qrCode = link?.let { QrCode.encode(it) }
-            if (isOpenNow && qrCode != null && source != null) {
-                holders.exportController.exportQrCode(filePicker, dialog, fileName = qrCodeFileName(source)) { qrCodePng(qrCode) }
-            }
-        },
+        onShare = handOver.share,
+        onSaveQrCode = handOver.saveQrCode,
         onStopSharing = {
             val share = (state as? LinkExportState.Shared)?.share
             isStopAsked.value = false

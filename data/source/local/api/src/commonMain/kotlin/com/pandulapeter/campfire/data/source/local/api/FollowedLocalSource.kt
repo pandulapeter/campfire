@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.api
 import com.pandulapeter.campfire.data.model.follow.FollowedBundle
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.StagedFile
+import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 
 /**
@@ -46,6 +47,9 @@ interface FollowedLocalSource {
 
     /** Copies the zip of [key] in place into the staging folder, for an import of it; null where there is none. */
     suspend fun stage(key: String): StagedFile?
+
+    /** Writes the zip of [key] in place into [sink], for an export of it; false, and nothing written, where there is none. */
+    suspend fun write(key: String, sink: ExportSink): Boolean
 
     suspend fun delete(key: String)
 

@@ -9,16 +9,21 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.data.model.library.ExportSink
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
 import com.pandulapeter.campfire.domain.implementation.FakeExportFileRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
+import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.testFollowedItem
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import com.pandulapeter.campfire.domain.implementation.testSong
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.SongContent
+import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,6 +80,27 @@ class ExportSetlistUseCaseImplTest {
         assertEquals(archive.packed.values.sumOf { it.size.toLong() }, assertNotNull(exported).unpackedSize)
     }
 
+    @Test
+    fun `a followed setlist leaves as the copy it arrived as - and one that cannot be read leaves nothing behind`() = runTest {
+        val item = testFollowedItem(songs = emptyList(), setlist = testSetlist(fileName = "gig.setlist.json", title = "Summer set"))
+        val fileName = item.bundle!!.setlist!!.fileName
+        var isReadable = true
+        val followed = object : FollowedRepositoryStub(listOf(item)) {
+            override suspend fun writeCopy(key: String, sink: ExportSink): Boolean {
+                sink.write(byteArrayOf(1, 2, 3), 0, 3)
+                return isReadable && key == item.link.key
+            }
+        }
+        val useCase = useCase(FakeSetlistRepository(testSetlist(fileName = "gig.setlist.json", title = "Own")), followed = followed)
+
+        val exported = assertNotNull(useCase(fileName))
+
+        assertEquals("summer_set.zip", exported.name)
+        assertEquals(3, exported.content.size)
+        isReadable = false
+        assertNull(useCase(fileName))
+    }
+
     private fun useCase(setlist: Setlist) = useCase(FakeSetlistRepository(setlist))
 
     @Test
@@ -94,6 +120,7 @@ class ExportSetlistUseCaseImplTest {
         setlistRepository: FakeSetlistRepository,
         readable: Set<String> = emptySet(),
         texts: Map<String, String> = emptyMap(),
+        followed: FollowedRepository = FollowedRepositoryStub(),
     ) = ExportSetlistUseCaseImpl(
         setlistRepository = setlistRepository,
         // The library's songs: the readable ones, a name only found exactly, as on Android and Linux.
@@ -107,6 +134,7 @@ class ExportSetlistUseCaseImplTest {
         archiveRepository = archive,
         exportFileRepository = FakeExportFileRepository(),
         imageRepository = images,
+        followedRepository = followed,
     )
 
     /** Holds the one setlist. */

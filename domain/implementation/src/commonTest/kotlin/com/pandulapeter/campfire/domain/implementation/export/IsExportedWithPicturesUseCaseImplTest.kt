@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.export
 
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
+import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -21,7 +22,7 @@ class IsExportedWithPicturesUseCaseImplTest {
     fun `a song naming a picture the library holds is exported with it - one naming none or a missing one is not`() = runTest {
         val images = FakeImageRepository()
         val name = images.store(FakeImageRepository.picture(1))
-        val useCase = IsExportedWithPicturesUseCaseImpl(images)
+        val useCase = IsExportedWithPicturesUseCaseImpl(images, FollowedRepositoryStub())
 
         assertTrue(useCase("{title: Chart}\n{image: src=$name}\n"))
         assertFalse(useCase("{title: Chart}\n{image: src=missing.png}\n"))
