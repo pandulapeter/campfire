@@ -71,8 +71,11 @@ val offlineDefinitions = module {
 /**
  * Replaces everything that reaches outside the device with [offlineCoverArtDefinitions], [disconnectedSyncDefinitions],
  * and [offlineDefinitions]: the screen tour's start, which the root `CLAUDE.md`'s list of what reaches the network does
- * not name. Called after [startCampfireDependencyGraph] and before the view model is first asked for, which is what
- * builds the repositories it replaces.
+ * not name. Called after [startCampfireDependencyGraph] and before the view model is first asked for.
+ *
+ * The library read [startCampfireDependencyGraph] starts may have built its repositories by then, and those keep the real
+ * definitions: the followed links' downloads, which a tour never asks for, since it follows no link. A start that has
+ * something to download passes its replacements in as that function's `configuration` instead.
  */
 fun loadOfflineDefinitions() = KoinPlatform.getKoin().loadModules(
     listOf(offlineCoverArtDefinitions, disconnectedSyncDefinitions, offlineDefinitions),
