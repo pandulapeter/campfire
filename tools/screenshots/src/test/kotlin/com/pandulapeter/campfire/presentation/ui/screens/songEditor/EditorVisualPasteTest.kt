@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -21,10 +22,14 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
@@ -90,6 +95,27 @@ internal class EditorVisualPasteTest {
         assertEquals(listOf("Sing it loud", "Sing it clear"), blocks.single().lines.map { it.lyrics?.text })
     }
 
+    @Test
+    fun `a whole song pasted takes the place of the new song’s template`() = runPasteTest {
+        tap(emptyRow())
+        typedLine().performTextInput(WHOLE_SONG)
+        assertDrawn(hasContentDescription("[G]Sing it [C]loud"))
+        save()
+        assertEquals(WHOLE_SONG_SAVED, songFile().readText())
+    }
+
+    @Test
+    fun `a whole song pasted into the text of a new song takes its template’s place until undone`() = runPasteTest {
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        val field = onNode(hasSetTextAction() and !inSheet)
+        field.performTextInputSelection(TextRange(NEW_SONG.indexOf("{end_of_verse}") - 1))
+        field.performTextInput(WHOLE_SONG)
+        waitForIdle()
+        field.assertTextEquals(WHOLE_SONG_SAVED)
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction() and !inSheet)
+        field.assertTextEquals(NEW_SONG)
+    }
+
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
 
     private fun AppTestScope.emptyRow() = hasText(string(Res.string.visual_type_the_words)) and hasClickAction() and !inSheet
@@ -140,6 +166,11 @@ internal class EditorVisualPasteTest {
         val PAGE = "Sign in\nSearch lyrics\nSubscribe to our newsletter\n\n" +
             PAGE_STANZAS.joinToString("\n\n") { it.joinToString("\n") } +
             "\n\nShare on Facebook\nSubmit corrections\nPrivacy policy\n© 2024 All rights reserved\n"
+
+        const val WHOLE_SONG = "{title: Riverlight}\n{tempo: 90}\n\n{start_of_chorus}\n[G]Sing it [C]loud\n[D]Sing it clear\n{end_of_chorus}\n"
+
+        const val WHOLE_SONG_SAVED = "{title: Riverlight}\n{artist: Campfire Tests}\n{key: }\n{capo: 0}\n{tempo: 90}\n{time: 4/4}\n\n" +
+            "{start_of_chorus}\n[G]Sing it [C]loud\n[D]Sing it clear\n{end_of_chorus}\n"
 
         /** As the app writes a new song. */
         val NEW_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{key: }\n{capo: 0}\n{tempo: 120}\n{time: 4/4}\n\n{start_of_verse}\n\n{end_of_verse}\n"

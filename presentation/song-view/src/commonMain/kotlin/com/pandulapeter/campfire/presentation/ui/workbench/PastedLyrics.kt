@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PastedStanzas
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.presentation.ui.chordProField.songOverTemplate
 import com.pandulapeter.campfire.presentation.ui.visual.isEmptyLyricSection
 
 /** A song's [text] once lyrics were pasted into it on the Visual pane, and how the paste was read ([readAs]). */
@@ -33,7 +34,8 @@ internal enum class PastedAs { LYRICS, CHORD_SHEET, CHORDPRO }
  * sections), the chords of either taken to be in [notation], the player's, as that pane's field is. Where that brings sections or directives of its own, they all go after the block, and the block, if it holds
  * nothing at all ([isEmptyLyricSection]), goes: a paste into a new song's empty verse gives exactly the song pasted. Otherwise the paste is cut into
  * stanzas (`PastedStanzas`): the first one's lines go into the block there, every further one is a verse of its own
- * after it, in order, for the player to rename or cut. Null where nothing was pasted.
+ * after it, in order, for the player to rename or cut. A whole song pasted into a new one takes the template's place
+ * ([songOverTemplate]). Null where nothing was pasted.
  */
 internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: String, notation: ChordNotation): PastedLyrics? {
     val inStandard = { read: String -> ChordProNotation.convertText(read, from = notation, to = ChordNotation.STANDARD) }
@@ -45,6 +47,7 @@ internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: St
         converted != null -> PastedAs.CHORD_SHEET
         else -> PastedAs.LYRICS
     }
+    if (isWritten) songOverTemplate(template = text, pasted = lyrics)?.let { return PastedLyrics(it, readAs) }
     if (isWritten && lyrics.lines().any { ChordProDirectives.isKnownDirective(it.trim()) } || converted != null && converted.hasSections()) {
         // A converted sheet is laid out as the Text pane lays out a paste, so that its sections stand apart as the song's
         // own do; ChordPro is the player's own text, kept as written.

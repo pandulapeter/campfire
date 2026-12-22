@@ -30,11 +30,6 @@ What's planned for Campfire, grouped by area.
 - **Radio buttons read as unchecked on the web**, picked or not, segmented buttons included: Compose writes
   `aria-checked` only from a `ToggleableState`, never from `Selected` (CMP-8621, open, targeted at 1.14.0). Not to be
   worked around: it waits for a Compose release that fixes it.
-- **A whole song pasted into a new song keeps the template too**: the header is then there twice (two titles, tempos,
-  and time signatures). Pasted into a new song's untouched template, a text with a title of its own should replace the
-  template, as one undo step, and be given only the header lines it lacks, as Paste from clipboard already does
-  (`DraftSongFromTextUseCase`). Its title and artist win over the ones typed in the New song form, whose artist is kept
-  where the text names none. Lyrics or chords alone still land at the caret.
 
 ## Long-term
 

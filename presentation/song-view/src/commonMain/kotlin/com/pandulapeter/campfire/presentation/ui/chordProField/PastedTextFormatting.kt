@@ -20,7 +20,8 @@ import androidx.compose.ui.text.TextRange
  * field - a paste, the keyboard, a drop - and never the editor's own edits of it (a transposition, a sheet's rewrite, the
  * respelling after a save), so none of those is ever reformatted; and only a paste of two lines or more counts, since a
  * keyboard commits a word, or a word it corrected, the way a one-line paste arrives. The lines are converted as written:
- * the field is in the reader's notation, and so was what they pasted.
+ * the field is in the reader's notation, and so was what they pasted. A whole song pasted into a new one takes the
+ * template's place instead, see [songOverTemplate].
  */
 internal object PastedTextFormatting : InputTransformation {
 
@@ -37,6 +38,16 @@ internal object PastedTextFormatting : InputTransformation {
             )
         }
         val paste = pastedLinesOf(insertions) ?: return
+        if (length <= LONG_DOCUMENT_LENGTH) {
+            val before = originalText.toString()
+            val song = insertedAtCaret(before = before, after = asCharSequence().toString(), selection = originalSelection)?.let { songOverTemplate(template = before, pasted = it) }
+            if (song != null) {
+                println("Editor: song pasted over the new song's template")
+                replace(0, length, song)
+                selection = TextRange(length)
+                return
+            }
+        }
         val (formatted, caret) = formattedAfterPaste(text = asCharSequence().toString(), paste = paste) ?: return
         replace(0, length, formatted)
         selection = TextRange(caret)

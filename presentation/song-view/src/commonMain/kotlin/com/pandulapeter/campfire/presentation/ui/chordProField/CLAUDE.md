@@ -73,6 +73,8 @@ here so that every screen typing ChordPro shares it.
   over lyrics converted (headings as sections, no title guessed) unless it lands in a tab, a grid, or delegated
   notation; then the whole song is prettified, caret kept (tested). One undo step with the paste; never the editor's own
   edits; nothing past 50,000 characters.
+- A paste with a title of its own into a new song's untouched template replaces the template, on the Visual pane too,
+  the template's header lines kept only for what the paste does not declare. One without a title goes in at the caret.
 - A change of the whole text into the whole text is first narrowed to what differs: the web reports a typed character
   that way, which would otherwise read as a paste of the song. A paste over the whole text (Select all) cannot be told
   from a keystroke, so it loses the lines it shares with the old text at either end.
