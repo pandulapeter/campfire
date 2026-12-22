@@ -39,9 +39,12 @@ object MusicXmlToAbc {
         val parts = score.parts.mapIndexed(::RankedPart).sortedWith(RANK).filter { part ->
             val total = voiceCount + part.voiceCount
             (total <= MAX_TUNE_VOICES && total.toLong() * score.bars.size <= MAX_VOICE_BARS).also { fits -> if (fits) voiceCount = total }
-        }.map { BuiltPart(it, score.bars) }
-        for (count in parts.size downTo 1) {
-            val abc = tune(score, parts.take(count).sortedBy { it.index }) ?: continue
+        }.map { BuiltPart(it, score.bars) }.ifEmpty { return null }
+        tune(score, parts.sortedBy { it.index })?.let { return Tune(abc = it, leftOutPartCount = score.parts.size - parts.size) }
+        // A part too long on its own would be in every shorter tune too, whatever its rank, and leave no room for any other.
+        val fitting = parts.filter { tune(score, listOf(it)) != null }
+        for (count in fitting.size downTo 1) {
+            val abc = tune(score, fitting.take(count).sortedBy { it.index }) ?: continue
             return Tune(abc = abc, leftOutPartCount = score.parts.size - count)
         }
         return null

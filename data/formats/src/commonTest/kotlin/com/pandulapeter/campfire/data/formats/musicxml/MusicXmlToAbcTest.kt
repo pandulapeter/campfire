@@ -53,6 +53,17 @@ class MusicXmlToAbcTest {
     }
 
     @Test
+    fun `a part too long on its own is left out and the ones that fit are kept`() {
+        val long = List(1_000) { note(length = 1, more = "<lyric><text>la</text></lyric>").repeat(16) }
+        val short = List(1_000) { note() }
+        val tune = write(listOf(long, short))
+
+        assertEquals(1, tune.leftOutPartCount)
+        assertEquals(1, tune.abc.lines().count { it.startsWith("V:") })
+        assertFalse("w: la" in tune.abc)
+    }
+
+    @Test
     fun `a tune a little too long loses its last part in rank`() {
         // Each part alone is a third and more of the longest tune.
         val bars = List(300) { note(length = 1).repeat(16) }
