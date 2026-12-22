@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.edit
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -193,6 +194,16 @@ class ChordProMetadataFieldsTest {
         val text = "{title: Song}\n{capo: 2}\n\n[G]Hello\n"
         val declared = ChordProMetadataFields.declare(text, mapOf(Field.KEY to "", Field.CAPO to "0", Field.TEMPO to "120"))
         assertEquals("{title: Song}\n{key: }\n{capo: 2}\n{tempo: 120}\n\n[G]Hello\n", declared)
+    }
+
+    @Test
+    fun `declare leaves the values written for an instrument to its players`() {
+        val text = "{title: Song}\n{capo-guitar: 5}\n{tempo-guitar: 80}\n{key-guitar: C}\n\n[G]Hello\n"
+        val declared = ChordProMetadataFields.declare(text, mapOf(Field.KEY to "", Field.CAPO to "0", Field.TEMPO to "120"))
+        listOf(declared, ChordProPrettifier.prettify(declared)).forEach {
+            val metadata = ChordProParser.parseMetadata(ChordProConditionals.resolved(it, listOf("guitar")))
+            assertEquals(listOf("C", "5", "80"), listOf(metadata.key, metadata.capo?.toString(), metadata.tempo), it)
+        }
     }
 
     @Test

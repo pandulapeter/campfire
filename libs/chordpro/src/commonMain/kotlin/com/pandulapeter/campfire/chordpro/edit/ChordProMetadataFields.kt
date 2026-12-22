@@ -111,7 +111,8 @@ public object ChordProMetadataFields {
      * Gives each field of [values] a line in the header with its value - which may be empty, `{key: }`, a line that says
      * nothing yet - where the song has no line of that field anywhere; a field it has a line of, an empty one or a change
      * in the body included, is left as it is, so this never changes what the song declares. The lines go where
-     * [ChordProHeaderLayout.metadataInsertionIndex] puts them, every other byte of [text] kept.
+     * [ChordProHeaderLayout.metadataInsertionIndex] puts them, but after the lines of the field written for some
+     * instrument (`{capo-guitar: 5}`), which its players then still read first; every other byte of [text] is kept.
      */
     public fun declare(text: String, values: Map<Field, String>): String {
         val names = values.keys.map { it.directiveName }
@@ -120,7 +121,11 @@ public object ChordProMetadataFields {
         values.forEach { (field, value) ->
             if (lines.none { it.kind() == field.directiveName }) {
                 val cleaned = value.replace('\r', ' ').replace('\n', ' ').trim()
-                lines.add(ChordProHeaderLayout.metadataInsertionIndex(lines, field.directiveName), "{${field.directiveName}: $cleaned}")
+                val insertion = maxOf(
+                    ChordProHeaderLayout.metadataInsertionIndex(lines, field.directiveName),
+                    lastWrittenForAnInstrument(lines, field, ChordProHeaderLayout.bodyStartIndex(lines)) + 1,
+                )
+                lines.add(insertion, "{${field.directiveName}: $cleaned}")
                 isChanged = true
             }
         }
