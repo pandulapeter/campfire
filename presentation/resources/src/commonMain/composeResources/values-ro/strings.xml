@@ -214,7 +214,7 @@
         <item quantity="other">%1$d de fișiere sunt prea mari și nu pot fi importate.</item>
     </plurals>
     <string name="import_conflicts_keep_both">Păstrează ambele</string>
-    <string name="import_conflicts_keep_both_description">Importă-le lângă fișierele cu care se suprapun, numerotate „_2”</string>
+    <string name="import_conflicts_keep_both_description">Importă-le lângă fișierele cu același nume, numerotate „_2”</string>
     <string name="import_conflicts_replace">Înlocuiește</string>
     <string name="import_conflicts_replace_description">Suprascrie ce ai în bibliotecă. Fișierele înlocuite se pierd.</string>
     <string name="import_conflicts_mixed">Mixt</string>
@@ -250,9 +250,9 @@
     <string name="import_warning_setlists_off">Listele sunt dezactivate în Setări, așa că listele importate aici nu vor apărea până nu le reactivezi.</string>
     <string name="import_review_demo_library">Bibliotecă demonstrativă</string>
     <plurals name="import_review_shared_updates">
-        <item quantity="one">Un fișier importat anterior din acest link este actualizat la versiunea partajată. Alege Păstrează ambele ca să-ți păstrezi modificările.</item>
-        <item quantity="few">%1$d fișiere importate anterior din acest link sunt actualizate la versiunea partajată. Alege Păstrează ambele ca să-ți păstrezi modificările.</item>
-        <item quantity="other">%1$d de fișiere importate anterior din acest link sunt actualizate la versiunea partajată. Alege Păstrează ambele ca să-ți păstrezi modificările.</item>
+        <item quantity="one">Un fișier importat anterior din acest link este actualizat la versiunea partajată. Alege „Păstrează ambele” ca să-ți păstrezi modificările.</item>
+        <item quantity="few">%1$d fișiere importate anterior din acest link sunt actualizate la versiunea partajată. Alege „Păstrează ambele” ca să-ți păstrezi modificările.</item>
+        <item quantity="other">%1$d de fișiere importate anterior din acest link sunt actualizate la versiunea partajată. Alege „Păstrează ambele” ca să-ți păstrezi modificările.</item>
     </plurals>
     <plurals name="import_review_text_cut">
         <item quantity="one">A fost citit doar primul rând al textului. Restul a fost lăsat deoparte.</item>
@@ -293,8 +293,8 @@
         <item quantity="few">%1$d stiluri</item>
         <item quantity="other">%1$d de stiluri</item>
     </plurals>
-    <string name="import_review_will_be_numbered">Va fi numerotat lângă cel pe care îl ai</string>
-    <string name="import_review_will_replace">Îl va înlocui pe cel pe care îl ai: %1$s</string>
+    <string name="import_review_will_be_numbered">Va primi un număr, lângă versiunea pe care o ai</string>
+    <string name="import_review_will_replace">Va înlocui versiunea pe care o ai: %1$s</string>
     <string name="import_review_show_library_song">Arată-l pe cel pe care îl ai</string>
     <plurals name="import_review_setlist_songs">
         <item quantity="one">Un cântec</item>
@@ -330,7 +330,7 @@
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Previzualizare: încă nu e în bibliotecă</string>
     <string name="import_preview_name_taken">Un alt cântec cu acest nume există deja în bibliotecă.</string>
-    <string name="import_preview_shared_update">Ai importat deja acest cântec partajat. Înlocuiește îl actualizează la această versiune.</string>
+    <string name="import_preview_shared_update">Ai importat deja acest cântec partajat. „Înlocuiește” îl actualizează la această versiune.</string>
     <string name="import_preview_include">Importă acest cântec</string>
     <string name="import_preview_choices">Opțiuni pentru acest cântec</string>
     <string name="import_preview_name_taken_choice">Nume ocupat: %1$s</string>
@@ -373,7 +373,7 @@
     <string name="christmas_card_title">Christmas by the Campfire</string>
     <string name="christmas_card_message">Opt colinde clasice în engleză cu versuri, acorduri și acompaniament, de descărcat gratuit.</string>
     <string name="christmas_card_button">Obține lista</string>
-    <string name="add_songs_hint_title">Adaugă propriile cântece</string>
+    <string name="add_songs_hint_title">Adaugă-ți propriile cântece</string>
     <string name="add_songs_tip_paste_title">Adaugă un cântec de pe orice site</string>
     <string name="add_songs_tip_paste_hint">Copiază întreaga pagină a unui cântec și lipește-o aici. Campfire păstrează doar cântecul, fără reclame și alte elemente inutile, chiar pe dispozitivul tău.</string>
     <string name="add_songs_tip_paste_hint_with_links">Copiază linkul sau conținutul unui cântec și lipește-l aici sau partajează pagina cu Campfire. Păstrează doar cântecul, fără reclame și alte elemente inutile, chiar pe dispozitivul tău.</string>
@@ -400,7 +400,7 @@
     <string name="page_link_get_app">Descarcă aplicația</string>
     <string name="page_not_copied_yet">În clipboard este încă linkul. Copiază chiar pagina, apoi lipește-o.</string>
     <string name="paste_too_large">Textul depășește cei 8 MB pe care îi poate prelua un import.</string>
-    <string name="shared_link_not_imported">Campfire nu deschide pagini web. Selectează textul foii cu acorduri și partajează-l pe acela.</string>
+    <string name="shared_link_not_imported">Campfire nu deschide pagini web. Selectează textul fișei de acorduri și partajează-l pe acela.</string>
     <string name="page_not_read">Campfire nu a găsit niciun cântec pe această pagină, dar îl poți copia în continuare din browser.</string>
     <string name="page_unreachable">Campfire nu a putut accesa această pagină. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="shared_link_from_newer_version">Acest link a fost creat de o versiune mai nouă de Campfire. Actualizează Campfire ca să-l deschizi.</string>
@@ -532,7 +532,7 @@
     <string name="setlists_duplicate_title">%1$s (copie)</string>
     <string name="setlists_archive">Arhivează lista</string>
     <string name="setlists_unarchive">Dezarhivează lista</string>
-    <string name="setlists_archived">Arhivate</string>
+    <string name="setlists_archived">Arhivată</string>
     <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
     <string name="shared_link_mark">Partajat ca link</string>
     <string name="section_header_expanded">Extins</string>
@@ -581,15 +581,15 @@
     <string name="settings_library_delete_prompt">Scrie %1$s pentru confirmare</string>
     <string name="settings_library_storage">Stocare</string>
     <string name="settings_library_storage_granted">Browserul tău a acceptat să păstreze biblioteca până când ștergi datele acestui site.</string>
-    <string name="settings_library_storage_best_effort">Browserul tău păstrează biblioteca, dar nu a promis încă să o păstreze dacă dispozitivul rămâne fără spațiu. De obicei, un marcaj pentru această pagină sau folosirea ei regulată aduce această promisiune; până atunci, un export sau sincronizarea păstrează o copie în altă parte.</string>
+    <string name="settings_library_storage_best_effort">Browserul tău păstrează biblioteca, dar nu a promis încă să o păstreze dacă dispozitivul rămâne fără spațiu. De obicei, este de ajuns să adaugi pagina la marcaje sau să o folosești regulat; până atunci, un export sau sincronizarea păstrează o copie în altă parte.</string>
     <string name="settings_library_storage_offline_granted">Campfire se deschide în acest browser și fără conexiune. Browserul tău a acceptat să păstreze aplicația și biblioteca până când ștergi datele acestui site.</string>
-    <string name="settings_library_storage_offline_best_effort">Campfire se deschide în acest browser și fără conexiune. Browserul tău păstrează aplicația și biblioteca, dar nu a promis încă să le păstreze dacă dispozitivul rămâne fără spațiu. De obicei, un marcaj pentru această pagină sau folosirea ei regulată aduce această promisiune; până atunci, un export sau sincronizarea păstrează o copie a bibliotecii în altă parte.</string>
+    <string name="settings_library_storage_offline_best_effort">Campfire se deschide în acest browser și fără conexiune. Browserul tău păstrează aplicația și biblioteca, dar nu a promis încă să le păstreze dacă dispozitivul rămâne fără spațiu. De obicei, este de ajuns să adaugi pagina la marcaje sau să o folosești regulat; până atunci, un export sau sincronizarea păstrează o copie a bibliotecii în altă parte.</string>
     <string name="settings_library_storage_online_only">Campfire nu a putut fi salvat în acest browser, așa că are nevoie de conexiune pentru a se deschide.</string>
     <string name="settings_import">Importă cântece, documente sau arhive zip…</string>
     <string name="settings_export_all">Exportă biblioteca ca zip</string>
     <string name="settings_preferences">Preferințe</string>
     <string name="settings_features">Funcții</string>
-    <string name="settings_group_performance">Concert</string>
+    <string name="settings_group_performance">Pe scenă</string>
     <string name="settings_read_only_mode">Doar citire</string>
     <string name="settings_read_only_mode_description">Blochează aplicația cât cânți: editarea, ștergerea, reordonarea și transpunerea sunt ascunse, ca nimic să nu se schimbe din greșeală</string>
     <string name="settings_read_only_mode_description_without_setlists">Blochează aplicația cât cânți: editarea, ștergerea și transpunerea sunt ascunse, ca nimic să nu se schimbe din greșeală</string>
@@ -616,7 +616,7 @@
     <string name="settings_scales_description">Fila Game: toate gamele și modurile cunoscute de aplicație, desenate pe instrumentul tău</string>
     <string name="settings_chord_library_description">Fila Acorduri: toate acordurile cunoscute de aplicație, desenate pe instrumentul tău</string>
     <string name="settings_scale_suggestions">Sugestii de game</string>
-    <string name="settings_scale_suggestions_description">Arată gamele peste care se poate cânta fiecare parte a cântecului, iar în fișa unui acord, gamele pentru acel acord.</string>
+    <string name="settings_scale_suggestions_description">Arată gamele care se potrivesc fiecărei părți a cântecului, iar în fișa unui acord, gamele pentru acel acord.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Arată tempoul cântecului și pornește metronomul lui din cântec. Fila Metronom nu este afectată.</string>
     <string name="settings_dock_tuner_description">Arată acordorul lângă instrument în dock. Oprit, acordorul este în meniul cântecului.</string>
@@ -640,7 +640,7 @@
     <string name="settings_group_chord_names">Nume</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Instrumentul din mâinile tale și acordajul lui, după care se iau diagramele, tabulaturile și acordorul</string>
-    <string name="read_only_mark">Doar citire este activat: deschide Preferințe</string>
+    <string name="read_only_mark">„Doar citire” este activat: deschide Preferințe</string>
     <string name="settings_group_appearance">Aspect</string>
     <string name="settings_group_screens">Ecrane</string>
     <string name="settings_group_extras">Extra</string>
@@ -651,10 +651,10 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Ajutor</string>
     <string name="settings_group_legal">Informații legale</string>
-    <string name="settings_confirm_next_song">Confirmă melodia următoare</string>
-    <string name="settings_confirm_next_song_description">Într-o listă, un pas dincolo de finalul unei melodii arată întâi care urmează și abia pasul următor trece la ea</string>
+    <string name="settings_confirm_next_song">Confirmă cântecul următor</string>
+    <string name="settings_confirm_next_song_description">Într-o listă, când avansezi dincolo de finalul unui cântec, vezi întâi care urmează și abia la următoarea avansare treci la el</string>
     <string name="settings_auto_scroll_through_setlist">Derulare prin toată lista</string>
-    <string name="settings_auto_scroll_through_setlist_description">Pe o coloană, o melodie care se derulează singură continuă să se deruleze când lista trece la următoarea. Nu trece niciodată mai departe singură</string>
+    <string name="settings_auto_scroll_through_setlist_description">Pe o coloană, un cântec care se derulează singur continuă să se deruleze când lista trece la următorul. Nu trece niciodată mai departe singur</string>
     <string name="settings_number_sections">Numerotează secțiunile</string>
     <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
     <string name="settings_collapsible_sections">Secțiuni restrângibile</string>
@@ -664,13 +664,13 @@
     <string name="settings_song_layout">Aspect</string>
     <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
     <string name="settings_line_spacing">Spațiere între rânduri</string>
-    <string name="settings_line_spacing_description">Cât de departe sunt rândurile unui cântec unele de altele. O spațiere mai strânsă încape mai mult din cântec pe ecran.</string>
+    <string name="settings_line_spacing_description">Cât de departe sunt rândurile unui cântec unele de altele. La o spațiere mai strânsă încape mai mult din cântec pe ecran.</string>
     <string name="settings_bold_lyrics">Versuri îngroșate</string>
     <string name="settings_bold_lyrics_description">Versurile fiecărui cântec apar îngroșat, ca să se citească și de la distanță.</string>
     <string name="settings_page_turn">Întoarce câte</string>
     <string name="settings_page_turn_description">Contează doar cu mai multe coloane pe ecran: „O coloană” mută cântecul cu câte o coloană, așa că următoarea se vede mereu.</string>
     <string name="settings_auto_scroll_lead_in">Pauză înainte de derulare</string>
-    <string name="settings_auto_scroll_lead_in_description">O melodie pornită de la început stă pe loc cât sunt cântate rândurile din partea de sus a ecranului, așa că introducerea este așteptată înainte să se miște ceva</string>
+    <string name="settings_auto_scroll_lead_in_description">Un cântec pornit de la început stă pe loc cât sunt cântate rândurile din partea de sus a ecranului, ca introducerea să se termine înainte să se miște ceva</string>
     <string name="settings_notation">Notația acordurilor</string>
     <string name="settings_notation_description">Cum sunt scrise acordurile cât citești și editezi cântece. Cântecele sunt salvate mereu în notația standard, ca să arate la fel în orice aplicație.</string>
     <string name="settings_notation_choose">Alege notația</string>
@@ -778,7 +778,7 @@
     <string name="settings_distribution_microsoft_store">Microsoft Store</string>
     <string name="settings_rate">Evaluează Campfire</string>
     <string name="settings_rate_description">Lasă o recenzie pe %1$s</string>
-    <string name="settings_share_app">Distribuie Campfire</string>
+    <string name="settings_share_app">Partajează Campfire</string>
     <string name="settings_share_app_description">Trimite unui prieten un link către aplicație</string>
     <string name="settings_about">Despre</string>
     <string name="settings_git_hub">Campfire pe GitHub</string>
@@ -835,7 +835,7 @@
     <string name="metronome_subdivision">Subdiviziune</string>
     <string name="metronome_subdivision_description">Clicuri pe bătaie</string>
     <string name="metronome_change_timing">Schimbare de tempo</string>
-    <string name="metronome_change_timing_description">La trecerea la alt cântec sau la o schimbare din el</string>
+    <string name="metronome_change_timing_description">Când se aplică un tempo nou: la trecerea la alt cântec sau la o schimbare de tempo din același cântec</string>
     <string name="metronome_change_next_bar">Măsura următoare</string>
     <string name="metronome_change_next_beat">Bătaia următoare</string>
     <string name="metronome_sound">Sunet</string>
@@ -864,7 +864,7 @@
     <string name="backing_drums">Tobe</string>
     <string name="backing_melodic_instruments">Instrumente melodice</string>
     <string name="backing_bass">Bas</string>
-    <string name="backing_pad">Covor sonor</string>
+    <string name="backing_pad">Pad</string>
     <string name="backing_keys">Clape</string>
     <string name="backing_organ">Orgă</string>
     <string name="backing_vibraphone">Vibrafon</string>
@@ -916,7 +916,7 @@
     <string name="backing_track_settings">Setările pistei</string>
     <string name="backing_track_select">Selectează pista</string>
     <string name="backing_track_step">%1$s, pasul %2$s</string>
-    <string name="backing_track_muted">Pus pe mut</string>
+    <string name="backing_track_muted">Fără sunet</string>
     <string name="backing_track_soloed">Solo</string>
     <string name="backing_track_not_heard">Nu se aude cât timp altă pistă este solo</string>
     <string name="backing_track_named">%1$s · %2$s</string>
@@ -945,12 +945,12 @@
     <string name="backing_section_other_name">Altul…</string>
     <string name="backing_section_times">De câte ori se cântă</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
-    <string name="backing_section_repeats_written">Repetările acestei secțiuni sunt scrise în măsurile ei și rămân așa.</string>
+    <string name="backing_section_repeats_written">Repetițiile acestei secțiuni sunt scrise în măsurile ei și rămân așa.</string>
     <string name="backing_chord_lengths">Durata acordurilor</string>
     <string name="backing_chords_shorter">De două ori mai scurte</string>
     <string name="backing_chords_longer">De două ori mai lungi</string>
     <string name="backing_lengths_strum_row">Sub aceste măsuri cântă un model de ritm, așa că acordurile lor își păstrează durata.</string>
-    <string name="backing_lengths_unpaired">De două ori mai scurte cere un număr par de măsuri pe fiecare rând, fără semn de repetiție sau volta între două măsuri pe care le unește.</string>
+    <string name="backing_lengths_unpaired">„De două ori mai scurte” cere un număr par de măsuri pe fiecare rând, fără semn de repetiție sau volta între două măsuri pe care le unește.</string>
     <string name="backing_lengths_split_cell">Aici o parte a măsurii este împărțită între trei acorduri, ceea ce nu se poate scrie la altă durată.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -1460,7 +1460,7 @@
     <string name="field_problem_unreadable_meter">Aceasta nu e o indicație de măsură, așa că stilul sună așa cum e scris pentru 4/4.</string>
     <string name="field_problem_unreadable_track">Acest rând nu numește niciun instrument înainte de două puncte, așa că nimic din el nu sună.</string>
     <string name="field_problem_line_outside_style">Acest rând stă în afara oricărui stil, așa că nimic din el nu sună.</string>
-    <string name="field_problem_unreadable_cell">Acesta nu e nici acord, nici lovitură, așa că aici sună liniște.</string>
+    <string name="field_problem_unreadable_cell">Acesta nu e nici acord, nici lovitură, așa că aici este liniște.</string>
     <string name="field_problem_repeat_left_open">Acest |: nu e închis niciodată cu :|, așa că măsurile de după el sună o dată.</string>
     <string name="field_problem_repeat_without_start">Acest :| nu are un |: înainte, așa că repetă de la începutul grilei sau de la repetiția de dinainte.</string>
     <string name="field_problem_count_with_text">Un număr de repetări printre alte cuvinte nu este citit, așa că acest rând sună o dată.</string>
@@ -1472,7 +1472,7 @@
     <string name="field_problem_reserved_grid_label">„none” înseamnă fără acompaniament, așa că nicio parte nu poate fi acompaniată de o grilă cu acest nume. Redenumește-o.</string>
     <string name="field_problem_reserved_style_label">„none” înseamnă fără stil, așa că niciun stil nu se cântă sub acest nume. Redenumește-l.</string>
     <string name="field_problem_unknown_grid">Nicio grilă nu are acest nume, așa că acompaniamentul sare peste această parte.</string>
-    <string name="field_problem_shadowed_grid">O grilă de mai sus are deja acest nume, așa că părțile acompaniate de el primesc aceea. Redenumește una dintre ele.</string>
+    <string name="field_problem_shadowed_grid">O grilă de mai sus are deja acest nume, așa că părțile care îl folosesc o primesc pe aceea. Redenumește una dintre ele.</string>
     <string name="field_problem_unknown_style">Niciun stil nu are acest nume, așa că în locul lui cântă cel automat.</string>
     <string name="field_problem_shadowed_style">Un stil de mai sus are deja acest nume, așa că acesta nu se cântă niciodată. Redenumește-l.</string>
     <string name="field_problem_unreadable_tab_bar">Notele de aici nu sunt spațiate uniform, așa că nimic nu spune când se cântă. Dă fiecărui timp al măsurii același număr de liniuțe.</string>
@@ -1494,7 +1494,7 @@
     <string name="song_details_scroll_up">Derulează în sus</string>
     <string name="song_details_scroll_down">Derulează în jos</string>
     <string name="song_details_auto_scroll_play">Pornește derularea</string>
-    <string name="song_details_auto_scroll_taken_by_backing">Fără derulare cât timp cântă un acompaniament: melodia îl urmează</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Fără derulare cât timp cântă un acompaniament: cântecul îl urmează</string>
     <string name="song_details_auto_scroll_pause">Oprește derularea</string>
     <string name="song_details_auto_scroll_speed">Viteza derulării</string>
     <plurals name="song_details_auto_scroll_lead_in">
@@ -1513,7 +1513,7 @@
     <string name="page_turn_column">O coloană</string>
     <string name="chord_names_title">Cum citești acordurile cu capodastru?</string>
     <string name="chord_names_example">Cântecul acesta are capodastrul pe tasta %1$s: acordurile pot fi numite după pozițiile pe care le cânți sau după cum sună, ori cântecul poate rămâne în tonalitatea sa, iar capodastrul schimbă doar pozițiile.</string>
-    <string name="chord_names_shapes_description">Acordurile pe care le iei deasupra capodastrului, cum sunt scrise partiturile pentru capodastru</string>
+    <string name="chord_names_shapes_description">Acordurile pe care le iei deasupra capodastrului, cum sunt scrise fișele de acorduri pentru capodastru</string>
     <string name="chord_names_sounding_description">Acordurile care se aud, pentru a cânta împreună cu alții fără capodastru</string>
     <string name="chord_names_keep_key">Păstrează tonalitatea</string>
     <string name="chord_names_keep_key_description">Cântecul rămâne în tonalitatea sa, iar capodastrul schimbă doar pozițiile pe care le iei, cu acordurile numite după cum sună</string>
@@ -1530,7 +1530,7 @@
     <string name="song_details_capo_decrease">Capodastru mai jos</string>
     <string name="song_details_capo_increase">Capodastru mai sus</string>
     <string name="song_details_capo_reset">Resetează capodastrul</string>
-    <string name="song_details_playing_edit">Editează valorile implicite ale cântecului</string>
+    <string name="song_details_playing_edit">Valori implicite</string>
     <string name="song_details_playing_description_setlist">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează doar pentru această listă.</string>
     <string name="song_details_playing_description_library">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează când este deschis din bibliotecă, fără să modifice vreo listă.</string>
     <string name="song_details_playing_override_setlist">Ajustat pentru această listă</string>
@@ -1548,7 +1548,7 @@
     <string name="song_details_back_to_top">Înapoi la început</string>
     <string name="song_details_text_size_increase">Mărește textul</string>
     <string name="song_details_text_size_decrease">Micșorează textul</string>
-    <string name="song_details_text_size_reset">Resetează dimensiunea textului</string>
+    <string name="song_details_text_size_reset">Resetează mărimea textului</string>
     <string name="song_details_text_size">Mărimea textului</string>
     <string name="song_details_section_chorus">Refren</string>
     <string name="song_details_section_bridge">Bridge</string>
@@ -1596,7 +1596,7 @@
     <string name="song_details_tag_color_indigo">Indigo</string>
     <string name="song_details_tag_color_brown">Maro</string>
     <string name="song_details_tag_color_black">Negru</string>
-    <string name="song_details_metadata_edit">Editează detaliile cântecului</string>
+    <string name="song_details_metadata_edit">Editează detaliile</string>
     <string name="song_details_song_info">Despre cântec</string>
     <string name="song_details_info_tags">Etichete</string>
     <string name="song_details_info_languages">Limbi</string>
@@ -1604,7 +1604,7 @@
     <string name="song_details_info_attachments">Atașamente</string>
     <string name="song_details_links_edit">Gestionează linkurile</string>
     <string name="song_details_links_add">Adaugă linkuri</string>
-    <string name="song_details_attachments_edit">Gestionează atașamentele</string>
+    <string name="song_details_attachments_edit">Atașamente</string>
     <string name="song_details_attachments_add">Atașează fișiere</string>
     <string name="song_details_link_name">Nume (opțional)</string>
     <string name="song_details_link_duplicate">Această adresă este deja în listă</string>
@@ -1644,7 +1644,7 @@
     <string name="cover_art_address">Adresa imaginii</string>
     <string name="cover_art_address_hint">Lipește adresa unei imagini de pe web</string>
     <string name="cover_art_address_failed">Nu s-a putut încărca nicio imagine de la această adresă</string>
-    <string name="song_details_lookup">Caută detaliile cântecului online</string>
+    <string name="song_details_lookup">Caută detaliile online</string>
     <string name="song_details_lookup_fill_in">Completează</string>
     <string name="song_details_lookup_hint">Scrie numele cântecului și, dacă îl știi, artistul, ca să găsești înregistrările care se potrivesc</string>
     <string name="song_details_lookup_no_results">Nu s-a găsit nicio înregistrare a acestui cântec. Încearcă mai puține cuvinte sau lasă albumul deoparte.</string>
@@ -1714,7 +1714,7 @@
     <string name="song_details_empty">Acest fișier nu are încă niciun conținut.</string>
     <string name="song_details_cut">Acest cântec este prea lung pentru a fi afișat întreg aici, așa că se oprește în acest punct. Fișierul în sine este complet, iar editorul îl arată în întregime.</string>
     <string name="visual_song_too_long">Acest cântec este prea lung pentru a fi afișat aici</string>
-    <string name="visual_song_too_long_hint">Cântecul este complet. Text îl arată în întregime și poate fi editat acolo.</string>
+    <string name="visual_song_too_long_hint">Cântecul este complet. „Text” îl arată în întregime și poate fi editat acolo.</string>
     <string name="song_details_no_data">Acest cântec nu a putut fi încărcat</string>
     <string name="song_details_no_data_hint">Fișierul nu a putut fi citit.</string>
 
@@ -1977,9 +1977,9 @@
     <string name="share_status_open_settings">Deschide setările</string>
     <string name="share_plays_differently">Linkul conține cântecul așa cum este în fișierul lui, fără tonalitatea, tempoul sau capodastrul setate de tine.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi distribuit</item>
-        <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi distribuite</item>
-        <item quantity="other">%1$d de atașamente lipsesc din link: prea mari pentru a fi distribuite</item>
+        <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi partajat</item>
+        <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi partajate</item>
+        <item quantity="other">%1$d de atașamente lipsesc din link: prea mari pentru a fi partajate</item>
     </plurals>
     <string name="share_scope_missing">Conectează din nou Dropbox ca să-i permiți lui Campfire să creeze linkuri.</string>
     <string name="share_scope_missing_google_drive">Conectează din nou Google Drive ca să-i permiți lui Campfire să creeze linkuri.</string>
@@ -2015,7 +2015,7 @@
 
     <!-- Settings: sharing -->
     <string name="settings_group_shared_links">Linkuri partajate</string>
-    <string name="settings_sharing_nothing_shared">Nimic partajat încă. Alege Link când partajezi un cântec sau o listă.</string>
+    <string name="settings_sharing_nothing_shared">Nimic partajat încă. Alege „Link” când partajezi un cântec sau o listă.</string>
     <string name="settings_sharing_stale">Linkurile nu au putut fi citite din Dropbox. Această listă arată ce a văzut ultima dată acest dispozitiv.</string>
     <string name="settings_sharing_stale_google_drive">Linkurile nu au putut fi citite din Google Drive. Această listă arată ce a văzut ultima dată acest dispozitiv.</string>
     <string name="settings_sharing_orphaned">Nu mai este în biblioteca ta</string>
@@ -2040,7 +2040,7 @@
     <string name="settings_sync_reconnect_failed_google_drive">Google Drive nu a putut fi reconectat. Conexiunea pe care o aveai funcționează în continuare.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Mută la alt serviciu</string>
-    <string name="settings_sync_disconnect_move_hint">Dacă muți această bibliotecă la alt serviciu, alege Mută la alt serviciu: celelalte dispozitive care se sincronizează aici sunt anunțate să treacă și ele.</string>
+    <string name="settings_sync_disconnect_move_hint">Dacă muți această bibliotecă la alt serviciu, alege „Mută la alt serviciu”: celelalte dispozitive care se sincronizează aici sunt anunțate să treacă și ele.</string>
     <string name="settings_sync_library_moved">Un alt dispozitiv a mutat această bibliotecă la alt serviciu de sincronizare pe %1$s. Ca să sincronizezi în continuare cu el, deconectează-te aici și conectează acel serviciu.</string>
     <string name="settings_sync_library_moved_keep">Continuă sincronizarea aici</string>
     <string name="preference_sync_title">Sincronizează preferințele</string>
@@ -2052,11 +2052,11 @@
     <string name="preference_sync_question">Acestea diferă între acest dispozitiv și preferințele comune: %1$s. Care să fie folosite?</string>
     <string name="preference_sync_use_shared">Folosește preferințele comune</string>
     <string name="preference_sync_use_device">Folosește-le peste tot pe ale acestui dispozitiv</string>
-    <string name="preference_sync_footer">Dimensiunea textului și volumul rămân mereu pe fiecare dispozitiv.</string>
+    <string name="preference_sync_footer">Mărimea textului și volumul rămân mereu pe fiecare dispozitiv.</string>
     <string name="preference_sync_colors">Culori</string>
     <string name="preference_sync_colors_description">Culoarea temei, culoarea de accent, sepia și pictograma aplicației</string>
-    <string name="preference_sync_light_or_dark">Luminos sau întunecat</string>
-    <string name="preference_sync_light_or_dark_description">Dacă aplicația este luminoasă, întunecată sau urmează sistemul</string>
+    <string name="preference_sync_light_or_dark">Deschis sau întunecat</string>
+    <string name="preference_sync_light_or_dark_description">Dacă tema este deschisă, întunecată sau urmează sistemul</string>
     <string name="preference_sync_features_description">Ecrane, extra, funcții online și sfaturi pe ecran</string>
     <string name="preference_sync_sorting">Sortare</string>
     <string name="preference_sync_sorting_description">Ordinea cântecelor, listelor, etichetelor și limbilor</string>
@@ -2071,7 +2071,7 @@
     <string name="preference_sync_chord_names_description">Notație, alterații, trepte și cum este citit capodastrul</string>
     <string name="preference_sync_instrument_description">Instrument, acordaje și diapazon</string>
     <string name="preference_sync_metronome_and_backing">Metronom și acompaniament</string>
-    <string name="preference_sync_metronome_and_backing_description">Sunetul clicului, subdiviziunea, afișarea timpului și numărătoarea</string>
+    <string name="preference_sync_metronome_and_backing_description">Sunetul clicului, subdiviziunea, afișarea bătăilor și numărătoarea</string>
     <string name="preference_sync_pdf">Export PDF</string>
     <string name="preference_sync_pdf_description">Hârtie, margini și ce se tipărește</string>
     <string name="settings_sync_move_note_failed">Celelalte dispozitive ale tale nu au putut fi anunțate despre mutare. Deconectează-le pe fiecare și conectează acolo noul serviciu.</string>
@@ -2124,11 +2124,11 @@
     <string name="shortcut_backing_play">Pornește sau oprește acompaniamentul</string>
     <string name="shortcut_tap_tempo">Bate tempoul</string>
     <string name="shortcut_tuner">Deschide acordorul</string>
-    <string name="shortcut_find_step">Potrivirea următoare sau anterioară</string>
-    <string name="shortcut_find_step_from_query">Potrivirea următoare sau anterioară, din textul căutat</string>
+    <string name="shortcut_find_step">Rezultatul următor sau anterior</string>
+    <string name="shortcut_find_step_from_query">Rezultatul următor sau anterior, din textul căutat</string>
     <string name="shortcut_preview_turn">Pagina anterioară sau următoare</string>
     <string name="shortcut_preview_ends">Prima sau ultima pagină</string>
-    <string name="shortcut_preview_zoom">Mărește pagina</string>
+    <string name="shortcut_preview_zoom">Mărește sau micșorează pagina</string>
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s și %2$s</string>
     <string name="list_with_last">%1$s și %2$s</string>
@@ -2189,9 +2189,9 @@
     <string name="backing_discard_changes_title">Renunți la modificări?</string>
     <string name="backing_discard_changes_text">Modificările aduse stilului %1$s se vor pierde.</string>
     <string name="backing_style_automatic">Automat</string>
-    <string name="backing_tab_played">Cântă în cântec</string>
+    <string name="backing_tab_played">Se cântă în cântec</string>
     <string name="backing_tab_not_played">Nu se cântă în cântec</string>
-    <string name="backing_tab_played_choose">Alege dacă acest tab se cântă în cântec</string>
+    <string name="backing_tab_played_choose">Alege dacă această tabulatură se cântă în cântec</string>
     <string name="tab_silent">Mută</string>
     <string name="tab_silent_reasons">De ce unele note nu se aud</string>
     <plurals name="tab_silent_bars">
