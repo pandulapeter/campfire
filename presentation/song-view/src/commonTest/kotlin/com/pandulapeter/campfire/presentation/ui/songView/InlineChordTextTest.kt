@@ -73,7 +73,16 @@ class InlineChordTextTest {
     }
 
     @Test
-    fun `a chord is never broken after a sign in its name`() = listOf("D/" to "F#", "C-" to "7", "C\u2013" to "7", "C!" to "7").forEach { (start, end) ->
+    fun `a chord stays on the row of its word whatever that starts with`() {
+        assertEquals("oh [C]\u2060(Oh)", inlineTextOf("oh [C](Oh)").text.text)
+        assertEquals("[C]\u2060¿Qué", inlineTextOf("[C]¿Qué").text.text)
+        assertEquals("[C]\u2060漢", inlineTextOf("[C]漢").text.text)
+        assertEquals("Ama[G]\u2060[C]zing", inlineTextOf("Ama[G][C]zing").text.text)
+        listOf("[C] word", "[C]word", "[Am][F]word", "[Am][F]").forEach { assertEquals(it, inlineTextOf(it).text.text) }
+    }
+
+    @Test
+    fun `a chord is never broken after a sign in its name`() = listOf("D/" to "F#", "C-" to "7", "C\u2013" to "7", "C!" to "7", "C7(b9)" to "(#13)").forEach { (start, end) ->
         assertEquals("[$start\u2060$end]go", inlineTextOf("[$start$end]go").text.text)
     }
 

@@ -55,7 +55,7 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
                     if (start < end) addStyle(span.item, start + shift, end + shift)
                 }
             },
-            onChord = { index, written, wordsStart ->
+            onChord = { index, written, wordsStart, isBeforeWords ->
                 val chord = chords[index]
                 val nextDirection = nextDirections.getOrNull(wordsStart)
                 nextDirection?.let { bidiMarkFor(it, paragraphDirection) }?.let(::append)
@@ -74,6 +74,7 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
                 )
                 chordRanges[index] = start until length
                 if (nextDirection == null) lastDirection?.let { bidiMarkFor(it, paragraphDirection) }?.let(::append)
+                if (!chord.isMark && isBrokenFromChord(text, wordsStart, isBeforeWords)) append(WORD_JOINER)
             },
         )
     }.toAnnotatedString()
@@ -87,8 +88,20 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
 internal fun ChordProLine.Lyrics.withChordsInline() = buildString {
     forEachInlinePiece(
         onWords = { from, until -> append(text, from, until) },
-        onChord = { _, written, _ -> append(written) },
+        onChord = { _, written, _, _ -> append(written) },
     )
+}
+
+/**
+ * Whether a row could end between a chord and the word it is played on, which goes on (or starts) at [wordsStart] of
+ * [text]: a row may break after the chord's closing bracket before anything but a letter or a digit (a `(` or a `¿`), and
+ * before the letters of the scripts written without spaces. Of several chords in a row ([isBeforeWords] false) only
+ * those inside a word are held together, since a row of nothing but chords has to break somewhere.
+ */
+private fun isBrokenFromChord(text: String, wordsStart: Int, isBeforeWords: Boolean): Boolean {
+    val next = text.getOrNull(wordsStart)?.takeIf { !it.isWhitespace() } ?: return false
+    if (!isBeforeWords) return text.getOrNull(wordsStart - 1)?.isWhitespace() == false
+    return !next.isLetterOrDigit() || next in HANGUL_JAMO || next >= FIRST_IDEOGRAPHIC
 }
 
 /** For each place in this text, and its end, the direction of the first letter or digit from there on, null where none follows. */
@@ -100,24 +113,35 @@ private fun String.directionsFromEach(): List<WritingDirection?> {
 
 /**
  * Hands over the line in the order it is written in: its words by their characters in the text, its chords by their index,
- * as written, with where the words after them start.
+ * as written, with where the words after them start and whether those come next.
  */
 private inline fun ChordProLine.Lyrics.forEachInlinePiece(
     onWords: (from: Int, until: Int) -> Unit,
-    onChord: (index: Int, written: String, wordsStart: Int) -> Unit,
+    onChord: (index: Int, written: String, wordsStart: Int, isBeforeWords: Boolean) -> Unit,
 ) {
     var start = 0
-    chords.withIndex().sortedBy { it.value.position }.forEach { (index, chord) ->
+    val ordered = chords.withIndex().sortedBy { it.value.position }
+    ordered.forEachIndexed { place, (index, chord) ->
         val position = chord.position.coerceIn(start, text.length)
         onWords(start, position)
         start = if (chord.isMark) minOf(position + chord.name.length, text.length) else position
-        onChord(index, if (chord.isMark) chord.name else "[${chord.name}]", start)
+        val isBeforeWords = ordered.getOrNull(place + 1)?.let { it.value.position > start } != false
+        onChord(index, if (chord.isMark) chord.name else "[${chord.name}]", start, isBeforeWords)
     }
     onWords(start, text.length)
 }
 
-/** What a row may be broken after inside a chord's name: the slash of a `D/F#`, the minus of a `C-7` (a dash too), the mark of a `C!7`. */
-private val BREAKABLE = Regex("[/!?\u2013\u2014-]")
+/**
+ * What a row may be broken after inside a chord's name: the slash of a `D/F#`, the minus of a `C-7` (a dash too), the mark
+ * of a `C!7`, a bar, and the first of two brackets, `C7(♭9)(♯13)`.
+ */
+private val BREAKABLE = Regex("[/!?|\u2013\u2014-]|\\)(?=\\()")
+
+/** The letters Korean syllables are spelled out in, broken between as ideographs are. */
+private val HANGUL_JAMO = '\u1100'..'\u11FF'
+
+/** From here on come the scripts of Chinese, Japanese, and Korean, which a row may break before any letter of. */
+private const val FIRST_IDEOGRAPHIC = '\u2E80'
 
 /** Drawn as nothing, and never broken at. */
 private const val WORD_JOINER = '\u2060'
