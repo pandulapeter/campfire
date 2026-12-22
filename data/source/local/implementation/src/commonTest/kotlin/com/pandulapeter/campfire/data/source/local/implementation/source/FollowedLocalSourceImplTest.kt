@@ -94,6 +94,15 @@ class FollowedLocalSourceImplTest {
     }
 
     @Test
+    fun `a name the copy holds twice is one song - the one its text is read from`() = runTest {
+        val other = ZipEntry("song.cho", "{title: Other}".encodeToByteArray())
+
+        assertEquals("song", assertIs<FollowedTake.Taken>(take(gig(SONG, other))).bundle.songs.single().title)
+        assertEquals("song", source.load(KEY)?.songs?.single()?.title)
+        assertEquals(SONG, source.readSong(FollowedName(KEY, "song.cho")))
+    }
+
+    @Test
     fun `the same bytes again are no new version`() = runTest {
         take(gig(SONG))
 

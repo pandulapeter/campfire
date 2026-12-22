@@ -64,7 +64,8 @@ internal object FollowedCopyReader {
         walk.unread.firstOrNull { it.reason != UnreadZipEntry.Reason.NOT_WANTED }?.let { throw IllegalArgumentException("An entry of the shared copy is ${it.reason}.") }
         val songs = mutableListOf<Song>()
         var setlist: Setlist? = null
-        texts.forEach { (name, sink) ->
+        // A zip may hold one name twice, and the lists key their rows by the name: the first is the one its text is read from.
+        texts.distinctBy { (name, _) -> name }.forEach { (name, sink) ->
             yield()
             val bytes = sink.bytes()
             val text = bytes.decodeLibraryText()
