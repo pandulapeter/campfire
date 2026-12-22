@@ -9,11 +9,11 @@
 -->
 # Plan: following a shared link
 
-**Status:** researched, no code written; step 1 is done for Dropbox, so start with step 2. The recipient of a shared
-setlist or song may follow its link instead of importing it: the sender's later changes then arrive by themselves, the
-item is marked and cannot be edited, and a copy of it can be saved to the library. The sender sees what they share and
-that it stays current. `ui/` is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation`
-module holds it. Line numbers are left out on purpose: names were checked on 2026-12-22, at `bcbc281b58`.
+**Status:** researched, no code written; step 1 is done, so start with step 2. The recipient of a shared setlist or song
+may follow its link instead of importing it: the sender's later changes then arrive by themselves, the item is marked
+and cannot be edited, and a copy of it can be saved to the library. The sender sees what they share and that it stays
+current. `ui/` is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it.
+Line numbers are left out on purpose: names were checked on 2026-12-22, at `bcbc281b58`.
 
 ## Decisions
 
@@ -72,7 +72,9 @@ module holds it. Line numbers are left out on purpose: names were checked on 202
   were served within a second, and the end of the zip told apart two versions of the same size. The `ETag` is the
   upload's time, so uploading the same bytes again changes it: compare the download with the kept zip before calling it
   an update. A deleted copy answered 404 within a second.
-- **Not measured**: Google Drive's MD5 after an update in place.
+- **The same on Google Drive** (the test account): the link's file id stays, and the first request after each upload, with
+  the API key alone, answered the new MD5 and the new bytes, for a version of the same size too. The same bytes uploaded
+  again keep their MD5, so they read as unchanged. A deleted copy answered 404 within a second.
 - **One rule**: a link is checked when the app comes to the front, when its item is opened, and every five minutes while
   that item is on screen (a rehearsal), never more than once a minute (Dropbox's own `max-age`). Nothing runs in the
   background. A few links are asked at once; a 429 or a 5xx waits for the next occasion.
@@ -142,8 +144,7 @@ Each lands on its own, with its tests, and leaves the app releasable: the sender
 
 ### 1. Confirm with the test accounts
 
-Done for Dropbox (above). What is left is Google Drive: share a setlist from the test account, change it, and see the
-MD5 change under the same link. Nothing in step 2 waits for it; do it before the check is written in step 3.
+Done on 2026-12-22 for both services (above): the checks work as designed.
 
 ### 2. The sender's side
 
