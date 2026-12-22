@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
@@ -58,9 +59,7 @@ class PlayingOverrides(
      * Where a song's transposition is kept depends on how it was opened, so both places are folded into one lookup:
      * a song opened from a setlist reads the setlist's entry, one opened from the library reads the preferences.
      */
-    private val storedTranspositions = combine(userPreferences, setlists) { userPreferences, setlists ->
-        SongOverrides.of(userPreferences?.transpositions.orEmpty(), setlists) { it.transposition.takeIf { semitones -> semitones != 0 } }
-    }.asState(scope, SongOverrides())
+    private val storedTranspositions = stored(PlayingOverrideKind.TRANSPOSITION).asState(scope, SongOverrides())
 
     /** What the screens read over the stores and the library while [saveIntoSong] moves a song's file and overrides. */
     private val holds = SaveHolds()
@@ -75,9 +74,7 @@ class PlayingOverrides(
         .asState(scope, Transpositions())
 
     /** The tempo overrides as the preferences and the setlists hold them, folded the way [transpositions] are. */
-    private val storedTempos = combine(userPreferences, setlists) { userPreferences, setlists ->
-        SongOverrides.of(userPreferences?.tempos.orEmpty(), setlists) { it.tempo }
-    }.asState(scope, Tempos())
+    private val storedTempos = stored(PlayingOverrideKind.TEMPO).asState(scope, Tempos())
 
     /** The tempos set here whose writes are waiting or still on their way back, see [changeTempo]. */
     private val tempoOverrides = PendingOverrides(
@@ -85,15 +82,7 @@ class PlayingOverrides(
         pendingWrites = pendingWrites,
         stored = storedTempos,
         name = "tempo",
-        write = { place, bpm ->
-            writeOverride(
-                place = place,
-                value = bpm,
-                library = { it.tempos },
-                withLibrary = { preferences, tempos -> preferences.copy(tempos = tempos) },
-                withEntry = { entry, value -> entry.copy(tempo = value) },
-            )
-        },
+        write = { place, bpm -> writeOverride(kind = PlayingOverrideKind.TEMPO, place = place, value = bpm) },
         onFailed = { messageSink.sendMessage(Message.OperationFailed) },
     )
 
@@ -101,9 +90,7 @@ class PlayingOverrides(
     val tempos = tempoOverrides.effective.asState(scope, Tempos())
 
     /** The capo overrides as the preferences and the setlists hold them, folded the way [tempos] are. */
-    private val storedCapos = combine(userPreferences, setlists) { userPreferences, setlists ->
-        SongOverrides.of(userPreferences?.capos.orEmpty(), setlists) { it.capo }
-    }.asState(scope, Capos())
+    private val storedCapos = stored(PlayingOverrideKind.CAPO).asState(scope, Capos())
 
     /** The capos set here whose writes are waiting or still on their way back, exactly as [tempoOverrides] are. */
     private val capoOverrides = PendingOverrides(
@@ -111,20 +98,16 @@ class PlayingOverrides(
         pendingWrites = pendingWrites,
         stored = storedCapos,
         name = "capo",
-        write = { place, fret ->
-            writeOverride(
-                place = place,
-                value = fret,
-                library = { it.capos },
-                withLibrary = { preferences, capos -> preferences.copy(capos = capos) },
-                withEntry = { entry, value -> entry.copy(capo = value) },
-            )
-        },
+        write = { place, fret -> writeOverride(kind = PlayingOverrideKind.CAPO, place = place, value = fret) },
         onFailed = { messageSink.sendMessage(Message.OperationFailed) },
     )
 
     /** Every song's capo override, as the song details screen and the lists that name a sounding key read it. */
     val capos = capoOverrides.effective.asState(scope, Capos())
+
+    private fun stored(kind: PlayingOverrideKind) = combine(userPreferences, setlists, songsByFileName) { userPreferences, setlists, songs ->
+        storedOverridesOf(kind = kind, preferences = userPreferences, setlists = setlists, songs = songs)
+    }
 
     /**
      * The three overrides of how a song is played as one value, for the screens that read all three, with what a capo
@@ -181,6 +164,9 @@ class PlayingOverrides(
     private suspend fun writeTransposition(place: SongPlace, isArchiveChanged: Boolean = false, change: (Int) -> Int): Boolean {
         val setlistFileName = place.setlistFileName
         val songFileName = place.songFileName
+        FollowedName.parse(songFileName)?.let { name ->
+            return writeFollowed(kind = PlayingOverrideKind.TRANSPOSITION, name = name, place = place) { semitones -> wrapTransposition(change(semitones ?: 0)).takeIf { it != 0 } }
+        }
         return if (setlistFileName == null) {
             updateUserPreferences { preferences ->
                 val transposition = wrapTransposition(change(preferences.transpositions[songFileName] ?: 0))
@@ -243,18 +229,13 @@ class PlayingOverrides(
      * preferences for one opened from the library. Answers whether it was written and is expected to come back from the
      * store, see [PendingOverrides].
      */
-    private suspend fun writeOverride(
-        place: SongPlace,
-        value: Int?,
-        library: (UserPreferences) -> Map<String, Int>,
-        withLibrary: (UserPreferences, Map<String, Int>) -> UserPreferences,
-        withEntry: (Setlist.Entry, Int?) -> Setlist.Entry,
-    ): Boolean {
+    private suspend fun writeOverride(kind: PlayingOverrideKind, place: SongPlace, value: Int?): Boolean {
         val setlistFileName = place.setlistFileName
+        FollowedName.parse(place.songFileName)?.let { name -> return writeFollowed(kind = kind, name = name, place = place) { value } }
         return if (setlistFileName == null) {
             updateUserPreferences { preferences ->
-                val overrides = library(preferences)
-                withLibrary(preferences, if (value == null) overrides - place.songFileName else overrides + (place.songFileName to value))
+                val overrides = kind.of(preferences)
+                kind.with(preferences, if (value == null) overrides - place.songFileName else overrides + (place.songFileName to value))
             }
             true
         } else {
@@ -262,9 +243,24 @@ class PlayingOverrides(
             // and nothing would ever settle it. A reset has nothing left to clear there, so that one still counts.
             var hasEntry = false
             updateSetlist(setlistFileName) { setlist ->
-                if (setlist.isArchived) setlist else setlist.withEntry(place.songFileName) { withEntry(it, value) }.also { hasEntry = it != null } ?: setlist
+                if (setlist.isArchived) setlist else setlist.withEntry(place.songFileName) { kind.with(it, value) }.also { hasEntry = it != null } ?: setlist
             }?.takeUnless { it.isArchived } != null && (hasEntry || value == null)
         }
+    }
+
+    /** An override of the followed song [name] changed in its link's own record, false where the link no longer brings it. */
+    private suspend fun writeFollowed(kind: PlayingOverrideKind, name: FollowedName, place: SongPlace, change: (Int?) -> Int?): Boolean {
+        val entry = place.setlistFileName?.let { setlistFileName ->
+            setlists.value.firstOrNull { it.fileName == setlistFileName }?.entryOf(place.songFileName) ?: return false
+        }
+        val song = songsByFileName.value[place.songFileName]
+        var isWritten = false
+        updateUserPreferences { preferences ->
+            val changed = preferences.withFollowedOverride(kind = kind, name = name, song = song, entry = entry, change = change)
+            isWritten = changed != null
+            changed ?: preferences
+        }
+        return isWritten
     }
 
     /** The fret a song is capoed at where it is opened, the override waiting to be written included. */

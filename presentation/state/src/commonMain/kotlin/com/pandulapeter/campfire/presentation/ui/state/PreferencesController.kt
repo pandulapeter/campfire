@@ -21,6 +21,9 @@ import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.foldedSectionsOf
+import com.pandulapeter.campfire.data.model.preferences.withAutoScrollSpeed
+import com.pandulapeter.campfire.data.model.preferences.withFoldedSections
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
@@ -214,8 +217,7 @@ class PreferencesController(
      * preferences hold when the change runs, which already has the previous tap in it (see `PlayingOverrides.changeTransposition`).
      */
     fun toggleSectionFold(songFileName: String, key: String) = changeUserPreferences {
-        val folded = foldedSections[songFileName].orEmpty().let { if (key in it) it - key else it + key }
-        copy(foldedSections = if (folded.isEmpty()) foldedSections - songFileName else foldedSections + (songFileName to folded))
+        withFoldedSections(songFileName, foldedSectionsOf(songFileName).let { if (key in it) it - key else it + key })
     }
 
     fun setSortingMode(value: SortingMode) = changeUserPreferences { copy(sortingMode = value) }
@@ -291,7 +293,7 @@ class PreferencesController(
     /** The song's own pace is no entry, so that a song dragged back to it is as if it had never been changed. */
     fun setAutoScrollSpeed(songFileName: String, speed: Int) = changeUserPreferences {
         val clamped = speed.coerceIn(SongLayout.AUTO_SCROLL_SPEED_RANGE)
-        copy(autoScrollSpeeds = if (clamped == SongLayout.DEFAULT_AUTO_SCROLL_SPEED) autoScrollSpeeds - songFileName else autoScrollSpeeds + (songFileName to clamped))
+        withAutoScrollSpeed(songFileName, clamped.takeIf { it != SongLayout.DEFAULT_AUTO_SCROLL_SPEED })
     }
 
     fun setLanguage(value: AppLanguage) = changeUserPreferences { copy(language = value) }

@@ -117,11 +117,21 @@ internal class FollowedSetlistFlowTest {
             tap(hasContentDescription(string(Res.string.songs_actions)))
             onAllNodes(hasText(string(Res.string.songs_edit_song))).assertCountEquals(0)
 
+            // How the reader plays it is theirs, and outlives the sender's next version.
+            val setlistFileName = followedSetlistFileName()
+            val songFileName = viewModel.libraryState.knownSetlists.value.single { it.fileName == setlistFileName }.entries.single().songFileName
+            runOnIdle {
+                viewModel.overrides.stepTransposition(songFileName = songFileName, setlistFileName = setlistFileName, semitones = 2)
+                viewModel.preferencesController.toggleSectionFold(songFileName = songFileName, key = "verse")
+            }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.overrides.transpositions.value[songFileName, setlistFileName] == 2 }
+
             // The sender adds a song, which the next start finds.
             folder.songs = listOf(FIRST, SECOND)
             restart()
             tap(hasText(string(Res.string.setlists)) and hasClickAction())
             awaitNode(hasText(SECOND))
+            assertEquals(2, viewModel.overrides.transpositions.value[songFileName, setlistFileName])
             assertEquals(library, libraryFiles())
         }
     }

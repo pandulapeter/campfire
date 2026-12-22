@@ -67,32 +67,13 @@ class UserPreferencesSongMapsTest {
         )
     }
 
-    private fun preferences(fileName: String) = UserPreferences(
-        isPerformanceModeEnabled = false,
-        shouldShowArchivedSetlists = false,
-        areChordsEnabled = true,
-        areSetlistsEnabled = true,
-        isMetronomeEnabled = true,
-        fontScale = UserPreferences.DEFAULT_FONT_SCALE,
-        sortingMode = SortingMode.BY_TITLE,
-        setlistSortingMode = SetlistSortingMode.BY_DATE,
-        uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
-        themeColor = UserPreferences.ThemeColor.CAMPFIRE,
-        isAppIconThemed = true,
-        isCoverArtEnabled = true,
-        shouldNumberSections = true,
-        language = AppLanguage.SYSTEM_DEFAULT,
-        chordSpelling = UserPreferences.ChordSpelling.Default,
+    private fun preferences(fileName: String) = testUserPreferences().copy(
         transpositions = mapOf(fileName to 2),
         tempos = mapOf(fileName to 92),
         capos = mapOf(fileName to 3),
         beatLevels = mapOf(fileName to BEAT_LEVELS),
         foldedSections = mapOf(fileName to setOf("chorus")),
         autoScrollSpeeds = mapOf(fileName to 150),
-        tagMatchMode = MatchMode.ANY,
-        languageMatchMode = MatchMode.ANY,
-        tagSortingMode = LabelSortingMode.BY_USAGE,
-        languageSortingMode = LabelSortingMode.BY_USAGE,
     )
 
     private companion object {

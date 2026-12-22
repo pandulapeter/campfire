@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.metronome
 
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
+import com.pandulapeter.campfire.data.model.preferences.songBeatLevels
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
@@ -17,6 +18,7 @@ import com.pandulapeter.campfire.metronome.api.model.Subdivision
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlace
 import com.pandulapeter.campfire.presentation.ui.playing.Tempos
+import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -126,9 +128,9 @@ class MetronomePatternsTest {
     fun `accents tapped for a song are kept for it and taken off once they are the signature’s again`() {
         val waltz = TimeSignature(3, 4)
         val tapped = listOf(BeatLevel.ACCENT, BeatLevel.MUTED, BeatLevel.MUTED)
-        val other = mapOf("b.cho" to mapOf("4/4" to listOf("accent", "normal", "accent", "normal")))
-        val kept = other.withSongBeatLevels("a.cho", waltz, tapped, settings)
-        assertEquals(tapped, settings.beatLevelsOf(waltz, kept["a.cho"]))
-        assertEquals(other, kept.withSongBeatLevels("a.cho", waltz, settings.beatLevelsOf(waltz), settings))
+        val other = testPreferences().copy(beatLevels = mapOf("b.cho" to mapOf("4/4" to listOf("accent", "normal", "accent", "normal"))))
+        val kept = other.withBeatLevels("a.cho", waltz, tapped, settings)
+        assertEquals(tapped, settings.beatLevelsOf(waltz, kept.songBeatLevels["a.cho"]))
+        assertEquals(other, kept.withBeatLevels("a.cho", waltz, settings.beatLevelsOf(waltz), settings))
     }
 }

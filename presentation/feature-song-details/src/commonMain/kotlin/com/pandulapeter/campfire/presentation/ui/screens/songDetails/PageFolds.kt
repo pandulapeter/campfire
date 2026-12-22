@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.foldedSectionsOf
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
@@ -38,7 +39,7 @@ internal fun rememberPageFolds(
 ): PageFolds {
     val offersNoFolds = isPerformanceModeEnabled || userPreferences?.areFoldButtonsShown == false
     return PageFolds(
-        sections = foldedSectionsOf(songFileName, importPreview, userPreferences, offersNoFolds),
+        sections = shownFoldsOf(songFileName, importPreview, userPreferences, offersNoFolds),
         onToggled = rememberFoldToggle(songFileName, importPreview, preferencesController, offersNoFolds),
         headsUnnamedSections = userPreferences?.areFoldButtonsShown != false,
     )
@@ -50,7 +51,7 @@ internal fun rememberPageFolds(
  * with the fold buttons switched off ([UserPreferences.areFoldButtonsShown]). The folds saved are kept for when either is
  * switched back.
  */
-private fun foldedSectionsOf(
+private fun shownFoldsOf(
     songFileName: String,
     importPreview: ImportPreviewState?,
     userPreferences: UserPreferences?,
@@ -58,7 +59,7 @@ private fun foldedSectionsOf(
 ) = if (offersNoFolds) {
     emptySet()
 } else {
-    (importPreview?.folds?.get(songFileName) ?: userPreferences?.foldedSections?.get(songFileName)).orEmpty()
+    (importPreview?.folds?.get(songFileName) ?: userPreferences?.foldedSectionsOf(songFileName)).orEmpty()
 }
 
 /**

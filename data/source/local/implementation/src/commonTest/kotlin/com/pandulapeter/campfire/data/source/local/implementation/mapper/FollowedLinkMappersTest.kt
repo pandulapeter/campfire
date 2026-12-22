@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
+import com.pandulapeter.campfire.data.model.follow.FollowedOverride
+import com.pandulapeter.campfire.data.model.follow.FollowedPlaying
+import com.pandulapeter.campfire.data.model.follow.FollowedSongSettings
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
@@ -33,6 +36,15 @@ class FollowedLinkMappersTest {
                 failingSinceEpochMillis = 6,
                 lastFailedAtEpochMillis = 7,
                 needsNewerCampfire = true,
+                songSettings = mapOf(
+                    "a.cho" to FollowedSongSettings(
+                        alone = FollowedPlaying(capo = FollowedOverride(value = 3, over = "null")),
+                        inSetlist = FollowedPlaying(transposition = FollowedOverride(value = null, over = "2 0 C"), tempo = FollowedOverride(value = 140, over = "90")),
+                        autoScrollSpeed = 150,
+                        beatLevels = mapOf("3/4" to listOf("accent", "muted", "muted")),
+                        foldedSections = setOf("chorus"),
+                    ),
+                ),
             )
             assertEquals(followed, followed.toDocument().toModel())
         }

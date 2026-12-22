@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.metronome
 
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.songBeatLevels
+import com.pandulapeter.campfire.data.model.preferences.withSongBeatLevels
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -74,20 +77,20 @@ internal fun MetronomeSettings.withBeatLevels(timeSignature: TimeSignature, leve
     copy(beatLevels = beatLevels + (timeSignature.toString() to levels.map { it.id }))
 
 /**
- * The songs' accents (`UserPreferences.beatLevels`) with those of [songFileName] in [timeSignature] set to [levels], or
- * taken off where they are the ones [settings] would give it anyway: a song accented as every other song in its
- * signature has nothing of its own, so it goes on following the signature's accents when they are tapped differently
- * on the Metronome tab, and a song left with no signature of its own leaves the map.
+ * These preferences with the accents of the song [songFileName] in [timeSignature] set to [levels], or taken off where they
+ * are the ones [settings] would give it anyway: a song accented as every other song in its signature has nothing of its own,
+ * so it goes on following the signature's accents when they are tapped differently on the Metronome tab.
  */
-internal fun Map<String, Map<String, List<String>>>.withSongBeatLevels(
+internal fun UserPreferences.withBeatLevels(
     songFileName: String,
     timeSignature: TimeSignature,
     levels: List<BeatLevel>,
     settings: MetronomeSettings,
-): Map<String, Map<String, List<String>>> {
+): UserPreferences {
     val signature = timeSignature.toString()
-    val songLevels = this[songFileName].orEmpty().let { songLevels ->
-        if (levels == settings.beatLevelsOf(timeSignature)) songLevels - signature else songLevels + (signature to levels.map { it.id })
-    }
-    return if (songLevels.isEmpty()) this - songFileName else this + (songFileName to songLevels)
+    val songLevels = songBeatLevels[songFileName].orEmpty()
+    return withSongBeatLevels(
+        fileName = songFileName,
+        levels = if (levels == settings.beatLevelsOf(timeSignature)) songLevels - signature else songLevels + (signature to levels.map { it.id }),
+    )
 }

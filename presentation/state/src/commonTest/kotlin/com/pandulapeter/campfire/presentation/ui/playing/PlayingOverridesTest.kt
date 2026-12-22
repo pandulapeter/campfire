@@ -9,10 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.withSongRenamed
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
@@ -420,6 +425,76 @@ class PlayingOverridesTest {
     }
 
     /** The snackbar's Undo for the last Save to song. */
+    @Test
+    fun `a followed song keeps the reader’s key and tempo and capo with its link - apart in its setlist and by itself`() = runTest {
+        follow()
+        val overrides = overrides()
+        overrides.stepTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST, 1)
+        overrides.stepTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST, 1)
+        overrides.setTempo(FOLLOWED_SONG, FOLLOWED_SETLIST, 140)
+        overrides.stepCapo(FOLLOWED_SONG, null, 3)
+        settle()
+
+        // Two steps on from the two semitones the sender's setlist asks for.
+        assertEquals(4, overrides.transpositions.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+        assertEquals(140, overrides.tempos.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+        assertEquals(3, overrides.capos.value[FOLLOWED_SONG, null])
+        assertEquals(0, overrides.transpositions.value[FOLLOWED_SONG, null])
+        assertNull(overrides.capos.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+        assertEquals(testPreferences(), preferences.value.copy(followedLinks = emptyList()))
+        assertEquals(emptyList(), messages())
+    }
+
+    @Test
+    fun `the reader’s key gives way once the sender changes theirs and their tempo stays`() = runTest {
+        follow()
+        val overrides = overrides()
+        overrides.stepTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST, 1)
+        overrides.setTempo(FOLLOWED_SONG, FOLLOWED_SETLIST, 140)
+        settle()
+
+        songs.update { it + (FOLLOWED_SONG to song().copy(fileName = FOLLOWED_SONG, key = "D")) }
+        settle()
+
+        assertEquals(2, overrides.transpositions.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+        assertEquals(140, overrides.tempos.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+    }
+
+    @Test
+    fun `a followed song goes back to its file’s own key over its setlist’s and to the setlist’s with nothing kept`() = runTest {
+        follow()
+        val overrides = overrides()
+        overrides.resetTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST)
+        overrides.resetTempo(FOLLOWED_SONG, FOLLOWED_SETLIST)
+        settle()
+        assertEquals(0, overrides.transpositions.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+        assertNull(overrides.tempos.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+
+        overrides.stepTransposition(FOLLOWED_SONG, FOLLOWED_SETLIST, 2)
+        overrides.setTempo(FOLLOWED_SONG, FOLLOWED_SETLIST, 90)
+        settle()
+        assertEquals(emptyMap(), preferences.value.followedLinks.single().songSettings)
+        assertEquals(90, overrides.tempos.value[FOLLOWED_SONG, FOLLOWED_SETLIST])
+    }
+
+    @Test
+    fun `a value set for a song whose link was unfollowed is let go of and said so`() = runTest {
+        follow()
+        val overrides = overrides()
+        preferences.update { it.copy(followedLinks = emptyList()) }
+        overrides.setTempo(FOLLOWED_SONG, null, 140)
+        settle()
+        assertEquals(listOf<Message>(Message.OperationFailed), messages())
+        assertNull(overrides.tempos.value[FOLLOWED_SONG, null])
+    }
+
+    /** A followed setlist asking for its one song two semitones up at 90. */
+    private fun follow() {
+        preferences.update { it.copy(followedLinks = listOf(FOLLOWED_LINK)) }
+        songs.update { it + (FOLLOWED_SONG to song().copy(fileName = FOLLOWED_SONG)) }
+        setlists.update { it + setlist(Setlist.Entry(songFileName = FOLLOWED_SONG, transposition = 2, tempo = 90)).copy(fileName = FOLLOWED_SETLIST) }
+    }
+
     private fun undoLastMove() = messages().filterIsInstance<Message.MovedToSongFile>().last().undo()
 
     /** What the rename's use case does to the store before the screens follow: every reference moved to the new name. */
@@ -482,6 +557,12 @@ class PlayingOverridesTest {
         const val SONG = "song.cho"
         const val RENAMED = "renamed.cho"
         const val SETLIST = "set.setlist.json"
+        val FOLLOWED_LINK = FollowedLink(
+            link = checkNotNull(ShareLinks.create(SyncProviderId.GOOGLE_DRIVE, SharedLinkKind.SETLIST, "k3jq7abcdz2m5x6y", listOf("1AbCdEfGhIjKlMnOpQrStUvWxYz012345"), "Gig")),
+            updatedAtEpochMillis = 0,
+        )
+        val FOLLOWED_SONG = FollowedName(key = FOLLOWED_LINK.key, fileName = "a.cho").toString()
+        val FOLLOWED_SETLIST = FollowedName(key = FOLLOWED_LINK.key, fileName = "gig.setlist.json").toString()
         const val OTHER_SETLIST = "other.setlist.json"
         const val THIRD_SETLIST = "third.setlist.json"
         const val SONG_TEMPO = 120

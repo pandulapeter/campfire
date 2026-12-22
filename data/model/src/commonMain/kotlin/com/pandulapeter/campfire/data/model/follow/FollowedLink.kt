@@ -20,6 +20,8 @@ import com.pandulapeter.campfire.data.model.share.SharedLink
  * @param updatedAtEpochMillis When the content last changed here.
  * @param failingSinceEpochMillis When a check first found nothing behind the link, null while the link answers.
  * @param lastFailedAtEpochMillis When the last check that found nothing was, with [failingSinceEpochMillis].
+ * @param songSettings How the reader plays the link's songs, by their file name inside the shared copy; a song played as it
+ *   came has no entry.
  * @param needsNewerCampfire Whether the latest version is one only a newer Campfire reads.
  */
 data class FollowedLink(
@@ -29,6 +31,7 @@ data class FollowedLink(
     val failingSinceEpochMillis: Long? = null,
     val lastFailedAtEpochMillis: Long? = null,
     val needsNewerCampfire: Boolean = false,
+    val songSettings: Map<String, FollowedSongSettings> = emptyMap(),
 ) {
 
     val key = FollowedName.keyOf(link)

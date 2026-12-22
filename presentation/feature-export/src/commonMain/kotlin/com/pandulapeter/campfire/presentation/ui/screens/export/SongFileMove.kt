@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
@@ -37,7 +38,7 @@ internal fun rememberExportedPlayback(holders: ExportHolders, dialog: DialogType
 /**
  * Writes the key, tempo, and capo the song of [dialog] is played with into its file, which is all its link carries
  * ([PlayingOverrides.saveIntoSong]). Null, and nothing offered, where the file says them already or cannot say them for
- * this reader, for a setlist, whose link carries them itself, and in read only mode.
+ * this reader, for a setlist, whose link carries them itself, for a followed song, and in read only mode.
  */
 @Composable
 internal fun rememberMoveToSongFile(holders: ExportHolders, dialog: DialogType.Export, source: PrintSource?): (() -> Unit)? {
@@ -53,7 +54,7 @@ internal fun rememberMoveToSongFile(holders: ExportHolders, dialog: DialogType.E
         val file = SongFileReadings(text = text, selectors = preferences?.instrument?.selectors.orEmpty())
         songSaveOf(playback, preferences, SongSavePart.EVERYTHING)?.writtenInto(file, read) != null
     }
-    if (isReadOnly || !isWritable) return null
+    if (isReadOnly || !isWritable || FollowedName.isFollowed(song.fileName)) return null
     return {
         println("Share screen: move how the song is played to its file")
         holders.overrides.saveIntoSong(songFileName = song.fileName, setlistFileName = dialog.songSetlistFileName, part = SongSavePart.EVERYTHING)

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
+import com.pandulapeter.campfire.data.model.preferences.songBeatLevels
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
@@ -90,7 +91,7 @@ class MetronomeController(
     }.asState(scope, MetronomeSettings())
 
     /** The accents tapped for each song, see `UserPreferences.beatLevels`. */
-    val songBeatLevels = userPreferences.map { it?.beatLevels.orEmpty() }.asState(scope, emptyMap())
+    val songBeatLevels = userPreferences.map { it?.songBeatLevels.orEmpty() }.asState(scope, emptyMap())
 
     val metronomePlayback = metronome.playback
 
@@ -346,9 +347,7 @@ class MetronomeController(
             is MetronomeContext.Song -> {
                 val settings = metronomeSettings.value
                 scope.launch {
-                    useCases.updateUserPreferences { preferences ->
-                        preferences.copy(beatLevels = preferences.beatLevels.withSongBeatLevels(context.songFileName, timeSignature, levels, settings))
-                    }
+                    useCases.updateUserPreferences { it.withBeatLevels(context.songFileName, timeSignature, levels, settings) }
                 }
             }
         }

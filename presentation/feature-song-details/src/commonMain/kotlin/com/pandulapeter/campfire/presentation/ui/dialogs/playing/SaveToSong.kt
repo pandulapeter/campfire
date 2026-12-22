@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
@@ -28,7 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
  * What a sheet's Save to song does: writes [part] of how [song] plays ([playback]) into its file and takes the overrides
  * it wrote back ([PlayingOverrides.saveIntoSong]). Null, and no button, where there is nothing to write ([songSaveOf]
  * null), where the file cannot say it for this reader ([writtenInto]), where the song has no file in the library
- * ([isInLibrary] false: an import preview's), and in read only mode, which writes nothing. A song opened from a setlist
+ * ([isInLibrary] false: an import preview's, or it is followed from a link), and in read only mode, which writes nothing. A song opened from a setlist
  * saves too, taking back that setlist's overrides: the file is the song's everywhere, which the button's words say.
  */
 @Composable
@@ -54,7 +55,7 @@ internal fun rememberSaveToSong(
         file != null && songSaveOf(playback, userPreferences, part)?.writtenInto(file, read) != null
     }
     return remember(overrides, song.fileName, isInLibrary, setlistFileName, part, isReadOnly, isWritable) {
-        if (!isInLibrary || isReadOnly || !isWritable) {
+        if (!isInLibrary || isReadOnly || !isWritable || FollowedName.isFollowed(song.fileName)) {
             null
         } else {
             {

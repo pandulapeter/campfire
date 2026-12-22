@@ -20,4 +20,28 @@ internal data class FollowedLinkDocument(
     val failingSinceEpochMillis: Long? = null,
     val lastFailedAtEpochMillis: Long? = null,
     val needsNewerCampfire: Boolean = false,
+    val songs: Map<String, FollowedSongDocument> = emptyMap(),
+)
+
+/** A `FollowedSongSettings`, what is not set left out. */
+@Serializable
+internal data class FollowedSongDocument(
+    val alone: FollowedPlayingDocument = FollowedPlayingDocument(),
+    val inSetlist: FollowedPlayingDocument = FollowedPlayingDocument(),
+    val autoScrollSpeed: Int? = null,
+    val beatLevels: Map<String, List<String>> = emptyMap(),
+    val foldedSections: List<String> = emptyList(),
+)
+
+@Serializable
+internal data class FollowedPlayingDocument(
+    val transposition: FollowedOverrideDocument? = null,
+    val tempo: FollowedOverrideDocument? = null,
+    val capo: FollowedOverrideDocument? = null,
+)
+
+@Serializable
+internal data class FollowedOverrideDocument(
+    val value: Int? = null,
+    val over: String = "",
 )

@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.pandulapeter.campfire.data.model.preferences.autoScrollSpeedOf
 import com.pandulapeter.campfire.presentation.ui.navigation.StopPlaybackOnBack
 import com.pandulapeter.campfire.presentation.ui.state.importing.isImportPreviewFileName
 import kotlinx.coroutines.CoroutineScope
@@ -220,7 +221,7 @@ internal fun rememberSongAutoScrolling(
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
 ): SongAutoScrolling {
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
-    val storedSpeed = songFileName?.let { userPreferences?.autoScrollSpeeds?.get(it) } ?: SongLayout.DEFAULT_AUTO_SCROLL_SPEED
+    val storedSpeed = songFileName?.let { userPreferences?.autoScrollSpeedOf(it) } ?: SongLayout.DEFAULT_AUTO_SCROLL_SPEED
     val coroutineScope = rememberCoroutineScope()
     val autoScrolling = remember(coroutineScope) { SongAutoScrolling(coroutineScope) }
     autoScrolling.writeSpeed = writeSpeed
