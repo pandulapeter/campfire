@@ -1913,6 +1913,7 @@
     <string name="share_status_orphaned">دیگر در کتابخانهٔ شما نیست؛ پیوند آخرین نسخه را می‌دهد.</string>
     <string name="share_status_attention">همگام‌سازی به توجه شما نیاز دارد، پس شاید پیوند تازه‌ترین تغییرات شما را نداشته باشد.</string>
     <string name="share_status_open_settings">باز کردن تنظیمات</string>
+    <string name="share_plays_differently">پیوند آهنگ را همان‌طور که در فایلش هست در بر دارد، بدون گام، تمپو یا کاپویی که برایش تنظیم کرده‌اید.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای هم‌رسانی بیش از حد بزرگ است</item>
         <item quantity="other">%1$d پیوست از پیوند کنار گذاشته شدند: برای هم‌رسانی بیش از حد بزرگ‌اند</item>

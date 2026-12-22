@@ -1971,6 +1971,7 @@
     <string name="share_status_orphaned">Už nie je v tvojej knižnici; odkaz ponúka poslednú verziu.</string>
     <string name="share_status_attention">Synchronizácia vyžaduje tvoju pozornosť, takže odkaz možno nemá tvoje posledné zmeny.</string>
     <string name="share_status_open_settings">Otvoriť nastavenia</string>
+    <string name="share_plays_differently">Odkaz obsahuje pieseň tak, ako je v súbore, bez tóniny, tempa alebo kapodastra, ktoré máš nastavené.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d príloha je z odkazu vynechaná: je príliš veľká na zdieľanie</item>
         <item quantity="few">%1$d prílohy sú z odkazu vynechané: sú príliš veľké na zdieľanie</item>

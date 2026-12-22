@@ -9,7 +9,7 @@
 -->
 # Plan: following a shared link
 
-**Status:** researched, no code written; step 1 is done, so start with step 2. The recipient of a shared setlist or song
+**Status:** steps 1 and 2 are done, so start with step 3. The recipient of a shared setlist or song
 may follow its link instead of importing it: the sender's later changes then arrive by themselves, the item is marked
 and cannot be edited, and a copy of it can be saved to the library. The sender sees what they share and that it stays
 current. `ui/` is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it.

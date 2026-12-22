@@ -1962,6 +1962,7 @@
     <string name="share_status_orphaned">Nie ma już w bibliotece; link prowadzi do ostatniej wersji.</string>
     <string name="share_status_attention">Synchronizacja wymaga twojej uwagi, więc link może nie zawierać twoich ostatnich zmian.</string>
     <string name="share_status_open_settings">Otwórz ustawienia</string>
+    <string name="share_plays_differently">Link zawiera piosenkę taką, jaka jest w pliku, bez ustawionej przez ciebie tonacji, tempa ani kapodastra.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d załącznik pominięto w linku: za duży, by go udostępnić</item>
         <item quantity="few">%1$d załączniki pominięto w linku: za duże, by je udostępnić</item>

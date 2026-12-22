@@ -255,6 +255,25 @@ class PlayingOverridesTest {
     }
 
     @Test
+    fun `the key and the tempo moved into the file at once are taken back by one Undo`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.EVERYTHING)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 130}\n[A]One\n", songText)
+        assertEquals(emptyMap(), preferences.value.transpositions)
+        assertEquals(emptyMap(), preferences.value.tempos)
+
+        (messages().single() as Message.MovedToSongFile).undo()
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
+        assertEquals(mapOf(SONG to 130), preferences.value.tempos)
+    }
+
+    @Test
     fun `pressed twice the chords move once`() = runTest {
         val overrides = overrides()
         overrides.stepTransposition(SONG, null, 2)

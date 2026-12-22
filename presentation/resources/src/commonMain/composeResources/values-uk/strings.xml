@@ -1974,6 +1974,7 @@
     <string name="share_status_orphaned">Більше немає в бібліотеці; посилання дає останню версію.</string>
     <string name="share_status_attention">Синхронізація потребує твоєї уваги, тож у посиланні може не бути твоїх останніх змін.</string>
     <string name="share_status_open_settings">Відкрити параметри</string>
+    <string name="share_plays_differently">Посилання містить пісню такою, як вона є у файлі, без тональності, темпу чи каподастра, які ти для неї встановлюєш.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d вкладення не ввійшло до посилання: завелике, щоб ним поділитися</item>
         <item quantity="few">%1$d вкладення не ввійшли до посилання: завеликі, щоб ними поділитися</item>

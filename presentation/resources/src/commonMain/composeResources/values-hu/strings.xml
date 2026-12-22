@@ -1902,6 +1902,7 @@
     <string name="share_status_orphaned">Már nincs a könyvtáradban; a link a legutóbbi változatot adja.</string>
     <string name="share_status_attention">A szinkronizálás a figyelmedre vár, ezért a linkben talán nincsenek benne a legutóbbi változtatásaid.</string>
     <string name="share_status_open_settings">Beállítások megnyitása</string>
+    <string name="share_plays_differently">A link a dalt úgy tartalmazza, ahogy a fájljában van, az általad beállított hangnem, tempó vagy capo nélkül.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d csatolmány kimarad a linkből: túl nagy a megosztáshoz</item>
         <item quantity="other">%1$d csatolmány kimarad a linkből: túl nagyok a megosztáshoz</item>

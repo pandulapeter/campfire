@@ -1909,6 +1909,7 @@
     <string name="share_status_orphaned">N\'est plus dans ta bibliothèque ; le lien donne la dernière version.</string>
     <string name="share_status_attention">La synchronisation demande ton attention : le lien n\'a peut-être pas tes dernières modifications.</string>
     <string name="share_status_open_settings">Ouvrir les réglages</string>
+    <string name="share_plays_differently">Le lien contient la chanson telle qu\'elle est dans son fichier, sans la tonalité, le tempo ou le capo que tu lui as donnés.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d pièce jointe est absente du lien : trop volumineuse pour être partagée</item>
         <item quantity="other">%1$d pièces jointes sont absentes du lien : trop volumineuses pour être partagées</item>

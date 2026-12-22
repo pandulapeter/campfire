@@ -1903,6 +1903,7 @@
     <string name="share_status_orphaned">Ya no está en tu biblioteca; el enlace ofrece la última versión.</string>
     <string name="share_status_attention">La sincronización necesita tu atención, así que puede que el enlace no tenga tus últimos cambios.</string>
     <string name="share_status_open_settings">Abrir los ajustes</string>
+    <string name="share_plays_differently">El enlace lleva la canción tal como está en su archivo, sin la tonalidad, el tempo o el capo que le has puesto.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d adjunto queda fuera del enlace: demasiado grande para compartir</item>
         <item quantity="other">%1$d adjuntos quedan fuera del enlace: demasiado grandes para compartir</item>

@@ -9,6 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
+import com.pandulapeter.campfire.presentation.resources.share_plays_differently
+import com.pandulapeter.campfire.screenshots.openPlayingSheet
+import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import java.io.File
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
@@ -137,6 +143,26 @@ internal class LinkExportFlowTest {
             assertTrue(ImageIO.read(png.inputStream()).width > 0)
             onNode(hasContentDescription(string(Res.string.share_copy)) and hasClickAction()).assertExists()
         }
+    }
+
+    @Test
+    fun `a song played in another key says its link does not carry it until the key is moved into its file`() = runAppTest {
+        openSong()
+        openPlayingSheet()
+        tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
+        pressBack()
+        val before = File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+
+        val note = hasText(string(Res.string.share_plays_differently))
+        waitUntilShown(note)
+        assertEquals(before, File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText())
+        onNode(note).performScrollTo()
+        tap(hasText(string(Res.string.song_details_overrides_move)) and hasClickAction())
+
+        waitForLibrary { File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() != before }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(note).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun AppTestScope.waitUntilShown(matcher: SemanticsMatcher) =

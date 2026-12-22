@@ -1974,6 +1974,7 @@
     <string name="share_status_orphaned">Nu mai este în biblioteca ta; linkul oferă ultima versiune.</string>
     <string name="share_status_attention">Sincronizarea are nevoie de atenția ta, așa că linkul poate să nu aibă ultimele tale modificări.</string>
     <string name="share_status_open_settings">Deschide setările</string>
+    <string name="share_plays_differently">Linkul conține cântecul așa cum este în fișierul lui, fără tonalitatea, tempoul sau capodastrul setate de tine.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi distribuit</item>
         <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi distribuite</item>

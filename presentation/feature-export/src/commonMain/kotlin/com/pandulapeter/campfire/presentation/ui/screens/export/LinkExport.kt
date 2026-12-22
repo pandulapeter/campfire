@@ -58,6 +58,9 @@ internal class LinkExport(
     val action get() = linkActionOf(state)
 
     val shared get() = state as? LinkExportState.Shared
+
+    /** Whether an account is there to make the link in, so that what the link would carry is worth saying. */
+    val isConnected get() = state !is LinkExportState.NotConnected && state != LinkExportState.Connecting && state !is LinkExportState.ConnectionFailed
 }
 
 /**

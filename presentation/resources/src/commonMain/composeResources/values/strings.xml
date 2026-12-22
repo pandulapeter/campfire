@@ -1913,6 +1913,7 @@
     <string name="share_status_orphaned">No longer in your library; the link gives the last version.</string>
     <string name="share_status_attention">Sync needs your attention, so the link may not have your latest changes.</string>
     <string name="share_status_open_settings">Open Settings</string>
+    <string name="share_plays_differently">The link carries the song as its file has it, without the key, tempo, or capo you set for it.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d attachment is left out of the link: too large to share</item>
         <item quantity="other">%1$d attachments are left out of the link: too large to share</item>

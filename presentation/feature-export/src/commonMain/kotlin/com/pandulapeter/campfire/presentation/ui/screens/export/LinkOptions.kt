@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.presentation.resources.ic_attachment_document
+import com.pandulapeter.campfire.presentation.resources.share_plays_differently
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -29,27 +32,42 @@ import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What a shared link offers besides copying it: its QR code saved as a picture, and the end of the share, which asks
- * first. Folding out under the format once the item is shared, and away once it is not.
+ * What the Link format offers besides making and copying the link. A song played another way than its file has it says
+ * that its link does not carry that, before it is shared too, with the way to write it into the file
+ * ([onMoveToSongFile], null where there is nothing to write). Once the item is shared, its QR code saved as a picture and
+ * the end of the share, which asks first, fold out under it, and away once it is not.
  */
 @Composable
 internal fun LinkOptions(
     isShared: Boolean,
+    onMoveToSongFile: (() -> Unit)?,
     onSaveQrCode: () -> Unit,
     onStopSharing: () -> Unit,
-) = AnimatedVisibility(isShared, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-    Column(Modifier.padding(top = 8.dp)) {
+) = Column {
+    AnimatedVisibility(onMoveToSongFile != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         ActionListItem(
-            title = stringResource(Res.string.share_save_qr_code),
-            icon = painterResource(Res.drawable.ic_save),
+            modifier = Modifier.padding(top = 8.dp),
+            title = stringResource(Res.string.song_details_overrides_move),
+            description = stringResource(Res.string.share_plays_differently),
+            icon = painterResource(Res.drawable.ic_attachment_document),
             isEmphasized = false,
-            onClick = onSaveQrCode,
+            onClick = { onMoveToSongFile?.invoke() },
         )
-        ActionListItem(
-            title = stringResource(Res.string.share_stop),
-            icon = painterResource(Res.drawable.ic_delete),
-            isEmphasized = false,
-            onClick = onStopSharing,
-        )
+    }
+    AnimatedVisibility(isShared, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        Column(Modifier.padding(top = 8.dp)) {
+            ActionListItem(
+                title = stringResource(Res.string.share_save_qr_code),
+                icon = painterResource(Res.drawable.ic_save),
+                isEmphasized = false,
+                onClick = onSaveQrCode,
+            )
+            ActionListItem(
+                title = stringResource(Res.string.share_stop),
+                icon = painterResource(Res.drawable.ic_delete),
+                isEmphasized = false,
+                onClick = onStopSharing,
+            )
+        }
     }
 }

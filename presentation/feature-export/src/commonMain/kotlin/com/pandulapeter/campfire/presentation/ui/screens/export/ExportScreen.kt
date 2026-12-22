@@ -85,7 +85,6 @@ import com.pandulapeter.campfire.presentation.ui.print.withinFeatures
 import com.pandulapeter.campfire.presentation.ui.share.StopSharingConfirmation
 import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabNoticeLabels
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -123,16 +122,8 @@ internal fun ExportScreen(
     val renderer = remember(newRenderer) { newRenderer() }
     val tabNoticeLabels = rememberTabNoticeLabels()
     val labels = rememberPrintLabels(preferences)
-    LaunchedEffect(dialog, state.attempt) {
-        state.failed = false
-        try {
-            state.source = holders.exportController.preparePrintSource(dialog, tabNoticeLabels, labels.sections)
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (exception: Exception) {
-            state.failed = true
-        }
-    }
+    PrintSourceEffect(state = state, holders = holders, dialog = dialog, tabNoticeLabels = tabNoticeLabels, labels = labels)
+    val moveToSongFile = rememberMoveToSongFile(holders, dialog, state.source)
     val date = rememberSetlistDateText(dialog.setlist?.date)
     val songsCount = plainPluralTextResource(Res.plurals.songs_selection_count, dialog.songs.size, dialog.songs.size.grouped())
     // Several songs have no title of their own, so the file is titled with how many of them it holds.
@@ -412,6 +403,7 @@ internal fun ExportScreen(
                                         linkOptions = {
                                             LinkOptions(
                                                 isShared = link?.shared != null,
+                                                onMoveToSongFile = moveToSongFile?.takeIf { isOpen && link?.isConnected == true },
                                                 onSaveQrCode = { link?.onSaveQrCode?.invoke() },
                                                 onStopSharing = { link?.isStopAsked = true },
                                             )

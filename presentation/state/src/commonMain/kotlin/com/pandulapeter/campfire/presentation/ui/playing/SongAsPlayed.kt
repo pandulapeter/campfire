@@ -127,7 +127,7 @@ fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?, isKeyS
 /** [text] of the song file [fileName] as it goes out: rewritten where this names how it is played, else as stored. */
 fun Map<String, SongAsPlayed>.rewritten(fileName: String, text: String) = this[fileName]?.applyTo(text) ?: text
 
-/** What one sheet's Save to song writes into the song's file ([PlayingOverrides.saveIntoSong]). */
+/** What one Move to song file writes into the song's file ([PlayingOverrides.saveIntoSong]). */
 enum class SongSavePart {
 
     /** The Tempo sheet's: [tempoAlone]. */
@@ -135,6 +135,9 @@ enum class SongSavePart {
 
     /** The Playing sheet's: [withoutTempo]. */
     PLAYING,
+
+    /** The link screen's, for a song shared as its file has it: all of it in one step, which one Undo takes back. */
+    EVERYTHING,
 }
 
 /** What [part] writes of [playback] into its song's file, or null where the file already says it all. */
@@ -142,6 +145,7 @@ fun songSaveOf(playback: SongPlayback, preferences: UserPreferences?, part: Song
     when (part) {
         SongSavePart.TEMPO -> asPlayed.tempoAlone()
         SongSavePart.PLAYING -> asPlayed.withoutTempo()
+        SongSavePart.EVERYTHING -> asPlayed
     }
 }
 

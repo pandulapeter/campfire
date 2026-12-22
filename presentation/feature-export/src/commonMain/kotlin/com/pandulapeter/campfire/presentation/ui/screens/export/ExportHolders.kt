@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
+import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
@@ -29,7 +32,10 @@ data class ExportHolders(
     val dialogHost: DialogHost,
     val exportController: ExportController,
     val fontScaleController: FontScaleController,
+    val libraryState: LibraryState,
     val messageSink: MessageSink,
+    val overrides: PlayingOverrides,
+    val preferencesController: PreferencesController,
     val shareLinkController: ShareLinkController,
     val syncController: SyncController,
     val userPreferences: StateFlow<UserPreferences?>,

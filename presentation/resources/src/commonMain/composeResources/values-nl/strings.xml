@@ -1903,6 +1903,7 @@
     <string name="share_status_orphaned">Niet meer in je bibliotheek; de link geeft de laatste versie.</string>
     <string name="share_status_attention">De synchronisatie heeft je aandacht nodig, dus de link heeft je laatste wijzigingen misschien niet.</string>
     <string name="share_status_open_settings">Instellingen openen</string>
+    <string name="share_plays_differently">De link bevat het nummer zoals het in het bestand staat, zonder de toonsoort, het tempo of de capo die je hebt ingesteld.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d bijlage is weggelaten uit de link: te groot om te delen</item>
         <item quantity="other">%1$d bijlagen zijn weggelaten uit de link: te groot om te delen</item>
