@@ -58,6 +58,16 @@ class MusicXmlReaderTest {
     }
 
     @Test
+    fun `chords written over one note share its time`() {
+        fun harmony(step: String) = "<harmony><root><root-step>$step</root-step></root><kind>major</kind></harmony>"
+        val long = note("C").replace("<duration>1<", "<duration>4<")
+
+        val chords = measureOf(DIVISIONS + harmony("C") + harmony("F") + long).chords
+        assertEquals(listOf("C", "F"), chords.map { it.name })
+        assertEquals(measureOf(DIVISIONS + note("C") + note("C") + harmony("F") + note("C")).chords.single().onset, chords.last().onset)
+    }
+
+    @Test
     fun `a chord printed with a symbol is named by its kind`() {
         fun nameOf(kind: String) = measureOf("$DIVISIONS<harmony><root><root-step>C</root-step></root>$kind</harmony>${note("C")}").chords.single().name
 

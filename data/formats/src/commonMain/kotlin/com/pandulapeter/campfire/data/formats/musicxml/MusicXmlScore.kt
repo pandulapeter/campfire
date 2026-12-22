@@ -76,7 +76,10 @@ class MusicXmlScore(
     class ClefChange(val onset: Int, val staff: Int, val clef: String)
 
     /** A chord symbol at concert pitch, whichever pitch its part is written at, since chords are read by whoever accompanies it. */
-    class ChordSymbol(val onset: Int, val staff: Int, val name: String)
+    class ChordSymbol(val onset: Int, val staff: Int, val name: String) {
+
+        fun at(onset: Int) = ChordSymbol(onset, staff, name)
+    }
 
     /** A rehearsal mark or a direction in words ([text]), or a jump abc2svg has a decoration for ([decoration]). */
     data class Mark(val onset: Int, val text: String?, val decoration: String?)

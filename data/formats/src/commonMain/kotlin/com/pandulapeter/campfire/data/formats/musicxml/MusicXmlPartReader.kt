@@ -55,6 +55,8 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
         val marks = mutableListOf<MusicXmlScore.Mark>()
         var position = 0
         var noteStart = 0
+        // Where in chords those are that the next note is written under without an offset of their own.
+        val overNextNote = mutableListOf<Int>()
         var newKey = nextKey
         nextKey = null
         fun moveTo(target: Int) {
@@ -82,6 +84,13 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
                     val isChordNote = element.child("chord") != null
                     val isGrace = element.child("grace") != null
                     if (!isChordNote) noteStart = position
+                    if (!isChordNote && !isGrace) {
+                        // Several chords over one note change while it sounds, and share its time where no offset says when.
+                        if (overNextNote.distinctBy { chords[it].staff }.size == 1) {
+                            overNextNote.forEachIndexed { at, chord -> chords[chord] = chords[chord].at(position + length * at / overNextNote.size) }
+                        }
+                        overNextNote.clear()
+                    }
                     // A cue shows another part's notes small: it takes its time and is not played.
                     if (element.child("cue") == null && (length > 0 || isGrace)) {
                         val note = MusicXmlNoteReader.read(element, onset = noteStart, length = if (isGrace) 0 else length)
@@ -90,12 +99,15 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
                     }
                     if (!isChordNote && !isGrace) moveTo(position + length)
                 }
-                "backup" -> element.child("duration")?.let { moveTo(position - ticksOf(it)) }
-                "forward" -> element.child("duration")?.let { moveTo(position + ticksOf(it)) }
+                "backup", "forward" -> {
+                    overNextNote.clear()
+                    element.child("duration")?.let { moveTo(position + if (element.localName == "backup") -ticksOf(it) else ticksOf(it)) }
+                }
                 "harmony" -> {
                     val onset = (position + (element.child("offset")?.let(::ticksOf) ?: 0)).coerceAtLeast(0)
                     val sounding = newKey ?: key ?: MusicXmlKey(0, "major")
                     MusicXmlChordNames.nameOf(element, sounding.fifthsShift(transposition ?: 0))?.let { name ->
+                        if (element.child("offset") == null) overNextNote += chords.size
                         chords += MusicXmlScore.ChordSymbol(onset, element.child("staff")?.number() ?: 1, name)
                     }
                 }
