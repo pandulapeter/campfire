@@ -1768,6 +1768,25 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a marked chord row keeps its chords where a word among them is none`() {
+        assertEquals(
+            "[G]Walking [*D/F#m]down the [C]road",
+            ChordSheetConverter.setChordRows("G       D/F#m    C\nWalking down the road", setOf(0)),
+        )
+        assertEquals("[*bridge:] [G] [D] [*then] [C]", ChordSheetConverter.setChordRows("bridge: G  D  then C", setOf(0)))
+        assertEquals("Pace: G  Slowly\nWalking", ChordSheetConverter.setChordRows("Pace: G  Slowly\nWalking", setOf(0)))
+    }
+
+    @Test
+    fun `punctuation around the chords of a marked chord row is left out`() {
+        assertEquals(
+            "[G]Walking [D7]down the [C]ro[Am]ad",
+            ChordSheetConverter.setChordRows("G.      D7.      C.Am.\nWalking down the road", setOf(0)),
+        )
+        assertEquals("[G] [A] [D] [E(add9)]", ChordSheetConverter.setChordRows("G,  (A  D  E(add9))", setOf(0)))
+    }
+
+    @Test
     fun `a lyrics-only paste with headings gets its title`() {
         val result = convert("Riverlight\n\n[Verse 1]\nThe river runs\nbeside the road\nall the way\nback home")
         assertTrue(result.startsWith("{title: Riverlight}\n\n{start_of_verse: Verse 1}\nThe river runs"), result)

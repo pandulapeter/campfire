@@ -193,12 +193,14 @@ public object ChordSheetConverter {
     /**
      * Lines of plain [text] a format marks itself (OpenSong's `.` rows), with the rows at [chordRows] (line indexes) set
      * into the lyric line under each the way [convertFragment] sets a chord row, or bracketed on a line of their own
-     * where no lyric follows. Nothing is guessed: no other line is taken for chords, a heading, metadata, or tablature,
-     * and a marked row holding anything but chords (and the playing note a row may end in) stays a line of text. Every
-     * line that is not set is escaped, as [ChordSheetLyrics.escaped] does.
+     * where no lyric follows. Nothing is guessed: no other line is taken for chords, a heading, metadata, or tablature.
+     * A word among a marked row's chords is a note over the lyric, and a marked row of more words than chords stays a
+     * line of text ([ChordSheetMarkedRows]). Every line that is not set is escaped, as [ChordSheetLyrics.escaped] does.
      */
     public fun setChordRows(text: String, chordRows: Set<Int>, normalize: (String) -> String = { it }): String {
-        val lines = ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) }
+        val lines = ChordSheet.ofPlainText(text).pages.single().lines.mapIndexed { index, line ->
+            render(if (index in chordRows) ChordSheetMarkedRows.withNotes(line) else line, normalize)
+        }
         val candidates = lines.map(::chordTokens)
         val kinds = lines.indices.map { index ->
             when {
