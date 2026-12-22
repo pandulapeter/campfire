@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
@@ -105,6 +106,7 @@ internal fun SongList(
     userPreferencesFlow: StateFlow<UserPreferences?>,
     preferencesController: PreferencesController,
     playingOverridesFlow: StateFlow<PlayingOverridesSnapshot>,
+    sharedSongKeysFlow: StateFlow<Set<String>>,
     dialogHost: DialogHost,
     editorSession: EditorSession,
     songFilesController: SongFilesController,
@@ -143,6 +145,7 @@ internal fun SongList(
     val labelsOnEverySong by libraryState.labelsOnEverySong.collectAsStateWithLifecycle()
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     val songFileNamesInSetlists by libraryState.songFileNamesInSetlists.collectAsStateWithLifecycle()
+    val sharedSongKeys by sharedSongKeysFlow.collectAsStateWithLifecycle()
     val librarySummary by libraryState.librarySummary.collectAsStateWithLifecycle()
     val isImporting by importController.isImporting.collectAsStateWithLifecycle()
     val today by rememberToday()
@@ -305,6 +308,7 @@ internal fun SongList(
                                 isArtistShown = isArtistShown || song.artist != song.filedArtist,
                                 songFilter = songFilter,
                                 isInSetlist = song.fileName in songFileNamesInSetlists,
+                                isShared = remember(sharedSongKeys, song.fileName) { sharedSongKeys.isNotEmpty() && LibraryFiles.identityKey(song.fileName) in sharedSongKeys },
                                 isTicked = song.fileName in selection,
                                 isSelecting = isSelecting,
                                 isPerformanceModeEnabled = isPerformanceModeEnabled,
@@ -317,15 +321,7 @@ internal fun SongList(
                         }
                     }
                     if (group.isRandomPicksQuestionAfter) {
-                        item(key = RANDOM_PICKS_QUESTION_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "random_picks_question") {
-                            RandomPicksQuestionCard(
-                                modifier = listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec)
-                                    .anchoredTransition(filterAnchor, listState, RANDOM_PICKS_QUESTION_KEY)
-                                    .fadingUnderListTop(topFade),
-                                onKeep = { preferencesController.setRandomPicksEnabled(true) },
-                                onTurnOff = { preferencesController.setRandomPicksEnabled(false) },
-                            )
-                        }
+                        randomPicksQuestion(preferencesController, listState, hasLoadedLibrary, itemPlacementSpec, filterAnchor, topFade)
                     }
                     // The two parts are told apart the way the sheets tell them apart, and an open search takes away every
                     // header there is, the Selection one included, which leaves the divider the only thing between them.
@@ -422,9 +418,6 @@ private const val SELECTION_DIVIDER_KEY = "leading_group_divider"
 
 /** The key of the divider under the random picks, which can follow the Selection. */
 private const val RANDOM_PICKS_DIVIDER_KEY = "random_picks_divider"
-
-/** The key of [RandomPicksQuestionCard]. */
-private const val RANDOM_PICKS_QUESTION_KEY = "random_picks_question"
 
 /** The room above and below the divider under a leading group. */
 private val LEADING_GROUP_DIVIDER_PADDING = 8.dp

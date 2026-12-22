@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingUnderListTop
+import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
 import com.pandulapeter.campfire.presentation.ui.components.list.stickyItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
@@ -153,6 +155,24 @@ internal fun LazyGridScope.smallLibraryItems(
     }
 }
 
+/** The question under the random picks, whether to go on drawing them. */
+internal fun LazyGridScope.randomPicksQuestion(
+    preferencesController: PreferencesController,
+    listState: LazyGridState,
+    hasLoadedLibrary: Boolean,
+    itemPlacementSpec: FiniteAnimationSpec<IntOffset>,
+    filterAnchor: ListAnchor,
+    topFade: ListTopFade,
+) = item(key = RANDOM_PICKS_QUESTION_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "random_picks_question") {
+    RandomPicksQuestionCard(
+        modifier = listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec)
+            .anchoredTransition(filterAnchor, listState, RANDOM_PICKS_QUESTION_KEY)
+            .fadingUnderListTop(topFade),
+        onKeep = { preferencesController.setRandomPicksEnabled(true) },
+        onTurnOff = { preferencesController.setRandomPicksEnabled(false) },
+    )
+}
+
 /**
  * The pinned header of a group of [SongList], if it has one, which scrolls the list to its group while the search is
  * closed.
@@ -205,3 +225,6 @@ internal fun LazyGridScope.songGroupHeader(
         }
     }
 }
+
+/** The key of [RandomPicksQuestionCard]. */
+private const val RANDOM_PICKS_QUESTION_KEY = "random_picks_question"

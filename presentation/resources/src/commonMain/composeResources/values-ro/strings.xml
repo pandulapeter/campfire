@@ -533,6 +533,8 @@
     <string name="setlists_archive">Arhivează lista</string>
     <string name="setlists_unarchive">Dezarhivează lista</string>
     <string name="setlists_archived">Arhivate</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Partajat ca link</string>
     <string name="section_header_expanded">Extins</string>
     <string name="section_header_collapsed">Restrâns</string>
     <string name="setlists_share">Partajează lista</string>

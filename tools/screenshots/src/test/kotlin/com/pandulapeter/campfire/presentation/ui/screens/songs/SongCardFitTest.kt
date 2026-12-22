@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
+import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.sharedLinksMirror
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -28,7 +31,7 @@ import kotlin.test.fail
 
 /**
  * Cards whose title, artist, key, and tags cut each other off at the smallest phone's width: every text a demo song's
- * card draws (its title, its artist where no header names it, its key, tempo, and labels) lies inside the card and over
+ * card draws (its title, its artist where no header names it, its key, tempo, link mark, and labels) lies inside the card and over
  * none of the others, in every language at the default and a large text size. A long title may still end in an
  * ellipsis; two pieces drawn over each other, or past the card's edge, are the bug.
  */
@@ -40,7 +43,11 @@ internal class SongCardFitTest {
         val failures = mutableListOf<String>()
         APP_LANGUAGES.forEach { language ->
             listOf(1f, 1.3f).forEach { textScale ->
-                runAppTest(window = TestWindow.PHONE, appearance = TestAppearance(language = language, textScale = textScale)) {
+                runAppTest(
+                    window = TestWindow.PHONE,
+                    appearance = TestAppearance(language = language, textScale = textScale),
+                    preferenceFiles = mapOf(sharedLinksMirror(HOUSE_OF_THE_RISING_SUN, HOME_ON_THE_RANGE)),
+                ) {
                     val case = "${language.id} at $textScale"
                     listOf(RISING_SUN_TITLE, HOME_ON_THE_RANGE_TITLE).forEach { title ->
                         val card = card(title)

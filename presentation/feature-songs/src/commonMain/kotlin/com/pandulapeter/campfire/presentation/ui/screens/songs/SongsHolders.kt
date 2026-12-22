@@ -44,6 +44,7 @@ data class SongsHolders(
     val preferencesController: PreferencesController,
     val randomPicksDraw: RandomPicksDraw,
     val selectionEditing: SelectionEditing,
+    val sharedSongKeys: StateFlow<Set<String>>,
     val songFilesController: SongFilesController,
     val songListState: SongListState,
     val songRenderer: SongRenderer,

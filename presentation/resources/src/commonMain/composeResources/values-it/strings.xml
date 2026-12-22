@@ -485,6 +485,8 @@
     <string name="setlists_archive">Archivia scaletta</string>
     <string name="setlists_unarchive">Ripristina scaletta</string>
     <string name="setlists_archived">Archiviata</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Condiviso con un link</string>
     <string name="section_header_expanded">Espanso</string>
     <string name="section_header_collapsed">Compresso</string>
     <string name="setlists_share">Condividi scaletta</string>

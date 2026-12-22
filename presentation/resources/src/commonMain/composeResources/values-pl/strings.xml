@@ -524,6 +524,8 @@
     <string name="setlists_archive">Archiwizuj setlistę</string>
     <string name="setlists_unarchive">Przywróć z archiwum</string>
     <string name="setlists_archived">Zarchiwizowana</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Udostępniono linkiem</string>
     <string name="section_header_expanded">Rozwinięte</string>
     <string name="section_header_collapsed">Zwinięte</string>
     <string name="setlists_share">Udostępnij setlistę</string>

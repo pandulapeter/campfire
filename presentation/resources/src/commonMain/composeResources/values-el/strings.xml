@@ -485,6 +485,8 @@
     <string name="setlists_archive">Αρχειοθέτηση setlist</string>
     <string name="setlists_unarchive">Αναίρεση αρχειοθέτησης</string>
     <string name="setlists_archived">Αρχειοθετημένη</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Κοινοποιημένο με σύνδεσμο</string>
     <string name="section_header_expanded">Αναπτυγμένο</string>
     <string name="section_header_collapsed">Συμπτυγμένο</string>
     <string name="setlists_share">Κοινοποίηση setlist</string>

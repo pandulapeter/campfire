@@ -31,6 +31,7 @@ import kotlinx.datetime.LocalDate
  */
 internal fun LazyGridScope.setlistHeading(
     setlistWithSongs: SetlistWithSongs,
+    isShared: Boolean,
     isOpen: Boolean,
     isExpanded: Boolean?,
     onToggle: () -> Unit,
@@ -55,6 +56,7 @@ internal fun LazyGridScope.setlistHeading(
 ) {
     setlistHeader(
         setlistWithSongs = setlistWithSongs,
+        isShared = isShared,
         listState = listState,
         hasLoadedLibrary = hasLoadedLibrary,
         isReordering = isReordering,

@@ -488,6 +488,8 @@
     <string name="setlists_archive">Archiver la setlist</string>
     <string name="setlists_unarchive">Désarchiver la setlist</string>
     <string name="setlists_archived">Archivée</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Partagé par un lien</string>
     <string name="section_header_expanded">Développé</string>
     <string name="section_header_collapsed">Réduit</string>
     <string name="setlists_share">Partager la setlist</string>

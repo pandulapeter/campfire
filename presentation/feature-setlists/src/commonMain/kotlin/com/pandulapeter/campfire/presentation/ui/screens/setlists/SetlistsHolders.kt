@@ -37,6 +37,7 @@ data class SetlistsHolders(
     val overrides: PlayingOverrides,
     val preferencesController: PreferencesController,
     val setlistsController: SetlistsController,
+    val sharedSetlistKeys: StateFlow<Set<String>>,
     val songFilesController: SongFilesController,
     val songRenderer: SongRenderer,
     val userPreferences: StateFlow<UserPreferences?>,

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
@@ -18,8 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_archive
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderState
@@ -29,7 +28,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.pushedSectionHe
 import com.pandulapeter.campfire.presentation.ui.components.list.pushedSectionHeaderPlacement
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingUpUnderStatusBar
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The outgoing setlist header, drawn over the grid while the next one pushes it up. A composable of its own for the
@@ -41,6 +39,7 @@ internal fun PushedSetlistHeader(
     listState: LazyGridState,
     setlistsWithSongs: List<SetlistWithSongs>,
     shownOpenFileName: String?,
+    sharedSetlistKeys: Set<String>,
     contentPadding: PaddingValues,
     endPadding: () -> Dp,
     isPerformanceModeEnabled: Boolean,
@@ -59,7 +58,7 @@ internal fun PushedSetlistHeader(
         // widening again as it leaves.
         state = { SectionHeaderState(visibleFraction = 1f, pinnedFraction = 1f) },
         endPadding = endPadding,
-        icon = if (setlist.isArchived) painterResource(Res.drawable.ic_archive) else null,
+        marks = { SetlistMarks(isArchived = setlist.isArchived, isShared = LibraryFiles.identityKey(setlist.fileName) in sharedSetlistKeys) },
         onClick = null,
         // The header it copies, chevron included, as [setlistHeader] decides it: the open one pushed away is scrolled
         // past, and shows none.

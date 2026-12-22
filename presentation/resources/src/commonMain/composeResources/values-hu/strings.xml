@@ -485,6 +485,8 @@
     <string name="setlists_archive">Lista archiválása</string>
     <string name="setlists_unarchive">Lista kivétele az archívumból</string>
     <string name="setlists_archived">Archivált</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Linkként megosztva</string>
     <string name="section_header_expanded">Kibontva</string>
     <string name="section_header_collapsed">Összecsukva</string>
     <string name="setlists_share">Lista megosztása</string>

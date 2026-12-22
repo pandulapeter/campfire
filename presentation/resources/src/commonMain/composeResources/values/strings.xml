@@ -485,6 +485,8 @@
     <string name="setlists_archive">Archive setlist</string>
     <string name="setlists_unarchive">Unarchive setlist</string>
     <string name="setlists_archived">Archived</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Shared as a link</string>
     <string name="section_header_expanded">Expanded</string>
     <string name="section_header_collapsed">Collapsed</string>
     <string name="setlists_share">Share setlist</string>

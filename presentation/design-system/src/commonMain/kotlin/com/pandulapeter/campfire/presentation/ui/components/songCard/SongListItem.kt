@@ -84,6 +84,7 @@ import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnCha
  *   the key, the tempo, and the duration, so that the card keeps its height and says why it is listed.
  * @param duration The song's duration, where the list's cards show it (`SongCardOptions`), even with the
  *   chords switched off.
+ * @param isShared Whether the song is shared as a link of its own, which a mark at the end of the details line says.
  * @param labelsOnEverySong The tags and languages the row leaves off, because every song in the library carries
  *   them and a label that is on every row tells the reader nothing about this one.
  * @param isArtistShown False on a card filed under a header that names its artist already, the songs list sorted by artist,
@@ -122,6 +123,7 @@ fun SongListItem(
     lyricsExcerpt: String? = null,
     shouldShowChords: Boolean = true,
     duration: Duration? = null,
+    isShared: Boolean = false,
     labelsOnEverySong: LabelsOnEverySong,
     isArtistShown: Boolean = true,
     shouldShowLabels: Boolean = true,
@@ -147,7 +149,7 @@ fun SongListItem(
     val tempoNote = tempo?.let { tempoNoteOf(tempo = it, timeSignature = timeSignature) }
     // Only a narrow window's cards run out of room for the time signature, and a card there composes both.
     val shortTempoNote = tempo?.takeIf { timeSignature != null && isNarrowSongCardWindow }?.let { tempoNoteOf(tempo = it, timeSignature = null) }
-    val hasDetails = lyricsExcerpt != null || note != null || tempoNote != null || displayedDuration != null
+    val hasDetails = lyricsExcerpt != null || note != null || tempoNote != null || displayedDuration != null || isShared
     val hasArtist = song.artist.isNotBlank()
     val isArtistDrawn = hasArtist && (isArtistShown || !hasDetails)
     // Remembered, so that a row composed again with the same song hands the same lists on and the labels under it skip.
@@ -187,6 +189,7 @@ fun SongListItem(
                                 tempo = tempoNote,
                                 shortTempo = shortTempoNote,
                                 duration = displayedDuration,
+                                isShared = isShared,
                             )
                         }
                     }

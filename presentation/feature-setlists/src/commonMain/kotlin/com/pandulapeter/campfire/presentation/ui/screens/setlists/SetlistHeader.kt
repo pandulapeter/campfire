@@ -24,10 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_archive
-import com.pandulapeter.campfire.presentation.resources.setlists_archived
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActionHandler
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
@@ -40,16 +36,17 @@ import com.pandulapeter.campfire.presentation.ui.components.list.rememberSection
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The pinned header of a setlist in [SetlistList], with the setlist's menu outside performance mode.
  *
+ * @param isShared Whether the setlist is shared as a link.
  * @param isExpanded Whether the setlist is the open one, where a click opens or folds it ([onToggle]); null where it is
  *   always open (listed alone, reordered, or in read only mode) and a click scrolls to it.
  */
 internal fun LazyGridScope.setlistHeader(
     setlistWithSongs: SetlistWithSongs,
+    isShared: Boolean,
     listState: LazyGridState,
     hasLoadedLibrary: Boolean,
     isReordering: Boolean,
@@ -84,10 +81,7 @@ internal fun LazyGridScope.setlistHeader(
         backgroundColor = if (isReordering) MaterialTheme.colorScheme.background else Color.Transparent,
         endPadding = headerEndPadding,
         text = setlistWithSongs.setlist.title,
-        // A setlist is only ever on this screen archived because the filter was asked to show them,
-        // so the mark is what tells it from the ones still in use.
-        icon = if (setlistWithSongs.setlist.isArchived) painterResource(Res.drawable.ic_archive) else null,
-        iconContentDescription = stringResource(Res.string.setlists_archived),
+        marks = { SetlistMarks(isArchived = setlistWithSongs.setlist.isArchived, isShared = isShared) },
         onClick = if (isExpanded == null) scrollToHeader else onToggle,
         isExpanded = isExpanded,
         isChevronShown = !(isExpanded == true && isScrolledPast),

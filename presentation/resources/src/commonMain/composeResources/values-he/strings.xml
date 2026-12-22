@@ -532,6 +532,8 @@
     <string name="setlists_archive">העברה לארכיון</string>
     <string name="setlists_unarchive">הוצאה מהארכיון</string>
     <string name="setlists_archived">בארכיון</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">משותף בקישור</string>
     <string name="section_header_expanded">מורחב</string>
     <string name="section_header_collapsed">מכווץ</string>
     <string name="setlists_share">שיתוף הסט־ליסט</string>

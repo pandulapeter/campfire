@@ -533,6 +533,8 @@
     <string name="setlists_archive">Архівувати сетлист</string>
     <string name="setlists_unarchive">Розархівувати сетлист</string>
     <string name="setlists_archived">В архіві</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Поширено за посиланням</string>
     <string name="section_header_expanded">Розгорнуто</string>
     <string name="section_header_collapsed">Згорнуто</string>
     <string name="setlists_share">Поділитися сетлистом</string>

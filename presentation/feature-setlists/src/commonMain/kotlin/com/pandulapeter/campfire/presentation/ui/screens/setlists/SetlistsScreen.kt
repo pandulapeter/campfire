@@ -105,6 +105,7 @@ fun SetlistsScreen(
                 modifier = Modifier.fillMaxSize().underAppBar { appBarReveal.value },
                 setlistsController = holders.setlistsController,
                 libraryState = holders.libraryState,
+                sharedSetlistKeysFlow = holders.sharedSetlistKeys,
                 userPreferencesFlow = holders.userPreferences,
                 preferencesController = holders.preferencesController,
                 playingOverridesFlow = holders.overrides.playingOverrides,

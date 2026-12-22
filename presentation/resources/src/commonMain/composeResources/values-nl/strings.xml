@@ -485,6 +485,8 @@
     <string name="setlists_archive">Setlist archiveren</string>
     <string name="setlists_unarchive">Uit archief halen</string>
     <string name="setlists_archived">Gearchiveerd</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Gedeeld via een link</string>
     <string name="section_header_expanded">Uitgevouwen</string>
     <string name="section_header_collapsed">Samengevouwen</string>
     <string name="setlists_share">Setlist delen</string>

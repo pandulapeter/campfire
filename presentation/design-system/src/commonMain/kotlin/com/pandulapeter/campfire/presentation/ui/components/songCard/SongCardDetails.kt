@@ -9,6 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songCard
 
+import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.resources.shared_link_mark
+import com.pandulapeter.campfire.presentation.resources.ic_link
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -37,8 +45,8 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 /**
  * The details line of a song card: its key, its tempo, and its duration on one line, each whole or not at all, since half
  * a duration says nothing. Where the line is too short for all of them, the tempo first gives up its time signature
- * ([shortTempo]) and then its place, and the duration goes last, the key being what a player looks for. A tempo left out is
- * still read out.
+ * ([shortTempo]) and then its place, and the duration goes last, the key being what a player looks for. The mark of a song
+ * shared as a link ([isShared]) ends the line where all of them leave it room. A tempo left out is still read out.
  */
 @Composable
 internal fun SongCardDetails(
@@ -46,6 +54,7 @@ internal fun SongCardDetails(
     tempo: SongListItemNote?,
     shortTempo: SongListItemNote?,
     duration: String?,
+    isShared: Boolean,
 ) = Layout(
     contents = listOf(
         { SongCardNote(note = note, hasGapBefore = false) },
@@ -73,8 +82,9 @@ internal fun SongCardDetails(
                 }
             }
         },
+        { SharedMark(isShared = isShared, hasGapBefore = note != null || tempo != null || duration != null) },
     ),
-) { (notes, tempos, durations), constraints ->
+) { (notes, tempos, durations, marks), constraints ->
     val loose = constraints.copy(minWidth = 0, minHeight = 0)
     var room = constraints.maxWidth
     fun measure(measurables: List<Measurable>) = measurables.map { measurable ->
@@ -82,13 +92,38 @@ internal fun SongCardDetails(
     }
     val notePlaceables = measure(notes)
     val durationPlaceables = measure(durations)
-    val placeables = notePlaceables + measure(tempos) + durationPlaceables
+    val placeables = notePlaceables + measure(tempos) + durationPlaceables + measure(marks)
     val height = (placeables.maxOfOrNull { it.height } ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
     layout(placeables.sumOf { it.width }.coerceIn(constraints.minWidth, constraints.maxWidth), height) {
         var x = 0
         placeables.forEach {
             it.placeRelative(x, (height - it.height) / 2)
             x += it.width
+        }
+    }
+}
+
+/** The link at the end of the line, for a song shared as one. */
+@Composable
+private fun SharedMark(
+    isShared: Boolean,
+    hasGapBefore: Boolean,
+) = FirstThatFits {
+    AnimatedVisibilityOnChange(
+        visible = isShared,
+        enter = fadeIn() + expandHorizontally(),
+        exit = fadeOut() + shrinkHorizontally(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (hasGapBefore) SongCardGap()
+            // As tall as the line, so that a card with nothing else on it is as tall as one with a key.
+            val lineHeight = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.lineHeight.toDp() }
+            Icon(
+                modifier = Modifier.size(lineHeight).readAs(stringResource(Res.string.shared_link_mark)),
+                painter = painterResource(Res.drawable.ic_link),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -486,6 +486,8 @@
     <string name="setlists_archive">Arquivar repertório</string>
     <string name="setlists_unarchive">Desarquivar repertório</string>
     <string name="setlists_archived">Arquivado</string>
+    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <string name="shared_link_mark">Compartilhado por link</string>
     <string name="section_header_expanded">Expandido</string>
     <string name="section_header_collapsed">Recolhido</string>
     <string name="setlists_share">Compartilhar repertório</string>

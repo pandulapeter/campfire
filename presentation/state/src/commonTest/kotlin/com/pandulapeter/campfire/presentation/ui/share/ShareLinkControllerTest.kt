@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.share
 
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.ShareLinks
@@ -58,6 +59,25 @@ class ShareLinkControllerTest {
     private val songA = ShareTarget(SharedLinkKind.SONG, "a.cho")
 
     private val songB = ShareTarget(SharedLinkKind.SONG, "b.cho")
+
+    @Test
+    fun `the lists mark songs and setlists shared as links under any case of their name - and none whose copy is gone`() = runTest {
+        val listed = MutableStateFlow(
+            listOf(
+                share.copy(shareId = "a", fileName = "Song.cho"),
+                share.copy(shareId = "b", fileName = "dead.cho", state = ShareState.COPY_MISSING),
+                share.copy(shareId = "c", kind = SharedLinkKind.SETLIST, fileName = "gig.setlist.json", state = ShareState.TOO_LARGE),
+            ),
+        )
+        val (controller, _) = controller(shares = listed)
+        runCurrent()
+
+        assertEquals(setOf(LibraryFiles.identityKey("song.cho")), controller.sharedSongKeys.value)
+        assertEquals(setOf("gig.setlist.json"), controller.sharedSetlistKeys.value)
+        listed.value = emptyList()
+        runCurrent()
+        assertEquals(emptySet(), controller.sharedSongKeys.value)
+    }
 
     @Test
     fun `a share is listed as stopping until its stop is over and a second request meanwhile is ignored`() = runTest {

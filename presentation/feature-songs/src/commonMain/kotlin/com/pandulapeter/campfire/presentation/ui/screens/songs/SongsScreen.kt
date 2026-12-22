@@ -63,7 +63,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.ListLayout
 import com.pandulapeter.campfire.presentation.ui.components.list.ListUnderAppBar
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.menu.NewItemMenu
-import com.pandulapeter.campfire.presentation.ui.platform.ClipboardTextReader
 import com.pandulapeter.campfire.presentation.ui.platform.rememberClipboardTextReader
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
 import com.pandulapeter.campfire.presentation.ui.components.appBar.SearchableTopAppBar
@@ -111,7 +110,6 @@ fun SongsScreen(
     val hasLoadedLibrary = rememberHasLoadedLibrary(isLoading = !songGroups.isLibraryRead)
     val sortChangeReveal = remember { SortChangeReveal() }
     RevealSortChange(reveal = sortChangeReveal, listState = listState, songGroups = shownSongGroups)
-    val clipboardReader = rememberClipboardTextReader()
     val overlayState = LocalOverlayState.current
     val badgeRecession = songFilterBackRecession(
         isBackEnabled = { isSongFilterActive && !isSelecting && !isSearchOpen && visibleDialog.value == null &&
@@ -160,6 +158,7 @@ fun SongsScreen(
                     userPreferencesFlow = holders.userPreferences,
                     preferencesController = holders.preferencesController,
                     playingOverridesFlow = holders.overrides.playingOverrides,
+                    sharedSongKeysFlow = holders.sharedSongKeys,
                     dialogHost = holders.dialogHost,
                     editorSession = holders.editorSession,
                     songFilesController = holders.songFilesController,
@@ -205,7 +204,6 @@ fun SongsScreen(
                             selection = selection,
                             layout = layout,
                             isEditingSongs = isEditingSongs,
-                            clipboardReader = clipboardReader,
                         )
                     },
                     actions = {
@@ -273,7 +271,6 @@ private fun ClosedSearchActions(
     selection: Set<String>?,
     layout: ListLayout,
     isEditingSongs: Boolean,
-    clipboardReader: ClipboardTextReader,
 ) = AnimatedContent(
     targetState = isSelecting,
     // Unclipped, so that the New button's circle shrinks away whole rather than cut by the narrower
@@ -303,6 +300,7 @@ private fun ClosedSearchActions(
             onExport = holders.exportSelection,
         )
     } else {
+        val clipboardReader = rememberClipboardTextReader()
         NewItemMenu(
             contentDescription = stringResource(Res.string.songs_new_song),
             createLabel = stringResource(Res.string.songs_create_song),

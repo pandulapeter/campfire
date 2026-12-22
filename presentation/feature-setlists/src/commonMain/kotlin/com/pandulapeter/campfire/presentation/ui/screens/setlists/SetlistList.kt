@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
@@ -102,6 +103,7 @@ internal fun SetlistList(
     modifier: Modifier = Modifier,
     setlistsController: SetlistsController,
     libraryState: LibraryState,
+    sharedSetlistKeysFlow: StateFlow<Set<String>>,
     userPreferencesFlow: StateFlow<UserPreferences?>,
     preferencesController: PreferencesController,
     playingOverridesFlow: StateFlow<PlayingOverridesSnapshot>,
@@ -169,6 +171,7 @@ internal fun SetlistList(
         bringToTopPadding = 0.dp
         if (!isSetlistAtTop) listState.requestScrollToItem(0)
     }
+    val sharedSetlistKeys by sharedSetlistKeysFlow.collectAsStateWithLifecycle()
     val setlists by libraryState.setlists.collectAsStateWithLifecycle()
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
     val playingOverrides by playingOverridesFlow.collectAsStateWithLifecycle()
@@ -257,6 +260,7 @@ internal fun SetlistList(
                         val isOpen = isPerformanceModeEnabled || setlistWithSongs.setlist.fileName == shownOpenFileName
                         setlistHeading(
                             setlistWithSongs = setlistWithSongs,
+                            isShared = LibraryFiles.identityKey(setlistWithSongs.setlist.fileName) in sharedSetlistKeys,
                             isOpen = isOpen,
                             isExpanded = (setlistWithSongs.setlist.fileName == shownOpenFileName).takeIf { shownSetlists.size > 1 && !isReordering && !isPerformanceModeEnabled },
                             onToggle = {
@@ -342,21 +346,18 @@ internal fun SetlistList(
                 listState = listState,
                 setlistsWithSongs = shownSetlists,
                 shownOpenFileName = shownOpenFileName,
+                sharedSetlistKeys = sharedSetlistKeys,
                 contentPadding = contentPadding,
                 endPadding = headerEndPadding,
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
                 reorderingSetlistFileName = reorderingSetlistFileName.takeIf { isReordering },
                 appBarOverlap = appBarOverlap,
             )
-            FloatingControlVisibility(
+            DoneReorderingButton(
+                modifier = Modifier.align(Alignment.BottomEnd).padding(contentPadding.only(end = true, bottom = true)).padding(DONE_BUTTON_MARGIN),
                 isVisible = isReordering,
-                modifier = Modifier.align(Alignment.BottomEnd)
-                    .padding(contentPadding.only(end = true, bottom = true))
-                    .padding(DONE_BUTTON_MARGIN),
-                shape = FloatingActionButtonDefaults.extendedFabShape,
-            ) {
-                DoneReorderingButton(onClick = { onReorderingSetlistChanged(null) })
-            }
+                onClick = { onReorderingSetlistChanged(null) },
+            )
             FastScroller(
                 modifier = Modifier.align(Alignment.TopEnd).belowAppBarOverlap(appBarOverlap)
                     .padding(contentPadding.only(top = true, end = true, bottom = true, deferredExtraBottom = doneButtonRoom)),
@@ -391,7 +392,15 @@ private fun LazyGridScope.archivedSetlistsToggle(
 
 /** Ends reordering. Described by its label, since Material's extended floating button clears the semantics of its text. */
 @Composable
-private fun DoneReorderingButton(onClick: () -> Unit) {
+private fun DoneReorderingButton(
+    modifier: Modifier,
+    isVisible: Boolean,
+    onClick: () -> Unit,
+) = FloatingControlVisibility(
+    isVisible = isVisible,
+    modifier = modifier,
+    shape = FloatingActionButtonDefaults.extendedFabShape,
+) {
     val label = stringResource(Res.string.setlists_done_reordering)
     ExtendedFloatingActionButton(
         onClick = onClick,

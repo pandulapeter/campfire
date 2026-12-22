@@ -39,9 +39,9 @@ import com.pandulapeter.campfire.presentation.resources.section_header_expanded
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarTitleChevron
 import com.pandulapeter.campfire.presentation.ui.components.readAs
 
-/** The mark before a [SectionHeader]'s name, such as an archived setlist's. */
+/** A mark before a [SectionHeader]'s name, such as an archived setlist's; null leaves, closing its room up. */
 @Composable
-internal fun SectionHeaderIcon(icon: Painter?, contentDescription: String?) {
+fun SectionHeaderIcon(icon: Painter?, contentDescription: String?) {
     // Keep the painter through its exit animation when a setlist is archived from this row's own menu.
     var lastIcon by remember { mutableStateOf(icon) }
     icon?.let { lastIcon = it }

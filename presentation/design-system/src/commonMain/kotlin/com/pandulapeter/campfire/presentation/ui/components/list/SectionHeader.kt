@@ -34,9 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +74,7 @@ import kotlin.math.roundToInt
  *
  * @param isSearched False for a name the list's search does not look at, the app's own words or a letter of the alphabet,
  *   which it is then never marked in ([SearchableText]).
+ * @param marks What stands before the name, each a [SectionHeaderIcon].
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
  * @param isChevronShown False while a click does something other than fold the section away or open it, as on a header
@@ -99,8 +98,7 @@ fun SectionHeader(
     isSearched: Boolean = true,
     state: () -> SectionHeaderState,
     endPadding: () -> Dp,
-    icon: Painter? = null,
-    iconContentDescription: String? = null,
+    marks: @Composable () -> Unit = {},
     onClick: (() -> Unit)?,
     isExpanded: Boolean? = null,
     isChevronShown: Boolean = true,
@@ -161,7 +159,7 @@ fun SectionHeader(
                     .padding(start = SONG_CARD_CONTENT_PADDING, end = if (hasAction) SECTION_HEADER_TEXT_GAP else SONG_CARD_CONTENT_PADDING),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SectionHeaderIcon(icon = icon, contentDescription = iconContentDescription)
+                marks()
                 Column(
                     modifier = Modifier.weight(1f, fill = false),
                 ) {

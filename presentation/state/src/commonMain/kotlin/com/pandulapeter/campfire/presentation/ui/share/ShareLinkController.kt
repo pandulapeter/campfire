@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.share
 
+import kotlinx.coroutines.flow.map
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.share.ShareState
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.SharingFailure
@@ -47,6 +51,20 @@ class ShareLinkController(
 
     /** Everything shared from the connected account, as this device last saw it, most recently shared first. */
     val shares: StateFlow<List<Share>> = getSharedLinks().asState(scope, emptyList())
+
+    /**
+     * The songs shared as links of their own, by [LibraryFiles.identityKey], for the lists that mark them: looked up per
+     * row, which a search of [shares] for each would not be. One whose copy is gone is not among them, its link opening
+     * nothing.
+     */
+    val sharedSongKeys: StateFlow<Set<String>> = keysOf(SharedLinkKind.SONG)
+
+    /** The setlists shared as links, as [sharedSongKeys] names the songs. */
+    val sharedSetlistKeys: StateFlow<Set<String>> = keysOf(SharedLinkKind.SETLIST)
+
+    private fun keysOf(kind: SharedLinkKind) = shares.map { shares ->
+        shares.filter { it.kind == kind && it.state != ShareState.COPY_MISSING }.mapTo(mutableSetOf()) { LibraryFiles.identityKey(it.fileName) }.toSet()
+    }.asState(scope, emptySet())
 
     /** Whether disconnecting now would leave a deleted item's link working, see [GetPendingShareStopsUseCase]. */
     val hasPendingStops: StateFlow<Boolean> = getPendingShareStops().asState(scope, false)
