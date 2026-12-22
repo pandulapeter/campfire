@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememb
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.AppBarOrDrawingBar
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.rememberSongDrawingMode
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.undoesDrawing
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import androidx.compose.foundation.layout.Column
@@ -170,12 +171,12 @@ fun SongDetailsScreen(
         isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
-    val drawingMode = rememberSongDrawingMode(holders.songMetadataEditing, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
+    val drawingMode = rememberSongDrawingMode(holders.songMetadataEditing, holders.messageSink, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .keepScreenOn()
+            .fillMaxSize().keepScreenOn()
+            .undoesDrawing(drawingMode, isUncovered)
             .songDetailsKeyboardShortcuts(
                 currentPageScrollState = { steps.current.scrollState },
                 coroutineScope = steps.coroutineScope,
@@ -195,7 +196,7 @@ fun SongDetailsScreen(
                 playingKeys = SongPlayingKeys(overrides = holders.overrides, isKeyShown = isKeyShown(shouldShowChords, destination.setlistFileName), isTempoShown = tools.isMetronomeEnabled).takeUnless { isReadOnly },
             ),
     ) {
-        AppBarOrDrawingBar(drawingMode) { SongDetailsAppBar(
+        AppBarOrDrawingBar(drawingMode, settledWidth) { SongDetailsAppBar(
             holders = holders,
             songActions = songActions,
             destination = destination,

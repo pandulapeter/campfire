@@ -18,10 +18,12 @@ import com.pandulapeter.campfire.presentation.ui.drawing.DrawingSurface
 /** Takes what is pressed on the pages while their song is drawn on, in lyrics [fontScale] times their size. */
 @Composable
 internal fun SongDrawingSurface(modifier: Modifier = Modifier, fontScale: () -> Float) {
-    val drawing = LocalSongDrawingMode.current?.active ?: return
+    val mode = LocalSongDrawingMode.current ?: return
+    val drawing = mode.active ?: return
     DrawingSurface(
         modifier = modifier,
         drawing = drawing,
         fontSize = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.fontSize.toPx() } * fontScale(),
+        onNoLineShown = mode::refuse,
     )
 }

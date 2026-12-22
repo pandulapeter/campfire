@@ -1574,6 +1574,7 @@
     <string name="song_details_metadata_edit">ویرایش جزئیات آهنگ</string>
     <string name="song_details_song_info">دربارهٔ آهنگ</string>
     <string name="song_details_draw">کشیدن روی آهنگ</string>
+    <string name="drawing_no_lyrics">اینجا متن ترانه‌ای نیست که بتوان روی آن کشید.</string>
     <string name="drawing_pen">قلم</string>
     <string name="drawing_highlighter">ماژیک هایلایت</string>
     <string name="drawing_eraser">پاک‌کن</string>

@@ -1565,6 +1565,7 @@
     <string name="song_details_metadata_edit">Editar detalhes</string>
     <string name="song_details_song_info">Sobre a música</string>
     <string name="song_details_draw">Desenhar na música</string>
+    <string name="drawing_no_lyrics">Não há letra aqui para desenhar.</string>
     <string name="drawing_pen">Caneta</string>
     <string name="drawing_highlighter">Marca-texto</string>
     <string name="drawing_eraser">Borracha</string>

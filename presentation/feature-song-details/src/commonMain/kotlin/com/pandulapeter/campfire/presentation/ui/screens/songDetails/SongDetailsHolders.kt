@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.pictures.LibrarySongImages
@@ -46,6 +47,7 @@ data class SongDetailsHolders(
     val importController: ImportController,
     val importReportState: ImportReportState,
     val libraryState: LibraryState,
+    val messageSink: MessageSink,
     val metronomeController: MetronomeController,
     val navigator: Navigator,
     val overrides: PlayingOverrides,

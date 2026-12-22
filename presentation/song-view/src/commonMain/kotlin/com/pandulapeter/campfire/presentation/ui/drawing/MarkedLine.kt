@@ -13,7 +13,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
+import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.presentation.ui.songView.chordAnchorOf
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * A line of lyrics on the page as the strokes on it see it: where each character of its words starts, in the line's own
@@ -29,13 +34,62 @@ internal class MarkedLine(density: Density, private val places: WordPlaces, priv
     /** The room of the rows of the line, null before it is laid out. */
     val bounds get() = layout()?.let { Rect(0f, 0f, it.size.width.toFloat(), it.size.height.toFloat()) }
 
-    /** Where the character at [position] of the words starts, on its baseline, null before the line is laid out. */
-    fun anchorOf(position: Int): Offset? {
-        val layout = layout() ?: return null
-        val offset = places.drawnOf(position).coerceIn(0, layout.layoutInput.text.length)
-        return Offset(layout.getHorizontalPosition(offset, usePrimaryDirection = true), layout.getLineBaseline(layout.getLineForOffset(offset)))
+    /** Where [mark] is drawn on the line, nowhere before it is laid out. */
+    fun piecesOf(mark: LyricMark): List<StrokePiece> {
+        val layout = layout() ?: return emptyList()
+        val rows = (0 until layout.lineCount).map { WordRow(left = layout.getLineLeft(it), right = layout.getLineRight(it), baseline = layout.getLineBaseline(it)) }
+        return mark.piecesOn(rows = rows, startOf = { layout.startOf(it) }, fontSize = fontSize, isRightToLeft = layout.isRightToLeft)
     }
 
-    /** The character of the words nearest [point], null before the line is laid out. */
-    fun positionNear(point: Offset): Int? = layout()?.let { places.writtenOf(it.getOffsetForPosition(point)) }
+    /** The stroke through [points] of the line's own coordinates as one of the line's, null before it is laid out. */
+    fun markOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color): LyricMark? {
+        val layout = layout() ?: return null
+        val bounds = boundsOf(points)
+        val row = layout.getLineForVerticalPosition(bounds.center.y)
+        fun reach(): Pair<Int, LyricMark.Reach>? {
+            val width = points.last().x - points.first().x
+            val isAlongWords = bounds.height <= fontSize * MAX_REACH_HEIGHT_IN_EM && bounds.width >= fontSize && abs(width) >= bounds.width * MIN_REACH_PART
+            if (!isAlongWords) return null
+            val from = layout.positionNear(points.first().x, row)
+            val to = layout.positionNear(points.last().x, row)
+            val distance = hundredths(layout.startOf(to).x - layout.startOf(from).x)
+            return if (from == to || distance == 0 || (distance > 0) != (width > 0)) null else from to LyricMark.Reach(to, distance)
+        }
+        val reach = reach()
+        val position = reach?.first ?: layout.positionNear(bounds.center.x, row)
+        val start = layout.startOf(position)
+        val anchor = Offset(start.x, layout.getLineBaseline(start.row))
+        return LyricMark(
+            tool = tool,
+            color = color,
+            position = position,
+            path = strokePathOf(points.map { (it - anchor) / fontSize * PATH_UNITS_PER_EM }),
+            reach = reach?.second,
+        )
+    }
+
+    private fun hundredths(pixels: Float) = (pixels / fontSize * PATH_UNITS_PER_EM).roundToInt()
+
+    private val TextLayoutResult.isRightToLeft get() = getParagraphDirection(0) == ResolvedTextDirection.Rtl
+
+    private fun TextLayoutResult.startOf(position: Int): WordStart {
+        val offset = places.drawnOf(position).coerceIn(0, layoutInput.text.length)
+        val isRunRightToLeft = if (offset < layoutInput.text.length) getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isRightToLeft
+        return WordStart(row = getLineForOffset(offset), x = chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft))
+    }
+
+    /** The character of the words nearest [x] in [row]: never the one after its last, which stands at the start of the next. */
+    private fun TextLayoutResult.positionNear(x: Float, row: Int): Int {
+        val offset = getOffsetForPosition(Offset(x, (getLineTop(row) + getLineBottom(row)) / 2))
+        val position = places.writtenOf(offset)
+        return if (position > 0 && startOf(position).row > row) position - 1 else position
+    }
+
+    private companion object {
+        /** How much a stroke along the words may rise and fall: a hand's wavering, less than two rows of words. */
+        const val MAX_REACH_HEIGHT_IN_EM = 1.2f
+
+        /** How much of its width its ends stand apart: a circle's are together, however flat it is. */
+        const val MIN_REACH_PART = 0.8f
+    }
 }

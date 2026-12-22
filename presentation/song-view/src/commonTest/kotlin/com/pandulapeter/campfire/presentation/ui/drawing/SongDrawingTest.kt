@@ -1,0 +1,103 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.drawing
+
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
+import com.pandulapeter.campfire.chordpro.model.LyricMark
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class SongDrawingTest {
+
+    private val circle = LyricMark(LyricMark.Tool.PEN, LyricMark.Color.RED, position = 3, path = listOf(0, -40, 12, -37))
+    private val highlight = LyricMark(LyricMark.Tool.HIGHLIGHTER, LyricMark.Color.YELLOW, position = 0, path = listOf(0, -20, 300, -20))
+    private val text = "{title: Song}\n\nOne\nTwo\nOne"
+
+    private fun drawing(text: String = this.text) = SongDrawing(text, text)
+    private fun SongDrawing.draw(line: Int, mark: LyricMark) = add(mark.tool) { line to mark }
+
+    @Test
+    fun `strokes are undone one by one down to the text as it was`() {
+        val drawing = drawing()
+        assertFalse(drawing.canUndo)
+        drawing.draw(2, circle)
+        drawing.draw(2, highlight)
+        assertEquals(listOf(circle, highlight), drawing.marksOn(2))
+        drawing.undo()
+        assertEquals(ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle))), drawing.applyTo(text))
+        drawing.undo()
+        assertFalse(drawing.canUndo)
+        assertEquals(text, drawing.applyTo(text))
+    }
+
+    @Test
+    fun `one touch of the eraser is one step to undo however many strokes it takes`() {
+        val drawing = drawing()
+        drawing.draw(2, circle)
+        drawing.draw(3, highlight)
+        drawing.beginStroke(isPen = false, isErasing = true)
+        drawing.erase(mapOf(2 to listOf(circle)))
+        drawing.erase(emptyMap())
+        drawing.erase(mapOf(3 to listOf(highlight)))
+        assertEquals(text, drawing.applyTo(text))
+        drawing.undo()
+        assertEquals(listOf(circle) to listOf(highlight), drawing.marksOn(2) to drawing.marksOn(3))
+    }
+
+    @Test
+    fun `a stroke written as the app was left and undone since is taken out again`() {
+        val drawing = drawing()
+        drawing.draw(2, circle)
+        val written = drawing.applyTo(text)
+        assertTrue(drawing.isOf(written))
+        drawing.undo()
+        assertTrue(drawing.isChanged)
+        assertEquals(text, drawing.applyTo(written))
+    }
+
+    @Test
+    fun `strokes erased from the file and brought back by an undo are written again`() {
+        val drawn = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle)))
+        val drawing = drawing(drawn)
+        drawing.beginStroke(isPen = false, isErasing = true)
+        drawing.erase(mapOf(3 to listOf(circle)))
+        assertEquals(text, drawing.applyTo(drawn))
+        drawing.undo()
+        assertEquals(drawn, drawing.applyTo(text))
+    }
+
+    @Test
+    fun `a change another device made is kept beside the strokes - also when they are written twice`() {
+        val drawing = drawing()
+        drawing.draw(2, circle)
+        val elsewhere = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(highlight), 3 to listOf(highlight))).replace("Song", "Another song")
+        val expected = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(highlight, circle), 3 to listOf(highlight))).replace("Song", "Another song")
+        val written = drawing.applyTo(elsewhere)
+        assertEquals(expected, written)
+        assertEquals(expected, drawing.applyTo(written))
+    }
+
+    @Test
+    fun `strokes on a line gone meanwhile go with it and those on an equal one stay on their own`() {
+        val drawing = drawing()
+        drawing.draw(3, circle)
+        drawing.draw(4, highlight)
+        val current = "{title: Song}\n{artist: Somebody}\n\nOne\nOne"
+        assertEquals(ChordProLyricMarks.withMarks(current, mapOf(4 to listOf(highlight))), drawing.applyTo(current))
+    }
+
+    @Test
+    fun `a song with no lyrics cannot be drawn on`() {
+        assertFalse(drawing("{title: Song}\n\n{start_of_tab}\ne|---|\n{end_of_tab}").canDraw)
+        assertTrue(drawing().canDraw)
+    }
+}

@@ -1564,6 +1564,7 @@
     <string name="song_details_metadata_edit">Details bearbeiten</string>
     <string name="song_details_song_info">Über den Song</string>
     <string name="song_details_draw">Auf den Song zeichnen</string>
+    <string name="drawing_no_lyrics">Hier ist kein Songtext, auf den gezeichnet werden kann.</string>
     <string name="drawing_pen">Stift</string>
     <string name="drawing_highlighter">Textmarker</string>
     <string name="drawing_eraser">Radierer</string>

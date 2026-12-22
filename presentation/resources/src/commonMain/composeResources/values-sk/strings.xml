@@ -1622,6 +1622,7 @@
     <string name="song_details_metadata_edit">Upraviť údaje o piesni</string>
     <string name="song_details_song_info">O piesni</string>
     <string name="song_details_draw">Kresliť do piesne</string>
+    <string name="drawing_no_lyrics">Nie je tu text piesne, do ktorého by sa dalo kresliť.</string>
     <string name="drawing_pen">Pero</string>
     <string name="drawing_highlighter">Zvýrazňovač</string>
     <string name="drawing_eraser">Guma</string>

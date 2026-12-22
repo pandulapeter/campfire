@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
@@ -45,14 +46,53 @@ public object ChordProLyricMarks {
     }
 
     /**
-     * [current], which was [text] when [marks] were drawn on it, with them on the lines written as the ones they were drawn
-     * on, each the one of those nearest where it stood. What was drawn on a line that is gone goes with it.
+     * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes
+     * [marksOf] gives each of them, asked with the line in [text] and the strokes it has in [current]. A line that moved is
+     * found by its words, the one of those nearest where it stood, the strokes' own lines not counted. What was drawn on a line
+     * that is gone goes with it.
      */
-    public fun withMarksMoved(text: String, current: String, marks: Map<Int, List<LyricMark>>): String {
-        val lines = ChordProLines.splitLines(text)
-        val places = ChordProLines.splitLines(current).withIndex().groupBy({ it.value }, { it.index })
-        val moved = marks.mapNotNull { (line, drawn) -> places[lines[line]]?.minByOrNull { abs(it - line) }?.let { it to drawn } }
+    public fun withMarksMoved(text: String, current: String, lines: Set<Int>, marksOf: (line: Int, marks: List<LyricMark>) -> List<LyricMark>): String {
+        if (lines.isEmpty()) return current
+        val places = HashMap<String, MutableList<IndexedValue<Int>>>()
+        writtenLinesOf(current).forEachIndexed { place, (index, line) -> places.getOrPut(line) { mutableListOf() } += IndexedValue(place, index) }
+        val there = marksIn(current)
+        val moved = writtenLinesOf(text).withIndex().mapNotNull { (place, written) ->
+            if (written.index !in lines) return@mapNotNull null
+            places[written.value]?.minByOrNull { abs(it.index - place) }?.let { it.value to marksOf(written.index, there[it.value].orEmpty()) }
+        }
         return withMarks(current, moved.toMap())
+    }
+
+    /** The written lines of [text] that are no strokes. */
+    private fun writtenLinesOf(text: String): List<IndexedValue<String>> {
+        val strokes = HashSet<Int>()
+        ChordProLineScanner.read(text).forEach { line -> if (line.directive?.name == MARK) strokes += line.index until line.index + line.writtenLines.size }
+        return ChordProLines.splitLines(text).withIndex().filter { it.index !in strokes }
+    }
+
+    /** The strokes standing above each written line of [text] (0-based) that has any. */
+    public fun marksIn(text: String): Map<Int, List<LyricMark>> {
+        val marks = HashMap<Int, List<LyricMark>>()
+        forEachMarkable(text) { line, strokes -> strokes.mapNotNull { LyricMarkDirectives.read(it.directive?.value) }.takeIf { it.isNotEmpty() }?.let { marks[line.index] = it } }
+        return marks
+    }
+
+    /** Calls [action] with every line of [text] that holds more than a directive, and the lines of strokes waiting for it. */
+    private inline fun forEachMarkable(text: String, action: (line: ChordProLineScanner.ScannedLine, strokes: List<ChordProLineScanner.ScannedLine>) -> Unit) {
+        var pending = mutableListOf<ChordProLineScanner.ScannedLine>()
+        ChordProLineScanner.read(text).forEach { line ->
+            when {
+                line.isSourceComment -> Unit
+                line.directive?.name == MARK -> pending += line
+                // Strokes left at a section's end are nobody's, as the parser has them.
+                line.directive?.let { ChordProEnvironments.endOfEnvironment(it.name) } != null -> pending = mutableListOf()
+                line.directive != null || line.trimmed.isEmpty() -> Unit
+                else -> {
+                    action(line, pending)
+                    pending = mutableListOf()
+                }
+            }
+        }
     }
 
     /**
@@ -65,20 +105,11 @@ public object ChordProLyricMarks {
         val lines = ChordProLines.splitLines(text)
         val removed = HashSet<Int>()
         val inserted = HashMap<Int, List<String>>()
-        var pending = mutableListOf<ChordProLineScanner.ScannedLine>()
-        ChordProLineScanner.read(text).forEach { line ->
-            when {
-                line.isSourceComment -> Unit
-                line.directive?.name == MARK -> pending += line
-                line.directive != null || line.trimmed.isEmpty() -> Unit
-                else -> {
-                    val wanted = marks[line.index]
-                    if (wanted != null && wanted != pending.mapNotNull { LyricMarkDirectives.read(it.directive?.value) }) {
-                        pending.forEach { old -> removed += old.index until old.index + old.writtenLines.size }
-                        inserted[line.index] = wanted.map(LyricMarkDirectives::lineOf)
-                    }
-                    pending = mutableListOf()
-                }
+        forEachMarkable(text) { line, pending ->
+            val wanted = marks[line.index]
+            if (wanted != null && wanted != pending.mapNotNull { LyricMarkDirectives.read(it.directive?.value) }) {
+                pending.forEach { old -> removed += old.index until old.index + old.writtenLines.size }
+                inserted[line.index] = wanted.map(LyricMarkDirectives::lineOf)
             }
         }
         if (inserted.isEmpty()) return text

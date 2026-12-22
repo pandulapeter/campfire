@@ -24,7 +24,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 internal fun DrawnOnLine(section: RenderSection.Lines, item: Int, content: @Composable () -> Unit) {
     val drawing = LocalSongDrawing.current
     val writtenLine = remember(drawing, section, item) { drawing?.writtenLinesOf(section)?.get(item) }
-    if (writtenLine == null) content() else CompositionLocalProvider(LocalDrawnLine provides writtenLine, content = content)
+    // Provided to a line nobody draws on too, or every line would be composed afresh as drawing starts and ends.
+    CompositionLocalProvider(LocalDrawnLine provides writtenLine, content = content)
 }
 
 /**
@@ -32,16 +33,14 @@ internal fun DrawnOnLine(section: RenderSection.Lines, item: Int, content: @Comp
  * those that were only chords.
  */
 internal fun SongDrawing.writtenLinesOf(section: RenderSection.Lines): Map<Int, Int> {
-    val written = section.block?.let(::lyricLinesFrom)?.iterator() ?: return emptyMap()
+    val written = section.block?.let(::lyricLinesFrom).orEmpty()
+    var next = 0
     return buildMap {
         section.sectionItems.forEachIndexed { index, item ->
             val lyrics = (item as? SectionItem.Line)?.line as? ChordProLine.Lyrics ?: return@forEachIndexed
-            while (written.hasNext()) {
-                val line = written.next()
-                if (line.lyrics?.text != lyrics.text) continue
-                put(index, line.line)
-                break
-            }
+            val found = (next until written.size).firstOrNull { written[it].lyrics?.text == lyrics.text } ?: return@forEachIndexed
+            put(index, written[found].line)
+            next = found + 1
         }
     }
 }

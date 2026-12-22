@@ -190,6 +190,7 @@ internal fun CampfireViewModel.songDetailsHolders(openUrl: (String) -> Unit) = S
     importController = importController,
     importReportState = importReportState,
     libraryState = libraryState,
+    messageSink = messageSink,
     metronomeController = metronomeController,
     navigator = navigator,
     overrides = overrides,

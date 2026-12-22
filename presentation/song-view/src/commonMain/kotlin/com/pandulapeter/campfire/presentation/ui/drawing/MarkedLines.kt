@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.drawing
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.unit.toSize
 import com.pandulapeter.campfire.chordpro.model.LyricMark
-import kotlin.math.roundToInt
 
 /** The lines of lyrics on the page being drawn on, by written line; a recalled chorus shows one more than once. */
 internal class MarkedLines {
@@ -35,34 +35,44 @@ internal class MarkedLines {
     fun markOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color, surface: LayoutCoordinates): Pair<Int, LyricMark>? {
         if (points.isEmpty()) return null
         val middle = boundsOf(points).center
-        val (line, writtenLine) = placedOn(surface).minByOrNull { (line, _) -> line.distanceFrom(middle, surface) } ?: return null
-        val onLine = points.map { checkNotNull(line.coordinates).localPositionOf(surface, it) }
-        val position = line.positionNear(boundsOf(onLine).center) ?: return null
-        val anchor = line.anchorOf(position) ?: return null
-        val kept = simplifiedStroke(onLine, tolerance = line.fontSize * TOLERANCE_IN_EM)
-        return writtenLine to LyricMark(
-            tool = tool,
-            color = color,
-            position = position,
-            path = kept.flatMap { listOf(it.x - anchor.x, it.y - anchor.y) }.map { (it / line.fontSize * PATH_UNITS_PER_EM).roundToInt() },
-        )
+        val (line, writtenLine) = shownOn(surface).minByOrNull { (line, _) -> line.distanceFrom(middle, surface) } ?: return null
+        val mark = line.markOf(points.map { checkNotNull(line.coordinates).localPositionOf(surface, it) }, tool, color) ?: return null
+        return writtenLine to mark
     }
 
     /** The strokes of [marksOn] each line that pass under [point] of [surface]. */
     fun marksAt(point: Offset, surface: LayoutCoordinates, marksOn: (Int) -> List<LyricMark>): Map<Int, List<LyricMark>> = buildMap {
         placedOn(surface).forEach { (line, writtenLine) ->
+            val marks = marksOn(writtenLine)
+            if (marks.isEmpty()) return@forEach
             val onLine = checkNotNull(line.coordinates).localPositionOf(surface, point)
-            val touched = marksOn(writtenLine).filter { mark ->
-                val anchor = line.anchorOf(mark.position) ?: return@filter false
+            val touched = marks.filter { mark ->
                 val reach = line.fontSize * (ERASER_REACH_IN_EM + mark.tool.widthInEm / 2)
-                val path = mark.pointsFrom(anchor, line.fontSize)
-                if (path.size == 1) (path.first() - onLine).getDistance() <= reach else path.zipWithNext().any { (start, end) -> distanceToSegment(onLine, start, end) <= reach }
+                line.piecesOf(mark).any { piece ->
+                    onLine.x in piece.left - reach..piece.right + reach &&
+                        if (piece.points.size == 1) {
+                            (piece.points.first() - onLine).getDistance() <= reach
+                        } else {
+                            piece.points.zipWithNext().any { (start, end) -> distanceToSegment(onLine, start, end) <= reach }
+                        }
+                }
             }
             if (touched.isNotEmpty()) put(writtenLine, get(writtenLine).orEmpty() + touched)
         }
     }
 
+    /** How far apart an eraser's path is looked at: closer than it reaches either way. */
+    val eraserStep get() = (lines.keys.firstOrNull { it.bounds != null }?.fontSize ?: Float.MAX_VALUE) * ERASER_REACH_IN_EM
+
     private fun placedOn(surface: LayoutCoordinates) = if (surface.isAttached) lines.entries.filter { it.key.coordinates?.isAttached == true && it.key.bounds != null }.map { it.key to it.value } else emptyList()
+
+    /**
+     * The lines seen through [surface]: the pages beside the one on screen are laid out too, and a stroke hanging from a line
+     * of theirs would be on their page rather than on the one it was drawn on.
+     */
+    private fun shownOn(surface: LayoutCoordinates) = placedOn(surface).filter { (line, _) ->
+        surface.localBoundingBoxOf(checkNotNull(line.coordinates), clipBounds = false).overlaps(Rect(Offset.Zero, surface.size.toSize()))
+    }
 
     private fun MarkedLine.distanceFrom(point: Offset, surface: LayoutCoordinates): Float {
         val room = checkNotNull(bounds)
@@ -72,8 +82,6 @@ internal class MarkedLines {
     }
 
     private companion object {
-        /** Finer than a pen's line is thick, so what is left out is never seen. */
-        const val TOLERANCE_IN_EM = 0.03f
         const val ERASER_REACH_IN_EM = 0.4f
     }
 }

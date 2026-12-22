@@ -56,6 +56,9 @@ sealed interface Message {
     /** Play pressed on a backing whose bars name no chord, which the player stopped at once: nothing heard. */
     data object BackingNothingToPlay : Message
 
+    /** A song or a page of it with no line of lyrics was to be drawn on, which strokes hang from. */
+    data object NoLyricsToDrawOn : Message
+
     data object SongExported : Message
     data object SongsExported : Message
     data object SetlistExported : Message

@@ -17,13 +17,26 @@ package com.pandulapeter.campfire.chordpro.model
  * @param path The stroke's points, an x and a y each in turn, in hundredths of the size of the lyrics' font: from where the
  *   character starts, x growing rightwards whatever the line's direction, and from the baseline of its words, y growing
  *   downwards. Never empty; a single point is a dot.
+ * @param reach Where a stroke drawn along the words ends, null for one that keeps its shape wherever it is drawn (a circle,
+ *   a letter).
  */
 public data class LyricMark(
     val tool: Tool,
     val color: Color,
     val position: Int,
     val path: List<Int>,
+    val reach: Reach? = null,
 ) {
+
+    /**
+     * The words a stroke was drawn along, a line under them or a highlighter's over them: from [LyricMark.position] to the
+     * character at [position], which started [distance] hundredths of the font's size to the right of it (to the left where
+     * negative) as it was drawn. Wherever the two stand now, the stroke is stretched between them and broken where the line is.
+     */
+    public data class Reach(
+        val position: Int,
+        val distance: Int,
+    )
 
     /** What drew the stroke, by the [id] the file names it by, a stored value. */
     public enum class Tool(public val id: String) {
@@ -37,5 +50,10 @@ public data class LyricMark(
         YELLOW("yellow"),
         GREEN("green"),
         BLUE("blue"),
+    }
+
+    public companion object {
+        /** The most points a stroke is read with, so that a damaged file cannot make a page draw forever: a longer one is none. */
+        public const val MAX_POINT_COUNT: Int = 2_000
     }
 }

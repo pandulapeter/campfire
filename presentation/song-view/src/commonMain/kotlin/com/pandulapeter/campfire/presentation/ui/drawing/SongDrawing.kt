@@ -36,19 +36,39 @@ class SongDrawing(private val text: String, readerText: String) {
     var color by mutableStateOf(LyricMark.Color.RED)
 
     private val lyricLines: Map<Int, List<SongBlockLine>> = ChordProLyricMarks.lyricLinesOf(readerText)
-    private val original = lyricLines.values.flatten().associate { it.line to it.lyrics?.marks.orEmpty() }
+    private val original = ChordProLyricMarks.marksIn(readerText).let { there -> lyricLines.values.flatten().associate { it.line to there[it.line].orEmpty() } }
     private var marks by mutableStateOf(original)
     private val undone = mutableStateListOf<Map<Int, List<LyricMark>>>()
 
     /** The text as [applyTo] last gave it, null before it is asked. */
     private var written by mutableStateOf<String?>(null)
 
+    /** Every line whose strokes were changed here, and every stroke it had here, one taken out since too. */
+    private val known = HashMap<Int, Set<LyricMark>>()
+
+    /** Every stroke of the file's that was written as taken out, which an undo since has to write back. */
+    private val writtenOut = HashSet<Pair<Int, LyricMark>>()
+
     /** The stroke under the finger, in the coordinates it is drawn in. */
     internal val stroke = mutableStateListOf<Offset>()
     internal val lines = MarkedLines()
 
+    /** Whether a pen has drawn, after which a finger on the page is the hand holding it. */
+    internal var isDrawnByPen = false
+        private set
+
+    /** Whether what is under the finger takes strokes out, picked in the bar or a pen turned over. */
+    internal var isErasing = false
+        private set
+
+    /** Where the eraser was last, and whether it took anything since it was put down. */
+    private var erasedFrom: Offset? = null
+    private var hasErased = false
+
     val canUndo get() = undone.isNotEmpty()
-    val isChanged get() = marks != original
+
+    /** Whether the file has other strokes than these: one written before says so even once they are the first ones again. */
+    val isChanged get() = marks != original || written != null
 
     /** Whether the song has a line to draw on. */
     val canDraw get() = original.isNotEmpty()
@@ -58,46 +78,78 @@ class SongDrawing(private val text: String, readerText: String) {
 
     internal fun marksOn(line: Int) = marks[line].orEmpty()
 
-    /** Ends the stroke under the finger, drawn over the page at [surface], as one of the line it is nearest. */
-    internal fun endStroke(surface: LayoutCoordinates) {
-        val points = stroke.toList()
-        stroke.clear()
-        val fileTool = when (tool) {
-            Tool.PEN -> LyricMark.Tool.PEN
-            Tool.HIGHLIGHTER -> LyricMark.Tool.HIGHLIGHTER
-            Tool.ERASER -> return
-        }
-        val (line, mark) = lines.markOf(points, fileTool, color, surface) ?: return
-        change(marks + (line to marksOn(line) + mark))
+    internal fun beginStroke(isPen: Boolean, isErasing: Boolean) {
+        dropStroke()
+        if (isPen) isDrawnByPen = true
+        this.isErasing = isErasing || tool == Tool.ERASER
+        erasedFrom = null
+        hasErased = false
     }
 
-    /** Takes out every stroke passing under [point] of the page at [surface]; one undo step for each touch that takes any. */
-    internal fun eraseAt(point: Offset, surface: LayoutCoordinates, isSameTouch: Boolean): Boolean {
-        val erased = lines.marksAt(point, surface, ::marksOn)
-        if (erased.isEmpty()) return false
-        val left = marks + erased.map { (line, taken) -> line to marksOn(line) - taken.toSet() }
-        if (isSameTouch) marks = left else change(left)
+    /** Gives the stroke under the finger up. */
+    internal fun dropStroke() = stroke.clear()
+
+    /**
+     * Ends the stroke under the finger, drawn over the page at [surface], as one of the line it is nearest; false where the
+     * page shows none.
+     */
+    internal fun endStroke(surface: LayoutCoordinates): Boolean {
+        if (isErasing) return true
+        val points = stroke.toList()
+        stroke.clear()
+        return add(if (tool == Tool.HIGHLIGHTER) LyricMark.Tool.HIGHLIGHTER else LyricMark.Tool.PEN) { lines.markOf(points, it, color, surface) }
+    }
+
+    internal fun add(tool: LyricMark.Tool, markOf: (LyricMark.Tool) -> Pair<Int, LyricMark>?): Boolean {
+        val (line, mark) = markOf(tool) ?: return false
+        change(marks + (line to marksOn(line) + mark))
         return true
+    }
+
+    /**
+     * Takes out every stroke passing under the way from where the eraser was to [point] of the page at [surface], which a fast
+     * one leaps over.
+     */
+    internal fun eraseTo(point: Offset, surface: LayoutCoordinates) {
+        val from = erasedFrom ?: point
+        val steps = ((point - from).getDistance() / lines.eraserStep).toInt() + 1
+        for (step in 1..steps) erase(lines.marksAt(from + (point - from) * (step.toFloat() / steps), surface, ::marksOn))
+        erasedFrom = point
+    }
+
+    /** Takes [taken] out, by line; one undo step for each touch that takes any. */
+    internal fun erase(taken: Map<Int, List<LyricMark>>) {
+        if (taken.isEmpty()) return
+        val left = marks + taken.map { (line, marks) -> line to marksOn(line) - marks.toSet() }
+        taken.keys.forEach { line -> known[line] = known[line].orEmpty() + marksOn(line) }
+        if (hasErased) marks = left else change(left)
+        hasErased = true
     }
 
     fun undo() {
         marks = undone.removeLastOrNull() ?: return
     }
 
-    /** [current], the song's text now, with the strokes as they are left here, on the lines they were drawn on where it has changed. */
-    fun applyTo(current: String): String {
-        val changed = marks.filter { (line, drawn) -> drawn != original[line] }
-        return when {
-            isOf(current) -> ChordProLyricMarks.withMarks(text, changed)
-            else -> ChordProLyricMarks.withMarksMoved(text, current, changed)
-        }.also { written = it }
-    }
+    /**
+     * [current], the song's text now, with the strokes as they are left here. Where it is another than the one drawn on, they
+     * go on the lines they were drawn on, and what was drawn there meanwhile elsewhere stays beside them.
+     */
+    fun applyTo(current: String): String = ChordProLyricMarks.withMarksMoved(text, current, known.keys.toSet()) { line, there ->
+        val here = marksOn(line)
+        val known = known[line].orEmpty()
+        (known - here.toSet()).forEach { writtenOut += line to it }
+        there.filter { it in here || it !in known } + here.filter { it !in there && (it !in original[line].orEmpty() || line to it in writtenOut) }
+    }.also { written = it }
 
     /** Whether [current] is the text drawn on, or what the strokes were last written into: the one a page shows them over. */
     fun isOf(current: String?) = current == text || current == written
 
+    /** The song's text with the strokes written last, which the one on screen may still have to catch up with. */
+    val latestText get() = written ?: text
+
     private fun change(changed: Map<Int, List<LyricMark>>) {
         undone += marks
+        changed.forEach { (line, strokes) -> if (strokes != marksOn(line)) known[line] = known[line].orEmpty() + marksOn(line) + strokes }
         marks = changed
     }
 }

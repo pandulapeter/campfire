@@ -1625,6 +1625,7 @@
     <string name="song_details_metadata_edit">Editează detaliile</string>
     <string name="song_details_song_info">Despre cântec</string>
     <string name="song_details_draw">Desenează pe cântec</string>
+    <string name="drawing_no_lyrics">Aici nu există versuri pe care să desenezi.</string>
     <string name="drawing_pen">Stilou</string>
     <string name="drawing_highlighter">Evidențiator</string>
     <string name="drawing_eraser">Radieră</string>

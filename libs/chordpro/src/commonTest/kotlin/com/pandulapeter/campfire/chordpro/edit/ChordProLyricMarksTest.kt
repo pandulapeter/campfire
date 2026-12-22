@@ -101,8 +101,27 @@ class ChordProLyricMarksTest {
 
     @Test
     fun `strokes drawn on a text changed meanwhile land on their lines where those are now`() {
-        val moved = ChordProLyricMarks.withMarksMoved("One\nTwo\nThree", "{title: Song}\n\nOne\nTwo\nFour", mapOf(1 to listOf(circle), 2 to listOf(highlight)))
+        val drawn = mapOf(1 to listOf(circle), 2 to listOf(highlight))
+        val moved = ChordProLyricMarks.withMarksMoved("One\nTwo\nThree", "{title: Song}\n\nOne\nTwo\nFour", drawn.keys) { line, _ -> drawn.getValue(line) }
         assertEquals(mapOf("One" to emptyList(), "Two" to listOf(circle), "Four" to emptyList()), marksOf(moved))
+    }
+
+    @Test
+    fun `strokes on one of several equal lines stay on it however many strokes stand above the others`() {
+        val text = "La\nLa\nLa\nLa"
+        val drawn = ChordProLyricMarks.withMarks(text, mapOf(0 to List(5) { circle }))
+        val moved = ChordProLyricMarks.withMarksMoved(text, drawn, setOf(1)) { _, there -> there + highlight }
+        val strokes = ChordProParser.parse(moved).blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Lyrics>().map { it.marks.size }
+        assertEquals(listOf(5, 1, 0, 0), strokes)
+    }
+
+    @Test
+    fun `a stroke along the words is read back with the words it goes from and to`() {
+        val along = highlight.copy(position = 4, reach = LyricMark.Reach(position = 7, distance = 163))
+        val drawn = ChordProLyricMarks.withMarks("One two", mapOf(0 to listOf(along)))
+        assertTrue("at=\"4\" to=\"7\" span=\"163\"" in drawn, drawn)
+        assertEquals(listOf(along), marksOf(drawn)["One two"])
+        listOf(" span=\"163\"", " to=\"7\"").forEach { part -> assertEquals(listOf(along.copy(reach = null)), marksOf(drawn.replace(part, ""))["One two"]) }
     }
 
     private fun lineOf(mark: LyricMark) = ChordProLyricMarks.withMarks("x", mapOf(0 to listOf(mark))).lines().first()

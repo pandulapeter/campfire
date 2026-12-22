@@ -55,8 +55,7 @@ internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLa
         val marks = if (drawing != null && writtenLine != null) drawing.marksOn(writtenLine) else line.marks
         fun draw(tool: LyricMark.Tool) = marks.forEach { mark ->
             if (mark.tool != tool) return@forEach
-            val anchor = placement.anchorOf(mark.position) ?: return@forEach
-            drawStroke(mark.pointsFrom(anchor, placement.fontSize), tool, mark.color.on(background, tool), placement.fontSize)
+            placement.piecesOf(mark).forEach { drawStrokePiece(it, tool, mark.color.on(background, tool), placement.fontSize) }
         }
         draw(LyricMark.Tool.HIGHLIGHTER)
         drawContent()

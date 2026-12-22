@@ -99,7 +99,10 @@ enum class KeyShortcut(
 
     /** Select all of the songs screen's selection mode; without Shift, which is Chrome's tab search. */
     SELECT_ALL(KeyChord.command(Key.A, "A", shift = KeyChord.Shift.ABSENT), ShortcutScope.LISTS),
-    /** The editor's undo, and on the Backing screen the draft's. */
+    /**
+     * The editor's undo, and on the Backing screen the draft's. On a song being drawn on it takes the last stroke back, which
+     * the button there says rather than the song's list, whose keys all work while it is read.
+     */
     UNDO(KeyChord.command(Key.Z, "Z", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR, alsoIn = setOf(ShortcutScope.BACKING)),
     REDO(KeyChord.command(Key.Z, "Z", shift = KeyChord.Shift.REQUIRED), ShortcutScope.EDITOR, alsoIn = setOf(ShortcutScope.BACKING)),
 

@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
-import com.pandulapeter.campfire.presentation.ui.drawing.LocalSongDrawing
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
@@ -43,7 +42,6 @@ internal fun SongLineWithoutChords(
     val played = rememberSungLinePlayed(sung)
     val chordColor = LocalSecondAccentColor.current
     val background = MaterialTheme.colorScheme.surface
-    val isDrawnOn = line.marks.isNotEmpty() || LocalSongDrawing.current != null
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         modifier = Modifier
@@ -60,6 +58,6 @@ internal fun SongLineWithoutChords(
         text = rememberFormattedText(line),
         style = lyricsStyle,
         color = lyricsColor(line),
-        onTextLayout = { if (light != null || played != null || isDrawnOn) layout = it },
+        onTextLayout = { layout = it },
     )
 }

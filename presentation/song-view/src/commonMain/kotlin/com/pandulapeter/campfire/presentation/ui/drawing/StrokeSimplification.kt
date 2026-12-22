@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.drawing
 
 import androidx.compose.ui.geometry.Offset
+import com.pandulapeter.campfire.chordpro.model.LyricMark
+import kotlin.math.roundToInt
 
 /**
  * [points] without those a line between their neighbours passes within [tolerance] of (Ramer, Douglas, and Peucker's), so
@@ -33,6 +35,20 @@ internal fun simplifiedStroke(points: List<Offset>, tolerance: Float): List<Offs
     return points.filterIndexed { index, _ -> isKept[index] }
 }
 
+/**
+ * [points], in the hundredths a stroke is written in, as its path: only those that change how it looks, no two the same, and
+ * fewer the longer the stroke, since a file's stroke of more than [LyricMark.MAX_POINT_COUNT] is not read.
+ */
+internal fun strokePathOf(points: List<Offset>): List<Int> {
+    var tolerance = TOLERANCE
+    while (true) {
+        val kept = simplifiedStroke(points, tolerance).map { it.x.roundToInt() to it.y.roundToInt() }
+        val path = kept.filterIndexed { index, point -> index == 0 || point != kept[index - 1] }
+        if (path.size <= LyricMark.MAX_POINT_COUNT) return path.flatMap { (x, y) -> listOf(x, y) }
+        tolerance *= 2
+    }
+}
+
 /** How far [point] is from the nearest place of the line from [start] to [end]. */
 internal fun distanceToSegment(point: Offset, start: Offset, end: Offset): Float {
     val direction = end - start
@@ -41,3 +57,6 @@ internal fun distanceToSegment(point: Offset, start: Offset, end: Offset): Float
     val along = (((point.x - start.x) * direction.x + (point.y - start.y) * direction.y) / length).coerceIn(0f, 1f)
     return (point - start - direction * along).getDistance()
 }
+
+/** Finer than a pen's line is thick, so what is left out is never seen. */
+private const val TOLERANCE = 3f

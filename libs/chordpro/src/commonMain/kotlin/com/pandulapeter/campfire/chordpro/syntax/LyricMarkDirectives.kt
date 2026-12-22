@@ -14,7 +14,9 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 /**
  * The directive holding one stroke drawn on the line of lyrics below it
  * (`{x_campfire_mark: tool="pen" color="red" at="12" path="0 -40 12 3"}`), its attributes as [LyricMark] says them. The path
- * is its first point, then each point as a step from the one before, which keeps the numbers short. All stored values.
+ * is its first point, then each point as a step from the one before, which keeps the numbers short. A stroke along the words
+ * also has where it ends (`to="24"`) and how far from the first character that was (`span="1530"`), [LyricMark.Reach]. All
+ * stored values.
  */
 internal object LyricMarkDirectives {
 
@@ -30,6 +32,7 @@ internal object LyricMarkDirectives {
             color = LyricMark.Color.entries.firstOrNull { it.id == attributes[COLOR]?.lowercase() } ?: LyricMark.Color.entries.first(),
             position = attributes[AT]?.toIntOrNull()?.takeIf { it >= 0 } ?: return null,
             path = readPath(attributes[PATH] ?: return null) ?: return null,
+            reach = readReach(attributes),
         )
     }
 
@@ -42,8 +45,15 @@ internal object LyricMarkDirectives {
                 y = pointY
             }
         }
-        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" $AT=\"${mark.position}\" $PATH=\"${steps.joinToString(" ")}\"}"
+        val reach = mark.reach?.let { "$TO=\"${it.position}\" $SPAN=\"${it.distance}\" " }.orEmpty()
+        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" $AT=\"${mark.position}\" $reach$PATH=\"${steps.joinToString(" ")}\"}"
     }
+
+    /** Null where either half of it is missing or says nothing, the stroke then keeping its shape. */
+    private fun readReach(attributes: Map<String, String>): LyricMark.Reach? = LyricMark.Reach(
+        position = attributes[TO]?.toIntOrNull()?.takeIf { it >= 0 } ?: return null,
+        distance = attributes[SPAN]?.toIntOrNull()?.takeIf { it != 0 && it in -MAX_DISTANCE..MAX_DISTANCE } ?: return null,
+    )
 
     private fun readPath(written: String): List<Int>? {
         val steps = written.split(' ').filter { it.isNotEmpty() }
@@ -60,9 +70,10 @@ internal object LyricMarkDirectives {
     private const val TOOL = "tool"
     private const val COLOR = "color"
     private const val AT = "at"
+    private const val TO = "to"
+    private const val SPAN = "span"
     private const val PATH = "path"
 
-    /** More than any stroke the app writes, so that a damaged file cannot make a page draw forever. */
-    private const val MAX_PATH_SIZE = 4_000
+    private const val MAX_PATH_SIZE = 2 * LyricMark.MAX_POINT_COUNT
     private const val MAX_DISTANCE = 100_000
 }

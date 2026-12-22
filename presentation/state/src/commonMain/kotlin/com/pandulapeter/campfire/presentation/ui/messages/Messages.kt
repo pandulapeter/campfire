@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.both_versions_kept
 import com.pandulapeter.campfire.presentation.resources.error_link_not_opened
 import com.pandulapeter.campfire.presentation.resources.error_operation_failed
 import com.pandulapeter.campfire.presentation.resources.error_storage_full
+import com.pandulapeter.campfire.presentation.resources.drawing_no_lyrics
 import com.pandulapeter.campfire.presentation.resources.export_failed
 import com.pandulapeter.campfire.presentation.resources.export_library_saved
 import com.pandulapeter.campfire.presentation.resources.export_library_too_large
@@ -227,6 +228,7 @@ private fun messageText(current: Message?): String? =
         Message.PdfSaved -> stringResource(Res.string.export_pdf_saved)
         Message.StyleSaved -> stringResource(Res.string.backing_style_saved)
         Message.BackingNothingToPlay -> stringResource(Res.string.backing_nothing_to_play)
+        Message.NoLyricsToDrawOn -> stringResource(Res.string.drawing_no_lyrics)
         Message.SongExported, Message.SongSaved -> stringResource(Res.string.export_song_saved)
         Message.SongsExported -> stringResource(Res.string.export_songs_saved)
         Message.SetlistExported -> stringResource(Res.string.export_setlist_saved)

@@ -1616,6 +1616,7 @@
     <string name="song_details_metadata_edit">Edytuj szczegóły</string>
     <string name="song_details_song_info">O piosence</string>
     <string name="song_details_draw">Rysuj na piosence</string>
+    <string name="drawing_no_lyrics">Nie ma tu tekstu, po którym można rysować.</string>
     <string name="drawing_pen">Pióro</string>
     <string name="drawing_highlighter">Zakreślacz</string>
     <string name="drawing_eraser">Gumka</string>

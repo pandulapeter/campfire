@@ -26,6 +26,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.drawing.SongDrawing
+import com.pandulapeter.campfire.presentation.ui.messages.Message
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
 import com.pandulapeter.campfire.presentation.ui.tabs.readerTextOf
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
@@ -35,7 +37,10 @@ import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
  * it draws with. Every way out of it writes the strokes into the song's file, once.
  */
 @Stable
-internal class SongDrawingMode(private val write: (fileName: String, edit: (String) -> String) -> Unit) {
+internal class SongDrawingMode(
+    private val write: (fileName: String, edit: (String) -> String) -> Unit,
+    private val sayNoLyrics: () -> Unit,
+) {
 
     /** The song drawn on, by file name, kept once the mode is over: its page shows the strokes from here until it has read them. */
     private var drawn by mutableStateOf<Pair<String, SongDrawing>?>(null)
@@ -50,6 +55,15 @@ internal class SongDrawingMode(private val write: (fileName: String, edit: (Stri
 
     /** The strokes the page of [fileName] draws from here rather than from its text. */
     fun drawingOf(fileName: String) = drawn?.takeIf { it.first == fileName }?.second
+
+    /** The text of [fileName], shown as [shown], with the strokes just written, which the one shown may not have yet. */
+    internal fun latestTextOf(fileName: String, shown: String) = drawingOf(fileName)?.takeIf { it.isOf(shown) }?.latestText ?: shown
+
+    /** Says that there is no line of lyrics to draw on, in the song or on the page of it shown. */
+    internal fun refuse() {
+        println("Drawing: refused, no line of lyrics ${if (active == null) "in the song" else "on the page"}")
+        sayNoLyrics()
+    }
 
     internal fun begin(fileName: String, drawing: SongDrawing) {
         println("Drawing: started")
@@ -93,22 +107,29 @@ internal val LocalSongDrawingMode = staticCompositionLocalOf<SongDrawingMode?> {
 @Composable
 internal fun rememberSongDrawingMode(
     editing: SongMetadataEditing,
+    messageSink: MessageSink,
     userPreferences: UserPreferences?,
     fileName: String?,
     text: String?,
     isOffered: Boolean,
     onStarted: () -> Unit,
 ): SongDrawingMode {
-    val mode = remember(editing) { SongDrawingMode { name, edit -> editing.editSong(SongEditTarget.File(name), edit) } }
+    val mode = remember(editing, messageSink) {
+        SongDrawingMode(
+            write = { name, edit -> editing.editSong(SongEditTarget.File(name), edit) },
+            sayNoLyrics = { messageSink.sendMessage(Message.NoLyricsToDrawOn) },
+        )
+    }
     val tabs = rememberTabReading(userPreferences)
     mode.start = if (!isOffered || fileName == null || text == null || userPreferences?.areDrawingsEnabled == false) null else {
         {
-            val drawing = SongDrawing(text = text, readerText = tabs?.readerTextOf(text) ?: text)
+            val drawnText = mode.latestTextOf(fileName, text)
+            val drawing = SongDrawing(text = drawnText, readerText = tabs?.readerTextOf(drawnText) ?: drawnText)
             if (drawing.canDraw) {
                 onStarted()
                 mode.begin(fileName, drawing)
             } else {
-                println("Drawing: refused, the song has no line of lyrics")
+                mode.refuse()
             }
         }
     }

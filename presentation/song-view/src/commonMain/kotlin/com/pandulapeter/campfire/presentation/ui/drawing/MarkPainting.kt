@@ -16,12 +16,26 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.ui.components.legibleOn
 
 /** The points of the stroke where its character starts at [anchor], in lyrics of [fontSize] pixels. */
 internal fun LyricMark.pointsFrom(anchor: Offset, fontSize: Float): List<Offset> =
     path.chunked(2) { (x, y) -> anchor + Offset(x.toFloat(), y.toFloat()) * (fontSize / PATH_UNITS_PER_EM) }
+
+/** Draws [piece] of a stroke, a piece cut off at the edge of its row where the words go on in the next one. */
+internal fun DrawScope.drawStrokePiece(piece: StrokePiece, tool: LyricMark.Tool, color: Color, fontSize: Float) {
+    if (piece.left.isInfinite() && piece.right.isInfinite()) {
+        drawStroke(piece.points, tool, color, fontSize)
+    } else {
+        // Far enough past the row for every stroke, and still a number a clip can hold.
+        val room = fontSize * PATH_UNITS_PER_EM
+        clipRect(left = maxOf(piece.left, -room), top = -room, right = minOf(piece.right, size.width + room), bottom = size.height + room) {
+            drawStroke(piece.points, tool, color, fontSize)
+        }
+    }
+}
 
 /** Draws a stroke of [tool] through [points], smoothed, as thick as suits lyrics of [fontSize] pixels. */
 internal fun DrawScope.drawStroke(points: List<Offset>, tool: LyricMark.Tool, color: Color, fontSize: Float) {
