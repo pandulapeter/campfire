@@ -86,6 +86,8 @@ private fun DrawScope.drawSungWordsLight(
         val end = minOf(range.last + 1, layout.getLineEnd(row, visibleEnd = true))
         if (start >= end) continue
         val bounds = layout.getPathForRange(start, end).getBounds()
+        // A row may start with the mark that keeps the next chord on its word's side, which draws nothing to light.
+        if (bounds.width <= 0f) continue
         val height = layout.rowOf(row)
         drawRoundRect(
             color = color,
