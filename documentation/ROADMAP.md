@@ -27,25 +27,20 @@ What's planned for Campfire, grouped by area.
 - **Compose 1.13.1, once it is released**: it fixes a crash on iOS where a text field loses focus with text still being
   composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
   Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
-- **What is picked is never said by a screen reader on the web**: every radio button and every chip or card with a
-  checkbox's role (the theme, Visual / Text, the onboarding's answers) reads as unchecked, picked or not. Compose's web
-  accessibility says `Selected` as `aria-selected`, which those roles do not take, and writes `aria-checked` only from a
-  `ToggleableState` (1.13.0, and still so on its main branch in December 2026). Report it, and until it is fixed say the
-  state both ways on the web, from one shared modifier. A pick of several (`ChoiceCard`, `SelectableChip` with
-  `Role.Checkbox`) should be a `toggleable` on every platform.
+- **A pick of several is not said as checked by screen readers**: the cards and chips of which any number can be picked
+  (`ChoiceCard` and `SelectableChip` with `Role.Checkbox`, the onboarding's features among them) are `selectable`, so the
+  web reads each as unchecked, picked or not. Make them `toggleable`, on every platform.
+- **Radio buttons read as unchecked on the web**, picked or not, segmented buttons included: Compose writes
+  `aria-checked` only from a `ToggleableState`, never from `Selected` (CMP-8621, open, targeted at 1.14.0). Not to be
+  worked around: it waits for a Compose release that fixes it.
 - **A whole song pasted into a new song keeps the template too**: the header is then there twice (two titles, tempos,
-  and time signatures). Pasted into a new song's untouched template, a text that declares a header of its own should
-  replace the template, as one undo step, and be given only the lines it lacks, as Paste from clipboard already does
-  (`DraftSongFromTextUseCase`). Lyrics or chords alone still land at the caret.
-- **The demo setlist is in English in every language**: plant its title and description in the app's language, under the
-  same file name, with the planted hash sync compares taken from what was written. A language picked later leaves the
-  setlist as it is: by then it is the user's file.
-
-## Website
-
-- **Say what sets Campfire apart in the hero**: the backing band that plays a song's own chords is one word in the line
-  above the headline and a section further down; the headline and the sentence under it speak only of a songbook. Name
-  it there, in every language, and show it in one of the hero's screenshots.
+  and time signatures). Pasted into a new song's untouched template, a text with a title of its own should replace the
+  template, as one undo step, and be given only the header lines it lacks, as Paste from clipboard already does
+  (`DraftSongFromTextUseCase`). Its title and artist win over the ones typed in the New song form, whose artist is kept
+  where the text names none. Lyrics or chords alone still land at the caret.
+- **Adding the demo library back asks about its setlist**: deleting a demo song takes it out of the setlist, which the
+  import then finds changed and offers to replace or keep twice. Import only the files that are missing, by file name,
+  and leave a setlist that is still there as it is. The demo stays in English in every language.
 
 ## Long-term
 

@@ -9,7 +9,7 @@
 -->
 <a href="https://youtu.be/xYM8IPJQj94"><img src="documentation/images/promo_video.jpg" alt="Watch the Campfire promo video on YouTube" width="100%" /></a>
 
-[Campfire](https://campfire-songbook.com/) is a songbook app for people who play music. It keeps your lyrics and chords in one place, lays them out to be read while your hands are busy with an instrument, and can play along with a backing band that follows the chords. It runs on Android, iOS, macOS, Windows, Linux, and the web.
+[Campfire](https://campfire-songbook.com/) is a songbook app for people who play music. It keeps your lyrics and chords in one place, lays them out to be read while your hands are busy with an instrument, and can play synthesized backing tracks that follow the chords. It runs on Android, iOS, macOS, Windows, Linux, and the web.
 
 The app doesn't come with a song catalogue: you fill it with your own songs, written in the built-in editor or imported from the files, websites, and apps you already use. Every song is saved as a plain-text [ChordPro](https://www.chordpro.org/chordpro/chordpro-introduction/) file, so your library is never locked in.
 
@@ -53,7 +53,7 @@ The ChordPro parser, transposer, and serializer live in a dependency-free `chord
 The metronome is a self-contained `metronome` module of its own: every click is placed by sample count rather than by a timer, so it never drifts, and its sounds are synthesized in Kotlin behind one audio output per platform. The `tuner` module beside it reads the microphone with the McLeod pitch method and plays its reference tones the same way.
 
 Everything the app owns is a plain file: songs are `.cho` files and setlists are small JSON documents, so nothing is locked inside a database.
-The backing band a song plays is written into its own file as ChordPro directives that other ChordPro apps ignore, specified in [documentation/BACKING_FORMAT.md](documentation/BACKING_FORMAT.md).
+The backing a song plays is written into its own file as ChordPro directives that other ChordPro apps ignore, specified in [documentation/BACKING_FORMAT.md](documentation/BACKING_FORMAT.md).
 Syncing is a pure planning step over file hashes and a remote listing, run against a provider interface that Dropbox and Google Drive implement through OAuth in the user's own account, which is why no backend of Campfire's own is needed.
 Real-time sync between devices is achieved by lifecycle-aware HTTP long polling on Dropbox and by polling Google Drive's change feed.
 
