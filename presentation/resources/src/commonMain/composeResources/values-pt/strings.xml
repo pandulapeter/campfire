@@ -1602,8 +1602,8 @@
     <string name="tab_notice_hidden_instrument">Tablatura de %1$s oculta</string>
     <string name="song_details_dock_playing">Execução</string>
     <string name="song_details_dock_tempo">Andamento</string>
-    <string name="song_details_backing_offer">Esta música ainda não tem acompanhamento. O editor pode criar um com os acordes dela.</string>
-    <string name="song_details_backing_offer_partial">Algumas partes da música ainda não têm acompanhamento. O editor pode adicioná-lo com os acordes delas.</string>
+    <string name="song_details_backing_offer">Esta música ainda não tem acompanhamento (uma banda para tocar junto). O editor pode criar um com os acordes dela.</string>
+    <string name="song_details_backing_offer_partial">Algumas partes da música ainda não têm acompanhamento (uma banda para tocar junto). O editor pode adicioná-lo com os acordes delas.</string>
     <string name="song_details_backing_offer_dismiss">Entendi</string>
     <string name="song_details_overrides_move">Mover para o arquivo da música</string>
     <string name="song_details_moved_to_file">Movido para o arquivo da música</string>

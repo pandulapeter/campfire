@@ -1601,8 +1601,8 @@
     <string name="tab_notice_hidden_instrument">Tab voor %1$s verborgen</string>
     <string name="song_details_dock_playing">Spelen</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Dit lied heeft nog geen begeleiding. De editor kan er een maken van de akkoorden.</string>
-    <string name="song_details_backing_offer_partial">Sommige secties van het lied hebben nog geen begeleiding. De editor kan die toevoegen op basis van hun akkoorden.</string>
+    <string name="song_details_backing_offer">Dit lied heeft nog geen begeleiding (een band om mee samen te spelen). De editor kan er een maken van de akkoorden.</string>
+    <string name="song_details_backing_offer_partial">Sommige secties van het lied hebben nog geen begeleiding (een band om mee samen te spelen). De editor kan die toevoegen op basis van hun akkoorden.</string>
     <string name="song_details_backing_offer_dismiss">Begrepen</string>
     <string name="song_details_overrides_move">Verplaatsen naar het bestand van het nummer</string>
     <string name="song_details_moved_to_file">Verplaatst naar het bestand van het nummer</string>

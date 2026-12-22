@@ -1657,8 +1657,8 @@
     <string name="tab_notice_hidden_instrument">טאב ל־%1$s מוסתר</string>
     <string name="song_details_dock_playing">נגינה</string>
     <string name="song_details_dock_tempo">טמפו</string>
-    <string name="song_details_backing_offer">לשיר הזה עדיין אין ליווי. העורך יכול ליצור אותו מהאקורדים שלו.</string>
-    <string name="song_details_backing_offer_partial">לחלק מקטעי השיר עדיין אין ליווי. העורך יכול להוסיף אותו מהאקורדים שלהם.</string>
+    <string name="song_details_backing_offer">לשיר הזה עדיין אין ליווי (להקה לנגן איתה). העורך יכול ליצור אותו מהאקורדים שלו.</string>
+    <string name="song_details_backing_offer_partial">לחלק מקטעי השיר עדיין אין ליווי (להקה לנגן איתה). העורך יכול להוסיף אותו מהאקורדים שלהם.</string>
     <string name="song_details_backing_offer_dismiss">הבנתי</string>
     <string name="song_details_overrides_move">העברה לקובץ השיר</string>
     <string name="song_details_moved_to_file">הועבר לקובץ השיר</string>

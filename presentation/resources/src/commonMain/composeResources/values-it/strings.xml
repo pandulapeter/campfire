@@ -1601,8 +1601,8 @@
     <string name="tab_notice_hidden_instrument">Intavolatura per %1$s nascosta</string>
     <string name="song_details_dock_playing">Esecuzione</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Questa canzone non ha ancora un accompagnamento. L’editor può crearne uno dai suoi accordi.</string>
-    <string name="song_details_backing_offer_partial">Alcune sezioni della canzone non hanno ancora un accompagnamento. L’editor può aggiungerlo dai loro accordi.</string>
+    <string name="song_details_backing_offer">Questa canzone non ha ancora un accompagnamento (una band con cui suonare). L’editor può crearne uno dai suoi accordi.</string>
+    <string name="song_details_backing_offer_partial">Alcune sezioni della canzone non hanno ancora un accompagnamento (una band con cui suonare). L’editor può aggiungerlo dai loro accordi.</string>
     <string name="song_details_backing_offer_dismiss">Ho capito</string>
     <string name="song_details_overrides_move">Sposta nel file della canzone</string>
     <string name="song_details_moved_to_file">Spostato nel file della canzone</string>

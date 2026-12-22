@@ -1600,8 +1600,8 @@
     <string name="tab_notice_hidden_instrument">%1$s tabulatúra elrejtve</string>
     <string name="song_details_dock_playing">Játék</string>
     <string name="song_details_dock_tempo">Tempó</string>
-    <string name="song_details_backing_offer">A dalnak még nincs kísérete. A szerkesztő el tudja készíteni az akkordjaiból.</string>
-    <string name="song_details_backing_offer_partial">A dal néhány részének még nincs kísérete. A szerkesztő hozzá tudja adni az akkordjaikból.</string>
+    <string name="song_details_backing_offer">A dalnak még nincs kísérete (zenekar, amellyel együtt lehet játszani). A szerkesztő el tudja készíteni az akkordjaiból.</string>
+    <string name="song_details_backing_offer_partial">A dal néhány részének még nincs kísérete (zenekar, amellyel együtt lehet játszani). A szerkesztő hozzá tudja adni az akkordjaikból.</string>
     <string name="song_details_backing_offer_dismiss">Értem</string>
     <string name="song_details_overrides_move">Áthelyezés a dal fájljába</string>
     <string name="song_details_moved_to_file">Áthelyezve a dal fájljába</string>

@@ -1660,8 +1660,8 @@
     <string name="tab_notice_hidden_instrument">Табулатуру (%1$s) приховано</string>
     <string name="song_details_dock_playing">Гра</string>
     <string name="song_details_dock_tempo">Темп</string>
-    <string name="song_details_backing_offer">Ця пісня ще не має супроводу. Редактор може зробити його з її акордів.</string>
-    <string name="song_details_backing_offer_partial">Деякі частини пісні ще не мають супроводу. Редактор може додати його з їхніх акордів.</string>
+    <string name="song_details_backing_offer">Ця пісня ще не має супроводу (гурту, з яким можна грати). Редактор може зробити його з її акордів.</string>
+    <string name="song_details_backing_offer_partial">Деякі частини пісні ще не мають супроводу (гурту, з яким можна грати). Редактор може додати його з їхніх акордів.</string>
     <string name="song_details_backing_offer_dismiss">Зрозуміло</string>
     <string name="song_details_overrides_move">Перенести у файл пісні</string>
     <string name="song_details_moved_to_file">Перенесено у файл пісні</string>

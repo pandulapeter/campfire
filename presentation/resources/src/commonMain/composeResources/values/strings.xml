@@ -1611,8 +1611,8 @@
     <string name="tab_notice_hidden_instrument">%1$s tab hidden</string>
     <string name="song_details_dock_playing">Playing</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">This song has no backing yet. The editor can make one from its chords.</string>
-    <string name="song_details_backing_offer_partial">Some sections of this song have no backing yet. The editor can add it from their chords.</string>
+    <string name="song_details_backing_offer">This song has no backing yet (a band to play along with). The editor can make one from its chords.</string>
+    <string name="song_details_backing_offer_partial">Some sections of this song have no backing yet (a band to play along with). The editor can add it from their chords.</string>
     <string name="song_details_backing_offer_dismiss">Got it</string>
     <string name="song_details_overrides_move">Move to song file</string>
     <string name="song_details_moved_to_file">Moved to the song file</string>

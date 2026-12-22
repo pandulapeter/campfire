@@ -1657,8 +1657,8 @@
     <string name="tab_notice_hidden_instrument">Tabulatúra (%1$s) skrytá</string>
     <string name="song_details_dock_playing">Hranie</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Táto pieseň ešte nemá sprievod. Editor ho vie vytvoriť z jej akordov.</string>
-    <string name="song_details_backing_offer_partial">Niektoré časti piesne ešte nemajú sprievod. Editor ho vie pridať z ich akordov.</string>
+    <string name="song_details_backing_offer">Táto pieseň ešte nemá sprievod (kapelu, s ktorou sa dá hrať). Editor ho vie vytvoriť z jej akordov.</string>
+    <string name="song_details_backing_offer_partial">Niektoré časti piesne ešte nemajú sprievod (kapelu, s ktorou sa dá hrať). Editor ho vie pridať z ich akordov.</string>
     <string name="song_details_backing_offer_dismiss">Rozumiem</string>
     <string name="song_details_overrides_move">Presunúť do súboru piesne</string>
     <string name="song_details_moved_to_file">Presunuté do súboru piesne</string>
