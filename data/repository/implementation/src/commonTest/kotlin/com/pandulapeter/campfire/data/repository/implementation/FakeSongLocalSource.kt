@@ -39,6 +39,9 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
     /** A file whose deletion fails, as one held open by another program would on Windows. */
     var undeletableFileName: String? = null
 
+    /** A file whose text cannot be read, though it can be deleted. */
+    var unreadableFileName: String? = null
+
     /** Files that cannot be written, as on a full disk. */
     val unwritableFileNames = mutableSetOf<String>()
 
@@ -59,6 +62,7 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
 
     override suspend fun loadSongContent(fileName: String): SongContent? {
         reads += fileName
+        if (fileName == unreadableFileName) throw IllegalStateException("The file cannot be read.")
         val text = files[fileName]
         readGate?.await()
         return text?.let { SongContent(fileName = fileName, text = it) }

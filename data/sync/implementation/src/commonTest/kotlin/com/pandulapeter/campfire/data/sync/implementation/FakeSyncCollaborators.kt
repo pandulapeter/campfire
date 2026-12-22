@@ -261,7 +261,7 @@ internal class RecordingSongRepository(
 
     override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean): Unit = throw UnsupportedOperationException()
 
-    override suspend fun deleteSong(fileName: String): Unit = throw UnsupportedOperationException()
+    override suspend fun deleteSong(fileName: String, onBeforeDeletion: (text: String) -> Unit): String? = throw UnsupportedOperationException()
     override suspend fun deleteAllSongs(): Unit = throw UnsupportedOperationException()
 
     override suspend fun editSongs(fileNames: Collection<String>, edit: (text: String) -> String): EditedSongs =

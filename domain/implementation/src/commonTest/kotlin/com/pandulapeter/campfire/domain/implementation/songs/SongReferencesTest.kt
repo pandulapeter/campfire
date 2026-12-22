@@ -9,11 +9,11 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
+import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
-import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
@@ -138,6 +138,20 @@ class SongReferencesTest {
     }
 
     @Test
+    fun `a deletion brings back the text the file was deleted with and holds what that text names`() = runTest {
+        val text = "{title: A}\n{image: src=0123456789abcdef.png}"
+        val held = mutableSetOf<String>()
+        val images = object : ImageRepositoryStub() {
+            override fun keepForUndo(names: Set<String>) {
+                held += names
+            }
+        }
+
+        assertEquals(text, deleteSong(FakeSongRepository(text = text), images).invoke("a.cho").deleted?.text)
+        assertEquals(setOf("0123456789abcdef.png"), held)
+    }
+
+    @Test
     fun `a song that could not be deleted is not walked`() = runTest {
         val songs = FakeSongRepository(isBroken = true)
 
@@ -179,11 +193,8 @@ class SongReferencesTest {
         assertEquals(emptyList(), sharedLinks.noted)
     }
 
-    private fun deleteSong(songs: SongRepository) = DeleteSongUseCaseImpl(songs, UnreadableSongs, ImageRepositoryStub(), setlists, preferences, sharedLinks, Logger.Standard)
-
-    private object UnreadableSongs : SongContentRepositoryStub() {
-        override suspend fun loadSongContent(fileName: String, useCache: Boolean) = null
-    }
+    private fun deleteSong(songs: SongRepository, images: ImageRepository = ImageRepositoryStub()) =
+        DeleteSongUseCaseImpl(songs, images, setlists, preferences, sharedLinks, Logger.Standard)
 
     private suspend fun follow(newFileName: String?, fileName: String = "a.cho") = followSongReferences(
         setlistRepository = setlists,
@@ -233,13 +244,22 @@ class SongReferencesTest {
         }
     }
 
-    /** @param renamedTo Where a rename moves a song, null for a file that could not be moved. */
-    private class FakeSongRepository(private val isBroken: Boolean = false, private val renamedTo: String? = null) : SongRepositoryStub() {
+    /**
+     * @param renamedTo Where a rename moves a song, null for a file that could not be moved.
+     * @param text What a deleted file held, null for one that could not be read.
+     */
+    private class FakeSongRepository(
+        private val isBroken: Boolean = false,
+        private val renamedTo: String? = null,
+        private val text: String? = null,
+    ) : SongRepositoryStub() {
         val deleted = mutableListOf<String>()
 
-        override suspend fun deleteSong(fileName: String) {
+        override suspend fun deleteSong(fileName: String, onBeforeDeletion: (text: String) -> Unit): String? {
+            text?.let(onBeforeDeletion)
             if (isBroken) throw IllegalStateException("The file could not be deleted.")
             deleted += fileName
+            return text
         }
 
         /** Every [finishSongRename], as the old name and whether its file was kept. */

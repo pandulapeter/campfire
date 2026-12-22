@@ -84,7 +84,7 @@ internal open class SongRepositoryStub : SongRepository {
     override suspend fun adoptImported(songs: Collection<Song>): Unit = unexpected()
     override suspend fun copySongToItsName(song: Song): Song? = unexpected()
     override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean): Unit = unexpected()
-    override suspend fun deleteSong(fileName: String): Unit = unexpected()
+    override suspend fun deleteSong(fileName: String, onBeforeDeletion: (text: String) -> Unit): String? = unexpected()
     override suspend fun deleteAllSongs(): Unit = unexpected()
 
     override suspend fun editSongs(fileNames: Collection<String>, edit: (text: String) -> String): EditedSongs =

@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
-import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
@@ -28,7 +27,6 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class DeleteSongUseCaseImpl(
     private val songRepository: SongRepository,
-    private val songContentRepository: SongContentRepository,
     private val imageRepository: ImageRepository,
     private val setlistRepository: SetlistRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
@@ -45,12 +43,10 @@ internal class DeleteSongUseCaseImpl(
      * A song shared as a link stops being shared: only here is the deletion known as one, since sync sees a rename the
      * same way.
      *
-     * The text is read, and what it names held, before the file goes: afterwards nothing says what Undo brings back.
+     * What the text names is held before the file goes: once the list has changed, a prune may delete it.
      */
     override suspend operator fun invoke(fileName: String): SongDeletion {
-        val text = songContentRepository.loadSongContent(fileName, useCache = false)?.text
-        if (text != null) imageRepository.keepForUndo(libraryFilesNamedBy(text))
-        songRepository.deleteSong(fileName)
+        val text = songRepository.deleteSong(fileName) { imageRepository.keepForUndo(libraryFilesNamedBy(it)) }
         return withContext(NonCancellable) {
             sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SONG, fileName)
             val references = followSongReferences(setlistRepository, userPreferencesRepository, logger, fileName = fileName, newFileName = null)

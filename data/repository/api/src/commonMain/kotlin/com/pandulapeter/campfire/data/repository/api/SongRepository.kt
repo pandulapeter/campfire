@@ -118,7 +118,17 @@ interface SongRepository {
      */
     suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean)
 
-    suspend fun deleteSong(fileName: String)
+    /**
+     * Deletes the file and answers the text it held, read under the library's file lock right before it goes, so that it is
+     * the version deleted even where a sync run replaced the file while the deletion waited.
+     *
+     * A file that cannot be read is deleted all the same, answering null. A deletion that fails throws.
+     *
+     * @param onBeforeDeletion Called with that text while the file and its place in the list are still there, for what has
+     *   to be held before anything can see the song gone. It is called under the lock, so it must not wait for anything,
+     *   and not at all where the text could not be read.
+     */
+    suspend fun deleteSong(fileName: String, onBeforeDeletion: (text: String) -> Unit): String?
 
     /**
      * Deletes every song file in the folder, the ones that did not read included, as one change to the list. Every file
