@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.getOrNull
@@ -56,7 +57,6 @@ import com.pandulapeter.campfire.presentation.resources.delete
 import com.pandulapeter.campfire.presentation.resources.delete_style
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
-import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.rename_style
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
@@ -102,7 +102,7 @@ internal class BackingStylesTest {
         waitForLibrary { File(dataDirectory, "preferences/backing-draft-origin.json").takeIf { it.exists() }?.readText()?.contains(".style") == true }
 
         val saved = storedBackingDraft()
-        onNode(step(string(Res.string.instrument_bass), 2)).performTouchInput { longClick() }
+        onNode(step(string(Res.string.backing_bass), 2)).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
         assertNamed(MY_STYLE, isEdited = true)
         waitForLibrary { storedBackingDraft() != saved }
@@ -204,7 +204,7 @@ internal class BackingStylesTest {
     ) {
         openBackingOnDesktop()
         assertNamed(BOOM_CHUCK, isEdited = false)
-        val bassStep = step(string(Res.string.instrument_bass), 1)
+        val bassStep = step(string(Res.string.backing_bass), 1)
         onNode(bassStep).assertExists("The built-in has no bass row.")
         openMenuEntry(string(Res.string.backing_new_style))
         assertNamed(string(Res.string.style_own_name), isEdited = false)
@@ -245,7 +245,7 @@ internal class BackingStylesTest {
     @Test
     fun `a style’s first edit marks it without moving anything beside or under its name`() = runAppTest {
         openBacking()
-        val inUse = listOf(hasText("4/4") and hasClickAction(), step(string(Res.string.instrument_bass), 1))
+        val inUse = listOf(hasText("4/4") and hasClickAction(), step(string(Res.string.backing_bass), 1))
         fun places() = inUse.map { onNode(it).fetchSemanticsNode().boundsInRoot }
         val before = places()
         editFirstBassStep()
@@ -312,7 +312,7 @@ internal class BackingStylesTest {
         assertTrue(onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isEmpty(), "The key asked for a name in read only mode.")
         assertEquals(listOf(SHUFFLE_FILE), styleFiles().map { it.name })
 
-        onNode(step(string(Res.string.instrument_bass), 1)).performTouchInput { click() }
+        onNode(step(string(Res.string.backing_bass), 1)).performTouchInput { click() }
         waitForLibrary { storedBackingDraft()?.lines()?.any { it.replace(" ", "") == "{x_campfire_track:bass:..5.}" } == true }
 
         val rowMenu = hasContentDescription(string(Res.string.backing_actions)) and inSheet
@@ -337,7 +337,7 @@ internal class BackingStylesTest {
     }
 
     private fun AppTestScope.editFirstBassStep() {
-        onNode(step(string(Res.string.instrument_bass), 1)).performTouchInput { longClick() }
+        onNode(step(string(Res.string.backing_bass), 1)).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
     }
 

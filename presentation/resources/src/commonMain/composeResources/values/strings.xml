@@ -815,6 +815,7 @@
     <string name="settings_backing_tracks_description">A synthesized band looped over a chord progression, on a screen of its own</string>
     <string name="backing_drums">Drums</string>
     <string name="backing_melodic_instruments">Melodic instruments</string>
+    <string name="backing_bass">Bass</string>
     <string name="backing_pad">Pad</string>
     <string name="backing_keys">Keys</string>
     <string name="backing_organ">Organ</string>

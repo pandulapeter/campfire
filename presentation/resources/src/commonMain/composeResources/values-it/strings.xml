@@ -815,6 +815,7 @@
     <string name="settings_backing_tracks_description">Una band sintetizzata in loop su un giro di accordi, in una schermata tutta sua</string>
     <string name="backing_drums">Batteria</string>
     <string name="backing_melodic_instruments">Strumenti melodici</string>
+    <string name="backing_bass">Basso</string>
     <string name="backing_pad">Tappeto</string>
     <string name="backing_keys">Tastiere</string>
     <string name="backing_organ">Organo</string>

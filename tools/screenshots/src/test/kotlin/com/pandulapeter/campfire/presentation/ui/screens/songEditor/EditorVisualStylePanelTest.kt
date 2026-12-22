@@ -29,6 +29,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
+import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choose_label
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_automatic_note
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -45,7 +46,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.style_from_scratch
 import com.pandulapeter.campfire.presentation.resources.style_replace_title
-import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -100,7 +100,7 @@ internal class EditorVisualStylePanelTest {
         tap(hasText(BASS_STYLE) and isSelectable())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(note)).fetchSemanticsNodes().isNotEmpty() }
         // A step edited in the panel is one edit of the song's text.
-        val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "2")) and hasClickAction()
+        val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.backing_bass), "2")) and hasClickAction()
         onNode(step).performScrollTo().performTouchInput { click() }
         waitForIdle()
         tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
@@ -218,7 +218,7 @@ internal class EditorVisualStylePanelTest {
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
         openVisualPane()
-        val last = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "32")) and hasClickAction()
+        val last = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.backing_bass), "32")) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(last).fetchSemanticsNodes().isNotEmpty() }
         onNode(last).performScrollTo().assertIsDisplayed()
     }
@@ -263,7 +263,7 @@ internal class EditorVisualStylePanelTest {
     ) {
         openVisualPane()
         tap(hasText(BASS_STYLE) and hasClickLabel(string(Res.string.edit_style)))
-        val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "2")) and hasClickAction()
+        val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.backing_bass), "2")) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(step and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         onNode(step and hasAnyAncestor(isDialog())).performScrollTo().performTouchInput { click() }
         waitForIdle()

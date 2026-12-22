@@ -815,6 +815,7 @@
     <string name="settings_backing_tracks_description">Een gesynthetiseerde band in een lus over een akkoordenschema, op een eigen scherm</string>
     <string name="backing_drums">Slagwerk</string>
     <string name="backing_melodic_instruments">Melodische instrumenten</string>
+    <string name="backing_bass">Bas</string>
     <string name="backing_pad">Klanktapijt</string>
     <string name="backing_keys">Toetsen</string>
     <string name="backing_organ">Orgel</string>

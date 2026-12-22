@@ -815,6 +815,7 @@
     <string name="settings_backing_tracks_description">Μια συνθετική μπάντα σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική της οθόνη</string>
     <string name="backing_drums">Ντραμς</string>
     <string name="backing_melodic_instruments">Μελωδικά όργανα</string>
+    <string name="backing_bass">Μπάσο</string>
     <string name="backing_pad">Ηχητικό χαλί</string>
     <string name="backing_keys">Πλήκτρα</string>
     <string name="backing_organ">Όργανο</string>

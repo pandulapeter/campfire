@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_clap
 import com.pandulapeter.campfire.presentation.resources.backing_crash
 import com.pandulapeter.campfire.presentation.resources.backing_high_tom
@@ -55,7 +56,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_named
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
 import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
 import com.pandulapeter.campfire.presentation.resources.instrument_banjo
-import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
@@ -175,7 +175,7 @@ fun instrumentNameOf(instrument: BackingInstrument): String = when (instrument) 
     BackingInstrument.SHAKER -> stringResource(Res.string.backing_shaker)
     BackingInstrument.TAMBOURINE -> stringResource(Res.string.backing_tambourine)
     BackingInstrument.COWBELL -> stringResource(Res.string.metronome_sound_cowbell)
-    BackingInstrument.BASS -> stringResource(Res.string.instrument_bass)
+    BackingInstrument.BASS -> stringResource(Res.string.backing_bass)
     BackingInstrument.GUITAR -> stringResource(Res.string.instrument_guitar)
     BackingInstrument.UKULELE -> stringResource(Res.string.instrument_ukulele)
     BackingInstrument.MANDOLIN -> stringResource(Res.string.instrument_mandolin)

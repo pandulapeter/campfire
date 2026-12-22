@@ -862,6 +862,7 @@
     <string name="settings_backing_tracks_description">להקה מסונתזת בלופ מעל מהלך אקורדים, במסך משלה</string>
     <string name="backing_drums">תופים</string>
     <string name="backing_melodic_instruments">כלים מלודיים</string>
+    <string name="backing_bass">בס</string>
     <string name="backing_pad">פד</string>
     <string name="backing_keys">קלידים</string>
     <string name="backing_organ">עוגב</string>

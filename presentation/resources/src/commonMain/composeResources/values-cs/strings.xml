@@ -859,6 +859,7 @@
     <string name="settings_backing_tracks_description">Syntetizovaná kapela ve smyčce nad sledem akordů, na vlastní obrazovce</string>
     <string name="backing_drums">Bicí</string>
     <string name="backing_melodic_instruments">Melodické nástroje</string>
+    <string name="backing_bass">Basa</string>
     <string name="backing_pad">Plocha</string>
     <string name="backing_keys">Klávesy</string>
     <string name="backing_organ">Varhany</string>

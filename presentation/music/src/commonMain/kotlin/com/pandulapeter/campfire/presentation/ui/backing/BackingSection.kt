@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_count_in
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_description
 import com.pandulapeter.campfire.presentation.resources.backing_drums
@@ -36,7 +37,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_mix_song
 import com.pandulapeter.campfire.presentation.resources.backing_mix_song_description
 import com.pandulapeter.campfire.presentation.resources.backing_tabs
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
-import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
@@ -158,7 +158,7 @@ private fun BackingReferencePitch(
 private val BackingMixKind.label
     get() = when (this) {
         BackingMixKind.DRUMS -> Res.string.backing_drums
-        BackingMixKind.BASS -> Res.string.instrument_bass
+        BackingMixKind.BASS -> Res.string.backing_bass
         BackingMixKind.GUITAR -> Res.string.backing_plucked_strings
         BackingMixKind.PAD -> Res.string.backing_pad
         BackingMixKind.KEYS -> Res.string.backing_keys

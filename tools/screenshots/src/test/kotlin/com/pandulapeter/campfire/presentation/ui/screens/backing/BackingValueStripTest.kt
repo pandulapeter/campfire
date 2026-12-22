@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
+import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_chord
@@ -55,7 +56,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_every_step
 import com.pandulapeter.campfire.presentation.resources.backing_track_select
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
-import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -79,7 +79,7 @@ internal class BackingValueStripTest {
     @Test
     fun `a tap writes the strip’s value, a second rests it, and Undo leaves the value picked`() = runAppTest {
         openBacking()
-        val bass = { number: Int -> step(string(Res.string.instrument_bass), number) }
+        val bass = { number: Int -> step(string(Res.string.backing_bass), number) }
         onNode(segment(Res.string.backing_step_root, "R") and isSelected()).assertExists("The strip does not start on the bass's root.")
         assertEquals(12, onAllNodes(isSegmentOf(MELODIC)).fetchSemanticsNodes().size)
 
@@ -103,7 +103,7 @@ internal class BackingValueStripTest {
     @Test
     fun `a sixth picked on the strip is written into a bass step and the draft`() = runAppTest {
         openBacking()
-        val bass = step(string(Res.string.instrument_bass), 3)
+        val bass = step(string(Res.string.backing_bass), 3)
         tap(segment(Res.string.backing_step_sixth, "6"))
         onNode(bass).performTouchInput { click() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_step_sixth) }
@@ -137,7 +137,7 @@ internal class BackingValueStripTest {
         val guitar = string(Res.string.instrument_guitar)
         val head = trackHead(guitar)
         onNode(head).performScrollTo()
-        onNode(trackHead(string(Res.string.instrument_bass)) and isSelected()).assertExists("The first editable track is not selected.")
+        onNode(trackHead(string(Res.string.backing_bass)) and isSelected()).assertExists("The first editable track is not selected.")
         assertEquals(string(Res.string.backing_track_select), clickLabelOf(head))
         val actions = onNode(head).fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty().map { it.label }
         assertEquals(listOf(string(Res.string.backing_track_settings)), actions, "The head offers no way to its sheet.")
@@ -175,7 +175,7 @@ internal class BackingValueStripTest {
         val rest = onNode(segment(Res.string.backing_step_rest, "·")).getBoundsInRoot()
         val hold = onNode(segment(Res.string.backing_step_hold, "-")).getBoundsInRoot()
         assertTrue(rest.left > hold.left, "The strip's first segment is not on the right.")
-        val bass = { number: Int -> step(string(Res.string.instrument_bass), number) }
+        val bass = { number: Int -> step(string(Res.string.backing_bass), number) }
         assertTrue(onNode(bass(1)).getBoundsInRoot().right <= onNode(bass(2)).getBoundsInRoot().left, "Step 1 is not left of step 2.")
     }
 

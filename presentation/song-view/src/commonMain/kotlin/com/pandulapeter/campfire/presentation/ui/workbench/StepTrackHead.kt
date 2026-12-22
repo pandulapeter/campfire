@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_select
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
+import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
 
 /**
  * A track's pinned head, filled and bold while the value strip serves its track ([isSelected]), [width] wide
@@ -133,9 +134,14 @@ internal fun StepTrackHead(
             color = textColor,
             maxLines = if (isOneLine) 1 else 2,
             overflow = TextOverflow.Ellipsis,
+            // A name of one word cannot wrap, and a few languages' are a letter or two wider than the head.
+            autoSize = if (isOneLine) ShrinkToFit(minFontSize = style.fontSize * MIN_NAME_SCALE, maxFontSize = style.fontSize) else null,
         )
     }
 }
 
 /** What the head's text has less than the head: its gap before the steps and its padding on either side. */
 private val HEAD_TEXT_INSETS = 12.dp
+
+/** How far a one-word name shrinks at most before it is cut. */
+private const val MIN_NAME_SCALE = 0.8f

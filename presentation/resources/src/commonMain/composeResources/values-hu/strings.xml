@@ -815,6 +815,7 @@
     <string name="settings_backing_tracks_description">Szintetizált zenekar ismétlődve egy akkordmenet alatt, egy saját képernyőn</string>
     <string name="backing_drums">Dob</string>
     <string name="backing_melodic_instruments">Dallamhangszerek</string>
+    <string name="backing_bass">Basszus</string>
     <string name="backing_pad">Szintipad</string>
     <string name="backing_keys">Billentyűk</string>
     <string name="backing_organ">Orgona</string>

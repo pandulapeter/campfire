@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.getOrNull
@@ -32,7 +33,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
-import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -96,7 +96,7 @@ internal class BackingSectionStylesTest {
         val picksStyle = string(Res.string.backing_style)
         val stylePill = hasText(PAD) and SemanticsMatcher("picks the style") { it.config.getOrNull(SemanticsActions.OnClick)?.label == picksStyle }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stylePill).fetchSemanticsNodes().isNotEmpty() }
-        val firstBassStep = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "1")) and hasClickAction()
+        val firstBassStep = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.backing_bass), "1")) and hasClickAction()
         onNode(firstBassStep).performScrollTo()
         onNode(firstBassStep).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())

@@ -61,6 +61,7 @@ import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_bar
+import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_count_in
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
@@ -86,7 +87,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_solo
 import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
-import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
@@ -143,7 +143,7 @@ internal class BackingFlowTest {
     fun `the Backing screen plays its draft and an edit in the chord lane reaches it from the next beat`() = runAppTest {
         openBacking()
         // Boom-chuck is written in quarters, so the first beat is the grid's first step.
-        val firstStep = step(string(Res.string.instrument_bass), 1)
+        val firstStep = step(string(Res.string.backing_bass), 1)
         val thirdBar = laneBar(3)
         val unlitStep = colorOf(firstStep)
         scrollToPart(Res.string.backing_chart)
@@ -186,7 +186,7 @@ internal class BackingFlowTest {
     fun `a melodic cell takes the strip’s value and a drum cell toggles a hit with its accent a long press away`() = runAppTest {
         openBacking()
         // The first built-in, Boom-chuck: a bass row, then a guitar row; a kick added is the third.
-        val bass = step(string(Res.string.instrument_bass), 1)
+        val bass = step(string(Res.string.backing_bass), 1)
         val kick = step(string(Res.string.backing_kick), 1)
         fun stateOf(step: SemanticsMatcher) = onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
         tap(hasContentDescription(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
@@ -228,7 +228,7 @@ internal class BackingFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == rest }
 
         // A melodic cell's list too, its pick that step's alone: the strip keeps the bass's root, which Enter then writes.
-        val bass = { number: Int -> step(string(Res.string.instrument_bass), number) }
+        val bass = { number: Int -> step(string(Res.string.backing_bass), number) }
         val third = string(Res.string.backing_step_third)
         val root = string(Res.string.backing_step_root)
         onNode(bass(1)).apply { performScrollTo() }.requestFocus()
@@ -244,7 +244,7 @@ internal class BackingFlowTest {
     @Test
     fun `the pattern length stepper adds and takes a bar at a time and a run of presses is undone at once`() = runAppTest {
         openBacking()
-        val bass = string(Res.string.instrument_bass)
+        val bass = string(Res.string.backing_bass)
         fun barsOf(count: Int) = pluralString(Res.plurals.backing_pattern_bars, count)
         fun patternBars() = storedBackingDraft()
             ?.let(BackingDraftText::styleOf)?.tracks?.map { (it.pattern as? BackingPattern.Steps)?.bars?.size }
@@ -270,7 +270,7 @@ internal class BackingFlowTest {
     @Test
     fun `a bar the pattern length stepper takes off comes back with the next press`() = runAppTest {
         openBacking()
-        val bass = string(Res.string.instrument_bass)
+        val bass = string(Res.string.backing_bass)
         fun patterns() = storedBackingDraft()?.let(BackingDraftText::styleOf)?.tracks?.map { (it.pattern as? BackingPattern.Steps)?.bars }
         val stepsPerBar = generateSequence(1) { it + 1 }.first { onAllNodes(step(bass, it + 1)).fetchSemanticsNodes().isEmpty() }
         val more = hasContentDescription(string(Res.string.backing_pattern_more_bars)) and hasClickAction()
@@ -383,7 +383,7 @@ internal class BackingFlowTest {
         mainClock.autoAdvance = true
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         val heads = onAllNodes(isTrackHead()).fetchSemanticsNodes()
-        assertEquals(listOf(string(Res.string.instrument_bass), kick), heads.map { it.config[SemanticsProperties.Text].joinToString() })
+        assertEquals(listOf(string(Res.string.backing_bass), kick), heads.map { it.config[SemanticsProperties.Text].joinToString() })
     }
 
     @Test
@@ -473,7 +473,7 @@ internal class BackingFlowTest {
         tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
 
-        val bass = step(string(Res.string.instrument_bass), 1)
+        val bass = step(string(Res.string.backing_bass), 1)
         val third = string(Res.string.backing_step_third)
         fun stateOfFirstRow() = onNode(bass).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
         // No long press on a desktop: the cell's list opens on Shift + F10.
@@ -502,7 +502,7 @@ internal class BackingFlowTest {
     fun `Ctrl Z in the typed tempo leaves the draft alone`() = runAppTest(window = TestWindow.DESKTOP, platform = ImpersonatedPlatform.WINDOWS) {
         val backing = string(Res.string.backing)
         tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
-        val bass = step(string(Res.string.instrument_bass), 1)
+        val bass = step(string(Res.string.backing_bass), 1)
         val third = string(Res.string.backing_step_third)
         fun stateOfFirstRow() = onNode(bass).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
         // No long press on a desktop: the cell's list opens on Shift + F10.
@@ -632,7 +632,7 @@ internal class BackingFlowTest {
     @Test
     fun `a muted track moved up keeps its mute, and so does the move undone`() = runAppTest {
         openBacking()
-        val bass = string(Res.string.instrument_bass)
+        val bass = string(Res.string.backing_bass)
         val guitar = string(Res.string.instrument_guitar)
         val muted = string(Res.string.backing_track_muted)
         val inSheet = hasAnyAncestor(isDialog())
@@ -655,7 +655,7 @@ internal class BackingFlowTest {
     @Test
     fun `a muted track’s head says so, a track left out of a solo says it is not heard, and another instrument renames a row`() = runAppTest {
         openBacking()
-        val bass = string(Res.string.instrument_bass)
+        val bass = string(Res.string.backing_bass)
         val guitar = string(Res.string.instrument_guitar)
         val inSheet = hasAnyAncestor(isDialog())
         fun stateOf(head: String) = onNode(trackHead(head)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
@@ -692,7 +692,7 @@ internal class BackingFlowTest {
     @Test
     fun `a track’s level is kept with the draft over a restart and its mute is not`() = runAppTest {
         openBacking()
-        val bass = string(Res.string.instrument_bass)
+        val bass = string(Res.string.backing_bass)
         val inSheet = hasAnyAncestor(isDialog())
         val slider = hasContentDescription(string(Res.string.backing_track_level)) and inSheet
         val mute = hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet
@@ -715,7 +715,7 @@ internal class BackingFlowTest {
     @Test
     fun `a muted track’s steps are faded and not lit as the backing plays until it is heard again`() = runAppTest {
         openBacking()
-        val bass = string(Res.string.instrument_bass)
+        val bass = string(Res.string.backing_bass)
         val mute = hasText(string(Res.string.backing_track_mute)) and isToggleable() and hasAnyAncestor(isDialog())
         val bassStep = step(bass, 1)
         val guitarStep = step(string(Res.string.instrument_guitar), 1)
