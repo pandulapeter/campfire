@@ -1115,9 +1115,11 @@ internal class PrintLayoutTest {
 
     @Test fun `the feature switches leave out what they take away whatever the options say`() {
         val chosen = PrintSettings(showChords = true, showTabs = true, showChordDiagrams = true, showScales = true, showKey = true, showTempo = true)
+        // The sheet's own box is what the chords follow where the app hides them, and everything about them follows it.
+        assertEquals(chosen, chosen.withinFeatures(areChordsEnabled = false, areScaleSuggestionsEnabled = true, isMetronomeEnabled = true))
         assertEquals(
             chosen.copy(showChords = false, showTabs = false, showSheetMusic = false, showChordDiagrams = false, showScales = false, showKey = false),
-            chosen.withinFeatures(areChordsEnabled = false, areScaleSuggestionsEnabled = true, isMetronomeEnabled = true),
+            chosen.copy(showChords = false).withinFeatures(areChordsEnabled = false, areScaleSuggestionsEnabled = true, isMetronomeEnabled = true),
         )
         assertEquals(chosen.copy(showScales = false), chosen.withinFeatures(areChordsEnabled = true, areScaleSuggestionsEnabled = false, isMetronomeEnabled = true))
         assertEquals(chosen.copy(showTempo = false), chosen.withinFeatures(areChordsEnabled = true, areScaleSuggestionsEnabled = true, isMetronomeEnabled = false))

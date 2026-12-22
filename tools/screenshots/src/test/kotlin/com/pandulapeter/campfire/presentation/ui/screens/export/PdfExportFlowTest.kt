@@ -38,9 +38,11 @@ import com.pandulapeter.campfire.presentation.resources.export_songs_saved
 import com.pandulapeter.campfire.presentation.resources.print_as_played
 import com.pandulapeter.campfire.presentation.resources.print_as_written
 import com.pandulapeter.campfire.presentation.resources.print_as_written_description
+import com.pandulapeter.campfire.presentation.resources.print_chords
 import com.pandulapeter.campfire.presentation.resources.print_format_chordpro
 import com.pandulapeter.campfire.presentation.resources.print_format_pdf
 import com.pandulapeter.campfire.presentation.resources.print_format_zip
+import com.pandulapeter.campfire.presentation.resources.print_key
 import com.pandulapeter.campfire.presentation.resources.print_new_page
 import com.pandulapeter.campfire.presentation.resources.print_overview
 import com.pandulapeter.campfire.presentation.resources.print_overview_details
@@ -72,6 +74,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * A song with sheet music saved as a PDF from the export screen, the whole way: laid out for the preview, every page drawn
@@ -102,6 +105,27 @@ internal class PdfExportFlowTest {
         // A letter and its combining accent share one box, which the file maps as one piece of text.
         assertTrue(lines.any { A_TUNE_ACCENTED in Normalizer.normalize(it, Normalizer.Form.NFD) }, "No accented lyric in $lines")
     }
+
+    @Test
+    fun `with the chords hidden in the app a PDF still offers them and what belongs to them follows`() =
+        runAppTest(extraPreferences = mapOf("isLyricsOnlyModeEnabled" to JsonPrimitive(true))) {
+            tap(hasText(HOUSE_TITLE) and hasClickAction())
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+            awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+            tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+            toggle(Res.string.print_chords, isOff())
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.print_key))).fetchSemanticsNodes().isEmpty() }
+            // The list ends soon after the box now, so it is pressed where it stands rather than scrolled to.
+            onNode(hasText(string(Res.string.print_chords)) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+            awaitNode(box(Res.string.print_chords) and isOn())
+            awaitNode(hasText(string(Res.string.print_key)))
+            tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
+            val lines = pdfLines(savedFiles.values.single())
+            assertTrue(lines.any { "Am" in it.split(' ') }, "No chords in $lines")
+        }
 
     @Test
     fun `a setlist saved as its running order alone leaves out the song sheets and the details unticked`() = runAppTest(setlists = listOf(TWO_SONGS)) {

@@ -37,6 +37,8 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 - `PrintSettings` (format included) are local preferences, independent of the viewer's text size and folded sections.
 - **The Features switches and song preferences reach the export**: an option whose switch is off is neither offered nor
   printed (`PrintSettings.withinFeatures`), but the choice is kept for when the switch comes back.
+  **Except the PDF's Chords box**, offered with the chords off in the app too: a singer reading the lyrics alone makes the
+  band's sheets too, and must not hand out ones silently without chords. The key, tabs, and sheet music then follow it.
 - The PDF's options are **sections of the document, one heading each** (Page, Running order, Song sheets), a sheet's
   items in the order they print. Columns are a stepper inside the section they shape, never between sections; a new
   option goes into the section, and at the place, where it prints.

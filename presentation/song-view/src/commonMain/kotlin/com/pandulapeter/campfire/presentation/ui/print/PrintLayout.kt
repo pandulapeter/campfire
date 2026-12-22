@@ -24,6 +24,28 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
 import kotlinx.coroutines.yield
 
 /**
+ * [this] with what the app's own feature switches take away left out too: the tablature, the sheet music, the diagrams, the
+ * scales, and the key with the Chords switch where the sheet has no chords either ([printsChords]), the scales with the
+ * Scale suggestions one too, the tempo and the time signature with the Metronome one. The options themselves are kept as they
+ * were chosen, since a switch only hides, and switched back on the export prints them again.
+ */
+fun PrintSettings.withinFeatures(areChordsEnabled: Boolean, areScaleSuggestionsEnabled: Boolean, isMetronomeEnabled: Boolean) = copy(
+    showTabs = showTabs && printsChords(areChordsEnabled),
+    showSheetMusic = showSheetMusic && printsChords(areChordsEnabled),
+    showChordDiagrams = showChordDiagrams && printsChords(areChordsEnabled),
+    showScales = showScales && printsChords(areChordsEnabled) && areScaleSuggestionsEnabled,
+    showKey = showKey && printsChords(areChordsEnabled),
+    showTempo = showTempo && isMetronomeEnabled,
+)
+
+/**
+ * Whether what belongs to the chords is offered and printed: with the Chords switch on, and with it off while the sheet's
+ * own [PrintSettings.showChords] is ticked, since a singer's sheets are for the band too. Unticked there, one box leaves the
+ * lyrics alone.
+ */
+fun PrintSettings.printsChords(areChordsEnabled: Boolean) = areChordsEnabled || showChords
+
+/**
  * A single layout for the preview and export. Measuring is supplied by the same Compose text renderer that draws
  * both. A lyric/chord pair is indivisible; a section that fits in a column is kept together. Longer sections flow
  * through columns and pages without reducing the requested size or clipping the remainder.
@@ -31,22 +53,6 @@ import kotlinx.coroutines.yield
  * It suspends between songs and every few dozen blocks: on the web the layout shares the page's one thread, and only
  * while it is suspended can the page paint and a newer choice of options cancel a stale layout.
  */
-/**
- * [this] with what the app's own feature switches take away left out too: the chords, the tablature, the sheet music, their diagrams, their
- * scales, and the key with the Chords switch, the scales with the Scale suggestions one too, the tempo and the time signature with
- * the Metronome one. The options themselves are kept as they
- * were chosen, since a switch only hides, and switched back on the export prints them again.
- */
-fun PrintSettings.withinFeatures(areChordsEnabled: Boolean, areScaleSuggestionsEnabled: Boolean, isMetronomeEnabled: Boolean) = copy(
-    showChords = showChords && areChordsEnabled,
-    showTabs = showTabs && areChordsEnabled,
-    showSheetMusic = showSheetMusic && areChordsEnabled,
-    showChordDiagrams = showChordDiagrams && areChordsEnabled,
-    showScales = showScales && areChordsEnabled && areScaleSuggestionsEnabled,
-    showKey = showKey && areChordsEnabled,
-    showTempo = showTempo && isMetronomeEnabled,
-)
-
 suspend fun layoutPrintDocument(
     source: PrintSource,
     settings: PrintSettings,
