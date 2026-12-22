@@ -241,4 +241,13 @@ class DrawnLineEditsTest {
             ChordProLyricWords.withWordsEdited(text, line = 2, edit = ChordProLyricEdit(0, 8, "")),
         )
     }
+
+    @Test
+    fun `a stroke said to stand past any line stays at the end of its own as words are typed before it`() {
+        val text = "{x_campfire_mark: tool=\"pen\" at=\"2147483647\" to=\"2147483646\" span=\"-9\" path=\"0 0\"}\nOne two"
+        val typed = ChordProLyricWords.withWordsEdited(text, line = 1, edit = ChordProLyricEdit(0, 0, "Oh "))
+        val split = ChordProLyricWords.withWordsEdited(text, line = 1, edit = ChordProLyricEdit(3, 4, "\n"))
+        assertEquals(listOf(1), ChordProLyricMarks.marksIn(typed).keys.toList())
+        assertEquals(listOf(2), ChordProLyricMarks.marksIn(split).keys.toList())
+    }
 }

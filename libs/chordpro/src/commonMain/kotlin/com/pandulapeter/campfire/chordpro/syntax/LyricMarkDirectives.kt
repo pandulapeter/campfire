@@ -30,7 +30,7 @@ internal object LyricMarkDirectives {
         return LyricMark(
             tool = tool,
             color = LyricMark.Color.entries.firstOrNull { it.id == attributes[COLOR]?.lowercase() } ?: LyricMark.Color.entries.first(),
-            position = attributes[AT]?.toIntOrNull()?.takeIf { it >= 0 } ?: return null,
+            position = readPosition(attributes[AT]) ?: return null,
             path = readPath(attributes[PATH] ?: return null) ?: return null,
             reach = readReach(attributes),
         )
@@ -69,9 +69,12 @@ internal object LyricMarkDirectives {
 
     /** Null where either half of it is missing or says nothing, the stroke then keeping its shape. */
     private fun readReach(attributes: Map<String, String>): LyricMark.Reach? = LyricMark.Reach(
-        position = attributes[TO]?.toIntOrNull()?.takeIf { it >= 0 } ?: return null,
+        position = readPosition(attributes[TO]) ?: return null,
         distance = attributes[SPAN]?.toIntOrNull()?.takeIf { it != 0 && it in -MAX_DISTANCE..MAX_DISTANCE } ?: return null,
     )
+
+    /** A character of a line's words, one past any line's end being as good as its end, and still a number to count on from. */
+    private fun readPosition(written: String?) = written?.toIntOrNull()?.takeIf { it >= 0 }?.coerceAtMost(MAX_DISTANCE)
 
     private fun readPath(written: String): List<Int>? {
         val steps = written.split(' ').filter { it.isNotEmpty() }
