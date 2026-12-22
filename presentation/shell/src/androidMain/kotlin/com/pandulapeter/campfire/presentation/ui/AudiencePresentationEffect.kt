@@ -70,8 +70,10 @@ internal fun AudiencePresentationEffect(controller: AudienceController) {
         val presentation = display?.let { AudiencePresentation(context = context, display = it, controller = controller, appView = appView) }
         try {
             if (presentation != null) presentation.show() else if (screenId != null) controller.onTargetGone()
-        } catch (exception: WindowManager.InvalidDisplayException) {
-            println("Audience screen: the display went before it could be used: $exception")
+        } catch (exception: RuntimeException) {
+            // The display may be gone already, the activity on its way out, or the system may refuse the window: none of it
+            // is worth the performer's song.
+            println("Audience screen: the display could not be used: $exception")
             controller.onTargetGone()
         }
         // The system has dismissed it already where its display is gone.
