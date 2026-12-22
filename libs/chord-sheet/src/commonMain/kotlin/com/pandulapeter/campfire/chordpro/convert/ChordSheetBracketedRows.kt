@@ -1,0 +1,48 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.convert
+
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
+
+/**
+ * Chord rows whose chords stand in brackets (`[G] [Am7]`) over the lyrics rather than in them. A text of them is no
+ * ChordPro, which sets a chord against its syllable, and its brackets would be escaped as a lyric's are.
+ */
+internal object ChordSheetBracketedRows {
+
+    /**
+     * [lines] with the brackets of every such row blanked, each chord standing where its bracket opened, so that it is read
+     * as any other chord row. Only where one of them holds two chords or there are two of them: a lone `[C]` is as likely
+     * a footnote's mark.
+     */
+    fun unbracketed(lines: List<Rendered>): List<Rendered> {
+        val rows = lines.map(::rowOf)
+        val chordCounts = rows.mapNotNull { it?.second }
+        if (chordCounts.size < 2 && chordCounts.none { it >= 2 }) return lines
+        return lines.mapIndexed { index, line ->
+            val text = rows[index]?.first?.trimEnd() ?: return@mapIndexed line
+            line.copy(text = text, positions = line.positions.copyOf(text.length))
+        }
+    }
+
+    /** The text of [line] without its brackets, as long as it was, and how many there are; null where it is no such row. */
+    private fun rowOf(line: Rendered): Pair<String, Int>? {
+        if ('[' !in line.text || line.bidi != null) return null
+        val chords = bracket.findAllInOnePass(line.text).map { it.groupValues[1] }.toList()
+        if (chords.isEmpty() || !chords.all(::rowChord)) return null
+        val text = bracket.replaceInOnePass(line.text) { "${it.groupValues[1]}  " }
+        return (text to chords.size).takeIf { chordRow(text) != null }
+    }
+
+    private val bracket = Regex("""\[([^\[\]\s]+)]""")
+}

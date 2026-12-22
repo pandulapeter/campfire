@@ -81,7 +81,7 @@ public object ChordSheetConverter {
         val titles = songs.map { song -> song.firstNotNullOfOrNull { line -> contentsWords(line.text).takeIf { it.isNotEmpty() }?.joinToString(" ") } }
         val titleCounts = HashMap<String, Int>().apply { titles.forEach { title -> if (title != null) this[title] = (this[title] ?: 0) + 1 } }
         return songs.filterIndexed { index, song -> songs.size < 3 || !isContents(song, titles[index], titleCounts) }
-            .map { normalize(convertSong(expandLabels(withoutInjections(singleSpaced(ChordSheetSiteDetails.withValuesJoined(ChordSheetRomanChords.named(it))))), guessesTitle, profile, knownTitle)) }.filter { it.isNotBlank() }
+            .map { normalize(convertSong(expandLabels(withoutInjections(singleSpaced(ChordSheetSiteDetails.withValuesJoined(ChordSheetRomanChords.named(ChordSheetBracketedRows.unbracketed(it)))))), guessesTitle, profile, knownTitle)) }.filter { it.isNotBlank() }
     }
 
     /**
@@ -165,7 +165,7 @@ public object ChordSheetConverter {
      */
     public fun convertFragment(text: String, normalize: (String) -> String = { it }): String? {
         if (isChordPro(text)) return null
-        val lines = expandLabels(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) })
+        val lines = expandLabels(ChordSheetBracketedRows.unbracketed(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) }))
         val candidates = chordCandidates(lines)
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates).map { if (it == LineKind.METADATA) LineKind.LYRIC else it }

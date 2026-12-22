@@ -1768,6 +1768,26 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `chord rows written in brackets over the lyrics are chord rows`() {
+        val sheet = "Riverlight\n\n[Verse 1]\n[G]     [D]\nDown by the river\nWe sang until the morning came\nAnd nobody was tired\n[Am7]\nCarry me over"
+        val result = convert(sheet)
+
+        assertTrue("[G]Down by [D]the river" in result, result)
+        assertTrue("[Am7]Carry me over" in result, result)
+        assertEquals(
+            "[G]Down by [D]the river\nWe sang until morning\nAnd nobody slept",
+            ChordSheetConverter.convertFragment("[G]     [D]\nDown by the river\nWe sang until morning\nAnd nobody slept"),
+        )
+    }
+
+    @Test
+    fun `a lone chord name in brackets on a line of its own is text`() {
+        val result = convert("Riverlight\n\nThe letters below name the notes\nthat every part ends on\nand nothing else is said\n[C]\nabout them here")
+
+        assertFalse("[C]" in result, result)
+    }
+
+    @Test
     fun `a marked chord row keeps its chords where a word among them is none`() {
         assertEquals(
             "[G]Walking [*D/F#m]down the [C]road",
