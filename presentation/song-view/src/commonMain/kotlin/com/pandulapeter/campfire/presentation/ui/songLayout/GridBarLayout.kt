@@ -78,7 +78,8 @@ internal class GridBarLayout(
 ) {
     private val naturalWidths = lines.map { line -> line.bars.map { bar -> bar.naturalWidth() } }
 
-    val columnWidths: List<Float> = List(lines.maxOfOrNull { it.bars.size } ?: 0) { naturalWidths.maxOf { it.maxOrNull() ?: 0f } }
+    /** What every bar of the run is drawn as wide as. */
+    val barWidth = naturalWidths.maxOfOrNull { widths -> widths.maxOrNull() ?: 0f } ?: 0f
 
     /** Where the bars start: after the widest margin label of the run, or at the start where no line has one. */
     val barsStart = lines.mapNotNull { it.margin }.maxOfOrNull { textWidth(it) + metrics.marginGap } ?: 0f
@@ -90,16 +91,14 @@ internal class GridBarLayout(
      * overflows.
      */
     fun barsPerRow(maxWidth: Float): Int {
-        val count = columnWidths.size
+        val count = lines.maxOfOrNull { it.bars.size } ?: 0
         if (count == 0) return 1
         val most = (count downTo 1).firstOrNull { fits(it, maxWidth) } ?: return 1
         val rows = (count + most - 1) / most
         return ((count + rows - 1) / rows until most).firstOrNull { fits(it, maxWidth) } ?: most
     }
 
-    private fun fits(perRow: Int, maxWidth: Float) = (0 until columnWidths.size step perRow).all { start ->
-        barsStart + rowWidth(start, minOf(start + perRow, columnWidths.size)) <= maxWidth
-    }
+    private fun fits(perRow: Int, maxWidth: Float) = barsStart + barWidth * perRow + metrics.barGap * (perRow - 1) <= maxWidth
 
     /**
      * The widest any line of the run is placed at [maxWidth], which a right-to-left song moves the run to its line end by:
@@ -112,14 +111,13 @@ internal class GridBarLayout(
         val line = lines[index]
         val perRow = barsPerRow(maxWidth)
         val bars = line.bars.mapIndexed { barIndex, bar ->
-            val rowStart = barIndex - barIndex % perRow
-            val x = barsStart + rowWidth(rowStart, barIndex) + if (barIndex > rowStart) metrics.barGap else 0f
+            val x = barsStart + (barWidth + metrics.barGap) * (barIndex % perRow)
             PlacedGridBar(
                 bar = bar,
                 row = barIndex / perRow,
                 x = x,
-                width = columnWidths[barIndex],
-                segments = bar.placeSegments(x, columnWidths[barIndex], naturalWidths[index][barIndex]),
+                width = barWidth,
+                segments = bar.placeSegments(x, barWidth, naturalWidths[index][barIndex]),
             )
         }
         val trailing = line.trailing?.let { text ->
@@ -145,12 +143,6 @@ internal class GridBarLayout(
             line.margin?.let { textWidth(it) } ?: 0f,
         )
         return GridLinePlacement(margin = line.margin, bars = bars, trailing = trailing, rowTops = rowTops.toList(), height = y + metrics.rowGap / 2, width = width)
-    }
-
-    /** The bars from [from] until [until] side by side, the gaps between them included. */
-    private fun rowWidth(from: Int, until: Int): Float {
-        if (until <= from) return 0f
-        return (from until until).sumOf { columnWidths[it].toDouble() }.toFloat() + metrics.barGap * (until - from - 1)
     }
 
     private fun GridBar.naturalWidth() = metrics.insetOf(opening) + metrics.insetOf(closing) + segments.sumOf { it.ownWidth().toDouble() }.toFloat()

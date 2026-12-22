@@ -184,7 +184,7 @@ class GridBarsTest {
     @Test
     fun `a wrapped run breaks every line after the same number of bars`() {
         val layout = layout("| C . . . | D . . . | E . . . | F . . . |", "| Am . . . | G . . . | Am . . . |")
-        val maxWidth = layout.columnWidths.take(2).sum() + layout.metrics.barGap * 1.5f
+        val maxWidth = layout.barWidth * 2 + layout.metrics.barGap * 1.5f
         assertEquals(2, layout.barsPerRow(maxWidth))
         val first = layout.placeLine(0, maxWidth)
         val second = layout.placeLine(1, maxWidth)
@@ -197,9 +197,9 @@ class GridBarsTest {
     @Test
     fun `a run slightly too wide for its bars is wrapped into rows as even as fit`() {
         val layout = layout("| C . . . | D . . . | E . . . | F . . . |")
-        assertEquals(2, layout.barsPerRow(layout.columnWidths.take(3).sum() + layout.metrics.barGap * 2.5f))
+        assertEquals(2, layout.barsPerRow(layout.barWidth * 3 + layout.metrics.barGap * 2.5f))
         val five = layout("| C . . . | D . . . | E . . . | F . . . | G . . . |")
-        assertEquals(3, five.barsPerRow(five.columnWidths.take(4).sum() + five.metrics.barGap * 3.5f))
+        assertEquals(3, five.barsPerRow(five.barWidth * 4 + five.metrics.barGap * 3.5f))
         assertEquals(4, layout.barsPerRow(Float.POSITIVE_INFINITY))
     }
 
