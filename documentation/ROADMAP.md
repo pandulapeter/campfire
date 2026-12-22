@@ -35,9 +35,6 @@ What's planned for Campfire, grouped by area.
   template, as one undo step, and be given only the header lines it lacks, as Paste from clipboard already does
   (`DraftSongFromTextUseCase`). Its title and artist win over the ones typed in the New song form, whose artist is kept
   where the text names none. Lyrics or chords alone still land at the caret.
-- **Adding the demo library back asks about its setlist**: deleting a demo song takes it out of the setlist, which the
-  import then finds changed and offers to replace or keep twice. Import only the files that are missing, by file name,
-  and leave a setlist that is still there as it is. The demo stays in English in every language.
 
 ## Long-term
 

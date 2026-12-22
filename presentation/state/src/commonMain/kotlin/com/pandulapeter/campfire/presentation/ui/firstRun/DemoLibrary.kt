@@ -42,13 +42,23 @@ object DemoLibrary {
 
     private const val SETLIST_FILE_NAME = "getting_started.setlist.json"
 
+    /** Every file of the demo, in the order they are imported in. */
+    val fileNames = songFileNames + SETLIST_FILE_NAME
+
     /** Whether [fileName] is one of the demo's songs, under the name it is planted with, edited since or not. */
     fun isDemoSong(fileName: String) = fileName in songFileNames
 
     /** Whether the library already holds all of it, which is what takes the offer to load it out of the settings. */
-    fun isPresentIn(songs: List<Song>, setlists: List<Setlist>): Boolean {
-        val storedSongFileNames = songs.mapTo(mutableSetOf()) { it.fileName }
-        return songFileNames.all { it in storedSongFileNames } && setlists.any { it.fileName == SETLIST_FILE_NAME }
+    fun isPresentIn(songs: List<Song>, setlists: List<Setlist>) = missingFileNames(songs = songs, setlists = setlists).isEmpty()
+
+    /**
+     * The files of the demo the library holds nothing under the name of, in the order they are imported in. One that is
+     * there counts whatever it holds by now: a song deleted has left the setlist too, and importing the setlist over that
+     * would ask about a change the user never made.
+     */
+    fun missingFileNames(songs: List<Song>, setlists: List<Setlist>): List<String> {
+        val storedFileNames = songs.mapTo(mutableSetOf()) { it.fileName }.apply { setlists.mapTo(this) { it.fileName } }
+        return fileNames.filterNot { it in storedFileNames }
     }
 
     /**
@@ -58,11 +68,11 @@ object DemoLibrary {
     val bookkeeping get() = ImportBookkeeping(demoSongFileNames = songFileNames.toSet(), demoSetlistFileNames = setOf(SETLIST_FILE_NAME))
 
     /**
-     * The bundled files, read as the import wants them. It throws the way reading any resource does, and the caller
+     * The bundled files called [fileNames], read as the import wants them. It throws the way reading any resource does, and the caller
      * reports that as a failed import: a demo that cannot be read is nothing worse than one that was not loaded.
      */
     @OptIn(ExperimentalResourceApi::class)
-    suspend fun read(): List<ImportedFile> = (songFileNames + SETLIST_FILE_NAME).map { fileName ->
+    suspend fun read(fileNames: List<String> = this.fileNames): List<ImportedFile> = fileNames.map { fileName ->
         ImportedFile(
             name = fileName,
             bytes = Res.readBytes("$DIRECTORY/$fileName"),

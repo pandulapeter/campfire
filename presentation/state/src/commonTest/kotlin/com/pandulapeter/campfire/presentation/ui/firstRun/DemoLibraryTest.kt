@@ -62,6 +62,17 @@ class DemoLibraryTest {
         assertFalse(DemoLibrary.isPresentIn(songs = songs.drop(1), setlists = setlists))
     }
 
+    @Test
+    fun `only the files the library lacks are missing and are what is read`() = runTest {
+        val songNames = DemoLibrary.fileNames.filter(LibraryFiles::isSongFileName)
+        val setlistNames = DemoLibrary.fileNames.filter(LibraryFiles::isSetlistFileName)
+        assertEquals(DemoLibrary.fileNames, DemoLibrary.missingFileNames(songs = emptyList(), setlists = emptyList()))
+        val withoutOneSong = DemoLibrary.missingFileNames(songs = songNames.drop(1).map(::song), setlists = setlistNames.map(::setlist))
+        assertEquals(songNames.take(1), withoutOneSong)
+        assertEquals(songNames.take(1), DemoLibrary.read(withoutOneSong).map { it.name })
+        assertEquals(setlistNames, DemoLibrary.missingFileNames(songs = songNames.map(::song), setlists = emptyList()))
+    }
+
     private fun song(fileName: String) = Song(
         fileName = fileName, title = fileName, artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
         coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = 0,

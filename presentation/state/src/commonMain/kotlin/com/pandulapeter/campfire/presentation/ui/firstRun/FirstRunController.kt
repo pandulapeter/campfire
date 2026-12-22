@@ -119,14 +119,18 @@ class FirstRunController(
     /**
      * The songs the app is shipped with, put into the library the way any other batch of files is. The settings
      * screen offers this for as long as they are not all there, so the same action both plants them and puts back
-     * the ones that have been deleted.
+     * the ones that have been deleted, leaving the ones still there as they are.
      */
     fun importDemoLibrary() = scope.launch {
         if (importController.isImporting.value || !isAddingDemoLibrary.compareAndSet(expect = false, update = true)) return@launch
-        val files = readDemoLibrary()
+        val missingFileNames = getScreenData(songFilter).first { it !is DataState.Loading }.data
+            ?.let { DemoLibrary.missingFileNames(songs = it.unfilteredSongs, setlists = it.setlists) }
+            ?: DemoLibrary.fileNames
+        println("Adding ${missingFileNames.size} missing files of the demo library")
+        val files = readDemoLibrary(missingFileNames)
         if (files == null) {
             messageSink.sendMessage(Message.ImportFailed)
-        } else {
+        } else if (files.isNotEmpty()) {
             importController.enqueueImport(ImportRequest(ImportSource.Files(files), shouldReview = false, isDemoLibrary = true)).await()
         }
         // Asked of a fresh read of the library rather than of the offer, which can still be a step behind the import
@@ -403,8 +407,8 @@ class FirstRunController(
      * web they are requests to the site, and one that neither answers nor fails would otherwise hold whatever waits for
      * it for good - on a first run, the launch screen, which only goes once the demo has been planted or given up on.
      */
-    private suspend fun readDemoLibrary() = try {
-        withTimeoutOrNull(DEMO_LIBRARY_READ_TIMEOUT_MILLIS) { DemoLibrary.read() }
+    private suspend fun readDemoLibrary(fileNames: List<String> = DemoLibrary.fileNames) = try {
+        withTimeoutOrNull(DEMO_LIBRARY_READ_TIMEOUT_MILLIS) { DemoLibrary.read(fileNames) }
             .also { if (it == null) println("Could not read the demo library in time.") }
     } catch (exception: CancellationException) {
         throw exception
