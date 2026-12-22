@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.BackingHeardLine
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
@@ -40,7 +41,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * replacing its text).
  * The reader moving the song themselves (a drag, a fling, a wheel, a pedal or a key's step: any scroll
  * of [scrollState] but this one's own and a new layout being followed) suspends it until another section is heard; the
- * scroll's gestures are never taken or swallowed, only noticed, so a reader can always look ahead.
+ * scroll's gestures are never taken or swallowed, only noticed, so a reader can always look ahead. Nothing is followed while
+ * the song is drawn on, or the page would move under the pen.
  */
 @Composable
 internal fun BackingFollowEffect(
@@ -50,7 +52,7 @@ internal fun BackingFollowEffect(
     flingBehavior: RowSnapFlingBehavior,
     isContinuous: Boolean,
 ) {
-    if (backing == null) return
+    if (backing == null || LocalSongDrawingMode.current?.active != null) return
     LaunchedEffect(backing, heardTune, scrollState, flingBehavior, isContinuous) {
         var follow = BackingFollow()
         var isMoving by mutableStateOf(false)

@@ -12,9 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -23,10 +25,13 @@ import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_taken_by_backing
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.song_details_draw
+import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -101,6 +106,28 @@ internal class SongBackingFollowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(autoScrollButton(Res.string.song_details_auto_scroll_play) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun `the page keeps still under the pen while the song is drawn on and goes on following once it is not`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        playOutro()
+        playIntro()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) }
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.song_details_draw)) and hasAnyAncestor(isPopup()))
+        metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
+        repeat(5) {
+            mainClock.advanceTimeBy(300)
+            waitForIdle()
+        }
+        assertTrue(isShown(INTRO), "The page moved while it was drawn on.")
+        tap(hasContentDescription(string(Res.string.done)))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(OUTRO) && !isShown(INTRO) }
     }
 
     private fun AppTestScope.openSong() {
