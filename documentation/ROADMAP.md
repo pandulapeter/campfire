@@ -28,6 +28,16 @@ What's planned for Campfire, grouped by area.
   composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
   Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
 
+## Short-term
+
+- **A first-time-user study of a shared link**: the app met as a bandmate meets it, who opens a link to a setlist or a
+  song without having seen Campfire before: from the link through installing or the web app to the review, the first song
+  read, and the setlist found again. What confuses them is fixed, or gets an entry here. Best done once shared links can
+  be followed (below), as that changes the same path.
+- **A language review of the most read screens**: the songs and setlists lists, song details, the editor, the import, and
+  Settings read in all 16 languages for wrong, unnatural, or inconsistent wording, and for text cut off where a language
+  runs long.
+
 ## Long-term
 
 - **Following a shared link**: a setlist or song received by link can be followed instead of imported: the sender's
