@@ -29,7 +29,10 @@ internal fun songOverTemplate(template: String, pasted: String): String? {
     // An artist the paste leaves empty is filled in, where every other line it has, an empty one too, is left as it is.
     val artist = header[Field.ARTIST]?.takeIf { metadata.artist.isNullOrBlank() && it.isNotBlank() }
     val credited = if (artist == null) pasted else ChordProMetadataFields.set(text = pasted, values = mapOf(Field.ARTIST to artist))
-    return ChordProPrettifier.prettify(ChordProMetadataFields.declare(text = credited, values = header))
+    val song = ChordProPrettifier.prettify(ChordProMetadataFields.declare(text = credited, values = header))
+    // A header pasted on its own keeps the empty verse, the one place the Visual pane has for a first word.
+    val isHeaderAlone = ChordProParser.parse(pasted).blocks.isEmpty()
+    return if (isHeaderAlone) song.trimEnd() + EMPTY_VERSE.joinToString(separator = "\n\n", prefix = "\n\n", postfix = "\n") else song
 }
 
 /**

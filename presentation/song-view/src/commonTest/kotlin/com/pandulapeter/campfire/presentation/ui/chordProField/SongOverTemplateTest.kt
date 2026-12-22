@@ -35,6 +35,14 @@ class SongOverTemplateTest {
     }
 
     @Test
+    fun `a header pasted on its own keeps the empty verse`() {
+        assertEquals(
+            template.replace("Typed title", "Riverlight").replace("Typed artist", "The Invented Band"),
+            songOverTemplate(template, "{title: Riverlight}\n{artist: The Invented Band}\n"),
+        )
+    }
+
+    @Test
     fun `lyrics and chords without a title leave the template`() {
         assertNull(songOverTemplate(template, "[G]Paper boat\n[C]On the river\n"))
         assertNull(songOverTemplate(template, "{tempo: 90}\n{title: }\n[G]Paper boat\n"))
