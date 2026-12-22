@@ -95,6 +95,15 @@ class PdfRoundTripTest {
         assertRoundTrips(PrintSettings(lineSpacing = LineSpacing.MAX))
     }
 
+    @Test
+    fun `a song drawn all over is imported back from its PDF as one with no drawing`() = runBlocking {
+        val text = "{title: River song}\n\n{start_of_verse}\n[Bm]Hello [A]river\nFlow on to the sea\n{end_of_verse}\n"
+        val stroke = "{x_campfire_mark: tool=\"%s\" color=\"red\" at=\"0\" to=\"8\" span=\"400\" path=\"-20 -30 440 0\"}\n"
+        val drawn = text.replace("[Bm]", stroke.format("highlighter") + stroke.format("pen") + "[Bm]").replace("Flow", stroke.format("pen") + "Flow")
+        val (plain, imported) = listOf(text, drawn).map { songRenderer.transposedSong(it, transposition = 0, spelling = UserPreferences.ChordSpelling.Default) }.map { roundTrip(it, PrintSettings()) }
+        assertEquals(plain, imported)
+    }
+
     private fun assertRoundTrips(settings: PrintSettings) = runBlocking {
         val failures = corpus.mapNotNull { (name, text) ->
             val original = songRenderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)

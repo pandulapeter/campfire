@@ -10,17 +10,19 @@
 package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
+import com.pandulapeter.campfire.presentation.ui.songView.TabEngraving
 import com.pandulapeter.campfire.presentation.ui.songView.chordLeft
 import kotlin.math.max
 import kotlin.math.min
 
 /**
- * A row of lyrics as the renderer lays it out, in its own coordinates: [width] wide, and a chord's [anchors] in the order
- * the chords' offsets were asked for.
+ * A row of lyrics as the renderer lays it out, in its own coordinates: [width] wide, its words standing on [baseline], and a
+ * chord's [anchors] in the order the chords' offsets were asked for.
  */
 class PrintLyricLayout(
     val width: Float,
     val anchors: List<PrintChordAnchor>,
+    val baseline: Float,
 )
 
 /**
@@ -51,12 +53,14 @@ internal fun arithmeticLyricLayout(
     measure: (String, PrintStyle) -> Float,
 ): PrintLyricLayout {
     val width = pieces.widthUntil(length, measure)
+    val size = pieces.maxOfOrNull { it.style.size } ?: 0f
     return PrintLyricLayout(
         width = width,
         anchors = offsets.map { offset ->
             val before = pieces.widthUntil(offset.coerceIn(0, length), measure)
             PrintChordAnchor(x = if (isRightToLeft) width - before else before, isRightToLeft = isRightToLeft)
         },
+        baseline = size * TabEngraving.ASCENT_PER_EM,
     )
 }
 

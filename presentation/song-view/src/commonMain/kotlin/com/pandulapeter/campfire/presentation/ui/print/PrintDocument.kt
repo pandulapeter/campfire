@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.print
 
+import androidx.compose.ui.geometry.Offset
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.notation.NotationDrawing
@@ -41,7 +43,8 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
  * if the library changes underneath the screen. [date] is already formatted in the app's language. [instrument] is the
  * reader's, whose part of a score of several the PDF engraves alone, as the screen does (`abcPartFor`).
  * [isSongWithPictures] is whether the one song of a [Kind.SONG] is exported as a zip of itself and the library's pictures
- * it names, rather than as its file (`IsExportedWithPicturesUseCase`).
+ * it names, rather than as its file (`IsExportedWithPicturesUseCase`). [areDrawingsShown] is whether the strokes drawn on the
+ * songs are printed, as the Drawings switch shows them.
  */
 data class PrintSource(
     val title: String,
@@ -51,6 +54,7 @@ data class PrintSource(
     val songs: List<PrintSong>,
     val instrument: Instrument? = null,
     val isSongWithPictures: Boolean = false,
+    val areDrawingsShown: Boolean = true,
 ) {
     /** What is being exported: one song, a setlist, or several songs ticked in the songs screen's selection mode. */
     enum class Kind { SONG, SETLIST, SONGS }
@@ -295,9 +299,24 @@ data class PrintImage(
 )
 
 /**
+ * What of a stroke drawn on a line of lyrics is on a row of it: through [points] in lyrics of [fontSize], seen from [left] to
+ * [right] alone, in PDF points like the texts.
+ */
+data class PrintMark(
+    val tool: LyricMark.Tool,
+    val color: LyricMark.Color,
+    val points: List<Offset>,
+    val fontSize: Float,
+    val left: Float,
+    val right: Float,
+) {
+    fun movedBy(x: Float, y: Float) = copy(points = points.map { Offset(it.x + x, it.y + y) }, left = left + x, right = right + x)
+}
+
+/**
  * Everything on one page, in PDF points from its top left corner; the boxes are drawn first, then the rules, both under
- * the texts and the diagrams, and the pictures first of all. A page holding a picture is written in 256 grays, every
- * other in sixteen ([PrintPdfWriter]).
+ * the texts and the diagrams, and the pictures first of all; a highlighter's strokes under the texts, a pen's over them. A page
+ * holding strokes is written in colour, one holding a picture in 256 grays, every other in sixteen ([PrintPixels]).
  */
 data class PrintPage(
     val texts: List<PrintText>,
@@ -306,6 +325,7 @@ data class PrintPage(
     val diagrams: List<PrintDiagram> = emptyList(),
     val notations: List<PrintNotation> = emptyList(),
     val images: List<PrintImage> = emptyList(),
+    val marks: List<PrintMark> = emptyList(),
 )
 
 /** The pages of one export, all of one size, which is the paper's in PDF points turned for the orientation. */

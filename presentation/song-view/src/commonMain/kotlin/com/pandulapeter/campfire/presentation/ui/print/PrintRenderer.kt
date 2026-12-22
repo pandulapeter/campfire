@@ -40,8 +40,12 @@ import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.presentation.ui.chords.drawChordDiagram
+import com.pandulapeter.campfire.presentation.ui.drawing.StrokePiece
+import com.pandulapeter.campfire.presentation.ui.drawing.drawStrokePiece
+import com.pandulapeter.campfire.presentation.ui.drawing.on
 import com.pandulapeter.campfire.presentation.ui.notation.NotationPainter
 import com.pandulapeter.campfire.presentation.ui.notation.NotationSystemPaint
 import com.pandulapeter.campfire.presentation.ui.notation.drawNotationSystem
@@ -151,6 +155,7 @@ class PrintRenderer(
                 }
                 PrintChordAnchor(x, isRunRightToLeft)
             },
+            baseline = layout.firstBaseline,
         )
     }
 
@@ -165,7 +170,7 @@ class PrintRenderer(
                 val painter = if (decoded != null) decoded[image] else pictures?.previewPainterOf(image)
                 translate(image.x, image.y) {
                     val size = Size(image.width, image.height)
-                    if (painter == null) drawRect(PICTURE_PLACEHOLDER_COLOR, size = size) else with(painter) { draw(size, colorFilter = PREVIEW_GRAYS.takeIf { decoded == null }) }
+                    if (painter == null) drawRect(PICTURE_PLACEHOLDER_COLOR, size = size) else with(painter) { draw(size, colorFilter = PRINTED_GRAYS.takeIf { decoded == null || page.marks.isNotEmpty() }) }
                 }
             }
             page.boxes.forEach { box -> drawBox(box) }
@@ -177,7 +182,9 @@ class PrintRenderer(
                 )
             }
             val pageLayouts = layouts.of(page)
+            drawMarks(page, LyricMark.Tool.HIGHLIGHTER)
             page.texts.zip(pageLayouts.texts).forEach { (item, layout) -> if (item.isDrawn) drawText(layout, topLeft = Offset(item.x, item.y)) }
+            drawMarks(page, LyricMark.Tool.PEN)
             page.diagrams.forEach { diagram ->
                 translate(diagram.x, diagram.y) {
                     drawChordDiagram(
@@ -281,14 +288,13 @@ class PrintRenderer(
         val canvas = Canvas(bitmap)
         val drawScope = CanvasDrawScope()
         val pixels = IntArray(width * PDF_BAND_ROWS)
-        val packed = ByteArray(printRowBytes(width) * height)
-        // A page holding a picture is written in 256 grays, which sixteen would posterize; made for the first such page.
-        var packedGray: ByteArray? = null
+        // One array for each kind of page, made for the first of it.
+        val packed = HashMap<PrintPixels, ByteArray>()
         document.pages.forEachIndexed { index, page ->
             coroutineContext.ensureActive()
-            val isGray = page.images.isNotEmpty()
-            val decoded = if (isGray) pictures?.decodedFor(page, scale).orEmpty() else null
-            val pagePacked = if (isGray) packedGray ?: ByteArray(width * height).also { packedGray = it } else packed
+            val kind = PrintPixels.of(page)
+            val decoded = if (page.images.isNotEmpty()) pictures?.decodedFor(page, scale).orEmpty() else null
+            val pagePacked = packed.getOrPut(kind) { ByteArray(kind.rowBytes(width) * height) }
             val text = withContext(drawingContext) {
                 drawScope.draw(Density(1f), LayoutDirection.Ltr, canvas, Size(width.toFloat(), height.toFloat())) {
                     draw(this, page, scale, decoded)
@@ -300,9 +306,9 @@ class PrintRenderer(
                 yield()
                 val rows = minOf(PDF_BAND_ROWS, height - top)
                 bitmap.readPixels(pixels, startY = top, width = width, height = rows)
-                if (isGray) packGrayRows(pixels, width, rows, pagePacked, firstRow = top) else packPrintRows(pixels, width, rows, packed, firstRow = top)
+                kind.pack(pixels, width, rows, pagePacked, top)
             }
-            writer.addPage(width, height, pagePacked, text, bitsPerComponent = if (isGray) 8 else 4)
+            writer.addPage(width, height, pagePacked, text, kind)
             onPage(index + 1)
             yield()
         }
@@ -327,11 +333,12 @@ private val DIAGRAM_ROOT_COLOR = Color(110, 110, 110)
 private val DIAGRAM_MUTED_COLOR = Color(90, 90, 90)
 
 /**
- * The grays of [printGray], so that the preview shows a picture as the file holds it. Made on its first draw: the web
+ * The grays of [printGray], so that the preview shows a picture as the file holds it, and a page in colour for its strokes
+ * holds it as any other page does. Made on its first draw: the web
  * build may set a top-level value up before anything of its file is used, and a color filter needs the graphics library,
  * which the PDF's own writing (and its tests in a browser) never loads.
  */
-private val PREVIEW_GRAYS by lazy {
+private val PRINTED_GRAYS by lazy {
     ColorFilter.colorMatrix(
         ColorMatrix(
             floatArrayOf(
@@ -368,6 +375,11 @@ private fun String.paddingRuns() = BooleanArray(length).also { runs ->
         isPadding = character == PADDING_MARK || character == PADDING && isPadding
         runs[index] = character == PADDING && isPadding
     }
+}
+
+/** Draws the strokes of [tool] on [page], in the colours of a light theme's page. */
+private fun DrawScope.drawMarks(page: PrintPage, tool: LyricMark.Tool) = page.marks.forEach { mark ->
+    if (mark.tool == tool) drawStrokePiece(StrokePiece(row = 0, points = mark.points, left = mark.left, right = mark.right), tool, mark.color.on(Color.White, tool), mark.fontSize)
 }
 
 private fun DrawScope.drawBox(box: PrintBox) {

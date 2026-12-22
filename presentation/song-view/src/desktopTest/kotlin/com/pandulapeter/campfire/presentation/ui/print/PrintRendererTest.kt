@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
@@ -395,6 +397,23 @@ internal class PrintRendererTest {
             val byte = packed[index / width * rowBytes + index % width / 2].toInt() and 255
             if (index % width % 2 == 0) byte shr 4 else byte and 15
         }
+    }
+
+    @Test fun `a page drawn on is written in colour with a highlighter under the words and a pen over them`() = runBlocking {
+        val renderer = PrintRenderer(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr))
+        fun mark(tool: LyricMark.Tool, color: LyricMark.Color, y: Float) = PrintMark(tool, color, listOf(Offset(0f, y), Offset(60f, y)), fontSize = 20f, left = Float.NEGATIVE_INFINITY, right = Float.POSITIVE_INFINITY)
+        val words = PrintText("\u2588\u2588\u2588", 10f, 10f, PrintStyle(20f))
+        val plain = PrintPage(listOf(words))
+        val page = plain.copy(marks = listOf(mark(LyricMark.Tool.PEN, LyricMark.Color.RED, 20f), mark(LyricMark.Tool.HIGHLIGHTER, LyricMark.Color.YELLOW, 40f)))
+        val pdf = renderer.pdfBytes(PrintDocument(80f, 60f, listOf(plain, page)), "Drawn").decodeToString()
+        assertEquals(listOf("DeviceGray /BitsPerComponent 4", "DeviceRGB /BitsPerComponent 8"), Regex("/ColorSpace /(\\w+ /BitsPerComponent \\d)").findAll(pdf).map { it.groupValues[1] }.toList())
+        assertEquals(renderer.selectableText(plain), renderer.selectableText(page))
+        val bitmap = ImageBitmap(80, 60)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(80f, 60f)) { renderer.draw(this, page, 1f) }
+        val pixels = IntArray(80 * 60).also { bitmap.readPixels(it) }
+        fun colorAt(x: Int, y: Int) = pixels[y * 80 + x].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
+        assertTrue(colorAt(20, 20).let { it.first > 180 && it.second < 100 }, "The pen is over the words: ${colorAt(20, 20)}")
+        assertTrue(colorAt(3, 45).let { it.first > 240 && it.third < 220 }, "The highlighter is yellow: ${colorAt(3, 45)}")
     }
 
     @Test fun `details are printed gray and lyrics black`() = runBlocking {

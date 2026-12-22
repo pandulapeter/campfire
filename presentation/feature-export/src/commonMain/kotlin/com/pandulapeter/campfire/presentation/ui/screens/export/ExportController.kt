@@ -269,6 +269,7 @@ class ExportController(
             },
             songs = printSongs,
             instrument = preferences?.instrument,
+            areDrawingsShown = preferences?.areDrawingsEnabled != false,
             isSongWithPictures = setlist == null && dialog.songs.isEmpty() && printSongs.singleOrNull()?.text?.let { useCases.isExportedWithPictures(it) } == true,
         )
     }

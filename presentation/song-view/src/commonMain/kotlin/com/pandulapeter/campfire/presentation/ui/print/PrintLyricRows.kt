@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
 import com.pandulapeter.campfire.presentation.ui.songView.TabEngraving
@@ -41,6 +42,7 @@ internal class PrintLyricRows(
     private val capacity: Float,
     private val measure: (String, PrintStyle) -> Float,
     private val measureLyric: PrintLyricMeasure?,
+    private val areMarksShown: () -> Boolean,
 ) {
     fun rows(
         line: ChordProLine.Lyrics,
@@ -107,6 +109,7 @@ internal class PrintLyricRows(
         val wrappingStyle = lyrics.formatting.wrappingStyle(lyricStyle)
         val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }
         var start = 0
+        val marks = PrintLyricMarks(original.marks.takeIf { areMarksShown() }.orEmpty(), lyricStyle, WordPlaces(original.chords.map { it.position }, lyrics.chords.map { it.position }), measureLyric, measure)
         return buildList {
             fragments.forEachIndexed { fragmentIndex, fragment ->
                 val end = start + fragment.length
@@ -168,9 +171,12 @@ internal class PrintLyricRows(
                     previousChordEdge = if (isRightToLeft) x - measure(" ", lyricStyle) else x + lastWidth + measure(" ", lyricStyle)
                 }
                 val lyricY = if (parts.isEmpty()) 0f else chordY + chordLineHeight
+                // Words of nothing but padding under chords are not printed, and what was drawn there was drawn at the chords.
+                marks.addFragment(fragment, start, formatting, x = lyricX, y = if (isChordsOnly) chordY else lyricY)
                 if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
                 val rowHeight = (if (isChordsOnly) chordY else lyricY) + options.fontSize * 1.45f * spacing
                 if (rowHeight <= capacity) {
+                    marks.placeFragment(row = size, top = 0f)
                     add(Row(parts, rowHeight, rules = changes.map { it.rule(lyricTop = lyricY, lyricBottom = lyricY + lyricStyle.size * TEXT_HEIGHT) }))
                 } else {
                     // A very long annotation can span a page by itself. Keep its final line with the lyrics while
@@ -179,10 +185,12 @@ internal class PrintLyricRows(
                     byLine.dropLast(2).forEach { (_, values) -> add(Row(values.map { it.copy(y = 0f) }, chordLineHeight)) }
                     val last = byLine.takeLast(2)
                     val top = last.first().key
+                    marks.placeFragment(row = size, top = top)
                     add(Row(last.flatMap { it.value }.map { it.copy(y = it.y - top) }, options.fontSize * 2.75f * spacing))
                 }
                 start = end
             }
+            marks.byRow().forEach { (row, pieces) -> set(row, get(row).copy(marks = pieces)) }
         }
     }
 }

@@ -72,12 +72,15 @@ internal class PrintRows(
     private val tabStyle = PrintStyle(size = options.fontSize.toFloat(), monospace = true, direction = WritingDirection.LEFT_TO_RIGHT)
     private val gridStyle = PrintStyle(size = options.fontSize.toFloat(), bold = true, monospace = true, direction = WritingDirection.LEFT_TO_RIGHT)
     private val tabEngraver = PrintTabEngraver(options.fontSize.toFloat(), ::measure)
-    private val lyricRows = PrintLyricRows(options, capacity, ::measure, measureLyric)
+    private val lyricRows = PrintLyricRows(options, capacity, ::measure, measureLyric, areMarksShown = { areMarksShown })
     private val labelSpace = options.fontSize * 0.3f
     private val isRightToLeft get() = direction == WritingDirection.RIGHT_TO_LEFT
 
     /** The engraved ABC tunes of the song being laid out, by tune; a run with none prints as its text. */
     var notations: Map<AbcTune, NotationDrawing> = emptyMap()
+
+    /** Whether the strokes drawn on the songs are printed. */
+    var areMarksShown = true
 
     /** What the pictures the songs name were read as, by name; one missing here prints as missing. */
     var imageSizes: Map<String, SongImageSize> = emptyMap()
@@ -430,6 +433,7 @@ internal class PrintRows(
                 PrintRule(x = if (isRightToLeft) width - CHORUS_BAR_WIDTH else 0f, y = top, width = CHORUS_BAR_WIDTH, height = row.height - top),
             notations = row.notations.map { it.copy(x = it.x + indent) },
             boxes = row.boxes.map { it.copy(x = it.x + indent) },
+            marks = row.marks.map { it.movedBy(indent, 0f) },
         )
     }
 }
@@ -460,6 +464,7 @@ internal data class Row(
     val notations: List<PrintNotation> = emptyList(),
     val boxes: List<PrintBox> = emptyList(),
     val images: List<PrintImage> = emptyList(),
+    val marks: List<PrintMark> = emptyList(),
 )
 
 /**

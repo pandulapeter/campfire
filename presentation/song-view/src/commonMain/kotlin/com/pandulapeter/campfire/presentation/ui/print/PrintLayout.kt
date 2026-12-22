@@ -129,6 +129,7 @@ private class PrintLayouter(
 
     suspend fun layout(source: PrintSource): PrintDocument {
         page()
+        printRows.areMarksShown = source.areDrawingsShown
         // Only a setlist has a running order to print instead of its song sheets; any other source always prints them.
         val hasSongSheets = !source.hasRunningOrder || options.includeSongSheets
         if (source.hasRunningOrder && options.includeSetlistOverview) {
@@ -194,6 +195,7 @@ private class PrintLayouter(
             row.diagrams.forEach { diagram -> pages.last().diagrams.add(diagram.copy(x = x + diagram.x, y = y + diagram.y)) }
             row.notations.forEach { notation -> pages.last().notations.add(notation.copy(x = x + notation.x, y = y + notation.y)) }
             row.images.forEach { image -> pages.last().images.add(image.copy(x = x + image.x, y = y + image.y)) }
+            row.marks.forEach { mark -> pages.last().marks.add(mark.movedBy(x, y)) }
             y += row.height
         }
     }
@@ -388,7 +390,7 @@ private class PrintLayouter(
                 } else {
                     page.texts
                 }
-                PrintPage(texts, page.rules, page.boxes, page.diagrams, page.notations, page.images)
+                PrintPage(texts, page.rules, page.boxes, page.diagrams, page.notations, page.images, page.marks)
             },
         )
     }
@@ -402,6 +404,7 @@ private class PageContent {
     val diagrams = mutableListOf<PrintDiagram>()
     val notations = mutableListOf<PrintNotation>()
     val images = mutableListOf<PrintImage>()
+    val marks = mutableListOf<PrintMark>()
 
     /** Whether anything was put on the page: a staff system alone, a tune running on past a page, is something. */
     val hasContent get() = texts.isNotEmpty() || notations.isNotEmpty() || images.isNotEmpty()
