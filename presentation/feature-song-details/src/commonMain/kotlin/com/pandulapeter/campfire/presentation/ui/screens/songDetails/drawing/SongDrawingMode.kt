@@ -18,19 +18,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.drawing.SongDrawing
 import com.pandulapeter.campfire.presentation.ui.messages.Message
-import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
-import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsHolders
 import com.pandulapeter.campfire.presentation.ui.tabs.readerTextOf
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
+import kotlinx.coroutines.Job
 
 /**
  * Drawing on the song being read: while it is on, a finger on the page draws rather than steps, and the app bar holds what
@@ -38,13 +35,14 @@ import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
  */
 @Stable
 internal class SongDrawingMode(
-    private val write: (fileName: String, edit: (String) -> String) -> Unit,
+    private val write: (fileName: String, edit: (String) -> String) -> Job,
     private val sayNoLyrics: () -> Unit,
 ) {
 
     /** The song drawn on, by file name, kept once the mode is over: its page shows the strokes from here until it has read them. */
     private var drawn by mutableStateOf<Pair<String, SongDrawing>?>(null)
     private var isActive by mutableStateOf(false)
+    private var writing: Job? = null
 
     /** What the finger draws on, null while the song is only read. */
     val active get() = drawn?.second?.takeIf { isActive }
@@ -74,7 +72,13 @@ internal class SongDrawingMode(
     /** Writes what was drawn so far, drawing on. */
     fun save() {
         val (fileName, drawing) = drawn?.takeIf { isActive } ?: return
-        if (drawing.isChanged) write(fileName, drawing::applyTo)
+        if (drawing.isChanged) writing = write(fileName, drawing::applyTo)
+    }
+
+    /** [save] for a process that may end right after: returns once what was drawn is in the file. */
+    suspend fun saveBeforeLeaving() {
+        save()
+        writing?.join()
     }
 
     fun finish() {
@@ -102,22 +106,21 @@ internal val LocalSongDrawingMode = staticCompositionLocalOf<SongDrawingMode?> {
 /**
  * The [SongDrawingMode] of a song details screen on the song [fileName], whose file holds [text]: startable where it
  * [isOffered] and the song has a line to draw on, [onStarted] stopping what would move the page under the finger. The
- * song changing, the screen left, and a step back end it; the app leaving the screen writes what is drawn so far.
+ * song changing, the screen left, and a step back end it; the app no longer in front, or closed, writes what is drawn so far.
  */
 @Composable
 internal fun rememberSongDrawingMode(
-    editing: SongMetadataEditing,
-    messageSink: MessageSink,
+    holders: SongDetailsHolders,
     userPreferences: UserPreferences?,
     fileName: String?,
     text: String?,
     isOffered: Boolean,
     onStarted: () -> Unit,
 ): SongDrawingMode {
-    val mode = remember(editing, messageSink) {
+    val mode = remember(holders.songTextStore, holders.messageSink) {
         SongDrawingMode(
-            write = { name, edit -> editing.editSong(SongEditTarget.File(name), edit) },
-            sayNoLyrics = { messageSink.sendMessage(Message.NoLyricsToDrawOn) },
+            write = { name, edit -> holders.messageSink.launchLibraryChange("write the strokes drawn on a song") { holders.songTextStore.editSongText(name, edit) } },
+            sayNoLyrics = { holders.messageSink.sendMessage(Message.NoLyricsToDrawOn) },
         )
     }
     val tabs = rememberTabReading(userPreferences)
@@ -133,8 +136,13 @@ internal fun rememberSongDrawingMode(
         }
     }
     LaunchedEffect(mode, fileName, text) { mode.follow(fileName, text) }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { mode.save() }
-    DisposableEffect(mode) { onDispose { mode.finish() } }
+    DisposableEffect(mode, holders.pendingWrites) {
+        val release = holders.pendingWrites.hold(mode::saveBeforeLeaving)
+        onDispose {
+            release()
+            mode.finish()
+        }
+    }
     if (mode.active != null) {
         NavigationBackHandler(state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None), onBackCompleted = mode::finish)
     }

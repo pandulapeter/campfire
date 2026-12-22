@@ -65,6 +65,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
 
 /** Drawing on a song: written into its file above the line drawn on as the drawing ends, and shown on the page from then on. */
@@ -276,6 +277,15 @@ internal class SongDrawingTest {
         assertTrue(redIn(line) > 0, "The strokes went with the failed write.")
         tap(hasContentDescription(string(Res.string.done)))
         waitForLibrary { MARK in songFile().readText() }
+    }
+
+    @Test
+    fun `closing the app while drawing writes what is drawn`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        startDrawing()
+        drawOver(firstLine())
+        runBlocking { viewModel.settleSynchronizationBeforeExit() }
+        assertTrue(MARK in songFile().readText(), "The process would have ended without the stroke.")
     }
 
     @Test

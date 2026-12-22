@@ -76,6 +76,18 @@ class PendingWritesTest {
     }
 
     @Test
+    fun `what a screen holds is written by every flush until the screen lets go of it`() = runTest {
+        val pendingWrites = PendingWrites(backgroundScope, DELAY, write)
+        val release = pendingWrites.hold { events += "held" }
+        pendingWrites.flushAll()
+        pendingWrites.flushAll()
+        assertEquals(listOf("held", "held"), events.filter { it == "held" })
+        release()
+        pendingWrites.flushAll()
+        assertEquals(2, events.count { it == "held" })
+    }
+
+    @Test
     fun `a value set after the flush was read is kept waiting`() = runTest {
         val pendingWrites = PendingWrites(backgroundScope, DELAY) { update ->
             fontScale.set(1.5f)

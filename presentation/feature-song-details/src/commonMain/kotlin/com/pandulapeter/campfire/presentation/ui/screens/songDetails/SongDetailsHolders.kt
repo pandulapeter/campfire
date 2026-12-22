@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
+import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
@@ -53,6 +54,7 @@ data class SongDetailsHolders(
     val metronomeController: MetronomeController,
     val navigator: Navigator,
     val overrides: PlayingOverrides,
+    val pendingWrites: PendingWrites,
     val preferencesController: PreferencesController,
     val sharedLinkFollowing: SharedLinkFollowing,
     val songAttachmentEditing: SongAttachmentEditing,

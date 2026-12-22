@@ -172,7 +172,7 @@ fun SongDetailsScreen(
         isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
-    val drawingMode = rememberSongDrawingMode(holders.songMetadataEditing, holders.messageSink, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
+    val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
     AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences)
     Column(

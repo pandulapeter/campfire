@@ -21,6 +21,7 @@ song details'.
   beside or under the pages, a hand resting next to a pen is a pinch that zooms the text. Two fingers are left to the
   page to zoom until a pen has drawn; from then on fingers draw nothing.
 - **Saving merges, never overwrites**: strokes are written into the file as it is then (`SongDrawing.applyTo`), only
-  those drawn or erased here changed, so one synced in meanwhile stays. The app stopping saves too.
+  those drawn or erased here changed, so one synced in meanwhile stays, as one a later version drew does, byte for byte.
+  The app paused or closed saves too (`PendingWrites.hold`): a closing desktop window never stops, it only ends.
 - Colours are named in the file and drawn as the theme needs them to be read, the highlighter behind the words. Nothing
   of a stroke is in the PDF's text, and the Drawings switch hides them there as on the page: no export option.

@@ -29,6 +29,7 @@ class PendingWrites(
     private val preferences = mutableListOf<DebouncedPreference<*>>()
     private val overrides = mutableListOf<PendingOverrides<*>>()
     private val writes = mutableListOf<DebouncedWrite<*>>()
+    private val held = mutableListOf<suspend () -> Unit>()
 
     /** A debounced preference, saving itself once it holds still, and flushed by [flushAll]. */
     fun <T : Any> preference(apply: UserPreferences.(T) -> UserPreferences) = DebouncedPreference(apply).also {
@@ -48,17 +49,29 @@ class PendingWrites(
     }
 
     /**
+     * Holds [write], which writes what a screen keeps to itself until it is left (the strokes being drawn on a song) and
+     * answers for its own failure: run by [flushAll] each time, until the function returned is called.
+     */
+    fun hold(write: suspend () -> Unit): () -> Unit {
+        held += write
+        return { held -= write }
+    }
+
+    /**
      * Takes the overrides' waiting writes at once, cancelling their debounces, and returns what writes everything that
-     * is waiting: the preferences in one read-modify-write (`DebouncedPreference.flushAll`), then the overrides. For a
+     * is waiting: the preferences in one read-modify-write (`DebouncedPreference.flushAll`), then the overrides, and last what
+     * screens hold. For a
      * scope that is being cancelled, which has to take the overrides before it goes and write them on another.
      */
     fun takeAll(): suspend () -> Unit {
         val waitingOverrides = overrides.map { it.takeWaiting() }
         val waitingWrites = writes.map { it.takeWaiting() }
+        val heldWrites = held.toList()
         return {
             DebouncedPreference.flushAll(*preferences.toTypedArray(), write = writePreferences)
             waitingOverrides.forEach { it() }
             waitingWrites.forEach { it() }
+            heldWrites.forEach { it() }
         }
     }
 
