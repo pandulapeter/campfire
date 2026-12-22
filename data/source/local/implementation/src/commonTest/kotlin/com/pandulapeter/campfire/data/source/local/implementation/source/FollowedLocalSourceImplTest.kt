@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.hashing.Sha256
+import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
@@ -68,6 +69,15 @@ class FollowedLocalSourceImplTest {
 
         assertContentEquals(picture, source.readLibraryFile(KEY, pictureName))
         assertNull(source.readLibraryFile(KEY, forged))
+    }
+
+    @Test
+    fun `a picture attached as a file is read at any size a song may attach`() = runTest {
+        val file = ByteArray(ImportLimits.MAX_IMPORT_SIZE.toInt() + 1)
+        val name = Sha256.hashToHex(file) + ".png"
+        take(gig(SONG, ZipEntry("images/$name", file)))
+
+        assertEquals(file.size, source.readLibraryFile(KEY, name)?.size)
     }
 
     @Test

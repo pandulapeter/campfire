@@ -70,10 +70,9 @@ internal class FollowedLocalSourceImpl(
 
     override suspend fun readLibraryFile(key: String, fileName: String): ByteArray? = locked {
         if (!LibraryFiles.isLibraryFileName(fileName)) return@locked null
-        val maxSize = if (LibraryFiles.isLibraryImageName(fileName)) ImportLimits.MAX_IMAGE_FILE_SIZE else ImportLimits.MAX_ATTACHMENT_FILE_SIZE
         // The name says what the file holds, and the library's pictures are looked up by it: one that holds anything else
         // would stand in for a picture of the user's own.
-        readEntry(key, entryName = LibraryFiles.ARCHIVE_FILES_FOLDER + fileName, maxSize = maxSize)
+        readEntry(key, entryName = LibraryFiles.ARCHIVE_FILES_FOLDER + fileName, maxSize = ImportLimits.MAX_ATTACHMENT_FILE_SIZE)
             ?.takeIf { LibraryFiles.isLibraryFileNamedFor(fileName, Sha256.hashToHexYielding(it)) }
     }
 
@@ -163,6 +162,7 @@ internal class FollowedLocalSourceImpl(
     private suspend fun readEntry(key: String, entryName: String, maxSize: Long): ByteArray? = open(nameOf(key))?.use { source ->
         ZipReader.read(
             source = FileZipSource(source),
+            maxTotalSize = maxSize,
             limitOf = { name, _ -> if (name == entryName) EntryPolicy.Read(maxSize) else EntryPolicy.Skip },
         ).entries.firstOrNull()?.bytes
     }
