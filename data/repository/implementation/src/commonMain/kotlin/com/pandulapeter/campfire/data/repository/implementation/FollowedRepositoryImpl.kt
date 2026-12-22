@@ -160,7 +160,7 @@ internal class FollowedRepositoryImpl(
     }
 
     override suspend fun check(keys: Set<String>?) {
-        val due = loadIfNeeded().map { it.link }.filter { (keys == null || it.key in keys) && isDue(it) }
+        val due = loadIfNeeded().map { it.link }.filter { (keys == null || it.key in keys) && it.key !in runningKeys.value && isDue(it) }
         val requests = Semaphore(MAX_REQUESTS)
         coroutineScope { due.map { link -> async { requests.withPermit { checkUnlessRunning(link) } } }.awaitAll() }
     }

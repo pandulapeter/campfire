@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.data.source.local.api.FollowedTake
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -164,6 +165,22 @@ class FollowedRepositoryImplTest {
         advanceTimeBy(MINUTE)
         repository.check()
         assertEquals("three", repository.shownTitle())
+    }
+
+    @Test
+    fun `a check left to a download that was then cancelled is made at the next occasion`() = runTest {
+        val repository = repository()
+        repository.follow(LINK, web.stagedFile())
+        web.served = "two"
+        web.downloadMillis = 2 * MINUTE
+
+        val first = launch { repository.check() }
+        advanceTimeBy(MINUTE + 1)
+        repository.check()
+        first.cancelAndJoin()
+        web.downloadMillis = 0
+        repository.check()
+        assertEquals("two", repository.shownTitle())
     }
 
     @Test
