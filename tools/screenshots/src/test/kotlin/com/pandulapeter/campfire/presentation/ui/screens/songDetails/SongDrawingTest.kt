@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -29,6 +30,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -47,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
+import com.pandulapeter.campfire.presentation.resources.song_details_text_size_increase
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -241,6 +244,20 @@ internal class SongDrawingTest {
     }
 
     @Test
+    fun `a stroke grows with the text while the song is open`() = runAppTest(
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.replace("In New", "$MARK tool=\"pen\" color=\"red\" at=\"3\" path=\"0 100 0 200\"}\nIn New").encodeToByteArray()),
+    ) {
+        openSong()
+        firstLine()
+        val before = redHeight()
+        assertTrue(before > 0, "The stroke is not on the page.")
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        repeat(5) { tap(hasContentDescription(string(Res.string.song_details_text_size_increase))) }
+        onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { redHeight() > before * 1.2f }
+    }
+
+    @Test
     fun `read only mode offers no drawing`() = runAppTest(extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true))) {
         openSong()
         tap(hasContentDescription(string(Res.string.songs_actions)))
@@ -277,10 +294,17 @@ internal class SongDrawingTest {
     private fun AppTestScope.redIn(line: Rect): Int {
         waitForIdle()
         val map = captureWindow().toPixelMap()
-        return (line.left.toInt() until line.right.toInt()).sumOf { x ->
-            (line.top.toInt() until line.bottom.toInt()).count { y -> map[x, y].let { it.red > 0.7f && it.green < 0.4f && it.blue < 0.4f } }
-        }
+        return (line.left.toInt() until line.right.toInt()).sumOf { x -> (line.top.toInt() until line.bottom.toInt()).count { y -> map[x, y].isRed } }
     }
+
+    /** How many rows of the window hold a pixel as red as the pen. */
+    private fun AppTestScope.redHeight(): Int {
+        waitForIdle()
+        val map = captureWindow().toPixelMap()
+        return (0 until map.height).count { y -> (0 until map.width).any { x -> map[x, y].isRed } }
+    }
+
+    private val Color.isRed get() = red > 0.7f && green < 0.4f && blue < 0.4f
 }
 
 private const val SONG = "{title: House of the Rising Sun}\n{artist: Traditional American}\n\n{start_of_verse}\n[Am]There is a [C]house\nIn New Orleans\n{end_of_verse}\n"
