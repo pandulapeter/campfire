@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -42,7 +43,8 @@ import androidx.compose.ui.unit.dp
  * the state layer is drawn as a plain rectangle and is bound by nothing else, which is what let it spill past the
  * rounded corners on the web.
  *
- * @param role [Role.Checkbox] for a chip that is one filter of several, [Role.RadioButton] for one choice of a group,
+ * @param role [Role.Checkbox] for a chip that is one filter of several, toggleable rather than selectable since the web
+ *   reads a checkbox that is only selected as unchecked, [Role.RadioButton] for one choice of a group,
  *   [Role.Button] for one that only opens something: that one is clickable rather than selectable, since a selectable
  *   node is always read as selected or not, and a screen reader would say "not selected" of a plain button.
  * @param content The chip's label, handed the color it is drawn in.
@@ -72,16 +74,23 @@ fun SelectableChip(
             .border(FilterChipDefaults.filterChipBorder(enabled = isEnabled, selected = isSelected), FilterChipDefaults.shape)
             .indication(interactionSource, ripple(color = contentColor))
             .then(
-                if (role == Role.Button) {
-                    Modifier.clickable(
+                when (role) {
+                    Role.Button -> Modifier.clickable(
                         enabled = isEnabled,
                         interactionSource = interactionSource,
                         indication = null,
                         role = role,
                         onClick = onClick,
                     )
-                } else {
-                    Modifier.selectable(
+                    Role.Checkbox -> Modifier.toggleable(
+                        value = isSelected,
+                        enabled = isEnabled,
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = role,
+                        onValueChange = { onClick() },
+                    )
+                    else -> Modifier.selectable(
                         selected = isSelected,
                         enabled = isEnabled,
                         interactionSource = interactionSource,

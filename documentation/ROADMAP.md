@@ -27,9 +27,6 @@ What's planned for Campfire, grouped by area.
 - **Compose 1.13.1, once it is released**: it fixes a crash on iOS where a text field loses focus with text still being
   composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
   Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
-- **A pick of several is not said as checked by screen readers**: the cards and chips of which any number can be picked
-  (`ChoiceCard` and `SelectableChip` with `Role.Checkbox`, the onboarding's features among them) are `selectable`, so the
-  web reads each as unchecked, picked or not. Make them `toggleable`, on every platform.
 - **Radio buttons read as unchecked on the web**, picked or not, segmented buttons included: Compose writes
   `aria-checked` only from a `ToggleableState`, never from `Selected` (CMP-8621, open, targeted at 1.14.0). Not to be
   worked around: it waits for a Compose release that fixes it.

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -66,10 +67,17 @@ fun ChoiceCard(
     val contentColor by animateColorAsState(if (isSelected) colors.onSecondaryContainer else colors.onSurface)
     val borderColor by animateColorAsState(if (isSelected) colors.primary else colors.outlineVariant)
     val borderWidth by animateDpAsState(if (isSelected) 2.dp else 1.dp)
-    // Clipped before it is made selectable, so that the ripple stays inside the rounded card rather than filling the
+    // Clipped before it is made clickable, so that the ripple stays inside the rounded card rather than filling the
     // rectangle around it.
     Surface(
-        modifier = modifier.clip(MaterialTheme.shapes.large).selectable(selected = isSelected, role = role, onClick = onClick),
+        modifier = modifier.clip(MaterialTheme.shapes.large).then(
+            // A checkbox says its state as a toggle, since the web reads one that is only selected as unchecked.
+            if (role == Role.Checkbox) {
+                Modifier.toggleable(value = isSelected, role = role, onValueChange = { onClick() })
+            } else {
+                Modifier.selectable(selected = isSelected, role = role, onClick = onClick)
+            },
+        ),
         shape = MaterialTheme.shapes.large,
         color = containerColor,
         contentColor = contentColor,
