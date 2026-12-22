@@ -401,6 +401,7 @@ class EditorSessionTest {
         fixture.session.saveSongContent(editorKey = editorKey, text = "{title: A}\n[B]One\n[H]Two\n")
         runCurrent()
         assertEquals("{title: A}\r\n[Bb]One\r\n[B]Two\r\n", files["a.cho"])
+        assertEquals(listOf<Message>(Message.SongSaved), fixture.messages)
         assertFalse(fixture.session.hasUnsavedEditorText())
     }
 
@@ -1262,7 +1263,7 @@ class EditorSessionTest {
                 runCurrent()
 
                 assertEquals(mapOf("a.cho" to "typed", "a (2).cho" to "synced"), files.toMap())
-                assertEquals(listOf<Message>(Message.OtherVersionKept("a (2).cho")), fixture.messages)
+                assertEquals(listOf<Message>(Message.OtherVersionKept("a (2).cho")), fixture.messages - Message.SongSaved)
             }
         }
     }
@@ -1287,7 +1288,8 @@ class EditorSessionTest {
         save(fixture, "fourth")
         delay(2.seconds)
         assertEquals(mapOf("a.cho" to "fourth"), files.toMap())
-        assertEquals(emptyList(), fixture.messages)
+        // Said once, however many saves are made before it has been shown.
+        assertEquals(listOf<Message>(Message.SongSaved), fixture.messages)
     }
 
     @Test

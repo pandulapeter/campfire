@@ -363,12 +363,12 @@ class EditorSession(
         exit?.let { requestExit(it.exit, it.onCancelled) }
     }
 
-    /** The editor's Save action, its outcome the editor's own state. */
+    /** The editor's Save action, which alone says that it saved: leaving with Save says so by leaving. */
     fun saveSongContent(editorKey: String, text: String) {
         val fileName = fileNameOf(editorKey) ?: return
         println("Library: save the editor's text")
         val firstSave = currentSaveJob?.takeIf { fileName == NEW_SONG_FILE_NAME && it.isActive }
-        currentSaveJob = scope.launch { if (firstSave == null) writeEditorText(fileName = fileName, text = text) else writeUnsavedAfter(firstSave) }
+        currentSaveJob = scope.launch { if (firstSave?.let { writeUnsavedAfter(it) } ?: writeEditorText(fileName, text)) messageSink.sendMessageOnce(Message.SongSaved) }
     }
 
     /** Writes what is still unsaved once [runningSave] is over, since only that names a new song's file: saved twice as new, it is two files. */

@@ -61,6 +61,9 @@ sealed interface Message {
     data class ExportSkippedFiles(val fileNames: List<String>) : Message
     data object SaveFailed : Message
 
+    /** The editor's Save wrote the song: its button only fades, which says too little. */
+    data object SongSaved : Message
+
     /** The file of the song in the editor is no longer there; the editor's text is, and saving writes it back. */
     data object EditedSongFileGone : Message
 

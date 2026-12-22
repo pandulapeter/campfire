@@ -38,6 +38,11 @@ class MessageSink(
         _messageQueue.update { it + indexedMessage }
     }
 
+    /** [message] unless it is waiting or on screen already, for a result repeated faster than messages leave, as a run of saves is. */
+    fun sendMessageOnce(message: Message) {
+        if (messageQueue.value.none { it.value == message }) sendMessage(message)
+    }
+
     /** [fallback] for a write that failed with [exception], unless the device ran out of room, which is said instead. */
     fun sendFailure(exception: Throwable, fallback: Message) = sendMessage(if (exception.isOutOfSpace()) Message.StorageFull else fallback)
 

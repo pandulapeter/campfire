@@ -200,7 +200,7 @@ private fun messageText(current: Message?): String? =
         Message.PdfSaved -> stringResource(Res.string.export_pdf_saved)
         Message.StyleSaved -> stringResource(Res.string.backing_style_saved)
         Message.BackingNothingToPlay -> stringResource(Res.string.backing_nothing_to_play)
-        Message.SongExported -> stringResource(Res.string.export_song_saved)
+        Message.SongExported, Message.SongSaved -> stringResource(Res.string.export_song_saved)
         Message.SongsExported -> stringResource(Res.string.export_songs_saved)
         Message.SetlistExported -> stringResource(Res.string.export_setlist_saved)
         Message.LibraryExported -> stringResource(Res.string.export_library_saved)
