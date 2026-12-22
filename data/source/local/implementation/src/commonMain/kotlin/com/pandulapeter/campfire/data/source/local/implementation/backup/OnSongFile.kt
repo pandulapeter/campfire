@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.backup
 import com.pandulapeter.campfire.chordpro.ChordProDuration
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
@@ -23,6 +24,10 @@ import kotlin.time.Duration
  * line, of `Label: value` lines or of a bare title line and a bare artist line with labelled ones after them, then a body
  * of sections (see [OnSongBody]), chords in brackets or on rows over the lyrics, and the ChordPro directives OnSong accepts as
  * they are, which may be the whole song.
+ *
+ * OnSong keeps a song's key and chords as they sound, and shows them moved down by its capo
+ * (https://onsongapp.com/docs/features/capo/), where a Campfire file's are the shapes its capo raises: both are moved
+ * down by the capo. A ChordPro `{capo}` is the text's own statement about its chords, so it is left as written.
  */
 internal object OnSongFile {
 
@@ -102,8 +107,10 @@ internal object OnSongFile {
             directive("copyright", header["copyright"] ?: header["footer"])
             tags((listOfNotNull(header["keywords"], header["topic"]).ifEmpty { listOfNotNull(details?.keywords) }).flatMap { it.split(',', ';') })
         }
+        val shift = if (metadata.capo != null || isCapoOff) 0 else -capo
         return Read(
-            text = written,
+            // Tab frets are counted from the capo, so they stay.
+            text = if (shift == 0) written else ChordProTransposer.transposeText(written, semitones = shift, capo = shift),
             soundingKey = metadata.key ?: header["key"] ?: details?.key,
             capo = if (isCapoOff) 0 else capo,
         )

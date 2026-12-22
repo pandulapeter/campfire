@@ -185,6 +185,32 @@ class OnSongFileTest {
         assertTrue("Down in the valley\nWhere nobody goes" in undeclared, undeclared)
     }
 
+    @Test
+    fun `a capo keeps what the song sounds by moving its chords down to the shapes it raises`() {
+        val text = read("Riverlight\nKey: A\nCapo: 2\n\n[A]Down by the [E7]river\n\nA          E\nDown by the river")
+
+        val metadata = ChordProParser.parseMetadata(text)
+        assertEquals("G" to 2, metadata.key to metadata.capo)
+        assertTrue("[G]Down by the [D7]river" in text, text)
+        assertTrue("[G]Down by the [D]river" in text, text)
+    }
+
+    @Test
+    fun `a capo the text declares as ChordPro is about the shapes already written`() {
+        val text = read("{title: Riverlight}\n{key: G}\n{capo: 2}\n\n[G]Down by the [D]river")
+
+        assertTrue("{key: G}\n{capo: 2}" in text && "[G]Down by the [D]river" in text, text)
+    }
+
+    @Test
+    fun `a capo switched off in the library is a note over the chords as they are written`() {
+        val song = OnSongFile.read("Riverlight\nKey: G\nCapo: 2\n\n[G]Down by the [D]river", "x", details(title = "Riverlight", isCapoOff = true))
+
+        assertEquals(null, ChordProParser.parseMetadata(song.text).capo)
+        assertTrue("{key: G}\n{comment: Capo 2}" in song.text && "[G]Down by the [D]river" in song.text, song.text)
+        assertEquals(0, song.capo)
+    }
+
     private fun details(
         title: String? = null,
         artist: String? = null,
