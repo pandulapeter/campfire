@@ -361,6 +361,34 @@ class SharedCopySyncTest {
     }
 
     @Test
+    fun `a list a newer version wrote is left alone and leaves the copies unsettled`() = runTest {
+        val device = sharedDevice()
+        val copy = cloud.copyOf(SETLIST.shareId)
+        cloud.writeDocumentElsewhere(SharedLinksFormat.NAME, "{\"version\":${SharedLinksFormat.VERSION + 1},\"links\":[]}".encodeToByteArray())
+
+        device.library.files[song(1)] = "One, edited".encodeToByteArray()
+        device.sync(cloud)
+
+        assertFalse(device.areSharedCopiesSettled)
+        assertEquals(copy, cloud.copyOf(SETLIST.shareId))
+    }
+
+    @Test
+    fun `an upload another device got ahead of leaves the copies unsettled until the next run`() = runTest {
+        val device = sharedDevice()
+        cloud.onUploadSharedFile = { cloud.sharedFiles[it] = "Another device’s".encodeToByteArray() to "s-elsewhere" }
+
+        device.library.files[song(1)] = "One, edited".encodeToByteArray()
+        device.sync(cloud)
+        assertFalse(device.areSharedCopiesSettled)
+
+        cloud.onUploadSharedFile = {}
+        device.sync(cloud)
+        assertTrue(device.areSharedCopiesSettled)
+        assertTrue("One, edited" in cloud.copyOf(SETLIST.shareId))
+    }
+
+    @Test
     fun `a shared song gaining a picture rebuilds its copy with the picture and saving it again unchanged builds nothing`() = runTest {
         val device = Device(library())
         cloud.share(SONG)

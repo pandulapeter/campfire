@@ -52,8 +52,8 @@ internal class SharedCopySync(
 
     /**
      * Settles the shared copies against [index], the index the run completed with, and [sharedFiles] and
-     * [registryRevision], what the run's last listing named. Answers false where a copy could not be settled or the
-     * registry not written, which the next run tries again. Throws cancellation, every [SyncRunEndingException], a
+     * [registryRevision], what the run's last listing named. Answers false where a copy could not be settled, or the
+     * registry not read (a newer version's) or not written, which the next run tries again. Throws cancellation, every [SyncRunEndingException], a
      * [SyncScopeMissingException], and whatever stops the step as a whole, for the run to judge.
      */
     suspend fun synchronize(
@@ -66,7 +66,7 @@ internal class SharedCopySync(
         val pending = journal.load()
         // A registry is looked at even with no copy listed: copies deleted by hand leave entries whose links open nothing.
         if (sharedFiles.isEmpty() && pending.isEmpty() && registryRevision == null) return@whileApplying true
-        val (revision, document) = read(folder, registryRevision, pending.isEmpty()) ?: return@whileApplying true
+        val (revision, document) = read(folder, registryRevision, pending.isEmpty()) ?: return@whileApplying false
         val changes = SharedCopyChanges()
         val applied = mutableListOf<SharedLinksJournal.Entry>()
         var isSettled = true
@@ -170,7 +170,6 @@ internal class SharedCopySync(
         /** False where the entry could not be settled this time, which the next run tries again. */
         suspend fun settle(entry: SharedLinksEntry) = try {
             settleOrThrow(entry)
-            true
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: SyncRunEndingException) {
@@ -182,26 +181,30 @@ internal class SharedCopySync(
             false
         }
 
-        private suspend fun settleOrThrow(entry: SharedLinksEntry) {
-            val kind = SharedLinkKind.fromId(entry.kind) ?: return
+        private suspend fun settleOrThrow(entry: SharedLinksEntry): Boolean {
+            val kind = SharedLinkKind.fromId(entry.kind) ?: return true
             val remote = sharedFiles[entry.shareId]
             // A deleted copy's link never comes back, whatever the library holds. Since that is for good, a copy only
             // the listing misses is asked about first: a listing may leave out what the folder holds.
             if (remote == null && isListingCurrent && (entry.copyMissing || !folder.holdsSharedCopy(entry))) {
-                return markCopyMissing(entry)
+                markCopyMissing(entry)
+                return true
             }
             // Nor does a copy put back by hand: the entry stays `orphaned`, as a version that knows no `copyMissing`
             // shows it, until sharing the item again replaces it.
-            if (entry.copyMissing) return
+            if (entry.copyMissing) return true
             val libraryKind = kind.libraryKind
             val indexed = index.find(libraryKind, entry.fileName)
             val localName = indexed?.key?.name ?: entry.fileName
             // A song shared alone is judged by its index entry and not read for that; a setlist is read for the songs it
             // names. Their songs are read only for the pictures they name, below.
             val item = if (kind == SharedLinkKind.SETLIST || indexed == null) libraryFileLocalSource.readLibraryFile(libraryKind, localName) else null
-            if ((kind == SharedLinkKind.SETLIST || indexed == null) && item == null) return orphan(entry)
+            if ((kind == SharedLinkKind.SETLIST || indexed == null) && item == null) {
+                orphan(entry)
+                return true
+            }
             // A share newer than the listing, which could not have seen its copy.
-            if (remote == null) return
+            if (remote == null) return true
             val songNames = item?.takeIf { kind == SharedLinkKind.SETLIST }?.let {
                 contents.setlistSongFileNames(it) ?: throw IllegalStateException("The setlist $localName cannot be read.")
             }
@@ -228,12 +231,16 @@ internal class SharedCopySync(
             )
             if (entry.isBuiltFrom(expected, remote)) {
                 if (entry.state == SharedLinksEntry.STATE_ORPHANED) changes.update(entry.shareId) { it.copy(state = SharedLinksEntry.STATE_OK) }
-                return
+                return true
             }
-            val itemBytes = item ?: libraryFileLocalSource.readLibraryFile(libraryKind, localName) ?: return orphan(entry)
-            build(entry, kind, localName, itemBytes, songNames, remote)
+            val itemBytes = item ?: libraryFileLocalSource.readLibraryFile(libraryKind, localName) ?: run {
+                orphan(entry)
+                return true
+            }
+            return build(entry, kind, localName, itemBytes, songNames, remote)
         }
 
+        /** False where another device's upload got in between. */
         private suspend fun build(
             entry: SharedLinksEntry,
             kind: SharedLinkKind,
@@ -241,7 +248,7 @@ internal class SharedCopySync(
             itemBytes: ByteArray,
             songNames: List<String>?,
             remote: RemoteSharedFile,
-        ) {
+        ): Boolean {
             val built = builder.build(kind = kind, fileName = entry.fileName, itemBytes = itemBytes, songNames = songNames, names = index)
             val inputs = sharedCopyFingerprint(
                 kind = kind,
@@ -255,7 +262,7 @@ internal class SharedCopySync(
                 changes.update(entry.shareId) {
                     it.copy(state = SharedLinksEntry.STATE_TOO_LARGE, built = SharedCopyBuild(inputs = inputs, build = buildNumber))
                 }
-                return
+                return true
             }
             val hash = folder.contentHashOf(copy)
             val title = contents.titleOf(kind, localName, itemBytes)
@@ -266,8 +273,8 @@ internal class SharedCopySync(
                 when (val written = folder.uploadSharedFile(shareId = entry.shareId, bytes = copy, expectedRevision = remote.revision)) {
                     is RemoteWriteResult.Written -> written.revision.also { uploaded += entry.shareId }
                     // Another device uploaded in between, most likely the same bytes; whichever is newer, the next run
-                    // compares against it.
-                    RemoteWriteResult.Conflict -> return
+                    // compares against it. Until then nothing says the copy holds what this library does.
+                    RemoteWriteResult.Conflict -> return false
                 }
             }
             changes.update(entry.shareId) { current ->
@@ -278,6 +285,7 @@ internal class SharedCopySync(
                     leftOutAttachments = built.leftOut.size,
                 )
             }
+            return true
         }
 
         /**
