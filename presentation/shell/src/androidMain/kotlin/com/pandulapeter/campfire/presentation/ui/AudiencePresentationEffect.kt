@@ -17,6 +17,7 @@ import android.view.Display
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
@@ -127,4 +128,10 @@ private class AudiencePresentation(
     }
 
     override fun dispatchKeyEvent(event: KeyEvent) = appView.rootView.dispatchKeyEvent(event)
+
+    // Back reaches the window with the focus as a call of its own rather than as a key since Android 13.
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        appView.findViewTreeOnBackPressedDispatcherOwner()?.onBackPressedDispatcher?.onBackPressed()
+    }
 }
