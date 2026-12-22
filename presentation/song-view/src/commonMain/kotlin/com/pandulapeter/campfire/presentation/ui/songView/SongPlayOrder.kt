@@ -19,9 +19,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 /**
  * Which lines of a page's sections (by their index: [gridLineSections] where each grid line is drawn, [sungLineSections]
  * where each line sung over a grid is) the song's backing has played, so the page can dim them: a line is played once
- * the loop is past its last bar ([heard], in the order the loop hears them), so a part played again later (a grid a
- * section repeats, a chorus recalled and sung again) is not played while it is still ahead. A grid line is heard only at
- * its first place (on song details [gridLinePlacesOf]; the song editor's Visual pane names its parts' own), and a line
+ * the loop is past its last bar ([heard], in the order the loop hears them), so a part played again later (a chorus
+ * recalled and sung again) is not played while it is still ahead. A line of a grid that repeats is played in each pass
+ * too, while a later line of its grid is heard, until the repeat jumps back to it ([isGridLinePlayed]). A grid line is
+ * heard only at its first place (on song details [gridLinePlacesOf]; the song editor's Visual pane names its parts' own), and a line
  * sung over a grid at the place of its play ([sungLinePlacesOf], the n-th place its n-th play). A tab or an ABC tune
  * played at its place ([tabSections], [tuneSections], by their environments: the section first drawing it) is played
  * once the loop is past its last bar there, as a grid line is, so its section is not dimmed while it is still heard;
@@ -33,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 internal class SongPlayOrder(
     private val gridLineSections: Map<GridLineKey, Int>,
     private val sungLineSections: Map<SungLine, List<Int>>,
-    heard: List<SongHeardBar>,
+    private val heard: List<SongHeardBar>,
     tabSections: Map<Int, Int>,
     tuneSections: Map<Int, Int>,
     private val timingStretchEnds: Map<Int, Int> = emptyMap(),
@@ -52,7 +53,6 @@ internal class SongPlayOrder(
         timingStretchEnds = timingStretchEndsOf(sections),
     )
 
-    private val loopLength = heard.size
     private val lastOfGridLine = heard.withIndex().filter { it.value.isGridAtPlace }
         .associate { (index, bar) -> GridLineKey(bar.environment, bar.line) to index }
     private val sungPlays: Map<Pair<Int, Int>, IntRange> = heard.withIndex()
@@ -78,11 +78,17 @@ internal class SongPlayOrder(
     fun playedTo(accompanimentBar: Int?, heardTab: TabHeard?): Int? = if (heardTab?.isAlone == true) null else indexOf(accompanimentBar)
 
     /** The loop's bar [accompanimentBar] (`MetronomeBeat.accompanimentBar`) as an index of the bars heard, or null for none. */
-    fun indexOf(accompanimentBar: Int?): Int? = accompanimentBar?.takeIf { loopLength > 0 }?.mod(loopLength)
+    fun indexOf(accompanimentBar: Int?): Int? = accompanimentBar?.takeIf { heard.isNotEmpty() }?.mod(heard.size)
 
-    /** Whether the grid line [key] drawn in [section] has been played when the bar of index [at] is heard. */
-    fun isGridLinePlayed(section: Int, key: GridLineKey, at: Int): Boolean =
-        gridLineSections[key] == section && (lastOfGridLine[key] ?: Int.MAX_VALUE) < at
+    /**
+     * Whether the grid line [key] drawn in [section] has been played when the bar of index [at] is heard: its last bar
+     * over, or, with a pass of a repeat still to play it again, a later line of its grid heard in this one. The repeat
+     * jumping back brings it back, with the lines after it, as it does the bars within a line ([playedDimmingOf]).
+     */
+    fun isGridLinePlayed(section: Int, key: GridLineKey, at: Int): Boolean {
+        val last = lastOfGridLine[key]?.takeIf { gridLineSections[key] == section } ?: return false
+        return last < at || heard[at].let { it.isGridAtPlace && it.environment == key.environment && it.line > key.line }
+    }
 
     /**
      * Whether [line] drawn in [section] has been sung when the bar of index [at] is heard, with [sung] what is heard in it:

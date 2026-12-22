@@ -61,6 +61,30 @@ class SongPlayOrderTest {
     }
 
     @Test
+    fun `a line of a repeated grid is played in each pass once a later line is heard`() {
+        val repeatedText = listOf("{start_of_grid}", "|: A | E |", "| D | A :|", "{end_of_grid}").joinToString("\n")
+        val repeatedSong = ChordProParser.parse(repeatedText)
+        val repeatedHeard = songGridBackingOf(repeatedSong, repeatedText, builtIns = null, tabs = null)!!.heard
+        val repeated = SongPlayOrder(prepareSongLyrics(repeatedSong, shouldShowChords = true, labels = labels).sections, repeatedHeard)
+        val (first, second) = repeatedHeard.map { GridLineKey(it.environment, it.line) }.distinct()
+        val bars = repeatedHeard.indices
+        assertEquals(listOf(false, false, true, true, false, false, true, true), bars.map { repeated.isGridLinePlayed(section = 0, key = first, at = it) })
+        assertTrue(bars.none { repeated.isGridLinePlayed(section = 0, key = second, at = it) })
+        assertTrue(bars.none { repeated.isSectionPlayed(section = 0, at = it, sung = null) })
+    }
+
+    @Test
+    fun `an ending the last pass skips is played while the ending after it is heard`() {
+        val endingsText = listOf("{start_of_grid}", "|: A | E |", "|1 D | A :|", "|2 D | E |", "{end_of_grid}").joinToString("\n")
+        val endingsSong = ChordProParser.parse(endingsText)
+        val endingsHeard = songGridBackingOf(endingsSong, endingsText, builtIns = null, tabs = null)!!.heard
+        val endings = SongPlayOrder(prepareSongLyrics(endingsSong, shouldShowChords = true, labels = labels).sections, endingsHeard)
+        val lines = endingsHeard.map { GridLineKey(it.environment, it.line) }.distinct()
+        assertEquals(listOf(0, 0, 1, 1, 0, 0, 2, 2), endingsHeard.map { bar -> lines.indexOfFirst { it.line == bar.line } })
+        assertEquals(listOf(true, true, false), lines.map { endings.isGridLinePlayed(section = 0, key = it, at = endingsHeard.lastIndex) })
+    }
+
+    @Test
     fun `a sung line is played once the line followed is past it`() {
         val heardOnTwo = SungHeard(sung = 0, occurrence = 0, line = 1, chord = 0)
         assertTrue(order.isSungLinePlayed(section = 1, line = SungLine(0, 0), at = chorusStart + 1, sung = heardOnTwo))

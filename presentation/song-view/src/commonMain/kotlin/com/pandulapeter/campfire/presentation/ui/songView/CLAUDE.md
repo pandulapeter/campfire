@@ -61,8 +61,8 @@ it draws, `grid/` places it.
   it glides as the lit bar does, so a tempo change is never glided past. A recalled section fills, stops, and
   lights its chords and words only on the drawing of the play heard.
 - **What the backing has played is dimmed by the loop's order, not the page's**, so a part played again is not dimmed
-  while that play is ahead; never a tab or tune while it is heard, nor a change of tempo or time while the song is
-  played by it. A part has a layer only while it is dimmed or fading, so a page that has played nothing draws none.
+  while that play is ahead, but for a repeated grid's lines, dimmed behind the line heard in every pass; never a tab or
+  tune while it is heard, nor a change of tempo or time while the song is played by it. A part has a layer only while it is dimmed or fading, so a page that has played nothing draws none.
   **Within the line heard, what is behind the light is dimmed by position**, at the step the light moves in (a grid's
   bar, the words sung to a chord, a tab's or tune's bar, alone too), with its light: a repeat or loop undims. A line
   played takes its pieces' dimming over (`playedDimmingWithin`), never dimming one twice nor letting it flash back.
