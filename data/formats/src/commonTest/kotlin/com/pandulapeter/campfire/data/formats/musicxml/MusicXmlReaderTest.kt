@@ -64,6 +64,8 @@ class MusicXmlReaderTest {
         assertEquals("Cmaj7", nameOf("<kind use-symbols=\"yes\" text=\"7\">major-seventh</kind>"))
         assertEquals("Cm7b5", nameOf("<kind use-symbols=\"yes\" text=\"7\">half-diminished</kind>"))
         assertEquals("Cmin7", nameOf("<kind text=\"min7\">minor-seventh</kind>"))
+        // A kind with no name of its own has only the text.
+        assertEquals("C7sus4", nameOf("<kind use-symbols=\"yes\" text=\"7sus4\">other</kind>"))
     }
 
     @Test
