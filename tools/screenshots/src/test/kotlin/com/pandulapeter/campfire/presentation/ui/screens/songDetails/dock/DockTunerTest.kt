@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_other
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.tuner
@@ -202,25 +203,25 @@ internal class DockTunerTest {
     }
 
     @Test
-    fun `the song's menu reads Preferences, the tuner, then About the song`() = runAppTest(
+    fun `the song's menu reads Preferences, drawing, the tuner, then About the song`() = runAppTest(
         extraPreferences = mapOf("isDockTunerEnabled" to JsonPrimitive(false)),
     ) {
         openSong()
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        assertMenuOrder(Res.string.settings_preferences, Res.string.tuner, Res.string.song_details_song_info)
+        assertMenuOrder(Res.string.settings_preferences, Res.string.song_details_draw, Res.string.tuner, Res.string.song_details_song_info)
     }
 
     @Test
-    fun `without the tuner in it the song's menu reads Preferences, then About the song`() = runAppTest {
+    fun `without the tuner in it the song's menu reads Preferences, drawing, then About the song`() = runAppTest {
         openSong()
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        assertMenuOrder(Res.string.settings_preferences, Res.string.song_details_song_info)
+        assertMenuOrder(Res.string.settings_preferences, Res.string.song_details_draw, Res.string.song_details_song_info)
     }
 
     @Test
-    fun `read only mode's menu keeps the same order`() = runAppTest(
+    fun `read only mode's menu keeps the same order without drawing`() = runAppTest(
         extraPreferences = mapOf("isDockTunerEnabled" to JsonPrimitive(false), "isPerformanceModeEnabled" to JsonPrimitive(true)),
     ) {
         openSong()
