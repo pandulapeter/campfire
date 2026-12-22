@@ -47,8 +47,11 @@ internal object Zip64Twin {
         repeat(entries.toInt()) {
             if (archive.u32(position) != CENTRAL_SIGNATURE) return null
             val nameLength = archive.u16(position + 28)
-            val extraLength = archive.u16(position + 30)
-            val commentLength = archive.u16(position + 32)
+            val declaredExtraLength = archive.u16(position + 30)
+            // An extra field running past the file is not read, so the twin has none and its markers stay markers.
+            val isExtraCutShort = position + CENTRAL_SIZE + nameLength + declaredExtraLength > archive.size
+            val extraLength = if (isExtraCutShort) 0 else declaredExtraLength
+            val commentLength = if (isExtraCutShort) 0 else archive.u16(position + 32)
             val header = archive.copyOfRange(position, position + CENTRAL_SIZE)
             val name = archive.copyOfRange(position + CENTRAL_SIZE, position + CENTRAL_SIZE + nameLength)
             val extraStart = position + CENTRAL_SIZE + nameLength
@@ -77,11 +80,12 @@ internal object Zip64Twin {
             // What was not walked (bytes too few for a block's header, a block running past the end) is carried over.
             extra.add(archive, block, extraStart + extraLength - block)
             header.put16(30, extra.size)
+            header.put16(32, commentLength)
             directory.add(header, 0, header.size)
             directory.add(name, 0, name.size)
             directory.add(extra.bytes(), 0, extra.size)
             directory.add(archive, extraStart + extraLength, commentLength)
-            position = extraStart + extraLength + commentLength
+            position = if (isExtraCutShort) archive.size else extraStart + extraLength + commentLength
         }
         val endRecord = archive.copyOfRange(end, archive.size)
         endRecord.put16(8, entries.toInt())
