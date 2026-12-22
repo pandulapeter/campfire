@@ -124,6 +124,7 @@ fun CampfireViewController(
             onLauncherShortcutsChanged = ::applyQuickActions,
             widgetFiles = widgetFiles,
             widgetPlacement = widgetPlacement,
+            audienceScreens = IosAudienceScreens,
         )
     }.also { controller = it }
 }

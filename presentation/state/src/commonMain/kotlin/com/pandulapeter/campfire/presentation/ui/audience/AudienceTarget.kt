@@ -17,12 +17,12 @@ sealed interface AudienceTarget {
      *
      * @param id Tells it from the others for as long as it is connected; the platform's own, which says nothing to a reader.
      * @param name What the system calls it, or blank where it does not say.
-     * @param size Its width and height in pixels.
+     * @param size Its width and height in pixels, or null where the system does not say.
      */
     data class Screen(
         val id: String,
         val name: String,
-        val size: Pair<Int, Int>,
+        val size: Pair<Int, Int>?,
     ) : AudienceTarget
 
     /** A window of its own, dragged to wherever it is wanted, for a screen the app cannot place a page on by itself. */

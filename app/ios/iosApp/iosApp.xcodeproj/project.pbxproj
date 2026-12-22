@@ -26,6 +26,7 @@
 		7555FF83242A565900829871 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* ContentView.swift */; };
 		A1C0FFEE2F00000100000001 /* ContinuedImportTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2F00000100000002 /* ContinuedImportTasks.swift */; };
 		A1C0FFEE2F00000100000003 /* QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2F00000100000004 /* QuickActions.swift */; };
+		A1C0FFEE2F00000100000005 /* AudienceSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2F00000100000006 /* AudienceSceneDelegate.swift */; };
 		C4F1000A2E80000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C4F1000A2E80000000000002 /* PrivacyInfo.xcprivacy */; };
 		C4F1000A2E80000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C4F1000A2E80000000000004 /* InfoPlist.strings */; };
 		C4F3000A2E80000000000001 /* CampfireWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F3000A2E80000000000002 /* CampfireWidgets.swift */; };
@@ -132,6 +133,7 @@
 		7555FF82242A565900829871 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A1C0FFEE2F00000100000002 /* ContinuedImportTasks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinuedImportTasks.swift; sourceTree = "<group>"; };
 		A1C0FFEE2F00000100000004 /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActions.swift; sourceTree = "<group>"; };
+		A1C0FFEE2F00000100000006 /* AudienceSceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudienceSceneDelegate.swift; sourceTree = "<group>"; };
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AB3632DC29227652001CCB65 /* Config.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		AB3632DC29227652001CCB66 /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -257,6 +259,7 @@
 				7555FF82242A565900829871 /* ContentView.swift */,
 				A1C0FFEE2F00000100000002 /* ContinuedImportTasks.swift */,
 				A1C0FFEE2F00000100000004 /* QuickActions.swift */,
+				A1C0FFEE2F00000100000006 /* AudienceSceneDelegate.swift */,
 				7555FF8C242A565B00829871 /* Info.plist */,
 				2152FB032600AC8F00CF470E /* iOSApp.swift */,
 				058557D7273AAEEB004C7B11 /* Preview Content */,
@@ -578,6 +581,7 @@
 				7555FF83242A565900829871 /* ContentView.swift in Sources */,
 				A1C0FFEE2F00000100000001 /* ContinuedImportTasks.swift in Sources */,
 				A1C0FFEE2F00000100000003 /* QuickActions.swift in Sources */,
+				A1C0FFEE2F00000100000005 /* AudienceSceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

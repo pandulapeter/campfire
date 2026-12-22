@@ -57,6 +57,30 @@ final class ShortcutListingController: UIViewController {
         content.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(content.view)
         content.didMove(toParent: self)
+        if #available(iOS 27.0, *) { registerAudienceScreen() }
+    }
+
+    /// `UISceneAccessoryRegistration`, which a stored property cannot name below iOS 27.
+    private var audienceScreen: NSObject?
+
+    /// Registers for the scene of a connected screen. Until it is enabled, which the Kotlin side does once the user picks
+    /// the screen, this only tells of the screen (below) and leaves it mirroring the device.
+    @available(iOS 27.0, *)
+    private func registerAudienceScreen() {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: .windowExternalDisplayNonInteractive)
+        configuration.delegateClass = AudienceSceneDelegate.self
+        let registration = registerSceneAccessory(.externalNonInteractive(sceneConfiguration: configuration))
+        audienceScreen = registration
+        IosAudienceScreensKt.onAudienceScreenRegistered(askForScene: { registration.isEnabled = $0.boolValue })
+    }
+
+    /// UIKit runs this again whenever something read here changes, the availability included.
+    @available(iOS 26.0, *)
+    override func updateProperties() {
+        super.updateProperties()
+        if #available(iOS 27.0, *), let registration = audienceScreen as? UISceneAccessoryRegistration {
+            IosAudienceScreensKt.onAudienceScreenAvailable(isAvailable: registration.isAvailable)
+        }
     }
 
     // What the Compose controller says of the status bar, the home indicator, and the edge gestures is still its own.

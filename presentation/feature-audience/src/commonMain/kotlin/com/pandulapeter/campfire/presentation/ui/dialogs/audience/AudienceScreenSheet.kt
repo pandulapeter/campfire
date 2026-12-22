@@ -84,7 +84,7 @@ fun AudienceScreenSheet(
                         AudienceTarget.NewWindow -> stringResource(Res.string.audience_screen_new_window)
                     },
                     description = when (offeredTarget) {
-                        is AudienceTarget.Screen -> "${offeredTarget.size.first} × ${offeredTarget.size.second}"
+                        is AudienceTarget.Screen -> offeredTarget.size?.let { (width, height) -> "$width × $height" }
                         AudienceTarget.NewWindow -> stringResource(Res.string.audience_screen_new_window_description)
                     },
                     isSelected = offeredTarget == target,

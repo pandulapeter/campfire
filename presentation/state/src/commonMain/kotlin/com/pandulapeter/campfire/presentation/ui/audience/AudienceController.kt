@@ -88,7 +88,8 @@ class AudienceController(
     /** Shows the audience screen on [target], with the page there at once: a blackout never outlives the screen it was for. */
     fun present(target: AudienceTarget) {
         if (_target.value == target) return
-        println("Audience screen: shown on ${if (target is AudienceTarget.Screen) "a screen of ${target.size.first} x ${target.size.second}" else "a new window"}")
+        val size = (target as? AudienceTarget.Screen)?.size?.let { (width, height) -> " of $width x $height" }.orEmpty()
+        println("Audience screen: shown ${if (target is AudienceTarget.Screen) "on a screen$size" else "in a new window"}")
         _isBlackedOut.value = false
         _target.value = target
         refresh()

@@ -86,6 +86,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param widgetFiles The App Group's container, where the widget extension reads the snapshot and its covers, which the
  *   app writes whenever what the widgets show changes ([WidgetSnapshotEffect]); none writes nothing.
  * @param widgetPlacement Which widgets are on the Home Screen, which decides the covers made for them.
+ * @param audienceScreens The screens connected to the device, for the audience's page; none offers no audience screen.
  */
 @Composable
 fun CampfireIosApp(
@@ -106,6 +107,7 @@ fun CampfireIosApp(
     onLauncherShortcutsChanged: (LauncherShortcuts) -> Unit = {},
     widgetFiles: WidgetFiles? = null,
     widgetPlacement: WidgetPlacement? = null,
+    audienceScreens: AudienceScreens? = null,
 ) = CompositionLocalProvider(
     LocalFilePicker provides filePicker,
     LocalIosFileOpener provides fileOpener,
@@ -139,6 +141,7 @@ fun CampfireIosApp(
         )
     }
     AppLinksEffect(viewModel = viewModel, appLinks = appLinks)
+    if (audienceScreens != null) AudienceScreensEffect(controller = viewModel.audienceController, audienceScreens = audienceScreens)
     // Asked as the app starts, without reading the pasteboard: the view model asks only once, and only on a first launch.
     LaunchedEffect(viewModel) { viewModel.firstRunController.offerClipboardLink(IosClipboardLinkReader) }
     LaunchedEffect(inboxShares) {
