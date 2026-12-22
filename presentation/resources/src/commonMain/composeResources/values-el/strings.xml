@@ -284,8 +284,8 @@
         <item quantity="other">%1$d συνημμένα έμειναν απέξω</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s μέρος έμεινε απέξω: η παρτιτούρα έχει περισσότερα από όσα μπορούν να εμφανιστούν</item>
-        <item quantity="other">%1$s μέρη έμειναν απέξω: η παρτιτούρα έχει περισσότερα από όσα μπορούν να εμφανιστούν</item>
+        <item quantity="one">%1$s φωνή έμεινε απέξω: η παρτιτούρα έχει περισσότερες από όσες μπορούν να εμφανιστούν</item>
+        <item quantity="other">%1$s φωνές έμειναν απέξω: η παρτιτούρα έχει περισσότερες από όσες μπορούν να εμφανιστούν</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Προεπισκόπηση: δεν είναι ακόμα στη βιβλιοθήκη σου</string>
@@ -425,20 +425,20 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Ετικέτες</string>
     <string name="songs_tags_none">Χωρίς ετικέτες</string>
-    <string name="songs_tags_followed">Ακολουθείται</string>
+    <string name="songs_tags_followed">Παρακολουθείς</string>
     <string name="songs_tags_no_longer_updated">Δεν ενημερώνεται πλέον</string>
     <string name="followed_updated_on">Ενημερώθηκε στις %1$s</string>
     <string name="followed_needs_newer_campfire">Ενημέρωσε το Campfire για την πιο πρόσφατη έκδοση</string>
     <string name="followed_save_copy">Αποθήκευση αντιγράφου</string>
-    <string name="followed_already">Ακολουθείς ήδη αυτόν τον σύνδεσμο. Για να κάνεις δικές σου αλλαγές, αποθήκευσε ένα αντίγραφο.</string>
+    <string name="followed_already">Παρακολουθείς ήδη αυτόν τον σύνδεσμο. Για να κάνεις δικές σου αλλαγές, αποθήκευσε ένα αντίγραφο.</string>
     <string name="followed_unfollow">Διακοπή παρακολούθησης</string>
     <string name="followed_unfollow_setlist">Διακοπή παρακολούθησης της setlist</string>
-    <string name="followed_unfollow_confirmation">Διακοπή παρακολούθησης για «%1$s»; Φεύγει από το Campfire, μαζί με ό,τι ρύθμισες παίζοντας. Μπορείς να ακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
-    <string name="followed_unfollow_setlist_confirmation">Διακοπή παρακολούθησης για «%1$s»; Μια setlist που παρακολουθείς αφαιρείται μόνο ολόκληρη: τα τραγούδια της φεύγουν από το Campfire μαζί της, όπως και ό,τι ρύθμισες παίζοντάς τα. Μπορείς να ακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
+    <string name="followed_unfollow_confirmation">Διακοπή παρακολούθησης για «%1$s»; Φεύγει από το Campfire, μαζί με ό,τι ρύθμισες παίζοντας. Μπορείς να παρακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
+    <string name="followed_unfollow_setlist_confirmation">Διακοπή παρακολούθησης για «%1$s»; Μια setlist που παρακολουθείς αφαιρείται μόνο ολόκληρη: τα τραγούδια της φεύγουν από το Campfire μαζί της, όπως και ό,τι ρύθμισες παίζοντάς τα. Μπορείς να παρακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
     <string name="followed_follow">Παρακολούθηση</string>
     <string name="followed_follow_explanation">Η παρακολούθηση δείχνει τις αλλαγές του αποστολέα καθώς γίνονται, μόνο για ανάγνωση. Η εισαγωγή προσθέτει ένα δικό σου αντίγραφο, που μένει όπως είναι.</string>
     <string name="followed_follow_held_title">Παρακολούθηση αυτού του συνδέσμου;</string>
-    <string name="followed_follow_held">Όλα όσα φέρνει υπάρχουν ήδη στη βιβλιοθήκη σου και το αντίγραφό σου μένει όπως είναι. Αν ακολουθήσεις και τον σύνδεσμο, η εκδοχή του αποστολέα εμφανίζεται δίπλα στη δική σου, μόνο για ανάγνωση, και δείχνει τις αλλαγές του καθώς γίνονται.</string>
+    <string name="followed_follow_held">Όλα όσα φέρνει υπάρχουν ήδη στη βιβλιοθήκη σου και το αντίγραφό σου μένει όπως είναι. Αν παρακολουθήσεις και τον σύνδεσμο, η εκδοχή του αποστολέα εμφανίζεται δίπλα στη δική σου, μόνο για ανάγνωση, και δείχνει τις αλλαγές του καθώς γίνονται.</string>
     <string name="followed_keep_copy_only">Μόνο το αντίγραφό μου</string>
     <string name="followed_follow_failed">Δεν ήταν δυνατή η παρακολούθηση του συνδέσμου.</string>
     <string name="songs_filters_show_all">Εμφάνιση όλων (%1$d)</string>
@@ -816,7 +816,7 @@
     <string name="metronome_change_next_beat">Επόμενος χτύπος</string>
     <string name="metronome_sound">Ήχος</string>
     <string name="metronome_sound_click">Κλικ</string>
-    <string name="metronome_sound_woodblock">Ξύλινο μπλοκ</string>
+    <string name="metronome_sound_woodblock">Wood block</string>
     <string name="metronome_sound_beep">Μπιπ</string>
     <string name="metronome_sound_hi_hat">Hi-hat</string>
     <string name="metronome_sound_cowbell">Κουδούνα</string>
@@ -831,11 +831,11 @@
     <string name="metronome_stopped_failed">Ο μετρονόμος σταμάτησε λόγω σφάλματος στην έξοδο ήχου.</string>
     <string name="metronome_stopped_silent">Ο μετρονόμος σταμάτησε όταν το Campfire έπαψε να φαίνεται στην οθόνη, αφού με μηδενική ένταση ή με όλους τους χτύπους σε σίγαση δεν ακουγόταν τίποτα.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Μετρονόμος και συνοδευτικά κομμάτια</string>
-    <string name="backing_notification_title">Συνοδευτικό κομμάτι</string>
+    <string name="metronome_notification_channel">Μετρονόμος και backing tracks</string>
+    <string name="backing_notification_title">Backing track</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
-    <string name="backing_tracks">Συνοδευτικά κομμάτια</string>
+    <string name="backing_tracks">Backing tracks</string>
     <string name="settings_backing_tracks_description">Μια συνθετική μπάντα σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική της οθόνη</string>
     <string name="backing_drums">Ντραμς</string>
     <string name="backing_melodic_instruments">Μελωδικά όργανα</string>
@@ -902,7 +902,7 @@
         <item quantity="one">%1$s μέτρο</item>
         <item quantity="other">%1$s μέτρα</item>
     </plurals>
-    <string name="backing_steps_per_beat">Βήματα ανά χρόνο</string>
+    <string name="backing_steps_per_beat">Βήματα ανά χτύπο</string>
     <string name="backing_steps_quarters">Τέταρτα</string>
     <string name="backing_steps_eighths">Όγδοα</string>
     <string name="backing_steps_triplets">Τρίηχα</string>
@@ -923,7 +923,7 @@
     <string name="backing_chord_lengths">Διάρκεια συγχορδιών</string>
     <string name="backing_chords_shorter">Στο μισό</string>
     <string name="backing_chords_longer">Στο διπλάσιο</string>
-    <string name="backing_lengths_strum_row">Κάτω από αυτά τα μέτρα παίζει μοτίβο χτυπήματος, οπότε οι συγχορδίες τους κρατούν τη διάρκειά τους.</string>
+    <string name="backing_lengths_strum_row">Κάτω από αυτά τα μέτρα παίζει μοτίβο πενιάς, οπότε οι συγχορδίες τους κρατούν τη διάρκειά τους.</string>
     <string name="backing_lengths_unpaired">Το «Στο μισό» χρειάζεται ζυγό αριθμό μέτρων σε κάθε γραμμή, χωρίς σημείο επανάληψης ή βόλτα ανάμεσα σε δύο μέτρα που ενώνει.</string>
     <string name="backing_lengths_split_cell">Εδώ ένα μέρος του μέτρου μοιράζεται σε τρεις συγχορδίες, κάτι που δεν γράφεται σε άλλη διάρκεια.</string>
     <string name="backing_section_passes">×%1$d</string>
@@ -1005,7 +1005,7 @@
     </plurals>
     <string name="visual_edit_source">Επεξεργασία κειμένου</string>
     <string name="visual_note">Σχόλιο</string>
-    <string name="visual_note_plain">Απλή</string>
+    <string name="visual_note_plain">Απλό</string>
     <string name="visual_note_boxed">Σε πλαίσιο</string>
     <string name="visual_note_edit">Επεξεργασία σχολίου</string>
     <string name="visual_picture_replace">Αντικατάσταση</string>
@@ -1064,7 +1064,7 @@
     <string name="backing_track_fill_switch">Γέμισμα στο τελευταίο μέτρο ενός μέρους</string>
     <string name="backing_track_steps">Βήματα</string>
     <string name="backing_track_every_step">%1$s σε κάθε βήμα</string>
-    <string name="backing_track_every_beat">%1$s σε κάθε χρόνο</string>
+    <string name="backing_track_every_beat">%1$s σε κάθε χτύπο</string>
     <string name="backing_track_clear">Εκκαθάριση όλων των βημάτων</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">Swing %1$s</string>
@@ -1352,7 +1352,7 @@
     <string name="song_editor_players">Για ποιον</string>
     <string name="song_editor_players_for">Για ποιον: %1$s</string>
     <string name="song_editor_section_grid">Πλέγμα</string>
-    <string name="song_editor_section_strum_pattern">Μοτίβο χτυπήματος</string>
+    <string name="song_editor_section_strum_pattern">Μοτίβο πενιάς</string>
     <string name="song_editor_insert_bar_line">Διαστολή</string>
     <string name="song_editor_section_abc">Παρτιτούρα</string>
     <string name="song_editor_insert_image">Εικόνα</string>
@@ -1421,19 +1421,19 @@
     <string name="field_problem_unknown_tune_instrument">Το Campfire δεν παίζει μελωδίες με αυτό το όργανο, οπότε την παίζει το βιμπράφωνο.</string>
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
     <string name="field_problem_needs_newer_version">Αυτό το στιλ χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει το αυτόματο.</string>
-    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν με τα βήματα ανά χρόνο, οπότε ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
+    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν με τα βήματα ανά χτύπο, οπότε ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
     <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτή την ένδειξη μέτρου.</string>
     <string name="field_problem_unreadable_meter">Αυτό δεν είναι ένδειξη μέτρου, οπότε το στιλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
     <string name="field_problem_unreadable_track">Αυτή η γραμμή δεν ονομάζει όργανο πριν από άνω και κάτω τελεία, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
     <string name="field_problem_line_outside_style">Αυτή η γραμμή βρίσκεται έξω από κάθε στιλ, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
-    <string name="field_problem_unreadable_cell">Αυτό δεν είναι ούτε συγχορδία ούτε χτύπημα, οπότε εδώ ακούγεται σιωπή.</string>
+    <string name="field_problem_unreadable_cell">Αυτό δεν είναι ούτε συγχορδία ούτε πενιά, οπότε εδώ ακούγεται σιωπή.</string>
     <string name="field_problem_repeat_left_open">Αυτό το |: δεν κλείνει ποτέ με :|, οπότε τα μέτρα μετά από αυτό ακούγονται μία φορά.</string>
     <string name="field_problem_repeat_without_start">Αυτό το :| δεν έχει |: πριν από αυτό, οπότε επαναλαμβάνει από την αρχή του πλέγματος ή από την προηγούμενη επανάληψη.</string>
     <string name="field_problem_count_with_text">Ένας αριθμός επαναλήψεων ανάμεσα σε άλλες λέξεις δεν διαβάζεται, οπότε αυτή η γραμμή ακούγεται μία φορά.</string>
     <string name="field_problem_stray_attribute">Εξαιτίας αυτού άλλες εφαρμογές ChordPro παραλείπουν το όνομα του μέρους· αφαίρεσέ το για να μένει το όνομα παντού.</string>
     <string name="field_problem_unclosed_quote">Αυτά τα εισαγωγικά δεν κλείνουν ποτέ, οπότε άλλες εφαρμογές ChordPro αγνοούν όλη τη γραμμή. Πρόσθεσε τα εισαγωγικά που κλείνουν.</string>
     <string name="field_problem_grid_shape_without_cells">Ένα πλέγμα δεν μπορεί να έχει 0 κελιά, οπότε άλλες εφαρμογές ChordPro αγνοούν αυτή τη γραμμή και το όνομά της. Αφαίρεσε το σχήμα.</string>
-    <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χρόνους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
+    <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χτύπους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
     <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία παίζεται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
     <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν μπορεί να παιχτεί πάνω σε πλέγμα με αυτό το όνομα. Μετονόμασέ το.</string>
     <string name="field_problem_reserved_style_label">Το «none» σημαίνει χωρίς στιλ, οπότε κανένα στιλ δεν παίζεται ποτέ με αυτό το όνομα. Μετονόμασέ το.</string>
@@ -1441,7 +1441,7 @@
     <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω έχει ήδη αυτό το όνομα, οπότε τα μέρη που παίζονται πάνω του παίρνουν εκείνο. Μετονόμασε ένα από τα δύο.</string>
     <string name="field_problem_unknown_style">Κανένα στιλ δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει το αυτόματο.</string>
     <string name="field_problem_shadowed_style">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονόμασέ το.</string>
-    <string name="field_problem_unreadable_tab_bar">Οι νότες εδώ δεν απέχουν ομοιόμορφα, οπότε τίποτα δεν λέει πότε παίζονται. Δώσε σε κάθε χρόνο του μέτρου τον ίδιο αριθμό από παύλες.</string>
+    <string name="field_problem_unreadable_tab_bar">Οι νότες εδώ δεν απέχουν ομοιόμορφα, οπότε τίποτα δεν λέει πότε παίζονται. Δώσε σε κάθε χτύπο του μέτρου τον ίδιο αριθμό από παύλες.</string>
     <string name="field_problem_tab_without_bar_lines">Δεν υπάρχουν διαστολές εδώ, οπότε τίποτα δεν λέει πού αρχίζει κάθε μέτρο. Πρόσθεσε ένα | ανάμεσα στα μέτρα σε κάθε χορδή.</string>
     <string name="field_problem_uneven_tab_bar_lines">Οι διαστολές δεν βρίσκονται η μία κάτω από την άλλη σε όλες τις χορδές, οπότε ίσως ούτε οι νότες. Πρόσθεσε ή αφαίρεσε παύλες μέχρι να ευθυγραμμιστούν.</string>
     <string name="field_problem_unsettled_tab_tuning">Κανένα όργανο δεν έχει τόσες χορδές, οπότε τίποτα δεν λέει πώς ακούγονται αυτές οι νότες. Γράψε κάθε χορδή, ακόμα κι όσες δεν έχουν νότες.</string>
@@ -1785,7 +1785,7 @@
     <string name="whats_new_message">• **Η αναζήτηση βρίσκει στίχους** Γράψε λίγες λέξεις ενός τραγουδιού για να το βρεις από τους στίχους του· η λίστα δείχνει τον στίχο που ταιριάζει και τονίζει ό,τι αναζήτησες.\n• **Πιο ευανάγνωστα τραγούδια** Ο νέος διακόπτης Έντονοι στίχοι βοηθά από μακριά, οι μεγάλοι στίχοι παίρνουν φαρδύτερες στήλες σε φαρδιές οθόνες και τα μέτρα ενός πλέγματος έχουν ίδιο πλάτος.\n• **Βελτιώσεις στη συνοδεία** Η συνοδεία ενός τραγουδιού σταματά και συνεχίζει από το ίδιο μέτρο, με τα παιγμένα μέτρα πιο αχνά, και η Συνοδεία πέρασε από τα Εργαλεία σε δική της καρτέλα.\n• **Βελτιώσεις στον επεξεργαστή τραγουδιών** Στα Οπτικά, γράψε μια συγχορδία σε αγκύλες για να μπει και μετακίνησε συγχορδίες γράμμα γράμμα· στη γρήγορη πληκτρολόγηση δεν χάνονται πια γράμματα.\n• **Μεταφορά αλλαγών στο αρχείο του τραγουδιού** Το τέμπο, η αλλαγή τόνου ή το καπό που άλλαξες παίζοντας γράφονται πλέον στο αρχείο του τραγουδιού, με άμεση αναίρεση.\n• **Βελτιώσεις στην εισαγωγή** Διαβάζονται περισσότερες επικολλημένες ταμπλατούρες, μια επικεφαλίδα όπως Ρεφρέν x2 κρατά τον αριθμό της και οι ταμπλατούρες δεν κάνουν πια ένα τραγούδι να διαβάζεται ως γερμανική γραφή.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Οκτώ κλασικά κάλαντα στα αγγλικά με στίχους, συγχορδίες και συνοδεία, με δωρεάν λήψη.</string>
-    <string name="whats_new_card_button">Απόκτησε το setlist</string>
+    <string name="whats_new_card_button">Λήψη setlist</string>
     <string name="spread_the_word_title">Δυο λόγια από τον Péter</string>
     <string name="spread_the_word_message">Γεια! Είμαι ο άνθρωπος πίσω από το Campfire, που είναι και θα παραμείνει εντελώς δωρεάν, χωρίς διαφημίσεις και χωρίς λογαριασμό. Η εφαρμογή φτάνει σε νέους μουσικούς σχεδόν μόνο όταν την αναφέρει κάποιος που τη χρησιμοποιεί.\n\nΑν το Campfire σου έχει φανεί χρήσιμο, το να μιλήσεις για αυτό σε φίλους μουσικούς ή να αφήσεις μια αξιολόγηση θα το βοηθούσε περισσότερο από οτιδήποτε θα μπορούσα να κάνω εγώ. Σε ευχαριστώ που το χρησιμοποιείς!</string>
     <string name="spread_the_word_message_without_rating">Γεια! Είμαι ο άνθρωπος πίσω από το Campfire, που είναι και θα παραμείνει εντελώς δωρεάν, χωρίς διαφημίσεις και χωρίς λογαριασμό. Η εφαρμογή φτάνει σε νέους μουσικούς σχεδόν μόνο όταν την αναφέρει κάποιος που τη χρησιμοποιεί.\n\nΑν το Campfire σου έχει φανεί χρήσιμο, το να μιλήσεις για αυτό σε φίλους μουσικούς θα το βοηθούσε περισσότερο από οτιδήποτε θα μπορούσα να κάνω εγώ. Σε ευχαριστώ που το χρησιμοποιείς!</string>
@@ -1856,7 +1856,7 @@
     <string name="print_as_written">Όπως είναι γραμμένο</string>
     <string name="print_as_written_description">Κάθε αρχείο ακριβώς όπως βρίσκεται στη βιβλιοθήκη σου, όπως το κοινοποιεί ένας σύνδεσμος</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">%1$d τραγούδι της setlist ως αρχείο ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
+        <item quantity="one">Το μοναδικό τραγούδι της setlist ως αρχείο ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
         <item quantity="other">%1$d τραγούδια της setlist ως αρχεία ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
     </plurals>
     <plurals name="print_files_songs_description">
@@ -1928,7 +1928,7 @@
     <string name="share_status_orphaned">Δεν υπάρχει πια στη βιβλιοθήκη σου. Ο σύνδεσμος δίνει την τελευταία εκδοχή.</string>
     <string name="share_status_attention">Ο συγχρονισμός χρειάζεται την προσοχή σου, οπότε ο σύνδεσμος ίσως δεν έχει τις τελευταίες αλλαγές σου.</string>
     <string name="share_status_open_settings">Άνοιγμα ρυθμίσεων</string>
-    <string name="share_plays_differently">Ο σύνδεσμος περιέχει το τραγούδι όπως είναι στο αρχείο του, χωρίς την τονικότητα, το τέμπο ή το καπό που έχεις ορίσει.</string>
+    <string name="share_plays_differently">Ο σύνδεσμος περιέχει το τραγούδι όπως είναι στο αρχείο του, χωρίς τον τόνο, το τέμπο ή το καπό που έχεις ορίσει.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d συνημμένο δεν περιλαμβάνεται στον σύνδεσμο: είναι πολύ μεγάλο για κοινοποίηση</item>
         <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>
@@ -2022,7 +2022,7 @@
     <string name="preference_sync_chord_names_description">Γραφή, αλλοιώσεις, βαθμίδες και ανάγνωση του καπό</string>
     <string name="preference_sync_instrument_description">Όργανο, κουρδίσματα και συχνότητα αναφοράς</string>
     <string name="preference_sync_metronome_and_backing">Μετρονόμος και συνοδεία</string>
-    <string name="preference_sync_metronome_and_backing_description">Ήχος του κλικ, υποδιαίρεση, ένδειξη χρόνων και μέτρημα εισόδου</string>
+    <string name="preference_sync_metronome_and_backing_description">Ήχος του κλικ, υποδιαίρεση, ένδειξη χτύπων και μέτρημα εισόδου</string>
     <string name="preference_sync_pdf">Εξαγωγή PDF</string>
     <string name="preference_sync_pdf_description">Χαρτί, περιθώρια και τι τυπώνεται</string>
     <string name="settings_sync_move_note_failed">Δεν ήταν δυνατό να ενημερωθούν οι άλλες συσκευές σου για τη μεταφορά. Αποσύνδεσε την καθεμία και σύνδεσε εκεί τη νέα υπηρεσία.</string>
