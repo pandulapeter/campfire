@@ -39,6 +39,11 @@ class AudienceController(
     /** What the picker offers, or null on a platform that has no way to show an audience screen, which offers no picker. */
     val targets: StateFlow<List<AudienceTarget>?> = _targets.asStateFlow()
 
+    private val _areScreensKnown = MutableStateFlow(true)
+
+    /** Whether a screen connected would be among [targets], which not every browser or window system lets the app say. */
+    val areScreensKnown: StateFlow<Boolean> = _areScreensKnown.asStateFlow()
+
     private val _target = MutableStateFlow<AudienceTarget?>(null)
 
     /** Where the audience screen is shown, null while it is not. */
@@ -67,7 +72,8 @@ class AudienceController(
         scope.launch { isEnabled.collect { if (!it) stop() } }
     }
 
-    fun onTargetsChanged(targets: List<AudienceTarget>?) {
+    fun onTargetsChanged(targets: List<AudienceTarget>?, areScreensKnown: Boolean = true) {
+        _areScreensKnown.value = areScreensKnown
         if (_targets.value == targets) return
         println("Audience screen: ${targets?.count { it is AudienceTarget.Screen } ?: "no"} screens to choose from")
         _targets.value = targets

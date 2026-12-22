@@ -26,7 +26,7 @@ const route = (address, mode = 'cors', method = 'GET') => worker.campfireRoute(m
 const page = fs.readFileSync(path.join(resources, 'index.html'), 'utf8');
 const launchScript = page.match(/<script id="campfire-launch"[^>]*>([\s\S]*?)<\/script>/)[1];
 const window = {};
-vm.runInContext(launchScript, vm.createContext({ window, URL, JSON, Object }));
+vm.runInContext(launchScript, vm.createContext({ window, URL, URLSearchParams, JSON, Object }));
 const launch = window.campfireLaunch;
 
 const SCOPE = 'https://campfire-songbook.com/app/';
@@ -315,4 +315,18 @@ test('a link is kept once, after the ones already waiting, and only a link is ke
 test('a link handed on leaves the list, and the others stay in order', () => {
     assert.deepEqual(plain(launch.withoutSharedLink(['2.a', PAYLOAD, '2.b'], PAYLOAD)), ['2.a', '2.b']);
     assert.deepEqual(plain(launch.withoutSharedLink(['2.a'], PAYLOAD)), ['2.a']);
+});
+
+test('only the audience\'s address makes a page the audience\'s, which then says its language', () => {
+    assert.equal(launch.displayLanguage('?display=hu'), 'hu');
+    assert.equal(launch.displayLanguage('?display'), '');
+    assert.equal(launch.displayLanguage(''), null);
+    assert.equal(launch.displayLanguage('?code=display&state=x'), null);
+});
+
+test('the audience\'s page starts without asking for the library\'s lock', () => {
+    const start = page.slice(page.lastIndexOf('if (!isBrowserSupported())'));
+    const display = start.slice(start.indexOf('displayLanguage('), start.indexOf('} else {'));
+    assert.match(display, /startApp\(\)/);
+    assert.doesNotMatch(display, /claimLibrary|launch\(\)/);
 });

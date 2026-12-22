@@ -209,6 +209,25 @@ async function startApp(address = '') {
     }
 }
 
+/** Drives the window the page opened at the address that holds the text, instead of the page itself. */
+async function attachToWindow(text) {
+    const startedAt = Date.now();
+    for (;;) {
+        const { targetInfos } = await send('Target.getTargets');
+        const target = targetInfos.find((candidate) => candidate.type === 'page' && candidate.url.includes(text));
+        if (target) {
+            ({ sessionId } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true }));
+            await page('Runtime.enable');
+            await page('Page.enable');
+            return;
+        }
+        if (Date.now() - startedAt > STEP_TIMEOUT) {
+            throw new Error(`No window was opened at ${text}.`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+}
+
 /**
  * What the screen holds as screen readers are told it: every node of Compose's mirror with a text or a label whose
  * middle is in the window (a pager keeps its neighbouring pages beside it), with that middle in CSS pixels.
@@ -363,6 +382,7 @@ const KEYS = {
     // The editing command beside the key, which a Mac's headless Chrome needs to edit at all (its key bindings are the
     // system's). A word is deleted with Alt+Backspace on a Mac, Ctrl+Backspace elsewhere, as Compose binds them.
     Backspace: { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, commands: ['deleteBackward'] },
+    PageDown: { key: 'PageDown', code: 'PageDown', windowsVirtualKeyCode: 34 },
     ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37, commands: ['moveLeft'] },
     ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, commands: ['moveRight'] },
     DeleteWord: {
@@ -523,6 +543,9 @@ async function flow(name, steps) {
     console.log(`Passed: ${name} (${((Date.now() - startedAt) / 1000).toFixed(1)} s).`);
 }
 
+/** A heading on the audience's page of the song the flow shows, whose words are one node. */
+const AUDIENCE_LINES = /^(Verse \d|Chorus|Bridge)$/;
+
 const songsShown = /^House of the Rising Sun$/;
 
 try {
@@ -640,6 +663,31 @@ try {
         await frames(5);
         await press('x');
         await waitForField((field) => field === 'x', 'held "x" alone');
+    });
+
+    // A song shown to an audience: its window opens beside the app without asking for the library, shows the page the song is
+    // on, hands the keys pressed in it to the app, and is closed by Stop.
+    await flow('audience', async () => {
+        await startApp('?/song/campfire_tests-the_long_road_north');
+        await waitFor(/^The Long Road North$/);
+        await frames(30);
+        await tap(/^Song actions$/);
+        await tap(/^Audience screen$/);
+        await tap(/^New window/);
+        const app = sessionId;
+        await attachToWindow('?display=');
+        const first = said(await waitFor(AUDIENCE_LINES, START_TIMEOUT));
+        await press('PageDown');
+        await waitForPage(`!document.querySelector('#splash:not(.is-done)')`);
+        for (let attempt = 0; said(await waitFor(AUDIENCE_LINES)) === first; attempt++) {
+            if (attempt === 40) throw new Error('The page the audience sees did not turn with a key pressed in its window.');
+            await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        sessionId = app;
+        await tap(/^Audience screen: Lyrics$/);
+        await tap(/^Stop$/);
+        await waitForGone(/^Audience screen: Lyrics$/);
+        await waitForPage('!window.campfireAudienceWindow');
     });
 
     // The browser taking the graphics away under the open editor: the page starts again by itself, asks nothing about the

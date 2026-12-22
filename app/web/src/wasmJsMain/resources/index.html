@@ -366,6 +366,14 @@
             }
 
             /**
+             * The language of the audience's window, which is this page at `?display=<language>`, or null for a page that is
+             * the app.
+             */
+            function displayLanguage(search) {
+                return new URLSearchParams(search).get('display');
+            }
+
+            /**
              * The payload of a shared song or setlist link that the fragment [hash] carries (`#1.setlist.…`, which the
              * landing page leads to as /app/#…), or null for any other fragment. Only its shape is checked here, a
              * version first, so that a link of a later format still reaches the app and is told apart there:
@@ -433,6 +441,7 @@
                 isComplete: isComplete,
                 answerWindow: answerWindow,
                 isClaimedElsewhere: isClaimedElsewhere,
+                displayLanguage: displayLanguage,
                 sharedLinkPayload: sharedLinkPayload,
                 readSharedLinks: readSharedLinks,
                 withSharedLinks: withSharedLinks,
@@ -1947,7 +1956,7 @@
         // unsaved text keeps a beforeunload listener, which keeps it out of the back/forward cache, so a reload here
         // loses nothing.
         window.addEventListener('pageshow', function (event) {
-            if (event.persisted && hasStarted) {
+            if (event.persisted && hasStarted && window.campfireDisplay === undefined) {
                 claimLibrary(function () {
                     // The lock is free again, but the library may have been another page's while this one was cached, and the
                     // app remembers it as it was: only a fresh start reads every file again.
@@ -2132,6 +2141,12 @@
                 [['Chrome', '119'], ['Edge', '119'], ['Firefox', '120'], ['Safari', '18.2']]);
         } else if (!canDraw()) {
             showCannotDraw(isAfterGraphicsLoss());
+        } else if (window.campfireLaunch.displayLanguage(window.location.search) !== null) {
+            // The audience's window (AudienceWindowEffect.kt opens it, CampfireWebAudience.kt draws it). The library, its lock,
+            // the storage, and the offline copy are the app's page's, which is running beside it: this one only takes the
+            // files that page has kept, and what to show from its messages.
+            window.campfireDisplay = window.campfireLaunch.displayLanguage(window.location.search);
+            startApp();
         } else {
             claimLibrary(launch, showAlreadyOpen);
         }

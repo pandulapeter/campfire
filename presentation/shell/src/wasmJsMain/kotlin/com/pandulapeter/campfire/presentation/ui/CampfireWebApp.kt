@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -133,6 +134,10 @@ fun CampfireWebApp(
     LaunchedEffect(metronome) {
         mediaSessionStates(metronome.playback, metronome.pauseState).collect(WebMetronomeNotifier::onSessionStateChanged)
     }
+    AudienceWindowEffect(
+        controller = viewModel.audienceController,
+        language = viewModel.preferencesController.userPreferences.collectAsState().value?.language,
+    )
     BrowserZoomEffect(viewModel)
     BrowserThemeColorEffect(viewModel)
     FaviconEffect(viewModel)
@@ -224,7 +229,7 @@ private fun showApp() {
  * progress bar. The page is the only one of the four startup screens that is not the platform's own, and it is the
  * only one that can be held for as long as it takes without asking anything of the system.
  */
-private fun dismissLoadingScreen() {
+internal fun dismissLoadingScreen() {
     js("window.campfireReady && window.campfireReady()")
 }
 
@@ -337,6 +342,7 @@ private val KEYS_LEFT_TO_BROWSER = setOf(
     KeyShortcut.METRONOME,
     KeyShortcut.TAP_TEMPO,
     KeyShortcut.TUNER,
+    KeyShortcut.BLACKOUT,
     KeyShortcut.ZOOM_IN,
     KeyShortcut.ZOOM_OUT,
     KeyShortcut.ZOOM_RESET,

@@ -73,6 +73,14 @@ internal class AudienceControllerTest {
     }
 
     @Test
+    fun `a window the browser refused ends in a message of its own`() {
+        controller.present(AudienceTarget.NewWindow)
+        controller.onTargetRefused()
+        assertNull(controller.target.value)
+        assertEquals<List<Message>>(listOf(Message.AudienceWindowBlocked), messageSink.messageQueue.value.map { it.value })
+    }
+
+    @Test
     fun `a screen unplugged ends the presentation with one message`() {
         controller.onTargetsChanged(listOf(PROJECTOR, AudienceTarget.NewWindow))
         controller.present(PROJECTOR)

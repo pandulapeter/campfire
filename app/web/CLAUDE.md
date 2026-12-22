@@ -33,6 +33,11 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   `globalThis.campfireScreenTour` is true, which only `start_web_release_build.mjs` sets (through DevTools, before the
   page's scripts); a page cannot end itself, so the script reads the tour's console line.
 
+- **The audience's window** is this page at `?display=<language>`, opened by `AudienceWindowEffect.kt`: it never asks for
+  the library's lock, opens the storage, or registers the worker, all of them the app's page's, and starts no dependency
+  graph; what it draws comes over the `campfire-audience` channel. The window keeps its opener (unlike a song's links) so
+  that the keys pressed in it, a pedal's, are handed to the app.
+
 ## `index.html`
 
 - The loading screen's progress bar is **determinate** (the binaries are tens of MB): without a kept build, an inline

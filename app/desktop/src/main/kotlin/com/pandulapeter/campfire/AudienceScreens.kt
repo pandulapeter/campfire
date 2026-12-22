@@ -31,7 +31,7 @@ internal fun AudienceScreensEffect(controller: AudienceController, appWindow: Wi
     val target by controller.target.collectAsState()
     LaunchedEffect(controller, appWindow, isPickerOpen, target) {
         do {
-            controller.onTargetsChanged(audienceTargets(appWindow = appWindow, target = target))
+            controller.onTargetsChanged(targets = audienceTargets(appWindow = appWindow, target = target), areScreensKnown = !isWayland)
             delay(1.seconds)
         } while (isPickerOpen || target != null)
     }

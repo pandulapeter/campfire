@@ -50,6 +50,7 @@ fun AudienceScreenSheet(
     onDismiss: () -> Unit,
 ) {
     val offered by controller.targets.collectAsStateWithLifecycle()
+    val areScreensKnown by controller.areScreensKnown.collectAsStateWithLifecycle()
     val target by controller.target.collectAsStateWithLifecycle()
     DisposableEffect(controller) {
         controller.onPickerShown(true)
@@ -71,7 +72,7 @@ fun AudienceScreenSheet(
                 .padding(contentPadding)
                 .padding(bottom = 8.dp),
         ) {
-            if (targets.none { it is AudienceTarget.Screen }) {
+            if (areScreensKnown && targets.none { it is AudienceTarget.Screen }) {
                 NoScreenHint()
             } else {
                 Hint(text = stringResource(Res.string.audience_screen_hint))
