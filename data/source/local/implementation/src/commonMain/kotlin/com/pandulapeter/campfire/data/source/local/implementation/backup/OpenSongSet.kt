@@ -35,7 +35,7 @@ internal object OpenSongSet {
     class Item(val name: String, val folders: List<String>)
 
     /** Whether [text] is an XML document whose root element is a set, told without parsing it. */
-    fun isSet(text: String) = rootName(text) == ROOT
+    fun isSet(text: String) = rootName(text).equals(ROOT, ignoreCase = true)
 
     /** Whether [text] is an XML document whose root element is a song, told without parsing it. */
     fun isSong(text: String) = rootName(text) == SONG_ROOT
@@ -49,7 +49,7 @@ internal object OpenSongSet {
         } catch (_: IllegalStateException) {
             return null
         }
-        if (root.localName != ROOT) return null
+        if (!root.localName.equals(ROOT, ignoreCase = true)) return null
         val groups = root.child("slide_groups")?.children.orEmpty().filter { it.localName == "slide_group" }
         val (songs, others) = groups.partition { it.attribute("type")?.trim().equals(SONG_TYPE, ignoreCase = true) }
         return Set(
@@ -142,6 +142,7 @@ internal object OpenSongSet {
     /** How far into a file [isSet] and [isSong] look: past any declaration and comment OpenSong writes before its root. */
     const val HEAD_LENGTH = 4_096
 
+    /** Matched in any case: OpenChords, which reads and writes OpenSong's folders, spells it `Set`. */
     private const val ROOT = "set"
     private const val SONG_ROOT = "song"
     private const val SONG_TYPE = "song"

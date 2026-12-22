@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -21,6 +22,14 @@ class OpenSongSetTest {
         assertTrue(OpenSongSet.isSet("<os:set xmlns:os=\"x\"/>"))
         assertFalse(OpenSongSet.isSet("<?xml version=\"1.0\"?>\n<song><title>Riverlight</title></song>"))
         assertTrue(OpenSongSet.isSong("<?xml version=\"1.0\"?>\n<song/>"))
+    }
+
+    @Test
+    fun `a set whose root element is capitalized is read`() {
+        val text = "<?xml version=\"1.0\"?>\n<Set name=\"Sunday\"><slide_groups><slide_group name=\"Riverlight\" type=\"song\"/></slide_groups></Set>"
+
+        assertTrue(OpenSongSet.isSet(text))
+        assertEquals(listOf("Riverlight"), OpenSongSet.read(text)?.songs?.map { it.name })
     }
 
     @Test
