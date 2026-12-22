@@ -20,16 +20,16 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.formattingToggl
 @Immutable
 internal sealed interface LineFormat {
 
-    /** The [style] toggled over the words selected, else the whole line's, as the Shortcuts' button toggles it. */
+    /** The [style] toggled over the words selected, else the whole line's, as the quick buttons' button toggles it. */
     data class Styled(val style: Formatting.Style) : LineFormat
 
-    /** The line in [color] (a ChordPro colour name) of [setting], a text or a chord colour, as the Shortcuts' menus write it. */
+    /** The line in [color] (a ChordPro colour name) of [setting], a text or a chord colour, as the quick buttons' menus write it. */
     data class Colored(val setting: Change.Setting, val color: String) : LineFormat
 }
 
 /**
  * [text] with [format] set on its lyric line [line] (written over several lines, written on one first): a style over its
- * words from [start] until [end], the whole line's where they are the same (the Shortcuts' toggle, `formattingToggle`, over
+ * words from [start] until [end], the whole line's where they are the same (the quick buttons' toggle, `formattingToggle`, over
  * the stretch they are written on, [ChordProLyricWords.writtenRangeOf]), or a colour around it. The index of the line
  * where it now stands, beside the text; null where nothing could be written (a line of no words takes no style).
  */

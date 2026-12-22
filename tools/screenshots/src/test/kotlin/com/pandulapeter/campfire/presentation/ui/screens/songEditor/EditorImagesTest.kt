@@ -112,7 +112,7 @@ internal class EditorImagesTest {
     }
 
     @Test
-    fun `where there is a photo library Ctrl+Shift+I unfolds the Shortcuts and asks whether to pick from Photos or Files`() = runAppTest(
+    fun `where there is a photo library Ctrl+Shift+I unfolds the quick buttons and asks whether to pick from Photos or Files`() = runAppTest(
         window = TestWindow.PHONE,
         platform = ImpersonatedPlatform.WINDOWS,
         pickedFiles = listOf(ImportedFile("holiday.png", picture)),

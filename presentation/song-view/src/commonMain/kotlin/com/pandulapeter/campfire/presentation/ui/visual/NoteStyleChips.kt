@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_note_boxed
 import com.pandulapeter.campfire.presentation.resources.visual_note_plain
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 
-/** A note's look as the Shortcuts' Comment menu offers it: plain, italic, or boxed, in one radio group, [selected] marked. */
+/** A note's look as the quick buttons' Comment menu offers it: plain, italic, or boxed, in one radio group, [selected] marked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NoteStyleChips(

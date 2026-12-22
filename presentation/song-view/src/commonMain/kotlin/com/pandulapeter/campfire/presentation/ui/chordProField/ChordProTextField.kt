@@ -125,7 +125,7 @@ fun ChordProTextField(
     val density = LocalDensity.current
     val textLeft by rememberUpdatedState(with(density) { leftMargin.toPx() })
     val isLatestRightToLeft by rememberUpdatedState(isRightToLeft)
-    // Snapshot state, read only by the reveal below: the field moves on its own while the sheet is up (the Shortcuts
+    // Snapshot state, read only by the reveal below: the field moves on its own while the sheet is up (the quick buttons
     // collapsing as the keyboard comes, the title row of a short window), which has to reveal again like a moving sheet.
     var viewportTop by remember { mutableFloatStateOf(0f) }
     // The part of the pane the sheet covers, added after the last line while it is open, so that a match in the last

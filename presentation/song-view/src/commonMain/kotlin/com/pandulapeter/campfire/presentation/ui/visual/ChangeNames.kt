@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.CHORDPRO_COLOR_
 
 /**
  * What a change's chip on the Visual pane says, named for what it sets ("90 BPM", "3/4", "Key change · +2", "Key: G",
- * "Text color: red", "Text color ends"): a key in the reader's [notation], a colour by the name the Shortcuts give it,
+ * "Text color: red", "Text color ends"): a key in the reader's [notation], a colour by the name the quick buttons give it,
  * else as written.
  */
 @Composable
@@ -54,7 +54,7 @@ internal fun changeLabelOf(change: Change, notation: ChordNotation): String = wh
     }
 }
 
-/** What a change's sheet is titled, the Shortcuts' name for what it sets. */
+/** What a change's sheet is titled, the quick buttons' name for what it sets. */
 @Composable
 internal fun changeTitleOf(setting: Change.Setting): String = stringResource(
     when (setting) {
@@ -67,6 +67,6 @@ internal fun changeTitleOf(setting: Change.Setting): String = stringResource(
     },
 )
 
-/** The name the Shortcuts give the ChordPro colour [value], or [value] as written where they offer none of it. */
+/** The name the quick buttons give the ChordPro colour [value], or [value] as written where they offer none of it. */
 @Composable
 private fun colorNameOf(value: String) = CHORDPRO_COLOR_NAMES.firstOrNull { it.second.equals(value, ignoreCase = true) }?.let { stringResource(it.first) } ?: value

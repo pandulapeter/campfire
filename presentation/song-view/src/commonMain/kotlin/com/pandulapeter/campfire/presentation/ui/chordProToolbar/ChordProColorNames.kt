@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_chord_color_
 /**
  * The nine colours a song's chords and words are given (`{chordcolour}`, `{textcolour}`), each with the name a player is
  * shown, as ChordPro names them: the pure ones too, since the reader moves each to a shade that reads on the theme. The
- * Shortcuts' Chord color and Text color menus and the Visual pane's colour sheet offer the same nine.
+ * quick buttons' Chord color and Text color menus and the Visual pane's colour sheet offer the same nine.
  */
 internal val CHORDPRO_COLOR_NAMES = listOf(
     Res.string.settings_user_interface_theme_color_red to "red",

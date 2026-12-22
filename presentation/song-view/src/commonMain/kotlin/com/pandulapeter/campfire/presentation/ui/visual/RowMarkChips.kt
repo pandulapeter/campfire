@@ -85,7 +85,7 @@ internal fun RowMarkChips(mark: String?, onPicked: (String) -> Unit) = Column(mo
     }
 }
 
-/** The marks offered, as they are written: the Shortcuts' bar lines and repeats, and a count a stepper then sets. */
+/** The marks offered, as they are written: the quick buttons' bar lines and repeats, and a count a stepper then sets. */
 private val ROW_MARKS = listOf("|", "|:", ":|", "%", "N.C.", "x2")
 
 /** The fewest and most times a repeat count says, the fewest being a repeat at all. */

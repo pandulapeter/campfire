@@ -1349,9 +1349,9 @@
     <!-- Song editor screen -->
     <string name="song_editor_undo">Vrátiť späť</string>
     <string name="song_editor_redo">Znova</string>
-    <string name="song_editor_shortcuts">Skratky</string>
-    <string name="song_editor_show_shortcuts">Zobraziť skratky</string>
-    <string name="song_editor_hide_shortcuts">Skryť skratky</string>
+    <string name="song_editor_quick_buttons">Rýchle tlačidlá</string>
+    <string name="song_editor_show_quick_buttons">Zobraziť rýchle tlačidlá</string>
+    <string name="song_editor_hide_quick_buttons">Skryť rýchle tlačidlá</string>
     <string name="song_editor_page_cropped">Nadbytočné časti stránky odstránené</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">Orezané po prvom riadku</item>

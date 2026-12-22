@@ -232,7 +232,7 @@ internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, selector: 
 
 /**
  * A change of [setting] after the line at [after], at the value in force there (else the song's own, its header's in [reading]),
- * one undo step, as the Shortcuts write one at the caret, never for the players Who it’s for names: the written line it
+ * one undo step, as the quick buttons write one at the caret, never for the players Who it’s for names: the written line it
  * stands on.
  */
 internal fun LaneEdits.changeAdded(after: LinePlace, setting: SongBlockContent.Change.Setting, reading: BackingDraftReading): Int? =

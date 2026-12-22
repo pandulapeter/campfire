@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.first
  *   shorter side is what decides that rather than the width class: a phone turned sideways is wide enough to count as a
  *   large screen and is the one with the least height of all.
  * @param isControlRowHiddenState Above a phone's landscape keyboard the control row would leave the field a single
- *   line, so there it gives way and only its Shortcuts chevron stays, in the title row; transposing and switching panes
+ *   line, so there it gives way and only its quick buttons chevron stays, in the title row; transposing and switching panes
  *   wait for the keyboard to go.
  */
 class EditorKeyboard(

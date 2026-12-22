@@ -1350,9 +1350,9 @@
     <!-- Song editor screen -->
     <string name="song_editor_undo">ביטול פעולה</string>
     <string name="song_editor_redo">ביצוע מחדש</string>
-    <string name="song_editor_shortcuts">קיצורים</string>
-    <string name="song_editor_show_shortcuts">הצגת קיצורים</string>
-    <string name="song_editor_hide_shortcuts">הסתרת קיצורים</string>
+    <string name="song_editor_quick_buttons">כפתורים מהירים</string>
+    <string name="song_editor_show_quick_buttons">הצגת הכפתורים המהירים</string>
+    <string name="song_editor_hide_quick_buttons">הסתרת הכפתורים המהירים</string>
     <string name="song_editor_page_cropped">עומס הדף הוסר</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">נחתך אחרי השורה הראשונה</item>

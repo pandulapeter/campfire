@@ -1297,9 +1297,9 @@
     <!-- Song editor screen -->
     <string name="song_editor_undo">Desfazer</string>
     <string name="song_editor_redo">Refazer</string>
-    <string name="song_editor_shortcuts">Atalhos</string>
-    <string name="song_editor_show_shortcuts">Mostrar atalhos</string>
-    <string name="song_editor_hide_shortcuts">Ocultar atalhos</string>
+    <string name="song_editor_quick_buttons">Botões rápidos</string>
+    <string name="song_editor_show_quick_buttons">Mostrar os botões rápidos</string>
+    <string name="song_editor_hide_quick_buttons">Ocultar os botões rápidos</string>
     <string name="song_editor_page_cropped">Elementos supérfluos da página removidos</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">Cortado após a primeira linha</item>

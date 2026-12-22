@@ -46,10 +46,10 @@ import com.pandulapeter.campfire.presentation.resources.visual_section
  * Add, the Visual pane's one menu of what goes after a part but a section, the same wherever it stands: a note (its
  * sheet opened for its words), a picture after the line [pictureAfter] (the picture menu, `PictureSourceMenu`, opening
  * where Add's did, its pictures written once kept; only where the editor picks them, [LocalVisualPicturePick]), a tab
- * (the empty staff the Shortcuts' Tab writes, for the instrument the pane's tabs are read on, in the file's standard
- * notation), sheet music (the Shortcuts' `abc` block, headed in the song's [metadata] key and meter), with the backing
+ * (the empty staff the quick buttons' Tab writes, for the instrument the pane's tabs are read on, in the file's standard
+ * notation), sheet music (the quick buttons' `abc` block, headed in the song's [metadata] key and meter), with the backing
  * ([LocalIsBarsOffered]) bars, named from the dropdown Add bars had ([SectionNameMenu]), which opens where Add's did
- * too, and under a line ([isChangeOffered]) a tempo, time signature, or key change, as the Shortcuts write one at the
+ * too, and under a line ([isChangeOffered]) a tempo, time signature, or key change, as the quick buttons write one at the
  * caret: a line is a place in the song's flow, a part's own tempo and time signature are its sheet's, and a change
  * at the song's end would change nothing. Between two parts ([AddBetweenParts]) changes are offered too, holding from the
  * part under it on. A gap's, over a part or after the last ([SongEnd]), offers a section too ([onSectionAdded]), its kinds'
@@ -170,7 +170,7 @@ private fun AddEntries(
     }
 }
 
-/** The changes Add offers under a line, as the Shortcuts name them. */
+/** The changes Add offers under a line, as the quick buttons name them. */
 private val CHANGES = listOf(
     Res.string.visual_add_tempo_change to SongBlockContent.Change.Setting.TEMPO,
     Res.string.visual_add_time_change to SongBlockContent.Change.Setting.TIME,

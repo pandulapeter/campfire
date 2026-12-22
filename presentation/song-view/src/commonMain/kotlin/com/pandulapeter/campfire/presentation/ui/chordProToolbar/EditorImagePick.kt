@@ -40,7 +40,7 @@ class EditorImagePick(
 
     /**
      * What Ctrl / Cmd + Shift + I does: what a press of the button does. A menu can only hang from a button that is
-     * there, so [revealButton] first unfolds the Shortcuts rows it is in; the button brings itself into view as the
+     * there, so [revealButton] first unfolds the quick button rows it is in; the button brings itself into view as the
      * menu opens.
      */
     fun onShortcut(revealButton: () -> Unit) {

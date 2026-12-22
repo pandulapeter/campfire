@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.painterResource
  * own where the bar has the room for them (as wide as the caller lets the menu be, see [editorMenuMaxWidth]), then the
  * About the song sheet over the text being typed — in every pane, so that the song's details are a tap away also while
  * the header lines that hold them are out of sight — then prettifying, the ChordPro reference, the one place that
- * explains every directive the Shortcuts write (a `{define}` above all, which is not something to guess the shape of),
+ * explains every directive the quick buttons write (a `{define}` above all, which is not something to guess the shape of),
  * the Preferences ([onOpenPreferences], opened on the Song page, as song details' are: how the Visual pane draws the
  * song), and the revert. Those stay in the menu however much room the
  * bar has ([ActionsMenuItem.isAlwaysInMenu]), since throwing away everything typed since the last save is not something to end

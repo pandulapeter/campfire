@@ -23,7 +23,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The entries of a menu asking who a line is for ([playerChoices]), the one [written] names checked ([isWrittenFor]),
- * each picked through the menu's [select] with its selector. Entries take focus only where [isFocusable], the Shortcuts'
+ * each picked through the menu's [select] with its selector. Entries take focus only where [isFocusable], the quick buttons'
  * menus keeping the caret in the field.
  */
 @Composable

@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.players.instrumentWrittenFor
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Who it’s for, the editor's one setting of who what it starts is written for ([writingFor]), on the Shortcuts rows and
+ * Who it’s for, the editor's one setting of who what it starts is written for ([writingFor]), on the quick button rows and
  * at the end of the Visual pane's song alike: its icon, and once an instrument is picked that instrument's name beside
  * it, so the setting is seen at a glance without a colour of its own; its tooltip names it too. The menu checks the
  * setting. Takes no focus, as the other menus of the rows.

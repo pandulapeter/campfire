@@ -20,8 +20,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
-import com.pandulapeter.campfire.presentation.resources.song_editor_hide_shortcuts
-import com.pandulapeter.campfire.presentation.resources.song_editor_show_shortcuts
+import com.pandulapeter.campfire.presentation.resources.song_editor_hide_quick_buttons
+import com.pandulapeter.campfire.presentation.resources.song_editor_show_quick_buttons
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.KEYBOARD_HEIGHT
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -37,7 +37,7 @@ import kotlin.test.assertTrue
  * as the editor opens and up while it is typed into, the text field shows at least [MIN_VISIBLE_LINES] of its own lines
  * between the controls above it and the window's bottom or the keyboard. Five lines is the least that still reads as a
  * place to write a song, a verse and the chords over it, rather than a strip under the controls. Above a sideways
- * phone's keyboard the control row gives way, its Shortcuts chevron staying in the title row.
+ * phone's keyboard the control row gives way, its quick buttons chevron staying in the title row.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorRoomTest {
@@ -53,7 +53,7 @@ internal class EditorRoomTest {
     }
 
     @Test
-    fun `above a sideways phone’s keyboard the control row gives way to its Shortcuts chevron in the title row`() = runAppTest(
+    fun `above a sideways phone’s keyboard the control row gives way to its quick buttons chevron in the title row`() = runAppTest(
         window = TestWindow(width = TestWindow.PHONE.height, height = TestWindow.PHONE.width),
     ) {
         openEditor()
@@ -62,12 +62,12 @@ internal class EditorRoomTest {
         onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.RequestFocus)
         keyboardHeight = SIDEWAYS_KEYBOARD_HEIGHT
         waitUntil { onAllNodes(paneChoice).fetchSemanticsNodes().isEmpty() }
-        val chevron = (hasContentDescription(string(Res.string.song_editor_show_shortcuts)) or hasContentDescription(string(Res.string.song_editor_hide_shortcuts))) and
+        val chevron = (hasContentDescription(string(Res.string.song_editor_show_quick_buttons)) or hasContentDescription(string(Res.string.song_editor_hide_quick_buttons))) and
             hasClickAction()
         onNode(chevron).assertExists()
-        val wasExpanded = onAllNodes(hasContentDescription(string(Res.string.song_editor_hide_shortcuts))).fetchSemanticsNodes().isNotEmpty()
+        val wasExpanded = onAllNodes(hasContentDescription(string(Res.string.song_editor_hide_quick_buttons))).fetchSemanticsNodes().isNotEmpty()
         tap(chevron)
-        val toggled = if (wasExpanded) Res.string.song_editor_show_shortcuts else Res.string.song_editor_hide_shortcuts
+        val toggled = if (wasExpanded) Res.string.song_editor_show_quick_buttons else Res.string.song_editor_hide_quick_buttons
         waitUntil { onAllNodes(hasContentDescription(string(toggled)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
     }
 

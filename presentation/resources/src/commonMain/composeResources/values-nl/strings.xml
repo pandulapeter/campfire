@@ -1296,9 +1296,9 @@
     <!-- Song editor screen -->
     <string name="song_editor_undo">Ongedaan maken</string>
     <string name="song_editor_redo">Opnieuw</string>
-    <string name="song_editor_shortcuts">Sneltoetsen</string>
-    <string name="song_editor_show_shortcuts">Sneltoetsen tonen</string>
-    <string name="song_editor_hide_shortcuts">Sneltoetsen verbergen</string>
+    <string name="song_editor_quick_buttons">Snelknoppen</string>
+    <string name="song_editor_show_quick_buttons">Snelknoppen tonen</string>
+    <string name="song_editor_hide_quick_buttons">Snelknoppen verbergen</string>
     <string name="song_editor_page_cropped">Overbodige paginatekst verwijderd</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">Afgekapt na de eerste regel</item>

@@ -10,9 +10,9 @@
 
 # :presentation — ui/chordProToolbar
 
-The Shortcuts rows over a ChordPro text field: the song editor's (`ui/screens/songEditor`).
+The quick button rows over a ChordPro text field: the song editor's (`ui/screens/songEditor`).
 
-## The Shortcuts rows
+## The quick button rows
 
 - A button or menu entry for every directive `ChordProParser` understands and the app shows, in two rows about as long
   as each other: the second holds what goes into nearly every line (chords, formatting, sections in song order), the
@@ -71,8 +71,8 @@ The Shortcuts rows over a ChordPro text field: the song editor's (`ui/screens/so
 
 ## Folding
 
-- Windows whose shorter side is under 600dp open with the Shortcuts folded (shorter side, not width class: a phone on
+- Windows whose shorter side is under 600dp open with the quick buttons folded (shorter side, not width class: a phone on
   its side is "wide" but has the least height). On small screens and short windows they fold once when the keyboard
   appears; closing it does not restore them. The chevron stays reachable while typing.
 - The chevron is there on Text alone, leaving (and coming back) animated, its gap closing with it. Above compact width
-  it is labelled "Shortcuts" (a noun, so its width doesn't change as it turns).
+  it is labelled "Quick buttons" (a noun, so its width doesn't change as it turns).

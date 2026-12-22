@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.song_details_capo
 import com.pandulapeter.campfire.presentation.resources.song_details_shapes_of
-import com.pandulapeter.campfire.presentation.resources.song_editor_shortcuts
+import com.pandulapeter.campfire.presentation.resources.song_editor_quick_buttons
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_BUTTON_LENGTH
@@ -53,15 +53,15 @@ import org.jetbrains.compose.resources.StringResource
 internal class EditorControlRowFitTest {
 
     @Test
-    fun `an editor opened on a phone names its shortcuts toggle once its window is made as wide as a desktop’s`() = runAppTest {
+    fun `an editor opened on a phone names its quick buttons toggle once its window is made as wide as a desktop’s`() = runAppTest {
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         selectPane(Res.string.backing_view_text)
         waitForIdle()
-        onNode(hasText(string(Res.string.song_editor_shortcuts))).assertDoesNotExist()
+        onNode(hasText(string(Res.string.song_editor_quick_buttons))).assertDoesNotExist()
         resizeWindow(TestWindow.DESKTOP.width, TestWindow.DESKTOP.height)
-        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText(string(Res.string.song_editor_shortcuts))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText(string(Res.string.song_editor_quick_buttons))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

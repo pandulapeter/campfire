@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * More, the last of a line's actions on the Visual pane ([TypedLineActions]): a dropdown of what is wanted less often than
  * the row's own. Bold, Italic, and Underline where the line's words are typed into ([isStyled]: over the words selected,
- * else the whole line), Text color and Chord color (each a popup of the nine colours the Shortcuts offer, opened from the
+ * else the whole line), Text color and Chord color (each a popup of the nine colours the quick buttons offer, opened from the
  * same button as its entry is picked), all through [onFormatted]; New section from here (where the line can start one,
  * [onSectionSplit]: the popup of kinds, [LyricSectionKindMenu]) and Delete line ([onDeleted]). Neither the menus nor
  * their entries take the focus, which would end the line's typing and lose its selection.

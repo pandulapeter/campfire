@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COV
 /**
  * How wide the editor's overflow menu ([EditorMenu]) may be in an app bar [appBarWidth] wide: what the close button,
  * undo, redo and Save leave beside a title of [MIN_TITLE_WIDTH], so that Find and Find and replace come out of the menu
- * as buttons of their own only where the song being edited can still be told by its name. The Shortcuts chevron counts
+ * as buttons of their own only where the song being edited can still be told by its name. The quick buttons chevron counts
  * where the title row holds it ([isToolbarToggleShown]), and the cover wherever covers are drawn at all ([hasCover]),
  * rather than whether the text names one, since a menu that changed with every keystroke of an address would hand its
  * buttons back and forth while it is typed. Never less than the overflow button alone, which is always there.

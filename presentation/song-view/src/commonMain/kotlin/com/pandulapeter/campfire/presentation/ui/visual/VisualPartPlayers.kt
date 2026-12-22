@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.players.playerChoices
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Who a part is for on its Visual sheet, the Shortcuts' Who it’s for menu as a pill: the choice its start line's selector
+ * Who a part is for on its Visual sheet, the quick buttons' Who it’s for menu as a pill: the choice its start line's selector
  * ([written]) makes (the selector as written where it makes none, a negated one or an instrument Campfire does not
  * know), opening the same choices ([PlayerChoiceItems]), a pick written at once ([onPicked]).
  */

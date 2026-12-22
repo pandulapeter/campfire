@@ -56,7 +56,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFiel
  * end, Save in the header, disabled while they are blank, and Remove beside it where the note is written already
  * ([onRemove]). The words are written as one line of a directive ([ChordProDirectiveValues.typed]). Saved, the words are
  * handed over at once with the look picked ([onSaved]); closed otherwise, nothing is written. Under the field its look,
- * the Shortcuts' Comment menu's three as chips ([NoteStyleChips], [style] marked), a written note's changed at once
+ * the quick buttons' Comment menu's three as chips ([NoteStyleChips], [style] marked), a written note's changed at once
  * ([onStyled]), who the note is for ([players], a written one's), written at once as a part sheet's is, and a written
  * one's Move up and Move down ([onMoved], the part sheet's pills), walking it past one line or item at a time, across
  * parts, the sheet staying open on it.

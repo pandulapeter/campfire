@@ -1343,9 +1343,9 @@
     <!-- Song editor screen -->
     <string name="song_editor_undo">Cofnij</string>
     <string name="song_editor_redo">Ponów</string>
-    <string name="song_editor_shortcuts">Skróty</string>
-    <string name="song_editor_show_shortcuts">Pokaż skróty</string>
-    <string name="song_editor_hide_shortcuts">Ukryj skróty</string>
+    <string name="song_editor_quick_buttons">Szybkie przyciski</string>
+    <string name="song_editor_show_quick_buttons">Pokaż szybkie przyciski</string>
+    <string name="song_editor_hide_quick_buttons">Ukryj szybkie przyciski</string>
     <string name="song_editor_page_cropped">Usunięto zbędne elementy strony</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">Ucięto po pierwszym wierszu</item>

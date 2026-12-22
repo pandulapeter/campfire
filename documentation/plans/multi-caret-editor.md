@@ -264,7 +264,7 @@ and per-caret paste with matching and different line counts.
 | Feature                                                          | With secondaries                                            |
 |------------------------------------------------------------------|-------------------------------------------------------------|
 | Typing, paste, Backspace, Delete, moves                          | Every caret (steps 3, 4, and 7)                             |
-| Bold, Italic, Underline (keys and Shortcuts row)                 | Every caret: `formattingToggle` per selection, from the last one, each decided on its own |
+| Bold, Italic, Underline (keys and quick button row)                 | Every caret: `formattingToggle` per selection, from the last one, each decided on its own |
 | Content insertions (sections, chords, comments, …)               | Every caret: `insertAtSelection` per selection, from the last one |
 | Header insertions (`insertIntoHeader`), Chord shape              | Collapse to the primary first: the header is one place      |
 | Transposition stepper                                            | Every caret mapped by `transposedOffset`                    |

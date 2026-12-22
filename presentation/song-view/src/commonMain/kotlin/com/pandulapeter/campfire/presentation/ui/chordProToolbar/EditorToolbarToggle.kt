@@ -19,9 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.song_editor_hide_shortcuts
-import com.pandulapeter.campfire.presentation.resources.song_editor_shortcuts
-import com.pandulapeter.campfire.presentation.resources.song_editor_show_shortcuts
+import com.pandulapeter.campfire.presentation.resources.song_editor_hide_quick_buttons
+import com.pandulapeter.campfire.presentation.resources.song_editor_quick_buttons
+import com.pandulapeter.campfire.presentation.resources.song_editor_show_quick_buttons
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.controls.ExpandChevron
 
@@ -32,7 +32,7 @@ fun EditorToolbarToggle(
     isLabeled: Boolean,
     onToggled: () -> Unit,
 ) {
-    val label = stringResource(if (isExpanded) Res.string.song_editor_hide_shortcuts else Res.string.song_editor_show_shortcuts)
+    val label = stringResource(if (isExpanded) Res.string.song_editor_hide_quick_buttons else Res.string.song_editor_show_quick_buttons)
     val icon: @Composable () -> Unit = {
         ExpandChevron(
             isExpanded = isExpanded,
@@ -47,7 +47,7 @@ fun EditorToolbarToggle(
             onClick = onToggled,
             colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
         ) {
-            Text(text = stringResource(Res.string.song_editor_shortcuts))
+            Text(text = stringResource(Res.string.song_editor_quick_buttons))
             Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
             icon()
         }

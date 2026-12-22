@@ -1306,9 +1306,9 @@
     <!-- Song editor screen -->
     <string name="song_editor_undo">واگرد</string>
     <string name="song_editor_redo">ازنو</string>
-    <string name="song_editor_shortcuts">میان‌برها</string>
-    <string name="song_editor_show_shortcuts">نمایش میان‌برها</string>
-    <string name="song_editor_hide_shortcuts">پنهان کردن میان‌برها</string>
+    <string name="song_editor_quick_buttons">دکمه‌های سریع</string>
+    <string name="song_editor_show_quick_buttons">نمایش دکمه‌های سریع</string>
+    <string name="song_editor_hide_quick_buttons">پنهان کردن دکمه‌های سریع</string>
     <string name="song_editor_page_cropped">شلوغی صفحه حذف شد</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">پس از %1$d خط بریده شد</item>

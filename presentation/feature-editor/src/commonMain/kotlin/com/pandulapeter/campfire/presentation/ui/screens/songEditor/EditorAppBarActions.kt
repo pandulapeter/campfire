@@ -36,7 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.ACTION_BUTTON_O
 import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import org.jetbrains.compose.resources.painterResource
 
-/** The editor's title row actions: the Shortcuts chevron where the control row has given way, undo, redo, Save and the menu. */
+/** The editor's title row actions: the quick buttons chevron where the control row has given way, undo, redo, Save and the menu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun RowScope.EditorAppBarActions(

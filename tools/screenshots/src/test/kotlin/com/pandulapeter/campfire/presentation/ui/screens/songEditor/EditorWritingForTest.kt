@@ -46,7 +46,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Who it’s for, the editor's writing mode: set on the Shortcuts, shown on both panes, and followed by what each adds. */
+/** Who it’s for, the editor's writing mode: set on the quick buttons, shown on both panes, and followed by what each adds. */
 internal class EditorWritingForTest {
 
     private val inMenu = hasAnyAncestor(isPopup())

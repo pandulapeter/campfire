@@ -36,7 +36,7 @@ screen's chart part and the song editor's Visual pane (`ui/visual`).
   whatever the reader's setting. An edit the chart offers rather than makes is a
   `SuggestionCard`.
 - **Words**: here, on the Visual pane, and in their sheets a chart is made of bars, and a section (never a "part") is
-  "played over the bars of" one, never "sung" (not every section is sung); "grid" is left to Text's Shortcuts, the reader, and the format. The
+  "played over the bars of" one, never "sung" (not every section is sung); "grid" is left to Text's quick buttons, the reader, and the format. The
   code and the format keep "sung over" (`x_campfire_over`). No colour links a grid to its sections: text says which.
 - **A grid's title** (`sectionTitleOf`) is the same on its head, its sheet, the suggestion, the "Played over" note, and
   the sung-over sheet's rows.

@@ -20,8 +20,8 @@ import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 /**
  * What stands after the Visual pane's last part: the same gap as over every part ([AddBetweenParts]), its Add offering a
  * section, a note, a picture after [pictureAfter], a tab, sheet music, or bars after the last part, but no change, which
- * at the song's end would change nothing. In the song editor ([LocalWritingFor]) its Shortcuts' Who it’s for stands
- * under it, the same button, since the Visual pane has no Shortcuts: who the parts added (here, in a part's sheet, a
+ * at the song's end would change nothing. In the song editor ([LocalWritingFor]) its quick buttons' Who it’s for stands
+ * under it, the same button, since the Visual pane has no quick buttons: who the parts added (here, in a part's sheet, a
  * note) are written for.
  */
 @Composable

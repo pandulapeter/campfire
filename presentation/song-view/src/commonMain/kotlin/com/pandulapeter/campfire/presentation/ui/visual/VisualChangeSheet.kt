@@ -57,7 +57,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * A change's sheet on the Visual pane, titled for what it sets ([changeTitleOf]), holding the control the app has for
  * that value: a tempo's stepper (`TempoStepper`), the time signature picker, a key change's semitones or a key on a
- * semitone stepper, a colour among the Shortcuts' nine. Each pick is written at once ([onValue], nothing to save), and
+ * semitone stepper, a colour among the quick buttons' nine. Each pick is written at once ([onValue], nothing to save), and
  * Remove in the header takes the change out ([onRemove]).
  */
 @Composable
@@ -153,7 +153,7 @@ private fun SemitoneStepper(modifier: Modifier, value: String, isDefault: Boolea
 )
 
 /**
- * A colour change's colour among the Shortcuts' nine, in one radio group, the one [selected] names marked; first among
+ * A colour change's colour among the quick buttons' nine, in one radio group, the one [selected] names marked; first among
  * them the colour's end ([endName], a directive naming none), so that an end opened stays one unless a colour is picked,
  * and a colour can be made the end of the one before it.
  */

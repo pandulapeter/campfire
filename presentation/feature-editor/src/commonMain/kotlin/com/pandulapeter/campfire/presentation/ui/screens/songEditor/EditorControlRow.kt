@@ -81,7 +81,7 @@ internal fun EditorControlRow(
             isTextShown = panes == EditorPanes.EDIT,
             onTextShownChanged = { isTextShown -> onPanesSelected(if (isTextShown) EditorPanes.EDIT else EditorPanes.VISUAL) },
         )
-        // Only the text has Shortcuts to fold. The slot stays, empty, so the layout always has its three children.
+        // Only the text has quick buttons to fold. The slot stays, empty, so the layout always has its three children.
         Box(modifier = placement) {
             AnimatedVisibility(
                 visible = panes.isFieldShown,

@@ -81,7 +81,7 @@ fun OverflowMenu(
         }
     }
     // Where the menu hangs from, followed only while it is up and read while it is measured, so that a button moving under
-    // its open menu (the editor's Shortcuts unfolding as Ctrl / Cmd + Shift + I opens the Image menu) sizes it again.
+    // its open menu (the editor's quick buttons unfolding as Ctrl / Cmd + Shift + I opens the Image menu) sizes it again.
     var anchor by remember { mutableStateOf<Rect?>(null) }
     val anchorOf = remember { { anchor } }
     Box(

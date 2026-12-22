@@ -1352,9 +1352,9 @@
     <!-- Song editor screen -->
     <string name="song_editor_undo">Anulează</string>
     <string name="song_editor_redo">Refă</string>
-    <string name="song_editor_shortcuts">Comenzi rapide</string>
-    <string name="song_editor_show_shortcuts">Arată comenzile rapide</string>
-    <string name="song_editor_hide_shortcuts">Ascunde comenzile rapide</string>
+    <string name="song_editor_quick_buttons">Butoane rapide</string>
+    <string name="song_editor_show_quick_buttons">Arată butoanele rapide</string>
+    <string name="song_editor_hide_quick_buttons">Ascunde butoanele rapide</string>
     <string name="song_editor_page_cropped">Elementele inutile ale paginii au fost eliminate</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">Tăiat după primul rând</item>

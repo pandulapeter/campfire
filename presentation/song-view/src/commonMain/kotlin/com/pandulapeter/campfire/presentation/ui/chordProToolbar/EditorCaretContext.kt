@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 
 /**
- * What the caret stands in, which the Shortcuts' second row offers the parts or values of: **a line's buttons name its
+ * What the caret stands in, which the quick buttons' second row offers the parts or values of: **a line's buttons name its
  * parts; with the caret inside a part, the row lists that part's values** ([editorCaretContextOf]). Each kind but
  * [Content] is named by a label at the row's start, and the row changes with an animation only when the kind does.
  */
