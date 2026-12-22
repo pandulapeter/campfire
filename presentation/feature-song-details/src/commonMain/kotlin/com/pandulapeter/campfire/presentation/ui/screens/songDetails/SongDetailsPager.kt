@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.stepOnTap
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import androidx.compose.foundation.layout.Box
@@ -107,7 +108,11 @@ internal fun SongDetailsPager(
     val layoutDirection = LocalLayoutDirection.current
     val pagePadding = pageContentPadding.only(start = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING_UNDER_APP_BAR)
     val userPreferences = preferencesController.userPreferences.collectAsStateWithLifecycle().value
-    CompositionLocalProvider(LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true), LocalBoldLyrics provides (userPreferences?.areLyricsBold == true)) {
+    CompositionLocalProvider(
+        LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true),
+        LocalChordsInline provides (userPreferences?.areChordsShownInline == true),
+        LocalBoldLyrics provides (userPreferences?.areLyricsBold == true),
+    ) {
         SongPages(
             songTextStore = songTextStore,
             songTexts = songTexts,

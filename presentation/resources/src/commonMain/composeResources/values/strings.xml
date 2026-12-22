@@ -573,6 +573,8 @@
     <string name="settings_chords">Chords</string>
     <string name="settings_show_chords">Show chords</string>
     <string name="settings_chords_description">Along with the key, the transposition, and the capo. Off, songs show their lyrics only, and those of a setlist their key.</string>
+    <string name="settings_show_chords_inline">Show chords inline</string>
+    <string name="settings_show_chords_inline_description">Show chords inside the lyrics instead of above the text. Useful on small screens.</string>
     <string name="settings_chord_change_lines">Chord change lines</string>
     <string name="settings_chord_change_lines_description">A thin line from each chord down through the words, marking where it changes. Most helpful in songs written from right to left.</string>
     <string name="settings_chord_diagrams">Chord diagrams</string>

@@ -573,6 +573,8 @@
     <string name="settings_chords">Accordi</string>
     <string name="settings_show_chords">Mostra accordi</string>
     <string name="settings_chords_description">Insieme alla tonalità, alla trasposizione e al capotasto. Se disattivato, le canzoni mostrano solo il testo e, in una scaletta, anche la tonalità.</string>
+    <string name="settings_show_chords_inline">Mostra accordi nel testo</string>
+    <string name="settings_show_chords_inline_description">Mostra gli accordi dentro il testo invece che sopra. Utile sugli schermi piccoli.</string>
     <string name="settings_chord_change_lines">Linee ai cambi di accordo</string>
     <string name="settings_chord_change_lines_description">Una linea sottile da ogni accordo giù attraverso il testo, dove l’accordo cambia. Utile soprattutto nelle canzoni scritte da destra a sinistra.</string>
     <string name="settings_chord_diagrams">Diagrammi degli accordi</string>

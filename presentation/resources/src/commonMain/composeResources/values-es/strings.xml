@@ -573,6 +573,8 @@
     <string name="settings_chords">Acordes</string>
     <string name="settings_show_chords">Mostrar acordes</string>
     <string name="settings_chords_description">Junto con la tonalidad, la transposición y el capo. Si se desactiva, las canciones muestran solo la letra y, en un repertorio, también la tonalidad.</string>
+    <string name="settings_show_chords_inline">Mostrar acordes dentro de la letra</string>
+    <string name="settings_show_chords_inline_description">Muestra los acordes dentro de la letra en lugar de encima del texto. Útil en pantallas pequeñas.</string>
     <string name="settings_chord_change_lines">Líneas en los cambios de acorde</string>
     <string name="settings_chord_change_lines_description">Una línea fina desde cada acorde hacia abajo a través de la letra, donde cambia el acorde. Más útil en canciones escritas de derecha a izquierda.</string>
     <string name="settings_chord_diagrams">Diagramas de acordes</string>

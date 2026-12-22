@@ -136,6 +136,8 @@ class PreferencesController(
 
     fun setChordsEnabled(value: Boolean) = changeUserPreferences { copy(areChordsEnabled = value) }
 
+    fun setChordsShownInline(value: Boolean) = changeUserPreferences { copy(areChordsShownInline = value) }
+
     fun setChordDiagramsEnabled(value: Boolean) = changeUserPreferences { copy(areChordDiagramsEnabled = value) }
 
     fun setChordLibraryEnabled(value: Boolean) = changeUserPreferences { copy(isChordLibraryEnabled = value) }

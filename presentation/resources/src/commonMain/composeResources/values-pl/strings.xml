@@ -613,6 +613,8 @@
     <string name="settings_chords">Akordy</string>
     <string name="settings_show_chords">Pokazuj akordy</string>
     <string name="settings_chords_description">Razem z tonacją, transpozycją i kapodastrem. Po wyłączeniu piosenki pokazują sam tekst, a na setliście także tonację.</string>
+    <string name="settings_show_chords_inline">Pokazuj akordy w tekście</string>
+    <string name="settings_show_chords_inline_description">Pokazuje akordy w tekście piosenki zamiast nad nim. Przydatne na małych ekranach.</string>
     <string name="settings_chord_change_lines">Linie przy zmianie akordu</string>
     <string name="settings_chord_change_lines_description">Cienka linia od każdego akordu w dół przez tekst, tam gdzie akord się zmienia. Najbardziej przydatna w piosenkach pisanych od prawej do lewej.</string>
     <string name="settings_chord_diagrams">Diagramy akordów</string>

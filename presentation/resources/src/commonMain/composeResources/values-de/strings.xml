@@ -573,6 +573,8 @@
     <string name="settings_chords">Akkorde</string>
     <string name="settings_show_chords">Akkorde anzeigen</string>
     <string name="settings_chords_description">Zusammen mit Tonart, Transposition und Capo. Ist die Option aus, zeigen Songs nur den Text, in einer Setlist auch die Tonart.</string>
+    <string name="settings_show_chords_inline">Akkorde im Liedtext anzeigen</string>
+    <string name="settings_show_chords_inline_description">Zeigt Akkorde im Liedtext statt über dem Text an. Nützlich auf kleinen Bildschirmen.</string>
     <string name="settings_chord_change_lines">Linien bei Akkordwechseln</string>
     <string name="settings_chord_change_lines_description">Eine dünne Linie von jedem Akkord nach unten durch den Text, wo der Akkord wechselt. Am hilfreichsten bei Songs, die von rechts nach links geschrieben sind.</string>
     <string name="settings_chord_diagrams">Akkorddiagramme</string>
