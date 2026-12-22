@@ -172,7 +172,7 @@
     <string name="export_library_saved">Bibliotheek geëxporteerd</string>
     <string name="export_library_too_large">Deze bibliotheek is te groot om in één archief te exporteren.</string>
     <string name="export_log_saved">Logboek opgeslagen</string>
-    <string name="export_too_large_to_import">Dit archief bevat meer dan Campfire in één keer kan importeren: 24 MB aan nummers en 16 GB aan afbeeldingen en bijlagen, in een archief van hooguit 16 GB en 200.000 bestanden. Het is een volledige kopie van je bibliotheek; om die terug te zetten, pak je het uit en importeer je een paar duizend nummers tegelijk, gezipt samen met de afbeeldingen en bijlagen die ze noemen.</string>
+    <string name="export_too_large_to_import">Dit archief bevat meer dan Campfire in één keer kan importeren: 24 MB aan nummers en 16 GB aan afbeeldingen en bijlagen, in een archief van hooguit 16 GB en 200.000 bestanden. Het is een volledige kopie van je bibliotheek; om die terug te zetten, pak je het uit en importeer je een paar duizend nummers tegelijk, gezipt samen met de afbeeldingen en bijlagen waarnaar ze verwijzen.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Eén bestand kon niet worden gelezen en zit niet in het archief: %2$s</item>
         <item quantity="other">%1$d bestanden konden niet worden gelezen en zitten niet in het archief, waaronder: %2$s</item>
@@ -255,7 +255,7 @@
         <item quantity="one">%1$d stijl</item>
         <item quantity="other">%1$d stijlen</item>
     </plurals>
-    <string name="import_review_will_be_numbered">Wordt genummerd naast je bestaande versie</string>
+    <string name="import_review_will_be_numbered">Komt genummerd naast je bestaande versie</string>
     <string name="import_review_will_replace">Vervangt je bestaande versie: %1$s</string>
     <string name="import_review_show_library_song">Bestaande versie tonen</string>
     <plurals name="import_review_setlist_songs">
@@ -318,11 +318,11 @@
     <string name="songs_filter_active">Nummers filteren, filters staan aan</string>
     <string name="songs_unsorted_label">0 - 9</string>
     <string name="songs_unknown_artist">Onbekende artiest</string>
-    <string name="songs_random_picks">Willekeurige keuzes</string>
-    <string name="songs_random_picks_refresh">Nieuwe keuzes trekken</string>
-    <string name="random_picks_question_title">Willekeurige keuzes houden?</string>
-    <string name="random_picks_question_text">Vijf nummers uit je bibliotheek, elk uur opnieuw getrokken of wanneer je om nieuwe vraagt. Je kunt ze altijd aan- of uitzetten in Instellingen, onder Functies.</string>
-    <string name="random_picks_question_keep">Houden</string>
+    <string name="songs_random_picks">Willekeurige selectie</string>
+    <string name="songs_random_picks_refresh">Nieuwe selectie</string>
+    <string name="random_picks_question_title">Willekeurige selectie behouden?</string>
+    <string name="random_picks_question_text">Vijf nummers uit je bibliotheek, elk uur een nieuwe selectie of wanneer je erom vraagt. Je kunt ze altijd aan- of uitzetten in Instellingen, onder Functies.</string>
+    <string name="random_picks_question_keep">Behouden</string>
     <string name="random_picks_question_turn_off">Uitzetten</string>
     <string name="songs_sorting_mode_by_artist">Artiest</string>
     <string name="songs_sorting_mode_by_title">Titel</string>
@@ -334,7 +334,7 @@
     <string name="christmas_card_message">Acht klassieke Engelstalige kerstliederen met songtekst, akkoorden en begeleiding, gratis te downloaden.</string>
     <string name="christmas_card_button">Setlist ophalen</string>
     <string name="add_songs_hint_title">Voeg je eigen nummers toe</string>
-    <string name="add_songs_tip_paste_title">Voeg een nummer van elke website toe</string>
+    <string name="add_songs_tip_paste_title">Voeg nummers toe van elke website</string>
     <string name="add_songs_tip_paste_hint">Kopieer de hele pagina van een nummer en plak die hier. Campfire houdt alleen het nummer over, zonder advertenties of rommel, helemaal op je apparaat.</string>
     <string name="add_songs_tip_paste_hint_with_links">Kopieer de link of de inhoud van een nummer en plak die hier, of deel de pagina met Campfire. De app houdt alleen het nummer over, zonder advertenties of rommel, helemaal op je apparaat.</string>
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Kopieer de link of de inhoud van een nummer en plak die hier. Campfire houdt alleen het nummer over, zonder advertenties of rommel, helemaal op je apparaat.</string>
@@ -348,7 +348,7 @@
     <string name="new_song_placeholder_title">Nieuw nummer</string>
     <string name="new_song_placeholder_artist">Onbekende artiest</string>
     <string name="paste_clipboard_empty">Er staat geen tekst op het klembord om te plakken.</string>
-    <string name="paste_only_links">Een link is geen nummer, en Campfire opent geen pagina\'s. Kopieer de akkoorden en de songtekst zelf.</string>
+    <string name="paste_only_links">Een link is geen nummer, en Campfire opent geen pagina\'s. Kopieer in plaats daarvan de akkoorden en de songtekst.</string>
     <string name="page_link_title">Kopiëren vanuit je browser</string>
     <string name="page_link_intro">Campfire kan deze pagina niet zelf lezen, maar je browser wel. Haal het nummer daarvandaan:</string>
     <string name="page_link_step_open">Open de pagina in je browser.</string>
@@ -356,7 +356,7 @@
     <string name="page_link_step_copy">Selecteer alles op de pagina en kopieer het. Campfire laat de menu\'s, advertenties en reacties weg.</string>
     <string name="page_link_step_paste">Kom hier terug en plak het.</string>
     <string name="page_link_paste">Pagina plakken</string>
-    <string name="page_link_app_offer">Of haal de Campfire-app, die het nummer al uit de link alleen leest.</string>
+    <string name="page_link_app_offer">Of download de Campfire-app, die aan de link alleen genoeg heeft om het nummer te lezen.</string>
     <string name="page_link_get_app">App downloaden</string>
     <string name="page_not_copied_yet">Op het klembord staat nog de link. Kopieer de pagina zelf en plak die dan.</string>
     <string name="paste_too_large">De tekst is langer dan de 8 MB die één import aankan.</string>
@@ -365,7 +365,7 @@
     <string name="page_unreachable">Campfire kon deze pagina niet bereiken. Controleer de internetverbinding en probeer het opnieuw.</string>
     <string name="shared_link_from_newer_version">Deze link is gemaakt met een nieuwere versie van Campfire. Werk Campfire bij om hem te openen.</string>
     <string name="clipboard_not_campfire_link">Dat is geen Campfire-link.</string>
-    <string name="paste_refused_ios">Campfire mocht niet plakken. Dat bepaal je bij ‘Plakken uit andere apps’, onder Campfire in de app Instellingen.</string>
+    <string name="paste_refused_ios">Campfire mocht niet plakken. Dat bepaal je bij ‘Plak uit andere apps’, onder Campfire in de app Instellingen.</string>
     <string name="paste_refused_web">De browser liet Campfire het klembord niet lezen. Druk in plaats daarvan op Ctrl+V (Cmd+V op een Mac) in de lijst met nummers.</string>
     <string name="songs_new_song">Nieuw nummer</string>
     <string name="app_shortcut_paste_song">Nummer plakken</string>
@@ -381,8 +381,8 @@
     <string name="widget_choose_setlist">Kies een setlist</string>
     <string name="widget_set_up">Widget instellen</string>
     <string name="widget_no_matching_songs">Geen nummer past bij het filter van deze widget</string>
-    <string name="widget_random_picks_filter_description">De keuzes komen uit de nummers met een van de geselecteerde tags, in een van de geselecteerde talen. Is er in een groep niets geselecteerd, dan laat die groep elk nummer door.</string>
-    <string name="widget_random_picks_count">Aantal keuzes</string>
+    <string name="widget_random_picks_filter_description">De selectie komt uit de nummers met een van de geselecteerde tags, in een van de geselecteerde talen. Is er in een groep niets geselecteerd, dan laat die groep elk nummer door.</string>
+    <string name="widget_random_picks_count">Aantal nummers</string>
     <string name="optional_field_label">%1$s (optioneel)</string>
     <string name="songs_new_song_title">Titel</string>
     <string name="songs_new_song_artist">Artiest</string>
@@ -393,7 +393,7 @@
     <string name="songs_update_file_name">Bestandsnaam bijwerken</string>
     <string name="songs_duplicate_song">Nummer dupliceren</string>
     <string name="songs_update_file_name_partly">Het bestand is hernoemd, maar een setlist of de opgeslagen transpositie verwijst nog naar de oude naam</string>
-    <string name="songs_delete_song_partly">Het nummer is verwijderd, maar een setlist of de opgeslagen transpositie noemt het nog</string>
+    <string name="songs_delete_song_partly">Het nummer is verwijderd, maar een setlist of de opgeslagen transpositie verwijst er nog naar</string>
     <string name="songs_song_deleted">‘%1$s’ verwijderd</string>
     <string name="songs_restore_song_partly">Het nummer is terug, maar niet in elke setlist of niet met alle eerdere instellingen</string>
     <string name="songs_delete_song">Nummer verwijderen</string>
@@ -436,9 +436,9 @@
     <string name="followed_unfollow_confirmation">‘%1$s’ niet meer volgen? Het verdwijnt uit Campfire, samen met wat je tijdens het spelen hebt ingesteld. Zolang de link werkt, kun je hem opnieuw volgen.</string>
     <string name="followed_unfollow_setlist_confirmation">‘%1$s’ niet meer volgen? Een gevolgde setlist kan alleen in zijn geheel worden verwijderd: de nummers verdwijnen mee uit Campfire, samen met wat je tijdens het spelen hebt ingesteld. Zolang de link werkt, kun je hem opnieuw volgen.</string>
     <string name="followed_follow">Volgen</string>
-    <string name="followed_follow_explanation">Volgen toont de wijzigingen van de afzender zodra die er zijn, alleen-lezen. Importeren voegt een eigen kopie toe, die blijft zoals ze is.</string>
+    <string name="followed_follow_explanation">Volgen toont de wijzigingen van de afzender zodra die er zijn, alleen-lezen. Importeren voegt een eigen kopie toe, die blijft zoals hij is.</string>
     <string name="followed_follow_held_title">Deze link volgen?</string>
-    <string name="followed_follow_held">Alles wat erin zit, staat al in je bibliotheek, en je kopie blijft zoals ze is. Als je ook de link volgt, verschijnt de versie van de afzender naast de jouwe, alleen-lezen, met de wijzigingen zodra die er zijn.</string>
+    <string name="followed_follow_held">Alles wat erin zit, staat al in je bibliotheek, en je kopie blijft zoals hij is. Als je ook de link volgt, verschijnt de versie van de afzender naast de jouwe, alleen-lezen, met de wijzigingen zodra die er zijn.</string>
     <string name="followed_keep_copy_only">Alleen mijn kopie</string>
     <string name="followed_follow_failed">Kon de link niet volgen.</string>
     <string name="songs_filters_show_all">Alle %1$d tonen</string>
@@ -446,7 +446,7 @@
     <string name="songs_tags_search">Tag zoeken</string>
     <string name="songs_tags_no_search_results">Geen tag komt overeen met deze zoekopdracht.</string>
     <string name="songs_tags_clear">Selectie wissen</string>
-    <string name="songs_tags_match_mode">Een nummer moet hebben</string>
+    <string name="songs_tags_match_mode">Nummers met</string>
     <string name="songs_tags_match_mode_any">Een van de tags</string>
     <string name="songs_tags_match_mode_all">Alle tags</string>
     <string name="songs_languages">Talen</string>
@@ -454,7 +454,7 @@
     <string name="songs_languages_search">Taal zoeken</string>
     <string name="songs_languages_no_search_results">Geen taal komt overeen met deze zoekopdracht.</string>
     <string name="songs_languages_clear">Selectie wissen</string>
-    <string name="songs_languages_match_mode">Een nummer moet zijn in</string>
+    <string name="songs_languages_match_mode">Nummers in</string>
     <string name="songs_languages_match_mode_any">Een van de talen</string>
     <string name="songs_languages_match_mode_all">Alle talen</string>
     <string name="songs_labels_sorted_by_usage">Gesorteerd op gebruik</string>
@@ -601,9 +601,9 @@
     <string name="settings_song_details_lookup">Nummergegevens online</string>
     <string name="settings_song_details_lookup_description">Bied aan om de artiest, het album, het jaar en de songschrijvers van een nummer op te zoeken bij MusicBrainz en iTunes terwijl je de gegevens bewerkt</string>
     <string name="settings_cover_art">Albumhoezen</string>
-    <string name="settings_cover_art_description">Toon de albumhoes die een nummer noemt ernaast; die wordt één keer gedownload en er blijft een kopie op dit apparaat</string>
+    <string name="settings_cover_art_description">Toon naast een nummer de albumhoes die in het bestand is opgegeven; die wordt één keer gedownload en er blijft een kopie op dit apparaat</string>
     <string name="settings_picture_links">Afbeeldingen uit links</string>
-    <string name="settings_picture_links_description">Download de afbeeldingen die een geïmporteerd nummer met een webadres noemt, en bewaar een kopie bij het nummer</string>
+    <string name="settings_picture_links_description">Download de afbeeldingen waarnaar een geïmporteerd nummer met een webadres verwijst, en bewaar een kopie bij het nummer</string>
     <string name="settings_page_links">Pagina\'s uit links</string>
     <string name="settings_page_links_description">Lees op dit apparaat de pagina waar een gedeelde of geplakte link naar verwijst, en haal het nummer eruit</string>
     <string name="settings_update_check">Controleren op updates</string>
@@ -630,7 +630,7 @@
     <string name="settings_confirm_next_song">Volgend nummer bevestigen</string>
     <string name="settings_confirm_next_song_description">In een setlist laat een stap voorbij het einde van een nummer eerst zien welk nummer volgt, en pas de stap daarna gaat ernaartoe</string>
     <string name="settings_auto_scroll_through_setlist">Doorscrollen door de setlist</string>
-    <string name="settings_auto_scroll_through_setlist_description">In één kolom blijft een nummer dat vanzelf scrolt doorscrollen wanneer de setlist naar het volgende gaat. Hij gaat nooit vanzelf verder</string>
+    <string name="settings_auto_scroll_through_setlist_description">In één kolom blijft een nummer dat vanzelf scrolt doorscrollen wanneer de setlist naar het volgende gaat. De setlist gaat nooit vanzelf verder</string>
     <string name="settings_number_sections">Secties nummeren</string>
     <string name="settings_number_sections_description">Onderscheid herhaalde secties zonder eigen naam, zoals Couplet 1 en Couplet 2</string>
     <string name="settings_collapsible_sections">Inklapbare secties</string>
@@ -695,7 +695,7 @@
     <string name="instrument_other_description">Geen snaren, geen akkoorddiagrammen</string>
     <string name="settings_general">Algemeen</string>
     <string name="settings_onboarding">Campfire opnieuw instellen</string>
-    <string name="settings_onboarding_description">Kies stap voor stap opnieuw je uiterlijk, instrument en functies</string>
+    <string name="settings_onboarding_description">Kies stap voor stap opnieuw de weergave, je instrument en de functies</string>
     <string name="settings_user_interface_theme">Thema</string>
     <string name="settings_user_interface_theme_system_default">Systeem</string>
     <string name="settings_user_interface_theme_dark">Donker</string>
@@ -753,7 +753,7 @@
     <string name="settings_distribution_mac_app_store">Mac App Store</string>
     <string name="settings_distribution_microsoft_store">Microsoft Store</string>
     <string name="settings_rate">Campfire beoordelen</string>
-    <string name="settings_rate_description">Laat een review achter via %1$s</string>
+    <string name="settings_rate_description">Laat een beoordeling achter via %1$s</string>
     <string name="settings_share_app">Campfire delen</string>
     <string name="settings_share_app_description">Stuur een vriend een link naar de app</string>
     <string name="settings_about">Over</string>
@@ -818,7 +818,7 @@
     <string name="metronome_sound_click">Klik</string>
     <string name="metronome_sound_woodblock">Woodblock</string>
     <string name="metronome_sound_beep">Piep</string>
-    <string name="metronome_sound_hi_hat">Hi-hat</string>
+    <string name="metronome_sound_hi_hat">Hihat</string>
     <string name="metronome_sound_cowbell">Koebel</string>
     <string name="metronome_volume">Volume</string>
     <string name="metronome_animate">Animeren op de tel</string>
@@ -893,7 +893,7 @@
     <string name="backing_track_step">%1$s, stap %2$s</string>
     <string name="backing_track_muted">Gedempt</string>
     <string name="backing_track_soloed">Solo</string>
-    <string name="backing_track_not_heard">Niet te horen zolang een ander spoor solo speelt</string>
+    <string name="backing_track_not_heard">Niet te horen zolang een ander spoor op solo staat</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <string name="backing_pattern_fewer_bars">Minder maten</string>
@@ -938,7 +938,7 @@
     <string name="backing_bar_bass">Bas</string>
     <string name="backing_bar_no_bass">Geen</string>
     <string name="backing_bar_typed">Typ een akkoord</string>
-    <string name="backing_bar_typed_error">Geen akkoord</string>
+    <string name="backing_bar_typed_error">Dit is geen akkoord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
@@ -953,7 +953,7 @@
     <string name="backing_add_to">Begeleiding toevoegen aan %1$s</string>
     <string name="backing_offer_matching">Maten met de akkoorden van deze sectie</string>
     <string name="backing_offer_similar">Maten met vergelijkbare akkoorden</string>
-    <string name="backing_new_bars">Nieuwe maten van de akkoorden van deze sectie</string>
+    <string name="backing_new_bars">Nieuwe maten uit de akkoorden van deze sectie</string>
     <string name="backing_new_bars_name">Naam van de nieuwe maten</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s akkoord wijkt af</item>
@@ -1426,7 +1426,7 @@
     <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus de stijl klinkt zoals hij voor 4/4 geschreven is.</string>
     <string name="field_problem_unreadable_track">Deze regel noemt geen instrument vóór een dubbele punt, dus er klinkt niets van.</string>
     <string name="field_problem_line_outside_style">Deze regel staat buiten elke stijl, dus er klinkt niets van.</string>
-    <string name="field_problem_unreadable_cell">Dit is geen akkoord en geen aanslag, dus hier klinkt stilte.</string>
+    <string name="field_problem_unreadable_cell">Dit is geen akkoord en geen aanslag, dus hier blijft het stil.</string>
     <string name="field_problem_repeat_left_open">Deze |: wordt nooit gesloten met :|, dus de maten erna klinken één keer.</string>
     <string name="field_problem_repeat_without_start">Vóór deze :| staat geen |:, dus hij herhaalt vanaf het begin van het raster of vanaf de herhaling ervoor.</string>
     <string name="field_problem_count_with_text">Een aantal tussen andere woorden wordt niet gelezen, dus deze regel klinkt één keer.</string>
@@ -1434,7 +1434,7 @@
     <string name="field_problem_unclosed_quote">Dit aanhalingsteken wordt nooit gesloten, dus andere ChordPro-apps negeren de hele regel. Voeg het sluitende toe.</string>
     <string name="field_problem_grid_shape_without_cells">Een raster kan geen 0 vakken hebben, dus andere ChordPro-apps negeren deze regel en de naam ervan. Verwijder de vorm.</string>
     <string name="field_problem_uneven_bar">De vakken van deze maat verdelen de tellen niet gelijkmatig, anders dan de rest van het raster, dus de akkoorden vallen naast de tel.</string>
-    <string name="field_problem_sung_chords_unmatched">De akkoorden van deze sectie zijn niet die van de maten waarover hij gespeeld wordt, dus geen ervan licht op terwijl hij speelt.</string>
+    <string name="field_problem_sung_chords_unmatched">De akkoorden van deze sectie zijn niet die van de maten waarover hij gespeeld wordt, dus er licht geen enkel akkoord op terwijl hij speelt.</string>
     <string name="field_problem_reserved_grid_label">‘none’ betekent geen begeleiding, dus geen enkele sectie kan worden gespeeld over een raster met die naam. Geef het een andere naam.</string>
     <string name="field_problem_reserved_style_label">‘none’ betekent geen stijl, dus er speelt nooit een stijl met die naam. Geef hem een andere naam.</string>
     <string name="field_problem_unknown_grid">Geen enkel raster heeft deze naam, dus de begeleiding slaat deze sectie over.</string>
@@ -1503,7 +1503,7 @@
     <string name="song_details_overrides_none">Zoals in het bestand van het nummer</string>
     <string name="song_details_playing_override_transposition">Transpositie %1$s</string>
     <string name="song_details_playing_override_reset">Herstellen</string>
-    <string name="song_details_playing_key_error">Geen toonsoort</string>
+    <string name="song_details_playing_key_error">Dit is geen toonsoort</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">De toonsoort waarin de akkoorden zijn geschreven. Het bestand verschuift ze %1$s halve toon bij het weergeven van het nummer.</item>
         <item quantity="other">De toonsoort waarin de akkoorden zijn geschreven. Het bestand verschuift ze %1$s halve tonen bij het weergeven van het nummer.</item>
@@ -1624,9 +1624,9 @@
     <string name="song_details_key_change">Toonsoort: %1$s</string>
     <string name="tab_notice_octave_up">Een octaaf omhoog verplaatst om op de hals te blijven</string>
     <string name="tab_notice_octave_down">Een octaaf omlaag verplaatst om op de hals te blijven</string>
-    <string name="tab_notice_other_instrument">Tab voor %1$s, verplaatst naar jouw instrument</string>
-    <string name="tab_notice_not_moved">Weergegeven zoals geschreven: kan niet naar jouw stemming worden verplaatst</string>
-    <string name="tab_notice_not_moved_instrument">Tab voor %1$s, weergegeven zoals geschreven: kan niet naar jouw instrument worden verplaatst</string>
+    <string name="tab_notice_other_instrument">Tab voor %1$s, omgezet naar jouw instrument</string>
+    <string name="tab_notice_not_moved">Weergegeven zoals geschreven: kan niet naar jouw stemming worden omgezet</string>
+    <string name="tab_notice_not_moved_instrument">Tab voor %1$s, weergegeven zoals geschreven: kan niet naar jouw instrument worden omgezet</string>
     <string name="tab_notice_hidden">Tab verborgen</string>
     <string name="tab_notice_hidden_instrument">Tab voor %1$s verborgen</string>
     <string name="song_details_dock_playing">Spelen</string>
@@ -1782,7 +1782,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Wat is er nieuw in Campfire %1$s</string>
-    <string name="whats_new_message">• **Zoeken vindt songteksten** Typ een paar woorden van een nummer om het op tekst te vinden; de lijst toont de gevonden regel en markeert wat je zocht.\n• **Beter leesbare nummers** De nieuwe schakelaar Vetgedrukte tekst helpt van een afstand, lange regels krijgen bredere kolommen op brede schermen en de maten van een raster zijn even breed.\n• **Verbeterde begeleiding** De begeleiding van een nummer pauzeert en gaat verder vanaf dezelfde maat, met gespeelde maten gedimd, en Begeleiding is van Tools naar een eigen tabblad verhuisd.\n• **Makkelijker nummers bewerken** Typ in het paneel Visueel een akkoord tussen vierkante haakjes om het te plaatsen en verschuif akkoorden letter voor letter; bij snel typen vallen geen letters meer weg.\n• **Wijzigingen naar het bestand verplaatsen** Een tempo, transpositie of capo die je tijdens het spelen wijzigde, kun je nu in het bestand van het nummer zetten en meteen ongedaan maken.\n• **Verbeterd importeren** Meer geplakte tabs worden gelezen, een kop als Refrein x2 houdt zijn aantal en tabs laten een nummer niet meer als Duitse notatie lezen.</string>
+    <string name="whats_new_message">• **Zoeken vindt songteksten** Typ een paar woorden van een nummer om het op tekst te vinden; de lijst toont de gevonden regel en markeert wat je zocht.\n• **Beter leesbare nummers** De nieuwe schakelaar Vetgedrukte tekst helpt van een afstand, lange regels krijgen bredere kolommen op brede schermen en de maten van een raster zijn even breed.\n• **Verbeterde begeleiding** De begeleiding van een nummer pauzeert en gaat verder vanaf dezelfde maat, met gespeelde maten gedimd, en Begeleiding is van Tools naar een eigen tabblad verhuisd.\n• **Makkelijker nummers bewerken** Typ in het paneel Visueel een akkoord tussen vierkante haakjes om het te plaatsen en verschuif akkoorden letter voor letter; bij snel typen vallen geen letters meer weg.\n• **Wijzigingen naar het bestand verplaatsen** Een tempo, transpositie of capo die je tijdens het spelen wijzigde, kun je nu in het bestand van het nummer zetten en meteen ongedaan maken.\n• **Verbeterd importeren** Meer geplakte tabs worden gelezen, een kop als Refrein x2 houdt zijn aantal en door tabs wordt een nummer niet meer voor Duitse notatie aangezien.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Acht klassieke Engelstalige kerstliederen met songtekst, akkoorden en begeleiding, gratis te downloaden.</string>
     <string name="whats_new_card_button">Setlist ophalen</string>
@@ -1812,7 +1812,7 @@
     <string name="onboarding_instrument_strings">De tuner luistert naar %1$s</string>
     <string name="onboarding_notation_title">Hoe schrijf je akkoorden?</string>
     <string name="onboarding_notation_message">Kies hoe akkoorden worden weergegeven. Nummers worden altijd op de standaardmanier opgeslagen, zodat ze er in elke app hetzelfde uitzien.</string>
-    <string name="onboarding_feature_chords_description">Akkoorden boven de songtekst, in elke toonsoort, met diagrammen voor jouw instrument. Zing je alleen? Vink dit uit voor alleen songteksten.</string>
+    <string name="onboarding_feature_chords_description">Akkoorden boven de songtekst, in elke toonsoort, met diagrammen voor jouw instrument. Zing je alleen maar? Vink dit uit voor alleen songteksten.</string>
     <string name="onboarding_feature_metronome_description">Houdt de maat in het tempo van elk nummer, in nummers en op een eigen scherm</string>
     <string name="onboarding_feature_tuner_description">Stemt je instrument via de microfoon, in nummers en op een eigen scherm</string>
     <string name="onboarding_feature_scales_description">Elke toonladder en modus voor jouw instrument, en de toonladders die bij elk nummer passen</string>
@@ -1892,9 +1892,9 @@
     <string name="print_overview">Volgorde opnemen</string>
     <string name="print_overview_details">Datum, beschrijving en artiesten</string>
     <string name="print_running_order">Volgorde</string>
-    <string name="print_song_sheets">Nummerbladen</string>
-    <string name="print_song_sheets_include">Nummerbladen opnemen</string>
-    <string name="print_song_sheet">Nummerblad</string>
+    <string name="print_song_sheets">Songsheets</string>
+    <string name="print_song_sheets_include">Songsheets opnemen</string>
+    <string name="print_song_sheet">Songsheet</string>
     <string name="print_new_page">Elk nummer op een nieuwe pagina beginnen</string>
     <string name="print_missing">Bestand van het nummer ontbreekt of is onleesbaar</string>
     <string name="print_load_failed">De PDF kon niet worden voorbereid.</string>
@@ -1922,7 +1922,7 @@
     <string name="share_followed_link">Dit is de link van de afzender: wie hem opent, krijgt de nieuwste versie van de afzender.</string>
     <string name="share_too_large_to_update">De nieuwste versie is te groot om te delen; de link geeft de laatste versie die paste.</string>
     <!-- Export: whether a shared link carries the latest changes -->
-    <string name="share_status_up_to_date">De link is bijgewerkt</string>
+    <string name="share_status_up_to_date">De link is actueel</string>
     <string name="share_status_updating">Link bijwerken…</string>
     <string name="share_status_waiting">Wacht op verbinding om de link bij te werken</string>
     <string name="share_status_orphaned">Niet meer in je bibliotheek; de link geeft de laatste versie.</string>
@@ -2057,7 +2057,7 @@
     <string name="shortcut_export_setlist">Setlist delen of exporteren</string>
     <string name="shortcut_screen">Naar %1$s</string>
     <string name="shortcut_new">Nieuw nummer of nieuwe setlist</string>
-    <string name="shortcut_paste">Nieuw nummer van de gekopieerde tekst</string>
+    <string name="shortcut_paste">Nieuw nummer uit de gekopieerde tekst</string>
     <string name="shortcut_select_all">Alle getoonde nummers selecteren, tijdens het selecteren</string>
     <string name="shortcut_edit">Nummer bewerken</string>
     <string name="shortcut_zoom">Grotere of kleinere tekst</string>
