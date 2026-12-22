@@ -70,7 +70,8 @@
   the grid's pick: at a list's end a card's last pixels in the top padding make the grid pin the header before the one
   resting in the row. A header below the row travels with its section and fades
   out as it nears the pinned row (`pulledHeaderOpacity`), since a pull pushes no header away. Android's stretch, which
-  distorts rather than moves, holds nothing.
+  distorts rather than moves, holds nothing, and the cards' fade never follows it: the header moves with its cards, by
+  far less than the finger.
 - **Every sticky item is `pinnedOverList()`** (z 0.5): Foundation gives a pinned item no drawing order, and its grids
   place it before rows that then draw over it, its background, and its fade below. Below a dragged setlist row (z 1).
 - **Every sticky item animates with `stickyItemAnimation`**: fades only, but while a removal or a fold is staged, since

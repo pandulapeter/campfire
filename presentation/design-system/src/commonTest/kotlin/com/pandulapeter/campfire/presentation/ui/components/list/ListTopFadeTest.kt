@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.list
 
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -52,6 +53,22 @@ class ListTopFadeTest {
         for ((pull, expected) in listOf(0f to 0f, 6f to 0.25f, 24f to 1f, 80f to 1f)) {
             assertEquals(expected, strength(canScrollBackward = false, index = 0, offset = 0, headerHeight = 56f, pull = pull))
         }
+    }
+
+    @Test
+    fun `short list stretched under the finger fades no card`() {
+        val fade = ListTopFade(
+            listState = LazyGridState(),
+            coveredHeight = { 56f },
+            fadeHeightPx = 24f,
+            firstCardIndex = 0,
+            sectionHeaderContentType = null,
+            bounce = null,
+            platformOverscrollEffect = null,
+        )
+        fade.overscrollPull.stretched = 900f
+        assertEquals(0f, fade.pullPx)
+        assertEquals(0f, fade.strengthAt(cardTop = 56f))
     }
 
     private fun strength(canScrollBackward: Boolean, index: Int, offset: Int, headerHeight: Float, pull: Float = 0f) = listTopFadeStrength(

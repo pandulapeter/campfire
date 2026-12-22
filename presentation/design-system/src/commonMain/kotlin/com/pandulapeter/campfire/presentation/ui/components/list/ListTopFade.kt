@@ -64,10 +64,10 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberContentOvers
  * tap near the header or the buttons is meant for, and a card that can barely be seen should not open on a slip of
  * the finger aimed at a pill.
  *
- * A list too short to scroll is still carried up under the header by the overscroll effect when it is pulled
- * ([overscrollPull], handed to the grid's `bounceScrollableContent`), so the fade follows that pull too: as strong as
- * the list has been pulled, and moved down the cards by as much, since the stretch carries the cards' own drawing up
- * with them.
+ * A list pulled up past its end is still carried under the header by iOS's bounce ([overscrollPull], handed to the
+ * grid's `bounceScrollableContent`), so the fade follows that pull too: as strong as the list has been carried, and moved
+ * down the cards by as much, since the bounce carries the cards' own drawing up with them. Android's stretch is not
+ * followed ([pullPx]).
  *
  * A list whose sections each start with a header of [sectionHeaderContentType] measures the fade from the start of the
  * section being read instead (see [sectionStart]), so a list brought to one of its headers - which is where a
@@ -94,12 +94,12 @@ class ListTopFade internal constructor(
     val overscrollPull = OverscrollPull(listBounce = bounce)
 
     /**
-     * How far the cards are drawn above where they are laid out. Under Android's stretch only a list that cannot scroll
-     * is followed, and a pull left over by a list that has grown scrollable meanwhile, whose release was cut short with
-     * it, counts for nothing; iOS's bounce says where it carries the list either way.
+     * How far iOS's bounce draws the cards above where they are laid out. Nothing under Android's stretch, which moves the
+     * header with its cards, so none passes under it, and by a fraction of the finger's travel ([OverscrollPull.stretched]):
+     * a fade following the finger would run down the list and take out cards that had hardly moved.
      */
     val pullPx: Float
-        get() = if (bounce == null && (listState.canScrollBackward || listState.canScrollForward)) 0f else overscrollPull.towardsStart
+        get() = if (bounce == null) 0f else overscrollPull.towardsStart
 
     /**
      * How far the sticky item at [index], laid out [laidOutTop] below the top of the list, is placed down to stay where
