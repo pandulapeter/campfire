@@ -630,13 +630,13 @@
     <string name="settings_confirm_next_song">Következő dal megerősítése</string>
     <string name="settings_confirm_next_song_description">Egy listában a dal végén túli lépés először csak megmutatja a következőt, és csak az utána jövő lépés lapoz oda</string>
     <string name="settings_auto_scroll_through_setlist">Görgetés a lista egészén át</string>
-    <string name="settings_auto_scroll_through_setlist_description">Egy oszlopban a magától görgő dal után a következő is tovább görög, amikor a lista továbblép rá. Magától sosem lép tovább</string>
+    <string name="settings_auto_scroll_through_setlist_description">Egy hasábban a magától görgő dal után a következő is tovább görög, amikor a lista továbblép rá. Magától sosem lép tovább</string>
     <string name="settings_number_sections">Szakaszok számozása</string>
     <string name="settings_number_sections_description">A saját név nélküli, ismétlődő szakaszok sorszámot kapnak, például Versszak 1 és Versszak 2</string>
     <string name="settings_collapsible_sections">Összecsukható szakaszok</string>
     <string name="settings_collapsible_sections_description">Azok a szakaszok, amelyeket nem kell látnod, összecsukhatók, így csak a nevük marad látható. Kikapcsolva minden szakasz teljes egészében látszik, de az alkalmazás megjegyzi, melyeket csuktad össze.</string>
     <string name="settings_title_links">Hivatkozások a cím mellett</string>
-    <string name="settings_title_links_description">A dal hivatkozásai és csatolmányai a címe mellett is megjelennek, ha van hely. „A dalról” lapon mindig megtalálod őket.</string>
+    <string name="settings_title_links_description">A dal hivatkozásai és csatolmányai a címe mellett is megjelennek, ha van hely. Az „A dalról” lapon mindig megtalálod őket.</string>
     <string name="settings_song_layout">Elrendezés</string>
     <string name="settings_song_layout_description">Az oldalak egyszerre a legtöbbet mutatják a dalból. A folyamatos nézet egy hasáb, amely magától is tud gördülni a dal tempójában.</string>
     <string name="settings_line_spacing">Sorköz</string>
@@ -1061,7 +1061,7 @@
     <string name="backing_step_muted_stroke">Tompított pengetés</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
     <string name="backing_track_fill">Átvezetés: %1$s</string>
-    <string name="backing_track_fill_switch">Átvezetés egy szakasz utolsó ütemében</string>
+    <string name="backing_track_fill_switch">Átvezetés egy rész utolsó ütemében</string>
     <string name="backing_track_steps">Lépések</string>
     <string name="backing_track_every_step">%1$s minden lépésre</string>
     <string name="backing_track_every_beat">%1$s minden ütésre</string>
@@ -1428,8 +1428,8 @@
     <string name="field_problem_unreadable_cell">Ez se nem akkord, se nem pengetés, ezért csend szól helyette.</string>
     <string name="field_problem_repeat_left_open">Ezt a |: jelet semmilyen :| nem zárja le, ezért az utána jövő ütemek egyszer szólnak.</string>
     <string name="field_problem_repeat_without_start">Ez előtt a :| előtt nincs |:, ezért a rács elejétől vagy az előző ismétléstől ismétel.</string>
-    <string name="field_problem_count_with_text">A más szavak közé írt ismétlésszámot nem olvassa, ezért ez a sor egyszer szól.</string>
-    <string name="field_problem_stray_attribute">Emiatt más ChordPro-alkalmazások elhagyják a szakasz nevét, ezért töröld, hogy a név mindenhol megmaradjon.</string>
+    <string name="field_problem_count_with_text">A más szavak közé írt ismétlésszámot a Campfire nem olvassa, ezért ez a sor egyszer szól.</string>
+    <string name="field_problem_stray_attribute">Emiatt más ChordPro-alkalmazások elhagyják a rész nevét, ezért töröld, hogy a név mindenhol megmaradjon.</string>
     <string name="field_problem_unclosed_quote">Ez az idézőjel sosincs lezárva, ezért más ChordPro-alkalmazások az egész sort kihagyják. Tedd ki a záró idézőjelet.</string>
     <string name="field_problem_grid_shape_without_cells">Egy rácsnak nem lehet 0 cellája, ezért más ChordPro-alkalmazások ezt a sort a nevével együtt kihagyják. Töröld az alakot.</string>
     <string name="field_problem_uneven_bar">Ennek az ütemnek a cellái nem osztják egyenletesen az ütéseit, a rács többi részétől eltérően, ezért az akkordjai mellé esnek az ütésnek.</string>
@@ -1781,7 +1781,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Újdonságok a Campfire %1$s verziójában</string>
-    <string name="whats_new_message">• **Keresés a dalszövegekben** Írj be pár szót egy dalból, és a szövege alapján is megtalálod; a lista a talált sort mutatja, és kiemeli, amit kerestél.\n• **Könnyebben olvasható dalok** Az új Félkövér dalszöveg kapcsoló messziről segít, a hosszú sorok széles képernyőn szélesebb oszlopot kapnak, és egy rács ütemei egyforma szélesek.\n• **Fejlettebb kíséret** A dal kísérete szüneteltethető, és ugyanattól az ütemtől folytatódik, az elhangzott ütemek halványabbak, a Kíséret pedig az Eszközök közül saját fülre költözött.\n• **Fejlettebb dalszerkesztő** A Vizuális nézetben írj egy akkordot szögletes zárójelbe a beillesztéséhez, és mozgasd az akkordokat betűnként; gyors gépelésnél már nem vesznek el betűk.\n• **Módosítások áthelyezése a dal fájljába** A játék közben átállított tempó, transzponálás vagy capo most már beírható a dal fájljába, és rögtön vissza is vonható.\n• **Fejlettebb importálás** Több beillesztett tab olvasható be, a Refrén x2 típusú címek megőrzik a számukat, és a tabok miatt már nem olvassa a dalt német jelöléssel.</string>
+    <string name="whats_new_message">• **Keresés a dalszövegekben** Írj be pár szót egy dalból, és a szövege alapján is megtalálod; a lista a talált sort mutatja, és kiemeli, amit kerestél.\n• **Könnyebben olvasható dalok** Az új Félkövér dalszöveg kapcsoló messziről segít, a hosszú sorok széles képernyőn szélesebb hasábot kapnak, és egy rács ütemei egyforma szélesek.\n• **Fejlettebb kíséret** A dal kísérete szüneteltethető, és ugyanattól az ütemtől folytatódik, az elhangzott ütemek halványabbak, a Kíséret pedig az Eszközök közül saját fülre költözött.\n• **Fejlettebb dalszerkesztő** A Vizuális nézetben írj egy akkordot szögletes zárójelbe a beillesztéséhez, és mozgasd az akkordokat betűnként; gyors gépelésnél már nem vesznek el betűk.\n• **Módosítások áthelyezése a dal fájljába** A játék közben átállított tempó, transzponálás vagy capo most már beírható a dal fájljába, és rögtön vissza is vonható.\n• **Fejlettebb importálás** Több beillesztett tab olvasható be, a Refrén x2 típusú címek megőrzik a számukat, és a tabok miatt már nem olvassa a dalt német jelöléssel.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Nyolc klasszikus angol nyelvű karácsonyi ének szöveggel, akkordokkal és kísérettel, ingyenesen letölthetően.</string>
     <string name="whats_new_card_button">Lista beszerzése</string>
@@ -1876,9 +1876,9 @@
     <string name="print_margin">%1$d mm</string>
     <string name="print_margin_decrease">Margók csökkentése</string>
     <string name="print_margin_increase">Margók növelése</string>
-    <string name="print_columns">Oszlopok</string>
-    <string name="print_columns_decrease">Kevesebb oszlop</string>
-    <string name="print_columns_increase">Több oszlop</string>
+    <string name="print_columns">Hasábok</string>
+    <string name="print_columns_decrease">Kevesebb hasáb</string>
+    <string name="print_columns_increase">Több hasáb</string>
     <string name="print_chords">Akkordok és akkordrácsok</string>
     <string name="print_tabs">Tabulatúrák</string>
     <string name="print_sheet_music">Kotta</string>
@@ -2015,7 +2015,7 @@
     <string name="preference_sync_text">Szöveg</string>
     <string name="preference_sync_text_description">Sorköz és félkövér dalszöveg</string>
     <string name="preference_sync_song_contents">Dalok tartalma</string>
-    <string name="preference_sync_song_contents_description">Akkordok, akkordváltások vonalai, számozott és összecsukható szakaszok, valamint linkek</string>
+    <string name="preference_sync_song_contents_description">Akkordok, akkordváltások vonalai, számozott és összecsukható szakaszok, valamint hivatkozások</string>
     <string name="preference_sync_dock_description">Akkordábrák, skálák, metronóm és hangoló</string>
     <string name="preference_sync_chord_names">Akkordnevek</string>
     <string name="preference_sync_chord_names_description">Jelölés, módosítójelek, fokok és a capo értelmezése</string>
@@ -2169,7 +2169,7 @@
     <string name="song_details_backing_resume">Kíséret folytatása</string>
     <string name="song_details_backing_heard_part">Szól: %1$s</string>
     <string name="song_details_backing_style">Kíséretstílus: %1$s</string>
-    <string name="song_details_backing_style_choose">A szakasz kíséretstílusának kiválasztása</string>
+    <string name="song_details_backing_style_choose">A rész kíséretstílusának kiválasztása</string>
     <string name="backing_style_heard">Szól</string>
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
     <string name="style_play">E stílus ismételt lejátszása</string>
