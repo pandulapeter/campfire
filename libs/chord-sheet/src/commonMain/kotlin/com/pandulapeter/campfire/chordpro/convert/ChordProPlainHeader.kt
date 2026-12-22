@@ -1,0 +1,79 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.convert
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headerValue
+
+/**
+ * The header of a text that has its chords in brackets, and is ChordPro by them, but names its song in plain lines on top,
+ * as a text file typed by hand does:
+ *
+ * ```
+ * Riverlight
+ * The Invented Band
+ * Key: G
+ * ```
+ *
+ * The title may stand alone over the labels, and may be labelled too (`Title: Riverlight`). A bare line is one only right over
+ * a labelled line (a key, a tempo, a capo, an artist), where no lyric stands. Without it a first line may as well be the first
+ * lyric or a remark, and two names on it or on two lines come in either order, so all of those stay lines of the song.
+ */
+internal object ChordProPlainHeader {
+
+    /** [text] with its plain header written as directives, or null where it has none, or names its song already. */
+    fun written(text: String): String? {
+        if (ChordProParser.parseMetadata(text).title != null) return null
+        val lines = text.lines()
+        val start = lines.indexOfFirst { it.isNotBlank() }
+        val header = if (start < 0) null else headerAt(lines, start)
+        // A text of several songs is not one of its first song's name.
+        if (header == null || hasHeaderAfter(lines, header.end)) return null
+        return (header.directives + "" + lines.drop(header.end).dropWhile { it.isBlank() }).joinToString("\n")
+    }
+
+    /** The [directives] a header makes, and the index of the line after it. */
+    private class Header(val directives: List<String>, val end: Int)
+
+    private fun hasHeaderAfter(lines: List<String>, from: Int) =
+        (from until lines.size).any { index -> lines[index].isNotBlank() && lines.getOrNull(index - 1)?.isBlank() == true && headerAt(lines, index) != null }
+
+    private fun headerAt(lines: List<String>, start: Int): Header? {
+        val names = (start until lines.size).asSequence().map { lines[it].trim() }.take(MAX_NAMES + 1).takeWhile(::isName).toList()
+        if (names.size > MAX_NAMES) return null
+        val first = start + names.size
+        val labelled = lines.subList(first, minOf(first + MAX_LABELS, lines.size)).takeWhile { it.isNotBlank() && '[' !in it && '{' !in it && isLabelled(it) }
+        if (labelled.isEmpty()) return null
+        val rendered = labelled.filterNot(::isEmptyLabel).map { ChordSheetConverter.render(ChordSheet.ofPlainText(it).pages.single().lines.single()) { text -> text } }
+        val fields = SongHeader.fields(rendered, LineFeatures.of(rendered), rendered.map { LineKind.METADATA })
+        // A second tempo is a change further on, and chords named as they sound over a capo would have to be moved.
+        if (fields.changes.isNotEmpty() || fields.soundingCapo > 0) return null
+        val hasTitle = fields.entries.any { it.startsWith("{title: ") }
+        val hasArtist = fields.entries.any { it.startsWith("{artist: ") }
+        if (hasTitle == names.isNotEmpty() || hasArtist && names.size == MAX_NAMES) return null
+        val directives = listOfNotNull(names.getOrNull(0)?.let { "{title: ${headerValue(it)}}" }, names.getOrNull(1)?.let { "{artist: ${headerValue(it)}}" }) + fields.entries
+        return Header(directives, first + labelled.size)
+    }
+
+    private fun isLabelled(line: String) = isEmptyLabel(line) || ChordSheetMetadata.metadata(line)?.second?.isNotBlank() == true || ChordSheetMetadata.labelledRow(line, isHeader = true) != null
+
+    /** Whether [line] is a label with nothing after it, as a template's are, which a value would make a labelled line. */
+    private fun isEmptyLabel(line: String) = line.trimEnd().let { it.endsWith(':') && ChordSheetMetadata.metadata("$it 1") != null }
+
+    /** Whether [line] may be a title or an artist: words, and neither a label, a heading, nor music. */
+    private fun isName(line: String) = line.any(Char::isLetter) && line.none { it in "[]{}|" } && !line.endsWith(':') && !isLabelled(line) &&
+        !ChordSheetConverter.isHeading(line) && !ChordSheetConverter.isChordRow(line)
+
+    /** The title and the artist. */
+    private const val MAX_NAMES = 2
+
+    /** More labelled lines than any header holds, so that a text of nothing else is not read again from each of them. */
+    private const val MAX_LABELS = 20
+}

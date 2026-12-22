@@ -225,7 +225,7 @@ public object ChordSheetConverter {
     }
 
     /** The text of [line], spaced by where its words stand. */
-    private fun render(line: ChordSheet.Line, normalize: (String) -> String): Rendered {
+    internal fun render(line: ChordSheet.Line, normalize: (String) -> String): Rendered {
         val text = StringBuilder()
         val positions = Positions(line.spans.sumOf { it.text.length })
         val bidi = if (line.spans.any { it.pieces.isNotEmpty() }) ChordSheetBidiAnchors.Builder() else null
@@ -282,6 +282,12 @@ public object ChordSheetConverter {
         val inline = lines.count { line -> ChordProDirectives.brackets(line).any { chord(it.content) } }
         return inline > 0 && inline * 2 >= lines.size
     }
+
+    /**
+     * ChordPro [text] that names its song in plain lines on top rather than in directives, with those lines written as its
+     * header ([ChordProPlainHeader]), and any other text as it is.
+     */
+    public fun withPlainHeader(text: String): String = if (isChordPro(text)) ChordProPlainHeader.written(text) ?: text else text
 
     /** Whether [text] is a row of chords, the notes a songbook prints among them included. */
     internal fun isChordRow(text: String) = chordRow(text) != null

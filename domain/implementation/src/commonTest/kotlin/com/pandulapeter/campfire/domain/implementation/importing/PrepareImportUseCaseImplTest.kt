@@ -506,6 +506,14 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a text file with its chords in brackets is named by the plain lines on top of it`() = runTest {
+        val song = prepare()(listOf(ImportedFile("scan 12.txt", "Riverlight\nThe Invented Band\nKey: G\n\n[G]Down by the [D]river".encodeToByteArray()))).songs.single()
+
+        assertEquals("Riverlight" to "The Invented Band", song.title to song.artist)
+        assertTrue(song.text.startsWith("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n"), song.text)
+    }
+
+    @Test
     fun `a text file is never cropped`() = runTest {
         val cropper = FakePageCropper { songLines(3, 4, 6, 7) }
 

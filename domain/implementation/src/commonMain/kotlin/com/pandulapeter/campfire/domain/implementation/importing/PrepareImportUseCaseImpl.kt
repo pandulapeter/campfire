@@ -269,7 +269,8 @@ internal class PrepareImportUseCaseImpl(
                         ?.takeUnless { converted ->
                             PageTextCrop.isOnlyTheHeaderDropped(whole, cropped, converted).also { if (it) logger.log("Page crop: only the header left out, converted whole") }
                         }
-                        ?.also { wholePage = whole; croppedPage = it; cutAfterLines = cropped.cutAfterLines }?.songs ?: whole
+                        ?.also { wholePage = whole; croppedPage = it; cutAfterLines = cropped.cutAfterLines }?.songs
+                        ?: if (whole == listOf(original)) listOf(ChordSheetConverter.withPlainHeader(original)) else whole
                 }
                 else -> listOf(original!!)
             }

@@ -47,6 +47,10 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   A note in parentheses on a line of its own right over a staff (`(let ring)`) is a comment there, not a lyric
   ending that section; one over a lyric is a backing vocal.
 
+- `convert` hands ChordPro back untouched. Only the import of a plain text file reads the plain lines naming its song
+  (`withPlainHeader`), and only where a labelled line stands right under them: a lone first line may be a lyric, and of two
+  names no label follows either may be the artist, so those stay in the song.
+
 ## Words any sheet may print
 
 - The playing details row (read from the same labels as `strings.xml`, in every language the app prints), a sounding
