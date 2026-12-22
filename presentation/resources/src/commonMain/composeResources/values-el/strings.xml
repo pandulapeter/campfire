@@ -17,7 +17,7 @@
     <string name="confirm">Επιβεβαίωση</string>
     <string name="delete">Διαγραφή</string>
     <string name="create">Δημιουργία</string>
-    <string name="duplicate">Αντιγραφή</string>
+    <string name="duplicate">Αντίγραφο</string>
     <string name="share_or_export">Κοινοποίηση ή εξαγωγή</string>
     <string name="save">Αποθήκευση</string>
     <string name="select_all">Επιλογή όλων</string>
@@ -329,7 +329,7 @@
     <string name="songs_paste_from_clipboard">Επικόλληση τραγουδιού</string>
     <string name="christmas_card_title">Christmas by the Campfire</string>
     <string name="christmas_card_message">Οκτώ κλασικά κάλαντα στα αγγλικά με στίχους, συγχορδίες και συνοδεία, με δωρεάν λήψη.</string>
-    <string name="christmas_card_button">Απόκτησε το setlist</string>
+    <string name="christmas_card_button">Λήψη setlist</string>
     <string name="add_songs_hint_title">Πρόσθεσε τα δικά σου τραγούδια</string>
     <string name="add_songs_tip_paste_title">Πρόσθεσε ένα τραγούδι από οποιονδήποτε ιστότοπο</string>
     <string name="add_songs_tip_paste_hint">Αντίγραψε ολόκληρη τη σελίδα ενός τραγουδιού και επικόλλησέ την εδώ. Το Campfire κρατά μόνο το τραγούδι, χωρίς διαφημίσεις και περιττά στοιχεία, και όλα γίνονται στη συσκευή σου.</string>
@@ -456,7 +456,7 @@
     <string name="setlists_move_up">Μετακίνηση επάνω</string>
     <string name="setlists_move_down">Μετακίνηση κάτω</string>
     <string name="setlists_actions">Ενέργειες setlist</string>
-    <string name="setlists_edit_details">Επεξεργασία στοιχείων setlist</string>
+    <string name="setlists_edit_details">Αλλαγή στοιχείων</string>
     <string name="setlists_choose_songs">Επιλογή τραγουδιών</string>
     <string name="checklist_selected">Επιλεγμένα: %1$d</string>
     <string name="checklist_hidden">Κρυμμένα: %1$d</string>
@@ -604,13 +604,13 @@
     <string name="settings_group_help">Βοήθεια</string>
     <string name="settings_group_legal">Νομικά</string>
     <string name="settings_confirm_next_song">Επιβεβαίωση επόμενου τραγουδιού</string>
-    <string name="settings_confirm_next_song_description">Σε μια λίστα, ένα βήμα πέρα από το τέλος ενός τραγουδιού δείχνει πρώτα ποιο ακολουθεί, και μόνο το επόμενο βήμα πηγαίνει σε αυτό</string>
-    <string name="settings_auto_scroll_through_setlist">Κύλιση σε όλη τη λίστα</string>
-    <string name="settings_auto_scroll_through_setlist_description">Σε μία στήλη, ένα τραγούδι που κυλά μόνο του συνεχίζει να κυλά όταν η λίστα περνά στο επόμενο. Ποτέ δεν προχωρά μόνη της</string>
+    <string name="settings_confirm_next_song_description">Σε μια setlist, ένα βήμα πέρα από το τέλος ενός τραγουδιού δείχνει πρώτα ποιο ακολουθεί, και μόνο το επόμενο βήμα πηγαίνει σε αυτό</string>
+    <string name="settings_auto_scroll_through_setlist">Κύλιση σε όλη τη setlist</string>
+    <string name="settings_auto_scroll_through_setlist_description">Σε μία στήλη, ένα τραγούδι που κυλά μόνο του συνεχίζει να κυλά όταν η setlist περνά στο επόμενο. Ποτέ δεν προχωρά μόνη της</string>
     <string name="settings_number_sections">Αρίθμηση μερών</string>
     <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
     <string name="settings_collapsible_sections">Συμπτυσσόμενα μέρη</string>
-    <string name="settings_collapsible_sections_description">Συμπτύξτε τα μέρη που δεν χρειάζεται να βλέπετε, ώστε να φαίνεται μόνο το όνομά τους. Όταν είναι ανενεργό, κάθε μέρος εμφανίζεται ολόκληρο και η εφαρμογή θυμάται όσα είχατε συμπτύξει.</string>
+    <string name="settings_collapsible_sections_description">Σύμπτυξε τα μέρη που δεν χρειάζεται να βλέπεις, ώστε να φαίνεται μόνο το όνομά τους. Όταν είναι ανενεργό, κάθε μέρος εμφανίζεται ολόκληρο και η εφαρμογή θυμάται όσα είχες συμπτύξει.</string>
     <string name="settings_title_links">Σύνδεσμοι δίπλα στον τίτλο</string>
     <string name="settings_title_links_description">Εμφάνιση των συνδέσμων και των συνημμένων ενός τραγουδιού δίπλα στον τίτλο του όπου υπάρχει χώρος. Βρίσκονται πάντα στο «Σχετικά με το τραγούδι».</string>
     <string name="settings_song_layout">Διάταξη</string>
@@ -825,7 +825,7 @@
     <string name="backing_tabs">Ταμπλατούρες</string>
     <string name="backing_melody">Μελωδία</string>
     <string name="backing_mix_band">Μπάντα</string>
-    <string name="backing_mix_band_description">Τα όργανα ενός στυλ: κλείσε αυτό που παίζεις εσύ</string>
+    <string name="backing_mix_band_description">Τα όργανα ενός στιλ: κλείσε αυτό που παίζεις εσύ</string>
     <string name="backing_mix_song">Γραμμένα στο τραγούδι</string>
     <string name="backing_mix_song_description">Παίζονται νότα προς νότα πάνω από την μπάντα: οι ταμπλατούρες του τραγουδιού και η μελωδία της παρτιτούρας του</string>
     <string name="backing">Συνοδεία</string>
@@ -886,21 +886,21 @@
     <string name="backing_steps_drops">Χάνονται κάποια βήματα</string>
     <string name="backing_bar">Μέτρο %1$d</string>
     <string name="backing_add_bar">Προσθήκη μέτρου</string>
-    <string name="backing_section_untitled">Ενότητα %1$d</string>
-    <string name="backing_add_section">Προσθήκη ενότητας</string>
-    <string name="backing_reorder_sections">Αλλαγή σειράς ενοτήτων</string>
+    <string name="backing_section_untitled">Μέρος %1$d</string>
+    <string name="backing_add_section">Προσθήκη μέρους</string>
+    <string name="backing_reorder_sections">Αλλαγή σειράς μερών</string>
     <string name="backing_section_edit">Επεξεργασία: %1$s</string>
     <string name="backing_section_name">Όνομα</string>
-    <string name="backing_section_name_reserved">Το «none» σημαίνει χωρίς συνοδεία, οπότε επιλέξτε άλλο όνομα.</string>
+    <string name="backing_section_name_reserved">Το «none» σημαίνει χωρίς συνοδεία, οπότε διάλεξε άλλο όνομα.</string>
     <string name="backing_section_other_name">Άλλο…</string>
     <string name="backing_section_times">Φορές που παίζεται</string>
     <string name="backing_section_times_automatic">Αυτόμ. (%1$d)</string>
-    <string name="backing_section_repeats_written">Οι επαναλήψεις αυτής της ενότητας είναι γραμμένες στα μέτρα της και μένουν όπως είναι.</string>
+    <string name="backing_section_repeats_written">Οι επαναλήψεις αυτού του μέρους είναι γραμμένες στα μέτρα του και μένουν όπως είναι.</string>
     <string name="backing_chord_lengths">Διάρκεια συγχορδιών</string>
     <string name="backing_chords_shorter">Στο μισό</string>
     <string name="backing_chords_longer">Στο διπλάσιο</string>
     <string name="backing_lengths_strum_row">Κάτω από αυτά τα μέτρα παίζει μοτίβο χτυπήματος, οπότε οι συγχορδίες τους κρατούν τη διάρκειά τους.</string>
-    <string name="backing_lengths_unpaired">Το Στο μισό χρειάζεται ζυγό αριθμό μέτρων σε κάθε γραμμή, χωρίς σημάδι επανάληψης ή βόλτα ανάμεσα σε δύο μέτρα που ενώνει.</string>
+    <string name="backing_lengths_unpaired">Το «Στο μισό» χρειάζεται ζυγό αριθμό μέτρων σε κάθε γραμμή, χωρίς σημείο επανάληψης ή βόλτα ανάμεσα σε δύο μέτρα που ενώνει.</string>
     <string name="backing_lengths_split_cell">Εδώ ένα μέρος του μέτρου μοιράζεται σε τρεις συγχορδίες, κάτι που δεν γράφεται σε άλλη διάρκεια.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -913,12 +913,12 @@
     <string name="backing_bar_more">Περισσότερα</string>
     <string name="backing_bar_bass">Μπάσο</string>
     <string name="backing_bar_no_bass">Κανένα</string>
-    <string name="backing_bar_typed">Πληκτρολογήστε συγχορδία</string>
+    <string name="backing_bar_typed">Γράψε μια συγχορδία</string>
     <string name="backing_bar_typed_error">Δεν είναι συγχορδία</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Παίζεται πάνω στο: %1$s</string>
+    <string name="backing_sung_over">Παίζεται πάνω σε: %1$s</string>
     <string name="backing_sung_over_bars">Παίζεται πάνω στα μέτρα «%1$s»</string>
     <string name="backing_no_backing">Χωρίς συνοδεία</string>
     <string name="backing_sung_over_title">Παίζεται πάνω σε</string>
@@ -935,7 +935,7 @@
         <item quantity="one">Διαφέρει %1$s συγχορδία</item>
         <item quantity="other">Διαφέρουν %1$s συγχορδίες</item>
     </plurals>
-    <string name="backing_add_everywhere">Προσθήκη συνοδείας σε κάθε ενότητα</string>
+    <string name="backing_add_everywhere">Προσθήκη συνοδείας σε κάθε μέρος</string>
     <string name="backing_hidden">Απόκρυψη στο τραγούδι</string>
     <string name="backing_toggle_hidden">Εμφάνιση ή απόκρυψη στο τραγούδι</string>
     <string name="backing_hidden_note">Κρυφά στο τραγούδι</string>
@@ -945,7 +945,7 @@
     <string name="style_plays_in">Παίζει σε: %1$s</string>
     <string name="style_plays_nowhere">Κανένα μέρος δεν το παίζει</string>
     <string name="backing_show_in_song">Εμφάνιση στο τραγούδι</string>
-    <string name="backing_show_in_song_off">Κρυφό: ακούγεται μόνο κάτω από τα μέρη που παίζονται πάνω του.</string>
+    <string name="backing_show_in_song_off">Κρυφά: ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Επανάληψη</string>
@@ -956,17 +956,17 @@
     <string name="visual_bars">Μέτρα</string>
     <string name="visual_add">Προσθήκη</string>
     <string name="visual_add_here">Προσθήκη εδώ</string>
-    <string name="visual_section">Ενότητα</string>
-    <string name="visual_add_section_below">Προσθήκη ενότητας από κάτω</string>
-    <string name="visual_merge_above">Συγχώνευση με την από πάνω</string>
+    <string name="visual_section">Μέρος</string>
+    <string name="visual_add_section_below">Προσθήκη μέρους από κάτω</string>
+    <string name="visual_merge_above">Συγχώνευση με το από πάνω</string>
     <string name="visual_use_chords_of">Συγχορδίες από…</string>
     <string name="visual_add_chord">Προσθήκη συγχορδίας</string>
     <string name="visual_words">Λέξεις</string>
-    <string name="visual_words_typed">Πληκτρολογήστε λέξεις</string>
+    <string name="visual_words_typed">Γράψε λέξεις</string>
     <string name="visual_row_marks">Διαστολές και επαναλήψεις</string>
     <string name="visual_repeat_fewer">Λιγότερες επαναλήψεις</string>
     <string name="visual_repeat_more">Περισσότερες επαναλήψεις</string>
-    <string name="visual_new_section_here">Νέα ενότητα από εδώ</string>
+    <string name="visual_new_section_here">Νέο μέρος από εδώ</string>
     <string name="visual_delete_line">Διαγραφή γραμμής</string>
     <string name="visual_paste_lyrics">Επικόλληση στίχων</string>
     <string name="visual_part_repeated">%1$s (επανάληψη)</string>
@@ -1007,8 +1007,8 @@
     <string name="visual_chord_move_left">Μετακίνηση %1$s αριστερά</string>
     <string name="visual_chord_move_right">Μετακίνηση %1$s δεξιά</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">%1$d μέρος έχει τις συγχορδίες του %2$s</item>
-        <item quantity="other">%1$d μέρη έχουν τις συγχορδίες του %2$s</item>
+        <item quantity="one">%1$d μέρος έχει τις ίδιες συγχορδίες με: %2$s</item>
+        <item quantity="other">%1$d μέρη έχουν τις ίδιες συγχορδίες με: %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Παίξε τα πάνω σε %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
@@ -1037,7 +1037,7 @@
     <string name="backing_step_muted_stroke">Πνιχτή πενιά</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
     <string name="backing_track_fill">Γέμισμα: %1$s</string>
-    <string name="backing_track_fill_switch">Γέμισμα στο τελευταίο μέτρο ενός τμήματος</string>
+    <string name="backing_track_fill_switch">Γέμισμα στο τελευταίο μέτρο ενός μέρους</string>
     <string name="backing_track_steps">Βήματα</string>
     <string name="backing_track_every_step">%1$s σε κάθε βήμα</string>
     <string name="backing_track_every_beat">%1$s σε κάθε χρόνο</string>
@@ -1323,7 +1323,7 @@
     <string name="song_editor_section_bridge">Γέφυρα</string>
     <string name="song_editor_section_solo">Σόλο</string>
     <string name="song_editor_section_outro">Φινάλε</string>
-    <string name="song_editor_insert_named_section">Ενότητα με όνομα</string>
+    <string name="song_editor_insert_named_section">Μέρος με όνομα</string>
     <string name="song_editor_section_tab">Ταμπλατούρα</string>
     <string name="song_editor_tab_any_instrument">Οποιοδήποτε όργανο</string>
     <string name="song_editor_players">Για ποιον</string>
@@ -1399,30 +1399,30 @@
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
     <string name="field_problem_needs_newer_version">Αυτό το στιλ χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει το αυτόματο.</string>
     <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν με τα βήματα ανά χρόνο, οπότε ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
-    <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτόν τον ρυθμικό οπλισμό.</string>
-    <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε το στιλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
+    <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτή την ένδειξη μέτρου.</string>
+    <string name="field_problem_unreadable_meter">Αυτό δεν είναι ένδειξη μέτρου, οπότε το στιλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
     <string name="field_problem_unreadable_track">Αυτή η γραμμή δεν ονομάζει όργανο πριν από άνω και κάτω τελεία, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
     <string name="field_problem_line_outside_style">Αυτή η γραμμή βρίσκεται έξω από κάθε στιλ, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
     <string name="field_problem_unreadable_cell">Αυτό δεν είναι ούτε συγχορδία ούτε χτύπημα, οπότε εδώ ακούγεται σιωπή.</string>
     <string name="field_problem_repeat_left_open">Αυτό το |: δεν κλείνει ποτέ με :|, οπότε τα μέτρα μετά από αυτό ακούγονται μία φορά.</string>
     <string name="field_problem_repeat_without_start">Αυτό το :| δεν έχει |: πριν από αυτό, οπότε επαναλαμβάνει από την αρχή του πλέγματος ή από την προηγούμενη επανάληψη.</string>
     <string name="field_problem_count_with_text">Ένας αριθμός επαναλήψεων ανάμεσα σε άλλες λέξεις δεν διαβάζεται, οπότε αυτή η γραμμή ακούγεται μία φορά.</string>
-    <string name="field_problem_stray_attribute">Εξαιτίας αυτού άλλες εφαρμογές ChordPro παραλείπουν το όνομα της ενότητας· αφαιρέστε το για να μένει το όνομα παντού.</string>
-    <string name="field_problem_unclosed_quote">Αυτά τα εισαγωγικά δεν κλείνουν ποτέ, οπότε άλλες εφαρμογές ChordPro αγνοούν όλη τη γραμμή. Προσθέστε τα εισαγωγικά που κλείνουν.</string>
-    <string name="field_problem_grid_shape_without_cells">Ένα πλέγμα δεν μπορεί να έχει 0 κελιά, οπότε άλλες εφαρμογές ChordPro αγνοούν αυτή τη γραμμή και το όνομά της. Αφαιρέστε το σχήμα.</string>
+    <string name="field_problem_stray_attribute">Εξαιτίας αυτού άλλες εφαρμογές ChordPro παραλείπουν το όνομα του μέρους· αφαίρεσέ το για να μένει το όνομα παντού.</string>
+    <string name="field_problem_unclosed_quote">Αυτά τα εισαγωγικά δεν κλείνουν ποτέ, οπότε άλλες εφαρμογές ChordPro αγνοούν όλη τη γραμμή. Πρόσθεσε τα εισαγωγικά που κλείνουν.</string>
+    <string name="field_problem_grid_shape_without_cells">Ένα πλέγμα δεν μπορεί να έχει 0 κελιά, οπότε άλλες εφαρμογές ChordPro αγνοούν αυτή τη γραμμή και το όνομά της. Αφαίρεσε το σχήμα.</string>
     <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χρόνους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
     <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία παίζεται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
-    <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν μπορεί να παιχτεί πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
-    <string name="field_problem_reserved_style_label">Το «none» σημαίνει χωρίς στιλ, οπότε κανένα στιλ δεν παίζεται ποτέ με αυτό το όνομα. Μετονομάστε το.</string>
+    <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν μπορεί να παιχτεί πάνω σε πλέγμα με αυτό το όνομα. Μετονόμασέ το.</string>
+    <string name="field_problem_reserved_style_label">Το «none» σημαίνει χωρίς στιλ, οπότε κανένα στιλ δεν παίζεται ποτέ με αυτό το όνομα. Μετονόμασέ το.</string>
     <string name="field_problem_unknown_grid">Κανένα πλέγμα δεν έχει αυτό το όνομα, οπότε η συνοδεία παραλείπει αυτό το μέρος.</string>
-    <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω έχει ήδη αυτό το όνομα, οπότε τα μέρη που παίζονται πάνω του παίρνουν εκείνο. Μετονομάστε ένα από τα δύο.</string>
+    <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω έχει ήδη αυτό το όνομα, οπότε τα μέρη που παίζονται πάνω του παίρνουν εκείνο. Μετονόμασε ένα από τα δύο.</string>
     <string name="field_problem_unknown_style">Κανένα στιλ δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει το αυτόματο.</string>
-    <string name="field_problem_shadowed_style">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονομάστε το.</string>
-    <string name="field_problem_unreadable_tab_bar">Οι νότες εδώ δεν απέχουν ομοιόμορφα, οπότε τίποτα δεν λέει πότε παίζονται. Δώστε σε κάθε χρόνο του μέτρου τον ίδιο αριθμό από παύλες.</string>
-    <string name="field_problem_tab_without_bar_lines">Δεν υπάρχουν διαστολές εδώ, οπότε τίποτα δεν λέει πού αρχίζει κάθε μέτρο. Προσθέστε ένα | ανάμεσα στα μέτρα σε κάθε χορδή.</string>
-    <string name="field_problem_uneven_tab_bar_lines">Οι διαστολές δεν βρίσκονται η μία κάτω από την άλλη σε όλες τις χορδές, οπότε ίσως ούτε οι νότες. Προσθέστε ή αφαιρέστε παύλες μέχρι να ευθυγραμμιστούν.</string>
-    <string name="field_problem_unsettled_tab_tuning">Κανένα όργανο δεν έχει τόσες χορδές, οπότε τίποτα δεν λέει πώς ακούγονται αυτές οι νότες. Γράψτε κάθε χορδή, ακόμα κι όσες δεν έχουν νότες.</string>
-    <string name="field_problem_unnamed_tab_strings">Μόνο μερικές χορδές έχουν όνομα, οπότε τίποτα δεν λέει πώς κουρδίζονται οι άλλες. Γράψτε το όνομα κάθε χορδής πριν από το πρώτο της |.</string>
+    <string name="field_problem_shadowed_style">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονόμασέ το.</string>
+    <string name="field_problem_unreadable_tab_bar">Οι νότες εδώ δεν απέχουν ομοιόμορφα, οπότε τίποτα δεν λέει πότε παίζονται. Δώσε σε κάθε χρόνο του μέτρου τον ίδιο αριθμό από παύλες.</string>
+    <string name="field_problem_tab_without_bar_lines">Δεν υπάρχουν διαστολές εδώ, οπότε τίποτα δεν λέει πού αρχίζει κάθε μέτρο. Πρόσθεσε ένα | ανάμεσα στα μέτρα σε κάθε χορδή.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Οι διαστολές δεν βρίσκονται η μία κάτω από την άλλη σε όλες τις χορδές, οπότε ίσως ούτε οι νότες. Πρόσθεσε ή αφαίρεσε παύλες μέχρι να ευθυγραμμιστούν.</string>
+    <string name="field_problem_unsettled_tab_tuning">Κανένα όργανο δεν έχει τόσες χορδές, οπότε τίποτα δεν λέει πώς ακούγονται αυτές οι νότες. Γράψε κάθε χορδή, ακόμα κι όσες δεν έχουν νότες.</string>
+    <string name="field_problem_unnamed_tab_strings">Μόνο μερικές χορδές έχουν όνομα, οπότε τίποτα δεν λέει πώς κουρδίζονται οι άλλες. Γράψε το όνομα κάθε χορδής πριν από το πρώτο της |.</string>
     <string name="field_problem_plain_tab_repeat">Το Campfire δεν διαβάζει αυτή την επανάληψη σε ταμπλατούρα, οπότε παίζεται σαν απλή διαστολή.</string>
 
     <!-- Song details screen -->
@@ -1472,7 +1472,7 @@
     <string name="song_details_capo_decrease">Καπό πιο κάτω</string>
     <string name="song_details_capo_increase">Καπό πιο πάνω</string>
     <string name="song_details_capo_reset">Επαναφορά καπό</string>
-    <string name="song_details_playing_edit">Επεξεργασία προεπιλογών</string>
+    <string name="song_details_playing_edit">Αλλαγή προεπιλογών</string>
     <string name="song_details_playing_description_setlist">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν μόνο για αυτή τη setlist.</string>
     <string name="song_details_playing_description_library">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν όταν το ανοίγεις από τη βιβλιοθήκη, χωρίς να αλλάζουν κάποια setlist.</string>
     <string name="song_details_playing_override_setlist">Προσαρμογή για αυτή τη setlist</string>
@@ -1508,7 +1508,7 @@
     <string name="song_details_grid_repeat_two_bars">επανάληψη δύο μέτρων</string>
     <string name="song_details_grid_stroke_down">κάτω</string>
     <string name="song_details_grid_stroke_up">πάνω</string>
-    <string name="song_details_grid_stroke_muted">σίγαση</string>
+    <string name="song_details_grid_stroke_muted">πνιχτό</string>
     <string name="song_details_grid_stroke_arpeggio">αρπέζ</string>
     <string name="song_details_grid_stroke_staccato">στακάτο</string>
     <string name="song_details_grid_stroke_accented">τονισμένο</string>
@@ -1536,15 +1536,15 @@
     <string name="song_details_tag_color_indigo">Λουλακί</string>
     <string name="song_details_tag_color_brown">Καφέ</string>
     <string name="song_details_tag_color_black">Μαύρο</string>
-    <string name="song_details_metadata_edit">Επεξεργασία στοιχείων</string>
+    <string name="song_details_metadata_edit">Επεξεργασία</string>
     <string name="song_details_song_info">Σχετικά με το τραγούδι</string>
     <string name="song_details_info_tags">Ετικέτες</string>
     <string name="song_details_info_languages">Γλώσσες</string>
     <string name="song_details_info_links">Σύνδεσμοι</string>
     <string name="song_details_info_attachments">Συνημμένα</string>
-    <string name="song_details_links_edit">Διαχείριση συνδέσμων</string>
+    <string name="song_details_links_edit">Σύνδεσμοι</string>
     <string name="song_details_links_add">Προσθήκη συνδέσμων</string>
-    <string name="song_details_attachments_edit">Διαχείριση συνημμένων</string>
+    <string name="song_details_attachments_edit">Συνημμένα</string>
     <string name="song_details_attachments_add">Επισύναψη αρχείων</string>
     <string name="song_details_link_name">Όνομα (προαιρετικό)</string>
     <string name="song_details_link_duplicate">Αυτή η διεύθυνση υπάρχει ήδη στη λίστα</string>
@@ -1571,7 +1571,7 @@
     <string name="song_details_language_search">Αναζήτηση γλώσσας</string>
     <string name="song_details_language_no_search_results">Καμία γλώσσα δεν ταιριάζει με την αναζήτηση. Με τον κωδικό της, δύο ή τριών γραμμάτων, θα τη βρεις ακόμη κι αν δεν υπάρχει όνομα για αυτήν.</string>
     <string name="song_details_set_cover_art">Ορισμός εξωφύλλου</string>
-    <string name="song_details_change_cover_art">Αλλαγή εξωφύλλου</string>
+    <string name="song_details_change_cover_art">Εξώφυλλο</string>
     <string name="cover_art_search">Αναζήτηση</string>
     <string name="cover_art_search_hint">Γράψε το άλμπουμ, ή μόνο το τραγούδι, για να βρεις τους δίσκους στους οποίους κυκλοφόρησε</string>
     <string name="cover_art_search_loading">Αναζήτηση στο MusicBrainz και στο iTunes…</string>
@@ -1584,7 +1584,7 @@
     <string name="cover_art_address">Διεύθυνση εικόνας</string>
     <string name="cover_art_address_hint">Επικόλλησε τη διεύθυνση μιας εικόνας στον ιστό</string>
     <string name="cover_art_address_failed">Δεν ήταν δυνατή η φόρτωση εικόνας από αυτή τη διεύθυνση</string>
-    <string name="song_details_lookup">Εύρεση στοιχείων στο διαδίκτυο</string>
+    <string name="song_details_lookup">Εύρεση online</string>
     <string name="song_details_lookup_fill_in">Συμπλήρωση</string>
     <string name="song_details_lookup_hint">Γράψε το τραγούδι, και τον καλλιτέχνη αν τον ξέρεις, για να βρεις τις ηχογραφήσεις που ταιριάζουν</string>
     <string name="song_details_lookup_no_results">Δεν βρέθηκε ηχογράφηση αυτού του τραγουδιού. Δοκίμασε λιγότερες λέξεις ή παράλειψε το άλμπουμ.</string>
@@ -1645,7 +1645,7 @@
     <string name="song_details_composer">Συνθέτης</string>
     <string name="song_details_lyricist">Στιχουργός</string>
     <string name="song_details_arranger">Ενορχήστρωση</string>
-    <string name="song_details_copyright">Πνευματικά δικαιώματα</string>
+    <string name="song_details_copyright">Copyright</string>
     <string name="song_details_album">Άλμπουμ</string>
     <string name="song_details_year">Έτος</string>
     <string name="song_details_duration">Διάρκεια</string>
@@ -1653,7 +1653,7 @@
     <string name="song_details_empty">Αυτό το αρχείο δεν έχει ακόμη περιεχόμενο.</string>
     <string name="song_details_cut">Το τραγούδι είναι πολύ μεγάλο για να εμφανιστεί ολόκληρο εδώ, οπότε σταματά σε αυτό το σημείο. Το ίδιο το αρχείο είναι πλήρες και ο επεξεργαστής το δείχνει όλο.</string>
     <string name="visual_song_too_long">Το τραγούδι είναι πολύ μεγάλο για να εμφανιστεί εδώ</string>
-    <string name="visual_song_too_long_hint">Το τραγούδι είναι πλήρες. Η προβολή «Κείμενο» το δείχνει όλο, και εκεί μπορείτε να το επεξεργαστείτε.</string>
+    <string name="visual_song_too_long_hint">Το τραγούδι είναι πλήρες. Η προβολή «Κείμενο» το δείχνει όλο, και εκεί μπορείς να το επεξεργαστείς.</string>
     <string name="song_details_no_data">Δεν ήταν δυνατή η φόρτωση του τραγουδιού</string>
     <string name="song_details_no_data_hint">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
 
@@ -1972,18 +1972,18 @@
     <string name="settings_sync_library_moved_keep">Συνέχιση συγχρονισμού εδώ</string>
     <string name="preference_sync_title">Συγχρονισμός προτιμήσεων</string>
     <string name="preference_sync_off">Κάθε συσκευή κρατά τις δικές της</string>
-    <string name="preference_sync_on">Κοινές με τις άλλες συσκευές σας</string>
-    <string name="preference_sync_waiting">Αναμονή για την επιλογή σας</string>
+    <string name="preference_sync_on">Κοινές με τις άλλες συσκευές σου</string>
+    <string name="preference_sync_waiting">Αναμονή για την επιλογή σου</string>
     <string name="preference_sync_switch">Συγχρονισμός σε αυτή τη συσκευή</string>
-    <string name="preference_sync_description">Μοιραστείτε τις ρυθμίσεις της εφαρμογής με τις άλλες συσκευές σας. Εσείς επιλέγετε ποιες.</string>
+    <string name="preference_sync_description">Μοιράσου τις ρυθμίσεις της εφαρμογής με τις άλλες συσκευές σου. Εσύ επιλέγεις ποιες.</string>
     <string name="preference_sync_question">Αυτές διαφέρουν ανάμεσα σε αυτή τη συσκευή και τις κοινές προτιμήσεις: %1$s. Ποιες να χρησιμοποιηθούν;</string>
     <string name="preference_sync_use_shared">Χρήση των κοινών προτιμήσεων</string>
     <string name="preference_sync_use_device">Χρήση αυτών της συσκευής παντού</string>
     <string name="preference_sync_footer">Το μέγεθος κειμένου και η ένταση μένουν πάντα σε κάθε συσκευή.</string>
     <string name="preference_sync_colors">Χρώματα</string>
     <string name="preference_sync_colors_description">Χρώμα θέματος, χρώμα έμφασης, σέπια και εικονίδιο εφαρμογής</string>
-    <string name="preference_sync_light_or_dark">Φωτεινό ή σκούρο</string>
-    <string name="preference_sync_light_or_dark_description">Αν η εφαρμογή είναι φωτεινή, σκούρα ή ακολουθεί το σύστημα</string>
+    <string name="preference_sync_light_or_dark">Ανοιχτό ή σκούρο</string>
+    <string name="preference_sync_light_or_dark_description">Αν το θέμα είναι ανοιχτό, σκούρο ή ακολουθεί το σύστημα</string>
     <string name="preference_sync_features_description">Οθόνες, πρόσθετα, διαδικτυακές λειτουργίες και επεξηγήσεις κουμπιών</string>
     <string name="preference_sync_sorting">Ταξινόμηση</string>
     <string name="preference_sync_sorting_description">Η σειρά τραγουδιών, setlist, ετικετών και γλωσσών</string>
@@ -1995,7 +1995,7 @@
     <string name="preference_sync_song_contents_description">Συγχορδίες, γραμμές στις αλλαγές συγχορδιών, αριθμημένα και συμπτυσσόμενα μέρη και σύνδεσμοι</string>
     <string name="preference_sync_dock_description">Διαγράμματα συγχορδιών, κλίμακες, μετρονόμος και κουρδιστήρι</string>
     <string name="preference_sync_chord_names">Ονόματα συγχορδιών</string>
-    <string name="preference_sync_chord_names_description">Γραφή, αλλοιώσεις, βαθμίδες και ανάγνωση του καποτάστου</string>
+    <string name="preference_sync_chord_names_description">Γραφή, αλλοιώσεις, βαθμίδες και ανάγνωση του καπό</string>
     <string name="preference_sync_instrument_description">Όργανο, κουρδίσματα και συχνότητα αναφοράς</string>
     <string name="preference_sync_metronome_and_backing">Μετρονόμος και συνοδεία</string>
     <string name="preference_sync_metronome_and_backing_description">Ήχος του κλικ, υποδιαίρεση, ένδειξη χρόνων και μέτρημα εισόδου</string>
@@ -2040,7 +2040,7 @@
     <string name="shortcut_zoom_reset">Κείμενο στο κανονικό μέγεθος</string>
     <string name="shortcut_transpose">Αλλαγή τόνου κατά ένα ημιτόνιο πάνω ή κάτω</string>
     <string name="shortcut_move_line">Μετακίνηση της γραμμής πάνω ή κάτω</string>
-    <string name="shortcut_new_section_here">Νέα ενότητα του ίδιου είδους από εδώ</string>
+    <string name="shortcut_new_section_here">Νέο μέρος του ίδιου είδους από εδώ</string>
     <string name="shortcut_play">Έναρξη ή διακοπή της αυτόματης κύλισης</string>
     <string name="shortcut_play_or_backing">Έναρξη ή διακοπή της αυτόματης κύλισης ή της συνοδείας</string>
     <string name="shortcut_song_step_page">Προηγούμενη ή επόμενη σελίδα</string>
@@ -2061,10 +2061,10 @@
     <string name="list_with_last">%1$s και %2$s</string>
     <!-- Backing styles: the picker and saving -->
     <string name="backing_style_built_in">Ενσωματωμένα</string>
-    <string name="backing_style_yours">Δικά σας</string>
+    <string name="backing_style_yours">Δικά σου</string>
     <string name="backing_style_from_songs">Από τραγούδια</string>
     <string name="backing_style_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένα στιλ. Τα στιλ που αποθηκεύονται εμφανίζονται εδώ.</string>
-    <string name="backing_style_yours_none_for_meter">Κανένα από τα στιλ σας δεν είναι γραμμένο σε %1$s.</string>
+    <string name="backing_style_yours_none_for_meter">Κανένα από τα στιλ σου δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_style_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του στιλ.</string>
     <string name="backing_style_songs_none_for_meter">Κανένα στιλ τραγουδιού δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_style_search">Εύρεση στιλ</string>
@@ -2086,15 +2086,15 @@
     <string name="backing_start_over">Από την αρχή</string>
     <string name="backing_new_style">Νέο στιλ</string>
     <string name="backing_save_as_new_title">Αποθήκευση ως νέου στιλ</string>
-    <string name="style_save_to_yours">Αποθήκευση στα στιλ σας…</string>
-    <string name="style_save_to_yours_title">Αποθήκευση στα στιλ σας</string>
+    <string name="style_save_to_yours">Αποθήκευση στα στιλ σου…</string>
+    <string name="style_save_to_yours_title">Αποθήκευση στα στιλ σου</string>
     <string name="backing_save_as_song_title">Αποθήκευση ως τραγουδιού</string>
     <string name="backing_style_name">Όνομα</string>
     <string name="backing_style_name_taken_title">Το «%1$s» υπάρχει ήδη</string>
-    <string name="backing_style_name_taken">Η βιβλιοθήκη σας έχει ήδη στιλ με αυτό το όνομα. Αντικαταστήστε το ή επιλέξτε άλλο όνομα.</string>
+    <string name="backing_style_name_taken">Η βιβλιοθήκη σου έχει ήδη στιλ με αυτό το όνομα. Αντικατάστησέ το ή διάλεξε άλλο όνομα.</string>
     <string name="backing_style_another_name">Άλλο όνομα</string>
     <string name="backing_style_changed_title">Το στιλ άλλαξε</string>
-    <string name="backing_style_changed">Το «%1$s» άλλαξε από τότε που το επιλέξατε, μέσω συγχρονισμού από άλλη συσκευή. Αποθηκεύστε από πάνω ή κρατήστε και τα δύο αποθηκεύοντας το δικό σας ως νέο.</string>
+    <string name="backing_style_changed">Το «%1$s» άλλαξε από τότε που το επέλεξες, μέσω συγχρονισμού από άλλη συσκευή. Αποθήκευσε από πάνω ή κράτησε και τα δύο αποθηκεύοντας το δικό σου ως νέο.</string>
     <string name="backing_style_save_over">Αποθήκευση από πάνω</string>
     <string name="backing_style_saved">Το στιλ αποθηκεύτηκε</string>
     <string name="edit_style">Επεξεργασία στιλ</string>
@@ -2115,7 +2115,7 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Απόρριψη των αλλαγών;</string>
     <string name="backing_discard_changes_text">Οι αλλαγές σου στο %1$s θα χαθούν.</string>
-    <string name="backing_style_automatic">Αυτόματος</string>
+    <string name="backing_style_automatic">Αυτόματο</string>
     <string name="backing_tab_played">Παίξιμο στο τραγούδι</string>
     <string name="backing_tab_not_played">Δεν παίζεται στο τραγούδι</string>
     <string name="backing_tab_played_choose">Επίλεξε αν το τραγούδι παίζει αυτή την ταμπλατούρα</string>
@@ -2129,7 +2129,7 @@
         <item quantity="one">Σύστημα %1$s</item>
         <item quantity="other">Συστήματα %1$s</item>
     </plurals>
-    <string name="backing_songs_style_automatic">Προεπιλεγμένο · Αυτόματος</string>
+    <string name="backing_songs_style_automatic">Προεπιλεγμένο · Αυτόματο</string>
     <string name="backing_songs_style_choose">Επιλογή</string>
     <string name="backing_songs_style_choose_label">Επιλογή του προεπιλεγμένου στιλ του τραγουδιού</string>
     <string name="style_default">Προεπιλεγμένο στιλ</string>
