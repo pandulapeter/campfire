@@ -69,4 +69,5 @@ internal val unvariedPreferences = mapOf(
     UserPreferences::isSongBackingPlayed to "a halo shown once",
     UserPreferences::updateCheck to "what the website answered",
     UserPreferences::isImportUnfinished to "a note shown once",
+    UserPreferences::preferenceSync to "what the devices share (`PreferenceSyncFlowTest`)",
 ).mapKeys { it.key.name }
