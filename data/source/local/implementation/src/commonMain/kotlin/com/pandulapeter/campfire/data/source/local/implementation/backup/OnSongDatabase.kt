@@ -118,7 +118,8 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
         }
 
         private fun songOf(row: SqliteRow, id: String, room: Room): Song {
-            val content = row.value("content")
+            // Untrimmed: the spaces before a first chord row say which words its chords stand over.
+            val content = row.text("content")?.takeIf { it.isNotBlank() }
             val title = row.value("title")
             room.takeDetails(id, title, row.value("byline"), row.value("keywords"), row.value("filepath"))
             val isTooLarge = content != null && !room.takesText(content)

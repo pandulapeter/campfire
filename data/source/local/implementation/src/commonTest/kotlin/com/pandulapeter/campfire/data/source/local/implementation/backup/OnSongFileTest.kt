@@ -186,6 +186,22 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `a library song whose text starts without its title keeps its first chords over their words`() {
+        val details = details(title = "Riverlight", artist = "The Invented Band", key = "G", keywords = null)
+
+        listOf(
+            "Verse 1:\nG           D\nDown by the river",
+            "Down in the valley\nG           D\nDown by the river",
+            "G           D\nDown by the river",
+        ).forEach { text ->
+            val read = OnSongFile.read(text, "x", details).text
+            assertTrue("[G]Down by the [D]river" in read, read)
+        }
+        val indented = OnSongFile.read("     G      D\nDown by the river", "x", details).text
+        assertTrue("Down [G]by the [D]river" in indented, indented)
+    }
+
+    @Test
     fun `a capo keeps what the song sounds by moving its chords down to the shapes it raises`() {
         val text = read("Riverlight\nKey: A\nCapo: 2\n\n[A]Down by the [E7]river\n\nA          E\nDown by the river")
 

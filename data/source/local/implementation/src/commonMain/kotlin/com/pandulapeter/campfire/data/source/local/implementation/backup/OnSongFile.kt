@@ -92,9 +92,9 @@ internal object OnSongFile {
             bare += line.trim()
         }
         // The library names the song whatever its text starts with, so bare lines that are neither its title nor its
-        // artist, with no label to say they are a header, are the first lines of the song.
+        // artist, with no label to say they are a header, are the first lines of the song, their chords over the same words.
         val isHeader = details == null || header.isNotEmpty() || bare.getOrNull(0).isSameAs(details.title) || bare.getOrNull(1).isSameAs(details.artist)
-        val bodyLines = if (isHeader) lines.drop(bodyStart) else bare + "" + lines.drop(bodyStart)
+        val bodyLines = if (isHeader) lines.drop(bodyStart) else lines.filterIndexed { index, line -> index >= bodyStart || !DIRECTIVE.matches(line.trim()) }
         val body = ForeignSongBody.chordProOf(if (directives.isEmpty()) OnSongBody.cleaned(bodyLines) else directives + "" + OnSongBody.cleaned(bodyLines))
         val metadata = ChordProParser.parseMetadata(body)
         val capo = metadata.capo ?: (header["capo"]?.toIntOrNull() ?: details?.capo)?.takeIf { it > 0 && it in Song.CAPO_RANGE } ?: 0
