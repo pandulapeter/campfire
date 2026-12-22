@@ -201,6 +201,21 @@ class ArchiveLocalSourceTest {
     }
 
     @Test
+    fun `OpenLyrics songs of an archive and a loose one are read and a damaged one is reported`() = runBlocking {
+        val song = "<song xmlns=\"http://openlyrics.info/namespace/2009/song\"><properties/>" +
+            "<lyrics><verse name=\"v1\"><lines>Down by the <chord root=\"D\"/>river</lines></verse></lyrics></song>"
+        val entries = listOf("Riverlight.xml" to song, "Meadow.xml" to song, "Broken.xml" to song.dropLast(7))
+        val archive = ZipWriter.write(entries.map { (name, text) -> ZipEntry("songs/$name", text.encodeToByteArray()) })
+
+        val files = archiveLocalSource.unpack(archive = archive, maxSize = ImportLimits.MAX_IMPORT_SIZE)
+
+        assertEquals(listOf("Riverlight.cho", "Meadow.cho", "Broken.xml"), files.map { it.name })
+        assertTrue(files.take(2).all { "Down by the [D]river" in it.bytes.decodeToString() })
+        assertEquals(ImportedFile.UnreadReason.COULD_NOT_READ, files.last().unreadReason)
+        assertEquals(listOf("Riverlight.cho"), archiveLocalSource.songsIn(ImportedFile("Riverlight.xml", song.encodeToByteArray()))?.map { it.name })
+    }
+
+    @Test
     fun `OnSong files come out as ChordPro songs named by the files they came in`() = runBlocking {
         val sheet = "G" + " ".repeat(11) + "D\nDown by the river"
         val archive = ZipWriter.write(

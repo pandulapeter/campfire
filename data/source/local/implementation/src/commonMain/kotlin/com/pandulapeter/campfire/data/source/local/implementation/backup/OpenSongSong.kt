@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.data.model.song.Song
  * line, one starting with a digit is the lyric of that verse sharing the chord rows above it, one starting with `;` a
  * comment, `||` and `|` are line and column breaks, and `---` ends a slide.
  *
- * An OpenLyrics document has a root `song` and `lyrics` too, but its lyrics are elements, so it is not read here.
+ * An OpenLyrics document has a root `song` and `lyrics` too, but its lyrics are elements: [OpenLyricsSong] reads it.
  */
 internal object OpenSongSong {
 

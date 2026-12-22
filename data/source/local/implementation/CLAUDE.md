@@ -149,6 +149,9 @@ with type but on iOS, for the share extension. Input shapes are in each reader's
   never sniffed.
 - OpenSong's `.` chord rows are set over their lyric rows as marked, nothing re-guessed. An OpenSong set item the
   archive lacks points at its name within the set, with its title for the domain to find.
+- OpenLyrics: the first section's language is the song and every other version follows it whole, labelled, never verse by
+  verse. `verseOrder` is the order written; a chorus sung again is a `{chorus}`, any other section a comment naming it,
+  never a second copy. Its `transposition` is the song's own, unlike a player's, so the chords and key are moved.
 - ChordPro Manager's `{st}` is written as the artist (the program has no artist field, and its songs put the artist
   there); the template's `(title)` and `(subtitle)` are no values.
 - MusicXML: one `.cho` per score. An `.mxl` is an archive like any other but for its container, whose first root file

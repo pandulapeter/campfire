@@ -148,34 +148,55 @@ data class XmlElement(val name: String, val attributes: Map<String, String>, val
     val localName get() = name.substringAfter(':')
     fun child(name: String) = children.firstOrNull { it.localName == name }
     fun attribute(name: String) = attributes.entries.firstOrNull { it.key.substringAfter(':') == name }?.value
+
+    companion object {
+        /** The [name] of a run of text among the [children] of an element read in order, which no element can have. */
+        const val TEXT_RUN = "#text"
+    }
 }
 
 /**
  * The root element of [xml]. Throws an [IllegalArgumentException] or an [IllegalStateException] for malformed XML, a
  * DTD of its own, or a document past [XmlPullParser]'s bounds, which a reader of another app's files catches.
+ *
+ * [keepsTextRuns] also puts every run of text among its element's children, as a childless [XmlElement.TEXT_RUN], for a
+ * format whose text and elements mix (`one <b/>two`), where the text alone would not say what stands where.
  */
-fun parseXml(xml: String): XmlElement {
+fun parseXml(xml: String, keepsTextRuns: Boolean = false): XmlElement {
     val reader = XmlPullParser(xml.removePrefix("\ufeff"))
     val stack = mutableListOf<XmlElement>()
     // A comment or a CDATA section ends one text event and starts another, so an element's text may arrive in a great
     // many pieces, and concatenating them one by one would copy it again for every piece.
     val texts = mutableListOf<StringBuilder>()
+    val run = StringBuilder()
+    fun endRun() {
+        if (run.isEmpty()) return
+        stack.last().children += XmlElement(XmlElement.TEXT_RUN, emptyMap(), text = run.toString())
+        run.clear()
+    }
     var root: XmlElement? = null
     while (true) when (val event = reader.next() ?: break) {
         is XmlPullParser.Event.Start -> {
+            endRun()
             val element = XmlElement(event.name, event.attributes)
             if (stack.isEmpty()) { require(root == null); root = element } else stack.last().children += element
             stack += element
             texts += StringBuilder()
         }
         is XmlPullParser.Event.End -> {
+            endRun()
             require(stack.last().name == event.name)
             val element = stack.removeAt(stack.lastIndex)
             val text = texts.removeAt(texts.lastIndex)
             if (text.isNotEmpty()) element.text = text.toString()
         }
         is XmlPullParser.Event.Text -> {
-            if (stack.isEmpty()) require(event.value.isBlank()) else texts.last().append(event.value)
+            if (stack.isEmpty()) {
+                require(event.value.isBlank())
+            } else {
+                texts.last().append(event.value)
+                if (keepsTextRuns) run.append(event.value)
+            }
         }
     }
     return requireNotNull(root)

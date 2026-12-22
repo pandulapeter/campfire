@@ -31,6 +31,14 @@ class XmlPullParserTest {
     }
 
     @Test
+    fun `text runs are kept among the children only where asked for`() {
+        val xml = "<a>x<b>i</b>y<!-- note --><![CDATA[z]]></a>"
+        assertEquals(listOf("#text" to "x", "b" to "i", "#text" to "yz"), parseXml(xml, keepsTextRuns = true).children.map { it.name to it.text })
+        assertEquals("xyz", parseXml(xml, keepsTextRuns = true).text)
+        assertEquals(listOf("b"), parseXml(xml).children.map { it.name })
+    }
+
+    @Test
     fun `a DOCTYPE naming a public DTD is passed over and one after the root is refused`() {
         val doctype = "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">"
         assertEquals("score-partwise", parseXml("<?xml version=\"1.0\"?>\n$doctype\n<score-partwise/>").localName)

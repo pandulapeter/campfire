@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.backup.ChordPr
 import com.pandulapeter.campfire.data.source.local.implementation.backup.JsonSongs
 import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OnSongFile
+import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenLyricsSong
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSong
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSet
 import com.pandulapeter.campfire.data.source.local.implementation.backup.SongbookProBackup
@@ -157,7 +158,7 @@ internal object ArchiveEntryPolicy {
      * songs without an extension) or an `.xml` that starts the way XML does, an OnSong `.onsong`, a ChordPro Manager
      * `.cpm`, a MusicXML score (a `.musicxml`, or an `.xml` or a text kept for its bytes whose root is one), and an ABC `.abc` or a text kept for its bytes that reads as ABC, one song per tune. An OpenSong set (an
      * `.osts`, or a text kept for its bytes or an `.xml` whose root is a set) is the setlist it translates into, its
-     * songs found by title (`OpenSongSet.filesOf`). Tried after SongbookPro's backup, whose document is read by a reader
+     * songs found by title (`OpenSongSet.filesOf`), and an OpenLyrics song is told from OpenSong's by its namespace. Tried after SongbookPro's backup, whose document is read by a reader
      * of its own. A song is handed over as a `.cho` of the name it came under (an ABC tune's or a JSON song's own title), which is what it is
      * titled by where it names no title itself, and which the import counts as a song where it decides whether an
      * archive known only by its bytes held anything to import.
@@ -192,6 +193,11 @@ internal object ArchiveEntryPolicy {
                 isJsonByName -> null
                 MusicXmlFile.isScore(text) -> listOf(scoreOf(file, text))
                 OpenSongSet.isSet(text) -> OpenSongSet.filesOf(file, text)
+                OpenLyricsSong.isSong(text) -> listOf(
+                    OpenLyricsSong.read(text, fallbackTitle = file.baseName)?.let { song ->
+                        ImportedFile(name = file.baseName + LibraryFiles.SONG_EXTENSION, bytes = song.encodeToByteArray())
+                    } ?: ImportedFile.unread(file.name, ImportedFile.UnreadReason.COULD_NOT_READ),
+                )
                 else -> OpenSongSong.read(text, fallbackTitle = file.baseName)?.let { song ->
                     listOf(ImportedFile(name = file.baseName + LibraryFiles.SONG_EXTENSION, bytes = song.encodeToByteArray()))
                 }

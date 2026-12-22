@@ -11,7 +11,7 @@
 
 ### Preparing
 
-- A loose file goes through `ArchiveRepository.songsIn` first: another app's document of songs (JSON, OpenSong,
+- A loose file goes through `ArchiveRepository.songsIn` first: another app's document of songs (JSON, OpenSong, OpenLyrics,
   `.onsong`, ChordPro Manager's `.cpm`), a MusicXML score (`.musicxml`, or `.xml` by its root), or an ABC file (`.abc`,
   or text that reads as ABC) is those songs (an OpenSong set its setlist), before a setlist is tried or an unknown name
   skipped.
