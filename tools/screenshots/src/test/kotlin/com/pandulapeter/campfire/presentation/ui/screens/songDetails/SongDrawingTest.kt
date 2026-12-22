@@ -289,6 +289,17 @@ internal class SongDrawingTest {
     }
 
     @Test
+    fun `read only mode arriving from another device writes what was drawn before it and ends the drawing`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        startDrawing()
+        drawOver(firstLine())
+        runOnIdle { viewModel.preferencesController.setPerformanceModeEnabled(true) }
+        waitForLibrary { MARK in songFile().readText() }
+        waitForIdle()
+        onNode(hasContentDescription(string(Res.string.done))).assertDoesNotExist()
+    }
+
+    @Test
     fun `read only mode offers no drawing`() = runAppTest(extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true))) {
         openSong()
         tap(hasContentDescription(string(Res.string.songs_actions)))

@@ -124,7 +124,8 @@ internal fun rememberSongDrawingMode(
         )
     }
     val tabs = rememberTabReading(userPreferences)
-    mode.start = if (!isOffered || fileName == null || text == null || userPreferences?.areDrawingsEnabled == false) null else {
+    val isAllowed = isOffered && userPreferences?.areDrawingsEnabled != false
+    mode.start = if (!isAllowed || fileName == null || text == null) null else {
         {
             val drawing = mode.unwrittenOf(fileName, text) ?: SongDrawing(text = text, readerText = tabs?.readerTextOf(text) ?: text)
             if (drawing.canDraw) {
@@ -136,6 +137,8 @@ internal fun rememberSongDrawingMode(
         }
     }
     LaunchedEffect(mode, fileName, text) { mode.follow(fileName, text) }
+    // A synced preference or setlist may take the drawing away in the middle of it.
+    LaunchedEffect(mode, isAllowed) { if (!isAllowed) mode.finish() }
     DisposableEffect(mode, holders.pendingWrites) {
         val release = holders.pendingWrites.hold(mode::saveBeforeLeaving)
         onDispose {
