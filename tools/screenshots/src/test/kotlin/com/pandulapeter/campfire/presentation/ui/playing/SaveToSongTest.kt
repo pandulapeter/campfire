@@ -91,7 +91,10 @@ internal class SaveToSongTest {
         tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
         tap(saveToSong())
         waitForLibrary { songText() != before }
-        tap(hasText(string(Res.string.song_editor_undo)) and hasClickAction())
+        // The message is sent once the file is written, so it can come after it.
+        val undo = hasText(string(Res.string.song_editor_undo)) and hasClickAction()
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(undo).fetchSemanticsNodes().isNotEmpty() }
+        tap(undo)
         waitForLibrary { songText() == before }
         waitUntil { stateOf(Res.string.song_details_transpose_up).startsWith("+1 ") }
         onNode(saveToSong()).assertExists()

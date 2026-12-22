@@ -36,6 +36,7 @@ internal class TagColorFlowTest {
     fun `a tag’s color is chosen in the Tags sheet and is still chosen after a restart`() = runAppTest {
         openTagColors()
         tap(hasContentDescription(string(Res.string.settings_user_interface_theme_color_teal)) and hasAnyAncestor(isPopup()))
+        waitForLibrary { "teal" in storedPreferences()["tagColors"].toString() }
         restart()
         openTagColors()
         onNode(hasContentDescription(string(Res.string.settings_user_interface_theme_color_teal)) and hasAnyAncestor(isPopup())).assertIsSelected()
