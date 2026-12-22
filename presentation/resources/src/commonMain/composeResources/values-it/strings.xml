@@ -104,7 +104,7 @@
     <string name="import_files_empty">Nessun file corrispondente</string>
     <string name="import_report_clean">Non è stato escluso nulla.</string>
     <string name="import_report_left_out">Alcuni file non sono stati importati. Ognuno è elencato qui sotto, raggruppato per motivo.</string>
-    <string name="import_report_converted">Convertiti, da controllare nell\'editor</string>
+    <string name="import_report_converted">Convertita, da controllare nell\'editor</string>
     <string name="import_report_edit">Apri nell\'editor</string>
     <string name="import_details">Dettagli</string>
     <plurals name="import_replace_title">
@@ -221,8 +221,8 @@
     <string name="import_warning_setlists_off">Le scalette sono disattivate nelle Impostazioni, quindi le scalette importate qui non saranno visibili finché non le riattivi.</string>
     <string name="import_review_demo_library">Libreria di prova</string>
     <plurals name="import_review_shared_updates">
-        <item quantity="one">Un file che avevi già importato da questo link viene aggiornato alla versione condivisa. Scegli Mantieni entrambi per conservare le tue modifiche.</item>
-        <item quantity="other">%1$d file che avevi già importato da questo link vengono aggiornati alla versione condivisa. Scegli Mantieni entrambi per conservare le tue modifiche.</item>
+        <item quantity="one">Un file che avevi già importato da questo link viene aggiornato alla versione condivisa. Scegli «Mantieni entrambi» per conservare le tue modifiche.</item>
+        <item quantity="other">%1$d file che avevi già importato da questo link vengono aggiornati alla versione condivisa. Scegli «Mantieni entrambi» per conservare le tue modifiche.</item>
     </plurals>
     <plurals name="import_review_text_cut">
         <item quantity="one">È stata letta solo la prima riga del testo. Il resto è stato escluso.</item>
@@ -256,8 +256,8 @@
         <item quantity="one">%1$d stile</item>
         <item quantity="other">%1$d stili</item>
     </plurals>
-    <string name="import_review_will_be_numbered">Verrà numerata accanto a quella che hai</string>
-    <string name="import_review_will_replace">Sostituirà quella che hai: %1$s</string>
+    <string name="import_review_will_be_numbered">Avrà un numero, accanto a quello che hai</string>
+    <string name="import_review_will_replace">Sostituirà quello che hai: %1$s</string>
     <string name="import_review_show_library_song">Mostra quella che hai</string>
     <plurals name="import_review_setlist_songs">
         <item quantity="one">Una canzone</item>
@@ -357,7 +357,7 @@
     <string name="page_link_get_app">Scarica l\'app</string>
     <string name="page_not_copied_yet">Negli appunti c\'è ancora il link. Copia la pagina stessa, poi incollala.</string>
     <string name="paste_too_large">Il testo supera gli 8 MB che una singola importazione può accettare.</string>
-    <string name="shared_link_not_imported">Campfire non apre pagine web. Seleziona il testo dello spartito e condividi quello.</string>
+    <string name="shared_link_not_imported">Campfire non apre pagine web. Seleziona il testo con gli accordi e condividi quello.</string>
     <string name="page_not_read">Campfire non ha trovato nessuna canzone in questa pagina, ma puoi ancora copiarla dal browser.</string>
     <string name="page_unreachable">Campfire non è riuscito a raggiungere questa pagina. Controlla la connessione a internet e riprova.</string>
     <string name="shared_link_from_newer_version">Questo link è stato creato da una versione più recente di Campfire. Aggiorna Campfire per aprirlo.</string>
@@ -420,7 +420,7 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Tag</string>
     <string name="songs_tags_none">Senza tag</string>
-    <string name="songs_filters_show_all">Mostra tutti (%1$d)</string>
+    <string name="songs_filters_show_all">Mostra tutto (%1$d)</string>
     <string name="songs_filters_show_less">Mostra meno</string>
     <string name="songs_tags_search">Cerca un tag</string>
     <string name="songs_tags_no_search_results">Nessun tag corrisponde a questa ricerca.</string>
@@ -436,8 +436,8 @@
     <string name="songs_languages_match_mode">Una canzone deve essere in</string>
     <string name="songs_languages_match_mode_any">Almeno una lingua</string>
     <string name="songs_languages_match_mode_all">Tutte le lingue</string>
-    <string name="songs_labels_sorted_by_usage">Ordinati per utilizzo</string>
-    <string name="songs_labels_sorted_alphabetically">Ordinati alfabeticamente</string>
+    <string name="songs_labels_sorted_by_usage">Ordine per utilizzo</string>
+    <string name="songs_labels_sorted_alphabetically">Ordine alfabetico</string>
     <string name="songs_labels_sort_by_usage">Ordina per utilizzo</string>
     <string name="songs_labels_sort_alphabetically">Ordina alfabeticamente</string>
     <string name="songs_filters_reset">Reimposta</string>
@@ -528,8 +528,8 @@
     <string name="settings_library_delete">Elimina libreria</string>
     <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e gli stili su questo dispositivo verranno eliminati. L\'operazione non può essere annullata.</string>
     <string name="settings_library_delete_confirmation_shared">Tutti i link condivisi smetteranno di funzionare.</string>
-    <string name="settings_library_delete_confirmation_sync">La sincronizzazione con Dropbox parte non appena vengono eliminate, e le elimina anche dalla tua cartella Dropbox e da tutti i dispositivi sincronizzati con essa.</string>
-    <string name="settings_library_delete_confirmation_sync_google_drive">La sincronizzazione con Google Drive parte non appena vengono eliminate, e le elimina anche dalla tua cartella Google Drive e da tutti i dispositivi sincronizzati con essa.</string>
+    <string name="settings_library_delete_confirmation_sync">La sincronizzazione con Dropbox parte non appena vengono eliminati, e li elimina anche dalla tua cartella Dropbox e da tutti i dispositivi sincronizzati con essa.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">La sincronizzazione con Google Drive parte non appena vengono eliminati, e li elimina anche dalla tua cartella Google Drive e da tutti i dispositivi sincronizzati con essa.</string>
     <string name="settings_library_delete_prompt">Scrivi %1$s per confermare</string>
     <string name="settings_library_storage">Spazio di archiviazione</string>
     <string name="settings_library_storage_granted">Il tuo browser ha accettato di conservare la libreria finché non cancelli i dati di questo sito.</string>
@@ -541,7 +541,7 @@
     <string name="settings_export_all">Esporta la libreria come zip</string>
     <string name="settings_preferences">Preferenze</string>
     <string name="settings_features">Funzionalità</string>
-    <string name="settings_group_performance">Esibizione</string>
+    <string name="settings_group_performance">Sul palco</string>
     <string name="settings_read_only_mode">Sola lettura</string>
     <string name="settings_read_only_mode_description">Blocca l\'app mentre suoni: modifica, eliminazione, riordino e trasposizione sono nascosti, così niente può essere cambiato per sbaglio</string>
     <string name="settings_read_only_mode_description_without_setlists">Blocca l\'app mentre suoni: modifica, eliminazione e trasposizione sono nascoste, così niente può essere cambiato per sbaglio</string>
@@ -554,24 +554,24 @@
     <string name="settings_chord_change_lines">Linee ai cambi di accordo</string>
     <string name="settings_chord_change_lines_description">Una linea sottile da ogni accordo giù attraverso il testo, dove l’accordo cambia. Utile soprattutto nelle canzoni scritte da destra a sinistra.</string>
     <string name="settings_chord_diagrams">Diagrammi degli accordi</string>
-    <string name="settings_chord_diagrams_description">Mostra come si suona ogni accordo del brano, insieme al brano e nel suo PDF.</string>
+    <string name="settings_chord_diagrams_description">Mostra come si suona ogni accordo della canzone, insieme alla canzone e nel suo PDF.</string>
     <string name="settings_chord_degrees">Gradi degli accordi</string>
     <string name="settings_chord_degrees_description">Indica il grado della tonalità della canzone su cui poggia ogni diagramma, ad esempio V7 accanto a G7.</string>
     <string name="settings_chord_names">Nomi degli accordi con il capotasto</string>
-    <string name="settings_chord_names_description">Gli accordi di un brano prendono il nome dalle diteggiature suonate sopra il capotasto o da come suonano. La tonalità del brano dice sempre come suona, e alla tastiera anche gli accordi.</string>
+    <string name="settings_chord_names_description">Gli accordi di una canzone con il capotasto prendono il nome dalle diteggiature suonate sopra il capotasto o da come suonano. La tonalità della canzone dice sempre come suona, e alla tastiera anche gli accordi.</string>
     <string name="settings_chord_names_shapes">Diteggiature</string>
     <string name="settings_chord_names_sounding">Come suonano</string>
     <string name="settings_capo_keeps_key">Il capotasto mantiene la tonalità</string>
-    <string name="settings_capo_keeps_key_description">Un capotasto messo su un brano cambia solo le diteggiature, e il brano resta nella sua tonalità. Un capotasto scritto nel file del brano ne stabilisce comunque la tonalità.</string>
+    <string name="settings_capo_keeps_key_description">Un capotasto messo su una canzone cambia solo le diteggiature, e la canzone resta nella sua tonalità. Un capotasto scritto nel file della canzone ne stabilisce comunque la tonalità.</string>
     <string name="settings_metronome_description">La scheda Metronomo e il clic nella schermata di una canzone, insieme al tempo e all\'indicazione di tempo di ogni canzone</string>
     <string name="settings_tuner_description">La scheda Accordatore e il microfono con cui ascolta</string>
     <string name="settings_scales_description">La scheda Scale: tutte le scale e i modi che l\'app conosce, disegnati sul tuo strumento</string>
     <string name="settings_chord_library_description">La scheda Accordi: tutti gli accordi che l\'app conosce, disegnati sul tuo strumento</string>
     <string name="settings_scale_suggestions">Scale suggerite</string>
-    <string name="settings_scale_suggestions_description">Mostra le scale su cui si può suonare ogni parte di un brano e, nella scheda di un accordo, le scale per quell\'accordo.</string>
+    <string name="settings_scale_suggestions_description">Mostra le scale su cui si può suonare ogni parte di una canzone e, nella scheda di un accordo, le scale per quell\'accordo.</string>
     <string name="settings_group_dock">Dock</string>
-    <string name="settings_dock_metronome_description">Mostra il tempo del brano e ne suona il clic dal brano. La scheda Metronomo non cambia.</string>
-    <string name="settings_dock_tuner_description">Mostra l\'accordatore accanto allo strumento nel dock. Disattivato, l\'accordatore è nel menu del brano.</string>
+    <string name="settings_dock_metronome_description">Mostra il tempo della canzone e ne suona il clic dalla sua schermata. La scheda Metronomo non cambia.</string>
+    <string name="settings_dock_tuner_description">Mostra l\'accordatore accanto allo strumento nel dock. Disattivato, l\'accordatore è nel menu della canzone.</string>
     <string name="settings_setlists_description">La scheda Scalette e l\'aggiunta di canzoni alle scalette. Se disattivata, vengono solo nascoste: nessuna scaletta viene eliminata.</string>
     <string name="settings_random_picks_description">Cinque canzoni a caso in cima a una lista di più di 20, nuove ogni ora</string>
     <string name="settings_song_details_lookup">Dettagli delle canzoni online</string>
@@ -591,7 +591,7 @@
     <string name="settings_group_diagrams">Diagrammi</string>
     <string name="settings_group_chord_names">Nomi</string>
     <string name="settings_instrument">Strumento</string>
-    <string name="settings_instrument_description">Lo strumento che hai in mano e la sua accordatura, che seguono i diagrammi, le intavolature e l\'accordatore</string>
+    <string name="settings_instrument_description">Lo strumento che hai in mano e la sua accordatura, su cui si basano i diagrammi, le intavolature e l\'accordatore</string>
     <string name="read_only_mark">Sola lettura attiva: apri Preferenze</string>
     <string name="settings_group_appearance">Aspetto</string>
     <string name="settings_group_screens">Schermate</string>
@@ -619,8 +619,8 @@
     <string name="settings_line_spacing_description">La distanza tra le righe di una canzone. Un\'interlinea più stretta fa stare più canzone sullo schermo.</string>
     <string name="settings_bold_lyrics">Testo in grassetto</string>
     <string name="settings_bold_lyrics_description">Il testo di ogni canzone appare in grassetto, per leggerlo anche da lontano.</string>
-    <string name="settings_page_turn">Gira per</string>
-    <string name="settings_page_turn_description">Conta solo con più colonne sullo schermo: Colonna fa scorrere la canzone di una colonna alla volta, così la successiva è sempre in vista.</string>
+    <string name="settings_page_turn">Avanza per</string>
+    <string name="settings_page_turn_description">Conta solo con più colonne sullo schermo: «Colonna» fa scorrere la canzone di una colonna alla volta, così la successiva è sempre in vista.</string>
     <string name="settings_auto_scroll_lead_in">Attesa prima dello scorrimento</string>
     <string name="settings_auto_scroll_lead_in_description">Una canzone avviata dall’inizio resta ferma mentre vengono suonate le righe in cima allo schermo, così l’intro viene attesa prima che qualcosa si muova</string>
     <string name="settings_notation">Notazione degli accordi</string>
@@ -630,9 +630,9 @@
     <string name="settings_notation_standard">Standard</string>
     <string name="settings_notation_standard_description">C D E F G A B</string>
     <string name="settings_notation_german">Tedesca</string>
-    <string name="settings_notation_german_description">H per Si e B per Si bemolle, come negli spartiti dell\'Europa centrale e della Scandinavia</string>
+    <string name="settings_notation_german_description">H per Si e B per Si bemolle, come nei canzonieri dell\'Europa centrale e della Scandinavia</string>
     <string name="settings_notation_latin">Latina</string>
-    <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, come negli spartiti dell\'Europa meridionale e dell\'America Latina</string>
+    <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, come nei canzonieri dell\'Europa meridionale e dell\'America Latina</string>
     <string name="settings_notation_nashville">Numeri Nashville</string>
     <string name="settings_notation_nashville_description">1 4 5 6-, contati dalla tonalità della canzone, e per una canzone minore dalla sua tonica. Una canzone che non indica la tonalità è contata da quella suggerita dai suoi accordi, e l\'editor usa sempre le lettere.</string>
     <string name="settings_notation_roman">Numeri romani</string>
@@ -753,7 +753,7 @@
     <string name="settings_privacy_policy">Informativa sulla privacy</string>
     <string name="settings_privacy_policy_description">Cosa fa l\'app con i tuoi dati</string>
     <string name="settings_open_source_licenses">Licenze open source</string>
-    <string name="settings_open_source_licenses_description">Le librerie, i caratteri e le forme degli accordi con cui è costruito Campfire, e le loro licenze</string>
+    <string name="settings_open_source_licenses_description">Le librerie, i caratteri e le diteggiature degli accordi con cui è costruito Campfire, e le loro licenze</string>
     <string name="open_source_licenses_intro">Campfire è open source ed è costruito con il lavoro di altri. Seleziona una voce per leggerne la licenza.</string>
     <string name="open_source_licenses_show">Mostra la licenza</string>
     <string name="open_source_licenses_project">Pagina del progetto</string>
@@ -787,7 +787,7 @@
     <string name="metronome_subdivision">Suddivisione</string>
     <string name="metronome_subdivision_description">Clic per movimento</string>
     <string name="metronome_change_timing">Cambio di tempo</string>
-    <string name="metronome_change_timing_description">Arrivando a un altro brano o a un cambio al suo interno</string>
+    <string name="metronome_change_timing_description">Arrivando a un\'altra canzone o a un cambio al suo interno</string>
     <string name="metronome_change_next_bar">Battuta successiva</string>
     <string name="metronome_change_next_beat">Movimento successivo</string>
     <string name="metronome_sound">Suono</string>
@@ -805,7 +805,7 @@
     <string name="metronome_stopped_interrupted">Il metronomo si è fermato per una chiamata o un\'altra app.</string>
     <string name="metronome_stopped_disconnected">Il metronomo si è fermato perché il dispositivo audio è stato scollegato.</string>
     <string name="metronome_stopped_failed">Il metronomo si è fermato perché l\'uscita audio non ha funzionato.</string>
-    <string name="metronome_stopped_silent">Il metronomo si è fermato quando Campfire è passato in secondo piano: con il volume a zero o tutti i battiti silenziati non c\'era niente da sentire.</string>
+    <string name="metronome_stopped_silent">Il metronomo si è fermato quando Campfire è passato in secondo piano: con il volume a zero o tutti i movimenti silenziati non c\'era niente da sentire.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Metronomo e basi di accompagnamento</string>
     <string name="backing_notification_title">Base di accompagnamento</string>
@@ -825,9 +825,9 @@
     <string name="backing_tabs">Intavolature</string>
     <string name="backing_melody">Melodia</string>
     <string name="backing_mix_band">Band</string>
-    <string name="backing_mix_band_description">Gli strumenti di uno stile: spegni quello che suoni tu</string>
-    <string name="backing_mix_song">Scritto nel brano</string>
-    <string name="backing_mix_song_description">Suonato nota per nota sopra la band: le intavolature del brano e la melodia del suo spartito</string>
+    <string name="backing_mix_band_description">Gli strumenti di uno stile: disattiva quello che suoni tu</string>
+    <string name="backing_mix_song">Scritto nella canzone</string>
+    <string name="backing_mix_song_description">Suonato nota per nota sopra la band: le intavolature della canzone e la melodia del suo spartito</string>
     <string name="backing">Basi</string>
     <string name="backing_style_none_for_meter">Nessuno stile incluso è scritto in %1$s.</string>
     <string name="backing_kick">Cassa</string>
@@ -878,7 +878,7 @@
         <item quantity="one">%1$s battuta</item>
         <item quantity="other">%1$s battute</item>
     </plurals>
-    <string name="backing_steps_per_beat">Passi per battito</string>
+    <string name="backing_steps_per_beat">Passi per movimento</string>
     <string name="backing_steps_quarters">Semiminime</string>
     <string name="backing_steps_eighths">Crome</string>
     <string name="backing_steps_triplets">Terzine</string>
@@ -900,7 +900,7 @@
     <string name="backing_chords_shorter">Lunghi la metà</string>
     <string name="backing_chords_longer">Lunghi il doppio</string>
     <string name="backing_lengths_strum_row">Sotto queste battute suona una pennata ritmica, quindi i loro accordi mantengono la durata.</string>
-    <string name="backing_lengths_unpaired">Lunghi la metà richiede un numero pari di battute su ogni riga, senza segni di ritornello né finali alternativi tra due battute che unisce.</string>
+    <string name="backing_lengths_unpaired">«Lunghi la metà» richiede un numero pari di battute su ogni riga, senza segni di ritornello né finali alternativi tra due battute che si uniscono.</string>
     <string name="backing_lengths_split_cell">Qui una parte della battuta è divisa fra tre accordi, cosa che non si può scrivere con un’altra durata.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -939,8 +939,8 @@
     <string name="backing_hidden">Nascondi nella canzone</string>
     <string name="backing_toggle_hidden">Mostra o nascondi nella canzone</string>
     <string name="backing_hidden_note">Nascoste nella canzone</string>
-    <string name="backing_hidden_unsung">Non ancora sentite sotto nessuna parte</string>
-    <string name="backing_played_under">Sentite sotto %1$s</string>
+    <string name="backing_hidden_unsung">Non si sentono ancora sotto nessuna parte</string>
+    <string name="backing_played_under">Si sentono sotto %1$s</string>
     <string name="backing_go_to_part">Vai a %1$s</string>
     <string name="style_plays_in">Suona in %1$s</string>
     <string name="style_plays_nowhere">Nessuna sezione lo suona</string>
@@ -1014,7 +1014,7 @@
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Griglia dagli accordi</string>
-    <string name="backing_add_everywhere_suggestion">Ricava le battute per l’accompagnamento dagli accordi della canzone.</string>
+    <string name="backing_add_everywhere_suggestion">Ricava le battute per la base dagli accordi della canzone.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valore del passo per %1$s</string>
     <string name="backing_step_set">Imposta su %1$s</string>
@@ -1040,7 +1040,7 @@
     <string name="backing_track_fill_switch">Fill nell’ultima battuta di una sezione</string>
     <string name="backing_track_steps">Passi</string>
     <string name="backing_track_every_step">%1$s su ogni passo</string>
-    <string name="backing_track_every_beat">%1$s su ogni battito</string>
+    <string name="backing_track_every_beat">%1$s su ogni movimento</string>
     <string name="backing_track_clear">Svuota tutti i passi</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">Swing %1$s</string>
@@ -1398,12 +1398,12 @@
     <string name="field_problem_unknown_tune_instrument">Campfire non suona melodie con questo strumento, quindi la suona il vibrafono.</string>
     <string name="field_problem_unreadable_step">Questo passo non si può leggere, quindi suona come una pausa.</string>
     <string name="field_problem_needs_newer_version">Questo stile richiede una versione più recente di Campfire, quindi al suo posto suona quello automatico.</string>
-    <string name="field_problem_bar_off_resolution">I passi di questa battuta non rientrano nei passi per battito, quindi suona come è scritta ma non si può modificare nella griglia dei passi.</string>
+    <string name="field_problem_bar_off_resolution">I passi di questa battuta non rientrano nei passi per movimento, quindi suona come è scritta ma non si può modificare nella griglia dei passi.</string>
     <string name="field_problem_meter_not_filled">Le battute di nessuna traccia corrispondono a questa indicazione di tempo.</string>
     <string name="field_problem_unreadable_meter">Questa non è un’indicazione di tempo, quindi lo stile suona come è scritto per 4/4.</string>
     <string name="field_problem_unreadable_track">Questa riga non nomina alcuno strumento prima dei due punti, quindi non ne suona nulla.</string>
     <string name="field_problem_line_outside_style">Questa riga è fuori da ogni stile, quindi non ne suona nulla.</string>
-    <string name="field_problem_unreadable_cell">Questo non è né un accordo né una pennata, quindi suona silenzio.</string>
+    <string name="field_problem_unreadable_cell">Questo non è né un accordo né una pennata, quindi suona come una pausa.</string>
     <string name="field_problem_repeat_left_open">Questo |: non viene mai chiuso da :|, quindi le battute che lo seguono suonano una volta.</string>
     <string name="field_problem_repeat_without_start">Questo :| non ha un |: prima, quindi ripete dall’inizio della griglia o dalla ripetizione precedente.</string>
     <string name="field_problem_count_with_text">Un numero di ripetizioni tra altre parole non viene letto, quindi questa riga suona una volta.</string>
@@ -1437,7 +1437,7 @@
     <string name="song_details_scroll_up">Scorri su</string>
     <string name="song_details_scroll_down">Scorri giù</string>
     <string name="song_details_auto_scroll_play">Avvia lo scorrimento</string>
-    <string name="song_details_auto_scroll_taken_by_backing">Niente scorrimento mentre suona un accompagnamento: la canzone lo segue</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Niente scorrimento mentre suona una base: la canzone la segue</string>
     <string name="song_details_auto_scroll_pause">Ferma lo scorrimento</string>
     <string name="song_details_auto_scroll_speed">Velocità di scorrimento</string>
     <plurals name="song_details_auto_scroll_lead_in">
@@ -1448,30 +1448,30 @@
     <string name="song_layout_message">Scegli come una canzone riempie lo schermo mentre la suoni.</string>
     <string name="song_preference_change_hint">Vale per tutte le canzoni. Puoi cambiarlo quando vuoi nelle Preferenze, dalle Impostazioni o dal menu di qualsiasi canzone.</string>
     <string name="song_layout_pages">Pagine</string>
-    <string name="song_layout_pages_description">La maggior parte della canzone sullo schermo in una volta, in colonne sfogliate una pagina alla volta</string>
+    <string name="song_layout_pages_description">Quanta più canzone possibile sullo schermo, in colonne sfogliate una pagina alla volta</string>
     <string name="song_layout_continuous">Continuo</string>
     <string name="song_layout_continuous_description">Una sola colonna che scorre da sola al ritmo della canzone, a una velocità che imposti per ogni canzone</string>
     <string name="page_turn_page">Pagina</string>
     <string name="page_turn_column">Colonna</string>
     <string name="chord_names_title">Come leggi gli accordi con il capotasto?</string>
     <string name="chord_names_example">Questa canzone ha il capotasto al tasto %1$s: gli accordi possono prendere il nome dalle diteggiature che suoni o da come suonano, oppure la canzone può restare nella sua tonalità e il capotasto cambiare solo le diteggiature.</string>
-    <string name="chord_names_shapes_description">Gli accordi che diteggi sopra il capotasto, come li scrivono gli spartiti per capotasto</string>
+    <string name="chord_names_shapes_description">Gli accordi che diteggi sopra il capotasto, come nei canzonieri che indicano il capotasto</string>
     <string name="chord_names_sounding_description">Gli accordi che si sentono, per suonare insieme ad altri senza capotasto</string>
     <string name="chord_names_keep_key">Mantieni la tonalità</string>
-    <string name="chord_names_keep_key_description">Il brano resta nella sua tonalità e il capotasto cambia solo le diteggiature, con gli accordi chiamati come suonano</string>
+    <string name="chord_names_keep_key_description">La canzone resta nella sua tonalità e il capotasto cambia solo le diteggiature, con gli accordi chiamati come suonano</string>
     <string name="song_details_song_position">%1$d / %2$d</string>
     <string name="song_details_up_next">Prossima: %1$s</string>
     <string name="song_details_step_again">Avanza di nuovo per aprirla</string>
     <string name="song_details_transposition">Trasposizione</string>
     <string name="song_details_transpose_up">Trasponi su</string>
     <string name="song_details_transpose_down">Trasponi giù</string>
-    <string name="song_details_transpose_reset">Azzera la trasposizione</string>
+    <string name="song_details_transpose_reset">Ripristina la trasposizione</string>
     <string name="song_details_tempo_decrease">Più lento</string>
     <string name="song_details_tempo_increase">Più veloce</string>
-    <string name="song_details_tempo_reset">Azzera il tempo</string>
+    <string name="song_details_tempo_reset">Ripristina il tempo</string>
     <string name="song_details_capo_decrease">Capotasto giù</string>
     <string name="song_details_capo_increase">Capotasto su</string>
-    <string name="song_details_capo_reset">Azzera il capotasto</string>
+    <string name="song_details_capo_reset">Ripristina il capotasto</string>
     <string name="song_details_playing_edit">Modifica i valori predefiniti</string>
     <string name="song_details_playing_description_setlist">Salvati nel file della canzone, sono i valori da cui la canzone parte ovunque. I controlli sulla canzone li regolano solo per questa scaletta.</string>
     <string name="song_details_playing_description_library">Salvati nel file della canzone, sono i valori da cui la canzone parte ovunque. I controlli sulla canzone li regolano quando la apri dalla libreria, senza modificare alcuna scaletta.</string>
@@ -1479,7 +1479,7 @@
     <string name="song_details_playing_override_library">Regolato nella libreria</string>
     <string name="song_details_overrides_none">Come nel file della canzone</string>
     <string name="song_details_playing_override_transposition">Trasposizione %1$s</string>
-    <string name="song_details_playing_override_reset">Azzera</string>
+    <string name="song_details_playing_override_reset">Ripristina</string>
     <string name="song_details_playing_key_error">Non è una tonalità</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">La tonalità in cui sono scritti gli accordi. Il file li sposta di %1$s semitono quando la canzone viene mostrata.</item>
@@ -1490,7 +1490,7 @@
     <string name="song_details_text_size_increase">Ingrandisci il testo</string>
     <string name="song_details_text_size_decrease">Rimpicciolisci il testo</string>
     <string name="song_details_text_size_reset">Ripristina la dimensione del testo</string>
-    <string name="song_details_text_size">Dimensioni testo</string>
+    <string name="song_details_text_size">Dimensione testo</string>
     <string name="song_details_section_chorus">Ritornello</string>
     <string name="song_details_section_bridge">Bridge</string>
     <string name="song_details_section_tab">Tab</string>
@@ -1500,8 +1500,8 @@
     <string name="song_details_sheet_music_chords">Accordi: %1$s</string>
     <string name="song_details_sheet_music_words">Testo: %1$s</string>
     <plurals name="song_details_grid_beats">
-        <item quantity="one">%1$s tempo</item>
-        <item quantity="other">%1$s tempi</item>
+        <item quantity="one">%1$s movimento</item>
+        <item quantity="other">%1$s movimenti</item>
     </plurals>
     <string name="song_details_grid_held">tenuto</string>
     <string name="song_details_grid_repeat_bar">ripeti la battuta</string>
@@ -1527,7 +1527,7 @@
     <string name="song_details_section_collapse_starting">Nascondi la sezione che inizia con «%1$s»</string>
     <string name="song_details_tags_manage">Gestisci i tag</string>
     <string name="song_details_tags_add">Aggiungi tag</string>
-    <string name="song_details_tags_search">Trova o crea un tag</string>
+    <string name="song_details_tags_search">Cerca o crea un tag</string>
     <string name="song_details_tag_create">Crea il tag «%1$s»</string>
     <string name="song_details_tag_color">Colore del tag «%1$s»</string>
     <string name="song_details_tag_color_none">Nessun colore</string>
@@ -1536,7 +1536,7 @@
     <string name="song_details_tag_color_indigo">Indaco</string>
     <string name="song_details_tag_color_brown">Marrone</string>
     <string name="song_details_tag_color_black">Nero</string>
-    <string name="song_details_metadata_edit">Modifica i dettagli della canzone</string>
+    <string name="song_details_metadata_edit">Modifica i dettagli</string>
     <string name="song_details_song_info">Informazioni sulla canzone</string>
     <string name="song_details_info_tags">Tag</string>
     <string name="song_details_info_languages">Lingue</string>
@@ -1608,8 +1608,8 @@
     <string name="tab_notice_hidden_instrument">Intavolatura per %1$s nascosta</string>
     <string name="song_details_dock_playing">Esecuzione</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Campfire può suonare un accompagnamento per questa canzone: strumenti sintetizzati che seguono i suoi accordi. Si aggiunge nell’editor.</string>
-    <string name="song_details_backing_offer_partial">Campfire può suonare un accompagnamento anche per il resto di questa canzone: strumenti sintetizzati che seguono i suoi accordi. Si aggiunge nell’editor.</string>
+    <string name="song_details_backing_offer">Campfire può suonare una base per questa canzone: strumenti sintetizzati che seguono i suoi accordi. Si aggiunge nell’editor.</string>
+    <string name="song_details_backing_offer_partial">Campfire può suonare una base anche per il resto di questa canzone: strumenti sintetizzati che seguono i suoi accordi. Si aggiunge nell’editor.</string>
     <string name="song_details_backing_offer_dismiss">Ho capito</string>
     <string name="song_details_overrides_move">Sposta nel file della canzone</string>
     <string name="song_details_moved_to_file">Spostato nel file della canzone</string>
@@ -1641,7 +1641,7 @@
         <item quantity="other">Definito in questa canzone, spostato di %1$d tasti</item>
     </plurals>
     <string name="song_details_timing">Da qui: %1$s</string>
-    <string name="song_details_timing_pick">Imposta il metronomo su questo tempo e questa misura</string>
+    <string name="song_details_timing_pick">Imposta il metronomo su questi valori</string>
     <string name="song_details_composer">Compositore</string>
     <string name="song_details_lyricist">Paroliere</string>
     <string name="song_details_arranger">Arrangiatore</string>
@@ -1653,7 +1653,7 @@
     <string name="song_details_empty">Questo file non ha ancora contenuto.</string>
     <string name="song_details_cut">Questa canzone è troppo lunga per essere mostrata intera qui, quindi si ferma a questo punto. Il file è completo e l\'editor lo mostra tutto.</string>
     <string name="visual_song_too_long">Questa canzone è troppo lunga per essere mostrata qui</string>
-    <string name="visual_song_too_long_hint">La canzone è completa. Testo la mostra tutta e lì si può modificare.</string>
+    <string name="visual_song_too_long_hint">La canzone è completa. «Testo» la mostra tutta e lì si può modificare.</string>
     <string name="song_details_no_data">Impossibile caricare questa canzone</string>
     <string name="song_details_no_data_hint">Impossibile leggere il file.</string>
 
@@ -1664,7 +1664,7 @@
     <string name="song_image_not_found">Immagine non trovata: %1$s</string>
     <string name="song_image_add">Aggiungi immagine</string>
     <string name="song_file_remove">Rimuovi</string>
-    <string name="song_file_remove_confirmation">Rimuovere %1$s dal brano? Se un altro dei tuoi dispositivi ha ancora questo file, verrà eliminato anche lì.</string>
+    <string name="song_file_remove_confirmation">Rimuovere %1$s dalla canzone? Se un altro dei tuoi dispositivi ha ancora questo file, verrà eliminato anche lì.</string>
     <string name="song_image_download">Scarica</string>
     <string name="picture_link_missing">A quell\'indirizzo non c\'è nessuna immagine da scaricare.</string>
     <string name="picture_link_not_picture">Quell\'indirizzo porta a una pagina, non a un\'immagine. Usa l\'indirizzo dell\'immagine stessa.</string>
@@ -1683,7 +1683,7 @@
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">Questa versione di Campfire è stata compilata senza le credenziali di sincronizzazione, quindi non c\'è nulla a cui connettersi.</string>
-    <string name="settings_sync_description">Mantieni la stessa libreria su ogni dispositivo tramite una cartella cloud tua, insieme a come ogni canzone è trasposta, suonata con il capotasto e a che tempo. Campfire non ha server: i file passano direttamente tra i tuoi dispositivi e il tuo spazio di archiviazione. Una cartella collegata ti permette anche di condividere canzoni e scalette come link che chiunque può aprire.</string>
+    <string name="settings_sync_description">Mantieni la stessa libreria su ogni dispositivo tramite una cartella cloud tua, insieme alla trasposizione, al capotasto e al tempo di ogni canzone. Campfire non ha server: i file passano direttamente tra i tuoi dispositivi e il tuo spazio di archiviazione. Una cartella collegata ti permette anche di condividere canzoni e scalette come link che chiunque può aprire.</string>
     <string name="settings_sync_connect_dropbox">Connetti Dropbox</string>
     <string name="settings_sync_connect_google_drive">Connetti Google Drive</string>
     <string name="settings_sync_connecting">Connessione…</string>
@@ -1723,7 +1723,7 @@
     <string name="settings_sync_failed_unknown">La sincronizzazione non è stata completata.</string>
     <string name="settings_sync_failed_remote_full">La cartella cloud è piena, quindi non si può caricare altro. Libera un po\' di spazio e sincronizza di nuovo.</string>
     <string name="settings_sync_failed_local_full">Questo dispositivo è pieno, quindi non si può scaricare altro. Libera un po\' di spazio e sincronizza di nuovo.</string>
-    <string name="settings_sync_files_did_not_fit">Alcuni file non sono entrati in questo dispositivo. Libera un po\' di spazio e sincronizza di nuovo.</string>
+    <string name="settings_sync_files_did_not_fit">Non c\'era spazio per alcuni file su questo dispositivo. Libera un po\' di spazio e sincronizza di nuovo.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Impossibile sincronizzare un file: %2$s</item>
         <item quantity="other">Impossibile sincronizzare %1$d file, tra cui: %2$s</item>
@@ -1825,19 +1825,19 @@
     <string name="print_format_pdf_description">Ideale per stampare e per chi non ha un\'app di canzonieri</string>
     <string name="print_format_chordpro_description">Formato di file standard compatibile con la maggior parte delle app di canzonieri</string>
     <string name="print_format_zip_description">File ChordPro in un unico archivio, per la maggior parte delle app di canzonieri</string>
-    <string name="print_files_song_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, per qualsiasi app che legga ChordPro, Campfire compresa.</string>
-    <string name="print_files_song_with_pictures_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, compressi insieme alle immagini del brano, per qualsiasi app che legga ChordPro, Campfire compresa.</string>
+    <string name="print_files_song_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
+    <string name="print_files_song_with_pictures_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, compressi insieme alle immagini della canzone, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
     <string name="print_as_played">Come lo suoni qui</string>
-    <string name="print_as_played_songs_description">Ogni brano con la trasposizione, il capotasto e il tempo con cui lo suoni qui, come lo stampa il PDF</string>
+    <string name="print_as_played_songs_description">Ogni canzone con la trasposizione, il capotasto e il tempo con cui la suoni qui, come la stampa il PDF</string>
     <string name="print_as_written">Come è scritto</string>
     <string name="print_as_written_description">Ogni file esattamente com\'è nella tua libreria, come lo condivide un link</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">L\'unica canzone della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza dei brani che Campfire rilegge come scaletta.</item>
-        <item quantity="other">Le %1$d canzoni della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza dei brani che Campfire rilegge come scaletta.</item>
+        <item quantity="one">L\'unica canzone della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza delle canzoni che Campfire rilegge come scaletta.</item>
+        <item quantity="other">Le %1$d canzoni della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza delle canzoni che Campfire rilegge come scaletta.</item>
     </plurals>
     <plurals name="print_files_songs_description">
-        <item quantity="one">%1$d canzone come file ChordPro, per qualsiasi app che legga ChordPro, Campfire compresa.</item>
-        <item quantity="other">%1$d canzoni come file ChordPro, per qualsiasi app che legga ChordPro, Campfire compresa.</item>
+        <item quantity="one">%1$d canzone come file ChordPro, per qualsiasi app che legga ChordPro, Campfire compreso.</item>
+        <item quantity="other">%1$d canzoni come file ChordPro, per qualsiasi app che legga ChordPro, Campfire compreso.</item>
     </plurals>
     <plurals name="print_files_missing">
         <item quantity="one">%1$d canzone manca o è illeggibile e viene esclusa.</item>
@@ -1865,9 +1865,9 @@
     <string name="print_title">Titolo</string>
     <string name="print_metadata">Artista</string>
     <string name="print_page_numbers">Numeri di pagina</string>
-    <string name="print_overview">Includi la sequenza dei brani</string>
+    <string name="print_overview">Includi la sequenza delle canzoni</string>
     <string name="print_overview_details">Data, descrizione e artisti</string>
-    <string name="print_running_order">Sequenza dei brani</string>
+    <string name="print_running_order">Sequenza delle canzoni</string>
     <string name="print_song_sheets">Fogli delle canzoni</string>
     <string name="print_song_sheets_include">Includi i fogli delle canzoni</string>
     <string name="print_song_sheet">Foglio della canzone</string>
@@ -1911,8 +1911,8 @@
     </plurals>
     <string name="share_scope_missing">Connetti di nuovo Dropbox per permettere a Campfire di creare link.</string>
     <string name="share_scope_missing_google_drive">Connetti di nuovo Google Drive per permettere a Campfire di creare link.</string>
-    <string name="share_authorization">Dropbox non accetta più la connessione. Connettiti di nuovo per creare link.</string>
-    <string name="share_authorization_google_drive">Google Drive non accetta più la connessione. Connettiti di nuovo per creare link.</string>
+    <string name="share_authorization">Dropbox non accetta più la connessione. Connettilo di nuovo per creare link.</string>
+    <string name="share_authorization_google_drive">Google Drive non accetta più la connessione. Connettilo di nuovo per creare link.</string>
     <string name="share_too_large">Troppo grande da condividere come link (oltre %1$d MB).</string>
     <string name="share_not_public">Il tuo account Dropbox non permette i link pubblici.</string>
     <string name="share_not_public_google_drive">Il tuo account Google Drive non permette i link pubblici.</string>
@@ -1943,7 +1943,7 @@
 
     <!-- Settings: sharing -->
     <string name="settings_group_shared_links">Link condivisi</string>
-    <string name="settings_sharing_nothing_shared">Ancora nulla di condiviso. Scegli Link quando condividi una canzone o una scaletta.</string>
+    <string name="settings_sharing_nothing_shared">Ancora nulla di condiviso. Scegli «Link» quando condividi una canzone o una scaletta.</string>
     <string name="settings_sharing_stale">Impossibile leggere i link da Dropbox. Questo elenco è ciò che questo dispositivo ha visto per ultimo.</string>
     <string name="settings_sharing_stale_google_drive">Impossibile leggere i link da Google Drive. Questo elenco è ciò che questo dispositivo ha visto per ultimo.</string>
     <string name="settings_sharing_orphaned">Non è più nella tua libreria</string>
@@ -1967,7 +1967,7 @@
     <string name="settings_sync_reconnect_failed_google_drive">Impossibile connettere di nuovo Google Drive. La connessione che avevi funziona ancora.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Sposta su un altro servizio</string>
-    <string name="settings_sync_disconnect_move_hint">Se stai spostando questa libreria su un altro servizio, scegli Sposta su un altro servizio: gli altri tuoi dispositivi ancora sincronizzati qui verranno avvisati di passare anche loro.</string>
+    <string name="settings_sync_disconnect_move_hint">Se stai spostando questa libreria su un altro servizio, scegli «Sposta su un altro servizio»: gli altri tuoi dispositivi ancora sincronizzati qui verranno avvisati di passare anche loro.</string>
     <string name="settings_sync_library_moved">Un altro dispositivo ha spostato questa libreria su un altro servizio di sincronizzazione il %1$s. Per continuare a sincronizzare con esso, disconnetti qui e connetti quel servizio.</string>
     <string name="settings_sync_library_moved_keep">Continua a sincronizzare qui</string>
     <string name="preference_sync_title">Sincronizza le preferenze</string>
@@ -1997,7 +1997,7 @@
     <string name="preference_sync_chord_names">Nomi degli accordi</string>
     <string name="preference_sync_chord_names_description">Notazione, alterazioni, gradi e lettura del capotasto</string>
     <string name="preference_sync_instrument_description">Strumento, accordature e frequenza di riferimento</string>
-    <string name="preference_sync_metronome_and_backing">Metronomo e accompagnamento</string>
+    <string name="preference_sync_metronome_and_backing">Metronomo e basi</string>
     <string name="preference_sync_metronome_and_backing_description">Suono del clic, suddivisione, indicatore del battito e conteggio iniziale</string>
     <string name="preference_sync_pdf">Esportazione PDF</string>
     <string name="preference_sync_pdf_description">Carta, margini e cosa viene stampato</string>
@@ -2067,14 +2067,14 @@
     <string name="backing_style_yours_none_for_meter">Nessuno dei tuoi stili è scritto in %1$s.</string>
     <string name="backing_style_songs_empty">Nessuna canzone della libreria ha uno stile proprio.</string>
     <string name="backing_style_songs_none_for_meter">Nessuno stile delle canzoni è scritto in %1$s.</string>
-    <string name="backing_style_search">Trova uno stile</string>
+    <string name="backing_style_search">Cerca uno stile</string>
     <string name="backing_style_no_search_results">Nessuno stile corrisponde a questa ricerca.</string>
     <string name="backing_chart_replace">Sostituisci…</string>
     <string name="backing_chart_replace_title">Sostituisci gli accordi</string>
     <string name="backing_chart_replace_chart">Sostituisci gli accordi</string>
     <string name="backing_chart_progressions">Progressioni</string>
     <string name="backing_chart_progressions_none_for_meter">Nessuna progressione è scritta in %1$s. Cambia l’indicazione di tempo per usarne una.</string>
-    <string name="backing_chart_search">Trova accordi</string>
+    <string name="backing_chart_search">Cerca accordi</string>
     <string name="backing_chart_no_search_results">Niente corrisponde a questa ricerca.</string>
     <string name="backing_chart_songs_empty">Nessuna canzone della libreria ha una griglia di accordi.</string>
     <string name="backing_chart_songs_none_for_meter">Nessuna canzone ha gli accordi scritti in %1$s. Cambia l’indicazione di tempo per usarne una.</string>
@@ -2099,7 +2099,7 @@
     <string name="backing_style_saved">Stile salvato</string>
     <string name="edit_style">Modifica stile</string>
     <string name="style_starting_point">Punto di partenza</string>
-    <string name="style_start_from">Partire da…</string>
+    <string name="style_start_from">Parti da…</string>
     <string name="style_replace_title">Sostituisci lo stile</string>
     <string name="style_from_scratch">Da zero</string>
     <string name="style_of_section">Stile – %1$s</string>
@@ -2118,7 +2118,7 @@
     <string name="backing_style_automatic">Automatico</string>
     <string name="backing_tab_played">Suona nella canzone</string>
     <string name="backing_tab_not_played">Non suonata nella canzone</string>
-    <string name="backing_tab_played_choose">Scegli se la canzone suona questa tablatura</string>
+    <string name="backing_tab_played_choose">Scegli se la canzone suona questa intavolatura</string>
     <string name="tab_silent">Muta</string>
     <string name="tab_silent_reasons">Perché alcune note sono mute</string>
     <plurals name="tab_silent_bars">
@@ -2139,11 +2139,11 @@
     <string name="style_default_unfit">Questo stile è in %1$s e la canzone in %2$s, quindi le sezioni senza uno stile proprio suonano quello automatico.</string>
     <string name="style_default_automatic_instead">Automatico, perché «%1$s» non è in %2$s</string>
     <string name="backing_songs_style_automatic_note">La canzone non ha uno stile predefinito, quindi le parti senza uno stile proprio suonano quello automatico.</string>
-    <string name="song_details_backing_play">Riproduci l’accompagnamento</string>
-    <string name="song_details_backing_play_from_start">Riproduci l’accompagnamento dall’inizio</string>
-    <string name="song_details_backing_stop">Ferma l’accompagnamento</string>
-    <string name="song_details_backing_pause">Metti in pausa l’accompagnamento</string>
-    <string name="song_details_backing_resume">Riprendi l’accompagnamento</string>
+    <string name="song_details_backing_play">Riproduci la base</string>
+    <string name="song_details_backing_play_from_start">Riproduci la base dall’inizio</string>
+    <string name="song_details_backing_stop">Ferma la base</string>
+    <string name="song_details_backing_pause">Metti in pausa la base</string>
+    <string name="song_details_backing_resume">Riprendi la base</string>
     <string name="song_details_backing_heard_part">In riproduzione: %1$s</string>
     <string name="song_details_backing_style">Stile di accompagnamento: %1$s</string>
     <string name="song_details_backing_style_choose">Scegli lo stile di accompagnamento di questa sezione</string>
