@@ -19,6 +19,8 @@ kotlin {
             dependencies {
                 // The view model hands out the shared modules' holders, so their types are part of this module's API.
                 api(project(":presentation:song-view"))
+                // The platforms draw the audience's page on a screen of its own.
+                api(project(":presentation:feature-audience"))
                 // The platforms hand the app their widget files and launcher shortcuts, the features' own types.
                 api(project(":presentation:feature-shortcuts"))
                 api(project(":presentation:feature-widget"))

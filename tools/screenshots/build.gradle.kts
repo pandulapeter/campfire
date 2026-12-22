@@ -31,6 +31,7 @@ dependencies {
     implementation(project(":presentation:music"))
     implementation(project(":presentation:shell"))
     // The shots and tests drive screens by their state, which lives in the features.
+    implementation(project(":presentation:feature-audience"))
     implementation(project(":presentation:feature-chords"))
     implementation(project(":presentation:feature-editor"))
     implementation(project(":presentation:feature-export"))

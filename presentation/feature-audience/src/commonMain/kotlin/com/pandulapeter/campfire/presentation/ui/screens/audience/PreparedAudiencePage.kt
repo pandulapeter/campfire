@@ -1,0 +1,54 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.audience
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
+
+/** A page whose every text is set and placed, so that drawing it, and fading it, lays nothing out. */
+internal class PreparedAudiencePage(
+    val textSize: Float,
+    private val width: Float,
+    private val height: Float,
+    private val texts: List<PlacedText>,
+    private val title: TextLayoutResult? = null,
+) {
+
+    class PlacedText(val layout: TextLayoutResult, val left: Float, val top: Float)
+
+    fun withTitle(title: TextLayoutResult) = PreparedAudiencePage(textSize = textSize, width = width, height = height, texts = texts, title = title)
+
+    /**
+     * Drawn in the middle of the screen, the lines in it still beginning at one edge, which is where the eye looks for the
+     * next. The song's title stays in the screen's corner, where it is found without being read.
+     */
+    fun DrawScope.draw(alpha: Float) {
+        val margin = audienceMarginsOf(size)
+        val titleHeight = title?.let { titleRoomOf(size) } ?: 0f
+        val left = (size.width - width) / 2
+        val top = titleHeight + (size.height - titleHeight - height) / 2
+        texts.forEach { drawText(it.layout, topLeft = Offset(left + it.left, top + it.top), alpha = alpha) }
+        title?.let { drawText(it, topLeft = Offset((size.width - it.size.width) / 2, margin.height * TITLE_TOP), alpha = alpha) }
+    }
+}
+
+/** What is left empty at each side: some projectors and most television sets cut the edges of the picture off. */
+internal fun audienceMarginsOf(screen: Size) = Size(width = screen.width * 0.045f, height = screen.height * 0.05f)
+
+/** The height the title over a song's first page takes from it, the margin above it included. */
+internal fun titleRoomOf(screen: Size) = audienceMarginsOf(screen).height * TITLE_TOP + titleSizeOf(screen) * 1.7f
+
+internal fun titleSizeOf(screen: Size) = minOf(screen.height / 26, screen.width / 30)
+
+/** Where the title begins, in the margin over the page. */
+private const val TITLE_TOP = 0.7f

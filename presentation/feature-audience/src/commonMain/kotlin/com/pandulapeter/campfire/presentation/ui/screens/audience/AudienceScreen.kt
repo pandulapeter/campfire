@@ -1,0 +1,75 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.audience
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalLocaleList
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
+import com.pandulapeter.campfire.presentation.ui.theme.AudienceFonts
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
+
+/**
+ * The page an audience reads: [frame] as large as it fits, on black whatever the app's theme is, since a projector turns
+ * anything lighter into a grey wall. Null is a black screen.
+ *
+ * It takes no input and shows nothing of the app, only the song. A page is laid out while the one before it is still
+ * there, a few milliseconds of every frame, and then turned at once: on the platforms where the performer's page is drawn
+ * by the same thread, neither waits for the other.
+ */
+@Composable
+fun AudienceScreen(
+    modifier: Modifier = Modifier,
+    frame: AudienceFrame?,
+) = BoxWithConstraints(modifier = modifier.fillMaxSize().background(Color.Black)) {
+    val screen = Size(width = constraints.maxWidth.toFloat(), height = constraints.maxHeight.toFloat())
+    val fontFamilyResolver = LocalFontFamilyResolver.current
+    val localeList = LocalLocaleList.current
+    val textMeasurer = remember(fontFamilyResolver, localeList) { TextMeasurer(fontFamilyResolver, localeList, Density(1f, 1f), LayoutDirection.Ltr, cacheSize = 0) }
+    val turn = remember { AudiencePageTurn() }
+    AudienceFonts { fontFamily: FontFamily? ->
+        LaunchedEffect(frame, screen, textMeasurer, fontFamily) {
+            var pause = TimeSource.Monotonic.markNow()
+            val page = frame?.let { shown ->
+                AudienceTypesetter(textMeasurer = textMeasurer, fontFamily = fontFamily, accentColor = Color(0xFF000000 or shown.accentColor.toLong())).prepare(
+                    frame = shown,
+                    screen = screen,
+                    previousSize = turn.textSizeFor(shown, screen),
+                    breathe = {
+                        if (pause.elapsedNow() > WORK_PER_FRAME) {
+                            withFrameNanos { }
+                            pause = TimeSource.Monotonic.markNow()
+                        }
+                    },
+                )
+            }
+            turn.show(frame = frame, page = page, screen = screen)
+        }
+    }
+    Canvas(modifier = Modifier.fillMaxSize()) { with(turn) { draw() } }
+}
+
+/** What the page being prepared takes of a frame at most, a quarter of one at 60 a second. */
+private val WORK_PER_FRAME = 4.milliseconds

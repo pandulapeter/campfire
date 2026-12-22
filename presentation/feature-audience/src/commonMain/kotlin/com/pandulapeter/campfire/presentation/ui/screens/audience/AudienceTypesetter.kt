@@ -1,0 +1,257 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.audience
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
+import kotlin.math.abs
+import kotlin.math.max
+
+/**
+ * Measures and sets the text of the audience screen, in pixels: [textMeasurer]'s density is 1, so that an `sp` is one of
+ * them, whatever the screen's density and the reader's own text size are. Those are about a screen held in the hand.
+ *
+ * A page is many small pieces of work, and the `breathe` given with one is called between them, for whatever else the thread
+ * has to do.
+ */
+internal class AudienceTypesetter(
+    private val textMeasurer: TextMeasurer,
+    private val fontFamily: FontFamily?,
+    private val accentColor: Color,
+) {
+
+    /** Measures [text] once, each width as a multiple of the text size of a page. */
+    suspend fun measure(text: AudiencePageText, breathe: suspend () -> Unit) = MeasuredPage(
+        text.sections.map { section ->
+            MeasuredPage.MeasuredSection(
+                heading = section.heading?.let { measure(it, text.isRightToLeft) },
+                lines = section.lines.map { line ->
+                    breathe()
+                    measure(line, text.isRightToLeft)
+                },
+            )
+        },
+    )
+
+    private fun measure(line: AudiencePageText.Line, isRightToLeft: Boolean): MeasuredPage.MeasuredLine {
+        val layout = layOut(AnnotatedString(line.text, line.formatting.map { it.toRange() }), line.style, REFERENCE_SIZE, isRightToLeft)
+        val runs = unbreakableRunsOf(line.text)
+        // Each run's chords, one over a blank with the word before it, as (how far into the run it begins, its width).
+        val chords = List(runs.size) { mutableListOf<Pair<Float, Float>>() }
+        line.chords.forEach { chord ->
+            val position = chord.position.coerceIn(0, line.text.length)
+            val run = runs.indexOfLast { it.first <= position }.coerceAtLeast(0)
+            val left = abs(layout.getHorizontalPosition(position.coerceAtMost(runs[run].last + 1), true) - layout.getHorizontalPosition(runs[run].first, true))
+            chords[run] += left / REFERENCE_SIZE to chordLayout(chord.name, REFERENCE_SIZE).size.width / REFERENCE_SIZE
+        }
+        val widths = runs.map { layout.getPathForRange(it.first, it.last + 1).getBounds().width / REFERENCE_SIZE }
+        val blank = layOut(AnnotatedString("n n"), line.style, REFERENCE_SIZE, false).size.width - layOut(AnnotatedString("nn"), line.style, REFERENCE_SIZE, false).size.width
+        val spaces = runs.indices.map { index ->
+            if (index < runs.lastIndex && runs[index + 1].first > runs[index].last + 1) blank / REFERENCE_SIZE else 0f
+        }.toMutableList()
+        val overhangs = FloatArray(runs.size)
+        var x = 0f
+        var chordEnd = Float.NEGATIVE_INFINITY
+        runs.indices.forEach { index ->
+            chords[index].forEachIndexed { chordIndex, (left, width) ->
+                val missing = chordEnd + AudienceChordStyle.GAP - (x + left)
+                // The blank before the word is where the words are parted for the chords over them; within one, or
+                // between two with none, the chord moves on alone.
+                val isParted = missing > 0f && chordIndex == 0 && index > 0 && spaces[index - 1] > 0f
+                if (isParted) {
+                    spaces[index - 1] += missing
+                    x += missing
+                }
+                chordEnd = max(x + left, if (isParted) x + left else chordEnd + AudienceChordStyle.GAP) + width
+            }
+            overhangs[index] = if (chords[index].isEmpty()) 0f else max(0f, chordEnd - (x + widths[index]))
+            x += widths[index] + spaces[index]
+        }
+        return MeasuredPage.MeasuredLine(
+            style = line.style,
+            words = runs.mapIndexed { index, run ->
+                MeasuredPage.MeasuredWord(
+                    start = run.first,
+                    end = run.last + 1,
+                    width = widths[index],
+                    space = spaces[index],
+                    overhang = overhangs[index],
+                    hasChord = chords[index].isNotEmpty(),
+                    endsPhrase = line.text.endsPhrase(run),
+                )
+            },
+        )
+    }
+
+    /** Sets [text] as [layout] has it. */
+    suspend fun set(text: AudiencePageText, measured: MeasuredPage, layout: AudienceLayout, breathe: suspend () -> Unit): PreparedAudiencePage {
+        val texts = mutableListOf<PreparedAudiencePage.PlacedText>()
+        layout.columns.forEach { column ->
+            column.rows.forEach { row ->
+                breathe()
+                val section = text.sections[row.section]
+                val line = if (row.line == null) section.heading else section.lines[row.line]
+                val measuredLine = if (row.line == null) measured.sections[row.section].heading else measured.sections[row.section].lines[row.line]
+                if (line != null && measuredLine != null) {
+                    val rowLeft = when {
+                        text.isTitleCard -> (layout.width - row.width) / 2
+                        text.isRightToLeft -> layout.width - column.left - row.left - row.width
+                        else -> column.left + row.left
+                    }
+                    texts += set(line, measuredLine, row, layout.size, rowLeft * layout.size, text.isRightToLeft)
+                }
+            }
+        }
+        return PreparedAudiencePage(textSize = layout.size, width = layout.width * layout.size, height = layout.height * layout.size, texts = texts)
+    }
+
+    private fun set(
+        line: AudiencePageText.Line,
+        measured: MeasuredPage.MeasuredLine,
+        row: AudienceLayout.Row,
+        size: Float,
+        left: Float,
+        isRightToLeft: Boolean,
+    ): List<PreparedAudiencePage.PlacedText> {
+        val words = row.words.map { measured.words[it] }
+        val start = words.first().start
+        val end = words.last().end
+        val blank = words.dropLast(1).filter { it.space > 0f }.minOfOrNull { it.space } ?: 0f
+        val rowText = buildAnnotatedString {
+            append(line.text.substring(start, end))
+            line.formatting.forEach { formatting ->
+                val first = (formatting.start - start).coerceIn(0, end - start)
+                val last = (formatting.end - start).coerceIn(0, end - start)
+                if (first < last) addStyle(formatting.style.toSpanStyle(), first, last)
+            }
+            // The words parted for their chords stay one run of text, so that a script that joins its letters or runs
+            // from the right is still set by the text engine, as a whole.
+            words.dropLast(1).forEach { word ->
+                if (word.space > blank) addStyle(SpanStyle(letterSpacing = ((word.space - blank) / line.style.scale).em), word.end - start, word.end - start + 1)
+            }
+        }
+        val layout = layOut(rowText, line.style, size, isRightToLeft)
+        // A row read from the right ends at its column's side, which its text as it is set now reaches exactly.
+        val textLeft = if (isRightToLeft) left + row.width * size - layout.size.width else left
+        val chordHeight = if (row.hasChords) AudienceChordStyle.HEIGHT * size else 0f
+        val rowTop = row.top * size
+        val chords = mutableListOf<PreparedAudiencePage.PlacedText>()
+        if (row.hasChords) {
+            var previousEnd: Float? = null
+            line.chords.filter { chord -> measured.words.indexOfLast { it.start <= chord.position }.coerceAtLeast(0) in row.words }.forEach { chord ->
+                val position = (chord.position - start).coerceIn(0, rowText.length)
+                val chordLayout = chordLayout(chord.name, size)
+                val width = chordLayout.size.width.toFloat()
+                val x = textLeft + layout.getHorizontalPosition(position, true)
+                val runsLeft = layout.getBidiRunDirection(position.coerceAtMost(rowText.length - 1)) == ResolvedTextDirection.Rtl
+                val gap = AudienceChordStyle.GAP * size
+                // Nearly touching chords move apart in the direction the row is read in.
+                val chordLeft = if (runsLeft) {
+                    minOf(x - width, previousEnd?.let { it - gap - width } ?: Float.POSITIVE_INFINITY).also { previousEnd = it }
+                } else {
+                    max(x, previousEnd?.let { it + gap } ?: Float.NEGATIVE_INFINITY).also { previousEnd = it + width }
+                }
+                chords += PreparedAudiencePage.PlacedText(chordLayout, chordLeft, rowTop + (chordHeight - chordLayout.size.height) / 2 + CHORD_DROP * size)
+            }
+        }
+        return chords + PreparedAudiencePage.PlacedText(layout, textLeft, rowTop + chordHeight + (line.style.height * size - layout.size.height) / 2)
+    }
+
+    /** The name of the song over its first page, in one line of [width], cut short rather than broken. */
+    fun setTitle(title: String, artist: String, size: Float, width: Float): TextLayoutResult = textMeasurer.measure(
+        text = buildAnnotatedString {
+            append(title)
+            if (artist.isNotBlank()) {
+                if (title.isNotBlank()) append("   ")
+                pushStyle(SpanStyle(fontWeight = FontWeight.Normal))
+                append(artist)
+                pop()
+            }
+        },
+        style = TextStyle(color = DIM_COLOR, fontSize = size.sp, fontFamily = fontFamily, fontWeight = FontWeight.Medium, textDirection = TextDirection.Content),
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+        constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)),
+    )
+
+    private fun chordLayout(name: String, size: Float) = textMeasurer.measure(
+        text = name,
+        style = TextStyle(
+            color = accentColor,
+            fontSize = (size * AudienceChordStyle.SCALE).sp,
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            textDirection = TextDirection.Ltr,
+        ),
+        softWrap = false,
+        maxLines = 1,
+    )
+
+    private fun layOut(text: AnnotatedString, style: AudienceRowStyle, size: Float, isRightToLeft: Boolean) = textMeasurer.measure(
+        text = text,
+        style = TextStyle(
+            color = when (style) {
+                AudienceRowStyle.LYRICS, AudienceRowStyle.TITLE -> Color.White
+                AudienceRowStyle.CHORDS, AudienceRowStyle.HEADING -> accentColor
+                AudienceRowStyle.NOTE, AudienceRowStyle.ARTIST -> DIM_COLOR
+            },
+            fontSize = (size * style.scale).sp,
+            fontFamily = fontFamily,
+            fontWeight = when (style) {
+                AudienceRowStyle.CHORDS, AudienceRowStyle.HEADING, AudienceRowStyle.TITLE -> FontWeight.Bold
+                AudienceRowStyle.LYRICS -> FontWeight.Medium
+                AudienceRowStyle.NOTE, AudienceRowStyle.ARTIST -> FontWeight.Normal
+            },
+            fontStyle = if (style == AudienceRowStyle.NOTE) FontStyle.Italic else FontStyle.Normal,
+            // Chords alone are read from the left in every song, as a grid is.
+            textDirection = when {
+                style == AudienceRowStyle.CHORDS -> TextDirection.Ltr
+                isRightToLeft -> TextDirection.ContentOrRtl
+                else -> TextDirection.ContentOrLtr
+            },
+        ),
+        softWrap = false,
+        maxLines = 1,
+    )
+
+    private fun AudienceFrame.Formatting.toRange() = AnnotatedString.Range(style.toSpanStyle(), start, end)
+
+    private fun AudienceFrame.Formatting.Style.toSpanStyle() = when (this) {
+        AudienceFrame.Formatting.Style.BOLD -> SpanStyle(fontWeight = FontWeight.Bold)
+        AudienceFrame.Formatting.Style.ITALIC -> SpanStyle(fontStyle = FontStyle.Italic)
+        AudienceFrame.Formatting.Style.UNDERLINE -> SpanStyle(textDecoration = TextDecoration.Underline)
+    }
+
+    private companion object {
+
+        /** Large enough that rounding a width to whole pixels does not show at any size a page is set in. */
+        const val REFERENCE_SIZE = 100f
+
+        /** How far a chord is moved from the middle of its row towards the words it is over, rather than those above it. */
+        const val CHORD_DROP = 0.07f
+        val DIM_COLOR = Color(0xFFB4B4B4)
+    }
+}
