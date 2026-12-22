@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.model.song.SongContent
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.presentation.ui.state.importing.isPictureSong
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -57,6 +56,7 @@ import kotlinx.coroutines.withContext
  * The editor: the text it holds and has not written yet, the draft kept on disk in case the process ends in the
  * background, the field kept across a recreation, its ways out and its saves.
  *
+ * @param notation What the field is typed in, told of every change of the stack from here.
  * @param updateBackStack Changes the back stack, see `Navigator.updateBackStack`.
  * @param isSongShownOnTop Whether the screen on top is a details screen showing the song, see `Navigator.isSongShownOnTop`.
  * @param popBackStack Leaves the screen on top, see `Navigator.popBackStack`.
@@ -74,7 +74,7 @@ class EditorSession(
     private val songTextStore: SongTextStore,
     private val songRenderer: SongRenderer,
     private val backStack: List<CampfireDestination>,
-    private val userPreferences: StateFlow<UserPreferences?>,
+    private val notation: EditorNotation,
     private val arePreferencesLoaded: StateFlow<Boolean>,
     private val useCases: EditorUseCases,
     val images: EditorImages,
@@ -128,7 +128,7 @@ class EditorSession(
     private var recoveredEditorField: RecoveredEditorField? = null
 
     /** True while the editor's text differs from what is on disk, which is what [navigateBack] asks before it leaves. */
-    val hasUnsavedEditorChanges = combine(_editorDraft, songTextStore.songTexts, userPreferences) { draft, songTexts, _ ->
+    val hasUnsavedEditorChanges = combine(_editorDraft, songTextStore.songTexts) { draft, songTexts ->
         draft != null && draft.text != songTexts[draft.fileName]?.let(::editorTextOf)
     }.asState(scope, false)
 
@@ -145,14 +145,9 @@ class EditorSession(
 
     /**
      * The notation the editor's field is written in, the reader's own: the file is converted out of the standard one
-     * as it is opened ([SongRenderer.editorTextOf]) and back into it as it is saved ([SongRenderer.fileTextOf]). It never changes under an open
-     * editor, since Settings is only reached by selecting a top level screen, which takes the editor off the stack.
-     *
-     * Under a numbering it is the standard notation, and only the Visual pane is in numbers: a field in numbers would make
-     * correcting a wrong `{key}` move every chord of the song at Save, the numbers staying where they are, and a key
-     * half typed would leave every number with nothing to count from (see [UserPreferences.Notation.forTyping]).
+     * as it is opened ([SongRenderer.editorTextOf]) and back into it as it is saved ([SongRenderer.fileTextOf]). See [EditorNotation].
      */
-    val editorNotation get() = (userPreferences.value?.chordSpelling?.notation ?: UserPreferences.Notation.STANDARD).forTyping
+    val editorNotation get() = notation.current
 
     /** Opens the editor over the song's details screen (put under it first where not on top), adding backing to every section where asked. */
     fun openEditor(fileName: String, shouldStartInsideFirstSection: Boolean = false, addsBacking: Boolean = false, startLine: Int? = null) {
@@ -180,10 +175,13 @@ class EditorSession(
         val pageSuggestion = song.pageHeaderOver(suggestion)
         arePreferencesLoaded.first { it }
         val placeholderTitle = LocalizedStrings.get(Res.string.new_song_placeholder_title)
-        val draft = editorTextOf(useCases.newSongDraft(text, pageSuggestion, songRenderer::writtenKeyOfText))
+        val fileDraft = useCases.newSongDraft(text, pageSuggestion, songRenderer::writtenKeyOfText)
+        val wholePageFileDraft = song.wholePageText?.let { useCases.newSongDraft(it, suggestion, songRenderer::writtenKeyOfText) }
+        // Nothing suspends from here to the stack's change, which holds the notation these are converted into.
+        val draft = editorTextOf(fileDraft)
         val editor = CampfireDestination.SongEditor.newSong()
         _editorDraft.value = SongContent(fileName = NEW_SONG_FILE_NAME, text = draft)
-        wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = song.wholePageText?.let { editorTextOf(useCases.newSongDraft(it, suggestion, songRenderer::writtenKeyOfText)) }, cutAfterLines = song.cutAfterLines)
+        wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = wholePageFileDraft?.let(::editorTextOf), cutAfterLines = song.cutAfterLines)
         retainedEditorField = editor.contentKey to TextFieldState(initialText = draft, initialSelection = placeholderTitleSelection(draft, pageSuggestion?.title?.ifBlank { null } ?: placeholderTitle))
         updateBackStack {
             if (lastOrNull().let { it is CampfireDestination.SongEditor || it == CampfireDestination.ImportReport }) removeAt(lastIndex)
@@ -482,8 +480,9 @@ class EditorSession(
         hasUnsavedEditorChanges.collect { if (!it) draftStore.store() }
     }
 
-    /** Drops the fields kept for an editor, and its draft pictures (see [EditorImages.onEditorsChanged]), once no editor is left. */
+    /** Holds [notation] while an editor is open, and drops the fields and draft pictures ([images]) kept for one once none is left. */
     fun onBackStackChanged(previousTop: CampfireDestination?) {
+        notation.take()
         val hasEditor = openEditors.isNotEmpty()
         requests.onEditorsChanged(openEditors.mapTo(mutableSetOf()) { it.contentKey })
         images.onEditorsChanged(hasEditor = hasEditor, wasEditorOnTop = previousTop is CampfireDestination.SongEditor, isUnsaved = ::hasUnsavedEditorText)
@@ -492,6 +491,7 @@ class EditorSession(
             retainedEditorField = null
             recoveredEditorField = null
         }
+        notation.release()
     }
 
     /** Lets go of the editor's text of [fileName] alone (a song just deleted, which nobody is asked to save): another song's may be open by then. */

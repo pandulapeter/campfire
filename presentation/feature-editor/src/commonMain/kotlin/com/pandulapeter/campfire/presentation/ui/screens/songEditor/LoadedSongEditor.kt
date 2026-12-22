@@ -111,7 +111,7 @@ internal fun LoadedSongEditor(
     // in the bar, the toolbar and the Visual pane would otherwise each copy and scan the whole song on every keystroke.
     val text = remember(textFieldState) { derivedStateOf { textFieldState.text.toString() } }
     val textDirection = rememberEditorTextDirection(text)
-    val notation = editorSession.editorNotation
+    val notation = remember(textFieldState) { editorSession.editorNotation }
     // Compare with the same formatted draft the action applies, so the option follows typing, undo and revert. Only the
     // open menu reads it (ActionsMenuItem.isEnabledInMenu), so typing never prettifies the whole song.
     val prettifiedText = remember(textFieldState, songRenderer) { derivedStateOf { songRenderer.prettifyText(text.value) } }

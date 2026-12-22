@@ -111,7 +111,11 @@ class EditorSessionTest {
     private val libraryImages = mutableSetOf<String>()
     private var heldImages = emptySet<String>()
 
-    private inner class Fixture(scope: CoroutineScope, notation: UserPreferences.Notation) {
+    /** The reader's notation as the preferences have it now, and what the system keeps of the process. */
+    private var preferredNotation = UserPreferences.Notation.STANDARD
+    private val savedState = SavedStateHandle()
+
+    private inner class Fixture(scope: CoroutineScope) {
         val messageSink = MessageSink(scope)
         val dialogHost = DialogHost(scope)
         private val getSongContent = object : GetSongContentUseCase {
@@ -229,7 +233,7 @@ class EditorSessionTest {
                 songTextStore = songTextStore,
                 songRenderer = testSongRenderer(),
                 backStack = backStack,
-                userPreferences = MutableStateFlow(preferences(notation)),
+                notation = EditorNotation(backStack, SavedStateStore(savedState, scope)) { preferences(preferredNotation) },
                 arePreferencesLoaded = MutableStateFlow(true),
                 useCases = useCases,
                 images = EditorImages(
@@ -263,7 +267,10 @@ class EditorSessionTest {
         val messages get() = messageSink.messageQueue.value.map { it.value }
     }
 
-    private fun TestScope.fixture(notation: UserPreferences.Notation = UserPreferences.Notation.STANDARD) = Fixture(backgroundScope, notation)
+    private fun TestScope.fixture(notation: UserPreferences.Notation = UserPreferences.Notation.STANDARD) = run {
+        preferredNotation = notation
+        Fixture(backgroundScope)
+    }
 
     @Test
     fun `the editor opened from a list has the song’s details screen under it`() = runTest {
@@ -345,6 +352,66 @@ class EditorSessionTest {
         assertFalse(fixture.session.hasUnsavedEditorText())
         fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[H]One")
         assertTrue(fixture.session.hasUnsavedEditorText())
+    }
+
+    @Test
+    fun `a notation that arrives under an open editor changes neither its text nor what is saved`() = runTest {
+        listOf(
+            Triple(UserPreferences.Notation.STANDARD, UserPreferences.Notation.GERMAN, "[B]One"),
+            Triple(UserPreferences.Notation.GERMAN, UserPreferences.Notation.STANDARD, "[H]One"),
+        ).forEach { (opened, arrived, typed) ->
+            files["a.cho"] = "[B]One"
+            backStack.apply { clear(); add(CampfireDestination.Songs) }
+            val fixture = fixture(opened)
+            fixture.session.openEditor("a.cho")
+            fixture.songTextStore.loadSongContent("a.cho")
+            runCurrent()
+            fixture.session.onEditorTextChanged(EDITOR, typed)
+            preferredNotation = arrived
+            assertFalse(fixture.session.hasUnsavedEditorText())
+            fixture.session.saveSongContent(EDITOR, typed)
+            runCurrent()
+            assertEquals("[B]One", files["a.cho"])
+        }
+    }
+
+    @Test
+    fun `an editor opened once the last one is left is in the notation that arrived meanwhile`() = runTest {
+        files["a.cho"] = "[B]One"
+        val fixture = fixture()
+        fixture.session.openEditor("a.cho")
+        preferredNotation = UserPreferences.Notation.GERMAN
+        assertEquals(UserPreferences.Notation.STANDARD, fixture.session.editorNotation)
+        fixture.session.leaveEditorWithoutSaving()
+        fixture.session.openEditor("a.cho")
+        assertEquals(UserPreferences.Notation.GERMAN, fixture.session.editorNotation)
+    }
+
+    @Test
+    fun `an editor saved and left after another notation arrived lets go of its draft pictures`() = runTest {
+        val text = "[B]One\n{image: src=draft-7.png}"
+        val fixture = editorOnSong("[B]One")
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
+        runCurrent()
+        save(fixture, text)
+        runCurrent()
+        preferredNotation = UserPreferences.Notation.GERMAN
+        backStack.removeAt(backStack.lastIndex).let { fixture.session.onBackStackChanged(it) }
+        runCurrent()
+        assertEquals(setOf("draft-7.png"), libraryImages)
+        assertTrue(draftImages.isEmpty())
+    }
+
+    @Test
+    fun `an editor restored in a new process keeps the notation it was opened in`() = runTest {
+        files["a.cho"] = "[B]One"
+        fixture().session.openEditor("a.cho")
+        storedDraft = EditorDraft(fileName = "a.cho", text = "[B]Two")
+        val restored = fixture(UserPreferences.Notation.GERMAN)
+        restored.session.startRecovery()
+        restored.session.editorDraftRecovery.await()
+        assertEquals(UserPreferences.Notation.STANDARD, restored.session.editorNotation)
+        assertEquals("[B]Two", restored.session.editorDraft.value?.text)
     }
 
     @Test

@@ -29,8 +29,8 @@ enum class PreferencesPage {
  * one). General changes every screen, so it is always there. Song details plays a song's backing from its grids, so it
  * has the Backing page, its count-in and mix, in read only mode too.
  * The song editor has the Song page, whose line spacing and chord change lines its Visual pane draws by, but never the
- * Chords page: its field is typed in the reader's notation and read back in it at Save, so a notation changed under an
- * open editor would have its chords read as others.
+ * Chords page: its field is typed in the reader's notation and read back in it at Save, so the notation is held
+ * while an editor is open (see `EditorNotation`), and a choice made there would seem to do nothing.
  * The Metronome tab opens no sheet, the Metronome page being on the tab itself; the Backing screen sounds the click too,
  * so it has the Metronome page, and opens its sheet on the Backing page, as its count-in and mix are there and nowhere on
  * the screen.

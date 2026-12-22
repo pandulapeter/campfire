@@ -80,6 +80,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.export.onBeforeDialogCh
 import com.pandulapeter.campfire.presentation.ui.screens.export.ExportUseCases
 import com.pandulapeter.campfire.presentation.ui.navigation.onboardingSteps
 import com.pandulapeter.campfire.presentation.ui.state.logBreadcrumbs
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorNotation
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.AppExitController
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
@@ -220,9 +221,7 @@ class CampfireViewModel(
 
     internal val dialogHost: DialogHost = DialogHost(viewModelScope).apply {
         addBeforeDialogChange { _, dialogType -> modeEndings.onBeforeDialogChange(dialogType) }
-        addBeforeDialogChange { _, dialogType ->
-            appExitController.onBeforeDialogChange(dialogType)
-        }
+        addBeforeDialogChange { _, dialogType -> appExitController.onBeforeDialogChange(dialogType) }
         addBeforeDialogChange { previousDialog, dialogType ->
             exportController.onBeforeDialogChange(previousDialog, dialogType, forgetShareCreation = shareLinkController::forgetCreation)
         }
@@ -358,7 +357,7 @@ class CampfireViewModel(
         songTextStore = songTextStore,
         songRenderer = songRenderer,
         backStack = navigator.backStack,
-        userPreferences = userPreferences,
+        notation = EditorNotation(navigator.backStack, savedStateStore) { preferencesController.userPreferencesState.value.data },
         arePreferencesLoaded = preferencesController.arePreferencesLoaded,
         useCases = editorUseCases,
         images = editorUseCases.imagesFor(scope = viewModelScope, messageSink = messageSink, pictureWork = pictureWork),
