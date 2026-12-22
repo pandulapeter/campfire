@@ -45,6 +45,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.drawing_eraser
 import com.pandulapeter.campfire.presentation.resources.drawing_no_lyrics
+import com.pandulapeter.campfire.presentation.resources.error_operation_failed
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
@@ -255,6 +256,26 @@ internal class SongDrawingTest {
         repeat(5) { tap(hasContentDescription(string(Res.string.song_details_text_size_increase))) }
         onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Escape) }
         waitUntil(timeoutMillis = WAIT_MILLIS) { redHeight() > before * 1.2f }
+    }
+
+    @Test
+    fun `strokes that could not be written are written once drawing goes on and ends again`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        val line = firstLine()
+        startDrawing()
+        drawOver(line)
+        songsFolder.setWritable(false)
+        try {
+            tap(hasContentDescription(string(Res.string.done)))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(string(Res.string.error_operation_failed))).fetchSemanticsNodes().isNotEmpty() }
+        } finally {
+            songsFolder.setWritable(true)
+        }
+        assertFalse(MARK in songFile().readText())
+        startDrawing()
+        assertTrue(redIn(line) > 0, "The strokes went with the failed write.")
+        tap(hasContentDescription(string(Res.string.done)))
+        waitForLibrary { MARK in songFile().readText() }
     }
 
     @Test

@@ -42,6 +42,7 @@ class SongDrawing(private val text: String, readerText: String) {
 
     /** The text as [applyTo] last gave it, null before it is asked. */
     private var written by mutableStateOf<String?>(null)
+    private var shown = text
 
     /** Every line whose strokes were changed here, and every stroke it had here, one taken out since too. */
     private val known = HashMap<Int, Set<LyricMark>>()
@@ -141,11 +142,19 @@ class SongDrawing(private val text: String, readerText: String) {
         there.filter { it in here || it !in known } + here.filter { it !in there && (it !in original[line].orEmpty() || line to it in writtenOut) }
     }.also { written = it }
 
-    /** Whether [current] is the text drawn on, or what the strokes were last written into: the one a page shows them over. */
-    fun isOf(current: String?) = current == text || current == written
+    /** Whether [current] is what the page shows these strokes over: the text it [showed] last, or what they were last written into. */
+    fun isOf(current: String?) = current == shown || current == written
 
-    /** The song's text with the strokes written last, which the one on screen may still have to catch up with. */
-    val latestText get() = written ?: text
+    /**
+     * The song's text is now [current]. Once it is the one the strokes were written into, the one before it is another song's
+     * to the drawing: coming back, it is a change made elsewhere, with no such strokes.
+     */
+    fun showed(current: String?) {
+        if (current != null && current == written) shown = current
+    }
+
+    /** Whether the song's text [current] lacks what was drawn, still being written or failed to be. */
+    fun isUnwrittenIn(current: String) = isChanged && isOf(current) && current != written
 
     private fun change(changed: Map<Int, List<LyricMark>>) {
         undone += marks

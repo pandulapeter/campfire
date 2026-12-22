@@ -96,6 +96,20 @@ class SongDrawingTest {
     }
 
     @Test
+    fun `the text drawn on coming back after the strokes were read from the file is another device taking them out`() {
+        val drawing = drawing()
+        drawing.draw(2, circle)
+        val written = drawing.applyTo(text)
+        assertTrue(drawing.isOf(text) && drawing.isUnwrittenIn(text), "The page has not read the strokes yet.")
+        drawing.showed(text)
+        assertTrue(drawing.isOf(text))
+        drawing.showed(written)
+        assertTrue(drawing.isOf(written))
+        assertFalse(drawing.isUnwrittenIn(written))
+        assertFalse(drawing.isOf(text))
+    }
+
+    @Test
     fun `a song with no lyrics cannot be drawn on`() {
         assertFalse(drawing("{title: Song}\n\n{start_of_tab}\ne|---|\n{end_of_tab}").canDraw)
         assertTrue(drawing().canDraw)

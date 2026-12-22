@@ -56,8 +56,8 @@ internal class SongDrawingMode(
     /** The strokes the page of [fileName] draws from here rather than from its text. */
     fun drawingOf(fileName: String) = drawn?.takeIf { it.first == fileName }?.second
 
-    /** The text of [fileName], shown as [shown], with the strokes just written, which the one shown may not have yet. */
-    internal fun latestTextOf(fileName: String, shown: String) = drawingOf(fileName)?.takeIf { it.isOf(shown) }?.latestText ?: shown
+    /** The drawing of [fileName], whose text is [text], to go on with where what was drawn is not in the file yet, or could not be written. */
+    internal fun unwrittenOf(fileName: String, text: String) = drawingOf(fileName)?.takeIf { it.isUnwrittenIn(text) }
 
     /** Says that there is no line of lyrics to draw on, in the song or on the page of it shown. */
     internal fun refuse() {
@@ -90,7 +90,7 @@ internal class SongDrawingMode(
      */
     internal fun follow(fileName: String?, text: String?) {
         val (drawnFileName, drawing) = drawn ?: return
-        if (fileName == drawnFileName && drawing.isOf(text)) return
+        if (fileName == drawnFileName && drawing.isOf(text)) return drawing.showed(text)
         finish()
         if (fileName == drawnFileName) drawn = null
     }
@@ -123,8 +123,7 @@ internal fun rememberSongDrawingMode(
     val tabs = rememberTabReading(userPreferences)
     mode.start = if (!isOffered || fileName == null || text == null || userPreferences?.areDrawingsEnabled == false) null else {
         {
-            val drawnText = mode.latestTextOf(fileName, text)
-            val drawing = SongDrawing(text = drawnText, readerText = tabs?.readerTextOf(drawnText) ?: drawnText)
+            val drawing = mode.unwrittenOf(fileName, text) ?: SongDrawing(text = text, readerText = tabs?.readerTextOf(text) ?: text)
             if (drawing.canDraw) {
                 onStarted()
                 mode.begin(fileName, drawing)
