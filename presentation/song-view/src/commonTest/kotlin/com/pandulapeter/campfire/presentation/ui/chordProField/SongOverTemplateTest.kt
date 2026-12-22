@@ -43,6 +43,22 @@ class SongOverTemplateTest {
     }
 
     @Test
+    fun `typing goes on in the verse kept and after a whole song`() {
+        val headerAlone = songOverTemplate(template, "{title: Riverlight}\n")!!
+        assertEquals("\n{end_of_verse}\n", headerAlone.substring(caretIn(headerAlone)))
+        val song = songOverTemplate(template, "{title: Riverlight}\n[G]Paper boat\n")!!
+        assertEquals(song.length, caretIn(song))
+    }
+
+    @Test
+    fun `an empty section pasted with its header is the only one`() {
+        val song = songOverTemplate(template, "{title: Riverlight}\n{start_of_chorus}\n\n{end_of_chorus}\n")!!
+        assertEquals(listOf("{start_of_chorus}"), song.lines().filter { it.startsWith("{start_of") })
+        val copied = songOverTemplate(template, template)!!
+        assertEquals(1, copied.lines().count { it == "{start_of_verse}" })
+    }
+
+    @Test
     fun `lyrics and chords without a title leave the template`() {
         assertNull(songOverTemplate(template, "[G]Paper boat\n[C]On the river\n"))
         assertNull(songOverTemplate(template, "{tempo: 90}\n{title: }\n[G]Paper boat\n"))

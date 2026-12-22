@@ -44,7 +44,7 @@ internal object PastedTextFormatting : InputTransformation {
             if (song != null) {
                 println("Editor: song pasted over the new song's template")
                 replace(0, length, song)
-                selection = TextRange(length)
+                selection = TextRange(caretIn(song))
                 return
             }
         }

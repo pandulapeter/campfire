@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 
 /**
  * The song that takes the place of [template] once [pasted] arrives in it, or null where the paste goes in where it was
@@ -31,9 +32,12 @@ internal fun songOverTemplate(template: String, pasted: String): String? {
     val credited = if (artist == null) pasted else ChordProMetadataFields.set(text = pasted, values = mapOf(Field.ARTIST to artist))
     val song = ChordProPrettifier.prettify(ChordProMetadataFields.declare(text = credited, values = header))
     // A header pasted on its own keeps the empty verse, the one place the Visual pane has for a first word.
-    val isHeaderAlone = ChordProParser.parse(pasted).blocks.isEmpty()
-    return if (isHeaderAlone) song.trimEnd() + EMPTY_VERSE.joinToString(separator = "\n\n", prefix = "\n\n", postfix = "\n") else song
+    val isHeaderAlone = ChordProParser.parse(pasted).blocks.isEmpty() && ChordProSongBlocks.blocksOf(pasted).none { it.environment != null }
+    return if (isHeaderAlone) song.trimEnd() + "\n\n" + KEPT_VERSE else song
 }
+
+/** Where typing goes on in a [song] of [songOverTemplate]: in the empty verse it kept, else after all of it. */
+internal fun caretIn(song: String) = song.length - if (song.endsWith(KEPT_VERSE)) KEPT_VERSE.length - KEPT_VERSE.indexOf("\n\n") - 1 else 0
 
 /**
  * What an edit put into [before] at its caret, [selection], to make it [after], or null where it replaced something. Read
@@ -67,5 +71,7 @@ private fun templateHeaderOf(text: String): Map<Field, String>? {
 }
 
 private val EMPTY_VERSE = listOf("{start_of_verse}", "{end_of_verse}")
+
+private val KEPT_VERSE = EMPTY_VERSE.joinToString(separator = "\n\n", postfix = "\n")
 
 private val HEADER_LINE = Regex("""\{([a-z]+):(.*)\}""")
