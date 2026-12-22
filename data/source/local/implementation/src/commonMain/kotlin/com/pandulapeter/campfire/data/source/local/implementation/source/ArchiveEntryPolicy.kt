@@ -21,10 +21,12 @@ import com.pandulapeter.campfire.data.source.local.implementation.backup.ChordPr
 import com.pandulapeter.campfire.data.source.local.implementation.backup.JsonSongs
 import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OnSongFile
+import com.pandulapeter.campfire.data.source.local.implementation.backup.OnSongArchive
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenLyricsSong
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSong
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSet
 import com.pandulapeter.campfire.data.source.local.implementation.backup.SongbookProBackup
+import kotlinx.datetime.TimeZone
 
 /**
  * What an import makes of an archive's entries: which entries are read, under which limits, what each one becomes, and
@@ -73,6 +75,7 @@ internal object ArchiveEntryPolicy {
      */
     fun sniffedLimitOf(name: String, prefix: ByteArray): Long? = when {
         LibraryFiles.isZipArchive(prefix) -> ImportLimits.MAX_IMPORT_SIZE
+        ImportLimits.maxSizeOf(name.fileName) == 0L && LibraryFiles.isBinaryPropertyList(prefix) -> ImportLimits.MAX_PROPERTY_LIST_SIZE
         ImportLimits.isReadAsText(name.fileName) -> ImportLimits.MAX_TEXT_FILE_SIZE
         ImportLimits.maxSizeOf(name.fileName) == 0L && LibraryFiles.holdsText(prefix) -> ImportLimits.MAX_TEXT_FILE_SIZE
         else -> null
@@ -87,7 +90,7 @@ internal object ArchiveEntryPolicy {
         return ImportedFile(
             name = name,
             bytes = bytes,
-            isPlainTextByContent = ImportLimits.maxSizeOf(name) == 0L && !LibraryFiles.isZipArchive(bytes),
+            isPlainTextByContent = ImportLimits.maxSizeOf(name) == 0L && !LibraryFiles.isZipArchive(bytes) && !LibraryFiles.isBinaryPropertyList(bytes),
         )
     }
 
@@ -158,13 +161,17 @@ internal object ArchiveEntryPolicy {
      * songs without an extension) or an `.xml` that starts the way XML does, an OnSong `.onsong`, a ChordPro Manager
      * `.cpm`, a MusicXML score (a `.musicxml`, or an `.xml` or a text kept for its bytes whose root is one), and an ABC `.abc` or a text kept for its bytes that reads as ABC, one song per tune. An OpenSong set (an
      * `.osts`, or a text kept for its bytes or an `.xml` whose root is a set) is the setlist it translates into, its
-     * songs found by title (`OpenSongSet.filesOf`), and an OpenLyrics song is told from OpenSong's by its namespace. Tried after SongbookPro's backup, whose document is read by a reader
+     * songs found by title (`OpenSongSet.filesOf`), a set shared from OnSong, told by its bytes, is its songs and its setlist
+     * ([OnSongArchive]), and an OpenLyrics song is told from OpenSong's by its namespace. Tried after SongbookPro's backup, whose document is read by a reader
      * of its own. A song is handed over as a `.cho` of the name it came under (an ABC tune's or a JSON song's own title), which is what it is
      * titled by where it names no title itself, and which the import counts as a song where it decides whether an
      * archive known only by its bytes held anything to import.
      */
     fun foreignSongs(file: ImportedFile): List<ImportedFile>? {
         if (file.bytes.isEmpty()) return null
+        if (!LibraryFiles.isImportableFileName(file.name) && LibraryFiles.isBinaryPropertyList(file.bytes)) {
+            return OnSongArchive.files(file.bytes, maxSize = ImportLimits.MAX_IMPORT_SIZE, timeZone = TimeZone.currentSystemDefault())
+        }
         // Read by its name, but a photo renamed .onsong is still a photo, and is left to be reported as skipped.
         if (LibraryFiles.FOREIGN_SONG_EXTENSIONS.any { file.name.endsWith(it, ignoreCase = true) }) {
             if (!LibraryFiles.holdsText(file.bytes)) return null

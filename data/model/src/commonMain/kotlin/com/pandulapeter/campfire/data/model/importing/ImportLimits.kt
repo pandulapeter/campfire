@@ -74,6 +74,9 @@ object ImportLimits {
     /** Documents may carry embedded fonts and images much larger than their extracted text. */
     const val MAX_DOCUMENT_FILE_SIZE = 16L shl 20
 
+    /** A set shared from OnSong, which carries each song's look and annotations with it: about 7 KB a song. */
+    const val MAX_PROPERTY_LIST_SIZE = MAX_DOCUMENT_FILE_SIZE
+
     /**
      * Everything one import unpacks to apart from pictures (songs, setlists, documents): more than twice a library of
      * three thousand songs of 4 KB. A library exports to an archive of its own size plus about 180 bytes a file, so one
@@ -275,7 +278,8 @@ class ImportBudget {
         if (bytes.size > limit) return ImportedFile.unread(name)
         val isArchive = LibraryFiles.isZipArchive(bytes)
         val isText = !isArchive && isTextOfUnknownName(name, bytes)
-        if (!isArchive && !isText) return ImportedFile.unread(name)
+        val isPropertyList = !LibraryFiles.isBinaryFileName(name) && bytes.size <= ImportLimits.MAX_PROPERTY_LIST_SIZE && LibraryFiles.isBinaryPropertyList(bytes)
+        if (!isArchive && !isText && !isPropertyList) return ImportedFile.unread(name)
         remaining -= bytes.size
         return ImportedFile(name = name, bytes = bytes, isPlainTextByContent = isText)
     }
@@ -304,10 +308,10 @@ class ImportBudget {
 
         /**
          * Whether a file under a name the import does not know is worth reading whole, judged by its first
-         * [ImportLimits.SNIFF_LENGTH] bytes ([head]): an archive, or a text that may be a chord sheet. Asked by the
+         * [ImportLimits.SNIFF_LENGTH] bytes ([head]): an archive, a set shared from OnSong, or a text that may be a chord sheet. Asked by the
          * folder walks, which read nothing of a file that is not, so that a dropped folder of photos costs a peek at
          * each rather than a read of each; a file of one of the [LibraryFiles.BINARY_EXTENSIONS] is not even peeked at.
          */
-        fun isWorthReadingUnknown(head: ByteArray) = LibraryFiles.isZipArchive(head) || LibraryFiles.holdsText(head)
+        fun isWorthReadingUnknown(head: ByteArray) = LibraryFiles.isZipArchive(head) || LibraryFiles.isBinaryPropertyList(head) || LibraryFiles.holdsText(head)
     }
 }

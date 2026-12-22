@@ -25,14 +25,17 @@ internal class OnSongNotes private constructor(val tempo: Int?, val time: String
     companion object {
 
         fun read(text: String?): OnSongNotes {
-            val values = text?.takeIf { it.length <= MAX_LENGTH }?.trimStart()?.let { if (it.startsWith("<")) propertyListOf(it) else jsonOf(it) }.orEmpty()
-            return OnSongNotes(
-                tempo = values["tempo"]?.toDoubleOrNull()?.toInt(),
-                time = values["timeSignature"],
-                copyright = values["copyright"],
-                isCapoOn = values["adjustForCapo"]?.toBooleanStrictOrNull(),
-            )
+            val values = text?.takeIf { it.length <= MAX_LENGTH }?.trimStart()?.let { if (it.startsWith("<")) propertyListOf(it) else jsonOf(it) }
+            return of(values.orEmpty())
         }
+
+        /** The notes with [values] by their names. */
+        fun of(values: Map<String, String>) = OnSongNotes(
+            tempo = values["tempo"]?.toDoubleOrNull()?.toInt(),
+            time = values["timeSignature"],
+            copyright = values["copyright"],
+            isCapoOn = values["adjustForCapo"]?.toBooleanStrictOrNull(),
+        )
 
         private fun jsonOf(text: String): Map<String, String>? =
             (ShallowJson.parse(text) as? JsonObject)?.mapNotNull { (key, value) -> (value as? JsonPrimitive)?.let { key to it.content } }?.toMap()

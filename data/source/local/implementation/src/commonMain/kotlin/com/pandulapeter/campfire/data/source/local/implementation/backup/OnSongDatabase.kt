@@ -82,7 +82,42 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
         }
     }
 
+    /** One song, set, or entry of a set, as the database's row of it or an [OnSongArchive]'s object, which name their values alike. */
+    interface Fields {
+
+        fun text(name: String): String?
+
+        fun long(name: String): Long?
+
+        val notes: OnSongNotes
+    }
+
+    private class RowFields(private val row: SqliteRow) : Fields {
+
+        override fun text(name: String) = row.text(name)
+
+        override fun long(name: String) = row.long(name)
+
+        override val notes get() = OnSongNotes.read(row.text("notes")?.trim())
+    }
+
     companion object {
+
+        /**
+         * The one set [set] with its [entries], each with the song it plays, within [maxSize] of text, a song that is there twice
+         * read once.
+         */
+        fun ofSet(set: Fields, entries: List<Pair<Fields, Fields>>, maxSize: Long): OnSongDatabase {
+            val room = Room(maxSize)
+            val songs = LinkedHashMap<String, Song>()
+            val ordered = entries.mapIndexed { index, (entry, song) ->
+                val id = song.value("ID") ?: "#$index"
+                room.takeDetails(id)
+                if (id !in songs) songs[id] = songOf(song, id, room)
+                (entry.long("orderIndex") ?: Long.MAX_VALUE) to Entry(songId = id, playing = playingOf(entry, entry.notes))
+            }
+            return OnSongDatabase(songs = songs.values.toList(), sets = listOf(setOf(set, ordered, room)), textSize = room.textSize)
+        }
 
         /** Reads the library within [maxSize] of text; a song past it is there without its text. */
         suspend fun read(database: SqliteDatabase, maxSize: Long): OnSongDatabase {
@@ -90,40 +125,46 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
             val room = Room(maxSize)
             val songs = mutableListOf<Song>()
             database.readRows(SONGS, SONG_COLUMNS) { row ->
-                val id = row.value("ID")
-                if (id != null && id !in BUILT_IN_SONGS && row.long("deleted").let { it == null || it == 0L }) songs += songOf(row, id, room)
+                val id = row.text("ID")?.trim()?.takeIf { it.isNotEmpty() }
+                if (id != null && id !in BUILT_IN_SONGS && row.long("deleted").let { it == null || it == 0L }) songs += songOf(RowFields(row), id, room)
             }
             val entries = mutableMapOf<String, MutableList<Pair<Long, Entry>>>()
-            database.readRows(SET_ENTRIES, ENTRY_COLUMNS) { row ->
+            database.readRows(SET_ENTRIES, ENTRY_COLUMNS) {
+                val row = RowFields(it)
                 val setId = row.value("setID")
                 val songId = row.value("songID")
                 if (setId != null && songId != null) {
                     room.takeDetails(setId, songId)
-                    entries.getOrPut(setId) { mutableListOf() } += (row.long("orderIndex") ?: Long.MAX_VALUE) to Entry(songId = songId, playing = playingOf(row, OnSongNotes.read(row.value("notes"))))
+                    entries.getOrPut(setId) { mutableListOf() } += (row.long("orderIndex") ?: Long.MAX_VALUE) to Entry(songId = songId, playing = playingOf(row, row.notes))
                 }
             }
             val sets = mutableListOf<Pair<Long, Set>>()
-            database.readRows(SETS, SET_COLUMNS) { row ->
-                val title = row.value("title")
-                val summary = row.value("summary")
-                room.takeDetails(title, summary)
-                sets += (row.long("orderIndex") ?: Long.MAX_VALUE) to Set(
-                    title = title,
-                    summary = summary,
-                    date = row.value("datetime")?.toDoubleOrNull(),
-                    created = row.value("created")?.toDoubleOrNull(),
-                    entries = row.value("ID")?.let(entries::get).orEmpty().sortedBy { it.first }.map { it.second },
-                )
+            database.readRows(SETS, SET_COLUMNS) {
+                val row = RowFields(it)
+                sets += (row.long("orderIndex") ?: Long.MAX_VALUE) to setOf(row, row.value("ID")?.let(entries::get).orEmpty(), room)
             }
             return OnSongDatabase(songs = songs, sets = sets.sortedBy { it.first }.map { it.second }, textSize = room.textSize)
         }
 
-        private fun songOf(row: SqliteRow, id: String, room: Room): Song {
+        private fun setOf(row: Fields, entries: List<Pair<Long, Entry>>, room: Room): Set {
+            val title = row.value("title")
+            val summary = row.value("summary")
+            room.takeDetails(title, summary)
+            return Set(
+                title = title,
+                summary = summary,
+                date = row.value("datetime")?.toDoubleOrNull(),
+                created = row.value("created")?.toDoubleOrNull(),
+                entries = entries.sortedBy { it.first }.map { it.second },
+            )
+        }
+
+        private fun songOf(row: Fields, id: String, room: Room): Song {
             // Untrimmed: the spaces before a first chord row say which words its chords stand over.
             val content = row.text("content")?.takeIf { it.isNotBlank() }
             val title = row.value("title")
             room.takeDetails(id, title, row.value("byline"), row.value("keywords"), row.value("filepath"))
-            val notes = OnSongNotes.read(row.value("notes"))
+            val notes = row.notes
             val isTooLarge = content != null && !room.takesText(content)
             return Song(
                 id = id,
@@ -140,7 +181,7 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
             )
         }
 
-        private fun playingOf(row: SqliteRow, notes: OnSongNotes) = Playing(
+        private fun playingOf(row: Fields, notes: OnSongNotes) = Playing(
             key = row.value("key")?.take(MAX_KEY_LENGTH),
             transposedKey = row.value("transposedKey")?.take(MAX_KEY_LENGTH),
             transpose = row.long("transpose")?.takeIf { it in -OCTAVE..OCTAVE }?.toInt(),
@@ -149,7 +190,7 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
             tempo = notes.tempo?.takeIf { it in MetronomeSettings.TEMPO_RANGE },
         )
 
-        private fun SqliteRow.value(column: String) = text(column)?.trim()?.takeIf { it.isNotEmpty() }
+        private fun Fields.value(name: String) = text(name)?.trim()?.takeIf { it.isNotEmpty() }
 
         /** The welcome song and the template of a new song, which every library has. */
         private val BUILT_IN_SONGS = setOf("welcome_to_onsong", "template_sample_song")

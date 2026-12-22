@@ -150,6 +150,9 @@ each reader's KDoc.
 - OnSong's `.backup`: its database alone says what the songs are, since most have a file beside it as well; an entry is
   read only for a song the database holds no text of, and the rest go unreported. A database that cannot be read, or
   whose write-ahead log cannot, refuses the archive: an older or shorter library would pass for the whole one.
+- A set shared from OnSong as one file (`.archive`, `.onsongarchive`) is in no list either, `.archive` being other programs'
+  too: the intake reads whole what starts as a binary property list, and `OnSongArchive` says whether it is one. Its objects
+  name their fields as the database its columns, so both are read by `OnSongDatabase`.
 - JSON is bounded in depth and tokens before parsing (deeper overflows the parser's stack, more builds a tree past the
   heap) and when walked. The sets of an app read only by its JSON's shape (`JsonSongs`) become no setlists. JustChords'
   `.justchords` is read as JSON by its name, never sniffed.

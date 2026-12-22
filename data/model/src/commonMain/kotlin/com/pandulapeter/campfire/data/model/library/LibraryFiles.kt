@@ -133,6 +133,12 @@ object LibraryFiles {
         ((bytes[2] == 3.toByte() && bytes[3] == 4.toByte()) || (bytes[2] == 5.toByte() && bytes[3] == 6.toByte()))
 
     /**
+     * Whether [bytes] start as Apple's binary property list does, which a set shared from OnSong is, as an `.archive` or an
+     * `.onsongarchive`. The first is other programs' extension too, so it is told by its bytes, and what it holds by reading it.
+     */
+    fun isBinaryPropertyList(bytes: ByteArray) = bytes.startsWith(PROPERTY_LIST_SIGNATURE)
+
+    /**
      * Whether [bytes], a file or its first bytes, hold text as [decodeLibraryText] reads them, UTF-16 without a byte order
      * mark included: none of its first [ImportLimits.SNIFF_LENGTH] bytes is a NUL, after decoding (no text holds one, and
      * every binary format of a library's neighbourhood does, a PNG, a database, and a zip within their headers), nor is it
@@ -158,6 +164,8 @@ object LibraryFiles {
     }
 
     private fun ByteArray.startsWith(signature: ByteArray) = size >= signature.size && signature.indices.all { this[it] == signature[it] }
+
+    private val PROPERTY_LIST_SIGNATURE = "bplist00".encodeToByteArray()
 
     private val PDF_SIGNATURE = "%PDF-".encodeToByteArray()
 

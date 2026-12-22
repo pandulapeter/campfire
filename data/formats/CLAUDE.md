@@ -10,8 +10,8 @@
 
 # :data:formats
 
-Pure-Kotlin PDF and Word text extractors, MusicXML reader, zip reader/writer, SQLite table reader, and image header
-reader, on no third-party library (only `kotlinx.coroutines`) and no module but `:data:model`, `:libs:chordpro`, and `:libs:chord-sheet` (a document is
+Pure-Kotlin PDF and Word text extractors, MusicXML reader, zip reader/writer, SQLite table reader, image header
+reader, and binary property list reader, on no third-party library (only `kotlinx.coroutines`) and no module but `:data:model`, `:libs:chordpro`, and `:libs:chord-sheet` (a document is
 extracted into its `ChordSheet`): no `FileStorage`, no Koin, no network. Public is only what
 `:data:source:local:implementation` uses, the `Deflater` `:presentation` compresses PDFs and PNGs with, and the
 `ImageFormats` it tells a picture to shrink or convert by. Documents are read locally, never rendered, uploaded, or
@@ -112,6 +112,11 @@ ZIP64 included; encrypted or otherwise compressed entries are left out.
 - For other apps' libraries only: tables read front to back, never a query, an index, or a write.
 - Damage fails the table whole, never the row. The write-ahead log beside a database is part of it: without it the rows
   are those of its last checkpoint.
+
+## `plist/`
+
+For OnSong's shared sets only: Apple's binary property list and the objects `NSKeyedArchiver` writes in one, read when asked
+for. Objects may overlap and be named any number of times, so each is read once and all of them within a budget.
 
 ## `image/`
 

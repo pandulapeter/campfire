@@ -43,7 +43,8 @@ object ImportIntake {
      * picture chosen on its own is only ever read as a picture; both keep their limits. An archive is left unread as too
      * large only past [ImportLimits.MAX_STAGED_ARCHIVE_SIZE], every other file within the limit it is read with today,
      * which the head now tells before anything else is read: a text name that is no zip by its bytes is held to
-     * [ImportLimits.MAX_TEXT_FILE_SIZE], and a name the import does not know is read only as a text within it. What is no
+     * [ImportLimits.MAX_TEXT_FILE_SIZE], and a name the import does not know is read only as a text within it, or as a set shared
+     * from OnSong ([LibraryFiles.isBinaryPropertyList]) within its own. What is no
      * text either is kept only where a song could attach it, within [ImportLimits.MAX_ATTACHMENT_FILE_SIZE].
      */
     fun decide(name: String, size: Long?, head: ByteArray): Decision = when {
@@ -58,6 +59,11 @@ object ImportIntake {
             Decision.LeaveUnread(isTooLarge = true)
         } else {
             Decision.ReadWhole(ImportLimits.maxSizeOf(name))
+        }
+        !LibraryFiles.isBinaryFileName(name) && LibraryFiles.isBinaryPropertyList(head) -> if (size != null && size > ImportLimits.MAX_PROPERTY_LIST_SIZE) {
+            Decision.LeaveUnread(isTooLarge = false)
+        } else {
+            Decision.ReadWhole(ImportLimits.MAX_PROPERTY_LIST_SIZE)
         }
         LibraryFiles.isBinaryFileName(name) || !LibraryFiles.holdsText(head) ->
             if (size != null && size in 1..ImportLimits.MAX_ATTACHMENT_FILE_SIZE && LibraryFiles.isAttachmentFileName(name)) {
