@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetSectionLabels
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetStructure
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -74,7 +75,7 @@ internal object JsonSongs {
 
         private fun song(song: JsonObject): ImportedFile? {
             val title = song.firstText(TITLE_KEYS)?.takeIf { '\n' !in it && it.length <= MAX_TITLE_LENGTH } ?: return null
-            val content = song.content() ?: return null
+            val content = song.content()?.let(::withSections) ?: return null
             val sheet = ChordSheet.ofPlainText(content)
             val guessed = ChordSheetConverter.convert(sheet, String::normalizedToNfc).firstOrNull() ?: return null
             val guessedTitle = ChordProParser.parseMetadata(guessed).title
@@ -100,6 +101,16 @@ internal object JsonSongs {
                 name = ForeignSongHeader.uniqueName(base = title, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames),
                 bytes = text.encodeToByteArray(),
             )
+        }
+
+        /**
+         * [content] with the bracketed headings of a text that sets its chords inline (`[Chorus]` over `[G]Down by`) made
+         * sections: the converter leaves such a text as it is, taking it for ChordPro, where a heading would be a chord.
+         */
+        private fun withSections(content: String): String {
+            val lines = content.lines()
+            val hasHeading = lines.any { it.trimStart().startsWith('[') && ChordSheetSectionLabels.headingOf(it, startsParagraph = true) != null }
+            return if (hasHeading && ChordSheetConverter.isChordPro(content)) ForeignSongBody.chordProOf(lines) else content
         }
 
         /** The first multi-line text that is a chord sheet, under the keys a song's text is usually kept under first. */

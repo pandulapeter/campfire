@@ -49,6 +49,16 @@ class JsonSongsTest {
     }
 
     @Test
+    fun `bracketed headings over inline chords open sections`() {
+        val text = texts(
+            """[{"title": "Riverlight", "lyrics_with_chords": "[VERSE]\n[G]Down by the [D]river\n[C]We [A]sang\n\n[CHORUS]\n[C]Carry me [G]over"}]""",
+        ).single()
+
+        assertTrue("{start_of_verse: VERSE}\n[G]Down by the [D]river\n[C]We [A]sang\n{end_of_verse}" in text, text)
+        assertTrue("{start_of_chorus: CHORUS}\n[C]Carry me [G]over\n{end_of_chorus}" in text, text)
+    }
+
+    @Test
     fun `a content of prose with a title yields nothing`() {
         assertEquals(emptyList(), JsonSongs.read("""{"title": "Notes", "content": "Buy milk.\nCall the plumber about the sink."}"""))
     }
