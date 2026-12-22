@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.state.following
 
 import com.pandulapeter.campfire.data.model.DataState
-import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.StagedFile
@@ -50,28 +49,30 @@ import kotlinx.coroutines.withTimeoutOrNull
  * asked where the library holds what it brought already.
  *
  * @param downloads What a link followed from that question is downloaded with, its import being over by then.
- * @param links The followed links by their keys, and [shares] what the connected account shares itself, whose links are
- *   the user's own library and never offered to follow.
+ * @param shares What the connected account shares itself, whose links are the user's own library and never offered to follow.
  * @param setlists Every setlist and [songsByFileName] every song, the followed ones among them.
+ * @param awaitNothingInTheWay Suspends until something may be opened, see `ImportReportState.awaitNothingInTheWay`: over a
+ *   dialog, unsaved text, or the onboarding it would be refused or end up under it, and the link would be lost.
  */
 class SharedLinkFollowing(
     private val scope: CoroutineScope,
     private val useCases: FollowedLinksUseCases,
     private val downloads: ImportUseCases,
     private val userPreferences: Flow<DataState<UserPreferences>>,
-    links: Flow<Map<String, FollowedLink>>,
     shares: Flow<List<Share>>,
     private val setlists: Flow<List<Setlist>>,
     private val songsByFileName: Flow<Map<String, Song>>,
     private val importController: ImportController,
+    private val awaitNothingInTheWay: suspend () -> Unit,
     private val openLibraryItem: (LibraryItemToOpen) -> Unit,
     private val showDialog: (DialogType) -> Unit,
     private val messageSink: MessageSink,
 ) {
 
     /** The keys of the links no Follow is offered for: those followed already, and the user's own. */
-    val unfollowableKeys: StateFlow<Set<String>> = combine(links, shares) { followed, own -> followed.keys + own.map { FollowedName.keyOf(it.link) } }
-        .asState(scope, emptySet())
+    val unfollowableKeys: StateFlow<Set<String>> = combine(userPreferences, shares) { preferences, own ->
+        preferences.data?.followedLinks.orEmpty().mapTo(mutableSetOf()) { it.key } + own.map { FollowedName.keyOf(it.link) }
+    }.asState(scope, emptySet())
 
     /** Whether [report] is the review of one shared link that may be followed rather than imported, with [unfollowableKeys]. */
     fun canFollow(report: ImportReport?, unfollowableKeys: Set<String>) =
@@ -90,7 +91,8 @@ class SharedLinkFollowing(
             val key = FollowedName.keyOf(link)
             // Only the first link of a start waits here, for the preferences.
             val isFollowed = userPreferences.first { it !is DataState.Loading }.data?.followedLinks.orEmpty().any { it.key == key }
-            val item = if (isFollowed) awaitItem(link) else null
+            // Looked up once the way is clear, so that what opens is what the lists hold by then.
+            val item = if (isFollowed) awaitNothingInTheWay().let { awaitItem(link) } else null
             if (item == null) {
                 importController.importSharedLink(link, isHeldBySender).await()
             } else {
@@ -146,7 +148,12 @@ class SharedLinkFollowing(
             println("Following: could not download the link: ${exception.message}")
             null
         }
-        if (item == null) messageSink.sendMessage(Message.FollowFailed) else openLibraryItem(item)
+        if (item == null) {
+            messageSink.sendMessage(Message.FollowFailed)
+        } else {
+            awaitNothingInTheWay()
+            awaitItem(link)?.let(openLibraryItem)
+        }
     }
 
     private suspend fun follow(link: SharedLink.CloudCopy, copy: StagedFile): LibraryItemToOpen? {

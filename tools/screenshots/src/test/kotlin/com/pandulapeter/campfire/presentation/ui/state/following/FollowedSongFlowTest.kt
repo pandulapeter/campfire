@@ -16,10 +16,13 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
@@ -29,19 +32,25 @@ import com.pandulapeter.campfire.presentation.resources.followed_follow
 import com.pandulapeter.campfire.presentation.resources.followed_save_copy
 import com.pandulapeter.campfire.presentation.resources.followed_unfollow
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
+import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_filter
 import com.pandulapeter.campfire.presentation.resources.songs_tags_followed
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 /** One song followed from the preview of its import: read, filtered for, and let go. */
 @OptIn(ExperimentalTestApi::class)
@@ -104,6 +113,50 @@ internal class FollowedSongFlowTest {
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(RISING_SUN_TITLE)).fetchSemanticsNodes().isEmpty() }
             awaitNode(hasText(SONG) and hasClickAction())
         }
+    }
+
+    @Test
+    fun `a followed song’s link opened over unsaved text waits until it is saved and the editor left`() {
+        val folder = SharedFolder(setlist = null, SONG)
+        runAppTest(window = TestWindow.PHONE, extraFakes = listOf(folder.module())) {
+            follow()
+            pressBack()
+            openEditor()
+            onNode(hasSetTextAction()).performTextInput("\nTyped")
+            waitForIdle()
+            val opening = runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            waitForIdle()
+            assertTrue(viewModel.navigator.backStack.last() is CampfireDestination.SongEditor)
+            assertFalse(opening.isCompleted)
+
+            pressBack()
+            tap(hasText(string(Res.string.save)) and hasClickAction() and hasAnyAncestor(isDialog()))
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { opening.isCompleted }
+            assertFollowedSongOnTop()
+        }
+    }
+
+    @Test
+    fun `a followed song’s link opened under a dialog opens once that is closed`() {
+        val folder = SharedFolder(setlist = null, SONG)
+        runAppTest(window = TestWindow.PHONE, extraFakes = listOf(folder.module())) {
+            follow()
+            pressBack()
+            tap(hasContentDescription(string(Res.string.songs_filter)))
+            val opening = runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            waitForIdle()
+            assertEquals(CampfireDestination.Songs, viewModel.navigator.backStack.last())
+            assertFalse(opening.isCompleted)
+
+            pressBack()
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { opening.isCompleted }
+            assertFollowedSongOnTop()
+        }
+    }
+
+    private fun AppTestScope.assertFollowedSongOnTop() {
+        val song = assertIs<CampfireDestination.SongDetails>(viewModel.navigator.backStack.last())
+        assertTrue(FollowedName.isFollowed(song.songFileNames.single()))
     }
 
     private fun AppTestScope.follow() {
