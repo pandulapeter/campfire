@@ -20,4 +20,4 @@
 "Languages" = "Idiomas";
 "Tag" = "Etiqueta";
 "Language" = "Idioma";
-"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Elige las etiquetas e idiomas de los que sale la selección. Un grupo sin nada seleccionado deja todas las canciones.";
+"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Elige las etiquetas e idiomas de los que sale la selección. Un grupo sin nada seleccionado no excluye ninguna canción.";
