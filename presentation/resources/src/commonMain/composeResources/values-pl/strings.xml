@@ -225,7 +225,7 @@
     <string name="import_failed_unreadable">Nie udało się odczytać plików. Niczego nie zaimportowano.</string>
     <string name="import_failed_link_gone">Ten link już nie działa. Osoba, która go udostępniła, mogła przestać go udostępniać.</string>
     <string name="import_failed_link_unreachable">Nie udało się pobrać „%1$s”. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
-    <string name="import_failed_link_unreachable_untitled">Nie udało się pobrać tego, co udostępnia link. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="import_failed_link_unreachable_untitled">Nie udało się pobrać zawartości linku. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="import_failed_no_space">Ten import wymaga %1$s wolnego miejsca, więcej niż jest na tym urządzeniu; zwolnij miejsce i spróbuj ponownie.</string>
     <string name="import_failed_no_space_unknown">Na tym urządzeniu nie ma wystarczająco dużo wolnego miejsca na ten import; zwolnij miejsce i spróbuj ponownie.</string>
     <string name="import_failed_no_space_import_again">Ten import wymaga %1$s wolnego miejsca, więcej niż jest na tym urządzeniu; zwolnij miejsce i zaimportuj pliki ponownie.</string>
@@ -374,7 +374,7 @@
     <string name="add_songs_hint_title">Dodaj własne piosenki</string>
     <string name="add_songs_tip_paste_title">Dodaj piosenkę z dowolnej strony</string>
     <string name="add_songs_tip_paste_hint">Skopiuj całą stronę z piosenką i wklej ją tutaj. Campfire zostawi tylko piosenkę, bez reklam i zbędnych dodatków, wprost na twoim urządzeniu.</string>
-    <string name="add_songs_tip_paste_hint_with_links">Skopiuj link do piosenki albo jej treść i wklej tutaj albo udostępnij stronę aplikacji Campfire. Zostawi tylko piosenkę, bez reklam i zbędnych dodatków, wprost na twoim urządzeniu.</string>
+    <string name="add_songs_tip_paste_hint_with_links">Skopiuj link do piosenki albo jej treść i wklej tutaj lub prześlij stronę do Campfire z menu udostępniania. Zostawi tylko piosenkę, bez reklam i zbędnych dodatków, wprost na twoim urządzeniu.</string>
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Skopiuj link do piosenki albo jej treść i wklej tutaj. Campfire zostawi tylko piosenkę, bez reklam i zbędnych dodatków, wprost na twoim urządzeniu.</string>
     <string name="add_songs_tip_import_title">Przenieś piosenki z innej aplikacji</string>
     <string name="add_songs_tip_import_hint">Wyeksportuj piosenki z innej aplikacji śpiewnikowej, najlepiej jako archiwum zip lub kopię zapasową, i zaimportuj je tutaj. Pliki ChordPro, PDF, Word i tekstowe też działają.</string>
@@ -425,7 +425,7 @@
     <string name="songs_new_song_title">Tytuł</string>
     <string name="songs_new_song_artist">Wykonawca</string>
     <string name="songs_artist_and_title">%1$s - %2$s</string>
-    <string name="songs_actions">Działania na piosence</string>
+    <string name="songs_actions">Opcje piosenki</string>
     <string name="songs_edit_song">Edytuj plik piosenki</string>
     <string name="songs_choose_setlists">Wybierz setlisty</string>
     <string name="songs_update_file_name">Zaktualizuj nazwę pliku</string>
@@ -439,7 +439,7 @@
     <string name="songs_delete_song_confirmation">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist.</string>
     <string name="songs_delete_song_confirmation_shared">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist, a jego udostępniony link na zawsze przestanie działać.</string>
     <string name="songs_select_multiple">Zaznacz wiele</string>
-    <string name="songs_selection_actions">Działania na zaznaczonych</string>
+    <string name="songs_selection_actions">Opcje zaznaczonych</string>
     <string name="songs_share_songs">Udostępnij piosenki</string>
     <plurals name="songs_selection_done">
         <item quantity="one">Gotowe, zaznaczono %1$d piosenkę</item>
@@ -473,8 +473,8 @@
     <string name="followed_already">Już obserwujesz ten link. Aby wprowadzać własne zmiany, zapisz kopię.</string>
     <string name="followed_unfollow">Przestań obserwować</string>
     <string name="followed_unfollow_setlist">Przestań obserwować setlistę</string>
-    <string name="followed_unfollow_confirmation">Przestać obserwować „%1$s”? Zniknie z Campfire razem z tym, co ustawiono podczas grania. Możesz znowu obserwować link, dopóki działa.</string>
-    <string name="followed_unfollow_setlist_confirmation">Przestać obserwować „%1$s”? Obserwowaną setlistę można usunąć tylko w całości: jej piosenki znikną z Campfire razem z nią i z tym, co ustawiono podczas ich grania. Możesz znowu obserwować link, dopóki działa.</string>
+    <string name="followed_unfollow_confirmation">Przestać obserwować „%1$s”? Zniknie z Campfire razem z tym, co ustawiono podczas grania. Dopóki link działa, możesz zacząć go obserwować ponownie.</string>
+    <string name="followed_unfollow_setlist_confirmation">Przestać obserwować „%1$s”? Obserwowaną setlistę można usunąć tylko w całości: jej piosenki znikną z Campfire razem z nią i z tym, co ustawiono podczas ich grania. Dopóki link działa, możesz zacząć go obserwować ponownie.</string>
     <string name="followed_follow">Obserwuj</string>
     <string name="followed_follow_explanation">Obserwowanie pokazuje zmiany nadawcy na bieżąco, tylko do odczytu. Import dodaje twoją własną kopię, która pozostaje bez zmian.</string>
     <string name="followed_follow_held_title">Obserwować ten link?</string>
@@ -516,7 +516,7 @@
     <string name="setlists_done_reordering">Zakończ zmianę kolejności</string>
     <string name="setlists_move_up">Przenieś wyżej</string>
     <string name="setlists_move_down">Przenieś niżej</string>
-    <string name="setlists_actions">Działania na setliście</string>
+    <string name="setlists_actions">Opcje setlisty</string>
     <string name="setlists_edit_details">Edytuj szczegóły setlisty</string>
     <string name="setlists_choose_songs">Wybierz piosenki</string>
     <string name="checklist_selected">Wybrano: %1$d</string>
@@ -595,9 +595,9 @@
     <string name="settings_library_delete_prompt">Wpisz %1$s, aby potwierdzić</string>
     <string name="settings_library_storage">Pamięć</string>
     <string name="settings_library_storage_granted">Przeglądarka zgodziła się przechowywać bibliotekę, dopóki nie wyczyścisz danych tej witryny.</string>
-    <string name="settings_library_storage_best_effort">Przeglądarka przechowuje bibliotekę, ale jeszcze nie obiecała, że jej nie usunie, gdy na urządzeniu zabraknie miejsca. Dodanie tej strony do zakładek lub regularne korzystanie z niej zwykle zapewnia tę obietnicę; do tego czasu eksport lub synchronizacja przechowa kopię w innym miejscu.</string>
+    <string name="settings_library_storage_best_effort">Przeglądarka przechowuje bibliotekę, ale jeszcze nie obiecała, że jej nie usunie, gdy na urządzeniu zabraknie miejsca. Dodanie tej strony do zakładek lub regularne korzystanie z niej zwykle wystarcza, by to obiecała; do tego czasu eksport lub synchronizacja zapewni kopię w innym miejscu.</string>
     <string name="settings_library_storage_offline_granted">Campfire otwiera się w tej przeglądarce bez połączenia z internetem. Przeglądarka zgodziła się przechowywać aplikację i bibliotekę, dopóki nie wyczyścisz danych tej witryny.</string>
-    <string name="settings_library_storage_offline_best_effort">Campfire otwiera się w tej przeglądarce bez połączenia z internetem. Przeglądarka przechowuje aplikację i bibliotekę, ale jeszcze nie obiecała, że ich nie usunie, gdy na urządzeniu zabraknie miejsca. Dodanie tej strony do zakładek lub regularne korzystanie z niej zwykle zapewnia tę obietnicę; do tego czasu eksport lub synchronizacja przechowa kopię biblioteki w innym miejscu.</string>
+    <string name="settings_library_storage_offline_best_effort">Campfire otwiera się w tej przeglądarce bez połączenia z internetem. Przeglądarka przechowuje aplikację i bibliotekę, ale jeszcze nie obiecała, że ich nie usunie, gdy na urządzeniu zabraknie miejsca. Dodanie tej strony do zakładek lub regularne korzystanie z niej zwykle wystarcza, by to obiecała; do tego czasu eksport lub synchronizacja zapewni kopię biblioteki w innym miejscu.</string>
     <string name="settings_library_storage_online_only">Nie udało się zapisać Campfire w tej przeglądarce, więc do otwarcia aplikacji potrzebne jest połączenie z internetem.</string>
     <string name="settings_import">Importuj piosenki, dokumenty lub archiwa zip…</string>
     <string name="settings_export_all">Eksportuj bibliotekę jako zip</string>
@@ -634,7 +634,7 @@
     <string name="settings_scale_suggestions">Podpowiedzi skal</string>
     <string name="settings_scale_suggestions_description">Pokazuj skale pasujące do każdej sekcji piosenki, a na karcie akordu skale pasujące do tego akordu.</string>
     <string name="settings_group_dock">Dock</string>
-    <string name="settings_dock_metronome_description">Pokazuj tempo piosenki i odtwarzaj jego klik przy piosence. Karta Metronom pozostaje bez zmian.</string>
+    <string name="settings_dock_metronome_description">Pokazuj tempo piosenki i włączaj klik metronomu na jej ekranie. Karta Metronom pozostaje bez zmian.</string>
     <string name="settings_dock_tuner_description">Pokazuj tuner obok instrumentu w docku. Po wyłączeniu tuner jest w menu piosenki.</string>
     <string name="settings_setlists_description">Karta Setlisty i dodawanie piosenek do setlist. Po wyłączeniu są tylko ukryte: żadna setlista nie zostanie usunięta.</string>
     <string name="settings_random_picks_description">Pięć losowych piosenek na początku listy liczącej ponad 20, nowe co godzinę</string>
@@ -702,7 +702,7 @@
     <string name="settings_notation_roman">Cyfry rzymskie</string>
     <string name="settings_notation_roman_description">I IV V vi, liczone od tonacji piosenki: wielkie litery dla akordów durowych, małe dla molowych. Piosenka bez podanej tonacji jest liczona od tonacji, którą sugerują jej akordy, a edytor zawsze używa liter.</string>
     <string name="settings_notation_sargam">Sargam</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, liczone od tonacji piosenki, której toniką jest Sa: swary komal (obniżone) małymi literami (re, ga, dha, ni), Ma tivra jako Ma♯. Piosenka bez podanej tonacji jest liczona od tonacji, którą sugerują jej akordy, a edytor zawsze używa liter.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, liczone od tonacji piosenki, której toniką jest Sa: dźwięki komal (obniżone) małymi literami (re, ga, dha, ni), Ma tivra jako Ma♯. Piosenka bez podanej tonacji jest liczona od tonacji, którą sugerują jej akordy, a edytor zawsze używa liter.</string>
     <string name="settings_accidentals">Znaki chromatyczne</string>
     <string name="settings_accidentals_description">Czy akord na czarnym klawiszu zapisywać z bemolem (%1$s), czy z krzyżykiem (%2$s). Przy ustawieniu „Jak w pliku” Campfire wybiera to, co pasuje do tonacji piosenki.</string>
     <string name="settings_accidentals_original">Jak w pliku</string>
@@ -754,7 +754,7 @@
     <string name="settings_app_icon_browser_tab">Koloruj ikonę karty</string>
     <string name="settings_app_icon_browser_tab_description">Ikona karty przeglądarki przyjmuje kolor wybrany powyżej</string>
     <string name="settings_tooltips">Podpowiedzi</string>
-    <string name="settings_tooltips_description">Pokazuje, co robi przycisk z samą ikoną, gdy zatrzymasz na nim wskaźnik</string>
+    <string name="settings_tooltips_description">Pokazuje, co robi przycisk z samą ikoną, gdy zatrzymasz się na nim</string>
     <string name="settings_user_interface_theme_color_campfire">Campfire</string>
     <string name="settings_user_interface_theme_color_gray">Szary</string>
     <string name="settings_user_interface_theme_color_system">Systemowy</string>
@@ -836,24 +836,24 @@
     <string name="metronome_group_rhythm">Rytm</string>
     <string name="metronome_group_click">Klik</string>
     <string name="metronome_time_signature">Metrum</string>
-    <string name="metronome_accent_hint">Wybierz uderzenie w takcie powyżej, aby je zaakcentować lub wyciszyć.</string>
-    <string name="metronome_beats_decrease">Mniej uderzeń</string>
-    <string name="metronome_beats_increase">Więcej uderzeń</string>
+    <string name="metronome_accent_hint">Wybierz miarę taktu powyżej, aby ją zaakcentować lub wyciszyć.</string>
+    <string name="metronome_beats_decrease">Mniej miar</string>
+    <string name="metronome_beats_increase">Więcej miar</string>
     <string name="metronome_beat_unit_decrease">Dłuższa nuta</string>
     <string name="metronome_beat_unit_increase">Krótsza nuta</string>
     <!-- One beat of the bar as a screen reader names it; how it sounds (metronome_level_…) is read as its state. -->
-    <string name="metronome_beat">Uderzenie %1$d</string>
+    <string name="metronome_beat">Miara %1$d</string>
     <!-- What tapping a beat does, read by a screen reader as "double-tap to change the accent". -->
     <string name="metronome_beat_change">Zmień akcent</string>
-    <string name="metronome_level_accent">akcentowane</string>
-    <string name="metronome_level_normal">zwykłe</string>
-    <string name="metronome_level_muted">wyciszone</string>
+    <string name="metronome_level_accent">akcentowana</string>
+    <string name="metronome_level_normal">zwykła</string>
+    <string name="metronome_level_muted">wyciszona</string>
     <string name="metronome_subdivision">Podział</string>
-    <string name="metronome_subdivision_description">Kliki na uderzenie</string>
+    <string name="metronome_subdivision_description">Kliki na miarę</string>
     <string name="metronome_change_timing">Zmiana tempa</string>
-    <string name="metronome_change_timing_description">Po przejściu do innej piosenki lub przy zmianie w jej trakcie</string>
+    <string name="metronome_change_timing_description">Kiedy zaczyna obowiązywać nowe tempo: przy innej piosence lub przy zmianie tempa w jej trakcie</string>
     <string name="metronome_change_next_bar">Następny takt</string>
-    <string name="metronome_change_next_beat">Następne uderzenie</string>
+    <string name="metronome_change_next_beat">Następna miara</string>
     <string name="metronome_sound">Dźwięk</string>
     <string name="metronome_sound_click">Klik</string>
     <string name="metronome_sound_woodblock">Woodblock</string>
@@ -865,22 +865,22 @@
     <string name="metronome_vibrate">Wibracja w rytm</string>
     <string name="metronome_audio_unavailable">Brak wyjścia dźwięku, więc rytm jest tylko pokazywany.</string>
     <string name="metronome_audio_waiting">Wybierz cokolwiek na stronie lub naciśnij klawisz, aby przeglądarka mogła odtworzyć dźwięk.</string>
-    <string name="metronome_stopped_refused">Metronom nie może teraz odtworzyć dźwięku, być może z powodu połączenia.</string>
-    <string name="metronome_stopped_interrupted">Metronom zatrzymał się z powodu połączenia lub innej aplikacji.</string>
+    <string name="metronome_stopped_refused">Metronom nie może teraz odtworzyć dźwięku, być może z powodu rozmowy telefonicznej.</string>
+    <string name="metronome_stopped_interrupted">Metronom zatrzymał się z powodu rozmowy telefonicznej lub innej aplikacji.</string>
     <string name="metronome_stopped_disconnected">Metronom zatrzymał się, bo urządzenie audio zostało odłączone.</string>
     <string name="metronome_stopped_failed">Metronom zatrzymał się z powodu awarii wyjścia dźwięku.</string>
-    <string name="metronome_stopped_silent">Metronom zatrzymał się po ukryciu Campfire, bo przy zerowej głośności lub wszystkich uderzeniach wyciszonych nie było nic słychać.</string>
+    <string name="metronome_stopped_silent">Metronom zatrzymał się po ukryciu Campfire, bo przy zerowej głośności lub wyciszonych wszystkich miarach nie było nic słychać.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Metronom i podkłady</string>
     <string name="backing_notification_title">Podkład</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Podkłady</string>
-    <string name="settings_backing_tracks_description">Syntezowany zespół grający progresję akordów w pętli, na osobnym ekranie</string>
+    <string name="settings_backing_tracks_description">Zespół z syntezatora grający progresję akordów w pętli, na osobnym ekranie</string>
     <string name="backing_drums">Perkusja</string>
     <string name="backing_melodic_instruments">Instrumenty melodyczne</string>
     <string name="backing_bass">Bas</string>
-    <string name="backing_pad">Plama</string>
+    <string name="backing_pad">Pad</string>
     <string name="backing_keys">Klawisze</string>
     <string name="backing_organ">Organy</string>
     <string name="backing_vibraphone">Wibrafon</string>
@@ -944,7 +944,7 @@
         <item quantity="few">%1$s takty</item>
         <item quantity="other">%1$s taktów</item>
     </plurals>
-    <string name="backing_steps_per_beat">Kroki na uderzenie</string>
+    <string name="backing_steps_per_beat">Kroki na miarę</string>
     <string name="backing_steps_quarters">Ćwierćnuty</string>
     <string name="backing_steps_eighths">Ósemki</string>
     <string name="backing_steps_triplets">Triole</string>
@@ -1049,7 +1049,7 @@
     </plurals>
     <string name="visual_edit_source">Edytuj tekst</string>
     <string name="visual_note">Komentarz</string>
-    <string name="visual_note_plain">Zwykła</string>
+    <string name="visual_note_plain">Zwykły</string>
     <string name="visual_note_boxed">W ramce</string>
     <string name="visual_note_edit">Edytuj komentarz</string>
     <string name="visual_picture_replace">Zastąp</string>
@@ -1109,7 +1109,7 @@
     <string name="backing_track_fill_switch">Przejście w ostatnim takcie sekcji</string>
     <string name="backing_track_steps">Kroki</string>
     <string name="backing_track_every_step">%1$s na każdym kroku</string>
-    <string name="backing_track_every_beat">%1$s na każdej miarze</string>
+    <string name="backing_track_every_beat">%1$s na każdej mierze</string>
     <string name="backing_track_clear">Wyczyść wszystkie kroki</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">Swing %1$s</string>
@@ -1189,13 +1189,13 @@
     <string name="tuner_notice_refused_no_strings">Mikrofon jest wyłączony dla Campfire.</string>
     <string name="tuner_notice_refused_web_no_strings">Mikrofon jest wyłączony dla Campfire. Można go włączyć w ustawieniach witryny w przeglądarce, obok adresu.</string>
     <string name="tuner_notice_no_microphone">Nie znaleziono mikrofonu.</string>
-    <string name="tuner_notice_busy">Mikrofon jest używany przez połączenie lub inną aplikację.</string>
+    <string name="tuner_notice_busy">Mikrofon jest używany przez rozmowę telefoniczną lub inną aplikację.</string>
     <string name="tuner_notice_not_supported">Ta przeglądarka nie pozwala stronom używać mikrofonu.</string>
     <string name="tuner_notice_failed">Nie udało się otworzyć mikrofonu.</string>
     <string name="tuner_notice_silent">Na razie nic nie słychać. Jeśli struna brzmi, sprawdź, czy mikrofon nie jest wyciszony ani całkiem ściszony i czy Campfire może go używać.</string>
     <string name="tuner_notice_waiting">Wybierz cokolwiek na stronie lub naciśnij klawisz, aby przeglądarka mogła słuchać.</string>
     <string name="tuner_use_microphone">Użyj mikrofonu</string>
-    <string name="tuner_notice_silent_enhancements">Sprawdź, czy mikrofon nie jest wyciszony i czy Campfire może go używać. Windows może też usuwać wytrzymany dźwięk jako szum: wyłącz Ulepszenia dźwięku dla tego mikrofonu w ustawieniach dźwięku.</string>
+    <string name="tuner_notice_silent_enhancements">Sprawdź, czy mikrofon nie jest wyciszony i czy Campfire może go używać. Windows może też usuwać długo trzymany dźwięk jako szum: wyłącz Ulepszenia dźwięku dla tego mikrofonu w ustawieniach dźwięku.</string>
     <string name="tuner_open_settings">Otwórz ustawienia</string>
     <string name="tuner_open_sound_settings">Otwórz ustawienia dźwięku</string>
     <string name="tuner_ask_again">Zapytaj ponownie</string>
@@ -1225,9 +1225,9 @@
     <string name="scales_search_heading">Skale pasujące do „%1$s” w %2$s</string>
     <string name="scales_search_no_scale">Żadna skala nie pasuje do „%1$s”.</string>
     <string name="scale_family_common">Popularne</string>
-    <string name="scale_family_major_modes">Mody durowe</string>
-    <string name="scale_family_harmonic_minor_modes">Mody molowe harmoniczne</string>
-    <string name="scale_family_melodic_minor_modes">Mody molowe melodyczne</string>
+    <string name="scale_family_major_modes">Modusy durowe</string>
+    <string name="scale_family_harmonic_minor_modes">Modusy molowe harmoniczne</string>
+    <string name="scale_family_melodic_minor_modes">Modusy molowe melodyczne</string>
     <string name="scale_family_minor_and_harmonic">Inne harmoniczne</string>
     <string name="scale_family_pentatonic">Pentatoniki</string>
     <string name="scale_family_blues_and_hexatonic">Bluesowe i heksatoniki</string>
@@ -1250,7 +1250,7 @@
     <string name="scales_steps_augmented">1½</string>
     <string name="scales_play">Zagraj skalę</string>
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
-    <string name="scales_mode_of">%2$s, %1$s. mod</string>
+    <string name="scales_mode_of">%2$s, %1$s. modus</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
     <string name="scales_also_called">Inne nazwy: %1$s</string>
     <string name="scales_relative_minor">Równoległa molowa: %1$s</string>
@@ -1470,7 +1470,7 @@
     <string name="field_problem_unknown_tune_instrument">Campfire nie gra melodii na tym instrumencie, więc gra ją wibrafon.</string>
     <string name="field_problem_unreadable_step">Tego kroku nie da się odczytać, więc brzmi jak pauza.</string>
     <string name="field_problem_needs_newer_version">Ten styl wymaga nowszej wersji Campfire, więc zamiast niego gra automatyczny.</string>
-    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do liczby kroków na uderzenie, więc brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
+    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do liczby kroków na miarę, więc brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
     <string name="field_problem_meter_not_filled">Takty żadnej ścieżki nie pasują do tego metrum.</string>
     <string name="field_problem_unreadable_meter">To nie jest metrum, więc styl brzmi tak, jak zapisano go dla 4/4.</string>
     <string name="field_problem_unreadable_track">Ten wiersz nie podaje instrumentu przed dwukropkiem, więc nic z niego nie jest grane.</string>
@@ -1683,8 +1683,8 @@
     <string name="tab_notice_hidden_instrument">Ukryto tabulaturę (%1$s)</string>
     <string name="song_details_dock_playing">Granie</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Campfire może zagrać podkład do tej piosenki: syntezowane instrumenty grające zgodnie z jej akordami. Dodasz go w edytorze.</string>
-    <string name="song_details_backing_offer_partial">Campfire może zagrać podkład także do reszty tej piosenki: syntezowane instrumenty grające zgodnie z jej akordami. Dodasz go w edytorze.</string>
+    <string name="song_details_backing_offer">Campfire może zagrać podkład do tej piosenki: instrumenty z syntezatora grające zgodnie z jej akordami. Dodasz go w edytorze.</string>
+    <string name="song_details_backing_offer_partial">Campfire może zagrać podkład także do reszty tej piosenki: instrumenty z syntezatora grające zgodnie z jej akordami. Dodasz go w edytorze.</string>
     <string name="song_details_backing_offer_dismiss">Rozumiem</string>
     <string name="song_details_overrides_move">Przenieś do pliku piosenki</string>
     <string name="song_details_moved_to_file">Przeniesiono do pliku piosenki</string>
@@ -1750,20 +1750,20 @@
     <string name="song_image_refused_too_many_pixels">Ten obraz ma ponad 25 megapikseli, więcej, niż piosenka może pokazać.</string>
     <string name="song_image_refused_not_image">Ten plik nie jest obrazem.</string>
     <string name="song_image_refused_too_large_to_read">Ten obraz jest większy niż 40 MB, więcej, niż Campfire może odczytać.</string>
-    <string name="song_attachment_refused_too_large">Ten plik jest większy niż 50 MB, czyli najwięcej, ile może nieść piosenka. Dodaj zamiast niego link.</string>
+    <string name="song_attachment_refused_too_large">Ten plik jest większy niż 50 MB, czyli najwięcej, ile może zawierać piosenka. Dodaj zamiast niego link.</string>
     <string name="song_attachment_refused_format">Plików tego typu nie można załączyć. Piosenka przyjmuje dokumenty, nagrania, filmy, obrazy i pliki z zapisem nutowym.</string>
     <string name="song_attachment_not_opened">Nic na tym urządzeniu nie otwiera plików tego rodzaju.</string>
-    <string name="song_attachment_pick_lost">Campfire został zamknięty podczas wybierania pliku, więc nie został dołączony. Wybierz go ponownie.</string>
+    <string name="song_attachment_pick_lost">Campfire został zamknięty podczas wybierania pliku, więc plik nie został załączony. Wybierz go ponownie.</string>
     <string name="song_image_shrunk">Ten obraz był za duży dla piosenki, więc dodano jego mniejszą kopię.</string>
     <string name="song_image_converted">Tego rodzaju obrazu nie da się wyświetlić na każdym urządzeniu, więc dodano jego kopię, którą da się wyświetlić wszędzie.</string>
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">Ta wersja Campfire została zbudowana bez danych dostępowych do synchronizacji, więc nie ma się z czym połączyć.</string>
-    <string name="settings_sync_description">Utrzymuj tę samą bibliotekę na każdym urządzeniu dzięki własnemu folderowi w chmurze, razem z transpozycją, kapodastrem i tempem każdej piosenki. Campfire nie ma serwera: pliki trafiają prosto między twoimi urządzeniami a twoim własnym magazynem. Połączony folder pozwala też udostępniać piosenki i setlisty jako linki, które każdy może otworzyć.</string>
+    <string name="settings_sync_description">Utrzymuj tę samą bibliotekę na każdym urządzeniu dzięki własnemu folderowi w chmurze, razem z transpozycją, kapodastrem i tempem każdej piosenki. Campfire nie ma serwera: pliki krążą bezpośrednio między twoimi urządzeniami a twoją własną chmurą. Połączony folder pozwala też udostępniać piosenki i setlisty jako linki, które każdy może otworzyć.</string>
     <string name="settings_sync_connect_dropbox">Połącz z Dropboksem</string>
     <string name="settings_sync_connect_google_drive">Połącz z Dyskiem Google</string>
     <string name="settings_sync_connecting">Łączenie…</string>
-    <string name="settings_sync_disconnecting">Rozłączanie…</string>
+    <string name="settings_sync_disconnecting">Odłączanie…</string>
     <string name="settings_sync_connection_failed_network">Nie można połączyć się z usługą. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox odrzucił połączenie.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Dysk Google odrzucił połączenie.</string>
@@ -1771,11 +1771,11 @@
     <string name="settings_sync_connection_failed_storage">Campfire nie może odczytać ani zapisać połączenia na tym urządzeniu. Spróbuje ponownie przy następnym uruchomieniu.</string>
     <string name="settings_sync_connected_as">Połączono z Dropboksem jako %1$s</string>
     <string name="settings_sync_connected_as_google_drive">Połączono z Dyskiem Google jako %1$s</string>
-    <string name="settings_sync_disconnect">Rozłącz</string>
-    <string name="settings_sync_disconnect_confirmation">Rozłączyć konto Dropbox %1$s? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
-    <string name="settings_sync_disconnect_confirmation_google_drive">Rozłączyć konto Dysku Google %1$s? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
-    <string name="settings_sync_disconnect_confirmation_failed">Rozłączyć konto Dropbox? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
-    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Rozłączyć konto Dysku Google? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
+    <string name="settings_sync_disconnect">Odłącz</string>
+    <string name="settings_sync_disconnect_confirmation">Odłączyć konto Dropbox %1$s? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
+    <string name="settings_sync_disconnect_confirmation_google_drive">Odłączyć konto Dysku Google %1$s? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Odłączyć konto Dropbox? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Odłączyć konto Dysku Google? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
     <string name="settings_sync_now">Synchronizuj teraz</string>
     <string name="settings_sync_never">Jeszcze nie zsynchronizowano</string>
     <string name="settings_sync_last_synced_moments_ago">Ostatnia udana synchronizacja: przed chwilą</string>
@@ -1872,11 +1872,11 @@
     <string name="onboarding_feature_chords_description">Akordy nad tekstem, w dowolnej tonacji, z diagramami dla twojego instrumentu. Tylko śpiewasz? Odznacz, aby widzieć sam tekst.</string>
     <string name="onboarding_feature_metronome_description">Wybija rytm w tempie każdej piosenki, w piosenkach i na osobnym ekranie</string>
     <string name="onboarding_feature_tuner_description">Stroi instrument przez mikrofon, w piosenkach i na osobnym ekranie</string>
-    <string name="onboarding_feature_scales_description">Wszystkie skale i tryby rozrysowane dla twojego instrumentu oraz te pasujące do każdej piosenki</string>
+    <string name="onboarding_feature_scales_description">Wszystkie skale i modusy rozrysowane dla twojego instrumentu oraz te pasujące do każdej piosenki</string>
     <string name="onboarding_sync_title">Twoje piosenki wszędzie</string>
-    <string name="onboarding_sync_message">Połącz z Dropboksem, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojego własnego magazynu.</string>
-    <string name="onboarding_sync_message_google_drive">Połącz z Dyskiem Google, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojego własnego magazynu.</string>
-    <string name="onboarding_sync_message_any">Połącz z Dropboksem albo z Dyskiem Google, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojego własnego magazynu.</string>
+    <string name="onboarding_sync_message">Połącz się z Dropboksem, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojej własnej chmury.</string>
+    <string name="onboarding_sync_message_google_drive">Połącz się z Dyskiem Google, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojej własnej chmury.</string>
+    <string name="onboarding_sync_message_any">Połącz się z Dropboksem albo z Dyskiem Google, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojej własnej chmury.</string>
     <string name="onboarding_clipboard_link_question">Ktoś przysłał ci piosenkę lub setlistę?</string>
     <string name="onboarding_clipboard_link_open">Otwórz</string>
     <string name="welcome_get_started">Zaczynajmy</string>
@@ -1908,9 +1908,9 @@
     <string name="print_format_zip_description">Pliki ChordPro w jednym archiwum, dla większości aplikacji śpiewnikowych</string>
     <string name="print_files_song_description">Tekst i akordy jako zwykły tekst, który można dalej edytować i transponować, dla każdej aplikacji obsługującej ChordPro, także Campfire.</string>
     <string name="print_files_song_with_pictures_description">Tekst i akordy jako zwykły tekst, który można dalej edytować i transponować, spakowane razem z obrazami piosenki, dla każdej aplikacji obsługującej ChordPro, także Campfire.</string>
-    <string name="print_as_played">Tak, jak grane tutaj</string>
-    <string name="print_as_played_songs_description">Każda piosenka z transpozycją, kapodastrem i tempem, z jakimi jest tu grana, tak jak drukuje ją PDF</string>
-    <string name="print_as_written">Tak, jak zapisane</string>
+    <string name="print_as_played">Tak, jak grasz tutaj</string>
+    <string name="print_as_played_songs_description">Każda piosenka z transpozycją, kapodastrem i tempem, z jakimi tu ją grasz, tak jak drukuje ją PDF</string>
+    <string name="print_as_written">Tak, jak zapisano</string>
     <string name="print_as_written_description">Każdy plik dokładnie taki, jak w twojej bibliotece, tak jak udostępnia go link</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d piosenka z setlisty jako plik ChordPro dla dowolnej aplikacji śpiewnikowej, z kolejnością utworów, którą Campfire odczyta z powrotem jako setlistę.</item>
@@ -1969,9 +1969,9 @@
     <!-- Export: link -->
     <string name="print_format_link">Link</string>
     <string name="print_format_link_description">Zalecany dla obecnych i przyszłych użytkowników Campfire</string>
-    <string name="share_not_connected">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone w twoim własnym Dropboksie, więc najpierw go połącz; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
-    <string name="share_not_connected_google_drive">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone na twoim własnym Dysku Google, więc najpierw go połącz; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
-    <string name="share_not_connected_any">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone w twoim własnym Dropboksie albo na twoim Dysku Google, więc najpierw połącz jedną z tych usług; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
+    <string name="share_not_connected">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone w twoim własnym Dropboksie, więc najpierw się z nim połącz; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
+    <string name="share_not_connected_google_drive">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone na twoim własnym Dysku Google, więc najpierw się z nim połącz; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
+    <string name="share_not_connected_any">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone w twoim własnym Dropboksie albo na twoim Dysku Google, więc najpierw połącz się z jedną z tych usług; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
     <string name="share_connect_again">Połącz ponownie</string>
     <string name="share_create">Utwórz link</string>
     <string name="share_copy">Kopiuj link</string>
@@ -1994,10 +1994,10 @@
         <item quantity="few">%1$d załączniki pominięto w linku: za duże, by je udostępnić</item>
         <item quantity="other">%1$d załączników pominięto w linku: za duże, by je udostępnić</item>
     </plurals>
-    <string name="share_scope_missing">Połącz ponownie z Dropboksem, aby Campfire mógł tworzyć linki.</string>
-    <string name="share_scope_missing_google_drive">Połącz ponownie z Dyskiem Google, aby Campfire mógł tworzyć linki.</string>
-    <string name="share_authorization">Dropbox nie akceptuje już połączenia. Połącz ponownie, aby tworzyć linki.</string>
-    <string name="share_authorization_google_drive">Dysk Google nie akceptuje już połączenia. Połącz ponownie, aby tworzyć linki.</string>
+    <string name="share_scope_missing">Połącz się ponownie z Dropboksem, aby Campfire mógł tworzyć linki.</string>
+    <string name="share_scope_missing_google_drive">Połącz się ponownie z Dyskiem Google, aby Campfire mógł tworzyć linki.</string>
+    <string name="share_authorization">Dropbox nie akceptuje już połączenia. Połącz się ponownie, aby tworzyć linki.</string>
+    <string name="share_authorization_google_drive">Dysk Google nie akceptuje już połączenia. Połącz się ponownie, aby tworzyć linki.</string>
     <string name="share_too_large">Za duże, by udostępnić jako link (ponad %1$d MB).</string>
     <string name="share_not_public">Twoje konto Dropbox nie pozwala na publiczne linki.</string>
     <string name="share_not_public_google_drive">Twoje konto Dysku Google nie pozwala na publiczne linki.</string>
@@ -2034,7 +2034,7 @@
     <string name="settings_sharing_orphaned">Nie ma już w bibliotece</string>
     <string name="settings_sharing_copy_missing">Link już nie działa</string>
     <string name="settings_sharing_too_large">Za duże, by zaktualizować</string>
-    <string name="settings_sharing_actions">Działania udostępniania</string>
+    <string name="settings_sharing_actions">Opcje udostępniania</string>
     <string name="settings_sharing_show_qr_code">Pokaż kod QR</string>
     <string name="settings_sharing_stop_all">Zakończ całe udostępnianie</string>
     <plurals name="settings_sharing_stop_all_confirmation">
@@ -2045,7 +2045,7 @@
     <string name="share_stop_all_failed_network">Zakończenie udostępniania wymaga połączenia z Dropboksem. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="share_stop_all_failed_network_google_drive">Zakończenie udostępniania wymaga połączenia z Dyskiem Google. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="settings_sync_disconnect_shared_links">Udostępnione linki nadal działają, ale przestają się aktualizować. Połącz ponownie to samo konto, aby je aktualizować i nimi zarządzać.</string>
-    <string name="settings_sync_disconnect_pending_stops">Niektóre piosenki lub setlisty usunięte na tym urządzeniu nie zostały jeszcze zsynchronizowane. Jeśli któraś z nich jest udostępniona, jej link będzie działać, chyba że przed rozłączeniem wykonasz synchronizację.</string>
+    <string name="settings_sync_disconnect_pending_stops">Niektóre piosenki lub setlisty usunięte na tym urządzeniu nie zostały jeszcze zsynchronizowane. Jeśli któraś z nich jest udostępniona, jej link będzie działać, chyba że przed odłączeniem wykonasz synchronizację.</string>
     <string name="settings_sync_disconnect_stop_sharing">Najpierw zakończ całe udostępnianie</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Nie udało się ponownie połączyć z Dropboksem. Dotychczasowe połączenie nadal działa.</string>
@@ -2053,7 +2053,7 @@
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Przenieś do innej usługi</string>
     <string name="settings_sync_disconnect_move_hint">Jeśli przenosisz tę bibliotekę do innej usługi, wybierz „Przenieś do innej usługi”: twoje pozostałe urządzenia, które nadal synchronizują się tutaj, dostaną informację, żeby też się przenieść.</string>
-    <string name="settings_sync_library_moved">Inne urządzenie przeniosło tę bibliotekę do innej usługi synchronizacji dnia %1$s. Aby dalej się z nim synchronizować, rozłącz się tutaj i połącz tamtą usługę.</string>
+    <string name="settings_sync_library_moved">Inne urządzenie przeniosło tę bibliotekę do innej usługi synchronizacji dnia %1$s. Aby dalej się z nim synchronizować, odłącz tutaj konto i połącz się z tamtą usługą.</string>
     <string name="settings_sync_library_moved_keep">Synchronizuj dalej tutaj</string>
     <string name="preference_sync_title">Synchronizuj preferencje</string>
     <string name="preference_sync_off">Każde urządzenie ma własne</string>
@@ -2083,10 +2083,10 @@
     <string name="preference_sync_chord_names_description">Zapis, znaki chromatyczne, stopnie i odczytywanie kapodastra</string>
     <string name="preference_sync_instrument_description">Instrument, stroje i strój wzorcowy</string>
     <string name="preference_sync_metronome_and_backing">Metronom i podkład</string>
-    <string name="preference_sync_metronome_and_backing_description">Dźwięk kliku, podział, wskaźnik uderzeń i odliczanie</string>
+    <string name="preference_sync_metronome_and_backing_description">Dźwięk kliku, podział, wskaźnik miar i odliczanie</string>
     <string name="preference_sync_pdf">Eksport do PDF</string>
     <string name="preference_sync_pdf_description">Papier, marginesy i drukowana zawartość</string>
-    <string name="settings_sync_move_note_failed">Nie udało się powiadomić twoich pozostałych urządzeń o przeniesieniu. Rozłącz każde z nich i połącz na nim nową usługę.</string>
+    <string name="settings_sync_move_note_failed">Nie udało się powiadomić twoich pozostałych urządzeń o przeniesieniu. Na każdym z nich odłącz konto i połącz się z nową usługą.</string>
     <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
     <string name="key_ctrl">Ctrl</string>
     <string name="key_shift">Shift</string>
@@ -2162,8 +2162,8 @@
     <string name="backing_chart_search">Znajdź akordy</string>
     <string name="backing_chart_no_search_results">Nic nie pasuje do tego wyszukiwania.</string>
     <string name="backing_chart_songs_empty">Żadna piosenka w bibliotece nie ma siatki akordów.</string>
-    <string name="backing_chart_songs_none_for_meter">Żadne akordy piosenki nie są napisane w metrum %1$s. Zmień metrum, aby użyć któregoś z nich.</string>
-    <string name="backing_chart_songs_none_for_meter_only">Żadne akordy piosenki nie są napisane w metrum %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">Żadna piosenka nie ma akordów w metrum %1$s. Zmień metrum, aby użyć którejś z nich.</string>
+    <string name="backing_chart_songs_none_for_meter_only">Żadna piosenka nie ma akordów w metrum %1$s.</string>
     <string name="backing_chart_song_other_meter">W metrum %1$s</string>
     <string name="backing_chart_take">Zastąp</string>
     <string name="backing_save_as_new">Zapisz jako nowy styl…</string>
@@ -2241,5 +2241,5 @@
     <string name="style_loop_end">Graj całą piosenkę</string>
     <string name="shortcut_backing_save">Zapisz styl</string>
     <string name="shortcut_backing_save_as_new">Zapisz jako nowy styl</string>
-    <string name="backing_actions">Działania stylu</string>
+    <string name="backing_actions">Opcje stylu</string>
 </resources>

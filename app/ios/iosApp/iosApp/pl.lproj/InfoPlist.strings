@@ -9,4 +9,4 @@
  */
 
 /* The question the system asks before the tuner first listens. Keep it in step with NSMicrophoneUsageDescription in Info.plist. */
-"NSMicrophoneUsageDescription" = "Campfire słucha przez mikrofon, aby słyszeć Twój instrument, gdy tuner jest otwarty. Dźwięk jest analizowany na tym urządzeniu i nigdy nie jest nagrywany ani nigdzie wysyłany.";
+"NSMicrophoneUsageDescription" = "Campfire słucha przez mikrofon, aby słyszeć twój instrument, gdy tuner jest otwarty. Dźwięk jest analizowany na tym urządzeniu i nigdy nie jest nagrywany ani nigdzie wysyłany.";
