@@ -20,7 +20,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performScrollToNode
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.ShareLinks
@@ -102,7 +103,7 @@ internal class LinkExportFlowTest {
             onNode(hasText(string(Res.string.share_not_connected_any), substring = true)).assertExists()
             onNode(hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()).assertExists()
             onNode(hasContentDescription(string(Res.string.settings_sync_connect_dropbox))).assertDoesNotExist()
-            onNode(connectDrive).performScrollTo()
+            scrollTo(connectDrive)
             tap(connectDrive)
 
             waitUntilShown(hasContentDescription(string(Res.string.cancel)) and hasClickAction())
@@ -135,7 +136,7 @@ internal class LinkExportFlowTest {
             // The link's QR code is saved as a picture, the screen left open on the link.
             val saveQrCode = hasText(string(Res.string.share_save_qr_code)) and hasClickAction()
             waitUntilShown(saveQrCode)
-            onNode(saveQrCode).performScrollTo()
+            scrollTo(saveQrCode)
             tap(saveQrCode)
             waitUntil(timeoutMillis = 10_000) { savedFiles.keys.any { it.endsWith(".png") } }
             waitUntilShown(hasText(string(Res.string.share_qr_code_saved)))
@@ -158,12 +159,15 @@ internal class LinkExportFlowTest {
         val note = hasText(string(Res.string.share_plays_differently))
         waitUntilShown(note)
         assertEquals(before, File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText())
-        onNode(note).performScrollTo()
+        scrollTo(note)
         tap(hasText(string(Res.string.song_details_overrides_move)) and hasClickAction())
 
         waitForLibrary { File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() != before }
         waitUntil(timeoutMillis = 10_000) { onAllNodes(note).fetchSemanticsNodes().isEmpty() }
     }
+
+    /** Scrolls the options to [matcher], which the preview growing above it may have pushed out of the list meanwhile. */
+    private fun AppTestScope.scrollTo(matcher: SemanticsMatcher) = onNode(hasScrollToNodeAction()).performScrollToNode(matcher)
 
     private fun AppTestScope.waitUntilShown(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = 10_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
