@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
-import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistSongDocument
@@ -25,15 +24,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Writes an OnSong library ([OnSongDatabase]) as the files an import of Campfire's own would have brought: one ChordPro
  * song per song, but for one OnSong shows as the PDF or Word file it was imported from, which is that file, and one
  * setlist per set with a song in it.
  *
- * The archive around the database is known from other importers and OnSong's manual rather than from a backup seen: a zip
+ * The archive around the database is known from other importers, OnSong's manual, and library folders rather than from a backup seen: a zip
  * of `OnSong.sqlite3` and the files songs were imported from, among them a file for every song typed or converted into
  * the database too. So the database says what the songs are, and an entry is only read where a song has nothing else
  * ([entriesToRead]).
@@ -101,24 +98,21 @@ internal class OnSongBackup(private val library: OnSongDatabase, entryNames: Lis
         return songs + setlists
     }
 
-    private fun detailsOf(song: OnSongDatabase.Song): OnSongFile.Details {
-        val notes = song.notes?.let(ShallowJson::parse) as? JsonObject
-        fun note(name: String) = (notes?.get(name) as? JsonPrimitive)?.content
-        return OnSongFile.Details(
-            title = song.title,
-            artist = song.artist,
-            key = song.playing.key,
-            capo = song.playing.capo,
-            isCapoOff = song.playing.capoSwitch == false,
-            tempo = note("tempo")?.toDoubleOrNull()?.toInt()?.takeIf { it in MetronomeSettings.TEMPO_RANGE },
-            time = note("timeSignature")?.takeIf { ChordProTime.parse(it) != null },
-            duration = song.duration?.takeIf { it > 0 }?.seconds,
-            keywords = song.keywords,
-        )
-    }
+    private fun detailsOf(song: OnSongDatabase.Song) = OnSongFile.Details(
+        title = song.title,
+        artist = song.artist,
+        key = song.playing.key,
+        capo = song.playing.capo,
+        isCapoOff = song.playing.capoSwitch == false,
+        tempo = song.playing.tempo,
+        time = song.notes.time?.takeIf { ChordProTime.parse(it) != null },
+        duration = song.duration?.takeIf { it > 0 }?.seconds,
+        copyright = song.notes.copyright,
+        keywords = song.keywords,
+    )
 
     /**
-     * A song as a set plays it: in the key the set, or else the library, moved it to, its own capo keeping what sounds as
+     * A song as a set plays it: at its own tempo, and in the key the set, or else the library, moved it to, its own capo keeping what sounds as
      * a song's does. The file's shapes are the song's key lowered by its capo, so another capo moves them by as much the
      * other way, but for shapes a text's own `{capo}` left as written.
      */
@@ -129,6 +123,7 @@ internal class OnSongBackup(private val library: OnSongDatabase, entryNames: Lis
         return SetlistSongDocument(
             file = file.name,
             transposition = intervalOf(read, song, entry) + (playedAt?.let { read.capo - it } ?: 0),
+            tempo = entry.tempo?.takeIf { it != read.tempo },
             capo = playedAt,
         )
     }

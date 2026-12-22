@@ -45,6 +45,7 @@ internal object OnSongFile {
         val tempo: Int?,
         val time: String?,
         val duration: Duration?,
+        val copyright: String?,
         val keywords: String?,
     )
 
@@ -53,9 +54,10 @@ internal object OnSongFile {
      *
      * @param soundingKey The key it sounds in, where it names one.
      * @param capo The capo in its file.
+     * @param tempo The tempo in its file.
      * @param areShapesMoved Whether its chords are the shapes [capo] raises to what OnSong plays.
      */
-    class Read(val text: String, val soundingKey: String?, val capo: Int, val areShapesMoved: Boolean)
+    class Read(val text: String, val soundingKey: String?, val capo: Int, val tempo: Int?, val areShapesMoved: Boolean)
 
     /** The song as ChordPro; [fallbackTitle], the file's name, titles one whose header names no title. */
     fun read(text: String, fallbackTitle: String): String = read(text, fallbackTitle, details = null).text
@@ -105,16 +107,17 @@ internal object OnSongFile {
         val body = ForeignSongBody.chordProOf(if (directives.isEmpty()) OnSongBody.cleaned(bodyLines) else directives + "" + OnSongBody.cleaned(bodyLines))
         val metadata = ChordProParser.parseMetadata(body)
         val capo = metadata.capo ?: (header["capo"]?.toIntOrNull() ?: details?.capo)?.takeIf { it > 0 && it in Song.CAPO_RANGE } ?: 0
+        val tempo = header["tempo"]?.toIntOrNull()?.takeIf { it in MetronomeSettings.TEMPO_RANGE } ?: details?.tempo
         val isCapoOff = metadata.capo == null && details?.isCapoOff == true
         val written = ForeignSongHeader.songText(if (isCapoOff && capo > 0) "{comment: Capo $capo}\n$body" else body) {
             directive("title", header["title"] ?: bare.getOrNull(0)?.takeIf { isHeader } ?: details?.title ?: fallbackTitle, "t")
             directive("artist", header["artist"] ?: bare.getOrNull(1)?.takeIf { isHeader } ?: details?.artist)
             directive("key", header["key"] ?: details?.key)
             directive("capo", capo.takeIf { it > 0 && !isCapoOff }?.toString())
-            directive("tempo", (header["tempo"]?.toIntOrNull()?.takeIf { it in MetronomeSettings.TEMPO_RANGE } ?: details?.tempo)?.toString())
+            directive("tempo", tempo?.toString())
             directive("time", header["time"]?.takeIf { ChordProTime.parse(it) != null } ?: details?.time)
             directive("duration", (header["duration"]?.let(ChordProDuration::parse) ?: details?.duration)?.let(ChordProDuration::format))
-            directive("copyright", header["copyright"] ?: header["footer"])
+            directive("copyright", header["copyright"] ?: header["footer"] ?: details?.copyright)
             tags((listOfNotNull(header["keywords"], header["topic"]).ifEmpty { listOfNotNull(details?.keywords) }).flatMap { it.split(',', ';') })
         }
         val shift = if (metadata.capo != null || isCapoOff) 0 else -capo
@@ -123,6 +126,7 @@ internal object OnSongFile {
             text = if (shift == 0) written else ChordProTransposer.transposeText(written, semitones = shift, capo = shift),
             soundingKey = metadata.key ?: header["key"] ?: details?.key,
             capo = if (isCapoOff) 0 else capo,
+            tempo = metadata.tempo?.toIntOrNull() ?: tempo,
             areShapesMoved = metadata.capo == null,
         )
     }

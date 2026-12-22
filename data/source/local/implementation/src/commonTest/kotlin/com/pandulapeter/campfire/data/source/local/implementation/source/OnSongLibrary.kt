@@ -48,6 +48,26 @@ internal object OnSongLibrary {
         ),
     )
 
+    /**
+     * A backup by an older version, whose database keeps its notes as property lists: one song in G with a capo of 2 switched off, its tempo,
+     * time signature, and copyright in its notes alone, and one set playing it in A at a tempo of its own.
+     */
+    fun olderBackup() = Base64.decode(OLDER_ARCHIVE)
+
+    private const val OLDER_ARCHIVE =
+        "UEsDBBQAAAAIAAAAgUtdCVZAlQMAAAAYAAAOAAAAT25Tb25nLnNxbGl0ZTPtWM1u20YQJvVjWQQMIQdBQH3olgHaGKC1VgIkqaPIZSzZFUIrikkXMILAWItr" +
+        "iTXJZZcr27rVjos8QR+hT9JbLwV66Av00Fco0EuGkigpkdICRYACDj8sqeHM7OzM7A5XXPO54QiKThj3iED3pIwky9JXCEmSlIVrSZoiM75iyNK/IyuVf/xl" +
+        "Jf0XED9LqVfpX+WfUhaQHxKXR9lc6fZt+VVWkGOXmszvmlQ0BfVmyKXt/YZuNZClPzEaaEaA7oRA1NEZ4Z0e4aj1zEKtA8PQQtBZxGfcprzp2/QCOb6gXTqV" +
+        "oXpjRz8wLLShCU78MGAhnSgtkNlP6SAeQOuQgMXKms8EDWPR2qWWzpVWV+UrPBvh+CezKDJ0Z4HrqL3f3NP3D9HTxqEmHOHSBVH3PY/wGa84JYLayIb7+3Kg" +
+        "DaXC8Siqgydr65mlkr4qS06kEH7nwgI7In3Bhs9HYw+PKmMie9WUc6ViUb7uT6ODKzUX138O6njgOj6dxsQgy76YPJ/SwTlENMm3pgJHnTydOC4NiOhNGP2Q" +
+        "Rjx0zJhLif/hZt3ucyIc5i9eBppNXRrNRTzu/LJb+yK1VHpU/KfUj/KehrpZjopnJSpk+QcJWoL/C9cX8q3iPXy5tVKQlgsFefn18+W9pmHsOa6LTAEl6CGr" +
+        "z33H71o9ikziBbD89sgp5eECHWVOSYElt4le7L5ULOoFbFNRvgEuRZVNBZhDE+HIxIv6SzGysru7m6puXXguOgNdWJWP1Up5Q0XU7zAb5I/VA2tn/aG6VVOq" +
+        "n9WfbVuH7QYKXCcUqH3wxGhuI3UdYz0ALzCuW3XUNpqmhcAGxo2WitSeEMEmxufn52USaZU7zIsUQ9zmLKBcDAwwtg4dyrawVRhmZP0td4BrOx1RU/JVKNoa" +
+        "sb/th2KH8W2oqyqOWCA5IW5IcazTYcGAO92emMghdgiodnej8gC12DGzB+hzSN+j6K0TVvFYPO4eCqdzOmhFlTkxQDgnEZGPncmPdEWU7VgLeOO6rlWqOCaj" +
+        "TjgOAceG5ntP+n55f7bzSBFevabT9QlMHX03qvv44TSEeKgqHuaypihR/cP+DC1BggQfCXLpYj7aYob7f/pPCVqCBAluJkpyrrC6kstL5teEn9FQ6L+//u17" +
+        "+Mof7f9/S9ASJEjw8SCTLuTN4f6f+kOCliDBTcTVJ3K+UIzOVa4/NaP/vLp+Mw82Fp8XPLg7c14w9/3/BlBLAQIUAxQAAAAIAAAAgUtdCVZAlQMAAAAYAAAO" +
+        "AAAAAAAAAAAAAACAAQAAAABPblNvbmcuc3FsaXRlM1BLBQYAAAAAAQABADwAAADBAwAAAAA="
+
     private const val ARCHIVE =
         "UEsDBBQAAAAIAAAAIQDv3NA4gQgAAAA0AAAOAAAAT25Tb25nLnNxbGl0ZTPtWU1sI0kVru5OYrshyvITeSJfCueQjcY7mcxOZlnz4zh22xPF4wyxM8tqiKKKXY6btLu83WVnTBTBDAgh" +
         "EMeR4AR3hMQNITjBSqwQFziANLc9I65z2Quvutt2t+3JH45AO64Zp7tevfp73e+r970ufaOgc4przGoQjt9GU0iW0TrGCKFp+M2iflHgN+WrS+j8Mo1uPf+LGEhWXoq6qnzi3ryqzMgz" +

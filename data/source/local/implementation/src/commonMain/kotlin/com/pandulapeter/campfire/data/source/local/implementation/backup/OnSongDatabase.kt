@@ -12,14 +12,15 @@ package com.pandulapeter.campfire.data.source.local.implementation.backup
 import com.pandulapeter.campfire.data.formats.sqlite.SqliteDatabase
 import com.pandulapeter.campfire.data.formats.sqlite.SqliteRow
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song as ModelSong
 
 /**
  * The songs and sets of OnSong's library, as the rows of its database, `OnSong.sqlite3`, hold them. Only what an import
  * uses is read: annotations, styles, media, MIDI, books, and topics stay behind.
  *
- * OnSong publishes nothing about the database. Its tables are as the app made them in December 2026, and what older
- * versions wrote may differ, so a column that is missing or holds something else only loses its own value.
+ * OnSong publishes nothing about the database. Its tables are as the app made them in December 2026 and in libraries of
+ * 2017, and what other versions wrote may differ, so a column that is missing or holds something else only loses its own value.
  */
 internal class OnSongDatabase private constructor(val songs: List<Song>, val sets: List<Set>, val textSize: Long) {
 
@@ -37,7 +38,7 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
         val shownAsFile: Boolean,
         val keywords: String?,
         val duration: Long?,
-        val notes: String?,
+        val notes: OnSongNotes,
         val playing: Playing,
     )
 
@@ -46,7 +47,7 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
      *
      * @param capoSwitch Whether the capo moves the chords OnSong shows.
      */
-    class Playing(val key: String?, val transposedKey: String?, val transpose: Int?, val capo: Int?, val capoSwitch: Boolean?)
+    class Playing(val key: String?, val transposedKey: String?, val transpose: Int?, val capo: Int?, val capoSwitch: Boolean?, val tempo: Int?)
 
     /**
      * @param date The moment it is played, in seconds.
@@ -98,7 +99,7 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
                 val songId = row.value("songID")
                 if (setId != null && songId != null) {
                     room.takeDetails(setId, songId)
-                    entries.getOrPut(setId) { mutableListOf() } += (row.long("orderIndex") ?: Long.MAX_VALUE) to Entry(songId = songId, playing = playingOf(row))
+                    entries.getOrPut(setId) { mutableListOf() } += (row.long("orderIndex") ?: Long.MAX_VALUE) to Entry(songId = songId, playing = playingOf(row, OnSongNotes.read(row.value("notes"))))
                 }
             }
             val sets = mutableListOf<Pair<Long, Set>>()
@@ -122,6 +123,7 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
             val content = row.text("content")?.takeIf { it.isNotBlank() }
             val title = row.value("title")
             room.takeDetails(id, title, row.value("byline"), row.value("keywords"), row.value("filepath"))
+            val notes = OnSongNotes.read(row.value("notes"))
             val isTooLarge = content != null && !room.takesText(content)
             return Song(
                 id = id,
@@ -133,17 +135,18 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
                 shownAsFile = row.long("usefile").let { it != null && it != 0L },
                 keywords = row.value("keywords"),
                 duration = row.long("duration"),
-                notes = row.value("notes")?.takeIf { it.length <= MAX_NOTES_LENGTH },
-                playing = playingOf(row),
+                notes = notes,
+                playing = playingOf(row, notes),
             )
         }
 
-        private fun playingOf(row: SqliteRow) = Playing(
+        private fun playingOf(row: SqliteRow, notes: OnSongNotes) = Playing(
             key = row.value("key")?.take(MAX_KEY_LENGTH),
             transposedKey = row.value("transposedKey")?.take(MAX_KEY_LENGTH),
             transpose = row.long("transpose")?.takeIf { it in -OCTAVE..OCTAVE }?.toInt(),
             capo = row.long("capo")?.takeIf { it in CAPO_RANGE }?.toInt(),
-            capoSwitch = row.value("notes")?.takeIf { it.length <= MAX_NOTES_LENGTH }?.let { CAPO_SWITCH.find(it) }?.let { it.groupValues[1] == "true" },
+            capoSwitch = notes.isCapoOn,
+            tempo = notes.tempo?.takeIf { it in MetronomeSettings.TEMPO_RANGE },
         )
 
         private fun SqliteRow.value(column: String) = text(column)?.trim()?.takeIf { it.isNotEmpty() }
@@ -159,11 +162,9 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
         )
         private val SET_COLUMNS = listOf("ID", "title", "summary", "created", "datetime", "orderIndex")
         private val ENTRY_COLUMNS = listOf("setID", "songID", "orderIndex", "transpose", "transposedKey", "capo", "notes")
-        private val CAPO_SWITCH = Regex(""""adjustForCapo"\s*:\s*(true|false)""")
         private val CAPO_RANGE = 0L..ModelSong.CAPO_RANGE.last
         private const val OCTAVE = 11L
         private const val MAX_DETAILS_SIZE = ImportLimits.MAX_TEXT_FILE_SIZE
         private const val MAX_KEY_LENGTH = 32
-        private const val MAX_NOTES_LENGTH = 1 shl 20
     }
 }

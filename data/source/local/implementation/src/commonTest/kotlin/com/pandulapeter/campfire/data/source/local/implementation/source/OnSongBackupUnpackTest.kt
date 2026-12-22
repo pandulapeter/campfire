@@ -84,6 +84,16 @@ class OnSongBackupUnpackTest {
     }
 
     @Test
+    fun `a library whose notes are property lists keeps what they say about its songs and sets`() = runTest {
+        val files = unpacks.unpack(OnSongLibrary.olderBackup())
+
+        val song = files.text("Mill Stream Turning.cho")
+        listOf("{key: G}", "{tempo: 96}", "{time: 6/8}", "{copyright: 2017 Nobody & Sons}", "{comment: Capo 2}", "[G]Mill stream [D]turning")
+            .forEach { assertTrue(it in song, song) }
+        assertEquals(listOf(SetlistSongDocument(file = "Mill Stream Turning.cho", transposition = 2, tempo = 72)), files.setlist("Harvest.setlist.json").songs)
+    }
+
+    @Test
     fun `a backup of the database alone is read as it was last saved`() = runTest {
         val files = unpacks.unpack(ZipWriter.write(listOf(ZipEntry("Library/onsong.backup.sqlite3", OnSongLibrary.file(OnSongLibrary.DATABASE)))))
 

@@ -270,7 +270,7 @@ class OnSongFileTest {
         capo: Int? = null,
         isCapoOff: Boolean = false,
         keywords: String? = null,
-    ) = OnSongFile.Details(title = title, artist = artist, key = key, capo = capo, isCapoOff = isCapoOff, tempo = null, time = null, duration = null, keywords = keywords)
+    ) = OnSongFile.Details(title = title, artist = artist, key = key, capo = capo, isCapoOff = isCapoOff, tempo = null, time = null, duration = null, copyright = null, keywords = keywords)
 
     private companion object {
         val SHEET = "G" + " ".repeat(11) + "D\nDown by the river"
