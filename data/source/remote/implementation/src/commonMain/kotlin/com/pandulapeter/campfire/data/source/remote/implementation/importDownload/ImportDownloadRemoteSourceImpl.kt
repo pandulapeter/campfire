@@ -9,8 +9,10 @@
  */
 package com.pandulapeter.campfire.data.source.remote.implementation.importDownload
 
+import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.share.SharedLink
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.api.ImportDownloadRemoteSource
 import com.pandulapeter.campfire.data.source.remote.implementation.GOOGLE_DRIVE_KEYS
 import com.pandulapeter.campfire.data.source.remote.implementation.googleDrive.driveErrorReason
@@ -22,11 +24,19 @@ import com.pandulapeter.campfire.data.source.remote.implementation.network.refus
 import com.pandulapeter.campfire.data.source.remote.implementation.network.withStallLimit
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.timeout
+import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.isSuccess
 import io.ktor.http.parseUrl
+import io.ktor.utils.io.readBuffer
+import kotlinx.io.readByteArray
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Single
 
 /**
@@ -74,6 +84,51 @@ internal class ImportDownloadRemoteSourceImpl(
         }
     }
 
+    override suspend fun checkSharedCopy(link: SharedLink.CloudCopy, endSize: Int): SharedCopyCheck = try {
+        when (link.provider) {
+            SyncProviderId.DROPBOX -> checkByEnd(sharedLinkDownloadUrl(link), endSize)
+            else -> if (GOOGLE_DRIVE_KEYS.apiKey.isEmpty()) SharedCopyCheck.Unreachable else checkByChecksum(link.fileId)
+        }
+    } catch (throwable: Throwable) {
+        boundedFailureOf(throwable)
+        SharedCopyCheck.Unreachable
+    }
+
+    private suspend fun checkByEnd(url: String, endSize: Int) = httpClientHolder.client().prepareGet(url) {
+        header(HttpHeaders.Range, "bytes=-$endSize")
+        timeout { requestTimeoutMillis = CHECK_TIMEOUT_MILLIS }
+    }.execute { response ->
+        val size = response.headers[HttpHeaders.ContentRange]?.substringAfterLast('/')?.toLongOrNull()
+        when {
+            response.isGone() -> SharedCopyCheck.Gone
+            // The whole file, or an end of unknown whole, is not what was asked for, and says nothing about the copy.
+            response.status != HttpStatusCode.PartialContent || size == null -> SharedCopyCheck.Unreachable
+            else -> {
+                val end = response.bodyAsChannel().readBuffer(endSize + 1L).readByteArray()
+                if (end.size.toLong() == minOf(endSize.toLong(), size)) SharedCopyCheck.Version(SharedCopyCheck.versionOf(size = size, end = end)) else SharedCopyCheck.Unreachable
+            }
+        }
+    }
+
+    private suspend fun checkByChecksum(fileId: String) = httpClientHolder.client()
+        .prepareGet("https://$DRIVE_HOST/drive/v3/files/$fileId?fields=md5Checksum,headRevisionId&key=${GOOGLE_DRIVE_KEYS.apiKey}") {
+            timeout { requestTimeoutMillis = CHECK_TIMEOUT_MILLIS }
+        }.execute { response ->
+            if (response.isGone()) return@execute SharedCopyCheck.Gone
+            if (!response.status.isSuccess()) return@execute SharedCopyCheck.Unreachable
+            checkJson.decodeFromString<DriveVersion>(response.bodyAsText())
+                .let { it.md5Checksum ?: it.headRevisionId }
+                ?.let(SharedCopyCheck::Version)
+                ?: SharedCopyCheck.Unreachable
+        }
+
+    /** Only what the services answer for a file no longer shared: a followed link is called dead by it, so any other refusal is not. */
+    private suspend fun HttpResponse.isGone() = when (status) {
+        HttpStatusCode.NotFound, HttpStatusCode.Gone -> true
+        HttpStatusCode.Forbidden -> driveRefusalForNow() == null
+        else -> false
+    }
+
     override suspend fun downloadPicture(url: String, maxSizeBytes: Long) = httpClientHolder.client().boundedPublicGet(
         url = url,
         maxSizeBytes = maxSizeBytes,
@@ -101,7 +156,16 @@ internal class ImportDownloadRemoteSourceImpl(
     private val HttpResponse.fileName
         get() = importDownloadFileName(contentDisposition = headers[HttpHeaders.ContentDisposition], url = call.request.url.toString())
 
+    /** What names a Drive file's version: the checksum of its content, or, for a file Drive gives none, its revision. */
+    @Serializable
+    private class DriveVersion(val md5Checksum: String? = null, val headRevisionId: String? = null)
+
     internal companion object {
+
+        private val checkJson = Json { ignoreUnknownKeys = true }
+
+        /** How long asking for a shared copy's version may take: its answer is a few kilobytes. */
+        const val CHECK_TIMEOUT_MILLIS = 30_000L
 
         const val DRIVE_HOST = "www.googleapis.com"
         val DRIVE_REFUSALS_FOR_NOW = setOf("downloadQuotaExceeded", "dailyLimitExceeded", "userRateLimitExceeded", "rateLimitExceeded")

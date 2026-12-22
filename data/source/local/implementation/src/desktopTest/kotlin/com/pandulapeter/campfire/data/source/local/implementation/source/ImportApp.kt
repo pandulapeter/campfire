@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
+import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.importing.ImportBookkeeping
 import com.pandulapeter.campfire.data.model.importing.ImportBudget
@@ -142,7 +143,9 @@ internal class ImportApp : AutoCloseable {
      */
     private object LinkedPictures : ImportDownloadRepository {
 
-        override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
+        override suspend fun checkSharedCopy(link: SharedLink.CloudCopy, endSize: Int): SharedCopyCheck = SharedCopyCheck.Unreachable
+
+        override suspend fun downloadSharedLink(link: SharedLink.Readable, maxSizeBytes: Long, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
             throw NotImplementedError("An import of a file never downloads one.")
 
         override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =

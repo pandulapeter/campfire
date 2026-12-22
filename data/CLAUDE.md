@@ -43,6 +43,9 @@ exports/<name>                         an archive or PDF written before it is sa
 imports/<name>                         an archive being imported and the pictures and attachments it unpacks to, named by
                                        session and content, never backed up; another session's emptied on launch (iOS:
                                        Library/Application Support)
+followed/<link key>.zip                the shared copy of a link the user follows, read in place and replaced whole
+                                       (`<link key>.next.zip` waits while it is on screen); never part of the library, never
+                                       exported, synced, or backed up (iOS: Library/Application Support)
 widget/snapshot.json                   Android: what the home screen widgets show, rewritten on every change, never
                                        backed up (iOS: Widget/ in the App Group's container)
 widget/covers/<sha256 hex>.jpg         thumbnails of the covers the snapshot names (by address), deleted once unnamed
@@ -55,7 +58,7 @@ The Android/iOS system backup copies `library/` (its songs, setlists, and styles
 whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
 credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the Backing
 screen's draft, the microphone answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`,
-`exports/`, or `imports/`
+`exports/`, `imports/`, or `followed/`
 (`app/android/src/main/res/xml`; on iOS a device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`),
 and the share inbox's own exclusion). A first run forgets any credentials it finds, since the iOS Keychain outlives an
 uninstall.

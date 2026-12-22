@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation
 
+import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
@@ -26,7 +27,9 @@ internal class FakeImportDownloadRepository(private val pictures: Map<String, By
 
     private val recording = Mutex()
 
-    override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
+    override suspend fun checkSharedCopy(link: SharedLink.CloudCopy, endSize: Int): SharedCopyCheck = SharedCopyCheck.Unreachable
+
+    override suspend fun downloadSharedLink(link: SharedLink.Readable, maxSizeBytes: Long, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
         throw NotImplementedError("Not expected to be called by this test.")
 
     override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload = throw NotImplementedError("Not expected to be called by this test.")

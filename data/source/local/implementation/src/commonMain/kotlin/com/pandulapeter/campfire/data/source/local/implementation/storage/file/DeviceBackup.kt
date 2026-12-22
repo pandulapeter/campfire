@@ -28,5 +28,7 @@ internal fun isInDeviceBackup(directory: StorageDirectory, name: String) = when 
     StorageDirectory.SONGS, StorageDirectory.SETLISTS, StorageDirectory.STYLES -> true
     StorageDirectory.FILES -> LibraryFiles.isLibraryImageName(name) || !LibraryFiles.isLibraryAttachmentName(name)
     StorageDirectory.PREFERENCES -> name == PREFERENCES_DOCUMENT_NAME
-    StorageDirectory.DRAFT_IMAGES, StorageDirectory.COVERS, StorageDirectory.EXPORTS, StorageDirectory.IMPORTS -> false
+    StorageDirectory.DRAFT_IMAGES, StorageDirectory.COVERS, StorageDirectory.EXPORTS, StorageDirectory.IMPORTS,
+    StorageDirectory.FOLLOWED,
+    -> false
 }

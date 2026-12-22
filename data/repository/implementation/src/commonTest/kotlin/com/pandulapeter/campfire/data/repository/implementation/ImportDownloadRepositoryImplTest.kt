@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
+import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ReceivedArchive
@@ -172,6 +173,8 @@ class ImportDownloadRepositoryImplTest {
             throw NotImplementedError("Not expected to be called by this test.")
 
         override fun sharedLinkDownloadUrl(link: SharedLink.Readable): String = throw NotImplementedError("Not expected to be called by this test.")
+
+        override suspend fun checkSharedCopy(link: SharedLink.CloudCopy, endSize: Int): SharedCopyCheck = throw NotImplementedError("Not expected to be called by this test.")
     }
 
     /** Staged files in memory, partial ones included, refusing whatever passes [room] as the real staging does. */

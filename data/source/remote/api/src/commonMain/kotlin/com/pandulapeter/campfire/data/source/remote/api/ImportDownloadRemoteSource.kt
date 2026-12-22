@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.remote.api
 
+import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.share.SharedLink
 
@@ -45,6 +46,13 @@ interface ImportDownloadRemoteSource {
      * no connection of the user's own, whatever service they sync with.
      */
     fun sharedLinkDownloadUrl(link: SharedLink.Readable): String
+
+    /**
+     * The version of [link]'s shared copy, asked without downloading it: Google Drive names it by the content's checksum,
+     * and for Dropbox, which a browser may ask for nothing of the kind, it is `SharedCopyCheck.versionOf` its last [endSize]
+     * bytes. Bounded in time, and only a cancellation is thrown.
+     */
+    suspend fun checkSharedCopy(link: SharedLink.CloudCopy, endSize: Int): SharedCopyCheck
 
     /**
      * The picture a song's `{image: src=…}` names by its address, downloaded as [download] would but read into memory

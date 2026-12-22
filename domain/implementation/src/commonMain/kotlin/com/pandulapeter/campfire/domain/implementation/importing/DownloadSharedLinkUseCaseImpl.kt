@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.importing
 
+import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
 import com.pandulapeter.campfire.domain.api.importing.DownloadSharedLinkUseCase
@@ -20,5 +21,5 @@ internal class DownloadSharedLinkUseCaseImpl(
 ) : DownloadSharedLinkUseCase {
 
     override suspend operator fun invoke(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) =
-        importDownloadRepository.downloadSharedLink(link = link, onProgress = onProgress)
+        importDownloadRepository.downloadSharedLink(link = link, maxSizeBytes = ImportLimits.MAX_STAGED_ARCHIVE_SIZE, onProgress = onProgress)
 }

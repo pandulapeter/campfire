@@ -56,7 +56,7 @@ class DeviceBackupTest {
 
     @Test
     fun `the covers and the draft pictures and the imports and exports are out of the device backup`() {
-        listOf(StorageDirectory.COVERS, StorageDirectory.DRAFT_IMAGES, StorageDirectory.IMPORTS, StorageDirectory.EXPORTS).forEach {
+        listOf(StorageDirectory.COVERS, StorageDirectory.DRAFT_IMAGES, StorageDirectory.IMPORTS, StorageDirectory.EXPORTS, StorageDirectory.FOLLOWED).forEach {
             assertFalse(isInDeviceBackup(it, "0123456789abcdef.png"), "$it")
         }
     }

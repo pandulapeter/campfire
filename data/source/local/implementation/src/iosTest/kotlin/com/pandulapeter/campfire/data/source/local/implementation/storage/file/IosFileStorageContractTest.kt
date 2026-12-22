@@ -118,7 +118,7 @@ class IosFileStorageContractTest : FileStorageContractTest() {
 
     @Test
     fun `the covers and the draft pictures and the imports are out of the device backup as folders even made before the storage`() = runTest {
-        val folders = listOf(StorageDirectory.COVERS, StorageDirectory.DRAFT_IMAGES, StorageDirectory.IMPORTS)
+        val folders = listOf(StorageDirectory.COVERS, StorageDirectory.DRAFT_IMAGES, StorageDirectory.IMPORTS, StorageDirectory.FOLLOWED)
         folders.forEach { fileManager.createDirectoryAtPath(directoryPath(it), true, null, null) }
         val storage = newStorage()
 

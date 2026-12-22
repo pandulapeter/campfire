@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.api
 
+import com.pandulapeter.campfire.data.model.follow.SharedCopyCheck
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.share.SharedLink
@@ -32,9 +33,12 @@ interface ImportDownloadRepository {
 
     /**
      * [link]'s shared copy, downloaded as [download] downloads an address, from the address its service serves it at
-     * (built from the link's validated parts, never taken from it); no account is needed.
+     * (built from the link's validated parts, never taken from it), none of it kept past [maxSizeBytes]; no account is needed.
      */
-    suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload
+    suspend fun downloadSharedLink(link: SharedLink.Readable, maxSizeBytes: Long, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload
+
+    /** Whether [link]'s shared copy changed, without downloading it, see `ImportDownloadRemoteSource.checkSharedCopy`. */
+    suspend fun checkSharedCopy(link: SharedLink.CloudCopy, endSize: Int): SharedCopyCheck
 
     /**
      * The picture a song names at [url], no larger than [maxSizeBytes], or why there is none; only a cancellation is

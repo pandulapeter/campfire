@@ -59,6 +59,12 @@ enum class StorageDirectory {
      * purge while a review waits), on the desktop and the web beside the exports.
      */
     IMPORTS,
+
+    /**
+     * The shared copies of the links the user follows, a zip each (`FollowedLocalSource`). Outside the library, since they
+     * are somebody else's: no export, sync run, or backup takes them, and a link without its copy downloads it again.
+     */
+    FOLLOWED,
 }
 
 data class StoredFileInfo(
@@ -290,6 +296,7 @@ internal val StorageDirectory.pathSegments: List<String>
         StorageDirectory.COVERS -> listOf("covers")
         StorageDirectory.EXPORTS -> listOf("exports")
         StorageDirectory.IMPORTS -> listOf("imports")
+        StorageDirectory.FOLLOWED -> listOf("followed")
     }
 
 /** Whether [name] is a name rather than a path or nothing: what every storage can be asked about at all. */

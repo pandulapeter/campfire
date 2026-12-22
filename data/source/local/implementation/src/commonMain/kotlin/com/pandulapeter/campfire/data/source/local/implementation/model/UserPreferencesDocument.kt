@@ -109,6 +109,7 @@ internal data class UserPreferencesDocument(
     val isOnboardingPending: Boolean = false,
     val demoLibraryContentHashes: Map<String, String> = emptyMap(),
     val sharedLinkImports: Map<String, List<String>> = emptyMap(),
+    val followedLinks: List<FollowedLinkDocument> = emptyList(),
     val songOpenCount: Int = 0,
     val songOpenDayCount: Int = 0,
     val lastSongOpenEpochDay: Long? = null,

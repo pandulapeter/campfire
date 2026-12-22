@@ -25,12 +25,15 @@ internal class ImportDownloadRepositoryImpl(
     private val importStagingLocalSource: ImportStagingLocalSource,
 ) : ImportDownloadRepository {
 
-    override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload {
+    override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) =
+        download(url = url, maxSizeBytes = ImportLimits.MAX_STAGED_ARCHIVE_SIZE, onProgress = onProgress)
+
+    private suspend fun download(url: String, maxSizeBytes: Long, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload {
         val intake = DownloadIntake(importStagingLocalSource)
         try {
             val download = importDownloadRemoteSource.download(
                 url = url,
-                maxSizeBytes = ImportLimits.MAX_STAGED_ARCHIVE_SIZE,
+                maxSizeBytes = maxSizeBytes,
                 openSink = intake::open,
                 onProgress = onProgress,
             )
@@ -46,8 +49,10 @@ internal class ImportDownloadRepositoryImpl(
         }
     }
 
-    override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) =
-        download(url = importDownloadRemoteSource.sharedLinkDownloadUrl(link), onProgress = onProgress)
+    override suspend fun downloadSharedLink(link: SharedLink.Readable, maxSizeBytes: Long, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) =
+        download(url = importDownloadRemoteSource.sharedLinkDownloadUrl(link), maxSizeBytes = maxSizeBytes, onProgress = onProgress)
+
+    override suspend fun checkSharedCopy(link: SharedLink.CloudCopy, endSize: Int) = importDownloadRemoteSource.checkSharedCopy(link, endSize)
 
     override suspend fun downloadPicture(url: String, maxSizeBytes: Long) = importDownloadRemoteSource.downloadPicture(url = url, maxSizeBytes = maxSizeBytes)
 }

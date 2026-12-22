@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.model.preferences
 
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.tagKey
 
@@ -344,6 +345,8 @@ data class UserPreferences(
      * decides which bytes it serves. Never exported or synced.
      */
     val sharedLinkImports: Map<String, List<String>> = emptyMap(),
+    /** The shared links followed on this device, in the order they were followed, see `FollowedRepository`. Never exported or synced. */
+    val followedLinks: List<FollowedLink> = emptyList(),
     /** The songs opened on this device, counted until the request to spread the word is settled. Never exported or synced. */
     val songOpens: SongOpens = SongOpens(),
     /** Whether the request to spread the word has appeared on this device, which it does once. Never exported or synced. */
@@ -368,11 +371,7 @@ data class UserPreferences(
         /** The text size a song opens at, and the one a stored size that is not a size falls back on. */
         const val DEFAULT_FONT_SCALE = 1f
 
-        /**
-         * How small a song is ever read. It bounds the whole song rather than the lyrics alone - the section headers
-         * and the chords follow it - so it is the size at which everything in it is still worth having on the screen:
-         * smaller lyrics only fit more of a song on the screen at a size nobody reads them at.
-         */
+        /** How small a song is ever read, its section headers and chords with it: smaller lyrics fit more than anybody reads. */
         const val MIN_FONT_SCALE = 0.8f
         const val MAX_FONT_SCALE = 2.5f
 
