@@ -27,7 +27,7 @@ internal class MeasuredPage(val sections: List<MeasuredSection>) {
      * @param width The text's own.
      * @param space What follows it on the same row, wider than a blank where the chords over it need the room.
      * @param parting How much of [space] is there for those chords alone, over a blank's own width.
-     * @param overhang How far its last chord reaches past it, which counts only at the end of a row.
+     * @param overhang How far its last chord reaches past it, over the words after it or out of the row.
      * @param endsPhrase Whether it ends in punctuation, after which a line is broken best.
      */
     class MeasuredWord(

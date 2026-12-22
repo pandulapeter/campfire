@@ -45,6 +45,19 @@ internal class AudienceTypesetterTest {
         }
     }
 
+    @Test
+    fun `a chord longer than the words after it stays clear of the next column`() {
+        val lines = Array(14) { line("I a", 0 to "F#m7b5/C#") }
+        val page = prepare(*lines)
+        val chords = page.texts.filter { it.layout.layoutInput.text.text == "F#m7b5/C#" }
+        val words = page.texts.filter { it.layout.layoutInput.text.text == "I a" }
+        val columns = words.map { it.left }.distinct().sorted()
+        assertTrue(columns.size > 1)
+        columns.zipWithNext().forEach { (left, next) ->
+            chords.filter { abs(it.left - left) < 1f }.forEach { assertTrue(it.left + it.layout.size.width < next, "A chord ends at ${it.left + it.layout.size.width}, and the next column begins at $next.") }
+        }
+    }
+
     private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, accentColor = Color.Yellow)
 
     private fun frame(vararg lines: AudienceFrame.Line) =
