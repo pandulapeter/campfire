@@ -20,10 +20,11 @@ drawing stays where it was put however the song is laid out afterwards.
 - **A stroke belongs to one line of lyrics**, the nearest to its middle, wherever else it reaches. `at` is the character
   of the line's words nearest its middle (chords, padding, and markup not counted), so transposing, resizing, and wrapping
   carry it along. `path` is in hundredths of the lyrics' font size, from that character's start on its baseline: the first
-  point, then each point as a step from the one before. A song with no line of lyrics cannot be drawn on.
+  point, then each point as a step from the one before. A stroke along the words also names where it ends (`to`, `span`),
+  so that it is stretched and cut with them. A song with no line of lyrics cannot be drawn on.
 - **Two tools** (pen, highlighter), **four named colors** the theme draws so that they read on it, an eraser taking whole
   strokes, undo. No text tool: comments and annotations are the file's own.
-- **A mode of song details**: "Draw on song" in the menu; a bar of tools in place of the dock; Done writes the file once,
+- **A mode of song details**: "Draw on song" in the menu; a bar of tools in place of the app bar's contents, not the dock, so that the page does not move; Done writes the file once,
   leaving in any other way does too. Never in read only mode, an import preview, or a followed song, which still show drawings.
 - Shown on the page and in the PDF. A "Drawings" switch in Features hides them and the tool.
 - A recalled chorus shows the chorus's drawings, being the same lines.

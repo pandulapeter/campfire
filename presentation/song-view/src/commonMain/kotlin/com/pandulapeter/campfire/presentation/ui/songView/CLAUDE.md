@@ -24,7 +24,7 @@ it draws, `grid/` places it.
   edge as one block: in an RTL song a run moves right by the line's width less its widest row over all its slots (as
   the PDF's `atLineEnd`), so its slots keep their columns. Only the drawing moves; sizes and intrinsics are unchanged.
 - A `{chordcolour}` or `{textcolour}` is moved towards black or white only as far as reading on the theme's surface
-  needs; the PDF, a grayscale image, prints them black.
+  needs; the PDF prints them black.
 - Chords are drawn over the lyrics, not composed. Lyrics under a wider chord are padded with non-breaking spaces; a
   padded line may break only between two chords at a word boundary, and never before a chord row's mark (`x4`, `|`),
   which would lose what it repeats or ends. Markup spans move with the words; padding stays unformatted.

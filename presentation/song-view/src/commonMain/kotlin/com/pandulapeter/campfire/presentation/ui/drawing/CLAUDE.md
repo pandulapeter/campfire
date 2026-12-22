@@ -1,0 +1,26 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+
+# :presentation — ui/drawing
+
+Strokes drawn on a song's lines (`LyricMark`, the song file's), on the page and in the PDF; the mode and its tools are
+song details'.
+
+- **A stroke belongs to one line of lyrics**, the one on screen its middle is nearest, and to a character of its words,
+  never to the page: text size, transposing, chords, and columns may all change around it. One along the words
+  (`LyricMark.reach`) is stretched and cut with them as they wrap; any other keeps its shape. A song or page with no line
+  of lyrics (tabs, grids, and sheet music are none) refuses to be drawn on and says so.
+- **The gestures are taken before the pages see them** (`drawnOn`: an ancestor of the pager, in the initial pass). Taken
+  beside or under the pages, a hand resting next to a pen is a pinch that zooms the text. Two fingers are left to the
+  page to zoom until a pen has drawn; from then on fingers draw nothing.
+- **Saving merges, never overwrites**: strokes are written into the file as it is then (`SongDrawing.applyTo`), only
+  those drawn or erased here changed, so one synced in meanwhile stays. The app stopping saves too.
+- Colours are named in the file and drawn as the theme needs them to be read, the highlighter behind the words. Nothing
+  of a stroke is in the PDF's text, and the Drawings switch hides them there as on the page: no export option.

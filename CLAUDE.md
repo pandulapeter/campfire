@@ -173,6 +173,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - A directive or section written for an instrument (`{capo-guitar: 5}`, `{start_of_verse-ukulele}`) is read by its
   players alone, on the song's page, in its PDF, and in the lists; the file and its editor keep every one: `chordpro`.
 - Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.
+- Strokes drawn on a song are in its file, each on a line of lyrics; the tools take the app bar's place, never the dock's,
+  so the page does not move, and are not offered in read only mode, a preview, or a followed song: `ui/drawing`.
 - A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
 - One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,
   `ui/tabs`.

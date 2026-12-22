@@ -99,7 +99,7 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 ### Writer
 
 - Each page a 4-bit gray image (16 levels print text and lines like 256), a page holding a picture 8-bit (sixteen band
-  a photo), compressed by `:data:formats`' `Deflater` (pure Kotlin: no platform offers common code a compressor; the zip
+  a photo), and only one with strokes drawn on it in color, its pictures still gray; compressed by `:data:formats`' `Deflater` (pure Kotlin: no platform offers common code a compressor; the zip
   writer uses it too), wrapped as zlib by `deflateZlib`, which also packs the share link's QR PNG.
 - Invisible text (`3 Tr`) at the shaped rectangles, with tiny glyphless Type 3 fonts and ToUnicode maps, so exports are
   searchable, copyable, and reimportable without OCR. Runs on one baseline, font, and size share one `TJ` with explicit

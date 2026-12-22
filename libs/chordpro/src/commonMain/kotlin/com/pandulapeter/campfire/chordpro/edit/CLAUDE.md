@@ -37,6 +37,9 @@
   row holding marks is edited as tokens** (`ChordProRowTokens`): a chord or mark is set between two, never inside a
   mark's word, and an edit that would make the row a lyric line, or a lyric line a row, gives the text back. A marked
   row's last chord taken out takes the row.
+- **A stroke drawn on a line** (`{x_campfire_mark}`) stands directly above it, and every edit moving, removing, splitting,
+  or joining lines takes it along (`SongBlockLine.firstLine`, `LyricMarkLines`); nothing is ever written between the two,
+  or the stroke would hang from the next line. Its position counts the line's words alone, as a chord's does.
 - `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); a tag is taken out only with all it writes
