@@ -1623,6 +1623,7 @@
     <string name="song_details_song_info">O písni</string>
     <string name="song_details_draw">Kreslit do písně</string>
     <string name="drawing_no_lyrics">Tady není žádný text písně, do kterého by se dalo kreslit.</string>
+    <string name="drawing_not_kept">Tvoje kresba se nezachovala: píseň byla jinde smazána nebo přejmenována</string>
     <string name="drawing_pen">Pero</string>
     <string name="drawing_highlighter">Zvýrazňovač</string>
     <string name="drawing_eraser">Guma</string>

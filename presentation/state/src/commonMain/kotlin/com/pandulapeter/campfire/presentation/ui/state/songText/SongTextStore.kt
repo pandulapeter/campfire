@@ -169,18 +169,21 @@ class SongTextStore(
      * file that changed underneath it (a sync run that has not reached [songTexts] yet) is read again and the edit
      * applied to that instead, so the other change is kept rather than written over. Once is enough; a file that
      * keeps changing between the read and the write is reported instead of being chased.
+     *
+     * @return False where there is no such file, for the caller to say if what was to be written is a loss.
      */
-    suspend fun editSongText(fileName: String, edit: (String) -> String) {
+    suspend fun editSongText(fileName: String, edit: (String) -> String): Boolean {
         songWriteMutex.withLock {
             repeat(SONG_EDIT_ATTEMPTS) { attempt ->
                 // Read inside the lock, so that an edit tapped right after another one starts from what that one wrote.
                 // The first attempt may use the text on screen; a retry has to go back to the file.
-                val text = songTexts.value[fileName]?.takeIf { attempt == 0 } ?: getSongContent(fileName)?.text ?: return
+                val text = songTexts.value[fileName]?.takeIf { attempt == 0 } ?: getSongContent(fileName)?.text ?: return false
                 val edited = edit(text)
-                if (edited == text || withContext(NonCancellable) { writeSongContent(fileName = fileName, text = edited, expectedText = text) }) return
+                if (edited == text || withContext(NonCancellable) { writeSongContent(fileName = fileName, text = edited, expectedText = text) }) return true
             }
         }
         messageSink.sendMessage(Message.OperationFailed)
+        return true
     }
 
     /**

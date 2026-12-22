@@ -1576,6 +1576,7 @@
     <string name="song_details_song_info">دربارهٔ آهنگ</string>
     <string name="song_details_draw">کشیدن روی آهنگ</string>
     <string name="drawing_no_lyrics">اینجا متن ترانه‌ای نیست که بتوان روی آن کشید.</string>
+    <string name="drawing_not_kept">نقاشی شما نگه داشته نشد: آهنگ در جای دیگری حذف یا تغییر نام داده شده است</string>
     <string name="drawing_pen">قلم</string>
     <string name="drawing_highlighter">ماژیک هایلایت</string>
     <string name="drawing_eraser">پاک‌کن</string>

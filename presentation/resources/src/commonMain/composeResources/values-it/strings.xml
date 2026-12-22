@@ -1566,6 +1566,7 @@
     <string name="song_details_song_info">Informazioni sulla canzone</string>
     <string name="song_details_draw">Disegna sulla canzone</string>
     <string name="drawing_no_lyrics">Qui non c’è testo su cui disegnare.</string>
+    <string name="drawing_not_kept">Il tuo disegno non è stato conservato: la canzone è stata eliminata o rinominata altrove</string>
     <string name="drawing_pen">Penna</string>
     <string name="drawing_highlighter">Evidenziatore</string>
     <string name="drawing_eraser">Gomma</string>

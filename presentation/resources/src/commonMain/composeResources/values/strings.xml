@@ -1576,6 +1576,7 @@
     <string name="song_details_song_info">About the song</string>
     <string name="song_details_draw">Draw on the song</string>
     <string name="drawing_no_lyrics">There are no lyrics here to draw on.</string>
+    <string name="drawing_not_kept">Your drawing was not kept: the song was deleted or renamed elsewhere</string>
     <string name="drawing_pen">Pen</string>
     <string name="drawing_highlighter">Highlighter</string>
     <string name="drawing_eraser">Eraser</string>

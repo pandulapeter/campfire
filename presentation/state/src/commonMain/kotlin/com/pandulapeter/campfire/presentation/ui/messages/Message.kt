@@ -59,6 +59,9 @@ sealed interface Message {
     /** A song or a page of it with no line of lyrics was to be drawn on, which strokes hang from. */
     data object NoLyricsToDrawOn : Message
 
+    /** What was drawn on a song could not be written into its file, which is gone: deleted, or renamed outside this device's app. */
+    data object DrawingNotKept : Message
+
     /** The screen the song was shown to an audience on was unplugged, or its window closed by something else. */
     data object AudienceScreenGone : Message
 

@@ -68,12 +68,12 @@ class SongTextStoreTest {
     }
 
     @Test
-    fun `an edit of a file that is gone does nothing and says nothing`() = runTest {
+    fun `an edit of a file that is gone does nothing and answers so without a message`() = runTest {
         val files = FakeSongFiles()
         val sink = MessageSink(backgroundScope)
         val store = files.songTextStore(backgroundScope, sink)
 
-        store.editSongText(FILE) { "$it\n{tag: rock}" }
+        assertEquals(false, store.editSongText(FILE) { "$it\n{tag: rock}" })
 
         assertEquals(emptyList(), files.writes)
         assertNull(store.songTexts.value[FILE])

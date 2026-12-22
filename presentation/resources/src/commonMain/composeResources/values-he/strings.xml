@@ -1624,6 +1624,7 @@
     <string name="song_details_song_info">על השיר</string>
     <string name="song_details_draw">ציור על השיר</string>
     <string name="drawing_no_lyrics">אין כאן מילים שאפשר לצייר עליהן.</string>
+    <string name="drawing_not_kept">הציור שלך לא נשמר: השיר נמחק או ששמו שונה במקום אחר</string>
     <string name="drawing_pen">עט</string>
     <string name="drawing_highlighter">מדגיש</string>
     <string name="drawing_eraser">מחק</string>

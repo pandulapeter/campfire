@@ -45,6 +45,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.drawing_eraser
 import com.pandulapeter.campfire.presentation.resources.drawing_no_lyrics
+import com.pandulapeter.campfire.presentation.resources.drawing_not_kept
 import com.pandulapeter.campfire.presentation.resources.error_operation_failed
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
@@ -297,6 +298,36 @@ internal class SongDrawingTest {
         waitForLibrary { MARK in songFile().readText() }
         waitForIdle()
         onNode(hasContentDescription(string(Res.string.done))).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a song deleted elsewhere while it is drawn on says that the drawing is not kept`() = assertDrawingNotKept(songFileNames = emptySet()) { it.delete() }
+
+    @Test
+    fun `a song renamed elsewhere while it is drawn on says so too and keeps its new file as it came`() =
+        assertDrawingNotKept(songFileNames = setOf("renamed.cho")) { it.renameTo(File(it.parentFile, "renamed.cho")) }
+
+    /** Draws on the first song of a setlist and on the same song opened from the library, [change]d on disk as a sync run would have it. */
+    private fun assertDrawingNotKept(songFileNames: Set<String>, change: (File) -> Unit) = listOf(false, true).forEach { isInSetlist ->
+        runAppTest(
+            libraryFiles = mapOf(
+                "songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray(),
+                "songs/other.cho" to "{title: Another song}\n\n[C]Other words\n".encodeToByteArray(),
+                "setlists/both.setlist.json" to """{"title": "Both", "songs": [{"file": "$HOUSE_OF_THE_RISING_SUN", "transposition": 0}, {"file": "other.cho", "transposition": 0}]}""".encodeToByteArray(),
+            ),
+        ) {
+            val others = songFileNames() - HOUSE_OF_THE_RISING_SUN
+            if (isInSetlist) tap(hasText(string(Res.string.setlists)) and hasClickAction())
+            openSong()
+            startDrawing()
+            drawOver(firstLine())
+            change(songFile())
+            runOnIdle { viewModel.libraryState.refresh() }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(string(Res.string.drawing_not_kept))).fetchSemanticsNodes().isNotEmpty() }
+            onNode(hasContentDescription(string(Res.string.done))).assertDoesNotExist()
+            assertEquals(others + songFileNames, songFileNames())
+            songFileNames.forEach { assertEquals(SONG, File(songsFolder, it).readText()) }
+        }
     }
 
     @Test

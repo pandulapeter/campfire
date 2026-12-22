@@ -1566,6 +1566,7 @@
     <string name="song_details_song_info">Σχετικά με το τραγούδι</string>
     <string name="song_details_draw">Σχεδίαση στο τραγούδι</string>
     <string name="drawing_no_lyrics">Δεν υπάρχουν εδώ στίχοι για να σχεδιάσετε πάνω τους.</string>
+    <string name="drawing_not_kept">Το σχέδιό σου δεν διατηρήθηκε: το τραγούδι διαγράφηκε ή μετονομάστηκε αλλού</string>
     <string name="drawing_pen">Στυλό</string>
     <string name="drawing_highlighter">Μαρκαδόρος</string>
     <string name="drawing_eraser">Γόμα</string>

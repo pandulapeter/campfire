@@ -119,7 +119,15 @@ internal fun rememberSongDrawingMode(
 ): SongDrawingMode {
     val mode = remember(holders.songTextStore, holders.messageSink) {
         SongDrawingMode(
-            write = { name, edit -> holders.messageSink.launchLibraryChange("write the strokes drawn on a song") { holders.songTextStore.editSongText(name, edit) } },
+            write = { name, edit ->
+                holders.messageSink.launchLibraryChange("write the strokes drawn on a song") {
+                    // The song's new name, where it was renamed elsewhere, is nowhere said: sync sees a file gone and another come.
+                    if (!holders.songTextStore.editSongText(name, edit)) {
+                        println("Drawing: not kept, the song's file is gone")
+                        holders.messageSink.sendMessage(Message.DrawingNotKept)
+                    }
+                }
+            },
             sayNoLyrics = { holders.messageSink.sendMessage(Message.NoLyricsToDrawOn) },
         )
     }
