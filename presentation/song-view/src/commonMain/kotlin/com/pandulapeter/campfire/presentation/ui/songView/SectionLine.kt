@@ -50,6 +50,12 @@ private fun SectionLineContent(
             lyricsStyle = lyricsStyle,
             sung = item.sung,
         )
+    } else if (LocalChordsInline.current) {
+        SongLineWithInlineChords(
+            line = line,
+            lyricsStyle = lyricsStyle,
+            sung = item.sung,
+        )
     } else {
         SongLineWithChords(
             line = line,

@@ -37,6 +37,8 @@ data class UserPreferences(
      * transposition and the capo. Off, the app is a lyrics sheet for a singer.
      */
     val areChordsEnabled: Boolean,
+    /** Whether chords are written into lyric lines instead of drawn above them. Only while [areChordsEnabled]. */
+    val areChordsShownInline: Boolean = false,
     /**
      * Whether the app has songs at all: their tab, every way into one, and with them the setlists, which are lists of
      * songs. Off, the app is a metronome, a tuner, and a chord and scale reference; the library stays as it is and keeps

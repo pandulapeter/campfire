@@ -568,6 +568,8 @@
     <string name="settings_chords">آکوردها</string>
     <string name="settings_show_chords">نمایش آکوردها</string>
     <string name="settings_chords_description">همراه با گام، تغییر گام و کاپو. خاموش که باشد، آهنگ‌ها فقط متنشان را نشان می‌دهند و در فهرست اجرا، گامشان را هم.</string>
+    <string name="settings_show_chords_inline">نمایش آکوردها درون متن</string>
+    <string name="settings_show_chords_inline_description">آکوردها را به‌جای بالای متن، درون متن ترانه نشان می‌دهد. برای صفحه‌های کوچک مفید است.</string>
     <string name="settings_chord_change_lines">خط‌های تغییر آکورد</string>
     <string name="settings_chord_change_lines_description">خطی باریک از هر آکورد به پایین، از میان کلمه‌ها، که جای تغییرش را نشان می‌دهد. بیشترین کمک را در آهنگ‌هایی دارد که از راست به چپ نوشته شده‌اند.</string>
     <string name="settings_chord_diagrams">نمودارهای آکورد</string>

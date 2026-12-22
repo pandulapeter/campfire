@@ -616,6 +616,8 @@
     <string name="settings_chords">Акорди</string>
     <string name="settings_show_chords">Показувати акорди</string>
     <string name="settings_chords_description">Разом із тональністю, транспонуванням і каподастром. Якщо вимкнено, пісні показують лише текст, а в сетлисті ще й тональність.</string>
+    <string name="settings_show_chords_inline">Показувати акорди в тексті</string>
+    <string name="settings_show_chords_inline_description">Показує акорди всередині тексту пісні замість над ним. Корисно на малих екранах.</string>
     <string name="settings_chord_change_lines">Лінії на зміні акордів</string>
     <string name="settings_chord_change_lines_description">Тонка лінія від кожного акорду вниз крізь текст, там, де акорд змінюється. Найкорисніша в піснях, що пишуться справа наліво.</string>
     <string name="settings_chord_diagrams">Діаграми акордів</string>

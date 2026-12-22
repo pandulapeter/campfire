@@ -568,6 +568,8 @@
     <string name="settings_chords">Akkordok</string>
     <string name="settings_show_chords">Akkordok mutatása</string>
     <string name="settings_chords_description">A hangnemmel, a transzponálással és a capóval együtt. Kikapcsolva a dalokból csak a szöveg látszik, listában a hangnem is.</string>
+    <string name="settings_show_chords_inline">Akkordok mutatása a szövegben</string>
+    <string name="settings_show_chords_inline_description">Az akkordokat a dalszövegben mutatja, nem a szöveg fölött. Kis képernyőkön hasznos.</string>
     <string name="settings_chord_change_lines">Akkordváltás vonalai</string>
     <string name="settings_chord_change_lines_description">Vékony vonal minden akkordtól le a szövegen át, ahol az akkord vált. Jobbról balra írt dalokban segít a legtöbbet.</string>
     <string name="settings_chord_diagrams">Akkordábrák</string>

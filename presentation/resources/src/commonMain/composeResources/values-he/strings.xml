@@ -615,6 +615,8 @@
     <string name="settings_chords">אקורדים</string>
     <string name="settings_show_chords">הצגת אקורדים</string>
     <string name="settings_chords_description">יחד עם הטונליות, הטרנספוזיציה והקאפו. כשהאפשרות כבויה, השירים מוצגים עם מילים בלבד, ובסט־ליסט גם עם הטונליות.</string>
+    <string name="settings_show_chords_inline">הצגת אקורדים בתוך המילים</string>
+    <string name="settings_show_chords_inline_description">מציג אקורדים בתוך מילות השיר במקום מעל הטקסט. שימושי במסכים קטנים.</string>
     <string name="settings_chord_change_lines">קווים בחילופי אקורדים</string>
     <string name="settings_chord_change_lines_description">קו דק מכל אקורד כלפי מטה דרך המילים, במקום שבו האקורד מתחלף. מועיל במיוחד בשירים שנכתבים מימין לשמאל.</string>
     <string name="settings_chord_diagrams">דיאגרמות אקורדים</string>

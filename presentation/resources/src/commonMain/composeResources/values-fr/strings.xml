@@ -571,6 +571,8 @@
     <string name="settings_chords">Accords</string>
     <string name="settings_show_chords">Afficher les accords</string>
     <string name="settings_chords_description">Avec la tonalité, la transposition et le capo. Désactivé, les chansons n\'affichent que les paroles et, dans une setlist, leur tonalité.</string>
+    <string name="settings_show_chords_inline">Afficher les accords dans les paroles</string>
+    <string name="settings_show_chords_inline_description">Affiche les accords dans les paroles plutôt qu’au-dessus du texte. Utile sur les petits écrans.</string>
     <string name="settings_chord_change_lines">Lignes aux changements d’accord</string>
     <string name="settings_chord_change_lines_description">Un trait fin qui descend de chaque accord à travers les paroles, là où l’accord change. Surtout utile pour les chansons écrites de droite à gauche.</string>
     <string name="settings_chord_diagrams">Diagrammes d\'accords</string>

@@ -25,6 +25,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_chord_change_li
 import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines_description
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams_description
+import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
+import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline_description
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords
 import com.pandulapeter.campfire.presentation.resources.settings_dock_metronome_description
 import com.pandulapeter.campfire.presentation.resources.settings_dock_tuner_description
@@ -170,6 +172,14 @@ private fun SongPageSection(
         isChecked = userPreferences?.areChordsEnabled != false,
         onCheckedChange = preferencesController::setChordsEnabled,
     )
+    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_show_chords_inline),
+            description = stringResource(Res.string.settings_show_chords_inline_description),
+            isChecked = userPreferences?.areChordsShownInline == true,
+            onCheckedChange = preferencesController::setChordsShownInline,
+        )
+    }
     // Right under Show chords, which says why it is gone with the chords.
     AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
         SwitchListItem(
