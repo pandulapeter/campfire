@@ -868,7 +868,7 @@
     <string name="backing_tambourine">Ντέφι</string>
     <string name="backing_click_sound">Ενεργοποίηση κλικ</string>
     <string name="backing_click_silence">Σίγαση κλικ</string>
-    <string name="backing_track_locked">Δεν επεξεργάζεται εδώ</string>
+    <string name="backing_track_locked">Η επεξεργασία δεν γίνεται εδώ</string>
     <string name="backing_style">Στιλ συνοδείας</string>
     <string name="backing_style_for_part">Στιλ συνοδείας για %1$s</string>
     <string name="backing_styles">Στιλ</string>
@@ -1123,7 +1123,7 @@
     <string name="tuner_strings_description">Επίλεξε μια χορδή για να ακούσεις τη νότα της και ξανά για να τη σταματήσεις.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">Χορδή %1$d, %2$s</string>
-    <string name="tuner_string_pair">Ζεύγος χορδών %1$d, %2$s</string>
+    <string name="tuner_string_pair">Ζευγάρι της χορδής %1$d, %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$s δίεση</string>
@@ -1421,7 +1421,7 @@
     <string name="field_problem_unknown_tune_instrument">Το Campfire δεν παίζει μελωδίες με αυτό το όργανο, οπότε την παίζει το βιμπράφωνο.</string>
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
     <string name="field_problem_needs_newer_version">Αυτό το στιλ χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει το αυτόματο.</string>
-    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν με τα βήματα ανά χτύπο, οπότε ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
+    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν με τα βήματα ανά χτύπο, οπότε ακούγεται όπως είναι γραμμένο, αλλά δεν μπορείς να το επεξεργαστείς στο πλέγμα βημάτων.</string>
     <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτή την ένδειξη μέτρου.</string>
     <string name="field_problem_unreadable_meter">Αυτό δεν είναι ένδειξη μέτρου, οπότε το στιλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
     <string name="field_problem_unreadable_track">Αυτή η γραμμή δεν ονομάζει όργανο πριν από άνω και κάτω τελεία, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
