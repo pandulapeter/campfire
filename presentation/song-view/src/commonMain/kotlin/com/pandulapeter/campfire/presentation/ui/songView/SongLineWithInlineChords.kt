@@ -78,33 +78,40 @@ internal fun SongLineWithInlineChords(
     )
 }
 
-private class InlineChordText(
+internal class InlineChordText(
     val text: AnnotatedString,
-    private val lyricOffsets: IntArray,
+    private val placeOffsets: IntArray,
 ) {
 
-    fun positionOf(lyricOffset: Int) = lyricOffsets[lyricOffset.coerceIn(lyricOffsets.indices)].coerceAtLeast(0)
+    fun positionOf(lyricOffset: Int) = placeOffsets[lyricOffset.coerceIn(placeOffsets.indices)].coerceAtLeast(0)
 }
 
-private fun ChordProLine.Lyrics.withChordsInlineText(
+internal fun ChordProLine.Lyrics.withChordsInlineText(
     background: Color,
     chordColor: Color,
     annotationColor: Color,
     writtenChordColors: Map<Int, Color>,
 ): InlineChordText {
-    val lyricOffsets = IntArray(text.length + 1) { -1 }
+    val placeOffsets = IntArray(text.length + 1) { -1 }
+    val lyricStarts = IntArray(text.length + 1) { -1 }
+    val lyricEnds = IntArray(text.length + 1) { -1 }
     val builder = AnnotatedString.Builder()
     fun appendLyrics(from: Int, to: Int) {
         for (index in from until to) {
-            lyricOffsets[index] = builder.length
+            if (placeOffsets[index] < 0) placeOffsets[index] = builder.length
+            if (lyricStarts[index] < 0) lyricStarts[index] = builder.length
             builder.append(text[index])
+            lyricEnds[index + 1] = builder.length
         }
-        lyricOffsets[to] = builder.length
+        if (placeOffsets[to] < 0) placeOffsets[to] = builder.length
+        if (lyricEnds[to] < 0) lyricEnds[to] = builder.length
     }
     var start = 0
     chords.sortedBy { it.position }.forEach { chord ->
         val position = chord.position.coerceIn(start, text.length)
         appendLyrics(start, position)
+        if (placeOffsets[position] < 0) placeOffsets[position] = builder.length
+        if (lyricEnds[position] < 0) lyricEnds[position] = builder.length
         val chordStart = builder.length
         if (chord.isMark) {
             builder.append(chord.name)
@@ -113,6 +120,7 @@ private fun ChordProLine.Lyrics.withChordsInlineText(
             builder.append(chord.name)
             builder.append(']')
         }
+        if (lyricStarts[position] < 0) lyricStarts[position] = builder.length
         builder.addStyle(
             style = if (chord.isAnnotation) {
                 SpanStyle(color = annotationColor, fontStyle = FontStyle.Italic)
@@ -126,9 +134,9 @@ private fun ChordProLine.Lyrics.withChordsInlineText(
     }
     appendLyrics(start, text.length)
     formattingSpans(formatting, background).forEach { span ->
-        val start = lyricOffsets[span.start.coerceIn(lyricOffsets.indices)]
-        val end = lyricOffsets[span.end.coerceIn(lyricOffsets.indices)]
+        val start = lyricStarts[span.start.coerceIn(lyricStarts.indices)]
+        val end = lyricEnds[span.end.coerceIn(lyricEnds.indices)]
         if (start in 0 until end) builder.addStyle(span.item, start, end)
     }
-    return InlineChordText(builder.toAnnotatedString(), lyricOffsets)
+    return InlineChordText(builder.toAnnotatedString(), placeOffsets)
 }
