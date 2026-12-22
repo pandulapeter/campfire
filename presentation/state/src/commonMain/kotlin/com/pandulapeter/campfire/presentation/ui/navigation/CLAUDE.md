@@ -32,9 +32,9 @@
   that is the tab on screen stays on top of the new one, and an open song, its editor, and an import's preview stay
   whatever the switches say: they may arrive through sync, over unsaved text or a song being played. Only an address is
   cut at them.
-- A disabled tab leaves the chrome (animated by `chrome/NavigationItemPresence.kt`); a restored stack or opened address
-  is cut at the first screen of a disabled feature (`NavigationState.withoutDisabledFeatures`), so `/metronome` with the
-  metronome off opens the home screen and rewrites the address.
+- A disabled tab leaves the chrome (animated by `chrome/NavigationItemPresence.kt`); an opened address is cut at the
+  first screen of a disabled feature (`NavigationState.withoutDisabledFeatures`), so `/metronome` with the metronome off
+  opens the home screen and rewrites the address.
 - **Interrupted transitions**: every entry reports `transition.isRunning` (`ReportNavigationTransition`); a back stack
   change during a running transition bumps `navigationGeneration` into the entry metadata so the new scene never equals
   the one it started from. Without it, Navigation 3 takes its "predictive back cancelled" path and gets stuck halfway.
