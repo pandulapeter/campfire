@@ -503,6 +503,7 @@ class ImageRepositoryImplTest {
         repository.withImagesKept { publish() }
         runCurrent()
         assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
+        assertContentEquals(PHOTO, repository.loadImage(NAME))
         // An editor closing meanwhile empties the shelf of its own pictures alone.
         repository.clearDraftImages()
 
@@ -514,6 +515,48 @@ class ImageRepositoryImplTest {
         repository().holdPickedAttachments(emptySet())
         runCurrent()
         assertTrue(NAME !in local.shelves.getValue(ImageShelf.DRAFT))
+    }
+
+    @Test
+    fun `a deleted song’s file that cannot be moved aside stays in the library until a later read and holds up no other`() = runTest {
+        val repository = repository()
+        val other = Sha256.hashToHex(OTHER).take(16) + ".png"
+        val unheld = Sha256.hashToHex(DOCUMENT).take(16) + ".pdf"
+        local.shelves.getValue(ImageShelf.LIBRARY) += mapOf(NAME to PHOTO, other to OTHER, unheld to DOCUMENT)
+        local.immovable += NAME
+        publish(song("a.cho", NAME, other, unheld))
+        runCurrent()
+
+        repository.keepForUndo(setOf(NAME, other))
+        repository.withImagesKept { publish() }
+        runCurrent()
+        assertEquals(setOf(NAME), local.shelves.getValue(ImageShelf.LIBRARY).keys)
+        assertEquals(setOf(other), local.shelves.getValue(ImageShelf.DRAFT).keys)
+        assertEquals(setOf(NAME, other), repository.librarySizes.value?.fileSizes?.keys)
+
+        local.immovable.clear()
+        songs.value = DataState.Loading(emptyList())
+        runCurrent()
+        publish()
+        runCurrent()
+        assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
+        assertEquals(setOf(NAME, other), local.shelves.getValue(ImageShelf.DRAFT).keys)
+    }
+
+    @Test
+    fun `a deleted song’s file whose move fails once it has arrived is not tidied off the draft shelf`() = runTest {
+        val repository = repository()
+        local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+        local.failingOnceMoved += NAME
+        publish(song("a.cho", NAME))
+        runCurrent()
+
+        repository.keepForUndo(setOf(NAME))
+        repository.withImagesKept { publish() }
+        runCurrent()
+        repository.clearDraftImages()
+
+        assertContentEquals(PHOTO, repository.loadImage(NAME))
     }
 
     @Test

@@ -56,6 +56,16 @@ class ImageLocalSourceImplTest {
     }
 
     @Test
+    fun `a library file moved to the draft shelf is there alone`() = runTest {
+        source.writeImage(ImageShelf.LIBRARY, PICTURE, byteArrayOf(1))
+
+        source.moveImage(ImageShelf.LIBRARY, PICTURE, ImageShelf.DRAFT)
+
+        assertEquals(emptyList(), source.listImageNames(ImageShelf.LIBRARY))
+        assertContentEquals(byteArrayOf(1), source.readImage(ImageShelf.DRAFT, PICTURE))
+    }
+
+    @Test
     fun `a file is hashed as its bytes are and a missing one is not`() = runTest {
         val bytes = ByteArray(600_000) { (it % 253).toByte() }
         source.writeImage(ImageShelf.LIBRARY, ATTACHMENT, bytes)

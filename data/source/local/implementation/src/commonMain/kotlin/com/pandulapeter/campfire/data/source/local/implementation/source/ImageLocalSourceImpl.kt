@@ -52,6 +52,11 @@ internal class ImageLocalSourceImpl(
         fileStorage.copyInto(from = from.directory, fromName = name, to = to.directory, toName = toName)
     }
 
+    override suspend fun moveImage(from: ImageShelf, name: String, to: ImageShelf) {
+        require(LibraryFiles.isLibraryFileName(name)) { "Not a library file's name: \"$name\"." }
+        fileStorage.moveInto(from = from.directory, fromName = name, to = to.directory, toName = name)
+    }
+
     override suspend fun writeImage(shelf: ImageShelf, name: String, bytes: ByteArray) {
         require(LibraryFiles.isLibraryFileName(name)) { "Not a library file's name: \"$name\"." }
         fileStorage.writeBytes(shelf.directory, name, bytes)

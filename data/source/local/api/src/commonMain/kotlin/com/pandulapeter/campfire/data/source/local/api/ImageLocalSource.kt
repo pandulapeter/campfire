@@ -40,6 +40,14 @@ interface ImageLocalSource {
      */
     suspend fun copyImage(from: ImageShelf, name: String, to: ImageShelf, toName: String)
 
+    /**
+     * Moves [name] of the shelf [from] to the shelf [to], replacing a file there. A rename where the platform has one, so
+     * atomic and needing no room; on the web a copy and then a deletion of the original. Kept in or out of the device
+     * backup as [writeImage] keeps a file it writes. A move that throws may already have put the file on [to], the original
+     * still there or not. A file that is not there throws `LibraryStorageException`.
+     */
+    suspend fun moveImage(from: ImageShelf, name: String, to: ImageShelf)
+
     /** Creates the picture or overwrites it, which only ever writes the same bytes again: a picture's name is its content. */
     suspend fun writeImage(shelf: ImageShelf, name: String, bytes: ByteArray)
 

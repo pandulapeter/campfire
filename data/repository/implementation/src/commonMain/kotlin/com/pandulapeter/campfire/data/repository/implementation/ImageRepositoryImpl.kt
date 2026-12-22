@@ -146,7 +146,7 @@ internal class ImageRepositoryImpl(
                     // file of the folder (opens it, on the web) without stopping for a newer change: the sizes are listed
                     // once the block lets go, not over and over behind the import.
                     keeping.withLock { }
-                    _librarySizes.value = listLibrarySizes()
+                    _librarySizes.value = imageLocalSource.listLibrarySizes(environment.logger)
                 }
             }
             for (request in pruneRequests) prune()
@@ -414,22 +414,6 @@ internal class ImageRepositoryImpl(
         }
     }
 
-    /** Zero where the folder cannot be listed, so that a failure leaves Settings showing the songs' size rather than none. */
-    private suspend fun listLibrarySizes(): LibraryFileSizes {
-        val sizes = environment.logger.recovering(describe = { "Could not list the library's files: ${it::class.simpleName}" }, fallback = { emptyMap() }) {
-            imageLocalSource.listImageSizes(ImageShelf.LIBRARY)
-        }
-        val draftSizes = environment.logger.recovering(describe = { "Could not list the draft's files: ${it::class.simpleName}" }, fallback = { emptyMap() }) {
-            imageLocalSource.listImageSizes(ImageShelf.DRAFT)
-        }
-        val (pictures, attachments) = sizes.entries.partition { LibraryFiles.isLibraryImageName(it.key) }
-        return LibraryFileSizes(
-            picturesSize = pictures.sumOf { it.value },
-            attachmentsSize = attachments.sumOf { it.value },
-            fileSizes = draftSizes + sizes,
-        )
-    }
-
     /** Must be called under [keeping]. */
     private suspend fun tidyDraftShelf(keep: Set<String>) {
         environment.logger.recovering(describe = { "Could not tidy the draft's pictures: ${it::class.simpleName}" }, fallback = {}) {
@@ -466,22 +450,43 @@ internal class ImageRepositoryImpl(
                     environment.logger.log("Kept ${unnamed.size} files no song names: ${unread.size} song files could not be read.")
                     return@withLock
                 }
-                unnamed.forEach { name ->
-                    // The library holds only what a saved song names, so what an Undo or a paste into another song may bring
-                    // back waits on the draft shelf, which the next Save takes it from, until the process ends.
-                    if (name in editorSessionImages || name in deletedSongFiles.value) {
-                        if (imageLocalSource.imageSize(ImageShelf.DRAFT, name) == null) {
-                            imageLocalSource.copyImage(from = ImageShelf.LIBRARY, name = name, to = ImageShelf.DRAFT, toName = name)
-                        }
-                        prunedToDraft += name
-                    }
-                    imageLocalSource.deleteImage(ImageShelf.LIBRARY, name)
-                }
-                environment.logger.log("Deleted ${unnamed.size} files no song names.")
-                _changes.update { it + 1 }
             }
+            // What could not be taken out is tried again by the next finished read, whatever its songs name.
+            mayHaveStrays = !takeOutOfLibrary(unnamed)
             prunedFor = named
-            mayHaveStrays = false
+        }
+    }
+
+    /**
+     * Takes the files [unnamed] by any song out of the library, and answers whether all of them went. Each fails on its own,
+     * and what nothing holds goes first: songs are often deleted to make room on a full device. Under [keeping].
+     */
+    private suspend fun takeOutOfLibrary(unnamed: List<String>): Boolean {
+        val held = editorSessionImages + deletedSongFiles.value
+        val goneCount = unnamed.sortedBy { it in held }.count { name ->
+            environment.logger.recovering(describe = { "Could not take \"$name\" out of the library: ${it::class.simpleName}" }, fallback = { false }) {
+                if (name in held) moveToDraftShelf(name) else imageLocalSource.deleteImage(ImageShelf.LIBRARY, name)
+                true
+            }
+        }
+        if (goneCount > 0) {
+            environment.logger.log("Took $goneCount files no song names out of the library.")
+            _changes.update { it + 1 }
+        }
+        return goneCount == unnamed.size
+    }
+
+    /**
+     * The library holds only what a saved song names, so what an Undo or a paste into another song may bring back waits on
+     * the draft shelf, which the next Save takes it from, until the process ends.
+     */
+    private suspend fun moveToDraftShelf(name: String) {
+        // Before the move, which can fail with the file already on the shelf, whose tidying would then delete the only copy.
+        prunedToDraft += name
+        if (imageLocalSource.imageSize(ImageShelf.DRAFT, name) == null) {
+            imageLocalSource.moveImage(from = ImageShelf.LIBRARY, name = name, to = ImageShelf.DRAFT)
+        } else {
+            imageLocalSource.deleteImage(ImageShelf.LIBRARY, name)
         }
     }
 }

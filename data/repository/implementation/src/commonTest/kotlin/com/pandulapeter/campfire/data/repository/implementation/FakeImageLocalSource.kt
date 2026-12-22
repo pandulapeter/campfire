@@ -53,6 +53,18 @@ internal class FakeImageLocalSource : ImageLocalSource {
         shelves.getValue(to)[toName] = checkNotNull(shelves.getValue(from)[name]) { "$name is not there to be copied." }.copyOf()
     }
 
+    /** Files that cannot be moved, as one held open by another program on Windows. */
+    val immovable = mutableSetOf<String>()
+
+    /** Files whose move fails once they have arrived, as iOS marking one for the backup after the rename. */
+    val failingOnceMoved = mutableSetOf<String>()
+
+    override suspend fun moveImage(from: ImageShelf, name: String, to: ImageShelf) {
+        if (name in immovable) throw LibraryStorageException("$name cannot be moved.")
+        shelves.getValue(to)[name] = shelves.getValue(from).remove(name) ?: throw LibraryStorageException("$name is not there to be moved.")
+        if (name in failingOnceMoved) throw LibraryStorageException("$name was moved and not marked.")
+    }
+
     override suspend fun writeImage(shelf: ImageShelf, name: String, bytes: ByteArray) {
         shelves.getValue(shelf)[name] = bytes
     }
