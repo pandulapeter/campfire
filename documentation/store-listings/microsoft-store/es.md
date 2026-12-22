@@ -36,7 +36,7 @@ Campfire es un cancionero para las canciones que tocas: tus letras y acordes, di
 
 Los acordes van justo encima de la sílaba a la que pertenecen, y cada canción se reparte en tantas columnas como quepan en la pantalla, para que pases las menos páginas posibles.
 
-Campfire no trae canciones propias: es un hogar para las tuyas. Escríbelas en el editor integrado, pega una canción de una página web, o solo su enlace, o trae las que ya tienes, incluso la copia de seguridad de otra app de cancioneros.
+Campfire no trae canciones propias: es el lugar para las tuyas. Escríbelas en el editor integrado, pega una canción de una página web, o solo su enlace, o trae las que ya tienes, incluso la copia de seguridad de otra app de cancioneros.
 
 Lectura
 • Pasa página o columna con un clic, las teclas de flecha o un pedal Bluetooth para pasar páginas, y llega a cada línea solo con Arriba y Abajo
@@ -52,27 +52,27 @@ Acordes y escalas
 • Una pestaña Acordes con los acordes habituales de cada tonalidad, y cualquier acorde a partir de su nombre; la posición que elijas se usa en todas partes
 • Una pestaña Escalas que dibuja y hace sonar todas las escalas y modos en tu instrumento y tu afinación
 • Cada canción sugiere las escalas que encajan con ella, y sus tablaturas se pasan a tu instrumento
-• Transpón y pon el capo, y Campfire te dice la tonalidad que oye la banda
+• Transpón y pon el capo, y Campfire te dice en qué tonalidad suena la canción
 • Lee los acordes en notación estándar, alemana (H) o latina (Do Re Mi), como números de Nashville, como números romanos o en Sargam
 
 Afinador
 • Afina guitarra, bajo, ukelele, violín, mandolina o banjo cuerda por cuerda, en muchas afinaciones, o cualquier instrumento en modo cromático
-• Toca tonos de referencia para afinar de oído, y ábrelo sobre la canción que vas a tocar
+• Toca notas de referencia para afinar de oído, y ábrelo sobre la canción que vas a tocar
 • Solo escucha mientras está en pantalla, y no guarda nada de lo que oye
 
 Metrónomo
 • Cada canción guarda su propio tempo, compás y acentos, y sigue los cambios de tempo escritos en ella
-• Tap tempo, acentos, subdivisiones y cinco sonidos: clic, caja china, pitido, charles y cencerro
+• Tap tempo, acentos, subdivisiones y cinco sonidos: clic, caja china, pitido, hi-hat y cencerro
 • Un destello en cada pulso, y sigue sonando mientras usas otras apps
 
-Pistas de acompañamiento
+Bases de acompañamiento
 • Una banda sintetizada de batería, bajo, teclados y más toca los acordes, las tablaturas y las melodías ABC de una canción desde su página, sección por sección
-• Una pantalla Pistas de acompañamiento para improvisar sobre una progresión como el blues de 12 compases, con estilos que editas paso a paso y guardas
+• Una pantalla Bases para improvisar sobre una progresión como el blues de 12 compases, con estilos que editas paso a paso y guardas
 
 Repertorios
 • Ordena las canciones y toca el repertorio entero sin parar, con el cambio de tempo en el compás o el pulso siguiente
 • Cada repertorio guarda su propia tonalidad, capo y tempo para cada canción
-• Ponle fecha al concierto, mira la cuenta atrás y la duración total del repertorio
+• Ponle fecha al concierto, mira la cuenta regresiva y la duración total del repertorio
 • Archiva un repertorio después del concierto en lugar de eliminarlo
 
 Organización
@@ -83,13 +83,13 @@ Organización
 • Haz clic derecho en cualquier canción o repertorio para abrir su menú
 
 Escritura y edición
-• Edita una canción tal como se dibuja, arrastrando los acordes sobre sus sílabas, o como texto ChordPro con resaltado de sintaxis, marcas de error, y negrita, cursiva, subrayado y colores
-• Adjunta un PDF, una grabación o un vídeo a una canción, y ábrelo desde la canción
+• Edita una canción tal como se ve en la página, arrastrando los acordes sobre sus sílabas, o como texto ChordPro con resaltado de sintaxis, marcas de error, y negrita, cursiva, subrayado y colores
+• Adjunta un PDF, una grabación o un video a una canción, y ábrelo desde la canción
 
 Importar, exportar, compartir y sincronizar
 • Pega una hoja de acordes o arrástrala a la ventana, y se abre en el editor. Los acordes escritos sobre la letra se convierten en acordes reales que puedes transponer
 • Pega una página web entera, o solo su enlace, y Campfire se queda solo con la canción, sin el resto de la página, como hace con los PDF y los documentos de Word
-• Importa archivos ChordPro, de texto plano, PDF, Word y ABC, archivos zip completos y copias de seguridad de otras apps de cancioneros, que revisas antes de que se guarde nada
+• Importa archivos ChordPro, de texto sin formato, PDF, Word y ABC, archivos zip completos y copias de seguridad de otras apps de cancioneros, que revisas antes de que se guarde nada
 • Exporta canciones o un repertorio como PDF listo para imprimir, con tu tamaño de papel, tus columnas y tus opciones
 • Comparte una canción o un repertorio como enlace o código QR que cualquiera puede abrir en Campfire, siempre al día con tus cambios
 • Haz una copia de seguridad de toda la biblioteca en un zip
@@ -98,7 +98,7 @@ Importar, exportar, compartir y sincronizar
 A tu manera
 • Temas claro y oscuro, un control de sepia que calienta el fondo y diez paletas de colores
 • El icono de la barra de tareas sigue el color que elijas
-• Desactiva el metrónomo, el afinador, las pistas de acompañamiento, las escalas, los repertorios, los acordes o las portadas si no los usas
+• Desactiva el metrónomo, el afinador, las bases de acompañamiento, las escalas, los repertorios, los acordes o las portadas si no los usas
 • En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco, checo, eslovaco, ucraniano, neerlandés, griego y persa, a elegir dentro de la app
 
 Tus canciones son tuyas
@@ -125,34 +125,34 @@ Una pestaña Acordes con los acordes habituales de cada tonalidad, y cualquier a
 Una pestaña Escalas que dibuja y hace sonar todas las escalas y modos en tu instrumento, y las escalas que encajan con cada canción
 ```
 ```
-Transpón, pon el capo y lee los acordes en notación estándar, alemana, latina, de Nashville, romana o Sargam
+Transpón, pon el capo y lee los acordes en notación estándar, alemana, latina, Nashville, números romanos o Sargam
 ```
 ```
-Un afinador para guitarra, bajo, ukelele, violín, mandolina o banjo, con tonos de referencia y modo cromático
+Un afinador para guitarra, bajo, ukelele, violín, mandolina o banjo, con notas de referencia y modo cromático
 ```
 ```
 Un metrónomo que arranca con el tempo, el compás y los acentos de cada canción, con tap tempo y cinco sonidos
 ```
 ```
-Repertorios con su propia tonalidad, capo y tempo para cada canción, fecha del concierto con cuenta atrás y duración total
+Repertorios con su propia tonalidad, capo y tempo para cada canción, fecha del concierto con cuenta regresiva y duración total
 ```
 ```
 Selecciona varias canciones a la vez para añadirlas a repertorios, etiquetarlas, indicar sus idiomas o exportarlas
 ```
 ```
-Pistas de acompañamiento: una banda sintetizada toca los acordes, las tablaturas y las melodías ABC de una canción, y una pantalla para improvisar sobre progresiones como el blues de 12 compases
+Bases de acompañamiento: una banda sintetizada toca los acordes, las tablaturas y las melodías ABC de una canción, y una pantalla Bases para improvisar sobre progresiones como el blues de 12 compases
 ```
 ```
-Imágenes en las páginas de una canción, como una foto de la partitura, y PDF, grabaciones o vídeos adjuntos a ella
+Imágenes en las páginas de una canción, como una foto de la partitura, y PDF, grabaciones o videos adjuntos a ella
 ```
 ```
-Edita una canción tal como se dibuja, arrastrando los acordes sobre sus sílabas, o como texto ChordPro con resaltado de sintaxis y marcas de error
+Edita una canción tal como se ve en la página, arrastrando los acordes sobre sus sílabas, o como texto ChordPro con resaltado de sintaxis y marcas de error
 ```
 ```
 Pega o suelta una hoja de acordes o una página web entera, o pega solo su enlace, y la canción se abre en el editor sin el resto de la página, con acordes reales que puedes transponer
 ```
 ```
-Importa archivos ChordPro, de texto plano, PDF, Word y ABC (dibujados como partitura), archivos zip y copias de seguridad de otras apps de cancioneros
+Importa archivos ChordPro, de texto sin formato, PDF, Word y ABC (dibujados como partitura), archivos zip y copias de seguridad de otras apps de cancioneros
 ```
 ```
 Exporta canciones y repertorios como PDF listos para imprimir, con tu tamaño de papel, tus columnas y tus opciones

@@ -51,7 +51,7 @@ Duración total
 ```
 
 ```
-Cuenta atrás
+Cuenta regresiva
 ```
 
 ## chords-scales headline (50 characters max)
@@ -126,5 +126,5 @@ Sincroniza con Dropbox o Google Drive
 ## search-results headline (60 characters max)
 
 ```
-Letras, acordes y el clic, toques donde toques
+Letras, acordes y metrónomo, toques donde toques
 ```
