@@ -49,7 +49,7 @@ internal object ChordProPlainHeader {
         val names = (start until lines.size).asSequence().map { lines[it].trim() }.take(MAX_NAMES + 1).takeWhile(::isName).toList()
         if (names.size > MAX_NAMES) return null
         val first = start + names.size
-        val labelled = lines.subList(first, minOf(first + MAX_LABELS, lines.size)).takeWhile { it.isNotBlank() && '[' !in it && '{' !in it && isLabelled(it) }
+        val labelled = lines.subList(first, minOf(first + MAX_LABELS, lines.size)).takeWhile { it.isNotBlank() && '[' !in it && '{' !in it && isLabelled(it) && !isSeveralLabels(it) }
         if (labelled.isEmpty()) return null
         val rendered = labelled.filterNot(::isEmptyLabel).map { ChordSheetConverter.render(ChordSheet.ofPlainText(it).pages.single().lines.single()) { text -> text } }
         val fields = SongHeader.fields(rendered, LineFeatures.of(rendered), rendered.map { LineKind.METADATA })
@@ -67,8 +67,11 @@ internal object ChordProPlainHeader {
     /** Whether [line] is a label with nothing after it, as a template's are, which a value would make a labelled line. */
     private fun isEmptyLabel(line: String) = line.trimEnd().let { it.endsWith(':') && ChordSheetMetadata.metadata("$it 1") != null }
 
-    /** Whether [line] may be a title or an artist: words, and neither a label, a heading, nor music. */
-    private fun isName(line: String) = line.any(Char::isLetter) && line.none { it in "[]{}|" } && !line.endsWith(':') && !isLabelled(line) &&
+    /** Whether [line] names more after a comma (`Capo 2, Key: G`), which would be lost, since a label is read with one value. */
+    private fun isSeveralLabels(line: String) = line.split(',', ';').drop(1).any { ChordSheetMetadata.metadata(it) != null }
+
+    /** Whether [line] may be a title or an artist: words, and neither a label, a heading, music, a ChordPro remark, nor an aside in parentheses. */
+    private fun isName(line: String) = line.any(Char::isLetter) && line.none { it in "[]{}|" } && !line.startsWith('#') && !(line.startsWith('(') && line.endsWith(')')) && !line.endsWith(':') && !isLabelled(line) &&
         !ChordSheetConverter.isHeading(line) && !ChordSheetConverter.isChordRow(line)
 
     /** The title and the artist. */

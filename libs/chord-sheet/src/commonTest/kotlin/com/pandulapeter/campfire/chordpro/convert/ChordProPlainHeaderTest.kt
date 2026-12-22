@@ -48,6 +48,10 @@ class ChordProPlainHeaderTest {
             "Verse 1:\nKey: G\n$BODY",
             "[Intro]\nKey: G\n$BODY",
             "G D Em C\nKey: G\n$BODY",
+            "# Written down by ear\nKey: G\n\n$BODY",
+            "# My songbook\nRiverlight\nKey: G\n\n$BODY",
+            "(softly)\nKey: G\n$BODY",
+            "Riverlight\nCapo 2nd fret, Key: G, Tempo: 90\n\n$BODY",
             "One line\nand another\nand a third\nKey: G\n\n$BODY",
         ).forEach { text -> assertEquals(text, ChordSheetConverter.withPlainHeader(text)) }
     }
