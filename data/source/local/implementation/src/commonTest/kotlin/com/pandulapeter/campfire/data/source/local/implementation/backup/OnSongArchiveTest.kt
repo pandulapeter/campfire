@@ -66,6 +66,25 @@ class OnSongArchiveTest {
     }
 
     @Test
+    fun `an archive naming the same long notes or text from thousands of entries is refused`() {
+        val notes = Dictionary(List(4_000) { "note $it" to true }.toMap())
+        val item = item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G")) + ("notes" to notes)
+        assertNull(OnSongArchive.files(set(List(4_000) { item }), ImportLimits.MAX_IMPORT_SIZE, TimeZone.UTC))
+
+        val long = Dictionary(mapOf("copyright" to "The Invented Band ".repeat(4_000)))
+        val nameless = song("a", "Riverlight", "[G]Down by the [D]river", key = "G") - "ID" + ("notes" to long)
+        val unnamed = mapOf("\$class" to "SongSetItem", "song" to nameless)
+        assertNull(OnSongArchive.files(set(List(4_000) { unnamed }), ImportLimits.MAX_IMPORT_SIZE, TimeZone.UTC))
+    }
+
+    @Test
+    fun `a song a set plays again and again is read once and played every time`() {
+        val item = item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G"))
+
+        assertEquals(500, Regex("Riverlight.cho").findAll(read(set(List(500) { item })).last().text).count())
+    }
+
+    @Test
     fun `a damaged archive is read or refused but never fails`() {
         val bytes = set(List(3) { item(it, song("$it", "Song $it", "[G]Down by the [D]river", key = "G")) })
         val random = Random(7)

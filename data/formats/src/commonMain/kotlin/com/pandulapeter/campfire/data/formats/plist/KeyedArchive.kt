@@ -13,7 +13,7 @@ package com.pandulapeter.campfire.data.formats.plist
  * The objects an Apple app wrote with `NSKeyedArchiver`: a binary property list whose `$objects` are the app's, each a
  * dictionary of its fields and its class, naming the others by their place among them, and whose `$top` names the first.
  */
-class KeyedArchive private constructor(private val list: BinaryPropertyList, private val objects: List<Int>) {
+class KeyedArchive private constructor(private val list: BinaryPropertyList, private val objects: IntArray) {
 
     /** The fields of one of the app's objects; a value that is missing, null, or of another kind is null. */
     inner class Node internal constructor(private val fields: BinaryPropertyList.Dictionary) {
@@ -32,7 +32,7 @@ class KeyedArchive private constructor(private val list: BinaryPropertyList, pri
             is Long -> value
             is Double -> value.toLong()
             is Boolean -> if (value) 1L else 0L
-            else -> (value as? String)?.trim()?.toLongOrNull()
+            else -> (value as? String)?.also(list::chargeText)?.trim()?.toLongOrNull()
         }
 
         fun node(field: String): Node? = (valueOf(field) as? BinaryPropertyList.Dictionary)?.let(::Node)
@@ -51,9 +51,16 @@ class KeyedArchive private constructor(private val list: BinaryPropertyList, pri
         }
 
         private fun items(field: String): List<Any?> =
-            (fields.entries[field]?.let(list::objectAt) as? BinaryPropertyList.Items)?.indexes.orEmpty().map { resolved(list.objectAt(it)) }
+            (fields.entries[field]?.let(list::objectAt) as? BinaryPropertyList.Items)?.indexes?.map {
+                list.chargeItem()
+                resolved(list.objectAt(it))
+            }.orEmpty()
 
-        private fun plainText(value: Any?) = if (value is String || value is Long || value is Double || value is Boolean) value.toString() else null
+        private fun plainText(value: Any?) = when (value) {
+            is String -> value.also(list::chargeText)
+            is Long, is Double, is Boolean -> value.toString()
+            else -> null
+        }
 
         private fun valueOf(field: String) = fields.entries[field]?.let { resolved(list.objectAt(it)) }
     }

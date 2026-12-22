@@ -163,8 +163,8 @@ internal class OnSongDatabase private constructor(val songs: List<Song>, val set
             // Untrimmed: the spaces before a first chord row say which words its chords stand over.
             val content = row.text("content")?.takeIf { it.isNotBlank() }
             val title = row.value("title")
-            room.takeDetails(id, title, row.value("byline"), row.value("keywords"), row.value("filepath"))
             val notes = row.notes
+            room.takeDetails(id, title, row.value("byline"), row.value("keywords"), row.value("filepath"), notes.copyright)
             val isTooLarge = content != null && !room.takesText(content)
             return Song(
                 id = id,

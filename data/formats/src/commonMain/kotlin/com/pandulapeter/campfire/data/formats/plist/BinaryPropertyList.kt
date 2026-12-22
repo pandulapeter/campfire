@@ -14,7 +14,9 @@ package com.pandulapeter.campfire.data.formats.plist
  * object is read when it is asked for, and once, since a file names the same one as often as it likes.
  *
  * Every offset, count, and length is the file's own claim, so each is held to the bytes there are. Objects may overlap, so
- * what all of them hold together is held to [MAX_READ_RATIO] times the file: no real one reads a byte twice.
+ * what all of them hold together is held to [MAX_READ_RATIO] times the file: no real one reads a byte twice. What a reader
+ * walks through is charged each time it does ([chargeItem], [chargeText]), since a file may name one long array or text from
+ * thousands of others.
  */
 internal class BinaryPropertyList(private val bytes: ByteArray) {
 
@@ -22,7 +24,7 @@ internal class BinaryPropertyList(private val bytes: ByteArray) {
     class Dictionary(val entries: Map<String, Int>)
 
     /** An array's objects by their indexes. */
-    class Items(val indexes: List<Int>)
+    class Items(val indexes: IntArray)
 
     /** A keyed archive's reference to one of the archive's own objects. */
     class Reference(val index: Int)
@@ -33,6 +35,8 @@ internal class BinaryPropertyList(private val bytes: ByteArray) {
     private val offsetTable: Int
     private val objects = HashMap<Int, Any>()
     private var budget = bytes.size.toLong() * MAX_READ_RATIO
+    private var walkedText = 0L
+    private var held = 0
 
     /** The object the list is, by its index. */
     val top: Int
@@ -53,7 +57,21 @@ internal class BinaryPropertyList(private val bytes: ByteArray) {
      * The object at [index]: a [String], a [Long], a [Double] (a date too, in seconds since 2001), a [Boolean], a [Dictionary],
      * [Items], or a [Reference], and null for one of another kind.
      */
-    fun objectAt(index: Int): Any? = objects[index] ?: read(index)?.also { objects[index] = it }
+    fun objectAt(index: Int): Any? = objects[index] ?: read(index)?.also {
+        chargeItem()
+        objects[index] = it
+    }
+
+    /** Counts an object, a dictionary's entry, or an item of an array walked through, each of which takes memory many times its bytes. */
+    fun chargeItem() {
+        if (++held > MAX_HELD) throw PropertyListException("The objects name more than $MAX_HELD others.")
+    }
+
+    /** Counts a [text] handed to a reader, which may read it from its start to its end. */
+    fun chargeText(text: String) {
+        walkedText += text.length
+        if (walkedText > bytes.size.toLong() * MAX_WALK_RATIO) throw PropertyListException("The objects name the same texts too many times.")
+    }
 
     private fun read(index: Int): Any? {
         if (index !in 0 until objectCount) throw PropertyListException("Object $index is outside $objectCount.")
@@ -71,11 +89,18 @@ internal class BinaryPropertyList(private val bytes: ByteArray) {
             0x5, 0x7 -> body(offset, low, itemSize = 1).let { (start, count) -> bytes.decodeToString(start, start + count) }
             0x6 -> body(offset, low, itemSize = 2).let { (start, count) -> CharArray(count) { unsigned(start + it * 2, 2).toInt().toChar() }.concatToString() }
             0x8 -> Reference(countOf(unsigned(offset + 1, low + 1)))
-            0xA -> body(offset, low, itemSize = referenceSize).let { (start, count) -> Items(references(start, count)) }
-            0xD -> body(offset, low, itemSize = referenceSize * 2).let { (start, count) ->
+            0xA -> body(offset, low, itemSize = referenceSize, heldSize = Int.SIZE_BYTES).let { (start, count) -> Items(references(start, count)) }
+            0xD -> body(offset, low, itemSize = referenceSize * 2, heldSize = Int.SIZE_BYTES * 2).let { (start, count) ->
                 val values = references(start + count * referenceSize, count)
                 // A key that is itself a collection is no key, and reading it as one could go round in circles.
-                Dictionary(references(start, count).mapIndexedNotNull { at, key -> (keyAt(key))?.let { it to values[at] } }.toMap())
+                Dictionary(
+                    buildMap {
+                        references(start, count).forEachIndexed { at, key ->
+                            chargeItem()
+                            keyAt(key)?.let { put(it, values[at]) }
+                        }
+                    },
+                )
             }
             else -> null
         }
@@ -86,8 +111,8 @@ internal class BinaryPropertyList(private val bytes: ByteArray) {
         return if (unsigned(countOf(unsigned(offsetTable + index * offsetSize, offsetSize)), 1).toInt() shr 4 in 0x5..0x7) objectAt(index) as? String else null
     }
 
-    /** Where the items of the object at [offset] start, and how many there are: its marker's [low] bits, or the number after it where those are full. */
-    private fun body(offset: Int, low: Int, itemSize: Int): Pair<Int, Int> {
+    /** Where the items of the object at [offset] start, and how many there are: its marker's [low] bits, or the number after it where those are full. One takes [heldSize] bytes once read. */
+    private fun body(offset: Int, low: Int, itemSize: Int, heldSize: Int = itemSize): Pair<Int, Int> {
         var start = offset + 1
         var count = low.toLong()
         if (low == 0x0F) {
@@ -98,12 +123,12 @@ internal class BinaryPropertyList(private val bytes: ByteArray) {
         }
         if (count !in 0..bytes.size) throw PropertyListException("$count items are more than the file holds.")
         requireBytes(start, count * itemSize)
-        budget -= count * itemSize
+        budget -= count * heldSize
         if (budget < 0) throw PropertyListException("The objects hold more than the file.")
         return start to count.toInt()
     }
 
-    private fun references(start: Int, count: Int) = List(count) { countOf(unsigned(start + it * referenceSize, referenceSize)) }
+    private fun references(start: Int, count: Int) = IntArray(count) { countOf(unsigned(start + it * referenceSize, referenceSize)) }
 
     private fun countOf(value: Long): Int = if (value in 0..bytes.size) value.toInt() else throw PropertyListException("$value is outside the file.")
 
@@ -122,6 +147,12 @@ internal class BinaryPropertyList(private val bytes: ByteArray) {
         private val SIGNATURE = "bplist00".encodeToByteArray()
         private const val TRAILER_SIZE = 32
         private const val MAX_READ_RATIO = 4
+
+        /** A text is read from the file once, but a set asks for a song's name each time it plays the song. */
+        private const val MAX_WALK_RATIO = 16
+
+        /** Twice what a set of the largest size an import reads would hold, at a few hundred for each song of 7 KB. */
+        private const val MAX_HELD = 1_000_000
 
         fun isBinaryPropertyList(bytes: ByteArray) = bytes.size >= SIGNATURE.size && SIGNATURE.indices.all { bytes[it] == SIGNATURE[it] }
     }

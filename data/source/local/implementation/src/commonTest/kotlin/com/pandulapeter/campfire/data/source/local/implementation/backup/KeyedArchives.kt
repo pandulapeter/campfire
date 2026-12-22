@@ -11,7 +11,8 @@ package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 /**
  * An `NSKeyedArchiver` file whose root is [root]: a map is an object of the class its `$class` names, a list an `NSArray`, a
- * [Dictionary] an `NSDictionary`, a field that is [Itself] the object it is of, and null, a string, a number, or a boolean itself.
+ * [Dictionary] an `NSDictionary`, a field that is [Itself] the object it is of, and null, a string, a number, or a boolean itself. A map or a [Dictionary]
+ * that is there more than once is one object named as often.
  */
 internal fun keyedArchive(root: Map<String, Any?>): ByteArray = KeyedArchiveWriter().write(root)
 
@@ -27,6 +28,9 @@ private class KeyedArchiveWriter {
     /** The app's own objects, by their indexes in [written]; the first stands for null. */
     private val archived = mutableListOf(add(string(NULL)))
 
+    /** The object each map and dictionary was archived as. */
+    private val places = mutableListOf<Pair<Any, Int>>()
+
     fun write(root: Map<String, Any?>): ByteArray {
         val rootReference = reference(root)
         val objects = add(marked(0xA, archived.size) + archived.map(::index).join())
@@ -39,7 +43,8 @@ private class KeyedArchiveWriter {
 
     /** Archives [value] as an object of the app's, and answers the reference naming it. */
     private fun reference(value: Any?): ByteArray {
-        val place = if (value == null) 0 else archived.size.also { place ->
+        val place = if (value == null) 0 else places.firstOrNull { it.first === value }?.second ?: archived.size.also { place ->
+            if (value is Map<*, *> || value is Dictionary) places += value to place
             archived += 0
             archived[place] = when (value) {
                 is Map<*, *> -> dictionary(value.entries.associate { (key, field) -> key as String to add(if (field == Itself) named(place) else if (key == "\$class") reference(ClassName(field as String)) else reference(field)) })
