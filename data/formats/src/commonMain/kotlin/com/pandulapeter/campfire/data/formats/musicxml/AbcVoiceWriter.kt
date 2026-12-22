@@ -15,13 +15,14 @@ import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore.Note
 /**
  * Writes the measures of one [voice] in order, without their bar lines.
  *
- * @param chords Whether it carries its part's chord symbols, and [marks] whether it carries the score's marks.
+ * @param chords Whether it carries its part's chord symbols.
+ * @param marks The part whose marks it carries, which are the score's, or null where another voice does.
  */
 internal class AbcVoiceWriter(
     private val voice: AbcVoice,
     private val part: MusicXmlScore.Part,
     private val chords: Boolean,
-    private val marks: Boolean,
+    private val marks: MusicXmlScore.Part?,
 ) {
 
     private val pitches = AbcPitches()
@@ -38,7 +39,7 @@ internal class AbcVoiceWriter(
         val waiting = Waiting(
             clefs = measure.clefs.filter { voice.isFirstOnStaff && it.staff == voice.staff },
             chords = if (chords) measure.chords else emptyList(),
-            marks = if (marks) measure.marks else emptyList(),
+            marks = marks?.measures?.get(index)?.marks.orEmpty(),
         )
         val tuplets = AbcTuplets.startsIn(events)
         return buildString {

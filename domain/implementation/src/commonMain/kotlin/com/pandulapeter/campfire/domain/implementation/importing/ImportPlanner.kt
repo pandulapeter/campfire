@@ -64,6 +64,8 @@ internal object ImportPlanner {
         val pageArtist: String? = null,
         /** See [ImportPlan.SongEntry.cutAfterLines]. */
         val cutAfterLines: Int? = null,
+        /** See [ImportPlan.SongEntry.leftOutPartCount]. */
+        val leftOutPartCount: Int = 0,
     )
 
     /** One setlist of the batch, as `SetlistRepository.parseSetlist` named it, and the name of the file it arrived in. */
@@ -392,6 +394,7 @@ internal object ImportPlanner {
         pageTitle = pageTitle,
         pageArtist = pageArtist,
         cutAfterLines = cutAfterLines,
+        leftOutPartCount = leftOutPartCount,
     )
 
     private suspend fun readAll(

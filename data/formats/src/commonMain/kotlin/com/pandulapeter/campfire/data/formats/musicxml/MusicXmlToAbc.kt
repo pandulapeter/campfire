@@ -14,27 +14,61 @@ import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore.Style
 
 /**
  * Writes a [MusicXmlScore] as one ABC tune, every part a voice (one per staff and per line of notes on it), broken into
- * lines where the score starts a new system. Total: what ABC cannot say is left out, never guessed at.
+ * lines where the score starts a new system. Total: what ABC cannot say is left out, never guessed at. Bounded to what the
+ * app draws: a score with too many parts keeps the ones that fit, those that sing first.
  */
 object MusicXmlToAbc {
 
+    /** The longest tune `:libs:abc` draws, which `MusicXmlPerformanceTest` holds this to, since neither module sees the other. */
+    const val MAX_TUNE_LENGTH = 50_000
+
+    /** The most voices of a tune `:libs:abc` draws, held to it as [MAX_TUNE_LENGTH] is. */
+    const val MAX_TUNE_VOICES = 32
+
+    /** Every voice writes a space and a bar line for each bar, so more bars over all voices than this are never drawn. */
+    private const val MAX_VOICE_BARS = MAX_TUNE_LENGTH / 2
     private const val BARS_PER_LINE = 4
 
-    fun write(score: MusicXmlScore): String {
-        val voices = voices(score)
+    /** @param leftOutPartCount How many of the score's parts [abc] has no room for. */
+    class Tune(val abc: String, val leftOutPartCount: Int)
+
+    /** [score] as a tune the app can draw, or null where not even one of its parts fits into one. */
+    fun write(score: MusicXmlScore): Tune? {
+        var voiceCount = 0
+        // Counted before any voice is built, since a built one costs a list for every bar, however little the file holds.
+        val parts = score.parts.mapIndexed(::RankedPart).sortedWith(RANK).filter { part ->
+            val total = voiceCount + part.voiceCount
+            (total <= MAX_TUNE_VOICES && total.toLong() * score.bars.size <= MAX_VOICE_BARS).also { fits -> if (fits) voiceCount = total }
+        }.map { BuiltPart(it, score.bars) }
+        for (count in parts.size downTo 1) {
+            val abc = tune(score, parts.take(count).sortedBy { it.index }) ?: continue
+            return Tune(abc = abc, leftOutPartCount = score.parts.size - count)
+        }
+        return null
+    }
+
+    /** [parts] of [score] as a tune, or null as soon as it is longer than one is drawn. */
+    private fun tune(score: MusicXmlScore, parts: List<BuiltPart>): String? {
+        val voices = voices(score, parts)
         val key = score.concertKey ?: MusicXmlKey(0, "major")
-        val music = lines(score.bars).flatMap { bars ->
-            voices.flatMap { voice ->
-                val written = bars.joinToString("") { index ->
-                    fields(score, voice, index, key) + (if (index == bars.first && score.bars[index].isRepeatStart) "|:" else "") +
-                        endingAt(score.bars, index) + voice.writer.measure(index, score.bars[index]) +
-                        (if (index == bars.last) " " else "") + barLine(score.bars, index, isLineEnd = index == bars.last) +
-                        if (index == bars.last) "" else " "
+        val tune = StringBuilder(header(score, voices, key).joinToString("\n"))
+        lines(score.bars).forEach { bars ->
+            voices.forEach { voice ->
+                tune.append("\n[V:${voice.id}] ")
+                bars.forEach { index ->
+                    tune.append(fields(score, voice, index, key))
+                    if (index == bars.first && score.bars[index].isRepeatStart) tune.append("|:")
+                    tune.append(endingAt(score.bars, index)).append(voice.writer.measure(index, score.bars[index]))
+                    if (index == bars.last) tune.append(' ')
+                    tune.append(barLine(score.bars, index, isLineEnd = index == bars.last))
+                    if (index != bars.last) tune.append(' ')
+                    if (tune.length > MAX_TUNE_LENGTH) return null
                 }
-                listOf("[V:${voice.id}] $written") + voice.writer.takeLyrics()
+                voice.writer.takeLyrics().forEach { tune.append('\n').append(it) }
+                if (tune.length > MAX_TUNE_LENGTH) return null
             }
         }
-        return (header(score, voices, key) + music).joinToString("\n")
+        return tune.toString()
     }
 
     /** The measures of each line: a score's own systems, else four at a time. */
@@ -52,27 +86,53 @@ object MusicXmlToAbc {
         val writer: AbcVoiceWriter,
     )
 
-    private fun voices(score: MusicXmlScore): List<Voice> {
-        var id = 0
-        return score.parts.flatMapIndexed { partIndex, part ->
-            val voices = AbcVoice.of(part, score.bars)
+    /** The part at [index] of the score, its notes sorted into voices, which says how many it takes. */
+    private class RankedPart(val index: Int, val part: MusicXmlScore.Part) {
+        val notes = AbcVoice.notesOf(part)
+        val isSung = part.measures.any { measure -> measure.notes.any { it.lyrics.isNotEmpty() } }
+        val hasChords = part.measures.any { it.chords.isNotEmpty() }
+
+        /** One more where it has chord symbols, for the silent voice they may need. */
+        val voiceCount = notes.size + if (hasChords) 1 else 0
+    }
+
+    /** Which parts are kept where not all fit: what is sung, then what the chords stand over, then the score's order. */
+    private val RANK = compareByDescending<RankedPart> { it.isSung }.thenByDescending { it.hasChords }
+
+    /** A part's [voices] in the order they are written, [chordVoice] among them where its chord symbols need one of their own. */
+    private class BuiltPart(ranked: RankedPart, bars: List<Bar>) {
+        val index = ranked.index
+        val part = ranked.part
+        val chordVoice: AbcVoice?
+        val voices: List<AbcVoice>
+
+        init {
+            val sounding = ranked.notes.map { AbcVoice.of(it, bars) }
             // A symbol between two notes has nothing to stand over, so a part holding one gets a silent voice for them all.
             val areChordsOverNotes = part.measures.withIndex().all { (index, measure) ->
-                measure.chords.all { chord -> voices.first().measures[index].any { kotlin.math.abs(it.onset - chord.onset) < AbcLengths.TOLERANCE } }
+                measure.chords.all { chord -> sounding.first().measures[index].any { kotlin.math.abs(it.onset - chord.onset) < AbcLengths.TOLERANCE } }
             }
-            val chordVoice = if (areChordsOverNotes) null else chordVoice(part, score.bars)
-            val ordered = if (chordVoice == null) voices else voices.filter { it.staff == voices.first().staff } + chordVoice + voices.filter { it.staff != voices.first().staff }
-            ordered.mapIndexed { index, voice ->
+            chordVoice = if (areChordsOverNotes) null else chordVoice(part, bars)
+            val (firstStaff, otherStaves) = sounding.partition { it.staff == sounding.first().staff }
+            voices = firstStaff + listOfNotNull(chordVoice) + otherStaves
+        }
+    }
+
+    /** The voices of [parts] with writers of their own, which hold what they wrote. The first one carries the marks the score's first part has. */
+    private fun voices(score: MusicXmlScore, parts: List<BuiltPart>): List<Voice> {
+        var id = 0
+        return parts.flatMap { built ->
+            built.voices.mapIndexed { index, voice ->
                 Voice(
                     id = ++id,
-                    part = part,
-                    staff = part.staves.first { it.number == voice.staff },
-                    name = part.name?.takeIf { index == 0 && score.parts.size > 1 },
+                    part = built.part,
+                    staff = built.part.staves.first { it.number == voice.staff },
+                    name = built.part.name?.takeIf { index == 0 && score.parts.size > 1 },
                     writer = AbcVoiceWriter(
                         voice = voice,
-                        part = part,
-                        chords = if (chordVoice == null) index == 0 else voice === chordVoice,
-                        marks = partIndex == 0 && index == 0,
+                        part = built.part,
+                        chords = if (built.chordVoice == null) index == 0 else voice === built.chordVoice,
+                        marks = score.parts.first().takeIf { id == 1 },
                     ),
                 )
             }

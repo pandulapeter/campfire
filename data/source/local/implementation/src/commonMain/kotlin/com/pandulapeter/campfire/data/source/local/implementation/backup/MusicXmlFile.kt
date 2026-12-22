@@ -29,21 +29,27 @@ internal object MusicXmlFile {
 
     /**
      * The score [text] holds as a `.cho` named by its title, or by [fallbackTitle] (the file's name), which then titles the
-     * song too; null where it cannot be read.
+     * song too; null where it cannot be read, or has nothing sung and is too long to be drawn, which would leave a title alone.
+     * One that is sung is then its verses without the score.
      */
     fun read(text: String, fallbackTitle: String, usedNames: BatchNames = BatchNames()): ImportedFile? {
         val score = MusicXmlReader.read(text) ?: return null
-        val abc = MusicXmlToAbc.write(score)
+        val tune = MusicXmlToAbc.write(score)
         val verses = MusicXmlVerses.of(score)
-        val song = if (verses.isEmpty()) AbcToChordPro.convert(abc, fallbackTitle = fallbackTitle).text else sungSong(score, verses, abc, fallbackTitle)
+        val song = when {
+            verses.isNotEmpty() -> sungSong(score, verses, tune?.abc, fallbackTitle)
+            tune != null -> AbcToChordPro.convert(tune.abc, fallbackTitle = fallbackTitle).text
+            else -> return null
+        }
         return ImportedFile(
             name = ForeignSongHeader.uniqueName(base = score.title ?: fallbackTitle, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames),
             bytes = song.encodeToByteArray(),
+            leftOutPartCount = tune?.leftOutPartCount ?: score.parts.size,
         )
     }
 
-    private fun sungSong(score: MusicXmlScore, verses: List<List<String>>, abc: String, fallbackTitle: String): String {
-        val sections = verses.map { "{start_of_verse}\n${it.joinToString("\n")}\n{end_of_verse}" } + "{start_of_abc}\n$abc\n{end_of_abc}"
+    private fun sungSong(score: MusicXmlScore, verses: List<List<String>>, abc: String?, fallbackTitle: String): String {
+        val sections = verses.map { "{start_of_verse}\n${it.joinToString("\n")}\n{end_of_verse}" } + listOfNotNull(abc?.let { "{start_of_abc}\n$it\n{end_of_abc}" })
         val time = score.meter?.let(::time)
         return ForeignSongHeader.songText("\n" + sections.joinToString("\n\n")) {
             directive("title", score.title ?: fallbackTitle)

@@ -326,6 +326,11 @@
         <item quantity="few">%1$d вкладення пропущено</item>
         <item quantity="other">%1$d вкладень пропущено</item>
     </plurals>
+    <plurals name="import_review_parts_left_out">
+        <item quantity="one">%1$s партію пропущено: у партитурі їх більше, ніж можна показати</item>
+        <item quantity="few">%1$s партії пропущено: у партитурі їх більше, ніж можна показати</item>
+        <item quantity="other">%1$s партій пропущено: у партитурі їх більше, ніж можна показати</item>
+    </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Попередній перегляд: ще не в бібліотеці</string>
     <string name="import_preview_name_taken">У бібліотеці вже є інша пісня з такою назвою.</string>

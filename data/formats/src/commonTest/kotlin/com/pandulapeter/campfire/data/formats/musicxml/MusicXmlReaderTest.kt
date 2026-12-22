@@ -42,7 +42,7 @@ class MusicXmlReaderTest {
         val partwise = read("<score-partwise>$PARTS<part id=\"P1\"><measure number=\"1\">$attributes</measure><measure number=\"2\">${note("D")}</measure></part></score-partwise>")
         val timewise = read("<score-timewise>$PARTS<measure number=\"1\"><part id=\"P1\">$attributes</part></measure><measure number=\"2\"><part id=\"P1\">${note("D")}</part></measure></score-timewise>")
 
-        assertEquals(MusicXmlToAbc.write(partwise), MusicXmlToAbc.write(timewise))
+        assertEquals(abcOf(partwise), abcOf(timewise))
     }
 
     @Test
@@ -81,12 +81,12 @@ class MusicXmlReaderTest {
         val start = note("C").replace("</note>", "<notations><slur type=\"start\"/><articulations><staccato/></articulations></notations></note>")
         val stop = note("D").replace("</note>", "<notations><slur type=\"stop\"/></notations></note>")
 
-        assertTrue("(.C2 D2)" in MusicXmlToAbc.write(read(scoreOf(DIVISIONS + start + stop))))
+        assertTrue("(.C2 D2)" in abcOf(read(scoreOf(DIVISIONS + start + stop))))
     }
 
     @Test
     fun `a silent bar is a rest of its own length where the score names no meter`() {
-        fun abcOf(attributes: String) = MusicXmlToAbc.write(
+        fun abcOf(attributes: String) = abcOf(
             read(
                 "<score-partwise><part-list><score-part id=\"P1\"/><score-part id=\"P2\"/></part-list>" +
                     "<part id=\"P1\"><measure number=\"1\">$attributes${note("C").repeat(4)}</measure><measure number=\"2\">${note("D").repeat(4)}</measure></part>" +
@@ -107,6 +107,24 @@ class MusicXmlReaderTest {
             "<note><pitch><step>H</step><octave>44</octave></pitch><duration>-3</duration></note><note><duration>999999999999</duration></note>"
         MusicXmlReader.read(scoreOf(odd))?.let(MusicXmlToAbc::write)
     }
+
+    @Test
+    fun `a score of many parts one of which is very long is none`() {
+        fun part(id: Int, measures: Int) = "<part id=\"P$id\">" + "<measure>${note("C")}</measure>".repeat(measures) + "</part>"
+        fun scoreOf(parts: Int) = "<score-partwise><part-list/>${part(id = 0, measures = 1_000)}${(1 until parts).joinToString("") { part(id = it, measures = 1) }}</score-partwise>"
+
+        assertNull(MusicXmlReader.read(scoreOf(parts = 401)))
+        assertEquals(40, read(scoreOf(parts = 40)).parts.size)
+    }
+
+    @Test
+    fun `a score by measures of too many parts is none`() {
+        val parts = (1..400).joinToString("") { "<part id=\"P$it\">${note("C")}</part>" }
+
+        assertNull(MusicXmlReader.read("<score-timewise><part-list/><measure>$parts</measure>${"<measure/>".repeat(1_000)}</score-timewise>"))
+    }
+
+    private fun abcOf(score: MusicXmlScore) = assertNotNull(MusicXmlToAbc.write(score)).abc
 
     private fun read(xml: String) = assertNotNull(MusicXmlReader.read(xml))
 

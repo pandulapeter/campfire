@@ -106,6 +106,8 @@ data class ImportPlan(
          * where nothing was cut.
          */
         val cutAfterLines: Int? = null,
+        /** For a song written from a score, how many of its parts were left out ([ImportedFile.leftOutPartCount]), which only the review says. */
+        val leftOutPartCount: Int = 0,
         /**
          * A song of the library's own, [Status.IDENTICAL], listed only because the batch brought files it names and the
          * library lacks ([images]), which the import puts back; nothing of the song itself arrived.

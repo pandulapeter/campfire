@@ -283,6 +283,10 @@
         <item quantity="one">%1$d attachment left out</item>
         <item quantity="other">%1$d attachments left out</item>
     </plurals>
+    <plurals name="import_review_parts_left_out">
+        <item quantity="one">%1$s part is left out: the score has more than can be shown</item>
+        <item quantity="other">%1$s parts are left out: the score has more than can be shown</item>
+    </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Preview: not in your library yet</string>
     <string name="import_preview_name_taken">A different song with this name is already in your library.</string>

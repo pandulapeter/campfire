@@ -324,6 +324,11 @@
         <item quantity="few">Vynechané %1$d prílohy</item>
         <item quantity="other">Vynechaných %1$d príloh</item>
     </plurals>
+    <plurals name="import_review_parts_left_out">
+        <item quantity="one">Vynechaný %1$s hlas: partitúra ich má viac, ako sa dá zobraziť</item>
+        <item quantity="few">Vynechané %1$s hlasy: partitúra ich má viac, ako sa dá zobraziť</item>
+        <item quantity="other">Vynechaných %1$s hlasov: partitúra ich má viac, ako sa dá zobraziť</item>
+    </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Náhľad: zatiaľ nie je v knižnici</string>
     <string name="import_preview_name_taken">V knižnici už je iná pieseň s týmto názvom.</string>

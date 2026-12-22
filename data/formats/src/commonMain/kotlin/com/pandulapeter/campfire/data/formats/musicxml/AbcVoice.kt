@@ -45,10 +45,16 @@ internal class AbcVoice(
         val isSounding get() = note != null && !note.isRest
     }
 
+    /** What one voice sings or plays, its notes by the measure they are in, before its [measures] are filled with silence. */
+    class Notes(val staff: Int, val isFirstOnStaff: Boolean, val byMeasure: Map<Int, List<Note>>)
+
     companion object {
 
-        /** The voices of [part], staff by staff; every staff has one, if only of rests. */
-        fun of(part: MusicXmlScore.Part, bars: List<MusicXmlScore.Bar>): List<AbcVoice> {
+        /**
+         * The notes of each voice of [part], staff by staff; every staff has one, if only of rests. This costs what the part
+         * holds, while the voices built of them cost a list for every bar of each, so a score is bounded in between.
+         */
+        fun notesOf(part: MusicXmlScore.Part): List<Notes> {
             // Each measure's notes are sorted into voices once, so that a score of many voices is not walked for each.
             val byVoice = linkedMapOf<Pair<Int, String>, MutableMap<Int, MutableList<Note>>>()
             part.measures.forEachIndexed { index, measure ->
@@ -60,10 +66,13 @@ internal class AbcVoice(
                 val voices = byVoice.filterKeys { it.first == staff.number }.values
                 val sounding = voices.filter { measures -> measures.values.any { notes -> notes.any { !it.isRest } } }
                 sounding.ifEmpty { voices.take(1) }.ifEmpty { listOf(emptyMap<Int, List<Note>>()) }.mapIndexed { index, notes ->
-                    AbcVoice(staff.number, isFirstOnStaff = index == 0, measures = events(notes, bars, isFirstOnStaff = index == 0))
+                    Notes(staff = staff.number, isFirstOnStaff = index == 0, byMeasure = notes)
                 }
             }
         }
+
+        fun of(notes: Notes, bars: List<MusicXmlScore.Bar>) =
+            AbcVoice(notes.staff, isFirstOnStaff = notes.isFirstOnStaff, measures = events(notes.byMeasure, bars, notes.isFirstOnStaff))
 
         private fun events(notes: Map<Int, List<Note>>, bars: List<MusicXmlScore.Bar>, isFirstOnStaff: Boolean): List<List<Event>> {
             val placed = bars.mapIndexed { index, bar -> placed(notes[index].orEmpty(), bar.length, isFirstOnStaff) }

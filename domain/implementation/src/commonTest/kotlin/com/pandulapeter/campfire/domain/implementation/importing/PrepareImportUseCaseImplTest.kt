@@ -408,6 +408,14 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a song written from a score says how many of its parts were left out`() = runTest {
+        val archive = FakeArchiveRepository(songsIn = { listOf(song("Chorale.cho").copy(leftOutPartCount = 8)) })
+        val plan = prepare(archive = archive)(listOf(ImportedFile("Chorale.musicxml", byteArrayOf(1))))
+
+        assertEquals(8, plan.songs.single().leftOutPartCount)
+    }
+
+    @Test
     fun `clutter over a song that names its own title is still cropped`() = runTest {
         val text = "Ultimate Guitar\n\nWonderwall\nOasis\n[Intro]\nEm7  G\nToday is gonna be"
         val plan = prepare(pageCropper = FakePageCropper { songLines(2, 3, 4, 5, 6) })(listOf(page(text)))

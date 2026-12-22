@@ -59,6 +59,9 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
+import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_keep_both
@@ -70,6 +73,7 @@ import com.pandulapeter.campfire.presentation.resources.import_preview_name_take
 import com.pandulapeter.campfire.presentation.resources.import_preview_name_taken_choice
 import com.pandulapeter.campfire.presentation.resources.import_preview_shared_update
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
+import com.pandulapeter.campfire.presentation.resources.import_review_parts_left_out
 import com.pandulapeter.campfire.presentation.ui.components.controls.segmentShape
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewAction
@@ -290,13 +294,14 @@ private fun CompactPageChoice(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     val choice = if (importPreview.preview.isReviewPager) importPreviewPageChoiceOf(page.entry, page.key, importPreview.review.choices) else null
+    val line = compactLineOf(page = page, importPreview = importPreview, choice = choice)
     Crossfade(
         // Polite, so that a screen reader says what became of the song as its tick or its choice changes.
         modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-        targetState = compactLineOf(page = page, importPreview = importPreview, choice = choice),
-    ) { line ->
+        targetState = leftOutPartsText(page.entry)?.let { listOf(line, it).joinIsolated(" · ") } ?: line,
+    ) { shownLine ->
         Text(
-            text = line,
+            text = shownLine,
             style = MaterialTheme.typography.titleSmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -347,8 +352,13 @@ private fun compactLineOf(page: ImportPreviewPage, importPreview: ImportPreviewS
     }
 }
 
+/** That the song holds only some parts of the score it was written from, as its row in the review says; null where it holds them all or is not written. */
+@Composable
+private fun leftOutPartsText(entry: ImportPlan.SongEntry) = entry.leftOutPartCount.takeIf { it > 0 && entry.status != ImportPlan.Status.IDENTICAL }
+    ?.let { count -> pluralTextResource(Res.plurals.import_review_parts_left_out, count, count.grouped()) }
+
 /**
- * The line under the title and, over the review, the tick and the taken name's choice of the page's entry, bound to the
+ * The lines under the title and, over the review, the tick and the taken name's choice of the page's entry, bound to the
  * choices its row reads. The preview of one song has its choice in its buttons instead, both ways at once. Where there
  * is nothing to say it draws nothing, not even the gap under the title, which would push the title off the centre of
  * the buttons beside it. Nothing here comes or goes with the tick, which the title says instead ([MessageTitle]).
@@ -361,13 +371,17 @@ private fun PageChoice(
     onChosenChange: (ImportEntryKey, Boolean) -> Unit,
     onResolutionSelected: (ImportEntryKey, ImportConflictResolution) -> Unit,
 ) {
-    if (!importPreview.preview.isReviewPager && page.entry.status != ImportPlan.Status.CONFLICTING) return
+    val leftOutParts = leftOutPartsText(page.entry)
+    if (!importPreview.preview.isReviewPager && page.entry.status != ImportPlan.Status.CONFLICTING && leftOutParts == null) return
     Column(
         modifier = Modifier.padding(top = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        leftOutParts?.let { MessageLine(it) }
         if (!importPreview.preview.isReviewPager) {
-            MessageLine(stringResource(if (importPreview.review.sharedLinkUpdateCount > 0) Res.string.import_preview_shared_update else Res.string.import_preview_name_taken))
+            if (page.entry.status == ImportPlan.Status.CONFLICTING) {
+                MessageLine(stringResource(if (importPreview.review.sharedLinkUpdateCount > 0) Res.string.import_preview_shared_update else Res.string.import_preview_name_taken))
+            }
             return@Column
         }
         when (val choice = importPreviewPageChoiceOf(page.entry, page.key, importPreview.review.choices)) {

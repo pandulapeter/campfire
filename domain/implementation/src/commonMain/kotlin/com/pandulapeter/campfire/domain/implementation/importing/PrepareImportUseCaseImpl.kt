@@ -233,6 +233,7 @@ internal class PrepareImportUseCaseImpl(
             // The web's default dispatcher is a queue on its only thread, so yielding between files and songs keeps
             // the page painting and lets a preparation nobody awaits any more notice cancellation.
             yield()
+            if (file.leftOutPartCount > 0) logger.log("Import: ${file.leftOutPartCount} parts of a score left out.")
             val isDocument = index >= files.size
             val original = if (isDocument) null else file.bytes.decodeImportedSongText()
             var wholePage: List<String>? = null
@@ -314,6 +315,7 @@ internal class PrepareImportUseCaseImpl(
                     pageTitle = croppedPage?.title?.takeIf { parts.size == 1 },
                     pageArtist = croppedPage?.artist?.takeIf { parts.size == 1 },
                     cutAfterLines = cutAfterLines,
+                    leftOutPartCount = file.leftOutPartCount,
                 )
             }
             // Formatting adds section separators and a final newline; keep the resulting text within the same

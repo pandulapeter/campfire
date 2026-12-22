@@ -17,12 +17,16 @@ import com.pandulapeter.campfire.abc.implementation.AbcModule
 import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlReader
 import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore
 import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlToAbc
+import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlScores.attributes
+import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlScores.note
+import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlScores.score
 import kotlinx.coroutines.runBlocking
 import org.koin.dsl.koinApplication
 import org.koin.plugin.module.dsl.modules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 /**
  * The ABC a score becomes, engraved and played by abc2svg as the app does both: accidentals, voices, tuplets, and ties
@@ -53,9 +57,23 @@ class MusicXmlPerformanceTest {
         assertEquals(listOf(0 to "C", 768 to "G7"), chords.map { it.start to it.name })
     }
 
+    @Test
+    fun `what is kept of a score past either limit is engraved`() {
+        val bar = note("C5", 1).repeat(16)
+        val past = mapOf(
+            "voices" to score(*Array(40) { listOf(attributes() + bar, bar) }, names = List(40) { "Part $it" }),
+            "length" to score(*Array(4) { listOf(attributes() + bar) + List(400) { bar } }),
+        )
+        past.forEach { (name, xml) ->
+            val tune = MusicXmlToAbc.write(MusicXmlReader.read(xml)!!)!!
+            assertTrue(tune.leftOutPartCount > 0, name)
+            assertIs<AbcRendering.Systems>(runBlocking { renderer.render(tune.abc, width = 800, transposition = 0) }, name)
+        }
+    }
+
     private data class Heard(val start: Int, val length: Int, val midiNote: Int)
 
-    private fun abcOf(xml: String) = MusicXmlToAbc.write(MusicXmlReader.read(xml)!!)
+    private fun abcOf(xml: String) = MusicXmlToAbc.write(MusicXmlReader.read(xml)!!)!!.abc
 
     private fun performed(xml: String): AbcPerformedTune =
         assertIs<AbcPerformance.Tunes>(runBlocking { renderer.perform(abcOf(xml), transposition = 0) }).tunes.single()

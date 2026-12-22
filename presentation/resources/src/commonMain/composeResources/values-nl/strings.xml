@@ -283,6 +283,10 @@
         <item quantity="one">%1$d bijlage weggelaten</item>
         <item quantity="other">%1$d bijlagen weggelaten</item>
     </plurals>
+    <plurals name="import_review_parts_left_out">
+        <item quantity="one">%1$s partij weggelaten: de partituur heeft er meer dan er getoond kunnen worden</item>
+        <item quantity="other">%1$s partijen weggelaten: de partituur heeft er meer dan er getoond kunnen worden</item>
+    </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Voorbeeld: nog niet in je bibliotheek</string>
     <string name="import_preview_name_taken">Er staat al een ander nummer met deze naam in je bibliotheek.</string>

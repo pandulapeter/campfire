@@ -146,5 +146,25 @@ class MusicXmlFileTest {
         assertNull(MusicXmlFile.read("", fallbackTitle = "empty"))
     }
 
+    @Test
+    fun `a sung score too long to draw keeps its verses without the tune and one not sung is not read`() {
+        fun tooLong(more: String) = score(listOf(attributes() + note("C5", 16, more)) + List(25_000) { "" })
+
+        val sung = MusicXmlFile.read(tooLong(lyric("la")), fallbackTitle = "score")!!
+        val song = sung.bytes.decodeToString()
+        assertTrue("{start_of_verse}\nla\n{end_of_verse}" in song, song)
+        assertFalse("{start_of_abc}" in song)
+        assertEquals(1, sung.leftOutPartCount)
+        assertNull(MusicXmlFile.read(tooLong(""), fallbackTitle = "score"))
+    }
+
+    @Test
+    fun `a score of too many parts says how many were left out`() {
+        fun scoreOf(parts: Int) = score(*Array(parts) { listOf(attributes() + note("C5", 16)) }, names = List(parts) { "Part $it" })
+
+        assertEquals(8, MusicXmlFile.read(scoreOf(40), fallbackTitle = "score")!!.leftOutPartCount)
+        assertEquals(0, MusicXmlFile.read(scoreOf(2), fallbackTitle = "score")!!.leftOutPartCount)
+    }
+
     private fun songOf(xml: String) = MusicXmlFile.read(xml, fallbackTitle = "score")!!.bytes.decodeToString()
 }

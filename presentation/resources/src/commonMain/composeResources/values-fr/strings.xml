@@ -285,6 +285,10 @@
         <item quantity="one">%1$d pièce jointe omise</item>
         <item quantity="other">%1$d pièces jointes omises</item>
     </plurals>
+    <plurals name="import_review_parts_left_out">
+        <item quantity="one">%1$s partie omise : la partition en a plus qu\'il n\'est possible d\'afficher</item>
+        <item quantity="other">%1$s parties omises : la partition en a plus qu\'il n\'est possible d\'afficher</item>
+    </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Aperçu : pas encore dans ta bibliothèque</string>
     <string name="import_preview_name_taken">Une autre chanson porte déjà ce nom dans ta bibliothèque.</string>

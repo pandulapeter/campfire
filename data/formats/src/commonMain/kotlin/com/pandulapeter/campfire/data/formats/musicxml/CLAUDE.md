@@ -29,3 +29,6 @@ A MusicXML score read into `MusicXmlScore`, and that written as one ABC tune.
 - Bad numbers and malformed files give no song or a poorer one, never an exception. `MusicXmlPerformanceTest`
   (`:data:source:local:implementation`) plays what is written through abc2svg against the score's own notes: a change
   here is judged by that, not by how the ABC reads.
+- **Never more than the app draws** (`MusicXmlToAbc.MAX_TUNE_LENGTH`, `MAX_TUNE_VOICES`): a score with too many parts
+  keeps those that fit, the sung ones first, and says how many it left out, which the import review shows. Voices are
+  counted before they are built, since each costs a list per bar however little the file holds.

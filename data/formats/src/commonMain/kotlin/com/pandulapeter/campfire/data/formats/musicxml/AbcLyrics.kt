@@ -12,10 +12,15 @@ package com.pandulapeter.campfire.data.formats.musicxml
 /** The `w:` lines under a line of music. */
 object AbcLyrics {
 
-    /** The syllables of [notes] (each sounding note's), one line per verse up to the last one sung here. */
+    /**
+     * The syllables of [notes] (each sounding note's), one line per verse up to the last one sung here. Each verse writes two
+     * characters or more for every note, so no more of them are written than take the tune past the length it is refused at.
+     */
     internal fun lines(notes: List<List<MusicXmlScore.Lyric>>): List<String> {
-        val verses = verseOrder(notes.flatMap { note -> note.map { it.verse } }.distinct())
-        return verses.map { verse -> "w: " + line(notes.map { note -> note.firstOrNull { it.verse == verse } }) }
+        if (notes.isEmpty()) return emptyList()
+        val byVerse = notes.map { note -> note.distinctBy { it.verse }.associateBy { it.verse } }
+        val verses = verseOrder(byVerse.flatMapTo(linkedSetOf()) { it.keys }.toList())
+        return verses.take(MusicXmlToAbc.MAX_TUNE_LENGTH / 2 / notes.size + 1).map { verse -> "w: " + line(byVerse.map { it[verse] }) }
     }
 
     /** The verses called [names], by their numbers where each is one, else in the order they are first sung. */

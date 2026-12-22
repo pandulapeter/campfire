@@ -21,6 +21,13 @@ import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore.Companion.T
 object MusicXmlReader {
 
     private const val HEAD_LENGTH = 4_096
+
+    /**
+     * The most parts times measures read, since every part is filled up to the longest one's measures. A score whose parts
+     * all have every measure cannot reach it, a measure being two of the XML reader's 600,000 events.
+     */
+    private const val MAX_PART_MEASURES = 300_000
+
     private val ROOT = Regex("^<(?:[A-Za-z][\\w.-]*:)?(score-partwise|score-timewise)[\\s>]")
     private val DIGITS = Regex("\\d+(?:\\.\\d+)?")
 
@@ -42,7 +49,10 @@ object MusicXmlReader {
         }
     }
 
-    /** The score [text] holds, or null where it is none, is malformed, is past the XML reader's bounds, or has no measure. */
+    /**
+     * The score [text] holds, or null where it is none, is malformed, has no measure, or is past the XML reader's bounds or
+     * [MAX_PART_MEASURES].
+     */
     fun read(text: String): MusicXmlScore? {
         val root = try {
             parseXml(text)
@@ -53,13 +63,15 @@ object MusicXmlReader {
         }
         val measuresByPart = when (root.localName) {
             "score-partwise" -> root.childrenNamed("part").map { it.attribute("id").orEmpty() to it.childrenNamed("measure") }
-            "score-timewise" -> pivoted(root)
+            "score-timewise" -> pivoted(root) ?: return null
             else -> return null
         }.filter { it.second.isNotEmpty() }
         if (measuresByPart.isEmpty()) return null
+        val measureCount = measuresByPart.maxOf { it.second.size }
+        if (isTooLarge(parts = measuresByPart.size, measures = measureCount)) return null
         val names = root.child("part-list")?.childrenNamed("score-part").orEmpty()
             .associate { part -> part.attribute("id").orEmpty() to part.child("part-name")?.takeIf { it.attribute("print-object") != "no" }?.text?.oneLine() }
-        val bars = MusicXmlBars(count = measuresByPart.maxOf { it.second.size })
+        val bars = MusicXmlBars(count = measureCount)
         val parts = measuresByPart.map { (id, measures) -> MusicXmlPartReader(bars).read(name = names[id], measures = measures) }
         val creators = root.child("identification")?.childrenNamed("creator").orEmpty()
         fun creator(type: String) = creators.firstOrNull { it.attribute("type")?.lowercase() == type }?.text?.oneLine()?.takeUnless(::isPlaceholder)
@@ -73,15 +85,18 @@ object MusicXmlReader {
         )
     }
 
-    /** A timewise score's parts, each with its measures: the same elements nested the other way around. */
-    private fun pivoted(root: XmlElement): List<Pair<String, List<XmlElement>>> {
+    /** A timewise score's parts, each with its measures: the same elements nested the other way around; null past [MAX_PART_MEASURES]. */
+    private fun pivoted(root: XmlElement): List<Pair<String, List<XmlElement>>>? {
         val measures = root.childrenNamed("measure")
         val partsByMeasure = measures.map { measure -> measure.childrenNamed("part").associateBy { it.attribute("id").orEmpty() } }
         val ids = partsByMeasure.flatMapTo(linkedSetOf()) { it.keys }
+        if (isTooLarge(parts = ids.size, measures = measures.size)) return null
         return ids.map { id ->
             id to measures.mapIndexed { index, measure -> XmlElement("measure", measure.attributes, partsByMeasure[index][id]?.children ?: mutableListOf()) }
         }
     }
+
+    private fun isTooLarge(parts: Int, measures: Int) = parts.toLong() * measures > MAX_PART_MEASURES
 
     private fun title(root: XmlElement): String? = sequenceOf(
         root.child("work")?.value("work-title"),

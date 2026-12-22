@@ -283,6 +283,10 @@
         <item quantity="one">%1$d adjunto omitido</item>
         <item quantity="other">%1$d adjuntos omitidos</item>
     </plurals>
+    <plurals name="import_review_parts_left_out">
+        <item quantity="one">%1$s parte omitida: la partitura tiene más de las que se pueden mostrar</item>
+        <item quantity="other">%1$s partes omitidas: la partitura tiene más de las que se pueden mostrar</item>
+    </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Vista previa: aún no está en tu biblioteca</string>
     <string name="import_preview_name_taken">Ya hay otra canción con este nombre en tu biblioteca.</string>

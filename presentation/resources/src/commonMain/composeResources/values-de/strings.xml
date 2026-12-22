@@ -283,6 +283,10 @@
         <item quantity="one">%1$d Anhang ausgelassen</item>
         <item quantity="other">%1$d Anhänge ausgelassen</item>
     </plurals>
+    <plurals name="import_review_parts_left_out">
+        <item quantity="one">%1$s Stimme ausgelassen: Die Partitur hat mehr, als angezeigt werden können</item>
+        <item quantity="other">%1$s Stimmen ausgelassen: Die Partitur hat mehr, als angezeigt werden können</item>
+    </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Vorschau: noch nicht in deiner Bibliothek</string>
     <string name="import_preview_name_taken">Ein anderer Song mit diesem Namen ist schon in deiner Bibliothek.</string>

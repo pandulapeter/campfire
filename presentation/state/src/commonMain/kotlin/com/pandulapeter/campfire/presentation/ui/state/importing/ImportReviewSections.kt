@@ -71,6 +71,7 @@ data class ImportReviewSection(
  * @param attachmentCount For a song, how many files attached to it it brings into the library.
  * @param leftOutAttachmentCount For a song, how many attached files it names that it does not bring (missing, too large,
  *   or of a type the library refuses), which it keeps naming, so that sync can still bring them.
+ * @param leftOutPartCount For a song written from a score, how many of its parts it has no room for.
  */
 data class ImportReviewRow(
     val key: ImportEntryKey?,
@@ -92,6 +93,7 @@ data class ImportReviewRow(
     val leftOutImageCount: Int = 0,
     val attachmentCount: Int = 0,
     val leftOutAttachmentCount: Int = 0,
+    val leftOutPartCount: Int = 0,
 )
 
 /**
@@ -132,6 +134,7 @@ fun importReviewSections(
             leftOutImageCount = entry.images.count { !it.isAttachment && it.name == null },
             attachmentCount = entry.images.count { it.isAttachment && it.name != null },
             leftOutAttachmentCount = entry.images.count { it.isAttachment && it.name == null },
+            leftOutPartCount = entry.leftOutPartCount,
         )
     }
     fun setlistRow(kind: ImportReviewSection.Kind, index: Int, entry: ImportPlan.SetlistEntry, libraryFileName: String?): ImportReviewRow {

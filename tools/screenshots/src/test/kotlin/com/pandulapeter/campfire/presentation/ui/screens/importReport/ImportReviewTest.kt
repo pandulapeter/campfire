@@ -39,9 +39,11 @@ import com.pandulapeter.campfire.presentation.resources.import_conflicts_keep_bo
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_files_empty
+import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.import_review_already_there
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.import_review_conflicts
+import com.pandulapeter.campfire.presentation.resources.import_review_parts_left_out
 import com.pandulapeter.campfire.presentation.resources.import_review_repeated
 import com.pandulapeter.campfire.presentation.resources.import_review_name_taken_counts
 import com.pandulapeter.campfire.presentation.resources.import_review_summary_counts
@@ -58,6 +60,7 @@ import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.breaksAWord
 import com.pandulapeter.campfire.screenshots.demoSongText
 import com.pandulapeter.campfire.screenshots.isWhole
@@ -94,6 +97,29 @@ internal class ImportReviewTest {
         boxes.forEach { box ->
             val isNamed = SemanticsProperties.ContentDescription in box.config || SemanticsProperties.Text in box.config
             assertTrue(isNamed, "A tick box at ${box.boundsInRoot} has no name.")
+        }
+    }
+
+    @Test
+    fun `a score of too many parts says in its row and its preview how many are left out`() = runAppTest(
+        pickedFiles = listOf(ImportedFile("new.cho", resourceText("songs/$NEW_SONG").encodeToByteArray()), score(parts = 40)),
+    ) {
+        startImport()
+        val leftOut = hasText(pluralString(Res.plurals.import_review_parts_left_out, 8), substring = true)
+        onNode(hasScrollToIndexAction()).performScrollToNode(leftOut)
+        onNode(leftOut and hasText(SCORE_TITLE, substring = true) and hasClickAction()).performClick()
+        waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) { onAllNodesWithText(string(Res.string.import_preview_title)).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(pluralString(Res.plurals.import_review_parts_left_out, 8))).assertExists()
+    }
+
+    @Test
+    fun `a score of too many parts picked alone says so in its preview, in a short window too`() = listOf(TestWindow.PHONE, TestWindow.PHONE_ON_ITS_SIDE).forEach { window ->
+        runAppTest(window = window, pickedFiles = listOf(score(parts = 40))) {
+            onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
+            onNode(hasText(string(Res.string.import_files)) and hasAnyAncestor(isPopup())).performClick()
+            val leftOut = hasText(pluralString(Res.plurals.import_review_parts_left_out, 8), substring = true)
+            waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) { onAllNodes(leftOut).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue(textLayout(leftOut).isWhole, "$window: the note is cut short.")
         }
     }
 
@@ -347,6 +373,21 @@ internal class ImportReviewTest {
             ),
         )
 
+    /** A score of [parts] parts, of which a song keeps 32. */
+    private fun score(parts: Int) = ImportedFile(
+        name = "chorale.musicxml",
+        bytes = buildString {
+            append("<score-partwise><work><work-title>$SCORE_TITLE</work-title></work><part-list>")
+            repeat(parts) { append("<score-part id=\"P$it\"><part-name>Part $it</part-name></score-part>") }
+            append("</part-list>")
+            repeat(parts) {
+                append("<part id=\"P$it\"><measure number=\"1\"><attributes><divisions>1</divisions></attributes>")
+                append("<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure></part>")
+            }
+            append("</score-partwise>")
+        }.encodeToByteArray(),
+    )
+
     private fun zipOf(vararg entries: Pair<String, String>) = ByteArrayOutputStream().also { bytes ->
         ZipOutputStream(bytes).use { zip ->
             entries.forEach { (name, text) ->
@@ -365,6 +406,7 @@ private const val NEW_SONG = "campfire_tests-a_new_song.cho"
 private const val COLLISION = "house_of_the_rising_sun_rewritten.cho"
 private val NUMBERED_COLLISION = File(HOUSE_OF_THE_RISING_SUN).nameWithoutExtension + "_2.cho"
 private const val LONG_ROAD = "campfire_tests-the_long_road_north.cho"
+private const val SCORE_TITLE = "Forty Part Chorale"
 private const val NO_MATCH = "Nothing is named like this"
 private const val NEW_SONG_TITLE = "A New Song"
 private const val REVIEW_TIMEOUT_MILLIS = 10_000L
