@@ -16,6 +16,8 @@ import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.havePreferencesFailed
+import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
+import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
@@ -808,6 +810,109 @@ class SyncRepositoryImplTest {
     }
 
     @Test
+    fun `a shared value this version cannot read is remembered as not owned and one it can read later is followed`() = runTest {
+        val provider = FakeSyncProvider(files = mapOf(song(1) to SONG_BYTES), account = TEST_ACCOUNT)
+        provider.documents[SyncedPreferencesDocument.FILE_NAME] = UNREADABLE_SETTING.encodeToByteArray() to "d1"
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val preferences = textSharingPreferences()
+        val repository = syncRepository(
+            provider = provider,
+            stateLocalSource = stateLocalSource,
+            libraryFileLocalSource = FakeLibraryFileLocalSource(files = mapOf(song(1) to SONG_BYTES)),
+            userPreferencesRepository = preferences,
+        )
+
+        repository.restore {}
+        repeat(2) {
+            repository.synchronize(SyncDeletionPolicy.ASK)
+            advanceUntilIdle()
+            assertIs<SyncOutcome.Success>(repository.awaitOutcome().lastOutcome)
+
+            val saved = assertNotNull(stateLocalSource.document)
+            assertEquals(Json.parseToJsonElement(UNREADABLE_SETTING).jsonObject, saved.syncedPreferences)
+            assertEquals(SyncedPreferencesDocument.OWNED_FIELDS - LINE_SPACING_PATH, saved.syncedPreferencesFields)
+            assertEquals("d1", provider.documents.getValue(SyncedPreferencesDocument.FILE_NAME).second)
+            assertEquals(emptySet(), preferences.current.preferenceSync.undecided)
+        }
+
+        provider.documents[SyncedPreferencesDocument.FILE_NAME] = READABLE_SETTING.encodeToByteArray() to "d2"
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        advanceUntilIdle()
+
+        assertIs<SyncOutcome.Success>(repository.awaitOutcome().lastOutcome)
+        assertEquals(2, preferences.current.lineSpacing)
+        assertEquals(emptySet(), preferences.current.preferenceSync.undecided)
+        assertEquals("d2", provider.documents.getValue(SyncedPreferencesDocument.FILE_NAME).second)
+        assertEquals(SyncedPreferencesDocument.OWNED_FIELDS, stateLocalSource.document?.syncedPreferencesFields)
+    }
+
+    @Test
+    fun `a run cut short after the preferences are applied remembers a value it cannot read as not owned`() = runTest {
+        val provider = FakeSyncProvider(files = mapOf(song(1) to SONG_BYTES), account = TEST_ACCOUNT)
+        provider.documents[SyncedPreferencesDocument.FILE_NAME] = UNREADABLE_SETTING.encodeToByteArray() to "d2"
+        provider.onUploadDocument = { throw SyncNetworkException("Offline") }
+        val stateLocalSource = FakeSyncIndexLocalSource(index = indexOver(READABLE_SETTING, SyncedPreferencesDocument.OWNED_FIELDS).encoded())
+        val repository = syncRepository(
+            provider = provider,
+            stateLocalSource = stateLocalSource,
+            libraryFileLocalSource = FakeLibraryFileLocalSource(files = mapOf(song(1) to SONG_BYTES)),
+            userPreferencesRepository = textSharingPreferences(lineSpacing = 2, transpositions = mapOf("song_1.cho" to 2)),
+        )
+
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+
+        assertEquals(SyncOutcome.Failure(SyncFailureReason.NETWORK), repository.awaitOutcome().lastOutcome)
+        val saved = assertNotNull(stateLocalSource.document)
+        assertEquals(Json.parseToJsonElement(UNREADABLE_SETTING).jsonObject, saved.syncedPreferences)
+        assertEquals(SyncedPreferencesDocument.OWNED_FIELDS - LINE_SPACING_PATH, saved.syncedPreferencesFields)
+    }
+
+    @Test
+    fun `a shared value the last version could not read is asked about instead of being written over`() = runTest {
+        val provider = FakeSyncProvider(files = mapOf(song(1) to SONG_BYTES), account = TEST_ACCOUNT)
+        provider.documents[SyncedPreferencesDocument.FILE_NAME] = READABLE_SETTING.encodeToByteArray() to "d1"
+        val preferences = textSharingPreferences()
+        val repository = syncRepository(
+            provider = provider,
+            stateLocalSource = FakeSyncIndexLocalSource(
+                index = indexOver(READABLE_SETTING, SyncedPreferencesDocument.OWNED_FIELDS - LINE_SPACING_PATH).encoded(),
+            ),
+            libraryFileLocalSource = FakeLibraryFileLocalSource(files = mapOf(song(1) to SONG_BYTES)),
+            userPreferencesRepository = preferences,
+        )
+
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+
+        assertIs<SyncOutcome.Success>(repository.awaitOutcome().lastOutcome)
+        assertEquals(setOf(PreferenceCategory.TEXT), preferences.current.preferenceSync.undecided)
+        assertEquals("d1", provider.documents.getValue(SyncedPreferencesDocument.FILE_NAME).second)
+    }
+
+    /** A device that has shared its text preferences since before the run. */
+    private fun textSharingPreferences(lineSpacing: Int = 0, transpositions: Map<String, Int> = emptyMap()) = FakeUserPreferencesRepository(
+        defaultUserPreferences(transpositions = transpositions).copy(
+            lineSpacing = lineSpacing,
+            preferenceSync = PreferenceSync(
+                isEnabled = true,
+                categories = setOf(PreferenceCategory.TEXT),
+                joined = setOf(PreferenceCategory.TEXT),
+            ),
+        ),
+    )
+
+    /** The index of a run that left the one song in step and [document] as the base, its writer owning [fields]. */
+    private fun indexOver(document: String, fields: Set<String>) = SyncIndexDocument.of(
+        providerId = SyncProviderId.DROPBOX.id,
+        accountId = TEST_ACCOUNT.indexKey(),
+        lastSyncedAt = 1,
+        syncedPreferences = Json.parseToJsonElement(document).jsonObject,
+        syncedPreferencesFields = fields,
+        index = mapOf(song(1) to SyncIndexEntry(localHash = localContentHash(SONG_BYTES), remoteRevision = "r1")),
+    )
+
+    @Test
     fun `preferences cut off by the network end the run as a network failure`() = runTest {
         val world = preferencesOnTheirWayUp(failure = SyncNetworkException("Offline"))
 
@@ -899,6 +1004,9 @@ class SyncRepositoryImplTest {
 
     private companion object {
         val SONG_BYTES = "Song 1".encodeToByteArray()
+        const val LINE_SPACING_PATH = "settings.text.lineSpacing"
+        const val UNREADABLE_SETTING = """{"version":1,"songs":{},"settings":{"text":{"lineSpacing":99,"boldLyrics":false}}}"""
+        const val READABLE_SETTING = """{"version":1,"songs":{},"settings":{"text":{"lineSpacing":2,"boldLyrics":false}}}"""
         const val UPGRADE_BASE =
             """{"version":1,"songs":{"song_1.cho":{"capo":2,"beatLevels":{"3/4":["accent","normal","muted"]}}},"tags":{"christmas":"red"}}"""
     }

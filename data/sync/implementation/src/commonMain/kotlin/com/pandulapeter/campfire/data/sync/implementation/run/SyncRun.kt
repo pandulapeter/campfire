@@ -67,14 +67,14 @@ internal class SyncPass(
      */
     val foldedKnownKeys: Set<SyncKey> by lazy { (remoteFiles.keys + index.keys).mapTo(hashSetOf()) { it.folded() } }
 
-    /** The index a run cut short during this pass leaves, knowing [entries]; [ownedFields] are the folder document's. */
-    fun unfinishedIndex(entries: Map<SyncKey, SyncIndexEntry>, ownedFields: Set<String>) = SyncIndexDocument.of(
+    /** The index a run cut short during this pass leaves, knowing [entries]; [ownedFieldsIn] is the folder document's. */
+    fun unfinishedIndex(entries: Map<SyncKey, SyncIndexEntry>, ownedFieldsIn: (base: JsonObject?) -> Set<String>) = SyncIndexDocument.of(
         providerId = run.provider.id.id,
         accountId = run.accountId,
         lastSyncedAt = run.lastSyncedAt,
         index = entries,
         syncedPreferences = syncedPreferences,
-        syncedPreferencesFields = ownedFields,
+        syncedPreferencesFields = ownedFieldsIn(syncedPreferences),
     ).copy(
         isRunInProgress = true,
         missingFolders = missingFolders.mapTo(mutableSetOf()) { it.id },

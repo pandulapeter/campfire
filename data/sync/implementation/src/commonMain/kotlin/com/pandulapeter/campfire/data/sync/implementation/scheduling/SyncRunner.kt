@@ -206,7 +206,7 @@ internal class SyncRunner(
                                 .keys
                             val settled = synchronizeFolderDocument(provider, result, unchanged, heldFiles) { base ->
                                 storedBase = base
-                                latestIndex = { engineIndex.copy(syncedPreferences = base) }
+                                latestIndex = { folderDocument.withBase(engineIndex, base) }
                             }
                             // Before the index is saved and the watch point set, so that a run a step ends hands the feed no point.
                             val failedSteps = runSteps(provider, result)
@@ -217,10 +217,9 @@ internal class SyncRunner(
                             // and one damaged file in the folder would otherwise leave a device with no time to show, ever.
                             val syncedAt = environment.clock.now().toEpochMilliseconds()
                             val completed = steps.all.fold(
-                                engineIndex.copy(
+                                folderDocument.withBase(engineIndex, base = settled?.document ?: storedBase).copy(
                                     lastSyncedAt = syncedAt,
                                     plantedFilesGoUp = false,
-                                    syncedPreferences = settled?.document ?: storedBase,
                                     syncedPreferencesRevision = settled?.revision,
                                 ),
                             ) { document, step -> step.addTo(document) }

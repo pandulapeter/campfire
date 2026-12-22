@@ -92,7 +92,7 @@ internal class SyncEngine(
     private val largeFileThreshold: Long,
     /**
      * The app's folder document, whose base the index keeps: carried through the run, without the entries of the files
-     * a `KEEP_AND_UPLOAD` makes new here, and written into every index with the fields this version owns.
+     * a `KEEP_AND_UPLOAD` makes new here, and written into every index with the fields this version owns in it.
      */
     private val folderDocument: MergedFolderDocument<*>,
     /** Runs the deletion of content files here exclusively of the app's writes of such a file and the document naming it. */
@@ -246,7 +246,7 @@ internal class SyncEngine(
                 plantedFilesGoUp = goUp,
             )
             // Ahead of the first upload, or a kill after it loses the decision; nothing writes to the map this one reads.
-            if (goUp && !plantedFilesGoUp) onIndexChanged { currentPass.unfinishedIndex(currentPass.index, folderDocument.ownedFields) }
+            if (goUp && !plantedFilesGoUp) onIndexChanged { currentPass.unfinishedIndex(currentPass.index, folderDocument::ownedFieldsIn) }
             plantedFilesGoUp = goUp
             val outcome = apply(
                 pass = currentPass,
@@ -281,7 +281,7 @@ internal class SyncEngine(
                 lastSyncedAt = document.lastSyncedAt,
                 index = index,
                 syncedPreferences = syncedPreferences,
-                syncedPreferencesFields = folderDocument.ownedFields,
+                syncedPreferencesFields = folderDocument.ownedFieldsIn(syncedPreferences),
             ).copy(plantedFilesGoUp = plantedFilesGoUp),
         )
     }
@@ -332,7 +332,7 @@ internal class SyncEngine(
             completed++
             if (operation is SyncOperation.DeleteRemote && deletionsReportedAhead > 0) deletionsReportedAhead--
             run.onProgress(SyncProgress(completed = (completed + deletionsReportedAhead).coerceAtMost(plan.size), total = plan.size))
-            run.onIndexChanged { pass.unfinishedIndex(updated, folderDocument.ownedFields) }
+            run.onIndexChanged { pass.unfinishedIndex(updated, folderDocument::ownedFieldsIn) }
         }
 
         plan.groupBy { it.order }.entries.sortedBy { it.key }.forEach { (_, group) ->

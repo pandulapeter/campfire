@@ -73,7 +73,7 @@ internal object SyncedPreferencesDocument {
     private const val TAGS = "tags"
     const val SETTINGS = "settings"
 
-    /** The fields this version owns ([localDocument] replaces them), as written into the index beside the base. */
+    /** The fields this version owns ([localDocument] replaces them). */
     val OWNED_FIELDS = setOf(TRANSPOSITION, TEMPO, CAPO, AUTO_SCROLL_SPEED, BEAT_LEVELS, CHORDS, TAGS) + SyncedSettings.all.map { it.path }
 
     /** What 4.7.0, the first version that synced this document, owned: an index with no list was written by it. */
@@ -149,10 +149,17 @@ internal object SyncedPreferencesDocument {
         )
     }
 
+    /** [OWNED_FIELDS] without the settings whose value in [base] this version cannot read, as written into the index beside it. */
+    fun ownedFieldsIn(base: JsonObject?) = OWNED_FIELDS - SyncedSettings.all.filter { it.isUnreadableIn(base) }.map { it.path }.toSet()
+
+    private fun SyncedSetting<*>.isUnreadableIn(document: JsonObject?) = settingsOf(document, category)[key]?.let { !isReadable(it) } ?: false
+
     /**
      * [base] without the fields [ownedByWriter] does not name: the version that wrote it passed them through and never
      * read them, so it has no opinion on them, and read as this device's they would be removals of everything another
-     * device set. A song's entry left empty is dropped, as [localDocument] never writes one.
+     * device set. A song's entry left empty is dropped, as [localDocument] never writes one. A setting this version
+     * cannot read either stays: taken out, it would join again once another device sets a readable value, and ask about
+     * the whole category instead of following.
      */
     fun withoutFieldsNotOwnedBy(base: JsonObject, ownedByWriter: Set<String>): JsonObject {
         val songFields = setOf(TRANSPOSITION, TEMPO, CAPO, AUTO_SCROLL_SPEED, BEAT_LEVELS) - ownedByWriter
@@ -162,7 +169,7 @@ internal object SyncedPreferencesDocument {
             if (entry is JsonObject) (entry - songFields).takeIf { it.isNotEmpty() }?.let { name to JsonObject(it) } else name to entry
         }?.toMap()
         val settings = base[SETTINGS] as? JsonObject
-        val unowned = SyncedSettings.all.filter { it.path !in ownedByWriter }.groupBy({ it.category.id }, { it.key })
+        val unowned = SyncedSettings.all.filter { it.path !in ownedByWriter && !it.isUnreadableIn(base) }.groupBy({ it.category.id }, { it.key })
         val strippedSettings = settings?.mapValues { (id, values) ->
             if (values is JsonObject) JsonObject(values - unowned[id].orEmpty().toSet()) else values
         }

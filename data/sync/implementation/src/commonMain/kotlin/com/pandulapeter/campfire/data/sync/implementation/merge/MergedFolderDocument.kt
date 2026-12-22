@@ -60,8 +60,12 @@ internal class MergedFolderDocument<T>(
 
     val fileName get() = codec.fileName
 
-    /** Recorded in the index beside the base, so that a later version knows which fields this one had an opinion on. */
-    val ownedFields get() = codec.ownedFields
+    /** Recorded in the index beside [base], so that a later version knows which of its fields this one had an opinion on. */
+    fun ownedFieldsIn(base: JsonObject?) = codec.ownedFieldsIn(base)
+
+    /** [index] with [base] in place of its own, and the fields that go with it: neither is ever replaced alone. */
+    fun withBase(index: SyncIndexDocument, base: JsonObject?) =
+        index.copy(syncedPreferences = base, syncedPreferencesFields = ownedFieldsIn(base))
 
     /**
      * What [synchronize] last wrote into the device's values, which is not a change for [localChanges] to report - until

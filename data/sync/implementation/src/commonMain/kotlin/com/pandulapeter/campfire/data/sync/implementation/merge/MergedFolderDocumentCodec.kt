@@ -31,8 +31,14 @@ internal interface MergedFolderDocumentCodec<T> {
     /** The document's name at the top of the cloud folder, where no collection lists it. */
     val fileName: String
 
-    /** The fields this version owns ([localDocument] replaces them), recorded in the index beside the base. */
+    /** The fields this version owns ([localDocument] replaces them). */
     val ownedFields: Set<String>
+
+    /**
+     * The [ownedFields] this version has an opinion on in [base], recorded in the index beside it: without those whose
+     * value there it cannot read, or a later version that can would take this one's stand-in for a change made here.
+     */
+    fun ownedFieldsIn(base: JsonObject?): Set<String> = ownedFields
 
     /** The fields owned by the writer of a base whose index records none: the first version that synced the document. */
     val ownedFieldsWhenUnrecorded: Set<String>
@@ -55,7 +61,10 @@ internal interface MergedFolderDocumentCodec<T> {
     /** [document] without the entries [isKept] says no to. */
     fun withKeysWhere(document: JsonObject, isKept: (String) -> Boolean): JsonObject
 
-    /** [base] without the fields [ownedByWriter] does not name, which its writer passed through and has no opinion on. */
+    /**
+     * [base] without the fields [ownedByWriter] does not name, which its writer passed through and has no opinion on.
+     * One that [ownedFieldsIn] leaves out for its value stays while this version cannot read that value either.
+     */
     fun withoutFieldsNotOwnedBy(base: JsonObject, ownedByWriter: Set<String>): JsonObject
 
     /** [local] and [remote] settled against [base] (null: no run has synced the document, so the merge only adds). */

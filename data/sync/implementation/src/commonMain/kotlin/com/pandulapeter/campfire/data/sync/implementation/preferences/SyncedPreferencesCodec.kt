@@ -30,6 +30,8 @@ internal class SyncedPreferencesCodec(
 
     override val ownedFields = SyncedPreferencesDocument.OWNED_FIELDS
 
+    override fun ownedFieldsIn(base: JsonObject?) = SyncedPreferencesDocument.ownedFieldsIn(base)
+
     override val ownedFieldsWhenUnrecorded = SyncedPreferencesDocument.OWNED_FIELDS_OF_4_7_0
 
     override val keyedBy = LibraryCollections.SONGS

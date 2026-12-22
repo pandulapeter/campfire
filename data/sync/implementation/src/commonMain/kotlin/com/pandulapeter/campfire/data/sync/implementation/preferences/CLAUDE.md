@@ -26,4 +26,7 @@ them, so older documents keep their bytes.
 - **A category is joined before it is merged** (`SyncedPreferencesJoin`): a joining device differs in all it was ever
   set to, which the merge would read as changes and write over every other device. What differs is asked about, and
   neither side touched until the answer. Switched off, or synced against no base (a new connection), it joins again.
-- A setting added later joins by itself: its path in `OWNED_FIELDS` takes it out of an older version's base.
+- A setting added later joins by itself: its path in `OWNED_FIELDS` takes it out of an older version's base. So does one whose
+  value there the older version could not read: the index beside the base leaves its path out (`ownedFieldsIn`).
+- **A wider range of a per-song field needs a field of its own**: `OWNED_FIELDS` names such a field for every song at
+  once and released versions claim it, so a value past their range, read by a later version, is a removal made here.
