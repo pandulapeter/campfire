@@ -61,6 +61,10 @@ Real-time sync between devices is achieved by lifecycle-aware HTTP long polling 
 
 What's currently being worked on and what's planned next, without specific dates is in [documentation/ROADMAP.md](documentation/ROADMAP.md).
 
+## Contributing
+
+Bug reports and ideas are welcome as [issues](https://github.com/pandulapeter/campfire/issues). If you would like to send code, please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 ## License
 
 Copyright (c) Péter Pandula 2017-2026. This software is licensed under the
