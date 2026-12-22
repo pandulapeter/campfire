@@ -120,6 +120,7 @@ class SongDetailsTitleTest {
             spelling = UserPreferences.ChordSpelling.Default,
             inferredKey = null,
             shouldShowChords = true,
+            isKeyShown = true,
             isReadOnly = isReadOnly,
         ),
     )

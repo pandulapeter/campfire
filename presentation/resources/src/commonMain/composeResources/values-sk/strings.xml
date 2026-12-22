@@ -588,7 +588,7 @@
     <string name="settings_everything_off">Všetko je vypnuté, takže Campfire je teraz aplikácia na zmenu nastavení Campfiru. Zapni zase niečo, aby bola na úžitok.</string>
     <string name="settings_chords">Akordy</string>
     <string name="settings_show_chords">Zobrazovať akordy</string>
-    <string name="settings_chords_description">Spolu s tóninou, transpozíciou a kapodastrom. Keď je vypnuté, piesne ukazujú len text.</string>
+    <string name="settings_chords_description">Spolu s tóninou, transpozíciou a kapodastrom. Keď je vypnuté, piesne ukazujú len text a v setliste aj tóninu.</string>
     <string name="settings_chord_change_lines">Čiary pri zmene akordu</string>
     <string name="settings_chord_change_lines_description">Tenká čiara od každého akordu nadol cez text, kde sa akord mení. Najviac pomôže v piesňach písaných sprava doľava.</string>
     <string name="settings_chord_diagrams">Diagramy akordov</string>

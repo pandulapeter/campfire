@@ -92,6 +92,6 @@ The values a song is played with and where each is kept.
   Undo, no dialog: it writes the old text back only over the text the save wrote (else it says it can no longer be
   undone) and puts back every override the save changed, a tempo or capo set since excepted.
   The dock's metronome panel has no Save: its stepper is set mid-song, and a write stays a sheet's deliberate act.
-- Chords off removes key and capo; metronome off removes tempo and time.
+- Chords off removes key and capo, but a setlist's song keeps its key and transposition; metronome off removes tempo and time.
 - Card details after the artist are fixed per list (`SongCardOptions`): key and tempo on Songs, plus the duration on
   Setlists; the key goes with the chords switch and the tempo with the metronome's, nothing written.

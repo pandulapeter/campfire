@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.playing
 
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.isKeyShown
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -88,6 +89,7 @@ fun PlayingSheet(
         userPreferences = userPreferences,
         chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default,
         shouldShowChords = userPreferences?.areChordsEnabled != false,
+        isKeyShown = isKeyShown(userPreferences?.areChordsEnabled != false, dialog.setlistFileName),
         shouldShowTempo = false,
         inferredKey = inferredKeys[song.fileName],
     )

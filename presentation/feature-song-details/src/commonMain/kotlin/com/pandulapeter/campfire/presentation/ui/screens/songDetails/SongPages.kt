@@ -347,6 +347,7 @@ private fun rememberPagePlayingControls(
         userPreferences = userPreferences,
         chordSpelling = chordSpelling,
         shouldShowChords = shouldShowChords,
+        isKeyShown = shouldShowChords,
         shouldShowTempo = shouldShowTempo,
         inferredKey = inferredKey,
     )

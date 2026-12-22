@@ -544,7 +544,7 @@
     <string name="settings_everything_off">Alles staat uit, dus Campfire is nu een app om de instellingen van Campfire te wijzigen. Zet iets weer aan om er weer iets aan te hebben.</string>
     <string name="settings_chords">Akkoorden</string>
     <string name="settings_show_chords">Akkoorden tonen</string>
-    <string name="settings_chords_description">Samen met de toonsoort, de transpositie en de capo. Uit tonen nummers alleen hun songtekst.</string>
+    <string name="settings_chords_description">Samen met de toonsoort, de transpositie en de capo. Uit tonen nummers alleen hun songtekst, en in een setlist ook hun toonsoort.</string>
     <string name="settings_chord_change_lines">Lijnen bij akkoordwissels</string>
     <string name="settings_chord_change_lines_description">Een dunne lijn van elk akkoord omlaag door de tekst, waar het akkoord wisselt. Het nuttigst bij nummers die van rechts naar links worden geschreven.</string>
     <string name="settings_chord_diagrams">Akkoorddiagrammen</string>

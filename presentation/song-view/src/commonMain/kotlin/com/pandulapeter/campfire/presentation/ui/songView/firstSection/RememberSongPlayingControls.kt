@@ -21,7 +21,6 @@ import com.pandulapeter.campfire.presentation.ui.playing.isCapoShownFor
 import com.pandulapeter.campfire.presentation.ui.playing.nameCapoFor
 import com.pandulapeter.campfire.presentation.ui.playing.pitchCapo
 import com.pandulapeter.campfire.presentation.ui.playing.shapeCapoFor
-import com.pandulapeter.campfire.presentation.ui.playing.namingTransposition
 import com.pandulapeter.campfire.presentation.ui.playing.SEMITONES_PER_OCTAVE
 import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
 import com.pandulapeter.campfire.presentation.ui.playing.transpositionValue
@@ -35,7 +34,9 @@ import com.pandulapeter.campfire.presentation.ui.playing.wrapTransposition
  * @param playback Passed in rather than read here, since the screen already holds it for the page.
  * @param userPreferences The reader's, which say whether the chords, and the key the transposition reads, are named by
  *   the shapes fingered above the capo or by what sounds (`SongPlayback.nameCapoFor`).
- * @param shouldShowChords False with the chords switched off, which takes the transposition and the capo with them.
+ * @param shouldShowChords False with the chords switched off, which takes the capo with them.
+ * @param isKeyShown Whether the transposition is set here: with the chords on, and in a setlist without them too, its key
+ *   then the one that sounds.
  * @param shouldShowTempo False with the metronome switched off, which takes the tempo with it.
  * @param inferredKey The key the song's chords were found in, see `InferredSongKeys`, for a file that names none.
  * @return Null where both are switched off, which leaves the song nothing to set.
@@ -50,19 +51,20 @@ fun rememberSongPlayingControls(
     userPreferences: UserPreferences?,
     chordSpelling: UserPreferences.ChordSpelling,
     shouldShowChords: Boolean,
+    isKeyShown: Boolean,
     shouldShowTempo: Boolean,
     inferredKey: String?,
 ): SongPlayingControls? {
-    if (!shouldShowChords && !shouldShowTempo) return null
+    if (!isKeyShown && !shouldShowChords && !shouldShowTempo) return null
     val (transposition, capo, tempo) = playback
-    val canTranspose = shouldShowChords && song.isTransposable
+    val canTranspose = isKeyShown && song.isTransposable
     // The key the page's chords are in: the one they sound in, the capo played counted in unless it keeps the key, or
     // where they are named as the shapes fingered above it, the shapes' key. The stepper itself reads the reader's own
     // semitones, which it steps.
     val pitchCapo = playback.pitchCapo
     val isCapoShown = playback.isCapoShownFor(userPreferences)
-    val nameCapo = playback.nameCapoFor(userPreferences)
-    val key = if (canTranspose) songRenderer.renderKey(song = song, transposition = playback.namingTransposition(userPreferences), spelling = chordSpelling, inferredKey = inferredKey) else null
+    val nameCapo = if (shouldShowChords) playback.nameCapoFor(userPreferences) else 0
+    val key = if (canTranspose) songRenderer.renderKey(song = song, transposition = playback.soundingTransposition - nameCapo, spelling = chordSpelling, inferredKey = inferredKey) else null
     // The key of the shapes fingered above the capo, where the key above names what sounds rather than them; none on an
     // instrument without a capo, whose shapes are what sounds.
     val shapeCapo = playback.shapeCapoFor(userPreferences)

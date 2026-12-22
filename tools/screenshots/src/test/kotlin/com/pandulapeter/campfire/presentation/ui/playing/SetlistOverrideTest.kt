@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_override_library
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_override_setlist
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
@@ -31,6 +32,7 @@ import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -67,6 +69,17 @@ internal class SetlistOverrideTest {
         onNode(hasText(string(Res.string.song_details_playing_override_library))).assertDoesNotExist()
         assertTrue(transposition().startsWith("0 "), "The library's stepper reads ${transposition()}.")
     }
+
+    @Test
+    fun `with the chords hidden a setlist’s song is still given a key`() =
+        runAppTest(setlists = listOf(SETLIST), extraPreferences = mapOf("isLyricsOnlyModeEnabled" to JsonPrimitive(true))) {
+            tap(hasText(string(Res.string.setlists)) and hasClickAction())
+            tap(hasText(RISING_SUN_TITLE, substring = true) and hasClickAction())
+            openPlayingSheet()
+            onNodeWithContentDescription(string(Res.string.song_details_capo_increase)).assertDoesNotExist()
+            tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
+            waitForLibrary { setlistEntries().singleOrNull()?.second == 1 }
+        }
 
     private fun AppTestScope.tap(matcher: SemanticsMatcher) {
         onNode(matcher).performTouchInput { click() }

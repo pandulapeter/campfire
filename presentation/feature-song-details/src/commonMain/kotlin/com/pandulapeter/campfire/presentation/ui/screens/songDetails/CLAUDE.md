@@ -62,7 +62,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   without and nothing takes their place, no second row or dock row either, which would cost the song lines. They end at
   the key chip, never following the title, or they would start elsewhere on every page of a setlist. Read only mode keeps
   them; an import preview has none.
-- **The key chip is always the bar's** wherever the chords are on, first among the actions. **The shapes' words where
+- **The key chip is always the bar's** wherever the chords are on, and in a setlist with them off too (the sounding key
+  alone, no capo: a singer agrees a key for the gig), first among the actions. **The shapes' words where
   the key names the shapes above a capo** ("Em shapes"): the subtitle then names the sounding key, and two keys both
   called the key left the reader guessing. A moved song's semitones follow the key in parentheses, never the shapes
   ("Key of G# (+1)": bare, "+1" read as one up from G#); the label and the semitones centred on the key rather than on

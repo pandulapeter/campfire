@@ -91,6 +91,7 @@ fun TempoSheet(
         userPreferences = userPreferences,
         chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default,
         shouldShowChords = false,
+        isKeyShown = false,
         shouldShowTempo = true,
         inferredKey = null,
     )?.tempo

@@ -544,7 +544,7 @@
     <string name="settings_everything_off">Όλα είναι απενεργοποιημένα, οπότε το Campfire είναι πλέον μια εφαρμογή για να αλλάζεις τις ρυθμίσεις του Campfire. Ενεργοποίησε ξανά κάτι για να γίνει πάλι χρήσιμο.</string>
     <string name="settings_chords">Συγχορδίες</string>
     <string name="settings_show_chords">Εμφάνιση συγχορδιών</string>
-    <string name="settings_chords_description">Μαζί με τον τόνο, την αλλαγή τόνου και το καπό. Όταν είναι ανενεργή, τα τραγούδια δείχνουν μόνο τους στίχους τους.</string>
+    <string name="settings_chords_description">Μαζί με τον τόνο, την αλλαγή τόνου και το καπό. Όταν είναι ανενεργή, τα τραγούδια δείχνουν μόνο τους στίχους τους και, σε μια setlist, τον τόνο τους.</string>
     <string name="settings_chord_change_lines">Γραμμές στις αλλαγές συγχορδιών</string>
     <string name="settings_chord_change_lines_description">Μια λεπτή γραμμή από κάθε συγχορδία προς τα κάτω μέσα από τους στίχους, εκεί όπου αλλάζει η συγχορδία. Πιο χρήσιμη σε τραγούδια που γράφονται από δεξιά προς τα αριστερά.</string>
     <string name="settings_chord_diagrams">Διαγράμματα συγχορδιών</string>

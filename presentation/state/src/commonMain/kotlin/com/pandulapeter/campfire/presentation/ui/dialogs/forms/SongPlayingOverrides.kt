@@ -60,6 +60,7 @@ internal fun songPlayingOverrides(
         capo = effectiveCapo(song = song, setlistFileName = setlistFileName, capos = capos),
         tempo = effectiveTempo(song = song, setlistFileName = setlistFileName, tempos = tempos),
         areChordsEnabled = userPreferences?.areChordsEnabled != false,
+        isKeyShown = userPreferences?.areChordsEnabled != false || setlistFileName != null,
         isCapoShown = userPreferences?.capoKeepsKey != true || !userPreferences.playsWithoutCapo,
         isMetronomeEnabled = userPreferences?.isMetronomeEnabled != false,
     )

@@ -57,6 +57,13 @@ class SongAsPlayedTest {
     }
 
     @Test
+    fun `the key a setlist shows without the chords is written and its hidden capo is not`() {
+        val lyricsOnly = guitar.copy(areChordsEnabled = false)
+        assertEquals("A", assertNotNull(songAsPlayedOf(playback(transposition = 2), lyricsOnly, isKeyShown = true)).applyTo("{key: G}\n{capo: 2}\n").substringAfter("{key: ").substringBefore('}'))
+        assertNull(assertNotNull(songAsPlayedOf(playback(transposition = 2, capo = 4), lyricsOnly, isKeyShown = true)).capo)
+    }
+
+    @Test
     fun `a transposition moves the chords and the key - the capo staying`() =
         assertEquals("{title: Song}\n{key: A}\n{capo: 2}\n[A]One [D]two\n", asPlayed(playback(transposition = 2)))
 

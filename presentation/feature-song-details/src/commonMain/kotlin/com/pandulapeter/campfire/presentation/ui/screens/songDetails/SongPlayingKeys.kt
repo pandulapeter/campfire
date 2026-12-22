@@ -15,11 +15,11 @@ import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
  * What the keys that set how the song is played need (Ctrl / Cmd + Shift + Up and Down, T), given only where the dock's
  * chips set it: not read only, where they only read.
  *
- * @param areChordsShown Whether the key chip transposes, which the song's own chords then decide.
+ * @param isKeyShown Whether the key chip transposes, which the song's own chords then decide.
  * @param isTempoShown Whether the tempo chip is there, which the metronome switch decides.
  */
 internal class SongPlayingKeys(
     val overrides: PlayingOverrides,
-    val areChordsShown: Boolean,
+    val isKeyShown: Boolean,
     val isTempoShown: Boolean,
 )

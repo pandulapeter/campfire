@@ -25,6 +25,7 @@ class ShownPlayingOverridesTest {
         hasSheetMusic: Boolean = false,
         capo: EffectiveCapo = capoOverride,
         areChordsEnabled: Boolean = true,
+        isKeyShown: Boolean = areChordsEnabled,
         isCapoShown: Boolean = true,
         isMetronomeEnabled: Boolean = true,
     ) =
@@ -34,6 +35,7 @@ class ShownPlayingOverridesTest {
             capo = capo,
             tempo = tempoOverride,
             areChordsEnabled = areChordsEnabled,
+            isKeyShown = isKeyShown,
             isCapoShown = isCapoShown,
             isMetronomeEnabled = isMetronomeEnabled,
         )
@@ -45,6 +47,10 @@ class ShownPlayingOverridesTest {
     @Test
     fun `chords off hide the transposition and the capo`() =
         assertEquals(ShownPlayingOverrides(transposition = 0, capo = null, tempo = tempoOverride), shown(areChordsEnabled = false))
+
+    @Test
+    fun `chords off keep the transposition of a setlist where its key is shown`() =
+        assertEquals(ShownPlayingOverrides(transposition = 2, capo = null, tempo = tempoOverride), shown(areChordsEnabled = false, isKeyShown = true))
 
     @Test
     fun `a capo not shown at all is not named either`() =
@@ -75,6 +81,7 @@ class ShownPlayingOverridesTest {
             capo = capoOverride,
             tempo = EffectiveTempo(bpm = 96, source = EffectiveTempo.Source.FILE, songBpm = 96),
             areChordsEnabled = true,
+            isKeyShown = true,
             isCapoShown = true,
             isMetronomeEnabled = true,
         ).tempo,

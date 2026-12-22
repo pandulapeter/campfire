@@ -188,7 +188,7 @@ fun SongDetailsScreen(
                 setlistFileName = destination.setlistFileName,
                 importPreview = importPreview,
                 importController = holders.importController,
-                playingKeys = SongPlayingKeys(overrides = holders.overrides, areChordsShown = shouldShowChords, isTempoShown = tools.isMetronomeEnabled).takeUnless { isReadOnly },
+                playingKeys = SongPlayingKeys(overrides = holders.overrides, isKeyShown = isKeyShown(shouldShowChords, destination.setlistFileName), isTempoShown = tools.isMetronomeEnabled).takeUnless { isReadOnly },
             ),
     ) {
         SongDetailsAppBar(

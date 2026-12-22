@@ -544,7 +544,7 @@
     <string name="settings_everything_off">Alles ist ausgeschaltet, also ist Campfire jetzt eine App, mit der man die Einstellungen von Campfire ändert. Schalte etwas wieder ein, damit sie wieder nützlich wird.</string>
     <string name="settings_chords">Akkorde</string>
     <string name="settings_show_chords">Akkorde anzeigen</string>
-    <string name="settings_chords_description">Zusammen mit Tonart, Transposition und Kapodaster. Ausgeschaltet zeigen Songs nur den Text.</string>
+    <string name="settings_chords_description">Zusammen mit Tonart, Transposition und Kapodaster. Ausgeschaltet zeigen Songs nur den Text, in einer Setlist auch die Tonart.</string>
     <string name="settings_chord_change_lines">Linien bei Akkordwechseln</string>
     <string name="settings_chord_change_lines_description">Eine dünne Linie von jedem Akkord nach unten durch den Text, wo der Akkord wechselt. Am hilfreichsten bei Songs, die von rechts nach links geschrieben sind.</string>
     <string name="settings_chord_diagrams">Akkorddiagramme</string>

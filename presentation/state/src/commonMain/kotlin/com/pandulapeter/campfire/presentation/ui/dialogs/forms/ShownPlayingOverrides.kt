@@ -24,8 +24,8 @@ internal data class ShownPlayingOverrides(
 )
 
 /**
- * Which of [song]'s overrides are shown: the transposition and the capo go with the chords ([areChordsEnabled]), and
- * the transposition with a song that has something to transpose, the capo only where it is shown at all ([isCapoShown],
+ * Which of [song]'s overrides are shown: the capo goes with the chords ([areChordsEnabled]), the transposition with the key
+ * ([isKeyShown], which a setlist keeps without them) and with a song that has something to transpose, the capo only where it is shown at all ([isCapoShown],
  * `SongPlayback.isCapoShownFor`), the tempo with the metronome ([isMetronomeEnabled]).
  */
 internal fun shownPlayingOverrides(
@@ -34,10 +34,11 @@ internal fun shownPlayingOverrides(
     capo: EffectiveCapo,
     tempo: EffectiveTempo,
     areChordsEnabled: Boolean,
+    isKeyShown: Boolean,
     isCapoShown: Boolean,
     isMetronomeEnabled: Boolean,
 ) = ShownPlayingOverrides(
-    transposition = transposition.takeIf { areChordsEnabled && song.isTransposable } ?: 0,
+    transposition = transposition.takeIf { isKeyShown && song.isTransposable } ?: 0,
     capo = capo.takeIf { areChordsEnabled && isCapoShown && !it.isDefault },
     tempo = tempo.takeIf { isMetronomeEnabled && !it.isDefault },
 )

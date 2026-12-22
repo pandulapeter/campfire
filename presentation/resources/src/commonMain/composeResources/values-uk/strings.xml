@@ -591,7 +591,7 @@
     <string name="settings_everything_off">Усе вимкнено, тож Campfire тепер – застосунок для зміни параметрів Campfire. Увімкни щось знову, щоб він знову став корисним.</string>
     <string name="settings_chords">Акорди</string>
     <string name="settings_show_chords">Показувати акорди</string>
-    <string name="settings_chords_description">Разом із тональністю, транспонуванням і каподастром. Якщо вимкнено, пісні показують лише текст.</string>
+    <string name="settings_chords_description">Разом із тональністю, транспонуванням і каподастром. Якщо вимкнено, пісні показують лише текст, а в сетлисті ще й тональність.</string>
     <string name="settings_chord_change_lines">Лінії на зміні акордів</string>
     <string name="settings_chord_change_lines_description">Тонка лінія від кожного акорду вниз крізь текст, там, де акорд змінюється. Найкорисніша в піснях, що пишуться справа наліво.</string>
     <string name="settings_chord_diagrams">Діаграми акордів</string>

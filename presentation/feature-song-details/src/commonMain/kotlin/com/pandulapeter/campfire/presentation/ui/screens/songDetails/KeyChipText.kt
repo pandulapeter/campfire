@@ -25,7 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 
 /**
  * The key chip of [song] played as [playback] says, for a reader with [preferences] spelling chords as [spelling]; none
- * with the chords off ([shouldShowChords]). Outside read only mode it names what the Playing sheet's transposition stepper
+ * with the chords off ([shouldShowChords]) but in a setlist ([isKeyShown]), where it is the key that sounds alone, with no
+ * capo, which a singer has no use for. Outside read only mode it names what the Playing sheet's transposition stepper
  * does (`rememberSongPlayingControls`): the key the page's chords are named in, its semitones where the song names no
  * key, and a song with nothing to transpose only its capo. In read only mode ([isReadOnly]), whose chip opens nothing, it
  * reads the song as the page shows it: the shapes' key where the chords are named by them, else the key that sounds, and
@@ -46,18 +47,19 @@ internal fun keyChipTextOf(
     spelling: UserPreferences.ChordSpelling,
     inferredKey: String?,
     shouldShowChords: Boolean,
+    isKeyShown: Boolean,
     isReadOnly: Boolean,
 ): KeyChipText? {
-    if (!shouldShowChords) return null
-    val capo = playback.capo.fret.takeIf { it != 0 && playback.isCapoShownFor(preferences) }
+    if (!isKeyShown || !shouldShowChords && !song.isTransposable) return null
+    val capo = playback.capo.fret.takeIf { shouldShowChords && it != 0 && playback.isCapoShownFor(preferences) }
     if (isReadOnly) {
-        val shapesKey = songRenderer.shapeNamesOf(song = song, playback = playback, preferences = preferences, spelling = spelling, inferredKey = inferredKey)?.shapesKey
+        val shapesKey = if (shouldShowChords) songRenderer.shapeNamesOf(song = song, playback = playback, preferences = preferences, spelling = spelling, inferredKey = inferredKey)?.shapesKey else null
         val key = (shapesKey ?: songRenderer.renderKey(song = song, transposition = playback.soundingTransposition, spelling = spelling, inferredKey = inferredKey))
             ?.takeIf { it.isNotBlank() }
         return if (key == null && capo == null) null else KeyChipText(key = key, capo = capo, opensSheet = false, namesShapes = key != null && shapesKey != null)
     }
     if (!song.isTransposable) return KeyChipText(key = null, capo = capo, opensSheet = true)
-    val key = songRenderer.renderKey(song = song, transposition = playback.namingTransposition(preferences), spelling = spelling, inferredKey = inferredKey)
+    val key = songRenderer.renderKey(song = song, transposition = if (shouldShowChords) playback.namingTransposition(preferences) else playback.soundingTransposition, spelling = spelling, inferredKey = inferredKey)
     val transposition = playback.transposition
     val isSemitones = key.isNullOrBlank()
     return KeyChipText(
@@ -70,3 +72,9 @@ internal fun keyChipTextOf(
         isSemitones = isSemitones,
     )
 }
+
+/**
+ * Whether a song's key is shown and can be set: with the chords on, and without them in a setlist too, whose songs a
+ * singer reading the lyrics alone still agrees a key for.
+ */
+internal fun isKeyShown(shouldShowChords: Boolean, setlistFileName: String?) = shouldShowChords || setlistFileName != null

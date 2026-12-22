@@ -101,11 +101,14 @@ data class SongAsPlayed(
  * `{capo}` stays, for the guitarist the file goes to: a capo override nobody is shown is not written. What a switch
  * hides is not written either, as it is neither named nor reset: the chords and the capo stay as the file has them with
  * the chords switched off, and the tempo with the metronome switched off.
+ *
+ * @param isKeyShown Whether the key is shown without the chords, as in a setlist: the chords then move to the key that is
+ *   named above the file's own capo, which stays.
  */
-fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?): SongAsPlayed? {
+fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?, isKeyShown: Boolean = false): SongAsPlayed? {
     val areChordsShown = preferences?.areChordsEnabled != false
-    val capo = if (playback.isCapoShownFor(preferences)) playback.capo.fret else playback.capo.songFret
-    val semitones = if (areChordsShown) wrapTransposition(playback.soundingTransposition - capo) else 0
+    val capo = if (areChordsShown && playback.isCapoShownFor(preferences)) playback.capo.fret else playback.capo.songFret
+    val semitones = if (areChordsShown || isKeyShown) wrapTransposition(playback.soundingTransposition - capo) else 0
     val writtenCapo = capo.takeIf { areChordsShown && it != playback.capo.songFret }
     val tempo = playback.tempo.takeUnless { it.isDefault || preferences?.isMetronomeEnabled == false }?.bpm
     return if (semitones == 0 && writtenCapo == null && tempo == null) {

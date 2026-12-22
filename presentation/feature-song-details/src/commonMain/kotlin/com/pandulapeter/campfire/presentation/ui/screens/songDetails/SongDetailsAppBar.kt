@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The song details screen's app bar: the way back, the title block that opens the sheet of what the song is, the links
  * and attachments of [currentSongText] beside it where there is room ([AppBarLinks]), the key
- * chip with the chords on ([shouldShowChords]) for the page the pager is on or heading for ([targetPage]), and the
+ * chip where the key is shown ([isKeyShown]) for the page the pager is on or heading for ([targetPage]), and the
  * song's actions, whose menu holds the tuner where the dock does not open it ([isTunerInMenu]), never an import
  * preview's, which has none. A composable of its own because [SongDetailsScreen] recomposes on every
  * page change: what only the bar reads is collected and decided here, so that a change of it recomposes the bar rather
@@ -68,6 +68,7 @@ internal fun SongDetailsAppBar(
 ) {
     val playingOverrides by holders.overrides.playingOverrides.collectAsStateWithLifecycle()
     val inferredKeys by holders.songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
+    val isKeyShown = isKeyShown(shouldShowChords, destination.setlistFileName)
     val keyChipOf = { song: Song ->
         keyChipTextOf(
             song = song,
@@ -77,6 +78,7 @@ internal fun SongDetailsAppBar(
             spelling = chordSpelling,
             inferredKey = inferredKeys[song.fileName],
             shouldShowChords = shouldShowChords,
+            isKeyShown = isKeyShown,
             isReadOnly = isReadOnly,
         )
     }
@@ -90,11 +92,9 @@ internal fun SongDetailsAppBar(
         appBarWidth = appBarWidth,
         hasCover = isCoverArtEnabled && songs.any { it.coverArtUrl != null },
         isReadOnly = isReadOnly,
-        hasKeyChip = shouldShowChords,
+        hasKeyChip = isKeyShown,
     )
-    val showsCoverInBar = isCoverArtEnabled && appBarButtons.isCoverShown
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
-    val showsSetlistAssignmentsInBar = areSetlistsEnabled && appBarButtons.isSetlistAssignmentsShown
     val openPreferences = { page: PreferencesPage -> holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
     val toolActions = songToolActions(onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
     CampfireTopAppBar(
@@ -115,7 +115,7 @@ internal fun SongDetailsAppBar(
                         chordSpelling = chordSpelling,
                         playingOverrides = playingOverrides,
                         songRenderer = holders.songRenderer,
-                        showsCoverInBar = showsCoverInBar,
+                        showsCoverInBar = isCoverArtEnabled && appBarButtons.isCoverShown,
                         openCurrentSongInfo = openCurrentSongInfo,
                         // Read through a lambda, so that a key arriving recomposes the title alone rather than the whole bar.
                         inferredKeyOf = { fileName -> inferredKeys[fileName] },
@@ -138,7 +138,7 @@ internal fun SongDetailsAppBar(
             SongDetailsActions(
                 keyChip = {
                     AppBarKeyChip(
-                        isShown = shouldShowChords,
+                        isShown = isKeyShown,
                         songs = songs,
                         targetPage = targetPage,
                         keyChipOf = keyChipOf,
@@ -157,7 +157,7 @@ internal fun SongDetailsAppBar(
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
                 isImportPreview = destination.importPreview != null,
                 areSetlistsEnabled = areSetlistsEnabled,
-                showsSetlistAssignmentsInBar = showsSetlistAssignmentsInBar,
+                showsSetlistAssignmentsInBar = areSetlistsEnabled && appBarButtons.isSetlistAssignmentsShown,
                 aboutSongAction = openCurrentSongInfo?.let { aboutSongAction(onClick = it.open) },
                 toolActions = toolActions,
                 preferencesAction = preferencesAction(onClick = { openPreferences(PreferencesPage.SONG) }),

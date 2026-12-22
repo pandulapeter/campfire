@@ -172,7 +172,9 @@ internal class SongDetailsCombinationsTest {
             val found = matchers.sumOf { onAllNodes(it).fetchSemanticsNodes().size }
             if (found != count) problems += "$what is there $found times rather than $count."
         }
-        expect("The key chip's way to the Playing sheet", count(preferences.areChordsEnabled && !isReadOnly), opensPlayingSheet())
+        // A singer who hides the chords still agrees a key for a gig.
+        val isKeyShown = preferences.areChordsEnabled || screen.setlistFileName() != null
+        expect("The key chip's way to the Playing sheet", count(isKeyShown && !isReadOnly), opensPlayingSheet())
         expect("The click", count(hasClick), described(Res.string.metronome_start))
         expect("The backing", count(preferences.areBackingTracksEnabled && screen.song.hasBacking), described(Res.string.song_details_backing_play_from_start))
         expect("The instrument", count(preferences.areChordsEnabled && (preferences.areChordDiagramsEnabled || isTunerInDock)), hasClickLabel(string(Res.string.instrument_choose)))
@@ -208,10 +210,10 @@ internal class SongDetailsCombinationsTest {
             problems += "No scale is suggested."
         }
 
-        if (preferences.areChordsEnabled && !isReadOnly) {
+        if (isKeyShown && !isReadOnly) {
             tap(opensPlayingSheet())
             expect("The way to undo the transposition", count(screen.overrides.transposition != 0 && screen.song.canTranspose), undoes(Res.string.song_details_transpose_reset))
-            expect("The way to undo the capo", count(screen.overrides.capo != null && isCapoShown), undoes(Res.string.song_details_capo_reset))
+            expect("The way to undo the capo", count(screen.overrides.capo != null && isCapoShown && preferences.areChordsEnabled), undoes(Res.string.song_details_capo_reset))
             pressBack()
         }
         if (tempoChips > 0) {

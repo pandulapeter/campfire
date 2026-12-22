@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.assertNull
 
 internal class KeyChipTextTest {
@@ -142,6 +144,17 @@ internal class KeyChipTextTest {
         assertNull(chip(song(key = "Am", capo = 2), shouldShowChords = false, isReadOnly = true))
     }
 
+    @Test
+    fun `without the chords a setlist’s song names the key that sounds and no capo`() {
+        fun lyricsOnly(song: Song, isReadOnly: Boolean = false) = chip(song, shapes, shouldShowChords = false, isKeyShown = true, isReadOnly = isReadOnly)
+
+        assertEquals(KeyChipText(key = "F♯m", capo = null, opensSheet = true), lyricsOnly(song(key = "Em", capo = 2)))
+        assertEquals(KeyChipText(key = "F♯m", capo = null, opensSheet = false), lyricsOnly(song(key = "Em", capo = 2), isReadOnly = true))
+        assertNull(lyricsOnly(song(key = null, hasChords = false)))
+        assertTrue(isKeyShown(shouldShowChords = false, setlistFileName = "gig.setlist.json"))
+        assertFalse(isKeyShown(shouldShowChords = false, setlistFileName = null))
+    }
+
     private fun song(key: String?, capo: Int? = null, hasChords: Boolean = true) = Song(
         fileName = "song.cho",
         title = "Song",
@@ -164,6 +177,7 @@ internal class KeyChipTextTest {
         transposition: Int = 0,
         inferredKey: String? = null,
         shouldShowChords: Boolean = true,
+        isKeyShown: Boolean = shouldShowChords,
         isReadOnly: Boolean = false,
     ) = keyChipTextOf(
         song = song,
@@ -177,6 +191,7 @@ internal class KeyChipTextTest {
         spelling = UserPreferences.ChordSpelling.Default,
         inferredKey = inferredKey,
         shouldShowChords = shouldShowChords,
+        isKeyShown = isKeyShown,
         isReadOnly = isReadOnly,
     )
 }
