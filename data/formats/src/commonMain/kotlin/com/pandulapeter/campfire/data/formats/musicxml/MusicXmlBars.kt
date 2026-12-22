@@ -87,9 +87,9 @@ internal class MusicXmlBars(val count: Int) {
         }
     }
 
-    /** The measures, one no part wrote anything in as long as the meter it is in. */
+    /** The measures, one no part wrote anything in as long as the meter it is in; none is a whole meter before one is known. */
     fun read(): List<MusicXmlScore.Bar> {
-        var meterLength = TICKS_PER_WHOLE_NOTE
+        var meterLength = 0
         return drafts.map { draft ->
             draft.meterLength?.let { meterLength = it }
             val length = draft.length.takeIf { it > 0 } ?: meterLength.takeIf { it > 0 } ?: TICKS_PER_WHOLE_NOTE

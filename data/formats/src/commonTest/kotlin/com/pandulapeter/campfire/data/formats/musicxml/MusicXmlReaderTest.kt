@@ -83,6 +83,20 @@ class MusicXmlReaderTest {
     }
 
     @Test
+    fun `a silent bar is a rest of its own length where the score names no meter`() {
+        fun abcOf(attributes: String) = MusicXmlToAbc.write(
+            read(
+                "<score-partwise><part-list><score-part id=\"P1\"/><score-part id=\"P2\"/></part-list>" +
+                    "<part id=\"P1\"><measure number=\"1\">$attributes${note("C").repeat(4)}</measure><measure number=\"2\">${note("D").repeat(4)}</measure></part>" +
+                    "<part id=\"P2\"><measure number=\"1\">$DIVISIONS</measure><measure number=\"2\">${note("E").repeat(4)}</measure></part></score-partwise>",
+            ),
+        )
+
+        assertFalse('Z' in abcOf(DIVISIONS))
+        assertTrue('Z' in abcOf(DIVISIONS.replace("</attributes>", "<time><beats>4</beats><beat-type>4</beat-type></time></attributes>")))
+    }
+
+    @Test
     fun `a broken or empty score is none and one of no known numbers does not fail`() {
         assertNull(MusicXmlReader.read(""))
         assertNull(MusicXmlReader.read("<score-partwise><part>"))
