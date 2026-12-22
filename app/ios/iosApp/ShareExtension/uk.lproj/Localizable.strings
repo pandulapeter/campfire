@@ -9,9 +9,9 @@
  */
 
 /* The share extension's Ukrainian strings. Keep in step with en.lproj. */
-"share_saving" = "Зберігаємо в Campfire…";
+"share_saving" = "Збереження в Campfire…";
 "share_waiting_named" = "«%@» чекає в Campfire";
-"share_waiting_unnamed" = "Те, чим ти поділився, чекає в Campfire";
+"share_waiting_unnamed" = "Поширений вміст чекає в Campfire";
 "share_open_app" = "Відкрий Campfire, щоб додати це.";
 "share_open_app_several" = "Відкрий Campfire, щоб додати їх.";
 "share_open_notification" = "Відкрий сповіщення або Campfire, щоб додати це.";

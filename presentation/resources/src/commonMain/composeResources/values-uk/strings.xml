@@ -229,7 +229,7 @@
     <string name="import_failed_unreadable">Не вдалося прочитати файли. Нічого не імпортовано.</string>
     <string name="import_failed_link_gone">Це посилання більше не працює. Можливо, людина, яка ним поділилася, закрила доступ.</string>
     <string name="import_failed_link_unreachable">Не вдалося завантажити «%1$s». Перевір з’єднання з інтернетом і спробуй ще раз.</string>
-    <string name="import_failed_link_unreachable_untitled">Не вдалося завантажити те, чим ділиться посилання. Перевір з’єднання з інтернетом і спробуй ще раз.</string>
+    <string name="import_failed_link_unreachable_untitled">Не вдалося завантажити вміст посилання. Перевір з’єднання з інтернетом і спробуй ще раз.</string>
     <string name="import_failed_no_space">Для цього імпорту потрібно %1$s вільного місця, більше, ніж є на цьому пристрої; звільни трохи місця і спробуй ще раз.</string>
     <string name="import_failed_no_space_unknown">На цьому пристрої недостатньо вільного місця для цього імпорту; звільни трохи місця і спробуй ще раз.</string>
     <string name="import_failed_no_space_import_again">Для цього імпорту потрібно %1$s вільного місця, більше, ніж є на цьому пристрої; звільни трохи місця й імпортуй файли ще раз.</string>
@@ -418,7 +418,7 @@
     <string name="widget_empty_library">Додай пісні в Campfire</string>
     <string name="widget_songs_off">Пісні вимкнено в Campfire</string>
     <string name="widget_setlists_off">Сетлисти вимкнено в Campfire</string>
-    <string name="widget_next_gig">Наступний виступ</string>
+    <string name="widget_next_gig">Найближчий виступ</string>
     <string name="widget_next_gig_description">Сетлист з найближчою від сьогодні датою</string>
     <string name="widget_no_upcoming_setlist">Немає майбутніх сетлистів</string>
     <string name="widget_setlist_missing">Цього сетлиста вже немає в бібліотеці</string>
@@ -664,7 +664,7 @@
     <string name="settings_group_diagrams">Діаграми</string>
     <string name="settings_group_chord_names">Назви</string>
     <string name="settings_instrument">Інструмент</string>
-    <string name="settings_instrument_description">Інструмент у твоїх руках і його стрій, за якими показуються діаграми, табулатури й тюнер</string>
+    <string name="settings_instrument_description">Інструмент у твоїх руках і його стрій, під які підлаштовуються діаграми, табулатури й тюнер</string>
     <string name="read_only_mark">Увімкнено «Лише читання»: відкрити «Налаштування»</string>
     <string name="settings_group_appearance">Вигляд</string>
     <string name="settings_group_screens">Екрани</string>
@@ -707,11 +707,11 @@
     <string name="settings_notation_latin">Латинська</string>
     <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, як пишуть акорди в Південній Європі та Латинській Америці</string>
     <string name="settings_notation_nashville">Нешвільська система</string>
-    <string name="settings_notation_nashville_description">1 4 5 6-, від тоніки тональності пісні, а мінорна пісня – від власної тоніки. Пісня без указаної тональності рахується від тональності, яку підказують її акорди, а редактор завжди показує літери.</string>
+    <string name="settings_notation_nashville_description">1 4 5 6-, відлік іде від тоніки пісні, у мінорній пісні – від її власної мінорної тоніки. Якщо тональність пісні не вказано, відлік іде від тієї, яку підказують її акорди, а редактор завжди показує літери.</string>
     <string name="settings_notation_roman">Римські цифри</string>
-    <string name="settings_notation_roman_description">I IV V vi, від тональності пісні: великі для мажорних акордів, малі для мінорних. Пісня без указаної тональності рахується від тональності, яку підказують її акорди, а редактор завжди показує літери.</string>
+    <string name="settings_notation_roman_description">I IV V vi, від тональності пісні: великі для мажорних акордів, малі для мінорних. Якщо тональність пісні не вказано, відлік іде від тієї, яку підказують її акорди, а редактор завжди показує літери.</string>
     <string name="settings_notation_sargam">Sargam</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, від тональності пісні, тоніка якої – Sa: комал (знижені) свари малими літерами (re, ga, dha, ni), тівра Ma як Ma♯. Пісня без указаної тональності рахується від тональності, яку підказують її акорди, а редактор завжди показує літери.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, від тональності пісні, тоніка якої – Sa: комал (знижені) ноти малими літерами (re, ga, dha, ni), тівра Ma як Ma♯. Якщо тональність пісні не вказано, відлік іде від тієї, яку підказують її акорди, а редактор завжди показує літери.</string>
     <string name="settings_accidentals">Знаки альтерації</string>
     <string name="settings_accidentals_description">Чи записувати акорд на чорній клавіші з бемолем (%1$s), чи з дієзом (%2$s). З варіантом «Як записано» Campfire вибере те, що пасує до тональності пісні.</string>
     <string name="settings_accidentals_original">Як записано</string>
@@ -755,7 +755,7 @@
     <string name="settings_background_warmth">Сепія</string>
     <string name="settings_background_warmth_description">Надає тлу теплого відтінку старого паперу, який може бути приємнішим для очей. Контраст на кожному кроці лишається тим самим.</string>
     <string name="settings_app_icon_launcher">Колір значка в лаунчері</string>
-    <string name="settings_app_icon_launcher_description">Значок на головному екрані набуває вибраного вище кольору. Перша зміна набуде чинності, коли ти вийдеш із Campfire, а деякі лаунчери прибирають значок із головного екрана, коли він змінюється.</string>
+    <string name="settings_app_icon_launcher_description">Значок на головному екрані набуває вибраного вище кольору. Перша зміна подіє, коли ти вийдеш із Campfire, а деякі лаунчери прибирають значок із головного екрана, коли він змінюється.</string>
     <string name="settings_app_icon_home_screen">Колір значка застосунку</string>
     <string name="settings_app_icon_home_screen_description">Значок на головному екрані набуває вибраного вище кольору. iOS підтверджує кожну зміну повідомленням.</string>
     <string name="settings_app_icon_window">Колір значка вікна</string>
@@ -807,7 +807,7 @@
     <string name="settings_share_app_description">Надішли другові посилання на застосунок</string>
     <string name="settings_about">Про застосунок</string>
     <string name="settings_git_hub">Campfire на GitHub</string>
-    <string name="settings_git_hub_description">Вихідний код і трекер проблем</string>
+    <string name="settings_git_hub_description">Вихідний код і повідомлення про проблеми</string>
     <string name="settings_log_email">Надіслати журнал поштою</string>
     <string name="settings_log_share">Поділитися журналом</string>
     <string name="settings_log_save">Зберегти журнал</string>
@@ -865,20 +865,20 @@
     <string name="metronome_change_next_beat">Наступна доля</string>
     <string name="metronome_sound">Звук</string>
     <string name="metronome_sound_click">Клік</string>
-    <string name="metronome_sound_woodblock">Вуд-блок</string>
+    <string name="metronome_sound_woodblock">Вудблок</string>
     <string name="metronome_sound_beep">Біп</string>
     <string name="metronome_sound_hi_hat">Хай-хет</string>
     <string name="metronome_sound_cowbell">Коубел</string>
     <string name="metronome_volume">Гучність</string>
     <string name="metronome_animate">Анімація в такт</string>
     <string name="metronome_vibrate">Вібрація в такт</string>
-    <string name="metronome_audio_unavailable">Немає виходу звуку, тому долі лише показуються.</string>
+    <string name="metronome_audio_unavailable">Немає аудіовиходу, тому долі лише показуються.</string>
     <string name="metronome_audio_waiting">Вибери будь-що на сторінці або натисни клавішу, щоб браузер дозволив відтворити звук.</string>
     <string name="metronome_stopped_refused">Метроном зараз не може відтворити звук – можливо, через дзвінок.</string>
     <string name="metronome_stopped_interrupted">Метроном зупинився через дзвінок або інший застосунок.</string>
     <string name="metronome_stopped_disconnected">Метроном зупинився, бо аудіопристрій від’єднано.</string>
-    <string name="metronome_stopped_failed">Метроном зупинився через збій виходу звуку.</string>
-    <string name="metronome_stopped_silent">Метроном зупинився, коли Campfire зник з очей: за нульової гучності або з усіма приглушеними долями не було чого чути.</string>
+    <string name="metronome_stopped_failed">Метроном зупинився через збій аудіовиходу.</string>
+    <string name="metronome_stopped_silent">Метроном зупинився, коли Campfire зник з екрана: за нульової гучності або з усіма приглушеними долями не було чого чути.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Метроном і акомпанемент</string>
     <string name="backing_notification_title">Акомпанемент</string>
@@ -906,8 +906,8 @@
     <string name="backing_kick">Бочка</string>
     <string name="backing_snare">Малий барабан</string>
     <string name="backing_open_hat">Відкритий хай-хет</string>
-    <string name="backing_rim">Обід</string>
-    <string name="backing_clap">Оплески</string>
+    <string name="backing_rim">Обідок</string>
+    <string name="backing_clap">Плескання</string>
     <string name="backing_low_tom">Низький том</string>
     <string name="backing_mid_tom">Середній том</string>
     <string name="backing_high_tom">Високий том</string>
@@ -933,7 +933,7 @@
         <item quantity="other">%1$d тактів</item>
     </plurals>
     <string name="backing_reference_pitch">Еталонна висота</string>
-    <string name="backing_reference_pitch_description">Висота %1$s, за якою налаштовано акомпанемент, спільна з тюнером</string>
+    <string name="backing_reference_pitch_description">Висота %1$s, за якою настроєно акомпанемент, спільна з тюнером</string>
     <string name="backing_add_track">Додати доріжку</string>
     <string name="backing_track_mute">Вимкнути звук</string>
     <string name="backing_track_solo">Соло</string>
@@ -993,10 +993,10 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Грається на: %1$s</string>
-    <string name="backing_sung_over_bars">Грається на такти «%1$s»</string>
+    <string name="backing_sung_over">Виконується під: %1$s</string>
+    <string name="backing_sung_over_bars">Виконується під такти «%1$s»</string>
     <string name="backing_no_backing">Без акомпанементу</string>
-    <string name="backing_sung_over_title">Грається на</string>
+    <string name="backing_sung_over_title">Виконується під</string>
     <string name="backing_sung_matching">Має акорди цієї частини</string>
     <string name="backing_grids_style">Стиль сітки</string>
     <string name="backing_bars_style">Такий самий, як у її тактів</string>
@@ -1021,7 +1021,7 @@
     <string name="style_plays_in">Звучить у частинах: %1$s</string>
     <string name="style_plays_nowhere">Жодна частина його не грає</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
-    <string name="backing_show_in_song_off">Прихована: звучить лише під частинами, що на ній граються.</string>
+    <string name="backing_show_in_song_off">Прихована: звучить лише під частинами, які виконуються під неї.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Повторити</string>
@@ -1058,7 +1058,7 @@
     </plurals>
     <string name="visual_edit_source">Редагувати текст</string>
     <string name="visual_note">Коментар</string>
-    <string name="visual_note_plain">Звичайна</string>
+    <string name="visual_note_plain">Звичайний</string>
     <string name="visual_note_boxed">У рамці</string>
     <string name="visual_note_edit">Редагувати коментар</string>
     <string name="visual_picture_replace">Замінити</string>
@@ -1088,7 +1088,7 @@
         <item quantity="few">%1$d частини мають ті самі акорди, що й %2$s</item>
         <item quantity="other">%1$d частин мають ті самі акорди, що й %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Зіграти їх на: %1$s</string>
+    <string name="backing_sung_suggestion_action">Виконувати їх під: %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Сітка з акордів</string>
@@ -1143,7 +1143,7 @@
         <item quantity="few">%1$s центи</item>
         <item quantity="other">%1$s центів</item>
     </plurals>
-    <string name="tuner_in_tune">Налаштовано</string>
+    <string name="tuner_in_tune">Настроєно</string>
     <string name="tuner_flat">Низько</string>
     <string name="tuner_sharp">Високо</string>
     <!-- How a screen reader reads the meter: the note, then how far it is off, e.g. "E2, 12 cents flat". -->
@@ -1157,7 +1157,7 @@
         <item quantity="few">%1$s, на %2$d центи вище</item>
         <item quantity="other">%1$s, на %2$d центів вище</item>
     </plurals>
-    <string name="tuner_reading_in_tune">%1$s, налаштовано</string>
+    <string name="tuner_reading_in_tune">%1$s, настроєно</string>
     <!-- What a screen reader announces once a reading has settled: the note, and roughly how far it is off. -->
     <string name="tuner_reading_far_flat">%1$s, значно нижче</string>
     <string name="tuner_reading_coarse_flat">%1$s, нижче</string>
@@ -1321,7 +1321,7 @@
     <string name="scale_in">Ін</string>
     <string name="scale_insen">Інсен</string>
     <string name="scale_iwato">Івато</string>
-    <string name="scale_kumoi">Кумоі</string>
+    <string name="scale_kumoi">Кумої</string>
     <string name="scale_chinese">китайський</string>
     <string name="scale_blues">блюз</string>
     <string name="scale_major_blues">мажорний блюз</string>
@@ -1366,7 +1366,7 @@
     <string name="scale_aliases_egyptian">Пентатоніка із затриманням</string>
     <string name="scale_aliases_man_gong">Блюзова мінорна пентатоніка</string>
     <string name="scale_aliases_minor_6_pentatonic">Мінорна пентатоніка з секстою, Дорійська пентатоніка</string>
-    <string name="scale_aliases_dominant_pentatonic">Міксолідійська пентатоніка, Домінантсептакордова пентатоніка</string>
+    <string name="scale_aliases_dominant_pentatonic">Міксолідійська пентатоніка, Пентатоніка домінантсептакорду</string>
     <string name="scale_aliases_ritusen">Йо, Блюзова мажорна пентатоніка</string>
     <string name="scale_aliases_in">Сакура</string>
     <string name="scale_aliases_blues">Мінорний блюз</string>
@@ -1492,18 +1492,18 @@
     <string name="field_problem_unclosed_quote">Ці лапки ніде не закриті, тож інші застосунки ChordPro пропускають увесь рядок. Додай лапки, що закривають.</string>
     <string name="field_problem_grid_shape_without_cells">Сітка не може мати 0 клітинок, тож інші застосунки ChordPro пропускають цей рядок і його назву. Прибери форму.</string>
     <string name="field_problem_uneven_bar">Клітинки цього такту ділять його долі нерівномірно, на відміну від решти сітки, тож його акорди не потрапляють на долю.</string>
-    <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, на які її грають, тож жоден із них не підсвічується, поки вона звучить.</string>
-    <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодна частина не може грати на сітці з такою назвою. Перейменуй її.</string>
+    <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, під які її виконують, тож жоден із них не підсвічується, поки вона звучить.</string>
+    <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодна частина не може виконуватися під сітку з такою назвою. Перейменуй її.</string>
     <string name="field_problem_reserved_style_label">«none» означає без стилю, тож жоден стиль ніколи не грає під такою назвою. Перейменуй його.</string>
     <string name="field_problem_unknown_grid">Жодна сітка не має такої назви, тож акомпанемент пропускає цю частину.</string>
-    <string name="field_problem_shadowed_grid">Сітка вище вже має цю назву, тож частини, що грають на ній, отримують ту. Перейменуй одну з них.</string>
+    <string name="field_problem_shadowed_grid">Сітка вище вже має цю назву, тож частини, які мали б виконуватися під цю, отримують ту. Перейменуй одну з них.</string>
     <string name="field_problem_unknown_style">Жоден стиль не має такої назви, тож замість нього грає автоматичний.</string>
     <string name="field_problem_shadowed_style">Стиль вище вже має цю назву, тож цей ніколи не грає. Перейменуй його.</string>
     <string name="field_problem_unreadable_tab_bar">Ноти тут розставлені нерівномірно, тож ніщо не каже, коли їх грати. Дай кожній долі такту однакову кількість дефісів.</string>
     <string name="field_problem_tab_without_bar_lines">Тут немає тактових рисок, тож ніщо не каже, де починається кожен такт. Додай | між тактами на кожній струні.</string>
     <string name="field_problem_uneven_tab_bar_lines">Тактові риски не на всіх струнах стоять одна під одною, тож, можливо, і ноти теж. Додавай або прибирай дефіси, доки вони не вирівняються.</string>
     <string name="field_problem_unsettled_tab_tuning">Жоден інструмент не має стільки струн, тож ніщо не каже, як звучать ці ноти. Запиши усі струни, навіть ті, що без нот.</string>
-    <string name="field_problem_unnamed_tab_strings">Названо лише деякі струни, тож ніщо не каже, як налаштовані інші. Назви кожну струну перед її першою рискою |.</string>
+    <string name="field_problem_unnamed_tab_strings">Названо лише деякі струни, тож ніщо не каже, як настроєні інші. Назви кожну струну перед її першою рискою |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire не читає це повторення в табулатурі, тож воно звучить як звичайна тактова риска.</string>
 
     <!-- Song details screen -->
@@ -1629,7 +1629,7 @@
     <string name="song_details_links_edit">Змінити посилання</string>
     <string name="song_details_links_add">Додати посилання</string>
     <string name="song_details_attachments_edit">Змінити вкладення</string>
-    <string name="song_details_attachments_add">Вкласти файли</string>
+    <string name="song_details_attachments_add">Прикріпити файли</string>
     <string name="song_details_link_name">Назва (необов’язково)</string>
     <string name="song_details_link_duplicate">Ця адреса вже є в списку</string>
     <string name="song_details_languages_edit">Керувати мовами</string>
@@ -1655,7 +1655,7 @@
     <string name="song_details_language_search">Шукати мову</string>
     <string name="song_details_language_no_search_results">Жодна мова не відповідає цьому запиту. Дво- або трилітерний код знайде мову навіть там, де для неї немає назви.</string>
     <string name="song_details_set_cover_art">Додати обкладинку</string>
-    <string name="song_details_change_cover_art">Інша обкладинка</string>
+    <string name="song_details_change_cover_art">Змінити обкладинку</string>
     <string name="cover_art_search">Пошук</string>
     <string name="cover_art_search_hint">Вкажи альбом або саму пісню, щоб знайти релізи, на яких вона вийшла</string>
     <string name="cover_art_search_loading">Пошук у MusicBrainz та iTunes…</string>
@@ -1760,15 +1760,15 @@
     <string name="song_image_refused_not_image">Цей файл не є зображенням.</string>
     <string name="song_image_refused_too_large_to_read">Це зображення більше за 40 МБ – більше, ніж може прочитати Campfire.</string>
     <string name="song_attachment_refused_too_large">Цей файл більший за 50 МБ – найбільший розмір вкладення пісні. Додай натомість посилання на нього.</string>
-    <string name="song_attachment_refused_format">Файли цього типу не можна вкладати. Пісня приймає документи, записи, відео, зображення та файли нотного запису.</string>
+    <string name="song_attachment_refused_format">Файли цього типу не можна прикріплювати. Пісня приймає документи, записи, відео, зображення та файли нотного запису.</string>
     <string name="song_attachment_not_opened">На цьому пристрої немає нічого, що відкриває такі файли.</string>
-    <string name="song_attachment_pick_lost">Campfire закрився під час вибору файлу, тому його не вкладено. Вибери його ще раз.</string>
+    <string name="song_attachment_pick_lost">Campfire закрився під час вибору файлу, тому його не прикріплено. Вибери його ще раз.</string>
     <string name="song_image_shrunk">Це зображення було завелике для пісні, тому додано меншу копію.</string>
     <string name="song_image_converted">Такі зображення показуються не на всіх пристроях, тому додано копію, яку можна показати.</string>
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">Цю збірку Campfire створено без облікових даних для синхронізації, тому підключатися нема до чого.</string>
-    <string name="settings_sync_description">Бібліотека однакова на всіх пристроях завдяки хмарній папці, яка належить тобі, разом із тим, як кожну пісню транспоновано, з яким каподастром і як її граєш. У Campfire немає сервера: файли йдуть просто між твоїми пристроями і твоїм сховищем. Підключена папка також дає змогу ділитися піснями та сетлистами за посиланнями, які може відкрити будь-хто.</string>
+    <string name="settings_sync_description">Бібліотека однакова на всіх пристроях завдяки хмарній папці, яка належить тобі, разом із тим, як кожну пісню транспоновано, з яким каподастром і в якому темпі її граєш. У Campfire немає сервера: файли йдуть просто між твоїми пристроями і твоїм сховищем. Підключена папка також дає змогу ділитися піснями та сетлистами за посиланнями, які може відкрити будь-хто.</string>
     <string name="settings_sync_connect_dropbox">Підключити Dropbox</string>
     <string name="settings_sync_connect_google_drive">Підключити Google Диск</string>
     <string name="settings_sync_connecting">Підключення…</string>
@@ -1805,7 +1805,7 @@
         <item quantity="other">Останню синхронізацію виконано %1$d днів тому</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
-    <string name="settings_sync_failed_network">Не вдалося зв’язатися із сервісом. Campfire спробує наступного разу.</string>
+    <string name="settings_sync_failed_network">Не вдалося зв’язатися із сервісом. Campfire спробує ще раз під час наступної синхронізації.</string>
     <string name="settings_sync_failed_authorization">Підключення відхилено. Підключи обліковий запис ще раз.</string>
     <string name="settings_sync_failed_storage">Не вдалося прочитати або записати бібліотеку.</string>
     <string name="settings_sync_failed_unknown">Синхронізацію не завершено.</string>
@@ -1817,8 +1817,8 @@
         <item quantity="few">Не вдалося синхронізувати %1$d файли. Серед них: %2$s</item>
         <item quantity="other">Не вдалося синхронізувати %1$d файлів. Серед них: %2$s</item>
     </plurals>
-    <string name="settings_sync_preferences_failed">Не вдалося синхронізувати параметри пісень (транспонування, каподастр і темп). Campfire спробує наступного разу.</string>
-    <string name="settings_sync_shared_links_failed">Не вдалося оновити спільні посилання. Campfire спробує наступного разу.</string>
+    <string name="settings_sync_preferences_failed">Не вдалося синхронізувати параметри пісень (транспонування, каподастр і темп). Campfire спробує ще раз під час наступної синхронізації.</string>
+    <string name="settings_sync_shared_links_failed">Не вдалося оновити спільні посилання. Campfire спробує ще раз під час наступної синхронізації.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Збережено обидві версії %1$d файлу, зміненого у двох місцях: %2$s</item>
         <item quantity="few">Збережено обидві версії %1$d файлів, змінених у двох місцях. Серед них: %2$s</item>
@@ -1878,7 +1878,7 @@
     <string name="onboarding_progress">Крок %1$d з %2$d</string>
     <string name="onboarding_instrument_title">На чому ти граєш?</string>
     <string name="onboarding_instrument_message">Діаграми акордів і тюнер підлаштуються під твій вибір.</string>
-    <string name="onboarding_instrument_strings">Тюнер слухатиме %1$s</string>
+    <string name="onboarding_instrument_strings">Тюнер слухатиме струни %1$s</string>
     <string name="onboarding_notation_title">Як ти записуєш акорди?</string>
     <string name="onboarding_notation_message">Вибери, як показувати акорди. Пісні завжди зберігаються у стандартному записі, тож однаково читаються в будь-якому застосунку.</string>
     <string name="onboarding_feature_chords_description">Акорди над текстом, у будь-якій тональності, з аплікатурами для твого інструмента. Лише співаєш? Зніми позначку, щоб бачити тільки текст.</string>
@@ -1920,8 +1920,8 @@
     <string name="print_format_zip_description">Файли ChordPro в одному архіві, для більшості застосунків-пісенників</string>
     <string name="print_files_song_description">Текст і акорди як звичайний текст, який можна редагувати й транспонувати, для будь-якого застосунку, що читає ChordPro, зокрема Campfire.</string>
     <string name="print_files_song_with_pictures_description">Текст і акорди як звичайний текст, який можна редагувати й транспонувати, в архіві разом із зображеннями пісні, для будь-якого застосунку, що читає ChordPro, зокрема Campfire.</string>
-    <string name="print_as_played">Як грається тут</string>
-    <string name="print_as_played_songs_description">Кожна пісня з транспонуванням, каподастром і темпом, з якими її грають тут, як у PDF</string>
+    <string name="print_as_played">Як ти граєш тут</string>
+    <string name="print_as_played_songs_description">Кожна пісня з транспонуванням, каподастром і темпом, з якими ти граєш її тут, як у PDF</string>
     <string name="print_as_written">Як записано</string>
     <string name="print_as_written_description">Кожен файл точно таким, яким його зберігає твоя бібліотека, як ним ділиться посилання</string>
     <plurals name="print_files_setlist_description">
@@ -2026,13 +2026,13 @@
     <string name="share_qr_code">QR-код посилання</string>
     <string name="share_save_qr_code">Зберегти QR-код</string>
     <string name="share_stop">Припинити поширення</string>
-    <string name="share_stop_confirmation">Припинити ділитися «%1$s»? Посилання перестане працювати для всіх. Копії, які вже імпортували інші, залишаться в них, а хто стежить, збереже останню версію.</string>
+    <string name="share_stop_confirmation">Припинити поширення «%1$s»? Посилання перестане працювати для всіх. Копії, які вже імпортували інші, залишаться в них, а хто стежить, збереже останню версію.</string>
     <string name="share_link_copied">Посилання скопійовано</string>
     <string name="share_link_not_copied">Не вдалося скопіювати посилання. Спробуй ще раз.</string>
     <string name="share_qr_code_saved">QR-код збережено</string>
-    <string name="share_stop_failed">Не вдалося припинити ділитися. Посилання досі працює.</string>
-    <string name="share_stop_failed_network">Щоб припинити ділитися, потрібне підключення до Dropbox. Посилання досі працює.</string>
-    <string name="share_stop_failed_network_google_drive">Щоб припинити ділитися, потрібне підключення до Google Диска. Посилання досі працює.</string>
+    <string name="share_stop_failed">Не вдалося припинити поширення. Посилання досі працює.</string>
+    <string name="share_stop_failed_network">Щоб припинити поширення, потрібне підключення до Dropbox. Посилання досі працює.</string>
+    <string name="share_stop_failed_network_google_drive">Щоб припинити поширення, потрібне підключення до Google Диска. Посилання досі працює.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Створення посилання…</string>
@@ -2124,12 +2124,12 @@
     <string name="shortcut_group_print_preview">Попередній перегляд друку</string>
     <string name="shortcut_shortcuts">Показати комбінації клавіш</string>
     <string name="shortcut_back">Назад або закрити відкрите</string>
-    <string name="shortcut_context_menu">Відкрити меню елемента у фокусі</string>
+    <string name="shortcut_context_menu">Відкрити меню вибраного елемента</string>
     <string name="shortcut_find">Пошук</string>
     <string name="shortcut_find_on">Пошук: %1$s</string>
     <string name="shortcut_save">Зберегти, Створити або Готово</string>
     <string name="shortcut_export_setlist">Поділитися сетлистом або експортувати його</string>
-    <string name="shortcut_screen">Перейти: %1$s</string>
+    <string name="shortcut_screen">Перейти до: %1$s</string>
     <string name="shortcut_new">Нова пісня або сетлист</string>
     <string name="shortcut_paste">Нова пісня зі скопійованого тексту</string>
     <string name="shortcut_select_all">Вибрати всі пісні у списку (під час вибору)</string>
@@ -2175,8 +2175,8 @@
     <string name="backing_chart_search">Знайти акорди</string>
     <string name="backing_chart_no_search_results">Ніщо не відповідає цьому пошуку.</string>
     <string name="backing_chart_songs_empty">Жодна пісня бібліотеки не має сітки акордів.</string>
-    <string name="backing_chart_songs_none_for_meter">Жодні акорди пісні не написані в розмірі %1$s. Зміни розмір, щоб використати одну з них.</string>
-    <string name="backing_chart_songs_none_for_meter_only">Жодні акорди пісні не написані в розмірі %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">Жодна пісня не має акордів у розмірі %1$s. Зміни розмір, щоб використати одну з них.</string>
+    <string name="backing_chart_songs_none_for_meter_only">Жодна пісня не має акордів у розмірі %1$s.</string>
     <string name="backing_chart_song_other_meter">У розмірі %1$s</string>
     <string name="backing_chart_take">Замінити</string>
     <string name="backing_save_as_new">Зберегти як новий стиль…</string>
@@ -2192,8 +2192,8 @@
     <string name="backing_style_name_taken">У твоїй бібліотеці вже є стиль із такою назвою. Заміни його або вибери іншу назву.</string>
     <string name="backing_style_another_name">Інша назва</string>
     <string name="backing_style_changed_title">Стиль змінився</string>
-    <string name="backing_style_changed">Після вибору стиль «%1$s» змінився через синхронізацію з іншого пристрою. Збережи поверх нього або залиш обидва, зберігши свій як новий.</string>
-    <string name="backing_style_save_over">Зберегти поверх</string>
+    <string name="backing_style_changed">Після вибору стиль «%1$s» змінився через синхронізацію з іншого пристрою. Перезапиши його або залиш обидва, зберігши свій як новий.</string>
+    <string name="backing_style_save_over">Перезаписати</string>
     <string name="backing_style_saved">Стиль збережено</string>
     <string name="edit_style">Редагувати стиль</string>
     <string name="style_starting_point">Початкова точка</string>
@@ -2206,7 +2206,7 @@
     <string name="style_own_name">Мій стиль</string>
     <string name="rename_style">Перейменувати стиль</string>
     <string name="duplicate_style">Дублювати стиль</string>
-    <string name="name_style">Назви стиль</string>
+    <string name="name_style">Назвати стиль</string>
     <string name="delete_style">Видалити стиль</string>
     <string name="delete_style_confirmation">Видалити «%1$s»? Його буде видалено з бібліотеки; пісні, що його грають, зберігають власну копію.</string>
     <string name="backing_nothing_to_play">Поки що нічого відтворювати. Спершу додай такт з акордом.</string>
@@ -2215,7 +2215,7 @@
     <string name="backing_discard_changes_text">Твої зміни в стилі «%1$s» буде втрачено.</string>
     <string name="backing_style_automatic">Автоматичний</string>
     <string name="backing_tab_played">Грати в пісні</string>
-    <string name="backing_tab_not_played">Не грається в пісні</string>
+    <string name="backing_tab_not_played">Не грати в пісні</string>
     <string name="backing_tab_played_choose">Вибери, чи пісня грає цю табулатуру</string>
     <string name="tab_silent">Не звучить</string>
     <string name="tab_silent_reasons">Чому ноти не звучать</string>
