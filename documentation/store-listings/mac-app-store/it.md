@@ -45,20 +45,20 @@ Lettura
 Accordi e scale
 • Diagrammi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle posizioni che usi
 • Una scheda Accordi con gli accordi comuni di ogni tonalità, e una scheda Scale che disegna e suona ogni scala sul tuo strumento
-• Ogni canzone suggerisce le sue scale e sposta le tablature sul tuo strumento
-• Trasponi e imposta il capotasto: Campfire indica la tonalità che sente la band
+• Ogni canzone suggerisce le sue scale e sposta le intavolature sul tuo strumento
+• Trasponi e imposta il capotasto: Campfire indica la tonalità reale
 • Accordi in notazione standard, tedesca (H), latina (Do Re Mi), Nashville, romana o Sargam
 
 Accordatore
 • Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o ogni strumento in cromatico
-• Toni di riferimento per accordare a orecchio
+• Note di riferimento per accordare a orecchio
 • Ascolta solo mentre è sullo schermo e non conserva nulla
 
 Metronomo e basi
 • Ogni canzone ha tempo, indicazione di tempo e accenti propri, cambi di tempo compresi
 • Tempo battuto con un clic, suddivisioni e cinque suoni
 • Un lampo su ogni movimento, e continua a battere mentre usi altre app
-• Una band suona accordi e intavolature di una canzone o una progressione, in stili modificabili
+• Una band sintetizzata suona accordi e intavolature di una canzone o una progressione, in stili modificabili
 
 Scalette
 • Suona tutta la scaletta senza pause, cambiando tempo alla battuta o al movimento successivo
@@ -70,13 +70,13 @@ Organizzazione e modifica
 • Cerca per titolo, artista, tag o testo
 • Seleziona più canzoni per aggiungerle alle scalette, taggarle o esportarle
 • Tag e lingue salvati nei file delle canzoni, tag in 14 colori
-• Copertina e dati di una canzone online, solo quando lo chiedi
+• Copertina e dettagli di una canzone online, solo quando lo chiedi
 • Clic destro su una canzone o scaletta per aprirne il menu
-• Modifica la canzone com'è disegnata, o come testo ChordPro con sintassi evidenziata ed errori
+• Modifica la canzone così come appare, o come testo ChordPro con sintassi evidenziata ed errori
 • Allega a una canzone un PDF, una registrazione o un video e aprilo da lì
 
 Importa, esporta, condividi e sincronizza
-• Incolla un foglio di accordi, una pagina web o solo il suo link, o trascinalo nella finestra: il resto della pagina resta fuori, con accordi trasponibili
+• Incolla un testo con accordi, una pagina web o solo il suo link, o trascinalo nella finestra: il resto della pagina resta fuori, con accordi trasponibili
 • Importa file ChordPro, testo, PDF, Word e ABC, archivi zip e backup di altre app di canzonieri
 • PDF pronti per la stampa, con formato carta e colonne a scelta
 • Condividi una canzone o una scaletta come link o codice QR che chiunque apre in Campfire, sempre aggiornato
@@ -97,5 +97,5 @@ Campfire è open source con licenza Mozilla Public License 2.0.
 ## Keywords (100 bytes max)
 
 ```
-accordatore,metronomo,chordpro,chitarra,ukulele,mandolino,banjo,basso,capotasto,trasporre,tab,scale
+accordatore,chordpro,chitarra,ukulele,mandolino,banjo,basso,capotasto,trasporre,pianoforte,tab,scale
 ```

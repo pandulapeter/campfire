@@ -51,13 +51,13 @@ Accordi e scale
 • Diagrammi degli accordi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle posizioni che suoni davvero
 • Una scheda Accordi con gli accordi più comuni di ogni tonalità, e qualsiasi accordo trovato per nome; la posizione che scegli vale ovunque
 • Una scheda Scale che disegna e suona ogni scala e ogni modo sul tuo strumento e nella tua accordatura
-• Ogni canzone suggerisce le scale adatte, e le sue tablature vengono spostate sul tuo strumento
-• Trasponi e imposta il capotasto, e Campfire ti dice la tonalità che sente la band
+• Ogni canzone suggerisce le scale adatte, e le sue intavolature vengono spostate sul tuo strumento
+• Trasponi e imposta il capotasto, e Campfire ti dice in che tonalità suona la canzone
 • Leggi gli accordi in notazione standard, tedesca (H) o latina (Do Re Mi), come numeri Nashville, come numeri romani o in Sargam
 
 Accordatore
 • Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o qualsiasi strumento in modalità cromatica
-• Suona toni di riferimento per accordare a orecchio, e apri l'accordatore sopra la canzone che stai per suonare
+• Suona note di riferimento per accordare a orecchio, e apri l'accordatore sopra la canzone che stai per suonare
 • Ascolta solo mentre è sullo schermo, e non conserva nulla di ciò che sente
 
 Metronomo
@@ -79,15 +79,15 @@ Organizzazione
 • Cerca per titolo, artista, tag o testo, con i risultati più vicini per primi
 • Seleziona più canzoni insieme per aggiungerle alle scalette, assegnare loro dei tag, impostarne le lingue o esportarle in un colpo solo
 • Tag e lingue che viaggiano dentro i file delle canzoni, e uno di 14 colori per ogni tag
-• Trova online la copertina e i dati di una canzone, solo quando lo chiedi
+• Trova online la copertina e i dettagli di una canzone, solo quando lo chiedi
 • Fai clic con il tasto destro su una canzone o una scaletta per aprirne il menu
 
 Scrittura e modifica
-• Modifica una canzone com'è disegnata, trascinando gli accordi sulle sillabe, o come testo ChordPro con evidenziazione della sintassi, segnalazione degli errori e grassetto, corsivo, sottolineato e colori
+• Modifica una canzone così come appare sulla pagina, trascinando gli accordi sulle sillabe, o come testo ChordPro con evidenziazione della sintassi, segnalazione degli errori e grassetto, corsivo, sottolineato e colori
 • Allega a una canzone un PDF, una registrazione o un video, e aprilo dalla canzone
 
 Importa, esporta, condividi e sincronizza
-• Incolla un foglio di accordi o trascinalo nella finestra, e si apre nell'editor. Gli accordi scritti sopra il testo diventano veri accordi da trasporre
+• Incolla un testo con accordi o trascinalo nella finestra, e si apre nell'editor. Gli accordi scritti sopra il testo diventano veri accordi da trasporre
 • Incolla una pagina web intera, o solo il suo link: Campfire tiene solo la canzone, senza il resto della pagina, come per i PDF e i documenti Word
 • Importa file ChordPro, di testo semplice, PDF, Word e ABC, interi archivi zip e i backup di altre app di canzonieri, da controllare prima che venga salvato qualcosa
 • Esporta canzoni o una scaletta in un PDF pronto per la stampa, con il tuo formato di carta, le tue colonne e le tue opzioni
@@ -102,7 +102,7 @@ Rendila tua
 • Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino, olandese, greco e persiano, da cambiare dentro l'app
 
 Le tue canzoni sono tue
-La tua libreria è una cartella di normali file di testo ChordPro sul tuo dispositivo. Campfire funziona offline, non richiede un account e non raccoglie nulla di personale: niente pubblicità, niente tracciamento. Va online solo per un controllo anonimo giornaliero degli aggiornamenti e per ciò che le chiedi: per sincronizzare e condividere tramite il tuo Dropbox o Google Drive, senza nessun server in mezzo, per aprire un link condiviso, per scaricare copertine, dati delle canzoni e le immagini a cui rimandano le canzoni, e per leggere sul tuo dispositivo la pagina web di cui incolli il link. Puoi esportare tutto in qualsiasi momento.
+La tua libreria è una cartella di normali file di testo ChordPro sul tuo dispositivo. Campfire funziona offline, non richiede un account e non raccoglie nulla di personale: niente pubblicità, niente tracciamento. Va online solo per un controllo anonimo giornaliero degli aggiornamenti e per ciò che chiedi tu: per sincronizzare e condividere tramite il tuo Dropbox o Google Drive, senza nessun server in mezzo, per aprire un link condiviso, per scaricare copertine, dettagli delle canzoni e le immagini a cui rimandano le canzoni, e per leggere sul tuo dispositivo la pagina web di cui incolli il link. Puoi esportare tutto in qualsiasi momento.
 
 Campfire è open source con licenza Mozilla Public License 2.0.
 ```
@@ -128,7 +128,7 @@ Una scheda Scale che disegna e suona ogni scala e ogni modo sul tuo strumento, e
 Trasponi, imposta il capotasto e leggi gli accordi in notazione standard, tedesca, latina, Nashville, romana o Sargam
 ```
 ```
-Un accordatore per chitarra, basso, ukulele, violino, mandolino o banjo, con toni di riferimento e una modalità cromatica
+Un accordatore per chitarra, basso, ukulele, violino, mandolino o banjo, con note di riferimento e una modalità cromatica
 ```
 ```
 Un metronomo che parte dal tempo, dall'indicazione di tempo e dagli accenti di ogni canzone, con tempo battuto e cinque suoni
@@ -146,10 +146,10 @@ Basi di accompagnamento: una band sintetizzata suona gli accordi, le intavolatur
 Immagini sulle pagine di una canzone, come la foto di uno spartito, e PDF, registrazioni o video allegati
 ```
 ```
-Modifica una canzone com'è disegnata, trascinando gli accordi sulle sillabe, o come testo ChordPro con evidenziazione della sintassi e segnalazione degli errori
+Modifica una canzone così come appare sulla pagina, trascinando gli accordi sulle sillabe, o come testo ChordPro con evidenziazione della sintassi e segnalazione degli errori
 ```
 ```
-Incolla o trascina un foglio di accordi o una pagina web intera, o incolla solo il suo link, e la canzone si apre nell'editor senza il resto della pagina, con veri accordi da trasporre
+Incolla o trascina un testo con accordi o una pagina web intera, o incolla solo il suo link, e la canzone si apre nell'editor senza il resto della pagina, con veri accordi da trasporre
 ```
 ```
 Importa file ChordPro, di testo semplice, PDF, Word e ABC (disegnati come spartito), archivi zip e i backup di altre app di canzonieri
@@ -179,5 +179,5 @@ chordpro, accordi, testi canzoni, scaletta, accordatore chitarra, metronomo, can
 ## Copyright and trademark info (200 characters max)
 
 ```
-© 2026 Péter Pandula. Software libero e open source con licenza Mozilla Public License 2.0.
+© 2026 Péter Pandula. Gratuito e open source con licenza Mozilla Public License 2.0.
 ```

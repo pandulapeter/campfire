@@ -126,5 +126,5 @@ Sincronizza con Dropbox o Google Drive
 ## search-results headline (60 characters max)
 
 ```
-Testi, accordi e il clic, ovunque tu suoni
+Testi, accordi e metronomo, ovunque tu suoni
 ```
