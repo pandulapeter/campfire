@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.unit.LayoutDirection
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -21,9 +23,11 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_off
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_dismiss
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_partial
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
@@ -107,6 +111,18 @@ internal class SongBackingOfferTest {
         val hiddenGrid = hasText(string(Res.string.backing_hidden_note))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hiddenGrid).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(PARTLY_BACKED, File(library, SONG_PATH).readText())
+    }
+
+    @Test
+    fun `the card over a song read from the left reads from the right in a language written so`() = runAppTest(
+        window = TestWindow.PHONE,
+        appearance = TestAppearance(language = AppLanguage.HEBREW),
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        extraPreferences = OFFER_OPEN,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer()).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(LayoutDirection.Rtl, textLayout(offer()).layoutInput.layoutDirection)
     }
 
     @Test

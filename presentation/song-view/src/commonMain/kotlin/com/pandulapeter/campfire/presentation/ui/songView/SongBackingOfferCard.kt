@@ -12,11 +12,15 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.currentLanguage
+import com.pandulapeter.campfire.presentation.localization.layoutDirection
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_report_edit
@@ -35,12 +39,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
  * words on the lyrics' keyline ([CARD_PADDING]).
  * A press on the card beside its buttons is the card's, never a step through the song. No wider than
  * [BACKING_OFFER_MAX_WIDTH], so its sentence never asks the song for a wider column than its lines do.
+ * Its words are the app's, so it is laid out in the app's direction, whichever way the song around it is read: a Hebrew
+ * sentence that starts with "Campfire" would otherwise have its first word at its far end.
  */
 @Composable
 internal fun SongBackingOfferCard(
     modifier: Modifier = Modifier,
     offer: RenderSection.BackingOffer,
-) {
+) = CompositionLocalProvider(LocalLayoutDirection provides currentLanguage.value.layoutDirection) {
     val actions = LocalSongBackingOffer.current
     SuggestionCard(
         modifier = modifier
