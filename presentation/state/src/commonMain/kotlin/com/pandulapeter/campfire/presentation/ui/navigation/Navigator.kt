@@ -372,7 +372,8 @@ class Navigator(
 
     /**
      * Where a file opened with the app lands. It is put on top of whatever is on screen, so that Back returns there,
-     * except over a song that is already open, which it takes the place of rather than stacking a second pager on.
+     * except over a song that is already open, which it takes the place of rather than stacking a second pager on: not
+     * over the preview of an import, whose only screen that is, so that closing it would drop the import.
      * An editor is covered like any other screen as long as everything in it is saved, and Back returns to it. One
      * holding unsaved text is left alone, as [selectTopLevelDestination] leaves it: the song's arrival is announced all
      * the same, and the unsaved changes question is only ever asked of an editor on top, so the text would be one
@@ -386,7 +387,7 @@ class Navigator(
         val current = backStack.lastOrNull()
         if (current is CampfireDestination.SongDetails && current.setlistFileName == null && current.songFileNames == songFileNames) return
         updateBackStack {
-            if (current is CampfireDestination.SongDetails) removeAt(lastIndex)
+            if (current is CampfireDestination.SongDetails && current.importPreview == null) removeAt(lastIndex)
             add(destination)
         }
     }

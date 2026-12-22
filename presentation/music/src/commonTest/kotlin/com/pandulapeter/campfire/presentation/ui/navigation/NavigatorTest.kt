@@ -285,6 +285,22 @@ class NavigatorTest {
     }
 
     @Test
+    fun `an opened song leaves the preview of an import under it`() = runTest {
+        val navigator = navigator(backgroundScope)
+        val preview = CampfireDestination.SongDetails(
+            songFileNames = emptyList(),
+            setlistFileName = null,
+            initialIndex = 0,
+            importPreview = ImportPreview.singleSong(reviewId = "review"),
+        )
+        navigator.updateBackStack { add(preview) }
+        navigator.openImportedSong("c.cho")
+        assertEquals(listOf("c.cho"), (navigator.backStack.last() as CampfireDestination.SongDetails).songFileNames)
+        navigator.popBackStack()
+        assertEquals(preview, navigator.backStack.last())
+    }
+
+    @Test
     fun `an opened file that is the song already on top changes nothing`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.openSong(song("a.cho"))
