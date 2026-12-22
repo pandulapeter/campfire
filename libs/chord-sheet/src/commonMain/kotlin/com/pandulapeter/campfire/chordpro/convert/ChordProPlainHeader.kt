@@ -58,7 +58,7 @@ internal object ChordProPlainHeader {
         val hasTitle = fields.entries.any { it.startsWith("{title: ") }
         val hasArtist = fields.entries.any { it.startsWith("{artist: ") }
         if (hasTitle == names.isNotEmpty() || hasArtist && names.size == MAX_NAMES) return null
-        val directives = listOfNotNull(names.getOrNull(0)?.let { "{title: ${headerValue(it)}}" }, names.getOrNull(1)?.let { "{artist: ${headerValue(it)}}" }) + fields.entries
+        val directives = listOfNotNull(names.getOrNull(0)?.let { "{title: ${headerValue(it)}}" }, names.getOrNull(1)?.let { "{artist: ${headerValue(SongHeader.creditName(it) ?: it)}}" }) + fields.entries
         return Header(directives, first + labelled.size)
     }
 

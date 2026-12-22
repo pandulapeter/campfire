@@ -264,7 +264,7 @@ internal object SongHeader {
      * year, so it is left out; a subtitle is a phrase, its words not all capitalized like a name's, or a recording's
      * version, `Extended Mix (1984)`, capitalized like a name but naming one of [versionWords].
      */
-    private fun creditName(text: String) = credit.matchEntire(text)?.groupValues?.get(1)
+    internal fun creditName(text: String) = credit.matchEntire(text)?.groupValues?.get(1)
         ?: datedName.matchEntire(text)?.groupValues?.get(1)?.takeIf { name -> name.lowercase().split(' ').none { it in versionWords } }
 
     /** The words a recording's version is named with, which no author's name is. */

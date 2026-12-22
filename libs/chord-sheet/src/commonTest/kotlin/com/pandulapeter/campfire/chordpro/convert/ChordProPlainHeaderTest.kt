@@ -28,6 +28,10 @@ class ChordProPlainHeaderTest {
     }
 
     @Test
+    fun `a credit under the title names the artist without its words`() =
+        assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nby The Invented Band\nKey: G\n\n$BODY"))
+
+    @Test
     fun `labels left empty say nothing but stand under a title all the same`() {
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nThe Invented Band\nKey: \nTempo: \n\n$BODY"))
     }
