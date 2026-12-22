@@ -37,12 +37,14 @@ internal class AudiencePageReader(
         if (pagerState.isScrollInProgress && !steps.pageStepper.isStepping) return null
         val page = pagerState.targetPage
         val song = songs.getOrNull(page) ?: return null
-        val content = dock.contents[page] ?: return null
         val stepper = dock.steppers[page] ?: return null
         if (stepper.flingBehavior.isFollowingLayout) return null
         val rows = stepper.flingBehavior.rows
+        val content = dock.contents[page]
         val shown = when {
-            content.model.song.blocks.isEmpty() -> emptyList()
+            // Nothing of the song is on the page: it is empty, has only chords and is read without them, or cannot be read.
+            stepper.flingBehavior.isLaidOut && rows.pieces.isEmpty() -> emptyList()
+            content == null -> return null
             steps.isContinuous -> readScrolled(song.fileName, stepper, steps) ?: return null
             stepper.headedOffset == null -> return null
             else -> stepper.shownPieces?.takeIf { it.isNotEmpty() } ?: return null
@@ -50,10 +52,10 @@ internal class AudiencePageReader(
         return AudienceSource(
             title = song.title,
             artist = song.artist,
-            inputs = content.inputs,
+            inputs = content?.inputs,
             sections = rows.sections,
             shown = shown.toShownItems(),
-            isRightToLeft = content.model.textDirection == WritingDirection.RIGHT_TO_LEFT,
+            isRightToLeft = content?.model?.textDirection == WritingDirection.RIGHT_TO_LEFT,
             isFirstPage = shown.isEmpty() || shown.first() == rows.pieces.firstOrNull(),
         )
     }

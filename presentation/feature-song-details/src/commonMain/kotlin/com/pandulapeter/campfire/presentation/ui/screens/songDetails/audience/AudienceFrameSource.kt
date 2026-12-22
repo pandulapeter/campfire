@@ -25,7 +25,7 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
         val sections = when (mode) {
             AudienceMode.LYRICS -> audienceSectionsOf(source.sections, source.shown, mode)
             AudienceMode.LYRICS_AND_CHORDS -> {
-                val withChords = chordedSectionsOf(source.inputs.forTheBand())
+                val withChords = source.inputs?.let { chordedSectionsOf(it.forTheBand()) }.orEmpty()
                 val shown = if (source.sections.isLaidOutAs(withChords)) source.shown else shownWithChords(source.sections, withChords, source.shown)
                 audienceSectionsOf(withChords, shown, mode)
             }

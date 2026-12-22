@@ -16,12 +16,13 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
  * What a page of the audience screen is made from: [shown] of the [sections] the performer's page of a song is laid out
  * from, and the [inputs] that song was built with, for the chords a performer reading without them does not have.
  *
+ * @param inputs Null for a song whose text could not be read, of which there is only the title.
  * @param isFirstPage Whether the song's first line is on the page, which the title is then shown over.
  */
 internal data class AudienceSource(
     val title: String,
     val artist: String,
-    val inputs: SongLyricsInputs,
+    val inputs: SongLyricsInputs?,
     val sections: List<RenderSection>,
     val shown: List<ShownItems>,
     val isRightToLeft: Boolean,

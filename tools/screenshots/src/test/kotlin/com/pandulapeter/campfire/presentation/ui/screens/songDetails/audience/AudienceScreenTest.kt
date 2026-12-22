@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen_new_wind
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none
 import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
@@ -163,6 +164,30 @@ internal class AudienceScreenTest {
         onNode(hasText(string(Res.string.audience_screen))).assertDoesNotExist()
         offerScreens()
         onNode(hasText(string(Res.string.audience_screen))).assertExists()
+    }
+
+    @Test
+    fun `a song with nothing to read on the page is its title and never the song before it`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        extraPreferences = mapOf("isLyricsOnlyModeEnabled" to JsonPrimitive(true)),
+        libraryFiles = mapOf(
+            "songs/words.cho" to "{title: Words}\n{start_of_verse}\nSome words\n{end_of_verse}".encodeToByteArray(),
+            "songs/riff.cho" to "{title: Riff}\n[Am]  [G]".encodeToByteArray(),
+            "setlists/set.setlist.json" to """{"title": "Set", "songs": [{"file": "words.cho"}, {"file": "riff.cho"}]}""".encodeToByteArray(),
+        ),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasText("Words") and hasClickAction())
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        waitUntil { audienceController.frame.value?.title == "Words" }
+        repeat(3) {
+            onRoot().performKeyInput { pressKey(Key.PageDown) }
+            waitForIdle()
+        }
+        waitUntil { audienceController.frame.value?.title == "Riff" }
+        choose(state = Res.string.audience_lyrics, entry = Res.string.audience_lyrics_and_chords)
+        waitUntil { audienceController.frame.value?.sections?.flatMap { it.lines }?.map { it.text } == listOf("Am   G") }
     }
 
     @Test

@@ -41,6 +41,8 @@ internal fun List<SongPiece>.toShownItems(): List<ShownItems> = fold(mutableList
 internal fun shownWithChords(bare: List<RenderSection>, chorded: List<RenderSection>, shown: List<ShownItems>): List<ShownItems> {
     val places = chorded.withIndex().mapNotNull { (index, section) -> (section as? RenderSection.Lines)?.let { it.foldKey to index } }.toMap()
     val bareKeys = bare.mapNotNull { (it as? RenderSection.Lines)?.foldKey }.toSet()
+    // A song of nothing but chords is a page with nothing on it to a performer who reads without them.
+    if (bareKeys.isEmpty()) return chorded.mapIndexed { index, section -> ShownItems(index, section.allItems) }
     return shown.flatMap { part ->
         val section = bare.getOrNull(part.section) as? RenderSection.Lines ?: return@flatMap emptyList()
         val index = places[section.foldKey] ?: return@flatMap emptyList()
