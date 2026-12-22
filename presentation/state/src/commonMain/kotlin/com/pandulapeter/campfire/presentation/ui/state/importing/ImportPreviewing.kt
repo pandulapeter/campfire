@@ -154,6 +154,9 @@ enum class ImportPreviewAction {
 
     /** Does what the review's own Import does, for the whole batch it lists. */
     IMPORT_REVIEW,
+
+    /** Follows the shared link the one song came by rather than importing it. */
+    FOLLOW,
 }
 
 /**
@@ -161,21 +164,25 @@ enum class ImportPreviewAction {
  * the other, the copy first since it loses nothing, but Replace where the name is the one an earlier import of the same
  * shared link wrote here ([ImportReport.Review.sharedLinkUpdateCount]), since opening a link again is how its recipient
  * takes the sharer's changes. A preview over the review has the review's Import, and nothing where the review has
- * nothing to tick. Null where there is no button at all.
+ * nothing to tick; the review itself offers Follow. Null where there is no button at all.
+ *
+ * @param canFollow Whether the link the review is of may be followed.
  */
-fun importPreviewActionsOf(review: ImportReport.Review, isReviewPager: Boolean): ImportPreviewActions? = when {
+fun importPreviewActionsOf(review: ImportReport.Review, isReviewPager: Boolean, canFollow: Boolean = false): ImportPreviewActions? = when {
     isReviewPager -> ImportPreviewActions(ImportPreviewAction.IMPORT_REVIEW).takeIf { review.plan.hasEntriesToChoose }
-    review.plan.songs.singleOrNull()?.status != ImportPlan.Status.CONFLICTING -> ImportPreviewActions(ImportPreviewAction.IMPORT)
-    review.sharedLinkUpdateCount > 0 -> ImportPreviewActions(ImportPreviewAction.REPLACE, ImportPreviewAction.IMPORT_AS_COPY)
-    else -> ImportPreviewActions(ImportPreviewAction.IMPORT_AS_COPY, ImportPreviewAction.REPLACE)
+    review.plan.songs.singleOrNull()?.status != ImportPlan.Status.CONFLICTING -> ImportPreviewActions(ImportPreviewAction.IMPORT, offersFollow = canFollow)
+    review.sharedLinkUpdateCount > 0 -> ImportPreviewActions(ImportPreviewAction.REPLACE, ImportPreviewAction.IMPORT_AS_COPY, offersFollow = canFollow)
+    else -> ImportPreviewActions(ImportPreviewAction.IMPORT_AS_COPY, ImportPreviewAction.REPLACE, offersFollow = canFollow)
 }
 
 /**
  * @param secondary The other way, drawn beside or under [primary] as a button of less weight.
+ * @param offersFollow Whether [ImportPreviewAction.FOLLOW] stands before them, of less weight too.
  */
 data class ImportPreviewActions(
     val primary: ImportPreviewAction,
     val secondary: ImportPreviewAction? = null,
+    val offersFollow: Boolean = false,
 ) {
 
     /** What Ctrl / Cmd + S presses: the primary button, unless that writes over a library file, which only a press may. */

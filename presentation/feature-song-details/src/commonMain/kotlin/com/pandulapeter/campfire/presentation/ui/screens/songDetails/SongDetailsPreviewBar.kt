@@ -18,8 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
-import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReportState
+import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewAction
 
 /**
  * [ImportPreviewBar] where the song details screen puts it: over the dock at the bottom of the pages, which leave it its
@@ -29,8 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReportSta
  */
 @Composable
 internal fun SongDetailsPreviewBar(
-    importController: ImportController,
-    importReportState: ImportReportState,
+    holders: SongDetailsHolders,
     importPreview: ImportPreviewState?,
     currentPage: Int,
     isAddingToReview: Boolean,
@@ -49,9 +47,9 @@ internal fun SongDetailsPreviewBar(
     importPreview = importPreview,
     currentPage = currentPage,
     isAddingToReview = isAddingToReview,
-    onAction = importController::importFromPreview,
-    onChosenChange = { key, isChosen -> importReportState.setImportEntriesChosen(listOf(key), isChosen) },
-    onResolutionSelected = importReportState::setImportConflictResolution,
+    onAction = { action -> if (action == ImportPreviewAction.FOLLOW) holders.sharedLinkFollowing.followReview() else holders.importController.importFromPreview(action) },
+    onChosenChange = { key, isChosen -> holders.importReportState.setImportEntriesChosen(listOf(key), isChosen) },
+    onResolutionSelected = holders.importReportState::setImportConflictResolution,
 )
 
 /** Between a preview's card and the edges of the dock's surface it stands on. */

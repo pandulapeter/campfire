@@ -34,7 +34,7 @@ internal fun rememberEditorRoundTrip(
 ): SongActionHandler {
     val tabReading = rememberTabReading(preferences)
     EditorReturnEffect(holders.editorSession.editorReturn, current, fileName, tabReading, showsChords, isContinuous)
-    return rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost) { song ->
+    return rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost, holders.followedLinksController) { song ->
         current.readingLineOf(songTexts[song.fileName]?.let { tabReading?.readerTextOf(it) ?: it }, showsChords)
     }
 }

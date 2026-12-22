@@ -64,6 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.ListUnderAppBar
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.menu.NewItemMenu
 import com.pandulapeter.campfire.presentation.ui.platform.rememberClipboardTextReader
+import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
 import com.pandulapeter.campfire.presentation.ui.components.appBar.SearchableTopAppBar
 import com.pandulapeter.campfire.presentation.ui.components.menu.SongSortMenu
@@ -160,8 +161,7 @@ fun SongsScreen(
                     playingOverridesFlow = holders.overrides.playingOverrides,
                     sharedSongKeysFlow = holders.sharedSongKeys,
                     dialogHost = holders.dialogHost,
-                    editorSession = holders.editorSession,
-                    songFilesController = holders.songFilesController,
+                    songActions = rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost, holders.followedLinksController),
                     importController = holders.importController,
                     pastedSongController = holders.pastedSongController,
                     firstRunController = holders.firstRunController,

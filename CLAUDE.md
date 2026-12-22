@@ -41,7 +41,9 @@ Only these, all in `:data:source:remote:implementation`, the only module that ma
 - **Shared links**: sharing a song or setlist publishes a copy (with its pictures and, within a budget, the attachments
   its songs name) as a public link in the Dropbox or Google Drive connected for Sync, kept current by sync runs; opening
   one downloads that zip from `dl.dropboxusercontent.com` or `www.googleapis.com` (or, for one the website itself offers,
-  from `campfire-songbook.com/shared/`), with no account, keeping nothing beyond the import.
+  from `campfire-songbook.com/shared/`), with no account, keeping nothing beyond the import. A cloud link the user
+  follows instead is kept on the device and asked after its changes while the app is in front (at most once a minute,
+  never in the background), until Unfollow.
 - **Update check** (Android, iOS, macOS, Windows, Linux; not the web): asks
   `campfire-songbook.com/latest/<platform>/<version>.json` at most once per UTC day per installation, counted there as
   one active device; the platform and version in the path (the version again in the User-Agent) are all it carries (no
@@ -220,6 +222,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   joining device differs it asks, never overwriting either side: `data/sync/implementation/preferences`.
 - A shared link is a copy in the user's own Dropbox or Google Drive, kept current by sync, ended only by an explicit
   action: `data/sync/implementation/shared`, `ui/screens/export`.
+- A shared link can be followed instead of imported: read only, kept outside the library, and never exported or synced as
+  part of it; how the reader plays it stays theirs, and only Unfollow and Delete library remove it: `ui/state/following`.
 - Cover search and song details lookup only fill the form's draft; Save is the only write: `ui/dialogs/lookup`.
 - Only Disconnect's "Move to another service" (offered once a build has two services) leaves a note for the devices
   still on the old folder, shown until dismissed for that connection: `data/sync/implementation/connection`.

@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHa
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 
 /**
@@ -31,16 +32,18 @@ fun rememberSongActionHandler(
     editorSession: EditorSession,
     songFilesController: SongFilesController,
     dialogHost: DialogHost,
+    followedLinksController: FollowedLinksController,
     startLineOf: (Song) -> Int? = { null },
 ): SongActionHandler {
     val currentStartLineOf by rememberUpdatedState(startLineOf)
-    return remember(editorSession, songFilesController, dialogHost) { songActionHandler(editorSession, songFilesController, dialogHost) { currentStartLineOf(it) } }
+    return remember(editorSession, songFilesController, dialogHost, followedLinksController) { songActionHandler(editorSession, songFilesController, dialogHost, followedLinksController) { currentStartLineOf(it) } }
 }
 
 private fun songActionHandler(
     editorSession: EditorSession,
     songFilesController: SongFilesController,
     dialogHost: DialogHost,
+    followedLinksController: FollowedLinksController,
     startLineOf: (Song) -> Int?,
 ) = object : SongActionHandler {
     override fun edit(song: Song) {
@@ -61,6 +64,16 @@ private fun songActionHandler(
 
     override fun delete(song: Song) {
         dialogHost.showDialog(DialogType.DeleteSong(song))
+    }
+
+    override fun followedLinkOf(song: Song) = followedLinksController.linkOf(song)
+
+    override fun saveCopy(song: Song) {
+        FollowedName.parse(song.fileName)?.let { followedLinksController.saveCopy(it.key) }
+    }
+
+    override fun unfollow(song: Song) {
+        FollowedName.parse(song.fileName)?.let { dialogHost.showDialog(DialogType.Unfollow(key = it.key, title = song.title)) }
     }
 
     override fun chooseSetlists(song: Song, setlistFileName: String?) {

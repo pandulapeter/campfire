@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.songs.RandomPicksDraw
@@ -36,6 +37,7 @@ data class SongsHolders(
     val dialogHost: DialogHost,
     val editorSession: EditorSession,
     val firstRunController: FirstRunController,
+    val followedLinksController: FollowedLinksController,
     val importController: ImportController,
     val libraryState: LibraryState,
     val navigator: Navigator,

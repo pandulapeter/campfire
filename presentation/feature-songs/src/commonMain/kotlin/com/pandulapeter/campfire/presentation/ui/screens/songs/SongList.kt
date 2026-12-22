@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songs
 
 import com.pandulapeter.campfire.data.model.follow.FollowedMark
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHandler
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
@@ -63,11 +64,9 @@ import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapsho
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
-import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.songs.RandomPicksDraw
-import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongListState
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongSelection
 import kotlinx.coroutines.flow.StateFlow
@@ -95,7 +94,6 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.searchTravelS
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.rememberClipboardTextReader
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
-import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
 import androidx.compose.material3.FloatingActionButtonDefaults
 
@@ -109,8 +107,7 @@ internal fun SongList(
     playingOverridesFlow: StateFlow<PlayingOverridesSnapshot>,
     sharedSongKeysFlow: StateFlow<Set<String>>,
     dialogHost: DialogHost,
-    editorSession: EditorSession,
-    songFilesController: SongFilesController,
+    songActions: SongActionHandler,
     importController: ImportController,
     pastedSongController: PastedSongController,
     firstRunController: FirstRunController,
@@ -132,7 +129,6 @@ internal fun SongList(
 ) {
     val removal = remember { StagedRemoval() }
     val songGroups = removal.shownSongGroups(latestSongGroups, listState)
-    val songActions = rememberSongActionHandler(editorSession, songFilesController, dialogHost)
     val selectMultipleTitle = stringResource(Res.string.songs_select_multiple)
     val songCardPainters = rememberSongCardPainters()
     val searchOpening = rememberSearchOpening(listState, songGroups, isSearchOpen, columnCount, songListState.songsSearchOpening)

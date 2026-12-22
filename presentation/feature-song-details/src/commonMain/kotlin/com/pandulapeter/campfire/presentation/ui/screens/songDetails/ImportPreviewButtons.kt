@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.resources.followed_follow
+import com.pandulapeter.campfire.presentation.resources.ic_sync
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -85,6 +87,16 @@ internal fun ImportPreviewButtons(
         val isEnabled = importPreview.canImport(primary = actions.primary, isAddingToReview = isAddingToReview)
         val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
         SideBySideOrStacked {
+            if (actions.offersFollow) {
+                PreviewButton(
+                    modifier = placement,
+                    action = ImportPreviewAction.FOLLOW,
+                    importPreview = importPreview,
+                    isPrimary = false,
+                    isEnabled = isEnabled,
+                    onClick = { onAction(ImportPreviewAction.FOLLOW) },
+                )
+            }
             actions.secondary?.let { action ->
                 PreviewButton(
                     modifier = placement,
@@ -121,6 +133,7 @@ private fun PreviewButton(
         ImportPreviewAction.IMPORT -> stringResource(Res.string.import_preview_import)
         ImportPreviewAction.IMPORT_AS_COPY -> stringResource(Res.string.import_preview_import_as_copy)
         ImportPreviewAction.REPLACE -> stringResource(Res.string.import_conflicts_replace)
+        ImportPreviewAction.FOLLOW -> stringResource(Res.string.followed_follow)
         ImportPreviewAction.IMPORT_REVIEW -> importReviewSummary(importPreview.review.plan, importPreview.review.choices).importCount.let { count ->
             pluralTextResource(Res.plurals.import_review_confirm, count, count.grouped())
         }
@@ -161,6 +174,7 @@ private val ImportPreviewAction.icon
         ImportPreviewAction.IMPORT, ImportPreviewAction.IMPORT_REVIEW -> Res.drawable.ic_import
         ImportPreviewAction.IMPORT_AS_COPY -> Res.drawable.ic_duplicate
         ImportPreviewAction.REPLACE -> Res.drawable.ic_update
+        ImportPreviewAction.FOLLOW -> Res.drawable.ic_sync
     }
 
 /**

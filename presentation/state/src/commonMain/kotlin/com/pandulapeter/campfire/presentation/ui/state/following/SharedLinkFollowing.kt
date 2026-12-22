@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
+import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportUseCases
 import com.pandulapeter.campfire.presentation.ui.state.importing.LibraryItemToOpen
 import com.pandulapeter.campfire.presentation.ui.state.importing.SONG_LOOKUP_TIMEOUT
@@ -69,6 +70,10 @@ class SharedLinkFollowing(
     /** The keys of the links no Follow is offered for: those followed already, and the user's own. */
     val unfollowableKeys: StateFlow<Set<String>> = combine(links, shares) { followed, own -> followed.keys + own.map { FollowedName.keyOf(it.link) } }
         .asState(scope, emptySet())
+
+    /** Whether [report] is the review of one shared link that may be followed rather than imported, with [unfollowableKeys]. */
+    fun canFollow(report: ImportReport?, unfollowableKeys: Set<String>) =
+        (report as? ImportReport.Review)?.followableLink?.let { FollowedName.keyOf(it) !in unfollowableKeys } == true
 
     /**
      * Opens [link], however it arrived: what it brought where it is followed, which is asked for its latest version at

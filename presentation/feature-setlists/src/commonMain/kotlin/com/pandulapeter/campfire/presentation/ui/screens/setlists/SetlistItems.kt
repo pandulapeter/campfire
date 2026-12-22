@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimati
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource

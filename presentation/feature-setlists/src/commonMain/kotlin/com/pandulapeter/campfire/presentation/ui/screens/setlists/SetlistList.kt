@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHandler
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
@@ -60,11 +61,9 @@ import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapsho
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
-import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
-import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
@@ -89,7 +88,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActionHandler
-import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -110,8 +108,7 @@ internal fun SetlistList(
     playingOverridesFlow: StateFlow<PlayingOverridesSnapshot>,
     dialogHost: DialogHost,
     setlistActions: SetlistActionHandler,
-    editorSession: EditorSession,
-    songFilesController: SongFilesController,
+    songActions: SongActionHandler,
     importController: ImportController,
     songRenderer: SongRenderer,
     navigator: Navigator,
@@ -124,7 +121,6 @@ internal fun SetlistList(
     isScreenActive: Boolean,
     onReorderingSetlistChanged: (String?) -> Unit,
 ) {
-    val songActions = rememberSongActionHandler(editorSession, songFilesController, dialogHost)
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     val removal = remember { StagedRemoval() }
     val listedSetlists = removal.shownSetlists(setlistsController, listState, isPerformanceModeEnabled, reorderingSetlistFileName.takeIf { isReordering })

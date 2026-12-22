@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components.actions
 
 import androidx.compose.runtime.Stable
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.song.Song
 
 /**
@@ -29,6 +30,15 @@ interface SongActionHandler {
     fun export(song: Song, setlistFileName: String?)
 
     fun delete(song: Song)
+
+    /** The link [song] is followed by itself from, null for a song of the library or of a followed setlist. */
+    fun followedLinkOf(song: Song): SharedLink?
+
+    /** Imports a song followed by itself into the library, beside the one followed. */
+    fun saveCopy(song: Song)
+
+    /** Asks whether to stop following a song followed by itself. */
+    fun unfollow(song: Song)
 
     /** Opens the setlist assignments sheet; [setlistFileName] is the setlist the song is read through, if any. */
     fun chooseSetlists(song: Song, setlistFileName: String?)

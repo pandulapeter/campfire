@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.resources.followed_follow_explanation
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -206,6 +207,13 @@ private fun PreviewMessage(
                 onResolutionSelected = onResolutionSelected,
             )
         }
+    }
+    if (importPreview.actions?.offersFollow == true) {
+        Text(
+            modifier = Modifier.padding(top = 4.dp),
+            text = stringResource(Res.string.followed_follow_explanation),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

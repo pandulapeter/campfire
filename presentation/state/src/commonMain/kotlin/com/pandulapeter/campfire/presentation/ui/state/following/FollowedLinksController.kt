@@ -13,6 +13,8 @@ import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -83,6 +85,9 @@ class FollowedLinksController(
         CampfireDestination.Setlists -> setOfNotNull(openSetlistFileName?.let(FollowedName::parse)?.key)
         else -> emptySet()
     }
+
+    /** The link that brought [song] and nothing else, null for a song of the library or of a followed setlist. */
+    fun linkOf(song: Song) = FollowedName.parse(song.fileName)?.let { links.value[it.key] }?.link?.takeIf { it.kind == SharedLinkKind.SONG }
 
     /** Stops following the link [key], which takes its songs and setlist off this device. */
     fun unfollow(key: String) = scope.launch {

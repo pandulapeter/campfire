@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.StateFlow
  * @param isWriting Whether the import the preview's button started is being written, which the button shows.
  * @param folds The sections folded on each page, by its page name: a fold is a preference kept by file name, and the
  *   page names no file of the library, so the preview keeps its own for as long as it is open.
+ * @param canFollow Whether the link the review is of may be followed.
  * @param images Where the pages' pictures come from: the ones the review's songs bring, which no shelf keeps before
  *   Import, ahead of the library's.
  */
@@ -53,13 +54,14 @@ internal class ImportPreviewState(
     val isWriting: Boolean,
     val folds: SnapshotStateMap<String, Set<String>>,
     val images: SongImageLoader,
+    val canFollow: Boolean,
 ) {
     val songs: List<Song> = pages.map { it.song }
 
     /** The text of each page, by its page name, which the pages read in place of the library's. */
     val texts: Map<String, String> = pages.associate { it.pageFileName to it.entry.text }
 
-    val actions: ImportPreviewActions? = importPreviewActionsOf(review, isReviewPager = preview.isReviewPager)
+    val actions: ImportPreviewActions? = importPreviewActionsOf(review, isReviewPager = preview.isReviewPager, canFollow = canFollow)
 
     fun toggleFold(pageFileName: String, key: String) {
         val folded = folds[pageFileName].orEmpty()
@@ -73,11 +75,12 @@ internal class ImportPreviewState(
  */
 @Composable
 internal fun rememberImportPreviewState(
-    importReport: StateFlow<ImportReport?>,
+    holders: SongDetailsHolders,
     destination: CampfireDestination.SongDetails,
-    libraryImages: LibrarySongImages,
 ): ImportPreviewState? {
-    val report by importReport.collectAsStateWithLifecycle()
+    val libraryImages = holders.songImages
+    val unfollowableKeys by holders.sharedLinkFollowing.unfollowableKeys.collectAsStateWithLifecycle()
+    val report by holders.importReportState.importReport.collectAsStateWithLifecycle()
     val lastReview = remember { LastReview() }
     (report as? ImportReport.Review)?.takeIf { it.id == destination.importPreview?.reviewId }?.let { lastReview.review = it }
     val folds = remember { mutableStateMapOf<String, Set<String>>() }
@@ -95,7 +98,8 @@ internal fun rememberImportPreviewState(
     val images = remember(review.plan, libraryImages) {
         libraryImages.withPictures(review.plan.songs.flatMap { it.images }.filterNot { it.isAttachment }.mapNotNull { image -> image.name?.let { name -> image.content?.let { name to it } } }.toMap())
     }
-    return remember(preview, pages, review, report, images) {
+    val canFollow = holders.sharedLinkFollowing.canFollow(review, unfollowableKeys)
+    return remember(preview, pages, review, report, images, canFollow) {
         ImportPreviewState(
             preview = preview,
             pages = pages,
@@ -103,6 +107,7 @@ internal fun rememberImportPreviewState(
             isWriting = report == ImportReport.Importing,
             folds = folds,
             images = images,
+            canFollow = canFollow,
         )
     }
 }

@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelC
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
+import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReportState
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongAttachmentEditing
@@ -39,6 +41,7 @@ import kotlinx.coroutines.flow.StateFlow
 data class SongDetailsHolders(
     val dialogHost: DialogHost,
     val editorSession: EditorSession,
+    val followedLinksController: FollowedLinksController,
     val fontScaleController: FontScaleController,
     val importController: ImportController,
     val importReportState: ImportReportState,
@@ -47,6 +50,7 @@ data class SongDetailsHolders(
     val navigator: Navigator,
     val overrides: PlayingOverrides,
     val preferencesController: PreferencesController,
+    val sharedLinkFollowing: SharedLinkFollowing,
     val songAttachmentEditing: SongAttachmentEditing,
     val songFilesController: SongFilesController,
     val songImages: LibrarySongImages,

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.importReport
 
 import androidx.compose.runtime.State
-import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.components.rememberSearchHighlight
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.finishedHeader
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.foldedOnce
@@ -237,7 +236,7 @@ fun ImportReportScreen(
 @Composable
 private fun canFollow(following: SharedLinkFollowing, report: ImportReport): Boolean {
     val unfollowableKeys by following.unfollowableKeys.collectAsStateWithLifecycle()
-    return (report as? ImportReport.Review)?.followableLink?.let { FollowedName.keyOf(it) !in unfollowableKeys } == true
+    return following.canFollow(report, unfollowableKeys)
 }
 
 /** Derived, so that the screen recomposes as the keyboard comes and goes rather than on every frame it slides. */

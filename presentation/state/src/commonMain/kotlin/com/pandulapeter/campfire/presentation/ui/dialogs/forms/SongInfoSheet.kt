@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
@@ -30,6 +32,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
+import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
@@ -73,6 +76,8 @@ fun SongInfoSheet(
     val songTexts by songTextsFlow.collectAsStateWithLifecycle()
     val editorDraft by editorSession.editorDraft.collectAsStateWithLifecycle()
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val followedLinks by libraryState.followedLinks.collectAsStateWithLifecycle()
+    val followedLink = FollowedName.parse(dialog.song.fileName)?.let { followedLinks[it.key] }
     val setlists by libraryState.setlists.collectAsStateWithLifecycle()
     // The editor's own song is the text being typed, which neither has the overrides of a setlist nor is read only.
     val setlistFileName = if (isDraft) null else (backStack.lastOrNull() as? CampfireDestination.SongDetails)?.setlistFileName
@@ -102,6 +107,14 @@ fun SongInfoSheet(
         subtitle = songLabel(song),
         onDismiss = onDismiss,
     ) { contentPadding ->
+        followedLink?.let { link ->
+            Text(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                text = followedStatusText(link),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (metadata != null) {
             val scrollState = rememberScrollState()
             SongInfoBody(

@@ -101,6 +101,17 @@ class ImportPreviewingTest {
     }
 
     @Test
+    fun `a followable link offers Follow beside every import and never through Ctrl S`() {
+        val free = importPreviewActionsOf(review(entry("a.cho")), isReviewPager = false, canFollow = true)
+        val taken = importPreviewActionsOf(review(entry("a.cho", status = ImportPlan.Status.CONFLICTING)), isReviewPager = false, canFollow = true)
+
+        assertEquals(ImportPreviewActions(ImportPreviewAction.IMPORT, offersFollow = true), free)
+        assertEquals(ImportPreviewAction.IMPORT, free?.saveShortcutAction)
+        assertEquals(ImportPreviewActions(ImportPreviewAction.IMPORT_AS_COPY, ImportPreviewAction.REPLACE, offersFollow = true), taken)
+        assertEquals(false, importPreviewActionsOf(review(entry("a.cho"), entry("b.cho")), isReviewPager = true, canFollow = true)?.offersFollow)
+    }
+
+    @Test
     fun `a preview over the review has the review’s Import and none where nothing can be ticked`() {
         assertEquals(ImportPreviewActions(ImportPreviewAction.IMPORT_REVIEW), importPreviewActionsOf(review(entry("a.cho"), entry("b.cho")), isReviewPager = true))
         assertNull(importPreviewActionsOf(review(entry("a.cho", status = ImportPlan.Status.IDENTICAL)), isReviewPager = true))

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongBackStop
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.autoScrollCoverOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.readAfterDock
@@ -107,7 +108,7 @@ fun SongDetailsScreen(
     val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     // A preview of songs an import has not written yet is read only like performance mode, since nothing of it is the
     // library's to change: its pages are the plan's, see ImportPreviewState.
-    val importPreview = rememberImportPreviewState(importReport = holders.importReportState.importReport, destination = destination, libraryImages = holders.songImages)
+    val importPreview = rememberImportPreviewState(holders = holders, destination = destination)
     val isImportPreview = destination.importPreview != null
     val isReadOnly = isImportPreview || isPerformanceModeEnabled || setlists.any { it.fileName == destination.setlistFileName && it.isArchived }
     val songsBeingRenamed by holders.songTextStore.songsBeingRenamed.collectAsStateWithLifecycle()
@@ -303,8 +304,7 @@ private fun SongPreviewBar(
     contentPadding: PaddingValues,
     baseBottom: Dp,
 ) = SongDetailsPreviewBar(
-    importController = holders.importController,
-    importReportState = holders.importReportState,
+    holders = holders,
     importPreview = importPreview,
     currentPage = currentPage,
     isAddingToReview = holders.importController.isAddingToReview.collectAsStateWithLifecycle().value,
@@ -444,7 +444,7 @@ private fun rememberOpenSongInfo(
     val hasSongInfo = remember(songText, isContentLocked, areAttachmentsEnabled) {
         isContentLocked && songText?.let { holders.songMetadataEditing.hasSongInfo(it, areAttachmentsEnabled) } == true
     }
-    if (song == null || songText == null || (isContentLocked && !hasSongInfo)) return null
+    if (song == null || songText == null || (isContentLocked && !hasSongInfo && !FollowedName.isFollowed(song.fileName))) return null
     return SongInfoOpener(isAttachmentMissing = isAttachmentMissing) {
         holders.dialogHost.showDialog(DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName)))
     }

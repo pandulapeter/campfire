@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.components.actions
 
 import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.presentation.resources.followed_save_copy
+import com.pandulapeter.campfire.presentation.resources.followed_unfollow
+import com.pandulapeter.campfire.presentation.resources.ic_save
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenu
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
@@ -48,7 +51,8 @@ import org.jetbrains.compose.resources.painterResource
  * [setlistAssignmentsAction] where its bar runs out of room, and a setlist row puts the same entry among its
  * [leadingItems], after the row's own "Remove from setlist".
  *
- * A song of a followed link ([FollowedName]) offers Share or export alone, whatever else is asked for: it is its sender's.
+ * A song of a followed link ([FollowedName]) is its sender's, so whatever else is asked for it offers Share or export, and
+ * where the link is of the song alone, a copy to keep and Unfollow.
  *
  * @param state Whether the menu is open, hoisted by the song rows of the songs and setlists screens, which also open it from a long press.
  * @param isDeletable Whether the song can be deleted from here, which it only can where the song is read as part of
@@ -91,7 +95,7 @@ fun SongActions(
     isAfterButton = isAfterButton,
     menuFooter = menuFooter,
 ) {
-    if (FollowedName.isFollowed(song.fileName)) return@ActionsMenu leadingItems() + exportSongAction(actions, song, setlistFileName, exportShortcut)
+    if (FollowedName.isFollowed(song.fileName)) return@ActionsMenu leadingItems() + followedSongActions(actions, song, setlistFileName, exportShortcut)
     val editItems = listOf(editSongAction(actions = actions, song = song, shortcut = editShortcut)) + if (isEditAndExportOnly) emptyList() else fileEditItems()
     leadingItems() + editItems + listOfNotNull(
         // Only where it would do something: a file already named after its own metadata, or one with no title to
@@ -127,6 +131,32 @@ fun SongActions(
         } else {
             null
         },
+    )
+}
+
+@Composable
+private fun followedSongActions(
+    actions: SongActionHandler,
+    song: Song,
+    setlistFileName: String?,
+    exportShortcut: KeyShortcut?,
+): List<ActionsMenuItem> {
+    val export = exportSongAction(actions, song, setlistFileName, exportShortcut)
+    if (actions.followedLinkOf(song) == null) return listOf(export)
+    return listOf(
+        ActionsMenuItem(
+            title = stringResource(Res.string.followed_save_copy),
+            icon = painterResource(Res.drawable.ic_save),
+            isAlwaysInMenu = true,
+            onClick = { actions.saveCopy(song) },
+        ),
+        export,
+        ActionsMenuItem(
+            title = stringResource(Res.string.followed_unfollow),
+            icon = painterResource(Res.drawable.ic_delete),
+            isAlwaysInMenu = true,
+            onClick = { actions.unfollow(song) },
+        ),
     )
 }
 

@@ -426,11 +426,11 @@ class ImportController(
      * button's before it imports, and one over the review imports what the review chose, as the review's own Import does.
      */
     fun importFromPreview(action: ImportPreviewAction) {
-        if (reportState.report !is ImportReport.Review) return
+        if (reportState.report !is ImportReport.Review || action == ImportPreviewAction.FOLLOW) return
         when (action) {
             ImportPreviewAction.IMPORT_AS_COPY -> reportState.setImportConflictResolution(PREVIEWED_SONG_KEY, ImportConflictResolution.KEEP_BOTH)
             ImportPreviewAction.REPLACE -> reportState.setImportConflictResolution(PREVIEWED_SONG_KEY, ImportConflictResolution.REPLACE)
-            ImportPreviewAction.IMPORT, ImportPreviewAction.IMPORT_REVIEW -> Unit
+            else -> Unit
         }
         confirmImport()
     }
