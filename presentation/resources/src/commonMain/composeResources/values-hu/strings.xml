@@ -589,8 +589,8 @@
     <string name="settings_capo_keeps_key_description">A dalra tett capo csak a lefogott fogásokat változtatja meg, a dal a hangnemében marad. A dalfájlba írt capo továbbra is a hangnemét adja meg.</string>
     <string name="settings_metronome_description">A Metronóm fül és a dalok képernyőjén a metronóm, a dalok tempójával és ütemmutatójával együtt</string>
     <string name="settings_tuner_description">A Hangoló fül, és a mikrofon, amelyen keresztül hallgat</string>
-    <string name="settings_scales_description">A Skálák fül: minden skála és modus, amit az app ismer, a hangszereden ábrázolva</string>
-    <string name="settings_chord_library_description">Az Akkordok fül: minden akkord, amit az app ismer, a hangszereden ábrázolva</string>
+    <string name="settings_scales_description">A Skálák fül: minden skála és modus, amit az alkalmazás ismer, a hangszereden ábrázolva</string>
+    <string name="settings_chord_library_description">Az Akkordok fül: minden akkord, amit az alkalmazás ismer, a hangszereden ábrázolva</string>
     <string name="settings_scale_suggestions">Skálajavaslatok</string>
     <string name="settings_scale_suggestions_description">Megmutatja, milyen skálák illenek a dal egyes részeihez, egy akkord lapján pedig azt, milyen skálák illenek az akkordhoz.</string>
     <string name="settings_group_dock">Dokk</string>
@@ -1535,7 +1535,7 @@
     <string name="song_details_grid_stroke_staccato">staccato</string>
     <string name="song_details_grid_stroke_accented">hangsúlyos</string>
     <string name="song_details_sheet_music_parts">Szólamok</string>
-    <string name="song_details_sheet_music_part_unnamed">%1$s szólam</string>
+    <string name="song_details_sheet_music_part_unnamed">Szólam: %1$s</string>
     <string name="song_details_sheet_music_part_choose">Válaszd ki a megjelenített szólamot</string>
     <string name="song_details_section_lilypond">LilyPond</string>
     <string name="song_details_section_svg">SVG</string>
@@ -1663,7 +1663,7 @@
         <item quantity="other">A dal határozza meg, %1$d bunddal eltolva</item>
     </plurals>
     <string name="song_details_timing">Innentől: %1$s</string>
-    <string name="song_details_timing_pick">A metronóm beállítása erre a tempóra és ütemre</string>
+    <string name="song_details_timing_pick">A metronóm beállítása erre a tempóra és ütemmutatóra</string>
     <string name="song_details_composer">Zeneszerző</string>
     <string name="song_details_lyricist">Szövegíró</string>
     <string name="song_details_arranger">Hangszerelő</string>
@@ -2039,7 +2039,7 @@
 
     <!-- Keyboard shortcuts sheet: every shortcut, grouped by where it is heard, and its Settings → About entry -->
     <string name="keyboard_shortcuts">Billentyűparancsok</string>
-    <string name="settings_keyboard_shortcuts_description">Minden billentyű, amire az app ezen az eszközön reagál</string>
+    <string name="settings_keyboard_shortcuts_description">Minden billentyű, amire az alkalmazás ezen az eszközön reagál</string>
     <string name="shortcut_group_app">Bárhol</string>
     <string name="shortcut_group_main_screens">Főképernyők</string>
     <string name="shortcut_group_lists">Dalok és listák</string>
