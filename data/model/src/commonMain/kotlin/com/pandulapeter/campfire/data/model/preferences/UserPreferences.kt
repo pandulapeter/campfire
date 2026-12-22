@@ -157,6 +157,11 @@ data class UserPreferences(
      * one is shown whole and offers no fold, the folds saved per song kept for when it is back on.
      */
     val areFoldButtonsShown: Boolean = true,
+    /**
+     * Whether song details' app bar holds the song's links and attachments beside its title, where it has the room. The
+     * About the song sheet lists them whatever this says. Never exported or synced.
+     */
+    val areTitleLinksShown: Boolean = true,
     /** Whether song details marks each chord's change with a line through its words. Only while [areChordsEnabled]. */
     val areChordChangeLinesShown: Boolean = false,
     /** Whether every song's lyrics are drawn in bold, for reading from a distance. Display only, never written to a song. */

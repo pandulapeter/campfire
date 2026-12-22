@@ -608,6 +608,8 @@
     <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas de nom propre, comme Couplet 1 et Couplet 2</string>
     <string name="settings_collapsible_sections">Sections réductibles</string>
     <string name="settings_collapsible_sections_description">Réduisez les sections que vous n’avez pas besoin de voir à leur seul nom. Si l’option est désactivée, chaque section s’affiche en entier, et celles que vous avez réduites sont gardées en mémoire.</string>
+    <string name="settings_title_links">Liens à côté du titre</string>
+    <string name="settings_title_links_description">Affiche les liens et les pièces jointes d’une chanson à côté de son titre quand il y a la place. Ils restent toujours dans « À propos de la chanson ».</string>
     <string name="settings_song_layout">Mise en page</string>
     <string name="settings_song_layout_description">En pages, l\'écran montre le plus possible d\'une chanson à la fois. En continu, c\'est une seule colonne qui peut défiler toute seule au rythme de la chanson.</string>
     <string name="settings_line_spacing">Interligne</string>

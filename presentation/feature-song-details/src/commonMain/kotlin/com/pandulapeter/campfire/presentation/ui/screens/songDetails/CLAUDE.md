@@ -57,6 +57,11 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 - **The title opens the About the song sheet on every tap** (never in an import preview); its touch target is all the
   bar's free space but reports only the title's room. No ripple: a press dims the title. **Back to the top** is Home's
   and a long press on the step back button's, never a menu entry.
+- **The song's links and attachments stand beside the title only where the bar has the room** (`AppBarLinks`), decided
+  for every page at once and last of the bar's controls: a shortcut to the sheet the title opens, so a narrow bar goes
+  without and nothing takes their place, no second row or dock row either, which would cost the song lines. They end at
+  the key chip, never following the title, or they would start elsewhere on every page of a setlist. Read only mode keeps
+  them; an import preview has none.
 - **The key chip is always the bar's** wherever the chords are on, first among the actions. **The shapes' words where
   the key names the shapes above a capo** ("Em shapes"): the subtitle then names the sounding key, and two keys both
   called the key left the reader guessing. A moved song's semitones follow the key in parentheses, never the shapes

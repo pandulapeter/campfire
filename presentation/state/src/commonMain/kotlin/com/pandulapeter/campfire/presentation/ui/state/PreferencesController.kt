@@ -259,6 +259,8 @@ class PreferencesController(
 
     fun setFoldButtonsShown(value: Boolean) = changeUserPreferences { copy(areFoldButtonsShown = value) }
 
+    fun setTitleLinksShown(value: Boolean) = changeUserPreferences { copy(areTitleLinksShown = value) }
+
     fun setChordChangeLinesShown(value: Boolean) = changeUserPreferences { copy(areChordChangeLinesShown = value) }
 
     fun setLyricsBold(value: Boolean) = changeUserPreferences { copy(areLyricsBold = value) }

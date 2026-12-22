@@ -26,14 +26,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.ic_back
-import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
-import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
-import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
-import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.state.LibraryState
-import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
-import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
@@ -43,7 +36,8 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHa
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The song details screen's app bar: the way back, the title block that opens the sheet of what the song is, the key
+ * The song details screen's app bar: the way back, the title block that opens the sheet of what the song is, the links
+ * and attachments of [currentSongText] beside it where there is room ([AppBarLinks]), the key
  * chip with the chords on ([shouldShowChords]) for the page the pager is on or heading for ([targetPage]), and the
  * song's actions, whose menu holds the tuner where the dock does not open it ([isTunerInMenu]), never an import
  * preview's, which has none. A composable of its own because [SongDetailsScreen] recomposes on every
@@ -53,16 +47,11 @@ import org.jetbrains.compose.resources.painterResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SongDetailsAppBar(
+    holders: SongDetailsHolders,
     songActions: SongActionHandler,
-    dialogHost: DialogHost,
-    playingOverridesFlow: StateFlow<PlayingOverridesSnapshot>,
-    songTextStore: SongTextStore,
-    songRenderer: SongRenderer,
-    libraryState: LibraryState,
-    fontScaleController: FontScaleController,
-    onTunerClicked: () -> Unit,
     destination: CampfireDestination.SongDetails,
     currentSong: Song?,
+    currentSongText: String?,
     isReadOnly: Boolean,
     isPerformanceModeEnabled: Boolean,
     shouldShowChords: Boolean,
@@ -77,14 +66,14 @@ internal fun SongDetailsAppBar(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val playingOverrides by playingOverridesFlow.collectAsStateWithLifecycle()
-    val inferredKeys by songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
+    val playingOverrides by holders.overrides.playingOverrides.collectAsStateWithLifecycle()
+    val inferredKeys by holders.songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
     val keyChipOf = { song: Song ->
         keyChipTextOf(
             song = song,
             playback = songPlaybackOf(song = song, setlistFileName = destination.setlistFileName, overrides = playingOverrides),
             preferences = userPreferences,
-            songRenderer = songRenderer,
+            songRenderer = holders.songRenderer,
             spelling = chordSpelling,
             inferredKey = inferredKeys[song.fileName],
             shouldShowChords = shouldShowChords,
@@ -106,8 +95,8 @@ internal fun SongDetailsAppBar(
     val showsCoverInBar = isCoverArtEnabled && appBarButtons.isCoverShown
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val showsSetlistAssignmentsInBar = areSetlistsEnabled && appBarButtons.isSetlistAssignmentsShown
-    val openPreferences = { page: PreferencesPage -> dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
-    val toolActions = songToolActions(onTunerClicked = onTunerClicked.takeIf { isTunerInMenu })
+    val openPreferences = { page: PreferencesPage -> holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
+    val toolActions = songToolActions(onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
     CampfireTopAppBar(
         navigationIcon = {
             CampfireIconButton(
@@ -117,18 +106,32 @@ internal fun SongDetailsAppBar(
             )
         },
         title = {
-            SongDetailsTitle(
-                currentSong = currentSong,
-                setlistFileName = destination.setlistFileName,
-                shouldShowChords = shouldShowChords,
-                chordSpelling = chordSpelling,
-                playingOverrides = playingOverrides,
-                songRenderer = songRenderer,
-                showsCoverInBar = showsCoverInBar,
-                openCurrentSongInfo = openCurrentSongInfo,
-                // Read through a lambda, so that a key arriving recomposes the title alone rather than the whole bar.
-                inferredKeyOf = { fileName -> inferredKeys[fileName] },
-                keyChipOf = keyChipOf,
+            TitleBesideLinks(
+                title = {
+                    SongDetailsTitle(
+                        currentSong = currentSong,
+                        setlistFileName = destination.setlistFileName,
+                        shouldShowChords = shouldShowChords,
+                        chordSpelling = chordSpelling,
+                        playingOverrides = playingOverrides,
+                        songRenderer = holders.songRenderer,
+                        showsCoverInBar = showsCoverInBar,
+                        openCurrentSongInfo = openCurrentSongInfo,
+                        // Read through a lambda, so that a key arriving recomposes the title alone rather than the whole bar.
+                        inferredKeyOf = { fileName -> inferredKeys[fileName] },
+                        keyChipOf = keyChipOf,
+                    )
+                },
+                links = {
+                    AppBarLinks(
+                        holders = holders,
+                        song = currentSong,
+                        songText = currentSongText,
+                        isOffered = appBarButtons.areLinksShown && destination.importPreview == null,
+                        isReadOnly = isReadOnly,
+                        userPreferences = userPreferences,
+                    )
+                },
             )
         },
         actions = {
@@ -141,12 +144,12 @@ internal fun SongDetailsAppBar(
                         keyChipOf = keyChipOf,
                         onPlayingClicked = { song ->
                             println("App bar: key chip")
-                            dialogHost.showDialog(DialogType.Playing(song = song, setlistFileName = destination.setlistFileName))
+                            holders.dialogHost.showDialog(DialogType.Playing(song = song, setlistFileName = destination.setlistFileName))
                         },
                     )
                 },
-                fontScaleController = fontScaleController,
-                songFileNamesInSetlistsFlow = libraryState.songFileNamesInSetlists,
+                fontScaleController = holders.fontScaleController,
+                songFileNamesInSetlistsFlow = holders.libraryState.songFileNamesInSetlists,
                 songActions = songActions,
                 currentSong = currentSong,
                 setlistFileName = destination.setlistFileName,

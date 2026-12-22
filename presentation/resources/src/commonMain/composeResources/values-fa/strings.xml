@@ -605,6 +605,8 @@
     <string name="settings_number_sections_description">تشخیص بخش‌های تکراری که نام خودشان را ندارند، مثل بند 1 و بند 2</string>
     <string name="settings_collapsible_sections">بخش‌های جمع‌شدنی</string>
     <string name="settings_collapsible_sections_description">بخش‌هایی را که لازم نیست ببینید تا حد نامشان جمع کنید. تا وقتی این خاموش است، همهٔ بخش‌ها کامل نشان داده می‌شوند و آن‌هایی که جمع کرده‌اید به خاطر سپرده می‌شوند.</string>
+    <string name="settings_title_links">پیوندها کنار عنوان</string>
+    <string name="settings_title_links_description">نمایش پیوندها و پیوست‌های آهنگ کنار عنوان آن، هر جا که فضا باشد. همیشه در «دربارهٔ آهنگ» هستند.</string>
     <string name="settings_song_layout">چیدمان</string>
     <string name="settings_song_layout_description">صفحه‌ها هر قدر از آهنگ را که در صفحه جا شود نشان می‌دهند. پیوسته یک ستون است که می‌تواند با سرعت آهنگ خودش پیمایش کند.</string>
     <string name="settings_line_spacing">فاصلهٔ خطوط</string>

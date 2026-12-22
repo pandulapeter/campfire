@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongAttachmentEd
  * Features switch), which leaves their group out.
  */
 @Composable
-internal fun rememberSongInfoAttachments(
+fun rememberSongInfoAttachments(
     songAttachmentEditing: SongAttachmentEditing,
     songMetadataEditing: SongMetadataEditing,
     song: Song,

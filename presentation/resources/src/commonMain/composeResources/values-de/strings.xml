@@ -605,6 +605,8 @@
     <string name="settings_number_sections_description">Unterscheidet wiederholte Abschnitte ohne eigenen Namen, etwa Strophe 1 und Strophe 2</string>
     <string name="settings_collapsible_sections">Einklappbare Abschnitte</string>
     <string name="settings_collapsible_sections_description">Abschnitte, die du nicht sehen musst, lassen sich bis auf ihren Namen einklappen. Ist die Option aus, wird jeder Abschnitt ganz gezeigt, und die eingeklappten bleiben gemerkt.</string>
+    <string name="settings_title_links">Links neben dem Titel</string>
+    <string name="settings_title_links_description">Zeigt die Links und Anhänge eines Songs neben seinem Titel, wo Platz ist. Unter „Über den Song“ sind sie immer zu finden.</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">„Seiten“ zeigt so viel vom Song wie möglich auf einmal. „Fortlaufend“ ist eine Spalte, die im Tempo des Songs von selbst scrollen kann.</string>
     <string name="settings_line_spacing">Zeilenabstand</string>

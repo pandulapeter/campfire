@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COV
 internal data class AppBarButtons(
     val isCoverShown: Boolean,
     val isSetlistAssignmentsShown: Boolean,
+    val areLinksShown: Boolean,
 )
 
 /**
@@ -28,7 +29,9 @@ internal data class AppBarButtons(
  * The key chip ([hasKeyChip], the chords on) is always in the bar, so its room ([KEY_CHIP_ROOM]) is taken first. The
  * rest comes out of that menu one at a time as the bar widens, each needing the title left [MIN_TITLE_WIDTH] beside it
  * and everything before it: the cover in front of the title, which only decorates it - where [hasCover] says no song of
- * the pager has one, it takes no room - then the setlist assignments (never in read only mode).
+ * the pager has one, it takes no room - then the setlist assignments (never in read only mode), and last the song's links
+ * and attachments, which the title's own sheet lists too, once the title keeps [MIN_TITLE_WIDTH_BESIDE_LINKS] beside the
+ * least room they are of use in ([MIN_LINKS_WIDTH]).
  */
 internal fun appBarButtons(appBarWidth: Dp, hasCover: Boolean, isReadOnly: Boolean, hasKeyChip: Boolean): AppBarButtons {
     val fixedContentWidth = (if (isReadOnly) PERFORMANCE_FIXED_CONTENT_WIDTH else APP_BAR_FIXED_CONTENT_WIDTH) + if (hasKeyChip) KEY_CHIP_ROOM else 0.dp
@@ -37,8 +40,16 @@ internal fun appBarButtons(appBarWidth: Dp, hasCover: Boolean, isReadOnly: Boole
     return AppBarButtons(
         isCoverShown = room >= MIN_TITLE_WIDTH,
         isSetlistAssignmentsShown = !isReadOnly && room - setlistAssignmentsWidth >= MIN_TITLE_WIDTH,
+        areLinksShown = room - setlistAssignmentsWidth >= MIN_TITLE_WIDTH_BESIDE_LINKS + MIN_LINKS_WIDTH,
     )
 }
+
+/**
+ * How wide the links beside a title may be, in pixels, in a bar with [room] for both: what a title [titleWidth] wide leaves
+ * them, so that it is never cut short for a row that scrolls, but [minLinksWidth] beside one longer than that.
+ */
+internal fun linksMaxWidth(room: Int, titleWidth: Int, minLinksWidth: Int) =
+    (room - titleWidth).coerceAtLeast(minLinksWidth).coerceIn(0, room)
 
 /**
  * The room the bar keeps for its key chip (`AppBarKeyChip`): its label and a key ("Key of Am", "Em shapes"), or
@@ -65,3 +76,9 @@ private val PERFORMANCE_FIXED_CONTENT_WIDTH = APP_BAR_FIXED_CONTENT_WIDTH + APP_
 
 /** Enough of a title to tell which song is up, with its artist under it: what the 360 dp bar leaves beside the key chip and the star. */
 private val MIN_TITLE_WIDTH = 132.dp
+
+/** What the title keeps where the song's links stand beside it: most titles whole, so that a link never costs a song its name. */
+private val MIN_TITLE_WIDTH_BESIDE_LINKS = 240.dp
+
+/** The least the links are shown in: about one of them whole and the next one fading out, which says that they scroll. */
+internal val MIN_LINKS_WIDTH = 128.dp

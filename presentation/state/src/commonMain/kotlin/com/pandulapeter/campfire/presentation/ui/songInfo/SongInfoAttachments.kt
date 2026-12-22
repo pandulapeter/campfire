@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.painterResource
  * [onAddMissing] and [onRemoveMissing] add the file of one that is not, or take it out of the song: null in read only mode.
  */
 @Immutable
-internal class SongInfoAttachments(
+class SongInfoAttachments internal constructor(
     val fileSizes: Map<String, Long>?,
     val onOpen: (ChordProAttachment) -> Unit,
     val onAddMissing: ((ChordProAttachment) -> Unit)? = null,

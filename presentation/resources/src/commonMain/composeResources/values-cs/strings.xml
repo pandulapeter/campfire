@@ -648,6 +648,8 @@
     <string name="settings_number_sections_description">Rozlišovat opakované části bez vlastního názvu, například Sloka 1 a Sloka 2</string>
     <string name="settings_collapsible_sections">Sbalitelné části</string>
     <string name="settings_collapsible_sections_description">Části, které není potřeba vidět, lze sbalit jen na jejich název. Když je volba vypnutá, všechny části se zobrazují celé a aplikace si pamatuje, které byly sbalené.</string>
+    <string name="settings_title_links">Odkazy vedle názvu</string>
+    <string name="settings_title_links_description">Zobrazovat odkazy a přílohy písně vedle jejího názvu, pokud je tam místo. Vždy je najdeš v části „O písni“.</string>
     <string name="settings_song_layout">Rozvržení</string>
     <string name="settings_song_layout_description">Stránky zobrazí na obrazovce co nejvíc z písně najednou. Plynulé je jeden sloupec, který se může sám posouvat v tempu písně.</string>
     <string name="settings_line_spacing">Řádkování</string>

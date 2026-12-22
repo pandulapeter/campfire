@@ -606,6 +606,8 @@
     <string name="settings_number_sections_description">Diferencia seções repetidas que não têm nome próprio, como Estrofe 1 e Estrofe 2</string>
     <string name="settings_collapsible_sections">Seções recolhíveis</string>
     <string name="settings_collapsible_sections_description">Recolha as seções que você não precisa ver, deixando só o nome delas. Com a opção desligada, todas as seções aparecem inteiras, e as que você recolheu ficam memorizadas.</string>
+    <string name="settings_title_links">Links ao lado do título</string>
+    <string name="settings_title_links_description">Mostra os links e anexos de uma música ao lado do título quando há espaço. Eles estão sempre em “Sobre a música”.</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">Páginas mostra o máximo possível da música na tela de uma vez. Contínuo é uma coluna que pode rolar sozinha no ritmo da música.</string>
     <string name="settings_line_spacing">Espaçamento entre linhas</string>

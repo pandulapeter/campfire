@@ -605,6 +605,8 @@
     <string name="settings_number_sections_description">Tell apart repeated sections that have no name of their own, such as Verse 1 and Verse 2</string>
     <string name="settings_collapsible_sections">Collapsible sections</string>
     <string name="settings_collapsible_sections_description">Collapse the sections you don\'t need to see to just their names. While this is off, every section is shown in full, and the ones you collapsed are remembered.</string>
+    <string name="settings_title_links">Links beside the title</string>
+    <string name="settings_title_links_description">Show a song\'s links and attachments beside its title where there is room. They are always in About the song.</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">Pages show as much of a song as fits on the screen. Continuous is one column that can scroll by itself at the song\'s pace.</string>
     <string name="settings_line_spacing">Line spacing</string>

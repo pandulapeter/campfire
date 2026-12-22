@@ -53,6 +53,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_scale_suggestio
 import com.pandulapeter.campfire.presentation.resources.settings_scale_suggestions_description
 import com.pandulapeter.campfire.presentation.resources.settings_song_layout
 import com.pandulapeter.campfire.presentation.resources.settings_song_layout_description
+import com.pandulapeter.campfire.presentation.resources.settings_title_links
+import com.pandulapeter.campfire.presentation.resources.settings_title_links_description
 import com.pandulapeter.campfire.presentation.resources.song_layout_continuous
 import com.pandulapeter.campfire.presentation.resources.song_layout_pages
 import com.pandulapeter.campfire.presentation.resources.tuner
@@ -98,7 +100,7 @@ fun SongPreferencesPage(
 
 /**
  * How a song is laid out and turned, how far apart its lines are and whether they are bold, whether its chords are shown and their changes marked,
- * how its sections are named, and whether they can be folded.
+ * how its sections are named, whether they can be folded, and whether its links stand beside its title.
  */
 @Composable
 private fun SongPageSection(
@@ -188,6 +190,14 @@ private fun SongPageSection(
         description = stringResource(Res.string.settings_collapsible_sections_description),
         isChecked = userPreferences?.areFoldButtonsShown != false,
         onCheckedChange = preferencesController::setFoldButtonsShown,
+    )
+    // Shown however narrow the window is: a phone turned on its side has the room, and a row that came and went with the
+    // window would be looked for in vain.
+    SwitchListItem(
+        title = stringResource(Res.string.settings_title_links),
+        description = stringResource(Res.string.settings_title_links_description),
+        isChecked = userPreferences?.areTitleLinksShown != false,
+        onCheckedChange = preferencesController::setTitleLinksShown,
     )
 }
 

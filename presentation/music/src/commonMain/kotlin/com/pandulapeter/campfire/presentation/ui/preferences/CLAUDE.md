@@ -109,5 +109,8 @@ Song preferences (the Song and Chords pages), each hidden while another preferen
   spacing; not the PDF.
 - **Collapsible sections** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
   and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
+- **Links beside the title** (`areTitleLinksShown`, on by default): shown at every window size though a narrow bar has no
+  room for them, against the rule for rows that change nothing, since a phone turned on its side has it; its description
+  says where the links always are.
 - **Setlists** (gone with its heading with the Setlists feature): **Keep scrolling through the setlist** shows only
   while one column is picked, as the lead-in does.

@@ -605,6 +605,8 @@
     <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
     <string name="settings_collapsible_sections">Συμπτυσσόμενα μέρη</string>
     <string name="settings_collapsible_sections_description">Συμπτύξτε τα μέρη που δεν χρειάζεται να βλέπετε, ώστε να φαίνεται μόνο το όνομά τους. Όταν είναι ανενεργό, κάθε μέρος εμφανίζεται ολόκληρο και η εφαρμογή θυμάται όσα είχατε συμπτύξει.</string>
+    <string name="settings_title_links">Σύνδεσμοι δίπλα στον τίτλο</string>
+    <string name="settings_title_links_description">Εμφάνιση των συνδέσμων και των συνημμένων ενός τραγουδιού δίπλα στον τίτλο του όπου υπάρχει χώρος. Βρίσκονται πάντα στο «Σχετικά με το τραγούδι».</string>
     <string name="settings_song_layout">Διάταξη</string>
     <string name="settings_song_layout_description">Οι σελίδες δείχνουν όσο μεγαλύτερο μέρος του τραγουδιού χωρά στην οθόνη. Η συνεχής διάταξη είναι μία στήλη που μπορεί να κυλά μόνη της στον ρυθμό του τραγουδιού.</string>
     <string name="settings_line_spacing">Διάστιχο</string>

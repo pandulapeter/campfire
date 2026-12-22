@@ -605,6 +605,8 @@
     <string name="settings_number_sections_description">Distingui le sezioni ripetute che non hanno un nome proprio, come Strofa 1 e Strofa 2</string>
     <string name="settings_collapsible_sections">Sezioni comprimibili</string>
     <string name="settings_collapsible_sections_description">Comprimi le sezioni che non ti serve vedere, lasciandone solo il nome. Se l’opzione è disattivata, ogni sezione è mostrata per intero e quelle che hai compresso vengono ricordate.</string>
+    <string name="settings_title_links">Link accanto al titolo</string>
+    <string name="settings_title_links_description">Mostra i link e gli allegati di una canzone accanto al titolo quando c’è spazio. Si trovano sempre in «Informazioni sulla canzone».</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">Le pagine mostrano sullo schermo la parte più ampia possibile di una canzone. Continuo è una sola colonna che può scorrere da sola al ritmo della canzone.</string>
     <string name="settings_line_spacing">Interlinea</string>

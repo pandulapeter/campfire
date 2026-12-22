@@ -297,7 +297,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.SongDetails>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) { destination ->
                         cardScreen {
                             SongDetailsScreen(
-                                holders = viewModel.songDetailsHolders(),
+                                holders = viewModel.songDetailsHolders(openUrl = urlOpener),
                                 destination = destination,
                                 settledWidth = settledSongDetailsWidth,
                                 contentPadding = songDetailsContentPadding,

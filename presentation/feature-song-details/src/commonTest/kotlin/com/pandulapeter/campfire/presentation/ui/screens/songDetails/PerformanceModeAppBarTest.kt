@@ -38,6 +38,7 @@ class PerformanceModeAppBarTest {
                     widths.map { appBarButtons(it, hasCover = hasCover, isReadOnly = isReadOnly, hasKeyChip = hasKeyChip) }.zipWithNext().forEach { (narrower, wider) ->
                         if (narrower.isCoverShown) assertTrue(wider.isCoverShown)
                         if (narrower.isSetlistAssignmentsShown) assertTrue(wider.isSetlistAssignmentsShown)
+                        if (narrower.areLinksShown) assertTrue(wider.areLinksShown)
                     }
                 }
             }
@@ -50,7 +51,7 @@ class PerformanceModeAppBarTest {
             val layouts = widths.map { appBarButtons(it, hasCover = hasCover, isReadOnly = false, hasKeyChip = true) }
             layouts.forEach { if (it.isSetlistAssignmentsShown) assertTrue(it.isCoverShown) }
             assertTrue(layouts.any { it.isCoverShown && !it.isSetlistAssignmentsShown }, "hasCover = $hasCover")
-            assertEquals(buttons(cover = true, setlistAssignments = true), layouts.last())
+            assertEquals(buttons(cover = true, setlistAssignments = true, links = true), layouts.last())
         }
     }
 
@@ -78,8 +79,9 @@ class PerformanceModeAppBarTest {
         }
     }
 
-    private fun buttons(cover: Boolean, setlistAssignments: Boolean) = AppBarButtons(
+    private fun buttons(cover: Boolean, setlistAssignments: Boolean, links: Boolean = false) = AppBarButtons(
         isCoverShown = cover,
         isSetlistAssignmentsShown = setlistAssignments,
+        areLinksShown = links,
     )
 }

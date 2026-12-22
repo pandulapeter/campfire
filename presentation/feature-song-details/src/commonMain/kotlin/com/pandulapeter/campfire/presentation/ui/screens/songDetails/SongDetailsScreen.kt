@@ -192,16 +192,11 @@ fun SongDetailsScreen(
             ),
     ) {
         SongDetailsAppBar(
+            holders = holders,
             songActions = songActions,
-            dialogHost = holders.dialogHost,
-            playingOverridesFlow = holders.overrides.playingOverrides,
-            songTextStore = holders.songTextStore,
-            songRenderer = holders.songRenderer,
-            libraryState = holders.libraryState,
-            fontScaleController = holders.fontScaleController,
-            onTunerClicked = holders.openTunerSheet,
             destination = destination,
             currentSong = currentSong,
+            currentSongText = currentSong?.let { songTexts[it.fileName] },
             isReadOnly = isReadOnly,
             isPerformanceModeEnabled = isPerformanceModeEnabled,
             shouldShowChords = shouldShowChords,

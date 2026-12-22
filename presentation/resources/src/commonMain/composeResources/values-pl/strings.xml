@@ -643,6 +643,8 @@
     <string name="settings_number_sections_description">Rozróżniaj powtarzające się sekcje bez własnej nazwy, np. Zwrotka 1 i Zwrotka 2</string>
     <string name="settings_collapsible_sections">Zwijane sekcje</string>
     <string name="settings_collapsible_sections_description">Sekcje, których nie musisz widzieć, możesz zwinąć do samej nazwy. Gdy opcja jest wyłączona, każda sekcja jest widoczna w całości, a aplikacja pamięta, które były zwinięte.</string>
+    <string name="settings_title_links">Linki obok tytułu</string>
+    <string name="settings_title_links_description">Pokazuj linki i załączniki piosenki obok jej tytułu, gdy jest na nie miejsce. Zawsze znajdziesz je w „O piosence”.</string>
     <string name="settings_song_layout">Układ</string>
     <string name="settings_song_layout_description">Strony mieszczą na ekranie jak najwięcej piosenki naraz. Ciągły to jedna kolumna, która może przewijać się sama w tempie piosenki.</string>
     <string name="settings_line_spacing">Odstęp między wierszami</string>

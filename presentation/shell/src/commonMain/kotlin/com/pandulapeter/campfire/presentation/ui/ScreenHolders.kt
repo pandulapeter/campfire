@@ -175,7 +175,7 @@ internal fun CampfireViewModel.onboardingHolders() = OnboardingHolders(
 )
 
 /** The holders the song details screen takes. */
-internal fun CampfireViewModel.songDetailsHolders() = SongDetailsHolders(
+internal fun CampfireViewModel.songDetailsHolders(openUrl: (String) -> Unit) = SongDetailsHolders(
     dialogHost = dialogHost,
     editorSession = editorSession,
     fontScaleController = fontScaleController,
@@ -195,6 +195,7 @@ internal fun CampfireViewModel.songDetailsHolders() = SongDetailsHolders(
     songTextStore = songTextStore,
     userPreferences = userPreferences,
     openTunerSheet = this::openTunerSheet,
+    openUrl = openUrl,
     backingStyles = backingStyles,
 )
 

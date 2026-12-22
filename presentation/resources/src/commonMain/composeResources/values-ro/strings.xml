@@ -652,6 +652,8 @@
     <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
     <string name="settings_collapsible_sections">Secțiuni restrângibile</string>
     <string name="settings_collapsible_sections_description">Restrânge secțiunile pe care nu ai nevoie să le vezi, păstrând doar numele lor. Când opțiunea este oprită, fiecare secțiune apare întreagă, iar cele restrânse sunt ținute minte.</string>
+    <string name="settings_title_links">Linkuri lângă titlu</string>
+    <string name="settings_title_links_description">Arată linkurile și atașamentele unui cântec lângă titlu, unde este loc. Le găsești oricând în „Despre cântec”.</string>
     <string name="settings_song_layout">Aspect</string>
     <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
     <string name="settings_line_spacing">Spațiere între rânduri</string>

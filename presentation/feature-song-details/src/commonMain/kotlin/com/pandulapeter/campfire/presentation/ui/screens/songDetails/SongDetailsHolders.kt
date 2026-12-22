@@ -56,5 +56,6 @@ data class SongDetailsHolders(
     val songTextStore: SongTextStore,
     val userPreferences: StateFlow<UserPreferences?>,
     val openTunerSheet: () -> Unit,
+    val openUrl: (String) -> Unit,
     val backingStyles: BackingStyles,
 )
