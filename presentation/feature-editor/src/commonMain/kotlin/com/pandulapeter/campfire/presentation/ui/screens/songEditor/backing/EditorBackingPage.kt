@@ -105,8 +105,8 @@ internal fun EditorBackingPage(
         LocalWritingFor provides writingFor,
         LocalVisualLineSpacing provides LineSpacing.scaleOf(preferences?.lineSpacing ?: 0),
         LocalBoldLyrics provides (preferences?.areLyricsBold == true),
-        // The pane draws the chords with the reader's chords off too, but the switch is then disabled, so it adds nothing.
-        LocalChordChangeLines provides (preferences?.areChordsEnabled != false && preferences?.areChordChangeLinesShown == true),
+        // The pane draws the chords over the words with the reader's chords off or inline too, but the switch is then hidden, so it adds nothing.
+        LocalChordChangeLines provides (preferences?.areChordsEnabled != false && preferences?.areChordsShownInline != true && preferences?.areChordChangeLinesShown == true),
         LocalVisualPicturePick provides remember(imagePick, backing) { imagePick?.let { visualPicturePickOf(it, backing) } },
     ) {
         Column(modifier = modifier) {

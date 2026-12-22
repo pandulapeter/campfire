@@ -36,8 +36,12 @@ internal fun isScaleSuggestionsSwitchShown(userPreferences: UserPreferences?) = 
     it.areScalesEnabled && (userPreferences?.areChordsEnabled != false || it.isChordLibraryEnabled)
 }
 
-/** Whether Chord change lines and Chord diagrams are there: only with the chords shown, which they draw. */
+/** Whether Show chords inline and Chord diagrams are there: only with the chords shown, which they draw. */
 internal fun areChordRowsShown(userPreferences: UserPreferences?) = userPreferences?.areChordsEnabled != false
+
+/** Whether Chord change lines is there: only with the chords shown over the words, as one written among them already stands where it changes. */
+internal fun isChordChangeLinesSwitchShown(userPreferences: UserPreferences?) =
+    areChordRowsShown(userPreferences) && userPreferences?.areChordsShownInline != true
 
 /**
  * Whether the Song page's Dock section is there: while any of its rows is (the diagrams' with the chords, the

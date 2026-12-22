@@ -623,7 +623,7 @@
     <string name="settings_show_chords">Arată acordurile</string>
     <string name="settings_chords_description">Împreună cu tonalitatea, transpunerea și capodastrul. Dezactivat, cântecele arată doar versurile, iar într-o listă și tonalitatea.</string>
     <string name="settings_show_chords_inline">Arată acordurile în versuri</string>
-    <string name="settings_show_chords_inline_description">Arată acordurile în interiorul versurilor, în loc deasupra textului. Util pe ecrane mici.</string>
+    <string name="settings_show_chords_inline_description">Arată acordurile în interiorul versurilor, în loc de deasupra lor. Util pe ecrane mici.</string>
     <string name="settings_chord_change_lines">Linii la schimbarea acordurilor</string>
     <string name="settings_chord_change_lines_description">O linie subțire de la fiecare acord în jos prin versuri, unde se schimbă acordul. Cel mai util în cântecele scrise de la dreapta la stânga.</string>
     <string name="settings_chord_diagrams">Diagrame de acorduri</string>

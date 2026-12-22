@@ -27,17 +27,14 @@ data class UserPreferences(
      * which is where the mode is switched back off and therefore keeps working.
      */
     val isPerformanceModeEnabled: Boolean,
-    /**
-     * Whether the setlists screen shows the setlists that have been archived ([Setlist.isArchived]) as well as the
-     * ones still in use. Off by default, which is the whole point of archiving one.
-     */
+    /** Whether the setlists screen also shows archived setlists ([Setlist.isArchived]). Off by default, the point of archiving one. */
     val shouldShowArchivedSetlists: Boolean,
     /**
      * Whether songs are shown with their chords and everything that only matters to whoever plays them: the key, the
      * transposition and the capo. Off, the app is a lyrics sheet for a singer.
      */
     val areChordsEnabled: Boolean,
-    /** Whether chords are written into lyric lines instead of drawn above them. Only while [areChordsEnabled]. */
+    /** Whether song details writes the chords into the lyrics, in brackets, rather than over them. Only while [areChordsEnabled]. */
     val areChordsShownInline: Boolean = false,
     /**
      * Whether the app has songs at all: their tab, every way into one, and with them the setlists, which are lists of
@@ -166,7 +163,7 @@ data class UserPreferences(
      * About the song sheet lists them whatever this says.
      */
     val areTitleLinksShown: Boolean = true,
-    /** Whether song details marks each chord's change with a line through its words. Only while [areChordsEnabled]. */
+    /** Whether song details marks each chord's change with a line through its words. Only while the chords are over them. */
     val areChordChangeLinesShown: Boolean = false,
     /** Whether every song's lyrics are drawn in bold, for reading from a distance. Display only, never written to a song. */
     val areLyricsBold: Boolean = false,
