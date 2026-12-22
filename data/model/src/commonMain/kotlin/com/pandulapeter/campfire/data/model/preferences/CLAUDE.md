@@ -13,9 +13,12 @@
 - **Per-song maps keyed by file name** (`transpositions`, `tempos`, `capos`, `beatLevels`, `foldedSections`) are listed
   in `withSongRenamed` and `withoutSongOverrides` and nowhere else (`UserPreferencesSongMapsTest`).
 - Synced through `preferences.json`, never exported: `chordVoicings`, `tagColors` (never pruned when a tag's last song
-  goes), and the per-song transpositions, tempos, capos, and `beatLevels`. Local only: `instrument`/`tunings`,
-  `toolCapo` (a neck's, like the instrument), `areScaleNoteNamesShown`, `foldedSections` (one reader's choice),
-  `tunerSettings`, `backingMixer` (one room's mix, never in a song's file), `backingCountInBars` (0 to 2),
+  goes), the per-song transpositions, tempos, capos, and `beatLevels`, and what `preferenceSync` picks by
+  `PreferenceCategory`. **Categories are split by what one person would share without the other** (the owner's), never by
+  the settings page they are on; a new preference joins one in the sync module's `SyncedSettings`, or stays local. Local
+  only: `preferenceSync` itself, `fontScale` (changed too often), the read only mode, `isUpdateCheckEnabled`,
+  `toolCapo` (the capo on one neck), `areScaleNoteNamesShown`, `foldedSections` (one reader's choice),
+  `tunerSettings` but its reference pitch, the metronome's volume and `backingMixer` (one room's, never in a song's file),
   `randomPicksSeed`, `seenWhatsNewVersions`, `isOnboardingPending` (default false so old installations skip
   onboarding), `demoLibraryContentHashes` (sync prefers the cloud's copy of an untouched demo file), `songOpens` /
   `isSpreadTheWordShown` (asked once per device), `isChristmasCardDismissed`, `isBackingOfferDismissed`, `isMetronomePlayed` / `isBackingPlayed`

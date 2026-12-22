@@ -243,6 +243,7 @@ private fun SettingsTabContent(
             SettingsTab.LIBRARY -> {
                 SyncSection(
                     syncController = holders.syncController,
+                    preferencesController = holders.preferencesController,
                     showDialog = holders.dialogHost::showDialog,
                     onConnectSyncProvider = holders.connectSyncProvider,
                 )

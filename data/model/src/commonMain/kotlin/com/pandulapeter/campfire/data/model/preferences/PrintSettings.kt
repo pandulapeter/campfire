@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.data.model.preferences
 
 /**
- * The export screen's choices, local preferences independent of how a song is read on screen: the [format] the file is
+ * The export screen's choices, independent of how a song is read on screen: the [format] the file is
  * written in, [exportsAsPlayed] for the library's own files, and the rest for how a PDF is laid out. Every
  * box of what is printed starts ticked, so that a new user's first PDF holds everything and what they untick is
  * remembered from then on.
@@ -74,9 +74,9 @@ data class PrintSettings(
     val exportsAsPlayed: Boolean = true,
 ) {
     fun normalized() = copy(
-        fontSize = fontSize.coerceIn(8, 20),
+        fontSize = fontSize.coerceIn(FONT_SIZE_RANGE),
         lineSpacing = lineSpacing.coerceIn(LineSpacing.MIN, LineSpacing.MAX),
-        marginMm = marginMm.coerceIn(10, 25),
+        marginMm = marginMm.coerceIn(MARGIN_MM_RANGE),
         columns = columns.coerceIn(1, MAX_COLUMNS),
         overviewColumns = overviewColumns.coerceIn(1, MAX_COLUMNS),
     )
@@ -98,5 +98,7 @@ data class PrintSettings(
 
     companion object {
         const val MAX_COLUMNS = 4
+        val FONT_SIZE_RANGE = 8..20
+        val MARGIN_MM_RANGE = 10..25
     }
 }

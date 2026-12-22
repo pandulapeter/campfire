@@ -94,6 +94,7 @@ class SyncControllerDisconnectTest {
         cancelSynchronization = object : CancelSynchronizationUseCase {
             override fun invoke() = error("Not expected.")
         },
+        userPreferences = flowOf(null),
     )
 
     /** Disconnects only once the test answers, recording whether each was a move. */

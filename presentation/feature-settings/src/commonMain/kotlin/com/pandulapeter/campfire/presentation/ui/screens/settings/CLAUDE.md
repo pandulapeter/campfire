@@ -69,6 +69,8 @@ beside the selected page; the layouts crossfade across the breakpoint.
 - A disconnect still going after its confirmation closed disables the rows acting on the account until it ends: a
   connection started meanwhile would be forgotten by it.
 - A build with no key says so instead of offering a button that can't work.
+- **Sharing the preferences is one row here** (the owner's): its switches and the question where devices differ are in the
+  sheet it opens (`PreferenceSyncSheet`), never in the section.
 - A finished run shows how long ago, never a count of what moved.
 - "Move to another service" is offered only where the build has a second service; another device's move notice shows in
   every build, since a device that cannot connect the new service must still be told. While anything is shared the

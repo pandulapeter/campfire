@@ -193,22 +193,25 @@ internal class MergedFolderDocument<T>(
             localNames.forEach { (folded, name) -> spell(folded, name) }
             val spelling = { name: String -> spellings[name.folded()] ?: name }
             val canonicalBase = previous?.let { codec.withKeysSpelled(it, spelling) }
+            val canonicalRemote = effectiveRemote?.let { codec.withKeysSpelled(it, spelling) }
+            val joined = codec.join(
+                // A value left under the folder's spelling beside the one under this device's is a leftover no screen here
+                // reads, so the one the user set wins.
+                values = codec.respelled(snapshot, spelling, isPreferred = { localNames[it.folded()] == it }),
+                base = canonicalBase,
+                remote = canonicalRemote,
+            )
             val merged = codec.withKeysWhere(
                 document = codec.merge(
-                    base = canonicalBase,
-                    local = codec.localDocument(
-                        base = canonicalBase,
-                        // A value left under the folder's spelling beside the one under this device's is a leftover
-                        // no screen here reads, so the one the user set wins.
-                        values = codec.respelled(snapshot, spelling, isPreferred = { localNames[it.folded()] == it }),
-                    ),
-                    remote = effectiveRemote?.let { codec.withKeysSpelled(it, spelling) },
+                    base = joined.base,
+                    local = codec.localDocument(base = joined.base, values = joined.values),
+                    remote = canonicalRemote,
                 ),
                 isKept = { it.folded().let { folded -> folded in localNames || folded in arrivingNames || isUnheldInFolder(folded) } },
             )
             // Applied over the snapshot as it was read, so that a value under any other spelling of a document is
             // removed here: compared with a respelled one, such a leftover would look like the merged value and stay.
-            val mergedValues = codec.respelled(codec.valuesOf(merged), { localNames[it.folded()] ?: it }, isPreferred = { false })
+            val mergedValues = codec.respelled(codec.valuesOf(merged, held = joined.values), { localNames[it.folded()] ?: it }, isPreferred = { false })
             if (mergedValues != snapshot) {
                 logger.log("Sync: ${codec.fileName} changed in the folder is applied here")
                 applyHere(mergedValues, since = snapshot)

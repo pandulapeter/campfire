@@ -94,6 +94,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.RemoveSongFile(song = song, target = target, source = TOUR_PICTURE, name = TOUR_PICTURE, isPicture = true) to overSong,
         DialogType.SongDetailsLookup(song = song, target = target, values = emptyMap(), draft = emptyMap(), formFillCount = 0) to overSong,
         DialogType.DisconnectSync(accountName = TOUR_ACCOUNT, providerId = SyncProviderId.DROPBOX) to emptyList(),
+        DialogType.PreferenceSync to emptyList(),
         DialogType.ClearCoverArtCache to emptyList(),
         DialogType.DeleteLibrary to emptyList(),
         DialogType.UnsavedChanges to editor,

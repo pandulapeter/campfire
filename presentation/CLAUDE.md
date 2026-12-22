@@ -57,7 +57,8 @@ own, named in `:app:di`. Its tests sit in it; a test that drives the shell or tw
 
 ## Feature switches and preferences
 
-Every switch is a `UserPreferences` field, never exported or synced, and only hides (root `CLAUDE.md`). What a switch
+Every switch is a `UserPreferences` field, never exported, synced only as the user picks (`PreferenceCategory`), and
+only hides (root `CLAUDE.md`). What a switch
 takes is gone everywhere, Song defaults and About the song included; an override nobody is shown is
 neither named nor reset. How a disabled feature leaves the chrome and the back stack: `navigation/`.
 The Features are listed in `ui/screens/settings`, the song preferences in `ui/preferences`.

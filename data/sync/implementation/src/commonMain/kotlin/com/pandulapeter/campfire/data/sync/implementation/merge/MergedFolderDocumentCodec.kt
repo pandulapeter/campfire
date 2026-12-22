@@ -61,11 +61,20 @@ internal interface MergedFolderDocumentCodec<T> {
     /** [local] and [remote] settled against [base] (null: no run has synced the document, so the merge only adds). */
     fun merge(base: JsonObject?, local: JsonObject, remote: JsonObject?): JsonObject
 
+    /**
+     * The device's [values] made ready to be merged with [remote], and the base to merge them against. For values the
+     * device only begins to share, which against [base] would all read as changes made here.
+     */
+    fun join(values: T, base: JsonObject?, remote: JsonObject?): JoinedValues<T> = JoinedValues(values = values, base = base)
+
     /** What this device holds, as a document: [base] with this version's readable values replaced by [values]. */
     fun localDocument(base: JsonObject?, values: T): JsonObject
 
     /** The values of [document] this version understands; one it could not have written is left out. */
     fun valuesOf(document: JsonObject): T
+
+    /** [valuesOf], with whatever [held] does not share, or [document] does not hold a readable value for, as it is in [held]. */
+    fun valuesOf(document: JsonObject, held: T): T = valuesOf(document)
 
     /** [values] with every entry under the name [spelling] gives it, an entry under a name [isPreferred] says yes to winning. */
     fun respelled(values: T, spelling: (String) -> String, isPreferred: (String) -> Boolean): T

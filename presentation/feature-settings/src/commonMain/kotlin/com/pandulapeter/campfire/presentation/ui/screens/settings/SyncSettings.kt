@@ -83,6 +83,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.syncProgressBody
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
+import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import com.pandulapeter.campfire.presentation.ui.sync.connectedAsLabel
 import com.pandulapeter.campfire.presentation.ui.sync.stage
@@ -102,6 +103,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun ColumnScope.SyncSettings(
     syncController: SyncController,
+    preferencesController: PreferencesController,
     showDialog: (DialogType) -> Unit,
     onConnectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
     syncState: SyncState,
@@ -136,6 +138,7 @@ internal fun ColumnScope.SyncSettings(
                 )
                 is SyncState.Connected -> ConnectedSyncSettings(
                     syncController = syncController,
+                    preferencesController = preferencesController,
                     showDialog = showDialog,
                     syncState = state,
                     isDisconnecting = isDisconnecting,
@@ -148,6 +151,7 @@ internal fun ColumnScope.SyncSettings(
 @Composable
 private fun ColumnScope.ConnectedSyncSettings(
     syncController: SyncController,
+    preferencesController: PreferencesController,
     showDialog: (DialogType) -> Unit,
     syncState: SyncState.Connected,
     isDisconnecting: Boolean,
@@ -220,6 +224,7 @@ private fun ColumnScope.ConnectedSyncSettings(
             onClick = syncController::cancelSynchronization,
         )
     }
+    PreferenceSyncListItem(preferencesController = preferencesController, isEnabled = !isDisconnecting, onClick = { showDialog(DialogType.PreferenceSync) })
     ActionListItem(
         title = stringResource(Res.string.settings_sync_disconnect),
         icon = painterResource(Res.drawable.ic_cloud_off),

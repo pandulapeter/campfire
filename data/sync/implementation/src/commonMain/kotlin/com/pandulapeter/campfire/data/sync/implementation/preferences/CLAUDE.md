@@ -10,8 +10,9 @@
 # data/sync/preferences
 
 `preferences.json`, Campfire's folder document (`merge/` settles it, by the rules there): the per-song overrides
-(transposition, tempo, capo, `autoScrollSpeed`, `beatLevels`), chord shapes (`chords`), and tag colors (`tags`);
-`chords` and `tags` are written only once non-empty, so older documents keep their bytes.
+(transposition, tempo, capo, `autoScrollSpeed`, `beatLevels`), chord shapes (`chords`), tag colors (`tags`), and the
+preferences of the categories a device shares (`settings`); the last three are written only once there is something in
+them, so older documents keep their bytes.
 
 - `SyncedPreferencesCodec` is its `MergedFolderDocumentCodec`, over `SyncedPreferencesDocument` and
   `UserPreferencesRepository`: songs are the entries (keyed by `LibraryCollections.SONGS`), a failure is
@@ -19,3 +20,10 @@
 - A new field joins `SyncedPreferencesDocument.OWNED_FIELDS`; an index written by 4.7.0 records none, and its base's
   fields are `OWNED_FIELDS_OF_4_7_0`.
 - Chord and tag entries are never dropped with a song.
+- **`settings`** (`SyncedSettings`, by `PreferenceCategory`): which categories a device takes part in is its own
+  (`UserPreferences.preferenceSync`, never in the document), off by default since a folder may be shared with others. A
+  category it does not share passes through untouched and is never applied.
+- **A category is joined before it is merged** (`SyncedPreferencesJoin`): a joining device differs in all it was ever
+  set to, which the merge would read as changes and write over every other device. What differs is asked about, and
+  neither side touched until the answer. Switched off, or synced against no base (a new connection), it joins again.
+- A setting added later joins by itself: its path in `OWNED_FIELDS` takes it out of an older version's base.

@@ -136,6 +136,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
         dismissedAtEpochMillis = updateDismissedAtEpochMillis,
     ),
     isImportUnfinished = isImportUnfinished,
+    preferenceSync = preferenceSync.toModel(),
 )
 
 internal fun UserPreferences.toDocument() = UserPreferencesDocument(
@@ -231,6 +232,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     dismissedUpdateVersion = updateCheck.dismissedVersion,
     updateDismissedAtEpochMillis = updateCheck.dismissedAtEpochMillis,
     isImportUnfinished = isImportUnfinished,
+    preferenceSync = preferenceSync.toDocument(),
 )
 
 internal fun PrintSettingsDocument.toModel() = PrintSettings(

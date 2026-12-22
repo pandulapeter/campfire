@@ -28,6 +28,8 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.UserPref
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
+import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
 import kotlin.test.Test
@@ -584,5 +586,22 @@ internal class UserPreferencesMappersTest {
         ).document.toModel()
         assertEquals(mapOf("a.cho" to mapOf("3/4" to listOf("accent", "normal", "normal"))), preferences.beatLevels)
         assertEquals(UserPreferences.UiMode.DARK, preferences.uiMode)
+    }
+
+    @Test
+    fun `which preferences are shared survives saving and reloading - a category of a later version left out`() {
+        val sync = PreferenceSync(
+            isEnabled = true,
+            categories = setOf(PreferenceCategory.DOCK, PreferenceCategory.TEXT),
+            joined = setOf(PreferenceCategory.DOCK),
+            undecided = setOf(PreferenceCategory.TEXT),
+            answer = PreferenceSync.Answer.USE_THIS_DEVICE,
+        )
+        val preferences = UserPreferencesDocument().toModel()
+        assertEquals(PreferenceSync(), preferences.preferenceSync)
+        val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.copy(preferenceSync = sync).toDocument()))
+        assertEquals(sync, reloaded.document.toModel().preferenceSync)
+        val later = UserPreferencesDocumentFormat.decode("""{"preferenceSync":{"isEnabled":true,"categories":["dock","later"]}}""")
+        assertEquals(PreferenceSync(isEnabled = true, categories = setOf(PreferenceCategory.DOCK)), later.document.toModel().preferenceSync)
     }
 }

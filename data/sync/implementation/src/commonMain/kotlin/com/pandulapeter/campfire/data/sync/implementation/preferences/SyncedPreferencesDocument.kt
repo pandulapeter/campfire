@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.sync.implementation.preferences
 
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
+import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.sync.implementation.merge.FolderDocumentJson
@@ -27,7 +28,8 @@ import kotlinx.serialization.json.intOrNull
  * losing what a newer one wrote: a song's entry may gain a field, and settings that have nothing to do with the songs
  * may join [SONGS] at the top level, and a version that does not know them passes them through untouched. This
  * version only ever writes the paths it owns ([TRANSPOSITION], [TEMPO], [CAPO], [AUTO_SCROLL_SPEED] and [BEAT_LEVELS] under each song of [SONGS], the
- * shape of each chord under its instrument in [CHORDS] and the color of each tag in [TAGS]), and of those only the values it can read; everything else in
+ * shape of each chord under its instrument in [CHORDS], the color of each tag in [TAGS], and the [SyncedSettings] of the categories
+ * this device shares in [SETTINGS]), and of those only the values it can read; everything else in
  * the document is carried over from the last synced one ([localDocument]), so to the merge it is simply unchanged here.
  *
  * ```json
@@ -39,7 +41,8 @@ import kotlinx.serialization.json.intOrNull
  *   "chords": {
  *     "guitar": { "F:0.4.7": "x x 3 2 1 1" }
  *   },
- *   "tags": { "christmas": "red" }
+ *   "tags": { "christmas": "red" },
+ *   "settings": { "text": { "lineSpacing": 1, "boldLyrics": false } }
  * }
  * ```
  *
@@ -68,9 +71,10 @@ internal object SyncedPreferencesDocument {
     private const val BEAT_LEVELS = "beatLevels"
     private const val CHORDS = "chords"
     private const val TAGS = "tags"
+    const val SETTINGS = "settings"
 
     /** The fields this version owns ([localDocument] replaces them), as written into the index beside the base. */
-    val OWNED_FIELDS = setOf(TRANSPOSITION, TEMPO, CAPO, AUTO_SCROLL_SPEED, BEAT_LEVELS, CHORDS, TAGS)
+    val OWNED_FIELDS = setOf(TRANSPOSITION, TEMPO, CAPO, AUTO_SCROLL_SPEED, BEAT_LEVELS, CHORDS, TAGS) + SyncedSettings.all.map { it.path }
 
     /** What 4.7.0, the first version that synced this document, owned: an index with no list was written by it. */
     val OWNED_FIELDS_OF_4_7_0 = setOf(TRANSPOSITION, TEMPO, CAPO, CHORDS)
@@ -140,7 +144,8 @@ internal object SyncedPreferencesDocument {
                 (VERSION to (base?.get(VERSION) ?: JsonPrimitive(FORMAT_VERSION))) +
                 (SONGS to JsonObject(songs)) +
                 chordsMember +
-                tagsMember,
+                tagsMember +
+                settingsMember(base, preferences),
         )
     }
 
@@ -156,9 +161,54 @@ internal object SyncedPreferencesDocument {
         val strippedSongs = songs?.takeIf { songFields.isNotEmpty() }?.mapNotNull { (name, entry) ->
             if (entry is JsonObject) (entry - songFields).takeIf { it.isNotEmpty() }?.let { name to JsonObject(it) } else name to entry
         }?.toMap()
-        if (topLevelFields.none { it in base } && (strippedSongs == null || strippedSongs == songs)) return base
-        return JsonObject(base - topLevelFields + listOfNotNull(strippedSongs?.let { SONGS to JsonObject(it) }))
+        val settings = base[SETTINGS] as? JsonObject
+        val unowned = SyncedSettings.all.filter { it.path !in ownedByWriter }.groupBy({ it.category.id }, { it.key })
+        val strippedSettings = settings?.mapValues { (id, values) ->
+            if (values is JsonObject) JsonObject(values - unowned[id].orEmpty().toSet()) else values
+        }
+        if (topLevelFields.none { it in base } && (strippedSongs == null || strippedSongs == songs) && strippedSettings == settings) return base
+        return JsonObject(
+            base - topLevelFields + listOfNotNull(
+                strippedSongs?.let { SONGS to JsonObject(it) },
+                strippedSettings?.let { SETTINGS to JsonObject(it) },
+            ),
+        )
     }
+
+    /** The categories [document] holds a value this version reads for. */
+    fun categoriesOf(document: JsonObject?) = PreferenceCategory.entries.filterTo(mutableSetOf()) { readableSettingsOf(document, it).isNotEmpty() }.toSet()
+
+    /** Everything [document] holds under [category], what this version does not know included. */
+    fun settingsOf(document: JsonObject?, category: PreferenceCategory): Map<String, JsonElement> =
+        ((document?.get(SETTINGS) as? JsonObject)?.get(category.id) as? JsonObject).orEmpty()
+
+    fun readableSettingsOf(document: JsonObject?, category: PreferenceCategory): Map<String, JsonElement> {
+        val values = settingsOf(document, category)
+        return SyncedSettings.of(category).mapNotNull { setting -> values[setting.key]?.takeIf(setting::isReadable)?.let { setting.key to it } }.toMap()
+    }
+
+    /** [document] with what [source] holds of [category] under [keys], and without those of them it does not hold. */
+    fun withSettingsFrom(source: JsonObject?, category: PreferenceCategory, keys: Set<String>, document: JsonObject?): JsonObject? {
+        val settings = settingsOf(document, category)
+        val replaced = settings - keys + settingsOf(source, category).filterKeys { it in keys }
+        return if (replaced == settings) document else document.withSettings(mapOf(category to replaced))
+    }
+
+    /**
+     * [base]'s settings with those of the categories this device has joined replaced by its own. A value there that this
+     * version cannot read stays: it is a newer version's, and what this device shows in its place is not a choice.
+     */
+    private fun settingsMember(base: JsonObject?, preferences: SyncedPreferences): Map<String, JsonElement> {
+        val joined = preferences.settings.filterKeys { it in preferences.preferenceSync.joined }.mapValues { (category, values) ->
+            val unreadable = settingsOf(base, category) - readableSettingsOf(base, category).keys
+            settingsOf(base, category) + values + unreadable
+        }
+        return if (joined.isEmpty()) emptyMap() else base.withSettings(joined).filterKeys { it == SETTINGS }
+    }
+
+    private fun JsonObject?.withSettings(settings: Map<PreferenceCategory, Map<String, JsonElement>>) = JsonObject(
+        orEmpty() + (SETTINGS to JsonObject((this?.get(SETTINGS) as? JsonObject).orEmpty() + settings.entries.associate { (category, values) -> category.id to JsonObject(values) })),
+    )
 
     /** A shape or a color this version reads, which is a string: anything else in [CHORDS] or [TAGS] is passed through. */
     private val JsonElement.isReadableShape get() = this is JsonPrimitive && isString

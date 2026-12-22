@@ -13,6 +13,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
+import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
+import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
@@ -313,6 +315,14 @@ class PreferencesController(
     fun markChordNamesChosen() = changeUserPreferences { if (isChordNamesChosen) this else copy(isChordNamesChosen = true) }
 
     fun setNotation(notation: UserPreferences.Notation) = changeUserPreferences { copy(chordSpelling = chordSpelling.copy(notation = notation)) }
+
+    /** Whether this device shares the preferences it picked with the others of its cloud folder; the change schedules the run. */
+    fun setPreferenceSyncEnabled(value: Boolean) = changeUserPreferences { copy(preferenceSync = preferenceSync.withEnabled(value)) }
+
+    fun setPreferenceCategorySynced(category: PreferenceCategory, value: Boolean) =
+        changeUserPreferences { copy(preferenceSync = preferenceSync.withCategory(category, isSelected = value)) }
+
+    fun answerPreferenceSync(answer: PreferenceSync.Answer) = changeUserPreferences { copy(preferenceSync = preferenceSync.copy(answer = answer)) }
 
     fun changeUserPreferences(change: UserPreferences.() -> UserPreferences) {
         scope.launch { updateUserPreferences { it.change() } }

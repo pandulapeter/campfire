@@ -50,9 +50,18 @@ internal class SyncedPreferencesCodec(
 
     override fun merge(base: JsonObject?, local: JsonObject, remote: JsonObject?) = SyncedPreferencesDocument.merge(base, local, remote)
 
+    override fun join(values: SyncedPreferences, base: JsonObject?, remote: JsonObject?) = SyncedPreferencesJoin.join(values, base, remote)
+
     override fun localDocument(base: JsonObject?, values: SyncedPreferences) = SyncedPreferencesDocument.localDocument(base, values)
 
     override fun valuesOf(document: JsonObject) = SyncedPreferencesDocument.preferencesOf(document)
+
+    override fun valuesOf(document: JsonObject, held: SyncedPreferences) = valuesOf(document).copy(
+        settings = held.settings.mapValues { (category, settings) ->
+            if (category in held.preferenceSync.joined) settings + SyncedPreferencesDocument.readableSettingsOf(document, category) else settings
+        },
+        preferenceSync = held.preferenceSync,
+    )
 
     override fun respelled(values: SyncedPreferences, spelling: (String) -> String, isPreferred: (String) -> Boolean) =
         values.respelled(spelling, isPreferred)

@@ -274,6 +274,8 @@ sealed interface DialogType {
      * not yet told to the account as well; its [accountName] is null, a failed connection having never read it.
      */
     data class DisconnectSync(val accountName: String?, val providerId: SyncProviderId) : DialogType
+    /** Which preferences the devices of the connected cloud folder share, opened from the Sync section. */
+    data object PreferenceSync : DialogType
     /** Asked before the copies of the covers are deleted, which costs a download of each one shown again. */
     data object ClearCoverArtCache : DialogType
     /**

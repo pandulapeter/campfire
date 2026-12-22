@@ -316,8 +316,8 @@ class CampfireViewModel(
         synchronizeOnReturn = synchronizeOnReturn,
         watchRemoteChanges = watchRemoteChanges,
         cancelSynchronization = cancelSynchronization,
+        userPreferences = preferencesController.userPreferences,
     )
-
     internal val songImages = LibrarySongImages(viewModelScope, songTextUseCases.getImageSize::invoke, songTextUseCases.getImage::invoke, songTextUseCases.getImageChanges(), songTextUseCases.readImageSize::invoke, songTextUseCases.getStagedImage::invoke)
 
     internal val pictureWork = PictureWork()

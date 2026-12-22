@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_group_sync
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
+import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 
 /**
@@ -28,12 +29,14 @@ import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 @Composable
 internal fun SyncSection(
     syncController: SyncController,
+    preferencesController: PreferencesController,
     showDialog: (DialogType) -> Unit,
     onConnectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_sync)) {
     val syncState by syncController.syncState.collectAsStateWithLifecycle()
     SyncSettings(
         syncController = syncController,
+        preferencesController = preferencesController,
         showDialog = showDialog,
         onConnectSyncProvider = onConnectSyncProvider,
         syncState = syncState,

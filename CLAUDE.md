@@ -214,6 +214,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   stops and asks: `data/sync/implementation`.
 - One service at a time. Google Drive's folder is Campfire's own: the app sees only the files it created, never files
   added there by hand: `ui/screens/settings`, `data/source/remote/implementation/googleDrive`.
+- Preferences are shared between devices only where a device switches it on, by categories each device picks; where a
+  joining device differs it asks, never overwriting either side: `data/sync/implementation/preferences`.
 - A shared link is a copy in the user's own Dropbox or Google Drive, kept current by sync, ended only by an explicit
   action: `data/sync/implementation/shared`, `ui/screens/export`.
 - Cover search and song details lookup only fill the form's draft; Save is the only write: `ui/dialogs/lookup`.

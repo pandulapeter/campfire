@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.sync
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncProvidersUseCase
@@ -27,8 +28,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -44,6 +47,7 @@ class SyncController(
     private val synchronizeOnReturn: SynchronizeOnReturnUseCase,
     private val watchRemoteChanges: WatchRemoteChangesUseCase,
     private val cancelSynchronization: CancelSynchronizationUseCase,
+    userPreferences: Flow<UserPreferences?>,
 ) {
 
     /**
@@ -56,10 +60,12 @@ class SyncController(
     val isSyncing = syncState.map { it is SyncState.Connected && it.isSyncing }.asState(scope, false)
 
     /**
-     * Whether sync waits for the user, see [isWaitingForUser]: a flow of its own, so that a run reporting every file it
+     * Whether sync waits for the user, see [isWaitingForUser], or which of two devices' preferences to use does: a flow of its own, so that a run reporting every file it
      * moves recomposes nothing that only draws the dot.
      */
-    val isWaitingForUser = syncState.map { it.isWaitingForUser }.asState(scope, false)
+    val isWaitingForUser = combine(syncState, userPreferences) { state, preferences ->
+        state.isWaitingForUser || (state is SyncState.Connected && preferences?.preferenceSync?.isQuestionPending == true)
+    }.asState(scope, false)
 
     /** Fixed for the life of the build, so it is a value rather than a flow. Empty means sync is not configured. */
     val syncProviders: List<SyncProviderId> = getSyncProviders()

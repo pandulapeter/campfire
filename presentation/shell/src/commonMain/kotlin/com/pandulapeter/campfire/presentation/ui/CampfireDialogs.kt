@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteLibraryDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSetlistConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSongConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DisconnectSyncConfirmation
+import com.pandulapeter.campfire.presentation.ui.sync.PreferenceSyncSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
 import com.pandulapeter.campfire.presentation.ui.dialogs.SendProcessLogDialog
@@ -205,7 +206,7 @@ private fun CampfireDialog(
             dialog = dialog,
         )
 
-        DialogType.Instrument, DialogType.Tuning, DialogType.Notation, is DialogType.Preferences, DialogType.SongLayout, is DialogType.ChordNames,
+        DialogType.Instrument, DialogType.Tuning, DialogType.Notation, is DialogType.Preferences, DialogType.SongLayout, is DialogType.ChordNames, DialogType.PreferenceSync,
         -> PreferenceDialog(viewModel = viewModel, dialog = dialog, dismissSheet = dismissSheet)
 
         DialogType.Tuner -> SongTunerSheet(viewModel = viewModel, onDismiss = dismissSheet)
@@ -453,7 +454,7 @@ private val WHATS_NEW_SEEN_DELAY = 3.seconds
 
 /**
  * The sheets that set a preference of this device: the Preferences themselves, the choices their chips open over them,
- * and the two questions asked once over a song, which are answered there too.
+ * which of them are synced, and the two questions asked once over a song, which are answered there too.
  */
 @Composable
 private fun PreferenceDialog(
@@ -473,6 +474,7 @@ private fun PreferenceDialog(
             dialogHost = viewModel.dialogHost,
             dialog = dialog,
         )
+        DialogType.PreferenceSync -> PreferenceSyncSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
         DialogType.SongLayout -> SongLayoutSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
         is DialogType.ChordNames -> ChordNamesSheet(preferencesController = preferencesController, onDismiss = dismissSheet, dialog = dialog)
         else -> Unit

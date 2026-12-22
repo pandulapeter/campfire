@@ -9,13 +9,21 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.preferences
 
+import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
+import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import kotlinx.serialization.json.JsonElement
 
 /**
  * The part of [UserPreferences] every device connected to one cloud folder shares: how each song of the library is
  * played when it is opened from the library rather than from a setlist, the shape the player chose for each chord
- * ([chords], [UserPreferences.chordVoicings]) and the color of each tag ([tags], [UserPreferences.tagColors]). A setlist's own overrides are in its file and travel with it, and
- * everything else in the preferences - the folded sections included - is one reader's own.
+ * ([chords], [UserPreferences.chordVoicings]), the color of each tag ([tags], [UserPreferences.tagColors]), and the preferences of the
+ * categories the user picked ([settings]). A setlist's own overrides are in its file and travel with it, and everything
+ * else in the preferences - the folded sections included - is one reader's own.
+ *
+ * @param settings This device's value of every [SyncedSettings] of each picked category, or of every category while none
+ *   was picked yet; empty while [preferenceSync] is off.
+ * @param preferenceSync This device's own, never in the document: here because a run decides which categories have joined.
  */
 internal data class SyncedPreferences(
     val transpositions: Map<String, Int> = emptyMap(),
@@ -25,6 +33,8 @@ internal data class SyncedPreferences(
     val beatLevels: Map<String, Map<String, List<String>>> = emptyMap(),
     val chords: Map<String, Map<String, String>> = emptyMap(),
     val tags: Map<String, String> = emptyMap(),
+    val settings: Map<PreferenceCategory, Map<String, JsonElement>> = emptyMap(),
+    val preferenceSync: PreferenceSync = PreferenceSync(),
 ) {
 
     /**
@@ -40,20 +50,33 @@ internal data class SyncedPreferences(
         beatLevels = preferences.beatLevels.updated(from = since.beatLevels, to = beatLevels),
         chordVoicings = preferences.chordVoicings.flattened().updated(from = since.chords.flattened(), to = chords.flattened()).nested(),
         tagColors = preferences.tagColors.updated(from = since.tags, to = tags),
-    )
+        preferenceSync = if (preferences.preferenceSync == since.preferenceSync) preferenceSync else preferences.preferenceSync,
+    ).withSettings(since)
+
+    private fun UserPreferences.withSettings(since: SyncedPreferences): UserPreferences {
+        // Read after the update, so that a category switched off here during the merge is left alone.
+        if (!preferenceSync.isEnabled) return this
+        val shared = settings.filterKeys { category -> preferenceSync.categories?.let { category in it } ?: true }
+        val updated = shared.entries.fold(this) { preferences, (category, values) ->
+            SyncedSettings.of(category).fold(preferences) { result, setting ->
+                val value = values[setting.key]
+                val current = setting.read(result)
+                if (value == null || value == current || current != since.settings[category]?.get(setting.key)) result else setting.write(result, value)
+            }
+        }
+        return SyncedSettings.repaired(updated)
+    }
 
     /**
      * These preferences with every song under the name [spelling] gives it. Where two names of one song both hold a
      * value for one field, the one under a name [isPreferred] says yes to wins, and failing that the first in sort order.
      */
-    fun respelled(spelling: (String) -> String, isPreferred: (String) -> Boolean = { false }) = SyncedPreferences(
+    fun respelled(spelling: (String) -> String, isPreferred: (String) -> Boolean = { false }) = copy(
         transpositions = transpositions.respelled(spelling, isPreferred),
         tempos = tempos.respelled(spelling, isPreferred),
         capos = capos.respelled(spelling, isPreferred),
         autoScrollSpeeds = autoScrollSpeeds.respelled(spelling, isPreferred),
         beatLevels = beatLevels.respelled(spelling, isPreferred),
-        chords = chords,
-        tags = tags,
     )
 
     private fun <T> Map<String, T>.respelled(spelling: (String) -> String, isPreferred: (String) -> Boolean) =
@@ -88,6 +111,10 @@ internal data class SyncedPreferences(
             beatLevels = preferences.beatLevels,
             chords = preferences.chordVoicings,
             tags = preferences.tagColors,
+            settings = with(preferences.preferenceSync) {
+                if (isEnabled) SyncedSettings.read(preferences, categories ?: PreferenceCategory.entries) else emptyMap()
+            },
+            preferenceSync = preferences.preferenceSync,
         )
 
         /** No instrument id has one. */

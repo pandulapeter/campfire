@@ -123,6 +123,17 @@ internal data class UserPreferencesDocument(
     val dismissedUpdateVersion: String? = null,
     val updateDismissedAtEpochMillis: Long? = null,
     val isImportUnfinished: Boolean = false,
+    val preferenceSync: PreferenceSyncDocument = PreferenceSyncDocument(),
+)
+
+/** The categories by id, the ones this version does not know dropped; [categories] null until any was picked. */
+@Serializable
+internal data class PreferenceSyncDocument(
+    val isEnabled: Boolean = false,
+    val categories: List<String>? = null,
+    val joined: List<String> = emptyList(),
+    val undecided: List<String> = emptyList(),
+    val answer: String? = null,
 )
 
 @Serializable

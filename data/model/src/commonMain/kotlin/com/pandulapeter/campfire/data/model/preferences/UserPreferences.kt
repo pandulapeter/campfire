@@ -13,7 +13,8 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.tagKey
 
 /**
- * Everything the user chose on this device, written as one document. Every map keyed by a song's file name is listed
+ * Everything the user chose on this device, written as one document. What the devices of one cloud folder share of it is what
+ * [preferenceSync] picks by [PreferenceCategory], the per-song values, [chordVoicings], and [tagColors]. Every map keyed by a song's file name is listed
  * in [withSongRenamed] and [withoutSongOverrides], so that a new one is added there and a renamed or deleted song never
  * leaves an override behind for the next song written under its name.
  */
@@ -123,27 +124,27 @@ data class UserPreferences(
      * button. Off only hides them; the files a song names are still kept, synced, exported, and imported.
      */
     val isAttachmentsEnabled: Boolean = true,
-    /** How the song details screen lays a song out. Never exported or synced: it is how one reader reads. */
+    /** How the song details screen lays a song out. */
     val songLayout: SongLayout = SongLayout.PAGES,
     /** Whether a [songLayout] was picked in Preferences or confirmed in the question the first song opened asks. */
     val isSongLayoutChosen: Boolean = false,
-    /** How a song laid out in [SongLayout.PAGES] is turned. Never exported or synced, like [songLayout]; never asked about. */
+    /** How a song laid out in [SongLayout.PAGES] is turned; never asked about. */
     val pageTurn: PageTurn = PageTurn.PAGE,
     /**
      * Whether a step past the end of a song in a setlist first only names the next one, and only the step after it goes
-     * there, so that one pedal press too many never puts the next song on screen mid-song. Never exported or synced.
+     * there, so that one pedal press too many never puts the next song on screen mid-song.
      */
     val shouldConfirmNextSong: Boolean = true,
     /**
      * Whether a song laid out in [SongLayout.CONTINUOUS] that is scrolling by itself goes on scrolling as a setlist moves
      * on to the next song, and at its end waits for that rather than stopping, so a set is played through without a
-     * press on the play button between songs. It never moves on by itself. Never exported or synced.
+     * press on the play button between songs. It never moves on by itself.
      */
     val shouldAutoScrollThroughSetlist: Boolean = true,
     /**
      * Whether a song laid out in [SongLayout.CONTINUOUS] that starts scrolling by itself from its top first holds still
      * while the lines above the reading line are played, so that nothing moves before it is read and an intro is waited
-     * out. Never exported or synced.
+     * out.
      */
     val isAutoScrollLeadInEnabled: Boolean = true,
     /**
@@ -159,7 +160,7 @@ data class UserPreferences(
     val areFoldButtonsShown: Boolean = true,
     /**
      * Whether song details' app bar holds the song's links and attachments beside its title, where it has the room. The
-     * About the song sheet lists them whatever this says. Never exported or synced.
+     * About the song sheet lists them whatever this says.
      */
     val areTitleLinksShown: Boolean = true,
     /** Whether song details marks each chord's change with a line through its words. Only while [areChordsEnabled]. */
@@ -179,14 +180,14 @@ data class UserPreferences(
      * its Chords section, and a scale's, in the scale sheet's chords.
      */
     val areChordDegreesEnabled: Boolean = false,
-    /** How a song's chords are named under a capo. Never exported or synced: it is how one reader reads. */
+    /** How a song's chords are named under a capo. */
     val chordNames: ChordNames = ChordNames.SHAPES,
     /** Whether [chordNames] was picked in Preferences or confirmed in the question the first capoed song asks. */
     val isChordNamesChosen: Boolean = false,
     /**
      * Whether a capo a setlist or this device puts on a song keeps it in its key, changing only the shapes fingered, rather
-     * than raising the pitch. The file's own `{capo}` still says what pitch the song is written for. Never exported or
-     * synced, like [chordNames]: it is how one player reads a capo, so a setlist's capo can mean either on two devices.
+     * than raising the pitch. The file's own `{capo}` still says what pitch the song is written for. It is how
+     * one player reads a capo, so a setlist's capo can mean either on two devices.
      */
     val capoKeepsKey: Boolean = false,
     /**
@@ -214,7 +215,7 @@ data class UserPreferences(
     val areBackingTracksEnabled: Boolean = true,
     /** The backing's volume and mute per instrument kind. Never exported or synced, and never in a file: one device's mix. */
     val backingMixer: BackingMixer = BackingMixer(),
-    /** The bars a backing started from silence is counted in with, see [BackingCountIn]. Never exported or synced, like the mix. */
+    /** The bars a backing started from silence is counted in with, see [BackingCountIn]. */
     val backingCountInBars: Int = BackingCountIn.DEFAULT_BARS,
     /** Whether the song editor opens on Visual rather than Text, whichever was last picked, Visual until then. Never exported or synced. */
     val isEditorVisualShown: Boolean = true,
@@ -225,27 +226,25 @@ data class UserPreferences(
     val isDockTunerEnabled: Boolean = true,
     /**
      * The instrument in the player's hands: what the chord diagrams are drawn for, what the tuner listens for, and what
-     * decides whether a capo is read as a transposition ([Instrument.KEYBOARD]). Kept on the device and never synced,
-     * since one player of a shared library plays the bass and another the guitar.
+     * decides whether a capo is read as a transposition ([Instrument.KEYBOARD]).
      */
     val instrument: Instrument = Instrument.GUITAR,
     /**
      * The tuning picked for each instrument, by [Instrument.id] to the tuning's id (the tuner's ids, `guitar_drop_d`,
      * `ukulele_baritone`), with no entry for standard tuning. One per instrument, so that a player who keeps the guitar
-     * in drop D and the ukulele in baritone tuning switches between them without picking again. Kept on the device, like
-     * [instrument]. An id this version does not know, or one of another instrument, is kept as it is and read as
+     * in drop D and the ukulele in baritone tuning switches between them without picking again. An id this version does not know, or one of another instrument, is kept as it is and read as
      * standard tuning.
      */
     val tunings: Map<String, String> = emptyMap(),
     /**
      * The fret the Chords and the Scales tabs are capoed at, one for both, within `Song.CAPO_RANGE`: what they name stays
      * what sounds, and the shapes and the neck are the ones played above it. Never a song's, whose capo is its own (see
-     * [capos]), and kept on the device like [instrument], since it is the capo on one player's neck.
+     * [capos]), and kept on the device, since it is the capo on one player's neck.
      */
     val toolCapo: Int = 0,
     /**
      * Whether the scale sheet writes the note names in the dots of its neck rather than the degrees, flipped from the
-     * sheet's header wherever it is opened. Kept on the device like [instrument], since it is how one player reads a neck.
+     * sheet's header wherever it is opened. Kept on the device.
      */
     val areScaleNoteNamesShown: Boolean = false,
     /**
@@ -321,7 +320,6 @@ data class UserPreferences(
     val tagColors: Map<String, String> = emptyMap(),
     val printSettings: PrintSettings = PrintSettings(),
     val metronomeSettings: MetronomeSettings = MetronomeSettings(),
-    /** Never exported or synced: how one device's tuner listens is that device's business. */
     val tunerSettings: TunerSettings = TunerSettings(),
     /** Versions already introduced here, including the first installed version whose introduction is skipped. */
     val seenWhatsNewVersions: Set<String> = emptySet(),
@@ -363,6 +361,7 @@ data class UserPreferences(
     /** What the update check remembers on this device, see [UpdateCheck]. Never exported or synced. */
     val updateCheck: UpdateCheck = UpdateCheck(),
     val isImportUnfinished: Boolean = false,
+    val preferenceSync: PreferenceSync = PreferenceSync(),
 ) {
 
     companion object {
