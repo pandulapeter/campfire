@@ -114,6 +114,25 @@ class MusicXmlFileTest {
     }
 
     @Test
+    fun `the tempo counts the beats of the meter and the tune keeps the score’s own`() {
+        fun songOf(meter: String, beat: String, perMinute: String) = songOf(
+            score(
+                listOf(
+                    attributes(time = meter) + "<direction><direction-type><metronome>$beat<per-minute>$perMinute</per-minute></metronome></direction-type></direction>" +
+                        note("C5", 8, lyric("la")),
+                ),
+            ),
+        )
+
+        val compound = songOf("6/8", "<beat-unit>quarter</beat-unit><beat-unit-dot/>", "60")
+        assertTrue("{tempo: 180}" in compound, compound)
+        assertTrue("Q:3/8=60" in compound, compound)
+        assertTrue("{tempo: 60}" in songOf("2/2", "<beat-unit>quarter</beat-unit>", "120"))
+        assertTrue("{tempo: 120}" in songOf("4/4", "<beat-unit>half</beat-unit>", "60"))
+        assertTrue("{tempo: 97.5}" in songOf("4/4", "<beat-unit>quarter</beat-unit>", "97.5"))
+    }
+
+    @Test
     fun `a score with no title is named and titled by its file`() {
         val file = MusicXmlFile.read(score(listOf(attributes() + note("C5", 16, lyric("la"))), title = null), fallbackTitle = "evening waltz")!!
 

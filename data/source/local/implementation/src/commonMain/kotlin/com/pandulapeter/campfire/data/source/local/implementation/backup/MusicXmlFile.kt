@@ -44,13 +44,14 @@ internal object MusicXmlFile {
 
     private fun sungSong(score: MusicXmlScore, verses: List<List<String>>, abc: String, fallbackTitle: String): String {
         val sections = verses.map { "{start_of_verse}\n${it.joinToString("\n")}\n{end_of_verse}" } + "{start_of_abc}\n$abc\n{end_of_abc}"
+        val time = score.meter?.let(::time)
         return ForeignSongHeader.songText("\n" + sections.joinToString("\n\n")) {
             directive("title", score.title ?: fallbackTitle)
             directive("artist", score.composer)
             directive("lyricist", score.lyricist)
             directive("key", score.concertKey?.name)
-            directive("tempo", score.tempo?.perMinute?.takeIf { ChordProTempo.parse(it) != null })
-            directive("time", score.meter?.let(::time))
+            directive("tempo", score.tempo?.let { ChordProTempo.inBeatsOf(time, it.perMinute, beat = it.beat.toDouble() / MusicXmlScore.TICKS_PER_WHOLE_NOTE) })
+            directive("time", time)
         }
     }
 

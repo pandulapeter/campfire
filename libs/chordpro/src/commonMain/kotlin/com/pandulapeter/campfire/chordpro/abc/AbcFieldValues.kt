@@ -17,6 +17,8 @@ internal object AbcFieldValues {
 
     private val minorModes = setOf("min", "aeo", "dor", "phr", "loc")
     private val meterSum = Regex("""\(?(\d+(?:\+\d+)+)\)?/(\d+)""")
+    private val fraction = Regex("""(\d+)/(\d+)""")
+    private val whitespace = Regex("""\s+""")
 
     /**
      * The `{key}` for a `K:` value. `ChordProTransposer.keyOf` reads a chord name or a note and a word for major or
@@ -48,17 +50,22 @@ internal object AbcFieldValues {
     }
 
     /**
-     * The `{tempo}` for a `Q:` value: the number after its `=` (`1/4=120`, `"Allegro" 3/8=60`), since
-     * `ChordProTempo.parse` takes the first number it sees, which there is the beat's length. A bare number is taken
-     * as written; anything else (`Q:"Lively"`) gives no tempo.
+     * The `{tempo}` for a `Q:` value beside the `{time}` [meter]: the number after its `=` (`1/4=120`, `"Allegro" 3/8=60`),
+     * counted in the meter's beats rather than in the one it names. A bare number, and one after a beat that is no fraction
+     * (the old `C=120`), is taken as written; anything else (`Q:"Lively"`) gives no tempo.
      */
-    fun tempo(value: String): String? {
+    fun tempo(value: String, meter: String?): String? {
         val unquoted = value.split('"').filterIndexed { index, _ -> index % 2 == 0 }.joinToString(" ")
-        val number = if ('=' in unquoted) {
-            unquoted.substringAfter('=').trimStart().takeWhile { it.isDigit() || it == '.' }
-        } else {
-            unquoted.trim().takeIf { text -> text.isNotEmpty() && text.all { it.isDigit() } }
+        if ('=' !in unquoted) {
+            return unquoted.trim().takeIf { text -> text.isNotEmpty() && text.all { it.isDigit() } }?.takeIf { ChordProTempo.parse(it) != null }
         }
-        return number?.takeIf { ChordProTempo.parse(it) != null }
+        val perMinute = unquoted.substringAfter('=').trimStart().takeWhile { it.isDigit() || it == '.' }
+        return ChordProTempo.inBeatsOf(time = meter, perMinute = perMinute, beat = beat(unquoted.substringBefore('=')))
     }
+
+    /** The length of the beat before a `Q:`'s `=` as a part of a whole note, several (`1/4 3/8 1/4`) added up as ABC defines. */
+    private fun beat(text: String): Double? = text.trim().split(whitespace).map { length ->
+        val (count, unit) = fraction.matchEntire(length)?.destructured ?: return null
+        count.toDouble() / unit.toDouble()
+    }.sum().takeIf { it.isFinite() && it > 0 }
 }

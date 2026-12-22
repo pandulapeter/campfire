@@ -80,14 +80,15 @@ public object AbcToChordPro {
         fun last(letter: Char) = header.lastOrNull { it.letter == letter }?.value
         val artist = header.firstOrNull { it.letter == 'C' }?.value?.let(AbcTextStrings::decode)
         val key = header.firstOrNull { it.letter == 'K' }?.value?.let(AbcFieldValues::key)
+        val time = last('M')?.let(AbcFieldValues::time)
         val tags = header.filter { it.letter == 'R' }.map { AbcTextStrings.decode(it.value) }
         return listOfNotNull(
             title?.let { "{title: $it}" },
             subtitle?.let { "{subtitle: $it}" },
             artist?.takeIf { it.isNotBlank() }?.let { "{artist: $it}" },
             key?.let { "{key: $it}" },
-            last('Q')?.let(AbcFieldValues::tempo)?.let { "{tempo: $it}" },
-            last('M')?.let(AbcFieldValues::time)?.let { "{time: $it}" },
+            last('Q')?.let { AbcFieldValues.tempo(it, meter = time) }?.let { "{tempo: $it}" },
+            time?.let { "{time: $it}" },
         ) + tags.filter { it.isNotBlank() }.map { "{tag: $it}" }
     }
 

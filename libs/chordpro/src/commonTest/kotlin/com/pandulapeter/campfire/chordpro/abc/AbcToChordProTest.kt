@@ -103,6 +103,31 @@ class AbcToChordProTest {
     }
 
     @Test
+    fun `the tempo counts the beats of the meter`() {
+        fun tempoOf(meter: String, tempo: String) = metadataOf("X:1\nT:Tune\nM:$meter\nQ:$tempo\nK:G\nG|").tempo
+
+        assertEquals("180", tempoOf("6/8", "3/8=60"))
+        assertEquals("60", tempoOf("2/2", "1/4=120"))
+        assertEquals("60", tempoOf("C|", "1/4=120"))
+        assertEquals("120", tempoOf("4/4", "1/2=60"))
+        assertEquals("280", tempoOf("7/8", "1/4 3/8 1/4=40"))
+        assertNull(tempoOf("4/4", "1/64=1"))
+    }
+
+    @Test
+    fun `a tempo counted in the beats of the meter already or in none it names is kept as written`() {
+        fun tempoOf(meter: String, tempo: String) = metadataOf("X:1\nT:Tune\nM:$meter\nQ:$tempo\nK:G\nG|").tempo
+
+        assertEquals("120", tempoOf("4/4", "\"Allegro\" 1/4=120"))
+        assertEquals("97.5", tempoOf("4/4", "1/4=97.5"))
+        assertEquals("96", tempoOf("6/8", "96"))
+        assertEquals("120", tempoOf("6/8", "C=120"))
+        assertEquals("40", tempoOf("6/8", "3/0=40"))
+        assertEquals("60", tempoOf("none", "3/8=60"))
+        assertNull(tempoOf("6/8", "\"Lively\""))
+    }
+
+    @Test
     fun `words after the tune become verses - a blank W line starting the next`() {
         val tune = "X:1\nT:Tune\nK:G\n\"G\"GABc|\nw:la la la la\nW:First line of one\nW:Second line of one\nW:\nW:First line of [two]\n+: and more"
         val verses = ChordProParser.parse(AbcToChordPro.convert(tune).text).blocks

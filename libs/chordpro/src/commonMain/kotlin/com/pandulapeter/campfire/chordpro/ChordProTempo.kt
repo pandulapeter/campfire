@@ -25,4 +25,18 @@ public object ChordProTempo {
         val number = NUMBER.find(text ?: return null)?.value ?: return null
         return number.replace(',', '.').toDoubleOrNull()?.roundToInt()?.takeIf { it > 0 }
     }
+
+    /**
+     * The `{tempo}` of a score's tempo mark, [perMinute] notes of [beat] a minute, a fraction of a whole note (a quarter
+     * is 0.25): counted in the beats of [time], the `{time}` written beside it, as the metronome counts them, and rounded
+     * to a whole one. The number stays as written where the mark counts in those beats already, where the beat's length is
+     * not known (null), or where [time] is no signature. Null where there is no tempo in it.
+     */
+    public fun inBeatsOf(time: String?, perMinute: String, beat: Double?): String? {
+        val written = perMinute.takeIf { parse(it) != null } ?: return null
+        val unit = ChordProTime.parse(time)?.second
+        if (beat == null || unit == null || beat * unit == 1.0) return written
+        val number = NUMBER.find(written)?.value?.replace(',', '.')?.toDoubleOrNull() ?: return null
+        return (number * beat * unit).roundToInt().takeIf { it > 0 }?.toString()
+    }
 }
