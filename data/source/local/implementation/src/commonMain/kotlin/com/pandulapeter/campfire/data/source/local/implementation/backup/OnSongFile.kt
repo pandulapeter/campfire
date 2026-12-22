@@ -71,6 +71,7 @@ internal object OnSongFile {
         val labelled = mutableMapOf<String, String>()
         val bare = mutableListOf<String>()
         val directives = mutableListOf<String>()
+        val remarks = mutableListOf<String>()
         var bodyStart = lines.size
         for ((index, line) in lines.withIndex()) {
             if (line.isBlank()) {
@@ -78,13 +79,18 @@ internal object OnSongFile {
                 break
             }
             if (DIRECTIVE.matches(line.trim())) {
-                directives += line
+                directives += line.replace(BRACKETED_KEY, "{key: $1}")
                 continue
             }
             val label = LABELLED_LINE.matchEntire(line.trim())?.takeIf { it.groupValues[1].lowercase() in LABELS }
             if (label != null) {
                 val name = label.groupValues[1].lowercase()
                 if (labelled[name].isNullOrEmpty()) labelled[name] = label.groupValues[2].trim()
+                continue
+            }
+            // A label of the player's own is one of the header's while only labels follow it: a lyric or a heading may hold a colon too.
+            if (labelled.isNotEmpty() && lines.subList(index, lines.size).takeWhile { it.isNotBlank() }.all { it.isLabelled() || OWN_LABEL.matches(it.trim()) }) {
+                remarks += line
                 continue
             }
             // A file with no header starts with its first chord row, unless that row is the one word the song is
@@ -113,7 +119,8 @@ internal object OnSongFile {
         val capo = metadata.capo ?: (header["capo"]?.toIntOrNull() ?: details?.capo)?.takeIf { it > 0 && it in Song.CAPO_RANGE } ?: 0
         val tempo = header["tempo"]?.toIntOrNull()?.takeIf { it in MetronomeSettings.TEMPO_RANGE } ?: details?.tempo
         val isCapoOff = metadata.capo == null && details?.isCapoOff == true
-        val written = ForeignSongHeader.songText(if (isCapoOff && capo > 0) "{comment: Capo $capo}\n$body" else body) {
+        val comments = remarks.mapNotNull(ForeignSongHeader::headerValue) + listOfNotNull("Capo $capo".takeIf { isCapoOff && capo > 0 })
+        val written = ForeignSongHeader.songText(comments.joinToString("") { "{comment: $it}\n" } + body) {
             directive("title", header["title"] ?: bare.getOrNull(0)?.takeIf { isHeader } ?: details?.title ?: fallbackTitle, "t")
             directive("artist", header["artist"] ?: bare.getOrNull(1)?.takeIf { isHeader } ?: details?.artist)
             directive("key", header["key"] ?: details?.key)
@@ -162,11 +169,17 @@ internal object OnSongFile {
     private val LABELS = setOf(
         "title", "artist", "author", "key", "transposedkey", "in", "transpose", "capo", "tempo", "time", "duration", "book", "number", "flow",
         "midi", "midi-index", "keywords", "topic", "copyright", "footer", "ccli", "restrictions", "pitch", "subdivision", "beat", "tuning", "scene",
+        "original key", "originalkey", "original capo",
     )
 
     private const val SONG_SEPARATOR = "---"
 
-    private val LABELLED_LINE = Regex("""([A-Za-z-]+):\s*(.*)""")
+    private val LABELLED_LINE = Regex("""([A-Za-z- ]+):\s*(.*)""")
+
+    /** A label that is none of [LABELS], with something after it that holds no chord. */
+    private val OWN_LABEL = Regex("""\p{L}[\p{L}\p{N} '’/-]{0,30}:\s*[^\s\[][^\[]*""")
+
+    private val BRACKETED_KEY = Regex("""\{\s*key\s*:\s*\[([^\[\]{}]+)]\s*\}""", RegexOption.IGNORE_CASE)
 
     private val DIRECTIVE = Regex("""\{[^{}]*\}""")
 }

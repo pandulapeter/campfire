@@ -59,6 +59,26 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `a label of more words or of the player’s own does not end the header`() {
+        val text = read("Riverlight\nThe Invented Band\nOriginal Key: [A]\nKey: [G]\nNotes: Not too fast\nTempo: 90\n\nVerse 1:\n$SHEET")
+
+        val metadata = ChordProParser.parseMetadata(text)
+        assertEquals(listOf("The Invented Band", "G", "90"), listOf(metadata.artist, metadata.key, metadata.tempo))
+        assertTrue("{comment: Notes: Not too fast}" in text && "Original" !in text, text)
+    }
+
+    @Test
+    fun `words with a colon right under the labels are the song’s`() {
+        val text = read("Riverlight\nKey: G\nAnd then she said: come down\n$SHEET")
+
+        assertTrue("\nAnd then she said: come down\n[G]Down by the [D]river" in text, text)
+    }
+
+    @Test
+    fun `a bracketed key in a directive is read as the key it names`() =
+        assertEquals("D", ChordProParser.parseMetadata(read("{title: Riverlight}\n{key: [D]}\n\n$SHEET")).key)
+
+    @Test
     fun `a set exported into one file is each of its songs`() {
         val songs = ChordProSplitter.split(
             read("Riverlight\nThe Invented Band\nKey: G\n\n$SHEET\n\n---\nWeir Song\nNobody\nKey: D\nTempo: 90\n\n$SHEET\n\n---\nIntermission\n\n---\n\nLast Boat\n\n$SHEET"),
