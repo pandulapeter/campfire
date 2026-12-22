@@ -44,7 +44,8 @@ write their changes and tests meanwhile.
 - B: `:data:sync:implementation:desktopTest`.
 - C: `:data:repository:implementation:desktopTest`, `:domain:implementation:desktopTest`,
   `:data:source:local:implementation:desktopTest`, `:data:sync:implementation:desktopTest`.
-- D: `:libs:chordpro:desktopTest`, `:data:formats:desktopTest`, `:data:source:local:implementation:desktopTest`.
+- D: `:libs:chordpro:desktopTest`, `:data:formats:desktopTest`, `:data:source:local:implementation:desktopTest`,
+  `:domain:implementation:desktopTest`, and the import review's UI tests.
 - Every lane once at its end: `:app:android:compileDebugKotlin :app:ios:linkDebugFrameworkIosSimulatorArm64
   :app:web:compileKotlinWasmJs` in one call.
 

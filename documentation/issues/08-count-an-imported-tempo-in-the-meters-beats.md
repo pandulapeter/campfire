@@ -14,7 +14,7 @@
 
 **Kind:** bug  ·  **Severity:** medium (metronome and backing at the wrong speed)  ·  **Platforms:** all
 **Files:** `libs/chordpro/.../abc/AbcFieldValues.kt`, `AbcToChordPro.kt`, `AbcToChordProTest.kt`, `data/source/local/implementation/.../backup/MusicXmlFile.kt`, its test, `libs/chordpro/.../abc/CLAUDE.md`
-**Decision:** see the README (whether ABC import changes too).
+**Decision:** taken, see the README: both imports change.
 
 ## Problem
 

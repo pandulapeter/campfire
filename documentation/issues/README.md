@@ -64,21 +64,20 @@ The last three came from the break-read of the others.
 | A | the editor, navigation, and following | 01, 02, 07 | `:presentation:*`, `tools/screenshots` |
 | B | sync | 03, 04 | `:data:sync:implementation`'s main sources and its tests but `FakeSyncCollaborators.kt` |
 | C | songs' and files' repositories | 05, 06 | `:data:repository:*`, `:domain:*`, `:data:source:local:api`, `ImageLocalSourceImpl.kt`, `FakeSyncCollaborators.kt` |
-| D | imported scores | 08, 09 | `:libs:chordpro`, `:data:formats`, `backup/MusicXmlFile.kt` and its tests in `:data:source:local:implementation` |
+| D | imported scores | 08, 09 | `:libs:chordpro`, `:data:formats`, `backup/MusicXmlFile.kt` and its tests in `:data:source:local:implementation`; for 09's step 8 also `ImportedFile`, the import's use case, plan entry, and review, and the strings |
 
-**Merge order:** B, C, D, A. No lane builds on another; A has the UI tests, so it is verified over the rest. No file is
-shared, but a `SongRepository` or `ImageLocalSource` fake that C finds elsewhere is C's to change.
+**Merge order:** B, C, D, A. No lane builds on another; A has the UI tests, so it is verified over the rest. D's step 8
+reaches into C's `:domain:implementation` (`importing/` only) and A's `:presentation:*` (`feature-import-report`, the
+import's plan models, `strings.xml`), which those two lanes leave alone. No other file is shared, but a `SongRepository` or `ImageLocalSource` fake that C finds elsewhere is C's to change.
 
 ## Decisions
 
-Awaiting the user:
+Taken by the user on 2026-12-22:
 
-1. **08, ABC tunes too?** Recommended: yes. Instrumental scores already go through the ABC import, and one rule for both
-   is less code.
-2. **09, a score with more parts than can be drawn.** Recommended: keep the parts that fit (those that sing first) and
-   log what was left out. Option A also says so in the review, which needs a new field, UI, and a string in 15 languages.
-3. **09, an instrumental score too long to draw at all.** Recommended: refuse it as a file that could not be read, since
-   its page would never show music. The alternative is today's: it imports, and its page shows the ABC text.
+1. **08, ABC tunes too:** yes, both imports count the tempo in the meter's beats.
+2. **09, a score with more parts than can be drawn:** keep the parts that fit (those that sing first), **and say in the
+   import review that parts were left out**: 09's step 8 is part of the plan.
+3. **09, an instrumental score too long to draw at all:** refuse it as a file that could not be read.
 
 ## Checked and found solid
 

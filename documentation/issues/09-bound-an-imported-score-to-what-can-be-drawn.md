@@ -13,8 +13,8 @@
 **Challenged:** amended — the reader is bounded too, writing stops at the limit, an unsung score with no tune is refused rather than imported empty, the limits stay in `:data:formats` held by a test, and the missing import note is named as extra work.
 
 **Kind:** bug  ·  **Severity:** medium  ·  **Platforms:** all
-**Files:** `data/formats/.../musicxml/MusicXmlReader.kt`, `MusicXmlToAbc.kt`, `AbcVoice.kt`, `AbcLyrics.kt`, `data/source/local/implementation/.../backup/MusicXmlFile.kt`, their tests, `MusicXmlPerformanceTest`, `musicxml/CLAUDE.md`
-**Decision:** see the README (what a score too large keeps).
+**Files:** `data/formats/.../musicxml/MusicXmlReader.kt`, `MusicXmlToAbc.kt`, `AbcVoice.kt`, `AbcLyrics.kt`, `data/source/local/implementation/.../backup/MusicXmlFile.kt`, their tests, `MusicXmlPerformanceTest`, `musicxml/CLAUDE.md`; for step 8 `ImportedFile.kt`, the import's use case and plan entry, `presentation/feature-import-report`, the song preview's bar, every `strings.xml`
+**Decision:** taken, see the README: keep the parts that fit and say so in the review; refuse an unsung score too long to draw.
 
 ## Problem
 
@@ -49,8 +49,12 @@ anything), so a tune of more than `MAX_TUNE_LENGTH / 2` = 25,000 voice-bars can 
    one it could not read, as it does today for a malformed one.
 7. **The two limits are constants of `MusicXmlToAbc`.** Neither module sees `:libs:abc`, and a dependency for two numbers
    is worse than a test that holds them together: `MusicXmlPerformanceTest` already renders through the real engine.
-8. **Saying that parts were left out** (option A in the README): an import entry has no note today. It would take a field
-   on `ImportedFile`, its way to the review, and a string in every language, so it is built only if the owner picks it.
+8. **Saying that parts were left out:** `MusicXmlToAbc.write` answers how many parts it left out beside the tune,
+   `MusicXmlFile` puts it on the `ImportedFile` (0 for every other format), and it goes with the song's plan entry to the
+   import review, which shows it as one more line of that entry; a single song's preview shows it too. Reuse the review's
+   own way of saying something about an entry. One `<plurals>` in every language of `composeResources` ("%1$s part is
+   left out: the score has more than can be shown"), read with `pluralTextResource`, and a breadcrumb with the count.
+   The song file itself says nothing of it. Update the import's `CLAUDE.md` files only where a ruling changes.
 
 ## Tests
 
@@ -60,3 +64,5 @@ anything), so a tune of more than `MAX_TUNE_LENGTH / 2` = 25,000 voice-bars can 
 - `MusicXmlReaderTest`: one part of 1,000 measures beside 400 of one measure is null.
 - `MusicXmlPerformanceTest` (desktop): what is written for a score past each limit is engraved, not refused.
 - One part of many voices over many bars takes time in proportion to its text (`assertTakesTimeInProportion`, small data).
+- The count of parts left out reaches the review: the import's plan in `:domain:implementation`'s tests, and a UI test of
+  the import review (`tools/screenshots`) showing the line for a score of 40 parts.
