@@ -20,6 +20,7 @@ internal fun CampfireViewModel.followedLinksController(useCases: FollowedLinksUs
     scope = viewModelScope,
     useCases = useCases,
     links = libraryState.followedLinks,
+    setlists = libraryState.knownSetlists,
     backStack = navigator.backStack,
     openSetlistFileName = { setlistsController.openSetlistFileName },
     messageSink = messageSink,
@@ -38,5 +39,6 @@ internal fun CampfireViewModel.sharedLinkFollowing(useCases: FollowedLinksUseCas
     songsByFileName = libraryState.songsByFileName,
     importController = importController,
     openLibraryItem = { openLibraryItem(it) },
+    showDialog = { dialogHost.showDialog(it) },
     messageSink = messageSink,
 )

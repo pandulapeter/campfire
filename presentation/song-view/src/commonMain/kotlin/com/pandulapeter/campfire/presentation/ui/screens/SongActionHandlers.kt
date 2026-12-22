@@ -73,7 +73,7 @@ private fun songActionHandler(
     }
 
     override fun unfollow(song: Song) {
-        FollowedName.parse(song.fileName)?.let { dialogHost.showDialog(DialogType.Unfollow(key = it.key, title = song.title)) }
+        followedLinksController.unfollowQuestionOf(song)?.let(dialogHost::showDialog)
     }
 
     override fun chooseSetlists(song: Song, setlistFileName: String?) {

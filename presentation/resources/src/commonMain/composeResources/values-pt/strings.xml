@@ -425,9 +425,14 @@
     <string name="followed_needs_newer_campfire">Atualize o Campfire para receber a versão mais recente</string>
     <string name="followed_save_copy">Salvar uma cópia</string>
     <string name="followed_unfollow">Deixar de seguir</string>
-    <string name="followed_unfollow_confirmation">Deixar de seguir “%1$s”? O item sai deste dispositivo, junto com o que você ajustou ao tocar. Você pode seguir o link de novo enquanto ele funcionar.</string>
+    <string name="followed_unfollow_setlist">Deixar de seguir o repertório</string>
+    <string name="followed_unfollow_confirmation">Deixar de seguir “%1$s”? O item some do Campfire, junto com o que você ajustou ao tocar. Você pode seguir o link de novo enquanto ele funcionar.</string>
+    <string name="followed_unfollow_setlist_confirmation">Deixar de seguir “%1$s”? Um repertório seguido só pode ser removido por inteiro: as músicas dele somem do Campfire junto, com o que você ajustou ao tocá-las. Você pode seguir o link de novo enquanto ele funcionar.</string>
     <string name="followed_follow">Seguir</string>
     <string name="followed_follow_explanation">Seguir mostra as alterações de quem compartilhou conforme são feitas, somente para leitura. Importar adiciona uma cópia sua, que continua como está.</string>
+    <string name="followed_follow_held_title">Seguir este link?</string>
+    <string name="followed_follow_held">Tudo o que ele traz já está na sua biblioteca, e a sua cópia continua como está. Se você também seguir o link, a versão de quem compartilhou aparece ao lado da sua, somente para leitura, e mostra as alterações conforme são feitas.</string>
+    <string name="followed_keep_copy_only">Só a minha cópia</string>
     <string name="followed_follow_failed">Não foi possível seguir o link.</string>
     <string name="songs_tags_no_longer_updated">Não é mais atualizado</string>
     <string name="songs_filters_show_all">Mostrar tudo (%1$d)</string>

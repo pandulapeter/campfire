@@ -56,7 +56,7 @@ fun rememberSetlistActionHandler(
         }
 
         override fun unfollow(setlist: Setlist) {
-            FollowedName.parse(setlist.fileName)?.let { dialogHost.showDialog(DialogType.Unfollow(key = it.key, title = setlist.title)) }
+            FollowedName.parse(setlist.fileName)?.let { dialogHost.showDialog(DialogType.Unfollow(key = it.key, title = setlist.title, isSetlist = true)) }
         }
     }
 }

@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteLibraryDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSetlistConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSongConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DisconnectSyncConfirmation
-import com.pandulapeter.campfire.presentation.ui.dialogs.UnfollowConfirmation
 import com.pandulapeter.campfire.presentation.ui.state.importing.importOffer
 import com.pandulapeter.campfire.presentation.ui.sync.PreferenceSyncSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -282,11 +281,7 @@ private fun CampfireDialog(
             dialog = dialog,
         )
 
-        is DialogType.Unfollow -> UnfollowConfirmation(
-            unfollow = { viewModel.followedLinksController.unfollow(it) },
-            onDismiss = dialogHost::dismissDialog,
-            dialog = dialog,
-        )
+        is DialogType.FollowedLinkQuestion -> FollowedLinkConfirmation(viewModel = viewModel, dialog = dialog)
 
         is DialogType.DisconnectSync -> DisconnectSyncConfirmation(
             shareLinkController = viewModel.shareLinkController,

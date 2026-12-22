@@ -15,6 +15,8 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.followed_unfollow
 import com.pandulapeter.campfire.presentation.resources.followed_unfollow_confirmation
+import com.pandulapeter.campfire.presentation.resources.followed_unfollow_setlist
+import com.pandulapeter.campfire.presentation.resources.followed_unfollow_setlist_confirmation
 
 /** Asked because the reader's own key, tempo, and capo go with the link, though the link itself could be followed again. */
 @Composable
@@ -23,8 +25,8 @@ fun UnfollowConfirmation(
     onDismiss: () -> Unit,
     dialog: DialogType.Unfollow,
 ) = ConfirmationDialog(
-    title = stringResource(Res.string.followed_unfollow),
-    text = textResource(Res.string.followed_unfollow_confirmation, dialog.title),
+    title = stringResource(if (dialog.isSetlist) Res.string.followed_unfollow_setlist else Res.string.followed_unfollow),
+    text = textResource(if (dialog.isSetlist) Res.string.followed_unfollow_setlist_confirmation else Res.string.followed_unfollow_confirmation, dialog.title),
     confirmLabel = stringResource(Res.string.followed_unfollow),
     onDismiss = onDismiss,
     onConfirm = {

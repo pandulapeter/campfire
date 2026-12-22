@@ -425,9 +425,14 @@
     <string name="followed_needs_newer_campfire">Ενημέρωσε το Campfire για την πιο πρόσφατη έκδοση</string>
     <string name="followed_save_copy">Αποθήκευση αντιγράφου</string>
     <string name="followed_unfollow">Διακοπή παρακολούθησης</string>
-    <string name="followed_unfollow_confirmation">Διακοπή παρακολούθησης για «%1$s»; Φεύγει από αυτή τη συσκευή, μαζί με ό,τι ρύθμισες παίζοντας. Μπορείς να ακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
+    <string name="followed_unfollow_setlist">Διακοπή παρακολούθησης της setlist</string>
+    <string name="followed_unfollow_confirmation">Διακοπή παρακολούθησης για «%1$s»; Φεύγει από το Campfire, μαζί με ό,τι ρύθμισες παίζοντας. Μπορείς να ακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
+    <string name="followed_unfollow_setlist_confirmation">Διακοπή παρακολούθησης για «%1$s»; Μια setlist που παρακολουθείς αφαιρείται μόνο ολόκληρη: τα τραγούδια της φεύγουν από το Campfire μαζί της, όπως και ό,τι ρύθμισες παίζοντάς τα. Μπορείς να ακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>
     <string name="followed_follow">Παρακολούθηση</string>
     <string name="followed_follow_explanation">Η παρακολούθηση δείχνει τις αλλαγές του αποστολέα καθώς γίνονται, μόνο για ανάγνωση. Η εισαγωγή προσθέτει ένα δικό σου αντίγραφο, που μένει όπως είναι.</string>
+    <string name="followed_follow_held_title">Παρακολούθηση αυτού του συνδέσμου;</string>
+    <string name="followed_follow_held">Όλα όσα φέρνει υπάρχουν ήδη στη βιβλιοθήκη σου και το αντίγραφό σου μένει όπως είναι. Αν ακολουθήσεις και τον σύνδεσμο, η εκδοχή του αποστολέα εμφανίζεται δίπλα στη δική σου, μόνο για ανάγνωση, και δείχνει τις αλλαγές του καθώς γίνονται.</string>
+    <string name="followed_keep_copy_only">Μόνο το αντίγραφό μου</string>
     <string name="followed_follow_failed">Δεν ήταν δυνατή η παρακολούθηση του συνδέσμου.</string>
     <string name="songs_filters_show_all">Εμφάνιση όλων (%1$d)</string>
     <string name="songs_filters_show_less">Εμφάνιση λιγότερων</string>

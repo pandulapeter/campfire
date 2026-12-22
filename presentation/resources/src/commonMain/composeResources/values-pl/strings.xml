@@ -464,9 +464,14 @@
     <string name="followed_needs_newer_campfire">Zaktualizuj Campfire, aby pobrać najnowszą wersję</string>
     <string name="followed_save_copy">Zapisz kopię</string>
     <string name="followed_unfollow">Przestań obserwować</string>
-    <string name="followed_unfollow_confirmation">Przestać obserwować „%1$s”? Zniknie z tego urządzenia razem z tym, co ustawiono podczas grania. Możesz znowu obserwować link, dopóki działa.</string>
+    <string name="followed_unfollow_setlist">Przestań obserwować setlistę</string>
+    <string name="followed_unfollow_confirmation">Przestać obserwować „%1$s”? Zniknie z Campfire razem z tym, co ustawiono podczas grania. Możesz znowu obserwować link, dopóki działa.</string>
+    <string name="followed_unfollow_setlist_confirmation">Przestać obserwować „%1$s”? Obserwowaną setlistę można usunąć tylko w całości: jej piosenki znikną z Campfire razem z nią i z tym, co ustawiono podczas ich grania. Możesz znowu obserwować link, dopóki działa.</string>
     <string name="followed_follow">Obserwuj</string>
     <string name="followed_follow_explanation">Obserwowanie pokazuje zmiany nadawcy na bieżąco, tylko do odczytu. Import dodaje twoją własną kopię, która pozostaje bez zmian.</string>
+    <string name="followed_follow_held_title">Obserwować ten link?</string>
+    <string name="followed_follow_held">Wszystko, co zawiera, jest już w twojej bibliotece, a twoja kopia pozostaje bez zmian. Jeśli będziesz też obserwować link, wersja nadawcy pojawi się obok twojej, tylko do odczytu, i będzie na bieżąco pokazywać zmiany.</string>
+    <string name="followed_keep_copy_only">Tylko moja kopia</string>
     <string name="followed_follow_failed">Nie udało się zacząć obserwować linku.</string>
     <string name="songs_filters_show_all">Pokaż wszystkie (%1$d)</string>
     <string name="songs_filters_show_less">Pokaż mniej</string>

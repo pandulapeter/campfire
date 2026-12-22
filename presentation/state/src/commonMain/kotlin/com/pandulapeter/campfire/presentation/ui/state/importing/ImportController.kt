@@ -557,7 +557,7 @@ class ImportController(
                     if (request.shouldAnnounceResult) {
                         // A lone song or setlist opened from the library wrote nothing, which one sentence says better than counts.
                         messageSink.sendMessage(
-                            if (opensLibraryItem && result.restoredFileCount == 0) Message.AlreadyInLibrary(request.followableLink) else Message.ImportFinished(result, hasDetails = !opensLibraryItem && itemToOpen is LibraryItemToOpen.Setlist),
+                            if (opensLibraryItem && (result.restoredFileCount == 0 || request.followableLink != null)) Message.AlreadyInLibrary(request.followableLink) else Message.ImportFinished(result, hasDetails = !opensLibraryItem && itemToOpen is LibraryItemToOpen.Setlist),
                         )
                     }
                 }

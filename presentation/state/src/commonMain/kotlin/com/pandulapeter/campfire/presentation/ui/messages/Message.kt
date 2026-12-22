@@ -38,7 +38,7 @@ sealed interface Message {
     /**
      * A batch of one song or setlist the library already holds as it is, which was opened rather than imported.
      *
-     * @param followableLink The shared link the batch was, which the message offers to follow.
+     * @param followableLink The shared link the batch was; where it may be followed, that is asked in place of the message.
      */
     data class AlreadyInLibrary(val followableLink: SharedLink.CloudCopy? = null) : Message
 

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
+import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -64,7 +66,8 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.SelectionTags(songFileNames = listOf(song.fileName)) to emptyList(),
         DialogType.SelectionLanguages(songFileNames = listOf(song.fileName)) to emptyList(),
         DialogType.DeleteSetlist(setlist = setlist) to emptyList(),
-        DialogType.Unfollow(key = "", title = setlist.title) to emptyList(),
+        DialogType.Unfollow(key = "", title = setlist.title, isSetlist = true) to emptyList(),
+        DialogType.FollowHeldLink(checkNotNull(ShareLinks.create(SyncProviderId.GOOGLE_DRIVE, SharedLinkKind.SONG, "k3jq7abcdz2m5x6y", listOf("1a2B3c4D5e6F7g8H9i0J1k2L3m4N5o6P7"), song.title))) to emptyList(),
         DialogType.RemoveSongFromSetlist(songFileName = song.fileName, songTitle = song.title, setlistFileName = setlist.fileName) to emptyList(),
         DialogType.EditSetlist(setlist = setlist) to emptyList(),
         DialogType.SetlistDate(setlist = setlist) to emptyList(),

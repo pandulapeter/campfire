@@ -13,8 +13,10 @@ import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -36,6 +38,7 @@ import kotlin.time.Duration.Companion.minutes
  * held as it is (`FollowedRepository.setOpen`) until that screen has slid away, still drawn while it does.
  *
  * @param links The followed links by their keys (`LibraryState.followedLinks`).
+ * @param setlists Every setlist, the followed ones among them (`LibraryState.knownSetlists`).
  * @param openSetlistFileName The setlist open on the setlists screen (`SetlistsController.openSetlistFileName`), asked for
  *   once the links are watched, since its holder is built after this one.
  * @param enqueueImport Hands a saved copy to the import, see [saveCopy].
@@ -44,6 +47,7 @@ class FollowedLinksController(
     private val scope: CoroutineScope,
     private val useCases: FollowedLinksUseCases,
     private val links: StateFlow<Map<String, FollowedLink>>,
+    private val setlists: StateFlow<List<Setlist>>,
     private val backStack: List<CampfireDestination>,
     private val openSetlistFileName: () -> Flow<String?>,
     private val messageSink: MessageSink,
@@ -98,6 +102,13 @@ class FollowedLinksController(
 
     /** The link that brought [song] and nothing else, null for a song of the library or of a followed setlist. */
     fun linkOf(song: Song) = FollowedName.parse(song.fileName)?.let { links.value[it.key] }?.link?.takeIf { it.kind == SharedLinkKind.SONG }
+
+    /** The question [song]'s Unfollow asks: about its whole setlist, by name, where a followed setlist brought it. */
+    fun unfollowQuestionOf(song: Song): DialogType.Unfollow? {
+        val key = FollowedName.parse(song.fileName)?.key ?: return null
+        val setlist = setlists.value.firstOrNull { FollowedName.parse(it.fileName)?.key == key }
+        return DialogType.Unfollow(key = key, title = setlist?.title ?: song.title, isSetlist = setlist != null)
+    }
 
     /** Stops following the link [key], which takes its songs and setlist off this device. */
     fun unfollow(key: String) = scope.launch {

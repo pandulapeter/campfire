@@ -23,8 +23,11 @@ import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.followed_follow
+import com.pandulapeter.campfire.presentation.resources.followed_follow_held_title
+import com.pandulapeter.campfire.presentation.resources.followed_keep_copy_only
 import com.pandulapeter.campfire.presentation.resources.followed_save_copy
 import com.pandulapeter.campfire.presentation.resources.followed_unfollow
+import com.pandulapeter.campfire.presentation.resources.followed_unfollow_setlist
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.print_format_link
 import com.pandulapeter.campfire.presentation.resources.setlists
@@ -35,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_share
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.share_stop
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_delete_song
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_tags_followed
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -143,6 +147,56 @@ internal class FollowedSetlistFlowTest {
             onNode(hasText(SETLIST) and hasClickAction()).assertExists()
             tap(hasText(string(Res.string.followed_unfollow)) and hasClickAction() and hasAnyAncestor(isDialog()))
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SETLIST) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+        }
+    }
+
+    @Test
+    fun `a song of a followed setlist cannot be deleted, and its menu lets go of the whole setlist instead`() {
+        val folder = SharedFolder(setlist = SETLIST, FIRST, SECOND)
+        runAppTest(extraFakes = listOf(folder.module())) {
+            follow()
+            tap(hasText(FIRST) and hasClickAction())
+            awaitNode(hasText("Words of $FIRST", substring = true))
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            awaitNode(hasText(string(Res.string.followed_unfollow_setlist)) and hasAnyAncestor(isPopup()))
+            onAllNodes(hasText(string(Res.string.songs_delete_song))).assertCountEquals(0)
+            tap(hasText(string(Res.string.followed_unfollow_setlist)) and hasAnyAncestor(isPopup()))
+            // The question names the setlist, not the song it was asked from.
+            awaitNode(hasText(SETLIST, substring = true) and hasAnyAncestor(isDialog()))
+            tap(hasText(string(Res.string.followed_unfollow)) and hasClickAction() and hasAnyAncestor(isDialog()))
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.libraryState.songsByFileName.value.keys.none { it.startsWith("followed:") } }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(FIRST)).fetchSemanticsNodes().isEmpty() }
+        }
+    }
+
+    @Test
+    fun `a link whose setlist was imported asks about following it each time it is opened`() {
+        val folder = SharedFolder(setlist = SETLIST, FIRST)
+        runAppTest(extraFakes = listOf(folder.module())) {
+            runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            awaitNode(hasContentDescription(pluralString(Res.plurals.import_review_confirm, 2)))
+            tap(hasContentDescription(pluralString(Res.plurals.import_review_confirm, 2)))
+            awaitNode(hasText(SETLIST) and hasClickAction())
+            val library = libraryFiles()
+
+            repeat(2) {
+                runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+                awaitNode(hasText(string(Res.string.followed_follow_held_title)))
+                tap(hasText(string(Res.string.followed_keep_copy_only)) and hasClickAction())
+                waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+                assertEquals(emptySet(), viewModel.libraryState.followedLinks.value.keys)
+            }
+
+            runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            awaitNode(hasText(string(Res.string.followed_follow_held_title)))
+            tap(hasText(string(Res.string.followed_follow)) and hasClickAction() and hasAnyAncestor(isDialog()))
+            awaitNode(followedHeader())
+            assertEquals(library, libraryFiles())
+
+            // Followed by now, there is nothing left to ask.
+            runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            waitForIdle()
+            onAllNodes(hasText(string(Res.string.followed_follow_held_title))).assertCountEquals(0)
         }
     }
 

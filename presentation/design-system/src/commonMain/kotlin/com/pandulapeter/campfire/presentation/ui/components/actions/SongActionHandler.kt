@@ -37,7 +37,7 @@ interface SongActionHandler {
     /** Imports a song followed by itself into the library, beside the one followed. */
     fun saveCopy(song: Song)
 
-    /** Asks whether to stop following a song followed by itself. */
+    /** Asks whether to stop following the link that brought [song]: of the song alone, or of its whole setlist. */
     fun unfollow(song: Song)
 
     /** Opens the setlist assignments sheet; [setlistFileName] is the setlist the song is read through, if any. */

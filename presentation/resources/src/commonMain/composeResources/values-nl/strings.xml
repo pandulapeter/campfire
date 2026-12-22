@@ -425,9 +425,14 @@
     <string name="followed_needs_newer_campfire">Update Campfire voor de nieuwste versie</string>
     <string name="followed_save_copy">Een kopie opslaan</string>
     <string name="followed_unfollow">Niet meer volgen</string>
-    <string name="followed_unfollow_confirmation">‘%1$s’ niet meer volgen? Het verdwijnt van dit apparaat, samen met wat je tijdens het spelen hebt ingesteld. Zolang de link werkt, kun je hem opnieuw volgen.</string>
+    <string name="followed_unfollow_setlist">Setlist niet meer volgen</string>
+    <string name="followed_unfollow_confirmation">‘%1$s’ niet meer volgen? Het verdwijnt uit Campfire, samen met wat je tijdens het spelen hebt ingesteld. Zolang de link werkt, kun je hem opnieuw volgen.</string>
+    <string name="followed_unfollow_setlist_confirmation">‘%1$s’ niet meer volgen? Een gevolgde setlist kan alleen in zijn geheel worden verwijderd: de nummers verdwijnen mee uit Campfire, samen met wat je tijdens het spelen hebt ingesteld. Zolang de link werkt, kun je hem opnieuw volgen.</string>
     <string name="followed_follow">Volgen</string>
     <string name="followed_follow_explanation">Volgen toont de wijzigingen van de afzender zodra die er zijn, alleen-lezen. Importeren voegt een eigen kopie toe, die blijft zoals ze is.</string>
+    <string name="followed_follow_held_title">Deze link volgen?</string>
+    <string name="followed_follow_held">Alles wat erin zit, staat al in je bibliotheek, en je kopie blijft zoals ze is. Als je ook de link volgt, verschijnt de versie van de afzender naast de jouwe, alleen-lezen, met de wijzigingen zodra die er zijn.</string>
+    <string name="followed_keep_copy_only">Alleen mijn kopie</string>
     <string name="followed_follow_failed">Kon de link niet volgen.</string>
     <string name="songs_filters_show_all">Alle %1$d tonen</string>
     <string name="songs_filters_show_less">Minder tonen</string>

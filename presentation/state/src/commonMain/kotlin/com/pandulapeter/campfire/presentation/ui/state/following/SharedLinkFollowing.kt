@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.asState
@@ -45,10 +46,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Where a shared link that arrives is opened, and where one is followed from: the review of its import, and the message
- * saying the library holds what it brought already.
+ * Where a shared link that arrives is opened, and where one is followed from: the review of its import, and the question
+ * asked where the library holds what it brought already.
  *
- * @param downloads What a link followed from the message is downloaded with, its import being over by then.
+ * @param downloads What a link followed from that question is downloaded with, its import being over by then.
  * @param links The followed links by their keys, and [shares] what the connected account shares itself, whose links are
  *   the user's own library and never offered to follow.
  * @param setlists Every setlist and [songsByFileName] every song, the followed ones among them.
@@ -64,6 +65,7 @@ class SharedLinkFollowing(
     private val songsByFileName: Flow<Map<String, Song>>,
     private val importController: ImportController,
     private val openLibraryItem: (LibraryItemToOpen) -> Unit,
+    private val showDialog: (DialogType) -> Unit,
     private val messageSink: MessageSink,
 ) {
 
@@ -100,6 +102,15 @@ class SharedLinkFollowing(
 
     /** The review's Follow, see [ImportController.followReview]. */
     fun followReview() = importController.followReview(::follow)
+
+    /**
+     * Asks whether to follow [link] too, every time it is opened while the library holds all it brings: its import has
+     * nothing to review, which is where Follow is offered otherwise.
+     */
+    fun askToFollowHeld(link: SharedLink.CloudCopy) {
+        println("Following: offer to follow a link the library holds")
+        showDialog(DialogType.FollowHeldLink(link))
+    }
 
     /** Follows [link] whose import is over, downloading its copy again, and opens what it brought. */
     fun follow(link: SharedLink.CloudCopy) = scope.launch {

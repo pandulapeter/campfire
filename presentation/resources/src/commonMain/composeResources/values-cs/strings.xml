@@ -468,9 +468,14 @@
     <string name="followed_needs_newer_campfire">Aktualizuj Campfire a získej nejnovější verzi</string>
     <string name="followed_save_copy">Uložit kopii</string>
     <string name="followed_unfollow">Přestat sledovat</string>
-    <string name="followed_unfollow_confirmation">Přestat sledovat „%1$s“? Zmizí z tohoto zařízení i s tím, co je nastavené při hraní. Dokud odkaz funguje, můžeš ho začít sledovat znovu.</string>
+    <string name="followed_unfollow_setlist">Přestat sledovat setlist</string>
+    <string name="followed_unfollow_confirmation">Přestat sledovat „%1$s“? Zmizí z Campfire i s tím, co je nastavené při hraní. Dokud odkaz funguje, můžeš ho začít sledovat znovu.</string>
+    <string name="followed_unfollow_setlist_confirmation">Přestat sledovat „%1$s“? Sledovaný setlist lze odebrat jen celý: jeho písně zmizí z Campfire spolu s ním i s tím, co je nastavené při hraní. Dokud odkaz funguje, můžeš ho začít sledovat znovu.</string>
     <string name="followed_follow">Sledovat</string>
     <string name="followed_follow_explanation">Sledování ukazuje změny odesílatele tak, jak je dělá, jen pro čtení. Import přidá tvou vlastní kopii, která zůstane, jak je.</string>
+    <string name="followed_follow_held_title">Sledovat tento odkaz?</string>
+    <string name="followed_follow_held">Vše, co přináší, už je v tvé knihovně a tvá kopie zůstane, jak je. Když budeš sledovat i odkaz, objeví se vedle ní verze odesílatele, jen pro čtení, a bude ukazovat změny tak, jak je dělá.</string>
+    <string name="followed_keep_copy_only">Jen moje kopie</string>
     <string name="followed_follow_failed">Odkaz se nepodařilo začít sledovat.</string>
     <string name="songs_filters_show_all">Zobrazit vše (%1$d)</string>
     <string name="songs_filters_show_less">Zobrazit méně</string>

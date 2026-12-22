@@ -14,20 +14,24 @@ import androidx.compose.runtime.snapshots.Snapshot
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.StagedFile
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.domain.api.follow.CheckFollowedLinksUseCase
 import com.pandulapeter.campfire.domain.api.follow.FollowSharedLinkUseCase
 import com.pandulapeter.campfire.domain.api.follow.SetOpenFollowedLinksUseCase
 import com.pandulapeter.campfire.domain.api.follow.StageFollowedCopyUseCase
 import com.pandulapeter.campfire.domain.api.follow.UnfollowLinkUseCase
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportRequest
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportSource
+import kotlin.test.assertNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -40,6 +44,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.LocalDate
 
 class FollowedLinksControllerTest {
 
@@ -55,6 +60,8 @@ class FollowedLinksControllerTest {
     private val imports = mutableListOf<ImportRequest>()
     private val links = MutableStateFlow(mapOf(key to FollowedLink(link = link, updatedAtEpochMillis = 0, version = null)))
     private var stagedCopy: StagedFile? = StagedFile(name = "copy.zip", size = 10, sha256Hex = null)
+
+    private val setlists = MutableStateFlow(emptyList<Setlist>())
 
     @Test
     fun `a link shown by a restored screen is held from the start`() = runTest(UnconfinedTestDispatcher()) {
@@ -142,6 +149,24 @@ class FollowedLinksControllerTest {
         assertEquals(listOf(key), unfollowed)
     }
 
+    @Test
+    fun `a song of a followed setlist asks about the setlist and one followed alone about itself`() = runTest(UnconfinedTestDispatcher()) {
+        val controller = controller()
+        val song = song(FollowedName(key, "a.cho").toString())
+        assertEquals(DialogType.Unfollow(key = key, title = "A song", isSetlist = false), controller.unfollowQuestionOf(song))
+        setlists.value = listOf(setlist("mine.setlist.json", "Mine"), setlist(FollowedName(key, "summer.setlist.json").toString(), "Summer"))
+        assertEquals(DialogType.Unfollow(key = key, title = "Summer", isSetlist = true), controller.unfollowQuestionOf(song))
+        assertNull(controller.unfollowQuestionOf(song("a.cho")))
+    }
+
+    private fun song(fileName: String) = Song(
+        fileName = fileName, title = "A song", artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
+        coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = 0,
+    )
+
+    private fun setlist(fileName: String, title: String) =
+        Setlist(fileName = fileName, title = title, description = "", date = LocalDate(2026, 12, 22), isArchived = false, entries = emptyList(), size = 0)
+
     private fun show(change: MutableList<CampfireDestination>.() -> Unit) {
         backStack.change()
         Snapshot.sendApplyNotifications()
@@ -179,6 +204,7 @@ class FollowedLinksControllerTest {
             },
         ),
         links = links,
+        setlists = setlists,
         backStack = backStack,
         openSetlistFileName = { openSetlist },
         messageSink = messageSink,

@@ -428,9 +428,14 @@
     <string name="followed_needs_newer_campfire">Mets Campfire à jour pour obtenir la dernière version</string>
     <string name="followed_save_copy">Enregistrer une copie</string>
     <string name="followed_unfollow">Ne plus suivre</string>
-    <string name="followed_unfollow_confirmation">Ne plus suivre « %1$s » ? L\'élément quitte cet appareil, avec ce que tu as réglé en jouant. Tu peux suivre le lien à nouveau tant qu\'il fonctionne.</string>
+    <string name="followed_unfollow_setlist">Ne plus suivre la setlist</string>
+    <string name="followed_unfollow_confirmation">Ne plus suivre « %1$s » ? L\'élément disparaît de Campfire, avec ce que tu as réglé en jouant. Tu peux suivre le lien à nouveau tant qu\'il fonctionne.</string>
+    <string name="followed_unfollow_setlist_confirmation">Ne plus suivre « %1$s » ? Une setlist suivie ne se retire qu\\'en entier : ses chansons disparaissent de Campfire avec elle, ainsi que ce que tu as réglé en les jouant. Tu peux suivre le lien à nouveau tant qu\\'il fonctionne.</string>
     <string name="followed_follow">Suivre</string>
     <string name="followed_follow_explanation">Suivre montre les modifications de l\'expéditeur au fur et à mesure, en lecture seule. Importer ajoute ta propre copie, qui reste telle quelle.</string>
+    <string name="followed_follow_held_title">Suivre ce lien ?</string>
+    <string name="followed_follow_held">Tout ce qu\\'il apporte est déjà dans ta bibliothèque, et ta copie reste telle quelle. Si tu suis aussi le lien, la version de l\\'expéditeur apparaît à côté de la tienne, en lecture seule, et montre ses modifications au fur et à mesure.</string>
+    <string name="followed_keep_copy_only">Garder ma copie seule</string>
     <string name="followed_follow_failed">Impossible de suivre le lien.</string>
     <string name="songs_filters_show_all">Tout afficher (%1$d)</string>
     <string name="songs_filters_show_less">Afficher moins</string>

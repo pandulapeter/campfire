@@ -471,9 +471,14 @@
     <string name="followed_needs_newer_campfire">Actualizează Campfire pentru cea mai recentă versiune</string>
     <string name="followed_save_copy">Salvează o copie</string>
     <string name="followed_unfollow">Nu mai urmări</string>
-    <string name="followed_unfollow_confirmation">Nu mai urmărești „%1$s”? Dispare de pe acest dispozitiv, împreună cu ce ai setat în timp ce cântai. Poți urmări din nou linkul cât timp funcționează.</string>
+    <string name="followed_unfollow_setlist">Nu mai urmări lista</string>
+    <string name="followed_unfollow_confirmation">Nu mai urmărești „%1$s”? Dispare din Campfire, împreună cu ce ai setat în timp ce cântai. Poți urmări din nou linkul cât timp funcționează.</string>
+    <string name="followed_unfollow_setlist_confirmation">Nu mai urmărești „%1$s”? O listă urmărită poate fi eliminată doar în întregime: cântecele ei dispar din Campfire odată cu ea, împreună cu ce ai setat în timp ce le cântai. Poți urmări din nou linkul cât timp funcționează.</string>
     <string name="followed_follow">Urmărește</string>
     <string name="followed_follow_explanation">Urmărirea arată modificările expeditorului pe măsură ce le face, doar pentru citire. Importul adaugă o copie a ta, care rămâne neschimbată.</string>
+    <string name="followed_follow_held_title">Urmărești acest link?</string>
+    <string name="followed_follow_held">Tot ce aduce este deja în biblioteca ta, iar copia ta rămâne neschimbată. Dacă urmărești și linkul, versiunea expeditorului apare lângă a ta, doar pentru citire, și arată modificările pe măsură ce sunt făcute.</string>
+    <string name="followed_keep_copy_only">Păstrez doar copia mea</string>
     <string name="followed_follow_failed">Linkul nu a putut fi urmărit.</string>
     <string name="songs_filters_show_all">Arată toate cele %1$d</string>
     <string name="songs_filters_show_less">Arată mai puține</string>

@@ -425,9 +425,14 @@
     <string name="followed_needs_newer_campfire">Aggiorna Campfire per avere l\'ultima versione</string>
     <string name="followed_save_copy">Salva una copia</string>
     <string name="followed_unfollow">Smetti di seguire</string>
-    <string name="followed_unfollow_confirmation">Smettere di seguire «%1$s»? Sparisce da questo dispositivo, insieme a ciò che hai impostato suonando. Puoi seguire di nuovo il link finché funziona.</string>
+    <string name="followed_unfollow_setlist">Smetti di seguire la scaletta</string>
+    <string name="followed_unfollow_confirmation">Smettere di seguire «%1$s»? Sparisce da Campfire, insieme a ciò che hai impostato suonando. Puoi seguire di nuovo il link finché funziona.</string>
+    <string name="followed_unfollow_setlist_confirmation">Smettere di seguire «%1$s»? Una scaletta seguita si può rimuovere solo per intero: le sue canzoni spariscono da Campfire insieme a lei, con ciò che hai impostato suonandole. Puoi seguire di nuovo il link finché funziona.</string>
     <string name="followed_follow">Segui</string>
     <string name="followed_follow_explanation">Segui mostra le modifiche di chi condivide man mano che le fa, in sola lettura. Importa aggiunge una copia tua, che resta com\'è.</string>
+    <string name="followed_follow_held_title">Seguire questo link?</string>
+    <string name="followed_follow_held">Tutto ciò che contiene è già nella tua libreria, e la tua copia resta com\\'è. Se segui anche il link, la versione di chi condivide appare accanto alla tua, in sola lettura, e mostra le modifiche man mano che le fa.</string>
+    <string name="followed_keep_copy_only">Solo la mia copia</string>
     <string name="followed_follow_failed">Impossibile seguire il link.</string>
     <string name="songs_filters_show_all">Mostra tutto (%1$d)</string>
     <string name="songs_filters_show_less">Mostra meno</string>

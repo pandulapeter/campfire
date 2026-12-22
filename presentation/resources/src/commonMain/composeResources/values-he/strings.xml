@@ -470,9 +470,14 @@
     <string name="followed_needs_newer_campfire">עדכנו את Campfire כדי לקבל את הגרסה האחרונה</string>
     <string name="followed_save_copy">שמירת עותק</string>
     <string name="followed_unfollow">הפסקת המעקב</string>
-    <string name="followed_unfollow_confirmation">להפסיק לעקוב אחרי “%1$s”? הפריט יוסר מהמכשיר הזה, יחד עם מה שהגדרתם בזמן הנגינה. אפשר לעקוב שוב אחרי הקישור כל עוד הוא פועל.</string>
+    <string name="followed_unfollow_setlist">הפסקת המעקב אחרי הסט־ליסט</string>
+    <string name="followed_unfollow_confirmation">להפסיק לעקוב אחרי “%1$s”? הפריט ייעלם מ־Campfire, יחד עם מה שהגדרתם בזמן הנגינה. אפשר לעקוב שוב אחרי הקישור כל עוד הוא פועל.</string>
+    <string name="followed_unfollow_setlist_confirmation">להפסיק לעקוב אחרי “%1$s”? סט־ליסט במעקב אפשר להסיר רק בשלמותו: השירים שבו ייעלמו מ־Campfire יחד איתו, וגם מה שהגדרתם בזמן הנגינה. אפשר לעקוב שוב אחרי הקישור כל עוד הוא פועל.</string>
     <string name="followed_follow">מעקב</string>
     <string name="followed_follow_explanation">מעקב מציג את השינויים של השולח ככל שהם נעשים, לקריאה בלבד. ייבוא מוסיף עותק משלכם, שנשאר כמו שהוא.</string>
+    <string name="followed_follow_held_title">לעקוב אחרי הקישור הזה?</string>
+    <string name="followed_follow_held">כל מה שיש בו כבר בספרייה, והעותק שלכם נשאר כמו שהוא. אם תעקבו גם אחרי הקישור, הגרסה של השולח תופיע לצד שלכם, לקריאה בלבד, ותציג את השינויים ככל שהם נעשים.</string>
+    <string name="followed_keep_copy_only">רק העותק שלי</string>
     <string name="followed_follow_failed">לא ניתן היה לעקוב אחרי הקישור.</string>
     <string name="songs_filters_show_all">הצגת כל ה־%1$d</string>
     <string name="songs_filters_show_less">הצגת פחות</string>

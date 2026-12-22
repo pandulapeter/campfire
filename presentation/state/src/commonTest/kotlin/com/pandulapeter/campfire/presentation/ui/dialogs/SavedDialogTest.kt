@@ -91,7 +91,7 @@ class SavedDialogTest {
             DialogType.Export(song = song),
             DialogType.Tuner,
             DialogType.DeleteSong(song),
-            DialogType.Unfollow(key = "key", title = "Title"),
+            DialogType.Unfollow(key = "key", title = "Title", isSetlist = false),
             DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName)),
             DialogType.RemoveSongCoverArt(song, file),
         ).forEach { assertNull(it.toSavedDialog(), it.toString()) }

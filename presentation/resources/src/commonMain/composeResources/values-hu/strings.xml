@@ -425,9 +425,14 @@
     <string name="followed_needs_newer_campfire">Frissítsd a Campfire-t a legújabb változathoz</string>
     <string name="followed_save_copy">Másolat mentése</string>
     <string name="followed_unfollow">Követés leállítása</string>
-    <string name="followed_unfollow_confirmation">Leállítod a(z) „%1$s” követését? Lekerül erről az eszközről, a játék közben beállított értékeiddel együtt. Amíg a link működik, újra követheted.</string>
+    <string name="followed_unfollow_setlist">Lista követésének leállítása</string>
+    <string name="followed_unfollow_confirmation">Leállítod a(z) „%1$s” követését? Eltűnik a Campfire-ből, a játék közben beállított értékeiddel együtt. Amíg a link működik, újra követheted.</string>
+    <string name="followed_unfollow_setlist_confirmation">Leállítod a(z) „%1$s” követését? A követett lista csak egészben távolítható el: a dalai is eltűnnek a Campfire-ből, a játék közben beállított értékeiddel együtt. Amíg a link működik, újra követheted.</string>
     <string name="followed_follow">Követés</string>
     <string name="followed_follow_explanation">A követés mindig a küldő legfrissebb változatát mutatja, csak olvasásra. Az importálás saját másolatot ad hozzá, amely nem változik.</string>
+    <string name="followed_follow_held_title">Követed ezt a linket?</string>
+    <string name="followed_follow_held">Minden, amit hoz, már megvan a könyvtáradban, és a te másolatod nem változik. Ha a linket is követed, a küldő változata is megjelenik a tiéd mellett, csak olvasásra, és mindig a legfrissebb.</string>
+    <string name="followed_keep_copy_only">Marad csak a másolatom</string>
     <string name="followed_follow_failed">Nem sikerült követni a linket.</string>
     <string name="songs_filters_show_all">Mind a(z) %1$d megjelenítése</string>
     <string name="songs_filters_show_less">Kevesebb</string>

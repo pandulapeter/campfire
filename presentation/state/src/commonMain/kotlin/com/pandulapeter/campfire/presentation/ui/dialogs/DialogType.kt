@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
 import com.pandulapeter.campfire.chordpro.model.ChordProLink
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
@@ -72,8 +73,14 @@ sealed interface DialogType {
     data class SelectionLanguages(val songFileNames: List<String>) : DialogType
     data class DeleteSetlist(val setlist: Setlist) : DialogType
 
-    /** Whether to stop following the link [key], whose song or setlist is called [title]. */
-    data class Unfollow(val key: String, val title: String) : DialogType
+    /** What is asked about following a shared link. */
+    sealed interface FollowedLinkQuestion : DialogType
+
+    /** Whether to stop following the link [key], whose song or setlist ([isSetlist]) is called [title]. */
+    data class Unfollow(val key: String, val title: String, val isSetlist: Boolean) : FollowedLinkQuestion
+
+    /** Whether to follow [link] as well, opened while the library holds everything it brings. */
+    data class FollowHeldLink(val link: SharedLink.CloudCopy) : FollowedLinkQuestion
     data class RemoveSongFromSetlist(val songFileName: String, val songTitle: String, val setlistFileName: String) : DialogType
     data class EditSetlist(val setlist: Setlist) : DialogType
 

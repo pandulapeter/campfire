@@ -44,7 +44,6 @@ import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
-import com.pandulapeter.campfire.presentation.resources.followed_follow
 import com.pandulapeter.campfire.presentation.resources.followed_follow_failed
 import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.sync.providerString
@@ -164,11 +163,14 @@ fun Messages(
         importFinished?.hasDetails == true -> stringResource(Res.string.import_details)
         isClipboardLinkOffer -> stringResource(Res.string.onboarding_clipboard_link_open)
         movedToSongFile != null -> stringResource(Res.string.song_editor_undo)
-        linkToFollow != null -> stringResource(Res.string.followed_follow)
         else -> null
     }
     LaunchedEffect(head?.index) {
-        if (head != null && text != null) {
+        if (head != null && linkToFollow != null) {
+            // A question rather than a line with a button, which is gone before it is read.
+            sharedLinkFollowing.askToFollowHeld(linkToFollow)
+            messageSink.onMessageShown(head)
+        } else if (head != null && text != null) {
             val result = places.showSnackbar(
                 message = text,
                 actionLabel = actionLabel,
@@ -179,7 +181,6 @@ fun Messages(
                     importFinished != null -> importController.openImportReport(importFinished.result)
                     isClipboardLinkOffer -> firstRunController.openClipboardLink()
                     movedToSongFile != null -> movedToSongFile.undo()
-                    linkToFollow != null -> sharedLinkFollowing.follow(linkToFollow)
                 }
             } else if (isClipboardLinkOffer) {
                 // Let go, the offer is not kept for anything to read the clipboard later.

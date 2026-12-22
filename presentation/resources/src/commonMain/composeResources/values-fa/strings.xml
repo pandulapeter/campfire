@@ -425,9 +425,14 @@
     <string name="followed_needs_newer_campfire">برای دریافت آخرین نسخه، Campfire را به‌روز کنید</string>
     <string name="followed_save_copy">ذخیرهٔ یک رونوشت</string>
     <string name="followed_unfollow">توقف دنبال کردن</string>
-    <string name="followed_unfollow_confirmation">دنبال کردن «%1$s» متوقف شود؟ همراه با آنچه هنگام نواختن تنظیم کرده‌اید از این دستگاه برداشته می‌شود. تا وقتی پیوند کار می‌کند می‌توانید دوباره دنبالش کنید.</string>
+    <string name="followed_unfollow_setlist">توقف دنبال کردن فهرست اجرا</string>
+    <string name="followed_unfollow_confirmation">دنبال کردن «%1$s» متوقف شود؟ همراه با آنچه هنگام نواختن تنظیم کرده‌اید از Campfire برداشته می‌شود. تا وقتی پیوند کار می‌کند می‌توانید دوباره دنبالش کنید.</string>
+    <string name="followed_unfollow_setlist_confirmation">دنبال کردن «%1$s» متوقف شود؟ فهرست اجرایی که دنبال می‌کنید فقط به‌طور کامل برداشته می‌شود: آهنگ‌هایش هم همراه با آنچه هنگام نواختن تنظیم کرده‌اید از Campfire ناپدید می‌شوند. تا وقتی پیوند کار می‌کند می‌توانید دوباره دنبالش کنید.</string>
     <string name="followed_follow">دنبال کردن</string>
     <string name="followed_follow_explanation">دنبال کردن تغییرات فرستنده را هم‌زمان و فقط برای خواندن نشان می‌دهد. وارد کردن رونوشتی از آنِ خودتان اضافه می‌کند که همان‌طور می‌ماند.</string>
+    <string name="followed_follow_held_title">این پیوند دنبال شود؟</string>
+    <string name="followed_follow_held">هرچه می‌آورد از قبل در کتابخانهٔ شما است و رونوشت شما همان‌طور می‌ماند. اگر پیوند را هم دنبال کنید، نسخهٔ فرستنده فقط برای خواندن کنار نسخهٔ شما ظاهر می‌شود و تغییراتش را هم‌زمان نشان می‌دهد.</string>
+    <string name="followed_keep_copy_only">فقط رونوشت خودم</string>
     <string name="followed_follow_failed">دنبال کردن پیوند ممکن نشد.</string>
     <string name="songs_filters_show_all">نمایش همهٔ %1$d</string>
     <string name="songs_filters_show_less">نمایش کمتر</string>

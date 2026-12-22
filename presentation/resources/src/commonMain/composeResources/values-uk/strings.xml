@@ -471,9 +471,14 @@
     <string name="followed_needs_newer_campfire">Онови Campfire, щоб отримати останню версію</string>
     <string name="followed_save_copy">Зберегти копію</string>
     <string name="followed_unfollow">Припинити стежити</string>
-    <string name="followed_unfollow_confirmation">Припинити стежити за «%1$s»? Його буде прибрано з цього пристрою разом із тим, що налаштовано під час гри. Поки посилання працює, за ним можна стежити знову.</string>
+    <string name="followed_unfollow_setlist">Припинити стежити за сетлистом</string>
+    <string name="followed_unfollow_confirmation">Припинити стежити за «%1$s»? Його буде прибрано з Campfire разом із тим, що налаштовано під час гри. Поки посилання працює, за ним можна стежити знову.</string>
+    <string name="followed_unfollow_setlist_confirmation">Припинити стежити за «%1$s»? Сетлист, за яким ти стежиш, можна прибрати лише цілком: його пісні зникнуть із Campfire разом із ним і з тим, що налаштовано під час гри. Поки посилання працює, за ним можна стежити знову.</string>
     <string name="followed_follow">Стежити</string>
     <string name="followed_follow_explanation">Стеження показує зміни відправника, щойно він їх робить, лише для читання. Імпорт додає твою власну копію, яка залишається без змін.</string>
+    <string name="followed_follow_held_title">Стежити за цим посиланням?</string>
+    <string name="followed_follow_held">Усе, що воно містить, уже є у твоїй бібліотеці, і твоя копія залишиться без змін. Якщо стежити й за посиланням, поруч із нею з’явиться версія відправника, лише для читання, яка показує зміни, щойно він їх робить.</string>
+    <string name="followed_keep_copy_only">Лише моя копія</string>
     <string name="followed_follow_failed">Не вдалося почати стежити за посиланням.</string>
     <string name="songs_filters_show_all">Показати всі (%1$d)</string>
     <string name="songs_filters_show_less">Показати менше</string>

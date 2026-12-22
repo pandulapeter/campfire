@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.components.actions
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.resources.followed_save_copy
 import com.pandulapeter.campfire.presentation.resources.followed_unfollow
+import com.pandulapeter.campfire.presentation.resources.followed_unfollow_setlist
 import com.pandulapeter.campfire.presentation.resources.ic_save
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenu
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
@@ -52,7 +53,7 @@ import org.jetbrains.compose.resources.painterResource
  * [leadingItems], after the row's own "Remove from setlist".
  *
  * A song of a followed link ([FollowedName]) is its sender's, so whatever else is asked for it offers Share or export, and
- * where the link is of the song alone, a copy to keep and Unfollow.
+ * a copy to keep and Unfollow where the link is of the song alone, else Unfollow for the setlist that brought it.
  *
  * @param state Whether the menu is open, hoisted by the song rows of the songs and setlists screens, which also open it from a long press.
  * @param isDeletable Whether the song can be deleted from here, which it only can where the song is read as part of
@@ -142,7 +143,10 @@ private fun followedSongActions(
     exportShortcut: KeyShortcut?,
 ): List<ActionsMenuItem> {
     val export = exportSongAction(actions, song, setlistFileName, exportShortcut)
-    if (actions.followedLinkOf(song) == null) return listOf(export)
+    if (actions.followedLinkOf(song) == null) {
+        // Where a song of the library has Delete, this says what can go instead: the setlist that brought it, as a whole.
+        return listOf(export, unfollowAction(title = stringResource(Res.string.followed_unfollow_setlist), actions = actions, song = song))
+    }
     return listOf(
         ActionsMenuItem(
             title = stringResource(Res.string.followed_save_copy),
@@ -151,14 +155,21 @@ private fun followedSongActions(
             onClick = { actions.saveCopy(song) },
         ),
         export,
-        ActionsMenuItem(
-            title = stringResource(Res.string.followed_unfollow),
-            icon = painterResource(Res.drawable.ic_delete),
-            isAlwaysInMenu = true,
-            onClick = { actions.unfollow(song) },
-        ),
+        unfollowAction(title = stringResource(Res.string.followed_unfollow), actions = actions, song = song),
     )
 }
+
+@Composable
+private fun unfollowAction(
+    title: String,
+    actions: SongActionHandler,
+    song: Song,
+) = ActionsMenuItem(
+    title = title,
+    icon = painterResource(Res.drawable.ic_delete),
+    isAlwaysInMenu = true,
+    onClick = { actions.unfollow(song) },
+)
 
 @Composable
 private fun exportSongAction(
