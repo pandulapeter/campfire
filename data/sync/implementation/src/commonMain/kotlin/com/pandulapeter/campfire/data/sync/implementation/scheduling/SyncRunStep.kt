@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedF
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Something an app keeps in the cloud folder beside its library files, brought up to date by every run that completed,
@@ -30,6 +32,9 @@ internal interface SyncRunStep {
      * the run settles depends on; [onDocumentChanged] reads it instead.
      */
     val documentNames: Set<String>
+
+    /** Emits when the step's part changed on this device, which asks for a run as a change of the library does. */
+    val localChanges: Flow<Unit> get() = emptyFlow()
 
     /**
      * Brings the step's part of the folder up to date with the library the run left, and answers whether all of it was.

@@ -36,6 +36,13 @@ interface FollowedRepository {
     suspend fun unfollow(key: String)
 
     /**
+     * Takes what sync settled with the user's other devices in one change: follows [added], whose content the next [check]
+     * downloads, unfollows [removedKeys], and remembers [settledKeys] (`UserPreferences.settledFollowedKeys`). A link being
+     * read stays until a later settle finds it closed, and counts as settled so that it is not followed anew elsewhere.
+     */
+    suspend fun settle(added: List<SharedLink.CloudCopy>, removedKeys: Set<String>, settledKeys: Set<String>)
+
+    /**
      * Asks whether the links of [keys], or every one for null, have changed, and takes the versions that have. A link asked
      * less than a minute ago is passed over, and so is one found gone less than a day ago.
      */

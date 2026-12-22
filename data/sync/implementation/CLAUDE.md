@@ -33,8 +33,8 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
   image repositories).
 - **Run steps** (`scheduling/SyncRunStep` in `SyncRunSteps`): what the app keeps in the folder beside the library, run
   in order after the files inside the run lock, failures reported by id in `SyncSummary.failedSteps`, forgotten with
-  the index. → `shared/SharedCopyStep`; ids in `LibrarySyncSteps`. The engine's own step, first, is
-  `connection/LibraryMovedNotes` (another device's move).
+  the index. → `shared/SharedCopyStep`, `followed/FollowedLinksStep`; ids in `LibrarySyncSteps`. The engine's
+  own step, first, is `connection/LibraryMovedNotes` (another device's move).
 - **Folder document** (`merge/`, not a step: the index keeps its base): one JSON document three-way merged by
   `MergedFolderDocument` through a `MergedFolderDocumentCodec`. → `preferences/SyncedPreferencesCodec`.
 - **Constructor values**: `imageWritesGate` (`ImageRepository.withImagesKept`), the planted demo hash (a lambda over
@@ -45,6 +45,14 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
 Still Campfire's in the engine, for the extraction: `LibraryFiles`' name folding and content-name rule, `Logger`, and
 the index's `syncedPreferences*` keys (stored names). `DemoLibraryRepositoryImpl` lives here because it records demo
 files under `SyncKey.path`, the key the engine looks them up by.
+
+## Followed links (`followed/`)
+
+- `followed-links.json` at the folder's root holds the links alone: every device downloads the content itself, and how
+  the songs are played there stays on it. Merged three ways against `UserPreferences.settledFollowedKeys`, kept beside
+  the links rather than in the index so that both change in one write, a run's end or not.
+- A list that is gone, unreadable, or another account's unfollows nothing: what is followed here joins it. A link
+  unfollowed elsewhere while it is read here stays, counted as settled, until a later settle finds it closed.
 
 ## Locks
 

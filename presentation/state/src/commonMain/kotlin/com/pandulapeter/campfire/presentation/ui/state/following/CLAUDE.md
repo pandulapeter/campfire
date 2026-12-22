@@ -29,5 +29,7 @@
 - **"Followed" and "No longer updated" are marks the app works out**, never a `{tag}`, which would travel with every copy.
 - Checks run only in front: on coming to the front, on opening the item, and every five minutes while it is shown, never
   twice within a minute. A followed copy makes no other request: its pictures named by an address are not downloaded.
+- The list of links is the same on all of the user's devices once sync is on (`data/sync/implementation`, `followed/`);
+  the content is downloaded by each, only in front.
 - Follow is chosen per link, so it has no switch in Settings, and the user's own shares and the website's links offer
   none. A followed item is passed on by its sender's own link, never a new one.

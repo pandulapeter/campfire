@@ -55,6 +55,9 @@ import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPref
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -86,6 +89,17 @@ class SyncRunSchedulerTest {
         advanceTimeBy(AUTOMATIC_RUN_DELAY - 100.milliseconds)
         assertEquals(0, world.runs.count)
         advanceTimeBy(200.milliseconds)
+
+        assertEquals(1, world.runs.count)
+    }
+
+    @Test
+    fun `a change of what a step keeps asks for a run as the library’s does`() = runTest {
+        val changes = MutableSharedFlow<Unit>()
+        val world = world(stepChanges = changes)
+
+        changes.emit(Unit)
+        advanceTimeBy(AUTOMATIC_RUN_DELAY + 100.milliseconds)
 
         assertEquals(1, world.runs.count)
     }
@@ -422,6 +436,7 @@ class SyncRunSchedulerTest {
         onDownload: suspend (SyncKey) -> Unit = {},
         localFiles: Map<SyncKey, ByteArray> = emptyMap(),
         index: String? = null,
+        stepChanges: Flow<Unit> = emptyFlow(),
     ): World {
         val environment = testEnvironment()
         val connectivityMonitor = FakeConnectivityMonitor()
@@ -434,7 +449,10 @@ class SyncRunSchedulerTest {
         val userPreferencesRepository = FakeUserPreferencesRepository()
         val libraryFileLocalSource = FakeLibraryFileLocalSource(files = localFiles)
         val folderDocument = preferencesDocument(libraryFileLocalSource, userPreferencesRepository)
-        val steps = sharedCopySteps(library = libraryFileLocalSource, environment = environment)
+        val steps = SyncRunSteps(
+            all = sharedCopySteps(library = libraryFileLocalSource, environment = environment).all +
+                RecordingRunStep(id = "notes", events = mutableListOf(), localChanges = stepChanges),
+        )
         val runner = SyncRunner(
             syncProviders = syncProviders,
             engine = DataSyncModule.syncEngine(
@@ -458,6 +476,7 @@ class SyncRunSchedulerTest {
             stateHolder = stateHolder,
             libraryChanges = LibraryChanges(),
             folderDocument = folderDocument,
+            steps = steps,
             connectivityMonitor = connectivityMonitor,
             environment = environment,
         )

@@ -52,6 +52,7 @@ internal class SyncRunScheduler(
     private val stateHolder: SyncStateHolder,
     libraryChanges: LibraryChanges,
     folderDocument: MergedFolderDocument<*>,
+    steps: SyncRunSteps,
     private val connectivityMonitor: ConnectivityMonitor,
     private val environment: SyncEnvironment,
 ) {
@@ -83,6 +84,7 @@ internal class SyncRunScheduler(
     private val networkFailureCount = AtomicInt(0)
 
     init {
+        steps.all.forEach { step -> scope.launch { step.localChanges.collect { schedule(reason = RunReason.STEP_CHANGE) } } }
         scope.launch { libraryChanges.changes.collect { schedule(reason = RunReason.LIBRARY_CHANGE) } }
         scope.launch { folderDocument.localChanges.collect { schedule(reason = RunReason.SETTINGS_CHANGE) } }
         // collectLatest is the debounce: a request that arrives while the previous one is still waiting, or still waiting
@@ -290,6 +292,7 @@ internal class SyncRunScheduler(
     enum class RunReason(val description: String) {
         LIBRARY_CHANGE("a library change"),
         SETTINGS_CHANGE("a change of a synced setting"),
+        STEP_CHANGE("a change of what is kept beside the library"),
         CONNECTION("the connection"),
         OTHER_DEVICE("another device's change"),
         FEED_LOST("the change feed failing"),

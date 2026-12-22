@@ -75,6 +75,32 @@ class FollowedRepositoryImplTest {
     }
 
     @Test
+    fun `a link followed on another device is downloaded by the next check and leaves as it is unfollowed there`() = runTest {
+        val repository = repository()
+        repository.settle(added = listOf(LINK), removedKeys = emptySet(), settledKeys = setOf(KEY))
+        assertEquals(null, repository.shownTitle())
+
+        repository.check(setOf(KEY))
+        assertEquals("one", repository.shownTitle())
+
+        repository.settle(added = emptyList(), removedKeys = setOf(KEY), settledKeys = emptySet())
+        assertEquals(emptyList(), repository.items())
+        assertEquals(emptyMap(), local.kept)
+        assertEquals(emptySet(), preferences.userPreferences.value.data?.settledFollowedKeys)
+    }
+
+    @Test
+    fun `a link unfollowed on another device stays while it is read and counts as settled`() = runTest {
+        val repository = repository()
+        repository.follow(LINK, web.stagedFile())
+        repository.setOpen(setOf(KEY))
+
+        repository.settle(added = emptyList(), removedKeys = setOf(KEY), settledKeys = emptySet())
+        assertEquals("one", repository.shownTitle())
+        assertEquals(setOf(KEY), preferences.userPreferences.value.data?.settledFollowedKeys)
+    }
+
+    @Test
     fun `a copy that cannot be read is not followed`() = runTest {
         web.served = "damaged"
         assertFalse(repository().follow(LINK, web.stagedFile()))

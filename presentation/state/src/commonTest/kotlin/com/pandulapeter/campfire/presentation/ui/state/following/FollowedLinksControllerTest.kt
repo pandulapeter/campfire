@@ -53,6 +53,7 @@ class FollowedLinksControllerTest {
     private val checked = mutableListOf<Set<String>?>()
     private val unfollowed = mutableListOf<String>()
     private val imports = mutableListOf<ImportRequest>()
+    private val links = MutableStateFlow(mapOf(key to FollowedLink(link = link, updatedAtEpochMillis = 0, version = null)))
     private var stagedCopy: StagedFile? = StagedFile(name = "copy.zip", size = 10, sha256Hex = null)
 
     @Test
@@ -91,6 +92,16 @@ class FollowedLinksControllerTest {
         show { removeAt(lastIndex) }
         advanceTimeBy(20.minutes)
         assertEquals(2, checked.size)
+    }
+
+    @Test
+    fun `a link sync brings is downloaded as it arrives and those here before are not`() = runTest(UnconfinedTestDispatcher()) {
+        val controller = controller()
+        backgroundScope.launch { controller.watchArrivingLinks() }
+        assertEquals(emptyList(), checked)
+
+        links.value += "other" to links.value.getValue(key)
+        assertEquals(listOf<Set<String>?>(setOf("other")), checked)
     }
 
     @Test
@@ -167,7 +178,7 @@ class FollowedLinksControllerTest {
                 override suspend fun invoke(key: String) = stagedCopy
             },
         ),
-        links = MutableStateFlow(mapOf(key to FollowedLink(link = link, updatedAtEpochMillis = 0, version = null))),
+        links = links,
         backStack = backStack,
         openSetlistFileName = { openSetlist },
         messageSink = messageSink,

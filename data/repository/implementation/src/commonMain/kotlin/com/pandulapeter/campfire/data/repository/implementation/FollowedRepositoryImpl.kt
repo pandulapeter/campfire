@@ -123,10 +123,34 @@ internal class FollowedRepositoryImpl(
             userPreferencesRepository.updateUserPreferences { preferences ->
                 preferences.copy(followedLinks = preferences.followedLinks.filterNot { it.key == key })
             }
-            bundles.update { it?.minus(key) }
-            quietly("delete a followed link") { followedLocalSource.delete(key) }
-            checkedAt.update { it - key }
+            deleteContentOf(key)
         }
+    }
+
+    override suspend fun settle(added: List<SharedLink.CloudCopy>, removedKeys: Set<String>, settledKeys: Set<String>) {
+        // What is read first deletes the content no link names, which is never to meet a list half settled.
+        loadIfNeeded()
+        withContext(NonCancellable) {
+            changes.withLock {
+                val held = removedKeys.filterTo(mutableSetOf()) { it in openKeys.value }
+                val gone = removedKeys - held
+                userPreferencesRepository.updateUserPreferences { preferences ->
+                    val kept = preferences.followedLinks.filterNot { it.key in gone }
+                    val keys = kept.mapTo(mutableSetOf()) { it.key }
+                    preferences.copy(
+                        followedLinks = kept + added.map { FollowedLink(link = it, updatedAtEpochMillis = now()) }.filter { it.key !in keys },
+                        settledFollowedKeys = settledKeys + held,
+                    )
+                }
+                gone.forEach { deleteContentOf(it) }
+            }
+        }
+    }
+
+    private suspend fun deleteContentOf(key: String) {
+        bundles.update { it?.minus(key) }
+        quietly("delete a followed link") { followedLocalSource.delete(key) }
+        checkedAt.update { it - key }
     }
 
     override suspend fun check(keys: Set<String>?) {

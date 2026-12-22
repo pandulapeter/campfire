@@ -651,6 +651,7 @@ class SyncRemoteWatcherTest {
             stateHolder = stateHolder,
             libraryChanges = LibraryChanges(),
             folderDocument = folderDocument,
+            steps = steps,
             connectivityMonitor = connectivityMonitor,
             environment = environment,
         )

@@ -19,6 +19,9 @@ object LibrarySyncSteps {
 
     /** The shared links' copies, whose failure never makes a run look unfinished: the library is still in step. */
     const val SHARED_COPIES = "sharedCopies"
+
+    /** The list of the links the user follows, whose failure never makes a run look unfinished either. */
+    const val FOLLOWED_LINKS = "followedLinks"
 }
 
 /**

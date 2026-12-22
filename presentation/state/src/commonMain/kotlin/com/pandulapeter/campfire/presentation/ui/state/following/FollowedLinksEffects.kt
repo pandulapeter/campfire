@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 
 /**
  * Asks after the followed links whenever the app comes to the front, the launch included, and after those on screen for
@@ -27,6 +28,9 @@ fun FollowedLinksEffects(controller: FollowedLinksController) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { controller.check() }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner, controller) {
-        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.watchShownLinks() }
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            launch { controller.watchArrivingLinks() }
+            controller.watchShownLinks()
+        }
     }
 }

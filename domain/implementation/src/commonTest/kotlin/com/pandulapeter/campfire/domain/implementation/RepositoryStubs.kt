@@ -447,6 +447,7 @@ internal open class FollowedRepositoryStub(items: List<FollowedItem> = emptyList
     override suspend fun loadIfNeeded(): List<FollowedItem> = followed.value.data.orEmpty()
     override suspend fun follow(link: SharedLink.CloudCopy, file: StagedFile): Boolean = unexpected()
     override suspend fun unfollow(key: String): Unit = unexpected()
+    override suspend fun settle(added: List<SharedLink.CloudCopy>, removedKeys: Set<String>, settledKeys: Set<String>): Unit = unexpected()
     override suspend fun check(keys: Set<String>?): Unit = unexpected()
     override suspend fun setOpen(keys: Set<String>): Unit = unexpected()
     override suspend fun loadSongText(name: FollowedName): String? = unexpected()

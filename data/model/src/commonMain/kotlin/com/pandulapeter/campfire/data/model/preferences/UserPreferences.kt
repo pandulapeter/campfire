@@ -345,8 +345,10 @@ data class UserPreferences(
      * decides which bytes it serves. Never exported or synced.
      */
     val sharedLinkImports: Map<String, List<String>> = emptyMap(),
-    /** The shared links followed on this device, in the order they were followed, see `FollowedRepository`. Never exported or synced. */
+    /** The shared links followed, in that order, see `FollowedRepository`. Never exported; sync shares the links alone, in a document of their own. */
     val followedLinks: List<FollowedLink> = emptyList(),
+    /** The keys of the links this device and the cloud folder both held when sync last settled them, empty where it never did. */
+    val settledFollowedKeys: Set<String> = emptySet(),
     /** The songs opened on this device, counted until the request to spread the word is settled. Never exported or synced. */
     val songOpens: SongOpens = SongOpens(),
     /** Whether the request to spread the word has appeared on this device, which it does once. Never exported or synced. */

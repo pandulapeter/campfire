@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.domain.implementation.follow
 
-import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.domain.api.follow.StageFollowedCopyUseCase
 import org.koin.core.annotation.Factory

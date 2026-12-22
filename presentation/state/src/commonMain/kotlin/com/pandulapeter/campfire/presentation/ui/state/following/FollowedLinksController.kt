@@ -80,6 +80,16 @@ class FollowedLinksController(
         }
     }
 
+    /** Downloads what sync brought from the user's other devices, a link of theirs arriving without its content. */
+    suspend fun watchArrivingLinks() {
+        var known: Set<String>? = null
+        links.collect { links ->
+            val arrived = known?.let { links.keys - it }.orEmpty()
+            known = links.keys
+            if (arrived.isNotEmpty()) useCases.check(arrived)
+        }
+    }
+
     private fun shownKeys(top: CampfireDestination?, openSetlistFileName: String?) = when (top) {
         is CampfireDestination.SongDetails -> listOf(top).followedKeys()
         CampfireDestination.Setlists -> setOfNotNull(openSetlistFileName?.let(FollowedName::parse)?.key)

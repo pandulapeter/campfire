@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.sync.implementation.connection.LibraryMovedNotes
+import com.pandulapeter.campfire.data.sync.implementation.followed.FollowedLinksDocument
+import com.pandulapeter.campfire.data.sync.implementation.followed.FollowedLinksStep
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesCodec
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
@@ -130,16 +132,16 @@ object DataSyncModule {
 
     /**
      * What a run brings up to date after the library files, in order: the folder's moved note, read first since it only
-     * reads, then Campfire's shared links.
+     * reads, then Campfire's shared links and the links the user follows.
      */
     @Single
-    internal fun syncRunSteps(libraryMovedNotes: LibraryMovedNotes, sharedCopyStep: SharedCopyStep): SyncRunSteps =
-        SyncRunSteps(all = listOf(libraryMovedNotes, sharedCopyStep))
+    internal fun syncRunSteps(libraryMovedNotes: LibraryMovedNotes, sharedCopyStep: SharedCopyStep, followedLinksStep: FollowedLinksStep): SyncRunSteps =
+        SyncRunSteps(all = listOf(libraryMovedNotes, sharedCopyStep, followedLinksStep))
 
     /**
      * The folder documents a provider merges where it holds two versions of one (Google Drive's two library folders): the
-     * shared links, by share id. The preferences keep one version, the provider's.
+     * shared links, by share id, and the followed ones. The preferences keep one version, the provider's.
      */
     @Single
-    internal fun folderDocumentMerges(): FolderDocumentMerges = FolderDocumentMerges(mapOf(SharedLinksFormat.NAME to SharedLinksMerge))
+    internal fun folderDocumentMerges(): FolderDocumentMerges = FolderDocumentMerges(mapOf(SharedLinksFormat.NAME to SharedLinksMerge, FollowedLinksDocument.FILE_NAME to FollowedLinksDocument.Merge))
 }

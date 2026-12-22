@@ -223,7 +223,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - A shared link is a copy in the user's own Dropbox or Google Drive, kept current by sync, ended only by an explicit
   action: `data/sync/implementation/shared`, `ui/screens/export`.
 - A shared link can be followed instead of imported: read only, kept outside the library, and never exported or synced as
-  part of it; how the reader plays it stays theirs, and only Unfollow and Delete library remove it: `ui/state/following`.
+  part of it (sync shares only the list of links); how the reader plays it stays theirs, and only Unfollow and Delete
+  library remove it: `ui/state/following`.
 - Cover search and song details lookup only fill the form's draft; Save is the only write: `ui/dialogs/lookup`.
 - Only Disconnect's "Move to another service" (offered once a build has two services) leaves a note for the devices
   still on the old folder, shown until dismissed for that connection: `data/sync/implementation/connection`.

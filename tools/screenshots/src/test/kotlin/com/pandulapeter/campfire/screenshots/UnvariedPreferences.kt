@@ -61,6 +61,7 @@ internal val unvariedPreferences = mapOf(
     UserPreferences::demoLibraryContentHashes to "what was planted",
     UserPreferences::sharedLinkImports to "what was imported",
     UserPreferences::followedLinks to "what is followed",
+    UserPreferences::settledFollowedKeys to "what sync knows of it",
     UserPreferences::songOpens to "a count",
     UserPreferences::isSpreadTheWordShown to "a note shown once",
     UserPreferences::isChristmasCardDismissed to "a card closed once",

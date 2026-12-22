@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedF
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 
@@ -26,6 +28,7 @@ internal class RecordingRunStep(
     override val id: String,
     private val events: MutableList<String>,
     private val runLock: (suspend (suspend () -> Unit) -> Unit)? = null,
+    override val localChanges: Flow<Unit> = emptyFlow(),
     private val answer: () -> Boolean = { true },
 ) : SyncRunStep {
 

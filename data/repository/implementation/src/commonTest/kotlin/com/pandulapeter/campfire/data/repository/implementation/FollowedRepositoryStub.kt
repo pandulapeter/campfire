@@ -23,6 +23,7 @@ internal class FollowedRepositoryStub(override val followed: MutableStateFlow<Da
     override suspend fun loadIfNeeded(): List<FollowedItem> = throw UnsupportedOperationException()
     override suspend fun follow(link: SharedLink.CloudCopy, file: StagedFile): Boolean = throw UnsupportedOperationException()
     override suspend fun unfollow(key: String) = throw UnsupportedOperationException()
+    override suspend fun settle(added: List<SharedLink.CloudCopy>, removedKeys: Set<String>, settledKeys: Set<String>): Unit = throw UnsupportedOperationException()
     override suspend fun check(keys: Set<String>?) = throw UnsupportedOperationException()
     override suspend fun setOpen(keys: Set<String>) = throw UnsupportedOperationException()
     override suspend fun loadSongText(name: FollowedName): String? = throw UnsupportedOperationException()
