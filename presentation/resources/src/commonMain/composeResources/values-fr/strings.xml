@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">Cette archive dépasse 4 Go et a été créée par un outil qui endommage les archives de cette taille ; compresse à nouveau les fichiers en parties plus petites ou avec un autre outil.</string>
     <string name="import_failed_interrupted">L\'importation s\'est arrêtée, car Campfire n\'a pas pu continuer en arrière-plan. Rien n\'a été importé ; réessaie pour la recommencer.</string>
     <string name="import_notification_channel">Importations</string>
-    <string name="import_retry">Réessayer</string>
     <string name="import_review_title">Vérifier l\'importation</string>
     <string name="import_review_title_empty">Rien à importer</string>
     <plurals name="import_review_from_files">
@@ -1131,7 +1130,6 @@
     <string name="tuner_open_settings">Ouvrir les paramètres</string>
     <string name="tuner_open_sound_settings">Paramètres de son</string>
     <string name="tuner_ask_again">Redemander</string>
-    <string name="tuner_try_again">Réessayer</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1896,7 +1894,6 @@
     <string name="share_not_connected_any">Partage un lien qui s\'ouvre directement dans Campfire, ou dans un navigateur sans rien installer. Les liens sont créés dans ton propre Dropbox ou Google Drive : connecte d\'abord l\'un des deux ; cela garde aussi toute ta bibliothèque synchronisée sur tous tes appareils.</string>
     <string name="share_connect_again">Reconnecter</string>
     <string name="share_create">Créer le lien</string>
-    <string name="share_try_again">Réessayer</string>
     <string name="share_copy">Copier le lien</string>
     <string name="share_send">Envoyer le lien</string>
     <string name="share_not_shared_song">Toute personne disposant du lien peut ouvrir cette chanson directement dans Campfire, ou dans un navigateur sans rien installer. Le lien suit tes modifications : l\'ouvrir à nouveau donne la dernière version, tandis que les copies déjà importées restent telles quelles.</string>

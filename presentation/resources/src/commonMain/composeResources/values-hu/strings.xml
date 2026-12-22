@@ -22,7 +22,7 @@
     <string name="save">Mentés</string>
     <string name="select_all">Mind kijelölése</string>
     <string name="deselect_all">Kijelölés megszüntetése</string>
-    <string name="retry">Újra</string>
+    <string name="retry">Újrapróbálás</string>
     <string name="add_demo_library">Bemutató könyvtár hozzáadása</string>
     <string name="confirm_exit_title">Bezárod a Campfire-t?</string>
     <string name="confirm_exit_message">Biztosan ki szeretnél lépni az alkalmazásból?</string>
@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">Ez az archívum nagyobb 4 GB-nál, és olyan programmal készült, amely elrontja az ekkora archívumokat; tömörítsd újra a fájlokat kisebb részekben vagy egy másik programmal.</string>
     <string name="import_failed_interrupted">Az importálás leállt, mert a Campfire nem dolgozhatott tovább a háttérben. Semmi sem került a könyvtáradba; próbáld újra, és elölről kezdődik.</string>
     <string name="import_notification_channel">Importálások</string>
-    <string name="import_retry">Újrapróbálás</string>
     <string name="import_review_title">Import áttekintése</string>
     <string name="import_review_title_empty">Nincs mit importálni</string>
     <plurals name="import_review_from_files">
@@ -1127,7 +1126,6 @@
     <string name="tuner_open_settings">Beállítások megnyitása</string>
     <string name="tuner_open_sound_settings">Hangbeállítások megnyitása</string>
     <string name="tuner_ask_again">Újbóli kérés</string>
-    <string name="tuner_try_again">Újra</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1889,7 +1887,6 @@
     <string name="share_not_connected_any">Ossz meg egy linket, amely egyből megnyílik a Campfire-ben, vagy telepítés nélkül a böngészőben. A linkek a saját Dropboxodban vagy Google Drive-odban készülnek, ezért előbb csatlakoztasd valamelyiket; így a teljes könyvtárad is szinkronban marad minden eszközödön.</string>
     <string name="share_connect_again">Újracsatlakozás</string>
     <string name="share_create">Link létrehozása</string>
-    <string name="share_try_again">Újrapróbálás</string>
     <string name="share_copy">Link másolása</string>
     <string name="share_send">Link küldése</string>
     <string name="share_not_shared_song">Bárki, akinél ott a link, egyből megnyithatja ezt a dalt a Campfire-ben, vagy telepítés nélkül a böngészőben. A link követi a változtatásaidat: újra megnyitva a legfrissebb változatot adja, a már importált példányok viszont nem változnak.</string>

@@ -22,7 +22,7 @@
     <string name="save">Зберегти</string>
     <string name="select_all">Вибрати все</string>
     <string name="deselect_all">Зняти вибір</string>
-    <string name="retry">Повторити</string>
+    <string name="retry">Спробувати ще раз</string>
     <string name="add_demo_library">Додати демобібліотеку</string>
     <string name="confirm_exit_title">Закрити Campfire?</string>
     <string name="confirm_exit_message">Справді вийти із застосунку?</string>
@@ -237,7 +237,6 @@
     <string name="import_failed_wrapped_archive">Цей архів більший за 4 ГБ і створений інструментом, який пошкоджує такі великі архіви; запакуй файли ще раз меншими частинами або іншим інструментом.</string>
     <string name="import_failed_interrupted">Імпорт зупинився, бо Campfire не зміг працювати у фоні. Нічого не імпортовано; спробуй ще раз, щоб почати спочатку.</string>
     <string name="import_notification_channel">Імпорт</string>
-    <string name="import_retry">Спробувати ще раз</string>
     <string name="import_review_title">Перегляд імпорту</string>
     <string name="import_review_title_empty">Нічого імпортувати</string>
     <plurals name="import_review_from_files">
@@ -1183,7 +1182,6 @@
     <string name="tuner_open_settings">Відкрити налаштування</string>
     <string name="tuner_open_sound_settings">Відкрити налаштування звуку</string>
     <string name="tuner_ask_again">Запитати знову</string>
-    <string name="tuner_try_again">Спробувати знову</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1961,7 +1959,6 @@
     <string name="share_not_connected_any">Поділися посиланням, яке відкривається просто в Campfire або в браузері без жодного встановлення. Посилання створюються у твоєму власному Dropbox або на Google Диску, тож спершу підключи один із них; так уся твоя бібліотека також синхронізуватиметься на всіх твоїх пристроях.</string>
     <string name="share_connect_again">Підключити знову</string>
     <string name="share_create">Створити посилання</string>
-    <string name="share_try_again">Спробувати ще раз</string>
     <string name="share_copy">Копіювати посилання</string>
     <string name="share_send">Надіслати посилання</string>
     <string name="share_not_shared_song">Будь-хто з посиланням може відкрити цю пісню просто в Campfire або в браузері без жодного встановлення. Посилання враховує твої зміни: повторне відкриття дає найновішу версію, а вже імпортовані копії залишаються такими, як були.</string>

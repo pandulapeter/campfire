@@ -22,7 +22,7 @@
     <string name="save">Salvează</string>
     <string name="select_all">Selectează tot</string>
     <string name="deselect_all">Deselectează tot</string>
-    <string name="retry">Reîncearcă</string>
+    <string name="retry">Încearcă din nou</string>
     <string name="add_demo_library">Adaugă biblioteca demonstrativă</string>
     <string name="confirm_exit_title">Închizi Campfire?</string>
     <string name="confirm_exit_message">Sigur vrei să ieși din aplicație?</string>
@@ -237,7 +237,6 @@
     <string name="import_failed_wrapped_archive">Arhiva depășește 4 GB și a fost creată cu un instrument care strică arhivele atât de mari; arhivează din nou fișierele în părți mai mici sau cu alt instrument.</string>
     <string name="import_failed_interrupted">Importul s-a oprit pentru că Campfire nu a mai putut lucra în fundal. Nu s-a importat nimic; încearcă din nou ca să-l reiei de la început.</string>
     <string name="import_notification_channel">Importuri</string>
-    <string name="import_retry">Încearcă din nou</string>
     <string name="import_review_title">Verifică importul</string>
     <string name="import_review_title_empty">Nimic de importat</string>
     <plurals name="import_review_from_files">
@@ -1183,7 +1182,6 @@
     <string name="tuner_open_settings">Deschide setările</string>
     <string name="tuner_open_sound_settings">Deschide setările de sunet</string>
     <string name="tuner_ask_again">Întreabă din nou</string>
-    <string name="tuner_try_again">Reîncearcă</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1961,7 +1959,6 @@
     <string name="share_not_connected_any">Partajează un link care se deschide direct în Campfire sau într-un browser, fără nimic de instalat. Linkurile se creează în propriul tău Dropbox sau Google Drive, așa că mai întâi conectează unul dintre ele; astfel, întreaga bibliotecă rămâne sincronizată și pe toate dispozitivele tale.</string>
     <string name="share_connect_again">Reconectează</string>
     <string name="share_create">Creează link</string>
-    <string name="share_try_again">Încearcă din nou</string>
     <string name="share_copy">Copiază linkul</string>
     <string name="share_send">Trimite linkul</string>
     <string name="share_not_shared_song">Oricine are linkul poate deschide acest cântec direct în Campfire sau într-un browser, fără nimic de instalat. Linkul urmează modificările tale: deschis din nou, aduce cea mai recentă versiune, iar copiile deja importate rămân neschimbate.</string>

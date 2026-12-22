@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">Dieses Archiv ist größer als 4 GB und wurde mit einem Programm erstellt, das so große Archive beschädigt; zippe die Dateien erneut in kleineren Teilen oder mit einem anderen Programm.</string>
     <string name="import_failed_interrupted">Der Import wurde abgebrochen, weil Campfire im Hintergrund nicht weiterarbeiten konnte. Es wurde nichts importiert; versuche es erneut, um ihn von vorn zu beginnen.</string>
     <string name="import_notification_channel">Importe</string>
-    <string name="import_retry">Erneut versuchen</string>
     <string name="import_review_title">Import prüfen</string>
     <string name="import_review_title_empty">Nichts zu importieren</string>
     <plurals name="import_review_from_files">
@@ -1127,7 +1126,6 @@
     <string name="tuner_open_settings">Einstellungen öffnen</string>
     <string name="tuner_open_sound_settings">Soundeinstellungen öffnen</string>
     <string name="tuner_ask_again">Erneut fragen</string>
-    <string name="tuner_try_again">Erneut versuchen</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1890,7 +1888,6 @@
     <string name="share_not_connected_any">Teile einen Link, der sich direkt in Campfire öffnet oder im Browser, ganz ohne Installation. Links werden in deiner eigenen Dropbox oder deinem eigenen Google Drive erstellt, also verbinde zuerst eines von beiden; so bleibt auch deine ganze Bibliothek auf all deinen Geräten synchron.</string>
     <string name="share_connect_again">Erneut verbinden</string>
     <string name="share_create">Link erstellen</string>
-    <string name="share_try_again">Erneut versuchen</string>
     <string name="share_copy">Link kopieren</string>
     <string name="share_send">Link senden</string>
     <string name="share_not_shared_song">Wer den Link hat, kann diesen Song direkt in Campfire öffnen oder im Browser, ganz ohne Installation. Der Link folgt deinen Änderungen: Beim erneuten Öffnen kommt die neueste Version, bereits importierte Kopien bleiben, wie sie sind.</string>

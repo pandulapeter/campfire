@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">Questo archivio supera i 4 GB ed è stato creato da uno strumento che danneggia gli archivi così grandi; comprimi di nuovo i file in parti più piccole o con un altro strumento.</string>
     <string name="import_failed_interrupted">L\'importazione si è interrotta perché Campfire non ha potuto continuare a lavorare in background. Non è stato importato nulla; riprova per ricominciarla da capo.</string>
     <string name="import_notification_channel">Importazioni</string>
-    <string name="import_retry">Riprova</string>
     <string name="import_review_title">Rivedi importazione</string>
     <string name="import_review_title_empty">Niente da importare</string>
     <plurals name="import_review_from_files">
@@ -1127,7 +1126,6 @@
     <string name="tuner_open_settings">Apri impostazioni</string>
     <string name="tuner_open_sound_settings">Apri impostazioni audio</string>
     <string name="tuner_ask_again">Chiedi di nuovo</string>
-    <string name="tuner_try_again">Riprova</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1890,7 +1888,6 @@
     <string name="share_not_connected_any">Condividi un link che si apre direttamente in Campfire, o in un browser senza installare nulla. I link vengono creati nel tuo Dropbox o nel tuo Google Drive, quindi connettine prima uno; così mantieni anche tutta la tua libreria sincronizzata su tutti i tuoi dispositivi.</string>
     <string name="share_connect_again">Connetti di nuovo</string>
     <string name="share_create">Crea link</string>
-    <string name="share_try_again">Riprova</string>
     <string name="share_copy">Copia link</string>
     <string name="share_send">Invia link</string>
     <string name="share_not_shared_song">Chiunque abbia il link può aprire questa canzone direttamente in Campfire, o in un browser senza installare nulla. Il link segue le tue modifiche: aprirlo di nuovo porta l\'ultima versione, mentre le copie già importate restano come sono.</string>

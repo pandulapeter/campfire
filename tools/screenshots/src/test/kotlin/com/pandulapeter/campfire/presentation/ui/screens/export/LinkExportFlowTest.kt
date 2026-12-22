@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
 import com.pandulapeter.campfire.presentation.resources.share_plays_differently
@@ -51,7 +52,6 @@ import com.pandulapeter.campfire.presentation.resources.share_create
 import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
 import com.pandulapeter.campfire.presentation.resources.share_qr_code_saved
 import com.pandulapeter.campfire.presentation.resources.share_save_qr_code
-import com.pandulapeter.campfire.presentation.resources.share_try_again
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
 import javax.imageio.ImageIO
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -128,7 +128,7 @@ internal class LinkExportFlowTest {
             val create = hasContentDescription(string(Res.string.share_create)) and hasClickAction()
             waitUntilShown(create)
             tap(create)
-            val tryAgain = hasContentDescription(string(Res.string.share_try_again)) and hasClickAction()
+            val tryAgain = hasContentDescription(string(Res.string.retry)) and hasClickAction()
             waitUntilShown(tryAgain)
             tap(tryAgain)
             waitUntilShown(hasContentDescription(string(Res.string.share_copy)) and hasClickAction())

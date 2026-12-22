@@ -22,7 +22,7 @@
     <string name="save">Zapisz</string>
     <string name="select_all">Zaznacz wszystko</string>
     <string name="deselect_all">Odznacz wszystko</string>
-    <string name="retry">Ponów próbę</string>
+    <string name="retry">Spróbuj ponownie</string>
     <string name="add_demo_library">Dodaj bibliotekę demonstracyjną</string>
     <string name="confirm_exit_title">Zamknąć Campfire?</string>
     <string name="confirm_exit_message">Czy na pewno chcesz wyjść z aplikacji?</string>
@@ -233,7 +233,6 @@
     <string name="import_failed_wrapped_archive">To archiwum jest większe niż 4 GB i zostało utworzone narzędziem, które uszkadza tak duże archiwa; spakuj pliki ponownie w mniejszych częściach lub innym narzędziem.</string>
     <string name="import_failed_interrupted">Import został przerwany, bo Campfire nie mógł dalej działać w tle. Nic nie zostało zaimportowane; spróbuj ponownie, aby zacząć od nowa.</string>
     <string name="import_notification_channel">Importy</string>
-    <string name="import_retry">Spróbuj ponownie</string>
     <string name="import_review_title">Przejrzyj import</string>
     <string name="import_review_title_empty">Nic do zaimportowania</string>
     <plurals name="import_review_from_files">
@@ -1174,7 +1173,6 @@
     <string name="tuner_open_settings">Otwórz ustawienia</string>
     <string name="tuner_open_sound_settings">Otwórz ustawienia dźwięku</string>
     <string name="tuner_ask_again">Zapytaj ponownie</string>
-    <string name="tuner_try_again">Spróbuj ponownie</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1949,7 +1947,6 @@
     <string name="share_not_connected_any">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone w twoim własnym Dropboksie albo na twoim Dysku Google, więc najpierw połącz jedną z tych usług; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
     <string name="share_connect_again">Połącz ponownie</string>
     <string name="share_create">Utwórz link</string>
-    <string name="share_try_again">Spróbuj ponownie</string>
     <string name="share_copy">Kopiuj link</string>
     <string name="share_send">Wyślij link</string>
     <string name="share_not_shared_song">Każdy, kto ma link, może otworzyć tę piosenkę prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Link uwzględnia twoje zmiany: ponowne otwarcie daje najnowszą wersję, a już zaimportowane kopie pozostają bez zmian.</string>

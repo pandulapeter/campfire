@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">Αυτό το αρχείο zip ξεπερνά τα 4 GB και δημιουργήθηκε με εργαλείο που καταστρέφει τόσο μεγάλα αρχεία zip· συμπίεσε ξανά τα αρχεία σε μικρότερα μέρη ή με άλλο εργαλείο.</string>
     <string name="import_failed_interrupted">Η εισαγωγή διακόπηκε, επειδή το Campfire δεν μπορούσε να συνεχίσει στο παρασκήνιο. Δεν προστέθηκε τίποτα· δοκίμασε ξανά για να ξεκινήσει από την αρχή.</string>
     <string name="import_notification_channel">Εισαγωγές</string>
-    <string name="import_retry">Νέα προσπάθεια</string>
     <string name="import_review_title">Έλεγχος εισαγωγής</string>
     <string name="import_review_title_empty">Τίποτα για εισαγωγή</string>
     <plurals name="import_review_from_files">
@@ -1127,7 +1126,6 @@
     <string name="tuner_open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="tuner_open_sound_settings">Άνοιγμα ρυθμίσεων ήχου</string>
     <string name="tuner_ask_again">Νέο αίτημα</string>
-    <string name="tuner_try_again">Νέα προσπάθεια</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1890,7 +1888,6 @@
     <string name="share_not_connected_any">Κοινοποίησε έναν σύνδεσμο που ανοίγει απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Οι σύνδεσμοι δημιουργούνται στο δικό σου Dropbox ή Google Drive, οπότε σύνδεσε πρώτα ένα από τα δύο. Έτσι συγχρονίζεται και όλη η βιβλιοθήκη σου σε όλες τις συσκευές σου.</string>
     <string name="share_connect_again">Νέα σύνδεση</string>
     <string name="share_create">Δημιουργία συνδέσμου</string>
-    <string name="share_try_again">Νέα προσπάθεια</string>
     <string name="share_copy">Αντιγραφή συνδέσμου</string>
     <string name="share_send">Αποστολή συνδέσμου</string>
     <string name="share_not_shared_song">Όποιος έχει τον σύνδεσμο μπορεί να ανοίξει αυτό το τραγούδι απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Ο σύνδεσμος ακολουθεί τις αλλαγές σου: αν ανοίξει ξανά, φέρνει την τελευταία εκδοχή, ενώ τα αντίγραφα που έχουν ήδη εισαχθεί μένουν όπως είναι.</string>

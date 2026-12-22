@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">Dit archief is groter dan 4 GB en is gemaakt met een tool die zulke grote archieven beschadigt; zip de bestanden opnieuw in kleinere delen of met een andere tool.</string>
     <string name="import_failed_interrupted">De import is gestopt omdat Campfire niet op de achtergrond kon blijven werken. Er is niets geïmporteerd; probeer het opnieuw om de import opnieuw te starten.</string>
     <string name="import_notification_channel">Imports</string>
-    <string name="import_retry">Opnieuw proberen</string>
     <string name="import_review_title">Import controleren</string>
     <string name="import_review_title_empty">Niets te importeren</string>
     <plurals name="import_review_from_files">
@@ -1127,7 +1126,6 @@
     <string name="tuner_open_settings">Instellingen openen</string>
     <string name="tuner_open_sound_settings">Geluidsinstellingen openen</string>
     <string name="tuner_ask_again">Opnieuw vragen</string>
-    <string name="tuner_try_again">Opnieuw proberen</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1890,7 +1888,6 @@
     <string name="share_not_connected_any">Deel een link die direct in Campfire opent, of in een browser zonder iets te installeren. Links worden gemaakt in je eigen Dropbox of Google Drive, dus verbind eerst een van beide; zo blijft ook je hele bibliotheek gesynchroniseerd op al je apparaten.</string>
     <string name="share_connect_again">Opnieuw verbinden</string>
     <string name="share_create">Link maken</string>
-    <string name="share_try_again">Opnieuw proberen</string>
     <string name="share_copy">Link kopiëren</string>
     <string name="share_send">Link versturen</string>
     <string name="share_not_shared_song">Iedereen met de link kan dit nummer direct in Campfire openen, of in een browser zonder iets te installeren. De link volgt je wijzigingen: wie hem opnieuw opent, krijgt de nieuwste versie, terwijl al geïmporteerde kopieën blijven zoals ze zijn.</string>

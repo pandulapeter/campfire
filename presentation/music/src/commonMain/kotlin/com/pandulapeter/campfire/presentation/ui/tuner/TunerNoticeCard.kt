@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.tuner_ask_again
 import com.pandulapeter.campfire.presentation.resources.tuner_notice_busy
 import com.pandulapeter.campfire.presentation.resources.tuner_notice_failed
@@ -38,7 +39,6 @@ import com.pandulapeter.campfire.presentation.resources.tuner_notice_refused_no_
 import com.pandulapeter.campfire.presentation.resources.tuner_notice_refused_web
 import com.pandulapeter.campfire.presentation.resources.tuner_notice_refused_web_no_strings
 import com.pandulapeter.campfire.presentation.resources.tuner_open_settings
-import com.pandulapeter.campfire.presentation.resources.tuner_try_again
 import com.pandulapeter.campfire.presentation.resources.tuner_use_microphone
 import com.pandulapeter.campfire.presentation.ui.platform.MicrophonePermission
 
@@ -91,7 +91,7 @@ fun TunerNoticeCard(
             // at once and one that does not asks about.
             if (permission.canAskAgain || permission.request == null) Res.string.tuner_ask_again to ask else null,
         )
-        TunerNotice.NO_MICROPHONE, TunerNotice.BUSY, TunerNotice.FAILED -> listOf(Res.string.tuner_try_again to onListen)
+        TunerNotice.NO_MICROPHONE, TunerNotice.BUSY, TunerNotice.FAILED -> listOf(Res.string.retry to onListen)
         TunerNotice.NOT_SUPPORTED -> emptyList()
     }
     if (buttons.isNotEmpty()) {

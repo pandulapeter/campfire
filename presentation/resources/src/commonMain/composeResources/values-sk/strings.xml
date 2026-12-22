@@ -235,7 +235,6 @@
     <string name="import_failed_wrapped_archive">Tento archív je väčší ako 4 GB a vytvoril ho nástroj, ktorý také veľké archívy poškodzuje; zabaľ súbory znova po menších častiach alebo iným nástrojom.</string>
     <string name="import_failed_interrupted">Import sa zastavil, pretože Campfire nemohol ďalej pracovať na pozadí. Nič sa neimportovalo; skús to znova a import začne od začiatku.</string>
     <string name="import_notification_channel">Importy</string>
-    <string name="import_retry">Skúsiť znova</string>
     <string name="import_review_title">Kontrola importu</string>
     <string name="import_review_title_empty">Nič na import</string>
     <plurals name="import_review_from_files">
@@ -1180,7 +1179,6 @@
     <string name="tuner_open_settings">Otvoriť nastavenia</string>
     <string name="tuner_open_sound_settings">Otvoriť nastavenia zvuku</string>
     <string name="tuner_ask_again">Opýtať sa znova</string>
-    <string name="tuner_try_again">Skúsiť znova</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1958,7 +1956,6 @@
     <string name="share_not_connected_any">Zdieľaj odkaz, ktorý sa otvorí priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkazy sa vytvárajú v tvojom vlastnom Dropboxe alebo na Disku Google, takže najprv pripoj jeden z nich; tým sa zároveň celá tvoja knižnica synchronizuje na všetkých tvojich zariadeniach.</string>
     <string name="share_connect_again">Pripojiť znova</string>
     <string name="share_create">Vytvoriť odkaz</string>
-    <string name="share_try_again">Skúsiť znova</string>
     <string name="share_copy">Kopírovať odkaz</string>
     <string name="share_send">Poslať odkaz</string>
     <string name="share_not_shared_song">Ktokoľvek s odkazom môže túto pieseň otvoriť priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkaz sleduje tvoje zmeny: keď sa znova otvorí, prinesie najnovšiu verziu, kým už importované kópie zostanú tak, ako sú.</string>

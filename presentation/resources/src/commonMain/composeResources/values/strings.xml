@@ -22,7 +22,7 @@
     <string name="save">Save</string>
     <string name="select_all">Select all</string>
     <string name="deselect_all">Deselect all</string>
-    <string name="retry">Retry</string>
+    <string name="retry">Try again</string>
     <string name="add_demo_library">Add the demo library</string>
     <string name="confirm_exit_title">Close Campfire?</string>
     <string name="confirm_exit_message">Are you sure you want to leave the app?</string>
@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">This archive is larger than 4 GB and was made by a tool that damages archives that large; zip the files again in smaller parts or with another tool.</string>
     <string name="import_failed_interrupted">The import stopped because Campfire could not keep working in the background. Nothing was imported; try again to start it over.</string>
     <string name="import_notification_channel">Imports</string>
-    <string name="import_retry">Try again</string>
     <string name="import_review_title">Review the import</string>
     <string name="import_review_title_empty">Nothing to import</string>
     <plurals name="import_review_from_files">
@@ -1137,7 +1136,6 @@
     <string name="tuner_open_settings">Open settings</string>
     <string name="tuner_open_sound_settings">Open sound settings</string>
     <string name="tuner_ask_again">Ask again</string>
-    <string name="tuner_try_again">Try again</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1900,7 +1898,6 @@
     <string name="share_not_connected_any">Share a link that opens straight in Campfire, or in a browser with nothing to install. Links are made in your own Dropbox or Google Drive, so connect one of them first; that also keeps your whole library in sync on all your devices.</string>
     <string name="share_connect_again">Connect again</string>
     <string name="share_create">Create link</string>
-    <string name="share_try_again">Try again</string>
     <string name="share_copy">Copy link</string>
     <string name="share_send">Send link</string>
     <string name="share_not_shared_song">Anyone with the link can open this song straight in Campfire, or in a browser with nothing to install. The link follows your changes: opening it again brings the latest version, while copies already imported stay as they are.</string>

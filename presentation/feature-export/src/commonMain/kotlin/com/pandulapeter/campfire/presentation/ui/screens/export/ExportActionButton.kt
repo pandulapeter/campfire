@@ -44,12 +44,12 @@ import com.pandulapeter.campfire.presentation.resources.ic_link
 import com.pandulapeter.campfire.presentation.resources.ic_refresh
 import com.pandulapeter.campfire.presentation.resources.ic_save
 import com.pandulapeter.campfire.presentation.resources.print_save
+import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_connect_again
 import com.pandulapeter.campfire.presentation.resources.share_copy
 import com.pandulapeter.campfire.presentation.resources.share_create
-import com.pandulapeter.campfire.presentation.resources.share_try_again
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.print.PdfExportProgress
@@ -171,7 +171,7 @@ private val ExportButtonAction.label
             LinkAction.CONNECT_AGAIN -> Res.string.share_connect_again
             LinkAction.CANCEL -> Res.string.cancel
             LinkAction.CREATE -> Res.string.share_create
-            LinkAction.TRY_AGAIN -> Res.string.share_try_again
+            LinkAction.TRY_AGAIN -> Res.string.retry
             LinkAction.COPY -> Res.string.share_copy
         }
     }

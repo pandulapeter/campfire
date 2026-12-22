@@ -22,7 +22,7 @@
     <string name="save">ذخیره</string>
     <string name="select_all">انتخاب همه</string>
     <string name="deselect_all">لغو انتخاب همه</string>
-    <string name="retry">تلاش دوباره</string>
+    <string name="retry">دوباره امتحان کنید</string>
     <string name="add_demo_library">افزودن کتابخانهٔ نمونه</string>
     <string name="confirm_exit_title">Campfire بسته شود؟</string>
     <string name="confirm_exit_message">مطمئنید که می‌خواهید از برنامه خارج شوید؟</string>
@@ -209,7 +209,6 @@
     <string name="import_failed_wrapped_archive">این بایگانی بزرگ‌تر از 4 گیگابایت است و با ابزاری ساخته شده که بایگانی‌هایی به این بزرگی را خراب می‌کند؛ فایل‌ها را در بخش‌های کوچک‌تر یا با ابزار دیگری دوباره zip کنید.</string>
     <string name="import_failed_interrupted">وارد کردن متوقف شد، چون Campfire نتوانست در پس‌زمینه به کار ادامه دهد. چیزی وارد نشد؛ برای شروع از ابتدا، دوباره امتحان کنید.</string>
     <string name="import_notification_channel">وارد کردن فایل‌ها</string>
-    <string name="import_retry">دوباره امتحان کنید</string>
     <string name="import_review_title">بازبینی پیش از وارد کردن</string>
     <string name="import_review_title_empty">چیزی برای وارد کردن نیست</string>
     <plurals name="import_review_from_files">
@@ -1137,7 +1136,6 @@
     <string name="tuner_open_settings">باز کردن تنظیمات</string>
     <string name="tuner_open_sound_settings">باز کردن تنظیمات صدا</string>
     <string name="tuner_ask_again">پرسیدن دوباره</string>
-    <string name="tuner_try_again">دوباره امتحان کنید</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
@@ -1900,7 +1898,6 @@
     <string name="share_not_connected_any">پیوندی به اشتراک بگذارید که مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز می‌شود. پیوندها در Dropbox یا Google Drive خودتان ساخته می‌شوند، پس اول یکی از آن‌ها را متصل کنید؛ این کار کل کتابخانهٔ شما را هم در همهٔ دستگاه‌هایتان همگام نگه می‌دارد.</string>
     <string name="share_connect_again">اتصال دوباره</string>
     <string name="share_create">ساختن پیوند</string>
-    <string name="share_try_again">دوباره امتحان کنید</string>
     <string name="share_copy">کپی پیوند</string>
     <string name="share_send">فرستادن پیوند</string>
     <string name="share_not_shared_song">هر کسی که پیوند را داشته باشد می‌تواند این آهنگ را مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز کند. پیوند تغییرات شما را دنبال می‌کند: باز کردن دوباره‌اش تازه‌ترین نسخه را می‌آورد، و رونوشت‌هایی که وارد شده‌اند همان‌طور می‌مانند.</string>

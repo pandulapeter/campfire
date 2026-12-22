@@ -40,8 +40,8 @@ import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.ic_import
 import com.pandulapeter.campfire.presentation.resources.ic_refresh
-import com.pandulapeter.campfire.presentation.resources.import_retry
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
+import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
@@ -143,7 +143,7 @@ private fun ImportReportStageButton(
         }
 
         ImportReport.Failed::class -> if (canRetry) {
-            val label = stringResource(Res.string.import_retry)
+            val label = stringResource(Res.string.retry)
             ExtendedFloatingActionButton(
                 elevation = NO_ELEVATION,
                 modifier = Modifier.semantics { contentDescription = label },

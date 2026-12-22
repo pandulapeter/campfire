@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.import_failed_no_space
 import com.pandulapeter.campfire.presentation.resources.import_failed_no_space_import_again
 import com.pandulapeter.campfire.presentation.resources.import_progress_bytes_unpacking
-import com.pandulapeter.campfire.presentation.resources.import_retry
+import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_decimal_separator
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_gigabytes
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_megabytes
@@ -74,7 +74,7 @@ internal class ImportStagesTest {
         }
         val needed = string(Res.string.settings_library_size_gigabytes, "2" + string(Res.string.settings_library_size_decimal_separator) + "4")
         awaitText(string(Res.string.import_failed_no_space, needed))
-        onNodeWithContentDescription(string(Res.string.import_retry)).assertHasClickAction()
+        onNodeWithContentDescription(string(Res.string.retry)).assertHasClickAction()
     }
 
     @Test
@@ -87,7 +87,7 @@ internal class ImportStagesTest {
         val needed = string(Res.string.settings_library_size_gigabytes, "2" + string(Res.string.settings_library_size_decimal_separator) + "4")
         awaitText(string(Res.string.import_failed_no_space_import_again, needed))
         onNodeWithContentDescription(string(Res.string.done)).assertHasClickAction()
-        onNodeWithContentDescription(string(Res.string.import_retry)).assertDoesNotExist()
+        onNodeWithContentDescription(string(Res.string.retry)).assertDoesNotExist()
     }
 
     private fun AppTestScope.awaitText(text: String) = waitUntil(timeoutMillis = SCREEN_TIMEOUT_MILLIS) {
