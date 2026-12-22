@@ -126,5 +126,5 @@ Sincroniza pelo Dropbox ou Google Drive
 ## search-results headline (60 characters max)
 
 ```
-Letras, cifras e o clique, onde quer que você toque
+Letras, cifras e metrônomo, onde quer que você toque
 ```

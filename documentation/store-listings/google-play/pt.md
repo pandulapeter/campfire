@@ -46,10 +46,10 @@ Leitura
 • Somente leitura evita alterações sem querer no show
 
 Acordes e escalas
-• Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nas formas que você toca
+• Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nos formatos que você toca
 • Aba Acordes com os acordes comuns de cada tom, e aba Escalas que desenha e toca cada escala no seu instrumento
 • Cada música sugere escalas e passa as tablaturas para o seu instrumento
-• Transponha, ponha o capotraste e veja o tom da banda
+• Transponha, ponha o capotraste e veja o tom real
 • Acordes em notação padrão, alemã (H), latina (Dó Ré Mi), Nashville, algarismos romanos ou Sargam
 
 Afinador
@@ -57,11 +57,11 @@ Afinador
 • Notas de referência para afinar de ouvido
 • Só escuta enquanto está na tela e não guarda nada
 
-Metrônomo e faixas de acompanhamento
+Metrônomo e bases de acompanhamento
 • Cada música guarda andamento, compasso e acentos, mudanças de andamento incluídas
 • Tap tempo, subdivisões e cinco sons
 • Um flash a cada tempo, e segue tocando com a tela bloqueada
-• Uma banda toca os acordes e tablaturas da música, ou qualquer progressão, em estilos editáveis
+• Uma banda sintetizada toca acordes e tablaturas da música, ou qualquer progressão, em estilos editáveis
 
 Repertórios
 • Toque o repertório inteiro sem parar; o andamento muda no próximo compasso ou tempo
@@ -73,7 +73,7 @@ Organização e edição
 • Selecione várias músicas para pô-las em repertórios, marcá-las com tags ou exportá-las
 • Tags e idiomas guardados no próprio arquivo, com 14 cores
 • Capa e detalhes buscados online, só se você pedir
-• Edite a música como é desenhada, ou como texto ChordPro com destaque de sintaxe e marcas de erro
+• Edite a música como ela aparece, ou como texto ChordPro com destaque de sintaxe e marcas de erro
 • Anexe um PDF, uma gravação ou um vídeo a uma música e abra-o a partir dela
 
 Importar, exportar, compartilhar e sincronizar

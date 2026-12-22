@@ -49,11 +49,11 @@ Leitura
 • O modo Somente leitura impede que um clique sem querer altere uma música no meio do show
 
 Acordes e escalas
-• Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nas formas que você realmente toca
-• Uma aba Acordes com os acordes comuns de cada tom, e qualquer acorde encontrado pelo nome; a forma que você escolher vale em todo o app
+• Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nos formatos que você realmente toca
+• Uma aba Acordes com os acordes comuns de cada tom, e qualquer acorde encontrado pelo nome; o formato que você escolher vale em todo o app
 • Uma aba Escalas que desenha e toca todas as escalas e modos no seu instrumento e na sua afinação
 • Cada música sugere as escalas que combinam com ela, e as tablaturas passam para o seu instrumento
-• Transponha e coloque o capotraste, e o Campfire diz o tom que a banda ouve
+• Transponha e coloque o capotraste, e o Campfire diz em que tom a música soa
 • Leia os acordes em notação padrão, alemã (H) ou latina (Dó Ré Mi), como números de Nashville, como algarismos romanos ou em Sargam
 
 Afinador
@@ -66,7 +66,7 @@ Metrônomo
 • Tap tempo, acentos, subdivisões e cinco sons: clique, woodblock, bipe, chimbal e cowbell
 • Um flash a cada tempo, e ele continua tocando enquanto você usa outros apps
 
-Faixas de acompanhamento
+Bases de acompanhamento
 • Uma banda sintetizada de bateria, baixo, teclados e mais toca os acordes, as tablaturas e as melodias ABC de uma música a partir da página dela, seção por seção
 • Uma tela Bases para improvisar sobre uma progressão como o blues de 12 compassos, em estilos que você edita passo a passo e salva
 
@@ -84,7 +84,7 @@ Organização
 • Clique com o botão direito em qualquer música ou repertório para abrir o menu dele
 
 Escrita e edição
-• Edite uma música como ela é desenhada, arrastando os acordes para as sílabas, ou como texto ChordPro com destaque de sintaxe, marcas de erro, e negrito, itálico, sublinhado e cores
+• Edite uma música como ela aparece na página, arrastando os acordes para as sílabas, ou como texto ChordPro com destaque de sintaxe, marcas de erro, e negrito, itálico, sublinhado e cores
 • Anexe um PDF, uma gravação ou um vídeo a uma música e abra-o a partir dela
 
 Importar, exportar, compartilhar e sincronizar
@@ -99,7 +99,7 @@ Importar, exportar, compartilhar e sincronizar
 Do seu jeito
 • Temas claro e escuro, um controle de sépia que esquenta o fundo e dez esquemas de cores
 • O ícone da barra de tarefas segue a cor que você escolher
-• Desative o metrônomo, o afinador, as faixas de acompanhamento, as escalas, os repertórios, os acordes ou as capas se você não usa
+• Desative o metrônomo, o afinador, as bases de acompanhamento, as escalas, os repertórios, os acordes ou as capas se você não usa
 • Inglês, húngaro, romeno, alemão, espanhol, francês, italiano, hebraico, português, polonês, tcheco, eslovaco, ucraniano, holandês, grego e persa, alternáveis dentro do app
 
 Suas músicas são suas
@@ -117,7 +117,7 @@ Letras e cifras dispostas em tantas colunas quanto couberem na janela, para cada
 Vire página ou coluna com um clique, as setas do teclado ou um pedal Bluetooth, ou leia numa única coluna que rola sozinha
 ```
 ```
-Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nas formas que você realmente toca
+Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nos formatos que você realmente toca
 ```
 ```
 Uma aba Acordes com os acordes comuns de cada tom, e qualquer acorde encontrado pelo nome
@@ -141,13 +141,13 @@ Repertórios com tom, capotraste e andamento próprios para cada música, data d
 Selecione várias músicas de uma vez para adicioná-las a repertórios, marcá-las com tags, definir os idiomas ou exportá-las
 ```
 ```
-Faixas de acompanhamento: uma banda sintetizada toca os acordes, as tablaturas e as melodias ABC de uma música, e uma tela Bases improvisa sobre progressões como o blues de 12 compassos
+Bases de acompanhamento: uma banda sintetizada toca os acordes, as tablaturas e as melodias ABC de uma música, e uma tela Bases para improvisar sobre progressões como o blues de 12 compassos
 ```
 ```
 Imagens nas páginas da música, como uma foto da partitura, e PDFs, gravações ou vídeos anexados a ela
 ```
 ```
-Edite uma música como ela é desenhada, arrastando os acordes para as sílabas, ou como texto ChordPro com destaque de sintaxe e marcas de erro
+Edite uma música como ela aparece na página, arrastando os acordes para as sílabas, ou como texto ChordPro com destaque de sintaxe e marcas de erro
 ```
 ```
 Cole ou solte uma cifra ou uma página da web inteira, ou cole só o link dela, e a música abre no editor sem o resto da página, com acordes de verdade que você pode transpor
