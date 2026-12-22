@@ -587,6 +587,36 @@ try {
         await waitFor(/^The Long Road North$/);
     });
 
+    // A song shown to an audience: its window opens beside the app without asking for the library, shows the page the song is
+    // on, hands the keys pressed in it to the app, and is closed by Stop.
+    await flow('audience', async () => {
+        await startApp('?/song/campfire_tests-the_long_road_north');
+        await waitFor(/^The Long Road North$/);
+        // The first song opened asks how songs are laid out.
+        await waitFor(/^How should songs be laid out\?$/);
+        await tap(/^Confirm$/);
+        // The answer is written as the sheet leaves, and a tab closed before that would be asked again.
+        await waitForGone(/^How should songs be laid out\?$/);
+        await tap(/^Song actions$/);
+        await tap(/^Audience screen$/);
+        await tap(/^New window/);
+        const app = sessionId;
+        await attachToWindow('?display=');
+        const first = said(await waitFor(AUDIENCE_LINES, START_TIMEOUT));
+        await press('PageDown');
+        await waitForPage(`!document.querySelector('#splash:not(.is-done)')`);
+        for (let attempt = 0; said(await waitFor(AUDIENCE_LINES)) === first; attempt++) {
+            if (attempt === 40) throw new Error('The page the audience sees did not turn with a key pressed in its window.');
+            await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        sessionId = app;
+        await tap(/^Audience screen: Lyrics$/);
+        await tap(/^Stop$/);
+        await waitForGone(/^Audience screen: Lyrics$/);
+        await waitForPage('!window.campfireAudienceWindow');
+        await startApp();
+    });
+
     // A song written from the songs list: its title typed into the New song form, a line with a chord typed into the
     // editor and lines typed, broken, and deleted after it, saved, and there at the next visit.
     await flow('editor', async () => {
@@ -623,11 +653,6 @@ try {
         await waitForFieldEnding('{end_of_verse}\n[G]Typed by the flow');
         await tap(/^Save$/);
         await tap(/^Close$/);
-        // The first song opened asks how songs are laid out.
-        await waitFor(/^How should songs be laid out\?$/);
-        await tap(/^Confirm$/);
-        // The answer is written as the sheet leaves, and a tab closed before that would be asked again.
-        await waitForGone(/^How should songs be laid out\?$/);
         await waitFor(/Typed by the flow/);
         // A song opened by its address hears the keys, and so a pedal, before anything on the page is pressed.
         await startApp('?/song/campfire_tests-a_new_song');
@@ -663,31 +688,6 @@ try {
         await frames(5);
         await press('x');
         await waitForField((field) => field === 'x', 'held "x" alone');
-    });
-
-    // A song shown to an audience: its window opens beside the app without asking for the library, shows the page the song is
-    // on, hands the keys pressed in it to the app, and is closed by Stop.
-    await flow('audience', async () => {
-        await startApp('?/song/campfire_tests-the_long_road_north');
-        await waitFor(/^The Long Road North$/);
-        await frames(30);
-        await tap(/^Song actions$/);
-        await tap(/^Audience screen$/);
-        await tap(/^New window/);
-        const app = sessionId;
-        await attachToWindow('?display=');
-        const first = said(await waitFor(AUDIENCE_LINES, START_TIMEOUT));
-        await press('PageDown');
-        await waitForPage(`!document.querySelector('#splash:not(.is-done)')`);
-        for (let attempt = 0; said(await waitFor(AUDIENCE_LINES)) === first; attempt++) {
-            if (attempt === 40) throw new Error('The page the audience sees did not turn with a key pressed in its window.');
-            await new Promise((resolve) => setTimeout(resolve, 250));
-        }
-        sessionId = app;
-        await tap(/^Audience screen: Lyrics$/);
-        await tap(/^Stop$/);
-        await waitForGone(/^Audience screen: Lyrics$/);
-        await waitForPage('!window.campfireAudienceWindow');
     });
 
     // The browser taking the graphics away under the open editor: the page starts again by itself, asks nothing about the
