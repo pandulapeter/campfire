@@ -450,7 +450,8 @@ private enum ShareLimits {
     /// included), ABC, MusicXML, and OpenSong's `.osts` sets are read with the text limit, as a song is.
     private static let songExtensions = ["cho", "chopro", "chordpro", "crd", "chord", "pro", "abc", "musicxml", "osts", "txt", "json", "justchords"]
     private static let documentExtensions = ["pdf", "docx"]
-    private static let archiveExtensions = ["zip", "sbpbackup", "sbp", "osb", "osbs", "ossb", "mxl"]
+    /// With OnSong's `.backup`, which the app itself only knows by what it holds.
+    private static let archiveExtensions = ["zip", "sbpbackup", "sbp", "osb", "osbs", "ossb", "mxl", "backup"]
     /// The pictures the activation rule names, which the app opens a new song on, shrinking one too large for a song and
     /// converting a HEIC or HEIF photo.
     private static let pictureExtensions = ["png", "jpg", "jpeg", "gif", "webp", "heic", "heif"]
