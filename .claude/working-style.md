@@ -106,10 +106,9 @@ area). The `codebase-review` skill applies this to sweeps, whose plans land with
 ## Settled: do not propose again
 
 - **Filling an empty library**: no song catalogue (copyright, and no Campfire server), no MCP server or "ask your AI
-  assistant" entry for it (assistants will not reliably write full copyrighted lyrics; the roadmap's MCP server writes
-  backings only), no public-domain starter pack, no OCR
-  of photographed pages, no onboarding question routing to an import. Such work is import, paste, and share paths;
-  importers for more songbook apps' backups are wanted.
+  assistant" entry for it (assistants will not reliably write full copyrighted lyrics), nor an MCP server for backings,
+  no public-domain starter pack, no OCR of photographed pages, no onboarding question routing to an import. Such work is
+  import, paste, and share paths; importers for more songbook apps' backups are wanted.
 - **Promotion**: no posts in communities or subreddits as the owner's own promotion; listings on directories and
   comparison sites are done. Paid ads are fine; weigh roadmap ideas against adoption.
 - **Sync**: no second sync path, and no user-chosen library folder, unless it has every Dropbox feature (one sync path
