@@ -59,7 +59,17 @@ class InlineChordTextTest {
             assertTrue(inline.text.text.startsWith(before + "[G#]".isolatedLeftToRight()), inline.text.text)
             assertEquals("[G#]".isolatedLeftToRight(), inline.text.text.substring(inline.chordRanges.single()))
         }
-        assertEquals("[4]".isolatedLeftToRight() + "שלום", inlineTextOf("[4]שלום").text.text)
+    }
+
+    @Test
+    fun `a chord on a word of the other direction stays on that word’s side`() {
+        val (ltr, rtl) = "\u200E" to "\u200F"
+        val (g, c) = "[G]".isolatedLeftToRight() to "[C]".isolatedLeftToRight()
+        val latin = inlineTextOf("[G]Hello [C]world", isRightToLeft = true)
+        assertEquals("$ltr${g}Hello $ltr${c}world", latin.text.text)
+        assertEquals(listOf(g, c), latin.chordRanges.map { latin.text.text.substring(it) })
+        assertEquals("$rtl${g}שלום", inlineTextOf("[G]שלום").text.text)
+        assertEquals("Hello$c$ltr", inlineTextOf("Hello[C]", isRightToLeft = true).text.text)
     }
 
     @Test

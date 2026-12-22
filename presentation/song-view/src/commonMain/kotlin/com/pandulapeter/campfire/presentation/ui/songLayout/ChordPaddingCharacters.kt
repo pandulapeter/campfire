@@ -45,25 +45,28 @@ internal fun bidiMarkFor(piece: String, paragraphDirection: WritingDirection): C
     var index = 0
     while (index < piece.length) {
         val codePoint = piece.codePointAt(index)
-        val direction = when {
-            isStrongRtl(codePoint) -> WritingDirection.RIGHT_TO_LEFT
-            codePoint < 0x10000 && codePoint.toChar().isLetterOrDigit() -> WritingDirection.LEFT_TO_RIGHT
-            else -> null
-        }
-        if (direction != null) {
-            return when {
-                direction == paragraphDirection -> null
-                direction == WritingDirection.RIGHT_TO_LEFT -> RIGHT_TO_LEFT_MARK
-                else -> LEFT_TO_RIGHT_MARK
-            }
-        }
+        directionOf(codePoint)?.let { return bidiMarkFor(it, paragraphDirection) }
         index += if (codePoint >= 0x10000) 2 else 1
     }
     return null
 }
 
+/** The mark that joins a neutral to a run of [direction] in a paragraph laid out in [paragraphDirection], or null where it needs none. */
+internal fun bidiMarkFor(direction: WritingDirection, paragraphDirection: WritingDirection) = when {
+    direction == paragraphDirection -> null
+    direction == WritingDirection.RIGHT_TO_LEFT -> RIGHT_TO_LEFT_MARK
+    else -> LEFT_TO_RIGHT_MARK
+}
+
+/** The direction a letter or digit is laid out in, null for anything else. */
+internal fun directionOf(codePoint: Int) = when {
+    isStrongRtl(codePoint) -> WritingDirection.RIGHT_TO_LEFT
+    codePoint < 0x10000 && codePoint.toChar().isLetterOrDigit() -> WritingDirection.LEFT_TO_RIGHT
+    else -> null
+}
+
 /** The code point at [index], joining a surrogate pair into the one character it encodes. */
-private fun String.codePointAt(index: Int): Int {
+internal fun String.codePointAt(index: Int): Int {
     val char = this[index]
     val next = getOrNull(index + 1)
     return if (char.isHighSurrogate() && next != null && next.isLowSurrogate()) {
