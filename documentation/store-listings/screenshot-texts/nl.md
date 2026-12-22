@@ -126,5 +126,5 @@ Sync via Dropbox of Google Drive
 ## search-results headline (60 characters max)
 
 ```
-Teksten, akkoorden en de klik, waar je ook speelt
+Teksten, akkoorden en metronoom, waar je ook speelt
 ```

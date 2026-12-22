@@ -34,7 +34,7 @@ Campfire is een songboek voor de nummers die jij speelt: teksten en akkoorden om
 
 Akkoorden staan boven hun lettergrepen, en een nummer vult zoveel kolommen als er passen, zodat je weinig omslaat.
 
-Campfire heeft geen eigen nummers. Het is een thuis voor de jouwe.
+Campfire heeft geen eigen nummers. Het is de plek voor de jouwe.
 
 Lezen
 • Sla een pagina of kolom om met een tik, toets of Bluetooth-pedaal, en bereik elke regel met alleen Omhoog en Omlaag
@@ -49,7 +49,7 @@ Akkoorden en toonladders
 • Akkoorddiagrammen voor gitaar, ukelele, mandoline, banjo of keyboard, ook in andere stemmingen
 • ‘Akkoorden’ toont de gangbare akkoorden per toonsoort, ‘Toonladders’ tekent en speelt elke toonladder op je instrument
 • Elk nummer stelt passende toonladders voor, en de tabs gaan mee naar je instrument
-• Transponeer en zet een capo; Campfire noemt de toonsoort die de band hoort
+• Transponeer en zet een capo; Campfire noemt de klinkende toonsoort
 • Akkoordnotatie: standaard, Duits (H), Latijns (Do Re Mi), Nashville, Romeins of Sargam
 
 Tuner
@@ -61,7 +61,7 @@ Metronoom en begeleidingstracks
 • Per nummer een eigen tempo, maatsoort en accenten, tempowisselingen inbegrepen
 • Tempo tikken, onderverdelingen en vijf geluiden
 • Flits op elke tel, tikt door bij vergrendeld scherm
-• Een band speelt de akkoorden en tabs van een nummer of elke reeks, in stijlen die je bewerkt
+• Een gesynthetiseerde band speelt de akkoorden en tabs, of een akkoordenreeks, in stijlen die je bewerkt
 
 Setlists
 • Speel de hele set zonder pauze, het tempo wisselt op de volgende maat of tel
@@ -73,7 +73,7 @@ Ordenen en bewerken
 • Meerdere nummers tegelijk aan setlists toevoegen, taggen of exporteren
 • Tags en talen in de nummerbestanden, 14 tagkleuren
 • Albumhoes en gegevens van een nummer online zoeken, alleen op verzoek
-• Bewerk een nummer zoals getekend, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
+• Bewerk een nummer direct op de pagina, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
 • PDF, opname of video aan een nummer koppelen en daaruit openen
 
 Importeren, exporteren, delen en synchroniseren

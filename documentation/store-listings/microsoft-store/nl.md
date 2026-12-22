@@ -36,7 +36,7 @@ Campfire is een songboek voor de nummers die jij speelt: je songteksten en akkoo
 
 Akkoorden staan precies boven de lettergrepen waar ze bij horen, en een nummer vult zoveel kolommen als er op het scherm passen, zodat je zo weinig mogelijk hoeft om te slaan.
 
-Campfire heeft zelf geen nummers aan boord. Het is een thuis voor de jouwe. Schrijf ze in de ingebouwde editor, plak een nummer van een webpagina, of alleen de link van die pagina, of neem de nummers mee die je al hebt, zelfs de back-up van een andere songboek-app.
+Campfire heeft zelf geen nummers aan boord. Het is de plek voor de jouwe. Schrijf ze in de ingebouwde editor, plak een nummer van een webpagina, of alleen de link van die pagina, of neem de nummers mee die je al hebt, zelfs de back-up van een andere songboek-app.
 
 Lezen
 • Sla een pagina of kolom om met een klik, de pijltoetsen of een Bluetooth-bladerpedaal, en bereik elke regel met alleen Omhoog en Omlaag
@@ -51,9 +51,9 @@ Akkoorden en toonladders
 • Akkoorddiagrammen voor gitaar, ukelele, mandoline, banjo of keyboard, ook in andere stemmingen, in de grepen die je echt speelt
 • Een tabblad ‘Akkoorden’ met de gangbare akkoorden van elke toonsoort, en elk akkoord te vinden op zijn naam; de greep die je kiest, geldt overal
 • Een tabblad ‘Toonladders’ dat elke toonladder en modus tekent en speelt op je instrument en in je stemming
-• Elk nummer stelt de toonladders voor die erbij passen, en de tabs worden naar je instrument omgezet
-• Transponeer en zet een capo, en Campfire noemt de toonsoort die de band hoort
-• Lees akkoorden in standaard-, Duitse (H) of Latijnse (Do Re Mi) notatie, als Nashville-getallen, in Romeinse cijfers of in Sargam
+• Elk nummer stelt de toonladders voor die erbij passen, en de tabs worden voor je instrument omgezet
+• Transponeer en zet een capo, en Campfire noemt de klinkende toonsoort
+• Lees akkoorden in standaard-, Duitse (H) of Latijnse (Do Re Mi) notatie, als Nashville-cijfers, in Romeinse cijfers of in Sargam
 
 Tuner
 • Stem een gitaar, bas, ukelele, viool, mandoline of banjo snaar voor snaar, in allerlei stemmingen, of elk instrument chromatisch
@@ -62,12 +62,12 @@ Tuner
 
 Metronoom
 • Elk nummer houdt zijn eigen tempo, maatsoort en accenten, en volgt de tempowisselingen die erin staan
-• Tempo tikken, accenten, onderverdelingen en vijf geluiden: klik, woodblock, piep, hi-hat en koebel
+• Tempo tikken, accenten, onderverdelingen en vijf geluiden: klik, woodblock, piep, hihat en koebel
 • Een flits op elke tel, en hij loopt door terwijl je andere apps gebruikt
 
 Begeleidingstracks
-• Een gesynthetiseerde band met drums, bas, keys en meer speelt de akkoorden, tabs en ABC-melodieën van een nummer vanaf de nummerpagina, sectie voor sectie
-• Een scherm Begeleiding om te jammen over een akkoordenreeks zoals de twaalftaktenblues, in stijlen die je stap voor stap bewerkt en bewaart
+• Een gesynthetiseerde band met drums, bas, toetsen en meer speelt de akkoorden, tabs en ABC-melodieën van een nummer vanaf de nummerpagina, sectie voor sectie
+• Een scherm Begeleiding om te jammen over een akkoordenreeks zoals de 12-matige blues, in stijlen die je stap voor stap bewerkt en bewaart
 
 Setlists
 • Zet nummers op volgorde en speel de hele set zonder te stoppen, met het tempo dat wisselt op de volgende maat of tel
@@ -83,13 +83,13 @@ Ordenen
 • Klik met rechts op een nummer of setlist om het menu te openen
 
 Schrijven en bewerken
-• Bewerk een nummer zoals het getekend wordt, met akkoorden die je op hun lettergrepen sleept, of als ChordPro-tekst met syntaxiskleuring, foutmarkeringen, en vet, cursief, onderstreept en kleuren
+• Bewerk een nummer direct op de pagina, met akkoorden die je op hun lettergrepen sleept, of als ChordPro-tekst met syntaxiskleuring, foutmarkeringen, en vet, cursief, onderstreept en kleuren
 • Koppel een PDF, opname of video aan een nummer en open die vanuit het nummer
 
 Importeren, exporteren, delen en synchroniseren
 • Plak een akkoordenblad of sleep het naar het venster, en het opent in de editor. Akkoorden boven de songtekst worden echte akkoorden die je kunt transponeren
 • Plak een hele webpagina, of alleen de link, en Campfire houdt alleen het nummer over en laat de rest van de pagina weg, net als bij PDF- en Word-documenten
-• Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden, hele zip-archieven en back-ups van andere songboek-apps, nagekeken voordat er iets wordt opgeslagen
+• Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden, hele zip-archieven en back-ups van andere songboek-apps, die je nakijkt voordat er iets wordt opgeslagen
 • Exporteer nummers of een setlist als printklare PDF met jouw papierformaat, kolommen en opties
 • Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, altijd bijgewerkt met je wijzigingen
 • Maak een back-up van de hele bibliotheek als zip
@@ -140,13 +140,13 @@ Setlists met per nummer een eigen toonsoort, capo en tempo, een optreeddatum met
 Selecteer meerdere nummers tegelijk om ze aan setlists toe te voegen, te taggen, hun talen in te stellen of te exporteren
 ```
 ```
-Begeleidingstracks: een gesynthetiseerde band speelt de akkoorden, tabs en ABC-melodieën van een nummer, en een scherm Begeleiding jamt over akkoordenreeksen zoals de twaalftaktenblues
+Begeleidingstracks: een gesynthetiseerde band speelt de akkoorden, tabs en ABC-melodieën van een nummer, en een scherm Begeleiding om te jammen over akkoordenreeksen zoals de 12-matige blues
 ```
 ```
 Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, en gekoppelde PDF's, opnames of video's
 ```
 ```
-Bewerk een nummer zoals het getekend wordt, met akkoorden die je op hun lettergrepen sleept, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
+Bewerk een nummer direct op de pagina, met akkoorden die je op hun lettergrepen sleept, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
 ```
 ```
 Plak of sleep een akkoordenblad of een hele webpagina, of plak alleen de link, en het nummer opent in de editor zonder de rest van de pagina, met echte akkoorden die je kunt transponeren
