@@ -40,7 +40,7 @@ internal object MusicXmlArchive {
         val usedNames = BatchNames()
         if (MusicXmlFile.isScore(text)) {
             val title = archiveName ?: titleOf(root)
-            return listOf(MusicXmlFile.read(text, fallbackTitle = title, usedNames = usedNames) ?: ImportedFile.unread(title + LibraryFiles.SCORE_ARCHIVE_EXTENSION, ImportedFile.UnreadReason.UNOPENED_ARCHIVE))
+            return listOf(MusicXmlFile.read(text, fallbackTitle = title, usedNames = usedNames) ?: ImportedFile.unread(title + LibraryFiles.SCORE_ARCHIVE_EXTENSION, ImportedFile.UnreadReason.COULD_NOT_READ))
         }
         val opus = byName[root]?.let(::parsed)?.takeIf { it.localName == "opus" } ?: return null
         val folder = root.substringBeforeLast('/', "")

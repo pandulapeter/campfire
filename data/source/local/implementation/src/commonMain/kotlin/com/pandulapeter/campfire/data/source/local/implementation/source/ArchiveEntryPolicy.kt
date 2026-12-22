@@ -125,10 +125,11 @@ internal object ArchiveEntryPolicy {
 
     /**
      * An archive by its name, or by its bytes under any name but a document's, as the import decides for a
-     * picked file: a backup zipped up with the songs next to it is as often renamed as not.
+     * picked file: a backup zipped up with the songs next to it is as often renamed as not. A file already refused is
+     * none whatever its name: opening the bytes it does not have would replace the reason it was refused for.
      */
-    fun isArchive(file: ImportedFile) =
-        LibraryFiles.isArchiveFileName(file.name) || (!LibraryFiles.isDocumentFileName(file.name) && LibraryFiles.isZipArchive(file.bytes))
+    fun isArchive(file: ImportedFile) = file.unreadReason == null &&
+        (LibraryFiles.isArchiveFileName(file.name) || (!LibraryFiles.isDocumentFileName(file.name) && LibraryFiles.isZipArchive(file.bytes)))
 
     /**
      * Hidden entries stay unreported, see [limitOf], and so do the pictures and attachments songs took ([takenEntryNames]),

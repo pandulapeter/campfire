@@ -55,7 +55,7 @@ class MusicXmlArchiveTest {
         val file = unpack("Tune.mxl", "META-INF/container.xml" to container("score.xml"), "score.xml" to MusicXmlScores.LEAD_SHEET.dropLast(300)).single()
 
         assertEquals("Tune.mxl", file.name)
-        assertEquals(ImportedFile.UnreadReason.UNOPENED_ARCHIVE, file.unreadReason)
+        assertEquals(ImportedFile.UnreadReason.COULD_NOT_READ, file.unreadReason)
     }
 
     @Test
