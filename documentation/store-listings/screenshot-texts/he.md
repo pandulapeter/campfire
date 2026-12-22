@@ -107,7 +107,7 @@ Translated from `en.md`, whose note says how the texts are used.
 ## import-export chips (2 max, 44 characters each)
 
 ```
-PDF, Word, דפי אינטרנט וגיבויים
+דפי אינטרנט, PDF, Word וגיבויים
 ```
 
 ## library headline (50 characters max)
