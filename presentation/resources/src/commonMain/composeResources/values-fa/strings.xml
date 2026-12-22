@@ -1738,6 +1738,7 @@
         <item quantity="other">%1$d فایل همگام‌سازی نشدند. از جمله: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">تنظیمات آهنگ‌ها (تغییر گام، کاپو و تمپو) همگام‌سازی نشد. Campfire دفعهٔ بعد دوباره امتحان می‌کند.</string>
+    <string name="settings_sync_shared_links_failed">پیوندهای اشتراکی به‌روز نشدند. Campfire دفعهٔ بعد دوباره امتحان می‌کند.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">هر دو نسخهٔ %1$d فایل که در دو جا تغییر کرده بود نگه داشته شد: %2$s</item>
         <item quantity="other">هر دو نسخهٔ %1$d فایل که در دو جا تغییر کرده بودند نگه داشته شد. از جمله: %2$s</item>
@@ -1905,6 +1906,13 @@
     <string name="share_not_shared_setlist">هر کسی که پیوند را داشته باشد می‌تواند این فهرست اجرا و آهنگ‌هایش را مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز کند. پیوند تغییرات شما را دنبال می‌کند: باز کردن دوباره‌اش تازه‌ترین نسخه را می‌آورد، و رونوشت‌هایی که وارد شده‌اند همان‌طور می‌مانند.</string>
     <string name="share_shared_on">هم‌رسانی‌شده در %1$s</string>
     <string name="share_too_large_to_update">تازه‌ترین نسخه برای هم‌رسانی بیش از حد بزرگ است؛ پیوند آخرین نسخه‌ای را می‌دهد که جا شد.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">پیوند به‌روز است</string>
+    <string name="share_status_updating">در حال به‌روزرسانی پیوند…</string>
+    <string name="share_status_waiting">در انتظار اتصال برای به‌روزرسانی پیوند</string>
+    <string name="share_status_orphaned">دیگر در کتابخانهٔ شما نیست؛ پیوند آخرین نسخه را می‌دهد.</string>
+    <string name="share_status_attention">همگام‌سازی به توجه شما نیاز دارد، پس شاید پیوند تازه‌ترین تغییرات شما را نداشته باشد.</string>
+    <string name="share_status_open_settings">باز کردن تنظیمات</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای هم‌رسانی بیش از حد بزرگ است</item>
         <item quantity="other">%1$d پیوست از پیوند کنار گذاشته شدند: برای هم‌رسانی بیش از حد بزرگ‌اند</item>
@@ -1959,7 +1967,7 @@
     <string name="share_stop_all_failed">توقف هم‌رسانی همه‌چیز ممکن نشد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
     <string name="share_stop_all_failed_network">توقف هم‌رسانی‌ها به اتصال به Dropbox نیاز دارد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
     <string name="share_stop_all_failed_network_google_drive">توقف هم‌رسانی‌ها به اتصال به Google Drive نیاز دارد. پیوندهایی که هنوز در فهرست‌اند هنوز کار می‌کنند.</string>
-    <string name="settings_sync_disconnect_shared_links">پیوندهای اشتراکی همچنان کار می‌کنند. برای مدیریتشان همان حساب را دوباره متصل کنید.</string>
+    <string name="settings_sync_disconnect_shared_links">پیوندهای اشتراکی همچنان کار می‌کنند، اما دیگر به‌روز نمی‌شوند. برای به‌روزرسانی و مدیریتشان همان حساب را دوباره متصل کنید.</string>
     <string name="settings_sync_disconnect_pending_stops">برخی آهنگ‌ها یا فهرست‌های اجرایی که روی این دستگاه حذف شده‌اند هنوز همگام‌سازی نشده‌اند. اگر هر کدام هم‌رسانی شده باشد، پیوندش کار می‌کند مگر اینکه پیش از قطع اتصال همگام‌سازی کنید.</string>
     <string name="settings_sync_disconnect_stop_sharing">اول توقف هم‌رسانی همه‌چیز</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

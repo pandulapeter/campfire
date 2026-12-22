@@ -34,4 +34,5 @@ data class ExportHolders(
     val syncController: SyncController,
     val userPreferences: StateFlow<UserPreferences?>,
     val connectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
+    val openLibrarySettings: () -> Unit,
 )

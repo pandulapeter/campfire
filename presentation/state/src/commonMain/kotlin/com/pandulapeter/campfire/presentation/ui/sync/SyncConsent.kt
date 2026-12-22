@@ -134,7 +134,8 @@ fun Navigator.showSyncConsentAnswer(origin: SyncConsentOrigin?, openExport: (Sha
     }
 }
 
-private fun Navigator.openSettingsOn(tab: SettingsTab) {
+/** Opens the settings screen on [tab], whatever page it was left on. */
+fun Navigator.openSettingsOn(tab: SettingsTab) {
     // Not through the re-selection of an open settings screen, which would send it back to General a moment after.
     if (backStack.lastOrNull() != CampfireDestination.Settings) selectTopLevelDestination(CampfireDestination.Settings)
     settingsTab = tab

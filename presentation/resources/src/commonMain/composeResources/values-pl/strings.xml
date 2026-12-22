@@ -1782,6 +1782,7 @@
         <item quantity="other">Nie udało się zsynchronizować %1$d plików. Wśród nich: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Nie udało się zsynchronizować ustawień piosenek (transpozycji, kapodastra i tempa). Campfire spróbuje ponownie następnym razem.</string>
+    <string name="settings_sync_shared_links_failed">Nie udało się zaktualizować udostępnionych linków. Campfire spróbuje ponownie następnym razem.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Zachowano obie wersje pliku zmienionego w dwóch miejscach: %2$s</item>
         <item quantity="other">Zachowano obie wersje %1$d plików zmienionych w dwóch miejscach. Wśród nich: %2$s</item>
@@ -1954,6 +1955,13 @@
     <string name="share_not_shared_setlist">Każdy, kto ma link, może otworzyć tę setlistę i jej piosenki prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Link podąża za twoimi zmianami: ponowne otwarcie daje najnowszą wersję, a już zaimportowane kopie pozostają bez zmian.</string>
     <string name="share_shared_on">Udostępniono %1$s</string>
     <string name="share_too_large_to_update">Najnowsza wersja jest za duża, by ją udostępnić; link prowadzi do ostatniej, która się zmieściła.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">Link jest aktualny</string>
+    <string name="share_status_updating">Aktualizowanie linku…</string>
+    <string name="share_status_waiting">Czeka na połączenie, by zaktualizować link</string>
+    <string name="share_status_orphaned">Nie ma już w bibliotece; link prowadzi do ostatniej wersji.</string>
+    <string name="share_status_attention">Synchronizacja wymaga twojej uwagi, więc link może nie zawierać twoich ostatnich zmian.</string>
+    <string name="share_status_open_settings">Otwórz ustawienia</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d załącznik pominięto w linku: za duży, by go udostępnić</item>
         <item quantity="few">%1$d załączniki pominięto w linku: za duże, by je udostępnić</item>
@@ -2009,7 +2017,7 @@
     <string name="share_stop_all_failed">Nie udało się zakończyć całego udostępniania. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="share_stop_all_failed_network">Zakończenie udostępniania wymaga połączenia z Dropbox. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="share_stop_all_failed_network_google_drive">Zakończenie udostępniania wymaga połączenia z Dyskiem Google. Linki nadal widoczne na liście wciąż działają.</string>
-    <string name="settings_sync_disconnect_shared_links">Udostępnione linki nadal działają. Połącz ponownie to samo konto, aby nimi zarządzać.</string>
+    <string name="settings_sync_disconnect_shared_links">Udostępnione linki nadal działają, ale przestają się aktualizować. Połącz ponownie to samo konto, aby je aktualizować i nimi zarządzać.</string>
     <string name="settings_sync_disconnect_pending_stops">Niektóre piosenki lub setlisty usunięte na tym urządzeniu nie zostały jeszcze zsynchronizowane. Jeśli któraś z nich jest udostępniona, jej link będzie działać, chyba że zsynchronizujesz przed rozłączeniem.</string>
     <string name="settings_sync_disconnect_stop_sharing">Najpierw zakończ całe udostępnianie</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

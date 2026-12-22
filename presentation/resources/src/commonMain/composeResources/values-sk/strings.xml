@@ -1790,6 +1790,7 @@
         <item quantity="other">%1$d súborov sa nepodarilo synchronizovať. Medzi nimi: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Nastavenia piesní (transpozíciu, kapodaster a tempo) sa nepodarilo synchronizovať. Campfire to skúsi znova nabudúce.</string>
+    <string name="settings_sync_shared_links_failed">Zdieľané odkazy sa nepodarilo aktualizovať. Campfire to skúsi znova nabudúce.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Ponechané obe verzie súboru, ktorý sa zmenil na dvoch miestach: %2$s</item>
         <item quantity="few">Ponechané obe verzie %1$d súborov, ktoré sa zmenili na dvoch miestach. Medzi nimi: %2$s</item>
@@ -1963,6 +1964,13 @@
     <string name="share_not_shared_setlist">Ktokoľvek s odkazom môže tento setlist a jeho piesne otvoriť priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkaz sleduje tvoje zmeny: keď sa znova otvorí, prinesie najnovšiu verziu, kým už importované kópie zostanú tak, ako sú.</string>
     <string name="share_shared_on">Zdieľané %1$s</string>
     <string name="share_too_large_to_update">Najnovšia verzia je na zdieľanie príliš veľká; odkaz ponúka poslednú, ktorá sa zmestila.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">Odkaz je aktuálny</string>
+    <string name="share_status_updating">Odkaz sa aktualizuje…</string>
+    <string name="share_status_waiting">Čaká na pripojenie, aby sa odkaz aktualizoval</string>
+    <string name="share_status_orphaned">Už nie je v tvojej knižnici; odkaz ponúka poslednú verziu.</string>
+    <string name="share_status_attention">Synchronizácia vyžaduje tvoju pozornosť, takže odkaz možno nemá tvoje posledné zmeny.</string>
+    <string name="share_status_open_settings">Otvoriť nastavenia</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d príloha je z odkazu vynechaná: je príliš veľká na zdieľanie</item>
         <item quantity="few">%1$d prílohy sú z odkazu vynechané: sú príliš veľké na zdieľanie</item>
@@ -2019,7 +2027,7 @@
     <string name="share_stop_all_failed">Zdieľanie všetkého sa nepodarilo zastaviť. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network_google_drive">Na zastavenie zdieľania je potrebné pripojenie k Disku Google. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
-    <string name="settings_sync_disconnect_shared_links">Zdieľané odkazy budú fungovať ďalej. Ak ich chceš spravovať, pripoj znova ten istý účet.</string>
+    <string name="settings_sync_disconnect_shared_links">Zdieľané odkazy budú fungovať ďalej, ale prestanú sa aktualizovať. Ak ich chceš aktualizovať a spravovať, pripoj znova ten istý účet.</string>
     <string name="settings_sync_disconnect_pending_stops">Niektoré piesne alebo setlisty odstránené na tomto zariadení ešte neboli synchronizované. Ak je niektorá z nich zdieľaná, jej odkaz bude fungovať ďalej, pokiaľ pred odpojením nesynchronizuješ.</string>
     <string name="settings_sync_disconnect_stop_sharing">Najprv zastaviť zdieľanie všetkého</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

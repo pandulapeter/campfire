@@ -1790,6 +1790,7 @@
         <item quantity="other">%1$d קבצים לא סונכרנו. ביניהם: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">הגדרות השירים (טרנספוזיציה, קאפו וטמפו) לא סונכרנו. Campfire ינסה שוב בפעם הבאה.</string>
+    <string name="settings_sync_shared_links_failed">קישורי השיתוף לא עודכנו. Campfire ינסה שוב בפעם הבאה.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">נשמרו שתי הגרסאות של קובץ שהשתנה בשני מקומות: %2$s</item>
         <item quantity="two">נשמרו שתי הגרסאות של שני קבצים שהשתנו בשני מקומות. ביניהם: %2$s</item>
@@ -1963,6 +1964,13 @@
     <string name="share_not_shared_setlist">כל מי שיש לו את הקישור יכול לפתוח את הסט־ליסט ואת השירים שבו ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישור עוקב אחרי השינויים שלכם: פתיחה חוזרת מביאה את הגרסה העדכנית, ועותקים שכבר יובאו נשארים כמו שהם.</string>
     <string name="share_shared_on">שותף בתאריך %1$s</string>
     <string name="share_too_large_to_update">הגרסה העדכנית גדולה מדי לשיתוף; הקישור מביא את הגרסה האחרונה שנכנסה במגבלה.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">הקישור מעודכן</string>
+    <string name="share_status_updating">הקישור מתעדכן…</string>
+    <string name="share_status_waiting">ממתין לחיבור כדי לעדכן את הקישור</string>
+    <string name="share_status_orphaned">כבר לא בספרייה שלכם; הקישור מביא את הגרסה האחרונה.</string>
+    <string name="share_status_attention">הסנכרון דורש את תשומת לבכם, ולכן ייתכן שהשינויים האחרונים שלכם אינם בקישור.</string>
+    <string name="share_status_open_settings">פתיחת ההגדרות</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">קובץ מצורף אחד לא נכלל בקישור: גדול מדי לשיתוף</item>
         <item quantity="two">שני קבצים מצורפים לא נכללו בקישור: גדולים מדי לשיתוף</item>
@@ -2019,7 +2027,7 @@
     <string name="share_stop_all_failed">לא ניתן היה להפסיק את כל השיתופים. הקישורים שעדיין ברשימה עדיין עובדים.</string>
     <string name="share_stop_all_failed_network">הפסקת שיתופים דורשת חיבור ל-Dropbox. הקישורים שעדיין ברשימה עדיין עובדים.</string>
     <string name="share_stop_all_failed_network_google_drive">הפסקת שיתופים דורשת חיבור ל-Google Drive. הקישורים שעדיין ברשימה עדיין עובדים.</string>
-    <string name="settings_sync_disconnect_shared_links">קישורי השיתוף ממשיכים לעבוד. חברו שוב את אותו חשבון כדי לנהל אותם.</string>
+    <string name="settings_sync_disconnect_shared_links">קישורי השיתוף ממשיכים לעבוד, אבל מפסיקים להתעדכן. חברו שוב את אותו חשבון כדי לעדכן ולנהל אותם.</string>
     <string name="settings_sync_disconnect_pending_stops">חלק מהשירים או הסט־ליסטים שנמחקו במכשיר הזה עדיין לא סונכרנו. אם אחד מהם משותף, הקישור שלו ימשיך לעבוד אלא אם מסנכרנים לפני הניתוק.</string>
     <string name="settings_sync_disconnect_stop_sharing">קודם להפסיק את השיתוף של הכול</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

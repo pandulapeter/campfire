@@ -1728,6 +1728,7 @@
         <item quantity="other">Impossibile sincronizzare %1$d file, tra cui: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Impossibile sincronizzare le impostazioni delle canzoni (trasposizione, capotasto e tempo). Campfire riproverà la prossima volta.</string>
+    <string name="settings_sync_shared_links_failed">Impossibile aggiornare i link condivisi. Campfire riproverà la prossima volta.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Conservate entrambe le versioni di un file modificato in due posti: %2$s</item>
         <item quantity="other">Conservate entrambe le versioni di %1$d file modificati in due posti, tra cui: %2$s</item>
@@ -1895,6 +1896,13 @@
     <string name="share_not_shared_setlist">Chiunque abbia il link può aprire questa scaletta e le sue canzoni direttamente in Campfire, o in un browser senza installare nulla. Il link segue le tue modifiche: aprirlo di nuovo porta l\'ultima versione, mentre le copie già importate restano come sono.</string>
     <string name="share_shared_on">Condiviso il %1$s</string>
     <string name="share_too_large_to_update">L\'ultima versione è troppo grande da condividere; il link porta all\'ultima che ci stava.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">Il link è aggiornato</string>
+    <string name="share_status_updating">Aggiornamento del link…</string>
+    <string name="share_status_waiting">In attesa di una connessione per aggiornare il link</string>
+    <string name="share_status_orphaned">Non è più nella tua libreria; il link porta all\'ultima versione.</string>
+    <string name="share_status_attention">La sincronizzazione richiede la tua attenzione, quindi il link potrebbe non avere le tue ultime modifiche.</string>
+    <string name="share_status_open_settings">Apri le impostazioni</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d allegato è escluso dal link: troppo grande da condividere</item>
         <item quantity="other">%1$d allegati sono esclusi dal link: troppo grandi da condividere</item>
@@ -1949,7 +1957,7 @@
     <string name="share_stop_all_failed">Impossibile interrompere tutte le condivisioni. I link ancora elencati funzionano ancora.</string>
     <string name="share_stop_all_failed_network">Per interrompere le condivisioni serve una connessione a Dropbox. I link ancora elencati funzionano ancora.</string>
     <string name="share_stop_all_failed_network_google_drive">Per interrompere le condivisioni serve una connessione a Google Drive. I link ancora elencati funzionano ancora.</string>
-    <string name="settings_sync_disconnect_shared_links">I link condivisi continuano a funzionare. Connetti di nuovo lo stesso account per gestirli.</string>
+    <string name="settings_sync_disconnect_shared_links">I link condivisi continuano a funzionare, ma non si aggiornano più. Connetti di nuovo lo stesso account per aggiornarli e gestirli.</string>
     <string name="settings_sync_disconnect_pending_stops">Alcune canzoni o scalette eliminate su questo dispositivo non sono ancora state sincronizzate. Se una di esse è condivisa, il suo link continua a funzionare a meno che tu non sincronizzi prima di disconnetterti.</string>
     <string name="settings_sync_disconnect_stop_sharing">Interrompi prima tutte le condivisioni</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

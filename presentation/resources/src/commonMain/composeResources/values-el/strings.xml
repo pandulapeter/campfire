@@ -1728,6 +1728,7 @@
         <item quantity="other">%1$d αρχεία δεν συγχρονίστηκαν. Ανάμεσά τους: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Οι ρυθμίσεις των τραγουδιών (αλλαγή τόνου, καπό και τέμπο) δεν συγχρονίστηκαν. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>
+    <string name="settings_sync_shared_links_failed">Οι κοινόχρηστοι σύνδεσμοι δεν ενημερώθηκαν. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Κρατήθηκαν και οι δύο εκδοχές ενός αρχείου που άλλαξε σε δύο μέρη: %2$s</item>
         <item quantity="other">Κρατήθηκαν και οι δύο εκδοχές %1$d αρχείων που άλλαξαν σε δύο μέρη. Ανάμεσά τους: %2$s</item>
@@ -1895,6 +1896,13 @@
     <string name="share_not_shared_setlist">Όποιος έχει τον σύνδεσμο μπορεί να ανοίξει αυτή τη setlist και τα τραγούδια της απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Ο σύνδεσμος ακολουθεί τις αλλαγές σου: αν ανοίξει ξανά, φέρνει την τελευταία εκδοχή, ενώ τα αντίγραφα που έχουν ήδη εισαχθεί μένουν όπως είναι.</string>
     <string name="share_shared_on">Κοινοποιήθηκε: %1$s</string>
     <string name="share_too_large_to_update">Η τελευταία εκδοχή είναι πολύ μεγάλη για κοινοποίηση. Ο σύνδεσμος δίνει την τελευταία που χωρούσε.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">Ο σύνδεσμος είναι ενημερωμένος</string>
+    <string name="share_status_updating">Ενημέρωση συνδέσμου…</string>
+    <string name="share_status_waiting">Αναμονή σύνδεσης για ενημέρωση του συνδέσμου</string>
+    <string name="share_status_orphaned">Δεν υπάρχει πια στη βιβλιοθήκη σου. Ο σύνδεσμος δίνει την τελευταία εκδοχή.</string>
+    <string name="share_status_attention">Ο συγχρονισμός χρειάζεται την προσοχή σου, οπότε ο σύνδεσμος ίσως δεν έχει τις τελευταίες αλλαγές σου.</string>
+    <string name="share_status_open_settings">Άνοιγμα ρυθμίσεων</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d συνημμένο δεν περιλαμβάνεται στον σύνδεσμο: είναι πολύ μεγάλο για κοινοποίηση</item>
         <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>
@@ -1949,7 +1957,7 @@
     <string name="share_stop_all_failed">Δεν διακόπηκαν όλες οι κοινοποιήσεις. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
     <string name="share_stop_all_failed_network">Η διακοπή των κοινοποιήσεων χρειάζεται σύνδεση με το Dropbox. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
     <string name="share_stop_all_failed_network_google_drive">Η διακοπή των κοινοποιήσεων χρειάζεται σύνδεση με το Google Drive. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
-    <string name="settings_sync_disconnect_shared_links">Οι κοινόχρηστοι σύνδεσμοι συνεχίζουν να λειτουργούν. Για να τους διαχειριστείς, σύνδεσε ξανά τον ίδιο λογαριασμό.</string>
+    <string name="settings_sync_disconnect_shared_links">Οι κοινόχρηστοι σύνδεσμοι συνεχίζουν να λειτουργούν, αλλά δεν ενημερώνονται πια. Για να τους ενημερώνεις και να τους διαχειρίζεσαι, σύνδεσε ξανά τον ίδιο λογαριασμό.</string>
     <string name="settings_sync_disconnect_pending_stops">Κάποια τραγούδια ή κάποιες setlist που διαγράφηκαν σε αυτή τη συσκευή δεν έχουν συγχρονιστεί ακόμη. Αν κάτι από αυτά είναι κοινόχρηστο, ο σύνδεσμός του θα συνεχίσει να λειτουργεί, εκτός αν συγχρονίσεις πριν από την αποσύνδεση.</string>
     <string name="settings_sync_disconnect_stop_sharing">Πρώτα διακοπή όλων των κοινοποιήσεων</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

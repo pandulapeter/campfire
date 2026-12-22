@@ -1728,6 +1728,7 @@
         <item quantity="other">%1$d bestanden konden niet worden gesynchroniseerd, waaronder: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">De nummerinstellingen (transpositie, capo en tempo) konden niet worden gesynchroniseerd. Campfire probeert het de volgende keer opnieuw.</string>
+    <string name="settings_sync_shared_links_failed">De gedeelde links konden niet worden bijgewerkt. Campfire probeert het de volgende keer opnieuw.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Beide versies bewaard van een bestand dat op twee plekken is gewijzigd: %2$s</item>
         <item quantity="other">Beide versies bewaard van %1$d bestanden die op twee plekken zijn gewijzigd, waaronder: %2$s</item>
@@ -1895,6 +1896,13 @@
     <string name="share_not_shared_setlist">Iedereen met de link kan deze setlist en de nummers erin direct in Campfire openen, of in een browser zonder iets te installeren. De link volgt je wijzigingen: wie hem opnieuw opent, krijgt de nieuwste versie, terwijl al geïmporteerde kopieën blijven zoals ze zijn.</string>
     <string name="share_shared_on">Gedeeld op %1$s</string>
     <string name="share_too_large_to_update">De nieuwste versie is te groot om te delen; de link geeft de laatste versie die paste.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">De link is bijgewerkt</string>
+    <string name="share_status_updating">Link bijwerken…</string>
+    <string name="share_status_waiting">Wacht op verbinding om de link bij te werken</string>
+    <string name="share_status_orphaned">Niet meer in je bibliotheek; de link geeft de laatste versie.</string>
+    <string name="share_status_attention">De synchronisatie heeft je aandacht nodig, dus de link heeft je laatste wijzigingen misschien niet.</string>
+    <string name="share_status_open_settings">Instellingen openen</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d bijlage is weggelaten uit de link: te groot om te delen</item>
         <item quantity="other">%1$d bijlagen zijn weggelaten uit de link: te groot om te delen</item>
@@ -1949,7 +1957,7 @@
     <string name="share_stop_all_failed">Het delen kon niet voor alles worden gestopt. De links die nog in de lijst staan, werken nog.</string>
     <string name="share_stop_all_failed_network">Om het delen te stoppen is een verbinding met Dropbox nodig. De links die nog in de lijst staan, werken nog.</string>
     <string name="share_stop_all_failed_network_google_drive">Om het delen te stoppen is een verbinding met Google Drive nodig. De links die nog in de lijst staan, werken nog.</string>
-    <string name="settings_sync_disconnect_shared_links">Gedeelde links blijven werken. Verbind hetzelfde account opnieuw om ze te beheren.</string>
+    <string name="settings_sync_disconnect_shared_links">Gedeelde links blijven werken, maar worden niet meer bijgewerkt. Verbind hetzelfde account opnieuw om ze bij te werken en te beheren.</string>
     <string name="settings_sync_disconnect_pending_stops">Sommige nummers of setlists die op dit apparaat zijn verwijderd, zijn nog niet gesynchroniseerd. Als een ervan gedeeld is, blijft de link werken, tenzij je synchroniseert voordat je de verbinding verbreekt.</string>
     <string name="settings_sync_disconnect_stop_sharing">Eerst alles stoppen met delen</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

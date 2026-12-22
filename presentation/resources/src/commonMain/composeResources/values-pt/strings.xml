@@ -1729,6 +1729,7 @@
         <item quantity="other">Não foi possível sincronizar %1$d arquivos. Entre eles: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Não foi possível sincronizar as configurações das músicas (transposição, capotraste e andamento). O Campfire vai tentar de novo na próxima vez.</string>
+    <string name="settings_sync_shared_links_failed">Não foi possível atualizar os links compartilhados. O Campfire vai tentar de novo na próxima vez.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">As duas versões de um arquivo alterado em dois lugares foram mantidas: %2$s</item>
         <item quantity="other">As duas versões de %1$d arquivos alterados em dois lugares foram mantidas. Entre eles: %2$s</item>
@@ -1896,6 +1897,13 @@
     <string name="share_not_shared_setlist">Qualquer pessoa com o link pode abrir este repertório e suas músicas direto no Campfire, ou num navegador sem instalar nada. O link acompanha suas alterações: abri-lo de novo traz a versão mais recente, enquanto as cópias já importadas continuam como estão.</string>
     <string name="share_shared_on">Compartilhado em %1$s</string>
     <string name="share_too_large_to_update">A versão mais recente é grande demais para compartilhar; o link traz a última que coube.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">O link está atualizado</string>
+    <string name="share_status_updating">Atualizando o link…</string>
+    <string name="share_status_waiting">Aguardando conexão para atualizar o link</string>
+    <string name="share_status_orphaned">Não está mais na sua biblioteca; o link traz a última versão.</string>
+    <string name="share_status_attention">A sincronização precisa da sua atenção, então o link pode não ter suas últimas alterações.</string>
+    <string name="share_status_open_settings">Abrir os ajustes</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d anexo ficou fora do link: grande demais para compartilhar</item>
         <item quantity="other">%1$d anexos ficaram fora do link: grandes demais para compartilhar</item>
@@ -1950,7 +1958,7 @@
     <string name="share_stop_all_failed">Não foi possível parar de compartilhar tudo. Os links que ainda aparecem na lista continuam funcionando.</string>
     <string name="share_stop_all_failed_network">Parar compartilhamentos exige conexão com o Dropbox. Os links que ainda aparecem na lista continuam funcionando.</string>
     <string name="share_stop_all_failed_network_google_drive">Parar compartilhamentos exige conexão com o Google Drive. Os links que ainda aparecem na lista continuam funcionando.</string>
-    <string name="settings_sync_disconnect_shared_links">Os links compartilhados continuam funcionando. Conecte a mesma conta de novo para gerenciá-los.</string>
+    <string name="settings_sync_disconnect_shared_links">Os links compartilhados continuam funcionando, mas param de ser atualizados. Conecte a mesma conta de novo para atualizá-los e gerenciá-los.</string>
     <string name="settings_sync_disconnect_pending_stops">Algumas músicas ou repertórios excluídos neste dispositivo ainda não foram sincronizados. Se algum deles estiver compartilhado, o link continua funcionando, a menos que você sincronize antes de desconectar.</string>
     <string name="settings_sync_disconnect_stop_sharing">Parar de compartilhar tudo antes</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

@@ -1793,6 +1793,7 @@
         <item quantity="other">Не вдалося синхронізувати %1$d файлів. Серед них: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Не вдалося синхронізувати параметри пісень (транспонування, каподастр і темп). Campfire спробує наступного разу.</string>
+    <string name="settings_sync_shared_links_failed">Не вдалося оновити спільні посилання. Campfire спробує наступного разу.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Збережено обидві версії %1$d файлу, зміненого у двох місцях: %2$s</item>
         <item quantity="few">Збережено обидві версії %1$d файлів, змінених у двох місцях. Серед них: %2$s</item>
@@ -1966,6 +1967,13 @@
     <string name="share_not_shared_setlist">Будь-хто з посиланням може відкрити цей сетлист і його пісні просто в Campfire або в браузері без жодного встановлення. Посилання стежить за твоїми змінами: повторне відкриття дає найновішу версію, а вже імпортовані копії залишаються такими, як були.</string>
     <string name="share_shared_on">Поширено %1$s</string>
     <string name="share_too_large_to_update">Найновіша версія завелика, щоб нею поділитися; посилання дає останню, яка вмістилася.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">Посилання актуальне</string>
+    <string name="share_status_updating">Оновлення посилання…</string>
+    <string name="share_status_waiting">Чекає на з’єднання, щоб оновити посилання</string>
+    <string name="share_status_orphaned">Більше немає в бібліотеці; посилання дає останню версію.</string>
+    <string name="share_status_attention">Синхронізація потребує твоєї уваги, тож у посиланні може не бути твоїх останніх змін.</string>
+    <string name="share_status_open_settings">Відкрити параметри</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d вкладення не ввійшло до посилання: завелике, щоб ним поділитися</item>
         <item quantity="few">%1$d вкладення не ввійшли до посилання: завеликі, щоб ними поділитися</item>
@@ -2022,7 +2030,7 @@
     <string name="share_stop_all_failed">Не вдалося припинити всі поширення. Посилання, що досі є в списку, досі працюють.</string>
     <string name="share_stop_all_failed_network">Щоб припинити поширення, потрібне підключення до Dropbox. Посилання, що досі є в списку, досі працюють.</string>
     <string name="share_stop_all_failed_network_google_drive">Щоб припинити поширення, потрібне підключення до Google Диска. Посилання, що досі є в списку, досі працюють.</string>
-    <string name="settings_sync_disconnect_shared_links">Спільні посилання й далі працюватимуть. Підключи той самий обліковий запис знову, щоб керувати ними.</string>
+    <string name="settings_sync_disconnect_shared_links">Спільні посилання й далі працюватимуть, але перестануть оновлюватися. Підключи той самий обліковий запис знову, щоб оновлювати їх і керувати ними.</string>
     <string name="settings_sync_disconnect_pending_stops">Деякі пісні чи сетлисти, видалені на цьому пристрої, ще не синхронізовано. Якщо якимось із них поділилися, його посилання працюватиме й далі, хіба що синхронізуєш перед відключенням.</string>
     <string name="settings_sync_disconnect_stop_sharing">Спершу припинити всі поширення</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

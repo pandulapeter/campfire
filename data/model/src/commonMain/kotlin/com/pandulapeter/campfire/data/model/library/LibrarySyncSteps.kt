@@ -26,3 +26,6 @@ object LibrarySyncSteps {
  * what they are rather than as one.
  */
 val SyncSummary.havePreferencesFailed get() = LibrarySyncSteps.PREFERENCES in failedSteps
+
+/** Whether the run could not bring every shared link's copy up to date, which the library being in step does not show. */
+val SyncSummary.haveSharedCopiesFailed get() = LibrarySyncSteps.SHARED_COPIES in failedSteps

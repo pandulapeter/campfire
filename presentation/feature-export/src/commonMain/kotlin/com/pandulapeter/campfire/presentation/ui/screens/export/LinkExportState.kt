@@ -52,10 +52,8 @@ internal sealed interface LinkExportState {
     /** The share is being stopped. */
     data object Stopping : LinkExportState
 
-    /** The item is shared as [share], whose copy may have stopped following it for its size ([isTooLarge]). */
-    data class Shared(val share: Share) : LinkExportState {
-        val isTooLarge get() = share.state == ShareState.TOO_LARGE
-    }
+    /** The item is shared as [share]; whether its copy still follows the item is [linkStatusOf]'s to say. */
+    data class Shared(val share: Share) : LinkExportState
 
     /** The last attempt to share the item failed, for [problem]. */
     data class Failed(val problem: LinkProblem) : LinkExportState

@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.data.model.sync.SyncSummary
+import com.pandulapeter.campfire.data.model.sync.SyncProgress
+import com.pandulapeter.campfire.data.model.sync.SyncOutcome
+import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
+import com.pandulapeter.campfire.data.model.library.LibrarySyncSteps
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.ShareLinks
@@ -25,9 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class LinkExportStateTest {
 
@@ -91,9 +94,42 @@ class LinkExportStateTest {
     }
 
     @Test
-    fun `a share too large to follow its item says so`() {
-        assertTrue(assertIs<LinkExportState.Shared>(stateOf(connected, listOf(share(state = ShareState.TOO_LARGE)))).isTooLarge)
+    fun `a link is up to date once a run ended that moved every file it carries`() {
+        assertEquals(LinkStatus.UP_TO_DATE, statusAfter(SyncOutcome.Success(SyncSummary(uploaded = 3))))
+        assertEquals(LinkStatus.UP_TO_DATE, statusAfter(SyncOutcome.Success(SyncSummary(failed = listOf("elsewhere.cho"), failedSteps = setOf(LibrarySyncSteps.PREFERENCES)))))
     }
+
+    @Test
+    fun `a link whose copy or one of whose files did not move needs attention`() {
+        assertEquals(LinkStatus.NEEDS_ATTENTION, statusAfter(SyncOutcome.Success(SyncSummary(failedSteps = setOf(LibrarySyncSteps.SHARED_COPIES)))))
+        assertEquals(LinkStatus.NEEDS_ATTENTION, statusAfter(SyncOutcome.Success(SyncSummary(failed = listOf("set.setlist.json")))))
+        assertEquals(LinkStatus.NEEDS_ATTENTION, statusAfter(SyncOutcome.Success(SyncSummary(failed = listOf("Song.cho")))))
+    }
+
+    @Test
+    fun `a link waits for a connection where only that is missing and needs attention where sync stopped for anything else`() {
+        SyncFailureReason.entries.forEach { reason ->
+            val expected = if (reason == SyncFailureReason.NETWORK) LinkStatus.WAITING_FOR_CONNECTION else LinkStatus.NEEDS_ATTENTION
+            assertEquals(expected, statusAfter(SyncOutcome.Failure(reason)))
+        }
+        assertEquals(LinkStatus.NEEDS_ATTENTION, statusAfter(SyncOutcome.Interrupted))
+        assertEquals(LinkStatus.NEEDS_ATTENTION, statusAfter(SyncOutcome.DeletionsNeedConfirmation(count = 9, total = 10, direction = SyncDeletionDirection.LOCAL)))
+    }
+
+    @Test
+    fun `a link is updating while a run goes on and until the first one ended`() {
+        assertEquals(LinkStatus.UPDATING, statusAfter(null))
+        assertEquals(LinkStatus.UPDATING, statusAfter(SyncOutcome.Failure(SyncFailureReason.NETWORK), progress = SyncProgress()))
+    }
+
+    @Test
+    fun `an item gone from the library or grown too large says so whatever sync does`() {
+        assertEquals(LinkStatus.ORPHANED, statusAfter(SyncOutcome.Interrupted, state = ShareState.ORPHANED))
+        assertEquals(LinkStatus.TOO_LARGE, statusAfter(null, progress = SyncProgress(), state = ShareState.TOO_LARGE))
+    }
+
+    private fun statusAfter(outcome: SyncOutcome?, progress: SyncProgress? = null, state: ShareState = ShareState.OK) =
+        linkStatusOf(share(state = state), connected.copy(progress = progress, lastOutcome = outcome), fileNames = listOf("set.setlist.json", "song.cho"))
 
     @Test
     fun `a share whose copy is gone says so and is replaced by a new one`() {

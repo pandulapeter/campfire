@@ -20,39 +20,38 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.messages.linkCopyMessageOf
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.copyText
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.print.qrCodeFileName
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
-import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
 import com.pandulapeter.campfire.presentation.ui.print.qrCodePng
-import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import kotlinx.coroutines.launch
 
 /**
  * The Link format of one song or setlist as the export screen draws it: its [state] and what each control does.
- * [isStopAsked] is the Stop sharing question, which the screen puts up itself. [provider] is the service its sentences
+ * [status] is whether a shared link carries the latest changes, null while there is none, and [onOpenSettings] where the
+ * user is sent when it cannot. [isStopAsked] is the Stop sharing question, which the screen puts up itself. [provider] is the service its sentences
  * name and its Connect connects: the account's, a failed connection's, or the build's only one, null while the build
  * offers two to pick from ([onConnect]).
  */
 internal class LinkExport(
     val state: LinkExportState,
     val provider: SyncProviderId?,
+    val status: LinkStatus?,
     isStopAsked: MutableState<Boolean>,
     val onAction: (LinkAction) -> Unit,
     val onConnect: (SyncProviderId) -> Unit,
     val onShare: () -> Unit,
     val onSaveQrCode: () -> Unit,
     val onStopSharing: () -> Unit,
+    val onOpenSettings: () -> Unit,
 ) {
     var isStopAsked by isStopAsked
 
@@ -67,18 +66,15 @@ internal class LinkExport(
  */
 @Composable
 internal fun rememberLinkExport(
-    shareLinkController: ShareLinkController,
-    syncController: SyncController,
-    exportController: ExportController,
-    messageSink: MessageSink,
-    onConnectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
+    holders: ExportHolders,
     dialog: DialogType.Export,
     target: ShareTarget,
     title: String,
     source: PrintSource?,
     isOpen: Boolean,
 ): LinkExport {
-    val controller = shareLinkController
+    val controller = holders.shareLinkController
+    val syncController = holders.syncController
     val syncState by syncController.syncState.collectAsStateWithLifecycle()
     val shares by controller.shares.collectAsStateWithLifecycle()
     val creations by controller.creations.collectAsStateWithLifecycle()
@@ -115,11 +111,14 @@ internal fun rememberLinkExport(
         // A connection made again for the permission to make links is what the failure asked for, so it is not shown
         // again once the account is back. It is asked again of the account's own provider.
         controller.forgetCreation(target)
-        onConnectSyncProvider(connected, completionPage)
+        holders.connectSyncProvider(connected, completionPage)
     }
     return LinkExport(
         state = state,
         provider = provider,
+        status = (syncState as? SyncState.Connected)?.let { connected ->
+            (state as? LinkExportState.Shared)?.let { linkStatusOf(it.share, connected, fileNames = listOf(target.fileName) + dialog.setlist?.entries.orEmpty().map { entry -> entry.songFileName }) }
+        },
         isStopAsked = isStopAsked,
         onConnect = { if (isOpenNow) connect(it) },
         onAction = { action ->
@@ -129,22 +128,28 @@ internal fun rememberLinkExport(
                 LinkAction.CREATE, LinkAction.TRY_AGAIN -> controller.create(target, title)
                 LinkAction.COPY -> link?.let {
                     scope.launch {
-                        linkCopyMessageOf(isCopied = clipboard.copyText(it))?.let(messageSink::sendMessage)
+                        linkCopyMessageOf(isCopied = clipboard.copyText(it))?.let(holders.messageSink::sendMessage)
                     }
                 }
             }
         },
-        onShare = { if (isOpenNow && link != null) exportController.shareLink(filePicker, dialog, link = link, subject = title) },
+        onShare = { if (isOpenNow && link != null) holders.exportController.shareLink(filePicker, dialog, link = link, subject = title) },
         onSaveQrCode = {
             val qrCode = link?.let { QrCode.encode(it) }
             if (isOpenNow && qrCode != null && source != null) {
-                exportController.exportQrCode(filePicker, dialog, fileName = qrCodeFileName(source)) { qrCodePng(qrCode) }
+                holders.exportController.exportQrCode(filePicker, dialog, fileName = qrCodeFileName(source)) { qrCodePng(qrCode) }
             }
         },
         onStopSharing = {
             val share = (state as? LinkExportState.Shared)?.share
             isStopAsked.value = false
             if (isOpenNow && share != null) controller.stop(share)
+        },
+        onOpenSettings = {
+            if (isOpenNow) {
+                holders.dialogHost.dismissSheet(dialog)
+                holders.openLibrarySettings()
+            }
         },
     )
 }

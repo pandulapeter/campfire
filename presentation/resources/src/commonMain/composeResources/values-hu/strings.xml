@@ -1727,6 +1727,7 @@
         <item quantity="other">%1$d fájlt nem sikerült szinkronizálni. Köztük: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">A dalok beállításait (transzponálás, capo és tempó) nem sikerült szinkronizálni. A Campfire legközelebb újra megpróbálja.</string>
+    <string name="settings_sync_shared_links_failed">A megosztott linkeket nem sikerült frissíteni. A Campfire legközelebb újra megpróbálja.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Két helyen is módosult fájl mindkét változata megmaradt: %2$s</item>
         <item quantity="other">%1$d fájl két helyen is módosult, mindkét változatuk megmaradt. Köztük: %2$s</item>
@@ -1894,6 +1895,13 @@
     <string name="share_not_shared_setlist">Bárki, akinél ott a link, egyből megnyithatja ezt a listát és a dalait a Campfire-ben, vagy telepítés nélkül a böngészőben. A link követi a változtatásaidat: újra megnyitva a legfrissebb változatot adja, a már importált példányok viszont nem változnak.</string>
     <string name="share_shared_on">Megosztva: %1$s</string>
     <string name="share_too_large_to_update">A legújabb változat túl nagy a megosztáshoz; a link a legutóbbi, még beleférő változatot adja.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">A link naprakész</string>
+    <string name="share_status_updating">A link frissítése…</string>
+    <string name="share_status_waiting">Kapcsolatra vár a link frissítéséhez</string>
+    <string name="share_status_orphaned">Már nincs a könyvtáradban; a link a legutóbbi változatot adja.</string>
+    <string name="share_status_attention">A szinkronizálás a figyelmedre vár, ezért a linkben talán nincsenek benne a legutóbbi változtatásaid.</string>
+    <string name="share_status_open_settings">Beállítások megnyitása</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d csatolmány kimarad a linkből: túl nagy a megosztáshoz</item>
         <item quantity="other">%1$d csatolmány kimarad a linkből: túl nagyok a megosztáshoz</item>
@@ -1948,7 +1956,7 @@
     <string name="share_stop_all_failed">Nem sikerült minden megosztást leállítani. A még listázott linkek továbbra is működnek.</string>
     <string name="share_stop_all_failed_network">A megosztások leállításához kapcsolat kell a Dropboxszal. A még listázott linkek továbbra is működnek.</string>
     <string name="share_stop_all_failed_network_google_drive">A megosztások leállításához kapcsolat kell a Google Drive-val. A még listázott linkek továbbra is működnek.</string>
-    <string name="settings_sync_disconnect_shared_links">A megosztott linkek továbbra is működnek. Ugyanannak a fióknak az újbóli csatlakoztatásával kezelheted őket.</string>
+    <string name="settings_sync_disconnect_shared_links">A megosztott linkek továbbra is működnek, de nem frissülnek. Ugyanannak a fióknak az újbóli csatlakoztatásával frissítheted és kezelheted őket.</string>
     <string name="settings_sync_disconnect_pending_stops">Az ezen az eszközön törölt dalok vagy listák egy része még nincs szinkronizálva. Ha valamelyiknek van megosztott linkje, az továbbra is működik, hacsak nem szinkronizálsz a leválasztás előtt.</string>
     <string name="settings_sync_disconnect_stop_sharing">Előbb minden megosztás leállítása</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

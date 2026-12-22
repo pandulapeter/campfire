@@ -192,11 +192,7 @@ internal fun ExportScreen(
     val isFirstShownAtOnce = state.pickedFormat == null
     val link = shareTargetOf(dialog)?.let { target ->
         rememberLinkExport(
-            shareLinkController = holders.shareLinkController,
-            syncController = holders.syncController,
-            exportController = holders.exportController,
-            messageSink = holders.messageSink,
-            onConnectSyncProvider = holders.connectSyncProvider,
+            holders = holders,
             dialog = dialog,
             target = target,
             title = dialog.setlist?.title ?: dialog.song?.title.orEmpty(),

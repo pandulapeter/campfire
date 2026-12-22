@@ -1793,6 +1793,7 @@
         <item quantity="other">%1$d de fișiere nu au putut fi sincronizate. Printre ele: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Setările cântecelor (transpunere, capodastru și tempo) nu au putut fi sincronizate. Campfire va încerca din nou data viitoare.</string>
+    <string name="settings_sync_shared_links_failed">Linkurile partajate nu au putut fi actualizate. Campfire va încerca din nou data viitoare.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Au fost păstrate ambele versiuni ale unui fișier modificat în două locuri: %2$s</item>
         <item quantity="few">Au fost păstrate ambele versiuni pentru %1$d fișiere modificate în două locuri. Printre ele: %2$s</item>
@@ -1966,6 +1967,13 @@
     <string name="share_not_shared_setlist">Oricine are linkul poate deschide această listă și cântecele ei direct în Campfire sau într-un browser, fără nimic de instalat. Linkul urmează modificările tale: deschis din nou, aduce cea mai recentă versiune, iar copiile deja importate rămân neschimbate.</string>
     <string name="share_shared_on">Partajat pe %1$s</string>
     <string name="share_too_large_to_update">Cea mai recentă versiune este prea mare pentru partajare; linkul oferă ultima versiune care a încăput.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">Linkul este actualizat</string>
+    <string name="share_status_updating">Se actualizează linkul…</string>
+    <string name="share_status_waiting">Așteaptă o conexiune ca să actualizeze linkul</string>
+    <string name="share_status_orphaned">Nu mai este în biblioteca ta; linkul oferă ultima versiune.</string>
+    <string name="share_status_attention">Sincronizarea are nevoie de atenția ta, așa că linkul poate să nu aibă ultimele tale modificări.</string>
+    <string name="share_status_open_settings">Deschide setările</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi distribuit</item>
         <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi distribuite</item>
@@ -2022,7 +2030,7 @@
     <string name="share_stop_all_failed">Nu toate partajările au putut fi oprite. Linkurile încă afișate funcționează în continuare.</string>
     <string name="share_stop_all_failed_network">Pentru a opri partajările e nevoie de o conexiune la Dropbox. Linkurile încă afișate funcționează în continuare.</string>
     <string name="share_stop_all_failed_network_google_drive">Pentru a opri partajările e nevoie de o conexiune la Google Drive. Linkurile încă afișate funcționează în continuare.</string>
-    <string name="settings_sync_disconnect_shared_links">Linkurile partajate funcționează în continuare. Conectează din nou același cont ca să le gestionezi.</string>
+    <string name="settings_sync_disconnect_shared_links">Linkurile partajate funcționează în continuare, dar nu se mai actualizează. Conectează din nou același cont ca să le actualizezi și să le gestionezi.</string>
     <string name="settings_sync_disconnect_pending_stops">Unele cântece sau liste șterse pe acest dispozitiv nu au fost încă sincronizate. Dacă vreunul dintre ele este partajat, linkul lui funcționează în continuare, dacă nu sincronizezi înainte de deconectare.</string>
     <string name="settings_sync_disconnect_stop_sharing">Oprește mai întâi toate partajările</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->

@@ -9,6 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import com.pandulapeter.campfire.presentation.resources.share_status_up_to_date
+import com.pandulapeter.campfire.presentation.resources.settings_sync_shared_links_failed
+import com.pandulapeter.campfire.presentation.resources.share_status_open_settings
+import com.pandulapeter.campfire.presentation.resources.share_status_attention
+import com.pandulapeter.campfire.data.model.library.LibrarySyncSteps
+import com.pandulapeter.campfire.data.model.sync.SyncSummary
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
@@ -142,6 +148,33 @@ internal class SharedLinksTest {
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
 
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasContentDescription(string(Res.string.share_qr_code))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `a link that could not be brought up to date says so and leads to the library tab, which says it too`() = runAppTest(
+        window = WIDE_WINDOW,
+        preferenceFiles = mapOf("shared-links.json" to MIRROR),
+        extraFakes = listOf(connectedSyncFakesOffering(bothSyncProviders, SyncSummary(failedSteps = setOf(LibrarySyncSteps.SHARED_COPIES)))),
+    ) {
+        openSong()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(string(Res.string.share_status_attention))).fetchSemanticsNodes().isNotEmpty() }
+
+        tap(hasText(string(Res.string.share_status_open_settings)) and hasClickAction())
+
+        assertLibraryTabUncovered()
+        onNodeWithText(string(Res.string.settings_sync_shared_links_failed), substring = true).assertExists()
+    }
+
+    @Test
+    fun `a link the last run left current says it is up to date`() = runAppTest(
+        window = WIDE_WINDOW,
+        preferenceFiles = mapOf("shared-links.json" to MIRROR),
+    ) {
+        openQrCode()
+
+        onNodeWithText(string(Res.string.share_status_up_to_date)).assertExists()
     }
 
     @Test

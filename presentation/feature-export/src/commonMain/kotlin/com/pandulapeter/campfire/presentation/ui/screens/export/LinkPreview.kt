@@ -75,7 +75,6 @@ import com.pandulapeter.campfire.presentation.resources.share_scope_missing
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_stopping
 import com.pandulapeter.campfire.presentation.resources.share_too_large
-import com.pandulapeter.campfire.presentation.resources.share_too_large_to_update
 import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndicator
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
 import com.pandulapeter.campfire.presentation.ui.share.QrCodeImage
@@ -131,7 +130,7 @@ internal fun LinkPreview(
         when (shown) {
             LinkExportState.Creating -> DelayedLoadingIndicator(label = stringResource(Res.string.share_creating))
             LinkExportState.Stopping -> DelayedLoadingIndicator(label = stringResource(Res.string.share_stopping))
-            is LinkExportState.Shared -> SharedLink(state = shown, isInList = isInList)
+            is LinkExportState.Shared -> SharedLink(state = shown, link = link, isInList = isInList)
             is LinkExportState.NotConnected -> NotConnected(state = shown, isInList = isInList, onConnect = link.onConnect)
             else -> LinkMessage(text = linkMessageOf(shown, kind, link.provider), isInList = isInList)
         }
@@ -181,7 +180,7 @@ private fun LinkMessage(
 } else {
     Text(
         text = text,
-        modifier = Modifier.widthIn(max = MAX_TEXT_WIDTH).padding(horizontal = 24.dp),
+        modifier = Modifier.widthIn(max = MAX_LINK_TEXT_WIDTH).padding(horizontal = 24.dp),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
@@ -219,7 +218,7 @@ private fun ConnectionFailure(
 ) = Text(
     text = stringResource(failure.reason.connectionFailedMessage(failure.providerId)),
     modifier = Modifier
-        .widthIn(max = MAX_TEXT_WIDTH)
+        .widthIn(max = MAX_LINK_TEXT_WIDTH)
         .padding(horizontal = if (isInList) 16.dp else 24.dp, vertical = 8.dp)
         .semantics { liveRegion = LiveRegionMode.Polite },
     style = if (isInList) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
@@ -229,7 +228,7 @@ private fun ConnectionFailure(
 
 /**
  * The QR code, the link under it in the monospace face, selectable since some will rather copy a part of it by hand,
- * and the day it was shared; scrolled where a short window has no room for all of it. The code is sized to the pane
+ * whether it carries the latest changes, and the day it was shared; scrolled where a short window has no room for all of it. The code is sized to the pane
  * outside the scrolling column ([qrCodeSizeFor]), so that it is shown whole where the pane allows, whatever comes under
  * it. The code is made from the state this is drawn for, not the screen's current one, so that a link fading out once
  * Stop sharing is pressed keeps it. In the options' list ([isInList]) the list is what scrolls, and the pane is as tall
@@ -238,6 +237,7 @@ private fun ConnectionFailure(
 @Composable
 private fun SharedLink(
     state: LinkExportState.Shared,
+    link: LinkExport,
     isInList: Boolean,
 ) = BoxWithConstraints {
     val qrCodeSize = qrCodeSizeFor(paneWidth = maxWidth, paneHeight = if (isInList) QR_CODE_WIDTH + SHARED_LINK_VERTICAL_PADDING * 2 else maxHeight)
@@ -254,13 +254,14 @@ private fun SharedLink(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SharedLinkContent(state = state, qrCodeSize = qrCodeSize)
+        SharedLinkContent(state = state, link = link, qrCodeSize = qrCodeSize)
     }
 }
 
 @Composable
 private fun SharedLinkContent(
     state: LinkExportState.Shared,
+    link: LinkExport,
     qrCodeSize: Dp,
 ) {
     val qrCode = remember(state.share.link.landingUrl) { QrCode.encode(state.share.link.landingUrl) }
@@ -274,11 +275,12 @@ private fun SharedLinkContent(
     SelectionContainer {
         Text(
             text = state.share.link.landingUrl,
-            modifier = Modifier.widthIn(max = MAX_TEXT_WIDTH),
+            modifier = Modifier.widthIn(max = MAX_LINK_TEXT_WIDTH),
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = LocalMonospaceFontFamily.current),
             textAlign = TextAlign.Center,
         )
     }
+    link.status?.let { LinkStatusLine(status = it, onOpenSettings = link.onOpenSettings) }
     state.share.sharedAt?.let { day ->
         Text(
             text = sharedOnText(day),
@@ -289,24 +291,16 @@ private fun SharedLinkContent(
     leftOutAttachmentsText(state.share)?.let { text ->
         Text(
             text = text,
-            modifier = Modifier.widthIn(max = MAX_TEXT_WIDTH),
+            modifier = Modifier.widthIn(max = MAX_LINK_TEXT_WIDTH),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
-    if (state.isTooLarge) {
-        Text(
-            text = stringResource(Res.string.share_too_large_to_update),
-            modifier = Modifier.widthIn(max = MAX_TEXT_WIDTH),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Center,
-        )
-    }
 }
 
-private val MAX_TEXT_WIDTH = 480.dp
+/** The widest a text of the link's preview runs. */
+internal val MAX_LINK_TEXT_WIDTH = 480.dp
 
 /** What a progress indicator with its label takes: the indicator, the gap under it, and a line. */
 private val LIST_PROGRESS_HEIGHT = 88.dp

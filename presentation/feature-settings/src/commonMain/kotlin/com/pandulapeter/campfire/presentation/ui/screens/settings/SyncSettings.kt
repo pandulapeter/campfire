@@ -11,6 +11,8 @@
 
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import com.pandulapeter.campfire.presentation.resources.settings_sync_shared_links_failed
+import com.pandulapeter.campfire.data.model.library.haveSharedCopiesFailed
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
@@ -247,7 +249,8 @@ private val SyncState.Connected.outcomeKey: KClass<out SyncOutcome>?
     get() = when (val outcome = lastOutcome) {
         null -> null
         is SyncOutcome.Success -> outcome.takeIf {
-            it.summary.failed.isNotEmpty() || it.summary.conflicts.isNotEmpty() || it.summary.havePreferencesFailed
+            it.summary.failed.isNotEmpty() || it.summary.conflicts.isNotEmpty() || it.summary.havePreferencesFailed ||
+                it.summary.haveSharedCopiesFailed
         }?.let { SyncOutcome.Success::class }
         else -> outcome::class
     }
@@ -296,6 +299,7 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
                 )
             },
             if (outcome.summary.havePreferencesFailed) stringResource(Res.string.settings_sync_preferences_failed) else null,
+            if (outcome.summary.haveSharedCopiesFailed) stringResource(Res.string.settings_sync_shared_links_failed) else null,
             // Capped like the failures: a first run on a device edited on both sides can keep hundreds of copies, and
             // this line is not the place to list them.
             outcome.summary.conflicts.takeIf { it.isNotEmpty() }?.let { conflicts ->

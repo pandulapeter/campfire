@@ -1728,6 +1728,7 @@
         <item quantity="other">%1$d Dateien konnten nicht synchronisiert werden, darunter: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Die Song-Einstellungen (Transposition, Kapodaster und Tempo) konnten nicht synchronisiert werden. Campfire versucht es beim nächsten Mal erneut.</string>
+    <string name="settings_sync_shared_links_failed">Die geteilten Links konnten nicht aktualisiert werden. Campfire versucht es beim nächsten Mal erneut.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Beide Versionen einer Datei behalten, die an zwei Orten geändert wurde: %2$s</item>
         <item quantity="other">Beide Versionen von %1$d Dateien behalten, die an zwei Orten geändert wurden, darunter: %2$s</item>
@@ -1895,6 +1896,13 @@
     <string name="share_not_shared_setlist">Wer den Link hat, kann diese Setlist und ihre Songs direkt in Campfire öffnen oder im Browser, ganz ohne Installation. Der Link folgt deinen Änderungen: Beim erneuten Öffnen kommt die neueste Version, bereits importierte Kopien bleiben, wie sie sind.</string>
     <string name="share_shared_on">Geteilt am %1$s</string>
     <string name="share_too_large_to_update">Die neueste Version ist zu groß zum Teilen; der Link liefert die letzte, die gepasst hat.</string>
+    <!-- Export: whether a shared link carries the latest changes -->
+    <string name="share_status_up_to_date">Der Link ist aktuell</string>
+    <string name="share_status_updating">Link wird aktualisiert…</string>
+    <string name="share_status_waiting">Wartet auf eine Verbindung, um den Link zu aktualisieren</string>
+    <string name="share_status_orphaned">Nicht mehr in deiner Bibliothek; der Link liefert die letzte Version.</string>
+    <string name="share_status_attention">Die Synchronisierung braucht deine Aufmerksamkeit, deshalb fehlen dem Link vielleicht deine letzten Änderungen.</string>
+    <string name="share_status_open_settings">Einstellungen öffnen</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d Anhang fehlt im Link: zu groß zum Teilen</item>
         <item quantity="other">%1$d Anhänge fehlen im Link: zu groß zum Teilen</item>
@@ -1949,7 +1957,7 @@
     <string name="share_stop_all_failed">Nicht alles konnte beendet werden. Die noch aufgeführten Links funktionieren weiterhin.</string>
     <string name="share_stop_all_failed_network">Zum Beenden des Teilens ist eine Verbindung zu Dropbox nötig. Die noch aufgeführten Links funktionieren weiterhin.</string>
     <string name="share_stop_all_failed_network_google_drive">Zum Beenden des Teilens ist eine Verbindung zu Google Drive nötig. Die noch aufgeführten Links funktionieren weiterhin.</string>
-    <string name="settings_sync_disconnect_shared_links">Geteilte Links funktionieren weiter. Verbinde dasselbe Konto erneut, um sie zu verwalten.</string>
+    <string name="settings_sync_disconnect_shared_links">Geteilte Links funktionieren weiter, werden aber nicht mehr aktualisiert. Verbinde dasselbe Konto erneut, um sie zu aktualisieren und zu verwalten.</string>
     <string name="settings_sync_disconnect_pending_stops">Einige auf diesem Gerät gelöschte Songs oder Setlists sind noch nicht synchronisiert. Ist eines davon geteilt, funktioniert sein Link weiter, außer du synchronisierst vor dem Trennen.</string>
     <string name="settings_sync_disconnect_stop_sharing">Vorher alles nicht mehr teilen</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
