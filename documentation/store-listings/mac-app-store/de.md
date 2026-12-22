@@ -21,7 +21,7 @@ Information stay as in the English file.
 ## Promotional text (170 characters max)
 
 ```
-Neu in 6.2: Songs über ihren Text finden, die Begleitung anhalten und im selben Takt fortsetzen, Tempo und Tonart in die Song-Datei verschieben und fetter Liedtext.
+Neu in 6.2: Songs über ihren Text finden, die Begleitung anhalten und im selben Takt fortsetzen, Tempo und Tonart in die Song-Datei verschieben, Liedtext fett anzeigen.
 ```
 
 ## Description (4,000 characters max)
@@ -31,7 +31,7 @@ Campfire ist ein Songbook für die Songs, die du spielst: Texte und Akkorde zum 
 
 Akkorde stehen genau über ihren Silben, und ein Song füllt so viele Spalten, wie Platz ist, damit du selten umblätterst.
 
-Campfire bringt keine eigenen Songs mit, es ist ein Zuhause für deine.
+Campfire bringt keine eigenen Songs mit, hier ist Platz für deine.
 
 Lesen
 • Seite oder Spalte weiter per Klick, Pfeiltasten oder Bluetooth-Pedal, jede Zeile allein mit Hoch und Runter erreichbar
@@ -46,7 +46,7 @@ Akkorde und Tonleitern
 • Akkorddiagramme für Gitarre, Ukulele, Mandoline, Banjo oder Keyboard, auch in anderen Stimmungen, mit deinen Griffen
 • „Akkorde“ zeigt die gängigen Akkorde jeder Tonart, „Tonleitern“ zeichnet und spielt jede Tonleiter auf deinem Instrument
 • Jeder Song schlägt passende Tonleitern vor, und seine Tabs wandern auf dein Instrument
-• Transponieren und Kapodaster, und Campfire nennt die Tonart, die die Band hört
+• Transponieren und Capo, und Campfire nennt die klingende Tonart
 • Akkordschreibweise: Standard, Deutsch (H), Lateinisch (Do Re Mi), Nashville, römisch oder Sargam
 
 Stimmgerät
@@ -57,22 +57,22 @@ Stimmgerät
 Metronom und Begleitspuren
 • Jeder Song hat sein Tempo, seine Taktart und Akzente, Tempowechsel inklusive
 • Tempo eintappen, Unterteilungen und fünf Klänge
-• Blitz auf jedem Schlag, läuft weiter, während du andere Apps nutzt
+• Lichtblitz auf jedem Schlag, läuft weiter, während du andere Apps nutzt
 • Synthetische Band spielt Akkorde und Tabs oder jede Akkordfolge, in bearbeitbaren Stilen
 
 Setlists
 • Das ganze Set ohne Pause durchspielen, das Tempo wechselt zum nächsten Takt oder Schlag
-• Jede Setlist hat pro Song eigene Tonart, Kapodaster und Tempo
+• Jede Setlist hat pro Song eigene Tonart, Capo und Tempo
 • Auftrittsdatum mit Countdown und Gesamtdauer des Sets
 • Setlist nach dem Auftritt archivieren statt löschen
 
 Organisieren und Bearbeiten
 • Suche nach Titel, Interpret, Tag oder Liedtext
 • Mehrere Songs zu Setlists hinzufügen, taggen oder exportieren
-• Tags und Sprachen in den Songdateien, 14 Tag-Farben
-• Cover und Songangaben online finden, nur auf Wunsch
+• Tags und Sprachen in den Song-Dateien, 14 Tag-Farben
+• Cover und Song-Details online finden, nur auf Wunsch
 • Rechtsklick auf einen Song oder eine Setlist öffnet das Menü
-• Song bearbeiten wie gezeichnet oder als ChordPro-Text mit Syntaxhervorhebung und Fehlermarkierung
+• Song direkt auf der Seite bearbeiten oder als ChordPro-Text mit Syntaxhervorhebung und Fehlermarkierung
 • PDF, Aufnahme oder Video an einen Song anhängen und daraus öffnen
 
 Importieren, exportieren, teilen und synchronisieren
@@ -89,7 +89,7 @@ Ganz nach deinem Geschmack
 • Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch, Griechisch und Persisch, in der App wählbar
 
 Deine Songs gehören dir
-Deine Bibliothek ist ein Ordner mit ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur auf Wunsch, für Songbilder und zur anonymen täglichen Update-Suche. Alles lässt sich exportieren.
+Deine Bibliothek ist ein Ordner mit ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur auf Wunsch, für Songbilder und zur anonymen täglichen Update-Prüfung. Alles lässt sich exportieren.
 
 Campfire ist Open Source unter der Mozilla Public License 2.0.
 ```
@@ -97,5 +97,5 @@ Campfire ist Open Source unter der Mozilla Public License 2.0.
 ## Keywords (100 bytes max)
 
 ```
-stimmgerät,metronom,chordpro,gitarre,ukulele,bass,klavier,kapo,transponieren,tabs,songbook,lobpreis
+stimmgerät,chordpro,gitarre,ukulele,banjo,bass,klavier,capo,transponieren,tabs,songbook,lobpreis
 ```

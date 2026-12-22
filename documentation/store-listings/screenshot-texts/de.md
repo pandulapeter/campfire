@@ -126,5 +126,5 @@ Sync über Dropbox oder Google Drive
 ## search-results headline (60 characters max)
 
 ```
-Texte, Akkorde und der Klick, wo immer du spielst
+Texte, Akkorde und Metronom, wo immer du spielst
 ```

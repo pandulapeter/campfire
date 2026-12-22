@@ -36,7 +36,7 @@ Campfire ist ein Songbook für die Songs, die du spielst: deine Texte und Akkord
 
 Die Akkorde stehen genau über den Silben, zu denen sie gehören, und ein Song verteilt sich auf so viele Spalten, wie der Bildschirm Platz bietet, damit du so selten wie möglich umblättern musst.
 
-Campfire bringt keine eigenen Songs mit. Es ist ein Zuhause für deine. Schreib sie im eingebauten Editor, füge einen Song von einer Webseite oder nur den Link der Seite ein, oder bring die mit, die du schon hast, sogar das Backup einer anderen Songbook-App.
+Campfire bringt keine eigenen Songs mit. Hier ist Platz für deine. Schreib sie im eingebauten Editor, füge einen Song von einer Webseite oder nur den Link der Seite ein, oder bring die mit, die du schon hast, sogar das Backup einer anderen Songbook-App.
 
 Lesen
 • Blättere per Klick, Pfeiltasten oder Bluetooth-Blätterpedal seiten- oder spaltenweise um und erreiche jede Zeile allein mit Hoch und Runter
@@ -52,7 +52,7 @@ Akkorde und Tonleitern
 • Unter „Akkorde“ die gängigen Akkorde jeder Tonart, und jeder Akkord über seinen Namen zu finden; der Griff, den du wählst, gilt überall
 • Unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument in deiner Stimmung
 • Jeder Song schlägt die passenden Tonleitern vor, und seine Tabs werden auf dein Instrument übertragen
-• Transponiere und setz den Kapodaster, und Campfire nennt die Tonart, die die Band hört
+• Transponiere und setz den Capo, und Campfire nennt die klingende Tonart
 • Lies Akkorde in Standard-, deutscher (H) oder lateinischer (Do Re Mi) Schreibweise, als Nashville-Zahlen, als römische Ziffern oder in Sargam
 
 Stimmgerät
@@ -66,43 +66,43 @@ Metronom
 • Ein Aufblitzen auf jedem Schlag, und es läuft weiter, während du andere Apps nutzt
 
 Begleitspuren
-• Eine synthetische Band aus Schlagzeug, Bass, Keys und mehr spielt die Akkorde, Tabs und ABC-Melodien eines Songs von seiner Seite aus, Abschnitt für Abschnitt
-• Ein Bildschirm „Begleitung“ zum Jammen über eine Akkordfolge wie den 12-Takte-Blues, in Stilen, die du Schritt für Schritt bearbeitest und speicherst
+• Eine synthetische Band aus Schlagzeug, Bass, Tasten und mehr spielt die Akkorde, Tabs und ABC-Melodien eines Songs von seiner Seite aus, Abschnitt für Abschnitt
+• Ein Bildschirm „Begleitung“ zum Jammen über eine Akkordfolge wie den 12-taktigen Blues, in Stilen, die du Schritt für Schritt bearbeitest und speicherst
 
 Setlists
 • Bring Songs in eine Reihenfolge und spiel das ganze Set ohne Pause durch, das Tempo wechselt mit dem nächsten Takt oder Schlag
-• Jede Setlist merkt sich für jeden Song ihre eigene Tonart, ihren Kapodaster und ihr Tempo
+• Jede Setlist merkt sich für jeden Song ihre eigene Tonart, ihren Capo und ihr Tempo
 • Gib dem Auftritt ein Datum, sieh den Countdown dorthin und die Gesamtdauer des Sets
 • Archiviere eine Setlist nach dem Auftritt, statt sie zu löschen
 
 Organisieren
 • Suche nach Titel, Interpret, Tag oder Liedtext, die besten Treffer zuerst
 • Wähle mehrere Songs auf einmal aus, um sie in einem Rutsch zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
-• Tags und Sprachen, die in den Songdateien mitreisen, und eine von 14 Farben für jeden Tag
-• Cover und Songangaben online finden, nur wenn du danach fragst
+• Tags und Sprachen, die in den Song-Dateien mitreisen, und eine von 14 Farben für jeden Tag
+• Cover und Song-Details online finden, nur wenn du danach fragst
 • Rechtsklick auf einen Song oder eine Setlist öffnet ihr Menü
 
 Schreiben und Bearbeiten
-• Einen Song bearbeiten, wie er gezeichnet ist, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung, Fehlermarkierungen sowie fett, kursiv, unterstrichen und farbig
+• Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung, Fehlermarkierungen sowie fett, kursiv, unterstrichen und farbig
 • Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und aus dem Song öffnen
 
 Importieren, exportieren, teilen und synchronisieren
 • Füge ein Akkordblatt ein oder zieh es ins Fenster, und es öffnet sich im Editor. Akkorde über dem Text werden zu echten Akkorden, die du transponieren kannst
 • Füge eine ganze Webseite oder nur ihren Link ein, und Campfire behält nur den Song und lässt den Rest der Seite weg, wie bei PDF- und Word-Dokumenten
-• Importiere ChordPro-, Text-, PDF-, Word- und ABC-Dateien, ganze Zip-Archive und Backups anderer Songbook-Apps, alles geprüft, bevor etwas gespeichert wird
+• Importiere ChordPro-, Text-, PDF-, Word- und ABC-Dateien, ganze Zip-Archive und Backups anderer Songbook-Apps, alles zum Durchsehen, bevor etwas gespeichert wird
 • Exportiere Songs oder eine Setlist als druckfertiges PDF mit deinem Papierformat, deinen Spalten und Optionen
 • Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, immer auf dem Stand deiner Änderungen
 • Sichere die ganze Bibliothek als Zip
 • Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, automatisch nach jeder Änderung
 
-Mach sie zu deiner
+Ganz nach deinem Geschmack
 • Helles und dunkles Design, ein Sepia-Regler, der den Hintergrund wärmer macht, und zehn Farbschemata
 • Das Symbol in der Taskleiste folgt der Farbe, die du wählst
 • Schalte Metronom, Stimmgerät, Begleitspuren, Tonleitern, Setlists, Akkorde oder Cover ab, wenn du sie nie nutzt
 • Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch, Griechisch und Persisch, in der App umschaltbar
 
 Deine Songs gehören dir
-Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur für eine anonyme tägliche Update-Prüfung und für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox oder dein eigenes Google Drive, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Laden von Coverbildern, Songangaben und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
+Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur für eine anonyme tägliche Update-Prüfung und für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox oder dein eigenes Google Drive, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Laden von Coverbildern, Song-Details und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
 
 Campfire ist Open Source unter der Mozilla Public License 2.0.
 ```
@@ -125,7 +125,7 @@ Unter „Akkorde“ die gängigen Akkorde jeder Tonart, und jeder Akkord über s
 Unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument, und die Tonleitern, die zu jedem Song passen
 ```
 ```
-Transponieren, Kapodaster setzen und Akkorde in Standard-, deutscher, lateinischer, Nashville-, römischer oder Sargam-Schreibweise lesen
+Transponieren, Capo setzen und Akkorde in Standard-, deutscher, lateinischer, Nashville-, römischer oder Sargam-Schreibweise lesen
 ```
 ```
 Ein Stimmgerät für Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo, mit Referenztönen und chromatischem Modus
@@ -134,19 +134,19 @@ Ein Stimmgerät für Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo, mit Re
 Ein Metronom, das mit Tempo, Taktart und Akzenten jedes Songs startet, mit Tempo-Eintappen und fünf Klängen
 ```
 ```
-Setlists mit eigener Tonart, eigenem Kapodaster und Tempo für jeden Song, einem Auftrittsdatum mit Countdown und der Gesamtdauer
+Setlists mit eigener Tonart, eigenem Capo und Tempo für jeden Song, einem Auftrittsdatum mit Countdown und der Gesamtdauer
 ```
 ```
 Wähle mehrere Songs auf einmal aus, um sie zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
 ```
 ```
-Begleitspuren: Eine synthetische Band spielt die Akkorde, Tabs und ABC-Melodien eines Songs, und ein Bildschirm „Begleitung“ jammt über Akkordfolgen wie den 12-Takte-Blues
+Begleitspuren: Eine synthetische Band spielt die Akkorde, Tabs und ABC-Melodien eines Songs, und ein Bildschirm „Begleitung“ zum Jammen über Akkordfolgen wie den 12-taktigen Blues
 ```
 ```
 Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, und an ihn angehängte PDFs, Aufnahmen oder Videos
 ```
 ```
-Einen Song bearbeiten, wie er gezeichnet ist, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung und Fehlermarkierungen
+Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung und Fehlermarkierungen
 ```
 ```
 Füge ein Akkordblatt oder eine ganze Webseite ein, zieh sie herein oder füge nur den Link ein: Der Song öffnet sich im Editor ohne den Rest der Seite, mit echten Akkorden zum Transponieren
