@@ -65,8 +65,8 @@
         <item quantity="other">%1$d fichiers déjà dans la bibliothèque</item>
     </plurals>
     <plurals name="import_status_left_out">
-        <item quantity="one">%1$d fichier écarté par toi</item>
-        <item quantity="other">%1$d fichiers écartés par toi</item>
+        <item quantity="one">%1$d fichier que tu as écarté</item>
+        <item quantity="other">%1$d fichiers que tu as écartés</item>
     </plurals>
     <plurals name="import_status_skipped">
         <item quantity="one">%1$d fichier non pris en charge ou non valide</item>
@@ -100,10 +100,10 @@
         <item quantity="one">%1$d fichier non traité</item>
         <item quantity="other">%1$d fichiers non traités</item>
     </plurals>
-    <string name="import_report_search">Rechercher dans les fichiers</string>
+    <string name="import_report_search">Rechercher un fichier</string>
     <string name="import_files_empty">Aucun fichier correspondant</string>
     <string name="import_report_clean">Rien n\'a été écarté.</string>
-    <string name="import_report_left_out">Certains fichiers n\'ont pas été importés. Chacun est listé ci-dessous, sous sa raison.</string>
+    <string name="import_report_left_out">Certains fichiers n\'ont pas été importés. Ils sont listés ci-dessous, regroupés par raison.</string>
     <string name="import_report_converted">Converti, à vérifier dans l\'éditeur</string>
     <string name="import_report_edit">Ouvrir dans l\'éditeur</string>
     <string name="import_details">Détails</string>
@@ -172,7 +172,7 @@
     <string name="export_library_saved">Bibliothèque exportée</string>
     <string name="export_library_too_large">Cette bibliothèque est trop volumineuse pour être exportée dans une seule archive.</string>
     <string name="export_log_saved">Journal enregistré</string>
-    <string name="export_too_large_to_import">Cette archive contient plus que ce que Campfire peut importer en une fois : 24 Mo de chansons et 16 Go d\'images et de pièces jointes, dans une archive de 16 Go et 200 000 fichiers au plus. C\'est une copie complète de ta bibliothèque ; pour la récupérer, décompresse-la et importe quelques milliers de chansons à la fois, zippées avec les images et les pièces jointes qu\'elles nomment.</string>
+    <string name="export_too_large_to_import">Cette archive contient plus que ce que Campfire peut importer en une fois : 24 Mo de chansons et 16 Go d\'images et de pièces jointes, dans une archive de 16 Go et 200 000 fichiers au plus. C\'est une copie complète de ta bibliothèque ; pour la récupérer, décompresse-la et importe quelques milliers de chansons à la fois, zippées avec les images et les pièces jointes auxquelles elles renvoient.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Un fichier n\'a pas pu être lu et ne figure pas dans l\'archive : %2$s</item>
         <item quantity="other">%1$d fichiers n\'ont pas pu être lus et ne figurent pas dans l\'archive. Parmi eux : %2$s</item>
@@ -238,7 +238,7 @@
         <item quantity="one">Un fichier est déjà dans ta bibliothèque et n\'est pas modifié</item>
         <item quantity="other">%1$d fichiers sont déjà dans ta bibliothèque et ne sont pas modifiés</item>
     </plurals>
-    <string name="import_review_left_out_count">Écartés par toi : %1$d</string>
+    <string name="import_review_left_out_count">Fichiers que tu as écartés : %1$d</string>
     <string name="import_review_tags">Étiquettes des chansons importées</string>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d nom déjà pris</item>
@@ -286,8 +286,8 @@
         <item quantity="other">%1$d pièces jointes omises</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s partie omise : la partition en a plus qu\'il n\'est possible d\'afficher</item>
-        <item quantity="other">%1$s parties omises : la partition en a plus qu\'il n\'est possible d\'afficher</item>
+        <item quantity="one">%1$s partie omise : la partition en a plus qu\'il n\'est possible d\'afficher</item>
+        <item quantity="other">%1$s parties omises : la partition en a plus qu\'il n\'est possible d\'afficher</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Aperçu : pas encore dans ta bibliothèque</string>
@@ -352,7 +352,7 @@
     <string name="paste_clipboard_empty">Le presse-papiers ne contient aucun texte à coller.</string>
     <string name="paste_only_links">Un lien n\'est pas une chanson, et Campfire n\'ouvre pas de pages. Copie directement les accords et les paroles.</string>
     <string name="page_link_title">Copier depuis le navigateur</string>
-    <string name="page_link_intro">Campfire ne peut pas lire cette page lui-même, mais ton navigateur le peut. Rapporte la chanson depuis là-bas :</string>
+    <string name="page_link_intro">Campfire ne peut pas lire cette page lui-même, mais ton navigateur le peut. Récupère la chanson en passant par lui :</string>
     <string name="page_link_step_open">Ouvre la page dans ton navigateur.</string>
     <string name="page_link_open">Ouvrir la page</string>
     <string name="page_link_step_copy">Sélectionne tout sur la page et copie-le. Campfire laisse de côté les menus, les publicités et les commentaires.</string>
@@ -363,7 +363,7 @@
     <string name="page_not_copied_yet">Le presse-papiers contient encore le lien. Copie la page elle-même, puis colle-la.</string>
     <string name="paste_too_large">Le texte dépasse les 8 Mo qu\'une importation peut accepter.</string>
     <string name="shared_link_not_imported">Campfire n\'ouvre pas de pages web. Sélectionne plutôt les paroles et les accords sur la page, et partage ce texte.</string>
-    <string name="page_not_read">Campfire n\'a trouvé aucune chanson sur cette page, mais tu peux encore la copier depuis ton navigateur.</string>
+    <string name="page_not_read">Campfire n\'a trouvé aucune chanson sur cette page, mais tu peux quand même copier la chanson depuis ton navigateur.</string>
     <string name="page_unreachable">Campfire n\'a pas pu joindre cette page. Vérifie la connexion Internet et réessaie.</string>
     <string name="shared_link_from_newer_version">Ce lien a été créé par une version plus récente de Campfire. Mets Campfire à jour pour l\'ouvrir.</string>
     <string name="clipboard_not_campfire_link">Ce n\'est pas un lien Campfire.</string>
@@ -396,7 +396,7 @@
     <string name="songs_duplicate_song">Dupliquer la chanson</string>
     <string name="songs_update_file_name_partly">Le fichier a été renommé, mais une setlist ou la transposition enregistrée renvoie encore à l\'ancien nom</string>
     <string name="songs_delete_song_partly">La chanson a été supprimée, mais une setlist ou la transposition enregistrée la mentionne encore</string>
-    <string name="songs_song_deleted">« %1$s » supprimée</string>
+    <string name="songs_song_deleted">« %1$s » supprimée</string>
     <string name="songs_restore_song_partly">La chanson est de retour, mais pas dans toutes les setlists ou pas avec tous ses réglages</string>
     <string name="songs_delete_song">Supprimer la chanson</string>
     <string name="songs_share_song">Partager la chanson</string>
@@ -436,11 +436,11 @@
     <string name="followed_already">Tu suis déjà ce lien. Pour faire tes propres modifications, enregistre une copie.</string>
     <string name="followed_unfollow">Ne plus suivre</string>
     <string name="followed_unfollow_setlist">Ne plus suivre la setlist</string>
-    <string name="followed_unfollow_confirmation">Ne plus suivre « %1$s » ? L\'élément disparaît de Campfire, avec ce que tu as réglé en jouant. Tu peux suivre le lien à nouveau tant qu\'il fonctionne.</string>
-    <string name="followed_unfollow_setlist_confirmation">Ne plus suivre « %1$s » ? Une setlist suivie ne se retire qu\'en entier : ses chansons disparaissent de Campfire avec elle, ainsi que ce que tu as réglé en les jouant. Tu peux suivre le lien à nouveau tant qu\'il fonctionne.</string>
+    <string name="followed_unfollow_confirmation">Ne plus suivre « %1$s » ? L\'élément disparaît de Campfire, avec ce que tu as réglé en jouant. Tu peux suivre le lien à nouveau tant qu\'il fonctionne.</string>
+    <string name="followed_unfollow_setlist_confirmation">Ne plus suivre « %1$s » ? Une setlist suivie ne se retire qu\'en entier : ses chansons disparaissent de Campfire avec elle, ainsi que ce que tu as réglé en les jouant. Tu peux suivre le lien à nouveau tant qu\'il fonctionne.</string>
     <string name="followed_follow">Suivre</string>
-    <string name="followed_follow_explanation">Suivre montre les modifications de l\'expéditeur au fur et à mesure, en lecture seule. Importer ajoute ta propre copie, qui reste telle quelle.</string>
-    <string name="followed_follow_held_title">Suivre ce lien ?</string>
+    <string name="followed_follow_explanation">« Suivre » montre les modifications de l\'expéditeur au fur et à mesure, en lecture seule. « Importer » ajoute ta propre copie, qui reste telle quelle.</string>
+    <string name="followed_follow_held_title">Suivre ce lien ?</string>
     <string name="followed_follow_held">Tout ce qu\'il apporte est déjà dans ta bibliothèque, et ta copie reste telle quelle. Si tu suis aussi le lien, la version de l\'expéditeur apparaît à côté de la tienne, en lecture seule, et montre ses modifications au fur et à mesure.</string>
     <string name="followed_keep_copy_only">Garder ma copie seule</string>
     <string name="followed_follow_failed">Impossible de suivre le lien.</string>
@@ -519,7 +519,7 @@
     <string name="setlists_add_to_home_screen">Ajouter à l\'écran d\'accueil</string>
     <string name="setlists_delete_setlist_confirmation">Supprimer la setlist « %1$s » ? Les chansons restent dans ta bibliothèque.</string>
     <string name="setlists_delete_setlist_confirmation_shared">Supprimer la setlist « %1$s » ? Les chansons restent dans ta bibliothèque. Son lien partagé cessera définitivement de fonctionner.</string>
-    <string name="setlists_setlist_deleted">Setlist « %1$s » supprimée</string>
+    <string name="setlists_setlist_deleted">Setlist « %1$s » supprimée</string>
     <string name="setlists_search">Rechercher dans les setlists</string>
     <string name="setlists_no_search_results">Aucune setlist trouvée</string>
     <string name="setlists_no_search_results_hint">Aucune setlist ne correspond à cette recherche, ni par son nom ni par les chansons qu\'elle contient.</string>
@@ -551,7 +551,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Les pochettes conservées sur cet appareil seront supprimées. Chacune sera de nouveau téléchargée la prochaine fois qu\'elle s\'affichera.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vider</string>
     <string name="settings_library_delete">Supprimer la bibliothèque</string>
-    <string name="settings_library_delete_confirmation">Toutes les chansons, setlists et styles de cet appareil seront supprimés. Cette action est irréversible.</string>
+    <string name="settings_library_delete_confirmation">Toutes les chansons, toutes les setlists et tous les styles de cet appareil seront supprimés. Cette action est irréversible.</string>
     <string name="settings_library_delete_confirmation_shared">Tous les liens partagés cesseront de fonctionner.</string>
     <string name="settings_library_delete_confirmation_sync">La synchronisation Dropbox démarre dès leur suppression et les supprime aussi de ton dossier Dropbox et de tous les appareils synchronisés avec lui.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">La synchronisation Google Drive démarre dès leur suppression et les supprime aussi de ton dossier Google Drive et de tous les appareils synchronisés avec lui.</string>
@@ -601,7 +601,7 @@
     <string name="settings_dock_tuner_description">Montre l\'accordeur à côté de l\'instrument dans le dock. Désactivé, l\'accordeur est dans le menu de la chanson.</string>
     <string name="settings_setlists_description">L\'onglet Setlists et l\'ajout de chansons aux setlists. Désactivées, elles sont seulement masquées : aucune setlist n\'est supprimée.</string>
     <string name="settings_random_picks_description">Cinq chansons au hasard en tête d\'une liste de plus de 20, renouvelées chaque heure</string>
-    <string name="settings_song_details_lookup">Infos de chanson en ligne</string>
+    <string name="settings_song_details_lookup">Infos en ligne des chansons</string>
     <string name="settings_song_details_lookup_description">Propose de rechercher l\'artiste, l\'album, l\'année et les auteurs-compositeurs d\'une chanson sur MusicBrainz et iTunes pendant la modification de ses infos</string>
     <string name="settings_cover_art">Pochettes</string>
     <string name="settings_cover_art_description">Affiche à côté d\'une chanson la pochette d\'album qu\'elle indique, téléchargée une seule fois et conservée sur cet appareil</string>
@@ -636,8 +636,8 @@
     <string name="settings_auto_scroll_through_setlist_description">Sur une colonne, une chanson qui défile toute seule continue de défiler quand la setlist passe à la suivante. Elle ne passe jamais à la suivante d’elle-même</string>
     <string name="settings_number_sections">Numéroter les sections</string>
     <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas de nom propre, comme Couplet 1 et Couplet 2</string>
-    <string name="settings_collapsible_sections">Sections réductibles</string>
-    <string name="settings_collapsible_sections_description">Réduis les sections que tu n’as pas besoin de voir à leur seul nom. Si l’option est désactivée, chaque section s’affiche en entier, et celles que tu as réduites sont gardées en mémoire.</string>
+    <string name="settings_collapsible_sections">Sections repliables</string>
+    <string name="settings_collapsible_sections_description">Replie les sections que tu n’as pas besoin de voir pour n’en garder que le nom. Si l’option est désactivée, chaque section s’affiche en entier, et celles que tu as repliées sont gardées en mémoire.</string>
     <string name="settings_title_links">Liens à côté du titre</string>
     <string name="settings_title_links_description">Affiche les liens et les pièces jointes d’une chanson à côté de son titre quand il y a la place. Ils restent toujours dans « À propos de la chanson ».</string>
     <string name="settings_song_layout">Mise en page</string>
@@ -667,8 +667,8 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, comptés depuis la tonalité de la chanson, Sa en étant la tonique : les swaras komal (bémolisés) en minuscules (re, ga, dha, ni), le Ma tivra écrit Ma♯. Une chanson qui n\'indique pas de tonalité est comptée depuis celle que suggèrent ses accords, et l\'éditeur est toujours en lettres.</string>
     <string name="settings_accidentals">Altérations</string>
-    <string name="settings_accidentals_description">Écrire un accord sur une touche noire avec un bémol (%1$s) ou un dièse (%2$s). Avec « Tel qu\'écrit », Campfire choisit ce qui convient à la tonalité de la chanson.</string>
-    <string name="settings_accidentals_original">Tel qu\'écrit</string>
+    <string name="settings_accidentals_description">Écrire un accord sur une touche noire avec un bémol (%1$s) ou un dièse (%2$s). Avec « D\'origine », Campfire choisit ce qui convient à la tonalité de la chanson.</string>
+    <string name="settings_accidentals_original">D\'origine</string>
     <string name="settings_accidentals_flats">Bémols (♭)</string>
     <string name="settings_accidentals_sharps">Dièses (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
@@ -861,7 +861,7 @@
     <string name="backing_snare">Caisse claire</string>
     <string name="backing_open_hat">Charleston ouvert</string>
     <string name="backing_rim">Cercle</string>
-    <string name="backing_clap">Claquement</string>
+    <string name="backing_clap">Clap</string>
     <string name="backing_low_tom">Tom grave</string>
     <string name="backing_mid_tom">Tom médium</string>
     <string name="backing_high_tom">Tom aigu</string>
@@ -972,7 +972,7 @@
     <string name="style_plays_in">Joué dans %1$s</string>
     <string name="style_plays_nowhere">Aucune section ne le joue</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
-    <string name="backing_show_in_song_off">Masquée : ne s’entend que sous les sections jouées dessus.</string>
+    <string name="backing_show_in_song_off">Masquées : ne s’entendent que sous les sections jouées dessus.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Répéter</string>
@@ -1008,8 +1008,8 @@
     </plurals>
     <string name="visual_edit_source">Modifier le texte</string>
     <string name="visual_note">Commentaire</string>
-    <string name="visual_note_plain">Normale</string>
-    <string name="visual_note_boxed">Encadrée</string>
+    <string name="visual_note_plain">Normal</string>
+    <string name="visual_note_boxed">Encadré</string>
     <string name="visual_note_edit">Modifier le commentaire</string>
     <string name="visual_picture_replace">Remplacer</string>
     <string name="visual_picture_size">Taille</string>
@@ -1182,8 +1182,8 @@
     <string name="scales_search_no_scale">Aucune gamme ne correspond à « %1$s ».</string>
     <string name="scale_family_common">Courantes</string>
     <string name="scale_family_major_modes">Modes de la gamme majeure</string>
-    <string name="scale_family_harmonic_minor_modes">Modes de la mineure harmonique</string>
-    <string name="scale_family_melodic_minor_modes">Modes de la mineure mélodique</string>
+    <string name="scale_family_harmonic_minor_modes">Modes du mineur harmonique</string>
+    <string name="scale_family_melodic_minor_modes">Modes du mineur mélodique</string>
     <string name="scale_family_minor_and_harmonic">Autres harmoniques</string>
     <string name="scale_family_pentatonic">Pentatoniques</string>
     <string name="scale_family_blues_and_hexatonic">Blues et hexatoniques</string>
@@ -1208,7 +1208,7 @@
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
     <string name="scales_mode_of">Mode %1$s de %2$s</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
-    <string name="scales_also_called">Aussi appelée %1$s</string>
+    <string name="scales_also_called">Autres noms : %1$s</string>
     <string name="scales_relative_minor">Relative mineure : %1$s</string>
     <string name="scales_chords">Accords de cette gamme</string>
     <string name="scales_sevenths">Accords de septième</string>
@@ -1235,28 +1235,28 @@
     <string name="scale_phrygian">phrygien</string>
     <string name="scale_lydian">lydien</string>
     <string name="scale_mixolydian">mixolydien</string>
-    <string name="scale_natural_minor">mineure naturelle</string>
+    <string name="scale_natural_minor">mineur naturel</string>
     <string name="scale_locrian">locrien</string>
-    <string name="scale_harmonic_minor">mineure harmonique</string>
+    <string name="scale_harmonic_minor">mineur harmonique</string>
     <string name="scale_locrian_natural_6">locrien ♮6</string>
     <string name="scale_ionian_sharp_5">ionien ♯5</string>
     <string name="scale_dorian_sharp_4">dorien ♯4</string>
     <string name="scale_phrygian_dominant">phrygien dominant</string>
     <string name="scale_lydian_sharp_2">lydien ♯2</string>
     <string name="scale_ultralocrian">ultralocrien</string>
-    <string name="scale_melodic_minor">mineure mélodique</string>
+    <string name="scale_melodic_minor">mineur mélodique</string>
     <string name="scale_dorian_flat_2">dorien ♭2</string>
     <string name="scale_lydian_augmented">lydien augmenté</string>
     <string name="scale_lydian_dominant">lydien dominant</string>
     <string name="scale_mixolydian_flat_6">mixolydien ♭6</string>
     <string name="scale_locrian_natural_2">locrien ♮2</string>
     <string name="scale_altered">altérée</string>
-    <string name="scale_harmonic_major">majeure harmonique</string>
+    <string name="scale_harmonic_major">majeur harmonique</string>
     <string name="scale_double_harmonic">double harmonique</string>
-    <string name="scale_hungarian_minor">hongroise mineure</string>
-    <string name="scale_hungarian_major">hongroise majeure</string>
-    <string name="scale_neapolitan_major">napolitaine majeure</string>
-    <string name="scale_neapolitan_minor">napolitaine mineure</string>
+    <string name="scale_hungarian_minor">mineur hongrois</string>
+    <string name="scale_hungarian_major">majeur hongrois</string>
+    <string name="scale_neapolitan_major">majeur napolitain</string>
+    <string name="scale_neapolitan_minor">mineur napolitain</string>
     <string name="scale_major_pentatonic">pentatonique majeure</string>
     <string name="scale_minor_pentatonic">pentatonique mineure</string>
     <string name="scale_minor_6_pentatonic">pentatonique mineure 6</string>
@@ -1271,7 +1271,7 @@
     <string name="scale_kumoi">Kumoi</string>
     <string name="scale_chinese">chinoise</string>
     <string name="scale_blues">blues</string>
-    <string name="scale_major_blues">blues majeure</string>
+    <string name="scale_major_blues">blues majeur</string>
     <string name="scale_major_hexatonic">hexatonique majeure</string>
     <string name="scale_minor_hexatonic">hexatonique mineure</string>
     <string name="scale_prometheus">Prométhée</string>
@@ -1281,16 +1281,16 @@
     <string name="scale_diminished">diminuée (ton–demi-ton)</string>
     <string name="scale_dominant_diminished">diminuée dominante (demi-ton–ton)</string>
     <string name="scale_chromatic">chromatique</string>
-    <string name="scale_bebop_dominant">bebop dominante</string>
-    <string name="scale_bebop_major">bebop majeure</string>
-    <string name="scale_bebop_dorian">bebop dorienne</string>
-    <string name="scale_bebop_melodic_minor">bebop mineure mélodique</string>
-    <string name="scale_bebop_harmonic_minor">bebop mineure harmonique</string>
+    <string name="scale_bebop_dominant">bebop dominant</string>
+    <string name="scale_bebop_major">bebop majeur</string>
+    <string name="scale_bebop_dorian">bebop dorien</string>
+    <string name="scale_bebop_melodic_minor">bebop mineur mélodique</string>
+    <string name="scale_bebop_harmonic_minor">bebop mineur harmonique</string>
     <string name="scale_persian">persane</string>
     <string name="scale_enigmatic">énigmatique</string>
     <string name="scale_oriental">orientale</string>
-    <string name="scale_major_locrian">locrienne majeure</string>
-    <string name="scale_lydian_minor">lydienne mineure</string>
+    <string name="scale_major_locrian">locrien majeur</string>
+    <string name="scale_lydian_minor">lydien mineur</string>
     <string name="scale_leading_whole_tone">par tons avec sensible</string>
     <string name="scale_flamenco">flamenco</string>
     <string name="scale_spanish_eight_tone">espagnole à huit notes</string>
@@ -1298,18 +1298,18 @@
     <string name="scale_aliases_major">Ionien</string>
     <string name="scale_aliases_mixolydian">Gamme dominante</string>
     <string name="scale_aliases_natural_minor">Éolien</string>
-    <string name="scale_aliases_ionian_sharp_5">Majeure augmentée</string>
-    <string name="scale_aliases_dorian_sharp_4">Mineure roumaine, Dorien ukrainien</string>
+    <string name="scale_aliases_ionian_sharp_5">Majeur augmenté</string>
+    <string name="scale_aliases_dorian_sharp_4">Mineur roumain, Dorien ukrainien</string>
     <string name="scale_aliases_phrygian_dominant">Phrygien espagnol, Phrygien majeur, Hijaz, Freygish, Ahava Rabbah</string>
     <string name="scale_aliases_ultralocrian">Superlocrien ♭♭7</string>
-    <string name="scale_aliases_melodic_minor">Mineure jazz</string>
+    <string name="scale_aliases_melodic_minor">Mineur jazz</string>
     <string name="scale_aliases_dorian_flat_2">Phrygien ♮6</string>
     <string name="scale_aliases_lydian_dominant">Acoustique, Harmoniques, Lydien ♭7, Mixolydien ♯4</string>
     <string name="scale_aliases_mixolydian_flat_6">Éolien dominant, Hindoue</string>
     <string name="scale_aliases_locrian_natural_2">Demi-diminuée</string>
     <string name="scale_aliases_altered">Superlocrien, Ton entier diminué</string>
-    <string name="scale_aliases_double_harmonic">Byzantine, Hijaz Kar, Arabe, Tzigane majeure</string>
-    <string name="scale_aliases_hungarian_minor">Tzigane mineure, Double harmonique mineure</string>
+    <string name="scale_aliases_double_harmonic">Byzantine, Hijaz Kar, Arabe, Majeur tzigane</string>
+    <string name="scale_aliases_hungarian_minor">Mineur tzigane, Double harmonique mineur</string>
     <string name="scale_aliases_egyptian">Pentatonique suspendue</string>
     <string name="scale_aliases_man_gong">Pentatonique mineure blues</string>
     <string name="scale_aliases_minor_6_pentatonic">Pentatonique mineure sixte, Pentatonique dorienne</string>
@@ -1425,9 +1425,9 @@
     <string name="field_problem_unknown_tune_instrument">Campfire ne joue pas de mélodie sur cet instrument, c’est donc le vibraphone qui la joue.</string>
     <string name="field_problem_unreadable_step">Ce pas est illisible, il est donc joué comme un silence.</string>
     <string name="field_problem_needs_newer_version">Ce style nécessite une version plus récente de Campfire, c’est donc le style automatique qui joue à sa place.</string>
-    <string name="field_problem_bar_off_resolution">Les pas de cette mesure ne tombent pas sur les pas par temps : elle est jouée telle qu’écrite, mais ne peut pas être modifiée dans la grille de pas.</string>
+    <string name="field_problem_bar_off_resolution">Les pas de cette mesure ne tombent pas sur les pas par temps : elle est jouée telle quelle, mais ne peut pas être modifiée dans la grille de pas.</string>
     <string name="field_problem_meter_not_filled">Les mesures d’aucune piste ne correspondent à cette signature rythmique.</string>
-    <string name="field_problem_unreadable_meter">Ce n’est pas une signature rythmique, le style est donc joué tel qu’écrit pour 4/4.</string>
+    <string name="field_problem_unreadable_meter">Ce n’est pas une signature rythmique, le style est donc joué comme il est écrit pour le 4/4.</string>
     <string name="field_problem_unreadable_track">Cette ligne ne nomme aucun instrument avant les deux-points, rien n’en est donc joué.</string>
     <string name="field_problem_line_outside_style">Cette ligne est en dehors de tout style, rien n’en est donc joué.</string>
     <string name="field_problem_unreadable_cell">Ce n’est ni un accord ni un coup de grattage, un silence est donc joué.</string>
@@ -1482,7 +1482,7 @@
     <string name="page_turn_column">Colonne</string>
     <string name="chord_names_title">Comment lis-tu les accords avec un capo ?</string>
     <string name="chord_names_example">Cette chanson a un capo à la case %1$s : les accords peuvent être nommés d\'après les doigtés que tu joues ou d\'après leur son, ou la chanson peut rester dans sa tonalité, le capo ne changeant que les doigtés.</string>
-    <string name="chord_names_shapes_description">Les accords que tu doigtes au-dessus du capo, comme les grilles pour capo les écrivent</string>
+    <string name="chord_names_shapes_description">Les accords que tu doigtes au-dessus du capo, comme sur les grilles écrites avec un capo</string>
     <string name="chord_names_sounding_description">Les accords qu\'on entend, pour jouer avec les autres sans capo</string>
     <string name="chord_names_keep_key">Garder la tonalité</string>
     <string name="chord_names_keep_key_description">La chanson reste dans sa tonalité et le capo ne change que les doigtés, avec les accords nommés d\'après leur son</string>
@@ -1629,8 +1629,8 @@
     <string name="tab_notice_octave_up">Montée d\'une octave pour rester sur le manche</string>
     <string name="tab_notice_octave_down">Descendue d\'une octave pour rester sur le manche</string>
     <string name="tab_notice_other_instrument">Tablature pour %1$s, adaptée à ton instrument</string>
-    <string name="tab_notice_not_moved">Affichée telle qu\'écrite : impossible de l\'adapter à ton accordage</string>
-    <string name="tab_notice_not_moved_instrument">Tablature pour %1$s, affichée telle qu\'écrite : impossible de l\'adapter à ton instrument</string>
+    <string name="tab_notice_not_moved">Affichée telle quelle : impossible de l\'adapter à ton accordage</string>
+    <string name="tab_notice_not_moved_instrument">Tablature pour %1$s, affichée telle quelle : impossible de l\'adapter à ton instrument</string>
     <string name="tab_notice_hidden">Tablature masquée</string>
     <string name="tab_notice_hidden_instrument">Tablature pour %1$s masquée</string>
     <string name="song_details_dock_playing">Jeu</string>
@@ -1701,7 +1701,7 @@
     <string name="song_image_refused_too_many_pixels">Cette image dépasse 25 mégapixels, plus qu\'une chanson ne peut afficher.</string>
     <string name="song_image_refused_not_image">Ce fichier n\'est pas une image.</string>
     <string name="song_image_refused_too_large_to_read">Cette image dépasse 40 Mo, plus que Campfire ne peut lire.</string>
-    <string name="song_attachment_refused_too_large">Ce fichier dépasse 50 Mo, le maximum qu\'une chanson peut emporter. Ajoute plutôt un lien vers lui.</string>
+    <string name="song_attachment_refused_too_large">Ce fichier dépasse 50 Mo, le maximum qu\'une chanson peut contenir. Ajoute plutôt un lien vers lui.</string>
     <string name="song_attachment_refused_format">Les fichiers de ce type ne peuvent pas être joints. Une chanson accepte les documents, les enregistrements, les vidéos, les images et les fichiers de notation musicale.</string>
     <string name="song_attachment_not_opened">Rien sur cet appareil n\'ouvre ce type de fichier.</string>
     <string name="song_attachment_pick_lost">Campfire s\'est fermé pendant que tu choisissais le fichier, il n\'a donc pas été joint. Choisis-le à nouveau.</string>
@@ -1710,7 +1710,7 @@
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">Cette version de Campfire a été compilée sans identifiants de synchronisation : il n\'y a donc rien à connecter.</string>
-    <string name="settings_sync_description">Garde la même bibliothèque sur tous tes appareils grâce à un dossier cloud qui t\'appartient, ainsi que la transposition, le capo et le jeu de chaque chanson. Campfire n\'a pas de serveur : les fichiers circulent directement entre tes appareils et ton propre stockage. Un dossier connecté te permet aussi de partager des chansons et des setlists sous forme de liens que tout le monde peut ouvrir.</string>
+    <string name="settings_sync_description">Garde la même bibliothèque sur tous tes appareils grâce à un dossier cloud qui t\'appartient, ainsi que la transposition, le capo et les réglages de jeu de chaque chanson. Campfire n\'a pas de serveur : les fichiers circulent directement entre tes appareils et ton propre stockage. Un dossier connecté te permet aussi de partager des chansons et des setlists sous forme de liens que tout le monde peut ouvrir.</string>
     <string name="settings_sync_connect_dropbox">Connecter Dropbox</string>
     <string name="settings_sync_connect_google_drive">Connecter Google Drive</string>
     <string name="settings_sync_connecting">Connexion…</string>
@@ -1771,14 +1771,14 @@
         <item quantity="one">Le fichier que tu avais synchronisé a disparu du dossier cloud. Le supprimer ici aussi, ou le garder et l\'envoyer à nouveau ?</item>
         <item quantity="other">%1$d de tes %2$d fichiers synchronisés ont disparu du dossier cloud. Les supprimer ici aussi, ou les garder et les envoyer à nouveau ?</item>
     </plurals>
-    <string name="settings_sync_delete_locally">Les supprimer ici aussi</string>
-    <string name="settings_sync_keep_and_upload">Les garder et les envoyer</string>
+    <string name="settings_sync_delete_locally">Supprimer ici aussi</string>
+    <string name="settings_sync_keep_and_upload">Garder et envoyer</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">Le fichier que tu avais synchronisé a disparu de cet appareil. Le supprimer aussi du dossier cloud, ou le garder et le télécharger à nouveau ?</item>
         <item quantity="other">%1$d de tes %2$d fichiers synchronisés ont disparu de cet appareil. Les supprimer aussi du dossier cloud, ou les garder et les télécharger à nouveau ?</item>
     </plurals>
-    <string name="settings_sync_delete_remotely">Les supprimer aussi du cloud</string>
-    <string name="settings_sync_keep_and_download">Les garder et les télécharger</string>
+    <string name="settings_sync_delete_remotely">Supprimer aussi du cloud</string>
+    <string name="settings_sync_keep_and_download">Garder et télécharger</string>
     <string name="settings_sync_notification_channel">Synchronisation</string>
     <string name="settings_sync_notification_title">Synchronisation de la bibliothèque</string>
     <string name="settings_sync_redirect_page_title">Retour à Campfire</string>
@@ -1786,13 +1786,13 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Nouveautés de Campfire %1$s</string>
-    <string name="whats_new_message">• **La recherche trouve les paroles** Tape quelques mots d\'une chanson pour la trouver par ses paroles ; la liste montre la ligne trouvée et surligne ce que tu cherches.\n• **Chansons plus lisibles** Le nouveau réglage Paroles en gras aide à lire de loin, les longues lignes ont des colonnes plus larges sur grand écran et les mesures d\'une grille ont toutes la même largeur.\n• **Accompagnement amélioré** L\'accompagnement d\'une chanson se met en pause et reprend à la même mesure, les mesures jouées étant estompées, et Accompagnement a quitté Outils pour son propre onglet.\n• **Éditeur de chansons amélioré** Dans le volet Visuel, tape un accord entre crochets pour le placer et déplace les accords lettre par lettre ; la frappe rapide ne perd plus de lettres.\n• **Changements déplacés dans le fichier** Le tempo, la transposition ou le capo changés en jouant peuvent maintenant être écrits dans le fichier de la chanson, puis annulés aussitôt.\n• **Import amélioré** Plus de tablatures collées sont lues, un titre comme Refrain x2 garde son nombre et les tablatures ne font plus lire une chanson en notation allemande.</string>
+    <string name="whats_new_message">• **La recherche trouve les paroles** Tape quelques mots d\'une chanson pour la trouver par ses paroles ; la liste montre la ligne trouvée et surligne ce que tu cherches.\n• **Chansons plus lisibles** Le nouveau réglage Paroles en gras aide à lire de loin, les longues lignes ont des colonnes plus larges sur grand écran et les mesures d\'une grille ont toutes la même largeur.\n• **Accompagnement amélioré** L\'accompagnement d\'une chanson se met en pause et reprend à la même mesure, les mesures jouées étant estompées, et Accompagnement a quitté Outils pour son propre onglet.\n• **Éditeur de chansons amélioré** Dans le volet Visuel, tape un accord entre crochets pour le placer et déplace les accords lettre par lettre ; la frappe rapide ne perd plus de lettres.\n• **Changements déplacés dans le fichier** Le tempo, la transposition ou le capo changés en jouant peuvent maintenant être écrits dans le fichier de la chanson, puis annulés aussitôt.\n• **Import amélioré** Plus de tablatures collées sont lues, un titre comme Refrain x2 garde son nombre et une chanson avec tablatures n\'est plus prise pour de la notation allemande.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Huit chants de Noël classiques en anglais avec paroles, accords et accompagnement, à télécharger gratuitement.</string>
     <string name="whats_new_card_button">Obtenir la setlist</string>
     <string name="spread_the_word_title">Un mot de Péter</string>
-    <string name="spread_the_word_message">Salut ! C\'est moi qui suis derrière Campfire, qui est et restera entièrement gratuit, sans publicité et sans compte. Il ne touche de nouveaux musiciens presque que lorsque quelqu\'un qui l\'utilise en parle.\n\nSi Campfire t\'a été utile, en parler à un ami musicien, ou laisser une note, l\'aiderait plus que tout ce que je pourrais faire moi-même. Merci de l\'utiliser !</string>
-    <string name="spread_the_word_message_without_rating">Salut ! C\'est moi qui suis derrière Campfire, qui est et restera entièrement gratuit, sans publicité et sans compte. Il ne touche de nouveaux musiciens presque que lorsque quelqu\'un qui l\'utilise en parle.\n\nSi Campfire t\'a été utile, en parler à un ami musicien l\'aiderait plus que tout ce que je pourrais faire moi-même. Merci de l\'utiliser !</string>
+    <string name="spread_the_word_message">Salut ! C\'est moi qui suis derrière Campfire, qui est et restera entièrement gratuit, sans publicité et sans compte. Il n\'atteint presque jamais de nouveaux musiciens, sauf quand quelqu\'un qui l\'utilise en parle.\n\nSi Campfire t\'a été utile, en parler à un ami musicien, ou laisser une note, l\'aiderait plus que tout ce que je pourrais faire moi-même. Merci de l\'utiliser !</string>
+    <string name="spread_the_word_message_without_rating">Salut ! C\'est moi qui suis derrière Campfire, qui est et restera entièrement gratuit, sans publicité et sans compte. Il n\'atteint presque jamais de nouveaux musiciens, sauf quand quelqu\'un qui l\'utilise en parle.\n\nSi Campfire t\'a été utile, en parler à un ami musicien l\'aiderait plus que tout ce que je pourrais faire moi-même. Merci de l\'utiliser !</string>
     <string name="spread_the_word_rate">Noter sur %1$s</string>
     <string name="spread_the_word_share_text">Campfire est un recueil de chansons gratuit pour les paroles et les accords, sans publicité et sans compte : %1$s</string>
 
@@ -1802,7 +1802,7 @@
     <string name="onboarding_start_playing">C\'est parti</string>
     <string name="onboarding_welcome_title">Bienvenue dans Campfire !</string>
     <string name="onboarding_welcome_message">Quelques questions rapides pour faire de l\'app la tienne.\nD\'abord, vérifie que tu les lis dans ta langue.</string>
-    <string name="onboarding_welcome_message_import">« %1$s » s\'ouvrira après quelques questions rapides, ou tout de suite si tu les passes.\nD\'abord, vérifie que tu les lis dans ta langue.</string>
+    <string name="onboarding_welcome_message_import">« %1$s » s\'ouvrira après quelques questions rapides, ou tout de suite si tu les passes.\nD\'abord, vérifie que tu les lis dans ta langue.</string>
     <string name="onboarding_language">Langue : %1$s</string>
     <string name="onboarding_settings_note">Tous les choix faits à ces étapes peuvent être modifiés plus tard dans les Réglages.</string>
     <string name="onboarding_look_title">Choisis une apparence</string>
@@ -1855,9 +1855,9 @@
     <string name="print_format_zip_description">Fichiers ChordPro dans une seule archive, pour la plupart des apps de recueil de chansons</string>
     <string name="print_files_song_description">Paroles et accords en texte brut, toujours modifiable et transposable, pour toute app qui lit le ChordPro, Campfire compris.</string>
     <string name="print_files_song_with_pictures_description">Paroles et accords en texte brut, toujours modifiable et transposable, compressés avec les images de la chanson, pour toute app qui lit le ChordPro, Campfire compris.</string>
-    <string name="print_as_played">Tel que joué ici</string>
+    <string name="print_as_played">Version jouée ici</string>
     <string name="print_as_played_songs_description">Chaque chanson avec la transposition, le capo et le tempo avec lesquels tu la joues ici, comme le PDF l\'imprime</string>
-    <string name="print_as_written">Tel qu\'écrit</string>
+    <string name="print_as_written">Version d\'origine</string>
     <string name="print_as_written_description">Chaque fichier tel qu\'il est dans ta bibliothèque, comme un lien le partage</string>
     <plurals name="print_files_setlist_description">
         <item quantity="zero">Aucune chanson de la setlist en fichier ChordPro pour toute app de recueil de chansons, avec l\'ordre de passage que Campfire relit comme la setlist.</item>
@@ -1925,8 +1925,8 @@
     <string name="share_not_shared_song">Toute personne disposant du lien peut ouvrir cette chanson directement dans Campfire, ou dans un navigateur sans rien installer. Tes modifications parviennent à tous ceux qui suivent le lien, tandis que les copies déjà importées restent telles quelles.</string>
     <string name="share_not_shared_setlist">Toute personne disposant du lien peut ouvrir cette setlist et ses chansons directement dans Campfire, ou dans un navigateur sans rien installer. Tes modifications parviennent à tous ceux qui suivent le lien, tandis que les copies déjà importées restent telles quelles.</string>
     <string name="share_shared_on">Partagé le %1$s</string>
-    <string name="share_followed_link">C\'est le lien de l\'expéditeur : l\'ouvrir donne sa dernière version.</string>
-    <string name="share_too_large_to_update">La dernière version est trop volumineuse pour être partagée ; le lien donne la dernière qui tenait.</string>
+    <string name="share_followed_link">C\'est le lien de l\'expéditeur : l\'ouvrir donne sa dernière version.</string>
+    <string name="share_too_large_to_update">La dernière version est trop volumineuse pour être partagée ; le lien donne la dernière version qui ne l\'était pas.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Le lien est à jour</string>
     <string name="share_status_updating">Mise à jour du lien…</string>
@@ -2022,7 +2022,7 @@
     <string name="preference_sync_text">Texte</string>
     <string name="preference_sync_text_description">Interligne et paroles en gras</string>
     <string name="preference_sync_song_contents">Contenu des chansons</string>
-    <string name="preference_sync_song_contents_description">Accords, lignes aux changements d’accord, sections numérotées et réductibles, et liens</string>
+    <string name="preference_sync_song_contents_description">Accords, lignes aux changements d’accord, sections numérotées et repliables, et liens</string>
     <string name="preference_sync_dock_description">Diagrammes d’accords, gammes, métronome et accordeur</string>
     <string name="preference_sync_chord_names">Noms des accords</string>
     <string name="preference_sync_chord_names_description">Notation, altérations, degrés et lecture du capo</string>
