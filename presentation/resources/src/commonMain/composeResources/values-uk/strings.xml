@@ -431,8 +431,8 @@
     <string name="songs_delete_song_partly">Пісню видалено, але сетлист або збережене транспонування досі її згадує</string>
     <string name="songs_delete_song">Видалити пісню</string>
     <string name="songs_share_song">Поділитися піснею</string>
-    <string name="songs_delete_song_confirmation">Видалити «%1$s»? Файл буде видалено з бібліотеки та з усіх сетлистів.</string>
-    <string name="songs_delete_song_confirmation_shared">Видалити «%1$s»? Файл буде видалено з бібліотеки та з усіх сетлистів, а його спільне посилання перестане працювати.</string>
+    <string name="songs_delete_song_confirmation">Видалити «%1$s»? Файл буде видалено з бібліотеки та з усіх сетлистів. Цю дію не можна скасувати.</string>
+    <string name="songs_delete_song_confirmation_shared">Видалити «%1$s»? Файл буде видалено з бібліотеки та з усіх сетлистів, а його спільне посилання перестане працювати. Цю дію не можна скасувати.</string>
     <string name="songs_select_multiple">Вибрати кілька</string>
     <string name="songs_selection_actions">Дії з вибраним</string>
     <string name="songs_share_songs">Поділитися піснями</string>

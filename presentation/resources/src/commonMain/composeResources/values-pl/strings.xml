@@ -425,8 +425,8 @@
     <string name="songs_delete_song_partly">Piosenka została usunięta, ale setlista lub zapisana transpozycja nadal ją wymienia</string>
     <string name="songs_delete_song">Usuń piosenkę</string>
     <string name="songs_share_song">Udostępnij piosenkę</string>
-    <string name="songs_delete_song_confirmation">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist.</string>
-    <string name="songs_delete_song_confirmation_shared">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist, a jego udostępniony link przestanie działać.</string>
+    <string name="songs_delete_song_confirmation">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist. Tego nie da się cofnąć.</string>
+    <string name="songs_delete_song_confirmation_shared">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist, a jego udostępniony link przestanie działać. Tego nie da się cofnąć.</string>
     <string name="songs_select_multiple">Zaznacz wiele</string>
     <string name="songs_selection_actions">Działania na zaznaczonych</string>
     <string name="songs_share_songs">Udostępnij piosenki</string>

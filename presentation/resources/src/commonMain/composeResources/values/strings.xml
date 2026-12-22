@@ -389,8 +389,8 @@
     <string name="songs_delete_song_partly">The song was deleted, but a setlist or the saved transposition still names it</string>
     <string name="songs_delete_song">Delete song</string>
     <string name="songs_share_song">Share song</string>
-    <string name="songs_delete_song_confirmation">Delete \"%1$s\"? The file is removed from the library and from every setlist.</string>
-    <string name="songs_delete_song_confirmation_shared">Delete \"%1$s\"? The file is removed from the library and from every setlist, and its shared link stops working.</string>
+    <string name="songs_delete_song_confirmation">Delete \"%1$s\"? The file is removed from the library and from every setlist. This cannot be undone.</string>
+    <string name="songs_delete_song_confirmation_shared">Delete \"%1$s\"? The file is removed from the library and from every setlist, and its shared link stops working. This cannot be undone.</string>
     <string name="songs_select_multiple">Select multiple</string>
     <string name="songs_selection_actions">Selection actions</string>
     <string name="songs_share_songs">Share songs</string>

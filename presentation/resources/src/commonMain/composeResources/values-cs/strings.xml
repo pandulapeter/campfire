@@ -428,8 +428,8 @@
     <string name="songs_delete_song_partly">Píseň byla smazána, ale některý setlist nebo uložená transpozice ji stále uvádí</string>
     <string name="songs_delete_song">Smazat píseň</string>
     <string name="songs_share_song">Sdílet píseň</string>
-    <string name="songs_delete_song_confirmation">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů.</string>
-    <string name="songs_delete_song_confirmation_shared">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů a jeho sdílený odkaz přestane fungovat.</string>
+    <string name="songs_delete_song_confirmation">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů. Tuto akci nelze vrátit zpět.</string>
+    <string name="songs_delete_song_confirmation_shared">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů a jeho sdílený odkaz přestane fungovat. Tuto akci nelze vrátit zpět.</string>
     <string name="songs_select_multiple">Vybrat více</string>
     <string name="songs_selection_actions">Akce s výběrem</string>
     <string name="songs_share_songs">Sdílet písně</string>

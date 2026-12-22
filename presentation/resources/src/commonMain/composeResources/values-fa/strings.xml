@@ -389,8 +389,8 @@
     <string name="songs_delete_song_partly">آهنگ حذف شد، اما یک فهرست اجرا یا تغییر گام ذخیره‌شده هنوز نامش را دارد</string>
     <string name="songs_delete_song">حذف آهنگ</string>
     <string name="songs_share_song">اشتراک‌گذاری آهنگ</string>
-    <string name="songs_delete_song_confirmation">«%1$s» حذف شود؟ فایل از کتابخانه و از همهٔ فهرست‌های اجرا برداشته می‌شود.</string>
-    <string name="songs_delete_song_confirmation_shared">«%1$s» حذف شود؟ فایل از کتابخانه و از همهٔ فهرست‌های اجرا برداشته می‌شود و پیوند اشتراکی‌اش دیگر کار نمی‌کند.</string>
+    <string name="songs_delete_song_confirmation">«%1$s» حذف شود؟ فایل از کتابخانه و از همهٔ فهرست‌های اجرا برداشته می‌شود. این کار برگشت‌پذیر نیست.</string>
+    <string name="songs_delete_song_confirmation_shared">«%1$s» حذف شود؟ فایل از کتابخانه و از همهٔ فهرست‌های اجرا برداشته می‌شود و پیوند اشتراکی‌اش دیگر کار نمی‌کند. این کار برگشت‌پذیر نیست.</string>
     <string name="songs_select_multiple">انتخاب چندتایی</string>
     <string name="songs_selection_actions">کارهای انتخاب‌شده‌ها</string>
     <string name="songs_share_songs">اشتراک‌گذاری آهنگ‌ها</string>

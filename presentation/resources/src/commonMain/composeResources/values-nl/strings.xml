@@ -389,8 +389,8 @@
     <string name="songs_delete_song_partly">Het nummer is verwijderd, maar een setlist of de opgeslagen transpositie noemt het nog</string>
     <string name="songs_delete_song">Nummer verwijderen</string>
     <string name="songs_share_song">Nummer delen</string>
-    <string name="songs_delete_song_confirmation">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd.</string>
-    <string name="songs_delete_song_confirmation_shared">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd, en de gedeelde link ervan werkt niet meer.</string>
+    <string name="songs_delete_song_confirmation">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="songs_delete_song_confirmation_shared">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd, en de gedeelde link ervan werkt niet meer. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="songs_select_multiple">Meerdere selecteren</string>
     <string name="songs_selection_actions">Acties voor selectie</string>
     <string name="songs_share_songs">Nummers delen</string>

@@ -389,8 +389,8 @@
     <string name="songs_delete_song_partly">Se eliminó la canción, pero un repertorio o la transposición guardada aún la mencionan</string>
     <string name="songs_delete_song">Eliminar canción</string>
     <string name="songs_share_song">Compartir canción</string>
-    <string name="songs_delete_song_confirmation">¿Eliminar «%1$s»? El archivo se quitará de la biblioteca y de todos los repertorios.</string>
-    <string name="songs_delete_song_confirmation_shared">¿Eliminar «%1$s»? El archivo se quitará de la biblioteca y de todos los repertorios, y su enlace compartido dejará de funcionar.</string>
+    <string name="songs_delete_song_confirmation">¿Eliminar «%1$s»? El archivo se quitará de la biblioteca y de todos los repertorios. Esta acción no se puede deshacer.</string>
+    <string name="songs_delete_song_confirmation_shared">¿Eliminar «%1$s»? El archivo se quitará de la biblioteca y de todos los repertorios, y su enlace compartido dejará de funcionar. Esta acción no se puede deshacer.</string>
     <string name="songs_select_multiple">Seleccionar varias</string>
     <string name="songs_selection_actions">Acciones de la selección</string>
     <string name="songs_share_songs">Compartir canciones</string>

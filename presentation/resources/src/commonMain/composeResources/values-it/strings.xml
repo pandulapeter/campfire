@@ -389,8 +389,8 @@
     <string name="songs_delete_song_partly">La canzone è stata eliminata, ma una scaletta o la trasposizione salvata la nomina ancora</string>
     <string name="songs_delete_song">Elimina la canzone</string>
     <string name="songs_share_song">Condividi la canzone</string>
-    <string name="songs_delete_song_confirmation">Eliminare «%1$s»? Il file viene rimosso dalla libreria e da ogni scaletta.</string>
-    <string name="songs_delete_song_confirmation_shared">Eliminare «%1$s»? Il file viene rimosso dalla libreria e da ogni scaletta, e il suo link condiviso smette di funzionare.</string>
+    <string name="songs_delete_song_confirmation">Eliminare «%1$s»? Il file viene rimosso dalla libreria e da ogni scaletta. L\'operazione non può essere annullata.</string>
+    <string name="songs_delete_song_confirmation_shared">Eliminare «%1$s»? Il file viene rimosso dalla libreria e da ogni scaletta, e il suo link condiviso smette di funzionare. L\'operazione non può essere annullata.</string>
     <string name="songs_select_multiple">Selezione multipla</string>
     <string name="songs_selection_actions">Azioni sulla selezione</string>
     <string name="songs_share_songs">Condividi le canzoni</string>

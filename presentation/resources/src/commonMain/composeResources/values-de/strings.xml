@@ -389,8 +389,8 @@
     <string name="songs_delete_song_partly">Der Song wurde gelöscht, aber eine Setlist oder die gespeicherte Transposition nennt ihn noch</string>
     <string name="songs_delete_song">Song löschen</string>
     <string name="songs_share_song">Song teilen</string>
-    <string name="songs_delete_song_confirmation">„%1$s“ löschen? Die Datei wird aus der Bibliothek und aus jeder Setlist entfernt.</string>
-    <string name="songs_delete_song_confirmation_shared">„%1$s“ löschen? Die Datei wird aus der Bibliothek und aus jeder Setlist entfernt, und ihr geteilter Link funktioniert nicht mehr.</string>
+    <string name="songs_delete_song_confirmation">„%1$s“ löschen? Die Datei wird aus der Bibliothek und aus jeder Setlist entfernt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="songs_delete_song_confirmation_shared">„%1$s“ löschen? Die Datei wird aus der Bibliothek und aus jeder Setlist entfernt, und ihr geteilter Link funktioniert nicht mehr. Das lässt sich nicht rückgängig machen.</string>
     <string name="songs_select_multiple">Mehrere auswählen</string>
     <string name="songs_selection_actions">Aktionen für Auswahl</string>
     <string name="songs_share_songs">Songs teilen</string>

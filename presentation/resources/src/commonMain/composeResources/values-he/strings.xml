@@ -430,8 +430,8 @@
     <string name="songs_delete_song_partly">השיר נמחק, אבל סט־ליסט או הטרנספוזיציה השמורה עדיין מזכירים אותו</string>
     <string name="songs_delete_song">מחיקת השיר</string>
     <string name="songs_share_song">שיתוף השיר</string>
-    <string name="songs_delete_song_confirmation">למחוק את “%1$s”? הקובץ יוסר מהספרייה ומכל הסט־ליסטים.</string>
-    <string name="songs_delete_song_confirmation_shared">למחוק את “%1$s”? הקובץ יוסר מהספרייה ומכל הסט־ליסטים, וקישור השיתוף שלו יפסיק לעבוד.</string>
+    <string name="songs_delete_song_confirmation">למחוק את “%1$s”? הקובץ יוסר מהספרייה ומכל הסט־ליסטים. אי אפשר לבטל את הפעולה.</string>
+    <string name="songs_delete_song_confirmation_shared">למחוק את “%1$s”? הקובץ יוסר מהספרייה ומכל הסט־ליסטים, וקישור השיתוף שלו יפסיק לעבוד. אי אפשר לבטל את הפעולה.</string>
     <string name="songs_select_multiple">בחירה מרובה</string>
     <string name="songs_selection_actions">פעולות לבחירה</string>
     <string name="songs_share_songs">שיתוף השירים</string>

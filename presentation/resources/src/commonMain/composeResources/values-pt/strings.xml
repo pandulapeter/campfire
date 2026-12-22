@@ -390,8 +390,8 @@
     <string name="songs_delete_song_partly">A música foi excluída, mas um repertório ou a transposição salva ainda a menciona</string>
     <string name="songs_delete_song">Excluir música</string>
     <string name="songs_share_song">Compartilhar música</string>
-    <string name="songs_delete_song_confirmation">Excluir “%1$s”? O arquivo será removido da biblioteca e de todos os repertórios.</string>
-    <string name="songs_delete_song_confirmation_shared">Excluir “%1$s”? O arquivo será removido da biblioteca e de todos os repertórios, e o link compartilhado deixará de funcionar.</string>
+    <string name="songs_delete_song_confirmation">Excluir “%1$s”? O arquivo será removido da biblioteca e de todos os repertórios. Não é possível desfazer.</string>
+    <string name="songs_delete_song_confirmation_shared">Excluir “%1$s”? O arquivo será removido da biblioteca e de todos os repertórios, e o link compartilhado deixará de funcionar. Não é possível desfazer.</string>
     <string name="songs_select_multiple">Selecionar várias</string>
     <string name="songs_selection_actions">Ações da seleção</string>
     <string name="songs_share_songs">Compartilhar músicas</string>
