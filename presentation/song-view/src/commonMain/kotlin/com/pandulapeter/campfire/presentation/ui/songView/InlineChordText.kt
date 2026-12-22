@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
+import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import com.pandulapeter.campfire.presentation.ui.songLayout.bidiMarkFor
 import com.pandulapeter.campfire.presentation.ui.songLayout.codePointAt
 import com.pandulapeter.campfire.presentation.ui.songLayout.directionOf
@@ -46,9 +47,11 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
     val lastDirection = if (isolatesChords) text.indices.reversed().firstNotNullOfOrNull { directionOf(text.codePointAt(it)) } else null
     val text = AnnotatedString.Builder().apply {
         forEachInlinePiece(
-            onWords = { from, until ->
+            onWords = { from, until, isBeforeMark ->
                 val shift = length - from
-                append(text, from, until)
+                val words = text.substring(from, until)
+                // A mark says what the row repeats or how it ends, which on a row of its own it no longer would.
+                append(if (isBeforeMark) words.trimEnd().padEnd(words.length, PADDING) else words)
                 spans.forEach { span ->
                     val start = maxOf(span.start, from)
                     val end = minOf(span.end, until)
@@ -87,7 +90,7 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
  */
 internal fun ChordProLine.Lyrics.withChordsInline() = buildString {
     forEachInlinePiece(
-        onWords = { from, until -> append(text, from, until) },
+        onWords = { from, until, _ -> append(text, from, until) },
         onChord = { _, written, _, _ -> append(written) },
     )
 }
@@ -112,23 +115,23 @@ private fun String.directionsFromEach(): List<WritingDirection?> {
 }
 
 /**
- * Hands over the line in the order it is written in: its words by their characters in the text, its chords by their index,
- * as written, with where the words after them start and whether those come next.
+ * Hands over the line in the order it is written in: its words by their characters in the text, and whether a mark comes
+ * next; its chords by their index, as written, with where the words after them start and whether those come next.
  */
 private inline fun ChordProLine.Lyrics.forEachInlinePiece(
-    onWords: (from: Int, until: Int) -> Unit,
+    onWords: (from: Int, until: Int, isBeforeMark: Boolean) -> Unit,
     onChord: (index: Int, written: String, wordsStart: Int, isBeforeWords: Boolean) -> Unit,
 ) {
     var start = 0
     val ordered = chords.withIndex().sortedBy { it.value.position }
     ordered.forEachIndexed { place, (index, chord) ->
         val position = chord.position.coerceIn(start, text.length)
-        onWords(start, position)
+        onWords(start, position, chord.isMark)
         start = if (chord.isMark) minOf(position + chord.name.length, text.length) else position
         val isBeforeWords = ordered.getOrNull(place + 1)?.let { it.value.position > start } != false
         onChord(index, if (chord.isMark) chord.name else "[${chord.name}]", start, isBeforeWords)
     }
-    onWords(start, text.length)
+    onWords(start, text.length, false)
 }
 
 /**

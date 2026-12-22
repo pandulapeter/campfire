@@ -82,6 +82,10 @@ class InlineChordTextTest {
     }
 
     @Test
+    fun `a chord row’s mark is never first on a row`() =
+        assertEquals("[G] [C]\u00A0x4", inlineTextOf("[G] [C] x4").text.text)
+
+    @Test
     fun `a chord is never broken after a sign in its name`() = listOf("D/" to "F#", "C-" to "7", "C\u2013" to "7", "C!" to "7", "C7(b9)" to "(#13)").forEach { (start, end) ->
         assertEquals("[$start\u2060$end]go", inlineTextOf("[$start$end]go").text.text)
     }
