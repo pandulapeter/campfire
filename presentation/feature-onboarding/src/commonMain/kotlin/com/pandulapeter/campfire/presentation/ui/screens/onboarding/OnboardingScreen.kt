@@ -60,6 +60,7 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuni
 import com.pandulapeter.campfire.presentation.ui.components.contentEdges
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.state.importing.waitingName
 import com.pandulapeter.campfire.presentation.ui.components.withMinTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import kotlinx.coroutines.flow.collectLatest
@@ -162,6 +163,7 @@ fun OnboardingScreen(
                             pagerState = pagerState,
                             page = page,
                             step = step,
+                            waitingImportName = importReport?.waitingName?.takeUnless { destination.isOpenedFromSettings },
                             footer = if (step == steps.last()) lastPageFooter else NO_FOOTER,
                             markTops = markTops,
                             scrollStates = scrollStates,
@@ -228,6 +230,7 @@ private fun OnboardingPagerPage(
     pagerState: PagerState,
     page: Int,
     step: OnboardingStep,
+    waitingImportName: String?,
     footer: @Composable () -> Unit,
     markTops: MutableMap<OnboardingStep, Float>,
     scrollStates: MutableMap<OnboardingStep, ScrollState>,
@@ -247,6 +250,7 @@ private fun OnboardingPagerPage(
         OnboardingStepPage(
             holders = holders,
             step = step,
+            waitingImportName = waitingImportName,
             markModifier = Modifier.onGloballyPositioned { markTops[step] = it.positionInRoot().y },
             isCompact = isCompact,
         )
@@ -300,6 +304,7 @@ private fun BoxScope.OnboardingMarkLayer(
 private fun OnboardingStepPage(
     holders: OnboardingHolders,
     step: OnboardingStep,
+    waitingImportName: String?,
     markModifier: Modifier,
     isCompact: Boolean,
 ) {
@@ -315,6 +320,7 @@ private fun OnboardingStepPage(
         OnboardingStep.WELCOME -> WelcomeStep(
             markModifier = markModifier,
             language = userPreferences?.language,
+            waitingImportName = waitingImportName,
             isCompact = isCompact,
             onLanguageClicked = { holders.dialogHost.showDialog(DialogType.AppLanguage) },
         )

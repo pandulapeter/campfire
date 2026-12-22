@@ -1860,6 +1860,7 @@
     <string name="onboarding_start_playing">Să cântăm!</string>
     <string name="onboarding_welcome_title">Bine ai venit în Campfire!</string>
     <string name="onboarding_welcome_message">Câteva întrebări rapide ca aplicația să fie a ta.\nMai întâi, asigură-te că le citești în limba ta.</string>
+    <string name="onboarding_welcome_message_import">„%1$s” se deschide după câteva întrebări rapide sau imediat, dacă le omiți.\nMai întâi, asigură-te că le citești în limba ta.</string>
     <string name="onboarding_language">Limbă: %1$s</string>
     <string name="onboarding_settings_note">Orice alegere faci în acești pași poate fi schimbată mai târziu din Setări.</string>
     <string name="onboarding_look_title">Alege un aspect</string>

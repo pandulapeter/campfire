@@ -107,6 +107,17 @@ sealed interface ImportReport {
 }
 
 /**
+ * What the one thing about to be reviewed is called, for the onboarding it waits behind to name it: null for several
+ * files, for a text, which has no name, and for a report with nothing left to open.
+ */
+val ImportReport.waitingName: String?
+    get() = when (this) {
+        is ImportReport.Loading -> sourceName?.takeIf { sourceCount == 1 && !isText && it.isNotBlank() }
+        is ImportReport.Review -> subtitleName?.takeUnless { isDemoLibrary || it.isBlank() }
+        is ImportReport.Failed, ImportReport.Importing, is ImportReport.Finished -> null
+    }
+
+/**
  * Whether the import screen draws a progress line of its own while it shows this stage: reading the files
  * ([ImportReport.Loading]) or writing them ([ImportReport.Importing]), the two stages it gives `ImportLoadingContent`. The
  * window's bar stays down meanwhile (`workProgress`'s `isProgressOnScreen`), so that it never shows two at once.

@@ -1857,6 +1857,7 @@
     <string name="onboarding_start_playing">בואו ננגן</string>
     <string name="onboarding_welcome_title">ברוכים הבאים ל־Campfire!</string>
     <string name="onboarding_welcome_message">כמה שאלות קצרות כדי להתאים את האפליקציה אליכם.\nקודם כול, ודאו שהן מוצגות בשפה שלכם.</string>
+    <string name="onboarding_welcome_message_import">“%1$s” ייפתח אחרי כמה שאלות קצרות, או מיד אם תדלגו עליהן.\nקודם כול, ודאו שהן מוצגות בשפה שלכם.</string>
     <string name="onboarding_language">שפה: %1$s</string>
     <string name="onboarding_settings_note">כל בחירה בשלבים האלה אפשר לשנות אחר כך בהגדרות.</string>
     <string name="onboarding_look_title">בחירת מראה</string>

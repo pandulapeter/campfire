@@ -1792,6 +1792,7 @@
     <string name="onboarding_start_playing">Loslegen</string>
     <string name="onboarding_welcome_title">Willkommen bei Campfire!</string>
     <string name="onboarding_welcome_message">Ein paar kurze Fragen, damit die App zu dir passt.\nPrüfe zuerst, dass du sie in deiner Sprache liest.</string>
+    <string name="onboarding_welcome_message_import">„%1$s“ öffnet sich nach ein paar kurzen Fragen, oder sofort, wenn du sie überspringst.\nPrüfe zuerst, dass du sie in deiner Sprache liest.</string>
     <string name="onboarding_language">Sprache: %1$s</string>
     <string name="onboarding_settings_note">Alles, was du in diesen Schritten wählst, kannst du später in den Einstellungen ändern.</string>
     <string name="onboarding_look_title">Wähle einen Look</string>

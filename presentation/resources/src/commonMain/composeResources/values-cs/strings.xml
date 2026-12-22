@@ -1853,6 +1853,7 @@
     <string name="onboarding_start_playing">Začít hrát</string>
     <string name="onboarding_welcome_title">Vítej v Campfire!</string>
     <string name="onboarding_welcome_message">Pár rychlých otázek a aplikace bude tvoje.\nNejdřív se ujisti, že je čteš ve svém jazyce.</string>
+    <string name="onboarding_welcome_message_import">„%1$s“ se otevře po pár rychlých otázkách, nebo hned, když je přeskočíš.\nNejdřív se ujisti, že je čteš ve svém jazyce.</string>
     <string name="onboarding_language">Jazyk: %1$s</string>
     <string name="onboarding_settings_note">Všechno, co v těchto krocích zvolíš, můžeš později změnit v Nastavení.</string>
     <string name="onboarding_look_title">Vyber si vzhled</string>

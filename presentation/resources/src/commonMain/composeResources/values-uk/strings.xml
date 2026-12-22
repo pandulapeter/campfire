@@ -1860,6 +1860,7 @@
     <string name="onboarding_start_playing">Почати грати</string>
     <string name="onboarding_welcome_title">Вітаємо в Campfire!</string>
     <string name="onboarding_welcome_message">Кілька коротких запитань, щоб налаштувати застосунок під себе.\nСпершу переконайся, що читаєш їх своєю мовою.</string>
+    <string name="onboarding_welcome_message_import">«%1$s» відкриється після кількох коротких запитань або одразу, якщо їх пропустити.\nСпершу переконайся, що читаєш їх своєю мовою.</string>
     <string name="onboarding_language">Мова: %1$s</string>
     <string name="onboarding_settings_note">Будь-який вибір на цих кроках можна згодом змінити в параметрах.</string>
     <string name="onboarding_look_title">Вибери вигляд</string>

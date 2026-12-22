@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_settings
 import com.pandulapeter.campfire.presentation.resources.onboarding_language
 import com.pandulapeter.campfire.presentation.resources.onboarding_settings_note
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_message
+import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_message_import
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
 import com.pandulapeter.campfire.presentation.ui.components.preferences.appLanguageName
 import org.jetbrains.compose.resources.painterResource
@@ -44,19 +45,27 @@ import org.jetbrains.compose.resources.painterResource
  * greeted in the wrong one can change it before reading on; then the note that every answer of the onboarding can be
  * changed in Settings, said once here for every page, so that none of the later ones has to say it again. The look is
  * the next page's ([LookStep]), so that this one is read rather than worked through.
+ *
+ * @param waitingImportName What a first run was opened with, a bandmate's shared setlist above all, which the message then
+ *   says comes after the questions: greeted with nothing but questions, its opener would think the link had not worked.
  */
 @Composable
 internal fun WelcomeStep(
     modifier: Modifier = Modifier,
     markModifier: Modifier,
     language: AppLanguage?,
+    waitingImportName: String?,
     isCompact: Boolean,
     onLanguageClicked: () -> Unit,
 ) = OnboardingPage(
     modifier = modifier,
     markModifier = markModifier,
     title = stringResource(Res.string.onboarding_welcome_title),
-    message = stringResource(Res.string.onboarding_welcome_message),
+    message = if (waitingImportName == null) {
+        stringResource(Res.string.onboarding_welcome_message)
+    } else {
+        textResource(Res.string.onboarding_welcome_message_import, waitingImportName)
+    },
     isCompact = isCompact,
 ) {
     Row(

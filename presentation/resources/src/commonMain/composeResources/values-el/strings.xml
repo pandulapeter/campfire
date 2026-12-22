@@ -1792,6 +1792,7 @@
     <string name="onboarding_start_playing">Ώρα για μουσική</string>
     <string name="onboarding_welcome_title">Καλώς ήρθες στο Campfire!</string>
     <string name="onboarding_welcome_message">Λίγες σύντομες ερωτήσεις για να φέρεις την εφαρμογή στα μέτρα σου.\nΠρώτα, βεβαιώσου ότι τις διαβάζεις στη γλώσσα σου.</string>
+    <string name="onboarding_welcome_message_import">Το «%1$s» θα ανοίξει μετά από λίγες σύντομες ερωτήσεις ή αμέσως, αν τις παραλείψεις.\nΠρώτα, βεβαιώσου ότι τις διαβάζεις στη γλώσσα σου.</string>
     <string name="onboarding_language">Γλώσσα: %1$s</string>
     <string name="onboarding_settings_note">Κάθε επιλογή που κάνεις σε αυτά τα βήματα μπορεί να αλλάξει αργότερα στις Ρυθμίσεις.</string>
     <string name="onboarding_look_title">Διάλεξε εμφάνιση</string>

@@ -1802,6 +1802,7 @@
     <string name="onboarding_start_playing">شروع نواختن</string>
     <string name="onboarding_welcome_title">به Campfire خوش آمدید!</string>
     <string name="onboarding_welcome_message">چند پرسش کوتاه تا برنامه مال خودتان شود.\nاول مطمئن شوید که آن‌ها را به زبان خودتان می‌خوانید.</string>
+    <string name="onboarding_welcome_message_import">«%1$s» پس از چند پرسش کوتاه باز می‌شود، یا اگر از آن‌ها رد شوید، بی‌درنگ.\nاول مطمئن شوید که آن‌ها را به زبان خودتان می‌خوانید.</string>
     <string name="onboarding_language">زبان: %1$s</string>
     <string name="onboarding_settings_note">هر انتخابی که در این مراحل می‌کنید بعداً در تنظیمات تغییرپذیر است.</string>
     <string name="onboarding_look_title">ظاهری انتخاب کنید</string>

@@ -28,12 +28,6 @@ What's planned for Campfire, grouped by area.
   composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
   Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
 
-## Short-term
-
-- **A first-time-user study of a shared link**: the app met as a bandmate meets it, who opens a link to a setlist or a
-  song without having seen Campfire before: from the link through installing or the web app to the review, the first song
-  read, and the setlist found again, followed or imported. What confuses them is fixed, or gets an entry here.
-
 ## Long-term
 
 - **Notes and markups on music**: the ability to make notes and markups on a song's music.

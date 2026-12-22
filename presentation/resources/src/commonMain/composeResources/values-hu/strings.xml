@@ -1791,6 +1791,7 @@
     <string name="onboarding_start_playing">Zenéljünk</string>
     <string name="onboarding_welcome_title">Üdv a Campfire-ben!</string>
     <string name="onboarding_welcome_message">Néhány gyors kérdés, hogy az alkalmazás igazán a tiéd legyen.\nElőször nézd meg, hogy a saját nyelveden olvasod-e őket.</string>
+    <string name="onboarding_welcome_message_import">„%1$s” néhány gyors kérdés után nyílik meg, vagy azonnal, ha kihagyod őket.\nElőször nézd meg, hogy a saját nyelveden olvasod-e őket.</string>
     <string name="onboarding_language">Nyelv: %1$s</string>
     <string name="onboarding_settings_note">Minden itt meghozott döntésedet később megváltoztathatod a Beállításokban.</string>
     <string name="onboarding_look_title">Válassz megjelenést</string>

@@ -68,6 +68,17 @@ class ImportReportTest {
         assertEquals("a.cho", review(plan.copy(sourceNames = listOf("a.cho")), sharedLinkTitle = null).subtitleName)
     }
 
+    @Test
+    fun `what waits behind the onboarding is named while it is read and reviewed and not once it failed`() {
+        assertEquals("Campfire night", ImportReport.Loading(sourceName = "Campfire night").waitingName)
+        assertNull(ImportReport.Loading(sourceName = "a.cho", sourceCount = 2).waitingName)
+        assertNull(ImportReport.Loading(sourceName = "untitled.txt", isText = true).waitingName)
+        val review = review(ImportPlan(songs = listOf(song("a.cho", "Riverlight"))), sharedLinkTitle = "Campfire night")
+        assertEquals("Riverlight", review.waitingName)
+        assertNull(review.copy(isDemoLibrary = true).waitingName)
+        assertNull(ImportReport.Failed(reason = ImportFailure.UNREADABLE, sourceName = "Campfire night").waitingName)
+    }
+
     private fun review(plan: ImportPlan, sharedLinkTitle: String?) =
         ImportReport.Review(plan = plan, choices = ImportChoices(), isDemoLibrary = false, sharedLinkTitle = sharedLinkTitle)
 

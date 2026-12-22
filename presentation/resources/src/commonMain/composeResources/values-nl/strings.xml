@@ -1792,6 +1792,7 @@
     <string name="onboarding_start_playing">Aan de slag</string>
     <string name="onboarding_welcome_title">Welkom bij Campfire!</string>
     <string name="onboarding_welcome_message">Een paar snelle vragen om de app helemaal van jou te maken.\nZorg eerst dat je ze in je eigen taal leest.</string>
+    <string name="onboarding_welcome_message_import">‘%1$s’ opent na een paar snelle vragen, of meteen als je ze overslaat.\nZorg eerst dat je ze in je eigen taal leest.</string>
     <string name="onboarding_language">Taal: %1$s</string>
     <string name="onboarding_settings_note">Elke keuze die je in deze stappen maakt, kun je later wijzigen in Instellingen.</string>
     <string name="onboarding_look_title">Kies een uiterlijk</string>
