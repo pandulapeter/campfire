@@ -23,14 +23,15 @@ internal object ChordSheetBracketedRows {
     /**
      * [lines] with the brackets of every such row blanked, each chord standing where its bracket opened, so that it is read
      * as any other chord row. Only where one of them holds two chords or there are two of them: a lone `[C]` is as likely
-     * a footnote's mark.
+     * a footnote's mark, and over lyrics whose other chord rows stand without brackets it is the letter of a section.
      */
     fun unbracketed(lines: List<Rendered>): List<Rendered> {
         val rows = lines.map(::rowOf)
         val chordCounts = rows.mapNotNull { it?.second }
         if (chordCounts.size < 2 && chordCounts.none { it >= 2 }) return lines
+        val hasPlainRows = lines.any { '[' !in it.text && chordRow(it.text) != null }
         return lines.mapIndexed { index, line ->
-            val text = rows[index]?.first?.trimEnd() ?: return@mapIndexed line
+            val text = rows[index]?.takeIf { (_, count) -> count >= 2 || !hasPlainRows }?.first?.trimEnd() ?: return@mapIndexed line
             line.copy(text = text, positions = line.positions.copyOf(text.length))
         }
     }

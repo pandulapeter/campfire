@@ -1781,6 +1781,14 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `letters in brackets naming the parts of a sheet with plain chord rows are no chords`() {
+        val result = convert("Riverlight\n\n[A]\nDown by the river side\nWe sang until the morning came\n\n[B]\nG       Em7\nCarry me over the water\n\n[A]\nDown by the river again\nWe sang")
+
+        assertTrue("[G]Carry me [Em7]over the water" in result, result)
+        assertFalse("[A]" in result, result)
+    }
+
+    @Test
     fun `a lone chord name in brackets on a line of its own is text`() {
         val result = convert("Riverlight\n\nThe letters below name the notes\nthat every part ends on\nand nothing else is said\n[C]\nabout them here")
 
