@@ -100,7 +100,7 @@
         <item quantity="one">%1$d file non elaborato</item>
         <item quantity="other">%1$d file non elaborati</item>
     </plurals>
-    <string name="import_report_search">Cerca nei file</string>
+    <string name="import_report_search">Cerca file</string>
     <string name="import_files_empty">Nessun file corrispondente</string>
     <string name="import_report_clean">Non è stato escluso nulla.</string>
     <string name="import_report_left_out">Alcuni file non sono stati importati. Ognuno è elencato qui sotto, raggruppato per motivo.</string>
@@ -145,7 +145,7 @@
         <item quantity="other">%1$d saltati</item>
     </plurals>
     <string name="import_result_nothing">Non è stato importato nulla</string>
-    <string name="import_converted">Convertiti: %1$d, da controllare nell\'editor.</string>
+    <string name="import_converted">Convertite: %1$d, da controllare nell\'editor.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Un documento non contiene testo che Campfire possa leggere (una scansione, un PDF protetto o un vecchio formato Word).</item>
         <item quantity="other">%1$d documenti non contengono testo che Campfire possa leggere (scansioni, PDF protetti o un vecchio formato Word).</item>
@@ -353,7 +353,7 @@
     <string name="page_link_intro">Campfire non può leggere questa pagina da solo, ma il tuo browser sì. Porta qui la canzone da lì:</string>
     <string name="page_link_step_open">Apri la pagina nel browser.</string>
     <string name="page_link_open">Apri la pagina</string>
-    <string name="page_link_step_copy">Seleziona tutto nella pagina e copialo. Campfire lascia indietro menu, pubblicità e commenti.</string>
+    <string name="page_link_step_copy">Seleziona tutto nella pagina e copialo. Campfire scarta menu, pubblicità e commenti.</string>
     <string name="page_link_step_paste">Torna qui e incollalo.</string>
     <string name="page_link_paste">Incolla la pagina</string>
     <string name="page_link_app_offer">Oppure scarica l\'app Campfire, che legge la canzone dal solo link.</string>
@@ -381,7 +381,7 @@
     <string name="widget_choose_setlist">Scegli una scaletta</string>
     <string name="widget_set_up">Configura il widget</string>
     <string name="widget_no_matching_songs">Nessuna canzone corrisponde al filtro di questo widget</string>
-    <string name="widget_random_picks_filter_description">Le scelte vengono dalle canzoni con uno qualsiasi dei tag selezionati, in una qualsiasi delle lingue selezionate. Un gruppo senza nulla di selezionato lascia tutte le canzoni.</string>
+    <string name="widget_random_picks_filter_description">Le scelte vengono dalle canzoni con uno qualsiasi dei tag selezionati, in una qualsiasi delle lingue selezionate. Un gruppo senza nulla di selezionato non esclude nessuna canzone.</string>
     <string name="widget_random_picks_count">Numero di canzoni</string>
     <string name="optional_field_label">%1$s (facoltativo)</string>
     <string name="songs_new_song_title">Titolo</string>
@@ -425,18 +425,18 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Tag</string>
     <string name="songs_tags_none">Senza tag</string>
-    <string name="songs_tags_followed">Seguito</string>
-    <string name="songs_tags_no_longer_updated">Non più aggiornato</string>
-    <string name="followed_updated_on">Aggiornato il %1$s</string>
+    <string name="songs_tags_followed">Seguita</string>
+    <string name="songs_tags_no_longer_updated">Non più aggiornata</string>
+    <string name="followed_updated_on">Aggiornata il %1$s</string>
     <string name="followed_needs_newer_campfire">Aggiorna Campfire per avere l\'ultima versione</string>
     <string name="followed_save_copy">Salva una copia</string>
     <string name="followed_already">Segui già questo link. Per fare modifiche tue, salva una copia.</string>
     <string name="followed_unfollow">Smetti di seguire</string>
     <string name="followed_unfollow_setlist">Smetti di seguire la scaletta</string>
     <string name="followed_unfollow_confirmation">Smettere di seguire «%1$s»? Sparisce da Campfire, insieme a ciò che hai impostato suonando. Puoi seguire di nuovo il link finché funziona.</string>
-    <string name="followed_unfollow_setlist_confirmation">Smettere di seguire «%1$s»? Una scaletta seguita si può rimuovere solo per intero: le sue canzoni spariscono da Campfire insieme a lei, con ciò che hai impostato suonandole. Puoi seguire di nuovo il link finché funziona.</string>
+    <string name="followed_unfollow_setlist_confirmation">Smettere di seguire «%1$s»? Una scaletta seguita si può rimuovere solo per intero: da Campfire spariscono anche le sue canzoni, insieme a ciò che hai impostato suonandole. Puoi seguire di nuovo il link finché funziona.</string>
     <string name="followed_follow">Segui</string>
-    <string name="followed_follow_explanation">Segui mostra le modifiche di chi condivide man mano che le fa, in sola lettura. Importa aggiunge una copia tua, che resta com\'è.</string>
+    <string name="followed_follow_explanation">«Segui» mostra le modifiche di chi condivide man mano che le fa, in sola lettura. «Importa» aggiunge una copia tua, che resta com\'è.</string>
     <string name="followed_follow_held_title">Seguire questo link?</string>
     <string name="followed_follow_held">Tutto ciò che contiene è già nella tua libreria, e la tua copia resta com\'è. Se segui anche il link, la versione di chi condivide appare accanto alla tua, in sola lettura, e mostra le modifiche man mano che le fa.</string>
     <string name="followed_keep_copy_only">Solo la mia copia</string>
@@ -507,7 +507,7 @@
     <string name="setlists_unarchive">Ripristina scaletta</string>
     <string name="setlists_archived">Archiviata</string>
     <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
-    <string name="shared_link_mark">Condiviso con un link</string>
+    <string name="shared_link_mark">Condivisa con un link</string>
     <string name="section_header_expanded">Espanso</string>
     <string name="section_header_collapsed">Compresso</string>
     <string name="setlists_share">Condividi scaletta</string>
@@ -632,13 +632,13 @@
     <string name="settings_auto_scroll_through_setlist">Continua a scorrere nella scaletta</string>
     <string name="settings_auto_scroll_through_setlist_description">In una colonna, una canzone che scorre da sola continua a scorrere quando la scaletta passa alla successiva. Non passa mai avanti da sola</string>
     <string name="settings_number_sections">Numera le sezioni</string>
-    <string name="settings_number_sections_description">Distingui le sezioni ripetute che non hanno un nome proprio, come Strofa 1 e Strofa 2</string>
+    <string name="settings_number_sections_description">Distingue le sezioni ripetute che non hanno un nome proprio, come Strofa 1 e Strofa 2</string>
     <string name="settings_collapsible_sections">Sezioni comprimibili</string>
     <string name="settings_collapsible_sections_description">Comprimi le sezioni che non ti serve vedere, lasciandone solo il nome. Se l’opzione è disattivata, ogni sezione è mostrata per intero e quelle che hai compresso vengono ricordate.</string>
     <string name="settings_title_links">Link accanto al titolo</string>
     <string name="settings_title_links_description">Mostra i link e gli allegati di una canzone accanto al titolo quando c’è spazio. Si trovano sempre in «Informazioni sulla canzone».</string>
     <string name="settings_song_layout">Layout</string>
-    <string name="settings_song_layout_description">Le pagine mostrano sullo schermo la parte più ampia possibile di una canzone. Continuo è una sola colonna che può scorrere da sola al ritmo della canzone.</string>
+    <string name="settings_song_layout_description">«Pagine» mostra sullo schermo la parte più ampia possibile di una canzone. «Continuo» è una sola colonna che può scorrere da sola al ritmo della canzone.</string>
     <string name="settings_line_spacing">Interlinea</string>
     <string name="settings_line_spacing_description">La distanza tra le righe di una canzone. Un\'interlinea più stretta fa stare più canzone sullo schermo.</string>
     <string name="settings_bold_lyrics">Testo in grassetto</string>
@@ -664,7 +664,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, contati dalla tonalità della canzone, di cui Sa è la tonica: gli swara komal (bemolle) in minuscolo (re, ga, dha, ni), il Ma tivra come Ma♯. Una canzone che non indica la tonalità è contata da quella suggerita dai suoi accordi, e l\'editor usa sempre le lettere.</string>
     <string name="settings_accidentals">Alterazioni</string>
-    <string name="settings_accidentals_description">Se un accordo su un tasto nero viene scritto con il bemolle (%1$s) o con il diesis (%2$s). Con «Originale», Campfire sceglie quello adatto alla tonalità della canzone.</string>
+    <string name="settings_accidentals_description">Gli accordi sui tasti neri vengono scritti con il bemolle (%1$s) o con il diesis (%2$s). Con «Originale», Campfire sceglie quello adatto alla tonalità della canzone.</string>
     <string name="settings_accidentals_original">Originale</string>
     <string name="settings_accidentals_flats">Bemolle (♭)</string>
     <string name="settings_accidentals_sharps">Diesis (♯)</string>
@@ -856,7 +856,7 @@
     <string name="backing_style_none_for_meter">Nessuno stile incluso è scritto in %1$s.</string>
     <string name="backing_kick">Cassa</string>
     <string name="backing_snare">Rullante</string>
-    <string name="backing_open_hat">Charleston aperto</string>
+    <string name="backing_open_hat">Hi-hat aperto</string>
     <string name="backing_rim">Cerchio</string>
     <string name="backing_clap">Battito di mani</string>
     <string name="backing_low_tom">Tom basso</string>
@@ -923,7 +923,7 @@
     <string name="backing_chord_lengths">Durata degli accordi</string>
     <string name="backing_chords_shorter">Lunghi la metà</string>
     <string name="backing_chords_longer">Lunghi il doppio</string>
-    <string name="backing_lengths_strum_row">Sotto queste battute suona una pennata ritmica, quindi i loro accordi mantengono la durata.</string>
+    <string name="backing_lengths_strum_row">Sotto queste battute suona uno schema di pennate, quindi i loro accordi mantengono la durata.</string>
     <string name="backing_lengths_unpaired">«Lunghi la metà» richiede un numero pari di battute su ogni riga, senza segni di ritornello né finali alternativi tra due battute che si uniscono.</string>
     <string name="backing_lengths_split_cell">Qui una parte della battuta è divisa fra tre accordi, cosa che non si può scrivere con un’altra durata.</string>
     <string name="backing_section_passes">×%1$d</string>
@@ -1006,7 +1006,7 @@
     <string name="visual_edit_source">Modifica il testo</string>
     <string name="visual_note">Commento</string>
     <string name="visual_note_plain">Normale</string>
-    <string name="visual_note_boxed">Riquadrata</string>
+    <string name="visual_note_boxed">Riquadrato</string>
     <string name="visual_note_edit">Modifica il commento</string>
     <string name="visual_picture_replace">Sostituisci</string>
     <string name="visual_picture_size">Dimensione</string>
@@ -1077,9 +1077,9 @@
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordatore</string>
     <string name="tuner_play_a_note">Suona una nota</string>
-    <string name="tuner_reference_tone">Tono di riferimento</string>
+    <string name="tuner_reference_tone">Nota di riferimento</string>
     <!-- The display as a screen reader reads it while a reference tone sounds, e.g. "Reference tone, A4". -->
-    <string name="tuner_reading_tone">Tono di riferimento, %1$s</string>
+    <string name="tuner_reading_tone">Nota di riferimento, %1$s</string>
     <!-- What is heard and what it is tuned to, in Hz. -->
     <string name="tuner_frequency">%1$s Hz</string>
     <string name="tuner_target_frequency">Obiettivo %1$s Hz</string>
@@ -1136,8 +1136,8 @@
     <string name="tuner_reference_pitch_reset">Riporta la frequenza di riferimento a 440 Hz</string>
     <string name="tuner_play_reference">Suona il %1$s di riferimento</string>
     <string name="tuner_notice_not_asked">Campfire ascolta attraverso il microfono per sentire lo strumento. Il suono viene analizzato su questo dispositivo e non viene mai registrato né inviato altrove.</string>
-    <string name="tuner_notice_refused">Il microfono è disattivato per Campfire. I toni qui sotto si possono comunque suonare.</string>
-    <string name="tuner_notice_refused_web">Il microfono è disattivato per Campfire. Puoi consentirlo nelle impostazioni del sito del browser, accanto all\'indirizzo. I toni qui sotto si possono comunque suonare.</string>
+    <string name="tuner_notice_refused">Il microfono è disattivato per Campfire. Le note qui sotto si possono comunque suonare.</string>
+    <string name="tuner_notice_refused_web">Il microfono è disattivato per Campfire. Puoi consentirlo nelle impostazioni del sito del browser, accanto all\'indirizzo. Le note qui sotto si possono comunque suonare.</string>
     <string name="tuner_notice_refused_no_strings">Il microfono è disattivato per Campfire.</string>
     <string name="tuner_notice_refused_web_no_strings">Il microfono è disattivato per Campfire. Puoi consentirlo nelle impostazioni del sito del browser, accanto all\'indirizzo.</string>
     <string name="tuner_notice_no_microphone">Nessun microfono trovato.</string>
@@ -1288,7 +1288,7 @@
     <string name="scale_major_locrian">locria maggiore</string>
     <string name="scale_lydian_minor">lidia minore</string>
     <string name="scale_leading_whole_tone">a toni interi con sensibile</string>
-    <string name="scale_flamenco">flamenco</string>
+    <string name="scale_flamenco">flamenca</string>
     <string name="scale_spanish_eight_tone">spagnola a otto note</string>
     <!-- The other names a scale is known by, comma-separated, shown as "Also called …" and found by the search. -->
     <string name="scale_aliases_major">Ionico</string>
@@ -1320,7 +1320,7 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_undo">Annulla</string>
-    <string name="song_editor_redo">Ripeti</string>
+    <string name="song_editor_redo">Ripristina</string>
     <string name="song_editor_quick_buttons">Pulsanti rapidi</string>
     <string name="song_editor_show_quick_buttons">Mostra i pulsanti rapidi</string>
     <string name="song_editor_hide_quick_buttons">Nascondi i pulsanti rapidi</string>
@@ -1352,7 +1352,7 @@
     <string name="song_editor_players">Per chi</string>
     <string name="song_editor_players_for">Per chi: %1$s</string>
     <string name="song_editor_section_grid">Griglia</string>
-    <string name="song_editor_section_strum_pattern">Pennata ritmica</string>
+    <string name="song_editor_section_strum_pattern">Schema di pennate</string>
     <string name="song_editor_insert_bar_line">Stanghetta</string>
     <string name="song_editor_section_abc">Spartito</string>
     <string name="song_editor_insert_image">Immagine</string>
@@ -1767,14 +1767,14 @@
         <item quantity="one">Il file che avevi sincronizzato non è più nella cartella cloud. Eliminarlo anche qui, o tenerlo e caricarlo di nuovo?</item>
         <item quantity="other">%1$d dei tuoi %2$d file sincronizzati non sono più nella cartella cloud. Eliminarli anche qui, o tenerli e caricarli di nuovo?</item>
     </plurals>
-    <string name="settings_sync_delete_locally">Eliminali anche qui</string>
-    <string name="settings_sync_keep_and_upload">Tienili e caricali</string>
+    <string name="settings_sync_delete_locally">Elimina anche qui</string>
+    <string name="settings_sync_keep_and_upload">Tieni e carica</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">Il file che avevi sincronizzato non è più su questo dispositivo. Eliminarlo anche dalla cartella cloud, o tenerlo e scaricarlo di nuovo?</item>
         <item quantity="other">%1$d dei tuoi %2$d file sincronizzati non sono più su questo dispositivo. Eliminarli anche dalla cartella cloud, o tenerli e scaricarli di nuovo?</item>
     </plurals>
-    <string name="settings_sync_delete_remotely">Eliminali anche dal cloud</string>
-    <string name="settings_sync_keep_and_download">Tienili e scaricali</string>
+    <string name="settings_sync_delete_remotely">Elimina anche dal cloud</string>
+    <string name="settings_sync_keep_and_download">Tieni e scarica</string>
     <string name="settings_sync_notification_channel">Sincronizzazione</string>
     <string name="settings_sync_notification_title">Sincronizzazione della libreria</string>
     <string name="settings_sync_redirect_page_title">Torna a Campfire</string>
@@ -1782,13 +1782,13 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Novità di Campfire %1$s</string>
-    <string name="whats_new_message">• **La ricerca trova i testi** Scrivi qualche parola di una canzone per trovarla dal testo; l\'elenco mostra la riga corrispondente ed evidenzia ciò che hai cercato.\n• **Canzoni più leggibili** Il nuovo interruttore Testo in grassetto aiuta da lontano, le righe lunghe hanno colonne più larghe sugli schermi larghi e le battute di una griglia sono tutte larghe uguali.\n• **Accompagnamento migliorato** L\'accompagnamento di una canzone va in pausa e riprende dalla stessa battuta, con le battute suonate attenuate, e Basi è passata da Utilità a una scheda tutta sua.\n• **Editor di canzoni migliorato** In Visivo, scrivi un accordo tra parentesi quadre per inserirlo e sposta gli accordi lettera per lettera; scrivendo in fretta non si perdono più lettere.\n• **Sposta le modifiche nel file della canzone** Il tempo, la trasposizione o il capotasto cambiati suonando si possono ora scrivere nel file della canzone, e annullare subito dopo.\n• **Importazione migliorata** Vengono lette più intavolature incollate, un titolo come Ritornello x2 mantiene il numero e le intavolature non fanno più leggere una canzone in notazione tedesca.</string>
+    <string name="whats_new_message">• **La ricerca trova i testi** Scrivi qualche parola di una canzone per trovarla dal testo; l\'elenco mostra la riga corrispondente ed evidenzia ciò che hai cercato.\n• **Canzoni più leggibili** Il nuovo interruttore Testo in grassetto aiuta da lontano, le righe lunghe hanno colonne più larghe sugli schermi larghi e le battute di una griglia sono tutte larghe uguali.\n• **Basi migliorate** La base di una canzone va in pausa e riprende dalla stessa battuta, con le battute suonate attenuate, e Basi è passata da Utilità a una scheda tutta sua.\n• **Editor di canzoni migliorato** In Visivo, scrivi un accordo tra parentesi quadre per inserirlo e sposta gli accordi lettera per lettera; scrivendo in fretta non si perdono più lettere.\n• **Sposta le modifiche nel file della canzone** Il tempo, la trasposizione o il capotasto cambiati suonando si possono ora scrivere nel file della canzone, e annullare subito dopo.\n• **Importazione migliorata** Vengono lette più intavolature incollate, un titolo come Ritornello x2 mantiene il numero e le intavolature non fanno più leggere una canzone in notazione tedesca.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Otto canti di Natale classici in inglese con testo, accordi e accompagnamento, da scaricare gratis.</string>
     <string name="whats_new_card_button">Ottieni la scaletta</string>
     <string name="spread_the_word_title">Due parole da Péter</string>
-    <string name="spread_the_word_message">Ciao! Sono il ragazzo dietro Campfire, che è e resterà completamente gratuito, senza pubblicità e senza account. Campfire arriva a nuovi musicisti quasi solo quando qualcuno che lo usa ne parla.\n\nSe Campfire ti è stato utile, parlarne a un amico musicista, o lasciare una valutazione, lo aiuterebbe più di qualsiasi cosa io possa fare. Grazie per usarlo!</string>
-    <string name="spread_the_word_message_without_rating">Ciao! Sono il ragazzo dietro Campfire, che è e resterà completamente gratuito, senza pubblicità e senza account. Campfire arriva a nuovi musicisti quasi solo quando qualcuno che lo usa ne parla.\n\nSe Campfire ti è stato utile, parlarne a un amico musicista lo aiuterebbe più di qualsiasi cosa io possa fare. Grazie per usarlo!</string>
+    <string name="spread_the_word_message">Ciao! Dietro Campfire ci sono io. L\'app è e resterà completamente gratuita, senza pubblicità e senza account. Campfire arriva a nuovi musicisti quasi solo quando qualcuno che lo usa ne parla.\n\nSe Campfire ti è stato utile, parlarne a un amico musicista, o lasciare una valutazione, lo aiuterebbe più di qualsiasi cosa io possa fare. Grazie di usarlo!</string>
+    <string name="spread_the_word_message_without_rating">Ciao! Dietro Campfire ci sono io. L\'app è e resterà completamente gratuita, senza pubblicità e senza account. Campfire arriva a nuovi musicisti quasi solo quando qualcuno che lo usa ne parla.\n\nSe Campfire ti è stato utile, parlarne a un amico musicista lo aiuterebbe più di qualsiasi cosa io possa fare. Grazie di usarlo!</string>
     <string name="spread_the_word_rate">Valuta su %1$s</string>
     <string name="spread_the_word_share_text">Campfire è un canzoniere gratuito per testi e accordi, senza pubblicità e senza account: %1$s</string>
 
@@ -1796,8 +1796,8 @@
     <string name="onboarding_skip">Salta</string>
     <string name="onboarding_next">Avanti</string>
     <string name="onboarding_start_playing">Suoniamo!</string>
-    <string name="onboarding_welcome_title">Benvenuto in Campfire!</string>
-    <string name="onboarding_welcome_message">Qualche domanda veloce per rendere l\'app tua.\nPer prima cosa, assicurati di leggerle nella tua lingua.</string>
+    <string name="onboarding_welcome_title">Ti diamo il benvenuto in Campfire!</string>
+    <string name="onboarding_welcome_message">Qualche domanda veloce per adattare l\'app a te.\nPer prima cosa, assicurati di leggerle nella tua lingua.</string>
     <string name="onboarding_welcome_message_import">«%1$s» si aprirà dopo qualche domanda veloce, o subito se le salti.\nPer prima cosa, assicurati di leggerle nella tua lingua.</string>
     <string name="onboarding_language">Lingua: %1$s</string>
     <string name="onboarding_settings_note">Ogni scelta fatta in questi passaggi si può cambiare in seguito nelle Impostazioni.</string>
@@ -1826,7 +1826,7 @@
 
     <!-- In-app updates, which only the Play build ever has anything to show -->
     <string name="app_update_available">Aggiornamento disponibile</string>
-    <string name="app_update_available_hint">Una nuova versione di Campfire è pronta da scaricare. Arriva in background, così nel frattempo puoi continuare.</string>
+    <string name="app_update_available_hint">Una nuova versione di Campfire è pronta da scaricare. Il download avviene in background, così nel frattempo puoi continuare a usare l\'app.</string>
     <string name="app_update_update">Aggiorna</string>
     <string name="app_update_continue_offline">Continua offline</string>
     <string name="app_update_later">Più tardi</string>
