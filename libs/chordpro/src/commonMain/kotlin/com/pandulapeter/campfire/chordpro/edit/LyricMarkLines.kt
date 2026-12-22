@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
-import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
@@ -20,31 +19,34 @@ internal object LyricMarkLines {
     /** The first of the strokes standing right above the line [line] of [lines], [line] itself where there are none. */
     fun startOf(lines: List<String>, line: Int): Int {
         var start = line
-        while (start > 0 && markOf(lines[start - 1]) != null) start--
+        while (start > 0 && directiveOf(lines[start - 1]) != null) start--
         return start
     }
 
     /**
      * The stroke lines [strokes] once the words from [start] until [end] of their line are replaced by [words], for each of
      * the lines the breaks in [words] split it into: a stroke goes where its letter goes, and one along words that are cut
-     * in two ends where its own line does.
+     * in two ends where its own line does. One that cannot be read stays with the first line as it is.
      */
     fun edited(strokes: List<String>, start: Int, end: Int, words: String): List<List<String>> {
         val lineStarts = listOf(0) + words.indices.filter { words[it] == '\n' }.map { start + it + 1 }
         val split = List(lineStarts.size) { mutableListOf<String>() }
         strokes.forEach { stroke ->
-            val mark = markOf(stroke) ?: return@forEach
+            val mark = LyricMarkDirectives.read(directiveOf(stroke)?.value)
+            if (mark == null) {
+                split.first() += stroke
+                return@forEach
+            }
             val moved = { position: Int -> ChordProLyricWords.positionAfterEdit(position, start, end, words.length) }
             val position = moved(mark.position)
             val line = lineStarts.indexOfLast { it <= position }
             val lineEnd = lineStarts.getOrNull(line + 1)?.let { it - 1 } ?: Int.MAX_VALUE
             val reach = mark.reach?.let { it.copy(position = moved(it.position).coerceIn(lineStarts[line], lineEnd) - lineStarts[line]) }
             val edited = mark.copy(position = position - lineStarts[line], reach = reach?.takeIf { it.position != position - lineStarts[line] })
-            split[line] += if (edited == mark) stroke else LyricMarkDirectives.lineOf(edited)
+            split[line] += if (edited == mark) stroke else LyricMarkDirectives.withPlaces(stroke, edited)
         }
         return split
     }
 
-    private fun markOf(line: String): LyricMark? = line.trim().takeIf { it.startsWith('{') }
-        ?.let(ChordProDirectives::matchDirective)?.takeIf { it.name == MARK }?.let { LyricMarkDirectives.read(it.value) }
+    private fun directiveOf(line: String) = line.trim().takeIf { it.startsWith('{') }?.let(ChordProDirectives::matchDirective)?.takeIf { it.name == MARK }
 }

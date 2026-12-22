@@ -49,6 +49,24 @@ internal object LyricMarkDirectives {
         return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" $AT=\"${mark.position}\" $reach$PATH=\"${steps.joinToString(" ")}\"}"
     }
 
+    /** The stroke [line] hanging from where [mark] does, everything else it says kept as written, which a later version may have added to. */
+    fun withPlaces(line: String, mark: LyricMark): String {
+        val places = mapOf(AT to mark.position, TO to mark.reach?.position, SPAN to mark.reach?.distance)
+        val value = ChordProDirectives.matchDirective(line.trim())?.value ?: return lineOf(mark)
+        val start = line.lastIndexOf(value)
+        return ChordProKeyValues.wordsOf(value).orEmpty().filter { it.key in places }.asReversed().fold(line) { edited, word ->
+            val place = places[word.key]
+            val range = start + word.range.first..start + word.range.last
+            if (place != null) edited.replaceRange(range, "${word.key}=\"$place\"") else edited.removeRange(range.first, edited.indexOfFirstFrom(range.last + 1) { !it.isWhitespace() })
+        }
+    }
+
+    private inline fun String.indexOfFirstFrom(from: Int, predicate: (Char) -> Boolean): Int {
+        var index = from
+        while (index < length && !predicate(this[index])) index++
+        return index
+    }
+
     /** Null where either half of it is missing or says nothing, the stroke then keeping its shape. */
     private fun readReach(attributes: Map<String, String>): LyricMark.Reach? = LyricMark.Reach(
         position = attributes[TO]?.toIntOrNull()?.takeIf { it >= 0 } ?: return null,

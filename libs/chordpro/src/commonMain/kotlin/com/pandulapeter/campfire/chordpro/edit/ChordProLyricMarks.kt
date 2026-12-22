@@ -98,7 +98,8 @@ public object ChordProLyricMarks {
     /**
      * [text] with the strokes of the lines of lyrics [marks] names by their written line (0-based) replaced by the ones given
      * for each, none taking them out. They are written directly above their line, whatever stood among the old ones kept;
-     * every other line is kept as written, and a line whose strokes do not change changes no byte.
+     * every other line is kept as written, and a line whose strokes do not change changes no byte. A stroke that stays is
+     * written as it was, and one that cannot be read is never taken out: a later version may say more of either.
      */
     public fun withMarks(text: String, marks: Map<Int, List<LyricMark>>): String {
         if (marks.isEmpty()) return text
@@ -107,9 +108,11 @@ public object ChordProLyricMarks {
         val inserted = HashMap<Int, List<String>>()
         forEachMarkable(text) { line, pending ->
             val wanted = marks[line.index]
-            if (wanted != null && wanted != pending.mapNotNull { LyricMarkDirectives.read(it.directive?.value) }) {
-                pending.forEach { old -> removed += old.index until old.index + old.writtenLines.size }
-                inserted[line.index] = wanted.map(LyricMarkDirectives::lineOf)
+            val old = pending.mapNotNull { stroke -> LyricMarkDirectives.read(stroke.directive?.value)?.let { it to stroke } }
+            if (wanted != null && wanted != old.map { it.first }) {
+                old.forEach { (_, stroke) -> removed += stroke.index until stroke.index + stroke.writtenLines.size }
+                val written = old.associate { (mark, stroke) -> mark to stroke.writtenLines }
+                inserted[line.index] = wanted.flatMap { written[it] ?: listOf(LyricMarkDirectives.lineOf(it)) }
             }
         }
         if (inserted.isEmpty()) return text

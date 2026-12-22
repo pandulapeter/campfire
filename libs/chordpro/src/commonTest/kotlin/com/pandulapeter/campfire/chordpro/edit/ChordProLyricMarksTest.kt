@@ -124,5 +124,17 @@ class ChordProLyricMarksTest {
         listOf(" span=\"163\"", " to=\"7\"").forEach { part -> assertEquals(listOf(along.copy(reach = null)), marksOf(drawn.replace(part, ""))["One two"]) }
     }
 
+    @Test
+    fun `strokes a later version drew are kept as written while others on their line come and go`() {
+        val later = listOf(
+            "{x_campfire_mark: tool=\"stamp\" at=\"2\" shape=\"star\"}",
+            "{x_campfire_mark: tool=\"pen\" color=\"violet\" width=\"3\" at=\"3\" path=\"0 -40 12 3 -2 42\"}",
+        )
+        val text = (later + "One").joinToString("\n")
+        val drawn = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle, highlight)))
+        assertEquals((later + lineOf(highlight) + "One").joinToString("\n"), drawn)
+        assertEquals("${later.first()}\nOne", ChordProLyricMarks.withMarks(drawn, mapOf(3 to emptyList())))
+    }
+
     private fun lineOf(mark: LyricMark) = ChordProLyricMarks.withMarks("x", mapOf(0 to listOf(mark))).lines().first()
 }

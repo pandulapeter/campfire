@@ -222,4 +222,23 @@ class DrawnLineEditsTest {
         assertEquals(text, ChordProLyricWords.withLineJoined(text.replace("One\n\n", ""), 2).replace("{sov}\n", "{sov}\nOne\n\n"))
         assertNull(ChordProLyricWords.lineJoined(ChordProLyricMarks.withMarks("Two", mapOf(0 to listOf(word))), 1).lines.firstOrNull())
     }
+
+    @Test
+    fun `strokes a later version drew keep all they say as their line is typed into - split - and joined`() {
+        val stamp = "{x_campfire_mark: tool=\"stamp\" at=\"4\" shape=\"star\"}"
+        fun pen(places: String) = "{x_campfire_mark: tool=\"pen\" color=\"violet\" $places width=\"3\" path=\"0 0 9 9\"}"
+        val text = listOf(pen("at=\"4\" to=\"8\" span=\"200\""), stamp, "One two three").joinToString("\n")
+        val typed = ChordProLyricWords.withWordsEdited(text, line = 2, edit = ChordProLyricEdit(0, 0, "Oh "))
+        assertEquals(listOf(pen("at=\"7\" to=\"11\" span=\"200\""), stamp, "Oh One two three").joinToString("\n"), typed)
+        val split = ChordProLyricWords.withWordsEdited(text, line = 2, edit = ChordProLyricEdit(3, 4, "\n"))
+        assertEquals(listOf(stamp, "One", pen("at=\"0\" to=\"4\" span=\"200\""), "two three").joinToString("\n"), split)
+        assertEquals(
+            listOf(stamp, pen("at=\"3\" to=\"7\" span=\"200\""), "Onetwo three").joinToString("\n"),
+            ChordProLyricWords.withLineJoined(split, line = 3),
+        )
+        assertEquals(
+            listOf(pen("at=\"0\""), stamp, "three").joinToString("\n"),
+            ChordProLyricWords.withWordsEdited(text, line = 2, edit = ChordProLyricEdit(0, 8, "")),
+        )
+    }
 }
