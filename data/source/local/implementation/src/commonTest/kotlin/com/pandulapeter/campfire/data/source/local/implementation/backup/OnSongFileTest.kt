@@ -214,6 +214,15 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `an artist whose name reads as chords keeps the header`() = listOf("D-A-D", "A").forEach { artist ->
+        val metadata = ChordProParser.parseMetadata(read("Riverlight\n$artist\nKey: G\nCapo: 2\nTempo: 90\n\n$SHEET"))
+        assertEquals(listOf(artist, "F", "2", "90"), listOf(metadata.artist, metadata.key, metadata.capo?.toString(), metadata.tempo))
+        listOf("\n$SHEET", "Verse 1:\n$SHEET").forEach { body ->
+            assertEquals(artist, ChordProParser.parseMetadata(read("Riverlight\n$artist\n$body")).artist)
+        }
+    }
+
+    @Test
     fun `a capo keeps what the song sounds by moving its chords down to the shapes it raises`() {
         val text = read("Riverlight\nKey: A\nCapo: 2\n\n[A]Down by the [E7]river\n\nA          E\nDown by the river")
 

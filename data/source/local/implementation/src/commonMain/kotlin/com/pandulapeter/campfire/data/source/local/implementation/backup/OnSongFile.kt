@@ -82,10 +82,13 @@ internal object OnSongFile {
                 continue
             }
             // A file with no header starts with its first chord row, unless that row is the one word the song is
-            // called by: a song called "Am" is exported as Am.onsong. One right under the title is the song's too, but
-            // for an artist the library names so. Without a blank line after it, the header ends where a third bare line
+            // called by: a song called "Am" is exported as Am.onsong. One right under the title is the song's too where
+            // words follow it, but for an artist the library names so: a band may be called "D-A-D". Without a blank line after it, the header ends where a third bare line
             // would be, or a bare line after a labelled one, since the bare ones come first.
-            val isNamed = if (bare.isEmpty()) index > 0 || line.trim().equals(fallbackTitle, ignoreCase = true) else line.isSameAs(details?.artist)
+            val isNamed = when {
+                bare.isEmpty() -> index > 0 || line.trim().equals(fallbackTitle, ignoreCase = true)
+                else -> line.isSameAs(details?.artist) || !lines.getOrElse(index + 1) { "" }.isSung()
+            }
             val isChordRow = !isNamed && ChordSheetConverter.isChordLine(line)
             if (isChordRow || bare.size == 2 || header.isNotEmpty() || directives.isNotEmpty()) {
                 bodyStart = index
@@ -120,6 +123,12 @@ internal object OnSongFile {
             capo = if (isCapoOff) 0 else capo,
             areShapesMoved = metadata.capo == null,
         )
+    }
+
+    /** Whether this line may be the words under a chord row, or another row, and not the header's or a heading's. */
+    private fun String.isSung(): Boolean {
+        val line = trim()
+        return line.isNotEmpty() && !line.endsWith(':') && !DIRECTIVE.matches(line) && LABELLED_LINE.matchEntire(line)?.let { it.groupValues[1].lowercase() in LABELS } != true
     }
 
     private fun String?.isSameAs(other: String?) = this != null && other != null && LibraryFiles.identityKey(trim()) == LibraryFiles.identityKey(other.trim())
