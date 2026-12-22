@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import org.koin.core.annotation.Factory
@@ -16,7 +19,11 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class GetSongContentUseCaseImpl(
     private val songContentRepository: SongContentRepository,
+    private val followedRepository: FollowedRepository,
 ) : GetSongContentUseCase {
 
-    override suspend operator fun invoke(fileName: String) = songContentRepository.loadSongContent(fileName)
+    override suspend operator fun invoke(fileName: String): SongContent? {
+        val followed = FollowedName.parse(fileName) ?: return songContentRepository.loadSongContent(fileName)
+        return followedRepository.loadSongText(followed)?.let { SongContent(fileName = fileName, text = it) }
+    }
 }

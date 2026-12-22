@@ -40,8 +40,8 @@ import kotlinx.coroutines.coroutineScope
  */
 internal object ImportPlanner {
 
-    // Files imported before formatting was automatic must still match their formatted re-imports.
-    private fun formattedComparable(text: String) = ChordProSplitter.comparable(ChordProPrettifier.prettify(text))
+    /** What two texts of the same version of a song share: files imported before formatting was automatic must still match their formatted re-imports. */
+    fun formattedComparable(text: String) = ChordProSplitter.comparable(ChordProPrettifier.prettify(text))
 
     /** One song of the batch, already named by its own header (`SongRepository.importFileName`). */
     data class IncomingSong(

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.export
 import com.pandulapeter.campfire.data.model.library.AttachmentKind
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.repository.api.ExportFileRepository
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.domain.api.export.ExportAttachmentUseCase
 import org.koin.core.annotation.Factory
@@ -19,11 +20,12 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class ExportAttachmentUseCaseImpl(
     private val imageRepository: ImageRepository,
+    private val followedRepository: FollowedRepository,
     private val exportFileRepository: ExportFileRepository,
 ) : ExportAttachmentUseCase {
 
     override suspend operator fun invoke(source: String, name: String): ExportedFile? {
-        val bytes = imageRepository.loadImage(source) ?: return null
+        val bytes = imageRepository.loadImage(source) ?: followedRepository.loadLibraryFile(source) ?: return null
         // Unique, since the app the last copy of this name was handed to may still have it open.
         val writer = exportFileRepository.createUnique(attachmentFileName(source = source, name = name))
         val content = try {

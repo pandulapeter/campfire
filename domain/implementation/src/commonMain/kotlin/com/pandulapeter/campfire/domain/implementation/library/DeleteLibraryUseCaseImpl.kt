@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.library
 import com.pandulapeter.campfire.data.model.preferences.withoutSongOverrides
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.StyleRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
@@ -32,6 +33,7 @@ internal class DeleteLibraryUseCaseImpl(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val syncRepository: SyncRepository,
     private val sharedLinksRepository: SharedLinksRepository,
+    private val followedRepository: FollowedRepository,
     private val logger: Logger,
 ) : DeleteLibraryUseCase {
 
@@ -51,6 +53,7 @@ internal class DeleteLibraryUseCaseImpl(
         val setlistsFailure = runCatchingFailure { setlistRepository.deleteAllSetlists() }
         val stylesFailure = runCatchingFailure { styleRepository.deleteAllStyles() }
         userPreferencesRepository.updateUserPreferences { it.withoutSongOverrides() }
+        followedRepository.loadIfNeeded().forEach { followedRepository.unfollow(it.link.key) }
         // Noted before the run starts, so that the run stops every share even when the list could not be told at once.
         sharedLinksRepository.stopSharingEverything()
         if (!syncRepository.synchronize(SyncDeletionPolicy.DELETE_REMOTELY)) {

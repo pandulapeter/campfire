@@ -11,6 +11,6 @@ package com.pandulapeter.campfire.domain.api.images
 
 interface GetImageUseCase {
 
-    /** The bytes of the library's picture called [name], or null where there is none or it cannot be read. */
+    /** The bytes of the picture called [name], the library's or else a followed link's, or null where there is none or it cannot be read. */
     suspend operator fun invoke(name: String): ByteArray?
 }

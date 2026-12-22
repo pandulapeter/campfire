@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.api.library
 
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
@@ -23,7 +24,12 @@ data class ScreenData(
      * in this list and has to find one that is merely out of sight.
      */
     val setlists: List<Setlist>,
-    /** The library, narrowed by the [SongFilter] and the preferences and sorted the way the preferences ask for. */
+    /**
+     * The library and the songs of the followed links, narrowed by the [SongFilter] and the preferences and sorted the way
+     * the preferences ask for. A followed song the library holds in the same version is left out, and one several links
+     * hold in the same version is listed once. With [songSections], [tags], and [languages] this is what the songs screen
+     * lists; everything else here that names no followed item is the library alone.
+     */
     val songs: List<Song>,
     /**
      * The same songs in the same order, cut into the sections that order is listed under. It travels with [songs]
@@ -32,7 +38,8 @@ data class ScreenData(
      */
     val songSections: List<SongSection>,
     /**
-     * Every tag the library uses, the most used one first, as the filter controls offer them. Counted before the tag
+     * [Tag.FOLLOWED] and [Tag.NO_LONGER_UPDATED] where a song has that mark, and then every tag the songs use, the most
+     * used one first, as the filter controls offer them. Counted before the tag
      * filter is applied and after every other one, so that selecting a tag does not empty the list of tags one could
      * select next. Every tag stays on the list even where the language filter has counted it down to nothing, with
      * a count of zero and after the rest: the controls show it disabled rather than not at all, so the chips do not
@@ -65,6 +72,15 @@ data class ScreenData(
      * would otherwise sort the library a second time on every change.
      */
     val sortedSongs: List<Song> = emptyList(),
+    /**
+     * Every song of the followed links, whether [songs] lists it or not, named by its `FollowedName`: what a followed
+     * setlist's entries, and a song opened from one, are looked up in.
+     */
+    val followedSongs: List<Song> = emptyList(),
+    /** [setlists] and the followed ones in one order, as the setlists screen lists them. */
+    val listedSetlists: List<Setlist> = setlists,
+    /** The links the followed items come from, by the key their names carry (`FollowedName.key`). */
+    val followedLinks: Map<String, FollowedLink> = emptyMap(),
     /**
      * False when the songs or the setlists could not be read at all and stand in here as empty, so that the part that
      * was read can still be shown - the state this arrives in is then a failure. Nothing that decides something from

@@ -9,8 +9,18 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
+import com.pandulapeter.campfire.data.model.follow.FollowedBundle
+import com.pandulapeter.campfire.data.model.follow.FollowedItem
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
+import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
@@ -52,6 +62,9 @@ class GetScreenDataUseCaseImplTest {
     private val songs = MutableStateFlow<DataState<List<Song>>>(DataState.Idle(listOf(song("Yesterday"), song("Hey Jude"))))
     private val preferences = MutableStateFlow<DataState<UserPreferences>>(DataState.Idle(TEST_PREFERENCES))
     private val filter = MutableStateFlow(SongFilter())
+    private val followed = MutableStateFlow<DataState<List<FollowedItem>>>(DataState.Idle(emptyList()))
+    private val texts = mutableMapOf<String, String>()
+    private val readFollowed = mutableListOf<String>()
     private val useCase = GetScreenDataUseCaseImpl(
         normalizeText = object : NormalizeTextUseCase {
             override fun invoke(text: String) = text.lowercase()
@@ -64,6 +77,13 @@ class GetScreenDataUseCaseImplTest {
         },
         userPreferencesRepository = object : UserPreferencesRepositoryStub() {
             override val userPreferences = preferences
+        },
+        songContentRepository = object : SongContentRepositoryStub() {
+            override suspend fun loadSongContent(fileName: String, useCache: Boolean) = texts[fileName]?.let { SongContent(fileName = fileName, text = it) }
+        },
+        followedRepository = object : FollowedRepositoryStub() {
+            override val followed = this@GetScreenDataUseCaseImplTest.followed
+            override suspend fun loadSongText(name: FollowedName) = texts[name.toString()].also { readFollowed += name.fileName }
         },
     )
 
@@ -124,6 +144,98 @@ class GetScreenDataUseCaseImplTest {
         preferences.value = DataState.Idle(TEST_PREFERENCES.copy(instrument = UserPreferences.Instrument.UKULELE))
 
         assertEquals(listOf<Int?>(3), latest.first { it?.data?.songs?.firstOrNull()?.capo != null }?.data?.songs?.map { it.capo })
+    }
+
+    @Test
+    fun `followed songs and setlists are listed among the library’s and stand for none of it`() = runTest {
+        follow(item(share = 1, "Imagine"))
+        val data = collectScreenData().idle()
+
+        assertEquals(listOf("Hey Jude", "Imagine", "Yesterday"), data.songs.map { it.title })
+        assertEquals(listOf("a", "b", "followed 1"), data.listedSetlists.map { it.title })
+        assertEquals(listOf("a", "b"), data.setlists.map { it.title })
+        assertEquals(setOf("Hey Jude", "Yesterday"), data.unfilteredSongs.mapTo(mutableSetOf()) { it.title })
+        assertEquals(listOf("Hey Jude", "Yesterday"), data.sortedSongs.map { it.title })
+        assertEquals(listOf("Imagine"), data.followedSongs.map { it.title })
+        assertEquals(emptyList(), readFollowed, "Nothing is alike, so no text is read.")
+    }
+
+    @Test
+    fun `the marks are the first tags and combine with the others`() = runTest {
+        songs.value = DataState.Idle(listOf(song("Yesterday").copy(tags = listOf("Slow")), song("Hey Jude")))
+        follow(item(share = 1, "Imagine", tags = listOf("Slow")), item(share = 2, "Help", isDead = true))
+        val latest = collectScreenData()
+
+        val first = latest.idle()
+        assertEquals(listOf(Tag.FOLLOWED to 1, Tag.NO_LONGER_UPDATED to 1, "Slow" to 2, Tag.NONE to 2), first.tags.map { it.name to it.songCount })
+        assertEquals(listOf("Slow", Tag.NONE), first.libraryTags.map { it.name })
+
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(tagMatchMode = MatchMode.ALL))
+        filter.value = SongFilter(selectedTags = setOf(Tag.FOLLOWED, "Slow"))
+        assertEquals(listOf("Imagine"), latest.first { it?.data?.songs?.size == 1 }?.data?.songs?.map { it.title })
+    }
+
+    @Test
+    fun `the marks are offered where no song has a tag`() = runTest {
+        follow(item(share = 1, "Imagine"))
+        assertEquals(listOf(Tag.FOLLOWED), collectScreenData().idle().tags.map { it.name })
+    }
+
+    @Test
+    fun `a followed song the library holds in the same version is listed as the library’s own`() = runTest {
+        texts["yesterday.cho"] = "{title: Yesterday}\n[C]One\n"
+        val (same, other) = item(share = 1, "Yesterday") to item(share = 2, "Yesterday")
+        texts[same.songName()] = "{title:Yesterday}\n\n[C]One"
+        texts[other.songName()] = "{title: Yesterday}\n[D]One"
+        follow(same, other)
+
+        assertEquals(setOf("hey_jude.cho", "yesterday.cho", other.songName()), collectScreenData().idle().songs.mapTo(mutableSetOf()) { it.fileName })
+    }
+
+    @Test
+    fun `a song of two links is listed once and as followed while either works`() = runTest {
+        val (dead, alive) = item(share = 1, "Imagine", isDead = true) to item(share = 2, "Imagine")
+        texts[dead.songName()] = "[C]One"
+        texts[alive.songName()] = "[C]One"
+        follow(dead, alive)
+        val latest = collectScreenData()
+        assertEquals(listOf(alive.songName()), latest.idle().songs.filter { it.title == "Imagine" }.map { it.fileName })
+
+        follow(dead)
+        assertEquals(listOf(Tag.NO_LONGER_UPDATED), latest.first { it?.data?.followedLinks?.size == 1 }?.data?.tags?.map { it.name })
+    }
+
+    @Test
+    fun `the library is not read until the followed links are`() = runTest {
+        followed.value = DataState.Loading(null)
+        assertIs<DataState.Loading<ScreenData>>(collectScreenData().first { it?.data != null })
+    }
+
+    private fun follow(vararg items: FollowedItem) {
+        followed.value = DataState.Idle(items.toList())
+    }
+
+    private fun FollowedItem.songName() = bundle!!.songs.single().fileName
+
+    private fun item(share: Int, title: String, tags: List<String> = emptyList(), isDead: Boolean = false): FollowedItem {
+        val link = checkNotNull(
+            ShareLinks.create(
+                provider = SyncProviderId.GOOGLE_DRIVE,
+                kind = SharedLinkKind.SETLIST,
+                shareId = "k3jq7abcdz2m5x6y",
+                parts = listOf("1AbCdEfGhIjKlMnOpQrStUvWxYz01234$share"),
+                title = "Gig",
+            ),
+        )
+        val key = FollowedName.keyOf(link)
+        val dayMillis = 24 * 60 * 60 * 1000L
+        return FollowedItem(
+            link = FollowedLink(link = link, updatedAtEpochMillis = 0).let { if (isDead) it.failedAt(0).failedAt(dayMillis) else it },
+            bundle = FollowedBundle(
+                setlist = setlist("followed $share", day = 1).copy(fileName = "followed:$key/gig.setlist.json"),
+                songs = listOf(song(title).copy(fileName = "followed:$key/$title.cho", tags = tags)),
+            ),
+        )
     }
 
     @Test

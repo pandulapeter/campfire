@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.library
 
 import com.pandulapeter.campfire.data.model.DataState
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
@@ -18,7 +19,9 @@ import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
+import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.domain.api.library.ScreenData
@@ -27,6 +30,7 @@ import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 import com.pandulapeter.campfire.domain.api.text.NormalizeTextUseCase
+import com.pandulapeter.campfire.domain.implementation.importing.ImportPlanner
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +46,8 @@ internal class GetScreenDataUseCaseImpl(
     private val setlistRepository: SetlistRepository,
     private val songRepository: SongRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val songContentRepository: SongContentRepository,
+    private val followedRepository: FollowedRepository,
 ) : GetScreenDataUseCase {
 
     /**
@@ -75,18 +81,29 @@ internal class GetScreenDataUseCaseImpl(
      */
     override operator fun invoke(songFilter: Flow<SongFilter>): Flow<DataState<ScreenData>> {
         val preferences = userPreferencesRepository.userPreferences
+        val instrument = preferences.map { state -> state.data?.instrument ?: DEFAULT_INSTRUMENT }.distinctUntilChanged()
         // Each song as the player's instrument reads it, put together apart from the list, so that a change of the
         // filters is handed the same songs and sorts nothing.
         val songs = combine(
             songRepository.songs,
-            preferences.map { state -> state.data?.instrument ?: DEFAULT_INSTRUMENT }.distinctUntilChanged(),
+            instrument,
         ) { songsDataState, instrument ->
             songsDataState.mapData { songs ->
                 if (songs.none { it.instrumentReadings.isNotEmpty() }) songs else songs.map { it.readBy(instrument) }
             }
         }
+        val versions = FollowedSongVersions(normalize = normalizeText::invoke, readText = ::readText, comparable = ImportPlanner::formattedComparable)
+        // The list is one instance for as long as neither side of it changes, since its sorting is remembered by that.
+        val listedSongs = combine(songs, followedRepository.followed, instrument) { songsDataState, followedDataState, instrument ->
+            listOf(songsDataState, followedDataState).combinedState(
+                songsDataState.data?.let { library ->
+                    val followed = versions.contentOf(items = followedDataState.data.orEmpty(), library = library, instrument = instrument)
+                    ListedSongs(library = library, all = if (followed.listed.isEmpty()) library else library + followed.listed, followed = followed)
+                },
+            )
+        }
         val songPart = combine(
-            songs,
+            listedSongs,
             // Only the preferences the list is built from: a preference that changes on every step of a transposition
             // (or on every frame of a pinch, once the debounce lets it through) must not have the whole library
             // filtered and sorted again for it.
@@ -102,32 +119,21 @@ internal class GetScreenDataUseCaseImpl(
         }
         val setlistPart = combine(
             setlistRepository.setlists,
+            followedRepository.followed,
             preferences.map { state -> state.mapData { it.setlistSortingMode }.orWhenUnreadable(DEFAULT_SETLIST_SORTING_MODE) }
                 .distinctUntilChanged(),
-        ) { setlistsDataState, sortingModeDataState ->
-            listOf(setlistsDataState, sortingModeDataState).combinedState(
-                setlistsDataState.data?.let { setlists -> sortingModeDataState.data?.let { setlists.sortSetlists(it) } },
+        ) { setlistsDataState, followedDataState, sortingModeDataState ->
+            listOf(setlistsDataState, followedDataState, sortingModeDataState).combinedState(
+                setlistsDataState.data?.let { setlists ->
+                    sortingModeDataState.data?.let { sortingMode -> setlists.toSetlistPart(followedDataState.data.orEmpty().mapNotNull { it.bundle?.setlist }, sortingMode) }
+                },
             )
         }
         return combine(setlistPart, songPart) { setlistsDataState, songsDataState ->
-            val setlists = setlistsDataState.data
+            val setlistPart = setlistsDataState.data
             val songPart = songsDataState.data
-            val screenData = if (setlists != null && songPart != null) {
-                ScreenData(
-                    setlists = setlists,
-                    songs = songPart.songs,
-                    songSections = songPart.songSections,
-                    tags = songPart.tags,
-                    languages = songPart.languages,
-                    libraryTags = songPart.libraryTags,
-                    libraryLanguages = songPart.libraryLanguages,
-                    unfilteredSongs = songPart.unfilteredSongs,
-                    sortedSongs = songPart.sortedSongs,
-                    songFilter = songPart.songFilter,
-                    sortingMode = songPart.sortingMode,
-                    tagMatchMode = songPart.tagMatchMode,
-                    languageMatchMode = songPart.languageMatchMode,
-                ).also {
+            val screenData = if (setlistPart != null && songPart != null) {
+                screenDataOf(setlistPart, songPart, isWholeLibrary = true).also {
                     cache = it
                 }
             } else {
@@ -145,50 +151,66 @@ internal class GetScreenDataUseCaseImpl(
      * first time: filling that in would put something on screen that the real data then replaces. Never cached,
      * since it is not the library.
      */
-    private fun partialScreenData(setlistsDataState: DataState<List<Setlist>>, songsDataState: DataState<SongPart>): ScreenData? {
-        val setlists = setlistsDataState.data ?: emptyList<Setlist>().takeIf { setlistsDataState is DataState.Failure } ?: return null
+    private fun partialScreenData(setlistsDataState: DataState<SetlistPart>, songsDataState: DataState<SongPart>): ScreenData? {
+        val setlistPart = setlistsDataState.data ?: EMPTY_SETLIST_PART.takeIf { setlistsDataState is DataState.Failure } ?: return null
         val songPart = songsDataState.data ?: EMPTY_SONG_PART.takeIf { songsDataState is DataState.Failure } ?: return null
-        return ScreenData(
-            setlists = setlists,
-            songs = songPart.songs,
-            songSections = songPart.songSections,
-            tags = songPart.tags,
-            languages = songPart.languages,
-            libraryTags = songPart.libraryTags,
-            libraryLanguages = songPart.libraryLanguages,
-            unfilteredSongs = songPart.unfilteredSongs,
-            sortedSongs = songPart.sortedSongs,
-            isWholeLibrary = false,
-            songFilter = songPart.songFilter,
-            sortingMode = songPart.sortingMode,
-            tagMatchMode = songPart.tagMatchMode,
-            languageMatchMode = songPart.languageMatchMode,
-        )
+        return screenDataOf(setlistPart, songPart, isWholeLibrary = false)
     }
 
-    private fun List<Song>.toSongPart(songListPreferences: SongListPreferences, filter: SongFilter): SongPart {
-        // What the library holds, whatever is selected: the two filter groups are counted over the songs the other one
+    private fun screenDataOf(setlistPart: SetlistPart, songPart: SongPart, isWholeLibrary: Boolean) = ScreenData(
+        setlists = setlistPart.setlists,
+        songs = songPart.songs,
+        songSections = songPart.songSections,
+        tags = songPart.tags,
+        languages = songPart.languages,
+        libraryTags = songPart.libraryTags,
+        libraryLanguages = songPart.libraryLanguages,
+        unfilteredSongs = songPart.listed.library,
+        sortedSongs = songPart.sortedSongs,
+        followedSongs = songPart.listed.followed.songs,
+        listedSetlists = setlistPart.listedSetlists,
+        followedLinks = songPart.listed.followed.links,
+        isWholeLibrary = isWholeLibrary,
+        songFilter = songPart.songFilter,
+        sortingMode = songPart.sortingMode,
+        tagMatchMode = songPart.tagMatchMode,
+        languageMatchMode = songPart.languageMatchMode,
+    )
+
+    /** The text of a song of the library, read past the cache, which is for the songs on screen, or of a followed link. */
+    private suspend fun readText(fileName: String) = when (val followed = FollowedName.parse(fileName)) {
+        null -> songContentRepository.loadSongContent(fileName, useCache = false)?.text
+        else -> followedRepository.loadSongText(followed)
+    }
+
+    /** @param all [library] itself where no followed song is listed. */
+    private class ListedSongs(val library: List<Song>, val all: List<Song>, val followed: FollowedContent)
+
+    private fun ListedSongs.toSongPart(songListPreferences: SongListPreferences, filter: SongFilter): SongPart {
+        val markOf = followed::markOf
+        // What the list holds, whatever is selected: the two filter groups are counted over the songs the other one
         // leaves, but both of them decide what is still a tag and what is still a language from here, or narrowing by
         // one would quietly switch the other one off.
-        val availableTags = toTags(normalizeText::invoke)
-        val availableLanguages = toLanguages()
-        // The filters are predicates over the library in its order, so what they leave is already sorted.
-        val sorted = sorted(songListPreferences.sortingMode)
-        val songsByTag = sorted.songs.filterTags(filter, songListPreferences.tagMatchMode, availableTags)
+        val availableTags = all.toTags(normalizeText::invoke, markOf)
+        val availableLanguages = all.toLanguages()
+        // The filters are predicates over the list in its order, so what they leave is already sorted.
+        val sorted = all.sorted(songListPreferences.sortingMode)
+        val isLibraryAlone = all === library
+        val songsByTag = sorted.songs.filterTags(filter, songListPreferences.tagMatchMode, availableTags, markOf)
         val songsByLanguage = sorted.songs.filterLanguages(filter, songListPreferences.languageMatchMode, availableLanguages)
         val songSections = songsByTag
             .filterLanguages(filter, songListPreferences.languageMatchMode, availableLanguages)
             .map { sorted.byFileName.getValue(it.fileName) }
             .cutIntoSections(songListPreferences.sortingMode)
         return SongPart(
+            listed = this,
             songs = songSections.flatMap { it.songs },
             songSections = songSections,
-            tags = availableTags.recountedTagsOver(songsByLanguage, normalizeText::invoke),
+            tags = availableTags.recountedTagsOver(songsByLanguage, normalizeText::invoke, markOf),
             languages = availableLanguages.recountedLanguagesOver(songsByTag),
-            libraryTags = availableTags,
-            libraryLanguages = availableLanguages,
-            unfilteredSongs = this,
-            sortedSongs = sorted.songs,
+            libraryTags = if (isLibraryAlone) availableTags else library.toTags(normalizeText::invoke),
+            libraryLanguages = if (isLibraryAlone) availableLanguages else library.toLanguages(),
+            sortedSongs = if (isLibraryAlone) sorted.songs else sorted.songs.filter { FollowedName.parse(it.fileName) == null },
             songFilter = filter,
             sortingMode = songListPreferences.sortingMode,
             tagMatchMode = songListPreferences.tagMatchMode,
@@ -198,19 +220,27 @@ internal class GetScreenDataUseCaseImpl(
 
     /** The song half of [ScreenData], see there. */
     private class SongPart(
+        val listed: ListedSongs,
         val songs: List<Song>,
         val songSections: List<SongSection>,
         val tags: List<Tag>,
         val languages: List<SongLanguage>,
         val libraryTags: List<Tag>,
         val libraryLanguages: List<SongLanguage>,
-        val unfilteredSongs: List<Song>,
         val sortedSongs: List<Song>,
         val songFilter: SongFilter,
         val sortingMode: SortingMode,
         val tagMatchMode: MatchMode,
         val languageMatchMode: MatchMode,
     )
+
+    /** The setlist half of [ScreenData], see there. */
+    private class SetlistPart(val setlists: List<Setlist>, val listedSetlists: List<Setlist>)
+
+    private fun List<Setlist>.toSetlistPart(followed: List<Setlist>, sortingMode: SetlistSortingMode): SetlistPart {
+        val setlists = sortSetlists(sortingMode)
+        return SetlistPart(setlists = setlists, listedSetlists = if (followed.isEmpty()) setlists else (this + followed).sortSetlists(sortingMode))
+    }
 
     /**
      * The setlists in the order the screen lists them. The archived ones come last whichever order that is: they are
@@ -259,14 +289,15 @@ internal class GetScreenDataUseCaseImpl(
         )
         val DEFAULT_INSTRUMENT = UserPreferences.Instrument.GUITAR
         val DEFAULT_SETLIST_SORTING_MODE = SetlistSortingMode.BY_DATE
+        val EMPTY_SETLIST_PART = SetlistPart(setlists = emptyList(), listedSetlists = emptyList())
         val EMPTY_SONG_PART = SongPart(
+            listed = ListedSongs(library = emptyList(), all = emptyList(), followed = FollowedContent.Empty),
             songs = emptyList(),
             songSections = emptyList(),
             tags = emptyList(),
             languages = emptyList(),
             libraryTags = emptyList(),
             libraryLanguages = emptyList(),
-            unfilteredSongs = emptyList(),
             sortedSongs = emptyList(),
             songFilter = SongFilter(),
             sortingMode = DEFAULT_SONG_LIST_PREFERENCES.sortingMode,

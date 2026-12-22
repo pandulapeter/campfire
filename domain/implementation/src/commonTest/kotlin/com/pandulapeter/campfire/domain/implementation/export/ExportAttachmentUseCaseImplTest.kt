@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.export
 import com.pandulapeter.campfire.data.model.library.ExportedContent
 import com.pandulapeter.campfire.domain.implementation.FakeExportFileRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
+import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -25,7 +26,7 @@ class ExportAttachmentUseCaseImplTest {
     fun `an attachment is copied into the exports under the name the song shows it by`() = runTest {
         val bytes = "%PDF-1.7".encodeToByteArray()
         val exports = FakeExportFileRepository()
-        val useCase = ExportAttachmentUseCaseImpl(FakeImageRepository(mutableMapOf(SOURCE to bytes)), exports)
+        val useCase = ExportAttachmentUseCaseImpl(FakeImageRepository(mutableMapOf(SOURCE to bytes)), FollowedRepositoryStub(), exports)
 
         val file = useCase(source = SOURCE, name = "Rehearsal take.pdf")
 
@@ -38,7 +39,7 @@ class ExportAttachmentUseCaseImplTest {
     @Test
     fun `a second copy under the same name is numbered rather than replacing the first`() = runTest {
         val exports = FakeExportFileRepository()
-        val useCase = ExportAttachmentUseCaseImpl(FakeImageRepository(mutableMapOf(SOURCE to ByteArray(1))), exports)
+        val useCase = ExportAttachmentUseCaseImpl(FakeImageRepository(mutableMapOf(SOURCE to ByteArray(1))), FollowedRepositoryStub(), exports)
 
         val first = useCase(source = SOURCE, name = "Sheet.pdf")
         val second = useCase(source = SOURCE, name = "Sheet.pdf")
@@ -52,7 +53,7 @@ class ExportAttachmentUseCaseImplTest {
     fun `a file neither shelf holds is no copy`() = runTest {
         val exports = FakeExportFileRepository()
 
-        assertNull(ExportAttachmentUseCaseImpl(FakeImageRepository(), exports)(source = SOURCE, name = "Sheet.pdf"))
+        assertNull(ExportAttachmentUseCaseImpl(FakeImageRepository(), FollowedRepositoryStub(), exports)(source = SOURCE, name = "Sheet.pdf"))
         assertEquals(emptyMap(), exports.files)
     }
 

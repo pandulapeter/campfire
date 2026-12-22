@@ -13,8 +13,10 @@ import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtQuery
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtResult
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtSearchResults
+import com.pandulapeter.campfire.data.model.follow.FollowedItem
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.repository.api.CoverArtRepository
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.implementation.base.RepositoryEnvironment
 import com.pandulapeter.campfire.data.source.local.api.CoverArtLocalSource
@@ -28,6 +30,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
@@ -70,6 +73,7 @@ internal class CoverArtRepositoryImpl(
     private val coverArtRemoteSource: CoverArtRemoteSource,
     private val coverArtSearchRemoteSources: CoverArtSearchRemoteSources,
     songRepository: SongRepository,
+    followedRepository: FollowedRepository,
     private val environment: RepositoryEnvironment,
 ) : CoverArtRepository {
 
@@ -82,7 +86,7 @@ internal class CoverArtRepositoryImpl(
     /** When each address that failed may be asked again, null for never in this session. */
     private val failures = mutableMapOf<String, ComparableTimeMark?>()
 
-    /** The keys of the addresses the library named at the last prune, null until the library has been read whole. */
+    /** The keys of the addresses the library and the followed links named at the last prune, null until the library has been read whole. */
     private var wantedKeys: Set<String>? = null
 
     /**
@@ -106,9 +110,11 @@ internal class CoverArtRepositoryImpl(
         // Only a library that has been read to its end says which copies are wanted: the scan publishes its batches
         // as Loading, and a copy pruned on the strength of half a library would be downloaded again a moment later.
         scope.launch {
-            songRepository.songs
-                .filterIsInstance<DataState.Idle<List<Song>>>()
-                .map { state -> state.data.mapNotNullTo(mutableSetOf()) { song -> song.coverArtUrl?.let(::keyOf) } }
+            combine(
+                songRepository.songs.filterIsInstance<DataState.Idle<List<Song>>>(),
+                followedRepository.followed.filterIsInstance<DataState.Idle<List<FollowedItem>>>(),
+            ) { library, followed -> library.data + followed.data.flatMap { it.bundle?.songs.orEmpty() } }
+                .map { songs -> songs.mapNotNullTo(mutableSetOf()) { song -> song.coverArtUrl?.let(::keyOf) } }
                 .collect { keys ->
                     val shouldPrune = mutex.withLock {
                         (keys != wantedKeys || hasStrays).also {

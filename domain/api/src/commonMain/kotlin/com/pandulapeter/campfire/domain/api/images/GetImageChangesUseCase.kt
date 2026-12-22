@@ -9,13 +9,14 @@
  */
 package com.pandulapeter.campfire.domain.api.images
 
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 
 interface GetImageChangesUseCase {
 
     /**
-     * Changes whenever one of the library's pictures is written or deleted, by sync too: whoever shows a picture as
-     * missing asks for it again. Names no picture, and may skip values in between.
+     * Emits whenever one of the library's pictures is written or deleted, by sync too, or a followed link's version
+     * changes, and nothing to begin with: whoever shows a picture as
+     * missing asks for it again. Several changes may arrive as one.
      */
-    operator fun invoke(): StateFlow<Long>
+    operator fun invoke(): Flow<Unit>
 }

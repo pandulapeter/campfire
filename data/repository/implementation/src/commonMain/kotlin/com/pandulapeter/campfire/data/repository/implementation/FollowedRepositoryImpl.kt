@@ -108,7 +108,7 @@ internal class FollowedRepositoryImpl(
                 val bundle = (taken as? FollowedTake.Taken)?.bundle ?: if (taken == FollowedTake.Same) followedLocalSource.load(key) else null
                 if (bundle == null) return@quietly false
                 val followed = FollowedLink(link = link, updatedAtEpochMillis = now(), version = keptVersionOf(link, key, answered = null))
-                bundles.update { it.orEmpty() + (key to bundle) }
+                putInPlace(key, bundle)
                 userPreferencesRepository.updateUserPreferences { preferences ->
                     preferences.copy(followedLinks = preferences.followedLinks.filterNot { it.key == key } + followed)
                 }
@@ -183,7 +183,7 @@ internal class FollowedRepositoryImpl(
                 logger.log("A followed link’s new version: ${taken::class.simpleName}.")
                 val isKept = taken is FollowedTake.Taken || taken == FollowedTake.Same
                 val version = if (isKept) keptVersionOf(link.link, link.key, answered = answer) else answer.value
-                if (taken is FollowedTake.Taken && !isWaiting) bundles.update { it.orEmpty() + (link.key to taken.bundle) }
+                if (taken is FollowedTake.Taken && !isWaiting) putInPlace(link.key, taken.bundle)
                 updateLink(link.key) {
                     it.answered().copy(
                         version = version,
@@ -213,18 +213,24 @@ internal class FollowedRepositoryImpl(
             closed.filterNot { it in openKeys.value }.forEach { key ->
                 quietly("put a followed link’s new version in place") {
                     if (linkOf(key) != null && followedLocalSource.promote(key)) {
-                        followedLocalSource.load(key)?.let { bundle -> bundles.update { it.orEmpty() + (key to bundle) } }
+                        followedLocalSource.load(key)?.let { putInPlace(key, it) }
                     }
                 }
             }
         }
     }
 
-    override suspend fun loadSongText(name: FollowedName) = quietly("read a followed song") { followedLocalSource.readSong(name) }
+    private fun putInPlace(key: String, bundle: FollowedBundle) = bundles.update { it.orEmpty() + (key to bundle) }
 
-    override suspend fun loadLibraryFile(fileName: String): ByteArray? = bundles.value.orEmpty()
-        .filterValues { bundle -> bundle.songs.any { fileName in it.libraryFileNames } }
-        .keys.firstNotNullOfOrNull { key -> quietly("read a followed song’s file") { followedLocalSource.readLibraryFile(key, fileName) } }
+    override suspend fun loadSongText(name: FollowedName): String? {
+        loadIfNeeded()
+        return quietly("read a followed song") { followedLocalSource.readSong(name) }
+    }
+
+    override suspend fun loadLibraryFile(fileName: String): ByteArray? = loadIfNeeded()
+        .filter { item -> item.bundle?.songs.orEmpty().any { fileName in it.libraryFileNames } }
+        .map { it.link.key }
+        .firstNotNullOfOrNull { key -> quietly("read a followed song’s file") { followedLocalSource.readLibraryFile(key, fileName) } }
 
     override suspend fun stageCopy(key: String) = quietly("copy a followed link for an import") { followedLocalSource.stage(key) }
 

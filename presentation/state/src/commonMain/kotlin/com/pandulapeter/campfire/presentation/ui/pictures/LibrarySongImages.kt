@@ -13,15 +13,14 @@ import com.pandulapeter.campfire.data.model.image.ImageSize
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The library's pictures, read through [getImageSize] and [getImage]. A size read is kept by name for as long as the view
+ * The pictures of the library and of the followed links, read through [getImageSize] and [getImage]. A size read is kept by name for as long as the view
  * model lives: a picture's name is its content, so it never changes under that name, and a song opened again is laid out
  * from it on its first frame. Every name is asked again whenever the library's pictures change ([imageChanges]): one
  * missing may have been added (by sync, or by the placeholder's Add), one shown may have been deleted.
@@ -33,7 +32,7 @@ class LibrarySongImages(
     scope: CoroutineScope,
     private val getImageSize: suspend (name: String) -> ImageSize?,
     private val getImage: suspend (name: String) -> ByteArray?,
-    imageChanges: StateFlow<Long>,
+    imageChanges: Flow<Unit>,
     private val readSize: suspend (bytes: ByteArray) -> ImageSize?,
     private val getStagedImage: suspend (file: StagedFile) -> ByteArray?,
 ) : SongImageLoader {
@@ -59,7 +58,7 @@ class LibrarySongImages(
 
     init {
         scope.launch {
-            imageChanges.drop(1).collect {
+            imageChanges.collect {
                 val known = _sizes.value.keys
                 val read = known.associateWith { name -> sizeOf(name) }
                 _sizes.update { sizes -> sizes + read }

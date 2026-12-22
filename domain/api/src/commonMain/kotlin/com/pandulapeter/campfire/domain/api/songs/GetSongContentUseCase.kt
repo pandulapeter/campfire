@@ -13,6 +13,6 @@ import com.pandulapeter.campfire.data.model.song.SongContent
 
 interface GetSongContentUseCase {
 
-    /** Null if the file is missing or could not be read. */
+    /** A song of the library, or one of a followed link by its `FollowedName`. Null if the file is missing or could not be read. */
     suspend operator fun invoke(fileName: String): SongContent?
 }

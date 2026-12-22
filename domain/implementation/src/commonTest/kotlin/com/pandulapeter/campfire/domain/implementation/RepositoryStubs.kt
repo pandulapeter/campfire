@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.domain.implementation
 
+import com.pandulapeter.campfire.data.model.follow.FollowedItem
+import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.style.LibraryStyle
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.song.EditedSongs
@@ -45,6 +48,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.ExportFileRepository
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.StyleRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.LibraryImageWriter
@@ -435,4 +439,17 @@ internal class FakeImageRepository(
         /** A picture of the fake's, different for every [seed]. */
         fun picture(seed: Int) = PNG + byteArrayOf(seed.toByte(), (seed shr 8).toByte(), 1, 2, 3)
     }
+}
+
+/** Follows nothing unless a test says so; every member unused by it fails. */
+internal open class FollowedRepositoryStub(items: List<FollowedItem> = emptyList()) : FollowedRepository {
+    override val followed = MutableStateFlow<DataState<List<FollowedItem>>>(DataState.Idle(items))
+    override suspend fun loadIfNeeded(): List<FollowedItem> = followed.value.data.orEmpty()
+    override suspend fun follow(link: SharedLink.CloudCopy, file: StagedFile): Boolean = unexpected()
+    override suspend fun unfollow(key: String): Unit = unexpected()
+    override suspend fun check(keys: Set<String>?): Unit = unexpected()
+    override suspend fun setOpen(keys: Set<String>): Unit = unexpected()
+    override suspend fun loadSongText(name: FollowedName): String? = unexpected()
+    override suspend fun loadLibraryFile(fileName: String): ByteArray? = null
+    override suspend fun stageCopy(key: String): StagedFile? = unexpected()
 }

@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.data.model.image.ImageSize
 interface GetImageSizeUseCase {
 
     /**
-     * The size the library's picture called [name] is shown at before scaling, read from its header and cached, or null
-     * where the library holds no picture under that name that every platform can show. See `ImageRepository.loadImageSize`.
+     * The size the picture called [name], the library's or else a followed link's, is shown at before scaling, read from its header and cached, or null
+     * where neither holds a picture under that name that every platform can show. See `ImageRepository.loadImageSize`.
      */
     suspend operator fun invoke(name: String): ImageSize?
 }

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.style.LibraryStyle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.StyleRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
@@ -89,6 +90,7 @@ class LoadScreenDataUseCaseImplTest {
         styleRepository = styles,
         imageRepository = images,
         userPreferencesRepository = preferences,
+        followedRepository = FollowedRepositoryStub(),
     )
 
     @Test

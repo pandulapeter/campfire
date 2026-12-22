@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.StyleRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
@@ -27,6 +28,7 @@ internal class LoadScreenDataUseCaseImpl(
     private val styleRepository: StyleRepository,
     private val imageRepository: ImageRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val followedRepository: FollowedRepository,
 ) : LoadScreenDataUseCase {
 
     /**
@@ -45,6 +47,7 @@ internal class LoadScreenDataUseCaseImpl(
                 async { if (isRescan) setlistRepository.rescan() else setlistRepository.loadSetlistsIfNeeded() },
                 async { if (isRescan) styleRepository.rescan() else styleRepository.loadStylesIfNeeded() },
                 async { userPreferencesRepository.loadUserPreferencesIfNeeded() },
+                async { followedRepository.loadIfNeeded() },
             ).awaitAll()
         }
         if (isRescan) imageRepository.onLibraryImagesChanged()

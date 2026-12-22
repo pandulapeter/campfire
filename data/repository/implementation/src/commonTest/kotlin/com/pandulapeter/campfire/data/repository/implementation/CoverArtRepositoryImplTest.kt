@@ -15,7 +15,13 @@ import com.pandulapeter.campfire.data.model.catalogue.CoverArtQuery
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtResult
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtSearchResults
 import com.pandulapeter.campfire.data.model.catalogue.Catalogue
+import com.pandulapeter.campfire.data.model.follow.FollowedBundle
+import com.pandulapeter.campfire.data.model.follow.FollowedItem
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
+import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.repository.implementation.base.testEnvironment
 import com.pandulapeter.campfire.data.source.local.api.CoverArtLocalSource
 import com.pandulapeter.campfire.data.source.remote.api.CoverArtRemoteSource
@@ -233,6 +239,26 @@ class CoverArtRepositoryImplTest {
     }
 
     @Test
+    fun `a followed song keeps the copy of its cover until it goes`() = runTest {
+        val local = FakeCoverArtLocalSource()
+        local.copies[keyOf(URL)] = IMAGE
+        val link = checkNotNull(ShareLinks.create(SyncProviderId.GOOGLE_DRIVE, SharedLinkKind.SONG, "k3jq7abcdz2m5x6y", listOf("1AbCdEfGhIjKlMnOpQrStUvWxYz012345"), "Song"))
+        val item = FollowedItem(link = FollowedLink(link = link, updatedAtEpochMillis = 0), bundle = FollowedBundle(setlist = null, songs = listOf(song(URL))))
+        val followed = MutableStateFlow<DataState<List<FollowedItem>>>(DataState.Loading(null))
+        repository(local = local, songs = MutableStateFlow(DataState.Idle(emptyList())), followed = followed)
+
+        runCurrent()
+        assertEquals(setOf(keyOf(URL)), local.copies.keys, "Not known yet what is followed.")
+        followed.value = DataState.Idle(listOf(item))
+        runCurrent()
+        assertEquals(setOf(keyOf(URL)), local.copies.keys)
+
+        followed.value = DataState.Idle(emptyList())
+        runCurrent()
+        assertEquals(emptySet(), local.copies.keys)
+    }
+
+    @Test
     fun `the copy of a deleted song’s cover and of a replaced cover is deleted`() = runTest {
         val local = FakeCoverArtLocalSource()
         local.copies[keyOf(URL)] = IMAGE
@@ -374,11 +400,13 @@ class CoverArtRepositoryImplTest {
         remote: FakeCoverArtRemoteSource = FakeCoverArtRemoteSource { CoverArtDownload.Missing },
         songs: MutableStateFlow<DataState<List<Song>>> = MutableStateFlow(DataState.Loading(null)),
         searchSources: List<CoverArtSearchRemoteSource> = emptyList(),
+        followed: MutableStateFlow<DataState<List<FollowedItem>>> = MutableStateFlow(DataState.Idle(emptyList())),
     ) = CoverArtRepositoryImpl(
         coverArtLocalSource = local,
         coverArtRemoteSource = remote,
         coverArtSearchRemoteSources = CoverArtSearchRemoteSources(all = searchSources),
         songRepository = RecordingSongRepository(songs = songs),
+        followedRepository = FollowedRepositoryStub(followed),
         environment = testEnvironment(),
     )
 

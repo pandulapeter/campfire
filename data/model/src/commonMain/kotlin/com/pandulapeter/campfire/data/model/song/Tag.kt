@@ -22,6 +22,9 @@ data class Tag(
     /** Whether this stands for the songs that carry no tag, see [NONE]: nothing to show or write as a tag. */
     val isNone get() = name == NONE
 
+    /** Whether this is a mark the app works out rather than a tag a file writes, see [FOLLOWED]. */
+    val isMark get() = isMark(name)
+
     companion object {
 
         /**
@@ -30,5 +33,15 @@ data class Tag(
          * lets a blank tag exist, so no song can ever carry it and the two can never be confused.
          */
         const val NONE = ""
+
+        /**
+         * The songs of a link the user follows, and those of one that is no longer updated, which the filter offers beside
+         * the tags. Never written in a song or read from one: a tag begins with no space, so no song can carry either.
+         */
+        const val FOLLOWED = " followed"
+        const val NO_LONGER_UPDATED = " no longer updated"
+
+        /** Whether [name] is one of the marks, [FOLLOWED] or [NO_LONGER_UPDATED]. */
+        fun isMark(name: String) = name == FOLLOWED || name == NO_LONGER_UPDATED
     }
 }

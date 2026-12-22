@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.images
 
+import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.domain.api.images.GetImageUseCase
 import org.koin.core.annotation.Factory
@@ -16,7 +17,8 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class GetImageUseCaseImpl(
     private val imageRepository: ImageRepository,
+    private val followedRepository: FollowedRepository,
 ) : GetImageUseCase {
 
-    override suspend operator fun invoke(name: String) = imageRepository.loadImage(name)
+    override suspend operator fun invoke(name: String) = imageRepository.loadImage(name) ?: followedRepository.loadLibraryFile(name)
 }
