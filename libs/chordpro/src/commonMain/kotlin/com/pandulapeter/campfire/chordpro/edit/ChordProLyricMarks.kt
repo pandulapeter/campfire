@@ -20,7 +20,6 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
-import kotlin.math.abs
 
 /** The strokes drawn on a song's lines of lyrics ([LyricMark]), written into its text. */
 public object ChordProLyricMarks {
@@ -47,20 +46,20 @@ public object ChordProLyricMarks {
 
     /**
      * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes
-     * [marksOf] gives each of them, asked with the line in [text] and the strokes it has in [current]. A line that moved is
-     * found by its words, the one of those nearest where it stood, the strokes' own lines not counted. What was drawn on a line
-     * that is gone goes with it.
+     * [marksOf] gives each of them, asked with the line in [text] and the strokes it has in [current]. A line that moved, or
+     * whose chords changed, is found by its words ([MovedLines]), the strokes' own lines not counted. What was drawn on a line that
+     * is gone goes with it.
      */
     public fun withMarksMoved(text: String, current: String, lines: Set<Int>, marksOf: (line: Int, marks: List<LyricMark>) -> List<LyricMark>): String {
         if (lines.isEmpty()) return current
-        val places = HashMap<String, MutableList<IndexedValue<Int>>>()
-        writtenLinesOf(current).forEachIndexed { place, (index, line) -> places.getOrPut(line) { mutableListOf() } += IndexedValue(place, index) }
+        val before = writtenLinesOf(text)
+        val after = writtenLinesOf(current)
         val there = marksIn(current)
-        val moved = writtenLinesOf(text).withIndex().mapNotNull { (place, written) ->
-            if (written.index !in lines) return@mapNotNull null
-            places[written.value]?.minByOrNull { abs(it.index - place) }?.let { it.value to marksOf(written.index, there[it.value].orEmpty()) }
+        val drawn = before.indices.filterTo(HashSet()) { before[it].index in lines }
+        val moved = MovedLines.placesOf(before.map { it.value }, after.map { it.value }, drawn).entries.associate { (from, to) ->
+            after[to].index to marksOf(before[from].index, there[after[to].index].orEmpty())
         }
-        return withMarks(current, moved.toMap())
+        return withMarks(current, moved)
     }
 
     /** The written lines of [text] that are no strokes. */

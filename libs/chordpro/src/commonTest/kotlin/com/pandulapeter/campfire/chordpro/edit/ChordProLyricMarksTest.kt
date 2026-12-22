@@ -136,5 +136,37 @@ class ChordProLyricMarksTest {
         assertEquals("${later.first()}\nOne", ChordProLyricMarks.withMarks(drawn, mapOf(3 to emptyList())))
     }
 
+    @Test
+    fun `strokes on equal lines all stay on their own as lines come before them`() {
+        val text = "One\nLa\nTwo\nLa\nThree"
+        val drawn = mapOf(1 to listOf(circle), 3 to listOf(highlight))
+        val current = "{artist: Somebody}\n{album: Something}\n\n$text\nLa"
+        val moved = ChordProLyricMarks.withMarksMoved(text, current, drawn.keys) { line, _ -> drawn.getValue(line) }
+        assertEquals(ChordProLyricMarks.withMarks(current, mapOf(4 to listOf(circle), 6 to listOf(highlight))), moved)
+    }
+
+    @Test
+    fun `strokes stay on a line whose chords changed meanwhile`() {
+        val text = "{key: G}\n[G]One [C]two\nThree"
+        val moved = ChordProLyricMarks.withMarksMoved(text, ChordProTransposer.transposeText(text, 2), setOf(1)) { _, _ -> listOf(circle) }
+        assertEquals(mapOf("One two" to listOf(circle), "Three" to emptyList()), marksOf(moved))
+    }
+
+    @Test
+    fun `strokes go with their part as it changes places - and with a line taken out rather than onto an equal one drawn on too`() {
+        val text = "{sov}\nOne\nTwo\n{eov}\n\n{soc}\nLa\n{eoc}\n\n{sob}\nLa\n{eob}"
+        val drawn = mapOf(1 to listOf(circle), 6 to listOf(circle), 10 to listOf(highlight))
+        val swapped = "{soc}\nLa\n{eoc}\n\n{sov}\nOne\nTwo\n{eov}\n\n{sob}\nLa\n{eob}"
+        assertEquals(
+            ChordProLyricMarks.withMarks(swapped, mapOf(1 to listOf(circle), 5 to listOf(circle), 10 to listOf(highlight))),
+            ChordProLyricMarks.withMarksMoved(text, swapped, drawn.keys) { line, _ -> drawn.getValue(line) },
+        )
+        val without = "{sov}\nOne\nTwo\n{eov}\n\n{sob}\nLa\n{eob}"
+        assertEquals(
+            ChordProLyricMarks.withMarks(without, mapOf(1 to listOf(circle), 6 to listOf(highlight))),
+            ChordProLyricMarks.withMarksMoved(text, without, drawn.keys) { line, _ -> drawn.getValue(line) },
+        )
+    }
+
     private fun lineOf(mark: LyricMark) = ChordProLyricMarks.withMarks("x", mapOf(0 to listOf(mark))).lines().first()
 }
