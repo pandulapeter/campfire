@@ -42,7 +42,7 @@ class SongChange {
     /** What the change takes off the page, null where it takes nothing or no change is under way. */
     var leaving by mutableStateOf<LeavingParts?>(null)
 
-    /** Whether the change puts the chords back over the lyrics, which then fade in with [arrivingAlpha]. */
+    /** Whether the change brings the chords of the lyrics, back or to their other place, which then fade in with [arrivingAlpha]. */
     var areChordsArriving by mutableStateOf(false)
 
     /** Whether the change brings back the chevrons that fold the sections (read only mode left), fading in with [arrivingAlpha]. */
@@ -56,9 +56,9 @@ class SongChange {
 
     val isUnderWay get() = phase != Phase.IDLE
 
-    /** How opaque the chords over the lyrics are drawn, which is state: read it where they are drawn. */
+    /** How opaque the lyrics' chords are drawn, over the words or among them, which is state: read it where they are drawn. */
     fun chordAlpha() = when {
-        leaving?.chords == true -> leavingAlpha.value
+        leaving?.chords == true || leaving?.chordPlaces == true -> leavingAlpha.value
         areChordsArriving -> arrivingAlpha.value
         else -> 1f
     }
@@ -69,7 +69,7 @@ class SongChange {
 /** What a [SongChange] takes off the page, see [leavingPartsOf]. */
 @Immutable
 data class LeavingParts(
-    /** The chords over the lyrics, the key changes, and the lines lyrics-only mode drops. */
+    /** The chords of the lyrics, the key changes, and the lines lyrics-only mode drops. */
     val chords: Boolean,
     /** The diagrams a `{chord}` draws where it stands. */
     val chordsSection: Boolean,
@@ -79,9 +79,11 @@ data class LeavingParts(
     val foldChevrons: Boolean = false,
     /** The card offering a backing, closed or no longer offered. */
     val backingOffer: Boolean = false,
+    /** The chords of the lyrics alone, on their way from over the words to among them, or back. */
+    val chordPlaces: Boolean = false,
 ) {
 
-    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons && !backingOffer
+    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons && !backingOffer && !chordPlaces
 }
 
 /** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's Visual pane). */

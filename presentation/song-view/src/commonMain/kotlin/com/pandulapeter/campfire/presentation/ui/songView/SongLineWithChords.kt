@@ -84,7 +84,7 @@ internal fun SongLineWithChords(
     val background = MaterialTheme.colorScheme.surface
     val litColor = MaterialTheme.colorScheme.secondaryContainer
     val light = rememberSungChordLight(sung)
-    val wordsLight = rememberSungWordsLight(sung, line)
+    val wordsLight = rememberSungWordsLight(sung, SungText(line.text.length))
     val played = rememberSungLinePlayed(sung)
     // A song's own `{chordcolour}` stands in for the accent, as far from the theme's background as it takes to read on it.
     val writtenChordColors = remember(line.chords, background) {
@@ -312,21 +312,6 @@ private fun DrawScope.drawChordLight(color: Color, topLeft: Offset, size: IntSiz
         cornerRadius = CornerRadius(LIT_CORNER.toPx()),
         alpha = alpha,
     )
-}
-
-/**
- * The line with each chord written into it in brackets, where it sits: "[Am]There is a [C]house". A chord row's mark is
- * written as the file has it, over the blank it left in the text: "[G] [C] x4".
- */
-private fun ChordProLine.Lyrics.withChordsInline() = buildString {
-    var start = 0
-    chords.sortedBy { it.position }.forEach { chord ->
-        val position = chord.position.coerceIn(start, text.length)
-        append(text, start, position)
-        if (chord.isMark) append(chord.name) else append('[').append(chord.name).append(']')
-        start = if (chord.isMark) minOf(position + chord.name.length, text.length) else position
-    }
-    append(text, start, text.length)
 }
 
 private val CHORD_GAP = 4.dp

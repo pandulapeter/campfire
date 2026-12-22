@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
-import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
 import com.pandulapeter.campfire.presentation.ui.backing.SungWords
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
@@ -31,14 +30,13 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
  * stretch from that chord to the next one heard, which may begin on a line before this one. It holds only words that
  * touch this line, and only where the play heard is drawn (a chorus or one recall of it, [LocalSectionPlays]), so a
  * chord heard elsewhere redraws nothing here. Null where the line is sung over nothing, or nothing plays this song's
- * grids; none is lit in a section whose chords do not match its grid's.
+ * grids; none is lit in a section whose chords do not match its grid's. [text] is the line's as drawn.
  */
 @Composable
-internal fun rememberSungWordsLight(sung: SungLine?, line: ChordProLine.Lyrics): GridBarLight<SungWords>? {
+internal fun rememberSungWordsLight(sung: SungLine?, text: SungText): GridBarLight<SungWords>? {
     val plays = LocalSectionPlays.current
     if (plays == null || sung == null) return null
-    val length = line.text.length
-    return remember(plays, sung, length) { plays.sungWordsLight(sung, length) }
+    return remember(plays, sung, text) { plays.sungWordsLight(sung, text) }
 }
 
 /**

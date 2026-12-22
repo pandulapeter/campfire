@@ -36,7 +36,7 @@ internal fun SongLineWithoutChords(
     lyricsStyle: TextStyle,
     sung: SungLine?,
 ) {
-    val light = rememberSungWordsLight(sung, line)
+    val light = rememberSungWordsLight(sung, SungText(line.text.length))
     val played = rememberSungLinePlayed(sung)
     val chordColor = LocalSecondAccentColor.current
     val background = MaterialTheme.colorScheme.surface

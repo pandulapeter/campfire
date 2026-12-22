@@ -55,8 +55,8 @@ internal class SectionPlays(private val follower: BackingFollower, private val o
     /** The chord lit on the sung [line] while the play this section draws is heard. */
     fun sungChordLight(line: SungLine) = follower.sungChordOf(PlayedPart.Sung(section, line))
 
-    /** The words lit on the sung [line], of [length] characters, while the play this section draws is heard. */
-    fun sungWordsLight(line: SungLine, length: Int) = follower.sungWordsOf(PlayedPart.Sung(section, line), length, order)
+    /** The words lit on the sung [line], drawn as [text], while the play this section draws is heard. */
+    fun sungWordsLight(line: SungLine, text: SungText) = follower.sungWordsOf(PlayedPart.Sung(section, line), text, order)
 }
 
 /** What the backing has played of the section a chunk draws, provided around each chunk, and each part of the Visual pane. */

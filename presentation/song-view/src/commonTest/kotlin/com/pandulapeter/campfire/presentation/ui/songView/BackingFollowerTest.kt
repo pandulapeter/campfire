@@ -42,7 +42,7 @@ class BackingFollowerTest {
     @Test
     fun `words first drawn while they are heard are lit at once in the play heard alone`() {
         val follower = BackingFollower(backingHearing(occurrence = 1))
-        val lights = listOf(1, 3).map { follower.sungWordsOf(PlayedPart.Sung(it, line), LENGTH, order).alphaOf(words) }
+        val lights = listOf(1, 3).map { follower.sungWordsOf(PlayedPart.Sung(it, line), SungText(LENGTH), order).alphaOf(words) }
         assertEquals(listOf(0f, 1f), lights)
     }
 
@@ -52,7 +52,7 @@ class BackingFollowerTest {
         follower.order = order
         val places = listOf(1, 3).map { PlayedPart.Sung(it, line) }
         val chordLights = places.map(follower::sungChordOf)
-        val wordLights = places.map { follower.sungWordsOf(it, LENGTH, order) }
+        val wordLights = places.map { follower.sungWordsOf(it, SungText(LENGTH), order) }
         backgroundScope.launch(VirtualFrameClock(this)) { follower.follow() }
         advanceTimeBy(1_000)
         return chordLights.map { it.alphaOf(0) }.also { assertEquals(it, wordLights.map { light -> light.alphaOf(words) }) }

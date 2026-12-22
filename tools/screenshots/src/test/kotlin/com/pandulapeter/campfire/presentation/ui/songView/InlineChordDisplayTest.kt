@@ -32,8 +32,9 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
-import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
+import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords
+import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
@@ -137,6 +138,50 @@ internal class InlineChordDisplayTest {
         }
     }
 
+    @Test
+    fun `the chord change lines switch is there only while the chords are over the words`() = runAppTest {
+        openSettingsTab(string(Res.string.preferences_page_song))
+        waitForText(string(Res.string.settings_chord_change_lines))
+
+        tap(inlineSwitch())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodesWithText(string(Res.string.settings_chord_change_lines)).fetchSemanticsNodes().isEmpty()
+        }
+
+        tap(inlineSwitch())
+        waitForText(string(Res.string.settings_chord_change_lines))
+    }
+
+    @Test
+    fun `chords moved among the words of an open song lay it out as if opened that way`() = runAppTest(
+        libraryFiles = mapOf(LONG_SONG_PATH to LONG_SONG_TEXT.encodeToByteArray()),
+    ) {
+        tap(hasText(LONG_TITLE) and hasClickAction())
+        waitForText(LONG_LAST_LINE)
+        val over = chordedLinePlaces()
+        viewModel.preferencesController.setChordsShownInline(true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(INLINE_LINE), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(SETTLING_MILLIS)
+        waitForIdle()
+        val switched = chordedLinePlaces()
+        val lastLine = lastLineTop()
+        assertTrue(switched.last() - switched.first() < over.last() - over.first(), "The chorded lines stand at $switched, no closer together than at $over.")
+
+        pressBack()
+        tap(hasText(LONG_TITLE) and hasClickAction())
+        waitForText(LONG_LAST_LINE)
+        mainClock.advanceTimeBy(SETTLING_MILLIS)
+        waitForIdle()
+        assertEquals(chordedLinePlaces(), switched)
+        assertEquals(lastLineTop(), lastLine)
+    }
+
+    /** The tops of the chorded lines, found by what a screen reader hears, which is the same wherever their chords are. */
+    private fun AppTestScope.chordedLinePlaces() = onAllNodes(hasContentDescription(INLINE_LINE), useUnmergedTree = true)
+        .fetchSemanticsNodes().map { it.boundsInRoot.top }.sorted()
+
+    private fun AppTestScope.lastLineTop() = onNode(hasText(LONG_LAST_LINE), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+
     private fun AppTestScope.inlineSwitch(): SemanticsMatcher = hasText(string(Res.string.settings_show_chords_inline)) and isToggleable()
 
     private fun AppTestScope.openInlineSong(title: String) {
@@ -193,4 +238,9 @@ private const val MEASUREMENT_TITLE = "Inline measurement test"
 private const val MEASUREMENT_SONG_PATH = "songs/campfire_tests-inline_measurement_test.cho"
 private const val PLAIN_LINE = "Amazing grace"
 private const val MEASUREMENT_SONG_TEXT = "{title: $MEASUREMENT_TITLE}\n$INLINE_LINE\n$PLAIN_LINE\n"
+private const val LONG_TITLE = "Inline layout test"
+private const val LONG_SONG_PATH = "songs/campfire_tests-inline_layout_test.cho"
+private const val LONG_LAST_LINE = "The last line"
+private const val LONG_SONG_TEXT = "{title: $LONG_TITLE}\n{start_of_verse}\n$INLINE_LINE\n$INLINE_LINE\n$INLINE_LINE\n{end_of_verse}\n\n{start_of_chorus}\n$LONG_LAST_LINE\n{end_of_chorus}\n"
+private const val SETTLING_MILLIS = 3_000L
 private const val TIMEOUT_MILLIS = 10_000L

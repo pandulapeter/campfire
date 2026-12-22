@@ -35,6 +35,7 @@ class StagedSongFrameTest {
         isFoldable = true,
         headsUnnamedSections = true,
         offersBacking = true,
+        areChordsInline = false,
     )
 
     private val labels = DefaultSectionLabels(
@@ -76,6 +77,7 @@ class StagedSongFrameTest {
             foldedSections = emptySet(),
             onFoldToggled = null,
             headsUnnamedSections = true,
+            areChordsInline = false,
         ),
         shouldShowChords = true,
         showsDegrees = false,
@@ -94,6 +96,22 @@ class StagedSongFrameTest {
     @Test
     fun `an instrument card without diagrams is no diagrams`() {
         assertFalse(lookWith(ChordDiagrams(tuning = null)).hasChordDiagrams)
+    }
+
+    @Test
+    fun `moving the chords among the words and back takes them alone`() {
+        val inline = everything.copy(areChordsInline = true)
+        listOf(leavingPartsOf(everything, inline), leavingPartsOf(inline, everything)).forEach { parts ->
+            assertTrue(parts.chordPlaces)
+            assertTrue(parts.copy(chordPlaces = false).isEmpty)
+        }
+    }
+
+    @Test
+    fun `inline chords switched off leave as chords and move nowhere`() {
+        val parts = leavingPartsOf(everything.copy(areChordsInline = true), everything.copy(shouldShowChords = false))
+        assertTrue(parts.chords)
+        assertFalse(parts.chordPlaces)
     }
 
     @Test

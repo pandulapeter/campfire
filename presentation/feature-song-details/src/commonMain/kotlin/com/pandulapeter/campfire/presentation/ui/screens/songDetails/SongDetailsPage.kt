@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockCo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTempo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongTimingPicks
@@ -231,9 +232,7 @@ internal fun SongDetailsPage(
             buildSongLyrics(songRenderer, inputs, searchesShapes)
         }
         if (built == null) {
-            // A page beside the one being read whose first rendering is still being built in the background. Nobody is
-            // looking at it, so it appears in one frame once it is there, the way data arriving does.
-            CenteredInPage(contentPadding) { DelayedLoadingIndicator() }
+            SongPageBuilding(contentPadding)
             return@AnimatedContent
         }
         val songChange = remember { SongChange() }
@@ -247,6 +246,7 @@ internal fun SongDetailsPage(
                 foldedSections = foldedSections,
                 onFoldToggled = onFoldToggled,
                 headsUnnamedSections = headsUnnamedSections,
+                areChordsInline = LocalChordsInline.current,
             ),
             shouldShowChords = shouldShowChords,
             showsDegrees = showsDegrees,
@@ -310,7 +310,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalChordsInline provides frame.areChordsInline, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()
@@ -448,3 +448,10 @@ private fun CenteredInPage(contentPadding: PaddingValues, content: @Composable (
 
 /** What a song in one column pads its rows to: nothing, since it is not read a row at a time. */
 private val NO_ROW_VIEWPORT = { Dp.Unspecified }
+
+/**
+ * A page beside the one being read whose first rendering is still being built in the background. Nobody is looking at it,
+ * so it appears in one frame once it is there, the way data arriving does.
+ */
+@Composable
+private fun SongPageBuilding(contentPadding: PaddingValues) = CenteredInPage(contentPadding) { DelayedLoadingIndicator() }

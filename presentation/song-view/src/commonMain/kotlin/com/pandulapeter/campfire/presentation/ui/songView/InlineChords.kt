@@ -11,4 +11,10 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
+/**
+ * Whether the chords of a lyric line are written among its words in brackets rather than drawn over them, the reader's Show
+ * chords inline (`UserPreferences.areChordsShownInline`). Provided by song details alone, each page holding the place its
+ * chords have until they faded out of it ([SongChange]): the editor's Visual pane drags the chords over the words, and the
+ * PDF is laid out with them there.
+ */
 val LocalChordsInline = staticCompositionLocalOf { false }

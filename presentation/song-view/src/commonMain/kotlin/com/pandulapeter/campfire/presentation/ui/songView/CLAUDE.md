@@ -28,6 +28,8 @@ it draws, `grid/` places it.
 - Chords are drawn over the lyrics, not composed. Lyrics under a wider chord are padded with non-breaking spaces; a
   padded line may break only between two chords at a word boundary, and never before a chord row's mark (`x4`, `|`),
   which would lose what it repeats or ends. Markup spans move with the words; padding stays unformatted.
+- **Chords written inline** (`LocalChordsInline`, song details only) are text among the words, never broken between two
+  rows and isolated in a right-to-left line; the light on a chord is then that on the words it stands before.
 - Because chords are drawn, a chorded line's content description is its ChordPro form (`[Am]There is a…`); an engraved
   tune's is its title, its chords, and its words, never its ABC source.
 - Each run of tab lines is one block, since its columns only line up measured together; so is each verbatim run, always

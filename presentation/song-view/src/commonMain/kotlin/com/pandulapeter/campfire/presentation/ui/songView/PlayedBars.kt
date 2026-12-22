@@ -87,13 +87,17 @@ internal fun playedSpansOf(lineStart: Float, start: Float, end: Float, edges: Li
  * as far as it is dimmed: in a layer the size of [bounds], which must hold all of [content], erased there by the dimming,
  * so that the part is faded whatever is behind the section. Only while something is dimmed is there a layer.
  */
-internal fun DrawScope.drawDimmingPlayed(bounds: Rect, played: List<Pair<Rect, Float>>, content: DrawScope.() -> Unit) {
-    val dimmed = played.filter { (_, dimming) -> dimming > 0f }
-    if (dimmed.isEmpty()) return content()
+internal fun DrawScope.drawDimmingPlayed(bounds: Rect, played: List<Pair<Rect, Float>>, content: DrawScope.() -> Unit) =
+    drawFading(bounds = bounds, faded = played.map { (rect, dimming) -> rect to dimming * (1f - PLAYED_ALPHA) }, content = content)
+
+/** Draws [content] with each of [faded] taken off it as far as it says, from 0 to 1, in a layer as [drawDimmingPlayed] draws it. */
+internal fun DrawScope.drawFading(bounds: Rect, faded: List<Pair<Rect, Float>>, content: DrawScope.() -> Unit) {
+    val erased = faded.filter { (_, fading) -> fading > 0f }
+    if (erased.isEmpty()) return content()
     drawContext.canvas.saveLayer(bounds, Paint())
     content()
-    dimmed.forEach { (rect, dimming) ->
-        drawRect(color = Color.Black, topLeft = rect.topLeft, size = rect.size, alpha = dimming * (1f - PLAYED_ALPHA), blendMode = BlendMode.DstOut)
+    erased.forEach { (rect, fading) ->
+        drawRect(color = Color.Black, topLeft = rect.topLeft, size = rect.size, alpha = fading, blendMode = BlendMode.DstOut)
     }
     drawContext.canvas.restore()
 }

@@ -60,12 +60,15 @@ private fun playedWordBoxesOf(played: SungLinePlayed, layout: TextLayoutResult, 
     val isLinePlayed = played.line.isPlayed
     if (lit.isEmpty() && !isLinePlayed) return emptyList()
     return playedWordSpansOf(layout.layoutInput.text.length, lit, isLinePlayed, lineAlpha = played.line.opacity).flatMap { (range, dimming) ->
-        (layout.getLineForOffset(range.first)..layout.getLineForOffset(range.last)).mapNotNull { row ->
-            val start = maxOf(range.first, layout.getLineStart(row))
-            val end = minOf(range.last + 1, layout.getLineEnd(row))
-            if (start >= end) return@mapNotNull null
-            val bounds = layout.getPathForRange(start, end).getBounds()
-            Rect(bounds.left, layout.getLineTop(row), bounds.right, layout.getLineBottom(row)) to dimming
-        }
+        layout.rowBoxesOf(range).map { it to dimming }
     }
+}
+
+/** Where the characters of [range] are drawn: a box on each row they reach, as tall as the row. */
+internal fun TextLayoutResult.rowBoxesOf(range: IntRange) = (getLineForOffset(range.first)..getLineForOffset(range.last)).mapNotNull { row ->
+    val start = maxOf(range.first, getLineStart(row))
+    val end = minOf(range.last + 1, getLineEnd(row))
+    if (start >= end) return@mapNotNull null
+    val bounds = getPathForRange(start, end).getBounds()
+    Rect(bounds.left, getLineTop(row), bounds.right, getLineBottom(row))
 }
