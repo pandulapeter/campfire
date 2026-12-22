@@ -94,13 +94,26 @@ internal object ChordSheetChordWords {
      */
     internal fun chordRow(line: Rendered): ChordRow? = chordRow(
         text = line.text,
-        isNote = if (!hasItalicsBesideUpright(line)) null else { word ->
-            !rowChord(word.text) && !furniture(word.text) && word.text.indices.all { offset ->
-                val x = line.positions.getOrNull(word.index + offset)
-                x != null && line.source.spans.any { it.isItalic && x >= it.start && x < it.end }
+        isNote = if (!hasItalicsBesideUpright(line)) null else italics(line).let { italics ->
+            { word ->
+                !rowChord(word.text) && !furniture(word.text) && word.text.indices.all { offset ->
+                    val x = line.positions.getOrNull(word.index + offset)
+                    x != null && italics.binarySearch { if (x < it.start) 1 else if (x >= it.endExclusive) -1 else 0 } >= 0
+                }
             }
         },
     )
+
+    /** Where [line] is set in italics, from the left, no two stretches overlapping, for a long row to be searched by its letters. */
+    private fun italics(line: Rendered): List<OpenEndRange<Double>> {
+        val stretches = mutableListOf<OpenEndRange<Double>>()
+        line.source.spans.filter { it.isItalic && it.start < it.end }.sortedBy { it.start }.forEach { span ->
+            val last = stretches.lastOrNull()
+            if (last == null || span.start > last.endExclusive) stretches += span.start..<span.end
+            else if (span.end > last.endExclusive) stretches[stretches.lastIndex] = last.start..<span.end
+        }
+        return stretches
+    }
 
     private fun hasItalicsBesideUpright(line: Rendered) =
         line.source.spans.any { it.isItalic && it.text.isNotBlank() } && line.source.spans.any { !it.isItalic && it.text.isNotBlank() }

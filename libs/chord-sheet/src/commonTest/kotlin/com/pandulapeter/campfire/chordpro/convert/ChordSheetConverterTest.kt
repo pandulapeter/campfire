@@ -1798,6 +1798,11 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a marked chord row of many notes is read in time in proportion to it`() {
+        assertTakesTimeInProportion(wholeSize = 64_000, inputOf = { size -> "G then ".repeat(size) }) { ChordSheetConverter.setChordRows(it, setOf(0)) }
+    }
+
+    @Test
     fun `punctuation around the chords of a marked chord row is left out`() {
         assertEquals(
             "[G]Walking [D7]down the [C]ro[Am]ad",

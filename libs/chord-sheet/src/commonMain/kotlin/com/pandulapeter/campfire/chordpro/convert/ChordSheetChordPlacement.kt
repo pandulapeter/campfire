@@ -38,12 +38,13 @@ internal object ChordSheetChordPlacement {
      * A chord row with no lyric under it. Its playing note is written as an annotation, so that it stands on the row with
      * the chords rather than as a lyric under them; one after a lyric line stays text, since the line has words already.
      */
-    internal fun bracketed(row: List<Token>, chordRow: ChordRow?) = (row + chordRow?.notes.orEmpty())
-        .sortedBy { it.index }.joinToString(" ") {
-        when {
-            it in chordRow?.notes.orEmpty() -> note(it.text)
-            rowChord(it.text) -> "[${rowChordName(it.text)}]"
-            else -> it.text
+    internal fun bracketed(row: List<Token>, chordRow: ChordRow?) = chordRow?.notes.orEmpty().toSet().let { notes ->
+        (row + notes).sortedBy { it.index }.joinToString(" ") {
+            when {
+                it in notes -> note(it.text)
+                rowChord(it.text) -> "[${rowChordName(it.text)}]"
+                else -> it.text
+            }
         }
     } +
         chordRow?.annotation?.let { note ->

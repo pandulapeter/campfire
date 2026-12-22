@@ -24,10 +24,8 @@ internal object ChordSheetMarkedRows {
      */
     fun withNotes(row: ChordSheet.Line): ChordSheet.Line {
         if (row.spans.any { it.pieces.isNotEmpty() }) return row
-        val words = row.spans.flatMap(::withoutPunctuation)
-        val notes = words.filterNot(::isReadable)
-        if (notes.size * 2 > words.size) return row
-        return row.copy(spans = words.map { if (it in notes) it.copy(isItalic = true) else it })
+        val words = row.spans.flatMap(::withoutPunctuation).map { if (isReadable(it)) it else it.copy(isItalic = true) }
+        return if (words.count { it.isItalic } * 2 > words.size) row else row.copy(spans = words)
     }
 
     private fun isReadable(word: ChordSheet.Span) = rowTokens(word.text).all { rowChord(it.text) || furniture(it.text) }
