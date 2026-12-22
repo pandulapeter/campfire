@@ -33,7 +33,8 @@ Plain suspend functions over `:data:model` types: no flows, no platform types.
 - `ArchiveLocalSource`: nested archives (by name, or by bytes under any name but a document's; an unknown non-binary
   name, or a text name over the text limit, is peeked at) are unpacked in place, three levels deep, within one inflation
   budget; tools' hidden files (`._name.cho`) and everything inside a hidden folder are dropped unreported; every other
-  unread entry comes back as `ImportedFile.unread`, and one bad entry never fails the archive. Another app's document
+  unread entry comes back as `ImportedFile.unread`, and one bad entry never fails the archive, but for the database
+  of OnSong's library. Another app's document
   that is no archive (a JSON export) comes back as its songs, in an archive and loose through `songsIn`. A ChordPro
   song comes back with the pictures and attachments it names from the same archive (`ImportedFile.images`); a picture
   no song names stays unread and reported, one a song takes is reported with it. `unpack` reads an archive in the
