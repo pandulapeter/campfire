@@ -153,6 +153,7 @@ fun main(args: Array<String>) {
                 val currentViewModel = koinViewModel<CampfireViewModel>()
                 SideEffect { viewModel.value = currentViewModel }
                 TrainingRunEffect(viewModel = currentViewModel, exit = { leave(::exitApplication) { } })
+                AudienceScreensEffect(controller = currentViewModel.audienceController, appWindow = window)
                 titleBar?.let { TitleBarAppearance(window = window, titleBar = it, viewModel = currentViewModel) }
                 val app = @Composable {
                     CampfireDesktopApp(
@@ -170,6 +171,8 @@ fun main(args: Array<String>) {
                 }
             }
         }
+        // Beside the app's window rather than in it, gone with it as the app leaves.
+        viewModel.value?.takeUnless { desktopExit.isLeaving }?.let { AudienceWindow(controller = it.audienceController, icon = appIcon(it)) }
     }
 }
 

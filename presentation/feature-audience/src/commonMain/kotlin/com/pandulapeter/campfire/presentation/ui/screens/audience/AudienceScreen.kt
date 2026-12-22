@@ -22,6 +22,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLocaleList
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
@@ -68,7 +71,9 @@ fun AudienceScreen(
             turn.show(frame = frame, page = page, screen = screen)
         }
     }
-    Canvas(modifier = Modifier.fillMaxSize()) { with(turn) { draw() } }
+    // Drawn rather than composed, so what it says has to be said.
+    val words = frame?.sections.orEmpty().flatMap { section -> listOfNotNull(section.heading) + section.lines.map { it.text } }.joinToString("\n")
+    Canvas(modifier = Modifier.fillMaxSize().semantics { if (words.isNotEmpty()) text = AnnotatedString(words) }) { with(turn) { draw() } }
 }
 
 /** What the page being prepared takes of a frame at most, a quarter of one at 60 a second. */
