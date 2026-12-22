@@ -162,6 +162,7 @@ internal fun CampfireViewModel.importReportHolders() = ImportReportHolders(
     libraryState = libraryState,
     navigator = navigator,
     preferencesController = preferencesController,
+    sharedLinkFollowing = sharedLinkFollowing,
     songRenderer = songRenderer,
     userPreferences = userPreferences,
 )

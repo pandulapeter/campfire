@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.StagedFileMissingException
 import com.pandulapeter.campfire.data.model.importing.sharedLinkChoices
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.presentation.ui.firstRun.DemoLibrary
 import kotlinx.coroutines.CompletableDeferred
 
@@ -90,6 +91,22 @@ class ImportRequest(
      */
     fun isReviewNeeded(plan: ImportPlan, areSongsEnabled: Boolean) = plan.hasConflicts ||
         shouldReview && !(isOffer && areSongsEnabled && plan.skippedFiles.isEmpty())
+
+    /**
+     * The link in somebody's cloud folder the batch is, which could be followed rather than imported: known once [source]
+     * is emptied, and null for any other batch, the website's own files included.
+     */
+    val followableLink get() = (stagedSource as? ImportSource.SharedLink)?.link as? SharedLink.CloudCopy
+
+    /** The copy [followableLink] brought, there until the batch is finished. */
+    val stagedSharedCopy get() = (stagedSource as? ImportSource.SharedLink)?.file?.staged
+
+    /**
+     * Whether this is more files for the review [report] is rather than an import of its own: not while that review is
+     * being written or is the demo library's, and never the demo library or a text that may be one new song for the editor.
+     * The preview of one song is joined too, turning into the review of both, see [ImportReportState.bringReviewToFront].
+     */
+    fun canJoin(report: ImportReport?) = report is ImportReport.Review && !report.isDemoLibrary && !isDemoLibrary && !isNewSongFromText && shouldAnnounceResult
 
     /** Empties [source] once its plan is made, keeping what of it was staged ([stagedSource]). */
     fun forgetSource() {

@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.resources.import_exit_keep
 import com.pandulapeter.campfire.presentation.resources.import_exit_title
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWorkState
+import com.pandulapeter.campfire.presentation.ui.state.importing.importFromAddress
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlinx.coroutines.awaitCancellation

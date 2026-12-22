@@ -83,6 +83,7 @@ internal fun BoxScope.CampfireOverlays(
             messageSink = viewModel.messageSink,
             importController = viewModel.importController,
             firstRunController = viewModel.firstRunController,
+            sharedLinkFollowing = viewModel.sharedLinkFollowing,
         )
     }
     MessagesPresenter(

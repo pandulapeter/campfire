@@ -310,7 +310,7 @@ private fun ImportHandOverEffects(
 ) {
     LaunchedEffect(filesToImport) { filesToImport.collect(viewModel.importController::importFiles) }
     LaunchedEffect(sharedTexts) { sharedTexts.collect(viewModel.pastedSongController::importSharedText) }
-    LaunchedEffect(shareLinks) { shareLinks.collect { viewModel.importController.importSharedLink(it) } }
+    LaunchedEffect(shareLinks) { shareLinks.collect { viewModel.sharedLinkFollowing.open(it) } }
 }
 
 /**

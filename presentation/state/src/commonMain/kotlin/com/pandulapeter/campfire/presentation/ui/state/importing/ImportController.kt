@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportProgress
 import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.SharedLinkPart
+import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.sharedLinkChoices
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
@@ -69,7 +70,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class ImportController(
     private val scope: CoroutineScope,
     private val dialogHost: DialogHost,
-    private val messageSink: MessageSink,
+    internal val messageSink: MessageSink,
     private val backStack: List<CampfireDestination>,
     private val reportState: ImportReportState,
     private val openLibraryItem: (LibraryItemToOpen) -> Unit,
@@ -148,31 +149,6 @@ class ImportController(
     fun importFiles(files: List<ImportedFile>, isHeldBySender: Boolean = false) =
         enqueueImport(ImportRequest(ImportSource.Files(files), shouldOpenSong = true, isHeldBySender = isHeldBySender))
 
-    /** A file shared as an address, downloaded once and reviewed like any other, previewed where it is one song. */
-    fun importFromAddress(url: String) = enqueueImport(ImportRequest(ImportSource.Address(url), shouldOpenSong = true))
-
-    /**
-     * A song or setlist shared as a Campfire link, however it arrived: opened from the system, pasted, dropped, or shared
-     * as text. It is downloaded and always reviewed, with the names an earlier import of the same link wrote here
-     * defaulting to Replace (see [sharedLinkChoices]); a link to one song is previewed rather than listed. A link from a newer
-     * version of Campfire is answered with a sentence and queues nothing.
-     *
-     * @return Completed once the link has settled, see [enqueueImport].
-     */
-    fun importSharedLink(link: SharedLink, isHeldBySender: Boolean = false): CompletableDeferred<Unit> = when (link) {
-        is SharedLink.Readable -> enqueueImport(
-            ImportRequest(ImportSource.SharedLink(link), shouldOpenSong = true, sharedLinkKey = link.importKey, isHeldBySender = isHeldBySender),
-        )
-        is SharedLink.FromNewerVersion -> {
-            messageSink.sendMessage(Message.SharedLinkFromNewerVersion)
-            CompletableDeferred(Unit)
-        }
-    }
-
-    /** A zip of Campfire's own website the app itself offers (`WhatsNewCard`, `ChristmasCard.kt`), see [ImportRequest.isOffer]. */
-    fun importOffer(file: SharedLink.WebsiteFile) =
-        enqueueImport(ImportRequest(ImportSource.SharedLink(file), shouldOpenSong = true, sharedLinkKey = file.importKey, isOffer = true))
-
     /**
      * Puts [request] at the end of [ImportWork.queue] and returns what completes once what it brought is safe: the import
      * its review decided on written, its new song open in the editor, whose draft holds it from then on, or all of it let
@@ -232,17 +208,8 @@ class ImportController(
         }
     }
 
-    /**
-     * Whether [request] is more files for the review on screen rather than an import of its own: not while that review is
-     * being written or is the demo library's, and never the demo library, a text that may be one new song for the editor,
-     * or anything once the desktop process is on its way out. The preview of one song is joined too, turning into the
-     * review of both, see [ImportReportState.bringReviewToFront].
-     */
-    private fun canJoinReview(request: ImportRequest): Boolean {
-        val review = reportState.report as? ImportReport.Review ?: return false
-        return activeRequest != null && !review.isDemoLibrary && !request.isDemoLibrary && !request.isNewSongFromText &&
-            request.shouldAnnounceResult && !isLeaving()
-    }
+    /** Whether [request] is added to the review on screen ([canJoin]); nothing is once the desktop process is on its way out. */
+    private fun canJoinReview(request: ImportRequest) = activeRequest != null && request.canJoin(reportState.report) && !isLeaving()
 
     /**
      * Reads [request] as a batch of its own and adds what it holds to the review on screen ([withAdded]), leaving every
@@ -487,16 +454,7 @@ class ImportController(
      */
     fun resolveImport() {
         val review = reportState.report as? ImportReport.Review ?: return
-        val request = activeRequest ?: return
-        if (_isAddingToReview.value) return
-        val parts = sharedLinkParts
-        activeRequest = null
-        sharedLinkParts = emptyList()
-        // Claimed before the review goes away rather than once the import has started, so that nothing waiting for
-        // the two of them to be over (see importDemoLibrary) sees a moment with neither.
-        _isImporting.update { true }
-        reportState.report = ImportReport.Importing
-        reportState.closeReviewPreview()
+        val (request, parts) = claimReview() ?: return
         scope.launch {
             applyImportPlan(
                 plan = review.plan,
@@ -507,6 +465,47 @@ class ImportController(
                 preview = review.takeIf { it.isSongPreview },
             )
         }
+    }
+
+    /**
+     * The review's Follow: the shared copy it is of goes to [follow] rather than into the library, and what that answers
+     * with is opened in the review's place; the review is back, saying so, where it answers with nothing.
+     */
+    fun followReview(follow: suspend (link: SharedLink.CloudCopy, copy: StagedFile) -> LibraryItemToOpen?) {
+        val review = reportState.report as? ImportReport.Review ?: return
+        val link = review.followableLink ?: return
+        val copy = activeRequest?.stagedSharedCopy ?: return
+        val (request, parts) = claimReview() ?: return
+        scope.launch {
+            val item = try {
+                follow(link, copy)
+            } finally {
+                _isImporting.update { false }
+            }
+            when {
+                item != null -> giveWayTo(item, isReported = true)
+                reportState.isOnBackStack -> restorePreview(review, request, parts, Message.FollowFailed)
+                else -> {
+                    reportState.report = null
+                    messageSink.sendMessage(Message.FollowFailed)
+                }
+            }
+        }
+    }
+
+    /** Takes the review on screen as answered, its batch and shared links with it; null where there is none to take. */
+    private fun claimReview(): Pair<ImportRequest, List<SharedLinkPart>>? {
+        val request = activeRequest ?: return null
+        if (_isAddingToReview.value) return null
+        val parts = sharedLinkParts
+        activeRequest = null
+        sharedLinkParts = emptyList()
+        // Claimed before the review goes away rather than once the import has started, so that nothing waiting for
+        // the two of them to be over (see importDemoLibrary) sees a moment with neither.
+        _isImporting.update { true }
+        reportState.report = ImportReport.Importing
+        reportState.closeReviewPreview()
+        return request to parts
     }
 
     /**
@@ -554,17 +553,11 @@ class ImportController(
 
                 // What the user was after, and the review has been answered: the import screen gives way to it.
                 itemToOpen != null && (opensLibraryItem || itemToOpen is LibraryItemToOpen.Song || result.isClean) -> {
-                    val leaveReport = if (isReported) reportState.handOver() else null
-                    scope.launch {
-                        val isReady = awaitReadyToOpen(itemToOpen, songLookup, reportState, backStack)
-                        // In one step, so that the import screen gives way to the item rather than leaving before it arrives.
-                        leaveReport?.invoke()
-                        if (isReady) openLibraryItem(itemToOpen)
-                    }
+                    giveWayTo(itemToOpen, isReported)
                     if (request.shouldAnnounceResult) {
                         // A lone song or setlist opened from the library wrote nothing, which one sentence says better than counts.
                         messageSink.sendMessage(
-                            if (opensLibraryItem && result.restoredFileCount == 0) Message.AlreadyInLibrary else Message.ImportFinished(result, hasDetails = !opensLibraryItem && itemToOpen is LibraryItemToOpen.Setlist),
+                            if (opensLibraryItem && result.restoredFileCount == 0) Message.AlreadyInLibrary(request.followableLink) else Message.ImportFinished(result, hasDetails = !opensLibraryItem && itemToOpen is LibraryItemToOpen.Setlist),
                         )
                     }
                 }
@@ -616,6 +609,17 @@ class ImportController(
                 _importProgress.value = null
                 _isImporting.update { false }
             }
+        }
+    }
+
+    /** Opens [item] in the import's place, and in that of its screen where it was put up for it ([isReported]). */
+    private fun giveWayTo(item: LibraryItemToOpen, isReported: Boolean) {
+        val leaveReport = if (isReported) reportState.handOver() else null
+        scope.launch {
+            val isReady = awaitReadyToOpen(item, songLookup, reportState, backStack)
+            // In one step, so that the import screen gives way to the item rather than leaving before it arrives.
+            leaveReport?.invoke()
+            if (isReady) openLibraryItem(item)
         }
     }
 
@@ -698,21 +702,9 @@ class ImportController(
         }
     }
 
-    /**
-     * Says, once each, that an import was cut off by the last process ending, or went with a view model. The import screen is
-     * never restored, and its plan is far too large to be saved, so this is all the user hears of it.
-     */
-    private fun startReportingInterruption() = scope.launch {
-        while (true) {
-            work.batches.awaitCutOff()
-            println("Import: the last one was cut off by the app closing")
-            messageSink.sendMessage(Message.ImportInterrupted)
-        }
-    }
-
     /** Takes the queued batches one at a time once [demoLibraryDecision] is made, [leftBehind] ahead of it. */
     fun startQueue(demoLibraryDecision: Deferred<Unit>) = scope.launch {
-        startReportingInterruption()
+        launch { work.batches.reportCutOffs(messageSink) }
         leftBehind?.also { leftBehind = null }?.let { pending ->
             takeBatch(pending.request) { batches ->
                 if (pending.isReviewed && !work.isPreparationCancelled) {

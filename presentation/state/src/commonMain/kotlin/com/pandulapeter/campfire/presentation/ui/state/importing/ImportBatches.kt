@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.domain.api.importing.DeleteImportStagingUseCase
+import com.pandulapeter.campfire.presentation.ui.messages.Message
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -132,5 +134,17 @@ internal class ImportBatches(
             update()
             isMarked.collect { writeMark() }
         }
+    }
+}
+
+/**
+ * Says, once each, that an import was cut off by the last process ending, or went with a view model. The import screen is
+ * never restored, and its plan is far too large to be saved, so this is all the user hears of it.
+ */
+internal suspend fun ImportBatches.reportCutOffs(messageSink: MessageSink) {
+    while (true) {
+        awaitCutOff()
+        println("Import: the last one was cut off by the app closing")
+        messageSink.sendMessage(Message.ImportInterrupted)
     }
 }

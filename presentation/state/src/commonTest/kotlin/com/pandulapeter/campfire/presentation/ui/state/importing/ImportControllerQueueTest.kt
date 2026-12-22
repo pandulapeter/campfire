@@ -768,7 +768,7 @@ class ImportControllerQueueTest {
         assertEquals(listOf("new.cho"), openedSongs)
         assertNull(reportState.importReport.value)
         assertTrue(backStack.none { it.isSongPreview })
-        assertEquals(listOf<Message>(Message.AlreadyInLibrary), messageSink.messageQueue.value.map { it.value })
+        assertEquals(listOf<Message>(Message.AlreadyInLibrary()), messageSink.messageQueue.value.map { it.value })
     }
 
     @Test
@@ -942,7 +942,61 @@ class ImportControllerQueueTest {
         assertTrue(openedSongs.isEmpty())
         assertNull(reportState.importReport.value)
         assertTrue(CampfireDestination.ImportReport !in backStack)
-        assertEquals(listOf<Message>(Message.AlreadyInLibrary), messageSink.messageQueue.value.map { it.value })
+        assertEquals(listOf<Message>(Message.AlreadyInLibrary(sharedLink)), messageSink.messageQueue.value.map { it.value })
+    }
+
+    @Test
+    fun `following a shared link’s review writes nothing and opens what was followed in its place`() = runTest {
+        reviewSharedSetlist()
+        val followed = mutableListOf<Pair<SharedLink.CloudCopy, StagedFile>>()
+        assertEquals(sharedLink, assertIs<ImportReport.Review>(reportState.importReport.value).followableLink)
+        controller.followReview { link, copy ->
+            // The copy is there for as long as it takes to keep it.
+            assertTrue(deletedStaging.isEmpty())
+            followed += link to copy
+            LibraryItemToOpen.Setlist("followed:key/gig.setlist.json", isArchived = false)
+        }
+        settle()
+        assertEquals(listOf(sharedLink to stagedFromMemory.single()), followed)
+        assertEquals(listOf("followed:key/gig.setlist.json"), openedSetlists)
+        assertEquals(0, importCount)
+        assertNull(reportState.importReport.value)
+        assertTrue(CampfireDestination.ImportReport !in backStack)
+        assertEquals(stagedFromMemory.toList(), deletedStaging.toList())
+    }
+
+    @Test
+    fun `a link that could not be followed leaves its review to import from or to follow again`() = runTest {
+        reviewSharedSetlist()
+        val review = reportState.importReport.value
+        controller.followReview { _, _ -> null }
+        settle()
+        assertEquals(review, reportState.importReport.value)
+        assertEquals(listOf<Message>(Message.FollowFailed), messageSink.messageQueue.value.map { it.value })
+        assertTrue(deletedStaging.isEmpty())
+        controller.confirmImport()
+        settle()
+        assertEquals(1, importCount)
+    }
+
+    @Test
+    fun `a review another batch joined is of no one link to follow`() = runTest {
+        reviewSharedSetlist()
+        nextPlans += listOf(songEntry("other.cho"))
+        enqueue()
+        settle()
+        val review = assertIs<ImportReport.Review>(reportState.importReport.value)
+        assertEquals(2, review.plan.songs.size)
+        assertNull(review.followableLink)
+    }
+
+    private fun TestScope.reviewSharedSetlist() {
+        download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
+        plannedSongs = listOf(songEntry("riverlight.cho"))
+        plannedSetlists = listOf(setlistEntry("gig.setlist.json", status = ImportPlan.Status.NEW))
+        startController()
+        controller.importSharedLink(sharedLink)
+        settle()
     }
 
     @Test

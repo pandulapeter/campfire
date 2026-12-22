@@ -69,6 +69,7 @@ import org.jetbrains.compose.resources.PluralStringResource
  * @param sharedLinkUpdateCount How many names already taken a shared link's review started on Replace rather than Keep
  *   both, being files the same link wrote here before: a line under the counts, above the names it is about, says so and
  *   what Keep both is for.
+ * @param onFollow Follows the shared link the review is of; null where there is none to follow.
  * @param onEditTags Opens the tag sheet of the songs the import writes; the tile it is opened from is there only where the
  *   import has a song it could write.
  */
@@ -77,6 +78,7 @@ internal fun LazyListScope.reviewHeader(
     choices: () -> ImportChoices,
     warning: ImportFeatureWarning?,
     sharedLinkUpdateCount: Int,
+    onFollow: (() -> Unit)?,
     onEditTags: () -> Unit,
 ) = item(key = "summary", contentType = "summary") {
     val summary by remember(plan) { derivedStateOf { importReviewSummary(plan, choices()) } }
@@ -88,6 +90,9 @@ internal fun LazyListScope.reviewHeader(
             warning?.let { WarningCard(text = it.text()) }
         }
         ImportReviewSummaryCard(modifier = Modifier.fillMaxWidth(), summary = summary)
+        HeaderBlock(isVisible = onFollow != null) {
+            ImportReviewFollow(modifier = Modifier.fillMaxWidth(), onFollow = { onFollow?.invoke() })
+        }
         // A joining batch can bring the first song, or a shared link's names, to a review that had none.
         HeaderBlock(isVisible = plan.hasSongsToChoose) {
             ImportReviewTags(tags = tags, onEdit = onEditTags)

@@ -60,6 +60,7 @@ import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUse
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
 import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksUseCases
+import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
@@ -457,15 +458,9 @@ class CampfireViewModel(
         deleteLibrary = deleteLibrary,
     )
 
-    internal val followedLinksController: FollowedLinksController = FollowedLinksController(
-        scope = viewModelScope,
-        useCases = followedLinksUseCases,
-        links = libraryState.followedLinks,
-        backStack = navigator.backStack,
-        openSetlistFileName = { setlistsController.openSetlistFileName },
-        messageSink = messageSink,
-        enqueueImport = { importController.enqueueImport(it) },
-    )
+    internal val followedLinksController: FollowedLinksController = followedLinksController(followedLinksUseCases)
+
+    internal val sharedLinkFollowing: SharedLinkFollowing = sharedLinkFollowing(followedLinksUseCases, importWork.useCases)
 
     internal val pastedSongController: PastedSongController = PastedSongController(
         scope = viewModelScope,
@@ -474,7 +469,7 @@ class CampfireViewModel(
         backStack = navigator.backStack,
         isPerformanceModeEnabled = preferencesController.isPerformanceModeEnabled,
         enqueueImport = importController::enqueueImport,
-        importSharedLink = importController::importSharedLink,
+        importSharedLink = sharedLinkFollowing::open,
         canLoadPages = { importWork.useCases.canLoadPages() },
         isPageLoadingEnabled = { preferencesController.userPreferences.value?.isPageLinkLoadingEnabled != false },
     )

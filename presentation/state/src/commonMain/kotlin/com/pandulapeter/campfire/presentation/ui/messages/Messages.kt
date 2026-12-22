@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -43,6 +44,9 @@ import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.presentation.resources.followed_follow
+import com.pandulapeter.campfire.presentation.resources.followed_follow_failed
+import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_disconnected
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_failed
@@ -140,6 +144,7 @@ fun Messages(
     messageSink: MessageSink,
     importController: ImportController,
     firstRunController: FirstRunController,
+    sharedLinkFollowing: SharedLinkFollowing,
 ) {
     // Only the head of the view model's queue is read: the text of a message can only be built in a composition
     // (string resources are composable), and two identical results in a row are still two messages - which is what
@@ -153,10 +158,13 @@ fun Messages(
     val importFinished = head?.value as? Message.ImportFinished
     val isClipboardLinkOffer = head?.value == Message.ClipboardLinkOffered
     val movedToSongFile = head?.value as? Message.MovedToSongFile
+    val unfollowableKeys by sharedLinkFollowing.unfollowableKeys.collectAsStateWithLifecycle()
+    val linkToFollow = (head?.value as? Message.AlreadyInLibrary)?.followableLink?.takeIf { FollowedName.keyOf(it) !in unfollowableKeys }
     val actionLabel = when {
         importFinished?.hasDetails == true -> stringResource(Res.string.import_details)
         isClipboardLinkOffer -> stringResource(Res.string.onboarding_clipboard_link_open)
         movedToSongFile != null -> stringResource(Res.string.song_editor_undo)
+        linkToFollow != null -> stringResource(Res.string.followed_follow)
         else -> null
     }
     LaunchedEffect(head?.index) {
@@ -171,6 +179,7 @@ fun Messages(
                     importFinished != null -> importController.openImportReport(importFinished.result)
                     isClipboardLinkOffer -> firstRunController.openClipboardLink()
                     movedToSongFile != null -> movedToSongFile.undo()
+                    linkToFollow != null -> sharedLinkFollowing.follow(linkToFollow)
                 }
             } else if (isClipboardLinkOffer) {
                 // Let go, the offer is not kept for anything to read the clipboard later.
@@ -195,7 +204,8 @@ private fun messageText(current: Message?): String? =
         Message.ImportFailed -> stringResource(Res.string.import_failed)
         Message.ImportInterrupted -> stringResource(Res.string.import_interrupted)
         Message.PreviewedSongImported -> stringResource(Res.string.import_preview_imported)
-        Message.AlreadyInLibrary -> stringResource(Res.string.import_preview_already_there)
+        is Message.AlreadyInLibrary -> stringResource(Res.string.import_preview_already_there)
+        Message.FollowFailed -> stringResource(Res.string.followed_follow_failed)
         Message.ExportFailed -> stringResource(Res.string.export_failed)
         Message.PdfSaved -> stringResource(Res.string.export_pdf_saved)
         Message.StyleSaved -> stringResource(Res.string.backing_style_saved)

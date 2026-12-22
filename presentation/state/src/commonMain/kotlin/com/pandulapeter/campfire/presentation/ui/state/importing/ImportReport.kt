@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.importing.sharedLinkChoices
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import kotlin.uuid.Uuid
 
@@ -54,6 +55,7 @@ sealed interface ImportReport {
      * a shared link carried, set only for the import of one, which the subtitle falls back on (see [subtitleName]).
      * [sharedLinkUpdateCount] is how many of its names already taken started on Replace, being files an earlier import
      * of the same link wrote on this device (see `sharedLinkChoices`), which a line under the counts explains.
+     * [followableLink] is the link the review is of while it is of nothing else, which could be followed instead.
      * [isText] as [Loading] has it, whose review names no source either.
      * [isSongPreview] is a batch that is one song and nothing else, shown as the preview of that song in place of the
      * import screen (`ImportPreview.singleSong`) until another batch joins it. [id] stays the same through every change
@@ -66,6 +68,7 @@ sealed interface ImportReport {
         val isDemoLibrary: Boolean,
         val sharedLinkTitle: String? = null,
         val sharedLinkUpdateCount: Int = 0,
+        val followableLink: SharedLink.CloudCopy? = null,
         val isText: Boolean = false,
         val isSongPreview: Boolean = false,
         val id: String = Uuid.random().toString(),
@@ -193,6 +196,7 @@ internal fun ImportRequest.reviewOf(plan: ImportPlan, recorded: Set<String>?, sh
         isDemoLibrary = isDemoLibrary,
         sharedLinkTitle = sharedLinkTitle,
         sharedLinkUpdateCount = choices.conflictResolutions.size,
+        followableLink = followableLink,
         isText = isText,
         isSongPreview = isSongPreview,
     )

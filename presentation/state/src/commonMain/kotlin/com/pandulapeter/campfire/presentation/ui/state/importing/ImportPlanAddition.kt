@@ -142,7 +142,7 @@ internal fun ImportPlan.isConflicting(key: ImportEntryKey) = when (key.kind) {
  * batch adds starts ticked, and where the batch is a shared link, whose earlier imports wrote [recorded], its own taken
  * names start on Replace as in its own review (see [sharedLinkChoices]). Every other taken name it adds starts on Keep
  * both whatever the choice for all of them is: that choice was made for the rows shown then, and a stranger's link must
- * not start on Replace for a name that may be the recipient's own song.
+ * not start on Replace for a name that may be the recipient's own song. The review is no longer of one link to follow.
  */
 internal fun ImportReport.Review.withPlanGrown(plan: ImportPlan, recorded: Set<String>?): ImportReport.Review {
     val linkResolutions = recorded?.let { sharedLinkChoices(plan, it).conflictResolutions }.orEmpty().filterKeys { it.isAddedTo(this.plan) }
@@ -156,6 +156,7 @@ internal fun ImportReport.Review.withPlanGrown(plan: ImportPlan, recorded: Set<S
             conflictResolutions = (choices.conflictResolutions + addedResolutions + linkResolutions).filterKeys(plan::isConflicting),
         ),
         sharedLinkUpdateCount = sharedLinkUpdateCount + linkResolutions.size,
+        followableLink = null,
     )
 }
 

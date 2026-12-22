@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
+import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReportState
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,7 @@ data class ImportReportHolders(
     val libraryState: LibraryState,
     val navigator: Navigator,
     val preferencesController: PreferencesController,
+    val sharedLinkFollowing: SharedLinkFollowing,
     val songRenderer: SongRenderer,
     val userPreferences: StateFlow<UserPreferences?>,
 )

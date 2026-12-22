@@ -45,6 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
+import com.pandulapeter.campfire.presentation.ui.state.importing.importOffer
 import com.pandulapeter.campfire.presentation.ui.state.songs.RandomPicksDraw
 import com.pandulapeter.campfire.presentation.ui.state.songs.SONG_HEADER_CONTENT_TYPE
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroupHeader

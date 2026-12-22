@@ -10,14 +10,16 @@
 package com.pandulapeter.campfire.presentation.ui.state.following
 
 import com.pandulapeter.campfire.domain.api.follow.CheckFollowedLinksUseCase
+import com.pandulapeter.campfire.domain.api.follow.FollowSharedLinkUseCase
 import com.pandulapeter.campfire.domain.api.follow.SetOpenFollowedLinksUseCase
 import com.pandulapeter.campfire.domain.api.follow.StageFollowedCopyUseCase
 import com.pandulapeter.campfire.domain.api.follow.UnfollowLinkUseCase
 import org.koin.core.annotation.Factory
 
-/** The use cases [FollowedLinksController] keeps the followed links with, which Koin hands it as one. */
+/** The use cases [SharedLinkFollowing] follows links with and [FollowedLinksController] keeps them with, which Koin hands them as one. */
 @Factory
 class FollowedLinksUseCases(
+    internal val follow: FollowSharedLinkUseCase,
     internal val unfollow: UnfollowLinkUseCase,
     internal val check: CheckFollowedLinksUseCase,
     internal val setOpen: SetOpenFollowedLinksUseCase,

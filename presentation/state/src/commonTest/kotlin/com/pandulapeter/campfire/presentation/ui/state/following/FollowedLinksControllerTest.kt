@@ -15,9 +15,11 @@ import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.domain.api.follow.CheckFollowedLinksUseCase
+import com.pandulapeter.campfire.domain.api.follow.FollowSharedLinkUseCase
 import com.pandulapeter.campfire.domain.api.follow.SetOpenFollowedLinksUseCase
 import com.pandulapeter.campfire.domain.api.follow.StageFollowedCopyUseCase
 import com.pandulapeter.campfire.domain.api.follow.UnfollowLinkUseCase
@@ -143,6 +145,9 @@ class FollowedLinksControllerTest {
     private fun TestScope.controller(messageSink: MessageSink = MessageSink(backgroundScope)) = FollowedLinksController(
         scope = backgroundScope,
         useCases = FollowedLinksUseCases(
+            follow = object : FollowSharedLinkUseCase {
+                override suspend fun invoke(link: SharedLink.CloudCopy, file: StagedFile) = false
+            },
             unfollow = object : UnfollowLinkUseCase {
                 override suspend fun invoke(key: String) {
                     unfollowed += key

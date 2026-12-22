@@ -10,12 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.screens.importReport
 
 import androidx.compose.runtime.State
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.components.rememberSearchHighlight
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.finishedHeader
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.foldedOnce
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.importReportSections
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.matching
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.sections
+import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.state.importing.hasEntriesToChoose
 import com.pandulapeter.campfire.presentation.ui.state.importing.importReviewSections
 import com.pandulapeter.campfire.presentation.ui.state.importing.importReviewSummary
@@ -107,6 +109,7 @@ fun ImportReportScreen(
         hasSetlists = (shown as? ImportReport.Review)?.plan?.setlists?.isNotEmpty() == true ||
             (shown as? ImportReport.Finished)?.result?.importedSetlistFileNames?.isNotEmpty() == true,
     )
+    val canFollow = areSongsEnabled && !isAddingToReview && canFollow(holders.sharedLinkFollowing, shown)
     val searchState = holders.importReportState.search
     val query by searchState.activeQuery.collectAsStateWithLifecycle("")
     // Read through the state rather than off the stage, so that a tick recomposes the rows and the counts that read
@@ -129,11 +132,7 @@ fun ImportReportScreen(
     Column(Modifier.fillMaxSize()) {
         ImportReportTopAppBar(
             title = shown.title(progress),
-            subtitle = when {
-                (shown as? ImportReport.Review)?.isDemoLibrary == true -> stringResource(Res.string.import_review_demo_library)
-                shown.sourceCount > 1 -> pluralTextResource(Res.plurals.import_review_from_files, shown.sourceCount, shown.sourceCount.grouped())
-                else -> shown.sourceName?.let { textResource(Res.string.import_review_from, it) }
-            },
+            subtitle = shown.subtitle(),
             onClose = onBack,
         )
         Box(
@@ -176,6 +175,7 @@ fun ImportReportScreen(
                             choices = choices,
                             warning = warning,
                             sharedLinkUpdateCount = stage.sharedLinkUpdateCount,
+                            onFollow = holders.sharedLinkFollowing::followReview.takeIf { canFollow },
                             onEditTags = { holders.dialogHost.showDialog(DialogType.ImportTags) },
                         )
                         if (reviewSections.isNotEmpty()) searchField(searchState = searchState, listState = listState, index = REVIEW_HEADER_ITEM_COUNT)
@@ -233,6 +233,13 @@ fun ImportReportScreen(
     }
 }
 
+/** Whether [report] is the review of one shared link that could be followed instead. */
+@Composable
+private fun canFollow(following: SharedLinkFollowing, report: ImportReport): Boolean {
+    val unfollowableKeys by following.unfollowableKeys.collectAsStateWithLifecycle()
+    return (report as? ImportReport.Review)?.followableLink?.let { FollowedName.keyOf(it) !in unfollowableKeys } == true
+}
+
 /** Derived, so that the screen recomposes as the keyboard comes and goes rather than on every frame it slides. */
 @Composable
 private fun rememberIsKeyboardVisible(): State<Boolean> {
@@ -262,6 +269,13 @@ private fun ImportReport.title(progress: ImportProgress?) = stringResource(
         }
     },
 )
+
+@Composable
+private fun ImportReport.subtitle() = when {
+    (this as? ImportReport.Review)?.isDemoLibrary == true -> stringResource(Res.string.import_review_demo_library)
+    sourceCount > 1 -> pluralTextResource(Res.plurals.import_review_from_files, sourceCount, sourceCount.grouped())
+    else -> sourceName?.let { textResource(Res.string.import_review_from, it) }
+}
 
 /** What the stage is reading or has read, for the subtitle; the result names its own files. */
 private val ImportReport.sourceName

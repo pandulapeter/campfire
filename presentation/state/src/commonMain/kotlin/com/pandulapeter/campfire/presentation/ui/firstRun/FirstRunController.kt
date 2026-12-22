@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportRequest
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportSource
+import com.pandulapeter.campfire.presentation.ui.state.importing.importSharedLink
 import com.pandulapeter.campfire.presentation.ui.state.importing.installReferrerLink
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CancellationException
@@ -216,7 +217,7 @@ class FirstRunController(
         isInstallReferrerAsked = true
         scope.launch {
             if (isFirstLaunch.await()) {
-                readInstallReferrer()?.let(::installReferrerLink)?.let(importController::importSharedLink)
+                readInstallReferrer()?.let(::installReferrerLink)?.let { importController.importSharedLink(it) }
             }
         }
     }
@@ -266,7 +267,7 @@ class FirstRunController(
             when (val clipboard = reader.read()) {
                 is ClipboardText.Refused -> Unit
                 is ClipboardText.Text -> ShareLinks.parse(clipboard.value.trim())
-                    ?.let(importController::importSharedLink)
+                    ?.let { importController.importSharedLink(it) }
                     ?: messageSink.sendMessage(Message.ClipboardNotCampfireLink)
                 ClipboardText.None -> messageSink.sendMessage(Message.ClipboardNotCampfireLink)
             }

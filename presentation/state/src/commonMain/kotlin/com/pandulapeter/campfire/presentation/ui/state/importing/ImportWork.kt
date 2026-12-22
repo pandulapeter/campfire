@@ -426,7 +426,12 @@ class ImportWork(
                     throttle.flush()
                 }
             }
-            if (receptions.isNotEmpty()) request.source = ImportSource.Files(received)
+            val source = request.source
+            when {
+                receptions.isNotEmpty() -> request.source = ImportSource.Files(received)
+                // Staged like the rest, so that a read tried again and Follow both find the copy on the disk.
+                source is ImportSource.SharedLink -> request.source = source.copy(file = received.single())
+            }
             return received
         } catch (throwable: Throwable) {
             withContext(NonCancellable) {
