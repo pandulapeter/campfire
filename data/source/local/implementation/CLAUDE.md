@@ -134,13 +134,14 @@ No document type leaves this module.
 
 ## Other apps' libraries
 
-Their backup extensions are in `LIBRARY_BACKUP_EXTENSIONS` so an archive holding one is looked inside; none is an Open
-with type but on iOS, for the share extension. Input shapes are in each reader's KDoc.
+Their backup extensions are in `LIBRARY_BACKUP_EXTENSIONS` (but OnSong's `.backup`, known by the database in it) so an
+archive holding one is looked inside; none is an Open with type but on iOS, for the share extension. Input shapes are in
+each reader's KDoc.
 
 - Lenient: SongbookPro's format is unpublished and writes numbers and booleans as strings.
 - Header values are written only where the text does not declare them.
-- Songs are named by title, numbered within the batch, which is what the setlists point at. Transpositions are not
-  carried over.
+- Songs are named by title, numbered within the batch, which is what the setlists point at. A set's own
+  transposition is carried over from OnSong alone.
 - **SongbookPro's chords and key are what sounds**: a song with a capo has its chords and key moved down into the shapes
   Campfire's capo raises, unless its text declares a `{capo}` itself. A set's other capo keeps the key there, so its
   entry is transposed by the difference the other way.
@@ -150,7 +151,7 @@ with type but on iOS, for the share extension. Input shapes are in each reader's
   read only for a song the database holds no text of, and the rest go unreported. A database that cannot be read, or
   whose write-ahead log cannot, refuses the archive: an older or shorter library would pass for the whole one.
 - JSON is bounded in depth and tokens before parsing (deeper overflows the parser's stack, more builds a tree past the
-  heap) and when walked. Only OpenSong's sets become setlists. JustChords' `.justchords` is read as JSON by its name,
+  heap) and when walked; its sets become no setlists. JustChords' `.justchords` is read as JSON by its name,
   never sniffed.
 - OpenSong's `.` chord rows are set over their lyric rows as marked, nothing re-guessed. An OpenSong set item the
   archive lacks points at its name within the set, with its title for the domain to find.
