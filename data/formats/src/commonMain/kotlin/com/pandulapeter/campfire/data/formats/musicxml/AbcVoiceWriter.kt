@@ -76,8 +76,9 @@ internal class AbcVoiceWriter(
         val note = event.note!!
         return buildString {
             if (note.hasFermata) append("!fermata!")
-            if (note.isStaccato) append('.')
+            // Before a slur the dot would be the slur's, which is then drawn dotted.
             append("(".repeat(event.slurStarts))
+            if (note.isStaccato) append('.')
             event.shapes.forEachIndexed { index, shape ->
                 val isLast = index == event.shapes.lastIndex
                 val names = note.pitches.distinctBy { Triple(it.step, it.octave, it.alter) }.map { pitch ->

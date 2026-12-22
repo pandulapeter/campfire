@@ -75,6 +75,14 @@ class MusicXmlReaderTest {
     }
 
     @Test
+    fun `a staccato note a slur starts on keeps its dot`() {
+        val start = note("C").replace("</note>", "<notations><slur type=\"start\"/><articulations><staccato/></articulations></notations></note>")
+        val stop = note("D").replace("</note>", "<notations><slur type=\"stop\"/></notations></note>")
+
+        assertTrue("(.C2 D2)" in MusicXmlToAbc.write(read(scoreOf(DIVISIONS + start + stop))))
+    }
+
+    @Test
     fun `a broken or empty score is none and one of no known numbers does not fail`() {
         assertNull(MusicXmlReader.read(""))
         assertNull(MusicXmlReader.read("<score-partwise><part>"))
