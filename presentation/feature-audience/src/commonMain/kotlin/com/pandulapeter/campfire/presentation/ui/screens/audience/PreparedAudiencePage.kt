@@ -20,7 +20,7 @@ internal class PreparedAudiencePage(
     val textSize: Float,
     private val width: Float,
     private val height: Float,
-    private val texts: List<PlacedText>,
+    val texts: List<PlacedText>,
     private val title: TextLayoutResult? = null,
 ) {
 

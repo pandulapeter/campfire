@@ -1,0 +1,56 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.audience
+
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
+import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
+import kotlinx.coroutines.runBlocking
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** The page set in a real font, on the text engine of the desktop, iOS, and the web. */
+internal class AudienceTypesetterTest {
+
+    init {
+        registerComposeUiRuntime()
+    }
+
+    @Test
+    fun `a chord stands over its word where every word of the line is parted for its chord`() {
+        listOf("I am" to listOf(0, 2), "So I do" to listOf(0, 3, 5), "Go" to listOf(0)).forEach { (text, positions) ->
+            val page = prepare(line(text, *positions.map { it to "C#m7/G#" }.toTypedArray()))
+            val words = page.texts.single { it.layout.layoutInput.text.text == text }
+            val chords = page.texts.filter { it.layout.layoutInput.text.text == "C#m7/G#" }
+            positions.zip(chords).forEach { (position, chord) ->
+                val wordLeft = words.left + words.layout.getHorizontalPosition(position, true)
+                assertTrue(abs(chord.left - wordLeft) < page.textSize * 0.1f, "The chord at $position of $text is ${chord.left - wordLeft} from its word.")
+            }
+        }
+    }
+
+    private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, accentColor = Color.Yellow)
+
+    private fun frame(vararg lines: AudienceFrame.Line) =
+        AudienceFrame(mode = AudienceMode.LYRICS_AND_CHORDS, title = "Song", accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))
+
+    private fun prepare(vararg lines: AudienceFrame.Line) = runBlocking { assertNotNull(typesetter().prepare(frame(*lines), screen = Size(1920f, 1080f), previousSize = null, breathe = {})) }
+
+    private fun line(text: String, vararg chords: Pair<Int, String>) = AudienceFrame.Line(text = text, chords = chords.map { (position, name) -> AudienceFrame.Chord(position, name) })
+}

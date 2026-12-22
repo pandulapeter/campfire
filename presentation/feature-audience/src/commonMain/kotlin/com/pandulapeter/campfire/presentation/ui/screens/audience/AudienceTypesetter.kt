@@ -72,6 +72,7 @@ internal class AudienceTypesetter(
         val spaces = runs.indices.map { index ->
             if (index < runs.lastIndex && runs[index + 1].first > runs[index].last + 1) blank / REFERENCE_SIZE else 0f
         }.toMutableList()
+        val partings = FloatArray(runs.size)
         val overhangs = FloatArray(runs.size)
         var x = 0f
         var chordEnd = Float.NEGATIVE_INFINITY
@@ -83,6 +84,7 @@ internal class AudienceTypesetter(
                 val isParted = missing > 0f && chordIndex == 0 && index > 0 && spaces[index - 1] > 0f
                 if (isParted) {
                     spaces[index - 1] += missing
+                    partings[index - 1] = missing
                     x += missing
                 }
                 chordEnd = max(x + left, if (isParted) x + left else chordEnd + AudienceChordStyle.GAP) + width
@@ -98,6 +100,7 @@ internal class AudienceTypesetter(
                     end = run.last + 1,
                     width = widths[index],
                     space = spaces[index],
+                    parting = partings[index],
                     overhang = overhangs[index],
                     hasChord = chords[index].isNotEmpty(),
                     endsPhrase = line.text.endsPhrase(run),
@@ -139,7 +142,6 @@ internal class AudienceTypesetter(
         val words = row.words.map { measured.words[it] }
         val start = words.first().start
         val end = words.last().end
-        val blank = words.dropLast(1).filter { it.space > 0f }.minOfOrNull { it.space } ?: 0f
         val rowText = buildAnnotatedString {
             append(line.text.substring(start, end))
             line.formatting.forEach { formatting ->
@@ -150,7 +152,7 @@ internal class AudienceTypesetter(
             // The words parted for their chords stay one run of text, so that a script that joins its letters or runs
             // from the right is still set by the text engine, as a whole.
             words.dropLast(1).forEach { word ->
-                if (word.space > blank) addStyle(SpanStyle(letterSpacing = ((word.space - blank) / line.style.scale).em), word.end - start, word.end - start + 1)
+                if (word.parting > 0f) addStyle(SpanStyle(letterSpacing = (word.parting / line.style.scale).em), word.end - start, word.end - start + 1)
             }
         }
         val layout = layOut(rowText, line.style, size, isRightToLeft)
