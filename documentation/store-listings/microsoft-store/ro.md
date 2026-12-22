@@ -36,7 +36,7 @@ Campfire este caietul de cântece pentru piesele pe care le cânți: versurile �
 
 Acordurile stau chiar deasupra silabelor cărora le aparțin, iar un cântec se întinde pe atâtea coloane câte încap pe ecran, ca să întorci cât mai puține pagini.
 
-Campfire nu vine cu cântece proprii. Este o casă pentru ale tale. Scrie-le în editorul integrat, lipește un cântec de pe o pagină web, ori doar linkul paginii, sau adu-le pe cele pe care le ai deja, chiar și backupul altei aplicații de cântece.
+Campfire nu vine cu cântece proprii: aici le ții pe ale tale. Scrie-le în editorul integrat, lipește un cântec de pe o pagină web, ori doar linkul paginii, sau adu-le pe cele pe care le ai deja, chiar și backupul altei aplicații de cântece.
 
 Citire
 • Întoarce o pagină sau o coloană cu un clic, cu tastele săgeți sau cu o pedală Bluetooth de întors pagini și ajungi la fiecare rând doar cu Sus și Jos
@@ -44,8 +44,8 @@ Citire
 • Melodii ABC desenate ca partitură
 • Imagini în paginile cântecului, de exemplu o fotografie a partiturii
 • Mărimea textului reglabilă, versuri îngroșate, secțiuni pe care le poți plia, iar la fiecare cântec coperta și linkuri spre înregistrări
-• Ascunde acordurile pentru cei din încăpere care doar cântă vocal
-• Modul Doar citire te ferește ca un clic rătăcit să schimbe un cântec în mijlocul concertului
+• Ascunde acordurile pentru cei din încăpere care cântă doar din voce
+• Modul Doar citire te ferește ca un clic accidental să schimbe un cântec în mijlocul concertului
 
 Acorduri și game
 • Diagrame de acorduri pentru chitară, ukulele, mandolină, banjo sau claviatură, și în acordaje alternative, în pozițiile pe care chiar le folosești
@@ -57,20 +57,20 @@ Acorduri și game
 
 Acordor
 • Acordează coardă cu coardă chitara, basul, ukulele, vioara, mandolina sau banjo, în multe acordaje, sau orice instrument în modul cromatic
-• Cântă tonuri de referință ca să acordezi după ureche și deschide-l peste cântecul pe care urmează să-l cânți
+• Redă tonuri de referință ca să acordezi după ureche și deschide acordorul peste cântecul pe care urmează să-l cânți
 • Ascultă doar cât timp e pe ecran și nu păstrează nimic din ce aude
 
 Metronom
 • Fiecare cântec își păstrează tempoul, măsura și accentele și urmează schimbările de tempo scrise în el
-• Tempo bătut cu degetul, accente, subdiviziuni și cinci sunete: click, woodblock, beep, hi-hat și talăngă
-• Un flash la fiecare bătaie, și continuă să bată cât timp folosești alte aplicații
+• Tempo bătut cu degetul, accente, subdiviziuni și cinci sunete: clic, woodblock, bip, hi-hat și talăngă
+• Un flash pe fiecare timp, și continuă să bată cât timp folosești alte aplicații
 
 Piste de acompaniament
 • O trupă sintetizată cu tobe, bas, clape și altele cântă acordurile, tabulaturile și melodiile ABC ale unui cântec din pagina lui, secțiune cu secțiune
-• Un ecran Acompaniament pentru improvizat peste o progresie, precum blues-ul de 12 măsuri, în stiluri pe care le editezi pas cu pas și le salvezi
+• Un ecran Acompaniament pentru a improviza peste o progresie, precum bluesul de 12 măsuri, în stiluri pe care le editezi pas cu pas și le salvezi
 
 Liste
-• Pune cântecele în ordine și cântă tot setul fără oprire, cu tempoul schimbându-se de la următoarea măsură sau bătaie
+• Pune cântecele în ordine și cântă tot setul fără oprire, cu tempoul schimbându-se de la măsura sau timpul următor
 • Fiecare listă păstrează propria tonalitate, propriul capodastru și propriul tempo pentru fiecare cântec
 • Dă-i concertului o dată, vezi numărătoarea inversă până la el și durata totală a setului
 • Arhivează o listă după concert în loc s-o ștergi
@@ -102,7 +102,7 @@ Pe gustul tău
 • Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză, greacă și persană, de ales din aplicație
 
 Cântecele tale sunt ale tale
-Biblioteca ta este un folder cu fișiere text ChordPro obișnuite, pe dispozitivul tău. Campfire funcționează offline, nu cere cont și nu colectează nimic personal: fără reclame și fără urmărire. Iese pe internet doar pentru o verificare zilnică anonimă a actualizărilor și pentru ce îi ceri: ca să sincronizeze și să partajeze prin propriul tău Dropbox sau Google Drive, fără niciun server la mijloc, ca să deschidă un link partajat, ca să descarce coperte, detalii despre cântece și imaginile spre care trimit cântecele și ca să citească, pe dispozitivul tău, pagina web al cărei link îl lipești. Poți exporta totul oricând.
+Biblioteca ta este un dosar cu fișiere text ChordPro obișnuite, pe dispozitivul tău. Campfire funcționează offline, nu cere cont și nu colectează nimic personal: fără reclame și fără urmărire. Iese pe internet doar pentru o verificare zilnică anonimă a actualizărilor și pentru ce îi ceri: ca să sincronizeze și să partajeze prin propriul tău Dropbox sau Google Drive, fără niciun server la mijloc, ca să deschidă un link partajat, ca să descarce coperte, detalii despre cântece și imaginile spre care trimit cântecele și ca să citească, pe dispozitivul tău, pagina web al cărei link îl lipești. Poți exporta totul oricând.
 
 Campfire este open source, sub licența Mozilla Public License 2.0.
 ```
@@ -140,7 +140,7 @@ Liste cu propria tonalitate, capodastru și tempo pentru fiecare cântec, data c
 Selectează mai multe cântece deodată ca să le adaugi în liste, să le etichetezi, să le setezi limbile sau să le exporți
 ```
 ```
-Piste de acompaniament: o trupă sintetizată cântă acordurile, tabulaturile și melodiile ABC ale unui cântec, iar ecranul Acompaniament improvizează peste progresii precum blues-ul de 12 măsuri
+Piste de acompaniament: o trupă sintetizată cântă acordurile, tabulaturile și melodiile ABC ale unui cântec, iar pe ecranul Acompaniament improvizezi peste progresii precum bluesul de 12 măsuri
 ```
 ```
 Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și PDF-uri, înregistrări sau videoclipuri atașate lui
