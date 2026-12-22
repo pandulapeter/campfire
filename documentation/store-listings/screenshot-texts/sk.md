@@ -51,7 +51,7 @@ Celková dĺžka
 ```
 
 ```
-Odpočet do koncertu
+Odpočítavanie do koncertu
 ```
 
 ## chords-scales headline (50 characters max)

@@ -32,14 +32,14 @@ Spevník pre piesne, ktoré hráš: texty a akordy pripravené na čítanie pri 
 ## Description (10,000 characters max)
 
 ```
-Campfire je spevník pre piesne, ktoré hráš: tvoje texty a akordy pripravené na čítanie, aj keď máš ruky plné nástroja, metronóm, ktorý pozná tempo každej piesne, ladička a kapela, ktorá hrá spolu s tebou.
+Campfire je spevník pre piesne, ktoré hráš: tvoje texty a akordy pripravené na čítanie, kým máš ruky na nástroji, metronóm, ktorý pozná tempo každej piesne, ladička a kapela, ktorá hrá spolu s tebou.
 
 Akordy stoja presne nad slabikami, ku ktorým patria, a pieseň sa rozloží do toľkých stĺpcov, koľko sa ich zmestí na obrazovku, takže otáčaš čo najmenej strán.
 
 Campfire nemá vlastné piesne. Je domovom pre tie tvoje. Napíš ich v zabudovanom editore, vlož pieseň z webovej stránky alebo len odkaz na ňu, alebo prenes tie, ktoré už máš, hoci aj zo zálohy inej spevníkovej aplikácie.
 
 Čítanie
-• Otáčaj stranu alebo stĺpec kliknutím, šípkami na klávesnici alebo pedálom Bluetooth na otáčanie strán a ku každému riadku sa dostaneš len šípkami hore a dole
+• Listuj po stranách alebo stĺpcoch kliknutím, šípkami na klávesnici alebo pedálom Bluetooth na otáčanie strán a ku každému riadku sa dostaneš len šípkami hore a dole
 • Alebo jeden stĺpec, ktorý sa posúva sám, rýchlosťou nastavenou pre každú pieseň
 • Melódie ABC vykreslené ako noty, aj v PDF
 • Obrázky na stranách piesne, napríklad fotka nôt, aj v PDF
@@ -48,26 +48,26 @@ Campfire nemá vlastné piesne. Je domovom pre tie tvoje. Napíš ich v zabudova
 • Režim len na čítanie: náhodné kliknutie nezmení pieseň uprostred vystúpenia
 
 Akordy a stupnice
-• Diagramy akordov pre gitaru, ukulele, mandolínu, banjo a klávesy, aj v alternatívnych ladeniach, v hmatoch, ktoré naozaj hráš
+• Diagramy akordov pre gitaru, ukulele, mandolínu, bendžo a klávesy, aj v alternatívnych ladeniach, v hmatoch, ktoré naozaj hráš
 • Karta Akordy s bežnými akordmi každej tóniny, kde nájdeš aj akýkoľvek akord podľa názvu; hmat, ktorý vyberieš, platí všade
 • Karta Stupnice, ktorá nakreslí a zahrá každú stupnicu a každý modus na tvojom nástroji a v tvojom ladení
 • Každá pieseň navrhne stupnice, ktoré k nej sedia, a jej tabulatúry sa prenesú na tvoj nástroj
 • Transponuj a nasaď kapodaster a Campfire ti povie, akú tóninu počuje kapela
-• Čítaj akordy v štandardnom, nemeckom (H), latinskom (Do Re Mi) zápise, ako nashvillské čísla, rímske číslice či Sargam
+• Čítaj akordy v štandardnom, nemeckom (H) či latinskom (Do Re Mi) zápise, ako nashvillské čísla, rímske číslice či Sargam
 
 Ladička
-• Laď gitaru, basgitaru, ukulele, husle, mandolínu alebo banjo strunu po strune, v mnohých ladeniach, alebo akýkoľvek nástroj chromaticky
-• Prehraj si referenčné tóny a laď podľa sluchu a otvor ladičku priamo nad piesňou, ktorú sa chystáš hrať
+• Laď gitaru, basgitaru, ukulele, husle, mandolínu alebo bendžo strunu po strune, v mnohých ladeniach, alebo akýkoľvek nástroj chromaticky
+• Prehraj si referenčné tóny a laď podľa sluchu alebo otvor ladičku priamo nad piesňou, ktorú sa chystáš hrať
 • Počúva, len keď je na obrazovke, a nič z toho, čo počuje, si nenecháva
 
 Metronóm
-• Každá pieseň má vlastné tempo, takt a dôrazy a metronóm sa riadi zmenami tempa, ktoré sú v nej zapísané
-• Vyťukanie tempa, dôrazy, delenie doby a päť zvukov: klik, woodblock, pípnutie, hi-hat a kravský zvonec
+• Každá pieseň má vlastné tempo, takt a prízvuky a metronóm sa riadi zmenami tempa, ktoré sú v nej zapísané
+• Vyťukanie tempa, prízvuky, delenie doby a päť zvukov: klik, woodblock, pípnutie, hi-hat a cowbell
 • Bliknutie na každú dobu a klikanie pokračuje, aj keď používaš iné aplikácie
 
 Sprievodné stopy
-• Syntetizovaná kapela z bicích, basy, kláves a ďalších nástrojov hrá akordy, tabulatúry a melódie ABC piesne priamo z jej stránky, časť po časti
-• Obrazovka Sprievod na hranie nad sledom akordov, napríklad dvanásttaktovým bluesom, v štýloch, ktoré upravuješ krok po kroku a ukladáš
+• Syntetizovaná kapela s bicími, basou, klávesmi a ďalšími nástrojmi hrá akordy, tabulatúry a melódie ABC priamo zo stránky piesne, časť po časti
+• Obrazovka Sprievod na jamovanie nad akordovým postupom, napríklad dvanásťtaktovým blues, v štýloch, ktoré upravuješ krok po kroku a ukladáš
 
 Setlisty
 • Zoraď piesne a odohraj celý set bez zastavenia, tempo sa zmení od ďalšieho taktu alebo doby
@@ -79,7 +79,7 @@ Organizácia
 • Hľadaj podľa názvu, interpreta, štítku alebo textu, najbližšie zhody uvidíš ako prvé
 • Vyber niekoľko piesní naraz a jedným krokom ich pridaj do setlistov, označ štítkami, nastav ich jazyky alebo ich exportuj
 • Štítky a jazyky uložené priamo v súboroch piesní, takže putujú s nimi, a jedna zo 14 farieb pre každý štítok
-• Obaly a podrobnosti piesní z internetu, len keď o ne požiadaš
+• Obaly a údaje o piesňach z internetu, len keď o ne požiadaš
 • Ponuku ktorejkoľvek piesne alebo setlistu otvoríš pravým kliknutím
 
 Písanie a úpravy
@@ -96,13 +96,13 @@ Import, export, zdieľanie a synchronizácia
 • Voliteľná synchronizácia cez tvoj vlastný Dropbox alebo Disk Google, automaticky po každej zmene
 
 Po tvojom
-• Svetlý a tmavý motív, posuvník sépie, ktorý zohreje pozadie, a desať farebných schém
+• Svetlý a tmavý motív, posuvník sépie pre teplejšie pozadie a desať farebných schém
 • Ikona na paneli úloh sa prispôsobí farbe, ktorú si vyberieš
 • Vypni metronóm, ladičku, sprievodné stopy, stupnice, setlisty, akordy alebo obaly, ak ich nepoužívaš
 • Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina, gréčtina a perzština, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
-Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Na internet sa pripojí len raz denne na anonymnú kontrolu aktualizácií a kvôli tomu, o čo ho požiadaš: aby synchronizoval a zdieľal cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek servera medzi tým, aby otvoril zdieľaný odkaz, aby stiahol obaly, podrobnosti piesní a obrázky, na ktoré piesne odkazujú, a aby v tvojom zariadení prečítal webovú stránku, ktorej odkaz vložíš. Všetko môžeš kedykoľvek exportovať.
+Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Na internet sa pripojí len raz denne na anonymnú kontrolu aktualizácií a kvôli tomu, o čo ho požiadaš: aby synchronizoval a zdieľal cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek servera medzi tým, aby otvoril zdieľaný odkaz, aby stiahol obaly, údaje o piesňach a obrázky, na ktoré piesne odkazujú, a aby v tvojom zariadení prečítal webovú stránku, ktorej odkaz vložíš. Všetko môžeš kedykoľvek exportovať.
 
 Campfire je open source pod licenciou Mozilla Public License 2.0.
 ```
@@ -113,10 +113,10 @@ Campfire je open source pod licenciou Mozilla Public License 2.0.
 Texty a akordy rozložené do toľkých stĺpcov, koľko sa ich zmestí do okna, takže pieseň zaberie čo najmenej strán
 ```
 ```
-Otáčaj stranu alebo stĺpec kliknutím, šípkami na klávesnici alebo pedálom Bluetooth, alebo čítaj v jednom stĺpci, ktorý sa posúva sám
+Listuj po stranách alebo stĺpcoch kliknutím, šípkami na klávesnici alebo pedálom Bluetooth, alebo čítaj v jednom stĺpci, ktorý sa posúva sám
 ```
 ```
-Diagramy akordov pre gitaru, ukulele, mandolínu, banjo a klávesy, aj v alternatívnych ladeniach, v hmatoch, ktoré naozaj hráš
+Diagramy akordov pre gitaru, ukulele, mandolínu, bendžo a klávesy, aj v alternatívnych ladeniach, v hmatoch, ktoré naozaj hráš
 ```
 ```
 Karta Akordy s bežnými akordmi každej tóniny, kde nájdeš aj akýkoľvek akord podľa názvu
@@ -128,10 +128,10 @@ Karta Stupnice, ktorá nakreslí a zahrá každú stupnicu a každý modus na tv
 Transponuj, nasaď kapodaster a čítaj akordy v štandardnom, nemeckom, latinskom, nashvillskom či rímskom zápise alebo v zápise Sargam
 ```
 ```
-Ladička pre gitaru, basgitaru, ukulele, husle, mandolínu a banjo, s referenčnými tónmi a chromatickým režimom
+Ladička pre gitaru, basgitaru, ukulele, husle, mandolínu a bendžo, s referenčnými tónmi a chromatickým režimom
 ```
 ```
-Metronóm, ktorý začne v tempe, takte a s dôrazmi každej piesne, s vyťukaním tempa a piatimi zvukmi
+Metronóm, ktorý začne v tempe, takte a s prízvukmi každej piesne, s vyťukaním tempa a piatimi zvukmi
 ```
 ```
 Setlisty s vlastnou tóninou, kapodastrom a tempom každej piesne, dátumom koncertu s odpočítavaním a celkovou dĺžkou
@@ -140,7 +140,7 @@ Setlisty s vlastnou tóninou, kapodastrom a tempom každej piesne, dátumom konc
 Vyber niekoľko piesní naraz a pridaj ich do setlistov, označ štítkami, nastav ich jazyky alebo ich exportuj
 ```
 ```
-Sprievodné stopy: syntetizovaná kapela hrá akordy, tabulatúry a melódie ABC piesne a obrazovka Sprievod hrá nad sledmi akordov, napríklad dvanásttaktovým bluesom
+Sprievodné stopy: syntetizovaná kapela hrá akordy, tabulatúry a melódie ABC piesne a obrazovka Sprievod je na jamovanie nad akordovými postupmi, napríklad dvanásťtaktovým blues
 ```
 ```
 Obrázky na stranách piesne, napríklad fotka nôt, a k nej priložené PDF, nahrávky alebo videá
