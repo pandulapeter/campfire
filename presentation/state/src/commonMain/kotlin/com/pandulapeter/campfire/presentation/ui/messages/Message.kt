@@ -44,6 +44,9 @@ sealed interface Message {
 
     /** A shared link could not be followed: its copy did not arrive, or could not be read or kept. */
     data object FollowFailed : Message
+
+    /** A link followed already was opened again, and the library holds no copy of what it brought; the snackbar offers to save one of [key]. */
+    data class AlreadyFollowed(val key: String) : Message
     data object ExportFailed : Message
     data object PdfSaved : Message
 

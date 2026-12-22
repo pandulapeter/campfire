@@ -79,7 +79,8 @@ class SharedLinkFollowing(
 
     /**
      * Opens [link], however it arrived: what it brought where it is followed, which is asked for its latest version at
-     * the same time, and otherwise its import ([importSharedLink]).
+     * the same time, and otherwise its import ([importSharedLink]). What is followed is never asked about, but where the
+     * library has no copy of it, a message offers to save one: importing may be what the link was opened again for.
      *
      * @return Completed once the link has settled.
      */
@@ -96,7 +97,20 @@ class SharedLinkFollowing(
                 println("Following: open a link followed already")
                 scope.launch { useCases.check(setOf(key)) }
                 openLibraryItem(item)
+                if (!isCopyInLibrary(item)) messageSink.sendMessage(Message.AlreadyFollowed(key))
             }
+        }
+    }
+
+    /** Whether the library has something called what the followed [item] is, as a copy saved of it is, changed since or not. */
+    private suspend fun isCopyInLibrary(item: LibraryItemToOpen) = when (item) {
+        is LibraryItemToOpen.Setlist -> setlists.first().let { setlists ->
+            val title = setlists.firstOrNull { it.fileName == item.fileName }?.title
+            setlists.any { !FollowedName.isFollowed(it.fileName) && it.title == title }
+        }
+        is LibraryItemToOpen.Song -> songsByFileName.first().let { songs ->
+            val song = songs[item.fileName]
+            songs.values.any { !FollowedName.isFollowed(it.fileName) && it.title == song?.title && it.artist == song.artist }
         }
     }
 

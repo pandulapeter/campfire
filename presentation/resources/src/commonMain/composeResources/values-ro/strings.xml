@@ -472,6 +472,7 @@
     <string name="followed_updated_on">Actualizat pe %1$s</string>
     <string name="followed_needs_newer_campfire">Actualizează Campfire pentru cea mai recentă versiune</string>
     <string name="followed_save_copy">Salvează o copie</string>
+    <string name="followed_already">Urmărești deja acest link. Pentru a face propriile modificări, salvează o copie.</string>
     <string name="followed_unfollow">Nu mai urmări</string>
     <string name="followed_unfollow_setlist">Nu mai urmări lista</string>
     <string name="followed_unfollow_confirmation">Nu mai urmărești „%1$s”? Dispare din Campfire, împreună cu ce ai setat în timp ce cântai. Poți urmări din nou linkul cât timp funcționează.</string>

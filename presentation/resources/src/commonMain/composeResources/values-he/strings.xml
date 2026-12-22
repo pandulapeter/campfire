@@ -471,6 +471,7 @@
     <string name="followed_updated_on">עודכן ב־%1$s</string>
     <string name="followed_needs_newer_campfire">עדכנו את Campfire כדי לקבל את הגרסה האחרונה</string>
     <string name="followed_save_copy">שמירת עותק</string>
+    <string name="followed_already">אתם כבר עוקבים אחרי הקישור הזה. כדי לערוך שינויים משלכם, שמרו עותק.</string>
     <string name="followed_unfollow">הפסקת המעקב</string>
     <string name="followed_unfollow_setlist">הפסקת המעקב אחרי הסט־ליסט</string>
     <string name="followed_unfollow_confirmation">להפסיק לעקוב אחרי “%1$s”? הפריט ייעלם מ־Campfire, יחד עם מה שהגדרתם בזמן הנגינה. אפשר לעקוב שוב אחרי הקישור כל עוד הוא פועל.</string>

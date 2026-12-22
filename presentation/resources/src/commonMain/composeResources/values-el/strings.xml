@@ -426,6 +426,7 @@
     <string name="followed_updated_on">Ενημερώθηκε στις %1$s</string>
     <string name="followed_needs_newer_campfire">Ενημέρωσε το Campfire για την πιο πρόσφατη έκδοση</string>
     <string name="followed_save_copy">Αποθήκευση αντιγράφου</string>
+    <string name="followed_already">Ακολουθείς ήδη αυτόν τον σύνδεσμο. Για να κάνεις δικές σου αλλαγές, αποθήκευσε ένα αντίγραφο.</string>
     <string name="followed_unfollow">Διακοπή παρακολούθησης</string>
     <string name="followed_unfollow_setlist">Διακοπή παρακολούθησης της setlist</string>
     <string name="followed_unfollow_confirmation">Διακοπή παρακολούθησης για «%1$s»; Φεύγει από το Campfire, μαζί με ό,τι ρύθμισες παίζοντας. Μπορείς να ακολουθήσεις ξανά τον σύνδεσμο όσο λειτουργεί.</string>

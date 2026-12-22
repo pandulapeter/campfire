@@ -44,9 +44,12 @@ import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.presentation.resources.followed_already
 import com.pandulapeter.campfire.presentation.resources.followed_follow_failed
+import com.pandulapeter.campfire.presentation.resources.followed_save_copy
 import com.pandulapeter.campfire.presentation.resources.songs_restore_song_partly
 import com.pandulapeter.campfire.presentation.resources.songs_song_deleted
+import com.pandulapeter.campfire.presentation.ui.state.following.FollowedLinksController
 import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_disconnected
@@ -146,6 +149,7 @@ fun Messages(
     importController: ImportController,
     firstRunController: FirstRunController,
     sharedLinkFollowing: SharedLinkFollowing,
+    followedLinksController: FollowedLinksController,
 ) {
     // Only the head of the view model's queue is read: the text of a message can only be built in a composition
     // (string resources are composable), and two identical results in a row are still two messages - which is what
@@ -158,6 +162,7 @@ fun Messages(
     val text = messageText(head?.value)
     val importFinished = head?.value as? Message.ImportFinished
     val isClipboardLinkOffer = head?.value == Message.ClipboardLinkOffered
+    val alreadyFollowed = head?.value as? Message.AlreadyFollowed
     val undo = (head?.value as? Message.MovedToSongFile)?.undo ?: (head?.value as? Message.SongDeleted)?.undo
     val unfollowableKeys by sharedLinkFollowing.unfollowableKeys.collectAsStateWithLifecycle()
     val linkToFollow = (head?.value as? Message.AlreadyInLibrary)?.followableLink?.takeIf { FollowedName.keyOf(it) !in unfollowableKeys }
@@ -165,6 +170,7 @@ fun Messages(
         importFinished?.hasDetails == true -> stringResource(Res.string.import_details)
         isClipboardLinkOffer -> stringResource(Res.string.onboarding_clipboard_link_open)
         undo != null -> stringResource(Res.string.song_editor_undo)
+        alreadyFollowed != null -> stringResource(Res.string.followed_save_copy)
         else -> null
     }
     LaunchedEffect(head?.index) {
@@ -183,6 +189,7 @@ fun Messages(
                     importFinished != null -> importController.openImportReport(importFinished.result)
                     isClipboardLinkOffer -> firstRunController.openClipboardLink()
                     undo != null -> undo()
+                    alreadyFollowed != null -> followedLinksController.saveCopy(alreadyFollowed.key)
                 }
             } else if (isClipboardLinkOffer) {
                 // Let go, the offer is not kept for anything to read the clipboard later.
@@ -209,6 +216,7 @@ private fun messageText(current: Message?): String? =
         Message.PreviewedSongImported -> stringResource(Res.string.import_preview_imported)
         is Message.AlreadyInLibrary -> stringResource(Res.string.import_preview_already_there)
         Message.FollowFailed -> stringResource(Res.string.followed_follow_failed)
+        is Message.AlreadyFollowed -> stringResource(Res.string.followed_already)
         Message.ExportFailed -> stringResource(Res.string.export_failed)
         Message.PdfSaved -> stringResource(Res.string.export_pdf_saved)
         Message.StyleSaved -> stringResource(Res.string.backing_style_saved)

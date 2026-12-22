@@ -30,7 +30,8 @@
 - **A followed setlist goes only as a whole**: none of its songs is removed, moved, or deleted alone, and where a song of
   the library offers Delete, one of its songs offers Unfollow setlist, whose question names the setlist.
 - A link opened again asks again: Follow in the review where something in it is new, and otherwise a question over the
-  library's own copy (never a message that leaves by itself), until it is followed.
+  library's own copy (never a message that leaves by itself), until it is followed. From then on it only opens, with no
+  question in the way: a message offers Save a copy, where the library has nothing of the same name.
 - Checks run only in front: on coming to the front, on opening the item, and every five minutes while it is shown, never
   twice within a minute. A followed copy makes no other request: its pictures named by an address are not downloaded.
 - The list of links is the same on all of the user's devices once sync is on (`data/sync/implementation`, `followed/`);

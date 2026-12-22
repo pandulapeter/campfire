@@ -426,6 +426,7 @@
     <string name="followed_updated_on">به‌روزشده در %1$s</string>
     <string name="followed_needs_newer_campfire">برای دریافت آخرین نسخه، Campfire را به‌روز کنید</string>
     <string name="followed_save_copy">ذخیرهٔ یک رونوشت</string>
+    <string name="followed_already">این پیوند را از قبل دنبال می‌کنید. برای اعمال تغییرات خودتان، یک رونوشت ذخیره کنید.</string>
     <string name="followed_unfollow">توقف دنبال کردن</string>
     <string name="followed_unfollow_setlist">توقف دنبال کردن فهرست اجرا</string>
     <string name="followed_unfollow_confirmation">دنبال کردن «%1$s» متوقف شود؟ همراه با آنچه هنگام نواختن تنظیم کرده‌اید از Campfire برداشته می‌شود. تا وقتی پیوند کار می‌کند می‌توانید دوباره دنبالش کنید.</string>

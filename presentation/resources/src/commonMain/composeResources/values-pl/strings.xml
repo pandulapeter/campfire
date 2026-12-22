@@ -465,6 +465,7 @@
     <string name="followed_updated_on">Zaktualizowano %1$s</string>
     <string name="followed_needs_newer_campfire">Zaktualizuj Campfire, aby pobrać najnowszą wersję</string>
     <string name="followed_save_copy">Zapisz kopię</string>
+    <string name="followed_already">Już obserwujesz ten link. Aby wprowadzać własne zmiany, zapisz kopię.</string>
     <string name="followed_unfollow">Przestań obserwować</string>
     <string name="followed_unfollow_setlist">Przestań obserwować setlistę</string>
     <string name="followed_unfollow_confirmation">Przestać obserwować „%1$s”? Zniknie z Campfire razem z tym, co ustawiono podczas grania. Możesz znowu obserwować link, dopóki działa.</string>

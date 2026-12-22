@@ -429,6 +429,7 @@
     <string name="followed_updated_on">Mis à jour le %1$s</string>
     <string name="followed_needs_newer_campfire">Mets Campfire à jour pour obtenir la dernière version</string>
     <string name="followed_save_copy">Enregistrer une copie</string>
+    <string name="followed_already">Tu suis déjà ce lien. Pour faire tes propres modifications, enregistre une copie.</string>
     <string name="followed_unfollow">Ne plus suivre</string>
     <string name="followed_unfollow_setlist">Ne plus suivre la setlist</string>
     <string name="followed_unfollow_confirmation">Ne plus suivre « %1$s » ? L\'élément disparaît de Campfire, avec ce que tu as réglé en jouant. Tu peux suivre le lien à nouveau tant qu\'il fonctionne.</string>

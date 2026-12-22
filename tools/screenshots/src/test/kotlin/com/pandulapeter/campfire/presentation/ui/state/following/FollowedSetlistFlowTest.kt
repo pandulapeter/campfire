@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.followed_already
 import com.pandulapeter.campfire.presentation.resources.followed_follow
 import com.pandulapeter.campfire.presentation.resources.followed_follow_held_title
 import com.pandulapeter.campfire.presentation.resources.followed_keep_copy_only
@@ -197,6 +198,30 @@ internal class FollowedSetlistFlowTest {
             runOnIdle { viewModel.sharedLinkFollowing.open(link) }
             waitForIdle()
             onAllNodes(hasText(string(Res.string.followed_follow_held_title))).assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun `a followed link opened again offers a copy until the library has one`() {
+        val folder = SharedFolder(setlist = SETLIST, FIRST)
+        runAppTest(extraFakes = listOf(folder.module())) {
+            follow()
+            awaitNode(followedHeader())
+            onAllNodes(hasText(string(Res.string.followed_already))).assertCountEquals(0)
+
+            runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            awaitNode(hasText(string(Res.string.followed_already)))
+            tap(hasText(string(Res.string.followed_save_copy)) and hasClickAction())
+            val confirm = hasContentDescription(pluralString(Res.plurals.import_review_confirm, 2))
+            awaitNode(confirm)
+            tap(confirm)
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.libraryState.setlists.value.any { it.title == SETLIST } }
+            assertEquals(1, viewModel.libraryState.followedLinks.value.size)
+
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.messageSink.messageQueue.value.isEmpty() }
+            val opening = runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { opening.isCompleted }
+            assertEquals(emptyList(), viewModel.messageSink.messageQueue.value)
         }
     }
 

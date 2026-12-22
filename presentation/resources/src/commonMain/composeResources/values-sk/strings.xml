@@ -470,6 +470,7 @@
     <string name="followed_updated_on">Aktualizované %1$s</string>
     <string name="followed_needs_newer_campfire">Aktualizuj Campfire a získaj najnovšiu verziu</string>
     <string name="followed_save_copy">Uložiť kópiu</string>
+    <string name="followed_already">Tento odkaz už sleduješ. Ak chceš robiť vlastné úpravy, ulož si kópiu.</string>
     <string name="followed_unfollow">Prestať sledovať</string>
     <string name="followed_unfollow_setlist">Prestať sledovať setlist</string>
     <string name="followed_unfollow_confirmation">Prestať sledovať „%1$s“? Zmizne z Campfire aj s tým, čo je nastavené pri hraní. Kým odkaz funguje, môžeš ho začať sledovať znova.</string>

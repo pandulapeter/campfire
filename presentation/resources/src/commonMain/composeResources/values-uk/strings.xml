@@ -472,6 +472,7 @@
     <string name="followed_updated_on">Оновлено %1$s</string>
     <string name="followed_needs_newer_campfire">Онови Campfire, щоб отримати останню версію</string>
     <string name="followed_save_copy">Зберегти копію</string>
+    <string name="followed_already">Ти вже стежиш за цим посиланням. Щоб вносити власні зміни, збережи копію.</string>
     <string name="followed_unfollow">Припинити стежити</string>
     <string name="followed_unfollow_setlist">Припинити стежити за сетлистом</string>
     <string name="followed_unfollow_confirmation">Припинити стежити за «%1$s»? Його буде прибрано з Campfire разом із тим, що налаштовано під час гри. Поки посилання працює, за ним можна стежити знову.</string>

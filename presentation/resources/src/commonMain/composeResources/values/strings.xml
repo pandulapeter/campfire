@@ -426,6 +426,7 @@
     <string name="followed_updated_on">Updated on %1$s</string>
     <string name="followed_needs_newer_campfire">Update Campfire to get the latest version</string>
     <string name="followed_save_copy">Save a copy</string>
+    <string name="followed_already">You already follow this link. To make changes of your own, save a copy.</string>
     <string name="followed_unfollow">Unfollow</string>
     <string name="followed_unfollow_setlist">Unfollow setlist</string>
     <string name="followed_unfollow_confirmation">Unfollow "%1$s"? It disappears from Campfire, along with what you set while playing it. You can follow the link again as long as it works.</string>

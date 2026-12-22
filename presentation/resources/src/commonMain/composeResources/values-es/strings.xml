@@ -426,6 +426,7 @@
     <string name="followed_updated_on">Actualizado el %1$s</string>
     <string name="followed_needs_newer_campfire">Actualiza Campfire para obtener la última versión</string>
     <string name="followed_save_copy">Guardar una copia</string>
+    <string name="followed_already">Ya sigues este enlace. Para hacer tus propios cambios, guarda una copia.</string>
     <string name="followed_unfollow">Dejar de seguir</string>
     <string name="followed_unfollow_setlist">Dejar de seguir el repertorio</string>
     <string name="followed_unfollow_confirmation">¿Dejar de seguir «%1$s»? Desaparece de Campfire, junto con lo que ajustaste al tocar. Puedes volver a seguir el enlace mientras funcione.</string>

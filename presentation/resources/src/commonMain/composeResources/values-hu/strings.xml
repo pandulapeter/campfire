@@ -426,6 +426,7 @@
     <string name="followed_updated_on">Frissítve: %1$s</string>
     <string name="followed_needs_newer_campfire">Frissítsd a Campfire-t a legújabb változathoz</string>
     <string name="followed_save_copy">Másolat mentése</string>
+    <string name="followed_already">Ezt a linket már követed. Ha a saját változtatásaidat is szeretnéd, ments egy másolatot.</string>
     <string name="followed_unfollow">Követés leállítása</string>
     <string name="followed_unfollow_setlist">Lista követésének leállítása</string>
     <string name="followed_unfollow_confirmation">Leállítod a(z) „%1$s” követését? Eltűnik a Campfire-ből, a játék közben beállított értékeiddel együtt. Amíg a link működik, újra követheted.</string>

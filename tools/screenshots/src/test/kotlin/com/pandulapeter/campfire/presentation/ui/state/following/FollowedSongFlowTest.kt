@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.followed_already
 import com.pandulapeter.campfire.presentation.resources.followed_follow
 import com.pandulapeter.campfire.presentation.resources.followed_save_copy
 import com.pandulapeter.campfire.presentation.resources.followed_unfollow
@@ -64,6 +65,25 @@ internal class FollowedSongFlowTest {
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.libraryState.followedLinks.value.isEmpty() }
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SONG)).fetchSemanticsNodes().isEmpty() }
             assertEquals(library, libraryFiles())
+        }
+    }
+
+    @Test
+    fun `a followed song’s link opened again offers a copy until the library has one`() {
+        val folder = SharedFolder(setlist = null, SONG)
+        runAppTest(window = TestWindow.PHONE, extraFakes = listOf(folder.module())) {
+            follow()
+            runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            awaitNode(hasText(string(Res.string.followed_already)))
+            tap(hasText(string(Res.string.followed_save_copy)) and hasClickAction())
+            awaitNode(hasText(string(Res.string.import_preview_import)) and hasClickAction())
+            tap(hasText(string(Res.string.import_preview_import)) and hasClickAction())
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.libraryState.songsByFileName.value.values.count { it.title == SONG } == 2 }
+
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.messageSink.messageQueue.value.isEmpty() }
+            val opening = runOnIdle { viewModel.sharedLinkFollowing.open(link) }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { opening.isCompleted }
+            assertEquals(emptyList(), viewModel.messageSink.messageQueue.value)
         }
     }
 
