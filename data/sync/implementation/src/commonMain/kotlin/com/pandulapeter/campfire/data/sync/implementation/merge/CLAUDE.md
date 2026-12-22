@@ -16,7 +16,7 @@ holds is the app's `MergedFolderDocumentCodec`; this package knows its entries o
 
 - Merged as a JSON tree (`FolderDocumentJson`), so unknown fields and unreadable values pass through untouched. The
   index names the fields the base's writer owned; others are removed from the base so a newly owned field merges as
-  add-only.
+  add-only, but for a value this version cannot read either.
 - Not downloaded when the listing shows the revision the index pairs with the base; a retry after a conflict always
   downloads.
 - A folder document that is missing or unreadable (past 64 levels or the token budget, checked before parsing; too large
