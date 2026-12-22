@@ -34,9 +34,6 @@ What's planned for Campfire, grouped by area.
   song without having seen Campfire before: from the link through installing or the web app to the review, the first song
   read, and the setlist found again. What confuses them is fixed, or gets an entry here. Best done once shared links can
   be followed (below), as that changes the same path.
-- **A language review of the most read screens**: the songs and setlists lists, song details, the editor, the import, and
-  Settings read in all 16 languages for wrong, unnatural, or inconsistent wording, and for text cut off where a language
-  runs long.
 
 ## Long-term
 
