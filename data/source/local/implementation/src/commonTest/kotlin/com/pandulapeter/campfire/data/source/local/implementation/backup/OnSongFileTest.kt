@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProSplitter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -55,6 +56,24 @@ class OnSongFileTest {
 
         assertEquals("G", ChordProParser.parseMetadata(text).key, text)
         assertFalse("Tempo" in text, text)
+    }
+
+    @Test
+    fun `a set exported into one file is each of its songs`() {
+        val songs = ChordProSplitter.split(
+            read("Riverlight\nThe Invented Band\nKey: G\n\n$SHEET\n\n---\nWeir Song\nNobody\nKey: D\nTempo: 90\n\n$SHEET\n\n---\nIntermission\n\n---\n\nLast Boat\n\n$SHEET"),
+        ).map { ChordProParser.parseMetadata(it) }
+
+        assertEquals(listOf("Riverlight", "Weir Song", "Intermission", "Last Boat"), songs.map { it.title })
+        assertEquals(listOf("The Invented Band", "Nobody", null, null), songs.map { it.artist })
+        assertEquals(listOf("G", "D", null, null), songs.map { it.key })
+    }
+
+    @Test
+    fun `a line of dashes inside a song does not part it`() {
+        val text = read("Riverlight\nKey: G\n\n$SHEET\n\n---\nChorus:\n$SHEET\n\n---\nKey: A\n$SHEET")
+
+        assertEquals(1, ChordProSplitter.split(text).size, text)
     }
 
     @Test

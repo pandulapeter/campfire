@@ -59,8 +59,12 @@ internal object OnSongFile {
      */
     class Read(val text: String, val soundingKey: String?, val capo: Int, val tempo: Int?, val areShapesMoved: Boolean)
 
-    /** The song as ChordPro; [fallbackTitle], the file's name, titles one whose header names no title. */
-    fun read(text: String, fallbackTitle: String): String = read(text, fallbackTitle, details = null).text
+    /**
+     * The song as ChordPro, or the songs of a set OnSong exported into a single file, parted by `{new_song}`;
+     * [fallbackTitle], the file's name, titles one whose header names no title.
+     */
+    fun read(text: String, fallbackTitle: String): String =
+        songsOf(text).joinToString("\n{new_song}\n") { read(it, fallbackTitle, details = null).text }
 
     fun read(text: String, fallbackTitle: String, details: Details?): Read {
         val lines = text.replace("\r\n", "\n").replace('\r', '\n').lines().dropWhile { it.isBlank() }
@@ -131,11 +135,26 @@ internal object OnSongFile {
         )
     }
 
+    /**
+     * The songs of [text], which the export of a set into one file parts by a line of three dashes. A song may draw such a
+     * line itself, so the lines part songs only where one of them has a header right under it: a title with a label below.
+     */
+    private fun songsOf(text: String): List<String> {
+        val parts = mutableListOf(mutableListOf<String>())
+        text.replace("\r\n", "\n").replace('\r', '\n').lineSequence().forEach { line -> if (line.trimEnd() == SONG_SEPARATOR) parts += mutableListOf<String>() else parts.last() += line }
+        val isSet = parts.drop(1).any { part ->
+            part.firstOrNull()?.isLabelled() == false && part.drop(1).takeWhile { it.isNotBlank() }.take(2).any { it.isLabelled() }
+        }
+        return if (isSet) parts.map { it.joinToString("\n") }.filter { it.isNotBlank() }.ifEmpty { listOf(text) } else listOf(text)
+    }
+
     /** Whether this line may be the words under a chord row, or another row, and not the header's or a heading's. */
     private fun String.isSung(): Boolean {
         val line = trim()
-        return line.isNotEmpty() && !line.endsWith(':') && !DIRECTIVE.matches(line) && LABELLED_LINE.matchEntire(line)?.let { it.groupValues[1].lowercase() in LABELS } != true
+        return line.isNotEmpty() && !line.endsWith(':') && !DIRECTIVE.matches(line) && !line.isLabelled()
     }
+
+    private fun String.isLabelled() = LABELLED_LINE.matchEntire(trim())?.let { it.groupValues[1].lowercase() in LABELS } == true
 
     private fun String?.isSameAs(other: String?) = this != null && other != null && LibraryFiles.identityKey(trim()) == LibraryFiles.identityKey(other.trim())
 
@@ -144,6 +163,8 @@ internal object OnSongFile {
         "title", "artist", "author", "key", "transposedkey", "in", "transpose", "capo", "tempo", "time", "duration", "book", "number", "flow",
         "midi", "midi-index", "keywords", "topic", "copyright", "footer", "ccli", "restrictions", "pitch", "subdivision", "beat", "tuning", "scene",
     )
+
+    private const val SONG_SEPARATOR = "---"
 
     private val LABELLED_LINE = Regex("""([A-Za-z-]+):\s*(.*)""")
 
