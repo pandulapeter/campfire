@@ -45,6 +45,14 @@ class LibraryFilePredicatesTest {
     }
 
     @Test
+    fun `a score is importable and only a compressed one is an archive`() {
+        assertTrue(LibraryFiles.isImportableFileName("Waltz.MUSICXML"))
+        assertTrue(LibraryFiles.isImportableFileName("Waltz.mxl"))
+        assertTrue(LibraryFiles.isArchiveFileName("Waltz.MXL"))
+        assertFalse(LibraryFiles.isArchiveFileName("Waltz.musicxml"))
+    }
+
+    @Test
     fun `a collision suffix is taken off in either shape`() {
         assertEquals("artist-title", LibraryFiles.withoutCollisionSuffix("artist-title_2"))
         assertEquals("artist-title", LibraryFiles.withoutCollisionSuffix("artist-title_12"))

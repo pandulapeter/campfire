@@ -150,6 +150,10 @@
         <item quantity="one">%1$d سند متنی ندارد که Campfire بتواند بخواند (یک اسکن، یک PDF محافظت‌شده یا قالب قدیمی Word).</item>
         <item quantity="other">%1$d سند متنی ندارد که Campfire بتواند بخواند (اسکن‌ها، PDFهای محافظت‌شده یا قالب قدیمی Word).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">%1$d سند نت موسیقی است و Campfire نمی‌تواند نت‌ها را از PDF بخواند. آن را از برنامه‌ای که با آن ساخته شده به‌صورت MusicXML خروجی بگیرید و همان را وارد کنید.</item>
+        <item quantity="other">%1$d سند نت موسیقی هستند و Campfire نمی‌تواند نت‌ها را از PDF بخواند. آن‌ها را از برنامه‌ای که با آن ساخته شده‌اند به‌صورت MusicXML خروجی بگیرید و همان‌ها را وارد کنید.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">%1$d بایگانی باز نشد: آسیب دیده، ناقص یا با گذرواژه محافظت شده است.</item>
         <item quantity="other">%1$d بایگانی باز نشد: آسیب دیده‌اند، ناقص‌اند یا با گذرواژه محافظت شده‌اند.</item>

@@ -150,6 +150,10 @@
         <item quantity="one">Ein Dokument enthält keinen Text, den Campfire lesen kann (ein Scan, ein geschütztes PDF oder ein altes Word-Format).</item>
         <item quantity="other">%1$d Dokumente enthalten keinen Text, den Campfire lesen kann (Scans, geschützte PDFs oder ein altes Word-Format).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">Ein Dokument enthält Notensatz, den Campfire nicht aus einem PDF lesen kann. Exportiere es als MusicXML aus der App, mit der es erstellt wurde, und importiere diese Datei.</item>
+        <item quantity="other">%1$d Dokumente enthalten Notensatz, den Campfire nicht aus einem PDF lesen kann. Exportiere sie als MusicXML aus der App, mit der sie erstellt wurden, und importiere diese Dateien.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">Ein Archiv ließ sich nicht öffnen: Es ist beschädigt, unvollständig oder mit einem Passwort geschützt.</item>
         <item quantity="other">%1$d Archive ließen sich nicht öffnen: Sie sind beschädigt, unvollständig oder mit einem Passwort geschützt.</item>

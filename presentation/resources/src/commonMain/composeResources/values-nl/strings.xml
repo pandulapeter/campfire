@@ -150,6 +150,10 @@
         <item quantity="one">Eén document bevat geen tekst die Campfire kan lezen (een scan, een beveiligde PDF of een oud Word-formaat).</item>
         <item quantity="other">%1$d documenten bevatten geen tekst die Campfire kan lezen (scans, beveiligde PDF\'s of een oud Word-formaat).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">Eén document is bladmuziek, en Campfire kan geen noten uit een PDF lezen. Exporteer het als MusicXML vanuit de app waarmee het is gemaakt en importeer dat bestand.</item>
+        <item quantity="other">%1$d documenten zijn bladmuziek, en Campfire kan geen noten uit een PDF lezen. Exporteer ze als MusicXML vanuit de app waarmee ze zijn gemaakt en importeer die bestanden.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">Eén archief kon niet worden geopend: het is beschadigd, onvolledig of met een wachtwoord beveiligd.</item>
         <item quantity="other">%1$d archieven konden niet worden geopend: ze zijn beschadigd, onvolledig of met een wachtwoord beveiligd.</item>

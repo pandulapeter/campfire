@@ -35,10 +35,10 @@ internal class ArchiveUnpacks(val storage: FileStorage = InMemoryFileStorage()) 
     val archiveLocalSource = ArchiveLocalSourceImpl(logger = Logger.Standard, fileStorage = storage, importStaging = staging)
 
     /** [archive] received into a request of its own and unpacked from there, its staged files read back as bytes. */
-    suspend fun unpack(archive: ByteArray, maxSize: Long = ImportLimits.MAX_IMPORT_SIZE): List<ImportedFile> {
+    suspend fun unpack(archive: ByteArray, maxSize: Long = ImportLimits.MAX_IMPORT_SIZE, archiveName: String? = null): List<ImportedFile> {
         val staged = stage(archive)
         val request = staging.requestOf(staged)
-        val unpacked = archiveLocalSource.unpack(archive = staged, maxSize = maxSize)
+        val unpacked = archiveLocalSource.unpack(archive = staged, maxSize = maxSize, archiveName = archiveName)
         val named = unpacked.flatMap { it.images }.mapNotNull { (it.content as? IncomingContent.Staged)?.file?.name }
         assertEquals((named + staged.name).toSet(), stagedNames().toSet())
         assertTrue(unpacked.none { it.staged != null })

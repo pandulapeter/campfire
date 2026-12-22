@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.source.local.implementation.backup.AbcFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.ChordProManagerFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.JsonSongs
+import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OnSongFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSong
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSet
@@ -153,7 +154,7 @@ internal object ArchiveEntryPolicy {
      * that it is imported as the file it is: a `.json` that is no setlist or a JustChords `.justchords`, or a text kept
      * for its bytes that starts the way JSON does, and an OpenSong song, a text kept for its bytes (OpenSong names its
      * songs without an extension) or an `.xml` that starts the way XML does, an OnSong `.onsong`, a ChordPro Manager
-     * `.cpm`, and an ABC `.abc` or a text kept for its bytes that reads as ABC, one song per tune. An OpenSong set (an
+     * `.cpm`, a MusicXML score (a `.musicxml`, or an `.xml` or a text kept for its bytes whose root is one), and an ABC `.abc` or a text kept for its bytes that reads as ABC, one song per tune. An OpenSong set (an
      * `.osts`, or a text kept for its bytes or an `.xml` whose root is a set) is the setlist it translates into, its
      * songs found by title (`OpenSongSet.filesOf`). Tried after SongbookPro's backup, whose document is read by a reader
      * of its own. A song is handed over as a `.cho` of the name it came under (an ABC tune's or a JSON song's own title), which is what it is
@@ -167,6 +168,7 @@ internal object ArchiveEntryPolicy {
             if (!LibraryFiles.holdsText(file.bytes)) return null
             val text = file.bytes.decodeLibraryText()
             if (file.name.endsWith(LibraryFiles.ABC_EXTENSION, ignoreCase = true)) return AbcFile.read(text, fallbackTitle = file.baseName).ifEmpty { null }
+            if (file.name.endsWith(LibraryFiles.SCORE_EXTENSION, ignoreCase = true)) return listOf(scoreOf(file, text))
             val song = when {
                 file.name.endsWith(LibraryFiles.CHORDPRO_MANAGER_EXTENSION, ignoreCase = true) -> ChordProManagerFile.read(text, fallbackTitle = file.baseName)
                 else -> OnSongFile.read(text, fallbackTitle = file.baseName)
@@ -187,6 +189,7 @@ internal object ArchiveEntryPolicy {
             '{', '[' -> if (isXmlByName) null else JsonSongs.read(text).ifEmpty { null }
             '<' -> when {
                 isJsonByName -> null
+                MusicXmlFile.isScore(text) -> listOf(scoreOf(file, text))
                 OpenSongSet.isSet(text) -> OpenSongSet.filesOf(file, text)
                 else -> OpenSongSong.read(text, fallbackTitle = file.baseName)?.let { song ->
                     listOf(ImportedFile(name = file.baseName + LibraryFiles.SONG_EXTENSION, bytes = song.encodeToByteArray()))
@@ -195,6 +198,10 @@ internal object ArchiveEntryPolicy {
             else -> if (isJsonByName) JsonSongs.read(text).ifEmpty { null } else null
         }
     }
+
+    /** The song of the score [file] holds as [text], or the file as one that could not be read, since its name or root says what it is. */
+    private fun scoreOf(file: ImportedFile, text: String) = MusicXmlFile.read(text, fallbackTitle = file.baseName)
+        ?: ImportedFile.unread(file.name, ImportedFile.UnreadReason.COULD_NOT_READ)
 
     /**
      * The library is flat, so "songs/x.cho" and "x.cho" are the same file as far as an import is concerned. A

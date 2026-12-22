@@ -102,7 +102,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - `LSSupportsOpeningDocumentsInPlace` commits to coordinated reads.
 - Document types: no zip, plain text, PDF, or Word, deliberately: the share extension is where those are accepted. Keep
   in step with `LibraryFiles.SONG_EXTENSIONS`. Other apps' backup types are imported types with no document type, only
-  so the extension's activation rule can name them. `.abc` is a `Viewer` (Campfire is no editor of it).
+  so the extension's activation rule can name them. `.abc`, `.musicxml`, and `.mxl` are `Viewer`
+  types (Campfire is no editor of them).
 - `CFBundleLocalizations` tells UIKit which languages the app speaks (Compose resources are invisible to iOS); without
   it system UI stays English and Settings offers no per-app language. Keep in step with `:presentation:resources`'
   `values-*`; each language also needs `<lang>.lproj/InfoPlist.strings`.

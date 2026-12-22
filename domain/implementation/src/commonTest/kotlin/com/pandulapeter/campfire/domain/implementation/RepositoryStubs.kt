@@ -220,7 +220,7 @@ internal class FakeArchiveRepository(
 
     var packed: Map<String, ByteArray> = emptyMap()
 
-    override suspend fun unpack(archive: StagedFile, maxSize: Long, onProgress: (readBytes: Long, totalBytes: Long) -> Unit): List<ImportedFile> {
+    override suspend fun unpack(archive: StagedFile, maxSize: Long, archiveName: String, onProgress: (readBytes: Long, totalBytes: Long) -> Unit): List<ImportedFile> {
         val bytes = checkNotNull(staging.bytesOf(archive)) { "The staged archive is gone." }
         // Read whole, as a real unpack reads it by the time it ends.
         onProgress(archive.size, archive.size)

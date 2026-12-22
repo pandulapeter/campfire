@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.model.library.decodeImportedSongText
@@ -165,7 +166,7 @@ internal class PrepareImportUseCaseImpl(
                 else -> try {
                     // Its pictures and attachments are staged on disk, within the staging's budget. The received archive
                     // stays the request's, for Try again, until the request settles.
-                    val entries = archiveRepository.unpack(archive = staged, maxSize = remaining, onProgress = unpacking::read)
+                    val entries = archiveRepository.unpack(archive = staged, maxSize = remaining, archiveName = file.name, onProgress = unpacking::read)
                     // Everyday document formats are zip archives too (an OpenDocument, a spreadsheet, an e-book), and
                     // their parts are not what anybody picked: one recognised by its bytes alone that holds nothing an
                     // import reads is reported as the one file it was, rather than as the names of its insides.
@@ -239,7 +240,13 @@ internal class PrepareImportUseCaseImpl(
             var cutAfterLines: Int? = null
             val converted = when {
                 isDocument -> {
-                    val extracted = documentRepository.extract(file)
+                    val extracted = try {
+                        documentRepository.extract(file)
+                    } catch (_: SheetMusicException) {
+                        logger.log("Import: a document is sheet music")
+                        triage.skip(file.name, SkippedFile.Reason.SHEET_MUSIC)
+                        return@flatMapIndexed emptyList()
+                    }
                     if (extracted == null) {
                         triage.skip(file.name, SkippedFile.Reason.UNREADABLE_DOCUMENT)
                         return@flatMapIndexed emptyList()

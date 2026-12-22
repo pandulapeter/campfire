@@ -44,6 +44,8 @@ kotlin {
             implementation(project(":data:source:remote:implementation"))
             implementation(project(":data:sync:implementation"))
             implementation(project(":domain:implementation"))
+            // MusicXmlPerformanceTest hears the tunes scores become as the app plays them.
+            implementation(project(":libs:abc:implementation"))
             // ImportCorpusTest scores documents cropped by the page model the app ships.
             implementation(project(":libs:page-song"))
         }

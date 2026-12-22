@@ -169,6 +169,11 @@
         <item quantity="few">%1$d dokumenty nie zawierają tekstu, który Campfire potrafi odczytać (skany, chronione PDF-y lub stary format Word).</item>
         <item quantity="other">%1$d dokumentów nie zawiera tekstu, który Campfire potrafi odczytać (skany, chronione PDF-y lub stary format Word).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">Jeden dokument to zapis nutowy, którego Campfire nie potrafi odczytać z PDF-a. Wyeksportuj go jako MusicXML z aplikacji, w której powstał, i zaimportuj ten plik.</item>
+        <item quantity="few">%1$d dokumenty to zapisy nutowe, których Campfire nie potrafi odczytać z PDF-a. Wyeksportuj je jako MusicXML z aplikacji, w której powstały, i zaimportuj te pliki.</item>
+        <item quantity="other">%1$d dokumentów to zapisy nutowe, których Campfire nie potrafi odczytać z PDF-a. Wyeksportuj je jako MusicXML z aplikacji, w której powstały, i zaimportuj te pliki.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">Nie udało się otworzyć jednego archiwum: jest uszkodzone, niekompletne lub chronione hasłem.</item>
         <item quantity="few">Nie udało się otworzyć %1$d archiwów: są uszkodzone, niekompletne lub chronione hasłem.</item>

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.local.api.DocumentLocalSource
 import com.pandulapeter.campfire.data.formats.document.DocxTextExtractor
@@ -35,6 +36,8 @@ internal class DocumentLocalSourceImpl(
             }
             document.takeIf { it.pages.any { page -> page.lines.any { line -> line.spans.any { span -> span.text.isNotBlank() } } } }
         } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: SheetMusicException) {
             throw exception
         } catch (exception: Exception) {
             logger.log("Could not read document \"${file.name}\": ${exception.message}")

@@ -12,7 +12,7 @@
 Kotlin Multiplatform app (Android, iOS, JVM desktop, and wasmJs web; Compose UI shared by all) for viewing and editing
 song lyrics and chords, with a metronome, a tuner, and chord diagrams. The app owns a library folder of plain
 [ChordPro](https://www.chordpro.org) files, filled by the editor or by importing ChordPro, plain text, PDF, Word, ABC
-tunes, zip archives, and other apps' songs and backups. Every module, `:presentation` source set, and package with
+tunes, MusicXML scores, zip archives, and other apps' songs and backups. Every module, `:presentation` source set, and package with
 something the code cannot say has its own `CLAUDE.md`; read the nearest one before changing code there.
 
 Working with the owner: @.claude/working-style.md
@@ -76,7 +76,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
     data:repository:api / :implementation
     data:sync:implementation          the sync engine, planner, index, synced preferences, shared links
       data:source:local:api -> :implementation    files on Android/desktop/iOS, OPFS on web
-        data:formats                  pure-Kotlin zip, PDF, and Word readers, the zip writer and its deflater
+        data:formats                  pure-Kotlin zip, PDF, Word, and MusicXML readers, the zip writer and its deflater
       data:source:remote:api -> :implementation   every network call
       data:source:remote:testing      FakeDrive, an in-memory Google Drive for any module's tests
         data:model                    domain models
@@ -156,8 +156,10 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Nothing from outside (What's new's own offer aside) is written before Import (or the editor's Save); existing files
   are skipped, collisions numbered or replaced after confirmation; files and drops are taken in read only mode too:
   `ui/state/importing`, `ui/screens/importReport`.
-- Documents, other apps' songs and backups, ABC tunes, and pasted pages are converted on the device, never uploaded, and
-  cropped to the song by the page model: `domain/implementation`, `data/formats`, `chord-sheet`, `page-song`.
+- Documents, other apps' songs and backups, ABC tunes, MusicXML scores, and pasted pages are converted on the device,
+  never uploaded, and cropped to the song by the page model: `domain/implementation`, `data/formats`, `chord-sheet`,
+  `page-song`. A score becomes ABC, which is its source from then on; a PDF of engraved music is refused with advice to
+  export MusicXML: `data/formats/musicxml`.
 - One new song pasted, dropped, or shared as text opens the editor, unsaved: `ui/state/importing`.
 
 ### Reading and playing

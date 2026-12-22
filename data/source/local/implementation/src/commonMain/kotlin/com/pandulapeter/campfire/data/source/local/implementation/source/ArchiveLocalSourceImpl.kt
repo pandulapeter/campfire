@@ -47,6 +47,7 @@ internal class ArchiveLocalSourceImpl(
     override suspend fun unpack(
         archive: StagedFile,
         maxSize: Long,
+        archiveName: String?,
         onProgress: (readBytes: Long, totalBytes: Long) -> Unit,
     ): List<ImportedFile> = withContext(Dispatchers.Default) {
         StreamingArchiveUnpack(
@@ -56,7 +57,7 @@ internal class ArchiveLocalSourceImpl(
             request = importStaging.requestOf(archive),
             maxSize = maxSize,
             onProgress = onProgress,
-        ).unpack(archive)
+        ).unpack(archive, archiveName)
     }
 
     override suspend fun songsIn(file: ImportedFile): List<ImportedFile>? = withContext(Dispatchers.Default) { ArchiveEntryPolicy.foreignSongs(file) }

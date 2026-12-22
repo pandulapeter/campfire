@@ -170,6 +170,11 @@
         <item quantity="few">%1$d dokumenty neobsahujú text, ktorý Campfire dokáže prečítať (skeny, chránené PDF alebo starý formát Wordu).</item>
         <item quantity="other">%1$d dokumentov neobsahuje text, ktorý Campfire dokáže prečítať (skeny, chránené PDF alebo starý formát Wordu).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">Jeden dokument obsahuje notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ho ako MusicXML z aplikácie, v ktorej vznikol, a importuj ten.</item>
+        <item quantity="few">%1$d dokumenty obsahujú notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ich ako MusicXML z aplikácie, v ktorej vznikli, a importuj tie.</item>
+        <item quantity="other">%1$d dokumentov obsahuje notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ich ako MusicXML z aplikácie, v ktorej vznikli, a importuj tie.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">Jeden archív sa nepodarilo otvoriť: je poškodený, neúplný alebo chránený heslom.</item>
         <item quantity="few">%1$d archívy sa nepodarilo otvoriť: sú poškodené, neúplné alebo chránené heslom.</item>

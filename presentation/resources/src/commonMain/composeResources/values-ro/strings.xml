@@ -172,6 +172,11 @@
         <item quantity="few">%1$d documente nu au text pe care Campfire să-l poată citi (scanări, PDF-uri protejate sau un format Word vechi).</item>
         <item quantity="other">%1$d de documente nu au text pe care Campfire să-l poată citi (scanări, PDF-uri protejate sau un format Word vechi).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">Un document este o partitură, iar Campfire nu poate citi notele dintr-un PDF. Exportă-l ca MusicXML din aplicația în care a fost creat și importă acel fișier.</item>
+        <item quantity="few">%1$d documente sunt partituri, iar Campfire nu poate citi notele dintr-un PDF. Exportă-le ca MusicXML din aplicația în care au fost create și importă acele fișiere.</item>
+        <item quantity="other">%1$d de documente sunt partituri, iar Campfire nu poate citi notele dintr-un PDF. Exportă-le ca MusicXML din aplicația în care au fost create și importă acele fișiere.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">O arhivă nu a putut fi deschisă: este deteriorată, incompletă sau protejată cu parolă.</item>
         <item quantity="few">%1$d arhive nu au putut fi deschise: sunt deteriorate, incomplete sau protejate cu parolă.</item>

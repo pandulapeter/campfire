@@ -21,6 +21,10 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
     val bold = baseName.contains("bold", true) || baseName.contains("black", true) || file.number(descriptor?.get("FontWeight")) >= 600
     val italic = listOf("italic", "oblique").any { baseName.contains(it, true) } || file.number(descriptor?.get("Flags")).toInt() and 64 != 0
     val monospace = file.number(descriptor?.get("Flags")).toInt() and 1 != 0 || listOf("courier", "mono", "consolas").any { baseName.contains(it, true) }
+
+    /** Whether its glyphs are the signs of a notation program: noteheads, clefs, and rests, whatever letters they claim to be. */
+    val isMusic = MUSIC_FONTS.any { baseName.startsWith(it, ignoreCase = true) } &&
+        LETTER_FONTS.none { baseName.contains(it, ignoreCase = true) }
     private val unicode = mutableMapOf<Code, String>()
     private val lengths = mutableSetOf<Int>()
     private val encoding: Array<String?> = arrayOfNulls(256)
@@ -243,6 +247,10 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
             "\u2013\u2014\u201c\u201d\u2018\u2019\u00f7\u25ca\u00ff\u0178\u2044\u20ac\u2039\u203a\ufb01\ufb02" +
             "\u2021\u00b7\u201a\u201e\u2030\u00c2\u00ca\u00c1\u00cb\u00c8\u00cd\u00ce\u00cf\u00cc\u00d3\u00d4" +
             "\uf8ff\u00d2\u00da\u00db\u00d9\u0131\u02c6\u02dc\u00af\u02d8\u02d9\u02da\u00b8\u02dd\u02db\u02c7"
+        private val MUSIC_FONTS = listOf("Bravura", "Leland", "Petaluma", "Emmentaler", "Feta", "Opus", "Maestro", "Finale", "MScore", "MuseJazz", "Sonata", "Gonville")
+
+        /** What the families of [MUSIC_FONTS] call their fonts of letters and of chord symbols. */
+        private val LETTER_FONTS = listOf("Text", "Script", "Chord")
         private val standardNames = mapOf(
             161 to "exclamdown", 162 to "cent", 163 to "sterling", 164 to "fraction", 165 to "yen", 166 to "florin", 167 to "section", 168 to "currency",
             169 to "quotesingle", 170 to "quotedblleft", 171 to "guillemotleft", 172 to "guilsinglleft", 173 to "guilsinglright", 174 to "fi", 175 to "fl",

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.formats.document
 import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.testing.assertTakesTimeCapped
 import com.pandulapeter.campfire.testing.assertTakesTimeLikeItsTwin
+import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -161,6 +162,19 @@ class PdfTextExtractorTest {
     fun `a stray parenthesis in one page stream only loses that page`() = runTest {
         val bytes = pages("BT /F1 10 Tf 50 700 Td (hi) Tj ET", "BT /F1 10 Tf 50 700 Td (bye) Tj ET ) q")
         assertEquals("hi", PdfTextExtractor.extract(bytes).pages.first().lines.single().spans.joinToString("") { it.text })
+    }
+
+    @Test
+    fun `engraved music is told from a song by its notes outnumbering its letters`() = runTest {
+        fun page(notes: Int, font: String = "ABCDEF+Leland") = PdfTestWriter.song(
+            "BT /F2 10 Tf 50 700 Td (The Meadow Waltz) Tj /F1 20 Tf 0 -40 Td (${"q".repeat(notes)}) Tj ET",
+            font = "/Type /Font /Subtype /Type1 /BaseFont /$font /Encoding /WinAnsiEncoding",
+            extra = { it.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>") },
+        ).decodeToString().replace("/F1 4 0 R", "/F1 4 0 R /F2 6 0 R")
+
+        assertFailsWith<SheetMusicException> { PdfTextExtractor.extract(page(notes = 40).encodeToByteArray()) }
+        PdfTextExtractor.extract(page(notes = 10).encodeToByteArray())
+        PdfTextExtractor.extract(page(notes = 40, font = "ABCDEF+LelandText").encodeToByteArray())
     }
 
     @Test

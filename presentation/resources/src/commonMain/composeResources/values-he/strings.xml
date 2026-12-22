@@ -171,6 +171,11 @@
         <item quantity="two">בשני מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות, קובצי PDF מוגנים או פורמט Word ישן).</item>
         <item quantity="other">ב־%1$d מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות, קובצי PDF מוגנים או פורמט Word ישן).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">מסמך אחד הוא דף תווים, ו־Campfire לא יכול לקרוא תווים מקובץ PDF. אפשר לייצא אותו כ־MusicXML מהאפליקציה שבה נוצר, ולייבא את הקובץ הזה.</item>
+        <item quantity="two">שני מסמכים הם דפי תווים, ו־Campfire לא יכול לקרוא תווים מקובץ PDF. אפשר לייצא אותם כ־MusicXML מהאפליקציה שבה נוצרו, ולייבא את הקבצים האלה.</item>
+        <item quantity="other">%1$d מסמכים הם דפי תווים, ו־Campfire לא יכול לקרוא תווים מקובץ PDF. אפשר לייצא אותם כ־MusicXML מהאפליקציה שבה נוצרו, ולייבא את הקבצים האלה.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">לא ניתן היה לפתוח ארכיון אחד: הוא פגום, חלקי או מוגן בסיסמה.</item>
         <item quantity="two">לא ניתן היה לפתוח שני ארכיונים: הם פגומים, חלקיים או מוגנים בסיסמה.</item>

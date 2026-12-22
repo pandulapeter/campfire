@@ -150,6 +150,10 @@
         <item quantity="one">Egy dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldal, védett PDF vagy régi Word-formátum).</item>
         <item quantity="other">%1$d dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldalak, védett PDF-ek vagy régi Word-formátum).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">Egy dokumentum kotta, amelynek hangjait a Campfire nem tudja PDF-ből kiolvasni. Exportáld MusicXML-ként abból az alkalmazásból, amelyikkel készült, és azt importáld.</item>
+        <item quantity="other">%1$d dokumentum kotta, amelyek hangjait a Campfire nem tudja PDF-ből kiolvasni. Exportáld őket MusicXML-ként abból az alkalmazásból, amelyikkel készültek, és azokat importáld.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">Egy archívumot nem sikerült megnyitni: sérült, hiányos vagy jelszóval védett.</item>
         <item quantity="other">%1$d archívumot nem sikerült megnyitni: sérültek, hiányosak vagy jelszóval védettek.</item>

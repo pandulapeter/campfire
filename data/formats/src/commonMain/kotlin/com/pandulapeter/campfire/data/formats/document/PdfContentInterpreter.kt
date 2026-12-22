@@ -21,6 +21,9 @@ import kotlin.math.hypot
 internal class PdfContentBudget {
     var shown = 0L
     var unreadable = 0L
+
+    /** Those of [shown] drawn in a notation program's own font. */
+    var music = 0L
     var textBytes = 0L
     var operators = 0
     var glyphCount = 0
@@ -138,6 +141,7 @@ internal class PdfContentInterpreter(
             val font = state.font
             if (font == null) { budget.shown += string.bytes.size; budget.unreadable += string.bytes.size; return }
             for (glyph in font.decode(string.bytes)) {
+                if (font.isMusic) budget.music++
                 budget.shown++
                 requireWithinLimit(budget.shown <= PdfTextExtractor.MAX_SHOWN_GLYPHS) { "PDF glyph limit" }
                 if (budget.shown % 4096 == 0L) yield()

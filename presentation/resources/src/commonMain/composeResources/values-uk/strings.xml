@@ -172,6 +172,11 @@
         <item quantity="few">%1$d документи не містять тексту, який Campfire може прочитати (скани, захищені PDF або старий формат Word).</item>
         <item quantity="other">%1$d документів не містять тексту, який Campfire може прочитати (скани, захищені PDF або старий формат Word).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">%1$d документ — це ноти, які Campfire не може прочитати з PDF. Експортуй його як MusicXML із програми, у якій його створено, та імпортуй цей файл.</item>
+        <item quantity="few">%1$d документи — це ноти, які Campfire не може прочитати з PDF. Експортуй їх як MusicXML із програми, у якій їх створено, та імпортуй ці файли.</item>
+        <item quantity="other">%1$d документів — це ноти, які Campfire не може прочитати з PDF. Експортуй їх як MusicXML із програми, у якій їх створено, та імпортуй ці файли.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">%1$d архів не вдалося відкрити: він пошкоджений, неповний або захищений паролем.</item>
         <item quantity="few">%1$d архіви не вдалося відкрити: вони пошкоджені, неповні або захищені паролем.</item>

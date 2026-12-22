@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_name_taken
 import com.pandulapeter.campfire.presentation.resources.import_review_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_summary_counts
 import com.pandulapeter.campfire.presentation.resources.import_unopened_archives
+import com.pandulapeter.campfire.presentation.resources.import_sheet_music_documents
 import com.pandulapeter.campfire.presentation.resources.import_unreadable_documents
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReviewSummary
 import com.pandulapeter.campfire.presentation.ui.state.importing.hasEntriesToChoose
@@ -77,6 +78,7 @@ internal fun ImportReviewSummaryCard(
         SummaryNote(Res.plurals.import_review_skipped, summary.skippedCount)
         SummaryNote(Res.plurals.import_oversized, summary.oversizedCount)
         SummaryNote(Res.plurals.import_unreadable_documents, summary.unreadableCount)
+        SummaryNote(Res.plurals.import_sheet_music_documents, summary.sheetMusicCount)
         SummaryNote(Res.plurals.import_unopened_archives, summary.unopenedCount)
         SummaryNote(Res.plurals.import_files_not_read, summary.notReadCount)
     }

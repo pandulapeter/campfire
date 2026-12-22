@@ -156,6 +156,7 @@ class ImportReviewSectionsTest {
                 skippedCount = 1,
                 oversizedCount = 0,
                 unreadableCount = 0,
+                sheetMusicCount = 0,
                 unopenedCount = 0,
                 notReadCount = 0,
                 hasNameTaken = true,

@@ -10,7 +10,7 @@
 
 # :data:formats
 
-Pure-Kotlin PDF and Word text extractors, zip reader/writer, and image header reader, on no third-party library (only
+Pure-Kotlin PDF and Word text extractors, MusicXML reader, zip reader/writer, and image header reader, on no third-party library (only
 `kotlinx.coroutines`) and no module but `:data:model`, `:libs:chordpro`, and `:libs:chord-sheet` (a document is
 extracted into its `ChordSheet`): no `FileStorage`, no Koin, no network. Public is only what
 `:data:source:local:implementation` uses, the `Deflater` `:presentation` compresses PDFs and PNGs with, and the
@@ -20,7 +20,8 @@ kept.
 ## `document/`
 
 - Images and font programs are never decoded. `DocxTextExtractor` opens only `word/document.xml` and `word/styles.xml`;
-  the XML parser refuses DTDs. Deleted text and external parts are left out.
+  the XML parser passes over a DOCTYPE naming an external DTD (every MusicXML file has one; it is never fetched) and
+  refuses one with declarations of its own, whose entities could grow without bound. Deleted text and external parts are left out.
 - **Every limit bounds untrusted input; keep them all**, including the per-document work budget (re-reading a shared
   form or contents stream is paid for), the font-table-entry budget (shared `/W` and `/Differences` arrays and CMaps
   paid for each time), and the syntax budget every object parse of a document shares, the recovery scan's included.
@@ -29,6 +30,8 @@ kept.
 - Damage is local: a malformed page, font, or form costs only itself; the document fails only when more than half its
   glyphs or pages do. Budgets, encryption, a broken page tree, and over 2,000 pages fail it whole (a songbook silently
   losing its tail is worse than one reported unreadable).
+- Engraved music (more glyphs in a notation program's font than others) is a `SheetMusicException`, so that the import can
+  advise exporting MusicXML instead: every program draws its notes differently, so they are not read from a PDF.
 - A song drawn as pictures under a header of text (a site's export) is unreadable too: where images are placed, never
   what they hold, is counted. A logo, a cover, or a few rows of chord diagram pictures stay far below the bound.
 - Must stay linear: `PdfStreamEnds` finds every `endstream` once per file; at most 1 KiB of whitespace is walked past a

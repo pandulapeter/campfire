@@ -53,6 +53,8 @@ interface ArchiveLocalSource {
      * refuses the room (`StagingRefusedException`), and when the storage fails; whatever ends it so, a cancellation
      * included, first deletes every file the unpack staged.
      *
+     * [archiveName] is the name [archive] arrived under, which titles a compressed MusicXML score naming no title itself.
+     *
      * [onProgress] hears, as every piece is read, how many bytes of the staged archives the unpack has read
      * ([archive], then each nested one it staged as that is unpacked) against their sizes so far, which grow by each
      * nested archive's as it is reached; never more than the total. A walk skips what it does not want, so the last
@@ -61,6 +63,7 @@ interface ArchiveLocalSource {
     suspend fun unpack(
         archive: StagedFile,
         maxSize: Long,
+        archiveName: String? = null,
         onProgress: (readBytes: Long, totalBytes: Long) -> Unit = { _, _ -> },
     ): List<ImportedFile>
 

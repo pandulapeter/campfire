@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
-/** A bounded XML pull reader. DTDs and non-predefined entities are deliberately unsupported. */
+/**
+ * A bounded XML pull reader. A DOCTYPE naming an external DTD (every MusicXML file starts with one) is skipped unread; one
+ * with an internal subset, where entities would be declared, and non-predefined entities are deliberately refused.
+ */
 internal class XmlPullParser(private val xml: String) {
     sealed interface Event {
         data class Start(val name: String, val attributes: Map<String, String>) : Event
@@ -19,6 +22,7 @@ internal class XmlPullParser(private val xml: String) {
     private var position = 0
     private var pendingEnd: String? = null
     private val stack = mutableListOf<String>()
+    private var hasRoot = false
     private var count = 0
 
     init { require(xml.length <= 8 shl 20) { "XML too large" } }
@@ -43,6 +47,11 @@ internal class XmlPullParser(private val xml: String) {
                     position = end + 3
                     return Event.Text(text)
                 }
+                xml.startsWith("<!DOCTYPE", position) && !hasRoot -> {
+                    val start = position
+                    skip(">", "<!DOCTYPE".length)
+                    if (xml.substring(start, position).contains('[')) error("An internal DTD subset is not supported")
+                }
                 xml.startsWith("<!", position) -> error("DTD is not supported")
                 xml.startsWith("</", position) -> {
                     position += 2
@@ -55,6 +64,7 @@ internal class XmlPullParser(private val xml: String) {
                 }
                 else -> {
                     position++
+                    hasRoot = true
                     val name = name()
                     val attributes = mutableMapOf<String, String>()
                     whitespace()
@@ -142,7 +152,7 @@ data class XmlElement(val name: String, val attributes: Map<String, String>, val
 
 /**
  * The root element of [xml]. Throws an [IllegalArgumentException] or an [IllegalStateException] for malformed XML, a
- * DTD, or a document past [XmlPullParser]'s bounds, which a reader of another app's files catches.
+ * DTD of its own, or a document past [XmlPullParser]'s bounds, which a reader of another app's files catches.
  */
 fun parseXml(xml: String): XmlElement {
     val reader = XmlPullParser(xml.removePrefix("\ufeff"))

@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
-import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.text.NaturalOrder
@@ -204,17 +203,17 @@ fun importReviewSections(
                 row.copy(title = row.libraryTitle ?: row.title)
             }.byTitle(normalize) + styleRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL),
         ),
-        skippedSection(plan, ImportReviewSection.Kind.SKIPPED, SkippedFile.Reason.UNSUPPORTED, normalize),
-        skippedSection(plan, ImportReviewSection.Kind.OVERSIZED, SkippedFile.Reason.OVERSIZED, normalize),
-        skippedSection(plan, ImportReviewSection.Kind.UNREADABLE, SkippedFile.Reason.UNREADABLE_DOCUMENT, normalize),
-        skippedSection(plan, ImportReviewSection.Kind.UNOPENED, SkippedFile.Reason.UNOPENED_ARCHIVE, normalize),
-        skippedSection(plan, ImportReviewSection.Kind.NOT_READ, SkippedFile.Reason.UNREADABLE_FILE, normalize),
+        skippedSection(plan, ImportReviewSection.Kind.SKIPPED, setOf(SkippedFile.Reason.UNSUPPORTED), normalize),
+        skippedSection(plan, ImportReviewSection.Kind.OVERSIZED, setOf(SkippedFile.Reason.OVERSIZED), normalize),
+        skippedSection(plan, ImportReviewSection.Kind.UNREADABLE, setOf(SkippedFile.Reason.UNREADABLE_DOCUMENT, SkippedFile.Reason.SHEET_MUSIC), normalize),
+        skippedSection(plan, ImportReviewSection.Kind.UNOPENED, setOf(SkippedFile.Reason.UNOPENED_ARCHIVE), normalize),
+        skippedSection(plan, ImportReviewSection.Kind.NOT_READ, setOf(SkippedFile.Reason.UNREADABLE_FILE), normalize),
     ).filter { it.rows.isNotEmpty() }
 }
 
-/** The section of the files [plan] skips for [reason]. */
-private fun skippedSection(plan: ImportPlan, kind: ImportReviewSection.Kind, reason: SkippedFile.Reason, normalize: (String) -> String) =
-    ImportReviewSection(kind, plan.skippedFiles.namesOf(reason).toReviewRows(kind).byTitle(normalize))
+/** The section of the files [plan] skips for one of [reasons]. */
+private fun skippedSection(plan: ImportPlan, kind: ImportReviewSection.Kind, reasons: Set<SkippedFile.Reason>, normalize: (String) -> String) =
+    ImportReviewSection(kind, plan.skippedFiles.filter { it.reason in reasons }.map { it.name }.toReviewRows(kind).byTitle(normalize))
 
 /**
  * The rows in the order the song lists sort by title: the [normalize]d title (the file name where none is known), its
@@ -269,6 +268,7 @@ data class ImportReviewSummary(
     val skippedCount: Int,
     val oversizedCount: Int,
     val unreadableCount: Int,
+    val sheetMusicCount: Int,
     val unopenedCount: Int,
     val notReadCount: Int,
     val hasNameTaken: Boolean,
@@ -312,6 +312,7 @@ fun importReviewSummary(plan: ImportPlan, choices: ImportChoices): ImportReviewS
         skippedCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNSUPPORTED },
         oversizedCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.OVERSIZED },
         unreadableCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNREADABLE_DOCUMENT },
+        sheetMusicCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.SHEET_MUSIC },
         unopenedCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNOPENED_ARCHIVE },
         notReadCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNREADABLE_FILE },
         hasNameTaken = plan.songs.any { it.status == ImportPlan.Status.CONFLICTING } ||

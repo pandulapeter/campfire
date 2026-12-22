@@ -28,6 +28,9 @@ data class SkippedFile(
         /** A document of a format the import reads in which no readable text was found. */
         UNREADABLE_DOCUMENT,
 
+        /** A document of engraved notes, see [SheetMusicException]. */
+        SHEET_MUSIC,
+
         /** One that is there but could not be read, see [ImportedFile.UnreadReason.COULD_NOT_READ]. */
         UNREADABLE_FILE,
 

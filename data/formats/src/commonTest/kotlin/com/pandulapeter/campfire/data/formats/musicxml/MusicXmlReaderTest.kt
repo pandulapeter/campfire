@@ -1,0 +1,91 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.formats.musicxml
+
+import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
+import com.pandulapeter.campfire.data.formats.musicxml.MusicXmlScore.Companion.TICKS_PER_QUARTER
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** What is read of a score; what it sounds like once written is `MusicXmlPerformanceTest`'s. */
+class MusicXmlReaderTest {
+
+    @Test
+    fun `a score is told by its root element past the declarations before it`() {
+        assertTrue(MusicXmlReader.isScore("\uFEFF<?xml version=\"1.0\"?>\n<!-- made by hand -->\n<!DOCTYPE score-partwise PUBLIC \"a\" \"b\">\n<score-partwise version=\"4.0\">"))
+        assertTrue(MusicXmlReader.isScore("<score-timewise>"))
+        assertFalse(MusicXmlReader.isScore("<song><title>score-partwise</title></song>"))
+        assertFalse(MusicXmlReader.isScore("{title: A song about a <score-partwise>}"))
+    }
+
+    @Test
+    fun `a chord’s notes share their first one’s place and later voices start over after a backup`() {
+        val measure = measureOf("$DIVISIONS${note("C")}${note("E", "<chord/>")}${note("D")}<backup><duration>2</duration></backup>${note("G", voice = "2")}")
+
+        assertEquals(listOf("CE" to 0, "G" to 0, "D" to TICKS_PER_QUARTER), measure.notes.sortedBy { it.onset }.map { note -> note.pitches.joinToString("") { "${it.step}" } to note.onset })
+    }
+
+    @Test
+    fun `a score by measures reads as the same score by parts`() {
+        val attributes = "$DIVISIONS${note("C")}"
+        val partwise = read("<score-partwise>$PARTS<part id=\"P1\"><measure number=\"1\">$attributes</measure><measure number=\"2\">${note("D")}</measure></part></score-partwise>")
+        val timewise = read("<score-timewise>$PARTS<measure number=\"1\"><part id=\"P1\">$attributes</part></measure><measure number=\"2\"><part id=\"P1\">${note("D")}</part></measure></score-timewise>")
+
+        assertEquals(MusicXmlToAbc.write(partwise), MusicXmlToAbc.write(timewise))
+    }
+
+    @Test
+    fun `every kind of chord is one the app reads`() {
+        MusicXmlChordNames.SUFFIXES.forEach { (kind, suffix) -> assertTrue(ChordProChordNames.isChordName("C$suffix"), "$kind: C$suffix") }
+    }
+
+    @Test
+    fun `a chord keeps its bass and its added notes`() {
+        val harmony = "<harmony><root><root-step>B</root-step><root-alter>-1</root-alter></root><kind>dominant</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass></harmony>"
+
+        assertEquals("Bb7/Ab", measureOf(DIVISIONS + harmony + note("C")).chords.single().name)
+    }
+
+    @Test
+    fun `a chord over a transposing part is written as it sounds`() {
+        val transpose = DIVISIONS.replace("</attributes>", "<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>")
+        val harmony = "<harmony><root><root-step>D</root-step></root><kind>major</kind></harmony>"
+
+        assertEquals("C", measureOf(transpose + harmony + note("D")).chords.single().name)
+    }
+
+    @Test
+    fun `a broken or empty score is none and one of no known numbers does not fail`() {
+        assertNull(MusicXmlReader.read(""))
+        assertNull(MusicXmlReader.read("<score-partwise><part>"))
+        assertNull(MusicXmlReader.read("<score-partwise/>"))
+        val odd = "<attributes><divisions>0</divisions><time><beats>x</beats><beat-type>0</beat-type></time><key><fifths>99</fifths></key></attributes>" +
+            "<note><pitch><step>H</step><octave>44</octave></pitch><duration>-3</duration></note><note><duration>999999999999</duration></note>"
+        MusicXmlReader.read(scoreOf(odd))?.let(MusicXmlToAbc::write)
+    }
+
+    private fun read(xml: String) = assertNotNull(MusicXmlReader.read(xml))
+
+    private fun measureOf(content: String) = read(scoreOf(content)).parts.single().measures.single()
+
+    private fun scoreOf(content: String) = "<score-partwise>$PARTS<part id=\"P1\"><measure number=\"1\">$content</measure></part></score-partwise>"
+
+    private fun note(step: String, more: String = "", voice: String = "1") =
+        "<note>$more<pitch><step>$step</step><octave>4</octave></pitch><duration>1</duration><voice>$voice</voice><type>quarter</type></note>"
+
+    private companion object {
+        const val DIVISIONS = "<attributes><divisions>1</divisions></attributes>"
+        const val PARTS = "<part-list><score-part id=\"P1\"><part-name>Flute</part-name></score-part></part-list>"
+    }
+}

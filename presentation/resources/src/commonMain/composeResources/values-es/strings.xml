@@ -150,6 +150,10 @@
         <item quantity="one">Un documento no tiene texto que Campfire pueda leer (un escaneo, un PDF protegido o un formato antiguo de Word).</item>
         <item quantity="other">%1$d documentos no tienen texto que Campfire pueda leer (escaneos, PDF protegidos o un formato antiguo de Word).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">Un documento es una partitura, y Campfire no puede leer las notas de un PDF. Expórtalo como MusicXML desde la aplicación que lo creó e importa ese archivo.</item>
+        <item quantity="other">%1$d documentos son partituras, y Campfire no puede leer las notas de un PDF. Expórtalos como MusicXML desde la aplicación que los creó e importa esos archivos.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">Un archivo comprimido no se pudo abrir: está dañado, incompleto o protegido con contraseña.</item>
         <item quantity="other">%1$d archivos comprimidos no se pudieron abrir: están dañados, incompletos o protegidos con contraseña.</item>

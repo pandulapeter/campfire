@@ -70,7 +70,7 @@
 			     other browser, or any app sharing a link, hands over the URL itself, which the app reads once by
 			     itself (a Campfire share link is opened as one).
 			     JSON conforms to public.text but not to public.plain-text, so it is named for the songs another
-			     app's export holds. Keep in step with LibraryFiles.IMPORTABLE_EXTENSIONS, as the app's document
+			     app's export holds, and MusicXML's two types for its scores (XML is no plain text either). Keep in step with LibraryFiles.IMPORTABLE_EXTENSIONS, as the app's document
 			     types are with SONG_EXTENSIONS: the legacy .doc (which the import only reports as unreadable) is
 			     left out on purpose, and OnSong's .onsong and ChordPro Manager's .cpm have no system type to name
 			     (the app declares OpenSong's backups as zip archives, its .osts sets as plain text, and JustChords'
@@ -90,6 +90,8 @@
         || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "org.openxmlformats.wordprocessingml.document"
         || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.zip-archive"
         || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.pandulapeter.campfire.songbookpro-backup"
+        || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.recordare.musicxml.uncompressed"
+        || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.recordare.musicxml"
         || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.png"
         || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.jpeg"
         || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.compuserve.gif"

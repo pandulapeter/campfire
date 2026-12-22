@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.importing.ImportIntake
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
@@ -167,6 +168,18 @@ class ImportFilesUseCaseImplTest {
         assertEquals(listOf("title.cho"), result.convertedSongFileNames)
         assertEquals(plan.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT), result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT))
         assertEquals(listOf("oversized.pdf"), prepare(songs, source)(listOf(ImportedFile.unread("oversized.pdf", ImportedFile.UnreadReason.TOO_LARGE))).skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
+    }
+
+    @Test
+    fun `a document of sheet music is reported as such`() = runTest {
+        val source = object : DocumentRepository {
+            override suspend fun extract(file: ImportedFile) = throw SheetMusicException()
+        }
+
+        val plan = prepare(FakeSongRepository(mutableMapOf()), source)(listOf(ImportedFile("waltz.pdf", byteArrayOf(1))))
+
+        assertEquals(listOf("waltz.pdf"), plan.skippedFiles.namesOf(SkippedFile.Reason.SHEET_MUSIC))
+        assertTrue(plan.songs.isEmpty())
     }
 
     @Test

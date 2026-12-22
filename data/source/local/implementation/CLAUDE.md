@@ -151,6 +151,9 @@ with type but on iOS, for the share extension. Input shapes are in each reader's
   archive lacks points at its name within the set, with its title for the domain to find.
 - ChordPro Manager's `{st}` is written as the artist (the program has no artist field, and its songs put the artist
   there); the template's `(title)` and `(subtitle)` are no values.
+- MusicXML: one `.cho` per score. An `.mxl` is an archive like any other but for its container, whose first root file
+  replaces everything else in it (the PDF and pictures are the program's own rendering). Verses are the top part's that
+  sings, a printed line of lyrics each, never unrolled repeats; a system of the score is a line.
 - ABC: one `.cho` per tune. A pasted or shared text never comes here: the import's plain-text branch asks the same
   sniff.
 

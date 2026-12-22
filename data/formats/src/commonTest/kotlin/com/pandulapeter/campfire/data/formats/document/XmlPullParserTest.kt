@@ -31,6 +31,13 @@ class XmlPullParserTest {
     }
 
     @Test
+    fun `a DOCTYPE naming a public DTD is passed over and one after the root is refused`() {
+        val doctype = "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">"
+        assertEquals("score-partwise", parseXml("<?xml version=\"1.0\"?>\n$doctype\n<score-partwise/>").localName)
+        assertFailsWith<IllegalStateException> { parseXml("<a>$doctype</a>") }
+    }
+
+    @Test
     fun `XML reader supports entities cdata and alternate prefixes but refuses dtds and deep trees`() {
         val root = parseXml("<x:p xmlns:x='urn:test'><x:t><![CDATA[a<b]]>&amp;&#x151;&#337;&quot;&apos;</x:t></x:p>")
         assertEquals("a<b&\u0151\u0151\"'", root.child("t")?.text)

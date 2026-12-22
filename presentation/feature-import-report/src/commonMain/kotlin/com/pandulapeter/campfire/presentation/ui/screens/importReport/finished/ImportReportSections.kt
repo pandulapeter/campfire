@@ -95,7 +95,10 @@ internal fun importReportSections(
         ImportReportSection(ImportReportSection.Kind.LEFT_OUT, result.leftOutFileNames.toRows()),
         ImportReportSection(ImportReportSection.Kind.SKIPPED, result.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED).toRows()),
         ImportReportSection(ImportReportSection.Kind.OVERSIZED, result.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED).toRows()),
-        ImportReportSection(ImportReportSection.Kind.UNREADABLE, result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT).toRows()),
+        ImportReportSection(
+            ImportReportSection.Kind.UNREADABLE,
+            (result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT) + result.skippedFiles.namesOf(SkippedFile.Reason.SHEET_MUSIC)).toRows(),
+        ),
         ImportReportSection(ImportReportSection.Kind.UNOPENED, result.skippedFiles.namesOf(SkippedFile.Reason.UNOPENED_ARCHIVE).toRows()),
         ImportReportSection(ImportReportSection.Kind.NOT_READ, result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_FILE).toRows()),
         // Each with what it came without, as the review's row said it would.

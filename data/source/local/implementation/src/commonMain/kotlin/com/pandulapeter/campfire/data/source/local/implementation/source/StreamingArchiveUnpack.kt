@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.data.model.importing.StagingRefusedException
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
+import com.pandulapeter.campfire.data.source.local.implementation.backup.MusicXmlArchive
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongArchive
 import com.pandulapeter.campfire.data.source.local.implementation.source.ArchiveEntryPolicy.fileName
 import com.pandulapeter.campfire.data.source.local.implementation.source.ArchiveEntryPolicy.isHidden
@@ -79,14 +80,14 @@ internal class StreamingArchiveUnpack(
     private var heldBefore = emptySet<String>()
 
     /**
-     * Unpacks [archive], which stays where it is. Whatever ends the unpack other than its result (a damaged outer
-     * archive, the storage, the disk budget, a cancellation) first deletes every file it staged, so that nothing of it
-     * is left behind but what the request held before.
+     * Unpacks [archive], which arrived as [archiveName] and stays where it is. Whatever ends the unpack other than its
+     * result (a damaged outer archive, the storage, the disk budget, a cancellation) first deletes every file it staged,
+     * so that nothing of it is left behind but what the request held before.
      */
-    suspend fun unpack(archive: StagedFile): List<ImportedFile> {
+    suspend fun unpack(archive: StagedFile, archiveName: String?): List<ImportedFile> {
         heldBefore = staging.unpackedNamesOf(request)
         return try {
-            unpackStaged(archive, depth = 1)
+            unpackStaged(archive, archiveName, depth = 1)
         } catch (throwable: Throwable) {
             deleteStagedSince(files = emptySet(), archives = emptySet())
             throw throwable
@@ -103,14 +104,14 @@ internal class StreamingArchiveUnpack(
             ?: ArchiveEntryPolicy.importedFileOf(name, bytes ?: ByteArray(0))
     }
 
-    private suspend fun unpackStaged(archive: StagedFile, depth: Int): List<ImportedFile> {
+    private suspend fun unpackStaged(archive: StagedFile, archiveName: String?, depth: Int): List<ImportedFile> {
         val source = fileStorage.openSource(StorageDirectory.IMPORTS, archive.name)
             ?: throw LibraryStorageException("The staged archive \"${archive.name}\" is gone.")
         totalBytes += source.size
         onProgress(readBytes, totalBytes)
         // Closed before the archives nested in it are unpacked: nothing more is read from it.
         val level = try {
-            read(CountedZipSource(FileZipSource(source)), depth)
+            read(CountedZipSource(FileZipSource(source)), archiveName, depth)
         } finally {
             withContext(NonCancellable) { source.close() }
         }
@@ -121,7 +122,7 @@ internal class StreamingArchiveUnpack(
      * Opens the archive within what is left of both caps. A directory stays charged until the archives nested in it are
      * unpacked ([expand]), whether or not its arrays are still reachable then, so that nesting never multiplies the cap.
      */
-    private suspend fun read(source: ZipSource, depth: Int): Level {
+    private suspend fun read(source: ZipSource, archiveName: String?, depth: Int): Level {
         val directory = ZipReader.open(
             source = source,
             maxCentralDirectorySize = ImportLimits.MAX_CENTRAL_DIRECTORY_SIZE - directoriesHeld,
@@ -130,14 +131,14 @@ internal class StreamingArchiveUnpack(
         recordsRead += directory.recordCount
         directoriesHeld += directory.centralDirectorySize
         return try {
-            readEntries(directory, depth)
+            readEntries(directory, archiveName, depth)
         } catch (throwable: Throwable) {
             directoriesHeld -= directory.centralDirectorySize
             throw throwable
         }
     }
 
-    private suspend fun readEntries(directory: ZipDirectory, depth: Int): Level {
+    private suspend fun readEntries(directory: ZipDirectory, archiveName: String?, depth: Int): Level {
         val walk = FirstWalk(directory, stagesNestedArchives = depth < ArchiveEntryPolicy.MAX_DEPTH)
         val unread = walk.walk()
         val entries = walk.entries()
@@ -145,9 +146,10 @@ internal class StreamingArchiveUnpack(
         // than as a list of files of no kind the import takes: the user knows the archive, not its insides.
         if (entries.isEmpty() && unread.any { it.reason == UnreadZipEntry.Reason.ENCRYPTED }) throw ProtectedArchiveException()
         val read = entries.map { it.toImportedFile() }
-        ArchiveEntryPolicy.backupOf(read, unread)?.let { backup ->
+        val whole = ArchiveEntryPolicy.backupOf(read, unread) ?: MusicXmlArchive.read(entries.map { it.name }, read, archiveName?.substringBeforeLast('.'))
+        whole?.let { files ->
             entries.mapNotNull { it.staged }.forEach { deleteArchive(it) }
-            return Level(files = backup, unread = emptyList(), directorySize = directory.centralDirectorySize)
+            return Level(files = files, unread = emptyList(), directorySize = directory.centralDirectorySize)
         }
         val openSong = OpenSongArchive.read(entries.map { it.name }, read)
         val files = openSong?.files ?: read
@@ -167,14 +169,14 @@ internal class StreamingArchiveUnpack(
             when {
                 staged != null -> nested(file.name) {
                     try {
-                        unpackStaged(staged, depth + 1)
+                        unpackStaged(staged, file.name, depth + 1)
                     } finally {
                         deleteArchive(staged)
                     }
                 }
 
                 depth < ArchiveEntryPolicy.MAX_DEPTH && ArchiveEntryPolicy.isArchive(file) -> nested(file.name) {
-                    expand(read(ByteArrayZipSource(file.bytes), depth + 1), depth + 1)
+                    expand(read(ByteArrayZipSource(file.bytes), file.name, depth + 1), depth + 1)
                 }
 
                 else -> ArchiveEntryPolicy.foreignSongs(file) ?: listOf(file)

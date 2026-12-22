@@ -150,6 +150,10 @@
         <item quantity="one">One document has no text Campfire can read (a scan, a protected PDF, or an old Word format).</item>
         <item quantity="other">%1$d documents have no text Campfire can read (scans, protected PDFs, or an old Word format).</item>
     </plurals>
+    <plurals name="import_sheet_music_documents">
+        <item quantity="one">One document is sheet music, whose notes Campfire can\'t read from a PDF. Export it as MusicXML from the app that made it, and import that.</item>
+        <item quantity="other">%1$d documents are sheet music, whose notes Campfire can\'t read from a PDF. Export them as MusicXML from the app that made them, and import those.</item>
+    </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">One archive could not be opened: it is damaged, incomplete, or protected by a password.</item>
         <item quantity="other">%1$d archives could not be opened: they are damaged, incomplete, or protected by a password.</item>

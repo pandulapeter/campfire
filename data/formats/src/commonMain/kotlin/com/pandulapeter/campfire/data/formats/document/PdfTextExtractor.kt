@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.formats.document
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.formats.document.PdfContentInterpreter.Point
 import com.pandulapeter.campfire.data.formats.document.PdfContentInterpreter.State
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
@@ -51,6 +52,7 @@ object PdfTextExtractor {
      */
     internal data class Page(val lines: List<Line>, val height: Double, val edges: List<Line> = emptyList(), val pictureRows: Int = 0)
 
+    /** Throws a [SheetMusicException] for engraved music, whose letters are fewer than its notes: a song's words outnumber them. */
     suspend fun extract(bytes: ByteArray): ChordSheet {
         val file = PdfFile(bytes)
         val pages = mutableListOf<Page>()
@@ -137,6 +139,8 @@ object PdfTextExtractor {
             else for (child in file.array(dictionary["Kids"])) walk(child, resources, box, rotation, depth + 1)
         }
         walk(file.catalog()["Pages"], null, listOf(PdfNumber(0.0), PdfNumber(0.0), PdfNumber(612.0), PdfNumber(792.0)), 0)
+        // Before the fonts are judged, since a music font often maps its glyphs to nothing.
+        if (budget.music * 2 > budget.shown) throw SheetMusicException()
         require(budget.shown > 0 && budget.unreadable * 2 <= budget.shown) { "PDF has no readable font mapping" }
         require(failedPages * 2 <= pages.size) { "Most PDF pages are unreadable" }
         val lines = pages.sumOf { page -> page.lines.count { it.text.isNotBlank() } }

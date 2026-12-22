@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.data.model.library.PackedArchive
 interface ArchiveRepository {
 
     /** See `ArchiveLocalSource.unpack`. */
-    suspend fun unpack(archive: StagedFile, maxSize: Long, onProgress: (readBytes: Long, totalBytes: Long) -> Unit): List<ImportedFile>
+    suspend fun unpack(archive: StagedFile, maxSize: Long, archiveName: String, onProgress: (readBytes: Long, totalBytes: Long) -> Unit): List<ImportedFile>
 
     /** See `ArchiveLocalSource.songsIn`. */
     suspend fun songsIn(file: ImportedFile): List<ImportedFile>?

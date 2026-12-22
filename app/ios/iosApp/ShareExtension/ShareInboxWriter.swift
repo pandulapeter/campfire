@@ -424,8 +424,8 @@ private enum ShareLimits {
     static let maxShareSize: Int64 = maxPictureSize
     static let maxWaitingBytes: Int64 = 64 << 20
 
-    /// The types the activation rule in `Info.plist` names besides plain text (pictures included), and the ChordPro family
-    /// and ABC tunes the app declares.
+    /// The types the activation rule in `Info.plist` names besides plain text (pictures included), and the ChordPro
+    /// family, ABC tunes, and MusicXML scores the app declares.
     static let fileTypes = [
         "com.adobe.pdf",
         "org.openxmlformats.wordprocessingml.document",
@@ -435,6 +435,8 @@ private enum ShareLimits {
         "org.chordpro.cho",
         "org.chordpro.chordpro",
         "org.abcnotation.abc",
+        "com.recordare.musicxml.uncompressed",
+        "com.recordare.musicxml",
         "public.png",
         "public.jpeg",
         "com.compuserve.gif",
@@ -445,10 +447,10 @@ private enum ShareLimits {
 
     /// `LibraryFiles.IMPORTABLE_EXTENSIONS`, without the legacy Word format the extension is not offered for, and without
     /// `.onsong` and `.cpm`, which have no system type the activation rule could name; JSON (JustChords' `.justchords`
-    /// included), ABC, and OpenSong's `.osts` sets are read with the text limit, as a song is.
-    private static let songExtensions = ["cho", "chopro", "chordpro", "crd", "chord", "pro", "abc", "osts", "txt", "json", "justchords"]
+    /// included), ABC, MusicXML, and OpenSong's `.osts` sets are read with the text limit, as a song is.
+    private static let songExtensions = ["cho", "chopro", "chordpro", "crd", "chord", "pro", "abc", "musicxml", "osts", "txt", "json", "justchords"]
     private static let documentExtensions = ["pdf", "docx"]
-    private static let archiveExtensions = ["zip", "sbpbackup", "sbp", "osb", "osbs", "ossb"]
+    private static let archiveExtensions = ["zip", "sbpbackup", "sbp", "osb", "osbs", "ossb", "mxl"]
     /// The pictures the activation rule names, which the app opens a new song on, shrinking one too large for a song and
     /// converting a HEIC or HEIF photo.
     private static let pictureExtensions = ["png", "jpg", "jpeg", "gif", "webp", "heic", "heif"]

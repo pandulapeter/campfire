@@ -58,13 +58,21 @@ object LibraryFiles {
     const val CHORDPRO_MANAGER_EXTENSION = ".cpm"
 
     /**
-     * The song files of other apps that are text of a format of their own: OnSong's `.onsong`, ChordPro Manager's `.cpm`,
-     * and ABC notation's `.abc`.
-     * Read with the text limit and translated into ChordPro by the import, never part of the library. Only `.abc` is
-     * registered as an Open with type, and never as its default handler: it is a format of its own rather than another
-     * app's, and Campfire is no editor of it.
+     * MusicXML scores, what every notation program exports: text under [SCORE_EXTENSION] (or under `.xml`, told by its
+     * root element, see [FOREIGN_SONG_EXTENSIONS]), and a zip archive of one under [SCORE_ARCHIVE_EXTENSION], which is
+     * unpacked as any archive is. Each score is one song.
      */
-    val FOREIGN_SONG_EXTENSIONS = listOf(".onsong", CHORDPRO_MANAGER_EXTENSION, ABC_EXTENSION)
+    const val SCORE_EXTENSION = ".musicxml"
+    const val SCORE_ARCHIVE_EXTENSION = ".mxl"
+
+    /**
+     * The song files of other apps that are text of a format of their own: OnSong's `.onsong`, ChordPro Manager's `.cpm`,
+     * ABC notation's `.abc`, and MusicXML's `.musicxml`.
+     * Read with the text limit and translated into ChordPro by the import, never part of the library. Only `.abc` and
+     * `.musicxml` are registered as Open with types (with [SCORE_ARCHIVE_EXTENSION]), and never as their default handler:
+     * they are formats of their own rather than another app's, and Campfire is no editor of them.
+     */
+    val FOREIGN_SONG_EXTENSIONS = listOf(".onsong", CHORDPRO_MANAGER_EXTENSION, ABC_EXTENSION, SCORE_EXTENSION)
 
     /**
      * The setlists of other apps that are text of a format of their own: OpenSongApp's `.osts`, one set's XML, which
@@ -102,10 +110,10 @@ object LibraryFiles {
      */
     val IMPORTABLE_EXTENSIONS = SONG_EXTENSIONS + DOCUMENT_EXTENSIONS + LIBRARY_BACKUP_EXTENSIONS + FOREIGN_SONG_EXTENSIONS +
         FOREIGN_SETLIST_EXTENSIONS + FOREIGN_JSON_EXTENSIONS +
-        listOf(STYLE_EXTENSION, TEXT_EXTENSION, ARCHIVE_EXTENSION, ".json", LEGACY_DOCUMENT_EXTENSION)
+        listOf(STYLE_EXTENSION, TEXT_EXTENSION, ARCHIVE_EXTENSION, SCORE_ARCHIVE_EXTENSION, ".json", LEGACY_DOCUMENT_EXTENSION)
 
-    /** Whether a file called [name] is unpacked for what it holds by its name alone: a zip, or another app's backup. */
-    fun isArchiveFileName(name: String) = (LIBRARY_BACKUP_EXTENSIONS + ARCHIVE_EXTENSION).any { name.endsWith(it, ignoreCase = true) }
+    /** Whether a file called [name] is unpacked for what it holds by its name alone: a zip, another app's backup, or a compressed score. */
+    fun isArchiveFileName(name: String) = (LIBRARY_BACKUP_EXTENSIONS + ARCHIVE_EXTENSION + SCORE_ARCHIVE_EXTENSION).any { name.endsWith(it, ignoreCase = true) }
 
     /** Whether an import knows a file called [name] by its extension, and so never has to look at its bytes to decide. */
     fun isImportableFileName(name: String) = IMPORTABLE_EXTENSIONS.any { name.endsWith(it, ignoreCase = true) }
@@ -424,21 +432,6 @@ object LibraryFiles {
 
     private const val FALLBACK_NAME = "untitled"
 
-    /**
-     * The small letter of a capital above U+FFFF, or [codePoint] itself: the bicameral scripts of that range as Unicode
-     * 15 has them, which is what the JVM the desktop ships compares by.
-     */
-    private fun lowercaseSupplementary(codePoint: Int) = when (codePoint) {
-        in 0x10400..0x10427 -> codePoint + 0x28
-        in 0x104B0..0x104D3 -> codePoint + 0x28
-        in 0x10570..0x1057A, in 0x1057C..0x1058A, in 0x1058C..0x10592, in 0x10594..0x10595 -> codePoint + 0x27
-        in 0x10C80..0x10CB2 -> codePoint + 0x40
-        in 0x118A0..0x118BF -> codePoint + 0x20
-        in 0x16E40..0x16E5F -> codePoint + 0x20
-        in 0x1E900..0x1E921 -> codePoint + 0x22
-        else -> codePoint
-    }
-
     private const val HIDDEN_NAME_PREFIX = "."
 
     /** Both shapes a colliding name is numbered in, anchored to the end of the name. */
@@ -454,15 +447,6 @@ object LibraryFiles {
         this in '\uA720'..'\uA7FF' || this in '\uAB30'..'\uAB6F'
 
     private fun Char.isMark() = category == CharCategory.NON_SPACING_MARK || category == CharCategory.COMBINING_SPACING_MARK
-
-    /**
-     * Whether a code point above U+FFFF is a letter a name keeps. Common Kotlin knows no category for one, and nearly
-     * everything up there is letters and ideographs; what is not is a few blocks of symbols, which become separators the
-     * way an emoji always has: musical symbols, the mathematical alphanumerics (styled Latin, which only NFKC would fold
-     * back), the emoji, cards and pictographs of U+1F000 on, and planes 14 to 16 (tags, variation selectors, private use).
-     */
-    private fun isSupplementaryLetter(codePoint: Int) = codePoint !in 0x1D000..0x1D24F && codePoint !in 0x1D400..0x1D7FF &&
-        codePoint !in 0x1F000..0x1FFFF && codePoint < 0xE0000
 
     /** The first [limit] UTF-8 bytes of this string, never cutting a surrogate pair in two. */
     private fun String.takeBytes(limit: Int): String {

@@ -41,13 +41,13 @@
   alias that is no launcher entry and not managed by `AppIconSwitcher`.
 - **Open with**: `content://` only (no storage permission, so `file://` couldn't be read). The ChordPro extensions
   with a wildcard MIME type, since a `content://` URI has no extension to the resolver without a declared type. Keep in
-  step with `LibraryFiles.SONG_EXTENSIONS`, plus `.abc` (offered, never claimed as the default: Campfire is no ABC
-  editor). No `application/zip` Open with filter.
+  step with `LibraryFiles.SONG_EXTENSIONS`, plus `.abc`, `.musicxml`, and `.mxl` (offered, never claimed as the
+  default: Campfire is no editor of them). No `application/zip` Open with filter.
   - API 31+: `pathSuffix`, lower and upper case.
   - Older: `pathPattern`, whose `.*` never backtracks, so one pattern per number of dots in the path, up to four; lower
     case only. `pathAdvancedPattern` doesn't backtrack either.
-  - A second filter takes `text/plain`, `text/vnd.abc`, `application/octet-stream`, and the unregistered ChordPro types
-    (`application/x-chordpro`, `text/x-chordpro`, `text/chordpro`, `application/chordpro`) without a path, for URIs with
+  - A second filter takes `text/plain`, `text/vnd.abc`, MusicXML's two types, `application/octet-stream`, and the unregistered
+    ChordPro types (`application/x-chordpro`, `text/x-chordpro`, `text/chordpro`, `application/chordpro`) without a path, for URIs with
     no file name (Downloads' `msf:` ids, attachments); unrelated files offered this way are reported as skipped. Share
     takes the same ChordPro types: SongbookPro shares a single `.cho` under a type of its own.
 - **Pictures**: PNG, JPEG, GIF, WebP, HEIC, HEIF, and AVIF in their own Open with filter and in Share (a photo alone
