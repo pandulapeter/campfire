@@ -1988,7 +1988,7 @@
     <string name="settings_sharing_stop_all">Stop sharing everything</string>
     <plurals name="settings_sharing_stop_all_confirmation">
         <item quantity="one">Stop sharing %1$d item? Its link stops working for everyone, and so do links left behind by shares that failed. People keep the copies they imported, and those who follow it keep the last version.</item>
-        <item quantity="other">Stop sharing all %1$d items? Their links stop working for everyone, and so do links left behind by shares that failed. People keep the copies they imported, and those who follow it keep the last version.</item>
+        <item quantity="other">Stop sharing all %1$d items? Their links stop working for everyone, and so do links left behind by shares that failed. People keep the copies they imported, and those who follow them keep the last version.</item>
     </plurals>
     <string name="share_stop_all_failed">Couldn't stop sharing everything. The links still listed still work.</string>
     <string name="share_stop_all_failed_network">Stopping shares needs a connection to Dropbox. The links still listed still work.</string>
