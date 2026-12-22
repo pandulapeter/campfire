@@ -40,7 +40,7 @@ is the caption of Apple's search results image, one line over its devices.
 ## backing chips (2 max, 44 characters each)
 
 ```
-درامز، باس، گیتار و بیشتر
+درامز، باس، گیتار و سازهای دیگر
 ```
 
 ## setlists headline (50 characters max)
@@ -70,7 +70,7 @@ is the caption of Apple's search results image, one line over its devices.
 ## chords-scales chips (2 max, 44 characters each)
 
 ```
-گیتار، یوکللی، بانجو، پیانو و بیشتر
+گیتار، یوکللی، بانجو، پیانو و سازهای دیگر
 ```
 
 ## editor headline (50 characters max)
@@ -96,24 +96,24 @@ is the caption of Apple's search results image, one line over its devices.
 ## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-ضربه برای تمپو
+تعیین تمپو با ضربه
 ```
 
 ```
-هر کوکی
+هر نوع کوک
 ```
 
 ## import-export headline (50 characters max)
 
 ```
 هر چیزی را وارد کنید،
-چاپ یا هم‌رسانی کنید
+چاپ کنید یا بفرستید
 ```
 
 ## import-export chips (2 max, 44 characters each)
 
 ```
-PDF، Word، صفحه‌های وب و پشتیبان‌ها
+صفحه‌های وب، PDF، Word و پشتیبان‌ها
 ```
 
 ## library headline (50 characters max)
