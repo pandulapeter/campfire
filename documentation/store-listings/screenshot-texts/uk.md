@@ -34,7 +34,7 @@ Translated from `en.md`, whose note says how the texts are used.
 ## backing chips (2 max, 44 characters each)
 
 ```
-Ударні, бас, гітара та інше
+Барабани, бас, гітара та інше
 ```
 
 ## setlists headline (50 characters max)
