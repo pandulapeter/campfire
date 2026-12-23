@@ -224,6 +224,13 @@ internal class SectionStrokesTest {
     }
 
     @Test
+    fun `lines of chords past a change that cuts the section are left out of what a stroke counts in the lyrics alone too`() {
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" down=\"3\" drop=\"450\" path=\"0 0 0 450\"}"
+        val shown = Page("{sov}\n$stroke\nOne\n{transpose: 2}\n[G] [D]\nTwo\nThree\nFour\n{eov}", areChordsShown = false)
+        assertEquals(listOf("One", "Two", "Three"), shown.drawn().keys.map { item -> shown.lines.first { it.item == item }.lyrics.text })
+    }
+
+    @Test
     fun `a stroke goes down no further than the lines follow one another`() {
         val text = "{sov}\nOne two\nThree four\nFive six\nSeven eight\n{eov}"
         val page = drawnOn(text)

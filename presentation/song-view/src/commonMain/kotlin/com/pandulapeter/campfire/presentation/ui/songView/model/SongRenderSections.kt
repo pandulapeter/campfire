@@ -260,16 +260,16 @@ private class SectionFoldKeys(private val countsJoinedParts: Boolean) {
 private fun sectionPartsOf(pieces: List<ChordProBlock>, shouldShowChords: Boolean, startOffset: Int, sungLineCounts: MutableMap<Int, Int>): List<SectionPart> {
     val parts = mutableListOf<SectionPart>()
     var tuneOffset = startOffset
-    pieces.forEach { piece ->
+    pieces.forEachIndexed { index, piece ->
         when (piece) {
             is ChordProBlock.Section -> {
-                val shown = piece.lines.prepareForDisplay(shouldShowChords)
+                val shown = piece.lines.prepareForDisplay(shouldShowChords, after = pieces.asSequence().drop(index + 1).filterIsInstance<ChordProBlock.Section>().flatMap { it.lines })
                 val ordinal = piece.sungOver?.ordinal
                 val firstLine = ordinal?.let { sungLineCounts[it] ?: 0 } ?: 0
                 ordinal?.let { sungLineCounts[it] = firstLine + piece.lines.size }
                 val lines = shown.map { it.value }
                 val sung = if (ordinal == null) emptyList() else shown.map { SungLine(ordinal, firstLine + it.index) }
-                if (lines.isEmpty()) return@forEach
+                if (lines.isEmpty()) return@forEachIndexed
                 // What cut the section there drew nothing (a break, a transposition of a song with no key to
                 // name), so the halves are one run of lines again, and a tab on either side of the cut is folded and
                 // wrapped as the one run it is. The halves keep the first one's key change: an ABC run never straddles
@@ -345,25 +345,28 @@ private const val CUT_CONTINUATION_SEPARATOR = "~"
 /**
  * Drops the chords when they are not wanted, along with the lines that were nothing but chords, and the lines of a
  * hidden grid always, and trims the blank lines off the end so that a section does not carry empty space into the column
- * layout. Each line kept is handed with its index among these, which names it to a backing sung over a grid.
+ * layout. Each line kept is handed with its index among these, which names it to a backing sung over a grid. [after] are
+ * the lines of the same section past what cuts it there, which a stroke may go down over too.
  *
  * Tablature and grids go with the chords: both say nothing at all without them, and now that they are runs inside a
  * section rather than sections of their own, the lines are what has to be dropped.
  */
-private fun List<ChordProLine>.prepareForDisplay(shouldShowChords: Boolean): List<IndexedValue<ChordProLine>> = withIndex().mapNotNull { (index, line) ->
+private fun List<ChordProLine>.prepareForDisplay(shouldShowChords: Boolean, after: Sequence<ChordProLine>): List<IndexedValue<ChordProLine>> = withIndex().mapNotNull { (index, line) ->
     when {
         line.isHiddenGrid -> null
         shouldShowChords -> IndexedValue(index, line)
-        line is ChordProLine.Lyrics -> if (line.text.isBlank()) null else IndexedValue(index, line.copy(chords = emptyList(), marks = line.marks.withoutChordLines(below = subList(index + 1, size))))
+        line is ChordProLine.Lyrics -> if (line.text.isBlank()) null else {
+            IndexedValue(index, line.copy(chords = emptyList(), marks = line.marks.withoutChordLines(below = subList(index + 1, size).asSequence() + after)))
+        }
         line.needsChords() -> null
         else -> IndexedValue(index, line)
     }
 }.dropLastWhile { it.value.isBlank() }
 
 /** The strokes of a line, going down over none but the lines of [below] that are shown without the chords. */
-private fun List<LyricMark>.withoutChordLines(below: List<ChordProLine>): List<LyricMark> = map { mark ->
+private fun List<LyricMark>.withoutChordLines(below: Sequence<ChordProLine>): List<LyricMark> = map { mark ->
     val fall = mark.fall ?: return@map mark
-    val lines = below.asSequence().filterIsInstance<ChordProLine.Lyrics>().take(fall.lines).count { it.text.isBlank() }.let(fall.lines::minus)
+    val lines = below.filterIsInstance<ChordProLine.Lyrics>().take(fall.lines).count { it.text.isBlank() }.let(fall.lines::minus)
     if (lines == fall.lines) mark else mark.copy(fall = fall.copy(lines = lines).takeIf { lines > 0 })
 }
 
