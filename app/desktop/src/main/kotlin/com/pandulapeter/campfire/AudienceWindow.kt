@@ -97,11 +97,28 @@ private class AudienceWindowPlace {
 }
 
 /**
- * Whether the Escape that left a full screen is still down. What it repeats until then is that press going on, though
- * another window may be the one to hear it by now, and never the app's, which would leave the song.
+ * The Escape that left a full screen, for as long as it is down. What it repeats until then is that press going on, though
+ * another window may be the one to hear it by now, and never the app's, which would leave the song. Its release may never
+ * arrive (another program in front by then), so one pressed later than a key held down repeats is a press of its own.
  */
 private class HeldEscape {
-    var isDown = false
+    private var heardAt: Long? = null
+
+    fun press(event: KeyEvent) {
+        heardAt = event.`when`
+    }
+
+    /** Whether [event], an Escape's, is that press going on or ending. */
+    fun holds(event: KeyEvent): Boolean {
+        val isHeld = heardAt?.let { event.`when` - it <= LONGEST_REPEAT_MILLIS } == true
+        heardAt = event.`when`.takeIf { isHeld && event.id != KeyEvent.KEY_RELEASED }
+        return isHeld
+    }
+
+    private companion object {
+        /** The longest delay before the first repeat that a system's keyboard settings offer is just under this. */
+        const val LONGEST_REPEAT_MILLIS = 2000L
+    }
 }
 
 /** @param onMoved Says that the window fills a screen now, or none, so that the app never names a screen it has left. */
@@ -233,10 +250,10 @@ private fun PassKeysToApp(window: ComposeWindow, appWindow: ComposeWindow?, esca
             val leave = latestOnEscape
             val isPressed = event.id == KeyEvent.KEY_PRESSED
             when {
-                event.keyCode == KeyEvent.VK_ESCAPE && escape.isDown -> if (event.id == KeyEvent.KEY_RELEASED) escape.isDown = false
+                event.keyCode == KeyEvent.VK_ESCAPE && escape.holds(event) -> Unit
                 focusManager.focusedWindow != window -> return@KeyEventDispatcher false
                 event.keyCode == KeyEvent.VK_ESCAPE && leave != null -> if (isPressed) {
-                    escape.isDown = true
+                    escape.press(event)
                     leave()
                 }
                 isMacOs && event.isMetaDown && event.keyCode == KeyEvent.VK_W -> if (isPressed) latestOnClose()

@@ -92,12 +92,13 @@ class AudienceWindowTest {
         repeat(2) {
             controller.present(target)
             waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.size == screen.defaultConfiguration.bounds.size }
-            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED)
+            val pressedAt = System.currentTimeMillis()
+            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt)
             waitUntil("the app says it is a window") { controller.target.value == AudienceTarget.NewWindow }
             waitUntil("it is one") { audienceWindow()?.let { !it.isUndecorated && it.width < screen.defaultConfiguration.bounds.width && focusedTitle() == it.title } == true }
             // Held down, the key goes on being pressed.
-            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED)
-            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_RELEASED)
+            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt + 500)
+            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_RELEASED, pressedAt + 550)
         }
         // The app hears this one, so it has heard every key before it.
         press(KeyEvent.VK_PAGE_DOWN)
@@ -109,9 +110,9 @@ class AudienceWindowTest {
     private fun press(code: Int) = listOf(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED).forEach { send(code, it) }
 
     /** Sent as the system sends it: to whichever window has the focus. */
-    private fun send(code: Int, id: Int) {
+    private fun send(code: Int, id: Int, at: Long = System.currentTimeMillis()) {
         val focused = checkNotNull(onEventThread { KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner })
-        Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, System.currentTimeMillis(), 0, code, KeyEvent.CHAR_UNDEFINED))
+        Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, at, 0, code, KeyEvent.CHAR_UNDEFINED))
     }
 
     private fun audienceWindow() = Frame.getFrames().firstOrNull { it.isShowing && it.title != APP }
