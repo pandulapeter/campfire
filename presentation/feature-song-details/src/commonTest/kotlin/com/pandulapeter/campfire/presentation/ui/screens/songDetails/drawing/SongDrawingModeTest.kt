@@ -40,6 +40,21 @@ class SongDrawingModeTest {
     }
 
     @Test
+    fun `what was drawn is written on the way out though the screen left just before with nowhere to write from`() = runTest {
+        val scope = CoroutineScope(coroutineContext + Job())
+        val mode = drawingModeIn(scope)
+        val drawing = SongDrawing(text = DRAWN, readerText = DRAWN)
+        mode.begin("song.cho", drawing)
+        drawing.clear()
+        scope.cancel()
+        mode.finish()
+
+        mode.writeBeforeLeaving()
+
+        assertEquals(PLAIN, file)
+    }
+
+    @Test
     fun `the page of a song read for another instrument has its strokes from the file and what was drawn before is written`() = runTest {
         val mode = drawingModeIn(this)
         mode.followReader(listOf("guitar"))

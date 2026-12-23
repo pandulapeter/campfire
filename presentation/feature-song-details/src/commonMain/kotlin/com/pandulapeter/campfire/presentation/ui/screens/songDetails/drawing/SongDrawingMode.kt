@@ -87,12 +87,13 @@ internal class SongDrawingMode(
 
     /**
      * Writes what was drawn so far for a process that may end right after, returning once it is in the file. In the caller's
-     * own coroutine: the scope the other writes are launched in may be cancelled by now.
+     * own coroutine: the scope the other writes are launched in may be cancelled by now, and with it what [finish] launched
+     * as the screen left just before this.
      */
     suspend fun writeBeforeLeaving() {
         writing?.join()
-        val (fileName, drawing) = drawn?.takeIf { isActive } ?: return
-        if (drawing.isChanged) write(fileName, drawing::applyTo)
+        val (fileName, drawing) = drawn ?: return
+        if (if (isActive) drawing.isChanged else drawing.isLeftUnwritten) write(fileName, drawing::applyTo)
     }
 
     /** Ends drawing, asking first where there is something to save: the bar's close button, a step back, and Escape. */
