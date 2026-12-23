@@ -76,7 +76,7 @@ internal class SectionBuilder(
     var textColor: Int? = null
 
     /**
-     * How many blank lines [close] trimmed off the end of the section, which a continuation [addBlock] opened carries
+     * How many blank lines [emit] trimmed off the end of the section, which a continuation [addBlock] opened carries
      * over so that [rejoin] can put them back between the two halves.
      */
     private var trimmedBlankLineCount = 0
@@ -109,7 +109,7 @@ internal class SectionBuilder(
      */
     private var hasEmittedLines = false
 
-    /** Where in [blocks] the comments this section opened with are, which [close] moves out of it if no line follows. */
+    /** Where in [blocks] the comments this section opened with are, which [emit] moves out of it if no line follows. */
     private val openingComments = mutableListOf<Int>()
 
     /**
@@ -298,6 +298,12 @@ internal class SectionBuilder(
     }
 
     fun close() {
+        if (type != null) pendingMarks.clear()
+        emit()
+    }
+
+    /** [close] for a section a block may only cut, whose strokes are then still waiting for their line in the reopened half. */
+    private fun emit() {
         finishLineMode()
         lineMode = null
         lineModeLabel = null
@@ -305,7 +311,6 @@ internal class SectionBuilder(
         delegatedEnvironment = null
         isDelegatedInSection = false
         val type = type ?: return
-        pendingMarks.clear()
         trimmedBlankLineCount = 0
         while (lines.isNotEmpty() && lines.last() == ChordProLine.Blank) {
             lines.removeAt(lines.lastIndex)
@@ -378,7 +383,7 @@ internal class SectionBuilder(
             val isDelegatedInSection = this.isDelegatedInSection
             val group = this.group
             this.lineMode = null
-            close()
+            emit()
             val trimmedBlankLineCount = this.trimmedBlankLineCount
             blocks += placedBlock
             open(type, label, isExplicit, isContinuation = true)

@@ -89,6 +89,23 @@ class ChordProLyricMarksTest {
     }
 
     @Test
+    fun `strokes parted from their line by a directive are still on it - unless their section ends there`() {
+        val stroke = lineOf(circle)
+        val cuts = listOf("{tempo: 90}", "{time: 3/4}", "{key: A}", "{c: Softly}", "{ci: Softly}", "{highlight: Softly}", "{image: a.png}", "{transpose: 2}", "{new_page}", "{colb}", "{chord: Am}")
+        (cuts + (cuts.joinToString("\n")) + "{tempo: 90}\n{tempo: 120}").forEach { cut ->
+            listOf("{key: G}\n{tempo: 120}\n{time: 4/4}\n{sov}\nOne\n$stroke\n$cut\n\nTwo\n{eov}", "One\n$stroke\n$cut\nTwo").forEach { text ->
+                val line = text.lines().indexOf("Two")
+                assertEquals(listOf(circle), marksOf(text)["Two"], text)
+                assertEquals(mapOf(line to listOf(circle)), ChordProLyricMarks.marksIn(text), text)
+                assertEquals(listOf(circle), ChordProSongBlocks.blocksOf(text).flatMap { it.lines }.single { it.line == line }.lyrics?.marks, text)
+            }
+            val ended = "{sov}\nOne\n$stroke\n$cut\n{eov}\n{sov}\nTwo\n{eov}"
+            assertEquals(emptyList(), marksOf(ended)["Two"], ended)
+            assertEquals(emptyMap(), ChordProLyricMarks.marksIn(ended), ended)
+        }
+    }
+
+    @Test
     fun `strokes keep to their line when the song is transposed - prettified - or given a tag`() {
         val text = ChordProLyricMarks.withMarks("{title: Song}\n{key: G}\n[G]One\n[C]Two", mapOf(2 to listOf(circle), 3 to listOf(highlight)))
         val expected = mapOf("One" to listOf(circle), "Two" to listOf(highlight))
@@ -209,7 +226,7 @@ class ChordProLyricMarksTest {
         val other = lineOf(highlight)
         listOf(
             "${lineOf(circle)}\n{eov}\nTwo" to "{eov}\nTwo",
-            "One\n$other\n{c: Softly}\n${lineOf(circle)}\nTwo" to "One\n$other\n{c: Softly}\nTwo",
+            "One\n$other\n\n{c: Softly}\n${lineOf(circle)}\nTwo" to "One\n$other\n\n{c: Softly}\nTwo",
             "{sov}\n${lineOf(circle)}\n{sot}\n$other\n{eot}\nTwo" to "{sov}\n{sot}\n$other\n{eot}\nTwo",
         ).forEach { (text, without) ->
             val line = text.lines().indexOf("Two")
