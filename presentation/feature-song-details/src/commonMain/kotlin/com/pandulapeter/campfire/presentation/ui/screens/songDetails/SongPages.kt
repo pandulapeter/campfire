@@ -135,7 +135,7 @@ internal fun SongPages(
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
         modifier = Modifier.bounceScrollableContent(pagerState, Orientation.Horizontal)
-            .fillMaxSize()
+            .fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)
             .fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale),
         state = pagerState,
         key = { songs.pageKeyAt(it, pageKey) },
