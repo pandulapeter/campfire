@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state
 
+import androidx.compose.runtime.mutableStateListOf
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.PendingOverrides
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +30,10 @@ class PendingWrites(
     private val preferences = mutableListOf<DebouncedPreference<*>>()
     private val overrides = mutableListOf<PendingOverrides<*>>()
     private val writes = mutableListOf<DebouncedWrite<*>>()
-    private val held = mutableListOf<suspend () -> Unit>()
+    private val held = mutableStateListOf<HeldWrite>()
+
+    /** Whether a screen keeps something to itself that is written nowhere yet, as the snapshots it is read in have it. */
+    val isHoldingUnwritten get() = held.any { it.isUnwritten() }
 
     /** A debounced preference, saving itself once it holds still, and flushed by [flushAll]. */
     fun <T : Any> preference(apply: UserPreferences.(T) -> UserPreferences) = DebouncedPreference(apply).also {
@@ -50,11 +54,13 @@ class PendingWrites(
 
     /**
      * Holds [write], which writes what a screen keeps to itself until it is left (the strokes being drawn on a song) and
-     * answers for its own failure: run by [flushAll] each time, until the function returned is called.
+     * answers for its own failure: run by [flushAll] each time, until the function returned is called. [isUnwritten], read from
+     * snapshot state, says whether it would write anything: a web page is closed before a write is done, so it asks first.
      */
-    fun hold(write: suspend () -> Unit): () -> Unit {
-        held += write
-        return { held -= write }
+    fun hold(isUnwritten: () -> Boolean, write: suspend () -> Unit): () -> Unit {
+        val heldWrite = HeldWrite(isUnwritten, write)
+        held += heldWrite
+        return { held -= heldWrite }
     }
 
     /**
@@ -71,12 +77,14 @@ class PendingWrites(
             DebouncedPreference.flushAll(*preferences.toTypedArray(), write = writePreferences)
             waitingOverrides.forEach { it() }
             waitingWrites.forEach { it() }
-            heldWrites.forEach { it() }
+            heldWrites.forEach { it.write() }
         }
     }
 
     /** Writes everything that is waiting, see [takeAll]. */
     suspend fun flushAll() = takeAll()()
+
+    private class HeldWrite(val isUnwritten: () -> Boolean, val write: suspend () -> Unit)
 
     companion object {
 

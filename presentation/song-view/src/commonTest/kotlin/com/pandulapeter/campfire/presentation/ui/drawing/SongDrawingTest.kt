@@ -40,6 +40,18 @@ class SongDrawingTest {
     }
 
     @Test
+    fun `a stroke is left unwritten until it is written and so is one undone since`() {
+        val drawing = drawing()
+        assertFalse(drawing.isLeftUnwritten)
+        drawing.draw(2, circle)
+        assertTrue(drawing.isLeftUnwritten)
+        drawing.applyTo(text)
+        assertFalse(drawing.isLeftUnwritten)
+        drawing.undo()
+        assertTrue(drawing.isLeftUnwritten)
+    }
+
+    @Test
     fun `one touch of the eraser is one step to undo however many strokes it takes`() {
         val drawing = drawing()
         drawing.draw(2, circle)

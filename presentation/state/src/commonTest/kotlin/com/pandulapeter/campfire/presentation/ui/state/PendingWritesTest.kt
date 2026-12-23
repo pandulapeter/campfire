@@ -25,7 +25,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PendingWritesTest {
 
@@ -78,11 +80,16 @@ class PendingWritesTest {
     @Test
     fun `what a screen holds is written by every flush until the screen lets go of it`() = runTest {
         val pendingWrites = PendingWrites(backgroundScope, DELAY, write)
-        val release = pendingWrites.hold { events += "held" }
+        var isUnwritten = false
+        val release = pendingWrites.hold(isUnwritten = { isUnwritten }) { events += "held" }
+        assertFalse(pendingWrites.isHoldingUnwritten)
+        isUnwritten = true
+        assertTrue(pendingWrites.isHoldingUnwritten)
         pendingWrites.flushAll()
         pendingWrites.flushAll()
         assertEquals(listOf("held", "held"), events.filter { it == "held" })
         release()
+        assertFalse(pendingWrites.isHoldingUnwritten)
         pendingWrites.flushAll()
         assertEquals(2, events.count { it == "held" })
     }

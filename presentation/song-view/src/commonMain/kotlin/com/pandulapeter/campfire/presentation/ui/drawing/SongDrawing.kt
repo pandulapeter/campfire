@@ -44,6 +44,9 @@ class SongDrawing(private val text: String, readerText: String) {
     private var written by mutableStateOf<String?>(null)
     private var shown = text
 
+    /** The strokes as [applyTo] last wrote them, the file's own before it is asked. */
+    private var writtenMarks by mutableStateOf(original)
+
     /** Every line whose strokes were changed here, and every stroke it had here, one taken out since too. */
     private val known = HashMap<Int, Set<LyricMark>>()
 
@@ -70,6 +73,9 @@ class SongDrawing(private val text: String, readerText: String) {
 
     /** Whether the file has other strokes than these: one written before says so even once they are the first ones again. */
     val isChanged get() = marks != original || written != null
+
+    /** Whether there is a stroke drawn or taken out since these were last written. */
+    val isLeftUnwritten get() = marks != writtenMarks
 
     /** Whether the song has a line to draw on. */
     val canDraw get() = original.isNotEmpty()
@@ -140,7 +146,10 @@ class SongDrawing(private val text: String, readerText: String) {
         val known = known[line].orEmpty()
         (known - here.toSet()).forEach { writtenOut += line to it }
         there.filter { it in here || it !in known } + here.filter { it !in there && (it !in original[line].orEmpty() || line to it in writtenOut) }
-    }.also { written = it }
+    }.also {
+        written = it
+        writtenMarks = marks
+    }
 
     /** Whether [current] is what the page shows these strokes over: the text it [showed] last, or what they were last written into. */
     fun isOf(current: String?) = current == shown || current == written

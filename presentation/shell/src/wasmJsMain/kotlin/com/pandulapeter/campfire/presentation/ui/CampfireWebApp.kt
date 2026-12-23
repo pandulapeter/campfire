@@ -17,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.mediaSessionStates
@@ -143,8 +144,12 @@ fun CampfireWebApp(
     FaviconEffect(viewModel)
     val importWork = koinInject<ImportWork>()
     LaunchedEffect(viewModel, importWork) {
-        combine(viewModel.editorSession.hasUnsavedEditorChanges, importWork.state) { hasUnsavedChanges, workState ->
-            hasUnsavedChanges || workState != ImportWorkState.IDLE
+        combine(
+            viewModel.editorSession.hasUnsavedEditorChanges,
+            importWork.state,
+            snapshotFlow { viewModel.pendingWrites.isHoldingUnwritten },
+        ) { hasUnsavedChanges, workState, isHoldingUnwritten ->
+            hasUnsavedChanges || isHoldingUnwritten || workState != ImportWorkState.IDLE
         }.distinctUntilChanged().collect { isLosingWork ->
             if (isLosingWork) startWarningBeforeUnload() else stopWarningBeforeUnload()
         }
@@ -185,9 +190,10 @@ private fun openInNewTab(url: String) {
  * it asks the app's own question instead (see BrowserHistoryEffect). The editor only writes when it is told to, so
  * at that moment the page holds the only copy of what was typed. An import's work goes with the page too: one being
  * received, downloaded, or unpacked would have to start over, and one being written would stop halfway (its songs so
- * far in the library, its setlists not), so the browser asks while either is going.
+ * far in the library, its setlists not), so the browser asks while either is going. So does what was drawn on a song since it
+ * was last written: the page is gone before the write that leaving starts is done.
  *
- * The listener exists only while there is unsaved text or an import works ([stopWarningBeforeUnload] otherwise): a page
+ * The listener exists only while there is such work ([stopWarningBeforeUnload] otherwise): a page
  * with a `beforeunload` listener is one the browser cannot keep in its back/forward cache, and one that always asks is
  * one the browser stops listening to. What the prompt says is the browser's own business - the text a page supplies
  * has not been shown by any of them for years - so there is nothing here to translate. The browser also only asks once

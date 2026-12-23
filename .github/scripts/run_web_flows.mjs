@@ -10,8 +10,8 @@
 
 // Drives the web distribution in headless Chrome through the three flows a user takes in the first minutes that
 // .github/flows holds for Android and iOS, for tests.yml: the first visit and a second one, two song files dropped
-// on the page (the second while the first is open), and a song typed in the editor; and what only a browser does,
-// taking the graphics away from the page. Maestro's web driver reads only the page's DOM, and Compose draws on a
+// on the page (the second while the first is open), and a song typed in the editor; and what only a browser does, telling
+// the app of a pen and taking the graphics away from the page. Maestro's web driver reads only the page's DOM, and Compose draws on a
 // canvas, so this finds what it presses as Maestro does on the phones: by what the app tells screen readers, which
 // Compose mirrors into a shadow root beside its canvas (#cmp_a11y_root). It presses and types through Chrome's input
 // events, drops files as the browser does a drag from the desktop, and starts the app again by closing its tab and
@@ -614,6 +614,43 @@ try {
         await tap(/^Stop$/);
         await waitForGone(/^Audience screen: Lyrics$/);
         await waitForPage('!window.campfireAudienceWindow');
+        await startApp();
+    });
+
+    // A song drawn on with a pen: its moves over the page draw nothing until it is pressed, nor does the hand beside it once
+    // it has drawn, the page asks before it is left while the stroke is in it alone, and the stroke is there at the next visit.
+    await flow('drawing', async () => {
+        await startApp('?/song/campfire_tests-the_long_road_north');
+        await waitFor(/^The Long Road North$/);
+        await tap(/^Song actions$/);
+        await tap(/^Draw on the song$/);
+        await waitFor(/^Done$/);
+        const asksBeforeLeaving = '!!window.campfireUnloadWarning';
+        const line = await waitFor(/^Verse 1$/);
+        const across = [0, 20, 40, 60, 80].map((x) => ({ x: line.x + x, y: line.y + 60 }));
+        const pen = (type, point, buttons) => page('Input.dispatchMouseEvent', { type, ...point, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, pointerType: 'pen', clickCount: 1 });
+        for (const point of across) await pen('mouseMoved', point, 0);
+        await frames(10);
+        if (await evaluate(asksBeforeLeaving)) throw new Error('A pen moved over the page without touching it drew on the song.');
+        await pen('mousePressed', across[0], 1);
+        for (const point of across.slice(1)) await pen('mouseMoved', point, 1);
+        await pen('mouseReleased', across.at(-1), 0);
+        await waitForPage(asksBeforeLeaving);
+        await page('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: line.x, y: line.y + 160 }] });
+        for (const { x } of across) await page('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: line.y + 160 }] });
+        await page('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await frames(10);
+        await tap(/^Done$/);
+        await waitForPage('!window.campfireUnloadWarning');
+        await waitFor(/^Song actions$/);
+        await startApp('?/song/campfire_tests-the_long_road_north');
+        await waitFor(/^The Long Road North$/);
+        const { result: { value: strokes } } = await page('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+            const library = await (await navigator.storage.getDirectory()).getDirectoryHandle('library');
+            const file = await (await library.getDirectoryHandle('songs')).getFileHandle('campfire_tests-the_long_road_north.cho');
+            return (await (await file.getFile()).text()).split('\\n').filter((written) => written.startsWith('{x_campfire_mark')).length;
+        })()` });
+        if (strokes !== 1) throw new Error(`The song has ${strokes} strokes where the pen drew one.`);
         await startApp();
     });
 

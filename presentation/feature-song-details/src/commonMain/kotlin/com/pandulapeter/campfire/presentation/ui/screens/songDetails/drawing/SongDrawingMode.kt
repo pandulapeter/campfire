@@ -148,7 +148,7 @@ internal fun rememberSongDrawingMode(
     // A synced preference or setlist may take the drawing away in the middle of it.
     LaunchedEffect(mode, isAllowed) { if (!isAllowed) mode.finish() }
     DisposableEffect(mode, holders.pendingWrites) {
-        val release = holders.pendingWrites.hold(mode::saveBeforeLeaving)
+        val release = holders.pendingWrites.hold(isUnwritten = { mode.active?.isLeftUnwritten == true }, write = mode::saveBeforeLeaving)
         onDispose {
             release()
             mode.finish()
