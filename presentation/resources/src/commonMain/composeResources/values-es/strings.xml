@@ -640,6 +640,7 @@
     <string name="settings_audience_title">Título de la canción</string>
     <string name="settings_audience_title_description">Muestra el título y el artista sobre la primera página de una canción. Una página sin letra los muestra siempre.</string>
     <string name="settings_group_song_page">Lectura</string>
+    <string name="settings_group_sections">Secciones</string>
     <string name="preferences_page_song">Canción</string>
     <string name="preferences_page_audience">Público</string>
     <string name="settings_group_diagrams">Diagramas</string>

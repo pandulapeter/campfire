@@ -689,6 +689,7 @@
     <string name="settings_audience_title">Назва пісні</string>
     <string name="settings_audience_title_description">Показувати назву й виконавця над першою сторінкою пісні. Сторінка без слів показує їх завжди.</string>
     <string name="settings_group_song_page">Читання</string>
+    <string name="settings_group_sections">Частини</string>
     <string name="preferences_page_song">Пісня</string>
     <string name="preferences_page_audience">Глядачі</string>
     <string name="settings_group_diagrams">Діаграми</string>

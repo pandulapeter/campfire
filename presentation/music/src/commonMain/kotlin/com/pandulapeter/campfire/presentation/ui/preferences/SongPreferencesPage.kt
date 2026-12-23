@@ -14,13 +14,13 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds
 import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds_description
@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_so
 import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_song_description
 import com.pandulapeter.campfire.presentation.resources.page_turn_column
 import com.pandulapeter.campfire.presentation.resources.page_turn_page
+import com.pandulapeter.campfire.presentation.resources.settings_group_sections
 import com.pandulapeter.campfire.presentation.resources.settings_group_song_page
 import com.pandulapeter.campfire.presentation.resources.settings_collapsible_sections
 import com.pandulapeter.campfire.presentation.resources.settings_collapsible_sections_description
@@ -75,11 +76,12 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
  * The Preferences' Song page, the same in Settings and in the song details screen's sheet, which opens on it: first a
- * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
+ * song's layout ([ReadingSection]), pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
- * they are picked, or the lead-in before one column scrolls while that is, how far apart its lines are, and whether its lyrics are bold; then whether a reader sees the chords at all, and a
- * line at each of their changes (how they are drawn and written is the Chords page's), how the song's sections are named and whether they fold; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
- * beside the song holds ([DockSection]).
+ * they are picked, or the lead-in before one column scrolls while that is; then whether a reader sees the chords at all, and how
+ * they are drawn ([ChordsSection]; how they are named is the Chords page's); then what the dock beside the song holds ([DockSection]), its
+ * diagrams right under the chords they are of; then how the song's sections are named and whether they fold ([SectionsSection]); last how a
+ * setlist moves on to its next song ([SetlistsSection]).
  * Each only hides; a row another preference or a Feature makes irrelevant is hidden, its value kept (`FeatureRows.kt`).
  */
 @Composable
@@ -87,7 +89,16 @@ fun SongPreferencesPage(
     userPreferences: UserPreferences?,
     preferencesController: PreferencesController,
 ) {
-    SongPageSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    ReadingSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    ChordsSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    AnimatedVisibility(
+        visible = isDockSectionShown(userPreferences),
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    }
+    SectionsSection(userPreferences = userPreferences, preferencesController = preferencesController)
     // With no setlists nothing moves on to a next song, so the section goes with its heading.
     AnimatedVisibility(
         visible = isSetlistsSectionShown(userPreferences),
@@ -96,21 +107,11 @@ fun SongPreferencesPage(
     ) {
         SetlistsSection(userPreferences = userPreferences, preferencesController = preferencesController)
     }
-    AnimatedVisibility(
-        visible = isDockSectionShown(userPreferences),
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
-        DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
-    }
 }
 
-/**
- * How a song is laid out and turned, how far apart its lines are and whether they are bold, whether its chords are shown, on what, how far from their words, and their changes marked,
- * how its sections are named, whether they can be folded, and whether its links stand beside its title.
- */
+/** How a song is laid out and turned, how far apart its lines are, whether they are bold, and whether its links stand beside its title. */
 @Composable
-private fun SongPageSection(
+private fun ReadingSection(
     userPreferences: UserPreferences?,
     preferencesController: PreferencesController,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_song_page)) {
@@ -171,19 +172,6 @@ private fun SongPageSection(
         isChecked = userPreferences?.areLyricsBold == true,
         onCheckedChange = preferencesController::setLyricsBold,
     )
-    ChordRows(userPreferences, preferencesController)
-    SwitchListItem(
-        title = stringResource(Res.string.settings_number_sections),
-        description = stringResource(Res.string.settings_number_sections_description),
-        isChecked = userPreferences?.shouldNumberSections == true,
-        onCheckedChange = preferencesController::setSectionNumberingEnabled,
-    )
-    SwitchListItem(
-        title = stringResource(Res.string.settings_collapsible_sections),
-        description = stringResource(Res.string.settings_collapsible_sections_description),
-        isChecked = userPreferences?.areFoldButtonsShown != false,
-        onCheckedChange = preferencesController::setFoldButtonsShown,
-    )
     // Shown however narrow the window is: a phone turned on its side has the room, and a row that came and went with the
     // window would be looked for in vain.
     SwitchListItem(
@@ -196,10 +184,10 @@ private fun SongPageSection(
 
 /** Whether a song's chords are shown, and how they are drawn: the rows after the first are gone with what they draw. */
 @Composable
-private fun ColumnScope.ChordRows(
+private fun ChordsSection(
     userPreferences: UserPreferences?,
     preferencesController: PreferencesController,
-) {
+) = SettingsSection(title = stringResource(Res.string.chords)) {
     SwitchListItem(
         title = stringResource(Res.string.settings_show_chords),
         description = stringResource(Res.string.settings_chords_description),
@@ -239,6 +227,26 @@ private fun ColumnScope.ChordRows(
             onCheckedChange = preferencesController::setChordChangeLinesShown,
         )
     }
+}
+
+/** How a song's sections are named, and whether they can be folded. */
+@Composable
+private fun SectionsSection(
+    userPreferences: UserPreferences?,
+    preferencesController: PreferencesController,
+) = SettingsSection(title = stringResource(Res.string.settings_group_sections)) {
+    SwitchListItem(
+        title = stringResource(Res.string.settings_number_sections),
+        description = stringResource(Res.string.settings_number_sections_description),
+        isChecked = userPreferences?.shouldNumberSections == true,
+        onCheckedChange = preferencesController::setSectionNumberingEnabled,
+    )
+    SwitchListItem(
+        title = stringResource(Res.string.settings_collapsible_sections),
+        description = stringResource(Res.string.settings_collapsible_sections_description),
+        isChecked = userPreferences?.areFoldButtonsShown != false,
+        onCheckedChange = preferencesController::setFoldButtonsShown,
+    )
 }
 
 /**

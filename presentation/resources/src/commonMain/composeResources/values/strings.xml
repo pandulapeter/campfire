@@ -640,6 +640,7 @@
     <string name="settings_audience_title">Song title</string>
     <string name="settings_audience_title_description">Show the title and the artist over the first page of a song. A page with no words always shows them.</string>
     <string name="settings_group_song_page">Reading</string>
+    <string name="settings_group_sections">Sections</string>
     <string name="preferences_page_song">Song</string>
     <string name="preferences_page_audience">Audience</string>
     <string name="settings_group_diagrams">Diagrams</string>

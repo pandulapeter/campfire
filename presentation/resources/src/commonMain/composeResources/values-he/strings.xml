@@ -688,6 +688,7 @@
     <string name="settings_audience_title">שם השיר</string>
     <string name="settings_audience_title_description">הצגת שם השיר והאמן מעל העמוד הראשון של שיר. בעמוד בלי מילים הם מוצגים תמיד.</string>
     <string name="settings_group_song_page">קריאה</string>
+    <string name="settings_group_sections">קטעים</string>
     <string name="preferences_page_song">שיר</string>
     <string name="preferences_page_audience">קהל</string>
     <string name="settings_group_diagrams">דיאגרמות</string>

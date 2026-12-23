@@ -640,6 +640,7 @@
     <string name="settings_audience_title">Titel van het nummer</string>
     <string name="settings_audience_title_description">Toon de titel en de artiest boven de eerste pagina van een nummer. Een pagina zonder tekst toont ze altijd.</string>
     <string name="settings_group_song_page">Lezen</string>
+    <string name="settings_group_sections">Secties</string>
     <string name="preferences_page_song">Nummer</string>
     <string name="preferences_page_audience">Publiek</string>
     <string name="settings_group_diagrams">Diagrammen</string>

@@ -640,6 +640,7 @@
     <string name="settings_audience_title">Songtitel</string>
     <string name="settings_audience_title_description">Titel und Interpret über der ersten Seite eines Songs zeigen. Eine Seite ohne Text zeigt sie immer.</string>
     <string name="settings_group_song_page">Lesen</string>
+    <string name="settings_group_sections">Abschnitte</string>
     <string name="preferences_page_song">Song</string>
     <string name="preferences_page_audience">Publikum</string>
     <string name="settings_group_diagrams">Diagramme</string>

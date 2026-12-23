@@ -640,6 +640,7 @@
     <string name="settings_audience_title">عنوان آهنگ</string>
     <string name="settings_audience_title_description">نمایش عنوان و هنرمند بالای نخستین صفحهٔ هر آهنگ. صفحهٔ بدون متن همیشه آن‌ها را نشان می‌دهد.</string>
     <string name="settings_group_song_page">خواندن</string>
+    <string name="settings_group_sections">بخش‌ها</string>
     <string name="preferences_page_song">آهنگ</string>
     <string name="preferences_page_audience">تماشاگران</string>
     <string name="settings_group_diagrams">نمودارها</string>

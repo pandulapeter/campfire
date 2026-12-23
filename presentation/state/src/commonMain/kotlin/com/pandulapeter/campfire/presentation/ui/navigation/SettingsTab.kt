@@ -10,22 +10,23 @@
 package com.pandulapeter.campfire.presentation.ui.navigation
 
 /**
- * The tabs of the settings screen, in the order they are read in: the Preferences' pages first (how the app looks and
- * read only mode, how a song is read, how chords are drawn and written, how the click is played, how a backing is played, how the audience screen looks), each the
- * same component the Preferences sheet shows under the same name, then where the library is and where else it goes, then what of it is
- * shared as links, then which of the app's parts it has at all, and what the app is last. General is what the screen
+ * The tabs of the settings screen, in the order they are read in: General, then where the library is and where else it goes,
+ * and which of the app's parts it has at all, which the tab row of a phone shows without being scrolled and which only ever takes away tabs
+ * after its own; then the other pages of the Preferences (how a song is read, how chords are drawn and written, how the click is
+ * played, how a backing is played, how the audience screen looks), each, as General, the same component the Preferences sheet
+ * shows under the same name; and what the app is last. General is what the screen
  * opens on ([HOME]), and read only mode is its first row: that switch decides what the rest of the app is still allowed
  * to do, and it is the only way back out of the mode, so it must never be something to go looking for.
  */
 enum class SettingsTab {
     GENERAL,
+    LIBRARY,
+    FEATURES,
     SONG,
     CHORDS,
     METRONOME,
     BACKING,
     AUDIENCE,
-    LIBRARY,
-    FEATURES,
     ABOUT,
     ;
 

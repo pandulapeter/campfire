@@ -685,6 +685,7 @@
     <string name="settings_audience_title">Název písně</string>
     <string name="settings_audience_title_description">Zobrazit název a interpreta nad první stránkou písně. Stránka bez textu je zobrazuje vždy.</string>
     <string name="settings_group_song_page">Čtení</string>
+    <string name="settings_group_sections">Části</string>
     <string name="preferences_page_song">Píseň</string>
     <string name="preferences_page_audience">Publikum</string>
     <string name="settings_group_diagrams">Diagramy</string>

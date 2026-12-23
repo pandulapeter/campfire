@@ -686,6 +686,7 @@
     <string name="settings_audience_title">Názov piesne</string>
     <string name="settings_audience_title_description">Zobraziť názov a interpreta nad prvou stranou piesne. Strana bez textu ich zobrazuje vždy.</string>
     <string name="settings_group_song_page">Čítanie</string>
+    <string name="settings_group_sections">Časti</string>
     <string name="preferences_page_song">Pieseň</string>
     <string name="preferences_page_audience">Publikum</string>
     <string name="settings_group_diagrams">Diagramy</string>

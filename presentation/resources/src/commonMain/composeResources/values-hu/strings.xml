@@ -640,6 +640,7 @@
     <string name="settings_audience_title">A dal címe</string>
     <string name="settings_audience_title_description">A cím és az előadó megjelenítése a dal első oldala fölött. A szöveg nélküli oldalakon mindig látszanak.</string>
     <string name="settings_group_song_page">Olvasás</string>
+    <string name="settings_group_sections">Szakaszok</string>
     <string name="preferences_page_song">Dal</string>
     <string name="preferences_page_audience">Közönség</string>
     <string name="settings_group_diagrams">Ábrák</string>

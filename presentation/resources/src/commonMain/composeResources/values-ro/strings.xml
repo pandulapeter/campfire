@@ -689,6 +689,7 @@
     <string name="settings_audience_title">Titlul cântecului</string>
     <string name="settings_audience_title_description">Afișează titlul și artistul deasupra primei pagini a unui cântec. O pagină fără versuri le afișează întotdeauna.</string>
     <string name="settings_group_song_page">Citire</string>
+    <string name="settings_group_sections">Secțiuni</string>
     <string name="preferences_page_song">Cântec</string>
     <string name="preferences_page_audience">Public</string>
     <string name="settings_group_diagrams">Diagrame</string>
