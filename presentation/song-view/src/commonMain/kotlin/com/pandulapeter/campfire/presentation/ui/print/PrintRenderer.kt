@@ -58,6 +58,7 @@ import kotlinx.coroutines.yield
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 import kotlin.math.ceil
+import kotlin.math.round
 
 /**
  * Draws and measures the texts of a [PrintDocument]. [textFontFamily] is the face the viewer sets lyrics in, and
@@ -182,9 +183,9 @@ class PrintRenderer(
                 )
             }
             val pageLayouts = layouts.of(page)
-            drawMarks(page, LyricMark.Tool.HIGHLIGHTER)
+            drawMarks(page, LyricMark.Tool.HIGHLIGHTER, scale)
             page.texts.zip(pageLayouts.texts).forEach { (item, layout) -> if (item.isDrawn) drawText(layout, topLeft = Offset(item.x, item.y)) }
-            drawMarks(page, LyricMark.Tool.PEN)
+            drawMarks(page, LyricMark.Tool.PEN, scale)
             page.diagrams.forEach { diagram ->
                 translate(diagram.x, diagram.y) {
                     drawChordDiagram(
@@ -378,8 +379,11 @@ private fun String.paddingRuns() = BooleanArray(length).also { runs ->
 }
 
 /** Draws the strokes of [tool] on [page], in the colours of a light theme's page. */
-private fun DrawScope.drawMarks(page: PrintPage, tool: LyricMark.Tool) = page.marks.forEach { mark ->
-    if (mark.tool == tool) drawStrokePiece(StrokePiece(row = 0, points = mark.points, left = mark.left, right = mark.right), tool, mark.color.on(Color.White, tool), mark.fontSize)
+private fun DrawScope.drawMarks(page: PrintPage, tool: LyricMark.Tool, scale: Float) = page.marks.forEach { mark ->
+    // Two parts of a stroke meet between two pixels: a pixel each covers half of would show a seam.
+    fun snapped(edge: Float) = if (edge.isInfinite()) edge else round(edge * scale) / scale
+    val piece = StrokePiece(row = 0, points = mark.points, left = mark.left, right = mark.right, top = snapped(mark.top), bottom = snapped(mark.bottom))
+    if (mark.tool == tool) drawStrokePiece(piece, tool, mark.color.on(Color.White, tool), mark.fontSize)
 }
 
 private fun DrawScope.drawBox(box: PrintBox) {

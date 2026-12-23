@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.drawing.RunPiece
+import com.pandulapeter.campfire.presentation.ui.drawing.StrokePiece
 import com.pandulapeter.campfire.presentation.ui.drawing.runPieces
 import com.pandulapeter.campfire.presentation.ui.songLayout.foldableKind
 
@@ -35,7 +36,7 @@ internal class PrintRunMarks(lines: List<List<ChordProLine>>, private val fontSi
             piece.marks.forEach { mark ->
                 layout.piecesOf(mark, number, piece, fontSize).forEach { stroke ->
                     val points = stroke.points.map { it - Offset(0f, layout.tops[stroke.row]) }
-                    marked[stroke.row] = marked[stroke.row].let { it.copy(marks = it.marks + PrintMark(mark.tool, mark.color, points, fontSize, stroke.left, stroke.right)) }
+                    marked[stroke.row] = marked[stroke.row].let { it.copy(marks = it.marks + PrintMark(mark, StrokePiece(stroke.row, points, stroke.left, stroke.right), fontSize)) }
                 }
             }
         }

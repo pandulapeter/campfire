@@ -416,6 +416,20 @@ internal class PrintRendererTest {
         assertTrue(colorAt(3, 45).let { it.first > 240 && it.third < 220 }, "The highlighter is yellow: ${colorAt(3, 45)}")
     }
 
+    @Test fun `a highlighter printed on several rows shows no seam where they meet`() = runBlocking {
+        val renderer = PrintRenderer(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr))
+        fun mark(top: Float, bottom: Float) =
+            PrintMark(LyricMark.Tool.HIGHLIGHTER, LyricMark.Color.YELLOW, listOf(Offset(30f, 5f), Offset(30f, 55f)), fontSize = 20f, left = Float.NEGATIVE_INFINITY, right = Float.POSITIVE_INFINITY, top = top, bottom = bottom)
+        val page = PrintPage(emptyList(), marks = listOf(mark(Float.NEGATIVE_INFINITY, 20.3f), mark(20.3f, 40.7f), mark(40.7f, Float.POSITIVE_INFINITY)))
+        listOf(1f, 1.7f, 3f).forEach { scale ->
+            val size = (60 * scale).toInt()
+            val bitmap = ImageBitmap(size, size)
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(size.toFloat(), size.toFloat())) { renderer.draw(this, page, scale) }
+            val column = IntArray(size).also { bitmap.readPixels(it, startX = (30 * scale).toInt(), startY = 0, width = 1, height = size) }
+            assertEquals(1, column.slice((8 * scale).toInt()..(52 * scale).toInt()).distinct().size, "At $scale")
+        }
+    }
+
     @Test fun `details are printed gray and lyrics black`() = runBlocking {
         val renderer = PrintRenderer(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr))
         val song = ChordProParser.parse("{title: Gray}\n{key: D}\n{tempo: 96}\nWords that are sung in black")

@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
+import com.pandulapeter.campfire.presentation.ui.drawing.StrokePiece
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.notation.NotationDrawing
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
@@ -308,7 +309,7 @@ data class PrintImage(
 
 /**
  * What of a stroke drawn on a line of lyrics is on a row of it: through [points] in lyrics of [fontSize], seen from [left] to
- * [right] alone, in PDF points like the texts.
+ * [right] and from [top] to [bottom] alone, in PDF points like the texts.
  */
 data class PrintMark(
     val tool: LyricMark.Tool,
@@ -317,9 +318,15 @@ data class PrintMark(
     val fontSize: Float,
     val left: Float,
     val right: Float,
+    val top: Float = Float.NEGATIVE_INFINITY,
+    val bottom: Float = Float.POSITIVE_INFINITY,
 ) {
-    fun movedBy(x: Float, y: Float) = copy(points = points.map { Offset(it.x + x, it.y + y) }, left = left + x, right = right + x)
+    fun movedBy(x: Float, y: Float) = copy(points = points.map { Offset(it.x + x, it.y + y) }, left = left + x, right = right + x, top = top + y, bottom = bottom + y)
 }
+
+/** What of [mark] is [piece], in lyrics of [fontSize]. */
+internal fun PrintMark(mark: LyricMark, piece: StrokePiece, fontSize: Float) =
+    PrintMark(mark.tool, mark.color, piece.points, fontSize, piece.left, piece.right, piece.top, piece.bottom)
 
 /**
  * Everything on one page, in PDF points from its top left corner; the boxes are drawn first, then the rules, both under

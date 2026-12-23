@@ -215,13 +215,13 @@ internal class PrintRows(
                 FoldableKind.TAB -> tabLabelRows(run, sectionLabel, lineWidth) + (if (options.showTabs) tabRows(run, lineWidth) else emptyList()).drawnOn()
                 FoldableKind.GRID -> (if (options.showChords) gridRows(run, lineWidth) else emptyList()).drawnOn()
                 FoldableKind.VERBATIM -> (if (options.showSheetMusic) verbatimRows(run, part.tuneOffset, lineWidth) else emptyList()).drawnOn()
-                null -> run.flatMap { line ->
+                null -> run.map { line ->
                     when (line) {
                         is ChordProLine.Lyrics -> lyricRows.rows(line, lineWidth, lyricStyle, chordStyle, annotationStyle)
-                        ChordProLine.Blank -> listOf(Row(emptyList(), options.fontSize * 0.7f))
-                        is ChordProLine.Tab, is ChordProLine.Grid, is ChordProLine.Verbatim -> emptyList()
+                        ChordProLine.Blank -> PrintedLine(line, listOf(Row(emptyList(), options.fontSize * 0.7f)))
+                        is ChordProLine.Tab, is ChordProLine.Grid, is ChordProLine.Verbatim -> PrintedLine(line, emptyList())
                     }
-                }
+                }.rowsWithTallMarks()
             }
         }.takeIf { rows -> rows.any { row -> row.notations.isNotEmpty() || row.parts.any { !it.text.isPrintBlank() } } }.orEmpty()
         is SectionPart.Comment -> commentRows(part.comment, lineWidth)

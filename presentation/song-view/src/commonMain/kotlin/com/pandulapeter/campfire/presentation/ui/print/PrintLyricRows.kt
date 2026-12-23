@@ -52,17 +52,17 @@ internal class PrintLyricRows(
         lyricStyle: PrintStyle,
         chordStyle: PrintStyle,
         annotationStyle: PrintStyle,
-    ): List<Row> {
+    ): PrintedLine {
         // A chord row's repeat counts and bar lines are read with its chords, so they go with them rather than with the comments.
         val visible = line.copy(chords = line.chords.filter { if (it.isAnnotation && !it.isMark) options.showComments else options.showChords })
         // Hiding a chord-only line must also remove the empty lyric row beneath it.
-        if (line.chords.isNotEmpty() && visible.chords.isEmpty() && visible.text.isPrintBlank()) return emptyList()
+        if (line.chords.isNotEmpty() && visible.chords.isEmpty() && visible.text.isPrintBlank()) return PrintedLine(line, emptyList())
         if (visible.chords.isEmpty()) return layOut(visible, visible, lineWidth, lyricStyle, chordStyle, annotationStyle, missingPadding = null)
         val extraPadding = mutableMapOf<Int, Int>()
         repeat(if (lyricStyle.isRightToLeft) MAX_PADDING_PASSES else 0) {
             val missingPadding = mutableMapOf<Int, Int>()
-            val rows = layOut(padded(visible, lineWidth, lyricStyle, chordStyle, annotationStyle, extraPadding), visible, lineWidth, lyricStyle, chordStyle, annotationStyle, missingPadding)
-            if (missingPadding.isEmpty()) return rows
+            val printed = layOut(padded(visible, lineWidth, lyricStyle, chordStyle, annotationStyle, extraPadding), visible, lineWidth, lyricStyle, chordStyle, annotationStyle, missingPadding)
+            if (missingPadding.isEmpty()) return printed
             missingPadding.forEach { (index, count) -> extraPadding[index] = (extraPadding[index] ?: 0) + count }
         }
         return layOut(padded(visible, lineWidth, lyricStyle, chordStyle, annotationStyle, extraPadding), visible, lineWidth, lyricStyle, chordStyle, annotationStyle, missingPadding = null)
@@ -103,7 +103,7 @@ internal class PrintLyricRows(
         chordStyle: PrintStyle,
         annotationStyle: PrintStyle,
         missingPadding: MutableMap<Int, Int>?,
-    ): List<Row> {
+    ): PrintedLine {
         val isRightToLeft = lyricStyle.isRightToLeft
         // The line spacing moves the chords' lines and the lyrics' alike, as on screen, so a chord keeps its place over its word.
         val spacing = LineSpacing.scaleOf(options.lineSpacing)
@@ -114,7 +114,7 @@ internal class PrintLyricRows(
         val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }
         var start = 0
         val marks = PrintLyricMarks(original.marks.takeIf { areMarksShown() }.orEmpty(), lyricStyle, WordPlaces(original.chords.map { it.position }, lyrics.chords.map { it.position }), measureLyric, measure)
-        return buildList {
+        val rows = buildList {
             fragments.forEachIndexed { fragmentIndex, fragment ->
                 val end = start + fragment.length
                 val formatting = lyrics.formatting.clippedTo(start, fragment)
@@ -197,6 +197,7 @@ internal class PrintLyricRows(
             }
             marks.byRow().forEach { (row, pieces) -> set(row, get(row).copy(marks = pieces)) }
         }
+        return PrintedLine(original, rows, marks)
     }
 }
 

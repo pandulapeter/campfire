@@ -63,6 +63,25 @@ internal class PrintMarksTest {
     }
 
     @Test
+    fun `a stroke over several lines is printed from the first to the last with the chords shown - hidden - or wrapped`() = runTest {
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" down=\"3\" drop=\"900\" path=\"-50 -80 0 1000\"}"
+        val text = "{soc}\n$stroke\n[Am]There is a [C]house\n\n[G] [D]\nThey call the Rising Sun they call the Rising Sun\nAnd it’s been\n{eoc}"
+        listOf(settings, settings.copy(showChords = false), settings.copy(lineSpacing = 4), settings.copy(columns = 3)).forEach { settings ->
+            val page = pageOf(text, settings)
+            val size = page.lyric("There").style.size
+            val top = page.lyric("There").y + size * TabEngraving.ASCENT_PER_EM - 0.8f * size
+            val bottom = page.lyric("And").y + size * TabEngraving.ASCENT_PER_EM + 0.2f * size
+            page.marks.forEach { mark ->
+                assertEquals(listOf(page.lyric("There").x - 0.5f * size, page.lyric("There").x - 0.5f * size), mark.points.map { it.x }, "$settings")
+                assertEquals(top, mark.points.first().y, 0.05f)
+                assertEquals(bottom, mark.points.last().y, 0.05f)
+            }
+            assertTrue(page.marks.size > 3 && page.marks.first().top.isInfinite() && page.marks.last().bottom.isInfinite())
+            page.marks.zipWithNext().forEach { (mark, next) -> assertEquals(mark.bottom, next.top, 0.01f) }
+        }
+    }
+
+    @Test
     fun `strokes hidden by the switch or left out of the PDF and those of a line the options hide are not printed`() = runTest {
         assertTrue(pageOf("$DOT\nThere is a house", areDrawingsShown = false).marks.isEmpty())
         assertTrue(pageOf("$DOT\nThere is a house", settings.copy(showDrawings = false)).marks.isEmpty())

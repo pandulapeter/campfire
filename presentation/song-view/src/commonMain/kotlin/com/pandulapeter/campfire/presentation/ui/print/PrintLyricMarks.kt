@@ -39,7 +39,7 @@ internal class PrintLyricMarks(
 
     /** Adds [text], the line's padded text from [start] on, drawn at [x], [y] of the row it is about to be placed in. */
     fun addFragment(text: String, start: Int, formatting: List<Formatting>, x: Float, y: Float) {
-        if (marks.isNotEmpty()) fragments += Fragment(text, start, formatting, x, y)
+        fragments += Fragment(text, start, formatting, x, y)
     }
 
     /** Says that the fragment added last is in the line's row number [row], which starts [top] below where it was laid out from. */
@@ -49,28 +49,48 @@ internal class PrintLyricMarks(
         fragment.top = top
     }
 
-    /** What to draw on each of the line's rows, by its number. */
-    fun byRow(): Map<Int, List<PrintMark>> {
-        if (fragments.isEmpty()) return emptyMap()
-        val rows = fragments.map { fragment ->
+    private val wordRows by lazy(LazyThreadSafetyMode.NONE) {
+        fragments.map { fragment ->
             val layout = layoutOf(fragment, emptyList())
             WordRow(left = fragment.x, right = fragment.x + layout.width, baseline = fragment.y - fragment.top + layout.baseline)
         }
-        fun startOf(position: Int): WordStart {
-            val offset = places.drawnOf(position)
-            val index = fragments.indexOfLast { it.start <= offset }.coerceAtLeast(0)
-            val fragment = fragments[index]
-            return WordStart(row = index, x = fragment.x + layoutOf(fragment, listOf((offset - fragment.start).coerceIn(0, fragment.text.length))).anchors.single().x)
-        }
-        return marks.flatMap { mark ->
+    }
+
+    val fontSize get() = style.size
+
+    /** The strokes going down over several lines, which are no single line's to draw ([rowsWithTallMarks]). */
+    val tallMarks = marks.filter { it.fall != null }
+
+    /** A place in the row number [row] of the line, whose words stand on [baseline] below its top. */
+    class Place(val row: Int, val x: Float, val baseline: Float)
+
+    val firstRow get() = placeAt(index = 0, x = 0f)
+    val lastRow get() = placeAt(index = fragments.lastIndex, x = 0f)
+
+    /** Where the character [position] of the words starts. */
+    fun startOf(position: Int) = wordStartOf(position).let { placeAt(it.row, it.x) }
+
+    private fun placeAt(index: Int, x: Float) = Place(row = fragments[index].row, x = x, baseline = wordRows[index].baseline)
+
+    private fun wordStartOf(position: Int): WordStart {
+        val offset = places.drawnOf(position)
+        val index = fragments.indexOfLast { it.start <= offset }.coerceAtLeast(0)
+        val fragment = fragments[index]
+        return WordStart(row = index, x = fragment.x + layoutOf(fragment, listOf((offset - fragment.start).coerceIn(0, fragment.text.length))).anchors.single().x)
+    }
+
+    /** What to draw on each of the line's rows, by its number. */
+    fun byRow(): Map<Int, List<PrintMark>> {
+        if (fragments.isEmpty() || marks.isEmpty()) return emptyMap()
+        return (marks - tallMarks.toSet()).flatMap { mark ->
             val spans = mark.reach?.let { mixedSpansOf(minOf(mark.position, it.position), maxOf(mark.position, it.position)) }
             val pieces = if (spans == null) {
-                mark.piecesOn(rows = rows, startOf = ::startOf, fontSize = style.size, isRightToLeft = style.isRightToLeft)
+                mark.piecesOn(rows = wordRows, startOf = ::wordStartOf, fontSize = style.size, isRightToLeft = style.isRightToLeft)
             } else {
-                mark.piecesOver(spans = spans, start = startOf(mark.position), rows = rows, fontSize = style.size, isRightToLeft = style.isRightToLeft)
+                mark.piecesOver(spans = spans, start = wordStartOf(mark.position), rows = wordRows, fontSize = style.size, isRightToLeft = style.isRightToLeft)
             }
             pieces.map { piece ->
-                fragments[piece.row].row to PrintMark(mark.tool, mark.color, piece.points, style.size, piece.left, piece.right)
+                fragments[piece.row].row to PrintMark(mark, piece, style.size)
             }
         }.groupBy({ it.first }, { it.second })
     }
