@@ -1658,7 +1658,9 @@
     <string name="audience_screen">Ecranul publicului</string>
     <string name="audience_screen_hint">Publicul vede versurile de pe pagina ta, atât de mari cât încap. Pagina lui se întoarce odată cu a ta.</string>
     <string name="audience_screen_none">Niciun alt ecran nu este conectat</string>
-    <string name="audience_screen_none_hint">Conectează un proiector, un televizor sau un monitor, prin cablu sau fără fir, și va apărea aici.</string>
+    <string name="audience_screen_none_hint">Conectează un proiector, un televizor sau un monitor prin cablu, sau fără fir din setările sistemului, și va apărea aici. Dacă sistemul te întreabă, extinde acest ecran pe el în loc să îl dublezi.</string>
+    <string name="audience_screen_none_hint_ios">Deschide Centrul de control, selectează Oglindire ecran și alege un Apple TV sau un alt televizor cu AirPlay, și va apărea aici. Și un ecran conectat prin cablu apare aici.</string>
+    <string name="audience_screen_none_hint_mac">Conectează un ecran prin cablu sau selectează Oglindire ecran în Centrul de control și alege un televizor cu AirPlay. Folosește-l ca ecran separat, nu oglindit, și va apărea aici.</string>
     <string name="audience_screen_new_window">Fereastră nouă</string>
     <string name="audience_screen_new_window_description">Mut-o pe celălalt ecran și umple cu ea acel ecran</string>
     <string name="audience_screen_unnamed">Ecran conectat</string>

@@ -1597,7 +1597,9 @@
     <string name="audience_screen">Publieksscherm</string>
     <string name="audience_screen_hint">Het publiek ziet de regels van jouw pagina, zo groot als ze passen. Hun pagina slaat om met die van jou.</string>
     <string name="audience_screen_none">Geen ander scherm aangesloten</string>
-    <string name="audience_screen_none_hint">Sluit een beamer, een tv of een monitor aan, met een kabel of draadloos, en hij verschijnt hier.</string>
+    <string name="audience_screen_none_hint">Sluit een beamer, een tv of een monitor aan met een kabel, of draadloos in de systeeminstellingen, en hij verschijnt hier. Als het systeem erom vraagt, breid dit scherm dan uit in plaats van het te dupliceren.</string>
+    <string name="audience_screen_none_hint_ios">Open het bedieningspaneel, selecteer Synchrone weergave en kies een Apple TV of een andere tv met AirPlay, en hij verschijnt hier. Een scherm dat met een kabel is aangesloten, verschijnt hier ook.</string>
+    <string name="audience_screen_none_hint_mac">Sluit een scherm aan met een kabel, of selecteer Synchrone weergave in het bedieningspaneel en kies een tv met AirPlay. Gebruik het als apart scherm, niet synchroon, en het verschijnt hier.</string>
     <string name="audience_screen_new_window">Nieuw venster</string>
     <string name="audience_screen_new_window_description">Verplaats het naar het andere scherm en vul dat scherm ermee</string>
     <string name="audience_screen_unnamed">Aangesloten scherm</string>

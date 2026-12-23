@@ -1655,7 +1655,9 @@
     <string name="audience_screen">Obrazovka pre publikum</string>
     <string name="audience_screen_hint">Publikum vidí riadky z tvojej strany, také veľké, ako sa zmestia. Jeho strana sa otáča s tvojou.</string>
     <string name="audience_screen_none">Nie je pripojená žiadna ďalšia obrazovka</string>
-    <string name="audience_screen_none_hint">Pripoj projektor, televízor alebo monitor, káblom alebo bezdrôtovo, a objaví sa tu.</string>
+    <string name="audience_screen_none_hint">Pripoj projektor, televízor alebo monitor káblom, alebo bezdrôtovo v nastaveniach systému, a objaví sa tu. Ak sa systém opýta, rozšír naň túto obrazovku namiesto jej duplikovania.</string>
+    <string name="audience_screen_none_hint_ios">Otvor Ovládacie centrum, vyber Zrkadlenie obrazovky a potom Apple TV alebo iný televízor s AirPlay, a objaví sa tu. Obrazovka pripojená káblom sa tu objaví tiež.</string>
+    <string name="audience_screen_none_hint_mac">Pripoj obrazovku káblom, alebo v Ovládacom centre vyber Zrkadlenie obrazovky a televízor s AirPlay. Použi ho ako samostatný displej, nie zrkadlený, a objaví sa tu.</string>
     <string name="audience_screen_new_window">Nové okno</string>
     <string name="audience_screen_new_window_description">Presuň ho na druhú obrazovku a vyplň ju ním</string>
     <string name="audience_screen_unnamed">Pripojená obrazovka</string>

@@ -1597,7 +1597,9 @@
     <string name="audience_screen">Οθόνη κοινού</string>
     <string name="audience_screen_hint">Το κοινό βλέπει τους στίχους της σελίδας σου, όσο μεγάλους χωράει. Η σελίδα του αλλάζει μαζί με τη δική σου.</string>
     <string name="audience_screen_none">Δεν έχει συνδεθεί άλλη οθόνη</string>
-    <string name="audience_screen_none_hint">Σύνδεσε έναν προβολέα, μια τηλεόραση ή μια οθόνη, με καλώδιο ή ασύρματα, και θα εμφανιστεί εδώ.</string>
+    <string name="audience_screen_none_hint">Σύνδεσε έναν προβολέα, μια τηλεόραση ή μια οθόνη με καλώδιο, ή ασύρματα από τις ρυθμίσεις του συστήματος, και θα εμφανιστεί εδώ. Αν ρωτήσει το σύστημα, επέκτεινε αυτή την οθόνη αντί να την αντιγράψεις.</string>
+    <string name="audience_screen_none_hint_ios">Άνοιξε το Κέντρο ελέγχου, επίλεξε «Κατοπτρισμός οθόνης» και διάλεξε ένα Apple TV ή άλλη τηλεόραση με AirPlay, και θα εμφανιστεί εδώ. Και μια οθόνη συνδεδεμένη με καλώδιο εμφανίζεται εδώ.</string>
+    <string name="audience_screen_none_hint_mac">Σύνδεσε μια οθόνη με καλώδιο, ή επίλεξε «Κατοπτρισμός οθόνης» στο Κέντρο ελέγχου και διάλεξε μια τηλεόραση με AirPlay. Χρησιμοποίησέ την ως ξεχωριστή οθόνη, όχι σε κατοπτρισμό, και θα εμφανιστεί εδώ.</string>
     <string name="audience_screen_new_window">Νέο παράθυρο</string>
     <string name="audience_screen_new_window_description">Μετακίνησέ το στην άλλη οθόνη και γέμισέ την με αυτό</string>
     <string name="audience_screen_unnamed">Συνδεδεμένη οθόνη</string>

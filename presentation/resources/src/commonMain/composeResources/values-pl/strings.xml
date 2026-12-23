@@ -1649,7 +1649,9 @@
     <string name="audience_screen">Ekran dla publiczności</string>
     <string name="audience_screen_hint">Publiczność widzi wersy z twojej strony, tak duże, jak się zmieszczą. Jej strona zmienia się razem z twoją.</string>
     <string name="audience_screen_none">Nie podłączono innego ekranu</string>
-    <string name="audience_screen_none_hint">Podłącz projektor, telewizor lub monitor, przewodowo albo bezprzewodowo, a pojawi się tutaj.</string>
+    <string name="audience_screen_none_hint">Podłącz projektor, telewizor lub monitor przewodowo albo bezprzewodowo w ustawieniach systemu, a pojawi się tutaj. Jeśli system zapyta, rozszerz na niego ten ekran, zamiast go powielać.</string>
+    <string name="audience_screen_none_hint_ios">Otwórz Centrum sterowania, wybierz „Klonowanie ekranu”, a potem Apple TV lub inny telewizor z AirPlay, a pojawi się tutaj. Ekran podłączony przewodem też się tu pojawi.</string>
+    <string name="audience_screen_none_hint_mac">Podłącz ekran przewodem albo wybierz „Klonowanie ekranu” w Centrum sterowania i telewizor z AirPlay. Użyj go jako osobnego ekranu, a nie klonowanego, a pojawi się tutaj.</string>
     <string name="audience_screen_new_window">Nowe okno</string>
     <string name="audience_screen_new_window_description">Przenieś je na drugi ekran i wypełnij nim ten ekran</string>
     <string name="audience_screen_unnamed">Podłączony ekran</string>

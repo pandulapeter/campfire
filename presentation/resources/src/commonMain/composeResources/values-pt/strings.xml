@@ -1598,7 +1598,9 @@
     <string name="audience_screen">Tela do público</string>
     <string name="audience_screen_hint">O público vê as linhas da sua página, tão grandes quanto couberem. A página dele vira junto com a sua.</string>
     <string name="audience_screen_none">Nenhuma outra tela conectada</string>
-    <string name="audience_screen_none_hint">Conecte um projetor, uma TV ou um monitor, por cabo ou sem fio, e ele aparecerá aqui.</string>
+    <string name="audience_screen_none_hint">Conecte um projetor, uma TV ou um monitor por cabo, ou sem fio nos ajustes do sistema, e ele aparecerá aqui. Se o sistema perguntar, estenda esta tela em vez de duplicá-la.</string>
+    <string name="audience_screen_none_hint_ios">Abra a Central de Controle, selecione Espelhamento de Tela e escolha uma Apple TV ou outra TV com AirPlay, e ela aparecerá aqui. Uma tela conectada por cabo também aparece aqui.</string>
+    <string name="audience_screen_none_hint_mac">Conecte uma tela por cabo, ou selecione Espelhamento de Tela na Central de Controle e escolha uma TV com AirPlay. Use-a como tela separada, não espelhada, e ela aparecerá aqui.</string>
     <string name="audience_screen_new_window">Nova janela</string>
     <string name="audience_screen_new_window_description">Mova-a para a outra tela e preencha essa tela com ela</string>
     <string name="audience_screen_unnamed">Tela conectada</string>

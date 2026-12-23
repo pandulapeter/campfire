@@ -33,6 +33,9 @@ import com.pandulapeter.campfire.presentation.resources.audience_lyrics_and_chor
 import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none
+import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint
+import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint_ios
+import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint_mac
 import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
@@ -50,6 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -194,6 +198,21 @@ internal class AudienceScreenTest {
         onNode(hasText(string(Res.string.audience_screen_none))).assertExists()
         tap(hasText(string(Res.string.audience_screen_new_window)) and hasClickAction())
         waitUntil { audienceController.target.value == AudienceTarget.NewWindow }
+    }
+
+    @Test
+    fun `with no screen connected Apple's devices say where the TV is picked and the others name no menu`() = listOf(
+        ImpersonatedPlatform.IOS to Res.string.audience_screen_none_hint_ios,
+        ImpersonatedPlatform.MACOS to Res.string.audience_screen_none_hint_mac,
+        ImpersonatedPlatform.WINDOWS to Res.string.audience_screen_none_hint,
+        ImpersonatedPlatform.ANDROID to Res.string.audience_screen_none_hint,
+    ).forEach { (platform, hint) ->
+        runAppTest(platform = platform) {
+            openSong()
+            offerScreens()
+            openPicker()
+            onNode(hasText(string(hint))).assertExists()
+        }
     }
 
     @Test

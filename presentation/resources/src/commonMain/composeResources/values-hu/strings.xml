@@ -1596,7 +1596,9 @@
     <string name="audience_screen">Közönségképernyő</string>
     <string name="audience_screen_hint">A közönség a te oldalad sorait látja, akkora betűkkel, amekkorákkal kifér. Az oldaluk a tiéddel együtt lapozódik.</string>
     <string name="audience_screen_none">Nincs másik képernyő csatlakoztatva</string>
-    <string name="audience_screen_none_hint">Csatlakoztass egy kivetítőt, tévét vagy monitort kábellel vagy vezeték nélkül, és itt megjelenik.</string>
+    <string name="audience_screen_none_hint">Csatlakoztass egy kivetítőt, tévét vagy monitort kábellel, vagy vezeték nélkül a rendszer beállításaiban, és itt megjelenik. Ha a rendszer megkérdezi, bővítsd ki rá ezt a képernyőt a megkettőzése helyett.</string>
+    <string name="audience_screen_none_hint_ios">Nyisd meg a Vezérlőközpontot, válaszd a Képernyő tükrözése lehetőséget, majd egy Apple TV-t vagy más AirPlayt támogató tévét, és itt megjelenik. A kábellel csatlakoztatott képernyő is itt jelenik meg.</string>
+    <string name="audience_screen_none_hint_mac">Csatlakoztass egy képernyőt kábellel, vagy válaszd a Vezérlőközpontban a Képernyő tükrözése lehetőséget, és egy AirPlayt támogató tévét. Használd külön kijelzőként, ne tükrözve, és itt megjelenik.</string>
     <string name="audience_screen_new_window">Új ablak</string>
     <string name="audience_screen_new_window_description">Vidd át a másik képernyőre, és töltsd ki vele azt a képernyőt</string>
     <string name="audience_screen_unnamed">Csatlakoztatott képernyő</string>

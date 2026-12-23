@@ -29,6 +29,8 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen_new_wind
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window_description
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint
+import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint_ios
+import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint_mac
 import com.pandulapeter.campfire.presentation.resources.audience_screen_unnamed
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
@@ -37,6 +39,8 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
+import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 
 /**
  * Where to show the song to an audience: every screen connected, which may come and go while the sheet is up, and a window
@@ -105,7 +109,17 @@ private fun NoScreenHint() = Column {
         text = stringResource(Res.string.audience_screen_none),
         style = MaterialTheme.typography.titleMedium,
     )
-    Hint(text = stringResource(Res.string.audience_screen_none_hint))
+    Hint(text = stringResource(noScreenHintOf(isApple = isAppleKeyboard, isDesktop = isDesktopPlatform)))
+}
+
+/**
+ * What to do about there being no screen, on the device this is read on. Apple's have the TV picked outside the app, in a
+ * place of one name on every one of them; elsewhere each maker calls it something else, so it is not named.
+ */
+internal fun noScreenHintOf(isApple: Boolean, isDesktop: Boolean) = when {
+    !isApple -> Res.string.audience_screen_none_hint
+    isDesktop -> Res.string.audience_screen_none_hint_mac
+    else -> Res.string.audience_screen_none_hint_ios
 }
 
 @Composable

@@ -1607,7 +1607,9 @@
     <string name="audience_screen">Audience screen</string>
     <string name="audience_screen_hint">The audience sees the lines on your page, as large as they fit. Their page turns with yours.</string>
     <string name="audience_screen_none">No other screen is connected</string>
-    <string name="audience_screen_none_hint">Connect a projector, a TV, or a monitor, by cable or wirelessly, and it appears here.</string>
+    <string name="audience_screen_none_hint">Connect a projector, a TV, or a monitor by cable, or wirelessly in the system\'s settings, and it appears here. If the system asks, extend this screen to it instead of duplicating it.</string>
+    <string name="audience_screen_none_hint_ios">Open Control Center, select Screen Mirroring, and pick an Apple TV or another TV with AirPlay, and it appears here. A screen connected by cable appears here too.</string>
+    <string name="audience_screen_none_hint_mac">Connect a screen by cable, or select Screen Mirroring in Control Center and pick a TV with AirPlay. Use it as a separate display, not a mirrored one, and it appears here.</string>
     <string name="audience_screen_new_window">New window</string>
     <string name="audience_screen_new_window_description">Move it to the other screen and fill that screen with it</string>
     <string name="audience_screen_unnamed">Connected screen</string>

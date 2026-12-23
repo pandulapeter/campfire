@@ -1607,7 +1607,9 @@
     <string name="audience_screen">صفحهٔ تماشاگران</string>
     <string name="audience_screen_hint">تماشاگران سطرهای صفحهٔ شما را تا جای ممکن بزرگ می‌بینند. صفحهٔ آن‌ها همراه صفحهٔ شما ورق می‌خورد.</string>
     <string name="audience_screen_none">هیچ نمایشگر دیگری وصل نیست</string>
-    <string name="audience_screen_none_hint">یک پروژکتور، تلویزیون یا نمایشگر را با کابل یا بی‌سیم وصل کنید تا اینجا ظاهر شود.</string>
+    <string name="audience_screen_none_hint">یک پروژکتور، تلویزیون یا نمایشگر را با کابل یا بی‌سیم از تنظیمات سیستم وصل کنید تا اینجا ظاهر شود. اگر سیستم پرسید، این صفحه را روی آن گسترش دهید، نه اینکه تکرارش کنید.</string>
+    <string name="audience_screen_none_hint_ios">Control Center را باز کنید، Screen Mirroring را انتخاب کنید و یک Apple TV یا تلویزیون دیگری با AirPlay را برگزینید تا اینجا ظاهر شود. صفحه‌ای که با کابل وصل شود هم اینجا ظاهر می‌شود.</string>
+    <string name="audience_screen_none_hint_mac">یک صفحه را با کابل وصل کنید، یا در Control Center گزینهٔ Screen Mirroring و یک تلویزیون با AirPlay را انتخاب کنید. از آن به‌عنوان نمایشگر جداگانه استفاده کنید، نه آینه‌ای، تا اینجا ظاهر شود.</string>
     <string name="audience_screen_new_window">پنجرهٔ جدید</string>
     <string name="audience_screen_new_window_description">آن را به نمایشگر دیگر ببرید و آن نمایشگر را با آن پر کنید</string>
     <string name="audience_screen_unnamed">نمایشگر وصل‌شده</string>

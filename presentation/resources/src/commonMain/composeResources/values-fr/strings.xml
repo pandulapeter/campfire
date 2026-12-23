@@ -1601,7 +1601,9 @@
     <string name="audience_screen">Écran du public</string>
     <string name="audience_screen_hint">Le public voit les lignes de ta page, aussi grandes que possible. Sa page tourne avec la tienne.</string>
     <string name="audience_screen_none">Aucun autre écran connecté</string>
-    <string name="audience_screen_none_hint">Connecte un projecteur, un téléviseur ou un moniteur, par câble ou sans fil, et il apparaîtra ici.</string>
+    <string name="audience_screen_none_hint">Connecte un projecteur, un téléviseur ou un moniteur par câble, ou sans fil dans les réglages du système, et il apparaîtra ici. Si le système le demande, étends cet écran au lieu de le dupliquer.</string>
+    <string name="audience_screen_none_hint_ios">Ouvre le centre de contrôle, sélectionne Recopie de l’écran, puis choisis une Apple TV ou un autre téléviseur avec AirPlay, qui apparaîtra ici. Un écran connecté par câble apparaît ici aussi.</string>
+    <string name="audience_screen_none_hint_mac">Connecte un écran par câble, ou sélectionne Recopie de l’écran dans le centre de contrôle et choisis un téléviseur avec AirPlay. Utilise-le comme écran distinct, et non en recopie, et il apparaîtra ici.</string>
     <string name="audience_screen_new_window">Nouvelle fenêtre</string>
     <string name="audience_screen_new_window_description">Déplace-la sur l’autre écran et remplis-le avec elle</string>
     <string name="audience_screen_unnamed">Écran connecté</string>

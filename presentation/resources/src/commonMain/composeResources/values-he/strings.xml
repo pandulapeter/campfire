@@ -1655,7 +1655,9 @@
     <string name="audience_screen">מסך לקהל</string>
     <string name="audience_screen_hint">הקהל רואה את השורות שבעמוד שלך, גדולות ככל האפשר. העמוד שלו מתחלף יחד עם שלך.</string>
     <string name="audience_screen_none">אין מסך נוסף מחובר</string>
-    <string name="audience_screen_none_hint">אפשר לחבר מקרן, טלוויזיה או צג, בכבל או באופן אלחוטי, והוא יופיע כאן.</string>
+    <string name="audience_screen_none_hint">אפשר לחבר מקרן, טלוויזיה או צג בכבל, או באופן אלחוטי בהגדרות המערכת, והוא יופיע כאן. אם המערכת שואלת, יש להרחיב אליו את המסך הזה במקום לשכפל אותו.</string>
+    <string name="audience_screen_none_hint_ios">יש לפתוח את מרכז הבקרה, לבחור ב„שיקוף מסך” ואז ב־Apple TV או בטלוויזיה אחרת עם AirPlay, והיא תופיע כאן. גם מסך שמחובר בכבל יופיע כאן.</string>
+    <string name="audience_screen_none_hint_mac">אפשר לחבר מסך בכבל, או לבחור ב„שיקוף מסך” במרכז הבקרה ואז בטלוויזיה עם AirPlay. יש להשתמש בו כצג נפרד ולא משוקף, והוא יופיע כאן.</string>
     <string name="audience_screen_new_window">חלון חדש</string>
     <string name="audience_screen_new_window_description">להעביר אותו אל המסך השני ולמלא בו את המסך</string>
     <string name="audience_screen_unnamed">מסך מחובר</string>

@@ -1597,7 +1597,9 @@
     <string name="audience_screen">Schermo per il pubblico</string>
     <string name="audience_screen_hint">Il pubblico vede le righe della tua pagina, grandi quanto possibile. La sua pagina gira insieme alla tua.</string>
     <string name="audience_screen_none">Nessun altro schermo collegato</string>
-    <string name="audience_screen_none_hint">Collega un proiettore, un televisore o un monitor, via cavo o senza fili, e apparirà qui.</string>
+    <string name="audience_screen_none_hint">Collega un proiettore, un televisore o un monitor via cavo, oppure senza fili dalle impostazioni di sistema, e apparirà qui. Se il sistema lo chiede, estendi questo schermo invece di duplicarlo.</string>
+    <string name="audience_screen_none_hint_ios">Apri il Centro di Controllo, seleziona Duplica schermo e scegli una Apple TV o un altro televisore con AirPlay, che apparirà qui. Anche uno schermo collegato via cavo appare qui.</string>
+    <string name="audience_screen_none_hint_mac">Collega uno schermo via cavo, oppure seleziona Duplica schermo nel Centro di Controllo e scegli un televisore con AirPlay. Usalo come schermo separato, non duplicato, e apparirà qui.</string>
     <string name="audience_screen_new_window">Nuova finestra</string>
     <string name="audience_screen_new_window_description">Spostala sull’altro schermo e riempilo con essa</string>
     <string name="audience_screen_unnamed">Schermo collegato</string>

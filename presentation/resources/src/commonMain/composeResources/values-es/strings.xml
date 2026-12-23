@@ -1597,7 +1597,9 @@
     <string name="audience_screen">Pantalla para el público</string>
     <string name="audience_screen_hint">El público ve las líneas de tu página, tan grandes como quepan. Su página pasa junto con la tuya.</string>
     <string name="audience_screen_none">No hay otra pantalla conectada</string>
-    <string name="audience_screen_none_hint">Conecta un proyector, un televisor o un monitor, por cable o de forma inalámbrica, y aparecerá aquí.</string>
+    <string name="audience_screen_none_hint">Conecta un proyector, un televisor o un monitor por cable, o de forma inalámbrica en los ajustes del sistema, y aparecerá aquí. Si el sistema te pregunta, extiende esta pantalla en lugar de duplicarla.</string>
+    <string name="audience_screen_none_hint_ios">Abre el Centro de control, selecciona Duplicar pantalla y elige un Apple TV u otro televisor con AirPlay, y aparecerá aquí. Una pantalla conectada por cable también aparece aquí.</string>
+    <string name="audience_screen_none_hint_mac">Conecta una pantalla por cable, o selecciona Duplicar pantalla en el Centro de control y elige un televisor con AirPlay. Úsalo como pantalla independiente, no duplicada, y aparecerá aquí.</string>
     <string name="audience_screen_new_window">Ventana nueva</string>
     <string name="audience_screen_new_window_description">Muévela a la otra pantalla y llena con ella esa pantalla</string>
     <string name="audience_screen_unnamed">Pantalla conectada</string>

@@ -1658,7 +1658,9 @@
     <string name="audience_screen">Екран для глядачів</string>
     <string name="audience_screen_hint">Глядачі бачать рядки з твоєї сторінки, настільки великі, наскільки вміщаються. Їхня сторінка гортається разом із твоєю.</string>
     <string name="audience_screen_none">Інший екран не під’єднано</string>
-    <string name="audience_screen_none_hint">Під’єднай проєктор, телевізор або монітор, кабелем чи бездротово, і він з’явиться тут.</string>
+    <string name="audience_screen_none_hint">Під’єднай проєктор, телевізор або монітор кабелем чи бездротово в налаштуваннях системи, і він з’явиться тут. Якщо система запитає, розшир на нього цей екран, а не дублюй його.</string>
+    <string name="audience_screen_none_hint_ios">Відкрий Центр керування, вибери «Відеодублювання», а потім Apple TV або інший телевізор з AirPlay, і він з’явиться тут. Екран, під’єднаний кабелем, теж з’явиться тут.</string>
+    <string name="audience_screen_none_hint_mac">Під’єднай екран кабелем або вибери «Відеодублювання» в Центрі керування, а потім телевізор з AirPlay. Використовуй його як окремий дисплей, а не дубльований, і він з’явиться тут.</string>
     <string name="audience_screen_new_window">Нове вікно</string>
     <string name="audience_screen_new_window_description">Перемісти його на інший екран і заповни ним той екран</string>
     <string name="audience_screen_unnamed">Під’єднаний екран</string>
