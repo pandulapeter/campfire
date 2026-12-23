@@ -43,8 +43,19 @@ internal class MarkedLine(
     /** The room of the rows of the line, null before it is laid out. */
     override val bounds get() = layout()?.let { Rect(0f, 0f, it.size.width.toFloat(), it.size.height.toFloat()) }
 
-    override val passing
-        get() = place?.run { strokes.passing(item).mapNotNull { stroke -> strokes.pieceOf(stroke, item)?.let { PassingStroke(stroke.mark, strokes.writtenLineOf(stroke.lines.first().item), listOf(it)) } } }.orEmpty()
+    override val passing get() = place?.run { strokes.passing(item).mapNotNull { passingOf(it) } }.orEmpty()
+
+    override val isCrossed get() = place?.run { strokes.isCrossed(item) } == true
+
+    override fun strokesNear(y: Float, marks: List<LyricMark>, writtenLine: Int, reachOf: (LyricMark) -> Float): List<PassingStroke> {
+        val near = place ?: return super.strokesNear(y, marks, writtenLine, reachOf)
+        val isNear = { stroke: TallStroke -> near.strokes.isNear(stroke, near.item, y, reachOf(stroke.mark)) }
+        val own = marks.filter { mark -> mark.fall == null || near.strokes.strokeOf(mark, near.item)?.let(isNear) != false }
+        return super.strokesNear(y, own, writtenLine, reachOf) + near.strokes.passing(near.item).filter(isNear).mapNotNull { near.passingOf(it) }
+    }
+
+    private fun DrawnLine.passingOf(stroke: TallStroke) =
+        strokes.pieceOf(stroke, item)?.let { PassingStroke(stroke.mark, strokes.writtenLineOf(stroke.lines.first().item), listOf(it)) }
 
     val isReadLeftwards get() = layout()?.isRightToLeft == true
 

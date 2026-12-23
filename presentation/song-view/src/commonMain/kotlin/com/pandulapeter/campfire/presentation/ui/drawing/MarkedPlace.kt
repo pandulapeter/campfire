@@ -31,6 +31,16 @@ internal interface MarkedPlace {
     /** The strokes hanging from lines above it that go on over it. */
     val passing: List<PassingStroke> get() = emptyList()
 
+    /** Whether any stroke is on it that goes on over other lines. */
+    val isCrossed: Boolean get() = false
+
+    /**
+     * The strokes on it with where each is drawn, [marks] hanging from it as the written line [writtenLine] and those [passing] over
+     * it: at least the ones that come as near the height [y] as [reachOf] them, which an eraser asks at every step.
+     */
+    fun strokesNear(y: Float, marks: List<LyricMark>, writtenLine: Int, reachOf: (LyricMark) -> Float): List<PassingStroke> =
+        marks.map { PassingStroke(it, writtenLine, piecesOf(it)) }
+
     /** The stroke through [points] as one of its own, null where it is not drawn. */
     fun markOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color): LyricMark?
 }

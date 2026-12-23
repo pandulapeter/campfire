@@ -267,6 +267,22 @@ internal class SectionStrokesTest {
     }
 
     @Test
+    fun `the eraser finds a stroke over several lines anywhere it is drawn and nowhere beside it`() {
+        val text = verse.replace("\nNine", "\n\nNine")
+        val page = drawnOn(text)
+        val drawing = page.drawing!!
+        listOf(page.bracket("One", "Nine"), box(page.middleOf("two"), page.middleOf("eleven"), margin = 40f)).forEach { points ->
+            val mark = page.draw(points)
+            points.zipWithNext().flatMap { (from, to) -> (0..20).map { from + (to - from) * (it / 20f) } }.forEach { point ->
+                assertEquals(setOf(mark), drawing.lines.marksAt(point, surface, drawing::marksOn)[1]?.toSet(), "$point")
+            }
+            val (top, bottom) = points.minOf { it.y } to points.maxOf { it.y }
+            listOf(Offset(points.first().x, top - 12f), Offset(points.first().x, bottom + 12f)).forEach { assertTrue(drawing.lines.marksAt(it, surface, drawing::marksOn).isEmpty()) }
+            drawing.undo()
+        }
+    }
+
+    @Test
     fun `the eraser takes a stroke over several lines out on any of them and undo brings it back on all`() {
         val page = drawnOn(verse)
         val mark = page.draw(page.bracket("One", "Last"))

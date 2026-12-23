@@ -47,11 +47,11 @@ internal class MarkedLines {
     fun marksAt(point: Offset, surface: LayoutCoordinates, marksOn: (Int) -> List<LyricMark>): Map<Int, List<LyricMark>> = buildMap {
         placedOn(surface).forEach { (line, writtenLine) ->
             val marks = marksOn(writtenLine)
-            val passing = line.passing
-            if (marks.isEmpty() && passing.isEmpty()) return@forEach
+            if (marks.isEmpty() && !line.isCrossed) return@forEach
             val onLine = checkNotNull(line.coordinates).localPositionOf(surface, point)
-            (marks.map { PassingStroke(it, writtenLine, line.piecesOf(it)) } + passing).forEach { stroke ->
-                val reach = line.fontSize * (ERASER_REACH_IN_EM + stroke.mark.tool.widthInEm / 2)
+            val reachOf = { mark: LyricMark -> line.fontSize * (ERASER_REACH_IN_EM + mark.tool.widthInEm / 2) }
+            line.strokesNear(onLine.y, marks, writtenLine, reachOf).forEach { stroke ->
+                val reach = reachOf(stroke.mark)
                 val isTouched = stroke.pieces.any { piece ->
                     onLine.x in piece.left - reach..piece.right + reach && onLine.y in piece.top - reach..piece.bottom + reach &&
                         if (piece.points.size == 1) {

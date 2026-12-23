@@ -38,7 +38,14 @@ internal data class DrawnLine(val strokes: SectionStrokes, val item: Int) {
 internal class CoveredLine(val item: Int, val blankLines: Int)
 
 /** The stroke [mark] going down over [lines], from the one it hangs from. */
-internal class TallStroke(val mark: LyricMark, val lines: List<CoveredLine>)
+internal class TallStroke(val mark: LyricMark, val lines: List<CoveredLine>) {
+
+    /** How far above what it is counted from on the first line it starts, and how far below that on the last it ends, in the path's unit. */
+    val rise by lazy(LazyThreadSafetyMode.NONE) { -heights.min().coerceAtMost(0) }
+    val drop by lazy(LazyThreadSafetyMode.NONE) { (heights.max() - (mark.fall?.distance ?: 0)).coerceAtLeast(0) }
+
+    private val heights get() = mark.path.filterIndexed { index, _ -> index % 2 == 1 }
+}
 
 /**
  * The strokes of [section] that go down over several of its lines ([LyricMark.fall]), the ones [drawing] has while it is drawn on. Every
@@ -82,6 +89,20 @@ internal class SectionStrokes(private val section: RenderSection.Lines, private 
 
     /** The strokes hanging from lines above the [item]-th that go on over it. */
     fun passing(item: Int): List<TallStroke> = strokes[item]?.filter { it.lines.first().item != item }.orEmpty()
+
+    /** Whether the part of [stroke] level with the [item]-th line may come within [reach] of the height [y] on it, told without working out where it is. */
+    fun isNear(stroke: TallStroke, item: Int, y: Float, reach: Float): Boolean {
+        val line = lines[item] ?: return false
+        val covered = stroke.lines.first { it.item == item }
+        val unit = line.fontSize / PATH_UNITS_PER_EM
+        val top = if (covered === stroke.lines.first()) (line.firstBaselineOf(stroke.mark) ?: return false) - stroke.rise * unit else 0f
+        val bottom = if (covered === stroke.lines.last()) {
+            ((stroke.mark.fall?.position?.let(line::baselineAt) ?: line.lastBaseline) ?: return false) + stroke.drop * unit
+        } else {
+            ((line.size ?: return false).height + covered.blankLines * blankLineHeight).toFloat()
+        }
+        return y in top - reach..bottom + reach
+    }
 
     /** The part of [stroke] level with the [item]-th line, null before all of its lines are laid out. */
     fun pieceOf(stroke: TallStroke, item: Int): StrokePiece? {
