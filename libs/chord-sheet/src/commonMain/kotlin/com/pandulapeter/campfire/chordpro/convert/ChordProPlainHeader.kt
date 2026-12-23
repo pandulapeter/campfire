@@ -25,7 +25,8 @@ import com.pandulapeter.campfire.pageSong.textLinesOf
  *
  * The title may stand alone over the labels, and may be labelled too (`Title: Riverlight`). A bare line is one only right over
  * a labelled line (a key, a tempo, a capo, an artist), where no lyric stands. Without it a first line may as well be the first
- * lyric or a remark, and two names on it or on two lines come in either order, so all of those stay lines of the song.
+ * lyric or a remark, and two names on it or on two lines come in either order, so all of those stay lines of the song. So does
+ * a line under a label no field of a header holds (`Style: Folk`): it stands as written, under the header made of the rest.
  */
 internal object ChordProPlainHeader {
 
@@ -37,11 +38,11 @@ internal object ChordProPlainHeader {
         val header = if (start < 0) null else headerAt(lines, start)
         // A text of several songs is not one of its first song's name.
         if (header == null || hasHeaderAfter(lines, header.end)) return null
-        return (header.directives + "" + lines.drop(header.end).dropWhile { it.isBlank() }).joinToString("\n")
+        return (header.directives + "" + (header.kept + lines.drop(header.end)).dropWhile { it.isBlank() }).joinToString("\n")
     }
 
-    /** The [directives] a header makes, and the index of the line after it. */
-    private class Header(val directives: List<String>, val end: Int)
+    /** The [directives] a header makes, its lines [kept] as written since no directive holds them, and the index of the line after it. */
+    private class Header(val directives: List<String>, val kept: List<String>, val end: Int)
 
     private fun hasHeaderAfter(lines: List<String>, from: Int) =
         (from until lines.size).any { index -> lines[index].isNotBlank() && lines.getOrNull(index - 1)?.isBlank() == true && headerAt(lines, index) != null }
@@ -49,11 +50,13 @@ internal object ChordProPlainHeader {
     private fun headerAt(lines: List<String>, start: Int): Header? {
         // Judged as the converter renders them, so that a line taken for a label here is one to it too.
         val rendered = (start until lines.size).asSequence().map { render(lines[it]) }
-        val names = rendered.take(MAX_NAMES + 1).map { it.text.trim() }.takeWhile(::isName).toList()
-        if (names.size > MAX_NAMES) return null
-        val labelled = rendered.drop(names.size).take(MAX_LABELS).takeWhile { isLabelled(it.text) && '[' !in it.text && '{' !in it.text && !isSeveralLabels(it.text) }.toList()
-        if (labelled.isEmpty()) return null
-        val valued = labelled.filterNot { isEmptyLabel(it.text) }
+        val names = namesOf(rendered.take(MAX_NAMES + 1).map { it.text.trim() }.toList()) ?: return null
+        val rows = rendered.drop(names.size).take(MAX_LABELS)
+            .takeWhile { (isLabelled(it.text) || isRemark(it.text)) && '[' !in it.text && '{' !in it.text && !isSeveralLabels(it.text) }.toList()
+        if (rows.none { isLabelled(it.text) }) return null
+        val first = start + names.size
+        val kept = rows.indices.filter { !isLabelled(rows[it].text) }
+        val valued = rows.filterIndexed { index, row -> index !in kept && !isEmptyLabel(row.text) }
         val fields = SongHeader.fields(valued, valued.map(::featuresOf), valued.map { LineKind.METADATA })
         // A second tempo is a change further on, and chords named as they sound over a capo would have to be moved.
         if (fields.changes.isNotEmpty() || fields.soundingCapo > 0) return null
@@ -61,8 +64,30 @@ internal object ChordProPlainHeader {
         val hasArtist = fields.entries.any { it.startsWith("{artist: ") }
         if (hasTitle == names.isNotEmpty() || hasArtist && names.size == MAX_NAMES) return null
         val directives = listOfNotNull(names.getOrNull(0)?.let { "{title: ${headerValue(it)}}" }, names.getOrNull(1)?.let { "{artist: ${headerValue(SongHeader.creditName(it) ?: it)}}" }) + fields.entries
-        return Header(directives, start + names.size + labelled.size)
+        return Header(directives, kept = kept.map { lines[first + it] }, end = first + rows.size)
     }
+
+    /**
+     * The title, or the title and the artist, that the [first] lines of a text name, none where they open with its labels, and
+     * null where more names stand there than a header has. An artist is no `Label: value`, but for a credit (`Words: Someone`),
+     * and neither is a title with no artist under it, unless what stands before its colon is no label (`Psalm 23: The Lord`).
+     */
+    private fun namesOf(first: List<String>): List<String>? {
+        val names = first.takeWhile(::isName)
+        val title = names.firstOrNull() ?: return emptyList()
+        val artist = names.getOrNull(1)?.takeIf { ':' !in it || SongHeader.creditName(it) != null }
+        return when {
+            artist == null -> if (':' in title && isLabelShaped(title.substringBefore(':'))) emptyList() else listOf(title)
+            names.getOrNull(2)?.let { ':' !in it } == true -> null
+            else -> listOf(title, artist)
+        }
+    }
+
+    /** Whether [text], standing before a colon, reads as a label rather than the start of a title: a few words and no number. */
+    private fun isLabelShaped(text: String) = text.none(Char::isDigit) && text.trim().split(' ').size <= MAX_LABEL_WORDS
+
+    /** Whether [line] is a `Label: value` a header has no field for. */
+    private fun isRemark(line: String) = ':' in line && isName(line)
 
     /** One of the lines [textLinesOf] parts a text into, as the converter reads it. */
     private fun render(line: String) = ChordSheetConverter.render(ChordSheet.ofPlainText(line).pages.single().lines.single()) { it }
@@ -84,6 +109,9 @@ internal object ChordProPlainHeader {
 
     /** The title and the artist. */
     private const val MAX_NAMES = 2
+
+    /** The most words a label is told from the start of a title by (`Suggested strumming pattern`). */
+    private const val MAX_LABEL_WORDS = 3
 
     /** More labelled lines than any header holds, so that a text of nothing else is not read again from each of them. */
     private const val MAX_LABELS = 20

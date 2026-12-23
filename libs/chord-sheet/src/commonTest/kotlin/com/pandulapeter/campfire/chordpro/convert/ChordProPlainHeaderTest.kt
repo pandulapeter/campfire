@@ -89,6 +89,28 @@ class ChordProPlainHeaderTest {
         )
     }
 
+    @Test
+    fun `a line under a label the header has no field for is neither the artist nor the title`() {
+        mapOf(
+            "Riverlight\nStyle: Folk\nKey: G" to "{title: Riverlight}\n{key: G}\n\nStyle: Folk",
+            "Riverlight\nTranspose: 2\nKey: G" to "{title: Riverlight}\n{key: G}\n\nTranspose: 2",
+            "Riverlight\nNota: suonare piano\nKey: G" to "{title: Riverlight}\n{key: G}\n\nNota: suonare piano",
+            "Riverlight\nThe Invented Band\nStyle: Folk\nKey: G" to "{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n\nStyle: Folk",
+            "Style: Folk\nTitle: Riverlight\nKey: G" to "{title: Riverlight}\n{key: G}\n\nStyle: Folk",
+            "Strumming: D DU\nKey: G" to "Strumming: D DU\nKey: G",
+            "Riverlight\nStyle: Folk" to "Riverlight\nStyle: Folk",
+        ).forEach { (header, expected) -> assertEquals("$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("$header\n\n$BODY")) }
+    }
+
+    @Test
+    fun `a title with a colon in it is a title still`() {
+        mapOf(
+            "Psalm 23: The Lord\nKey: G" to "{title: Psalm 23: The Lord}\n{key: G}",
+            "Riverlight: Reprise\nThe Invented Band\nKey: G" to "{title: Riverlight: Reprise}\n{artist: The Invented Band}\n{key: G}",
+            "Riverlight\nWords: Some One\nKey: G" to "{title: Riverlight}\n{artist: Some One}\n{key: G}",
+        ).forEach { (header, expected) -> assertEquals("$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("$header\n\n$BODY")) }
+    }
+
     private companion object {
         const val BODY = "Verse 1:\n[G]Down by the [D]river\n[Em]Light on the [C]water"
     }
