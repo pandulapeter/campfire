@@ -62,6 +62,12 @@ class PageTitleTest {
     }
 
     @Test
+    fun `a no-break space in a title or an artist line is a space like any other`() {
+        assertEquals(PageTitle("Lantern Road", "The Kettles"), PageTitle.of("Lantern\u00A0Road Chords by The\u00A0Kettles"))
+        assertEquals("The Kettles & Friends", PageTitle.artistOf("The Kettles\u00A0& Friends"))
+    }
+
+    @Test
     fun `an artist line loses a leading by or a short label or the page kind and keeps any other name whole`() {
         assertEquals("Eagles", PageTitle.artistOf("by Eagles"))
         assertEquals("Oasis", PageTitle.artistOf("  Artist:  Oasis "))

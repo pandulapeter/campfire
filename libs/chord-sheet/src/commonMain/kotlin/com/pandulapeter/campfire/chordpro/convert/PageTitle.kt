@@ -82,6 +82,8 @@ public data class PageTitle(
         private val PAGE_KIND_BY_ARTIST = Regex("""^(.+?)\s+${PAGE_KIND.pattern}\s+by\s+(.+)$""", RegexOption.IGNORE_CASE)
         private val BY = Regex("""^by\s+(.+)$""", RegexOption.IGNORE_CASE)
         private val LABELLED = Regex("""^\p{L}+(?:\s\p{L}+)?\s?:\s*(.+)$""")
-        private val WHITESPACE = Regex("""\s+""")
+
+        /** The no-break space is named, since the JVM's `\s` leaves it out. */
+        private val WHITESPACE = Regex("""[\s\u00A0]+""")
     }
 }
