@@ -51,6 +51,8 @@ only.
 - The window opens where it was left (`WindowPlaceStore`), maximized too, but never in full screen, and always whole on a
   screen there is now. The place is this device's: no preference, never synced or exported. The screen tour neither reads
   nor writes it.
+- On macOS a window opening maximized is zoomed before it is shown (`ZoomBeforeShownEffect`): the JDK would show it at its own
+  bounds and animate it to the screen's during the app's first composition, the launch screen's mark off center.
 - macOS and Windows: content is laid out under the title bar via the JBR custom title bar (`jbr-api`, interfaces kept
   by name). JBR treats the strip as title bar only where nothing listens to the mouse, so a toolkit-wide listener marks
   events over it `forceHitTest(false)` (not in full screen). Not apple.awt.fullWindowContent: it lets the double

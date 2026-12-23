@@ -175,6 +175,7 @@ fun main(args: Array<String>) {
                 }
             }
         }
+        ZoomBeforeShownEffect(window = { appWindow })
         // Beside the app's window rather than in it, gone with it as the app leaves.
         viewModel.value?.takeUnless { desktopExit.isLeaving }?.let { AudienceWindow(controller = it.audienceController, icon = appIcon(it), appWindow = appWindow) }
     }
