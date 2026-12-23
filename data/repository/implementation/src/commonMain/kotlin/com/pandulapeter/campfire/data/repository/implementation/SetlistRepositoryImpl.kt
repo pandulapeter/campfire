@@ -86,11 +86,11 @@ internal class SetlistRepositoryImpl(
      * Read outside [writing] on purpose: [updateSetlist] reads each file again under both locks before it changes it, so
      * this list only decides which files to ask, and [libraryFileLock] is not reentrant.
      */
-    override suspend fun loadSetlistFileNamesNaming(songFileName: String): List<String> {
-        fun Setlist.names() = entries.any { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) }
-        val onDisk = setlistLocalSource.loadSetlists().map { it.setlist }.filter { it.names() }.map { it.fileName }
-        val cached = loadDataIfNeeded().orEmpty().filter { it.names() }.map { it.fileName }
-        return (onDisk + cached).distinct()
+    override suspend fun loadSetlistsNaming(songFileName: String): List<Setlist> {
+        val onDisk = setlistLocalSource.loadSetlists().map { it.setlist }
+        return (onDisk + loadDataIfNeeded().orEmpty())
+            .distinctBy { it.fileName }
+            .filter { setlist -> setlist.entries.any { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) } }
     }
 
     override suspend fun rescan() {

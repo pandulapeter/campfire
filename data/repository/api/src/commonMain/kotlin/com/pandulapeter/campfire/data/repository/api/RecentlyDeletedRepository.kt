@@ -44,9 +44,8 @@ interface RecentlyDeletedRepository {
     suspend fun addSetlist(setlist: Setlist): RecentlyDeleted.Setlist
 
     /**
-     * Writes the record of [deleted] again as [deleted] says it now, once its file is gone: with what only the deletion
-     * found out, and with the room it made. Answers the entry as it is kept; a write that fails leaves the record there was.
-     * Does nothing where the entry is gone, restored or deleted meanwhile.
+     * Tries again to write the record of [deleted] where there is none, with the room its deletion made on a full device,
+     * and answers the entry as it is kept. Does nothing where the entry is gone, restored or deleted meanwhile.
      */
     suspend fun <E : RecentlyDeleted> keepAgain(deleted: E): E
 

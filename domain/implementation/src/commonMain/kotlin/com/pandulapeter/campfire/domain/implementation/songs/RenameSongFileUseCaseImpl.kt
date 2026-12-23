@@ -60,7 +60,7 @@ internal class RenameSongFileUseCaseImpl(
                 logger,
                 fileName = song.fileName,
                 newFileName = renamed.fileName,
-            ).haveAllFollowed
+            )
             // Before the old file goes, so that a kill leaves no deletion naming a song that is not there.
             if (renamed.fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, renamed.fileName)
             songRepository.finishSongRename(fileName = song.fileName, renamed = renamed, shouldKeepOldFile = !haveReferencesFollowed)

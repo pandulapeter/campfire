@@ -32,7 +32,7 @@ interface SetlistRepository {
      *
      * Throws when the setlists cannot be listed: not knowing which setlists name the song is not knowing that none do.
      */
-    suspend fun loadSetlistFileNamesNaming(songFileName: String): List<String>
+    suspend fun loadSetlistsNaming(songFileName: String): List<Setlist>
 
     /**
      * Reads the whole setlists directory again, when the songs directory is, see `SongRepository.rescan`. A sync run

@@ -12,42 +12,50 @@ package com.pandulapeter.campfire.domain.implementation.deletion
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
 import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
+import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.setlists.DeleteSetlistUseCaseImpl
+import com.pandulapeter.campfire.domain.implementation.setlists.RestoreSetlistUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.songs.DeleteSongUseCaseImpl
+import com.pandulapeter.campfire.domain.implementation.songs.RestoreSongUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.testSetlist
+import com.pandulapeter.campfire.domain.implementation.testSong
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
  * A deletion is several writes - the record that brings the file back, the file, every setlist naming a song, the
- * preferences, the record again - and the process can be killed between any two of them. The dialog promised a copy, so
- * whatever it was killed before, the next launch must find the file in the library or its record, or both.
+ * preferences - and the process can be killed between any two of them. The dialog promised a copy, so whatever it was
+ * killed before, restoring what the next launch lists as deleted, if anything, must make the library what it was.
  */
 class DeletionInterruptedTest {
 
     @Test
-    fun `a song’s deletion killed before any of its writes leaves the song in the library or among the deleted ones`() = runTest {
-        everyKill(delete = ::deleteSong) { disk, killedBefore ->
-            assertTrue("a.cho" in disk.songs || disk.deletedSongs.any { it.text == "Words" }, "The song is gone, $killedBefore.")
-        }
+    fun `a song’s deletion killed before any of its writes is undone whole by a restore`() = runTest {
+        everyKill(delete = ::deleteSong) { disk -> disk.deleted.filterIsInstance<RecentlyDeleted.Song>().forEach { restoreSong(disk, it) } }
     }
 
     @Test
-    fun `a setlist’s deletion killed before any of its writes leaves the setlist in the library or among the deleted ones`() = runTest {
-        everyKill(delete = ::deleteSetlist) { disk, killedBefore ->
-            assertTrue("gig.setlist.json" in disk.setlists || disk.deletedSetlists.any { it.entries.size == 2 }, "The setlist is gone, $killedBefore.")
+    fun `a setlist’s deletion killed before any of its writes is undone whole by a restore`() = runTest {
+        everyKill(delete = ::deleteSetlist) { disk ->
+            disk.deleted.filterIsInstance<RecentlyDeleted.Setlist>().forEach { RestoreSetlistUseCaseImpl(disk.recentlyDeleted, DiskSetlistRepository(disk)).invoke(it) }
         }
     }
 
-    private suspend fun everyKill(delete: suspend (Disk) -> Unit, check: (disk: Disk, killedBefore: String) -> Unit) {
+    private suspend fun everyKill(delete: suspend (Disk) -> Unit, restore: suspend (Disk) -> Unit) {
         val writeCount = Disk(writesLeft = Int.MAX_VALUE).also { delete(it) }.writes
         assertTrue(writeCount > 1)
 
@@ -58,7 +66,15 @@ class DeletionInterruptedTest {
             } catch (_: ProcessKilled) {
                 // What a kill leaves on disk is what the next launch reads.
             }
-            check(disk, "killed before write ${writesLeft + 1} of $writeCount")
+            disk.relaunch()
+            restore(disk)
+
+            val original = Disk(writesLeft = 0)
+            val killedBefore = "Killed before write ${writesLeft + 1} of $writeCount."
+            assertEquals(original.songs, disk.songs, killedBefore)
+            assertEquals(original.setlists, disk.setlists, killedBefore)
+            assertEquals(original.preferences, disk.preferences, killedBefore)
+            assertEquals(emptyList(), disk.deleted, killedBefore)
         }
     }
 
@@ -72,12 +88,37 @@ class DeletionInterruptedTest {
             },
             recentlyDeletedRepository = disk.recentlyDeleted,
             setlistRepository = DiskSetlistRepository(disk),
-            userPreferencesRepository = object : UserPreferencesRepositoryStub() {
-                override suspend fun updateUserPreferences(transform: (UserPreferences) -> UserPreferences) = disk.write { disk.preferences = transform(disk.preferences) }
-            },
+            userPreferencesRepository = DiskUserPreferencesRepository(disk),
             sharedLinksRepository = RecordingSharedLinksRepository(),
             logger = Logger.Standard,
         ).invoke("a.cho")
+    }
+
+    private suspend fun restoreSong(disk: Disk, deleted: RecentlyDeleted.Song) {
+        val isWhole = RestoreSongUseCaseImpl(
+            recentlyDeletedRepository = disk.recentlyDeleted,
+            imageRepository = object : ImageRepositoryStub() {
+                override suspend fun releaseDeletedFiles() = Unit
+            },
+            songRepository = object : SongRepositoryStub() {
+                override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song {
+                    disk.write { disk.songs += fileName }
+                    return testSong(fileName)
+                }
+
+                override suspend fun adoptImported(songs: Collection<Song>) = Unit
+            },
+            songContentRepository = object : SongContentRepositoryStub() {
+                override suspend fun loadSongContent(fileName: String, useCache: Boolean) = SongContent(fileName = fileName, text = "Words").takeIf { fileName in disk.songs }
+            },
+            setlistRepository = DiskSetlistRepository(disk),
+            userPreferencesRepository = DiskUserPreferencesRepository(disk),
+            saveWithDraftImages = object : SaveWithDraftImagesUseCase {
+                override suspend fun <T> invoke(text: String, save: suspend (text: String) -> T) = save(text)
+            },
+            logger = Logger.Standard,
+        ).invoke(deleted)
+        assertTrue(isWhole)
     }
 
     private suspend fun deleteSetlist(disk: Disk) {
@@ -98,11 +139,15 @@ class DeletionInterruptedTest {
             .associateWithTo(mutableMapOf()) { testSetlist(it, entries = listOf("a.cho", "b.cho")) }
         var preferences = TEST_PREFERENCES.copy(transpositions = mapOf("a.cho" to 2))
         val recentlyDeleted = FakeRecentlyDeletedRepository(onWrite = { write {} })
-        val deletedSongs get() = recentlyDeleted.entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Song>().map { it.song }
-        val deletedSetlists get() = recentlyDeleted.entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Setlist>().map { it.setlist }
+        val deleted get() = recentlyDeleted.entries.value.orEmpty()
         var writes = 0
             private set
         private var isDead = false
+
+        fun relaunch() {
+            isDead = false
+            writesLeft = Int.MAX_VALUE
+        }
 
         fun write(change: () -> Unit) {
             if (isDead || writesLeft == 0) {
@@ -117,8 +162,19 @@ class DeletionInterruptedTest {
 
     private class DiskSetlistRepository(private val disk: Disk) : SetlistRepositoryStub() {
 
-        override suspend fun loadSetlistFileNamesNaming(songFileName: String) =
-            disk.setlists.values.filter { setlist -> setlist.entries.any { it.songFileName == songFileName } }.map { it.fileName }
+        override suspend fun loadSetlistsNaming(songFileName: String) =
+            disk.setlists.values.filter { setlist -> setlist.entries.any { it.songFileName == songFileName } }
+
+        override suspend fun loadSetlistDocument(fileName: String) = fileName.takeIf { it in disk.setlists }
+
+        override suspend fun parseSetlist(document: String) = ParsedSetlist(disk.setlists.getValue(document), isDated = true)
+
+        override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean): Setlist {
+            val name = if (setlist.fileName in disk.setlists) "gig_2.setlist.json" else setlist.fileName
+            return setlist.copy(fileName = name).also { disk.write { disk.setlists[name] = it } }
+        }
+
+        override suspend fun adoptImported(setlists: Collection<Setlist>) = Unit
 
         override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? {
             val updated = transform(disk.setlists[fileName] ?: return null)
@@ -130,5 +186,12 @@ class DeletionInterruptedTest {
             onBeforeDeletion(disk.setlists.getValue(fileName))
             disk.write { disk.setlists -= fileName }
         }
+    }
+
+    private class DiskUserPreferencesRepository(private val disk: Disk) : UserPreferencesRepositoryStub() {
+
+        override suspend fun loadUserPreferencesIfNeeded() = disk.preferences
+
+        override suspend fun updateUserPreferences(transform: (UserPreferences) -> UserPreferences) = disk.write { disk.preferences = transform(disk.preferences) }
     }
 }

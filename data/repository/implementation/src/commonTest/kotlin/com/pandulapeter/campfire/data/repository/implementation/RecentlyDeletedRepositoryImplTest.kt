@@ -106,23 +106,6 @@ class RecentlyDeletedRepositoryImplTest {
     }
 
     @Test
-    fun `a deletion kept again is the same one with what it found out since`() = runTest {
-        val repository = repository()
-        val added = repository.addSong(SONG)
-        val whole = SONG.copy(setlists = mapOf("gig.setlist.json" to entries("a.cho")))
-
-        val kept = repository.keepAgain(added.copy(song = whole))
-
-        assertEquals(whole, kept.song)
-        listOf(repository, repository().apply { loadIfNeeded() }).forEach { assertEquals(listOf<RecentlyDeleted>(kept), it.entries.value) }
-
-        // The record there was is not lost with the write that would have replaced it.
-        local.isFull = true
-        assertTrue(repository.keepAgain(kept.copy(song = SONG)).isKept)
-        assertEquals(whole, repository().apply { loadIfNeeded() }.song(added.id))
-    }
-
-    @Test
     fun `a deletion a full device kept no record of has one once there is room`() = runTest {
         val repository = repository()
         local.isFull = true
@@ -141,10 +124,13 @@ class RecentlyDeletedRepositoryImplTest {
     @Test
     fun `a deletion that failed takes its entry back and one that is gone is not kept again`() = runTest {
         val repository = repository()
+        val unkept = repository.apply { local.isFull = true }.addSong(SONG)
+        local.isFull = false
         val added = repository.addSong(SONG)
 
         repository.withdraw(added.id)
-        repository.keepAgain(added)
+        repository.withdraw(unkept.id)
+        repository.keepAgain(unkept)
 
         assertEquals(0, repository.entries.value?.size)
         assertTrue(local.records.isEmpty())

@@ -36,11 +36,7 @@ internal class FakeRecentlyDeletedRepository(private val onWrite: () -> Unit = {
         return entry
     }
 
-    override suspend fun <E : RecentlyDeleted> keepAgain(deleted: E): E {
-        onWrite()
-        entries.value = entries.value.orEmpty().map { if (it.id == deleted.id) deleted else it }
-        return deleted
-    }
+    override suspend fun <E : RecentlyDeleted> keepAgain(deleted: E): E = deleted
 
     override suspend fun withdraw(id: String) = delete(id)
 

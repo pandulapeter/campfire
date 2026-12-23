@@ -101,7 +101,7 @@ internal class RecentlyDeletedRepositoryImpl(
     }
 
     override suspend fun <E : RecentlyDeleted> keepAgain(deleted: E): E = withContext(NonCancellable) {
-        records.withLock { if (find(deleted.id) == null) deleted else keep(deleted) }
+        records.withLock { if (deleted.isKept || find(deleted.id) == null) deleted else keep(deleted) }
     }
 
     /** Writes the record of [entry] and has it listed, or keeps it for this process alone. Must be called under [records]. */

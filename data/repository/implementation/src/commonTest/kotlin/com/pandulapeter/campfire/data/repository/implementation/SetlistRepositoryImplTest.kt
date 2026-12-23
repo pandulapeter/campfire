@@ -288,9 +288,9 @@ class SetlistRepositoryImplTest {
         repository.loadSetlistsIfNeeded()
         localSource.files[SECOND_FILE_NAME] = setlist(SECOND_FILE_NAME, "a.cho", "b.cho")
 
-        assertEquals(setOf(FILE_NAME, SECOND_FILE_NAME), repository.loadSetlistFileNamesNaming("a.cho").toSet())
-        assertTrue(repository.loadSetlistFileNamesNaming("c.cho").isEmpty())
-        assertEquals(listOf(SECOND_FILE_NAME), repository.loadSetlistFileNamesNaming("B.cho"))
+        assertEquals(setOf(FILE_NAME, SECOND_FILE_NAME), repository.loadSetlistsNaming("a.cho").map { it.fileName }.toSet())
+        assertTrue(repository.loadSetlistsNaming("c.cho").isEmpty())
+        assertEquals(listOf(SECOND_FILE_NAME), repository.loadSetlistsNaming("B.cho").map { it.fileName })
         assertEquals(listOf(FILE_NAME), repository.setlists.first().data?.map { it.fileName })
     }
 
@@ -301,7 +301,7 @@ class SetlistRepositoryImplTest {
         repository.loadSetlistsIfNeeded()
         localSource.unlistable = setOf(FILE_NAME)
 
-        assertEquals(listOf(FILE_NAME), repository.loadSetlistFileNamesNaming("a.cho"))
+        assertEquals(listOf(FILE_NAME), repository.loadSetlistsNaming("a.cho").map { it.fileName })
     }
 
     @Test
@@ -311,7 +311,7 @@ class SetlistRepositoryImplTest {
         repository.loadSetlistsIfNeeded()
         localSource.isListingBroken = true
 
-        assertFailsWith<IllegalStateException> { repository.loadSetlistFileNamesNaming("a.cho") }
+        assertFailsWith<IllegalStateException> { repository.loadSetlistsNaming("a.cho") }
     }
 
     @Test
@@ -373,7 +373,7 @@ class SetlistRepositoryImplTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho"))).apply { undated += FILE_NAME }
         val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
 
-        assertEquals(listOf(FILE_NAME), repository.loadSetlistFileNamesNaming("a.cho"))
+        assertEquals(listOf(FILE_NAME), repository.loadSetlistsNaming("a.cho").map { it.fileName })
         assertTrue(localSource.saves.isEmpty())
     }
 

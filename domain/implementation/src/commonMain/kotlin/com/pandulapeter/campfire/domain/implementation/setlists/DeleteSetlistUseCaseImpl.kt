@@ -40,7 +40,7 @@ internal class DeleteSetlistUseCaseImpl(
         }
         return withContext(NonCancellable) {
             sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SETLIST, fileName)
-            kept?.let { if (it.isKept) it else recentlyDeletedRepository.keepAgain(it) }
+            kept?.let { recentlyDeletedRepository.keepAgain(it) }
         }
     }
 }

@@ -108,10 +108,10 @@ class SongReferencesTest {
     fun `the folded sections follow a rename and go with a deletion`() = runTest {
         val folded = FakeUserPreferencesRepository(transpositions = emptyMap(), foldedSections = mapOf("a.cho" to setOf("chorus#1"), "b.cho" to setOf("verse#2")))
 
-        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "a.cho", newFileName = "c.cho").haveAllFollowed)
+        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "a.cho", newFileName = "c.cho"))
         assertEquals(mapOf("b.cho" to setOf("verse#2"), "c.cho" to setOf("chorus#1")), folded.foldedSections)
 
-        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "c.cho", newFileName = null).haveAllFollowed)
+        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "c.cho", newFileName = null))
         assertEquals(mapOf("b.cho" to setOf("verse#2")), folded.foldedSections)
     }
 
@@ -222,7 +222,7 @@ class SongReferencesTest {
         userPreferencesRepository = preferences,
         fileName = fileName,
         newFileName = newFileName,
-    ).haveAllFollowed
+    )
 
     private class FakeSetlistRepository(setlists: List<Setlist>) : SetlistRepositoryStub() {
         private val files = setlists.associateByTo(mutableMapOf()) { it.fileName }
@@ -238,9 +238,9 @@ class SongReferencesTest {
             files[setlist.fileName] = setlist
         }
 
-        override suspend fun loadSetlistFileNamesNaming(songFileName: String): List<String> {
+        override suspend fun loadSetlistsNaming(songFileName: String): List<Setlist> {
             if (isListingBroken) throw IllegalStateException("The setlists could not be listed.")
-            return files.values.filter { setlist -> setlist.entries.any { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) } }.map { it.fileName }
+            return files.values.filter { setlist -> setlist.entries.any { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) } }
         }
 
         override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? {

@@ -107,7 +107,7 @@ internal class RecordingSongRepository : SongRepositoryStub() {
 internal open class SetlistRepositoryStub : SetlistRepository {
     override val setlists: Flow<DataState<List<Setlist>>> get() = unexpected()
     override suspend fun loadSetlistsIfNeeded(): List<Setlist>? = unexpected()
-    override suspend fun loadSetlistFileNamesNaming(songFileName: String): List<String> = unexpected()
+    override suspend fun loadSetlistsNaming(songFileName: String): List<Setlist> = unexpected()
     override suspend fun rescan(): Unit = unexpected()
     override suspend fun refresh(fileNames: Set<String>): Unit = unexpected()
     override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist = unexpected()

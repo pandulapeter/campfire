@@ -56,7 +56,7 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   (`ParsedSetlist.isDated` false). `writeDays` saves those days after `loadSetlistsIfNeeded` / `rescan` publish, from a
   fresh read under both locks, announcing nothing, so the next sync carries them; never inside the read itself (`latest`
   takes the read lock while holding the other two).
-- `loadSetlistFileNamesNaming` reads every file afresh, outside the locks.
+- `loadSetlistsNaming` reads every file afresh, outside the locks.
 
 ### `SongRepositoryImpl`
 

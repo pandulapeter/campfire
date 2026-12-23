@@ -122,9 +122,9 @@ class RenameSongFileInterruptedTest {
     }
 
     private class DiskSetlistRepository(private val disk: Disk) : SetlistRepositoryStub() {
-        override suspend fun loadSetlistFileNamesNaming(songFileName: String): List<String> {
+        override suspend fun loadSetlistsNaming(songFileName: String): List<Setlist> {
             disk.read()
-            return disk.setlists.filterValues { songFileName in it }.keys.toList()
+            return disk.setlists.filterValues { songFileName in it }.map { (fileName, entries) -> testSetlist(fileName, entries = entries) }
         }
 
         override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? {
