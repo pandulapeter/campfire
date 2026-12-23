@@ -24,6 +24,9 @@ public object ChordProVocabulary {
     /** The prefix of a custom directive's name (`{x_source: …}`). */
     internal const val CUSTOM_PREFIX = "x_"
 
+    /** The prefix of every directive of Campfire's own, a later version's too. */
+    internal const val CAMPFIRE_PREFIX = "x_campfire_"
+
     internal const val META = "meta"
     /** The name of the directive giving a song its key (`{key: Am}`). */
     public const val KEY: String = "key"

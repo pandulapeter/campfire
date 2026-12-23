@@ -61,6 +61,7 @@ class LineBreakEditsTest {
         "removeCover" to { ChordProCoverArt.set(it, null) },
         "setLinks" to { ChordProLinks.setLinks(it, emptyList()) },
         "setAttachments" to { ChordProAttachments.setAttachments(it, emptyList()) },
+        "withoutExtras" to { ChordProExtras.without(it, ChordProExtra.entries.toSet()) },
         "setMetadata" to { text -> ChordProMetadataFields.set(text, ChordProMetadataFields.Field.entries.associateWith { "4" }) },
         "removeMetadata" to { text -> ChordProMetadataFields.set(text, ChordProMetadataFields.Field.entries.associateWith { null }) },
         "setMetadataForAReader" to { text -> ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.CAPO to "3", ChordProMetadataFields.Field.TEMPO to "97"), listOf("guitar")) },

@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CAMPFIRE_PREFIX
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
@@ -401,6 +402,9 @@ public object ChordProBacking {
         ).let { style -> if (style.needsNewerVersion) style.copy(writtenLines = writtenLines) else style }
     }
 
+    /** Every line of the style blocks of [text], the `#` lines among them included. */
+    internal fun blockLinesIn(text: String): List<ChordProLineScanner.ScannedLine> = blocksIn(text).flatMap { it.lines }
+
     private fun blocksIn(text: String): List<Block> {
         val blocks = mutableListOf<Block>()
         var styleLine: ChordProLineScanner.ScannedLine? = null
@@ -445,11 +449,9 @@ public object ChordProBacking {
         if (line.isDelegated) return false
         if (line.isSourceComment) return true
         val name = line.directive?.name ?: return false
-        return name.startsWith(X_CAMPFIRE_PREFIX) && name != STYLE && name != OVER && name != HIDDEN && name != MARK
+        return name.startsWith(CAMPFIRE_PREFIX) && name != STYLE && name != OVER && name != HIDDEN && name != MARK
     }
 
     /** Whether [line] begins another song of the file, as `ChordProSplitter` splits it. */
     private fun isNewSong(line: ChordProLineScanner.ScannedLine) = !line.isDelegated && line.directive?.name.let { it == "new_song" || it == "ns" }
-
-    private const val X_CAMPFIRE_PREFIX = "x_campfire_"
 }
