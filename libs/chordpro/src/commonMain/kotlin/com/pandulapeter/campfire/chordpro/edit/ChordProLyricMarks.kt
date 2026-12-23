@@ -59,9 +59,28 @@ public object ChordProLyricMarks {
 
     /** The written lines of [text] that are no strokes. */
     private fun writtenLinesOf(text: String): List<IndexedValue<String>> {
+        val strokes = strokeLinesOf(text)
+        return ChordProLines.splitLines(text).withIndex().filter { it.index !in strokes }
+    }
+
+    /** The written lines of [text] (0-based) that are strokes, those on no line of lyrics and those that cannot be read too. */
+    private fun strokeLinesOf(text: String): Set<Int> {
         val strokes = HashSet<Int>()
         ChordProLineScanner.read(text).forEach { line -> if (line.directive?.name == MARK) strokes += line.index until line.index + line.writtenLines.size }
-        return ChordProLines.splitLines(text).withIndex().filter { it.index !in strokes }
+        return strokes
+    }
+
+    /** Whether [text] holds any stroke, which [withoutMarks] would take out. */
+    public fun hasMarks(text: String): Boolean = strokeLinesOf(text).isNotEmpty()
+
+    /**
+     * [text] without a line for any stroke, one the page does not draw (left on no line of lyrics, or written by a later
+     * version) included, so that nothing drawn on the song is left in it. What a shared link's copy does where its drawings
+     * are left out; a text with no stroke returns unchanged.
+     */
+    public fun withoutMarks(text: String): String {
+        val strokes = strokeLinesOf(text)
+        return if (strokes.isEmpty()) text else ChordProLines.joinLines(ChordProLines.splitLines(text).filterIndexed { index, _ -> index !in strokes }, text)
     }
 
     /**

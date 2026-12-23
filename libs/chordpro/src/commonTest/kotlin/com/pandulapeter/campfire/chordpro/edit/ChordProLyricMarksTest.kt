@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Strokes drawn on a song's lines: read from its text, written into it, and kept on their lines by other edits. */
@@ -45,6 +46,25 @@ class ChordProLyricMarksTest {
             assertEquals(listOf(highlight), marksOf(drawn)["Three"])
             assertEquals(text, ChordProLyricMarks.withMarks(drawn, mapOf(3 to emptyList(), 7 to emptyList())))
         }
+    }
+
+    @Test
+    fun `a text without its strokes is the one nothing was drawn on - whatever its line breaks`() {
+        listOf("\n", "\r\n", "\r").forEach { lineBreak ->
+            val text = listOf("{title: Song}", "", "One", "Two", "", "Three", "").joinToString(lineBreak)
+            val drawn = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle, highlight), 5 to listOf(highlight)))
+            assertTrue(ChordProLyricMarks.hasMarks(drawn))
+            assertEquals(text, ChordProLyricMarks.withoutMarks(drawn))
+            assertFalse(ChordProLyricMarks.hasMarks(text))
+            assertEquals(text, ChordProLyricMarks.withoutMarks(text))
+        }
+    }
+
+    @Test
+    fun `strokes on no line and of a later version and over several lines are taken out too`() {
+        val text = "One\n{x_campfire_mark: tool=\"brush\" at=\"0\"}\n{ X_Campfire_Mark: tool=\"pen\" \\\n at=\"3\" path=\"0 0\"}\n\n{comment: x_campfire_mark}\n${lineOf(circle)}"
+        assertTrue(ChordProLyricMarks.hasMarks(text))
+        assertEquals("One\n\n{comment: x_campfire_mark}", ChordProLyricMarks.withoutMarks(text))
     }
 
     @Test
