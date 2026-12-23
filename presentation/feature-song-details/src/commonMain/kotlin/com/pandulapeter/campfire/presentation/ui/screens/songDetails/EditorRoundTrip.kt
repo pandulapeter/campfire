@@ -10,8 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHandler
+import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
+import com.pandulapeter.campfire.presentation.ui.pictures.imageSizesOf
 import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
 import com.pandulapeter.campfire.presentation.ui.tabs.readerTextOf
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
@@ -33,8 +36,10 @@ internal fun rememberEditorRoundTrip(
     isContinuous: Boolean,
 ): SongActionHandler {
     val tabReading = rememberTabReading(preferences)
-    EditorReturnEffect(holders.editorSession.editorReturn, current, fileName, tabReading, showsChords, isContinuous)
+    val imageLoader = LocalSongImageLoader.current
+    val imageSizes = remember(imageLoader) { { text: String -> imageSizesOf(text, imageLoader.sizes.value) } }
+    EditorReturnEffect(holders.editorSession.editorReturn, current, fileName, tabReading, showsChords, isContinuous, imageSizes)
     return rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost, holders.followedLinksController) { song ->
-        current.readingLineOf(songTexts[song.fileName]?.let { tabReading?.readerTextOf(it) ?: it }, showsChords)
+        current.readingLineOf(songTexts[song.fileName]?.let { tabReading?.readerTextOf(it) ?: it }, showsChords, imageSizes)
     }
 }

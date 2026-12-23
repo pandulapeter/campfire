@@ -15,6 +15,8 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
+import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.piecesOnScreen
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
@@ -26,7 +28,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.showsWithoutChor
  * A line of the page and a written line of the song's text, told apart and matched through what both can name: one of the
  * song's top-level blocks (`RenderSection.Lines.block` on the page, `SongBlock.pieces` in the text) and the line of lyrics
  * of it ([ChordProLine.Lyrics]) counted as the page shows them, which lyrics-only mode ([showsChords] false) shows without
- * the lines that were only chords. Anything else a section holds (a tab, a grid, sheet music, a comment) and a recalled
+ * the lines that were only chords, or chords and pictures the library has not got (the page's own `imageSizes` say which).
+ * Anything else a section holds (a tab, a grid, sheet music, a comment) and a recalled
  * chorus are named by their block alone, which is its first written line: the `{chorus}` line of a recall.
  */
 
@@ -35,12 +38,12 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.showsWithoutChor
  * first line of its block where it shows none; a piece of no block (the dock's Chords or Scales, a picture, a comment
  * between sections) is the first line of the next section that has one. Null where none does.
  */
-internal fun writtenLineOf(text: String, sections: List<RenderSection>, piece: SongPiece, showsChords: Boolean): Int? {
+internal fun writtenLineOf(text: String, sections: List<RenderSection>, piece: SongPiece, showsChords: Boolean, imageSizes: Map<String, SongImageSize>): Int? {
     val (index, section) = sections.withIndex().drop(piece.section).firstNotNullOfOrNull { (index, section) ->
         (section as? RenderSection.Lines)?.takeIf { it.block != null }?.let { index to it }
     } ?: return null
     val shownLyric = if (index == piece.section) section.lyricIndexIn(piece.items) else null
-    val song = ChordProParser.parse(text)
+    val song = ChordProParser.parse(text).withPictureSizes(imageSizes)
     val (block, lyric) = blockLyricOf(song, checkNotNull(section.block), shownLyric, showsChords)
     val songBlocks = ChordProSongBlocks.blocksOf(text)
     val owner = songBlocks.firstOrNull { block in it.pieces } ?: songBlocks.firstOrNull { (it.pieces.firstOrNull() ?: -1) > block } ?: return null
@@ -55,11 +58,11 @@ internal fun writtenLineOf(text: String, sections: List<RenderSection>, piece: S
  * first piece. Null where [rows] hold no piece of it, and where they are laid out of another text: the lyrics they show at
  * that place are not the ones [text] writes there (a page still showing the song as it was before a Save).
  */
-internal fun pieceOfWrittenLine(text: String, rows: SongRows, line: Int, showsChords: Boolean): SongPiece? {
+internal fun pieceOfWrittenLine(text: String, rows: SongRows, line: Int, showsChords: Boolean, imageSizes: Map<String, SongImageSize>): SongPiece? {
     val songBlocks = ChordProSongBlocks.blocksOf(text)
     val owner = songBlocks.lastOrNull { it.leadLine <= line } ?: return rows.pieces.firstOrNull()
-    val song = ChordProParser.parse(text)
-    val written = owner.lines.lastOrNull { it.line <= line && it.lyrics?.let { lyrics -> lyrics.isShown(showsChords) } == true }?.lyricIndex
+    val song = ChordProParser.parse(text).withPictureSizes(imageSizes)
+    val written = owner.lines.lastOrNull { it.line <= line && it.lyrics?.withPictureSizes(imageSizes)?.isShown(showsChords) == true }?.lyricIndex
     val (block, lyric) = written?.let { pieceLyricOf(song, owner, it) } ?: ((owner.pieces.firstOrNull() ?: return null) to null)
     val first = owner.pieces.firstOrNull() ?: block
     val lines = rows.sections.withIndex().mapNotNull { (index, section) -> (section as? RenderSection.Lines)?.takeIf { it.block != null }?.let { index to it } }
@@ -133,10 +136,11 @@ private fun pieceLyricOf(song: ChordProSong, owner: SongBlock, lyricIndex: Int):
  * the screen ([piecesOnScreen]); null before the page is laid out, and at the song's top, which the editor opens on as it
  * opens anywhere else, its caret at the start and its Visual pane at its head.
  */
-internal fun CurrentSongPage.readingLineOf(text: String?, showsChords: Boolean): Int? {
+internal fun CurrentSongPage.readingLineOf(text: String?, showsChords: Boolean, imageSizesOf: (text: String) -> Map<String, SongImageSize>): Int? {
+    text ?: return null
     val scroll = scrollState?.takeIf { it.value > 0 } ?: return null
     val flingBehavior = stepper?.flingBehavior ?: return null
     val rows = flingBehavior.rows
     val piece = piecesOnScreen(scroll.value, scroll.viewportSize, rows, flingBehavior.readingWindow)?.firstOrNull() ?: return null
-    return writtenLineOf(text ?: return null, rows.sections, piece, showsChords)
+    return writtenLineOf(text, rows.sections, piece, showsChords, imageSizesOf(text))
 }

@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorReturn
@@ -40,8 +41,10 @@ internal fun EditorReturnEffect(
     tabs: TabReading?,
     showsChords: Boolean,
     isContinuous: Boolean,
+    imageSizesOf: (text: String) -> Map<String, SongImageSize>,
 ) {
     val currentTabs by rememberUpdatedState(tabs)
+    val currentImageSizesOf by rememberUpdatedState(imageSizesOf)
     LaunchedEffect(editorReturn, current, fileName, showsChords, isContinuous) {
         fileName ?: return@LaunchedEffect
         snapshotFlow { editorReturn.isWaitingFor(fileName) }.first { it }
@@ -55,7 +58,7 @@ internal fun EditorReturnEffect(
                 val scrollState = current.scrollState ?: return@snapshotFlow null
                 val flingBehavior = current.stepper?.flingBehavior ?: return@snapshotFlow null
                 flingBehavior.rows.takeIf { it.pieces.isNotEmpty() && !flingBehavior.isFollowingLayout }?.let { rows ->
-                    pieceOfWrittenLine(text, rows, line, showsChords)?.let { PlacedRows(scrollState, flingBehavior, rows) to it }
+                    pieceOfWrittenLine(text, rows, line, showsChords, currentImageSizesOf(text))?.let { PlacedRows(scrollState, flingBehavior, rows) to it }
                 }
             }.filterNotNull().first()
         } ?: return@LaunchedEffect
