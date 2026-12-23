@@ -577,6 +577,8 @@
     <string name="settings_chords_description">Junto con la tonalidad, la transposición y el capo. Si se desactiva, las canciones muestran solo la letra y, en un repertorio, también la tonalidad.</string>
     <string name="settings_show_chords_inline">Mostrar acordes dentro de la letra</string>
     <string name="settings_show_chords_inline_description">Muestra los acordes dentro de la letra en lugar de encima del texto. Útil en pantallas pequeñas.</string>
+    <string name="settings_chord_backgrounds">Fondo detrás de los acordes</string>
+    <string name="settings_chord_backgrounds_description">Dibuja cada acorde sobre un fondo redondeado de su color, para que destaque de la letra.</string>
     <string name="settings_chord_distance">Distancia de los acordes</string>
     <string name="settings_chord_distance_description">La distancia entre los acordes de una canción y las palabras que tienen debajo.</string>
     <string name="settings_chord_change_lines">Líneas en los cambios de acorde</string>

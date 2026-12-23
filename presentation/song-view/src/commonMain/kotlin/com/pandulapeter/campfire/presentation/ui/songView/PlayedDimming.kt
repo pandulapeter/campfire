@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -25,6 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import kotlinx.coroutines.flow.collectLatest
@@ -117,14 +121,16 @@ internal class PlayedDimming(isDimmed: Boolean) {
 
 /**
  * Draws this as dimmed as [dimming] says, in a layer of its own only while it is dimmed at all, which is decided when it
- * is placed: only the alpha changes, never the layout, and a part that has never been played has no layer.
+ * is placed: only the alpha changes, never the layout, and a part that has never been played has no layer. The layer cuts off
+ * what is drawn outside it, so it is [overhang] wider on either side than what it draws, whose content may reach that far.
  */
-internal fun Modifier.dimmedBy(dimming: PlayedDimming) = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    layout(placeable.width, placeable.height) {
-        if (dimming.isLayered) placeable.placeWithLayer(0, 0, layerBlock = dimming.layer) else placeable.place(0, 0)
+internal fun Modifier.dimmedBy(dimming: PlayedDimming, overhang: Dp = 0.dp) = layout { measurable, constraints ->
+    val room = overhang.roundToPx()
+    val placeable = measurable.measure(if (room == 0) constraints else constraints.offset(horizontal = 2 * room))
+    layout(placeable.width - 2 * room, placeable.height) {
+        if (dimming.isLayered) placeable.placeWithLayer(-room, 0, layerBlock = dimming.layer) else placeable.place(-room, 0)
     }
-}
+}.then(if (overhang == 0.dp) Modifier else Modifier.padding(horizontal = overhang))
 
 /**
  * Dims what this draws once [isDimmed], and brings it back once not, both faded as [PlayedDimming] fades: read only by

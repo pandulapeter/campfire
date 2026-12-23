@@ -14,6 +14,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
@@ -21,6 +22,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome
+import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds
+import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds_description
 import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
 import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines_description
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
@@ -103,7 +106,7 @@ fun SongPreferencesPage(
 }
 
 /**
- * How a song is laid out and turned, how far apart its lines are and whether they are bold, whether its chords are shown, how far from their words, and their changes marked,
+ * How a song is laid out and turned, how far apart its lines are and whether they are bold, whether its chords are shown, on what, how far from their words, and their changes marked,
  * how its sections are named, whether they can be folded, and whether its links stand beside its title.
  */
 @Composable
@@ -168,36 +171,7 @@ private fun SongPageSection(
         isChecked = userPreferences?.areLyricsBold == true,
         onCheckedChange = preferencesController::setLyricsBold,
     )
-    SwitchListItem(
-        title = stringResource(Res.string.settings_show_chords),
-        description = stringResource(Res.string.settings_chords_description),
-        isChecked = userPreferences?.areChordsEnabled != false,
-        onCheckedChange = preferencesController::setChordsEnabled,
-    )
-    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
-        SwitchListItem(
-            title = stringResource(Res.string.settings_show_chords_inline),
-            description = stringResource(Res.string.settings_show_chords_inline_description),
-            isChecked = userPreferences?.areChordsShownInline == true,
-            onCheckedChange = preferencesController::setChordsShownInline,
-        )
-    }
-    // Right under the two switches they are gone with.
-    AnimatedSettingsRow(isVisible = areRowsOfChordsOverWordsShown(userPreferences)) {
-        ChordDistanceSlider(
-            chordDistance = userPreferences?.chordDistance ?: 0,
-            description = stringResource(Res.string.settings_chord_distance_description),
-            onChordDistanceChanged = preferencesController::setChordDistance,
-        )
-    }
-    AnimatedSettingsRow(isVisible = areRowsOfChordsOverWordsShown(userPreferences)) {
-        SwitchListItem(
-            title = stringResource(Res.string.settings_chord_change_lines),
-            description = stringResource(Res.string.settings_chord_change_lines_description),
-            isChecked = userPreferences?.areChordChangeLinesShown == true,
-            onCheckedChange = preferencesController::setChordChangeLinesShown,
-        )
-    }
+    ChordRows(userPreferences, preferencesController)
     SwitchListItem(
         title = stringResource(Res.string.settings_number_sections),
         description = stringResource(Res.string.settings_number_sections_description),
@@ -218,6 +192,53 @@ private fun SongPageSection(
         isChecked = userPreferences?.areTitleLinksShown != false,
         onCheckedChange = preferencesController::setTitleLinksShown,
     )
+}
+
+/** Whether a song's chords are shown, and how they are drawn: the rows after the first are gone with what they draw. */
+@Composable
+private fun ColumnScope.ChordRows(
+    userPreferences: UserPreferences?,
+    preferencesController: PreferencesController,
+) {
+    SwitchListItem(
+        title = stringResource(Res.string.settings_show_chords),
+        description = stringResource(Res.string.settings_chords_description),
+        isChecked = userPreferences?.areChordsEnabled != false,
+        onCheckedChange = preferencesController::setChordsEnabled,
+    )
+    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_show_chords_inline),
+            description = stringResource(Res.string.settings_show_chords_inline_description),
+            isChecked = userPreferences?.areChordsShownInline == true,
+            onCheckedChange = preferencesController::setChordsShownInline,
+        )
+    }
+    // Drawn wherever the chords are, so gone with them alone.
+    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_chord_backgrounds),
+            description = stringResource(Res.string.settings_chord_backgrounds_description),
+            isChecked = userPreferences?.areChordBackgroundsShown == true,
+            onCheckedChange = preferencesController::setChordBackgroundsShown,
+        )
+    }
+    // Gone with either of Show chords and Show chords inline.
+    AnimatedSettingsRow(isVisible = areRowsOfChordsOverWordsShown(userPreferences)) {
+        ChordDistanceSlider(
+            chordDistance = userPreferences?.chordDistance ?: 0,
+            description = stringResource(Res.string.settings_chord_distance_description),
+            onChordDistanceChanged = preferencesController::setChordDistance,
+        )
+    }
+    AnimatedSettingsRow(isVisible = areRowsOfChordsOverWordsShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_chord_change_lines),
+            description = stringResource(Res.string.settings_chord_change_lines_description),
+            isChecked = userPreferences?.areChordChangeLinesShown == true,
+            onCheckedChange = preferencesController::setChordChangeLinesShown,
+        )
+    }
 }
 
 /**

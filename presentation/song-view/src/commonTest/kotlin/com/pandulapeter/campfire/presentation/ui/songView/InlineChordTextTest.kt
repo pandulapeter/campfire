@@ -91,6 +91,22 @@ class InlineChordTextTest {
     }
 
     @Test
+    fun `a chord on a background leaves room for its name in place of its brackets`() {
+        val inline = inlineTextOf("Hello [G]world [*softly]and [D/F#]on", hasBackgrounds = true)
+        assertEquals("Hello \u00A0G\u00A0world [softly]and \u00A0D/\u2060F#\u00A0on", inline.text.text)
+        val names = inline.chordRanges.filter { "[" !in inline.text.text.substring(it) }
+        assertEquals(2, names.size)
+        names.forEach { range ->
+            val style = inline.text.spanStyles.single { it.start == range.first && it.end == range.last + 1 }
+            assertEquals(Color.Transparent, style.item.color)
+        }
+    }
+
+    @Test
+    fun `a row of chords on backgrounds may still break between two of them`() =
+        assertEquals("\u00A0Am\u00A0\u200B\u00A0F\u00A0", inlineTextOf("[Am][F]", hasBackgrounds = true).text.text)
+
+    @Test
     fun `a screen reader hears the line as ChordPro writes it`() {
         assertEquals("שלום [D/F#]עולם", lineOf("שלום [D/F#]עולם").withChordsInline())
         assertEquals("[Am]There is a [C]house", lineOf("[Am]There is a [C]house").withChordsInline())
@@ -100,8 +116,8 @@ class InlineChordTextTest {
 
     private fun lineOf(text: String) = ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.Section>().single().lines.single() as ChordProLine.Lyrics
 
-    private fun inlineTextOf(text: String, isRightToLeft: Boolean = false) =
-        lineOf(text).inlineChordText(background = Color.White, isRightToLeft = isRightToLeft) { CHORD_COLOR }
+    private fun inlineTextOf(text: String, isRightToLeft: Boolean = false, hasBackgrounds: Boolean = false) =
+        lineOf(text).inlineChordText(background = Color.White, isRightToLeft = isRightToLeft, hasBackgrounds = hasBackgrounds) { CHORD_COLOR }
 
     private fun InlineChordText.litOf(from: SungWordPlace, until: SungWordPlace?) =
         SungWords(from = from, until = until, color = null).rangeOn(line = 0, length = text.length, positionOf = sungText::positionOf)?.let { text.text.substring(it) }

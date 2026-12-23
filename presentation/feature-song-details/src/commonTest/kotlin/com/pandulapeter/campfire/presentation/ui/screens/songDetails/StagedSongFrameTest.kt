@@ -36,6 +36,7 @@ class StagedSongFrameTest {
         headsUnnamedSections = true,
         offersBacking = true,
         areChordsInline = false,
+        hasChordBackgrounds = false,
     )
 
     private val labels = DefaultSectionLabels(
@@ -78,6 +79,7 @@ class StagedSongFrameTest {
             onFoldToggled = null,
             headsUnnamedSections = true,
             areChordsInline = false,
+            hasChordBackgrounds = false,
         ),
         shouldShowChords = true,
         showsDegrees = false,
@@ -102,8 +104,8 @@ class StagedSongFrameTest {
     fun `moving the chords among the words and back takes them alone`() {
         val inline = everything.copy(areChordsInline = true)
         listOf(leavingPartsOf(everything, inline), leavingPartsOf(inline, everything)).forEach { parts ->
-            assertTrue(parts.chordPlaces)
-            assertTrue(parts.copy(chordPlaces = false).isEmpty)
+            assertTrue(parts.chordLooks)
+            assertTrue(parts.copy(chordLooks = false).isEmpty)
         }
         assertTrue(bringsChords(everything, inline) && bringsChords(inline, everything))
         assertTrue(bringsChords(everything.copy(shouldShowChords = false), everything))
@@ -111,10 +113,20 @@ class StagedSongFrameTest {
     }
 
     @Test
+    fun `putting the chords on backgrounds and back takes them alone`() {
+        val onBackgrounds = everything.copy(hasChordBackgrounds = true)
+        listOf(leavingPartsOf(everything, onBackgrounds), leavingPartsOf(onBackgrounds, everything)).forEach { parts ->
+            assertTrue(parts.chordLooks)
+            assertTrue(parts.copy(chordLooks = false).isEmpty)
+        }
+        assertTrue(bringsChords(everything, onBackgrounds) && bringsChords(onBackgrounds, everything))
+    }
+
+    @Test
     fun `inline chords switched off leave as chords and move nowhere`() {
         val parts = leavingPartsOf(everything.copy(areChordsInline = true), everything.copy(shouldShowChords = false))
         assertTrue(parts.chords)
-        assertFalse(parts.chordPlaces)
+        assertFalse(parts.chordLooks)
     }
 
     @Test

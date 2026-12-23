@@ -34,7 +34,7 @@ internal fun SectionLine(
         SectionLineContent(item, lyricsStyle, textMeasurements)
     } else {
         val dimming = remember(plays, sung) { plays.sungLineDimming(sung) }
-        Box(modifier = Modifier.dimmedBy(dimming)) { SectionLineContent(item, lyricsStyle, textMeasurements) }
+        Box(modifier = Modifier.dimmedBy(dimming, overhang = chordOverhang(lyricsStyle))) { SectionLineContent(item, lyricsStyle, textMeasurements) }
     }
 }
 
@@ -54,6 +54,7 @@ private fun SectionLineContent(
         SongLineWithInlineChords(
             line = line,
             lyricsStyle = lyricsStyle,
+            textMeasurements = textMeasurements,
             sung = item.sung,
         )
     } else {

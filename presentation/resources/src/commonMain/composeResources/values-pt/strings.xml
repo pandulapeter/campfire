@@ -578,6 +578,8 @@
     <string name="settings_chords_description">Junto com o tom, a transposição e o capotraste. Desativado, as músicas mostram só a letra e, em um repertório, também o tom.</string>
     <string name="settings_show_chords_inline">Mostrar acordes na letra</string>
     <string name="settings_show_chords_inline_description">Mostra os acordes dentro da letra em vez de acima do texto. Útil em telas pequenas.</string>
+    <string name="settings_chord_backgrounds">Fundo atrás dos acordes</string>
+    <string name="settings_chord_backgrounds_description">Desenha cada acorde sobre um fundo arredondado na cor dele, para que se destaque da letra.</string>
     <string name="settings_chord_distance">Distância dos acordes</string>
     <string name="settings_chord_distance_description">A distância entre os acordes de uma música e as palavras abaixo deles.</string>
     <string name="settings_chord_change_lines">Linhas nas trocas de acorde</string>

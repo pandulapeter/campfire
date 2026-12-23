@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.Loc
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
@@ -248,6 +249,7 @@ internal fun SongDetailsPage(
                 onFoldToggled = onFoldToggled,
                 headsUnnamedSections = headsUnnamedSections,
                 areChordsInline = LocalChordsInline.current,
+                hasChordBackgrounds = LocalChordBackgrounds.current,
             ),
             shouldShowChords = shouldShowChords,
             showsDegrees = showsDegrees,
@@ -269,8 +271,7 @@ internal fun SongDetailsPage(
         val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, rememberTuneHeard(it, model.backingPlays), scrollState, flingBehavior, isContinuous) }
         val timingPicks = rememberSongTimingPicks(model, flingBehavior, scrollState, isContinuous, timings, gridBacking, rememberTuneHeard(gridBacking, model.backingPlays))
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
-        // The lyrics scroll, so they need to be told from the outside how much room there is for them without
-        // scrolling: that is what decides how many columns they are flowed into.
+        // The lyrics scroll, so the room they have without scrolling, which decides their columns, is told to them from outside.
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val currentFontScale = fontScale()
             // The grid is decided against the height the page has with the dock at rest, since every pixel it moves
@@ -310,7 +311,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongDrawing provides LocalSongDrawingMode.current?.drawingOf(song.fileName), LocalSongChange provides songChange, LocalChordsInline provides frame.areChordsInline, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
+            CompositionLocalProvider(LocalSongDrawing provides LocalSongDrawingMode.current?.drawingOf(song.fileName), LocalSongChange provides songChange, LocalChordsInline provides frame.areChordsInline, LocalChordBackgrounds provides frame.hasChordBackgrounds, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()

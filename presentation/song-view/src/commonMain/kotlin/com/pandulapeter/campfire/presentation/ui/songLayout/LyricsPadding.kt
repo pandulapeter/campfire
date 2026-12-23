@@ -148,7 +148,7 @@ private fun ChordProLine.Lyrics.paddedOffset(offset: Int, pieceStarts: IntArray,
  * A zero-width space, which is where a line padded to fit its chords may wrap: default-ignorable, so no font draws
  * anything for it, and a break opportunity after it to every line breaker (class ZW).
  */
-private const val BREAK_OPPORTUNITY = '\u200B'
+internal const val BREAK_OPPORTUNITY = '\u200B'
 
 internal const val PADDING = '\u00A0' // Non-breaking space, so that the padding never gets trimmed or wrapped.
 

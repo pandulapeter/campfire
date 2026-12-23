@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.songView.LeavingParts
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.SongChange
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
@@ -43,6 +44,8 @@ internal class SongFrame(
     val headsUnnamedSections: Boolean,
     /** Whether the chords are written into the lyrics rather than over them ([LocalChordsInline]). */
     val areChordsInline: Boolean,
+    /** Whether each of them is drawn on a background ([LocalChordBackgrounds]). */
+    val hasChordBackgrounds: Boolean,
 )
 
 /**
@@ -74,6 +77,8 @@ internal data class SongLook(
     val offersBacking: Boolean,
     /** Whether the chords are shown among the words rather than over them: never without the chords, whose place is then no change. */
     val areChordsInline: Boolean,
+    /** Whether the chords shown are drawn on backgrounds, which without them is no change either. */
+    val hasChordBackgrounds: Boolean,
 )
 
 /** The look of [frame], written with [shouldShowChords], [showsDegrees], [chordSpelling], and [shouldNumberSections]. */
@@ -95,6 +100,7 @@ internal fun songLookOf(
     headsUnnamedSections = frame.headsUnnamedSections,
     offersBacking = frame.model.sections.firstOrNull() is RenderSection.BackingOffer,
     areChordsInline = shouldShowChords && frame.areChordsInline,
+    hasChordBackgrounds = shouldShowChords && frame.hasChordBackgrounds,
 )
 
 /** What a change from the [shown] look to the [target] one takes off the page. */
@@ -104,16 +110,16 @@ internal fun leavingPartsOf(shown: SongLook, target: SongLook) = LeavingParts(
     timing = shown.shouldShowTempo && !target.shouldShowTempo,
     foldChevrons = shown.isFoldable && !target.isFoldable,
     backingOffer = shown.offersBacking && !target.offersBacking,
-    chordPlaces = movesChords(shown, target),
+    chordLooks = redrawsChords(shown, target),
 )
 
-/** Whether a change from the [shown] look to the [target] one brings the lyrics' chords, back or to their other place. */
+/** Whether a change from the [shown] look to the [target] one brings the lyrics' chords, back or drawn another way. */
 internal fun bringsChords(shown: SongLook, target: SongLook) =
-    !shown.shouldShowChords && target.shouldShowChords || movesChords(shown, target)
+    !shown.shouldShowChords && target.shouldShowChords || redrawsChords(shown, target)
 
-/** Whether a change from the [shown] look to the [target] one keeps the chords but moves them among the words or back over them. */
-internal fun movesChords(shown: SongLook, target: SongLook) =
-    shown.shouldShowChords && target.shouldShowChords && shown.areChordsInline != target.areChordsInline
+/** Whether a change from the [shown] look to the [target] one keeps the chords but draws them at their other place, or on backgrounds or off them. */
+internal fun redrawsChords(shown: SongLook, target: SongLook) = shown.shouldShowChords && target.shouldShowChords &&
+    (shown.areChordsInline != target.areChordsInline || shown.hasChordBackgrounds != target.hasChordBackgrounds)
 
 /**
  * The [frame] to draw, staging every change of its look ([SongLook]: what the frame holds, and how it is written with

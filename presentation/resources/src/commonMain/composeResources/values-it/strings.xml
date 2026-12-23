@@ -577,6 +577,8 @@
     <string name="settings_chords_description">Insieme alla tonalità, alla trasposizione e al capotasto. Se disattivato, le canzoni mostrano solo il testo e, in una scaletta, anche la tonalità.</string>
     <string name="settings_show_chords_inline">Mostra accordi nel testo</string>
     <string name="settings_show_chords_inline_description">Mostra gli accordi dentro il testo invece che sopra. Utile sugli schermi piccoli.</string>
+    <string name="settings_chord_backgrounds">Sfondo dietro gli accordi</string>
+    <string name="settings_chord_backgrounds_description">Disegna ogni accordo su uno sfondo arrotondato del suo colore, così risalta rispetto al testo.</string>
     <string name="settings_chord_distance">Distanza degli accordi</string>
     <string name="settings_chord_distance_description">La distanza tra gli accordi di una canzone e le parole sottostanti.</string>
     <string name="settings_chord_change_lines">Linee ai cambi di accordo</string>

@@ -623,6 +623,8 @@
     <string name="settings_chords_description">Spolu s tóninou, transpozíciou a kapodastrom. Keď je vypnuté, piesne ukazujú len text a v setliste aj tóninu.</string>
     <string name="settings_show_chords_inline">Zobrazovať akordy v texte</string>
     <string name="settings_show_chords_inline_description">Zobrazí akordy v texte piesne namiesto nad ním. Užitočné na malých obrazovkách.</string>
+    <string name="settings_chord_backgrounds">Pozadie za akordmi</string>
+    <string name="settings_chord_backgrounds_description">Vykreslí každý akord na zaoblenom pozadí v jeho farbe, aby sa odlíšil od textu.</string>
     <string name="settings_chord_distance">Vzdialenosť akordov</string>
     <string name="settings_chord_distance_description">Ako ďaleko sú akordy piesne od slov pod nimi.</string>
     <string name="settings_chord_change_lines">Čiary pri zmene akordu</string>

@@ -42,7 +42,7 @@ class SongChange {
     /** What the change takes off the page, null where it takes nothing or no change is under way. */
     var leaving by mutableStateOf<LeavingParts?>(null)
 
-    /** Whether the change brings the chords of the lyrics, back or to their other place, which then fade in with [arrivingAlpha]. */
+    /** Whether the change brings the chords of the lyrics, back or drawn another way, which then fade in with [arrivingAlpha]. */
     var areChordsArriving by mutableStateOf(false)
 
     /** Whether the change brings back the chevrons that fold the sections (read only mode left), fading in with [arrivingAlpha]. */
@@ -58,7 +58,7 @@ class SongChange {
 
     /** How opaque the lyrics' chords are drawn, over the words or among them, which is state: read it where they are drawn. */
     fun chordAlpha() = when {
-        leaving?.chords == true || leaving?.chordPlaces == true -> leavingAlpha.value
+        leaving?.chords == true || leaving?.chordLooks == true -> leavingAlpha.value
         areChordsArriving -> arrivingAlpha.value
         else -> 1f
     }
@@ -79,11 +79,11 @@ data class LeavingParts(
     val foldChevrons: Boolean = false,
     /** The card offering a backing, closed or no longer offered. */
     val backingOffer: Boolean = false,
-    /** The chords of the lyrics alone, on their way from over the words to among them, or back. */
-    val chordPlaces: Boolean = false,
+    /** The chords of the lyrics alone, to come back at their other place (over the words, or among them) or on a background, or off it. */
+    val chordLooks: Boolean = false,
 ) {
 
-    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons && !backingOffer && !chordPlaces
+    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons && !backingOffer && !chordLooks
 }
 
 /** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's Visual pane). */

@@ -626,6 +626,8 @@
     <string name="settings_chords_description">Împreună cu tonalitatea, transpunerea și capodastrul. Dezactivat, cântecele arată doar versurile, iar într-o listă și tonalitatea.</string>
     <string name="settings_show_chords_inline">Arată acordurile în versuri</string>
     <string name="settings_show_chords_inline_description">Arată acordurile în interiorul versurilor, în loc de deasupra lor. Util pe ecrane mici.</string>
+    <string name="settings_chord_backgrounds">Fundal în spatele acordurilor</string>
+    <string name="settings_chord_backgrounds_description">Desenează fiecare acord pe un fundal rotunjit în culoarea lui, ca să iasă în evidență față de versuri.</string>
     <string name="settings_chord_distance">Distanța acordurilor</string>
     <string name="settings_chord_distance_description">Cât de departe sunt acordurile unui cântec de cuvintele de sub ele.</string>
     <string name="settings_chord_change_lines">Linii la schimbarea acordurilor</string>

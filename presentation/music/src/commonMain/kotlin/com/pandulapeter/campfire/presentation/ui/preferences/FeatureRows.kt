@@ -36,7 +36,7 @@ internal fun isScaleSuggestionsSwitchShown(userPreferences: UserPreferences?) = 
     it.areScalesEnabled && (userPreferences?.areChordsEnabled != false || it.isChordLibraryEnabled)
 }
 
-/** Whether Show chords inline and Chord diagrams are there: only with the chords shown, which they draw. */
+/** Whether Show chords inline, Background behind chords, and Chord diagrams are there: only with the chords shown, which they draw. */
 internal fun areChordRowsShown(userPreferences: UserPreferences?) = userPreferences?.areChordsEnabled != false
 
 /** Whether Chord distance and Chord change lines are there: only with the chords shown over the words, as one written among them has no distance and already stands where it changes. */

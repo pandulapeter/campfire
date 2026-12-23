@@ -577,6 +577,8 @@
     <string name="settings_chords_description">Samen met de toonsoort, de transpositie en de capo. Staat dit uit, dan tonen nummers alleen hun songtekst, en in een setlist ook hun toonsoort.</string>
     <string name="settings_show_chords_inline">Akkoorden in de tekst tonen</string>
     <string name="settings_show_chords_inline_description">Toont akkoorden in de songtekst in plaats van erboven. Handig op kleine schermen.</string>
+    <string name="settings_chord_backgrounds">Achtergrond achter akkoorden</string>
+    <string name="settings_chord_backgrounds_description">Tekent elk akkoord op een afgeronde achtergrond in zijn kleur, zodat het opvalt tussen de tekst.</string>
     <string name="settings_chord_distance">Akkoordafstand</string>
     <string name="settings_chord_distance_description">Hoe ver de akkoorden van een nummer van de woorden eronder staan.</string>
     <string name="settings_chord_change_lines">Lijnen bij akkoordwissels</string>

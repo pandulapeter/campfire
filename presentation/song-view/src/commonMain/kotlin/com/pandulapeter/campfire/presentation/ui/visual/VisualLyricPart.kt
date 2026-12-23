@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SongPlayOrder
+import com.pandulapeter.campfire.presentation.ui.songView.chordOverhang
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedBy
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
 
@@ -84,7 +85,7 @@ internal fun VisualLyricPart(
     }
     val dimming = remember(plays) { plays?.sectionDimming() }
     CompositionLocalProvider(LocalSectionPlays provides plays) {
-        Column(modifier = Modifier.fillMaxWidth().jumpTarget(PartJump.Lyrics(part.block)).then(if (dimming == null) Modifier else Modifier.dimmedBy(dimming))) {
+        Column(modifier = Modifier.fillMaxWidth().jumpTarget(PartJump.Lyrics(part.block)).then(if (dimming == null) Modifier else Modifier.dimmedBy(dimming, overhang = chordOverhang(styles.lyrics)))) {
             VisualLyricPartHead(
                 part = part,
                 lyrics = lyrics,

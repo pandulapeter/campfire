@@ -36,17 +36,18 @@ internal val LocalDrawnLine = staticCompositionLocalOf<Int?> { null }
 /**
  * The strokes drawn on [line], laid out as [layout] with its words at [places]: a highlighter's behind the words and a
  * pen's over them, wherever they reach outside the line. While the song is drawn on, they are the drawing's, which changes
- * with every stroke without the song being read again, and the line tells it where its words are.
+ * with every stroke without the song being read again, and the line tells it where its words are. Chords on backgrounds are
+ * [isOpaque].
  */
 @Composable
-internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLayoutResult?, places: WordPlaces): Modifier {
+internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLayoutResult?, places: WordPlaces, isOpaque: Boolean = false): Modifier {
     if (!LocalAreDrawingsShown.current) return this
     val drawing = LocalSongDrawing.current
     val writtenLine = LocalDrawnLine.current
     if (line.marks.isEmpty() && (drawing == null || writtenLine == null)) return this
     val density = LocalDensity.current
     val placement = remember(line, places, density) { MarkedLine(density = density, places = places, layout = layout) }
-    return marked(placement, writtenLine, line.marks)
+    return marked(placement, writtenLine, line.marks, isOpaque = isOpaque)
 }
 
 /**
@@ -67,7 +68,7 @@ internal fun Modifier.runMarks(geometry: RunGeometry, slot: Int): Modifier {
 
 /**
  * The strokes [written] on what [placement] is, or while the song is drawn on the drawing's on [writtenLine], which is told of
- * it. A highlighter's would be hidden behind something [isOpaque], as a grid's boxes are, and are over it instead.
+ * it. A highlighter's would be hidden behind something [isOpaque], as a grid's boxes and the backgrounds behind chords are, and are over it instead.
  */
 @Composable
 private fun Modifier.marked(placement: MarkedPlace, writtenLine: Int?, written: List<LyricMark>, isOpaque: Boolean = false): Modifier {

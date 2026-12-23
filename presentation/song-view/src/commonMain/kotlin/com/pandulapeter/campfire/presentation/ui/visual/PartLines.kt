@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.followedWhileHeard
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
+import com.pandulapeter.campfire.presentation.ui.songView.chordOverhang
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedBy
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import org.jetbrains.compose.resources.painterResource
@@ -169,7 +170,7 @@ private fun PartLine(
         val followed = Modifier.followedWhileHeard(part = place.block) {
             sung != null && backing?.heardSung()?.let { it.sung == sung.ordinal && it.line == sung.line } == true
         }
-        Box(modifier = if (dimming == null) followed else followed.dimmedBy(dimming)) {
+        Box(modifier = if (dimming == null) followed else followed.dimmedBy(dimming, overhang = chordOverhang(styles.lyrics))) {
             VisualLyricLine(
                 line = line,
                 lyrics = lyrics,

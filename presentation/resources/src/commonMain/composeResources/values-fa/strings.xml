@@ -577,6 +577,8 @@
     <string name="settings_chords_description">همراه با گام، تغییر گام و کاپو. خاموش که باشد، آهنگ‌ها فقط متنشان را نشان می‌دهند و در فهرست اجرا، گامشان را هم.</string>
     <string name="settings_show_chords_inline">نمایش آکوردها درون متن</string>
     <string name="settings_show_chords_inline_description">آکوردها را به‌جای بالای متن، درون متن ترانه نشان می‌دهد. برای صفحه‌های کوچک مفید است.</string>
+    <string name="settings_chord_backgrounds">پس‌زمینه پشت آکوردها</string>
+    <string name="settings_chord_backgrounds_description">هر آکورد را روی پس‌زمینه‌ای گرد به رنگ خودش می‌کشد تا از متن ترانه متمایز شود.</string>
     <string name="settings_chord_distance">فاصلهٔ آکوردها</string>
     <string name="settings_chord_distance_description">فاصلهٔ آکوردهای آهنگ از کلمه‌های زیرشان.</string>
     <string name="settings_chord_change_lines">خط‌های تغییر آکورد</string>

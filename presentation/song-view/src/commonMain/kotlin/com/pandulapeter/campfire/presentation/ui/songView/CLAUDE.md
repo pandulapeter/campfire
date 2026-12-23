@@ -30,6 +30,12 @@ it draws, `grid/` places it.
   which would lose what it repeats or ends. Markup spans move with the words; padding stays unformatted.
 - **Chords written inline** (`LocalChordsInline`, song details only) are text among the words, never broken between two
   rows and isolated in a right-to-left line; the light on a chord is then that on the words it stands before.
+- **A background behind each chord** (`LocalChordBackgrounds`) hangs into the room around its name: a name never moves off
+  its syllable or the keyline for it, only chords that would touch move their words, and no line grows taller. The chord
+  a backing plays is turned inside out (its name in the color, outlined, on the light its words stand on), since a light
+  behind a solid background would not show and a lighter fill could be another song's `{chordcolour}`. Whatever is drawn
+  in the chords' color has one, `[N.C.]` and rows without lyrics included; annotations, row marks, grids, tabs, and
+  diagrams have none. Inline it stands in for the brackets.
 - Because chords are drawn, a chorded line's content description is its ChordPro form (`[Am]There is a…`); an engraved
   tune's is its title, its chords, and its words, never its ABC source.
 - Each run of tab lines is one block, since its columns only line up measured together; so is each verbatim run, always

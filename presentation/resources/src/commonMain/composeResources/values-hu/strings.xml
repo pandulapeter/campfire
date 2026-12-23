@@ -577,6 +577,8 @@
     <string name="settings_chords_description">A hangnemmel, a transzponálással és a capóval együtt. Kikapcsolva a dalokból csak a szöveg látszik, listában a hangnem is.</string>
     <string name="settings_show_chords_inline">Akkordok mutatása a szövegben</string>
     <string name="settings_show_chords_inline_description">Az akkordokat a dalszövegben mutatja, nem a szöveg fölött. Kis képernyőkön hasznos.</string>
+    <string name="settings_chord_backgrounds">Háttér az akkordok mögött</string>
+    <string name="settings_chord_backgrounds_description">Minden akkordot lekerekített háttérre rajzol a saját színében, hogy jobban elváljon a dalszövegtől.</string>
     <string name="settings_chord_distance">Akkordok távolsága</string>
     <string name="settings_chord_distance_description">Milyen messze vannak a dal akkordjai az alattuk lévő szavaktól.</string>
     <string name="settings_chord_change_lines">Akkordváltás vonalai</string>

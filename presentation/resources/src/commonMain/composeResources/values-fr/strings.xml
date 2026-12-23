@@ -580,6 +580,8 @@
     <string name="settings_chords_description">Avec la tonalité, la transposition et le capo. Désactivé, les chansons n\'affichent que les paroles et, dans une setlist, leur tonalité.</string>
     <string name="settings_show_chords_inline">Afficher les accords dans les paroles</string>
     <string name="settings_show_chords_inline_description">Affiche les accords dans les paroles plutôt qu’au-dessus du texte. Utile sur les petits écrans.</string>
+    <string name="settings_chord_backgrounds">Fond derrière les accords</string>
+    <string name="settings_chord_backgrounds_description">Dessine chaque accord sur un fond arrondi de sa couleur, pour qu’il se détache des paroles.</string>
     <string name="settings_chord_distance">Distance des accords</string>
     <string name="settings_chord_distance_description">L\'écart entre les accords d\'une chanson et les mots en dessous.</string>
     <string name="settings_chord_change_lines">Lignes aux changements d’accord</string>

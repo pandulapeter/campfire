@@ -577,6 +577,8 @@
     <string name="settings_chords_description">Μαζί με τον τόνο, την αλλαγή τόνου και το καπό. Όταν είναι ανενεργή, τα τραγούδια δείχνουν μόνο τους στίχους τους και, σε μια setlist, τον τόνο τους.</string>
     <string name="settings_show_chords_inline">Εμφάνιση συγχορδιών μέσα στους στίχους</string>
     <string name="settings_show_chords_inline_description">Εμφανίζει τις συγχορδίες μέσα στους στίχους αντί για πάνω από το κείμενο. Χρήσιμο σε μικρές οθόνες.</string>
+    <string name="settings_chord_backgrounds">Φόντο πίσω από τις συγχορδίες</string>
+    <string name="settings_chord_backgrounds_description">Σχεδιάζει κάθε συγχορδία πάνω σε στρογγυλεμένο φόντο στο χρώμα της, ώστε να ξεχωρίζει από τους στίχους.</string>
     <string name="settings_chord_distance">Απόσταση συγχορδιών</string>
     <string name="settings_chord_distance_description">Πόσο απέχουν οι συγχορδίες ενός τραγουδιού από τις λέξεις κάτω τους.</string>
     <string name="settings_chord_change_lines">Γραμμές στις αλλαγές συγχορδιών</string>

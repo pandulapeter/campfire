@@ -577,6 +577,8 @@
     <string name="settings_chords_description">Along with the key, the transposition, and the capo. Off, songs show their lyrics only, and those of a setlist their key.</string>
     <string name="settings_show_chords_inline">Show chords inline</string>
     <string name="settings_show_chords_inline_description">Show chords inside the lyrics instead of above the text. Useful on small screens.</string>
+    <string name="settings_chord_backgrounds">Background behind chords</string>
+    <string name="settings_chord_backgrounds_description">Draw each chord on a rounded background in its color, so it stands out from the lyrics.</string>
     <string name="settings_chord_distance">Chord distance</string>
     <string name="settings_chord_distance_description">How far a song\'s chords are from the words under them.</string>
     <string name="settings_chord_change_lines">Chord change lines</string>

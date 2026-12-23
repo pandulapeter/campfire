@@ -577,6 +577,8 @@
     <string name="settings_chords_description">Zusammen mit Tonart, Transposition und Capo. Ist die Option aus, zeigen Songs nur den Text, in einer Setlist auch die Tonart.</string>
     <string name="settings_show_chords_inline">Akkorde im Liedtext anzeigen</string>
     <string name="settings_show_chords_inline_description">Zeigt Akkorde im Liedtext statt über dem Text an. Nützlich auf kleinen Bildschirmen.</string>
+    <string name="settings_chord_backgrounds">Hintergrund hinter Akkorden</string>
+    <string name="settings_chord_backgrounds_description">Zeigt jeden Akkord auf einem abgerundeten Hintergrund in seiner Farbe, damit er sich vom Liedtext abhebt.</string>
     <string name="settings_chord_distance">Akkordabstand</string>
     <string name="settings_chord_distance_description">Wie weit die Akkorde eines Songs von den Wörtern darunter entfernt sind.</string>
     <string name="settings_chord_change_lines">Linien bei Akkordwechseln</string>

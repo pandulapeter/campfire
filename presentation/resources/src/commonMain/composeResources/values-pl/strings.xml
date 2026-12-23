@@ -617,6 +617,8 @@
     <string name="settings_chords_description">Razem z tonacją, transpozycją i kapodastrem. Po wyłączeniu piosenki pokazują sam tekst, a na setliście także tonację.</string>
     <string name="settings_show_chords_inline">Pokazuj akordy w tekście</string>
     <string name="settings_show_chords_inline_description">Pokazuje akordy w tekście piosenki zamiast nad nim. Przydatne na małych ekranach.</string>
+    <string name="settings_chord_backgrounds">Tło za akordami</string>
+    <string name="settings_chord_backgrounds_description">Rysuje każdy akord na zaokrąglonym tle w jego kolorze, żeby wyróżniał się na tle tekstu.</string>
     <string name="settings_chord_distance">Odległość akordów</string>
     <string name="settings_chord_distance_description">Jak daleko akordy piosenki są od słów pod nimi.</string>
     <string name="settings_chord_change_lines">Linie przy zmianie akordu</string>

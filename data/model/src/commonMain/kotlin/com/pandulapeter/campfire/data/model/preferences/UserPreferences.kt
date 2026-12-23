@@ -171,6 +171,8 @@ data class UserPreferences(
     val areTitleLinksShown: Boolean = true,
     /** Whether song details marks each chord's change with a line through its words. Only while the chords are over them. */
     val areChordChangeLinesShown: Boolean = false,
+    /** Whether a song's chords are drawn on a rounded background in their colour, over the lyrics and among them alike. */
+    val areChordBackgroundsShown: Boolean = false,
     /** Whether every song's lyrics are drawn in bold, for reading from a distance. Display only, never written to a song. */
     val areLyricsBold: Boolean = false,
     val language: AppLanguage,
@@ -181,10 +183,7 @@ data class UserPreferences(
      * [isChordLibraryEnabled]'s.
      */
     val areChordDiagramsEnabled: Boolean = true,
-    /**
-     * Whether each chord diagram also names the step of the key its chord stands on (`V7` beside `G7`): a song's, in
-     * its Chords section, and a scale's, in the scale sheet's chords.
-     */
+    /** Whether each chord diagram, a song's or a scale sheet's, also names the step of the key its chord stands on (`V7` beside `G7`). */
     val areChordDegreesEnabled: Boolean = false,
     /** How a song's chords are named under a capo. */
     val chordNames: ChordNames = ChordNames.SHAPES,

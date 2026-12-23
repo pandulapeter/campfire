@@ -377,6 +377,13 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `chord backgrounds are off by default and kept once switched on`() {
+        assertFalse(UserPreferencesDocumentFormat.decode("{}").document.toModel().areChordBackgroundsShown)
+        val saved = UserPreferencesDocumentFormat.encode(UserPreferencesDocument().toModel().copy(areChordBackgroundsShown = true).toDocument())
+        assertTrue(UserPreferencesDocumentFormat.decode(saved).document.toModel().areChordBackgroundsShown)
+    }
+
+    @Test
     fun `a stored line spacing outside the range is clamped to it`() {
         assertEquals(LineSpacing.MAX, UserPreferencesDocument(lineSpacing = 40).toModel().lineSpacing)
         assertEquals(LineSpacing.MIN, UserPreferencesDocument(lineSpacing = -40).toModel().lineSpacing)

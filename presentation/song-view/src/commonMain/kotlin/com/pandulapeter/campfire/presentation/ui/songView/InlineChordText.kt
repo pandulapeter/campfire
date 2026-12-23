@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
+import com.pandulapeter.campfire.presentation.ui.songLayout.BREAK_OPPORTUNITY
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import com.pandulapeter.campfire.presentation.ui.songLayout.bidiMarkFor
 import com.pandulapeter.campfire.presentation.ui.songLayout.codePointAt
@@ -37,8 +38,11 @@ internal class InlineChordText(val text: AnnotatedString, val chordRanges: List<
  * and the sharp of a `G#` would otherwise be drawn on its other side. An isolate takes the paragraph's direction between
  * words of the other one, so a mark of the direction of the word the chord stands before (or after, at the line's end)
  * keeps it on that word's side.
+ *
+ * With [hasBackgrounds] a chord is set as its name between two no-break spaces instead, the room its background takes
+ * where its brackets were, and its name is left out of the drawn text, which [inlineChordBackgrounds] draws over it.
  */
-internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLeft: Boolean, colorOf: (ChordProLine.Lyrics.Chord) -> Color): InlineChordText {
+internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLeft: Boolean, hasBackgrounds: Boolean = false, colorOf: (ChordProLine.Lyrics.Chord) -> Color): InlineChordText {
     val isolatesChords = isRightToLeft || text.any { isStrongRtl(it.code) }
     val spans = formattingSpans(formatting, background)
     val chordRanges = Array(chords.size) { IntRange.EMPTY }
@@ -63,11 +67,13 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
                 val nextDirection = nextDirections.getOrNull(wordsStart)
                 nextDirection?.let { bidiMarkFor(it, paragraphDirection) }?.let(::append)
                 val start = length
-                val unbroken = if (chord.isAnnotation) written else written.replace(BREAKABLE) { it.value + WORD_JOINER }
+                val isOnBackground = hasBackgrounds && hasChordBackground(chord)
+                val drawn = if (isOnBackground) "$PADDING${chord.name}$PADDING" else written
+                val unbroken = if (chord.isAnnotation) drawn else drawn.replace(BREAKABLE) { it.value + WORD_JOINER }
                 append(if (isolatesChords) unbroken.isolatedLeftToRight() else unbroken)
                 addStyle(
                     style = SpanStyle(
-                        color = colorOf(chord),
+                        color = if (isOnBackground) Color.Transparent else colorOf(chord),
                         fontWeight = if (chord.isAnnotation) null else FontWeight.Bold,
                         // Upright, as over the words: a slanted bar line reads as a slash.
                         fontStyle = if (chord.isAnnotation && !chord.isMark) FontStyle.Italic else null,
@@ -77,7 +83,12 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
                 )
                 chordRanges[index] = start until length
                 if (nextDirection == null) lastDirection?.let { bidiMarkFor(it, paragraphDirection) }?.let(::append)
-                if (!chord.isMark && isBrokenFromChord(text, wordsStart, isBeforeWords)) append(WORD_JOINER)
+                if (!chord.isMark && isBrokenFromChord(text, wordsStart, isBeforeWords)) {
+                    append(WORD_JOINER)
+                } else if (isOnBackground && !isBeforeWords) {
+                    // The no-break spaces would hold a row of nothing but chords together, where brackets let it break.
+                    append(BREAK_OPPORTUNITY)
+                }
             },
         )
     }.toAnnotatedString()

@@ -97,6 +97,7 @@ internal object SyncedSettings {
         flag(SONG_CONTENTS, "chords", { it.areChordsEnabled }) { copy(areChordsEnabled = it) },
         flag(SONG_CONTENTS, "chordsInline", { it.areChordsShownInline }) { copy(areChordsShownInline = it) },
         flag(SONG_CONTENTS, "chordChangeLines", { it.areChordChangeLinesShown }) { copy(areChordChangeLinesShown = it) },
+        flag(SONG_CONTENTS, "chordBackgrounds", { it.areChordBackgroundsShown }) { copy(areChordBackgroundsShown = it) },
         flag(SONG_CONTENTS, "numberedSections", { it.shouldNumberSections }) { copy(shouldNumberSections = it) },
         flag(SONG_CONTENTS, "collapsibleSections", { it.areFoldButtonsShown }) { copy(areFoldButtonsShown = it) },
         flag(SONG_CONTENTS, "titleLinks", { it.areTitleLinksShown }) { copy(areTitleLinksShown = it) },

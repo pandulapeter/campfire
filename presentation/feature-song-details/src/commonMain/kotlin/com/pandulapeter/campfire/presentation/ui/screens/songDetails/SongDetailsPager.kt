@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.st
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
@@ -120,6 +121,7 @@ internal fun SongDetailsPager(
     CompositionLocalProvider(
         LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true),
         LocalChordsInline provides (userPreferences?.areChordsShownInline == true),
+        LocalChordBackgrounds provides (userPreferences?.areChordBackgroundsShown == true),
         LocalChordDistance provides ChordDistance.emsOf(userPreferences?.chordDistance ?: 0),
         LocalBoldLyrics provides (userPreferences?.areLyricsBold == true),
     ) {

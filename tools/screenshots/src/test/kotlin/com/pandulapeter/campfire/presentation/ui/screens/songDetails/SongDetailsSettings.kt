@@ -153,6 +153,7 @@ private val songPreferences: List<Setting<UserPreferences>> = listOf(
     switch(UserPreferences::areChordDegreesEnabled) { copy(areChordDegreesEnabled = it) },
     switch(UserPreferences::areChordsShownInline) { copy(areChordsShownInline = it) },
     switch(UserPreferences::areChordChangeLinesShown) { copy(areChordChangeLinesShown = it) },
+    switch(UserPreferences::areChordBackgroundsShown) { copy(areChordBackgroundsShown = it) },
     switch(UserPreferences::areScalesEnabled) { copy(areScalesEnabled = it) },
     switch(UserPreferences::areScaleSuggestionsEnabled) { copy(areScaleSuggestionsEnabled = it) },
     switch(UserPreferences::isMetronomeEnabled) { copy(isMetronomeEnabled = it) },

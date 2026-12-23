@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualLineSpacing
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -108,8 +109,9 @@ internal fun EditorBackingPage(
         LocalVisualLineSpacing provides LineSpacing.scaleOf(preferences?.lineSpacing ?: 0),
         LocalChordDistance provides ChordDistance.emsOf(preferences?.chordDistance ?: 0),
         LocalBoldLyrics provides (preferences?.areLyricsBold == true),
-        // The pane draws the chords over the words with the reader's chords off or inline too, but the switch is then hidden, so it adds nothing.
+        // The pane draws the chords over the words with the reader's chords off or inline too, but the change lines' switch is then hidden, and the backgrounds' with them off, so a hidden switch adds nothing.
         LocalChordChangeLines provides (preferences?.areChordsEnabled != false && preferences?.areChordsShownInline != true && preferences?.areChordChangeLinesShown == true),
+        LocalChordBackgrounds provides (preferences?.areChordsEnabled != false && preferences?.areChordBackgroundsShown == true),
         LocalVisualPicturePick provides remember(imagePick, backing) { imagePick?.let { visualPicturePickOf(it, backing) } },
     ) {
         Column(modifier = modifier) {
