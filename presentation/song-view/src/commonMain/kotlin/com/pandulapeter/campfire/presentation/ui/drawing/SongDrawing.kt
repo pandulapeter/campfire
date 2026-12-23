@@ -182,11 +182,14 @@ class SongDrawing(private val text: String, readerText: String) {
      * [current], the song's text now, with the strokes as they are left here. Where it is another than the one drawn on, they
      * go on the lines they were drawn on, and what was drawn there meanwhile elsewhere stays beside them.
      */
-    fun applyTo(current: String): String = ChordProLyricMarks.withMarksMoved(text, current, known.keys.toSet()) { line, there ->
+    fun applyTo(current: String): String = ChordProLyricMarks.withMarksMoved(text, current, known.keys.toSet()) { line, there, moved ->
         val here = marksOn(line)
         val known = known[line].orEmpty()
         (known - here.toSet()).forEach { writtenOut += line to it }
-        there.filter { it in here || it !in known } + here.filter { it !in there && (it !in original[line].orEmpty() || line to it in writtenOut) }
+        // The notes of a tab edited meanwhile are counted again there, and a program that does not know to leaves its strokes' numbers.
+        val stay = here.flatMapTo(HashSet()) { listOf(it, moved(it)) }
+        val gone = known.flatMapTo(HashSet()) { listOf(it, moved(it)) } - stay
+        there.filter { it !in gone } + here.filter { it !in there && moved(it) !in there && (it !in original[line].orEmpty() || line to it in writtenOut) }.map(moved)
     }.also {
         written = it
         writtenMarks = marks

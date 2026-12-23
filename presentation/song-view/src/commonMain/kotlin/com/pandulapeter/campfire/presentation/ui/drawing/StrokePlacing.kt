@@ -11,12 +11,16 @@ package com.pandulapeter.campfire.presentation.ui.drawing
 
 import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import kotlin.math.abs
 
 /** A row a line's words are laid out in, from its [left] to its [right] edge, its words standing on [baseline]. */
 internal class WordRow(val left: Float, val right: Float, val baseline: Float)
 
 /** Where a character of a line's words starts: at [x] of the row [row]. */
 internal class WordStart(val row: Int, val x: Float)
+
+/** What of the words a stroke covers stands on the row [row], from its [left] to its [right] edge. */
+internal class WordSpan(val row: Int, val left: Float, val right: Float)
 
 /** What of a stroke is drawn on the row [row]: [points] in the line's coordinates, seen from [left] to [right] alone. */
 internal class StrokePiece(
@@ -89,3 +93,36 @@ private fun LyricMark.piecesBetween(
         ).also { before += rowLength }
     }
 }
+
+/**
+ * The stroke, drawn along words that mix directions, over the ones it covers, which stand at [spans] now, their first
+ * character starting at [start]. Such words jump about in their row as they wrap, so that no way along them is the way it was
+ * drawn: where they still stand together as wide as they were ([LyricMark.Reach.distance]) it is as it was drawn, and
+ * elsewhere it is laid over all of them, row after row.
+ */
+internal fun LyricMark.piecesOver(spans: List<WordSpan>, start: WordStart, rows: List<WordRow>, fontSize: Float, isRightToLeft: Boolean): List<StrokePiece> {
+    val unit = fontSize / PATH_UNITS_PER_EM
+    val drawnFrom = path.indices.step(2).minOf { path[it] } * unit
+    val drawnTo = path.indices.step(2).maxOf { path[it] } * unit
+    val length = spans.sumOf { (it.right - it.left).toDouble() }.toFloat()
+    val isAsDrawn = spans.size == 1 && abs(length - abs((reach?.distance ?: 0) * unit)) <= ROUNDED_AWAY * unit
+    if (isAsDrawn || drawnTo <= drawnFrom || length <= 0f) return listOf(StrokePiece(start.row, pointsFrom(Offset(start.x, rows[start.row].baseline), fontSize)))
+    val direction = if (isRightToLeft) -1f else 1f
+    val along = path.chunked(2) { (x, y) ->
+        val fromStart = if (isRightToLeft) drawnTo - x * unit else x * unit - drawnFrom
+        Offset(x = fromStart / (drawnTo - drawnFrom) * length, y = y * unit)
+    }
+    var before = 0f
+    return spans.map { span ->
+        val from = if (isRightToLeft) span.right else span.left
+        StrokePiece(
+            row = span.row,
+            points = along.map { Offset(x = from + (it.x - before) * direction, y = rows[span.row].baseline + it.y) },
+            left = span.left,
+            right = span.right,
+        ).also { before += span.right - span.left }
+    }
+}
+
+/** By how many of the path's units a width written as whole ones may differ from the same width measured again. */
+private const val ROUNDED_AWAY = 2f

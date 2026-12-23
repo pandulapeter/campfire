@@ -38,6 +38,9 @@ internal class MarkedLine(private val density: Density, private val places: Word
     override fun piecesOf(mark: LyricMark): List<StrokePiece> {
         val layout = layout() ?: return emptyList()
         val rows = (0 until layout.lineCount).map { WordRow(left = layout.getLineLeft(it), right = layout.getLineRight(it), baseline = layout.getLineBaseline(it)) }
+        mark.reach?.let { reach -> layout.mixedSpansOf(minOf(mark.position, reach.position), maxOf(mark.position, reach.position)) }?.let { spans ->
+            return mark.piecesOver(spans = spans, start = layout.startOf(mark.position), rows = rows, fontSize = fontSize, isRightToLeft = layout.isRightToLeft)
+        }
         return mark.piecesOn(rows = rows, startOf = { layout.startOf(it) }, fontSize = fontSize, isRightToLeft = layout.isRightToLeft)
     }
 
@@ -50,6 +53,7 @@ internal class MarkedLine(private val density: Density, private val places: Word
             val width = points.last().x - points.first().x
             val isAlongWords = bounds.height <= fontSize * MAX_REACH_HEIGHT_IN_EM && bounds.width >= fontSize && abs(width) >= bounds.width * MIN_REACH_PART
             if (!isAlongWords) return null
+            layout.mixedReach(bounds, row)?.let { return it }
             val from = layout.positionNear(points.first().x, row)
             val to = layout.positionNear(points.last().x, row)
             val distance = hundredths(layout.startOf(to).x - layout.startOf(from).x)
@@ -67,6 +71,32 @@ internal class MarkedLine(private val density: Density, private val places: Word
             reach = reach?.second,
         )
     }
+
+    /** The words in [row] a stroke of [bounds] covers, where they mix directions: from the first of their characters to after the last. */
+    private fun TextLayoutResult.mixedReach(bounds: Rect, row: Int): Pair<Int, LyricMark.Reach>? {
+        if (!mayMixDirections) return null
+        val covered = (getLineStart(row) until getLineEnd(row)).filter { !layoutInput.text[it].isWhitespace() && getBoundingBox(it).center.x in bounds.left..bounds.right }
+        if (covered.isEmpty()) return null
+        val from = places.writtenOf(covered.first())
+        val to = places.writtenOf(covered.last() + 1)
+        val spans = mixedSpansOf(from, to) ?: return null
+        return from to LyricMark.Reach(to, hundredths(spans.sumOf { (it.right - it.left).toDouble() }.toFloat()))
+    }
+
+    /** Where the words from [from] until [to] stand in each row; null where all of them read as their line does. */
+    private fun TextLayoutResult.mixedSpansOf(from: Int, to: Int): List<WordSpan>? {
+        if (!mayMixDirections) return null
+        val text = layoutInput.text
+        val offsets = (places.drawnOf(from).coerceIn(0, text.length) until places.drawnOf(to).coerceIn(0, text.length)).filter { !text[it].isWhitespace() }
+        if (offsets.none { (getBidiRunDirection(it) == ResolvedTextDirection.Rtl) != isRightToLeft }) return null
+        return offsets.groupBy(::getLineForOffset).map { (row, inRow) ->
+            val boxes = inRow.map(::getBoundingBox)
+            WordSpan(row = row, left = boxes.minOf { it.left }, right = boxes.maxOf { it.right })
+        }
+    }
+
+    /** Nothing of a line without a letter read from the right does, which most songs' lines are. */
+    private val TextLayoutResult.mayMixDirections get() = isRightToLeft || layoutInput.text.any { it >= FIRST_RIGHT_TO_LEFT_LETTER }
 
     private fun hundredths(pixels: Float) = (pixels / fontSize * PATH_UNITS_PER_EM).roundToInt()
 
@@ -86,6 +116,8 @@ internal class MarkedLine(private val density: Density, private val places: Word
     }
 
     private companion object {
+        const val FIRST_RIGHT_TO_LEFT_LETTER = '\u0590'
+
         /** How much a stroke along the words may rise and fall: a hand's wavering, less than two rows of words. */
         const val MAX_REACH_HEIGHT_IN_EM = 1.2f
 

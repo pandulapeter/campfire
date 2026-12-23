@@ -13,8 +13,10 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.WordRow
+import com.pandulapeter.campfire.presentation.ui.drawing.WordSpan
 import com.pandulapeter.campfire.presentation.ui.drawing.WordStart
 import com.pandulapeter.campfire.presentation.ui.drawing.piecesOn
+import com.pandulapeter.campfire.presentation.ui.drawing.piecesOver
 
 /**
  * The strokes [marks] of a line of lyrics as its printed rows hold them, set as on screen: gathered from the fragments the line
@@ -61,10 +63,32 @@ internal class PrintLyricMarks(
             return WordStart(row = index, x = fragment.x + layoutOf(fragment, listOf((offset - fragment.start).coerceIn(0, fragment.text.length))).anchors.single().x)
         }
         return marks.flatMap { mark ->
-            mark.piecesOn(rows = rows, startOf = ::startOf, fontSize = style.size, isRightToLeft = style.isRightToLeft).map { piece ->
+            val spans = mark.reach?.let { mixedSpansOf(minOf(mark.position, it.position), maxOf(mark.position, it.position)) }
+            val pieces = if (spans == null) {
+                mark.piecesOn(rows = rows, startOf = ::startOf, fontSize = style.size, isRightToLeft = style.isRightToLeft)
+            } else {
+                mark.piecesOver(spans = spans, start = startOf(mark.position), rows = rows, fontSize = style.size, isRightToLeft = style.isRightToLeft)
+            }
+            pieces.map { piece ->
                 fragments[piece.row].row to PrintMark(mark.tool, mark.color, piece.points, style.size, piece.left, piece.right)
             }
         }.groupBy({ it.first }, { it.second })
+    }
+
+    /** Where the words from [from] until [to] stand in each fragment; null where all of them read as their line does. */
+    private fun mixedSpansOf(from: Int, to: Int): List<WordSpan>? {
+        val drawn = places.drawnOf(from) until places.drawnOf(to)
+        val anchors = fragments.map { fragment ->
+            layoutOf(fragment, fragment.text.indices.filter { fragment.start + it in drawn && !fragment.text[it].isWhitespace() }).anchors
+        }
+        if (anchors.all { inFragment -> inFragment.all { it.isRightToLeft == style.isRightToLeft } }) return null
+        return anchors.mapIndexedNotNull { index, inFragment ->
+            if (inFragment.isEmpty()) null else WordSpan(
+                row = index,
+                left = fragments[index].x + inFragment.minOf { minOf(it.x, it.end) },
+                right = fragments[index].x + inFragment.maxOf { maxOf(it.x, it.end) },
+            )
+        }
     }
 
     private fun layoutOf(fragment: Fragment, offsets: List<Int>) = measureLyric?.invoke(fragment.text, style, fragment.formatting, offsets)

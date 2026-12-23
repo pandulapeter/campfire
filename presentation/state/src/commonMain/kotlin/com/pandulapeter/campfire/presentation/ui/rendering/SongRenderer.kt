@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProLanguages
-import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridRowBreaks
@@ -202,11 +201,12 @@ class SongRenderer(
             ?: ChordProNotation.convertText(editorText, notation.toChordNotation(), UserPreferences.Notation.STANDARD.toChordNotation()).also { fileText ->
                 lastFileText = EditorText(fileText = fileText, notation = notation, text = editorText)
             }
-        return if (replacedFileText == null) text else ChordProLineBreaks.asWrittenIn(fileText = replacedFileText, text = ChordProLyricMarks.withRunMarksKept(before = replacedFileText, text = text))
+        return if (replacedFileText == null) text else writtenDrawings.write(replaced = replacedFileText, text = text)
     }
 
     @Volatile
     private var lastFileText: EditorText? = null
+    private val writtenDrawings = WrittenDrawings()
 
     /**
      * Accent and case insensitive text, for a screen that has to sort or search through something the library did

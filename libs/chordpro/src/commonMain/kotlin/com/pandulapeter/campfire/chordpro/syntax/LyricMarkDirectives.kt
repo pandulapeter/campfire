@@ -27,7 +27,7 @@ internal object LyricMarkDirectives {
      * drawn to say.
      */
     fun read(value: String?): LyricMark? {
-        val attributes = ChordProKeyValues.read(value ?: return null, PATH)
+        val attributes = ChordProKeyValues.read(value ?: return null, PATH).mapKeys { it.key.lowercase() }
         val tool = LyricMark.Tool.entries.firstOrNull { it.id == attributes[TOOL]?.lowercase() } ?: return null
         val anchor = LyricMark.Anchor.entries.firstOrNull { attributes[it.id] != null } ?: return null
         return LyricMark(
@@ -58,8 +58,8 @@ internal object LyricMarkDirectives {
         val places = mapOf(mark.anchor.id to mark.position, TO to mark.reach?.position, SPAN to mark.reach?.distance)
         val value = ChordProDirectives.matchDirective(line.trim())?.value ?: return lineOf(mark)
         val start = line.lastIndexOf(value)
-        return ChordProKeyValues.wordsOf(value).orEmpty().filter { it.key in places }.asReversed().fold(line) { edited, word ->
-            val place = places[word.key]
+        return ChordProKeyValues.wordsOf(value).orEmpty().filter { it.key.lowercase() in places }.asReversed().fold(line) { edited, word ->
+            val place = places[word.key.lowercase()]
             val range = start + word.range.first..start + word.range.last
             if (place != null) edited.replaceRange(range, "${word.key}=\"$place\"") else edited.removeRange(range.first, edited.indexOfFirstFrom(range.last + 1) { !it.isWhitespace() })
         }

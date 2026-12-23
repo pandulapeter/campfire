@@ -15,8 +15,10 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.chordpro.model.TabNote
 import com.pandulapeter.campfire.chordpro.model.drawnRun
-import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBar
+import com.pandulapeter.campfire.chordpro.tabs.ChordProStaffNames
+import com.pandulapeter.campfire.chordpro.tabs.ChordProTabTransposer
 import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBars
 
 /**
@@ -33,26 +35,57 @@ public object DrawnRunPlaces {
     }
 
     /** How many places of [anchorOf] the lines [lines] of one run, standing together with nothing between them, hold. */
-    public fun countIn(lines: List<ChordProLine>): Int = sayingsOf(lines).size
+    public fun countIn(lines: List<ChordProLine>): Int = when (val first = lines.firstOrNull()) {
+        is ChordProLine.Tab -> tabNotesOf(lines.map(::writtenOf)).size
+        is ChordProLine.Grid -> ChordProGridBars.linesOf(lines.map { (it as ChordProLine.Grid).tokens }).sumOf { it.bars.size }
+        is ChordProLine.Verbatim -> if (first.environment == ABC) tuneNotesOf(lines.joinToString("\n", transform = ::writtenOf)).size else 0
+        is ChordProLine.Lyrics, ChordProLine.Blank, null -> 0
+    }
 
-    /** The notes of a tab of [bars] in order, each the bar it is in and the column its frets start at. */
-    public fun tabNotesOf(bars: List<TabDrawnBar>): List<Pair<TabDrawnBar, Int>> = bars.flatMap { bar -> bar.moments.map { bar to it } }
+    /**
+     * The notes of the tab lines [lines] in order. The columns are counted from where each string's music starts, so that names
+     * of different widths, which a tab moved to other strings lines up, tear no note apart.
+     */
+    public fun tabNotesOf(lines: List<String>): List<TabNote> {
+        val shifts = IntArray(lines.size)
+        val written = TabDrawnBars.of(lines)
+        written.distinctBy { it.staff }.forEach { bar ->
+            val starts = bar.staff.map { ChordProStaffNames.staffPrefix(lines[it]).bodyStart }
+            bar.staff.forEachIndexed { string, line -> shifts[line] = starts.max() - starts[string] }
+        }
+        val aligned = if (shifts.all { it == 0 }) lines else lines.mapIndexed { index, line -> " ".repeat(shifts[index]) + line }
+        val bars = if (aligned === lines) written else TabDrawnBars.of(aligned)
+        return bars.groupBy { it.staff }.flatMap { (staff, staffBars) ->
+            val frets = staff.map { line -> ChordProTabTransposer.fretRanges(aligned[line], ChordProStaffNames.staffPrefix(aligned[line]).bodyStart).associateBy { it.first } }
+            staffBars.flatMap { it.moments }.map { column ->
+                TabNote(
+                    staff = staff,
+                    frets = staff.mapIndexedNotNull { string, line -> frets[string][column]?.let { TabNote.Fret(line, it.first - shifts[line]..it.last - shifts[line]) } },
+                )
+            }
+        }
+    }
 
     /** Where each note of the ABC tune [tune] is written in it, in order: a renderer may say it starts at its accidental instead. */
     public fun tuneNotesOf(tune: String): List<Int> = AbcBars.noteStarts(tune)
 
     /** What each place in the lines [lines] says, in order, by which it is found again in a run edited since ([movedBetween]). */
-    private fun sayingsOf(lines: List<ChordProLine>): List<String> = when (lines.firstOrNull()) {
-        is ChordProLine.Tab -> lines.map { (it as ChordProLine.Tab).text }.let { texts ->
-            tabNotesOf(TabDrawnBars.of(texts)).map { (bar, column) -> bar.staff.joinToString("|") { line -> texts[line].drop(column).takeWhile { it.isDigit() } } }
+    private fun sayingsOf(lines: List<ChordProLine>): List<String> = when (val first = lines.firstOrNull()) {
+        is ChordProLine.Tab -> lines.map(::writtenOf).let { texts ->
+            tabNotesOf(texts).map { note -> note.frets.joinToString("|") { "${note.staff.indexOf(it.line)}:${texts[it.line].substring(it.columns)}" } }
         }
         is ChordProLine.Grid -> ChordProGridBars.linesOf(lines.map { (it as ChordProLine.Grid).tokens }).flatMap { line -> line.bars.map { it.cells.toString() } }
-        is ChordProLine.Verbatim -> if (lines.first().let { (it as ChordProLine.Verbatim).environment } != ABC) emptyList() else {
-            lines.joinToString("\n") { (it as ChordProLine.Verbatim).text }.let { tune ->
-                tuneNotesOf(tune).map { start -> tune.substring(start, if (tune[start] == '[') tune.indexOf(']', start).let { if (it < 0) tune.length else it } else start + 1) }
-            }
+        is ChordProLine.Verbatim -> if (first.environment != ABC) emptyList() else {
+            lines.joinToString("\n", transform = ::writtenOf).let { tune -> tuneNotesOf(tune).map { tune.noteAt(it) } }
         }
         is ChordProLine.Lyrics, ChordProLine.Blank, null -> emptyList()
+    }
+
+    /** The note, or the notes in brackets, written at [start], those of a bracket nothing closes on its line up to its end. */
+    private fun String.noteAt(start: Int): String {
+        var end = start
+        if (this[start] == '[') while (end < lastIndex && this[end] != ']' && this[end + 1] != '\n') end++
+        return substring(start, end + 1)
     }
 
     /**
@@ -65,15 +98,18 @@ public object DrawnRunPlaces {
         return { anchor, position -> if (anchor == LyricMark.Anchor.LINE) lines(position) else places(position) }
     }
 
-    /** The lines of every run among [blocks] that is drawn, in the pieces a blank line or a comment cuts it into. */
+    /** The [drawnRun] this line is of, a hidden grid being one too: what is drawn on it is there again once it is shown. */
+    private val ChordProLine.writtenRun get() = if (this is ChordProLine.Grid) DrawnRun(DrawnRun.Kind.GRID, environment) else drawnRun
+
+    /** The lines of every run among [blocks], in the pieces a blank line or a comment cuts it into. */
     internal fun piecesIn(blocks: List<ChordProBlock>): Map<DrawnRun, List<List<ChordProLine>>> {
         val pieces = HashMap<DrawnRun, MutableList<List<ChordProLine>>>()
         blocks.filterIsInstance<ChordProBlock.Section>().forEach { section ->
             var start = 0
             while (start < section.lines.size) {
-                val run = section.lines[start].drawnRun
+                val run = section.lines[start].writtenRun
                 var end = start + 1
-                while (end < section.lines.size && section.lines[end].drawnRun == run) end++
+                while (end < section.lines.size && section.lines[end].writtenRun == run) end++
                 if (run != null) pieces.getOrPut(run) { mutableListOf() } += section.lines.subList(start, end)
                 start = end
             }
@@ -89,13 +125,30 @@ public object DrawnRunPlaces {
     }
 
     /**
-     * Where each place among [before] is among [after]: with as many as before, where it was, since they were changed rather
-     * than moved (transposed, a fret corrected); else what stands between two that stayed is as far from the first of them,
-     * and no further than the second.
+     * Where each place among [before] is among [after]. Between what is the same at both ends, as many as before are where they
+     * were, since they were changed rather than moved (transposed, a fret corrected), unless most of them are still there in
+     * order elsewhere; and one that is gone from among fewer or more is as far from the one before it that stayed, and no
+     * further than the next.
      */
     private fun moverOf(before: List<String>, after: List<String>): (Int) -> Int {
-        if (before.size == after.size || before.isEmpty() || after.isEmpty()) return { it }
-        val kept = MovedLines.placesInOrder(before, after)
+        if (before == after || before.isEmpty() || after.isEmpty()) return { it }
+        val shorter = minOf(before.size, after.size)
+        var start = 0
+        while (start < shorter && before[start] == after[start]) start++
+        var end = 0
+        while (end < shorter - start && before[before.lastIndex - end] == after[after.lastIndex - end]) end++
+        val changedBefore = before.subList(start, before.size - end)
+        val changedAfter = after.subList(start, after.size - end)
+        val inOrder = MovedLines.placesInOrder(changedBefore, changedAfter)
+        val isChangedInPlace = changedBefore.size == changedAfter.size && inOrder.count { it >= 0 } * 2 <= inOrder.size
+        val kept = IntArray(before.size) { place ->
+            when {
+                place < start -> place
+                place >= before.size - end -> place + after.size - before.size
+                isChangedInPlace -> place
+                else -> inOrder[place - start].let { if (it >= 0) start + it else it }
+            }
+        }
         return { position ->
             val place = position.coerceAtMost(before.lastIndex)
             if (kept[place] >= 0) kept[place] else {

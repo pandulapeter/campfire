@@ -27,11 +27,13 @@ class PrintLyricLayout(
 
 /**
  * Where a chord hangs from: [x], the edge its character starts at in the bidirectional run it lands in, which reads
- * from the right where [isRightToLeft] (`chordLeft`'s anchor).
+ * from the right where [isRightToLeft] (`chordLeft`'s anchor). [end] is the character's other edge, which only a layout of
+ * directions mixed is asked for.
  */
 class PrintChordAnchor(
     val x: Float,
     val isRightToLeft: Boolean,
+    val end: Float = x,
 )
 
 /**

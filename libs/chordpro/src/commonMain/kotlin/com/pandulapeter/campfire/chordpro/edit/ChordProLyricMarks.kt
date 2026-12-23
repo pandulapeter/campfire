@@ -52,51 +52,64 @@ public object ChordProLyricMarks {
 
     /**
      * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes
-     * [marksOf] gives each of them, asked with the line in [text] and the strokes it has in [current]. A line that moved, or
+     * [marksOf] gives each of them, asked with the line in [text], the strokes it has in [current], and what a stroke on it in
+     * [text] is in [current], on the same note. A line that moved, or
      * whose chords changed, is found by its words ([MovedLines]), the strokes' own lines not counted, and
      * a run by all of the lines it holds, else by most of them, or, where they changed (a tab moved to another key), as the same one of as many.
      * What was drawn on a line or a run that is gone goes with it.
      */
-    public fun withMarksMoved(text: String, current: String, lines: Set<Int>, marksOf: (line: Int, marks: List<LyricMark>) -> List<LyricMark>): String {
+    public fun withMarksMoved(
+        text: String,
+        current: String,
+        lines: Set<Int>,
+        marksOf: (line: Int, marks: List<LyricMark>, moved: (LyricMark) -> LyricMark) -> List<LyricMark>,
+    ): String {
         if (lines.isEmpty()) return current
         val there = marksIn(current)
         val runs = WrittenDrawnRun.allOf(text)
         val runsNow = WrittenDrawnRun.allOf(current)
         val moved = movedLines(text, current, lines, runs, runsNow)
-        val movers = moversOf(text, current, moved, runs, runsNow)
-        return withMarks(
-            text = current,
-            marks = moved.entries.associate { (from, to) ->
-                val stay = there[to].orEmpty()
-                val mover = movers[from]
-                to to marksOf(from, stay).map { if (mover == null || it in stay) it else with(LyricMarkLines) { it.placed { position -> mover(it.anchor, position) } } }
-            },
-        )
+        val now = runsNow.associateBy { it.start }
+        val movers = moversOf(text, current, runs.mapNotNull { run -> moved[run.start]?.let(now::get)?.let { run to it } }).associate { (run, _, mover) -> run.start to mover }
+        return withMarks(current, moved.entries.associate { (from, to) -> to to marksOf(from, there[to].orEmpty(), movers[from] ?: { it }) })
     }
 
     /**
-     * [text], which was [before] when an editor opened it, with every stroke on a tab, a grid, or notation on the note, the
-     * bar, or the line it was on, where some before it were added or taken out since. Asked once, of the whole of an editing: a
-     * fret deleted to type another would otherwise leave its strokes on the next one. A stroke whose own line was edited too
-     * is as that edit left it.
+     * [text], what an editing of a song leaves, with every stroke on a tab, a grid, or notation on the note, the bar, or the
+     * line it was on, where some before it were added or taken out since. Asked once, of the whole of an editing: a fret
+     * deleted to type another would otherwise leave its strokes on the next one. [before] are the texts of the song whose
+     * strokes were right, the last one first: the one in the file, and those written before it, which an undo brings back
+     * the strokes of. Each stroke is moved from the first of them it stands in as it is written now; one in none of them was
+     * edited itself, and stays as it is.
      */
-    public fun withRunMarksKept(before: String, text: String): String {
-        if (!ChordProVocabulary.mayHold(before, MARK) || !ChordProVocabulary.mayHold(text, MARK)) return text
-        val writtenBefore = ChordProLines.splitLines(before)
+    public fun withRunMarksKept(before: List<String>, text: String): String {
+        if (!ChordProVocabulary.mayHold(text, MARK)) return text
         val written = ChordProLines.splitLines(text)
-        val runs = WrittenDrawnRun.allOf(before)
-        val drawn = runs.filter { strokesAbove(writtenBefore, it.start).isNotEmpty() }
-        if (drawn.isEmpty()) return text
         val runsNow = WrittenDrawnRun.allOf(text)
-        val moved = movedLines(before, text, drawn.mapTo(HashSet()) { it.start }, runs, runsNow)
+        val left = runsNow.associateWith { run -> (LyricMarkLines.startOf(written, run.start) until run.start).toMutableSet() }.filterValues { it.isNotEmpty() }
         val edited = HashMap<Int, String>()
-        moversOf(before, text, moved, runs, runsNow).forEach { (from, mover) ->
-            val strokes = strokesAbove(writtenBefore, from).toSet()
-            val start = moved.getValue(from)
-            (LyricMarkLines.startOf(written, start) until start).filter { written[it] in strokes }.forEach { line ->
-                val mark = LyricMarkLines.markOf(written[line])?.takeIf { it.anchor != LyricMark.Anchor.CHARACTER } ?: return@forEach
-                val now = with(LyricMarkLines) { mark.placed { mover(mark.anchor, it) } }
-                if (now != mark) edited[line] = LyricMarkDirectives.withPlaces(written[line], now)
+        before.forEach { textBefore ->
+            if (left.values.all { it.isEmpty() } || !ChordProVocabulary.mayHold(textBefore, MARK)) return@forEach
+            val writtenBefore = ChordProLines.splitLines(textBefore)
+            val runs = WrittenDrawnRun.allOf(textBefore)
+            val strokes = runs.associateWith { strokesAbove(writtenBefore, it.start) }.filterValues { it.isNotEmpty() }
+            val moved = movedLines(textBefore, text, strokes.keys.mapTo(HashSet()) { it.start }, runs, runsNow)
+            val now = left.keys.associateBy { it.start }
+            val pairs = strokes.keys.mapNotNull { run -> moved[run.start]?.let(now::get)?.let { run to it } }
+            // A part duplicated and then edited is no part there was, but its strokes tell which one it was made from.
+            val copies = (left.keys - pairs.mapTo(HashSet()) { it.second }).mapNotNull { run ->
+                val own = strokesAbove(written, run.start)
+                strokes.entries.firstOrNull { it.key.run.kind == run.run.kind && it.value == own }?.let { it.key to run }
+            }
+            val movers = moversOf(textBefore, text, pairs + copies).associate { (run, runNow, mover) -> (run to runNow) to mover }
+            (pairs + copies).forEach { pair ->
+                val known = strokes.getValue(pair.first).toSet()
+                left.getValue(pair.second).filter { written[it] in known }.forEach { line ->
+                    left.getValue(pair.second) -= line
+                    val mark = LyricMarkLines.markOf(written[line])?.takeIf { it.anchor != LyricMark.Anchor.CHARACTER }
+                    val markNow = mark?.let { movers[pair]?.invoke(it) }
+                    if (markNow != null && markNow != mark) edited[line] = LyricMarkDirectives.withPlaces(written[line], markNow)
+                }
             }
         }
         return if (edited.isEmpty()) text else ChordProLines.joinLines(written.mapIndexed { index, line -> edited[index] ?: line }, text)
@@ -114,14 +127,20 @@ public object ChordProLyricMarks {
         return places.filterKeys { it !in runLines } + movedRuns(drawnRuns, runs, runsNow, places)
     }
 
-    /** How the places moved in each of [runs] that [moved] says where it is now, by its start line, one whose lines are the same left out. */
-    private fun moversOf(text: String, current: String, moved: Map<Int, Int>, runs: List<WrittenDrawnRun>, runsNow: List<WrittenDrawnRun>): Map<Int, (LyricMark.Anchor, Int) -> Int> {
-        val now = runsNow.associateBy { it.start }
-        val changed = runs.mapNotNull { run -> moved[run.start]?.let(now::get)?.takeIf { it.words != run.words }?.let { run to it } }
-        if (changed.isEmpty()) return emptyMap()
+    /** What a stroke is on each of [pairs], a run of [text] and the one it is in [current], one whose lines are the same left out. */
+    private fun moversOf(
+        text: String,
+        current: String,
+        pairs: List<Pair<WrittenDrawnRun, WrittenDrawnRun>>,
+    ): List<Triple<WrittenDrawnRun, WrittenDrawnRun, (LyricMark) -> LyricMark>> {
+        val changed = pairs.filter { (run, runNow) -> run.words != runNow.words }
+        if (changed.isEmpty()) return emptyList()
         val pieces = DrawnRunPlaces.piecesIn(ChordProParser.parse(text).blocks)
         val piecesNow = DrawnRunPlaces.piecesIn(ChordProParser.parse(current).blocks)
-        return changed.associate { (run, runNow) -> run.start to DrawnRunPlaces.movedBetween(pieces[run.run].orEmpty(), piecesNow[runNow.run].orEmpty()) }
+        return changed.map { (run, runNow) ->
+            val mover = DrawnRunPlaces.movedBetween(pieces[run.run].orEmpty(), piecesNow[runNow.run].orEmpty())
+            Triple(run, runNow) { mark -> with(LyricMarkLines) { mark.placed { mover(mark.anchor, it) } } }
+        }
     }
 
     /** The start line in [after] of each of [drawn], some of the runs [before], by its own, one that is gone left out; [places] is where each line they hold is now. */

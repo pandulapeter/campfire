@@ -82,7 +82,7 @@ class LineBreakEditsTest {
         "withLineBroken" to { text, line -> ChordProLyricWords.withWordsEdited(text, line, ChordProLyricEdit(1, 1, "\n")) },
         "withLineJoined" to { text, line -> ChordProLyricWords.withLineJoined(text, line) },
         "withMarks" to { text, line -> ChordProLyricMarks.withMarks(text, mapOf(line to listOf(STROKE))) },
-        "withMarksMoved" to { text, line -> ChordProLyricMarks.withMarksMoved(text, text, setOf(line)) { _, marks -> marks + STROKE } },
+        "withMarksMoved" to { text, line -> ChordProLyricMarks.withMarksMoved(text, text, setOf(line)) { _, marks, _ -> marks + STROKE } },
         "withLineUnbroken" to { text, line -> ChordProLyricWords.withLineUnbroken(text, line) },
         "withSelectorOnLine" to { text, line -> ChordProConditionals.withSelectorOnLine(text, line, "guitar") },
         "withItemMoved" to { text, line -> ChordProBlockItems.withItemMoved(text, line..line, isUp = true)?.text },

@@ -43,9 +43,10 @@ Each stroke is a directive of its own, on a line of its own, directly above what
 - **the start directive of a whole tab, grid, or block of notation** (`{start_of_tab}`, `{start_of_grid}`,
   `{start_of_abc}`, `{start_of_ly}`, `{start_of_svg}`, and their short forms).
 
-Several strokes on one thing stand one under the other, in the order they were drawn. Nothing else stands between them and
-it, not even a blank line. A stroke above anything else (a comment, a heading, a blank line) belongs to nothing: it is not
-drawn, and it stays in the file.
+Several strokes on one thing stand one under the other, in the order they were drawn. Nothing else is written between them
+and it, not even a blank line. A reader finds a stroke on lyrics that got separated from its line on the next line of lyrics
+of the same section, past blank lines and other directives; one on a tab, a grid, or notation only right above it. A stroke
+that is above neither belongs to nothing: it is not drawn, and it stays in the file.
 
 ## Attributes
 
@@ -70,7 +71,7 @@ Colours are names rather than values, since a program shows each as its own them
 | `line` | any of these with no note or bar in it | its lines that are not blank | the start of the line, halfway up it |
 
 - **A tab's notes** are counted through the whole tab, staff after staff, each from left to right. A number of several digits
-  is one fret.
+  is one fret, and columns are counted from where each string's music starts, after its name.
 - **A tune's notes** are counted in the order of its text, whichever voice they are in. Notes in brackets (`[CEG]`) are one.
   Rests, grace notes, chord symbols, decorations, and header fields are not counted.
 - **A grid's bars** are all counted, empty and repeated (`%`) ones too, and those of a strumming row.
@@ -90,6 +91,11 @@ counted as the first is, and `span` how far right of the first it stood as the s
 the left, in lyrics read from the right), in the path's unit. Where the two now stand further apart, the stroke is stretched
 between them; where they stand in different rows, it is cut into a piece on each. What reached past either end keeps its
 length. Without the two, a stroke keeps its shape.
+
+Words that mix directions (an English name in a Hebrew line) do not stand in the order they are written, so that a stroke
+over them has no first and last place along the row. There, `at` is the first character it covers in the order of the text,
+`to` the one after the last, and `span` the width those words took as it was drawn. Where they stand in one row as wide as
+that, the stroke is as it was drawn; elsewhere it is laid over all of them, row after row.
 
 ## Reading and writing
 

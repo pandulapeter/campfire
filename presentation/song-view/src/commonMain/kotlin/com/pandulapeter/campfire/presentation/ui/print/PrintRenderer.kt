@@ -153,7 +153,7 @@ class PrintRenderer(
                 } else {
                     layout.getBoundingBox(offset).let { if (isRunRightToLeft) it.right else it.left }
                 }
-                PrintChordAnchor(x, isRunRightToLeft)
+                PrintChordAnchor(x, isRunRightToLeft, end = if (offset < value.length) layout.getBoundingBox(offset).let { if (isRunRightToLeft) it.left else it.right } else x)
             },
             baseline = layout.firstBaseline,
         )

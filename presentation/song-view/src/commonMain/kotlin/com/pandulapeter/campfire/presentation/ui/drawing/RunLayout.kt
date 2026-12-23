@@ -40,17 +40,22 @@ internal class RunLayout(blockHeights: List<Float>, rows: List<RunRow>, private 
     private val lanes = rows.groupBy { it.lane }
     private val indices = HashMap<RunRow, Int>().also { indices -> lanes.values.forEach { lane -> lane.forEachIndexed { index, row -> indices[row] = index } } }
 
-    private fun blockAt(y: Float) = tops.indexOfLast { it <= y }.coerceIn(0, maxOf(0, tops.lastIndex - 1))
+    private fun blockAt(y: Float) = tops.binarySearch(y).let { if (it >= 0) it else -it - 2 }.coerceIn(0, maxOf(0, tops.lastIndex - 1))
 
     private val RunPlace.block get() = blockAt(row?.top ?: y)
 
     /** What the strokes drawn on the [piece]-th piece hang from: its notes or bars, or its lines where it has none. */
     private fun placesOn(piece: Int) = pieces[piece].let { it.music.ifEmpty { it.lines } }
 
+    /** The blocks holding any of [placesOn] each piece, in order: asked by every slot at every step of the eraser. */
+    private val ownBlocks by lazy(LazyThreadSafetyMode.NONE) { pieces.indices.map { piece -> placesOn(piece).values.mapTo(HashSet()) { it.block }.sorted() } }
+
     /** The blocks from the first to the last of the piece with something a stroke may hang from, among [blocks]; null for none. */
     fun blocksOf(piece: Int, blocks: IntRange): IntRange? {
-        val own = placesOn(piece).values.map { it.block }.filter { it in blocks }
-        return if (own.isEmpty()) null else own.min()..own.max()
+        val own = ownBlocks[piece]
+        val first = own.binarySearch(blocks.first).let { if (it >= 0) it else -it - 1 }
+        val last = own.binarySearch(blocks.last).let { if (it >= 0) it else -it - 2 }
+        return if (first > last) null else own[first]..own[last]
     }
 
     /** What of [mark], a stroke on [piece], the [index]-th of the run's, is drawn in which block; nothing where its note is not shown. */
@@ -61,12 +66,15 @@ internal class RunLayout(blockHeights: List<Float>, rows: List<RunRow>, private 
         val startRow = start.row ?: return listOf(StrokePiece(start.block, mark.pointsFrom(Offset(start.x, start.y), fontSize)))
         val lane = lanes.getValue(startRow.lane)
         val end = mark.reach?.let { placeAt(it.position) }?.takeIf { it.row?.lane == startRow.lane }
+        val startIndex = indices.getValue(startRow)
+        val endIndex = end?.row?.let(indices::getValue) ?: startIndex
+        val shown = minOf(startIndex, endIndex)..maxOf(startIndex, endIndex)
         return mark.copy(reach = mark.reach.takeIf { end != null }).piecesOn(
-            rows = lane.map { WordRow(left = it.left, right = it.right, baseline = it.top + start.y - startRow.top) },
-            startOf = { position -> (if (position == mark.position || end == null) start else end).let { WordStart(row = indices.getValue(checkNotNull(it.row)), x = it.x) } },
+            rows = lane.slice(shown).map { WordRow(left = it.left, right = it.right, baseline = it.top + start.y - startRow.top) },
+            startOf = { position -> (if (position == mark.position || end == null) start else end).let { WordStart(row = indices.getValue(checkNotNull(it.row)) - shown.first, x = it.x) } },
             fontSize = fontSize,
             isRightToLeft = false,
-        ).map { StrokePiece(row = blockAt(lane[it.row].top), points = it.points, left = it.left, right = it.right) }
+        ).map { StrokePiece(row = blockAt(lane[shown.first + it.row].top), points = it.points, left = it.left, right = it.right) }
     }
 
     /**

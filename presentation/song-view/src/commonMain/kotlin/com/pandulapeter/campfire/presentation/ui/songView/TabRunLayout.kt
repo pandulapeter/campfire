@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.chordpro.edit.DrawnRunPlaces
+import com.pandulapeter.campfire.chordpro.model.TabNote
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
-import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBar
 import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBars
 import com.pandulapeter.campfire.presentation.ui.drawing.PiecePlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.RunLayout
@@ -26,14 +26,13 @@ private class PlacedTabRow(val lines: List<TabRowLine>, val centres: List<Float>
 
 /**
  * Where the notes of the [pieces] of a tab of [lines] stand, drawn as [rows] whose text starts at [left] in columns of
- * [columnWidth]: a note's number is its column's among the ones a fret starts at, and it stands at the topmost of its frets.
+ * [columnWidth]: a note stands at the topmost of its frets.
  * Staves one under the other in a row, as a tab no wider than the screen is drawn, are rows of their own to a stroke.
  * [blockHeights] are the heights of what the tab is drawn as.
  */
 internal fun tabRunLayout(lines: List<String>, pieces: List<IntRange>, rows: List<TabRunRow>, blockHeights: List<Float>, columnWidth: Float, left: Float): RunLayout {
-    val bars = pieces.map { TabDrawnBars.of(lines.subList(it.first, it.last + 1)) }
     val staffOf = HashMap<Int, Int>()
-    pieces.forEachIndexed { index, piece -> bars[index].forEach { bar -> bar.staff.forEach { staffOf[piece.first + it] = piece.first + bar.staff.first() } } }
+    pieces.forEach { piece -> TabDrawnBars.of(lines.subList(piece.first, piece.last + 1)).forEach { bar -> bar.staff.forEach { staffOf[piece.first + it] = piece.first + bar.staff.first() } } }
     var y = 0f
     val placed = rows.map { row ->
         val centres = row.heights.runningFold(y, Float::plus).zip(row.heights) { top, height -> top + height / 2 }
@@ -55,23 +54,22 @@ internal fun tabRunLayout(lines: List<String>, pieces: List<IntRange>, rows: Lis
     return RunLayout(
         blockHeights = blockHeights,
         rows = placed.flatMap { it.staves.values },
-        pieces = pieces.zip(bars) { piece, pieceBars -> PiecePlaces(music = placed.notesOf(piece, pieceBars, columnWidth, left), lines = placed.linesOf(piece, left)) },
+        pieces = pieces.map { PiecePlaces(music = placed.notesOf(it, DrawnRunPlaces.tabNotesOf(lines.subList(it.first, it.last + 1)), columnWidth, left), lines = placed.linesOf(it, left)) },
     )
 }
 
-private fun List<PlacedTabRow>.notesOf(piece: IntRange, bars: List<TabDrawnBar>, columnWidth: Float, left: Float): Map<Int, RunPlace> {
+private fun List<PlacedTabRow>.notesOf(piece: IntRange, notes: List<TabNote>, columnWidth: Float, left: Float): Map<Int, RunPlace> {
+    // The pieces each line of the tab is cut into, in the order of their columns.
+    val cuts = HashMap<Int, MutableList<Pair<PlacedTabRow, Int>>>()
+    forEach { row -> row.lines.forEachIndexed { index, line -> if (line.isStaffLine) cuts.getOrPut(line.line) { mutableListOf() }.add(row to index) } }
     val places = HashMap<Int, RunPlace>()
-    val notes = DrawnRunPlaces.tabNotesOf(bars)
-    var next = 0
-    // The rows and the notes are in the same order, so that a tab of thousands of either is walked once.
-    forEach { row ->
-        while (next < notes.size) {
-            val (bar, column) = notes[next]
-            val staff = row.staves[piece.first + bar.staff.first()] ?: break
-            val (line, start) = row.lines.fretAt(column, bar.staff, piece.first) ?: break
-            val end = row.lines[line].text.let { text -> (start until text.length).firstOrNull { !text.isDigitAt(it) } ?: text.length }
-            places[next++] = RunPlace(x = left + (start + end) / 2f * columnWidth, y = row.centres[line], row = staff)
-        }
+    notes.forEachIndexed { number, note ->
+        val fret = note.frets.first()
+        val lineCuts = cuts[piece.first + fret.line].orEmpty()
+        val cut = lineCuts.binarySearch { (row, index) -> row.lines[index].columns.let { if (fret.columns.first < it.first) 1 else if (fret.columns.first > it.last) -1 else 0 } }
+        val (row, index) = lineCuts.getOrNull(cut) ?: return@forEachIndexed
+        val start = row.lines[index].columnOf(fret.columns.first) ?: return@forEachIndexed
+        places[number] = RunPlace(x = left + (start + fret.columns.count() / 2f) * columnWidth, y = row.centres[index], row = row.staves[piece.first + note.staff.first()])
     }
     return places
 }
@@ -85,15 +83,4 @@ private fun List<PlacedTabRow>.linesOf(piece: IntRange, left: Float): Map<Int, R
         }
     }
     return places
-}
-
-/**
- * The line of this row, and where in its text, the topmost fret of the note at [column] of the lines [staff] of a piece starting
- * at [firstLine] stands; null only where the row was cut from another part of the tab, so that no note hides the ones after it.
- */
-private fun List<TabRowLine>.fretAt(column: Int, staff: List<Int>, firstLine: Int): Pair<Int, Int>? {
-    val strings = indices.mapNotNull { index -> this[index].takeIf { it.isStaffLine && it.line - firstLine in staff }?.columnOf(column)?.let { index to it } }
-    return strings.firstOrNull { (line, at) -> this[line].text.isDigitAt(at) && !this[line].text.isDigitAt(at - 1) }
-        ?: strings.firstOrNull { (line, at) -> this[line].text.isDigitAt(at) }
-        ?: strings.firstOrNull()
 }

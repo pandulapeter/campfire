@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.chordpro.model.drawnRun
 import com.pandulapeter.campfire.chordpro.model.runMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -133,7 +134,7 @@ class DrawnRunsTest {
     fun `strokes drawn on a run land on it where it is now`() {
         val starts = ChordProLyricMarks.drawnRunsOf(song)
         val marks = mapOf(starts.getValue(tab) to listOf(circle), starts.getValue(grid) to listOf(cross))
-        fun movedTo(current: String) = marksByFirstLine(ChordProLyricMarks.withMarksMoved(song, current, marks.keys) { line, there -> there + marks.getValue(line) })
+        fun movedTo(current: String) = marksByFirstLine(ChordProLyricMarks.withMarksMoved(song, current, marks.keys) { line, there, _ -> there + marks.getValue(line) })
         val before = "{start_of_tab}\ne|--7--|\nB|--8--|\n{end_of_tab}\n\n"
         val shifted = movedTo(song.replace("{start_of_verse}", before + "{start_of_verse}"))
         assertEquals(listOf(circle), shifted["e|--0--|"])
@@ -151,7 +152,7 @@ class DrawnRunsTest {
     fun `strokes stay on their tune as it changes places with one much like it`() {
         fun tune(notes: String) = "{start_of_abc}\nX:1\nK:C\nL:1/4\n$notes|\n{end_of_abc}"
         val text = "${tune("CDEF")}\n\n${tune("GABc")}"
-        val moved = ChordProLyricMarks.withMarksMoved(text, "${tune("GABc")}\n\n${tune("CDEF")}", setOf(0)) { _, _ -> listOf(circle) }
+        val moved = ChordProLyricMarks.withMarksMoved(text, "${tune("GABc")}\n\n${tune("CDEF")}", setOf(0)) { _, _, _ -> listOf(circle) }
         assertEquals("${tune("GABc")}\n\n${lineOf(circle)}\n${tune("CDEF")}", moved)
     }
 
@@ -283,10 +284,10 @@ class DrawnRunsTest {
             "c d\n" to "a b\nc d\n",
         )
         val edited = edits.fold("{artist: Someone}\n$text") { current, (from, to) -> current.replace(from, to) }
-        val kept = ChordProLyricMarks.withRunMarksKept(text, edited)
+        val kept = kept(text, edited)
         val strokes = kept.lines().filter { "x_campfire_mark" in it }
         assertEquals(listOf(onNote(2), onNote(3, to = 4), onBar(2), onNote(5), circle.copy(position = 2)).map(::lineOf), strokes)
-        assertEquals("{artist: Someone}\n$text", ChordProLyricMarks.withRunMarksKept(kept, edits.fold(kept) { current, (from, to) -> current.replace(to, from) }))
+        assertEquals("{artist: Someone}\n$text", kept(kept, edits.fold(kept) { current, (from, to) -> current.replace(to, from) }))
     }
 
     @Test
@@ -298,9 +299,9 @@ class DrawnRunsTest {
             "{artist: Someone}\n\n$text",
             text.replace("note=\"1\"", "note=\"3\"").replace("e|-0-", "e|-7-0-"),
             "$text\n\n{sot}\ne|-9-|\n{eot}",
-        ).forEach { assertEquals(it, ChordProLyricMarks.withRunMarksKept(text, it)) }
+        ).forEach { assertEquals(it, kept(text, it)) }
         val without = text.replace("e|-0-1-|", "e|-0---|")
-        assertEquals(without.replace("note=\"1\"", "note=\"0\""), ChordProLyricMarks.withRunMarksKept(text, without))
+        assertEquals(without.replace("note=\"1\"", "note=\"0\""), kept(text, without))
     }
 
     @Test
@@ -308,16 +309,74 @@ class DrawnRunsTest {
         val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" width=\"3\" note=\"0\" path=\"0 0\"}"
         val text = "$stroke\n{sot}\ne|-0-1-|\n{eot}"
         val edited = text.replace("e|", "e|-9-")
-        assertEquals(edited.replace("note=\"0\"", "note=\"1\""), ChordProLyricMarks.withRunMarksKept(text, edited))
+        assertEquals(edited.replace("note=\"0\"", "note=\"1\""), kept(text, edited))
+    }
+
+    @Test
+    fun `an editing that adds as many notes as it takes out moves the strokes with their notes`() {
+        val text = "${lineOf(onNote(1))}\n{sot}\ne|-0-1-2-3-|\n{eot}"
+        assertEquals("${lineOf(onNote(2))}\n{sot}\ne|-9-0-1-2-|\n{eot}", kept(text, text.replace("-0-1-2-3-", "-9-0-1-2-")))
+        val long = (0..2000).joinToString("-") { "${it % 23}" }
+        val whole = "${lineOf(onNote(1500))}\n{sot}\ne|$long|\n{eot}"
+        val edited = whole.replace("e|", "e|-9-9-|-")
+        assertEquals(edited.replace("note=\"1500\"", "note=\"1502\""), kept(whole, edited))
+    }
+
+    @Test
+    fun `strokes brought back by an undo or never renumbered are moved from the text they were right in`() {
+        val opened = "${lineOf(onNote(1))}\n{sot}\ne|-0-1-|\n{eot}"
+        val typed = opened.replace("e|", "e|-7-8-|")
+        val saved = kept(opened, typed)
+        assertEquals("${lineOf(onNote(3))}\n{sot}\ne|-7-8-|-0-1-|\n{eot}", saved)
+        assertEquals(saved, ChordProLyricMarks.withRunMarksKept(listOf(saved, opened), typed))
+        assertEquals(opened, ChordProLyricMarks.withRunMarksKept(listOf(saved, opened), opened))
+        assertEquals(saved.replace("e|", "e|-5-").replace("note=\"3\"", "note=\"4\""), ChordProLyricMarks.withRunMarksKept(listOf(saved, opened), typed.replace("e|", "e|-5-")))
+    }
+
+    @Test
+    fun `a copy of a tab edited keeps its strokes on their notes and so does a hidden grid`() {
+        val tab = "${lineOf(onNote(1))}\n{sot}\ne|-0-1-|\n{eot}"
+        val moved = "${lineOf(onNote(2))}\n{sot}\ne|-7-0-1-|\n{eot}"
+        val unmoved = moved.replace("note=\"2\"", "note=\"1\"")
+        assertEquals("$tab\n\n$moved", kept(tab, "$tab\n\n$unmoved"))
+        assertEquals("$moved\n\n$tab", kept(tab, "$unmoved\n\n$tab"))
+        val hidden = "${lineOf(onBar(1))}\n{sog}\n{x_campfire_hidden}\n| C | G |\n{eog}"
+        assertEquals("${lineOf(onBar(2))}\n{sog}\n| Am | C | G |\n{eog}", kept(hidden, hidden.replace("| C", "| Am | C").replace("{x_campfire_hidden}\n", "")))
+    }
+
+    @Test
+    fun `a file’s line breaks and a tab for an instrument are kept as its strokes move`() {
+        val text = "${lineOf(onNote(1))}\r\n{start_of_tab-guitar}\r\ne|-0-1-|\r\n{end_of_tab-guitar}\r\n"
+        assertEquals(text.replace("e|", "e|-7-").replace("note=\"1\"", "note=\"2\""), kept(text, text.replace("e|", "e|-7-")))
+    }
+
+    @Test
+    fun `the notes of a tab are the same ones with string names of any width and on another instrument`() {
+        fun notes(vararg lines: String) = DrawnRunPlaces.tabNotesOf(lines.toList()).map { note -> note.frets.map { lines[it.line].substring(it.columns) } }
+        assertEquals(listOf(listOf("0", "2"), listOf("11", "3")), notes("e|-0-11-|", "F#|-2-3--|"))
+        assertEquals(notes("e |-0-11-|", "F#|-2-3--|"), notes("e|-0-11-|", "F#|-2-3--|"))
+        val tab = "{sot}\ne|-0-3-|\nB|-1--1|\nG|-0-0-|\nD|-2-0-|\nA|-3---|\nE|-----|\n{eot}"
+        fun count(song: ChordProSong) = DrawnRunPlaces.piecesIn(song.blocks).values.single().sumOf(DrawnRunPlaces::countIn)
+        val song = ChordProParser.parse(tab)
+        assertEquals(count(song), count(ChordProTransposer.transpose(song, 3)))
+    }
+
+    @Test
+    fun `counting the notes of a long tab and of a tune of open brackets takes time in proportion to it`() {
+        fun linesOf(text: String) = DrawnRunPlaces.piecesIn(ChordProParser.parse(text).blocks).values.single()
+        assertTakesTimeInProportion(wholeSize = 6400, inputOf = { linesOf("{sot}\ne|${"-0-1-|".repeat(it)}\nB|${"-0-1-|".repeat(it)}\n{eot}") }) { DrawnRunPlaces.movedBetween(it, it.map { piece -> piece.dropLast(1) }) }
+        assertTakesTimeInProportion(wholeSize = 6400, inputOf = { linesOf("{start_of_abc}\nX:1\nK:C\n${"[CEG\n".repeat(it)}{end_of_abc}") }) { DrawnRunPlaces.movedBetween(it, it) }
     }
 
     @Test
     fun `strokes drawn on a run edited meanwhile go on the notes they were drawn on`() {
         val text = "{sot}\ne|-0-1-|\nB|-----|\n{eot}"
         val current = "{sot}\ne|-7-0-1-|\nB|-------|\n{eot}"
-        val merged = ChordProLyricMarks.withMarksMoved(text, current, setOf(0)) { _, there -> there + onNote(1) }
+        val merged = ChordProLyricMarks.withMarksMoved(text, current, setOf(0)) { _, there, moved -> there + moved(onNote(1)) }
         assertEquals("${lineOf(onNote(2))}\n$current", merged)
     }
 
     private fun lineOf(mark: LyricMark) = LyricMarkDirectives.lineOf(mark)
+
+    private fun kept(before: String, text: String) = ChordProLyricMarks.withRunMarksKept(listOf(before), text)
 }

@@ -94,4 +94,58 @@ internal class MarkedLineTest {
         val mark = line.drawn(listOf(Offset(2f, 12f), Offset(198f, 12f)))
         assertEquals(listOf(0), line.piecesOf(mark).map { it.row })
     }
+
+    /** The words of [text] drawn [width] wide that the highlighter of [mark] is not over, each a quarter of a letter in from its edges. */
+    private fun bareWordsOf(text: String, mark: LyricMark, width: Int, isRightToLeft: Boolean): List<String> {
+        val style = TextStyle(fontSize = 20.sp, textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr)
+        val layout = measurer.measure(text, style, constraints = Constraints(minWidth = width, maxWidth = width), density = density)
+        val pieces = lineOf(text, width, isRightToLeft).piecesOf(mark)
+        return Regex("\\S+").findAll(text).filterNot { word ->
+            word.range.all { offset ->
+                val x = layout.getBoundingBox(offset).center.x
+                pieces.any { piece -> piece.row == layout.getLineForOffset(offset) && x in maxOf(piece.left, piece.points.minOf { it.x })..minOf(piece.right, piece.points.maxOf { it.x }) }
+            }
+        }.map { it.value }.toList()
+    }
+
+    @Test
+    fun `words of both directions highlighted are still so where they are wrapped and nothing else is`() {
+        val hebrew = "יש בית בניו אורלינס"
+        listOf(
+            "$hebrew Rising Sun of Orleans" to true,
+            "Rising Sun of Orleans $hebrew" to true,
+            "There is a house $hebrew" to false,
+            "$hebrew $hebrew" to false,
+            "יש בית Rising Sun of Orleans בניו אורלינס" to true,
+        ).forEach { (text, isRightToLeft) ->
+            val line = lineOf(text, width = 700, isRightToLeft = isRightToLeft)
+            val bounds = lineBoundsOf(text, isRightToLeft)
+            listOf(listOf(bounds.first, bounds.second), listOf(bounds.second, bounds.first)).forEach { (from, to) ->
+                val mark = line.drawn(listOf(Offset(from, 12f), Offset(to, 12f)))
+                assertEquals(emptyList(), bareWordsOf(text, mark, width = 700, isRightToLeft), text)
+                assertEquals(emptyList(), bareWordsOf(text, mark, width = 200, isRightToLeft), text)
+                assertEquals(emptyList(), bareWordsOf(text, mark, width = 120, isRightToLeft), text)
+            }
+        }
+    }
+
+    @Test
+    fun `a phrase in the other direction highlighted alone is what is highlighted where it is wrapped`() {
+        val text = "יש בית Rising Sun of Orleans בניו אורלינס"
+        val style = TextStyle(fontSize = 20.sp, textDirection = TextDirection.Rtl)
+        val layout = measurer.measure(text, style, constraints = Constraints(minWidth = 700, maxWidth = 700), density = density)
+        val left = layout.getBoundingBox(text.indexOf('R')).left
+        val right = layout.getBoundingBox(text.lastIndexOf("s ")).right
+        listOf(left to right, right to left).forEach { (from, to) ->
+            val mark = lineOf(text, width = 700, isRightToLeft = true).drawn(listOf(Offset(from, 12f), Offset(to, 12f)))
+            assertEquals(text.indexOf('R') to text.lastIndexOf("s ") + 1, mark.position to mark.reach?.position)
+            listOf(700, 200, 120).forEach { width -> assertEquals(listOf("יש", "בית", "בניו", "אורלינס"), bareWordsOf(text, mark, width, isRightToLeft = true)) }
+        }
+    }
+
+    private fun lineBoundsOf(text: String, isRightToLeft: Boolean): Pair<Float, Float> {
+        val style = TextStyle(fontSize = 20.sp, textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr)
+        val layout = measurer.measure(text, style, constraints = Constraints(minWidth = 700, maxWidth = 700), density = density)
+        return layout.getLineLeft(0) to layout.getLineRight(0)
+    }
 }
