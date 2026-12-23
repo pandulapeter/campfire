@@ -48,5 +48,5 @@ internal fun sharingStageOf(
  */
 internal fun isStaleSharingList(refreshFailure: SharingFailure?) = when (refreshFailure) {
     null, SharingFailure.NOT_CONNECTED, SharingFailure.SCOPE_MISSING, SharingFailure.AUTHORIZATION, SharingFailure.NEWER_VERSION -> false
-    SharingFailure.NOT_PUBLIC, SharingFailure.REFUSED, SharingFailure.REMOTE_STORAGE_FULL, SharingFailure.NETWORK, SharingFailure.UNKNOWN -> true
+    SharingFailure.NOT_PUBLIC, SharingFailure.REFUSED, SharingFailure.REMOTE_STORAGE_FULL, SharingFailure.TOO_LARGE, SharingFailure.NETWORK, SharingFailure.UNKNOWN -> true
 }

@@ -93,6 +93,7 @@ class SharedLinksRepositoryImplTest {
             itemBytes = library.files.getValue(setlist),
             songNames = listOf("Song.cho"),
             names = IndexedNames(index),
+            includesDrawings = true,
         )
         assertContentEquals(assertNotNull(built.copy), provider.sharedFiles.getValue(share.shareId).first)
         assertEquals("[gig.setlist.json]\nGig\nSong.cho\n[Song.cho]\nSong", provider.copyOf(share.shareId))

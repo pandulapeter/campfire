@@ -27,14 +27,20 @@ internal class CreateShareLinkUseCaseImpl(
         kind: SharedLinkKind,
         fileName: String,
         title: String,
+        includesDrawings: Boolean,
     ): CreateShareResult {
         // Read first, so that an item another device shared already gets that link back, before a copy is built. A share
         // whose copy is gone opens nothing, so the item is shared anew, and the new share replaces it.
         sharedLinksRepository.refresh()?.let { return CreateShareResult.Failed(it) }
-        sharedLinksRepository.shares.first()
+        val shared = sharedLinksRepository.shares.first()
             .firstOrNull { it.kind == kind && LibraryFiles.isSameLibraryName(it.fileName, fileName) }
             ?.takeIf { it.state != ShareState.COPY_MISSING }
-            ?.let { return CreateShareResult.Shared(it) }
-        return sharedLinksRepository.share(kind = kind, fileName = fileName, title = title)
+            ?.let(CreateShareResult::Shared)
+            ?: sharedLinksRepository.share(kind = kind, fileName = fileName, title = title, includesDrawings = includesDrawings)
+        // Answered as it is, a share made on another device would hand out the drawings this one was asked to leave out.
+        if (includesDrawings || shared !is CreateShareResult.Shared || !shared.share.includesDrawings) return shared
+        return sharedLinksRepository.setDrawingsIncluded(shareId = shared.share.shareId, isIncluded = false)
+            ?.let(CreateShareResult::Failed)
+            ?: CreateShareResult.Shared(shared.share.copy(includesDrawings = false))
     }
 }

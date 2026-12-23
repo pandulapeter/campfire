@@ -144,6 +144,20 @@ class SharedLinksFormatTest {
     }
 
     @Test
+    fun `an entry leaving its drawings out says so and one including them is written without the member`() {
+        val entry = SharedLinksEntry(shareId = "aaaaaaaaaaaaaaaa", kind = "song", fileName = "a.cho", title = "A", fileId = "f", rlkey = "k")
+
+        val without = readable(SharedLinksFormat.encode(SharedLinksDocument(links = listOf(entry.copy(includesDrawings = false))))).links.single()
+        val written = SharedLinksFormat.encode(SharedLinksDocument(links = listOf(without.copy(includesDrawings = null))))
+
+        assertFalse(without.areDrawingsIncluded)
+        assertEquals(false, without.toShare()?.includesDrawings)
+        assertTrue(without.unknownFields.isEmpty())
+        assertFalse("includesDrawings" in written)
+        assertEquals(true, readable(written).links.single().toShare()?.includesDrawings)
+    }
+
+    @Test
     fun `an entry written before copies were marked missing has its copy`() {
         val entry = readable("""{"links": [ {"shareId": "aaaaaaaaaaaaaaaa", "state": "orphaned"} ]}""").links.single()
 

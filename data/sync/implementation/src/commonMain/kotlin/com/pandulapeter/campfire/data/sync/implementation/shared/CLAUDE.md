@@ -77,6 +77,12 @@
   are best effort), a leftover no link serves, which Stop sharing everything removes. A stop answered while the list still names the share (its edit failed, the stop
   waits in the journal) promises nothing until applied: other devices keep its copy current meanwhile, a dead link.
 
+- **Drawings left out** (`includesDrawings: false`; absent, they are included): `setDrawingsIncluded` uploads the copy
+  without them behind the same link before the entry says so, so a failure between the two leaves an entry that includes
+  them over a copy without them, which the next run settles by the entry. Including them edits the entry alone, for the
+  next run to build. Only a choice to leave them out is in the fingerprint, so older ones stand. An older version on
+  another device rebuilds the copy with the drawings (accepted).
+
 ## Keeping copies current (`SharedCopySync`, the run's last step)
 
 - Runs after the preferences, before the completed index is saved and the watch point set. Skipped when the listing has

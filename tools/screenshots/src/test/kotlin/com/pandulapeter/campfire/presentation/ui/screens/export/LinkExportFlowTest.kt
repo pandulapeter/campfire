@@ -18,6 +18,8 @@ import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import java.io.File
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -49,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_go
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_network
 import com.pandulapeter.campfire.presentation.resources.share_copy
 import com.pandulapeter.campfire.presentation.resources.share_create
+import com.pandulapeter.campfire.presentation.resources.share_drawings
 import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
 import com.pandulapeter.campfire.presentation.resources.share_qr_code_saved
 import com.pandulapeter.campfire.presentation.resources.share_save_qr_code
@@ -147,6 +150,35 @@ internal class LinkExportFlowTest {
     }
 
     @Test
+    fun `a song drawn on is shared without its drawings and shows the choice of its link as it is changed`() {
+        val repository = OnceFailingSharedLinksRepository(isFailing = false)
+        runAppTest(
+            libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to DRAWN_SONG.encodeToByteArray()),
+            extraFakes = listOf(module { single<SharedLinksRepository> { repository } }),
+        ) {
+            openSong()
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+
+            val drawings = hasText(string(Res.string.share_drawings))
+            waitUntilShown(drawings)
+            scrollTo(drawings)
+            onNode(drawings).assertIsOn()
+            tap(drawings)
+            onNode(drawings).assertIsOff()
+            tap(hasContentDescription(string(Res.string.share_create)) and hasClickAction())
+            waitUntilShown(hasContentDescription(string(Res.string.share_copy)) and hasClickAction())
+            assertEquals(listOf(false), repository.shares.value.map { it.includesDrawings })
+
+            scrollTo(drawings)
+            onNode(drawings).assertIsOff()
+            tap(drawings)
+            waitUntil(timeoutMillis = 10_000) { repository.shares.value.single().includesDrawings }
+            onNode(drawings).assertIsOn()
+        }
+    }
+
+    @Test
     fun `a song played in another key says its link does not carry it until the key is moved into its file`() = runAppTest {
         openSong()
         openPlayingSheet()
@@ -173,18 +205,22 @@ internal class LinkExportFlowTest {
         waitUntil(timeoutMillis = 10_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
 }
 
-/** The account's shared links, kept in memory: the first link asked for fails as a dropped connection would, the next is made. */
-private class OnceFailingSharedLinksRepository : SharedLinksRepository {
+private const val DRAWN_SONG = "{title: House of the Rising Sun}\n{artist: Traditional}\n\n" +
+    "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" path=\"0 -20 300 0\"}\n[Am]There is a [C]house in [D]New Or[F]leans\n"
+
+/**
+ * The account's shared links, kept in memory: where [isFailing], the first link asked for fails as a dropped connection
+ * would, and the next is made.
+ */
+private class OnceFailingSharedLinksRepository(private var isFailing: Boolean = true) : SharedLinksRepository {
 
     override val shares = MutableStateFlow(emptyList<Share>())
 
     override val hasPendingStops = flowOf(false)
 
-    private var isFailing = true
-
     override suspend fun refresh(): SharingFailure? = null
 
-    override suspend fun share(kind: SharedLinkKind, fileName: String, title: String): CreateShareResult {
+    override suspend fun share(kind: SharedLinkKind, fileName: String, title: String, includesDrawings: Boolean): CreateShareResult {
         if (isFailing) {
             isFailing = false
             return CreateShareResult.Failed(SharingFailure.NETWORK)
@@ -198,9 +234,14 @@ private class OnceFailingSharedLinksRepository : SharedLinksRepository {
                 title = title,
             ),
         )
-        val share = Share(shareId = link.shareId, kind = kind, fileName = fileName, title = title, link = link, sharedAt = null, state = ShareState.OK)
+        val share = Share(shareId = link.shareId, kind = kind, fileName = fileName, title = title, link = link, sharedAt = null, state = ShareState.OK, includesDrawings = includesDrawings)
         shares.value += share
         return CreateShareResult.Shared(share)
+    }
+
+    override suspend fun setDrawingsIncluded(shareId: String, isIncluded: Boolean): SharingFailure? {
+        shares.value = shares.value.map { if (it.shareId == shareId) it.copy(includesDrawings = isIncluded) else it }
+        return null
     }
 
     override suspend fun stopSharing(shareId: String): SharingFailure? = null

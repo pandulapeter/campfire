@@ -28,7 +28,7 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   shown; `{capo}` that capo, else the file's; `{tempo}` the one played, later changes scaled), so any app sounds as
   Campfire does under either capo reading, leaving out what a switch hides. Offered only where a file would change,
   never for a setlist, whose manifest already carries how each song is played (both would apply twice on a reimport).
-  A link shares the file as stored. Chosen with As written / As played here segments, never a switch, whose off side
+  A link shares the file as stored, but for drawings left out. Chosen with As written / As played here segments, never a switch, whose off side
   names no file; the line under them describes the chosen one.
 - **Every song goes out**: no song ticks or choice of a setlist's content, which would only clutter the screen. A
   setlist's PDF is its sheets after its running order, or either alone (never both off: each box is disabled while the
@@ -55,6 +55,9 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 - A creation runs in the view model's scope, one per item (another item's does not hold this one), forgotten when the
   screen goes; a share just made shows before the list catches up and is forgotten once the list names it, so a stop on
   another device clears an open screen. Offered in read only mode.
+- **Include drawings** is offered wherever a shared song's file has a drawing, with the Drawings switch in Settings off
+  too: that hides them from this reader alone, and the link would hand them out unseen. An existing link shows its own
+  choice, and a failed change goes back to it.
 - The QR code is a white card with black modules whatever the theme. Stop sharing's confirmation is composed by the
   screen, not the dialog stack, under which the export would slide away.
 - Connect from here keeps `SyncConsentOrigin.Export` (`ui/sync/CLAUDE.md`), so a start up answering the consent page

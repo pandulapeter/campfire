@@ -264,6 +264,7 @@ internal class SharedCopySync(
                 hash = item?.let(::localContentHash) ?: indexed!!.value.localHash,
                 songs = songNames?.map { name -> name to index.find(LibraryCollections.SONGS, name)?.value?.localHash },
                 images = images,
+                includesDrawings = entry.areDrawingsIncluded,
             )
             if (entry.isBuiltFrom(expected, remote)) {
                 if (entry.state == SharedLinksEntry.STATE_ORPHANED) changes.update(entry.shareId) { it.copy(state = SharedLinksEntry.STATE_OK) }
@@ -285,13 +286,14 @@ internal class SharedCopySync(
             songNames: List<String>?,
             remote: RemoteSharedFile,
         ): Boolean {
-            val built = builder.build(kind = kind, fileName = entry.fileName, itemBytes = itemBytes, songNames = songNames, names = index)
+            val built = builder.build(kind = kind, fileName = entry.fileName, itemBytes = itemBytes, songNames = songNames, names = index, includesDrawings = entry.areDrawingsIncluded)
             val inputs = sharedCopyFingerprint(
                 kind = kind,
                 fileName = entry.fileName,
                 hash = localContentHash(itemBytes),
                 songs = built.songs,
                 images = built.images,
+                includesDrawings = entry.areDrawingsIncluded,
             )
             val copy = built.copy ?: run {
                 // The file is left as it is, so the last version that fit keeps being served.

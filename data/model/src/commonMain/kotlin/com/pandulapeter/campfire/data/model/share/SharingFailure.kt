@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.model.share
 
-/** Why sharing something, stopping a share, or reading the list of shares did not happen. */
+/** Why sharing something, changing what a share carries, stopping it, or reading the list of shares did not happen. */
 enum class SharingFailure {
 
     /** No account is connected. */
@@ -26,6 +26,9 @@ enum class SharingFailure {
 
     /** The cloud folder is full. */
     REMOTE_STORAGE_FULL,
+
+    /** The item has grown past what a share may hold, so its copy could not be built again. */
+    TOO_LARGE,
 
     /** The service could not be reached. Trying again may work. */
     NETWORK,

@@ -93,6 +93,14 @@ import com.pandulapeter.campfire.presentation.resources.share_authorization_goog
 import com.pandulapeter.campfire.presentation.resources.share_link_copied
 import com.pandulapeter.campfire.presentation.resources.share_link_not_copied
 import com.pandulapeter.campfire.presentation.resources.share_qr_code_saved
+import com.pandulapeter.campfire.presentation.resources.share_drawings_failed
+import com.pandulapeter.campfire.presentation.resources.share_network
+import com.pandulapeter.campfire.presentation.resources.share_network_google_drive
+import com.pandulapeter.campfire.presentation.resources.share_newer_version
+import com.pandulapeter.campfire.presentation.resources.share_newer_version_google_drive
+import com.pandulapeter.campfire.presentation.resources.share_remote_full
+import com.pandulapeter.campfire.presentation.resources.share_remote_full_google_drive
+import com.pandulapeter.campfire.presentation.resources.share_too_large_to_update
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_stop_all_failed
@@ -315,6 +323,7 @@ private fun messageText(current: Message?): String? =
         Message.LinkNotCopied -> stringResource(Res.string.share_link_not_copied)
         Message.QrCodeSaved -> stringResource(Res.string.share_qr_code_saved)
         is Message.StopSharingFailed -> stringResource(stopSharingFailureText(current.reason, current.provider, isEverything = false))
+        is Message.ShareDrawingsFailed -> stringResource(shareDrawingsFailureText(current.reason, current.provider))
         is Message.StopSharingEverythingFailed -> stringResource(stopSharingFailureText(current.reason, current.provider, isEverything = true))
         Message.ClipboardLinkOffered -> stringResource(Res.string.onboarding_clipboard_link_question)
         Message.ClipboardNotCampfireLink -> stringResource(Res.string.clipboard_not_campfire_link)
@@ -339,6 +348,17 @@ private fun stopSharingFailureText(reason: SharingFailure, provider: SyncProvide
     SharingFailure.SCOPE_MISSING -> providerString(provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
     SharingFailure.AUTHORIZATION -> providerString(provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
     else -> if (isEverything) Res.string.share_stop_all_failed else Res.string.share_stop_failed
+}
+
+/** What a change of a share's drawings that failed says: why, where Share has words for it. */
+private fun shareDrawingsFailureText(reason: SharingFailure, provider: SyncProviderId?) = when (reason) {
+    SharingFailure.NETWORK -> providerString(provider, Res.string.share_network, Res.string.share_network_google_drive)
+    SharingFailure.SCOPE_MISSING -> providerString(provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
+    SharingFailure.AUTHORIZATION -> providerString(provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
+    SharingFailure.REMOTE_STORAGE_FULL -> providerString(provider, Res.string.share_remote_full, Res.string.share_remote_full_google_drive)
+    SharingFailure.NEWER_VERSION -> providerString(provider, Res.string.share_newer_version, Res.string.share_newer_version_google_drive)
+    SharingFailure.TOO_LARGE -> Res.string.share_too_large_to_update
+    else -> Res.string.share_drawings_failed
 }
 
 /** How many of the files an export left out its message names, the rest being counted rather than listed. */

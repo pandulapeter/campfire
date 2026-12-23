@@ -1959,6 +1959,9 @@
     <string name="share_status_attention">Ο συγχρονισμός χρειάζεται την προσοχή σου, οπότε ο σύνδεσμος ίσως δεν έχει τις τελευταίες αλλαγές σου.</string>
     <string name="share_status_open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="share_plays_differently">Ο σύνδεσμος περιέχει το τραγούδι όπως είναι στο αρχείο του, χωρίς τον τόνο, το τέμπο ή το καπό που έχεις ορίσει.</string>
+    <string name="share_drawings">Συμπερίληψη σχεδίων</string>
+    <string name="share_drawings_description">Ο σύνδεσμος περιέχει ό,τι έχει σχεδιαστεί πάνω στους στίχους. Όταν είναι ανενεργό, τα σχέδια μένουν μόνο στη δική σου βιβλιοθήκη.</string>
+    <string name="share_drawings_failed">Δεν ήταν δυνατή η αλλαγή των σχεδίων του συνδέσμου. Δοκίμασε ξανά σε λίγο.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d συνημμένο δεν περιλαμβάνεται στον σύνδεσμο: είναι πολύ μεγάλο για κοινοποίηση</item>
         <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>

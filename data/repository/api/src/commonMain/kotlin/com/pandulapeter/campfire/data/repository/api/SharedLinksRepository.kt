@@ -56,12 +56,26 @@ interface SharedLinksRepository {
      * Never throws but cancellation. Answers [CreateShareResult.Missing] for an item the library does not hold (or a
      * setlist it cannot read), [CreateShareResult.TooLarge] for a copy too large to share, nothing uploaded for either,
      * and otherwise [CreateShareResult.Shared] or [CreateShareResult.Failed].
+     *
+     * @param includesDrawings Whether the copy's songs keep what is drawn on them, which stays with the share:
+     *   [setDrawingsIncluded] changes it. A share answered instead of a new one keeps its own ([Share.includesDrawings]).
      */
     suspend fun share(
         kind: SharedLinkKind,
         fileName: String,
         title: String,
+        includesDrawings: Boolean = true,
     ): CreateShareResult
+
+    /**
+     * Changes whether the copy of the share [shareId] keeps what is drawn on its songs, behind the same link. Leaving the
+     * drawings out replaces the copy with one without them before the account's list says so, so [shares] never says that
+     * they are out of a copy that still has them; whatever fails before that leaves the share including them, and the next
+     * sync run puts them back where the copy was replaced already. Including them only changes the list, and the next sync
+     * run, which the caller asks for, brings the copy up to date. Null when it worked; may wait for a sync run's shared-copy
+     * step.
+     */
+    suspend fun setDrawingsIncluded(shareId: String, isIncluded: Boolean): SharingFailure?
 
     /**
      * Deletes the shared copy [shareId], which ends its link for good, then removes it from the account's list. A copy

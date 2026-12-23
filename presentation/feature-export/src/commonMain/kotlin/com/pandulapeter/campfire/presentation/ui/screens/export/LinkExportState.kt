@@ -150,6 +150,7 @@ private fun SharingFailure.toLinkProblem() = when (this) {
     SharingFailure.SCOPE_MISSING -> LinkProblem.SCOPE_MISSING
     SharingFailure.AUTHORIZATION -> LinkProblem.AUTHORIZATION
     SharingFailure.NOT_PUBLIC -> LinkProblem.NOT_PUBLIC
+    SharingFailure.TOO_LARGE -> LinkProblem.TOO_LARGE
     SharingFailure.NETWORK -> LinkProblem.NETWORK
     SharingFailure.REMOTE_STORAGE_FULL -> LinkProblem.REMOTE_STORAGE_FULL
     SharingFailure.NEWER_VERSION -> LinkProblem.NEWER_VERSION

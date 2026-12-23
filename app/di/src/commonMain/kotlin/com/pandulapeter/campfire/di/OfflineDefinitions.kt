@@ -122,8 +122,10 @@ private class OfflineSharedLinksRepository : SharedLinksRepository {
 
     override suspend fun refresh(): SharingFailure? = null
 
-    override suspend fun share(kind: SharedLinkKind, fileName: String, title: String): CreateShareResult =
+    override suspend fun share(kind: SharedLinkKind, fileName: String, title: String, includesDrawings: Boolean): CreateShareResult =
         CreateShareResult.Failed(SharingFailure.NOT_CONNECTED)
+
+    override suspend fun setDrawingsIncluded(shareId: String, isIncluded: Boolean) = SharingFailure.NOT_CONNECTED
 
     override suspend fun stopSharing(shareId: String): SharingFailure? = null
 

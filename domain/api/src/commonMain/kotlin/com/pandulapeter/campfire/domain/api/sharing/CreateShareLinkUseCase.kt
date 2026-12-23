@@ -20,10 +20,13 @@ interface CreateShareLinkUseCase {
      * song it names. Does not wait for a sync run. Never throws but cancellation.
      *
      * @param title The item's title, shown with the link and carried in it; for display only.
+     * @param includesDrawings Whether the shared songs keep what is drawn on them. A link the item already has is changed to
+     *   leave them out where they are not wanted, and answered only once they are; one that leaves them out stays as it is.
      */
     suspend operator fun invoke(
         kind: SharedLinkKind,
         fileName: String,
         title: String,
+        includesDrawings: Boolean = true,
     ): CreateShareResult
 }

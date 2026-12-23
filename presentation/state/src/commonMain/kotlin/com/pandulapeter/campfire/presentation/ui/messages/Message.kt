@@ -139,6 +139,9 @@ sealed interface Message {
     /** A share could not be stopped, for [reason]; its link still works. [provider] is the service the message names. */
     data class StopSharingFailed(val reason: SharingFailure, val provider: SyncProviderId?) : Message
 
+    /** Whether a share carries its songs' drawings could not be changed, for [reason]; it does as it did. */
+    data class ShareDrawingsFailed(val reason: SharingFailure, val provider: SyncProviderId?) : Message
+
     /** Some of the shares Stop sharing everything was asked to stop are still shared. */
     data class StopSharingEverythingFailed(val reason: SharingFailure, val provider: SyncProviderId?) : Message
 

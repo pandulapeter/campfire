@@ -64,6 +64,31 @@ class CreateShareLinkUseCaseImplTest {
         assertNull(repository.shared)
     }
 
+    @Test
+    fun `an item another device shared with its drawings is answered without them where they are to be left out`() = runTest {
+        val existing = share(fileName = "song.cho")
+        val listed = FakeSharedLinksRepository(afterRefresh = listOf(existing))
+        val foundWhileAdding = FakeSharedLinksRepository(answer = CreateShareResult.Shared(existing))
+
+        listOf(listed, foundWhileAdding).forEach { repository ->
+            val result = CreateShareLinkUseCaseImpl(repository).invoke(existing.kind, "song.cho", "Song", includesDrawings = false)
+
+            assertEquals(CreateShareResult.Shared(existing.copy(includesDrawings = false)), result)
+            assertEquals(listOf(existing.shareId to false), repository.drawingChanges)
+        }
+        listed.drawingsFailure = SharingFailure.NETWORK
+        assertEquals(CreateShareResult.Failed(SharingFailure.NETWORK), CreateShareLinkUseCaseImpl(listed).invoke(existing.kind, "song.cho", "Song", includesDrawings = false))
+    }
+
+    @Test
+    fun `an item shared without its drawings keeps leaving them out`() = runTest {
+        val existing = share(fileName = "song.cho").copy(includesDrawings = false)
+        val repository = FakeSharedLinksRepository(afterRefresh = listOf(existing))
+
+        assertEquals(CreateShareResult.Shared(existing), CreateShareLinkUseCaseImpl(repository).invoke(existing.kind, "song.cho", "Song", includesDrawings = true))
+        assertEquals(emptyList(), repository.drawingChanges)
+    }
+
     private fun share(fileName: String, state: ShareState = ShareState.OK) = Share(
         shareId = "aaaaaaaaaaaaaaaa",
         kind = SharedLinkKind.SETLIST,
@@ -92,9 +117,18 @@ class CreateShareLinkUseCaseImplTest {
 
         override suspend fun refresh() = refreshFailure.also { if (it == null) shares.value = afterRefresh }
 
-        override suspend fun share(kind: SharedLinkKind, fileName: String, title: String): CreateShareResult {
+        /** What each share was asked to change its drawings to, and what the answer is. */
+        val drawingChanges = mutableListOf<Pair<String, Boolean>>()
+        var drawingsFailure: SharingFailure? = null
+
+        override suspend fun share(kind: SharedLinkKind, fileName: String, title: String, includesDrawings: Boolean): CreateShareResult {
             shared = Triple(kind, fileName, title)
             return answer
+        }
+
+        override suspend fun setDrawingsIncluded(shareId: String, isIncluded: Boolean): SharingFailure? {
+            drawingChanges += shareId to isIncluded
+            return drawingsFailure
         }
     }
 }

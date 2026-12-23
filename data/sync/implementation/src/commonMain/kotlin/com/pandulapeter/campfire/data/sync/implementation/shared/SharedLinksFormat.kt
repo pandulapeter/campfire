@@ -101,7 +101,7 @@ internal object SharedLinksFormat {
     private const val LINKS_KEY = "links"
     private const val STOPPED_KEY = "stopped"
     private val KNOWN_KEYS = setOf(VERSION_KEY, LINKS_KEY, STOPPED_KEY)
-    private val ENTRY_KEYS = setOf("shareId", "kind", "fileName", "title", "fileId", "rlkey", "sharedAt", "state", "built", "copyMissing", "leftOutAttachments", "provider", "parts")
+    private val ENTRY_KEYS = setOf("shareId", "kind", "fileName", "title", "fileId", "rlkey", "sharedAt", "state", "built", "copyMissing", "leftOutAttachments", "provider", "parts", "includesDrawings")
 
     private val json = Json {
         ignoreUnknownKeys = true

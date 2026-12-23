@@ -2031,6 +2031,9 @@
     <string name="share_status_attention">Sincronizarea are nevoie de atenția ta, așa că linkul poate să nu aibă ultimele tale modificări.</string>
     <string name="share_status_open_settings">Deschide setările</string>
     <string name="share_plays_differently">Linkul conține cântecul așa cum este în fișierul lui, fără tonalitatea, tempoul sau capodastrul setate de tine.</string>
+    <string name="share_drawings">Include desenele</string>
+    <string name="share_drawings_description">Linkul conține ce este desenat pe versuri. Dezactivat, desenele rămân doar în biblioteca ta.</string>
+    <string name="share_drawings_failed">Desenele linkului nu au putut fi schimbate. Încearcă din nou peste puțin timp.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi partajat</item>
         <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi partajate</item>

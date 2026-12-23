@@ -41,6 +41,7 @@ internal fun SharedLinksEntry.toShare(): Share? {
             else -> ShareState.OK
         },
         leftOutAttachmentCount = leftOutAttachments.coerceAtLeast(0),
+        includesDrawings = areDrawingsIncluded,
     )
 }
 

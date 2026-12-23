@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.print.qrCodeFileName
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
 import com.pandulapeter.campfire.presentation.ui.print.qrCodePng
+import com.pandulapeter.campfire.presentation.ui.share.shareOf
 import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import kotlinx.coroutines.launch
@@ -41,15 +42,17 @@ import kotlinx.coroutines.launch
 /**
  * The Link format of one song or setlist as the export screen draws it: its [state] and what each control does.
  * [status] is whether a shared link carries the latest changes, null while there is none, and [onOpenSettings] where the
- * user is sent when it cannot. [isStopAsked] is the Stop sharing question, which the screen puts up itself. [provider] is the service its sentences
- * name and its Connect connects: the account's, a failed connection's, or the build's only one, null while the build
- * offers two to pick from ([onConnect]).
+ * user is sent when it cannot. [drawings] is whether the link carries what is drawn on its songs, null for somebody
+ * else's. [isStopAsked] is the Stop sharing question, which the screen puts up itself. [provider] is the service its
+ * sentences name and its Connect connects: the account's, a failed connection's, or the build's only one, null while the
+ * build offers two to pick from ([onConnect]).
  */
 internal class LinkExport(
     val state: LinkExportState,
     val kind: SharedLinkKind,
     val provider: SyncProviderId?,
     val status: LinkStatus?,
+    val drawings: LinkDrawings?,
     isStopAsked: MutableState<Boolean>,
     val onAction: (LinkAction) -> Unit,
     val onConnect: (SyncProviderId) -> Unit,
@@ -102,6 +105,7 @@ private fun rememberFollowedLinkExport(
         kind = link.kind,
         provider = null,
         status = null,
+        drawings = null,
         isStopAsked = remember { mutableStateOf(false) },
         onAction = { if (it == LinkAction.COPY) handOver.copy() },
         onConnect = {},
@@ -169,6 +173,7 @@ private fun rememberSharedLinkExport(
     val shares by controller.shares.collectAsStateWithLifecycle()
     val creations by controller.creations.collectAsStateWithLifecycle()
     val stoppingShareIds by controller.stoppingShareIds.collectAsStateWithLifecycle()
+    val changingDrawings by controller.changingDrawings.collectAsStateWithLifecycle()
     val state = linkExportStateOf(
         syncState = syncState,
         syncProviders = syncController.syncProviders,
@@ -186,6 +191,12 @@ private fun rememberSharedLinkExport(
     LaunchedEffect(state) {
         if (state == LinkExportState.NotShared) isStopAsked.value = false
     }
+    // The choice for a link not made yet, which follows what an existing one is changed to and what it had as it is stopped, so
+    // that the next one made here never brings back drawings that were left out.
+    var pickedDrawings by rememberSaveable(dialog) { mutableStateOf<Boolean?>(null) }
+    val changingDrawingsTo = (state as? LinkExportState.Shared)?.let { changingDrawings[it.share.shareId] }
+    val includesDrawings = areDrawingsIncluded(state = state, changingTo = changingDrawingsTo, picked = pickedDrawings, lostChoice = shareOf(shares, target)?.includesDrawings)
+    val hasDrawings = remember(source) { source != null && hasDrawings(source) }
     val completionPage = rememberAuthorizationCompletionPage()
     val isOpenNow by rememberUpdatedState(isOpen)
     val provider = when (val current = syncState) {
@@ -205,15 +216,27 @@ private fun rememberSharedLinkExport(
         kind = target.kind,
         provider = provider,
         status = (syncState as? SyncState.Connected)?.let { connected ->
+            if (changingDrawingsTo != null) return@let LinkStatus.UPDATING
             (state as? LinkExportState.Shared)?.let { linkStatusOf(it.share, connected, fileNames = listOf(target.fileName) + dialog.setlist?.entries.orEmpty().map { entry -> entry.songFileName }) }
         },
+        drawings = LinkDrawings(
+            isOffered = hasDrawings,
+            isIncluded = includesDrawings,
+            isEnabled = canChangeDrawings(state = state, isChanging = changingDrawingsTo != null),
+            onIncluded = { isIncluded ->
+                if (isOpenNow) {
+                    pickedDrawings = isIncluded
+                    (state as? LinkExportState.Shared)?.let { controller.setDrawingsIncluded(it.share, isIncluded) }
+                }
+            },
+        ),
         isStopAsked = isStopAsked,
         onConnect = { if (isOpenNow) connect(it) },
         onAction = { action ->
             if (isOpenNow) when (action) {
                 LinkAction.CONNECT, LinkAction.CONNECT_AGAIN -> provider?.let(connect)
                 LinkAction.CANCEL -> syncController.cancelSyncConnection()
-                LinkAction.CREATE, LinkAction.TRY_AGAIN -> controller.create(target, title)
+                LinkAction.CREATE, LinkAction.TRY_AGAIN -> controller.create(target, title, includesDrawings)
                 LinkAction.COPY -> handOver.copy()
             }
         },
@@ -222,7 +245,10 @@ private fun rememberSharedLinkExport(
         onStopSharing = {
             val share = (state as? LinkExportState.Shared)?.share
             isStopAsked.value = false
-            if (isOpenNow && share != null) controller.stop(share)
+            if (isOpenNow && share != null) {
+                pickedDrawings = includesDrawings
+                controller.stop(share)
+            }
         },
         onOpenSettings = {
             if (isOpenNow) {

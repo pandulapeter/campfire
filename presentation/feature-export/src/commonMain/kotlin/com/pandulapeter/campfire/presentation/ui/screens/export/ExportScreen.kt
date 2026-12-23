@@ -392,11 +392,8 @@ internal fun ExportScreen(
                                         onSettings = update,
                                         linkOptions = {
                                             LinkOptions(
-                                                hasLink = link?.hasLink == true,
-                                                isShared = link?.isShared == true,
+                                                link = link,
                                                 onMoveToSongFile = moveToSongFile?.takeIf { isOpen && link?.isConnected == true },
-                                                onSaveQrCode = { link?.onSaveQrCode?.invoke() },
-                                                onStopSharing = { link?.isStopAsked = true },
                                             )
                                         },
                                     )

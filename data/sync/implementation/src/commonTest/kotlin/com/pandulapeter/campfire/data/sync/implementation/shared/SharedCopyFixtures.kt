@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.sync.implementation.shared
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProAttachments
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
@@ -51,6 +52,12 @@ internal class FakeSharedCopyContents : SharedCopyContents {
     override fun withoutAttachments(bytes: ByteArray, sources: Set<String>): ByteArray {
         val text = bytes.decodeToString()
         val stripped = ChordProAttachments.withoutAttachments(text, sources)
+        return if (stripped === text) bytes else stripped.encodeToByteArray()
+    }
+
+    override fun withoutDrawings(bytes: ByteArray): ByteArray {
+        val text = bytes.decodeToString()
+        val stripped = ChordProLyricMarks.withoutMarks(text)
         return if (stripped === text) bytes else stripped.encodeToByteArray()
     }
 

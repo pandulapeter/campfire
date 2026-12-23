@@ -63,6 +63,9 @@ internal data class SharedLinksDocument(
  * since a copy put back by hand does not bring a deleted file's link back; sharing the item again replaces the entry.
  * @param leftOutAttachments How many attachments its songs name the copy last built leaves out for their size
  * (`ImportLimits.MAX_SHARED_ATTACHMENTS_SIZE`); a version without it keeps it as an unknown member.
+ * @param includesDrawings False where the copy's songs go without what is drawn on them; absent where they keep it, as every
+ * entry written before the choice does, so that one including them is written as before. A version without it keeps it as an
+ * unknown member, but builds the copy with the drawings.
  * @param provider The service of a link that is not Dropbox's ([SyncProviderId.id]), absent for Dropbox's, so that
  * Dropbox entries are written as before and every version reads them. A registry lives in one service's folder, so it
  * never mixes them, and a version without it never meets another service's: it cannot connect to one.
@@ -84,8 +87,12 @@ internal data class SharedLinksEntry(
     val leftOutAttachments: Int = 0,
     val provider: String? = null,
     val parts: List<String>? = null,
+    val includesDrawings: Boolean? = null,
     @Transient val unknownFields: Map<String, JsonElement> = emptyMap(),
 ) {
+
+    /** Whether the copy's songs keep what is drawn on them, see [includesDrawings]. */
+    val areDrawingsIncluded get() = includesDrawings != false
 
     /** The service whose folder holds the copy. */
     val providerId get() = provider?.let(::SyncProviderId) ?: SyncProviderId.DROPBOX

@@ -39,6 +39,9 @@ internal interface SharedCopyContents {
      */
     fun withoutAttachments(bytes: ByteArray, sources: Set<String>): ByteArray
 
+    /** The song [bytes] without the strokes drawn on it, for a share that leaves them out: the same bytes where it has none. */
+    fun withoutDrawings(bytes: ByteArray): ByteArray
+
     /** [files] packed undated, so that the same files make the same bytes on every device and at any time. */
     suspend fun pack(files: Map<String, ByteArray>): ByteArray
 }

@@ -25,6 +25,9 @@ import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
  * which no song's hash says. A copy showing none is fingerprinted as it was before pictures, so it is not built again for
  * them.
  *
+ * A share that leaves its drawings out says so on a line of its own, and one that includes them says nothing, so that it is
+ * fingerprinted as it was before there was a choice.
+ *
  * @param songs The setlist's songs with their hashes, null for a song shared alone.
  * @param images The pictures the copy carries, in the order it carries them.
  */
@@ -34,9 +37,10 @@ internal fun sharedCopyFingerprint(
     hash: String,
     songs: List<Pair<String, String?>>?,
     images: List<String>,
+    includesDrawings: Boolean,
 ): String {
     val lines = listOf("${kind.id} $fileName $hash") + songs.orEmpty().map { (name, songHash) -> "$name ${songHash ?: MISSING}" } +
-        images.map { "$IMAGE$it" }
+        images.map { "$IMAGE$it" } + if (includesDrawings) emptyList() else listOf(DRAWINGS_LEFT_OUT)
     return localContentHash(lines.joinToString(separator = "\n").encodeToByteArray())
 }
 
@@ -44,3 +48,6 @@ private const val MISSING = "-"
 
 /** Before a picture's name, which no song's file name can be mistaken for, since a song's never holds a `/`. */
 private const val IMAGE = "images/"
+
+/** No song's line, which ends in a hash or [MISSING], and no picture's. */
+private const val DRAWINGS_LEFT_OUT = "drawings/none"

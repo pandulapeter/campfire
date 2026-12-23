@@ -81,6 +81,7 @@ internal class SharedLinksRepositoryImpl(
         kind: SharedLinkKind,
         fileName: String,
         title: String,
+        includesDrawings: Boolean,
     ): CreateShareResult {
         val folder = connectedFolder() ?: return CreateShareResult.Failed(SharingFailure.NOT_CONNECTED)
         // A stop by name or of everything, and a rename that names no share, are resolved against the list when applied,
@@ -91,7 +92,7 @@ internal class SharedLinksRepositoryImpl(
         var isKept = false
         var linkParts = emptyList<String>()
         return try {
-            val built = firstCopyOf(kind, fileName) ?: return CreateShareResult.Missing
+            val built = copyOf(kind, fileName, includesDrawings) ?: return CreateShareResult.Missing
             // Anyone opening the link takes the copy in as an import, which an older version refuses past the limit.
             val copy = built.copy ?: return CreateShareResult.TooLarge
             when (folder.uploadSharedFile(shareId = shareId, bytes = copy, expectedRevision = null)) {
@@ -111,6 +112,7 @@ internal class SharedLinksRepositoryImpl(
                 title = title,
                 sharedAt = environment.clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString(),
                 leftOutAttachments = built.leftOut.size,
+                includesDrawings = false.takeUnless { includesDrawings },
             ).withLinkParts(link)
             if (entry.toShare() == null) {
                 environment.logger.log("The service answered a link whose parts make no Campfire link.")
@@ -189,19 +191,21 @@ internal class SharedLinksRepositoryImpl(
     }
 
     /**
-     * The first copy of the item [fileName] of [kind], built as every run builds it again, by the library's listing, since
-     * a share may come before any run: the first run then finds the same bytes in the folder and uploads nothing. Null
-     * where the item is missing, or is no setlist that can be read.
+     * The copy of the item [fileName] of [kind], built as every run builds it again, by the library's listing, since a share
+     * may come before any run: the next run then finds the same bytes in the folder and uploads nothing. Null where the item
+     * is missing, or is no setlist that can be read.
      */
-    private suspend fun firstCopyOf(kind: SharedLinkKind, fileName: String): SharedCopyBuilt? {
-        val itemBytes = libraryFileLocalSource.readLibraryFile(kind.libraryKind, fileName) ?: return null
+    private suspend fun copyOf(kind: SharedLinkKind, fileName: String, includesDrawings: Boolean): SharedCopyBuilt? {
+        val names = ListedNames(libraryFileLocalSource.loadLibraryFiles())
+        val itemBytes = libraryFileLocalSource.readLibraryFile(kind.libraryKind, names.localNameOf(kind.libraryKind, fileName)) ?: return null
         val songNames = if (kind == SharedLinkKind.SETLIST) contents.setlistSongFileNames(itemBytes) ?: return null else null
         return builder.build(
             kind = kind,
             fileName = fileName,
             itemBytes = itemBytes,
             songNames = songNames,
-            names = ListedNames(libraryFileLocalSource.loadLibraryFiles()),
+            names = names,
+            includesDrawings = includesDrawings,
         )
     }
 
@@ -231,6 +235,58 @@ internal class SharedLinksRepositoryImpl(
     private suspend fun registeredEntry(folder: SyncFolder, shareId: String) = when (val read = registry.read(folder)) {
         is SharedLinksRegistry.Read.Readable -> read.document.links.firstOrNull { it.shareId == shareId }
         is SharedLinksRegistry.Read.FromNewerVersion -> throw IllegalStateException("The shared links are of version ${read.version}.")
+    }
+
+    override suspend fun setDrawingsIncluded(shareId: String, isIncluded: Boolean): SharingFailure? {
+        val folder = connectedFolder() ?: return SharingFailure.NOT_CONNECTED
+        // A rename still waiting would have the copy built from a file that is gone.
+        applyPendingJournal(folder)?.let { return it }
+        // Under the step's lock: a run that read the list before would otherwise put the drawings back over the new copy.
+        return journal.whileApplying {
+            val linkParts = mirror.load().document.linkPartsOf(shareId)
+            failureOf("change the drawings of $shareId") {
+                if (!isIncluded) uploadWithoutDrawings(folder, shareId)?.let { return@failureOf it }
+                val edit = registry.edit(folder) { document ->
+                    val entry = document.links.firstOrNull { it.shareId == shareId }
+                    val changed = entry?.copy(includesDrawings = false.takeUnless { isIncluded })
+                    SharedLinksRegistry.Change(
+                        document = document.copy(links = document.links.map { if (it.shareId == shareId) changed ?: it else it }).takeIf { changed != entry },
+                        result = entry != null,
+                    )
+                }
+                when (edit) {
+                    is SharedLinksRegistry.Edit.Done -> if (edit.result) {
+                        null
+                    } else {
+                        // Stopped on another device meanwhile, whose deletion the upload may have come after.
+                        if (!isIncluded) folder.deleteStoppedCopies(mapOf(shareId to linkParts), environment.logger)
+                        SharingFailure.UNKNOWN
+                    }
+                    is SharedLinksRegistry.Edit.FromNewerVersion -> SharingFailure.NEWER_VERSION
+                    SharedLinksRegistry.Edit.Contended -> SharingFailure.UNKNOWN
+                }
+            }
+        }
+    }
+
+    /**
+     * Replaces the copy of [shareId] with one without its drawings, against the revision listed, so that one another device
+     * writes meanwhile is never overwritten. Null when the folder holds it.
+     */
+    private suspend fun uploadWithoutDrawings(folder: SyncFolder, shareId: String): SharingFailure? {
+        val entry = when (val read = registry.read(folder)) {
+            is SharedLinksRegistry.Read.Readable -> read.document.links.firstOrNull { it.shareId == shareId }
+            is SharedLinksRegistry.Read.FromNewerVersion -> return SharingFailure.NEWER_VERSION
+        }
+        val kind = entry?.let { SharedLinkKind.fromId(it.kind) } ?: return SharingFailure.UNKNOWN
+        // Never uploaded as a new file: the link of a copy that is gone does not come back with it.
+        val revision = folder.list().sharedFiles.firstOrNull { it.shareId == shareId }?.revision ?: return SharingFailure.UNKNOWN
+        val built = copyOf(kind, entry.fileName, includesDrawings = false) ?: return SharingFailure.UNKNOWN
+        val copy = built.copy ?: return SharingFailure.TOO_LARGE
+        return when (folder.uploadSharedFile(shareId = shareId, bytes = copy, expectedRevision = revision)) {
+            is RemoteWriteResult.Written -> null
+            RemoteWriteResult.Conflict -> SharingFailure.UNKNOWN
+        }
     }
 
     override suspend fun stopSharing(shareId: String): SharingFailure? = journal.whileApplying {

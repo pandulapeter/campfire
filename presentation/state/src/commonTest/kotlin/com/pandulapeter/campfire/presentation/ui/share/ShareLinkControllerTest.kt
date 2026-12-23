@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetPendingShareStopsUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetSharedLinksUseCase
 import com.pandulapeter.campfire.domain.api.sharing.LoadSharedLinksUseCase
+import com.pandulapeter.campfire.domain.api.sharing.SetShareDrawingsUseCase
 import com.pandulapeter.campfire.domain.api.sharing.StopSharingEverythingUseCase
 import com.pandulapeter.campfire.domain.api.sharing.StopSharingUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -109,6 +110,32 @@ class ShareLinkControllerTest {
     }
 
     @Test
+    fun `a share’s drawings are being changed until the change is over and a failed one says why`() = runTest {
+        val answers = mutableListOf<CompletableDeferred<SharingFailure?>>()
+        val asked = mutableListOf<Pair<String, Boolean>>()
+        val (controller, messages) = controller(
+            drawings = object : SetShareDrawingsUseCase {
+                override suspend fun invoke(shareId: String, isIncluded: Boolean): SharingFailure? {
+                    asked += shareId to isIncluded
+                    return CompletableDeferred<SharingFailure?>().also { answers += it }.await()
+                }
+            },
+        )
+
+        controller.setDrawingsIncluded(share, isIncluded = true)
+        controller.setDrawingsIncluded(share, isIncluded = false)
+        controller.setDrawingsIncluded(share, isIncluded = false)
+        runCurrent()
+        assertEquals(listOf(share.shareId to false), asked)
+        assertEquals(mapOf(share.shareId to false), controller.changingDrawings.value)
+
+        answers.single().complete(SharingFailure.NETWORK)
+        runCurrent()
+        assertEquals(emptyMap(), controller.changingDrawings.value)
+        assertEquals(listOf<Message>(Message.ShareDrawingsFailed(SharingFailure.NETWORK, SyncProviderId.DROPBOX)), messages.messageQueue.value.map { it.value })
+    }
+
+    @Test
     fun `stopping everything that fails says why and gives every share back`() = runTest {
         val (controller, messages) = controller(Stops(stopEverything = { SharingFailure.AUTHORIZATION }))
         runCurrent()
@@ -129,9 +156,9 @@ class ShareLinkControllerTest {
         val creations = Creations()
         val (controller, _) = controller(creations = creations)
 
-        controller.create(songA, title = "A")
+        controller.create(songA, title = "A", includesDrawings = true)
         runCurrent()
-        controller.create(songB, title = "B")
+        controller.create(songB, title = "B", includesDrawings = true)
         runCurrent()
 
         assertEquals(listOf("a.cho", "b.cho"), creations.fileNames)
@@ -147,9 +174,9 @@ class ShareLinkControllerTest {
         val creations = Creations()
         val (controller, _) = controller(creations = creations)
 
-        controller.create(songA, title = "A")
+        controller.create(songA, title = "A", includesDrawings = true)
         runCurrent()
-        controller.create(songA, title = "A")
+        controller.create(songA, title = "A", includesDrawings = true)
         runCurrent()
 
         assertEquals(listOf("a.cho"), creations.fileNames)
@@ -160,7 +187,7 @@ class ShareLinkControllerTest {
         val creations = Creations()
         val (controller, _) = controller(creations = creations)
 
-        controller.create(songA, title = "A")
+        controller.create(songA, title = "A", includesDrawings = true)
         runCurrent()
         controller.forgetCreation(songA)
         assertEquals(ShareCreation(songA, result = null), controller.creations.value[songA])
@@ -178,7 +205,7 @@ class ShareLinkControllerTest {
         val (controller, _) = controller(creations = creations, shares = listed)
         val made = share.copy(fileName = "a.cho")
 
-        controller.create(songA, title = "A")
+        controller.create(songA, title = "A", includesDrawings = true)
         runCurrent()
         creations.answer("a.cho", CreateShareResult.Shared(made))
         runCurrent()
@@ -257,6 +284,7 @@ class ShareLinkControllerTest {
     private fun TestScope.controller(
         stops: Stops = Stops(),
         creations: CreateShareLinkUseCase = Unused,
+        drawings: SetShareDrawingsUseCase = Unused,
         pendingStops: Flow<Boolean> = flowOf(false),
         shares: Flow<List<Share>> = flowOf(listOf(share)),
     ): Pair<ShareLinkController, MessageSink> {
@@ -272,6 +300,7 @@ class ShareLinkControllerTest {
                     override fun invoke() = pendingStops
                 },
                 createShareLink = creations,
+                setShareDrawings = drawings,
                 stopSharing = stops,
                 stopSharingEverything = stops,
                 loadSharedLinks = Unused,
@@ -289,7 +318,7 @@ class ShareLinkControllerTest {
 
         fun answer(fileName: String, result: CreateShareResult) = answers.getValue(fileName).complete(result)
 
-        override suspend operator fun invoke(kind: SharedLinkKind, fileName: String, title: String): CreateShareResult {
+        override suspend operator fun invoke(kind: SharedLinkKind, fileName: String, title: String, includesDrawings: Boolean): CreateShareResult {
             fileNames += fileName
             return answers.getOrPut(fileName) { CompletableDeferred() }.await()
         }
@@ -310,8 +339,9 @@ class ShareLinkControllerTest {
         override suspend operator fun invoke() = stopEverything()
     }
 
-    private object Unused : CreateShareLinkUseCase, LoadSharedLinksUseCase {
-        override suspend operator fun invoke(kind: SharedLinkKind, fileName: String, title: String): CreateShareResult = error("Not expected.")
+    private object Unused : CreateShareLinkUseCase, SetShareDrawingsUseCase, LoadSharedLinksUseCase {
+        override suspend operator fun invoke(kind: SharedLinkKind, fileName: String, title: String, includesDrawings: Boolean): CreateShareResult = error("Not expected.")
+        override suspend operator fun invoke(shareId: String, isIncluded: Boolean): SharingFailure? = error("Not expected.")
         override suspend operator fun invoke(): SharingFailure? = error("Not expected.")
     }
 }

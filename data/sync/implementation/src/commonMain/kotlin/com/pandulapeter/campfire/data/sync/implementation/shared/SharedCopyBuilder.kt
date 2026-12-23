@@ -32,7 +32,8 @@ internal class SharedCopyBuilder(
 ) {
 
     /**
-     * The copy of the item [fileName] of [kind], holding [itemBytes], and for a setlist the songs it names ([songNames]).
+     * The copy of the item [fileName] of [kind], holding [itemBytes], and for a setlist the songs it names ([songNames]),
+     * its songs without what is drawn on them unless [includesDrawings] (`SharedLinksEntry.includesDrawings`).
      * Throws what reading a library file throws.
      */
     suspend fun build(
@@ -41,15 +42,17 @@ internal class SharedCopyBuilder(
         itemBytes: ByteArray,
         songNames: List<String>?,
         names: SharedCopyNames,
+        includesDrawings: Boolean,
     ): SharedCopyBuilt {
+        val songTextOf = { bytes: ByteArray -> bytes.asCopyText().let { if (includesDrawings) it else contents.withoutDrawings(it) } }
         // The item, then a setlist's songs once each under the setlist's spelling. They are read as text and written as
         // UTF-8, a byte order mark dropped, rather than as the bytes on disk, as an import reads them.
-        val files = linkedMapOf(fileName to itemBytes.asCopyText())
+        val files = linkedMapOf(fileName to if (kind == SharedLinkKind.SONG) songTextOf(itemBytes) else itemBytes.asCopyText())
         val songTexts = mutableListOf<ByteArray>()
         val songs = songNames?.map { name ->
             val bytes = libraryFileLocalSource.readLibraryFile(LibraryCollections.SONGS, names.localNameOf(LibraryCollections.SONGS, name))
             if (bytes != null && name !in files) {
-                files[name] = bytes.asCopyText()
+                files[name] = songTextOf(bytes)
                 songTexts += bytes
             }
             name to bytes?.let(::localContentHash)

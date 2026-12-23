@@ -28,8 +28,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The songs and setlists shared as links from the connected account, and the creating and stopping of shares, for the
- * export screen and Settings alike. Both run in the view model's scope rather than a screen's: a share half made when
+ * The songs and setlists shared as links from the connected account, and the creating, changing, and stopping of shares, for the
+ * export screen and Settings alike. All run in the view model's scope rather than a screen's: a share half made when
  * its screen went would leave an uploaded copy behind, and one stopped must stop however the confirmation was left.
  */
 class ShareLinkController(
@@ -84,14 +84,14 @@ class ShareLinkController(
 
     /**
      * Shares [target] as a link, see [com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase]; one at a time per item, a second request for the same item
-     * while it runs ignored.
+     * while it runs ignored. [includesDrawings] is whether its songs keep what is drawn on them.
      */
-    fun create(target: ShareTarget, title: String) {
+    fun create(target: ShareTarget, title: String, includesDrawings: Boolean) {
         if (_creations.value[target]?.let { it.result == null } == true) return
         _creations.update { it + (target to ShareCreation(target = target, result = null)) }
         scope.launch {
-            println("Sharing: create a ${target.kind.name.lowercase()} link")
-            val result = useCases.createShareLink(kind = target.kind, fileName = target.fileName, title = title)
+            println("Sharing: create a ${target.kind.name.lowercase()} link" + if (includesDrawings) "" else " without drawings")
+            val result = useCases.createShareLink(kind = target.kind, fileName = target.fileName, title = title, includesDrawings = includesDrawings)
             println(
                 "Sharing: " + when (result) {
                     is CreateShareResult.Shared -> "shared"
@@ -107,6 +107,27 @@ class ShareLinkController(
 
     /** Forgets how sharing [target] went, so that its screen offers to share it afresh; one still running is kept. */
     fun forgetCreation(target: ShareTarget) = _creations.update { map -> if (map[target]?.result != null) map - target else map }
+
+    private val _changingDrawings = MutableStateFlow(emptyMap<String, Boolean>())
+
+    /** The shares whose drawings are being included or left out, and which of the two, which their list says only once it is so. */
+    val changingDrawings = _changingDrawings.asStateFlow()
+
+    /** Includes what is drawn on the songs of [share] in its link, or leaves it out, saying so where it could not be done. */
+    fun setDrawingsIncluded(share: Share, isIncluded: Boolean) {
+        if (share.shareId in _changingDrawings.value || share.includesDrawings == isIncluded) return
+        _changingDrawings.update { it + (share.shareId to isIncluded) }
+        scope.launch {
+            println("Sharing: ${if (isIncluded) "include the drawings in" else "leave the drawings out of"} a link")
+            try {
+                val failure = useCases.setShareDrawings(share.shareId, isIncluded)
+                println("Sharing: " + if (failure == null) "drawings changed" else "drawings not changed ($failure)")
+                failure?.let { messageSink.sendMessage(Message.ShareDrawingsFailed(it, share.link.provider)) }
+            } finally {
+                _changingDrawings.update { it - share.shareId }
+            }
+        }
+    }
 
     /** Stops sharing [share], saying so where it could not be done. */
     fun stop(share: Share) {

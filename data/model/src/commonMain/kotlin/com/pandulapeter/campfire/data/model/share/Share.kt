@@ -22,6 +22,7 @@ import kotlinx.datetime.LocalDate
  *   before a rename; both open the same copy.
  * @param sharedAt The day it was shared, for display only; null where the list does not say.
  * @param leftOutAttachmentCount How many attachments its songs name the copy leaves out, for their size.
+ * @param includesDrawings Whether the copy's songs keep what is drawn on them.
  */
 data class Share(
     val shareId: String,
@@ -32,4 +33,5 @@ data class Share(
     val sharedAt: LocalDate?,
     val state: ShareState,
     val leftOutAttachmentCount: Int = 0,
+    val includesDrawings: Boolean = true,
 )

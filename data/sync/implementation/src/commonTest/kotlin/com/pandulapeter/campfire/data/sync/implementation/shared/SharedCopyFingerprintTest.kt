@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation.shared
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 /**
  * The fingerprint is stored in the registry and compared by every device with whatever version it runs, so a change to
@@ -23,7 +24,7 @@ class SharedCopyFingerprintTest {
     fun `a song shared alone without pictures keeps its fingerprint`() {
         assertEquals(
             "6febb976c500b31a5b1389ec17358470dc811b2e028bde257279d11279611bb6",
-            sharedCopyFingerprint(kind = SharedLinkKind.SONG, fileName = SONG, hash = "1f2e3d", songs = null, images = emptyList()),
+            sharedCopyFingerprint(kind = SharedLinkKind.SONG, fileName = SONG, hash = "1f2e3d", songs = null, images = emptyList(), includesDrawings = true),
         )
     }
 
@@ -37,6 +38,7 @@ class SharedCopyFingerprintTest {
                 hash = "9a8b7c",
                 songs = listOf(SONG to "1f2e3d", "missing-song.cho" to null),
                 images = emptyList(),
+                includesDrawings = true,
             ),
         )
     }
@@ -51,8 +53,17 @@ class SharedCopyFingerprintTest {
                 hash = "1f2e3d",
                 songs = null,
                 images = listOf("0a1b2c.png", "3d4e5f.jpg"),
+                includesDrawings = true,
             ),
         )
+    }
+
+    @Test
+    fun `leaving the drawings out changes the fingerprint`() {
+        fun fingerprint(includesDrawings: Boolean) =
+            sharedCopyFingerprint(kind = SharedLinkKind.SONG, fileName = SONG, hash = "1f2e3d", songs = null, images = emptyList(), includesDrawings = includesDrawings)
+
+        assertNotEquals(fingerprint(includesDrawings = true), fingerprint(includesDrawings = false))
     }
 
     private companion object {
