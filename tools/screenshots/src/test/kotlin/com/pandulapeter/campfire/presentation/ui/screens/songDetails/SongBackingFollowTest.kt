@@ -25,10 +25,11 @@ import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_taken_by_backing
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -109,7 +110,7 @@ internal class SongBackingFollowTest {
     }
 
     @Test
-    fun `the page keeps still under the pen while the song is drawn on and goes on following once it is not`() = runAppTest(
+    fun `drawing on the song pauses its backing with the page still under the pen and it resumes once drawing ends`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openSong()
@@ -120,14 +121,18 @@ internal class SongBackingFollowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) }
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.song_details_draw)) and hasAnyAncestor(isPopup()))
-        metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
         repeat(5) {
             mainClock.advanceTimeBy(300)
             waitForIdle()
         }
         assertTrue(isShown(INTRO), "The page moved while it was drawn on.")
-        tap(hasContentDescription(string(Res.string.done)))
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(OUTRO) && !isShown(INTRO) }
+        onNode(hasContentDescription(string(Res.string.song_details_backing_resume))).assertDoesNotExist()
+        tap(hasContentDescription(string(Res.string.close)))
+        waitForIdle()
+        assertTrue(isShown(INTRO), "The page left the place the backing paused at.")
+        tap(hasContentDescription(string(Res.string.song_details_backing_resume)))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
     }
 
     private fun AppTestScope.openSong() {

@@ -177,7 +177,7 @@ fun SongDetailsScreen(
         isHeldToSong = isDrawing,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
-    if (isDrawing) StopPlayingToDraw(steps.autoScrolling, holders.metronomeController)
+    if (isDrawing) StopPlayingToDraw(steps.autoScrolling, backingControls?.playback, currentSong?.fileName, holders.metronomeController)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
     AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences, isImportPreview)
     Column(

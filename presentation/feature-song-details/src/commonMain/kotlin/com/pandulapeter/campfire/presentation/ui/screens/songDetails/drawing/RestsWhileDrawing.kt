@@ -21,6 +21,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScrolling
 
@@ -48,10 +49,14 @@ internal fun Modifier.restsWhileDrawing(isDrawing: Boolean): Modifier {
         }
 }
 
-/** Stops the song scrolling by itself and what sounds as drawing starts: the controls that would are resting meanwhile. */
+/**
+ * Stops the song [fileName] scrolling by itself and what sounds as drawing starts, its backing paused at its place: the
+ * controls that would are resting meanwhile.
+ */
 @Composable
-internal fun StopPlayingToDraw(autoScrolling: SongAutoScrolling, metronomeController: MetronomeController) = LaunchedEffect(Unit) {
+internal fun StopPlayingToDraw(autoScrolling: SongAutoScrolling, backing: SongBackingPlayback?, fileName: String?, metronomeController: MetronomeController) = LaunchedEffect(Unit) {
     autoScrolling.pause()
+    if (fileName != null) backing?.pause(fileName)
     metronomeController.stopSound()
 }
 
