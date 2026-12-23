@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
 import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
@@ -32,12 +34,9 @@ internal object ChordSheetDefinitions {
     /** The `{define}` line of each line that lists a shape ([defines], by its index), and the lines that go without one. */
     class Listed(val defines: Map<Int, String>, val dropped: Set<Int>)
 
-    /**
-     * The shapes the lines of [lines] at [candidates] list. [chordName] is the name a written chord is defined under, or
-     * null for a word that is no chord.
-     */
-    fun definitions(lines: List<String>, candidates: Collection<Int>, chordName: (String) -> String?): Listed {
-        val shapes = candidates.sorted().mapNotNull { index -> shape(lines[index], chordName)?.let { index to it } }.toMap()
+    /** The shapes the lines of [lines] at [candidates] list. */
+    fun definitions(lines: List<String>, candidates: Collection<Int>): Listed {
+        val shapes = candidates.sorted().mapNotNull { index -> shape(lines[index])?.let { index to it } }.toMap()
         val listed = shapes.values.groupBy { it.name }
         val defines = shapes.filterValues { shape ->
             val named = listed.getValue(shape.name)
@@ -57,6 +56,9 @@ internal object ChordSheetDefinitions {
         )
     }
 
+    /** Whether [line] lists the shape of a chord. */
+    fun isShape(line: String) = shape(line) != null
+
     /** The [indices] (in order) cut into runs of consecutive lines: one list each. */
     private fun runs(indices: Collection<Int>): List<List<Int>> = indices.fold(mutableListOf<MutableList<Int>>()) { runs, index ->
         runs.apply { if (lastOrNull()?.last() == index - 1) last() += index else this += mutableListOf(index) }
@@ -64,10 +66,10 @@ internal object ChordSheetDefinitions {
 
     private class Shape(val name: String, val frets: List<Int?>, val instrument: ChordInstrument, val isStarred: Boolean)
 
-    private fun shape(line: String, chordName: (String) -> String?): Shape? {
+    private fun shape(line: String): Shape? {
         val match = pattern.matchEntire(line.trim()) ?: return null
         val (written, value) = match.destructured
-        val name = chordName(written.removeSuffix("*")) ?: return null
+        val name = ascii(written.removeSuffix("*")).takeIf(::isChordOrLatinName) ?: return null
         val frets = (if (compact.matches(value)) value.map { it.toString() } else value.split(separator)).map { fret ->
             if (fret.equals("x", ignoreCase = true)) null else fret.toIntOrNull()?.takeIf { it in 0..24 } ?: return null
         }

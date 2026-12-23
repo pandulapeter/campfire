@@ -178,11 +178,15 @@ internal object SongHeader {
 
     /**
      * The title of a text with no type to tell it by: a first line that the song's structure follows closely, after
-     * its credit and the metadata lines the page heads the song with, either straight away or after a blank line. A
-     * credit is shorter than the title, unless a metadata line follows it, where no lyric ever stands. A credit straight over a section heading counts only where it reads as a name ([isNameShaped]): a PDF sets no blank
-     * line under a header, and the first two lines of an untagged stanza, the second shorter, run into a heading the same
-     * way. A line that opens with markup, a summary of the chords used, a bare "Chords", or a label ending in a colon (an
-     * album's name over its songs, `Various Positions:`) is the page's furniture instead.
+     * its credit and the metadata lines the page heads the song with, either straight away or after a blank line. Two
+     * lines are read title first, since nothing in them tells the order.
+     *
+     * A line longer than the title is its credit only where it reads as a name, by its capitals ([isNameShaped]) or by
+     * being no more than a few words, unless a metadata line follows it, where no lyric ever stands: a longer phrase
+     * is as likely the song's first lyrics. A credit straight over a section heading counts only by its capitals: a PDF
+     * sets no blank line under a header, and the first two lines of an untagged stanza run into a heading the same way.
+     * A line that opens with markup, a summary of the chords used or a chord's shape, a bare "Chords", or a label ending
+     * in a colon (an album's name over its songs, `Various Positions:`) is the page's furniture instead.
      */
     private fun plainTitle(
         lines: List<Rendered>,
@@ -193,24 +197,26 @@ internal object SongHeader {
         val trailing = mutableListOf<String>()
         val omitted = mutableSetOf<Int>()
         val text = lines[first].text.trim()
-        if (text.startsWith('[') || text.startsWith('{') || text.endsWith(':') || isChordSummary(text) || text.lowercase() in pageWords) return noTitle
+        if (text.startsWith('[') || text.startsWith('{') || text.endsWith(':') || isAboutChords(text) || text.lowercase() in pageWords) return noTitle
         val (name, named) = ChordSheetTitles.split(text)
-        val credit = lines.getOrNull(first + 1)?.let { creditName(it.text.trim()) }
+        val under = lines.getOrNull(first + 1)?.text?.trim().orEmpty()
+        val credit = creditName(under)
         val creditAt = (first + 1).takeIf {
-            named == null && kinds.getOrNull(it) == LineKind.LYRIC && (credit != null ||
-                kinds.getOrNull(it + 1) == LineKind.METADATA ||
-                lines[it].text.trim().length < text.length && kinds.getOrNull(it + 1).let { next ->
-                    next == LineKind.BLANK || next == LineKind.SECTION && lines[it].text.trim().isNameShaped()
-                })
+            named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isAboutChords(under) && (credit != null || when (kinds.getOrNull(it + 1)) {
+                LineKind.METADATA -> true
+                LineKind.BLANK -> under.length < text.length || under.isNameShaped() || under.isFewWords()
+                LineKind.SECTION -> under.isNameShaped()
+                else -> false
+            })
         }
         var next = (creditAt ?: first) + 1
         while (kinds.getOrNull(next) == LineKind.METADATA) next++
-        val structure = kinds.indices.firstOrNull { kinds[it] == LineKind.CHORD || kinds[it] == LineKind.SECTION } ?: return noTitle
+        val structure = kinds.indexOfFirst { it.isSongStructure }
         if (kinds.getOrNull(next) !in listOf(LineKind.BLANK, LineKind.CHORD, LineKind.SECTION) || structure !in (first + 1)..(first + 5)) return noTitle
         addTitle(leading, name, named)
         omitted += first
         if (creditAt != null) {
-            trailing += "{artist: ${headerValue(credit ?: lines[creditAt].text.trim())}}"
+            trailing += "{artist: ${headerValue(credit ?: under)}}"
             omitted += creditAt
         }
         return TitleLines(leading, trailing, omitted)
@@ -218,9 +224,16 @@ internal object SongHeader {
 
     /**
      * Whether this line reads as a name rather than a lyric: no word of four letters or more starts lowercase ("Florence and
-     * the Machine", "Kispál és a Borz", but not "That saved a wretch like me"). A script without case passes.
+     * the Machine", "Kispál és a Borz", but not "That saved a wretch like me"), and none is a label ("Album: Riverlight").
+     * A script without case passes.
      */
-    private fun String.isNameShaped() = split(' ').none { word -> word.count(Char::isLetter) >= 4 && word.first(Char::isLetter).isLowerCase() }
+    private fun String.isNameShaped() =
+        split(' ').none { word -> word.endsWith(':') || word.count(Char::isLetter) >= 4 && word.first(Char::isLetter).isLowerCase() }
+
+    /** Whether this line, no label, is short enough to be a name whatever its case: many languages capitalize only a name's first word. */
+    private fun String.isFewWords() = ':' !in this && split(' ').size <= MAX_NAME_WORDS
+
+    private const val MAX_NAME_WORDS = 3
 
     /** Whether [line] is centred under a centred [title], which a lyric set against the left margin never is. */
     private fun isCenteredUnder(line: Rendered, title: Rendered, lines: List<Rendered>): Boolean {
@@ -251,9 +264,14 @@ internal object SongHeader {
         header.add(0, "{title: ${headerValue(title)}}")
     }
 
-    /** `Chords used: G D Em C`: a label whose value is mostly chords lists them rather than naming the song. */
-    private fun isChordSummary(text: String): Boolean {
+    /**
+     * `Chords used: G D Em C`: a label whose value is mostly chords lists them rather than naming the song or its artist,
+     * and so does a chord with its shape (`Cm6: x375xx`, `C 0 0 0 3`).
+     */
+    private fun isAboutChords(text: String): Boolean {
+        if (ChordSheetDefinitions.isShape(text)) return true
         val colon = text.indexOf(':').takeIf { it >= 0 } ?: return false
+        if (chord(text.substring(0, colon).trim())) return true
         val words = tokens(text.substring(colon + 1))
         return words.isNotEmpty() && words.count { chord(it.text) } * 2 >= words.size
     }

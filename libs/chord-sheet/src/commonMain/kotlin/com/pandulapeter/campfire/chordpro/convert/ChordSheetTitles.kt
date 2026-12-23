@@ -35,7 +35,7 @@ internal object ChordSheetTitles {
      */
     fun restated(lines: List<Rendered>, kinds: List<LineKind>, title: String, artist: String?): Set<Int> {
         val names = (if (artist != null) listOf(title, artist) else title.trim().split(restatement).takeIf { it.size == 2 }.orEmpty()).map(::comparable).toSet()
-        val song = kinds.indexOfFirst { it == LineKind.CHORD || it == LineKind.SECTION || it == LineKind.TAB || it == LineKind.GRID }
+        val song = kinds.indexOfFirst { it.isSongStructure }
         if (song < 0 || names.size < 2) return emptySet()
         return (0 until song).filter { index ->
             kinds[index] == LineKind.LYRIC && lines[index].text.trim().split(restatement).let { parts -> parts.size == 2 && parts.map(::comparable).toSet() == names }

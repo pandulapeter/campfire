@@ -346,7 +346,7 @@ public object ChordSheetConverter {
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates)
         val styled = lines.any { line -> !isChordLine(line.text) && line.source.spans.any { (it.isBold || it.isRaised) && chord(it.text.trim()) } }
-        if (kinds.none { it in listOf(LineKind.CHORD, LineKind.SECTION, LineKind.TAB, LineKind.GRID) } && !convertParentheses && !styled) {
+        if (kinds.none { it.isSongStructure } && !convertParentheses && !styled) {
             return collapse(lines.map { ChordProLiteralText.escape(it.text) })
         }
         val fields = SongHeader.fields(lines, features, kinds)
@@ -360,7 +360,6 @@ public object ChordSheetConverter {
             lines = lines.map { it.text },
             // A shape in parentheses after its chord reads as a chord row with a note, `D7 (x-x-0-2-1-2)`.
             candidates = kinds.indices.filter { (kinds[it] == LineKind.LYRIC || kinds[it] == LineKind.CHORD) && it !in omitted },
-            chordName = { name -> ascii(name).takeIf(::isChordOrLatinName) },
         )
         val song = SongStructure.Song(
             // A credit printed both under the title and as a labelled line names the song once.

@@ -16,7 +16,12 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
 
 /** What a line of a song is to the converter, decided for each line before the song is written. */
-internal enum class LineKind { BLANK, TAB, GRID, COMMENT, SECTION, METADATA, CHORD, LYRIC }
+internal enum class LineKind {
+    BLANK, TAB, GRID, COMMENT, SECTION, METADATA, CHORD, LYRIC;
+
+    /** Whether a line of this kind is a song's own and no page's: what a header stands over, and prose has none of. */
+    val isSongStructure get() = this == CHORD || this == SECTION || this == TAB || this == GRID
+}
 
 /**
  * The kind of each of a song's lines, given by the first of a list of named rules that has evidence for one, in the order

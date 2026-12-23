@@ -631,11 +631,11 @@ class ChordSheetConverterTest {
 
     @Test
     fun `a staff whose string names are followed by dashes alone is a tab - its repeat count kept`() {
-        val text = "John Williams\nStar Wars Main Theme\n\nINTRO\n" +
+        val text = "Star Wars Main Theme\nJohn Williams\n\nINTRO\n" +
             "e---------------3---|\nB-----------3---1-0-|\nG-------0----------|   x2\nD-0-0-0------------|\n" +
             "A------------------|\nE------------------|"
         assertEquals(
-            "John Williams\nStar Wars Main Theme\n\n{start_of_intro: INTRO}\n{start_of_tab}\n" +
+            "{title: Star Wars Main Theme}\n{artist: John Williams}\n\n{start_of_intro: INTRO}\n{start_of_tab}\n" +
                 "e---------------3---|\nB-----------3---1-0-|\nG-------0----------|   x2\nD-0-0-0------------|\n" +
                 "A------------------|\nE------------------|\n{end_of_tab}\n{end_of_intro}\n",
             convert(text),
@@ -1746,6 +1746,39 @@ class ChordSheetConverterTest {
         val result = convert("Riverlight\nThe Invented Band\nKey: C\n\nAm     C\nHello world")
         assertTrue(result.startsWith("{title: Riverlight}\n{key: C}\n{artist: The Invented Band}\n\n"), result)
         assertFalse("{artist" in convert("Riverlight\nDown along the water\n\nAm     C\nHello world"))
+    }
+
+    @Test
+    fun `an artist longer than the title is read as one where it is a name and stays a line where it may be sung`() {
+        fun headerOf(sheet: String) = ChordProParser.parseMetadata(convert(sheet)).let { it.title to it.artist }
+        val verse = "Am     C\nHello world"
+
+        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\nKitchen Table Band\n\n$verse"))
+        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\r\nKitchen Table Band\r\n\r\nCapo 2\r\n\r\n${verse.replace("\n", "\r\n")}"))
+        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\nKitchen Table Band\n[Verse 1]\n$verse"))
+        assertEquals("Rain Riff" to "Florence and the Kettles", headerOf("Rain Riff\nFlorence and the Kettles\n\n$verse"))
+        assertEquals("lantern road" to "kitchen table band", headerOf("lantern road\nkitchen table band\n\n$verse"))
+        assertEquals("Фонарь" to "Кухонный оркестр", headerOf("Фонарь\nКухонный оркестр\n\n$verse"))
+        assertEquals("ランタン" to "キッチンバンド", headerOf("ランタン\nキッチンバンド\n\n$verse"))
+        assertEquals(null to null, headerOf("Lantern road\nLeading all of us back home\n\n$verse"))
+        assertEquals(null to null, headerOf("Lantern road\nMood: Slow Waltz Nights\n\n$verse"))
+        assertEquals(null to null, headerOf("Lantern road\nleading us home\n[Chorus]\n$verse"))
+    }
+
+    @Test
+    fun `a title and its artist over a tab or a grid are its header`() {
+        val staff = "e|--0--2--3--|\nB|--1--3--0--|\nG|--0--2--0--|\nD|--2--0--0--|\nA|--3-----2--|\nE|--------3--|"
+
+        assertEquals("{title: Rain Riff}\n{artist: Kitchen Table Band}\n\n{start_of_tab}\n$staff\n{end_of_tab}\n", convert("Rain Riff\nKitchen Table Band\n\n$staff"))
+        assertTrue(convert("Rain Riff\nKitchen Table Band\n\n| G . . . | C . . . |").startsWith("{title: Rain Riff}\n{artist: Kitchen Table Band}\n"))
+    }
+
+    @Test
+    fun `chord shapes listed over the song are neither its title nor its artist`() {
+        val result = convert("Cm5+: x36543\nCm6:  x375xx\n\nAm     C\nHello world")
+
+        assertFalse("{title" in result || "{artist" in result, result)
+        assertEquals(2, result.lines().count { it.startsWith("{define: Cm") }, result)
     }
 
     @Test

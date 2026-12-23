@@ -117,8 +117,10 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   by a blank line; a pickup sung straight into the first heading is none) labels only the paragraph under each heading:
   there a heading's section ends at its first blank line; one labelling its first verse too keeps a section to the next
   heading.
-- **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web; a title
-  ending in a page word with no credit after it (`Three Chords`) loses that word.
+- **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web, and two bare
+  lines title first; a title ending in a page word with no credit after it (`Three Chords`) loses that word.
+- Under the title of a plain text, a line longer than it is the artist only where it is shaped as a name or a few words
+  long: a longer phrase there may be the song's first lyrics, and stays in the song.
 
 ## Entry points
 
