@@ -199,6 +199,14 @@
             win.addEventListener('scroll', keepInPlace);
         }(window));
     </script>
+    <!-- Compose 1.13 takes every move of a pen for one of a finger on the screen, a pen that only hovers over it included,
+         and never sees that one lifted: the page scrolls and is drawn on under a pen in the air, and every finger set down
+         after it is the second one of a pinch. It has no use for a hovering pen, so it hears of none. -->
+    <script id="campfire-pen-hover" type="application/javascript">
+        window.addEventListener('pointermove', function (event) {
+            if (event.pointerType === 'pen' && !event.buttons) event.stopImmediatePropagation();
+        }, true);
+    </script>
     <!-- The decisions behind keeping the app in the browser and handing it shared links (see the end of the page),
          apart from everything that acts on them so that app/web/tests/offline.test.cjs can run them as they are. Plain
          functions of what the build says, what the cache holds, what the deployment answered, and what the address and
