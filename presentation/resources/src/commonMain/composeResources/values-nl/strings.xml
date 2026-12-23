@@ -1664,6 +1664,7 @@
     <string name="tab_notice_not_moved_instrument">Tab voor %1$s, weergegeven zoals geschreven: kan niet naar jouw instrument worden omgezet</string>
     <string name="tab_notice_hidden">Tab verborgen</string>
     <string name="tab_notice_hidden_instrument">Tab voor %1$s verborgen</string>
+    <string name="song_details_svg_not_shown">SVG-afbeelding niet weergegeven</string>
     <string name="song_details_dock_playing">Spelen</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_backing_offer">Campfire kan een begeleiding bij dit nummer spelen: gesynthetiseerde instrumenten die de akkoorden volgen. Je voegt die toe in de editor.</string>

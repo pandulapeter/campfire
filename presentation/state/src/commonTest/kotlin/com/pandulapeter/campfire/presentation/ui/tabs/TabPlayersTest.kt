@@ -127,6 +127,7 @@ class TabPlayersTest {
         hidden = "hidden",
         hiddenInstrument = "other, hidden",
         instruments = emptyMap(),
+        svgNotShown = "SVG not shown",
     )
 
     @Test
@@ -165,6 +166,7 @@ class TabPlayersTest {
             hidden = "hidden",
             hiddenInstrument = "$INSTRUMENT tab hidden",
             instruments = mapOf("guitar" to "Guitar"),
+            svgNotShown = "SVG not shown",
         )
 
         assertEquals("Guitar tab, moved", labels.describe(TabNotice(TabNotice.Kind.MOVED, instrument = "guitar")))

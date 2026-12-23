@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_svg_not_shown
 import com.pandulapeter.campfire.presentation.resources.tab_notice_hidden
 import com.pandulapeter.campfire.presentation.resources.tab_notice_hidden_instrument
 import com.pandulapeter.campfire.presentation.resources.tab_notice_not_moved
@@ -79,7 +80,8 @@ fun rememberTabNoticeLabels(): TabNoticeLabels {
     val notMovedInstrument = plainTextResource(Res.string.tab_notice_not_moved_instrument, INSTRUMENT)
     val hidden = stringResource(Res.string.tab_notice_hidden)
     val hiddenInstrument = plainTextResource(Res.string.tab_notice_hidden_instrument, INSTRUMENT)
-    return remember(instruments, octaveUp, octaveDown, otherInstrument, notMoved, notMovedInstrument, hidden, hiddenInstrument) {
+    val svgNotShown = stringResource(Res.string.song_details_svg_not_shown)
+    return remember(instruments, octaveUp, octaveDown, otherInstrument, notMoved, notMovedInstrument, hidden, hiddenInstrument, svgNotShown) {
         TabNoticeLabels(
             octaveUp = octaveUp,
             octaveDown = octaveDown,
@@ -89,6 +91,7 @@ fun rememberTabNoticeLabels(): TabNoticeLabels {
             hidden = hidden,
             hiddenInstrument = hiddenInstrument,
             instruments = instruments,
+            svgNotShown = svgNotShown,
         )
     }
 }

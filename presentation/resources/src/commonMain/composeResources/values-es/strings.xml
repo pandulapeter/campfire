@@ -1664,6 +1664,7 @@
     <string name="tab_notice_not_moved_instrument">Tablatura de %1$s, tal como está escrita: no se puede pasar a tu instrumento</string>
     <string name="tab_notice_hidden">Tablatura oculta</string>
     <string name="tab_notice_hidden_instrument">Tablatura de %1$s oculta</string>
+    <string name="song_details_svg_not_shown">Imagen SVG no mostrada</string>
     <string name="song_details_dock_playing">Ejecución</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_backing_offer">Campfire puede tocar una base para esta canción: instrumentos sintetizados que siguen sus acordes. Se añade en el editor.</string>

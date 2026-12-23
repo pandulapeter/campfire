@@ -320,6 +320,7 @@ class ExportControllerTest {
     private val tabNoticeLabels = TabNoticeLabels(
         octaveUp = "", octaveDown = "", otherInstrument = "", notMoved = "", notMovedInstrument = "", hidden = "", hiddenInstrument = "",
         instruments = emptyMap(),
+        svgNotShown = "SVG not shown",
     )
 
     private val sectionLabels = DefaultSectionLabels(

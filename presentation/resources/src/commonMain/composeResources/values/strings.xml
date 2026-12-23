@@ -1674,6 +1674,7 @@
     <string name="tab_notice_not_moved_instrument">%1$s tab, shown as written: it can\'t be moved to your instrument</string>
     <string name="tab_notice_hidden">Tab hidden</string>
     <string name="tab_notice_hidden_instrument">%1$s tab hidden</string>
+    <string name="song_details_svg_not_shown">SVG picture not shown</string>
     <string name="song_details_dock_playing">Playing</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_backing_offer">Campfire can play a backing for this song: synthesized instruments following its chords. Add it in the editor.</string>

@@ -1725,6 +1725,7 @@
     <string name="tab_notice_not_moved_instrument">Tabulatură pentru %1$s, afișată așa cum e scrisă: nu poate fi mutată pe instrumentul tău</string>
     <string name="tab_notice_hidden">Tabulatură ascunsă</string>
     <string name="tab_notice_hidden_instrument">Tabulatură pentru %1$s ascunsă</string>
+    <string name="song_details_svg_not_shown">Imaginea SVG nu este afișată</string>
     <string name="song_details_dock_playing">Interpretare</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_backing_offer">Campfire poate cânta un acompaniament pentru acest cântec: instrumente sintetizate care îi urmează acordurile. Îl poți adăuga în editor.</string>

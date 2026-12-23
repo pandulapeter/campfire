@@ -89,10 +89,13 @@ public object ChordProTabs {
         if (lines.any { it != ChordProLine.Blank }) pieces += section.copy(lines = lines, isContinuation = isContinuation)
         // A notice whose run was taken out with nothing of the section after it is about the section before it, or,
         // where nothing of the section is left at all, about nothing but itself.
-        return pieces.mapIndexed { index, piece ->
-            if (piece !is ChordProBlock.Comment || pieces.drop(index + 1).any { it is ChordProBlock.Section }) return@mapIndexed piece
-            piece.copy(placement = if (pieces.take(index).any { it is ChordProBlock.Section }) CommentPlacement.IN_SECTION else CommentPlacement.BETWEEN_SECTIONS)
-        }
+        return pieces.withTrailingNoticesPlaced()
+    }
+
+    /** The [pieces][this] a section was cut into, the notices with none of the section after them placed where they then stand. */
+    internal fun List<ChordProBlock>.withTrailingNoticesPlaced(): List<ChordProBlock> = mapIndexed { index, piece ->
+        if (piece !is ChordProBlock.Comment || drop(index + 1).any { it is ChordProBlock.Section }) return@mapIndexed piece
+        piece.copy(placement = if (take(index).any { it is ChordProBlock.Section }) CommentPlacement.IN_SECTION else CommentPlacement.BETWEEN_SECTIONS)
     }
 
     /** The instrument a hidden run is for: the one its selector names, or the one its strings make it most likely. */
@@ -129,7 +132,7 @@ public object ChordProTabs {
      * they are written between sections again, which is where the reader finds them, rather than over whatever section
      * comes next. A section taken out from after its first half leaves the comments that half ended with in its place.
      */
-    private fun List<ChordProBlock>.withPlacementsMended(): List<ChordProBlock> = mapIndexed { index, block ->
+    internal fun List<ChordProBlock>.withPlacementsMended(): List<ChordProBlock> = mapIndexed { index, block ->
         if (block is ChordProBlock.Comment && block.placement == CommentPlacement.START_OF_SECTION) {
             val next = subList(index + 1, size).firstOrNull { !(it is ChordProBlock.Comment && it.placement == CommentPlacement.START_OF_SECTION) }
             if (next is ChordProBlock.Section && !next.isContinuation) block else block.copy(placement = CommentPlacement.BETWEEN_SECTIONS)

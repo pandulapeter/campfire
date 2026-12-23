@@ -162,6 +162,11 @@ public sealed interface ChordProLine {
         val tune: Int? = null,
         /** Which such environment of the song holding a line it was written in, whatever program it is for, counted from 0 in file order. */
         val block: Int = 0,
+        /**
+         * The `id` its `{start_of_svg}` gives the picture, on every line of it, or null: ChordPro draws such a picture only
+         * where something names it. An `id=` line before the `<svg` gives one too, and is a line like the others.
+         */
+        val id: String? = null,
         /** The strokes drawn on the block, on its first line alone ([runMarks]). */
         val marks: List<LyricMark> = emptyList(),
     ) : ChordProLine

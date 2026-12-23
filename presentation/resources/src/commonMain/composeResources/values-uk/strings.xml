@@ -1725,6 +1725,7 @@
     <string name="tab_notice_not_moved_instrument">Табулатуру (%1$s) показано як записано: її не можна перенести на твій інструмент</string>
     <string name="tab_notice_hidden">Табулатуру приховано</string>
     <string name="tab_notice_hidden_instrument">Табулатуру (%1$s) приховано</string>
+    <string name="song_details_svg_not_shown">Зображення SVG не показано</string>
     <string name="song_details_dock_playing">Виконання</string>
     <string name="song_details_dock_tempo">Темп</string>
     <string name="song_details_backing_offer">Campfire може грати акомпанемент до цієї пісні: синтезовані інструменти, що грають за її акордами. Його можна додати в редакторі.</string>

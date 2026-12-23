@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.rendering
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
+import com.pandulapeter.campfire.chordpro.pictures.ChordProSvgPictures
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProLanguages
@@ -94,7 +95,9 @@ class SongRenderer(
         // three are the transposition's to apply, and it leaves a song none of them and no capo move exactly as it is.
         // The tabs of an instrument they are hidden from are not worth moving.
         val transposed = ChordProTransposer.transpose(parsed, parsed.metadata.transpose + transposition, spelling.accidentals.toPreferFlats(), tabs?.player?.takeUnless { it.hidesTabs }, capo)
-        return tabs?.let { ChordProTabs.withNotices(transposed, it.player, it.labels::describe) } ?: transposed
+        return tabs?.let { reading ->
+            ChordProSvgPictures.withNotices(ChordProTabs.withNotices(transposed, reading.player, reading.labels::describe), reading.labels.svgNotShown)
+        } ?: transposed
     }
 
     /**

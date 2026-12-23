@@ -1674,6 +1674,7 @@
     <string name="tab_notice_not_moved_instrument">تبلچر %1$s، همان‌طور که نوشته شده: به ساز شما منتقل‌شدنی نیست</string>
     <string name="tab_notice_hidden">تبلچر پنهان است</string>
     <string name="tab_notice_hidden_instrument">تبلچر %1$s پنهان است</string>
+    <string name="song_details_svg_not_shown">تصویر SVG نمایش داده نمی‌شود</string>
     <string name="song_details_dock_playing">نواختن</string>
     <string name="song_details_dock_tempo">تمپو</string>
     <string name="song_details_backing_offer">Campfire می‌تواند برای این آهنگ همراهی بنوازد: سازهای سنتزشده‌ای که آکوردهایش را دنبال می‌کنند. آن را در ویرایشگر بیفزایید.</string>

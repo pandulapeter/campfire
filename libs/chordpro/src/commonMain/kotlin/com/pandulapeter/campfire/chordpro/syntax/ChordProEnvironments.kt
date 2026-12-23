@@ -16,6 +16,7 @@ internal object ChordProEnvironments {
     const val START_OF_PREFIX = "start_of_"
     const val END_OF_PREFIX = "end_of_"
     const val TEXTBLOCK = "textblock"
+    const val SVG = "svg"
 
     internal val startShortNames = mapOf(
         "soc" to "chorus",
@@ -38,7 +39,7 @@ internal object ChordProEnvironments {
      * it as a ChordPro chord would corrupt music nobody asked to change. They are kept line for line and nothing in
      * them is a chord.
      */
-    val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", "svg", TEXTBLOCK)
+    val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", SVG, TEXTBLOCK)
 
     /**
      * The label the start of an environment or a `{chorus}` recall gives it, read as ChordPro reads it
@@ -53,6 +54,10 @@ internal object ChordProEnvironments {
         return ChordProKeyValues.read(trimmedValue, LABEL)[LABEL]?.takeIf { it.isNotEmpty() }
     }
 
+    /** The `id` the start of an [environment] of [SVG] gives its picture in [value], or null, see `ChordProLine.Verbatim.id`. */
+    fun pictureId(environment: String, value: String?): String? =
+        if (environment.lowercase() != SVG || value == null) null else ChordProKeyValues.read(value.trim(), LABEL)[ID]?.takeIf { it.isNotEmpty() }
+
     /**
      * Where [value], the value of the start of a section or a tab, holds what ChordPro warns of as garbage and refuses
      * the label for: any attribute but `label`, `cc`, and `name` (the last only where `cc` says nothing), and a stray word
@@ -65,6 +70,7 @@ internal object ChordProEnvironments {
         return words.filter { it.key !in allowed && it.unclosedQuote == null }.map { it.range }
     }
 
+    private const val ID = "id"
     private const val CC = "cc"
     private const val NAME = "name"
 

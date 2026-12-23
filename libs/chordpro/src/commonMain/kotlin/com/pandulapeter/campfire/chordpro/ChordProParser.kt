@@ -316,7 +316,13 @@ public object ChordProParser {
                 return
             }
             if (environment.lowercase() in ChordProEnvironments.delegateEnvironments) {
-                section.openDelegated(environment.lowercase(), sectionType(environment), ChordProEnvironments.label(directive.value), ChordProEnvironments.selectorOf(name))
+                section.openDelegated(
+                    environment = environment.lowercase(),
+                    sectionType = sectionType(environment),
+                    label = ChordProEnvironments.label(directive.value),
+                    selector = ChordProEnvironments.selectorOf(name),
+                    id = ChordProEnvironments.pictureId(environment, directive.value),
+                )
                 return
             }
             section.close()

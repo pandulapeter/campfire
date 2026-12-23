@@ -99,6 +99,7 @@ class DemoSongTabsTest {
             hidden = "hidden",
             hiddenInstrument = "$INSTRUMENT hidden",
             instruments = Instrument.entries.associate { it.id to it.id },
+            svgNotShown = "SVG not shown",
         )
         val NOTICES = setOf("up", "down", "as written") + Instrument.entries.flatMap { listOf("${it.id} moved", "${it.id} as written") }
     }
