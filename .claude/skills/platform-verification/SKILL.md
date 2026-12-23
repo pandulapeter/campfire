@@ -36,6 +36,10 @@ being checked:
   library, their accounts. Isolate the app's home, boot a second emulator or a throwaway simulator, and stop only the
   processes you started, by pid or serial.
 - **Never two iOS simulators at once**, across every agent of the session: shut one down before booting the next.
+- **Mark every launch of a release build as automated**, or it is counted as an active device in the owner's usage
+  figures: `CAMPFIRE_NO_UPDATE_CHECK=1` in the environment on the desktop, `--ez
+  com.pandulapeter.campfire.NO_UPDATE_CHECK true` on Android, `-CampfireNoUpdateCheck YES` on iOS. The log then says
+  `Update check: off for this launch`. Debug builds never check.
 - **Never capture the whole screen**: capture one window, one device, or one page. Never send input that could land
   in another app (CGEvents on the Mac move the real cursor and click whatever is under it).
 - **Read state before trusting a picture**: a screen read as text (semantics, `uiautomator`, the web's accessibility
