@@ -109,6 +109,32 @@ class PdfRoundTripTest {
         assertEquals(plain, imported)
     }
 
+    @Test
+    fun `the lines of a short verse stay together in a PDF imported back at the widest line spacing and chord distance`() = runBlocking {
+        val failures = mutableListOf<String>()
+        listOf(listOf("[Am]Hello [G]river", "[F]Flow on to the [C]sea"), listOf("[Am]هر روز [G]میبینم", "[F]تو را در [C]خواب")).forEach { lines ->
+            listOf(2, 4).forEach { count ->
+                val verse = List(count) { lines[it % 2] }.joinToString("\n")
+                listOf("{title: River song}\n\n$verse\n", "{title: River song}\n{artist: Somebody}\n{key: Am}\n\n{start_of_verse}\n$verse\n{end_of_verse}\n").forEach { text ->
+                    val song = songRenderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+                    listOf(ChordDistance.MIN, ChordDistance.MAX).forEach { chordDistance ->
+                        val sizes = sungLinesBySection(roundTrip(song, PrintSettings(lineSpacing = LineSpacing.MAX, chordDistance = chordDistance)))
+                        if (sizes != listOf(count)) failures += "$count lines at $chordDistance: $sizes"
+                    }
+                }
+            }
+        }
+        assertEquals(emptyList(), failures)
+    }
+
+    /** How many sung lines each run of them without a blank line or another block between them has. */
+    private fun sungLinesBySection(song: ChordProSong) = song.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { section ->
+        section.lines.fold(mutableListOf(0)) { runs, line ->
+            if ((line as? ChordProLine.Lyrics)?.text?.isNotBlank() == true) runs[runs.lastIndex]++ else runs += 0
+            runs
+        }
+    }.filter { it > 0 }
+
     private fun assertRoundTrips(settings: PrintSettings) = runBlocking {
         val failures = corpus.mapNotNull { (name, text) ->
             val original = songRenderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
