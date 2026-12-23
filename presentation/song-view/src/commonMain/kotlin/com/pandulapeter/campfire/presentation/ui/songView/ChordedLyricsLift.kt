@@ -34,6 +34,16 @@ val LocalChordDistance = staticCompositionLocalOf { 0f }
 internal fun chordedLyricsLift(text: CharSequence, fontSize: Float, leading: Float) =
     (fontSize * (if (text.any { it.isArabic() }) ARABIC_LIFT_PER_EM else LIFT_PER_EM) + leading * LIFTED_LEADING).coerceAtLeast(0f)
 
+/**
+ * Where the light behind the words of a chorded line's row is, the row reaching from [top] to [bottom] with a chord row of
+ * [chordLineHeight] on its top: as tall as a line of lyrics with the words in its middle, but never over the chords, whose
+ * names reach down to half a leading above their row's end.
+ */
+internal fun sungWordsRow(top: Float, bottom: Float, chordLineHeight: Float, lyricsLineHeight: Float, lyricsLeading: Float, lift: Float): ClosedFloatingPointRange<Float> {
+    val end = bottom - lift - lyricsLeading / 2
+    return maxOf(end - lyricsLineHeight, top + chordLineHeight - lyricsLeading / 2)..end
+}
+
 private const val LIFT_PER_EM = 0.1f
 private const val ARABIC_LIFT_PER_EM = 0.2f
 private const val LIFTED_LEADING = 0.25f

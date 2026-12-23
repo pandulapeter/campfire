@@ -37,5 +37,23 @@ class ChordedLyricsLiftTest {
     @Test
     fun `words are never pushed away from their chords`() = assertEquals(0f, lift("Amazing grace", leading = -100f))
 
+    @Test
+    fun `the light behind the words never reaches the names of the chords over them`() {
+        listOf("Amazing grace", "هر روز میبینم").forEach { text ->
+            listOf(0f, 4.6f, 14f).forEach { leading ->
+                listOf(0f, 5f).forEach { distance ->
+                    val lift = lift(text, leading)
+                    val textHeight = 19f
+                    val chordRow = textHeight + leading
+                    val row = sungWordsRow(top = 100f, bottom = 100f + chordRow + distance + textHeight + leading, chordLineHeight = chordRow, lyricsLineHeight = textHeight + leading, lyricsLeading = leading, lift = lift)
+                    assertTrue(row.start >= 100f + chordRow - leading / 2)
+                    // The words themselves, from the top of their capitals down to their descenders, are in the light.
+                    val words = 100f + chordRow + distance - lift
+                    assertTrue(row.start <= words + 4f && row.endInclusive >= words + textHeight)
+                }
+            }
+        }
+    }
+
     private fun lift(text: String, leading: Float = 4.6f) = chordedLyricsLift(text, fontSize = 16f, leading = leading)
 }

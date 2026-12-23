@@ -159,11 +159,15 @@ internal fun SongLineWithChords(
             layout = { lyricsLayout },
             colorOf = { it.colorOn(background, chordColor) },
             litColor = litColor,
-            // A line's height holds its chord row above the words and their leading and lift below them, so the light sits
-            // over the words alone, as tall as a line of lyrics, the leading shared above and below them.
             rowOf = { index ->
-                val bottom = getLineBottom(index) - lift - lyricsLeading / 2f
-                (bottom - textMeasurements.lyricsLineHeight)..bottom
+                sungWordsRow(
+                    top = getLineTop(index),
+                    bottom = getLineBottom(index),
+                    chordLineHeight = chordLineHeight.toFloat(),
+                    lyricsLineHeight = textMeasurements.lyricsLineHeight.toFloat(),
+                    lyricsLeading = lyricsLeading.toFloat(),
+                    lift = lift,
+                )
             },
             positionOf = positionOf,
         )
