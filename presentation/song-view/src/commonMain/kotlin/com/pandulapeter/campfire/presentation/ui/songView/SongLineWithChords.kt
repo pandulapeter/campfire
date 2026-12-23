@@ -170,8 +170,7 @@ internal fun SongLineWithChords(
         LyricLineFieldWords(
             modifier = modifier,
             field = field,
-            padOf = padOf,
-            background = background,
+            drawing = rememberPaddedWords(field, padOf, background),
             style = style.copy(color = lyricsColor(line)),
             cursorColor = chordPaint.chordColor,
             onTextLayout = onTextLayout,

@@ -94,8 +94,15 @@ internal fun Modifier.pickedChordPlace(line: Int, placement: LyricLinePlacement)
         }
 }
 
-/** A "+" in the chord colour on a small rounded square hanging from [anchor] as the chord added will. */
+/**
+ * A "+" in the chord colour on a small rounded square hanging from [anchor] as the chord added will; among the words, where
+ * it would cover the letters after it, a bar between the two letters the chord will stand between.
+ */
 private fun DrawScope.drawPlaceMark(anchor: ChordAnchor, color: Color, background: Color) {
+    if (anchor.isAmongWords) {
+        val width = PLACE_BAR_WIDTH.toPx()
+        return drawRoundRect(color = color, topLeft = Offset(anchor.x - width / 2, anchor.top), size = Size(width, anchor.height), cornerRadius = CornerRadius(width / 2))
+    }
     val side = anchor.height * MARK_SIZE
     val left = if (anchor.isRightToLeft) anchor.x - side else anchor.x
     val top = anchor.top + (anchor.height - side) / 2
@@ -114,6 +121,9 @@ private class LineCoordinates {
 
 /** The room kept between the line and the sheet's top. */
 private val PLACE_MARGIN = 16.dp
+
+/** How wide the bar marking a place among the words is. */
+private val PLACE_BAR_WIDTH = 3.dp
 
 /** The mark's side as a share of the chord row's height, and its plus sign's arm as a share of the side. */
 private const val MARK_SIZE = 0.8f

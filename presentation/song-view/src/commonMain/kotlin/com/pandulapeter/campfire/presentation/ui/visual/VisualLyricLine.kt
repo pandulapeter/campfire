@@ -10,9 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,8 +41,11 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberCoveredTextToolbar
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
+import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
 import com.pandulapeter.campfire.presentation.ui.songView.SongLineWithChords
+import com.pandulapeter.campfire.presentation.ui.songView.SongLineWithInlineChords
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 import kotlin.math.roundToInt
@@ -61,6 +64,9 @@ import kotlin.math.roundToInt
  * ([rememberLineSelection]), the place pressed being where its Chord adds one. While typed into or selected, its
  * actions stand under it ([TypedLineActions], [edits]). A line the text continues over several
  * ([SongBlockLine.isContinued]) is drawn and typed into as it reads, and written on one line by its first edit.
+ *
+ * With the reader's chords inline ([LocalChordsInline]) they stand among the words, dragged and selected there; there being no
+ * chord row, a chord is added at the caret, by the line's Chord or its name typed in brackets.
  *
  * With no [line] it is a line not yet written ([VisualLineEditing.pending]): drawn with no words and no chord, its field
  * focused, no action under it and no gesture, until its first character writes it. Its field stays the line's as long as
@@ -83,7 +89,7 @@ internal fun VisualLyricLine(
     onChordRemoved: (bracket: Int) -> Unit,
 ) {
     val isMarkedRow = line != null && lyrics.chords.any { it.isMark }
-    val fieldState = rememberFieldState(isTypedInto = line == null || editing.line == line.line, isMarkedRow, lyrics, editing)
+    val fieldState = rememberFieldState(isTypedInto = line == null || editing.line == line.line, isMarkedRow, lyrics, editing, LocalChordsInline.current)
     val areWordsEditable = fieldState != null || !isMarkedRow
     val isSelected = line != null && !areWordsEditable && editing.line == line.line
     val placement = remember { LyricLinePlacement() }
@@ -107,7 +113,8 @@ internal fun VisualLyricLine(
     val hapticFeedback = LocalHapticFeedback.current
     val overlayState = LocalOverlayState.current
     val isPageScrolling = LocalIsPageScrolling.current
-    val slop = with(LocalDensity.current) { CHORD_SLOP.toPx() }
+    val isInline = LocalChordsInline.current
+    val slop = with(LocalDensity.current) { (if (isInline) INLINE_CHORD_SLOP else CHORD_SLOP).toPx() }
     var dragged by remember { mutableStateOf<DraggedChord?>(null) }
     // A drag is of the line it started on: one the line changed under (an undo) is let go, its chord's index now naming
     // another chord or none.
@@ -120,7 +127,7 @@ internal fun VisualLyricLine(
     val currentOnChordMoved by rememberUpdatedState(onChordMoved)
     val currentOnMarkMoved by rememberUpdatedState(onMarkMoved)
     val chordAt = { point: Offset -> placement.chordAt(point, slop)?.takeIf { isMovable(currentLyrics, it) } }
-    val isOverWords = { point: Offset -> placement.isOverWords(point) == true }
+    val isOverWords = { point: Offset -> placement.isOverWords(point, slop) == true }
     Column(modifier = Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
@@ -163,16 +170,7 @@ internal fun VisualLyricLine(
                 ),
         ) {
             CompositionLocalProvider(LocalTextToolbar provides if (field != null) rememberCoveredTextToolbar() else LocalTextToolbar.current) {
-                SongLineWithChords(
-                    line = shown,
-                    lyricsStyle = styles.lyrics,
-                    textMeasurements = styles.measurements,
-                    sung = sung,
-                    placement = placement,
-                    liftedChord = lifted?.index,
-                    emptyChordRowHeight = styles.chordRowHeight,
-                    field = field,
-                )
+                DrawnLyricLine(line = shown, styles = styles, sung = sung, isInline = isInline, placement = placement, liftedChord = lifted?.index, field = field)
             }
             lifted?.let { chord ->
                 DraggedChordName(modifier = Modifier.align(AbsoluteAlignment.TopLeft), name = shown.chords[chord.index].name, chord = chord, styles = styles)
@@ -182,6 +180,39 @@ internal fun VisualLyricLine(
             TypedLineActionsAtCaret(selection = { fieldState?.selection ?: TextRange(editing.caret) }, isStyled = fieldState != null, row = row, edits = edits)
         }
     }
+}
+
+/** The line as the song view draws it for the reader's chords: over its words, or among them where they are [isInline]. */
+@Composable
+private fun DrawnLyricLine(
+    line: ChordProLine.Lyrics,
+    styles: VisualLineStyles,
+    sung: SungLine?,
+    isInline: Boolean,
+    placement: LyricLinePlacement,
+    liftedChord: Int?,
+    field: LyricLineField?,
+) = if (isInline) {
+    SongLineWithInlineChords(
+        line = line,
+        lyricsStyle = styles.lyrics,
+        textMeasurements = styles.measurements,
+        sung = sung,
+        placement = placement,
+        liftedChord = liftedChord,
+        field = field,
+    )
+} else {
+    SongLineWithChords(
+        line = line,
+        lyricsStyle = styles.lyrics,
+        textMeasurements = styles.measurements,
+        sung = sung,
+        placement = placement,
+        liftedChord = liftedChord,
+        emptyChordRowHeight = styles.chordRowHeight,
+        field = field,
+    )
 }
 
 /**
@@ -269,10 +300,10 @@ private fun movedChord(
 
 /**
  * The new place of [chord] of [lyrics] dropped [distance] along its row, or null where it lands where it stood: the
- * chord's first character stands at its left edge, so that is the column it is set at.
+ * chord's first character stands at its left edge, so that is the column it is set at; among the words, on its own row.
  */
 private fun droppedChordOf(placement: LyricLinePlacement, lyrics: ChordProLine.Lyrics, chord: DraggedChord, distance: Float): Int? {
-    val target = placement.boundsOf(chord.index)?.let { Offset(it.left + distance + 1f, it.bottom + 1f) } ?: return null
+    val target = placement.boundsOf(chord.index)?.let { Offset(it.left + distance + 1f, if (placement.isInline) it.center.y else it.bottom + 1f) } ?: return null
     val position = placement.positionAt(target)?.let { ChordProLyricChords.droppedPlaceOf(lyrics, it) } ?: return null
     return position.takeIf { position != lyrics.chords[chord.index].position }
 }
@@ -302,10 +333,10 @@ private data class DraggedChord(val index: Int, val origin: Offset, val distance
  * way, or the first `-` after a chord would close the keyboard; a chord row of marks opens none (it is selected instead).
  */
 @Composable
-private fun rememberFieldState(isTypedInto: Boolean, isMarkedRow: Boolean, lyrics: ChordProLine.Lyrics, editing: PartLineEditing): VisualLineFieldState? {
+private fun rememberFieldState(isTypedInto: Boolean, isMarkedRow: Boolean, lyrics: ChordProLine.Lyrics, editing: PartLineEditing, areChordsInline: Boolean): VisualLineFieldState? {
     if (!isTypedInto) return null
-    val opened = remember(editing.session) { OpenedField() }
-    return opened.state ?: if (isMarkedRow) null else VisualLineFieldState(lyrics, editing.caret).also { opened.state = it }
+    val opened = remember(editing.session, areChordsInline) { OpenedField() }
+    return opened.state ?: if (isMarkedRow) null else VisualLineFieldState(lyrics, editing.caret, areChordsInline).also { opened.state = it }
 }
 
 /** The field of a line typed into, once there is one, for as long as its typing goes on. */
@@ -313,3 +344,6 @@ private class OpenedField(var state: VisualLineFieldState? = null)
 
 /** How far past its name a chord can be grabbed, so a short one (`A`) is no target smaller than a finger. */
 private val CHORD_SLOP = 12.dp
+
+/** The same for a chord among the words, whose letters on either side are typed into. */
+private val INLINE_CHORD_SLOP = 4.dp

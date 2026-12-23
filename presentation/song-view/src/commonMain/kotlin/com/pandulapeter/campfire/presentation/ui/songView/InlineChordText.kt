@@ -24,8 +24,18 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.bidiMarkFor
 import com.pandulapeter.campfire.presentation.ui.songLayout.codePointAt
 import com.pandulapeter.campfire.presentation.ui.songLayout.directionOf
 
-/** A lyric line with its chords written into it: its [text], and the characters of it each of the line's chords takes ([chordRanges]). */
-internal class InlineChordText(val text: AnnotatedString, val chordRanges: List<IntRange>) {
+/**
+ * A lyric line with its chords written into it: its [text], the characters of it each of the line's chords takes
+ * ([chordRanges]), and the [pieces] of its words, one before each chord in the order they are written in and one after the
+ * last, an empty one where two chords stand together.
+ */
+internal class InlineChordText(val text: AnnotatedString, val chordRanges: List<IntRange>, val pieces: List<Piece>) {
+
+    /** The words from [from] until [until] of the line, drawn from [start] of the text. */
+    class Piece(val from: Int, val until: Int, val start: Int) {
+
+        val end get() = start + until - from
+    }
 
     /** The text as the words sung on the line are placed in it. */
     val sungText = SungText(length = text.length, chordStarts = chordRanges.map { it.first })
@@ -46,12 +56,14 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
     val isolatesChords = isRightToLeft || text.any { isStrongRtl(it.code) }
     val spans = formattingSpans(formatting, background)
     val chordRanges = Array(chords.size) { IntRange.EMPTY }
+    val pieces = mutableListOf<InlineChordText.Piece>()
     val paragraphDirection = if (isRightToLeft) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
     val nextDirections = if (isolatesChords) text.directionsFromEach() else emptyList()
     val lastDirection = if (isolatesChords) text.indices.reversed().firstNotNullOfOrNull { directionOf(text.codePointAt(it)) } else null
     val text = AnnotatedString.Builder().apply {
         forEachInlinePiece(
             onWords = { from, until, isBeforeMark ->
+                pieces += InlineChordText.Piece(from = from, until = until, start = length)
                 val shift = length - from
                 val words = text.substring(from, until)
                 // A mark says what the row repeats or how it ends, which on a row of its own it no longer would.
@@ -92,7 +104,7 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
             },
         )
     }.toAnnotatedString()
-    return InlineChordText(text = text, chordRanges = chordRanges.asList())
+    return InlineChordText(text = text, chordRanges = chordRanges.asList(), pieces = pieces)
 }
 
 /**

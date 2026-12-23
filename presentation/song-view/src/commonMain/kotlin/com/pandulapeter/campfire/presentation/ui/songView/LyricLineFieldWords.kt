@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,37 +23,44 @@ import androidx.compose.ui.text.TextStyle
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
- * The words of a lyric line typed into ([field]), laid out as [SongLineWithChords] lays out its words: the field holds
- * the written words, and draws them padded under the chords as the line is, by [padOf] ([PaddedWords]). So its layout is
- * the line's, and the chords are drawn over it from that layout as over the line's own.
+ * The words of a lyric line typed into ([field]), laid out as the line is: the field holds the written words, and draws
+ * them as [drawing] makes them of the line, padded under the chords ([rememberPaddedWords]) or with the chords among them
+ * ([rememberInlineWords]). So its layout is the line's, and the chords are drawn over it as over the line's own.
  *
- * The padding is one transformation for the field's lifetime: `BasicTextField` restarts its text input session whenever
+ * The [drawing] is one transformation for the field's lifetime: `BasicTextField` restarts its text input session whenever
  * it is handed another, which would make a touch keyboard drop its composition at every letter (a Korean syllable
- * falling apart into its letters, a word's suggestions starting over). It pads the line the field's own edit wrote
+ * falling apart into its letters, a word's suggestions starting over). It draws the line the field's own edit wrote
  * ([LyricLineField.line]), never one handed over by a recomposition.
  */
 @Composable
 internal fun LyricLineFieldWords(
     modifier: Modifier,
     field: LyricLineField,
-    padOf: (ChordProLine.Lyrics) -> ChordProLine.Lyrics,
-    background: Color,
+    drawing: OutputTransformation,
     style: TextStyle,
     cursorColor: Color,
     onTextLayout: (TextLayoutResult) -> Unit,
-) {
+) = BasicTextField(
+    modifier = modifier.then(field.modifier),
+    state = field.state,
+    inputTransformation = field.inputTransformation,
+    outputTransformation = drawing,
+    textStyle = style,
+    cursorBrush = SolidColor(cursorColor),
+    onTextLayout = { getResult -> getResult()?.let(onTextLayout) },
+)
+
+/** The words of [field] padded by [padOf] under the chords drawn over them, and formatted to read on [background]. */
+@Composable
+internal fun rememberPaddedWords(field: LyricLineField, padOf: (ChordProLine.Lyrics) -> ChordProLine.Lyrics, background: Color): OutputTransformation {
     val currentPadOf by rememberUpdatedState(padOf)
     val currentBackground by rememberUpdatedState(background)
-    val outputTransformation = remember(field) {
-        PaddedWords(line = field.line, padOf = { currentPadOf }, background = { currentBackground }, wordsStart = field.wordsStart)
-    }
-    BasicTextField(
-        modifier = modifier.then(field.modifier),
-        state = field.state,
-        inputTransformation = field.inputTransformation,
-        outputTransformation = outputTransformation,
-        textStyle = style,
-        cursorBrush = SolidColor(cursorColor),
-        onTextLayout = { getResult -> getResult()?.let(onTextLayout) },
-    )
+    return remember(field) { PaddedWords(line = field.line, padOf = { currentPadOf }, background = { currentBackground }, wordsStart = field.wordsStart) }
+}
+
+/** The words of [field] with the chords among them, as [drawnOf] writes the line. */
+@Composable
+internal fun rememberInlineWords(field: LyricLineField, drawnOf: (ChordProLine.Lyrics) -> InlineChordText): OutputTransformation {
+    val currentDrawnOf by rememberUpdatedState(drawnOf)
+    return remember(field) { InlineWords(line = field.line, drawnOf = { currentDrawnOf }, wordsStart = field.wordsStart) }
 }

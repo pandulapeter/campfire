@@ -22,7 +22,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
  *
  * The words may be padded under a chord wider than they are ([SongLineWithChords]), so a place in the drawing is mapped
  * back to the line's own text by its chords: each chord's place in the padded text against its place in the written one,
- * the padding at a piece's end landing on the next chord's place ([writtenPositionOf]).
+ * the padding at a piece's end landing on the next chord's place ([writtenPositionOf]). A line drawn with its chords among its words
+ * ([drawnInline]) is mapped the same way, each chord's own characters counting as such padding.
  */
 internal class LyricLinePlacement {
 
@@ -31,7 +32,12 @@ internal class LyricLinePlacement {
     private var positions: List<Int> = emptyList()
     private var chordRowHeight = 0f
     private var wordsTop = 0f
+    private var inline: InlineChordText? = null
     var chordBounds: List<Rect> = emptyList()
+        get() = if (inline == null) field else inlineChordBounds()
+
+    /** Whether the line's chords stand among its words, where it has no chord row to press. */
+    val isInline get() = inline != null
 
     /** The index among the line's chords of the one drawn at [point], or null for none. */
     fun chordAt(point: Offset, slop: Float): Int? = chordBounds.indexOfFirst { it.inflate(slop).contains(point) }.takeIf { it >= 0 }
@@ -50,9 +56,13 @@ internal class LyricLinePlacement {
         return writtenPositionOf(padded, paddedPositions, positions)
     }
 
-    /** Whether [point] is over the line's words rather than the chord row over them, or null before it is laid out. */
-    fun isOverWords(point: Offset): Boolean? {
+    /**
+     * Whether [point] is over the line's words rather than the chord row over them, or, among the words, than a chord
+     * [slop] around, or null before it is laid out.
+     */
+    fun isOverWords(point: Offset, slop: Float): Boolean? {
         val layout = layout ?: return null
+        if (isInline) return chordAt(point, slop) == null
         return point.y >= layout.getLineTop(layout.getLineForVerticalPosition(point.y)) + wordsTop
     }
 
@@ -70,7 +80,8 @@ internal class LyricLinePlacement {
         return ChordAnchor(
             x = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isLineRightToLeft),
             top = layout.getLineTop(row),
-            height = chordRowHeight,
+            height = if (isInline) layout.getLineBottom(row) - layout.getLineTop(row) else chordRowHeight,
+            isAmongWords = isInline,
             isRightToLeft = isRunRightToLeft,
         )
     }
@@ -85,6 +96,24 @@ internal class LyricLinePlacement {
         return if (isLast) row == layout.lineCount - 1 else row == 0
     }
 
+    /** The line is drawn as [inline], its chords among its words, its layout handed over by [placedInline]. */
+    fun drawnInline(inline: InlineChordText) {
+        this.inline = inline
+        positions = inline.pieces.drop(1).map { it.from }
+        paddedPositions = inline.pieces.drop(1).map { it.start }
+    }
+
+    fun placedInline(layout: TextLayoutResult) {
+        this.layout = layout
+    }
+
+    /** Where the chords among the words are, worked out as they are asked for; none in the frame a field typed into is a letter ahead of its line. */
+    private fun inlineChordBounds(): List<Rect> {
+        val layout = layout ?: return emptyList()
+        val inline = inline?.takeIf { it.text.text == layout.layoutInput.text.text } ?: return emptyList()
+        return inline.chordRanges.map { layout.getPathForRange(it.first, it.last + 1).getBounds() }
+    }
+
     private fun paddedOffsetOf(position: Int, textLength: Int): Int {
         val piece = positions.indexOfLast { it <= position }
         val padded = if (piece < 0) position else paddedPositions[piece] + position - positions[piece]
@@ -96,6 +125,7 @@ internal class LyricLinePlacement {
      * [chordRowHeight] tall, the words of each starting [wordsTop] under its row's top.
      */
     fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics, chordRowHeight: Float, wordsTop: Float) {
+        inline = null
         this.layout = layout
         this.wordsTop = wordsTop
         this.chordRowHeight = chordRowHeight
@@ -104,8 +134,11 @@ internal class LyricLinePlacement {
     }
 }
 
-/** Where a chord hangs from ([x]), the chord row's [top] and [height], and whether its name reads leftwards from [x]. */
-internal data class ChordAnchor(val x: Float, val top: Float, val height: Float, val isRightToLeft: Boolean)
+/**
+ * Where a chord hangs from ([x]), the chord row's [top] and [height], or those of the row of words it would stand among
+ * ([isAmongWords]), and whether its name reads leftwards from [x].
+ */
+internal data class ChordAnchor(val x: Float, val top: Float, val height: Float, val isRightToLeft: Boolean, val isAmongWords: Boolean = false)
 
 /**
  * The place in a line's written text of [padded], a place in the text as drawn, whose chords stand at [paddedPositions]

@@ -28,7 +28,7 @@ it draws, `grid/` places it.
 - Chords are drawn over the lyrics, not composed. Lyrics under a wider chord are padded with non-breaking spaces; a
   padded line may break only between two chords at a word boundary, and never before a chord row's mark (`x4`, `|`),
   which would lose what it repeats or ends. Markup spans move with the words; padding stays unformatted.
-- **Chords written inline** (`LocalChordsInline`, song details only) are text among the words, never broken between two
+- **Chords written inline** (`LocalChordsInline`, not the PDF) are text among the words, never broken between two
   rows and isolated in a right-to-left line; the light on a chord is then that on the words it stands before.
 - **A background behind each chord** (`LocalChordBackgrounds`) hangs into the room around its name: a name never moves off
   its syllable or the keyline for it, only chords that would touch move their words, and no line grows taller. The chord

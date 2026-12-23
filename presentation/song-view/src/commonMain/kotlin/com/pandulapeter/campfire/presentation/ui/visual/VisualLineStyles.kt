@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.SongTextMeasurements
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSongTextMeasurements
 
@@ -56,12 +57,13 @@ internal fun rememberVisualLineStyles(direction: WritingDirection): VisualLineSt
     val chord = remember(lyrics) { lyrics.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr) }
     val annotation = remember(lyrics) { lyrics.copy(fontStyle = FontStyle.Italic, textDirection = TextDirection.Ltr) }
     val measurements = rememberSongTextMeasurements(lyrics, chord, annotation)
-    return remember(lyrics, chord, measurements) {
+    val areChordsInline = LocalChordsInline.current
+    return remember(lyrics, chord, measurements, areChordsInline) {
         VisualLineStyles(
             lyrics = lyrics,
             chord = chord,
             measurements = measurements,
-            chordRowHeight = measurements.textMeasurer.measure(AnnotatedString(CHORD_SAMPLE), chord).size.height,
+            chordRowHeight = if (areChordsInline) 0 else measurements.textMeasurer.measure(AnnotatedString(CHORD_SAMPLE), chord).size.height,
         )
     }
 }

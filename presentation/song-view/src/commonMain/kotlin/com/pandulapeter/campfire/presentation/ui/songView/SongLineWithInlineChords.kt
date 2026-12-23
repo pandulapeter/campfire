@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
  * sung over a grid ([sung] names the line) the chord the backing plays is lit with the words sung to it, which it stands
  * at the head of, so it needs no light of its own ([rememberSungWordsLight]); those already sung are dimmed ([sungWordsPlayed]).
  * With [LocalChordBackgrounds] a background stands in for a chord's brackets, no wider than they are.
+ *
+ * Where the line is edited in place (the editor's Visual pane), its [placement], the chord being dragged ([liftedChord]),
+ * whose room among the words is left empty, and the [field] its words are typed into are as [SongLineWithChords] has them.
  */
 @Composable
 internal fun SongLineWithInlineChords(
@@ -46,62 +50,84 @@ internal fun SongLineWithInlineChords(
     lyricsStyle: TextStyle,
     textMeasurements: SongTextMeasurements,
     sung: SungLine?,
+    placement: LyricLinePlacement? = null,
+    liftedChord: Int? = null,
+    field: LyricLineField? = null,
 ) {
     val chordPaint = rememberChordPaint(line)
     val background = MaterialTheme.colorScheme.surface
     val isRightToLeft = lyricsStyle.textDirection == TextDirection.Rtl
-    val inline = remember(line, background, chordPaint, isRightToLeft) {
-        line.inlineChordText(background = background, isRightToLeft = isRightToLeft, hasBackgrounds = chordPaint.hasBackgrounds, colorOf = chordPaint::colorOf)
+    val drawnOf = remember(background, chordPaint, isRightToLeft) {
+        { written: ChordProLine.Lyrics ->
+            written.inlineChordText(background = background, isRightToLeft = isRightToLeft, hasBackgrounds = chordPaint.hasBackgrounds, colorOf = chordPaint::colorOf)
+        }
     }
+    val inline = remember(line, drawnOf) { drawnOf(line) }
     // Said apart from the drawn text, whose chords hold marks that keep them whole and in order, which a screen reader may read out.
     val description = remember(line) { line.withChordsInline() }
     val light = rememberSungWordsLight(sung, inline.sungText)
     val played = rememberSungLinePlayed(sung)
     val change = LocalSongChange.current
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = description }
-            .lyricMarks(
-                line = line,
-                layout = { layout },
-                places = remember(line, inline) { WordPlaces(line.chords.map { it.position }, inline.chordRanges.map { it.last + 1 }) },
-                chords = remember(line, inline) { if (line.chords.isEmpty()) null else ChordNames.Inline(line.chords.map { it.position }, inline.chordRanges) },
-                isOpaque = chordPaint.hasBackgrounds,
-            )
-            .inlineChordsFaded(change = change, chordRanges = inline.chordRanges, layout = { layout })
-            .sungWordsPlayed(played = played, layout = { layout }, positionOf = inline.sungText::positionOf)
-            .sungWords(
-                light = light,
-                sung = sung,
-                layout = { layout },
-                colorOf = { it.colorOn(background, chordPaint.chordColor) },
-                litColor = chordPaint.litColor,
-                positionOf = inline.sungText::positionOf,
-            )
-            .then(
-                if (chordPaint.hasBackgrounds) {
-                    Modifier.inlineChordBackgrounds(line, inline.chordRanges, chordPaint, textMeasurements, layout = { layout }, litOf = { chord -> light?.litChordOf(sung, chord) ?: 0f })
-                } else {
-                    Modifier
-                },
-            ),
-        text = inline.text,
-        style = lyricsStyle,
-        color = lyricsColor(line),
-        onTextLayout = { layout = it },
-    )
+    if (placement != null) SideEffect { placement.drawnInline(inline) }
+    val onTextLayout: (TextLayoutResult) -> Unit = {
+        layout = it
+        placement?.placedInline(it)
+    }
+    val modifier = Modifier
+        .fillMaxWidth()
+        .semantics { contentDescription = description }
+        .lyricMarks(
+            line = line,
+            layout = { layout },
+            places = remember(line, inline) { WordPlaces(line.chords.map { it.position }, inline.chordRanges.map { it.last + 1 }) },
+            chords = remember(line, inline) { if (line.chords.isEmpty()) null else ChordNames.Inline(line.chords.map { it.position }, inline.chordRanges) },
+            isOpaque = chordPaint.hasBackgrounds,
+        )
+        .inlineChordsFaded(change = change, chordRanges = inline.chordRanges, liftedChord = liftedChord, layout = { layout })
+        .sungWordsPlayed(played = played, layout = { layout }, positionOf = inline.sungText::positionOf)
+        .sungWords(
+            light = light,
+            sung = sung,
+            layout = { layout },
+            colorOf = { it.colorOn(background, chordPaint.chordColor) },
+            litColor = chordPaint.litColor,
+            positionOf = inline.sungText::positionOf,
+        )
+        .then(
+            if (chordPaint.hasBackgrounds) {
+                Modifier.inlineChordBackgrounds(line, inline.chordRanges, chordPaint, textMeasurements, layout = { layout }, litOf = { chord -> light?.litChordOf(sung, chord) ?: 0f })
+            } else {
+                Modifier
+            },
+        )
+    if (field == null) {
+        Text(modifier = modifier, text = inline.text, style = lyricsStyle, color = lyricsColor(line), onTextLayout = onTextLayout)
+    } else {
+        LyricLineFieldWords(
+            modifier = modifier,
+            field = field,
+            drawing = rememberInlineWords(field, drawnOf),
+            style = lyricsStyle.copy(color = lyricsColor(line)),
+            cursorColor = chordPaint.chordColor,
+            onTextLayout = onTextLayout,
+        )
+    }
 }
 
 /**
- * Draws the chords at [chordRanges] of the text as opaque as the [change] has the lyrics' chords, the words untouched. Read
+ * Draws the chords at [chordRanges] of the text as opaque as the [change] has the lyrics' chords, and [liftedChord], which
+ * is drawn where it is dragged, not at all, the words untouched. Read
  * only by the drawing, so the chords fading recompose nothing.
  */
-private fun Modifier.inlineChordsFaded(change: SongChange, chordRanges: List<IntRange>, layout: () -> TextLayoutResult?) = drawWithContent {
+private fun Modifier.inlineChordsFaded(change: SongChange, chordRanges: List<IntRange>, liftedChord: Int?, layout: () -> TextLayoutResult?) = drawWithContent {
     val fading = 1f - change.chordAlpha()
-    val chords = if (fading > 0f) layout()?.let { laidOut -> chordRanges.flatMap(laidOut::rowBoxesOf) }.orEmpty() else emptyList()
-    drawFading(bounds = Rect(-size.width, 0f, 2 * size.width, size.height), faded = chords.map { it to fading }) {
+    val laidOut = layout()?.takeIf { it.holds(chordRanges) }
+    val faded = chordRanges.flatMapIndexed { index, range ->
+        val chordFading = if (index == liftedChord) 1f else fading
+        if (chordFading > 0f && laidOut != null) laidOut.rowBoxesOf(range).map { it to chordFading } else emptyList()
+    }
+    drawFading(bounds = Rect(-size.width, 0f, 2 * size.width, size.height), faded = faded) {
         this@drawWithContent.drawContent()
     }
 }
@@ -118,7 +144,7 @@ private fun Modifier.inlineChordBackgrounds(
     layout: () -> TextLayoutResult?,
     litOf: (chord: Int) -> Float,
 ) = drawBehind {
-    val laidOut = layout() ?: return@drawBehind
+    val laidOut = layout()?.takeIf { it.holds(chordRanges) } ?: return@drawBehind
     line.chords.forEachIndexed { index, chord ->
         if (!hasChordBackground(chord)) return@forEachIndexed
         val range = chordRanges[index]
@@ -128,6 +154,9 @@ private fun Modifier.inlineChordBackgrounds(
         drawChordOnBackground(name, topLeft, chordBackgroundBounds(name, topLeft), color = paint.colorOf(chord), litColor = paint.litColor, lit = litOf(index), alpha = 1f)
     }
 }
+
+/** Whether this is a layout of a text with chords at [chordRanges]: a field typed into may be a letter ahead of the line composed. */
+private fun TextLayoutResult.holds(chordRanges: List<IntRange>) = chordRanges.all { it.last < layoutInput.text.length }
 
 /** How lit the chord at [chord] of the line [sung] is: as the words sung to it are, which it stands at the head of. */
 private fun GridBarLight<SungWords>.litChordOf(sung: SungLine?, chord: Int): Float {

@@ -9,13 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
-import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
-import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,39 +26,41 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
 import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
-import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
-import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
-import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
-import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualLineSpacing
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionCard
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.players.WritingFor
-import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPagePlace
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
+import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
+import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualContentDrawing
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualLineSpacing
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPagePlace
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPicturePick
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPicturePick
-import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
 import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualContentDrawing
-import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
+import com.pandulapeter.campfire.presentation.ui.workbench.SongValuesRow
 import com.pandulapeter.campfire.presentation.ui.workbench.addedBackingLabelsOf
 import com.pandulapeter.campfire.presentation.ui.workbench.addedBackingPartsOf
-import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import androidx.compose.foundation.layout.Column
-import com.pandulapeter.campfire.presentation.ui.workbench.SongValuesRow
 
 /**
  * The editor's Visual pane: the Backing screen's Visual page (the styles and the chart, `ui/workbench`), on the
@@ -109,7 +110,8 @@ internal fun EditorBackingPage(
         LocalVisualLineSpacing provides LineSpacing.scaleOf(preferences?.lineSpacing ?: 0),
         LocalChordDistance provides ChordDistance.emsOf(preferences?.chordDistance ?: 0),
         LocalBoldLyrics provides (preferences?.areLyricsBold == true),
-        // The pane draws the chords over the words with the reader's chords off or inline too, but the change lines' switch is then hidden, and the backgrounds' with them off, so a hidden switch adds nothing.
+        // The pane draws the chords over the words with the reader's chords off too, but the switches of how they look are then hidden, and the change lines' with them inline, so a hidden switch adds nothing.
+        LocalChordsInline provides (preferences?.areChordsEnabled != false && preferences?.areChordsShownInline == true),
         LocalChordChangeLines provides (preferences?.areChordsEnabled != false && preferences?.areChordsShownInline != true && preferences?.areChordChangeLinesShown == true),
         LocalChordBackgrounds provides (preferences?.areChordsEnabled != false && preferences?.areChordBackgroundsShown == true),
         LocalVisualPicturePick provides remember(imagePick, backing) { imagePick?.let { visualPicturePickOf(it, backing) } },

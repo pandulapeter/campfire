@@ -21,6 +21,8 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.edit.ChordProTypedEdit
 import com.pandulapeter.campfire.chordpro.edit.ChordProTypingPlace
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.songView.CHORD_STAND_IN
+import com.pandulapeter.campfire.presentation.ui.songView.withChordStandIns
 
 /**
  * The words of a line of the Visual pane typed into in place: the line as typed ([lyrics], its chords moved with its
@@ -36,22 +38,30 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
  *
  * A chord row's marks are words here, the line being one a letter typed may make a chord row (`[G]` followed by `-`) and
  * the next make words again.
+ *
+ * Where the chords are drawn among the words ([areChordsInline]) the field holds a [CHORD_STAND_IN] for each, so the caret
+ * stands on one side of a chord or the other, and what is typed goes there. Taking one takes no chord, as no letters taken
+ * do: it is put back and the caret passes it.
  */
 @Stable
-internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
+internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, private val areChordsInline: Boolean = false) {
 
     var lyrics by mutableStateOf(withMarksAsWords(written))
         private set
 
-    val text = TextFieldState(WORDS_START + lyrics.text, fieldSelectionOf(TextRange(caret), lyrics.text.length))
+    /** The line as the field holds it after [WORDS_START]. */
+    private val held get() = heldOf(lyrics)
+
+    /** A line selected at a chord is typed into after it, next to the word the chord is played on. */
+    val text = TextFieldState(WORDS_START + held, fieldSelectionOf(TextRange(heldOffsetOf(lyrics, caret)), held.length))
 
     /** Where the caret stands in the words as typed: the start of the selection, [WORDS_START] left out. */
-    val caret get() = (text.selection.start - WORDS_START.length).coerceIn(0, lyrics.text.length)
+    val caret get() = wordsOffsetOf(text.selection.start)
 
     /** What is selected of the words as typed, [WORDS_START] left out: collapsed at the [caret] where nothing is. */
     val selection get() = TextRange(
-        (text.selection.min - WORDS_START.length).coerceIn(0, lyrics.text.length),
-        (text.selection.max - WORDS_START.length).coerceIn(0, lyrics.text.length),
+        wordsOffsetOf(text.selection.min),
+        wordsOffsetOf(text.selection.max),
     )
 
     /** Whether the field holds no words and its caret stands after [WORDS_START], where Backspace joins the line. */
@@ -80,7 +90,15 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         val written = withMarksAsWords(draft)
         when {
             written.text == lyrics.text -> {
+                val old = held
+                val caret = caret
+                val selection = text.selection
                 lyrics = written
+                // A chord moved, added, or taken away moves its stand-in; the caret stays by its letters, after a chord added there.
+                if (held != old) text.edit {
+                    replace(0, length, WORDS_START + held)
+                    this.selection = if (selection.collapsed) fieldSelectionOf(TextRange(heldOffsetOf(lyrics, caret)), held.length) else fieldSelectionOf(TextRange(selection.start - WORDS_START.length, selection.end - WORDS_START.length), held.length)
+                }
                 unread.clear()
             }
             written.text in unread -> Unit
@@ -89,8 +107,8 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
                 lyrics = written
                 text.edit {
                     val selection = TextRange(selection.start - WORDS_START.length, selection.end - WORDS_START.length)
-                    replace(0, length, WORDS_START + written.text)
-                    this.selection = fieldSelectionOf(selection, written.text.length)
+                    replace(0, length, WORDS_START + held)
+                    this.selection = fieldSelectionOf(selection, held.length)
                 }
                 unread.clear()
                 run = null
@@ -111,7 +129,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         val content = buffer.asCharSequence().toString()
         val start = content.indexOf(WORDS_START)
         val words = if (start < 0) content else content.removeRange(start, start + WORDS_START.length)
-        val old = lyrics.text
+        val old = held
         if (start < 0 && words == old) {
             // Only Backspace from a caret right after it takes that character alone; a forward Delete from before it
             // (the caret moved there by Home or an arrow) takes it too, but joins nothing.
@@ -120,15 +138,24 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
             if (isBackspace) typing.joined() else buffer.selection = fieldSelectionOf(TextRange(0), old.length)
             return
         }
-        val wordsOffsetOf = { offset: Int -> if (start in 0 until offset) offset - WORDS_START.length else offset }
-        val selection = TextRange(wordsOffsetOf(buffer.selection.start), wordsOffsetOf(buffer.selection.end))
+        val heldOffsetOf = { offset: Int -> if (start in 0 until offset) offset - WORDS_START.length else offset }
+        val selection = TextRange(heldOffsetOf(buffer.selection.start), heldOffsetOf(buffer.selection.end))
         if (words == old) {
             if (start != 0) buffer.setWords(words, selection)
             return
         }
-        val typed = typedEditOf(old, words, selection.end.coerceIn(0, words.length))
-        val written = typed.words.replace("\r\n", "\n").replace('\r', '\n').replace(NO_BREAK_SPACE, ' ').replace(WORDS_START, "")
-        val (edit, nextPlace) = ChordProTypedEdit.of(lyrics, typed.start, typed.end, written, place, chordOf)
+        val taken = typedEditOf(old, words, selection.end.coerceIn(0, words.length))
+        val typed = TypedEdit(start = old.wordsBefore(taken.start), end = old.wordsBefore(taken.end), words = taken.words)
+        val written = typed.words.replace("\r\n", "\n").replace('\r', '\n').replace(NO_BREAK_SPACE, ' ').replace(WORDS_START, "").replace(CHORD_STAND_IN.toString(), "")
+        if (written.isEmpty() && typed.start == typed.end) {
+            // Nothing but chords' stand-ins: the caret passes them, onwards where they were taken from before them.
+            val isForward = buffer.originalSelection == TextRange(taken.start + WORDS_START.length)
+            buffer.setWords(old, TextRange(if (isForward) taken.end else taken.start))
+            return
+        }
+        // The field itself says which chords the caret stands after where it holds them.
+        val from = if (areChordsInline) ChordProTypingPlace(position = typed.start, chordsBefore = taken.start - typed.start, bracketAt = place?.bracketAt) else place
+        val (edit, nextPlace) = ChordProTypedEdit.of(lyrics, typed.start, typed.end, written, from, chordOf)
         if ('\n' in written) {
             buffer.revertAllChanges()
             place = null
@@ -162,8 +189,8 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         unread += if (isEmptied) "" else lyrics.text
         if (isEmptied) typing.emptied(run) else typing.edited(edit, run)
         when {
-            lyrics.text != words -> buffer.setWords(lyrics.text, TextRange(edit.caret))
-            start != 0 -> buffer.setWords(lyrics.text, selection)
+            held != words -> buffer.setWords(held, TextRange(edit.caret + if (areChordsInline) nextPlace.chordsBefore else 0))
+            start != 0 -> buffer.setWords(held, selection)
         }
     }
 
@@ -175,8 +202,19 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
      */
     fun typedAhead(buffer: TextFieldBuffer, onTyped: (String) -> Unit) {
         val words = buffer.asCharSequence().toString().replaceFirst(WORDS_START, "")
-        onTyped(typedEditOf(lyrics.text, words, (buffer.selection.end - WORDS_START.length).coerceIn(0, words.length)).words)
+        onTyped(typedEditOf(held, words, (buffer.selection.end - WORDS_START.length).coerceIn(0, words.length)).words.replace(CHORD_STAND_IN.toString(), ""))
     }
+
+    private fun heldOf(lyrics: ChordProLine.Lyrics) = if (areChordsInline) lyrics.withChordStandIns() else lyrics.text
+
+    /** Where the character at [position] of the words of [lyrics] is held, after the chords standing before it. */
+    private fun heldOffsetOf(lyrics: ChordProLine.Lyrics, position: Int) = if (areChordsInline) position + lyrics.chords.count { it.position <= position } else position
+
+    /** The place in the words of [offset] of the field. */
+    private fun wordsOffsetOf(offset: Int) = held.wordsBefore((offset - WORDS_START.length).coerceIn(0, held.length))
+
+    /** How many characters of the words stand before [offset] of this text the field holds. */
+    private fun String.wordsBefore(offset: Int) = if (areChordsInline) (0 until offset.coerceAtMost(length)).count { this[it] != CHORD_STAND_IN } else offset
 
     private fun TextFieldBuffer.setWords(words: String, selection: TextRange) {
         replace(0, length, WORDS_START + words)
