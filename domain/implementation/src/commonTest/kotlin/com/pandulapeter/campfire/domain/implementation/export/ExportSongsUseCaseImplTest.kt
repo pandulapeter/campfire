@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
@@ -35,21 +36,21 @@ class ExportSongsUseCaseImplTest {
 
     @Test
     fun `a single song is named by its header`() = runTest {
-        val exported = useCase(mapOf("old_title" to "new_title.cho"), "old_title.cho" to "{title: New title}\n").invoke(listOf("old_title.cho"), isArchive = false, rewrite = asStored)
+        val exported = useCase(mapOf("old_title" to "new_title.cho"), "old_title.cho" to "{title: New title}\n").invoke(listOf("old_title.cho"), isArchive = false, leftOut = emptySet(), rewrite = asStored)
 
         assertEquals("new_title.cho", assertNotNull(exported).name)
     }
 
     @Test
     fun `the stored extension is kept`() = runTest {
-        val exported = useCase(mapOf("song" to "song.cho"), "song.crd" to "{title: Song}\n").invoke(listOf("song.crd"), isArchive = false, rewrite = asStored)
+        val exported = useCase(mapOf("song" to "song.cho"), "song.crd" to "{title: Song}\n").invoke(listOf("song.crd"), isArchive = false, leftOut = emptySet(), rewrite = asStored)
 
         assertEquals("song.crd", assertNotNull(exported).name)
     }
 
     @Test
     fun `several songs keep their library names inside the archive`() = runTest {
-        val exported = useCase(emptyMap(), "a.cho" to "{title: A}\n", "b_2.cho" to "{title: B}\n").invoke(listOf("a.cho", "b_2.cho"), isArchive = false, rewrite = asStored)
+        val exported = useCase(emptyMap(), "a.cho" to "{title: A}\n", "b_2.cho" to "{title: B}\n").invoke(listOf("a.cho", "b_2.cho"), isArchive = false, leftOut = emptySet(), rewrite = asStored)
 
         assertEquals("campfire_songs.zip", assertNotNull(exported).name)
         assertEquals(setOf("a.cho", "b_2.cho"), archive.packed.keys)
@@ -57,14 +58,14 @@ class ExportSongsUseCaseImplTest {
 
     @Test
     fun `an archive of songs knows what an import unpacks it to`() = runTest {
-        val exported = useCase(emptyMap(), "a.cho" to "{title: A}\n", "b.cho" to "{title: Bee}\n").invoke(listOf("a.cho", "b.cho"), isArchive = true, rewrite = asStored)
+        val exported = useCase(emptyMap(), "a.cho" to "{title: A}\n", "b.cho" to "{title: Bee}\n").invoke(listOf("a.cho", "b.cho"), isArchive = true, leftOut = emptySet(), rewrite = asStored)
 
         assertEquals(archive.packed.values.sumOf { it.size.toLong() }, assertNotNull(exported).unpackedSize)
     }
 
     @Test
     fun `songs asked for as an archive are zipped even when one is left`() = runTest {
-        val exported = useCase(emptyMap(), "a.cho" to "{title: A}\n").invoke(listOf("a.cho", "gone.cho"), isArchive = true, rewrite = asStored)
+        val exported = useCase(emptyMap(), "a.cho" to "{title: A}\n").invoke(listOf("a.cho", "gone.cho"), isArchive = true, leftOut = emptySet(), rewrite = asStored)
 
         assertEquals("campfire_songs.zip", assertNotNull(exported).name)
         assertEquals(setOf("a.cho"), archive.packed.keys)
@@ -73,10 +74,10 @@ class ExportSongsUseCaseImplTest {
     @Test
     fun `each song goes out as the rewrite answers it - whether alone or zipped`() = runTest {
         val rewrite = { fileName: String, text: String -> if (fileName == "a.cho") "$text{capo: 2}\n" else text }
-        val single = useCase(mapOf("a" to "a.cho"), "a.cho" to "{title: A}\n").invoke(listOf("a.cho"), isArchive = false, rewrite = rewrite)
+        val single = useCase(mapOf("a" to "a.cho"), "a.cho" to "{title: A}\n").invoke(listOf("a.cho"), isArchive = false, leftOut = emptySet(), rewrite = rewrite)
         assertEquals("{title: A}\n{capo: 2}\n", (assertNotNull(single).content as ExportedContent.Bytes).bytes.decodeToString())
 
-        useCase(emptyMap(), "a.cho" to "{title: A}\n", "b.cho" to "{title: B}\n").invoke(listOf("a.cho", "b.cho"), isArchive = true, rewrite = rewrite)
+        useCase(emptyMap(), "a.cho" to "{title: A}\n", "b.cho" to "{title: B}\n").invoke(listOf("a.cho", "b.cho"), isArchive = true, leftOut = emptySet(), rewrite = rewrite)
         assertEquals("{title: A}\n{capo: 2}\n", archive.packed.getValue("a.cho").decodeToString())
         assertEquals("{title: B}\n", archive.packed.getValue("b.cho").decodeToString())
     }
@@ -87,7 +88,7 @@ class ExportSongsUseCaseImplTest {
         val name = images.store(picture)
         val text = "{title: A}\n{image: src=$name}\n{image: src=gone.png}\n"
 
-        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), "a.cho" to text).invoke(listOf("a.cho"), isArchive = false, rewrite = asStored))
+        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), "a.cho" to text).invoke(listOf("a.cho"), isArchive = false, leftOut = emptySet(), rewrite = asStored))
 
         assertEquals("a.zip", exported.name)
         assertEquals(ExportedFile.ZIP_MIME_TYPE, exported.mimeType)
@@ -101,7 +102,7 @@ class ExportSongsUseCaseImplTest {
         images.store(FakeImageRepository.picture(1))
         val text = "{title: A}\n{image: src=gone.png}\n{image: src=0123456789abcdef.png}\n"
 
-        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), "a.cho" to text).invoke(listOf("a.cho"), isArchive = false, rewrite = asStored))
+        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), "a.cho" to text).invoke(listOf("a.cho"), isArchive = false, leftOut = emptySet(), rewrite = asStored))
 
         assertEquals("a.cho", exported.name)
         assertEquals(ExportedFile.TEXT_MIME_TYPE, exported.mimeType)
@@ -117,7 +118,7 @@ class ExportSongsUseCaseImplTest {
             emptyMap(),
             "a.cho" to "{title: A}\n{image: src=${names[1]}}\n{image: src=${names[0]}}",
             "b.cho" to "{title: B}\n{image: src=${names[1]}}",
-        ).invoke(listOf("a.cho", "b.cho"), isArchive = true, rewrite = asStored)
+        ).invoke(listOf("a.cho", "b.cho"), isArchive = true, leftOut = emptySet(), rewrite = asStored)
 
         assertEquals(listOf("a.cho", "b.cho") + names.map { "images/$it" }, archive.packed.keys.toList())
         assertEquals(false, "images/$unused" in archive.packed)
@@ -131,7 +132,7 @@ class ExportSongsUseCaseImplTest {
         images.library["0123456789abcdef.mp3"] = recording
         val text = "{title: A}\n{image: src=$pictureName}\n{meta: attachment 0123456789abcdef.mp3 Take.mp3}\n"
 
-        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), "a.cho" to text).invoke(listOf("a.cho"), isArchive = false, rewrite = asStored))
+        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), "a.cho" to text).invoke(listOf("a.cho"), isArchive = false, leftOut = emptySet(), rewrite = asStored))
 
         assertEquals("a.zip", exported.name)
         assertEquals(setOf("a.cho", "images/$pictureName", "images/0123456789abcdef.mp3"), archive.packed.keys)
@@ -150,11 +151,26 @@ class ExportSongsUseCaseImplTest {
             override suspend fun loadLibraryFile(fileName: String) = byteArrayOf(1, 2, 3).takeIf { fileName == picture }
         }
 
-        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), followed = followed).invoke(listOf(item.bundle!!.songs.single().fileName), isArchive = false, rewrite = asStored))
+        val exported = assertNotNull(useCase(mapOf("a" to "a.cho"), followed = followed).invoke(listOf(item.bundle!!.songs.single().fileName), isArchive = false, leftOut = emptySet(), rewrite = asStored))
 
         assertEquals("a.zip", exported.name)
         assertEquals(listOf("a.cho", "images/$picture"), archive.packed.keys.toList())
         assertEquals(text, archive.packed.getValue("a.cho").decodeToString())
+    }
+
+    @Test
+    fun `a song whose pictures and attachments are left out is a lone file again`() = runTest {
+        val name = images.store(FakeImageRepository.picture(1))
+        images.library["0123456789abcdef.mp3"] = ByteArray(300) { 7 }
+        val useCase = useCase(mapOf("a" to "a.cho"), "a.cho" to "{title: A}\n{image: src=$name}\n{meta: attachment 0123456789abcdef.mp3 Take.mp3}\n")
+
+        val withAttachment = useCase(listOf("a.cho"), isArchive = false, leftOut = setOf(ChordProExtra.IMAGES), rewrite = asStored)
+        assertEquals("a.zip", assertNotNull(withAttachment).name)
+        assertEquals(listOf("a.cho", "images/0123456789abcdef.mp3"), archive.packed.keys.toList())
+
+        val alone = assertNotNull(useCase(listOf("a.cho"), isArchive = false, leftOut = setOf(ChordProExtra.IMAGES, ChordProExtra.ATTACHMENTS), rewrite = asStored))
+        assertEquals("a.cho", alone.name)
+        assertEquals("{title: A}\n", (alone.content as ExportedContent.Bytes).bytes.decodeToString())
     }
 
     private val asStored = { _: String, text: String -> text }

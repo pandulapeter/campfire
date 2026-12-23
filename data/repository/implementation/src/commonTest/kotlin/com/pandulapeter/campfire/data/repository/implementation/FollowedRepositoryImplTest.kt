@@ -400,6 +400,7 @@ class FollowedRepositoryImplTest {
         }
 
         override suspend fun readSong(name: FollowedName): String? = null
+        override suspend fun readSetlistDocument(name: FollowedName): String? = null
 
         override suspend fun readLibraryFile(key: String, fileName: String): ByteArray? = null
 

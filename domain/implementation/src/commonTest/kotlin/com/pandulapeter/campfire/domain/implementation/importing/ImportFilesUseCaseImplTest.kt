@@ -1148,7 +1148,7 @@ class ImportFilesUseCaseImplTest {
             exportFileRepository = FakeExportFileRepository(),
             imageRepository = source,
             followedRepository = FollowedRepositoryStub(),
-        ).invoke(listOf("a.cho"), isArchive = false) { _, text -> text }
+        ).invoke(listOf("a.cho"), isArchive = false, leftOut = emptySet()) { _, text -> text }
         // What unpacking finds for the song: the picture its directive names, in the archive's images/ folder.
         val exported = ImportedFile(
             name = "a.cho",

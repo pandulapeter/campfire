@@ -27,6 +27,7 @@ internal class FollowedRepositoryStub(override val followed: MutableStateFlow<Da
     override suspend fun check(keys: Set<String>?) = throw UnsupportedOperationException()
     override suspend fun setOpen(keys: Set<String>) = throw UnsupportedOperationException()
     override suspend fun loadSongText(name: FollowedName): String? = throw UnsupportedOperationException()
+    override suspend fun loadSetlistDocument(name: FollowedName): String? = throw UnsupportedOperationException()
     override suspend fun loadLibraryFile(fileName: String): ByteArray? = throw UnsupportedOperationException()
     override suspend fun stageCopy(key: String): StagedFile? = throw UnsupportedOperationException()
     override suspend fun writeCopy(key: String, sink: ExportSink): Boolean = throw UnsupportedOperationException()

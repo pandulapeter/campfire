@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.api.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 
 interface ExportLibraryUseCase {
@@ -17,9 +18,12 @@ interface ExportLibraryUseCase {
      * A zip of every song and setlist, and the pictures the songs show under `images/`. Null when the library is empty **or could not be read**: an archive missing a
      * library it was supposed to contain is worse than no archive, since the user files it away as a backup.
      *
+     * [leftOut] is taken out of the songs that leave, with the files only it names, and the library's own styles with the
+     * backing: such an archive is no backup.
+     *
      * Throws [TooLargeException], before anything is written, for a library whose export would not fit [MEMORY_BUDGET].
      */
-    suspend operator fun invoke(): Result?
+    suspend operator fun invoke(leftOut: Set<ChordProExtra>): Result?
 
     /**
      * [file] plus the names of the files the export could not read, which are left out of it: a song the library scan

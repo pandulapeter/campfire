@@ -270,6 +270,11 @@ internal class FollowedRepositoryImpl(
         return quietly("read a followed song") { followedLocalSource.readSong(name) }
     }
 
+    override suspend fun loadSetlistDocument(name: FollowedName): String? {
+        loadIfNeeded()
+        return quietly("read a followed setlist") { followedLocalSource.readSetlistDocument(name) }
+    }
+
     override suspend fun loadLibraryFile(fileName: String): ByteArray? = loadIfNeeded()
         .filter { item -> item.bundle?.songs.orEmpty().any { fileName in it.libraryFileNames } }
         .map { it.link.key }

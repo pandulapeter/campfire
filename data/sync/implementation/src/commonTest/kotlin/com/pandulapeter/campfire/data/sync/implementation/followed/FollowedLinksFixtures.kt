@@ -63,6 +63,7 @@ internal class FakeFollowedRepository(private val preferences: FakeUserPreferenc
     override suspend fun check(keys: Set<String>?): Unit = unexpected()
     override suspend fun setOpen(keys: Set<String>): Unit = unexpected()
     override suspend fun loadSongText(name: FollowedName): String? = unexpected()
+    override suspend fun loadSetlistDocument(name: FollowedName): String? = unexpected()
     override suspend fun loadLibraryFile(fileName: String): ByteArray? = unexpected()
     override suspend fun stageCopy(key: String): StagedFile? = unexpected()
     override suspend fun writeCopy(key: String, sink: ExportSink): Boolean = unexpected()

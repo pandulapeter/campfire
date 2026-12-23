@@ -60,6 +60,8 @@ class FollowedLocalSourceImplTest {
         assertEquals(SONG, source.readSong(FollowedName(KEY, "song.cho")))
         assertNull(source.readSong(FollowedName(KEY, "gig.setlist.json")))
         assertNull(source.readSong(FollowedName(KEY, "other.cho")))
+        assertTrue("\"title\"" in assertNotNull(source.readSetlistDocument(FollowedName(KEY, "gig.setlist.json"))))
+        assertNull(source.readSetlistDocument(FollowedName(KEY, "song.cho")))
     }
 
     @Test

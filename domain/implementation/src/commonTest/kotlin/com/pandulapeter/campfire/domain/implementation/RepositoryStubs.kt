@@ -454,6 +454,7 @@ internal open class FollowedRepositoryStub(items: List<FollowedItem> = emptyList
     override suspend fun check(keys: Set<String>?): Unit = unexpected()
     override suspend fun setOpen(keys: Set<String>): Unit = unexpected()
     override suspend fun loadSongText(name: FollowedName): String? = unexpected()
+    override suspend fun loadSetlistDocument(name: FollowedName): String? = unexpected()
     override suspend fun loadLibraryFile(fileName: String): ByteArray? = null
     override suspend fun stageCopy(key: String): StagedFile? = unexpected()
     override suspend fun writeCopy(key: String, sink: ExportSink): Boolean = unexpected()

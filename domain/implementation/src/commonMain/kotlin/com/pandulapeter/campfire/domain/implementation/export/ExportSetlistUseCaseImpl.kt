@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtras
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.library.ExportedFile
@@ -40,8 +42,8 @@ internal class ExportSetlistUseCaseImpl(
      * the songs it names go in next to it. A song whose file is missing is left out rather than failing the export:
      * the setlist still names it, and importing it somewhere the song does exist will find it again.
      */
-    override suspend operator fun invoke(setlistFileName: String): ExportedFile? {
-        FollowedName.parse(setlistFileName)?.let { return exportFollowed(it.key) }
+    override suspend operator fun invoke(setlistFileName: String, leftOut: Set<ChordProExtra>): ExportedFile? {
+        FollowedName.parse(setlistFileName)?.let { return if (leftOut.isEmpty()) exportFollowed(it.key) else exportFollowed(it, leftOut) }
         val setlist = setlistRepository.loadSetlistsIfNeeded().orEmpty().firstOrNull { it.fileName == setlistFileName } ?: return null
         val document = setlistRepository.loadSetlistDocument(setlistFileName) ?: return null
         // The entries keep their library names, accents and all: the setlist document points at its songs by file
@@ -58,7 +60,7 @@ internal class ExportSetlistUseCaseImpl(
             suspend {
                 songContentRepository.loadSongContent(libraryNameOf(entry.songFileName), useCache = false)
                     ?.takeIf { written.add(entry.songFileName) }
-                    ?.let { ArchiveEntry(name = entry.songFileName, bytes = it.text.also(images::named).encodeToByteArray()) }
+                    ?.let { ArchiveEntry(name = entry.songFileName, bytes = ChordProExtras.without(it.text, leftOut).also(images::named).encodeToByteArray()) }
             }
         }
         return exportedArchive(
@@ -88,5 +90,26 @@ internal class ExportSetlistUseCaseImpl(
             return null
         }
         return ExportedFile(name = name, mimeType = ExportedFile.ZIP_MIME_TYPE, content = content)
+    }
+
+    /** The copy of a followed link packed anew, laid out as it arrived, with the texts of its songs without [leftOut]. */
+    private suspend fun exportFollowed(name: FollowedName, leftOut: Set<ChordProExtra>): ExportedFile? {
+        val bundle = followedRepository.loadIfNeeded().firstOrNull { it.link.key == name.key }?.bundle ?: return null
+        val setlist = bundle.setlist ?: return null
+        val document = followedRepository.loadSetlistDocument(name) ?: return null
+        val images = ExportedImages.of(imageRepository, followedRepository)
+        val songs = bundle.songs.mapNotNull { FollowedName.parse(it.fileName) }.map { song ->
+            suspend {
+                followedRepository.loadSongText(song)
+                    ?.let { ArchiveEntry(name = song.fileName, bytes = ChordProExtras.without(it, leftOut).also(images::named).encodeToByteArray()) }
+            }
+        }
+        return exportedArchive(
+            archiveRepository = archiveRepository,
+            exportFileRepository = exportFileRepository,
+            name = exportFileName(base = setlist.title, extension = LibraryFiles.ARCHIVE_EXTENSION),
+            entries = listOf<suspend () -> ArchiveEntry?>({ ArchiveEntry(name = name.fileName, bytes = document.encodeToByteArray()) }) + songs,
+            images = images,
+        )
     }
 }

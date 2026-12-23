@@ -64,8 +64,12 @@ internal class FollowedLocalSourceImpl(
         }
     }
 
-    override suspend fun readSong(name: FollowedName): String? = locked {
-        if (!LibraryFiles.isSongFileName(name.fileName)) return@locked null
+    override suspend fun readSong(name: FollowedName): String? = readText(name, LibraryFiles::isSongFileName)
+
+    override suspend fun readSetlistDocument(name: FollowedName): String? = readText(name, LibraryFiles::isSetlistFileName)
+
+    private suspend fun readText(name: FollowedName, isWanted: (fileName: String) -> Boolean): String? = locked {
+        if (!isWanted(name.fileName)) return@locked null
         readEntry(name.key, entryName = name.fileName, maxSize = ImportLimits.MAX_TEXT_FILE_SIZE)?.decodeLibraryText()
     }
 

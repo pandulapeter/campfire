@@ -88,7 +88,7 @@ internal class LargeImportApp(val storage: MeteredFileStorage) : AutoCloseable {
     suspend fun clearStaging() = koin.get<ClearImportStagingUseCase>()()
 
     suspend fun exportLibrary(): File {
-        val result = koin.get<ExportLibraryUseCase>()() ?: fail("The library did not export")
+        val result = koin.get<ExportLibraryUseCase>()(leftOut = emptySet()) ?: fail("The library did not export")
         val content = result.file.content as? ExportedContent.TemporaryFile ?: fail("The export was held in memory")
         if (result.skippedFileNames.isNotEmpty()) fail("The export left out ${result.skippedFileNames}")
         return File(content.path)

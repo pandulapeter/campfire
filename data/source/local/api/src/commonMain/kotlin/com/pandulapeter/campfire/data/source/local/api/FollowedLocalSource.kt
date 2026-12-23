@@ -30,6 +30,9 @@ interface FollowedLocalSource {
     /** The text of the song [name], null where its copy holds none of that name. */
     suspend fun readSong(name: FollowedName): String?
 
+    /** The document of the setlist [name] as its copy holds it, null where that holds none of that name. */
+    suspend fun readSetlistDocument(name: FollowedName): String?
+
     /** The bytes of the picture or attachment whose library name is [fileName] in [key]'s copy, checked against that name, or null. */
     suspend fun readLibraryFile(key: String, fileName: String): ByteArray?
 

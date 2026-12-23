@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.repository.api.FollowedRepository
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
@@ -37,7 +39,7 @@ class ExportSetlistUseCaseImplTest {
 
     @Test
     fun `a setlist is named by its title`() = runTest {
-        val exported = useCase(testSetlist(fileName = "summer_2.setlist.json", title = "Summer set")).invoke("summer_2.setlist.json")
+        val exported = useCase(testSetlist(fileName = "summer_2.setlist.json", title = "Summer set")).invoke("summer_2.setlist.json", leftOut = emptySet())
 
         assertEquals("summer_set.zip", assertNotNull(exported).name)
         assertEquals(setOf("summer_2.setlist.json"), archive.packed.keys)
@@ -45,7 +47,7 @@ class ExportSetlistUseCaseImplTest {
 
     @Test
     fun `a blank title is still a name`() = runTest {
-        val exported = useCase(testSetlist(fileName = "gig.setlist.json", title = "")).invoke("gig.setlist.json")
+        val exported = useCase(testSetlist(fileName = "gig.setlist.json", title = "")).invoke("gig.setlist.json", leftOut = emptySet())
 
         assertEquals("untitled.zip", assertNotNull(exported).name)
     }
@@ -54,7 +56,7 @@ class ExportSetlistUseCaseImplTest {
     fun `every song the setlist names goes in beside it - a missing one left out`() = runTest {
         val setlist = testSetlist(fileName = "gig.setlist.json", title = "Gig", entries = listOf("a.cho", "b.cho", "c.cho"))
 
-        useCase(FakeSetlistRepository(setlist), readable = setOf("a.cho", "c.cho")).invoke("gig.setlist.json")
+        useCase(FakeSetlistRepository(setlist), readable = setOf("a.cho", "c.cho")).invoke("gig.setlist.json", leftOut = emptySet())
 
         assertEquals(setOf("gig.setlist.json", "a.cho", "c.cho"), archive.packed.keys)
     }
@@ -65,7 +67,7 @@ class ExportSetlistUseCaseImplTest {
 
         val useCase = useCase(FakeSetlistRepository(setlist), readable = setOf("a.cho"), texts = mapOf("a.cho" to "{title: A}"))
 
-        useCase("gig.setlist.json")
+        useCase("gig.setlist.json", leftOut = emptySet())
 
         assertEquals("{title: A}", archive.packed.getValue("A.cho").decodeToString())
         assertEquals(setOf("gig.setlist.json", "A.cho"), archive.packed.keys)
@@ -75,7 +77,7 @@ class ExportSetlistUseCaseImplTest {
     fun `the archive knows what an import unpacks it to`() = runTest {
         val setlist = testSetlist(fileName = "gig.setlist.json", title = "Gig", entries = listOf("a.cho"))
 
-        val exported = useCase(FakeSetlistRepository(setlist), readable = setOf("a.cho")).invoke("gig.setlist.json")
+        val exported = useCase(FakeSetlistRepository(setlist), readable = setOf("a.cho")).invoke("gig.setlist.json", leftOut = emptySet())
 
         assertEquals(archive.packed.values.sumOf { it.size.toLong() }, assertNotNull(exported).unpackedSize)
     }
@@ -93,12 +95,12 @@ class ExportSetlistUseCaseImplTest {
         }
         val useCase = useCase(FakeSetlistRepository(testSetlist(fileName = "gig.setlist.json", title = "Own")), followed = followed)
 
-        val exported = assertNotNull(useCase(fileName))
+        val exported = assertNotNull(useCase(fileName, leftOut = emptySet()))
 
         assertEquals("summer_set.zip", exported.name)
         assertEquals(3, exported.content.size)
         isReadable = false
-        assertNull(useCase(fileName))
+        assertNull(useCase(fileName, leftOut = emptySet()))
     }
 
     private fun useCase(setlist: Setlist) = useCase(FakeSetlistRepository(setlist))
@@ -110,10 +112,45 @@ class ExportSetlistUseCaseImplTest {
         val setlist = testSetlist(fileName = "gig.setlist.json", title = "Gig", entries = listOf("a.cho", "b.cho"))
         val texts = mapOf("a.cho" to "{title: A}\n{image: src=$name}", "b.cho" to "{title: B}\n{image: src=$name}")
 
-        val exported = useCase(FakeSetlistRepository(setlist), readable = texts.keys, texts = texts).invoke("gig.setlist.json")
+        val exported = useCase(FakeSetlistRepository(setlist), readable = texts.keys, texts = texts).invoke("gig.setlist.json", leftOut = emptySet())
 
         assertEquals(listOf("gig.setlist.json", "a.cho", "b.cho", "images/$name"), archive.packed.keys.toList())
         assertEquals(picture.size.toLong(), assertNotNull(exported).unpackedImageSize)
+    }
+
+    @Test
+    fun `what is left out goes from its songs with the files only it names - and its document stays`() = runTest {
+        val name = images.store(FakeImageRepository.picture(1))
+        val texts = mapOf("a.cho" to "{title: A}\n{tag: Slow}\n{image: src=$name}")
+        val useCase = useCase(
+            FakeSetlistRepository(testSetlist(fileName = "gig.setlist.json", title = "Gig", entries = listOf("a.cho"))),
+            readable = texts.keys,
+            texts = texts,
+        )
+
+        useCase("gig.setlist.json", leftOut = setOf(ChordProExtra.IMAGES))
+
+        assertEquals(listOf("gig.setlist.json", "a.cho"), archive.packed.keys.toList())
+        assertEquals("{}", archive.packed.getValue("gig.setlist.json").decodeToString())
+        assertEquals("{title: A}\n{tag: Slow}", archive.packed.getValue("a.cho").decodeToString())
+    }
+
+    @Test
+    fun `a followed setlist is packed anew without what is left out`() = runTest {
+        val item = testFollowedItem(songs = listOf(testSong(fileName = "a.cho").copy(imageNames = setOf("0123456789abcdef.png"))), setlist = testSetlist(fileName = "gig.setlist.json", title = "Summer set"))
+        val followed = object : FollowedRepositoryStub(listOf(item)) {
+            override suspend fun loadSongText(name: FollowedName) = "{title: A}\n{tag: Slow}\n{image: src=0123456789abcdef.png}".takeIf { name.fileName == "a.cho" }
+            override suspend fun loadSetlistDocument(name: FollowedName) = "{\"title\":\"Summer set\"}".takeIf { name.fileName == "gig.setlist.json" }
+            override suspend fun loadLibraryFile(fileName: String) = byteArrayOf(1, 2, 3)
+        }
+        val useCase = useCase(FakeSetlistRepository(testSetlist(fileName = "gig.setlist.json", title = "Own")), followed = followed)
+
+        val exported = useCase(item.bundle!!.setlist!!.fileName, leftOut = setOf(ChordProExtra.TAGS))
+
+        assertEquals("summer_set.zip", assertNotNull(exported).name)
+        assertEquals(listOf("gig.setlist.json", "a.cho", "images/0123456789abcdef.png"), archive.packed.keys.toList())
+        assertEquals("{\"title\":\"Summer set\"}", archive.packed.getValue("gig.setlist.json").decodeToString())
+        assertEquals("{title: A}\n{image: src=0123456789abcdef.png}", archive.packed.getValue("a.cho").decodeToString())
     }
 
     private fun useCase(

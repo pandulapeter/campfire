@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtras
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.library.ExportedFile
@@ -37,8 +39,10 @@ internal class ExportSongsUseCaseImpl(
     override suspend operator fun invoke(
         fileNames: List<String>,
         isArchive: Boolean,
+        leftOut: Set<ChordProExtra>,
         rewrite: (fileName: String, text: String) -> String,
     ): ExportedFile? {
+        val textOf = { content: SongContent -> ChordProExtras.without(rewrite(content.fileName, content.text), leftOut) }
         // Read from the files rather than from the cache, which may hold a version a file has left behind since.
         // One song leaves as itself, named by its own header: a zip around a single text file would only be something
         // to unpack again. Not where a zip is what the caller's screen showed and the user picked, which is what saving
@@ -47,7 +51,7 @@ internal class ExportSongsUseCaseImpl(
         if (fileNames.size == 1 && !isArchive) {
             val content = contentOf(fileNames.single()) ?: return null
             val name = songRepository.songExportFileName(content.copy(fileName = FollowedName.shownFileName(content.fileName)))
-            val text = rewrite(content.fileName, content.text)
+            val text = textOf(content)
             // A song showing pictures is a zip of itself and them, which opens the same in any ChordPro program: a
             // lone file would show a missing picture wherever it went.
             if (images.isNamedBy(text)) {
@@ -68,7 +72,7 @@ internal class ExportSongsUseCaseImpl(
             entries = fileNames.map { fileName ->
                 {
                     contentOf(fileName)?.let {
-                        ArchiveEntry(name = FollowedName.shownFileName(it.fileName), bytes = rewrite(it.fileName, it.text).also(images::named).encodeToByteArray())
+                        ArchiveEntry(name = FollowedName.shownFileName(it.fileName), bytes = textOf(it).also(images::named).encodeToByteArray())
                     }
                 }
             },

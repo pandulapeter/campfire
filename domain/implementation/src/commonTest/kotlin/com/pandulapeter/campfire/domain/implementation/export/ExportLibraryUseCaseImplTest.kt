@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
@@ -53,21 +54,21 @@ class ExportLibraryUseCaseImplTest {
 
     @Test
     fun `exports nothing when the song scan failed`() = runTest {
-        val result = useCase(songs = null, setlists = listOf(setlist("a"), setlist("b"))).invoke()
+        val result = useCase(songs = null, setlists = listOf(setlist("a"), setlist("b"))).invoke(leftOut = emptySet())
 
         assertNull(result)
     }
 
     @Test
     fun `exports nothing when the setlist scan failed`() = runTest {
-        val result = useCase(songs = listOf(song("a")), setlists = null).invoke()
+        val result = useCase(songs = listOf(song("a")), setlists = null).invoke(leftOut = emptySet())
 
         assertNull(result)
     }
 
     @Test
     fun `exports nothing for an empty library`() = runTest {
-        val result = useCase(songs = emptyList(), setlists = emptyList()).invoke()
+        val result = useCase(songs = emptyList(), setlists = emptyList()).invoke(leftOut = emptySet())
 
         assertNull(result)
     }
@@ -76,7 +77,7 @@ class ExportLibraryUseCaseImplTest {
     fun `exports the styles into a folder of their own`() = runTest {
         styles.files["folk_strum.style"] = STYLE
 
-        val result = useCase(songs = listOf(song("a")), setlists = emptyList()).invoke()
+        val result = useCase(songs = listOf(song("a")), setlists = emptyList()).invoke(leftOut = emptySet())
 
         assertNotNull(result)
         assertEquals(setOf("songs/a.cho", "styles/folk_strum.style"), archive.packed.keys)
@@ -84,10 +85,26 @@ class ExportLibraryUseCaseImplTest {
     }
 
     @Test
+    fun `what is left out goes from every song - and the library’s styles with the backing`() = runTest {
+        val name = images.store(FakeImageRepository.picture(1))
+        styles.files["folk_strum.style"] = STYLE
+        songContents.texts = mapOf(
+            "a.cho" to "{title: A}\n{tag: Slow}\n{x_campfire_style: folk_strum}\n{image: src=$name}",
+            "b.cho" to "{title: B}\n{tag: Fast}",
+        )
+
+        useCase(songs = listOf(song("a"), song("b"))).invoke(leftOut = setOf(ChordProExtra.BACKING, ChordProExtra.IMAGES))
+
+        assertEquals(setOf("songs/a.cho", "songs/b.cho"), archive.packed.keys)
+        assertEquals("{title: A}\n{tag: Slow}", archive.packed.getValue("songs/a.cho").decodeToString())
+        assertEquals("{title: B}\n{tag: Fast}", archive.packed.getValue("songs/b.cho").decodeToString())
+    }
+
+    @Test
     fun `a library of styles alone is exported`() = runTest {
         styles.files["folk_strum.style"] = STYLE
 
-        val result = useCase(songs = emptyList(), setlists = emptyList()).invoke()
+        val result = useCase(songs = emptyList(), setlists = emptyList()).invoke(leftOut = emptySet())
 
         assertNotNull(result)
         assertEquals(setOf("styles/folk_strum.style"), archive.packed.keys)
@@ -95,7 +112,7 @@ class ExportLibraryUseCaseImplTest {
 
     @Test
     fun `the backup knows what an import unpacks it to`() = runTest {
-        val result = useCase(songs = listOf(song("a"), song("b")), setlists = listOf(setlist("c"))).invoke()
+        val result = useCase(songs = listOf(song("a"), song("b")), setlists = listOf(setlist("c"))).invoke(leftOut = emptySet())
 
         assertEquals(archive.packed.values.sumOf { it.size.toLong() }, assertNotNull(result).file.unpackedSize)
     }
@@ -105,7 +122,7 @@ class ExportLibraryUseCaseImplTest {
         val result = useCase(
             songs = listOf(song("a"), song("b"), song("c")),
             unreadable = setOf("b.cho"),
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(listOf("b.cho"), assertNotNull(result).skippedFileNames)
         assertEquals(setOf("songs/a.cho", "songs/c.cho"), archive.packed.keys)
@@ -116,7 +133,7 @@ class ExportLibraryUseCaseImplTest {
         val result = useCase(
             songs = listOf(song("a"), song("b"), song("c")),
             folder = mapOf("a.cho" to 10L, "b.cho" to 10L, "c.cho" to 10L, "huge.cho" to ImportLimits.MAX_TEXT_FILE_SIZE + 1),
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(listOf("huge.cho"), assertNotNull(result).skippedFileNames)
         assertFalse("huge.cho" in songContents.reads.value)
@@ -127,7 +144,7 @@ class ExportLibraryUseCaseImplTest {
         val result = useCase(
             songs = listOf(song("a"), song("b")),
             folder = mapOf("a.cho" to 10L, "b.cho" to 10L, "new.cho" to 10L),
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(emptyList(), assertNotNull(result).skippedFileNames)
         assertTrue("songs/new.cho" in archive.packed.keys)
@@ -139,7 +156,7 @@ class ExportLibraryUseCaseImplTest {
             songs = listOf(song("a")),
             folder = mapOf("a.cho" to 10L, "b.cho" to 10L),
             unreadable = setOf("b.cho"),
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(listOf("b.cho"), assertNotNull(result).skippedFileNames)
     }
@@ -150,7 +167,7 @@ class ExportLibraryUseCaseImplTest {
             songs = listOf(song("a")),
             setlists = listOf(setlist("x"), setlist("y")),
             unreadable = setOf("y.setlist.json"),
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(listOf("y.setlist.json"), assertNotNull(result).skippedFileNames)
         assertEquals(setOf("songs/a.cho", "setlists/x.setlist.json"), archive.packed.keys)
@@ -162,7 +179,7 @@ class ExportLibraryUseCaseImplTest {
             songs = listOf(song("a")),
             setlists = listOf(setlist("x"), setlist("y")),
             failing = setOf("x.setlist.json"),
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(listOf("x.setlist.json"), assertNotNull(result).skippedFileNames)
         assertEquals(setOf("songs/a.cho", "setlists/y.setlist.json"), archive.packed.keys)
@@ -175,7 +192,7 @@ class ExportLibraryUseCaseImplTest {
             setlists = emptyList(),
             setlistFolder = mapOf("broken.setlist.json" to 7L),
             setlistDocument = "{broken",
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(emptyList(), assertNotNull(result).skippedFileNames)
         assertEquals("{broken", archive.packed.getValue("setlists/broken.setlist.json").decodeToString())
@@ -186,7 +203,7 @@ class ExportLibraryUseCaseImplTest {
         val result = useCase(
             songs = listOf(song("a")),
             setlistFolder = mapOf("x.setlist.json" to 2L, "huge.setlist.json" to ImportLimits.MAX_TEXT_FILE_SIZE + 1),
-        ).invoke()
+        ).invoke(leftOut = emptySet())
 
         assertEquals(listOf("huge.setlist.json"), assertNotNull(result).skippedFileNames)
         assertEquals(setOf("songs/a.cho", "setlists/x.setlist.json"), archive.packed.keys)
@@ -194,7 +211,7 @@ class ExportLibraryUseCaseImplTest {
 
     @Test
     fun `keeps the archive layout`() = runTest {
-        val result = useCase(songs = listOf(song("a")), setlists = listOf(setlist("x"))).invoke()
+        val result = useCase(songs = listOf(song("a")), setlists = listOf(setlist("x"))).invoke(leftOut = emptySet())
 
         assertEquals(emptyList(), assertNotNull(result).skippedFileNames)
         assertEquals(setOf("songs/a.cho", "setlists/x.setlist.json"), archive.packed.keys)
@@ -205,7 +222,7 @@ class ExportLibraryUseCaseImplTest {
         // Every read waits for the one of the song after it, so the reads can only finish the last song first.
         songContents.readAfter = mapOf("a.cho" to "b.cho", "b.cho" to "c.cho", "c.cho" to "d.cho")
 
-        val result = useCase(songs = listOf("a", "b", "c", "d").map(::song), unreadable = setOf("a.cho", "c.cho")).invoke()
+        val result = useCase(songs = listOf("a", "b", "c", "d").map(::song), unreadable = setOf("a.cho", "c.cho")).invoke(leftOut = emptySet())
 
         assertEquals(listOf("d.cho", "c.cho", "b.cho", "a.cho"), songContents.reads.value)
         assertEquals(listOf("a.cho", "c.cho"), assertNotNull(result).skippedFileNames)
@@ -223,7 +240,7 @@ class ExportLibraryUseCaseImplTest {
             "b.cho" to "{title: B}\n{image: src=$shownName}",
         )
 
-        val result = useCase(songs = listOf("a", "b").map(::song), setlists = listOf(setlist("gig"))).invoke()
+        val result = useCase(songs = listOf("a", "b").map(::song), setlists = listOf(setlist("gig"))).invoke(leftOut = emptySet())
 
         assertEquals(listOf("songs/a.cho", "songs/b.cho", "setlists/gig.setlist.json", "images/$shownName"), archive.packed.keys.toList())
         assertEquals(shown.size.toLong(), assertNotNull(result).file.unpackedImageSize)
@@ -234,7 +251,7 @@ class ExportLibraryUseCaseImplTest {
         images.store(FakeImageRepository.picture(1))
 
         val refused = assertFailsWith<ExportLibraryUseCase.TooLargeException> {
-            useCase(songs = listOf(song("a"), song("b")), setlists = listOf(setlist("x")), memoryBudget = budgetFor(fileCount = 4) - 1).invoke()
+            useCase(songs = listOf(song("a"), song("b")), setlists = listOf(setlist("x")), memoryBudget = budgetFor(fileCount = 4) - 1).invoke(leftOut = emptySet())
         }
 
         assertEquals(4, refused.fileCount)
@@ -248,7 +265,7 @@ class ExportLibraryUseCaseImplTest {
         val name = images.store(FakeImageRepository.picture(1))
         songContents.texts = mapOf("a.cho" to "{title: A}\n{image: src=$name}")
 
-        val result = useCase(songs = listOf(song("a"), song("b")), setlists = listOf(setlist("x")), memoryBudget = budgetFor(fileCount = 4)).invoke()
+        val result = useCase(songs = listOf(song("a"), song("b")), setlists = listOf(setlist("x")), memoryBudget = budgetFor(fileCount = 4)).invoke(leftOut = emptySet())
 
         assertNotNull(result)
         assertEquals(setOf("songs/a.cho", "songs/b.cho", "setlists/x.setlist.json", "images/$name"), archive.packed.keys)

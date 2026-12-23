@@ -90,7 +90,7 @@ internal class ImportApp : AutoCloseable {
 
     /** The whole library as the app exports it, failing where the export leaves anything out. */
     suspend fun exportLibrary(): ByteArray {
-        val result = koin.get<ExportLibraryUseCase>()() ?: fail("The library did not export")
+        val result = koin.get<ExportLibraryUseCase>()(leftOut = emptySet()) ?: fail("The library did not export")
         if (result.skippedFileNames.isNotEmpty()) fail("The export left out ${result.skippedFileNames}")
         return when (val content = result.file.content) {
             is ExportedContent.Bytes -> content.bytes

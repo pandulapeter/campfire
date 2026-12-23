@@ -56,6 +56,9 @@ interface FollowedRepository {
 
     suspend fun loadSongText(name: FollowedName): String?
 
+    /** The stored document of the followed setlist [name], as its copy holds it, or null where it cannot be read. */
+    suspend fun loadSetlistDocument(name: FollowedName): String?
+
     /** The picture or attachment [fileName] (a content name) from any followed link that carries it, or null. */
     suspend fun loadLibraryFile(fileName: String): ByteArray?
 

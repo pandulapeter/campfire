@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtras
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.song.SongContent
@@ -59,7 +61,7 @@ internal class ExportLibraryUseCaseImpl(
      * A library whose export would not fit [memoryBudget] is refused before the archive's file is made: judged from the
      * listings alone, every library file included, since which ones the songs name is known only as they are written.
      */
-    override suspend operator fun invoke(): ExportLibraryUseCase.Result? = withContext(Dispatchers.Default) {
+    override suspend operator fun invoke(leftOut: Set<ChordProExtra>): ExportLibraryUseCase.Result? = withContext(Dispatchers.Default) {
         // A scan that failed is not an empty library. Exporting what it managed to read would hand the user an archive
         // they will file away as a backup and find out about years later.
         songRepository.loadSongsIfNeeded() ?: return@withContext null
@@ -67,7 +69,7 @@ internal class ExportLibraryUseCaseImpl(
         styleRepository.loadStylesIfNeeded() ?: return@withContext null
         val songFileSizes = songRepository.loadSongFileSizes()
         val setlistFileSizes = setlistRepository.loadSetlistFileSizes()
-        val styleFileSizes = styleRepository.loadStyleFileSizes()
+        val styleFileSizes = if (ChordProExtra.BACKING in leftOut) emptyMap() else styleRepository.loadStyleFileSizes()
         if (songFileSizes.isEmpty() && setlistFileSizes.isEmpty() && styleFileSizes.isEmpty()) return@withContext null
         val skipped = mutableListOf<String>()
         val images = ExportedImages.of(imageRepository)
@@ -91,7 +93,7 @@ internal class ExportLibraryUseCaseImpl(
                 }
                 val content = batch.remove(fileName)
                 if (content == null) skipped += fileName
-                content?.let { ArchiveEntry(name = "$SONGS_DIRECTORY/$fileName", bytes = it.text.also(images::named).encodeToByteArray()) }
+                content?.let { ArchiveEntry(name = "$SONGS_DIRECTORY/$fileName", bytes = ChordProExtras.without(it.text, leftOut).also(images::named).encodeToByteArray()) }
             }
         }
         val setlists = setlistFileSizes.keys.sorted().map { fileName ->
