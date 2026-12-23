@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UiMode
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
@@ -48,6 +49,28 @@ internal val guideShots: List<Triple<String, Device, Shot>> = listOf(
     guide("guide-practice-track", shows = "backing_add_everywhere") { openEditor() },
     // The Backing screen: the style it opens with as a step grid.
     guide("guide-backing-tracks", shows = "backing_add_track") { tap(string("backing")) },
+    // The song being drawn on: words underlined with the pen and a line under the highlighter.
+    guide("guide-draw-on-song", shows = "drawing_highlighter") {
+        openSong(RED_RIVER_VALLEY)
+        tap(string("songs_actions"))
+        tap(string("song_details_draw"))
+        drawAlong("taking the", from = 168f, to = 247f, below = 10f)
+        tap(string("drawing_pen"))
+        tap(string("drawing_highlighter"))
+        tap(string("drawing_color_red"))
+        tap(string("drawing_color_yellow"))
+        drawAlong("brightened", from = -2f, to = 280f, below = 3f)
+    },
+    // The menu of the audience's screen, over the song shown there.
+    guide("guide-second-screen", shows = "audience_blackout") {
+        openSong(RED_RIVER_VALLEY)
+        viewModel.audienceController.onTargetsChanged(listOf(PROJECTOR, AudienceTarget.NewWindow))
+        settle()
+        tap(string("songs_actions"))
+        tap(string("audience_screen"))
+        tap(PROJECTOR.name)
+        tapAction(string("audience_screen"))
+    },
     // The share screen of a setlist, on its link.
     guide("guide-share-setlist", shows = "setlists_share") {
         tap(string("setlists"))
@@ -92,6 +115,18 @@ private suspend fun ShotScope.openEditor() {
     tap(string("songs_edit_song"))
     tap(string("backing_view_visual"))
 }
+
+/** Draws along the line of the lyrics holding [words], from and to so many dp from its start, and [below] the middle of its words. */
+private suspend fun ShotScope.drawAlong(words: String, from: Float, to: Float, below: Float = 0f) {
+    val line = checkNotNull(topLeftOf(words)) { "The song does not show \"$words\"." }
+    val y = LYRICS_MIDDLE + below
+    drag(line + Offset(from, y) * device.density, line + Offset(to, y) * device.density)
+}
+
+/** How far under the top of a line of lyrics with chords, in dp, its words' middle is. */
+private const val LYRICS_MIDDLE = 30f
+
+private val PROJECTOR = AudienceTarget.Screen(id = "guide", name = "Projector", size = 1920 to 1080)
 
 /** A line of the song a chord is added to, and the lowest it may stand, as a fraction of the screen's height. */
 private const val LYRICS = "bright eyes"
