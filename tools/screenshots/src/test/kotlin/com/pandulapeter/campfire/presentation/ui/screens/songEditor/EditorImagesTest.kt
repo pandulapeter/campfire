@@ -20,7 +20,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.test.performSemanticsAction
@@ -38,6 +37,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.demoSongText
+import com.pandulapeter.campfire.screenshots.hover
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.runAppTest
 import java.io.File
@@ -105,7 +105,7 @@ internal class EditorImagesTest {
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.I) } } }
         pickFrom(Res.string.picture_source_files)
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { "{image: src=$pictureName}" in fieldText() }
-        onNode(hasText(string(Res.string.song_editor_insert_image)) and hasClickAction()).performMouseInput { enter(center) }
+        onNode(hasText(string(Res.string.song_editor_insert_image)) and hasClickAction()).hover()
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) {
             onAllNodes(hasText(keys(KeyShortcut.INSERT_IMAGE), substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }

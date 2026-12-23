@@ -39,7 +39,6 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
@@ -111,6 +110,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.hover
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.pickerChord
@@ -416,7 +416,7 @@ internal class BackingFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
 
         val play = string(Res.string.metronome_start)
-        onNode(hasContentDescription(play) and hasClickAction()).performMouseInput { enter(center) }
+        onNode(hasContentDescription(play) and hasClickAction()).hover()
         val tooltip = hasText(play, substring = true) and hasText(keys(KeyShortcut.METRONOME), substring = true)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
 

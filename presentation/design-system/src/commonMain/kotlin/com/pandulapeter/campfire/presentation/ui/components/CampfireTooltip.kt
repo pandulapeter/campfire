@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
@@ -39,6 +40,8 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -129,6 +132,12 @@ private class TooltipAnchor {
 
     val state by lazy { TooltipState(isPersistent = false) }
 
+    /** Where the anchor is laid out, for [inRoot]. */
+    var coordinates: LayoutCoordinates? = null
+
+    /** Where [position] within the anchor is in the window. */
+    fun inRoot(position: Offset) = coordinates?.takeIf { it.isAttached }?.localToRoot(position) ?: position
+
     /** Arms the box and returns the state to show, from a gesture's handler. */
     fun arm(): TooltipState {
         isArmed = true
@@ -137,7 +146,7 @@ private class TooltipAnchor {
 }
 
 /** The gestures that show [anchor]'s tooltip: hovering, and a long press too where [isShownOnLongPress]. */
-private fun Modifier.showsTooltip(anchor: TooltipAnchor, isShownOnLongPress: Boolean) = pointerInput(anchor, isShownOnLongPress) {
+private fun Modifier.showsTooltip(anchor: TooltipAnchor, isShownOnLongPress: Boolean) = onPlaced { anchor.coordinates = it }.pointerInput(anchor, isShownOnLongPress) {
     // Compose starts this block with the first pointer event, which reaches only the handlers already waiting, so both
     // start at once rather than when the dispatcher gets to them: the hover's Enter would otherwise be missed.
     coroutineScope {
@@ -180,14 +189,18 @@ internal fun TooltipBubble(label: String?, hint: String?, shape: Shape = CircleS
 
 /**
  * Shows the tooltip once a mouse has rested on the anchor for [HOVER_DELAY_MILLIS], or at once while another one has
- * only just been shown ([TooltipWarmth]); a press hides it until the pointer leaves and comes back. Seen on the main
+ * only just been shown ([TooltipWarmth]); a press hides it until the pointer leaves and comes back. A control that slides
+ * under a mouse at rest says nothing until the mouse moves: nobody pointed at it, and the bubble would open over whatever
+ * is pressed next and take the press. Seen on the main
  * pass and never consumed, so the control under it hovers and clicks as it would without a tooltip.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 private suspend fun PointerInputScope.showOnHover(anchor: TooltipAnchor) {
     coroutineScope {
         var pending: Job? = null
+        var enteredAt: Offset? = null
         fun hide() {
+            enteredAt = null
             pending?.cancel()
             pending = null
             if (!anchor.isArmed) return
@@ -197,16 +210,21 @@ private suspend fun PointerInputScope.showOnHover(anchor: TooltipAnchor) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Main)
-                if (event.changes.firstOrNull()?.type != PointerType.Mouse) continue
+                val mouse = event.changes.firstOrNull()?.takeIf { it.type == PointerType.Mouse } ?: continue
+                val position = anchor.inRoot(mouse.position)
                 when (event.type) {
-                    PointerEventType.Enter -> {
-                        pending?.cancel()
-                        pending = launch {
-                            if (!TooltipWarmth.isWarm) delay(HOVER_DELAY_MILLIS)
-                            anchor.arm().show(MutatePriority.UserInput)
-                        }
-                    }
+                    PointerEventType.Enter -> enteredAt = position
                     PointerEventType.Exit, PointerEventType.Press -> hide()
+                }
+                // Compose sends the moves of a control sliding under the mouse as the mouse's own, so its place in the window
+                // is what tells them apart.
+                if (enteredAt?.let { (it - position).getDistance() >= 1f } == true) {
+                    enteredAt = null
+                    pending?.cancel()
+                    pending = launch {
+                        if (!TooltipWarmth.isWarm) delay(HOVER_DELAY_MILLIS)
+                        anchor.arm().show(MutatePriority.UserInput)
+                    }
                 }
             }
         }

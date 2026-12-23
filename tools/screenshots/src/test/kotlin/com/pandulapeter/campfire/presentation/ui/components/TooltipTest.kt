@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.hover
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
@@ -49,7 +50,7 @@ internal class TooltipTest {
     @Test
     fun `resting the mouse on an icon button shows its name after a moment`() = runAppTest {
         mainClock.autoAdvance = false
-        sortButton().performMouseInput { enter(center) }
+        sortButton().hover()
         mainClock.advanceTimeBy(PASSING_MILLIS)
         assertFalse(isTooltipShown(), "A pointer only passing over the button shows its tooltip.")
         mainClock.autoAdvance = true
@@ -60,14 +61,14 @@ internal class TooltipTest {
 
     @Test
     fun `a pointer that rested elsewhere waits out the delay again after a tooltip`() = runAppTest {
-        sortButton().performMouseInput { enter(center) }
+        sortButton().hover()
         waitUntil { isTooltipShown() }
         sortButton().performMouseInput { exit() }
         waitUntil { !isTooltipShown() }
         mainClock.autoAdvance = false
         mainClock.advanceTimeBy(RESTING_MILLIS)
         val search = onNodeWithContentDescription(string(Res.string.songs_search))
-        search.performMouseInput { enter(center) }
+        search.hover()
         mainClock.advanceTimeBy(PASSING_MILLIS)
         assertFalse(onAllNodes(hasText(string(Res.string.songs_search))).fetchSemanticsNodes().isNotEmpty(), "The delay was skipped.")
     }
@@ -108,7 +109,7 @@ internal class TooltipTest {
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
         val searchName = string(Res.string.songs_search)
-        onNodeWithContentDescription(searchName).performMouseInput { enter(center) }
+        onNodeWithContentDescription(searchName).hover()
         val tooltip = hasText(searchName, substring = true) and hasText(keys(KeyShortcut.FIND), substring = true)
         waitUntil { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -119,7 +120,7 @@ internal class TooltipTest {
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
         val item = onNode(hasText(string(Res.string.setlists)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
-        item.performMouseInput { enter(center) }
+        item.hover()
         val tooltip = hasText(keys(KeyShortcut.SCREEN_2), substring = true)
         waitUntil { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
         val itemBounds = item.fetchSemanticsNode().boundsInWindow
