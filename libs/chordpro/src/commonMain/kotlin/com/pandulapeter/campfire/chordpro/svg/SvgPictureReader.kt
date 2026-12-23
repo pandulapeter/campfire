@@ -172,6 +172,8 @@ public object SvgPictureReader {
 
         private fun addShape(path: String, transform: SvgTransform, style: SvgStyle) {
             budget.read(path.length)
+            // Dashes too fine to be told apart are a line, and thousands of them a page that never gets drawn.
+            val dashes = style.dashes.takeIf { it.sum() * transform.scale * MAX_DASHES_ACROSS >= maxOf(spaceWidth, spaceHeight) }.orEmpty()
             val fill = style.fill?.let { SvgInk(it, style.opacity * style.fillOpacity) }
             val stroke = style.stroke?.takeIf { style.strokeWidth > 0f }?.let {
                 SvgStroke(
@@ -180,9 +182,10 @@ public object SvgPictureReader {
                     cap = style.cap,
                     join = style.join,
                     miterLimit = style.miterLimit,
-                    // Dashes too fine to be told apart are a line, and thousands of them a page that never gets drawn.
-                    dashes = style.dashes.takeIf { dashes -> dashes.sum() * transform.scale * MAX_DASHES_ACROSS >= maxOf(spaceWidth, spaceHeight) }.orEmpty(),
+                    dashes = dashes,
                     dashOffset = style.dashOffset,
+                    // Those past the picture's edges too, which take as long to lay along the outline.
+                    dashCount = if (dashes.isEmpty()) 0 else budget.drawDashes(SvgPathLength.atMost(path) / dashes.sum() * dashes.size / 2),
                 )
             }
             if (style.isVisible && (fill != null || stroke != null)) add(SvgMark.Shape(path, transform, fill, style.isEvenOdd, stroke))
@@ -207,7 +210,7 @@ public object SvgPictureReader {
     private fun SvgMark.withInks(colorOf: (Int?) -> Int?): SvgMark {
         fun SvgInk.read() = copy(color = colorOf(color))
         return when (this) {
-            is SvgMark.Shape -> SvgMark.Shape(path, transform, fill?.read(), isEvenOdd, stroke?.run { SvgStroke(ink.read(), width, cap, join, miterLimit, dashes, dashOffset) })
+            is SvgMark.Shape -> SvgMark.Shape(path, transform, fill?.read(), isEvenOdd, stroke?.run { SvgStroke(ink.read(), width, cap, join, miterLimit, dashes, dashOffset, dashCount) })
             is SvgMark.Words -> SvgMark.Words(runs.map { it.run { SvgWordRun(text, size, isBold, isItalic, ink.read(), dx, dy) } }, x, y, anchor, transform)
         }
     }

@@ -191,6 +191,17 @@ class SvgPictureReaderTest {
     }
 
     @Test
+    fun `dashes are counted along the whole outline wherever it goes`() {
+        fun dashed(path: String) = """<path d="$path" fill="none" stroke="red" stroke-dasharray="0.1"/>"""
+        listOf("M0 0h1000000", "M0 0c0 100000 0-100000 1 1", "M0 0a9000 9000 0 1 0 1 0", "M0 0q0 9000 1 0t1 0 1 0 1 0").forEach { assertNull(read(dashed(it)), it) }
+        assertNull(read("""<g transform="scale(1000 0.001)">${dashed("M0 0v1000000")}</g>"""))
+        assertNull(read(dashed("M0 0h10").repeat(1_100)))
+        assertNotNull(read(dashed("M0 0h10").repeat(900)))
+        assertTrue(assertNotNull(read(dashed("M0 0h1000"))).textLength >= 5_000)
+        assertNotNull(read("""<circle cx="5" cy="5" r="4" fill="none" stroke="red" stroke-dasharray="1 0.5"/>"""))
+    }
+
+    @Test
     fun `reading takes time in proportion to the picture`() {
         fun text(count: Int) = """<svg width="9" height="9"><style>.a{fill:red}</style>""" + """<path class="a" d="M0 0h1v1z"/>""".repeat(count) + "</svg>"
         assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::text) { SvgPictureReader.read(it) }
