@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.language.textDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -46,6 +49,17 @@ class VisualDrawnContentsTest {
         val tune = "$stroke\n{start_of_abc}\nX:1\nK:G\n{end_of_abc}"
         assertEquals(listOf(tab, tune), textsOf("$tab\n\n$tune\n", selectors = null, title = null).toList())
         assertEquals(listOf(tab), textsOf("{start_of_verse}\nWords\n$tab\n{end_of_verse}\n", selectors = null, title = null).toList())
+    }
+
+    @Test
+    fun `a tab and a tune of a song read from the right are drawn from the right`() {
+        val text = "{start_of_tab}\ne|--0--|\n{end_of_tab}\n\n{start_of_abc}\nX:1\nK:G\n{end_of_abc}\n"
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        listOf(true, false).forEach { isRightToLeft ->
+            val drawn = visualDrawnContentsOf(text, blocks, title = "Song", selectors = null, isRightToLeft = isRightToLeft)
+            val directions = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>().mapNotNull(drawn::textOf).map { ChordProParser.parse(it).textDirection }
+            assertEquals(List(2) { if (isRightToLeft) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT }, directions)
+        }
     }
 
     @Test

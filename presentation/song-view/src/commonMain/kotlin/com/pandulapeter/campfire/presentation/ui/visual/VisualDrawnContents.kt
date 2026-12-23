@@ -124,7 +124,8 @@ internal fun visualDrawnContentsOf(
 ): VisualDrawnContents {
     val lines = text.lines()
     val hidden = if (selectors == null) emptySet() else hiddenRunsOf(blocks, selectors)
-    val header = title?.let { "{title: $it}\n" }.orEmpty()
+    // A tab or a tune holds no words to read a direction from, and its place and its strokes' are counted from the song's side.
+    val header = title?.let { "{title: $it}\n" }.orEmpty() + if (isRightToLeft) "{language: he}\n" else ""
     val texts = buildMap {
         blocks.forEach { block ->
             block.contents.forEach { content ->
