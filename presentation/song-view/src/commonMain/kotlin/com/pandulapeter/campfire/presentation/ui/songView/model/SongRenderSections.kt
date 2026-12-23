@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -353,11 +354,18 @@ private fun List<ChordProLine>.prepareForDisplay(shouldShowChords: Boolean): Lis
     when {
         line.isHiddenGrid -> null
         shouldShowChords -> IndexedValue(index, line)
-        line is ChordProLine.Lyrics -> if (line.text.isBlank()) null else IndexedValue(index, line.copy(chords = emptyList()))
+        line is ChordProLine.Lyrics -> if (line.text.isBlank()) null else IndexedValue(index, line.copy(chords = emptyList(), marks = line.marks.withoutChordLines(below = subList(index + 1, size))))
         line.needsChords() -> null
         else -> IndexedValue(index, line)
     }
 }.dropLastWhile { it.value.isBlank() }
+
+/** The strokes of a line, going down over none but the lines of [below] that are shown without the chords. */
+private fun List<LyricMark>.withoutChordLines(below: List<ChordProLine>): List<LyricMark> = map { mark ->
+    val fall = mark.fall ?: return@map mark
+    val lines = below.asSequence().filterIsInstance<ChordProLine.Lyrics>().take(fall.lines).count { it.text.isBlank() }.let(fall.lines::minus)
+    if (lines == fall.lines) mark else mark.copy(fall = fall.copy(lines = lines).takeIf { lines > 0 })
+}
 
 /**
  * Whether a line says nothing at all once the chords are hidden: tablature and a grid are chords and little else, and

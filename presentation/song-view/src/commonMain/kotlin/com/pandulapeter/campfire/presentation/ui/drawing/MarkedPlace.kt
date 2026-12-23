@@ -28,6 +28,12 @@ internal interface MarkedPlace {
     /** Where [mark] is drawn on it, nowhere for one that is drawn on another part of what this is a part of. */
     fun piecesOf(mark: LyricMark): List<StrokePiece>
 
+    /** The strokes hanging from lines above it that go on over it. */
+    val passing: List<PassingStroke> get() = emptyList()
+
     /** The stroke through [points] as one of its own, null where it is not drawn. */
     fun markOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color): LyricMark?
 }
+
+/** The stroke [mark] standing above the written line [writtenLine] (null where nobody draws on it), where it is drawn on a line below that: [pieces]. */
+internal class PassingStroke(val mark: LyricMark, val writtenLine: Int?, val pieces: List<StrokePiece>)

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import com.pandulapeter.campfire.presentation.ui.drawing.LocalSectionStrokes
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
 import com.pandulapeter.campfire.presentation.ui.songView.model.CardKey
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
@@ -75,6 +76,7 @@ internal fun SongSectionChildren(
     val backing = LocalGridBacking.current
     val tuneTexts = model.backingPlays?.tuneTexts.orEmpty()
     val playOrder = remember(sections, backing, tuneTexts) { backing?.heardBars?.takeIf { it.isNotEmpty() }?.let { SongPlayOrder(sections, it, tuneTexts) } }
+    val strokes = rememberSectionStrokes(sections, blankLineHeight = textMeasurements.lyricsLineHeight)
     val follower = remember(backing) { backing?.let(::BackingFollower) }
     val tabPlaces = remember(sections, follower) { follower?.let { tabRunPlacesOf(sections) } }
     if (follower != null) {
@@ -109,7 +111,7 @@ internal fun SongSectionChildren(
             }
             // The card offering a backing is no part of what is played, so playing never dims it.
             val dimming = remember(plays, section) { plays?.takeUnless { section is RenderSection.BackingOffer }?.sectionDimming() }
-            CompositionLocalProvider(LocalSectionPlays provides plays, LocalBackingFollower provides follower) {
+            CompositionLocalProvider(LocalSectionPlays provides plays, LocalBackingFollower provides follower, LocalSectionStrokes provides strokes[sectionIndex]) {
                 SongSectionItem(
                     modifier = if (dimming == null) unitModifier else unitModifier.dimmedBy(dimming),
                     section = section,

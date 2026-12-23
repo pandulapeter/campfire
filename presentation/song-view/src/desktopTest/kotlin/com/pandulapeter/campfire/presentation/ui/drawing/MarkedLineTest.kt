@@ -89,6 +89,27 @@ internal class MarkedLineTest {
     }
 
     @Test
+    fun `a circle around several words stays around them where they wrap and one around a single word keeps its shape`() {
+        val text = "There is a house in New Orleans"
+        val line = lineOf(text)
+        val style = TextStyle(fontSize = 20.sp)
+        val layout = measurer.measure(text, style, density = density)
+        fun around(words: String): List<Offset> {
+            val left = layout.getBoundingBox(text.indexOf(words)).left - 4f
+            val right = layout.getBoundingBox(text.indexOf(words) + words.lastIndex).right + 4f
+            return listOf(Offset(left, 1f), Offset(right, 1f), Offset(right, 26f), Offset(left, 26f), Offset(left, 2f))
+        }
+        assertNull(line.drawn(around("house")).reach)
+        val mark = line.drawn(around("house in New"))
+        assertNear(around("house in New"), line.piecesOf(mark).single().points)
+        val pieces = lineOf(text, width = 170).piecesOf(mark)
+        assertEquals(listOf(0, 1), pieces.map { it.row })
+        assertTrue(pieces.last().points.maxOf { it.x } < 120f)
+        // A word written by hand over the lyrics is around none of theirs.
+        assertNull(line.drawn(around("house in New").map { it.copy(y = it.y / 4 - 14f) } + Offset(100f, -30f)).reach)
+    }
+
+    @Test
     fun `a stroke ending at a wrapped row’s end does not reach into the next`() {
         val line = lineOf("There is a house in New Orleans they call", width = 200)
         val mark = line.drawn(listOf(Offset(2f, 12f), Offset(198f, 12f)))

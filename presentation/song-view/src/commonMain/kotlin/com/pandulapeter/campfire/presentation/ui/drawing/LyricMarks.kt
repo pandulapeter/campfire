@@ -30,8 +30,8 @@ val LocalAreDrawingsShown = staticCompositionLocalOf { true }
 /** The song being drawn on, null wherever it is only read. */
 val LocalSongDrawing = staticCompositionLocalOf<SongDrawing?> { null }
 
-/** The written line of the song's text the line of lyrics being composed is, null where nobody draws on it. */
-internal val LocalDrawnLine = staticCompositionLocalOf<Int?> { null }
+/** Where the line of lyrics being composed is in its section, null where [LocalSectionStrokes] has none for it. */
+internal val LocalDrawnLine = staticCompositionLocalOf<DrawnLine?> { null }
 
 /**
  * The strokes drawn on [line], laid out as [layout] with its words at [places]: a highlighter's behind the words and a
@@ -43,10 +43,17 @@ internal val LocalDrawnLine = staticCompositionLocalOf<Int?> { null }
 internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLayoutResult?, places: WordPlaces, isOpaque: Boolean = false): Modifier {
     if (!LocalAreDrawingsShown.current) return this
     val drawing = LocalSongDrawing.current
-    val writtenLine = LocalDrawnLine.current
-    if (line.marks.isEmpty() && (drawing == null || writtenLine == null)) return this
+    val place = LocalDrawnLine.current
+    val writtenLine = place?.writtenLine
+    if (line.marks.isEmpty() && (drawing == null || writtenLine == null) && place?.run { strokes.isCrossed(item) } != true) return this
     val density = LocalDensity.current
-    val placement = remember(line, places, density) { MarkedLine(density = density, places = places, layout = layout) }
+    val placement = remember(line, places, density, place) { MarkedLine(density = density, places = places, layout = layout, place = place) }
+    if (place != null) {
+        DisposableEffect(placement) {
+            place.strokes.add(place.item, placement)
+            onDispose { place.strokes.remove(place.item, placement) }
+        }
+    }
     return marked(placement, writtenLine, line.marks, isOpaque = isOpaque)
 }
 
@@ -82,9 +89,11 @@ private fun Modifier.marked(placement: MarkedPlace, writtenLine: Int?, written: 
     }
     return onPlaced { placement.coordinates = it }.drawWithContent {
         val marks = if (drawing != null && writtenLine != null) drawing.marksOn(writtenLine) else written
-        fun draw(tool: LyricMark.Tool) = marks.forEach { mark ->
-            if (mark.tool != tool) return@forEach
-            placement.piecesOf(mark).forEach { drawStrokePiece(it, tool, mark.color.on(background, tool), placement.fontSize) }
+        val passing = placement.passing
+        fun draw(mark: LyricMark, pieces: List<StrokePiece>) = pieces.forEach { drawStrokePiece(it, mark.tool, mark.color.on(background, mark.tool), placement.fontSize) }
+        fun draw(tool: LyricMark.Tool) {
+            passing.forEach { if (it.mark.tool == tool) draw(it.mark, it.pieces) }
+            marks.forEach { if (it.tool == tool) draw(it, placement.piecesOf(it)) }
         }
         if (!isOpaque) draw(LyricMark.Tool.HIGHLIGHTER)
         drawContent()

@@ -24,14 +24,14 @@ import com.pandulapeter.campfire.presentation.ui.components.legibleOn
 internal fun LyricMark.pointsFrom(anchor: Offset, fontSize: Float): List<Offset> =
     path.chunked(2) { (x, y) -> anchor + Offset(x.toFloat(), y.toFloat()) * (fontSize / PATH_UNITS_PER_EM) }
 
-/** Draws [piece] of a stroke, a piece cut off at the edge of its row where the words go on in the next one. */
+/** Draws [piece] of a stroke, a piece cut off where another row or line draws the rest of it. */
 internal fun DrawScope.drawStrokePiece(piece: StrokePiece, tool: LyricMark.Tool, color: Color, fontSize: Float) {
-    if (piece.left.isInfinite() && piece.right.isInfinite()) {
+    if (piece.isWhole) {
         drawStroke(piece.points, tool, color, fontSize)
     } else {
         // Far enough past the row for every stroke, and still a number a clip can hold.
         val room = fontSize * PATH_UNITS_PER_EM
-        clipRect(left = maxOf(piece.left, -room), top = -room, right = minOf(piece.right, size.width + room), bottom = size.height + room) {
+        clipRect(left = maxOf(piece.left, -room), top = maxOf(piece.top, -room), right = minOf(piece.right, size.width + room), bottom = minOf(piece.bottom, size.height + room)) {
             drawStroke(piece.points, tool, color, fontSize)
         }
     }

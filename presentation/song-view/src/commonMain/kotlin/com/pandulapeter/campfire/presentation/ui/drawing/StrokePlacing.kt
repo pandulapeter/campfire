@@ -22,13 +22,17 @@ internal class WordStart(val row: Int, val x: Float)
 /** What of the words a stroke covers stands on the row [row], from its [left] to its [right] edge. */
 internal class WordSpan(val row: Int, val left: Float, val right: Float)
 
-/** What of a stroke is drawn on the row [row]: [points] in the line's coordinates, seen from [left] to [right] alone. */
+/** What of a stroke is drawn on the row [row]: [points] in the line's coordinates, seen from [left] to [right] and from [top] to [bottom] alone. */
 internal class StrokePiece(
     val row: Int,
     val points: List<Offset>,
     val left: Float = Float.NEGATIVE_INFINITY,
     val right: Float = Float.POSITIVE_INFINITY,
-)
+    val top: Float = Float.NEGATIVE_INFINITY,
+    val bottom: Float = Float.POSITIVE_INFINITY,
+) {
+    val isWhole get() = left.isInfinite() && right.isInfinite() && top.isInfinite() && bottom.isInfinite()
+}
 
 /**
  * The stroke as it stands on a line laid out in [rows], whose characters start where [startOf] says, in lyrics of [fontSize]:

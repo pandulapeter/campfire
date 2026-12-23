@@ -189,7 +189,7 @@ internal fun SongSectionContent(
                     is SectionPart.Lines -> Unit
                 }
 
-                is SectionItem.Line -> DrawnOnLine(section, item) { SectionLine(item = sectionItem, lyricsStyle = lyricsStyle, textMeasurements = textMeasurements) }
+                is SectionItem.Line -> DrawnOnLine(item) { SectionLine(item = sectionItem, lyricsStyle = lyricsStyle, textMeasurements = textMeasurements) }
 
                 is SectionItem.RunSlot -> {
                     // The slots of one run this chunk holds are drawn together, under the run's one toggle.

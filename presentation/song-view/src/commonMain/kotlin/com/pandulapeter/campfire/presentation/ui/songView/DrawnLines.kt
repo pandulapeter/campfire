@@ -13,19 +13,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.drawing.DrawnLine
 import com.pandulapeter.campfire.presentation.ui.drawing.LocalDrawnLine
+import com.pandulapeter.campfire.presentation.ui.drawing.LocalAreDrawingsShown
+import com.pandulapeter.campfire.presentation.ui.drawing.LocalSectionStrokes
 import com.pandulapeter.campfire.presentation.ui.drawing.LocalSongDrawing
+import com.pandulapeter.campfire.presentation.ui.drawing.SectionStrokes
 import com.pandulapeter.campfire.presentation.ui.drawing.SongDrawing
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 
-/** [content], the line of lyrics that is the [item]-th of [section], known as the written line it is while the song is drawn on. */
+/** [content], the line of lyrics that is the [item]-th of its section, known as that to the strokes on it ([LocalSectionStrokes]). */
 @Composable
-internal fun DrawnOnLine(section: RenderSection.Lines, item: Int, content: @Composable () -> Unit) {
-    val drawing = LocalSongDrawing.current
-    val writtenLine = remember(drawing, section, item) { drawing?.writtenLinesOf(section)?.get(item) }
+internal fun DrawnOnLine(item: Int, content: @Composable () -> Unit) {
+    val strokes = LocalSectionStrokes.current
+    val line = remember(strokes, item) { strokes?.let { DrawnLine(it, item) } }
     // Provided to a line nobody draws on too, or every line would be composed afresh as drawing starts and ends.
-    CompositionLocalProvider(LocalDrawnLine provides writtenLine, content = content)
+    CompositionLocalProvider(LocalDrawnLine provides line, content = content)
 }
 
 /**
@@ -42,5 +46,15 @@ internal fun SongDrawing.writtenLinesOf(section: RenderSection.Lines): Map<Int, 
             put(index, written[found].line)
             next = found + 1
         }
+    }
+}
+
+/** What each of [sections] is to the strokes going down over several of its lines, null for one that has none and is not drawn on. */
+@Composable
+internal fun rememberSectionStrokes(sections: List<RenderSection>, blankLineHeight: Int): List<SectionStrokes?> {
+    val drawing = LocalSongDrawing.current
+    val areShown = LocalAreDrawingsShown.current
+    return remember(sections, drawing, areShown, blankLineHeight) {
+        sections.map { section -> if (section is RenderSection.Lines && areShown && (drawing != null || SectionStrokes.isNeededFor(section))) SectionStrokes(section, drawing, blankLineHeight) else null }
     }
 }

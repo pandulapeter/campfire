@@ -17,15 +17,22 @@ import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.presentation.ui.songLayout.BREAK_OPPORTUNITY
 import com.pandulapeter.campfire.presentation.ui.songView.chordAnchorOf
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * A line of lyrics on the page as the strokes on it see it: where each character of its words starts, in the line's own
- * coordinates. Filled in as the line is laid out and read only by a drawing or a gesture, never in composition.
+ * coordinates. Filled in as the line is laid out and read only by a drawing or a gesture, never in composition. [place] is where it
+ * is in its section, which a stroke over several lines is drawn by.
  */
-internal class MarkedLine(private val density: Density, private val places: WordPlaces, private val layout: () -> TextLayoutResult?) : MarkedPlace {
+internal class MarkedLine(
+    private val density: Density,
+    private val places: WordPlaces,
+    private val layout: () -> TextLayoutResult?,
+    private val place: DrawnLine? = null,
+) : MarkedPlace {
 
     override var coordinates: LayoutCoordinates? = null
 
@@ -35,9 +42,47 @@ internal class MarkedLine(private val density: Density, private val places: Word
     /** The room of the rows of the line, null before it is laid out. */
     override val bounds get() = layout()?.let { Rect(0f, 0f, it.size.width.toFloat(), it.size.height.toFloat()) }
 
+    override val passing
+        get() = place?.run { strokes.passing(item).mapNotNull { stroke -> strokes.pieceOf(stroke, item)?.let { PassingStroke(stroke.mark, strokes.writtenLineOf(stroke.lines.first().item), listOf(it)) } } }.orEmpty()
+
+    val isReadLeftwards get() = layout()?.isRightToLeft == true
+
+    /** Where the character [position] of the words starts in its row, null before the line is laid out. */
+    fun startOf(position: Int) = layout()?.startOf(position)?.x
+
+    /** The height and the width of the line, null before it is laid out. */
+    val size get() = layout()?.size
+
+    /** What the row of the character [position] of the words stands on, null before the line is laid out. */
+    fun baselineAt(position: Int) = layout()?.run { getLineBaseline(startOf(position).row) }
+
+    /** What [mark], going down over several lines from this one, is counted from; null before the line is laid out. */
+    fun firstBaselineOf(mark: LyricMark) = if (mark.fall?.position == null) firstBaseline else baselineAt(mark.position)
+
+    val firstBaseline get() = layout()?.firstBaseline
+
+    val lastBaseline get() = layout()?.lastBaseline
+
+    /** The rows whose words a stroke as high as [bounds] is level with. */
+    fun rowsWithin(bounds: Rect) = layout()?.run { (0 until lineCount).filter { wordsMiddleOf(it) in bounds.top..bounds.bottom } }.orEmpty()
+
+    /** Whether [rowsWithin] are all of the rows. */
+    fun isWithin(bounds: Rect) = rowsWithin(bounds).size == layout()?.lineCount
+
+    /** The rows with a word whose middle is in [bounds]. */
+    fun rowsAround(bounds: Rect) = layout()?.run { rowsWithin(bounds).filter { row -> wordsIn(row).any { middleOf(it) in bounds.left..bounds.right } } }.orEmpty()
+
+    /** The character of the words nearest [x] in [row], null before the line is laid out. */
+    fun characterNear(x: Float, row: Int) = layout()?.positionNear(x, row)
+
     /** Where [mark] is drawn on the line, nowhere before it is laid out. */
     override fun piecesOf(mark: LyricMark): List<StrokePiece> {
         val layout = layout() ?: return emptyList()
+        if (mark.fall != null) {
+            val stroke = place?.run { strokes.strokeOf(mark, item) }
+                ?: return listOf(StrokePiece(0, mark.pointsFrom(Offset(layout.startOf(mark.position).x, firstBaselineOf(mark) ?: return emptyList()), fontSize)))
+            return listOfNotNull(place.strokes.pieceOf(stroke, place.item))
+        }
         val rows = (0 until layout.lineCount).map { WordRow(left = layout.getLineLeft(it), right = layout.getLineRight(it), baseline = layout.getLineBaseline(it)) }
         mark.reach?.let { reach -> layout.mixedSpansOf(minOf(mark.position, reach.position), maxOf(mark.position, reach.position)) }?.let { spans ->
             return mark.piecesOver(spans = spans, start = layout.startOf(mark.position), rows = rows, fontSize = fontSize, isRightToLeft = layout.isRightToLeft)
@@ -60,17 +105,55 @@ internal class MarkedLine(private val density: Density, private val places: Word
             val distance = hundredths(layout.startOf(to).x - layout.startOf(from).x)
             return if (from == to || distance == 0 || (distance > 0) != (width > 0)) null else from to LyricMark.Reach(to, distance)
         }
-        val reach = reach()
+        val reach = reach() ?: layout.reachAround(bounds, row)
         val position = reach?.first ?: layout.positionNear(bounds.center.x, row)
         val start = layout.startOf(position)
         val anchor = Offset(start.x, layout.getLineBaseline(start.row))
-        return LyricMark(
-            tool = tool,
-            color = color,
-            position = position,
-            path = strokePathOf(points.map { (it - anchor) / fontSize * PATH_UNITS_PER_EM }),
-            reach = reach?.second,
-        )
+        return LyricMark(tool = tool, color = color, position = position, path = pathOf(points, anchor), reach = reach?.second)
+    }
+
+    /**
+     * The stroke through [points] and the written line it stands above, where it goes down over several lines of the section and
+     * is to be stretched with them; null for any other ([SectionStrokes.markOf]).
+     */
+    fun tallMarkOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color): Pair<Int, LyricMark>? = place?.run { strokes.markOf(points, item, tool, color) }
+
+    /** [points] as a stroke's path from [anchor]. */
+    fun pathOf(points: List<Offset>, anchor: Offset) = strokePathOf(points.map { (it - anchor) / fontSize * PATH_UNITS_PER_EM })
+
+    /** Halfway up the small letters of [row]. */
+    private fun TextLayoutResult.wordsMiddleOf(row: Int) = getLineBaseline(row) - fontSize * WORDS_MIDDLE_IN_EM
+
+    /** The words of [row], as the text is drawn: what stands between blanks and holds a letter or a digit. */
+    private fun TextLayoutResult.wordsIn(row: Int): List<IntRange> {
+        val text = layoutInput.text
+        val words = mutableListOf<IntRange>()
+        var start = -1
+        for (offset in getLineStart(row)..getLineEnd(row)) {
+            val isBlank = offset == getLineEnd(row) || text[offset].isWhitespace() || text[offset] == BREAK_OPPORTUNITY
+            if (isBlank && start >= 0 && (start until offset).any { text[it].isLetterOrDigit() }) words += start until offset
+            if (isBlank) start = -1 else if (start < 0) start = offset
+        }
+        return words
+    }
+
+    private fun TextLayoutResult.middleOf(word: IntRange) = (getBoundingBox(word.first).center.x + getBoundingBox(word.last).center.x) / 2
+
+    /**
+     * The words a stroke of [bounds] is around (or through) that are several in [row] and in no other: from the start of the
+     * first to the last letter of the last, so that it stays around them as they move apart or wrap. Null for one that is not, as a word
+     * written above the lyrics is not.
+     */
+    private fun TextLayoutResult.reachAround(bounds: Rect, row: Int): Pair<Int, LyricMark.Reach>? {
+        val baseline = getLineBaseline(row)
+        if (rowsWithin(bounds) != listOf(row) || bounds.top < baseline - fontSize * MAX_RISE_IN_EM || bounds.bottom > baseline + fontSize * MAX_DROP_IN_EM) return null
+        val words = wordsIn(row).filter { middleOf(it) in bounds.left..bounds.right }
+        if (words.size < 2) return null
+        mixedReach(bounds, row)?.let { return it }
+        val from = places.writtenOf(words.first().first)
+        val to = places.writtenOf(words.last().last)
+        val distance = hundredths(startOf(to).x - startOf(from).x)
+        return if (distance == 0) null else from to LyricMark.Reach(to, distance)
     }
 
     /** The words in [row] a stroke of [bounds] covers, where they mix directions: from the first of their characters to after the last. */
@@ -122,5 +205,11 @@ internal class MarkedLine(private val density: Density, private val places: Word
 
         /** How much of its width its ends stand apart: a circle's are together, however flat it is. */
         const val MIN_REACH_PART = 0.8f
+
+        const val WORDS_MIDDLE_IN_EM = 0.3f
+
+        /** How far above and below what the words stand on a stroke around them goes: over their chords, not to other lines. */
+        const val MAX_RISE_IN_EM = 2.4f
+        const val MAX_DROP_IN_EM = 1f
     }
 }

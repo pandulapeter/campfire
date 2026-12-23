@@ -39,28 +39,29 @@ internal class MarkedLines {
         if (points.isEmpty()) return null
         val middle = boundsOf(points).center
         val (line, writtenLine) = shownOn(surface).minByOrNull { (line, _) -> line.distanceFrom(middle, surface) } ?: return null
-        val mark = line.markOf(points.map { checkNotNull(line.coordinates).localPositionOf(surface, it) }, tool, color) ?: return null
-        return writtenLine to mark
+        val onLine = points.map { checkNotNull(line.coordinates).localPositionOf(surface, it) }
+        return (line as? MarkedLine)?.tallMarkOf(onLine, tool, color) ?: line.markOf(onLine, tool, color)?.let { writtenLine to it }
     }
 
     /** The strokes of [marksOn] each line that pass under [point] of [surface]. */
     fun marksAt(point: Offset, surface: LayoutCoordinates, marksOn: (Int) -> List<LyricMark>): Map<Int, List<LyricMark>> = buildMap {
         placedOn(surface).forEach { (line, writtenLine) ->
             val marks = marksOn(writtenLine)
-            if (marks.isEmpty()) return@forEach
+            val passing = line.passing
+            if (marks.isEmpty() && passing.isEmpty()) return@forEach
             val onLine = checkNotNull(line.coordinates).localPositionOf(surface, point)
-            val touched = marks.filter { mark ->
-                val reach = line.fontSize * (ERASER_REACH_IN_EM + mark.tool.widthInEm / 2)
-                line.piecesOf(mark).any { piece ->
-                    onLine.x in piece.left - reach..piece.right + reach &&
+            (marks.map { PassingStroke(it, writtenLine, line.piecesOf(it)) } + passing).forEach { stroke ->
+                val reach = line.fontSize * (ERASER_REACH_IN_EM + stroke.mark.tool.widthInEm / 2)
+                val isTouched = stroke.pieces.any { piece ->
+                    onLine.x in piece.left - reach..piece.right + reach && onLine.y in piece.top - reach..piece.bottom + reach &&
                         if (piece.points.size == 1) {
                             (piece.points.first() - onLine).getDistance() <= reach
                         } else {
                             piece.points.zipWithNext().any { (start, end) -> distanceToSegment(onLine, start, end) <= reach }
                         }
                 }
+                if (isTouched && stroke.writtenLine != null) put(stroke.writtenLine, get(stroke.writtenLine).orEmpty() + stroke.mark)
             }
-            if (touched.isNotEmpty()) put(writtenLine, get(writtenLine).orEmpty() + touched)
         }
     }
 

@@ -37,6 +37,7 @@ class SongDrawing(private val text: String, readerText: String) {
     var color by mutableStateOf(LyricMark.Color.RED)
 
     private val lyricLines: Map<Int, List<SongBlockLine>> = ChordProLyricMarks.lyricLinesOf(readerText)
+    private val linesBelow by lazy(LazyThreadSafetyMode.NONE) { ChordProLyricMarks.lyricLinesBelow(readerText) }
     private val runs: Map<DrawnRun, Int> = ChordProLyricMarks.drawnRunsOf(readerText)
     private val original = ChordProLyricMarks.marksIn(readerText).let { there -> (lyricLines.values.flatten().map { it.line } + runs.values).associateWith { there[it].orEmpty() } }
     private var marks by mutableStateOf(original)
@@ -95,6 +96,12 @@ class SongDrawing(private val text: String, readerText: String) {
 
     /** The lines of lyrics from the top-level block [block] on, as far as its section goes. */
     internal fun lyricLinesFrom(block: Int): List<SongBlockLine> = lyricLines[block].orEmpty()
+
+    /** The line of lyrics [count] below [line] in its section, its last one past its end. */
+    internal fun lineBelow(line: Int, count: Int): Int = linesBelow[line]?.let { it[minOf(count, it.lastIndex)] } ?: line
+
+    /** How many lines of lyrics below [first] its section has [last], null where it is not below it. */
+    internal fun linesBetween(first: Int, last: Int): Int? = linesBelow[first]?.indexOf(last)?.takeIf { it > 0 }
 
     /** The start line of [run], null for one the text has not. */
     internal fun lineOf(run: DrawnRun): Int? = runs[run]
