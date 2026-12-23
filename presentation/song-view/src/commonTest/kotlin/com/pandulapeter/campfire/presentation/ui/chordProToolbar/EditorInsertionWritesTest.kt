@@ -212,4 +212,48 @@ class EditorInsertionWritesTest {
         assertEquals("{title: Song}\n{artist: }\n\nLa la", state.text.toString())
         assertEquals(TextRange("{title: Song}\n{artist: ".length), state.selection)
     }
+
+    private val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" path=\"0 0\"}"
+    private val chorus = EditorInsertion.section(label = "Chorus", name = "chorus")
+    private val comment = EditorInsertion.comment(label = "Comment", name = "comment")
+
+    /** [text] with [insertion] made around what stands between its two `^`s, or at its one. */
+    private fun inserted(text: String, insertion: EditorInsertion): String {
+        val start = text.indexOf('^')
+        val end = text.lastIndexOf('^').let { if (it == start) start else it - 1 }
+        val state = TextFieldState(text.replace("^", ""), TextRange(start, end))
+        state.insert(insertion)
+        return state.text.toString()
+    }
+
+    @Test
+    fun `a directive never comes between a line drawn on and its strokes`() {
+        listOf("One", "{start_of_tab}\ne|-0-|\n{end_of_tab}", "{start_of_grid}\n| C |\n{end_of_grid}", "{start_of_abc}\nX:1\n{end_of_abc}").forEach { drawn ->
+            listOf("$stroke\n$stroke\n^$drawn", "$stroke\n$stroke^\n$drawn", "$stroke\n^$stroke\n$drawn", "$stroke\n{x_campfire^_mark}\n$drawn").forEach { text ->
+                val strokes = text.replace("^", "").removeSuffix(drawn)
+                assertEquals("Intro\n{comment: }\n$strokes$drawn", inserted("Intro\n$text", comment), text)
+            }
+        }
+    }
+
+    @Test
+    fun `a section around lines drawn on takes their strokes along and leaves those of the next line`() {
+        val expected = "Intro\n{start_of_chorus}\n$stroke\nOne\nTwo\n{end_of_chorus}\n$stroke\nThree"
+        listOf("^One\nTwo^\n$stroke\nThree", "^One\nTwo\n^$stroke\nThree", "^One\nTwo\n$stroke\n^Three", "^One\nTwo\n{x_camp^", "^One\nTwo\n$stroke^\nThree").forEach { lines ->
+            val text = "Intro\n$stroke\n" + if (lines.endsWith("camp^")) lines + stroke.removePrefix("{x_camp") + "\nThree" else lines
+            assertEquals(expected, inserted(text, chorus), text)
+        }
+    }
+
+    @Test
+    fun `strokes alone selected are no lines to wrap`() {
+        assertEquals("{start_of_chorus}\n\n{end_of_chorus}\n$stroke\nOne", inserted("^$stroke^\nOne", chorus))
+    }
+
+    @Test
+    fun `lines drawn on made comments leave no stroke for the next line`() {
+        assertEquals("{comment: One}\n{comment: Two}\nThree", inserted("$stroke\n^One\n$stroke\nTwo^\nThree", comment))
+        assertEquals("{comment: One}\nTwo", inserted("$stroke\n^One^\nTwo", comment))
+        assertEquals("$stroke\nPlay \n{comment: softly}", inserted("$stroke\nPlay ^softly^", comment))
+    }
 }

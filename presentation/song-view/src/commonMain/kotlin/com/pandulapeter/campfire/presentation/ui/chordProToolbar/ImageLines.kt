@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import kotlin.math.abs
@@ -21,11 +22,12 @@ import kotlin.math.abs
 internal data class ImageLines(val offset: Int, val text: String, val caret: Int)
 
 /**
- * The `{image}` directive of each of [names], a line each, written where the caret is ([offset]: the end of the selection,
+ * The `{image}` directive of each of [names], a line each, written where the caret is ([caret]: the end of the selection,
  * which is kept), on lines of their own, since ChordPro reads a directive only alone on its line: at the start of a line
- * they go above it, anywhere else below it, the line itself never split. The caret goes after the last one.
+ * they go above it and its strokes, anywhere else below it, the line itself never split. The caret goes after the last one.
  */
-internal fun imageLinesInsertion(text: String, offset: Int, names: List<String>): ImageLines {
+internal fun imageLinesInsertion(text: String, caret: Int, names: List<String>): ImageLines {
+    val offset = ChordProLyricMarks.ownLineOffset(text, caret)
     val lines = names.joinToString("\n", transform = ChordProImages::directive)
     val isLineStart = offset == 0 || text[offset - 1] == '\n'
     if (isLineStart && offset < text.length) return ImageLines(offset = offset, text = "$lines\n", caret = offset + lines.length)

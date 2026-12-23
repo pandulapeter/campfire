@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
@@ -49,6 +50,22 @@ public object ChordProLyricMarks {
 
     /** The written lines among [lines] of the strokes standing right above the line [line], the ones drawn on it. */
     public fun strokesAbove(lines: List<String>, line: Int): List<String> = lines.subList(LyricMarkLines.startOf(lines, line), line)
+
+    /** Whether the written line [line] is a stroke, one that cannot be read included. */
+    public fun isStroke(line: String): Boolean = LyricMarkLines.isStroke(line)
+
+    /**
+     * Where a line of its own put into [text] at [offset] goes: before the strokes of the line starting there, or, on a
+     * stroke, before the first of those it stands among, since nothing may part strokes from what they are drawn on; [offset]
+     * itself anywhere else.
+     */
+    public fun ownLineOffset(text: String, offset: Int): Int {
+        val lines = ChordProLines.splitLines(text)
+        val line = ChordProLineOffsets.lineOf(text, offset)
+        val isOnStroke = lines.getOrNull(line)?.let(::isStroke) == true
+        if (!isOnStroke && offset != ChordProLineOffsets.lineStartOf(text, line)) return offset
+        return ChordProLineOffsets.lineStartOf(text, LyricMarkLines.startOf(lines, minOf(line, lines.size)))
+    }
 
     /**
      * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes

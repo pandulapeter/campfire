@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProHeader
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.edit.ChordProSectionEnds
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
@@ -127,6 +128,18 @@ private fun bracketContentAt(text: String, caret: Int): TextRange? {
 }
 
 /**
+ * The selection from [start] to [end] as lines of their own are written around it: from the strokes of its first line on,
+ * without those whose line is not selected with them, so that neither half comes between a line and its strokes.
+ */
+private fun wholeDrawnLinesOf(text: String, start: Int, end: Int): TextRange {
+    val from = ChordProLyricMarks.ownLineOffset(text, start)
+    if (start == end) return TextRange(from)
+    val lastLineEnd = if (text[end - 1] == '\n') end - 1 else end
+    val to = ChordProLyricMarks.ownLineOffset(text, lastLineEnd)
+    return TextRange(from, if (to == lastLineEnd) end else maxOf(from, to))
+}
+
+/**
  * Puts the two halves of [insertion] around the selection, or around the caret when there is none.
  *
  * A directive only counts as one when nothing shares its line, so the halves grow a line break of their own where
@@ -140,7 +153,9 @@ private fun TextFieldState.insertAtSelection(insertion: EditorInsertion) = edit 
     // line of a selection of several, and a press with either end of the selection inside a bracket selects what that
     // bracket holds instead, as with the caret there. A selection dragged up from below starts with the line break
     // before its first word, which is not the line it means.
-    if (!insertion.isOwnLine) {
+    if (insertion.isOwnLine) {
+        selection = wholeDrawnLinesOf(originalText.toString(), start = minOf(selection.start, selection.end), end = maxOf(selection.start, selection.end))
+    } else {
         val text = originalText.toString()
         val selectionEnd = maxOf(selection.start, selection.end)
         val start = minOf(selection.start, selection.end).let { min -> (min until selectionEnd).firstOrNull { text[it] != '\n' } ?: min }
@@ -159,7 +174,10 @@ private fun TextFieldState.insertAtSelection(insertion: EditorInsertion) = edit 
     val hasTrailingBreak = insertion.isOwnLine && suffix.startsWith('\n') && text.endsWith('\n')
     val withoutTrailingBreak = if (hasTrailingBreak) text.dropLast(1) else text
     val hasLeadingBreak = insertion.isOwnLine && prefix.endsWith('\n') && withoutTrailingBreak.startsWith('\n')
-    val selectedLines = if (hasLeadingBreak) withoutTrailingBreak.drop(1) else withoutTrailingBreak
+    val selectedLines = (if (hasLeadingBreak) withoutTrailingBreak.drop(1) else withoutTrailingBreak).let { lines ->
+        // Words written into a directive are no line to be drawn on any more, and their strokes would fall to the next one.
+        if (prefix.endsWith('\n')) lines else lines.split('\n').filterNot(ChordProLyricMarks::isStroke).joinToString("\n")
+    }
     // A comment ends at its line's end, so several lines become one comment each; blank ones would only be empty ones.
     val selected = if (insertion.wrapsEachLine && '\n' in selectedLines) {
         selectedLines.split('\n').map(String::trim).filter(String::isNotEmpty).joinToString("$suffix\n$prefix")

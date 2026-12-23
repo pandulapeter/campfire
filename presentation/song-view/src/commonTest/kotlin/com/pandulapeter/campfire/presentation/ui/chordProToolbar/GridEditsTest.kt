@@ -37,6 +37,12 @@ class GridEditsTest {
     }
 
     @Test
+    fun `a strum pattern goes above the strokes of a line drawn on`() {
+        val text = "One\n{x_campfire_mark: tool=pen at=0 path='0 0'}\nTwo"
+        assertEquals(4, strumPatternEdit(text, text.indexOf("Two")).start)
+    }
+
+    @Test
     fun `a strum pattern takes the place of an empty line of a grid`() {
         val state = TextFieldState("{start_of_grid}\n\n{end_of_grid}", TextRange(16))
 

@@ -12,16 +12,18 @@ package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.edit.ChordProGridRows
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 
 /** An edit of a grid: [text] in place of [start] to [end], the caret then at [caret]. */
 internal data class GridEdit(val start: Int, val end: Int, val text: String, val caret: Int)
 
 /**
- * An empty strum row for the caret at [offset], its bar left open and the caret then in it: in a grid the row alone,
- * anywhere else in a grid of its own. It takes the place of an empty line, goes above a line the caret is at the start of,
+ * An empty strum row for the caret at [caret], its bar left open and the caret then in it: in a grid the row alone,
+ * anywhere else in a grid of its own. It takes the place of an empty line, goes above a line (and its strokes) the caret is at the start of,
  * and below any other.
  */
-internal fun strumPatternEdit(text: String, offset: Int): GridEdit {
+internal fun strumPatternEdit(text: String, caret: Int): GridEdit {
+    val offset = ChordProLyricMarks.ownLineOffset(text, caret)
     val isLineStart = offset == 0 || text[offset - 1] == '\n'
     val lineEnd = text.indexOf('\n', offset).takeIf { it >= 0 } ?: text.length
     // Asked of the line the row is about to be, since the one the caret is on may itself open or close the grid.

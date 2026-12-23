@@ -216,7 +216,7 @@ public object ChordProHeader {
      * - an empty header line of it (one the Song defaults sheet cleared) is the line to type into, and becomes
      *   [prefix] and [suffix] around [value];
      * - a header that names a value and a caret below the body's first line of the song (a line of lyrics, tablature
-     *   or a grid, or a `{chorus}` recall) get a line of their own at the start of the caret's line, which never splits
+     *   or a grid, or a `{chorus}` recall) get a line of their own at the start of the caret's line, above the strokes drawn on it, which never splits
      *   a line of lyrics and puts the change before what it changes;
      * - a header that names a value and a caret in the header or anywhere up to and including that first line, or a
      *   song with no such line yet, get the header line's value selected, or replaced by [value] where there is one,
@@ -243,7 +243,7 @@ public object ChordProHeader {
         } ?: lines.size
         if (caretLine <= firstContentLine) return valueOfReadLine(headerLine, lineStarts, prefix, suffix, value)
         // A caret past the final line break is on a line of its own already, the one after the last.
-        val offset = if (caretOffset >= text.length && ChordProLines.endsWithLineBreak(text)) text.length else lineStarts[caretLine]
+        val offset = if (caretOffset >= text.length && ChordProLines.endsWithLineBreak(text)) text.length else ChordProLyricMarks.ownLineOffset(text, lineStarts[caretLine])
         return Insertion(
             offset = offset,
             text = "$prefix$value$suffix${ChordProLines.lineSeparatorOf(text)}",

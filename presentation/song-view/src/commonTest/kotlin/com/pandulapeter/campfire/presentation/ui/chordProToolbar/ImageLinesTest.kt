@@ -30,6 +30,15 @@ class ImageLinesTest {
     }
 
     @Test
+    fun `a picture goes above the strokes of a line drawn on`() {
+        val stroke = "{x_campfire_mark: tool=pen at=0 path='0 0'}"
+        val text = "One\n$stroke\nTwo"
+        listOf(text.indexOf("Two"), text.indexOf(stroke), text.indexOf(stroke) + 9, text.indexOf("\nTwo")).forEach { offset ->
+            assertEquals("One\n{image: src=a.png}\n$stroke\nTwo", inserted(text, offset, "a.png").first)
+        }
+    }
+
+    @Test
     fun `a picture inside a line goes below it never splitting it`() {
         assertEquals("[G]One\n{image: src=a.png}\n[C]Two" to 25, inserted("[G]One\n[C]Two", 3, "a.png"))
         assertEquals("[G]One\n{image: src=a.png}" to 25, inserted("[G]One", 6, "a.png"))

@@ -277,6 +277,22 @@ class ChordProHeaderTest {
     }
 
     /** The text after the insertion, and the selection after it as a range of offsets, its end exclusive as in a field. */
+    @Test
+    fun `a change goes above the strokes of the line it is written before`() {
+        listOf("Two", "{start_of_tab}\ne|-0-|\n{end_of_tab}", "{start_of_grid}\n| C |\n{end_of_grid}", "{start_of_abc}\nX:1\n{end_of_abc}").forEach { drawn ->
+            listOf("\n", "\r\n").forEach { lineBreak ->
+                val strokes = "{x_campfire_mark: tool=pen at=0 path='0 0'}\n{x_campfire_mark: later}\n"
+                val text = "{tempo: 120}\nOne\n$strokes$drawn".replace("\n", lineBreak)
+                val written = "{tempo: 120}\nOne\n{tempo: 90}\n$strokes$drawn".replace("\n", lineBreak)
+                listOf(text.indexOf(drawn.lines().first()), text.indexOf("{x_"), text.lastIndexOf("{x_") + 4).forEach { caret ->
+                    val insertion = ChordProHeader.write(text, name = "tempo", caretOffset = caret, prefix = "{tempo: ", suffix = "}", value = "90")
+                    assertEquals(written, text.replaceRange(insertion.offset, insertion.offset + insertion.replacedLength, insertion.text))
+                    assertEquals("90", written.substring(insertion.caretOffset, insertion.selectionEnd))
+                }
+            }
+        }
+    }
+
     private fun String.insertChangeable(name: String, caret: Int, header: String = ""): Pair<String, IntRange> {
         val text = header + this
         val insertion = ChordProHeader.insertChangeable(text, name = name, caretOffset = header.length + caret, prefix = "{$name: ", suffix = "}")
