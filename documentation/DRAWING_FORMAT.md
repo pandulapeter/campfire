@@ -95,10 +95,10 @@ at most 2,000 points.
 ### `to` and `span`
 
 A stroke drawn along the words, around several words of a line, or over several notes or bars also says where it ends: `to`
-is the last one it is over, counted as the first is, and `span` how far right of the first it stood as the stroke was drawn (negative where it was to
-the left, in lyrics read from the right), in the path's unit. Where the two now stand further apart, the stroke is stretched
-between them; where they stand in different rows, it is cut into a piece on each. What reached past either end keeps its
-length. Without the two, a stroke keeps its shape.
+is the last one it is over, counted as the first is, and `span` how far right of the first it stood as the stroke was drawn
+(negative where it was to the left, in lyrics read from the right), in the path's unit. Where the two now stand further
+apart, the stroke is stretched between them; where they stand in different rows, it is cut into a piece on each. What
+reached past either end keeps its length. Without the two, a stroke keeps its shape.
 
 Words that mix directions (an English name in a Hebrew line) do not stand in the order they are written, so that a stroke
 over them has no first and last place along the row. There, `at` is the first character it covers in the order of the text,

@@ -56,8 +56,8 @@ Read 2026-12-23 in its [image documentation](https://www.chordpro.org/chordpro/d
 - **A subset, drawn whole or not at all.** Read: `viewBox`, groups, paths, lines, polylines, polygons, circles, ellipses,
   rectangles, text, transforms, and inherited fill, stroke, and color. Not read: filters, masks, animation, embedded
   images, scripts, and gradients at first. A picture using one of those keeps the notice, never half of itself.
-- **After [drawings over several lines or words](drawing-tall-strokes.md)**, which settles how a stroke is anchored to the
-  words: pictures within a line touch the same positions.
+- **Pictures within a line touch the positions strokes hang from** ([DRAWING_FORMAT.md](../DRAWING_FORMAT.md)): neither may
+  move the other's.
 
 ## Steps
 
