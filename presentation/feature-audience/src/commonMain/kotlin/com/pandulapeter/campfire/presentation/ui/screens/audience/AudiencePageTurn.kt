@@ -115,7 +115,7 @@ internal class AudiencePageTurn {
     /** Moves [sheet] on to [page], finishing the turn that brought it, which the change of place has cut short. */
     private suspend fun stay(sheet: AudienceSheet, page: AudienceSheet) = coroutineScope {
         if (sheet is AudienceLinesSheet && page is AudienceLinesSheet) launch { sheet.moveTo(page.sung) }
-        leavingAlpha.animateTo(0f, tween(LEAVE_MILLISECONDS, easing = LinearEasing))
+        if (leavingAlpha.value > 0f) leavingAlpha.animateTo(0f, tween(LEAVE_MILLISECONDS, easing = LinearEasing))
         leaving = null
         launch { lightness.animateTo(if (frame?.isLight == true) 1f else 0f, tween(CROSSFADE_MILLISECONDS, easing = LinearEasing)) }
         shownAlpha.animateTo(1f, tween(ARRIVE_MILLISECONDS, easing = FastOutSlowInEasing))

@@ -15,39 +15,42 @@ import com.pandulapeter.campfire.presentation.ui.audience.AudienceView
 import com.pandulapeter.campfire.presentation.ui.audience.parts
 
 /**
- * Makes the [AudienceSheet] of a frame. A song shown by the section or by the line is set as a whole once and kept, so that
- * the next of them is there the moment the song comes to it.
+ * Makes the [AudienceSheet]s of a song. One shown by the section or by the line is set as a whole once and kept, so that the
+ * next of them is there the moment the song comes to it: the last one of either view, which a song whose lines are known
+ * only while it plays goes back and forth between.
  */
 internal class AudienceSheets {
 
-    /** The song set last, as [Setting] says it was. */
-    private var setting: Setting? = null
-    private var parts: List<PreparedAudiencePage?> = emptyList()
-    private var lines: PreparedAudienceLines? = null
+    private val kept = mutableMapOf<AudienceView, SetSong>()
 
     /**
-     * [frame] ready to be drawn on [screen], or null where there is nothing of it to show or no room to show it.
+     * What [song] has on [screen] at each place of it, null where there is nothing to show or no room to show it.
      *
+     * @param song A frame without its place, which a page has none of.
      * @param font What the texts are set with, which are set again where it is another.
      * @param previousSize The text size of the page before this one (`fitAudiencePage`), read only for a page.
      */
-    suspend fun sheetOf(frame: AudienceFrame, screen: Size, font: Any?, typesetter: AudienceTypesetter, previousSize: Float?, breathe: suspend () -> Unit): AudienceSheet? {
-        val place = frame.place
-        if (frame.view == AudienceView.PAGE || place == null) return typesetter.prepare(frame = frame, screen = screen, previousSize = previousSize, breathe = breathe)
-        val wanted = Setting(song = frame.copy(place = null), screen = screen, font = font)
-        if (setting != wanted) {
-            // Forgotten first, as another frame may come while this one is being set.
-            setting = null
-            parts = if (frame.view == AudienceView.SECTION) typesetter.prepareParts(frame, screen, breathe) else emptyList()
-            lines = if (frame.view == AudienceView.LINES) typesetter.prepareLines(frame, screen, breathe) else null
-            setting = wanted
-        }
-        return if (frame.view == AudienceView.SECTION) {
-            parts.getOrNull(frame.parts.indexOfFirst { place.section in it })
+    suspend fun sheetsOf(
+        song: AudienceFrame,
+        screen: Size,
+        font: Any?,
+        typesetter: AudienceTypesetter,
+        previousSize: Float?,
+        breathe: suspend () -> Unit,
+    ): (AudienceFrame.Place?) -> AudienceSheet? {
+        if (song.view == AudienceView.PAGE) return typesetter.prepare(frame = song, screen = screen, previousSize = previousSize, breathe = breathe).let { page -> { page } }
+        kept[song.view]?.takeIf { it.song == song && it.screen == screen && it.font == font }?.let { return it.sheetAt }
+        val sheetAt: (AudienceFrame.Place?) -> AudienceSheet? = if (song.view == AudienceView.SECTION) {
+            val sheets = typesetter.prepareParts(song, screen, breathe)
+            val parts = song.parts
+            ({ place -> place?.let { sheets.getOrNull(parts.indexOfFirst { part -> it.section in part }) } })
         } else {
-            lines?.let { AudienceLinesSheet(song = it, sung = it.indexOf(section = place.section, line = place.line ?: 0)) }
+            val lines = typesetter.prepareLines(song, screen, breathe)
+            ({ place -> if (place == null || lines == null) null else AudienceLinesSheet(song = lines, sung = lines.indexOf(section = place.section, line = place.line ?: 0)) })
         }
+        kept[song.view] = SetSong(song, screen, font, sheetAt)
+        return sheetAt
     }
 
-    private data class Setting(val song: AudienceFrame, val screen: Size, val font: Any?)
+    private class SetSong(val song: AudienceFrame, val screen: Size, val font: Any?, val sheetAt: (AudienceFrame.Place?) -> AudienceSheet?)
 }

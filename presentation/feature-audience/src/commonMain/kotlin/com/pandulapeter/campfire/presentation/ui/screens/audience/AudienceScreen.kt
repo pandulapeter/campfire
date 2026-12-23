@@ -17,7 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -36,6 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.audience.parts
 import com.pandulapeter.campfire.presentation.ui.theme.AudienceFonts
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * The page an audience reads: [frame] as large as it fits, on black or on white as it asks, whatever the app's theme is.
@@ -66,16 +70,19 @@ private fun AudiencePage(turn: AudiencePageTurn, frame: AudienceFrame?) = BoxWit
     val localeList = LocalLocaleList.current
     val textMeasurer = remember(fontFamilyResolver, localeList) { TextMeasurer(fontFamilyResolver, localeList, Density(1f, 1f), LayoutDirection.Ltr, cacheSize = 0) }
     val sheets = remember { AudienceSheets() }
+    // Without its place, which moves on while the song is being set and must not start that over.
+    val song = remember(frame) { frame?.copy(place = null) }
+    val latestFrame by rememberUpdatedState(frame)
     AudienceFonts { fontFamily: FontFamily? ->
-        LaunchedEffect(frame, screen, textMeasurer, fontFamily) {
+        LaunchedEffect(song, screen, textMeasurer, fontFamily) {
             var pause = TimeSource.Monotonic.markNow()
-            val page = frame?.let { shown ->
-                sheets.sheetOf(
-                    frame = shown,
+            val sheetAt = song?.let {
+                sheets.sheetsOf(
+                    song = song,
                     screen = screen,
                     font = textMeasurer to fontFamily,
-                    typesetter = AudienceTypesetter(textMeasurer = textMeasurer, fontFamily = fontFamily, colors = audienceColorsOf(shown)),
-                    previousSize = turn.textSizeFor(shown, screen),
+                    typesetter = AudienceTypesetter(textMeasurer = textMeasurer, fontFamily = fontFamily, colors = audienceColorsOf(song)),
+                    previousSize = turn.textSizeFor(song, screen),
                     breathe = {
                         if (pause.elapsedNow() > WORK_PER_FRAME) {
                             withFrameNanos { }
@@ -84,7 +91,9 @@ private fun AudiencePage(turn: AudiencePageTurn, frame: AudienceFrame?) = BoxWit
                     },
                 )
             }
-            turn.show(frame = frame, page = page, screen = screen)
+            snapshotFlow { latestFrame?.place }.collectLatest { place ->
+                turn.show(frame = song?.copy(place = place), page = sheetAt?.invoke(place), screen = screen)
+            }
         }
     }
     // Drawn rather than composed, so what it says has to be said.
