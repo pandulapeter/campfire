@@ -37,7 +37,7 @@ class SongDrawing(private val text: String, readerText: String) {
     var color by mutableStateOf(LyricMark.Color.RED)
 
     private val lyricLines: Map<Int, List<SongBlockLine>> = ChordProLyricMarks.lyricLinesOf(readerText)
-    private val linesBelow by lazy(LazyThreadSafetyMode.NONE) { ChordProLyricMarks.lyricLinesBelow(readerText) }
+    private val linesBelow by lazy(LazyThreadSafetyMode.NONE) { ChordProLyricMarks.lyricLinesBelow(lyricLines) }
     private val runs: Map<DrawnRun, Int> = ChordProLyricMarks.drawnRunsOf(readerText)
     private val original = ChordProLyricMarks.marksIn(readerText).let { there -> (lyricLines.values.flatten().map { it.line } + runs.values).associateWith { there[it].orEmpty() } }
     private var marks by mutableStateOf(original)

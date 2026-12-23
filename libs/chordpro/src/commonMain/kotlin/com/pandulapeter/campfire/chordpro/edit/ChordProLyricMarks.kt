@@ -99,8 +99,8 @@ public object ChordProLyricMarks {
 
     /** Where the strokes going down over several lines of [text] end in [current] ([LyricMark.fall]). */
     private class MovedFalls(text: String, current: String) {
-        private val lines = lyricLinesBelow(text)
-        private val linesNow = lyricLinesBelow(current)
+        private val lines = lyricLinesBelow(lyricLinesOf(text))
+        private val linesNow = lyricLinesBelow(lyricLinesOf(current))
         private val places = movedLines(text, current, lines.keys, runs = emptyList(), runsNow = emptyList())
 
         /** The stroke [mark] on the line [from] of the one, now the line [to] of the other. */
@@ -114,10 +114,10 @@ public object ChordProLyricMarks {
         }
     }
 
-    /** Each line of lyrics of [text] with it and the ones below it in its section, in order: what a stroke's [LyricMark.fall] counts. */
-    public fun lyricLinesBelow(text: String): Map<Int, List<Int>> {
+    /** Each line of lyrics of [sections] ([lyricLinesOf]) with it and the ones below it in its section, in order: what a stroke's [LyricMark.fall] counts. */
+    public fun lyricLinesBelow(sections: Map<Int, List<SongBlockLine>>): Map<Int, List<Int>> {
         val below = HashMap<Int, List<Int>>()
-        lyricLinesOf(text).values.forEach { section ->
+        sections.values.forEach { section ->
             val lines = section.filter { it.lyrics != null }.map { it.line }
             lines.forEachIndexed { index, line -> if (line !in below) below[line] = lines.subList(index, lines.size) }
         }
