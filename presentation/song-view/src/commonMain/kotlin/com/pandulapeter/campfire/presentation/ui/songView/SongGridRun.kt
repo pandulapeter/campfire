@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.drawing.RunGeometry
 import kotlin.math.ceil
 
 /**
@@ -27,7 +28,8 @@ internal fun SongGridRun(
     modifier: Modifier = Modifier,
     run: List<ChordProLine>,
     shownSlots: IntRange,
-    gridNames: Map<Int, String>?,
+    gridNames: Map<Int, String>,
+    geometry: RunGeometry,
     isAtEnd: Boolean,
     styles: RunStyles,
     textMeasurements: SongTextMeasurements,
@@ -36,29 +38,18 @@ internal fun SongGridRun(
 ) {
     val gridLayout = remember(run, styles, textMeasurements) { textMeasurements.gridLayout(run, styles) }
     val extentAt = remember(gridLayout) { { lineWidth: Int -> ceil(gridLayout.widthAt(lineWidth.toFloat())) } }
-    if (gridNames != null) HeadedGridLines(
+    HeadedGridLines(
         modifier = modifier,
         run = run,
         layout = gridLayout,
         shownSlots = shownSlots,
         names = gridNames,
+        geometry = geometry,
         isAtEnd = isAtEnd,
         extentAt = extentAt,
         styles = styles,
         textMeasurements = textMeasurements,
         headerStyle = headerStyle,
         chevronSize = chevronSize,
-    ) else Column(modifier = modifier.atLineEnd(isAtEnd, extentAt)) {
-        shownSlots.forEach { slot ->
-            if (slot < gridLayout.lines.size) {
-                SongGridLine(
-                    layout = gridLayout,
-                    lineIndex = slot,
-                    styles = styles,
-                    textMeasurements = textMeasurements,
-                    heardAs = run[slot] as? ChordProLine.Grid,
-                )
-            }
-        }
-    }
+    )
 }

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.drawing
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
+import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +38,17 @@ class SongDrawingTest {
         drawing.undo()
         assertFalse(drawing.canUndo)
         assertEquals(text, drawing.applyTo(text))
+    }
+
+    @Test
+    fun `a song of a tab alone is drawn on and one of nothing but comments is not`() {
+        assertFalse(drawing("{title: Song}\n{c: Instrumental}").canDraw)
+        val tab = "{title: Song}\n{sot}\ne|-0-|\n{eot}"
+        val drawing = drawing(tab)
+        assertTrue(drawing.canDraw)
+        assertEquals(1, drawing.lineOf(DrawnRun(DrawnRun.Kind.TAB, 0)))
+        drawing.draw(1, circle.copy(position = null))
+        assertEquals("{title: Song}\n{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 -40 12 3\"}\n{sot}\ne|-0-|\n{eot}", drawing.applyTo(tab))
     }
 
     @Test
@@ -159,11 +171,5 @@ class SongDrawingTest {
         drawing.revert()
         assertFalse(drawing.isUnsaved || drawing.canUndo || drawing.canRedo)
         assertEquals(ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle))), drawing.applyTo(written))
-    }
-
-    @Test
-    fun `a song with no lyrics cannot be drawn on`() {
-        assertFalse(drawing("{title: Song}\n\n{start_of_tab}\ne|---|\n{end_of_tab}").canDraw)
-        assertTrue(drawing().canDraw)
     }
 }

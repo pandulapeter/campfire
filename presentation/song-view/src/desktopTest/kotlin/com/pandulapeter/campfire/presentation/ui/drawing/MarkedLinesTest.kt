@@ -10,9 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.drawing
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.AlignmentLine
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.createFontFamilyResolver
@@ -21,7 +18,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.toSize
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import kotlin.test.Test
@@ -82,18 +78,5 @@ internal class MarkedLinesTest {
         assertEquals(mapOf(3 to listOf(mark)), touchedAt(60f, 231f).mapValues { it.value.distinct() })
         assertEquals(emptyMap(), touchedAt(60f, 131f))
         assertEquals(emptyMap(), touchedAt(200f, 31f))
-    }
-
-    /** What is laid out at [offset] of the screen with no scale between them. */
-    private class PlacedAt(private val offset: Offset, override val size: IntSize, override val isAttached: Boolean = true) : LayoutCoordinates {
-        override val providedAlignmentLines = emptySet<AlignmentLine>()
-        override val parentLayoutCoordinates = null
-        override val parentCoordinates = null
-        override fun windowToLocal(relativeToWindow: Offset) = relativeToWindow - offset
-        override fun localToWindow(relativeToLocal: Offset) = relativeToLocal + offset
-        override fun localToRoot(relativeToLocal: Offset) = relativeToLocal + offset
-        override fun localPositionOf(sourceCoordinates: LayoutCoordinates, relativeToSource: Offset) = sourceCoordinates.localToRoot(relativeToSource) - offset
-        override fun localBoundingBoxOf(sourceCoordinates: LayoutCoordinates, clipBounds: Boolean) = Rect(localPositionOf(sourceCoordinates, Offset.Zero), sourceCoordinates.size.toSize())
-        override fun get(alignmentLine: AlignmentLine) = AlignmentLine.Unspecified
     }
 }

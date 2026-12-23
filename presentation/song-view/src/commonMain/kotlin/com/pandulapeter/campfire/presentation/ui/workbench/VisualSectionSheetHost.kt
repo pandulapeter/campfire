@@ -128,7 +128,7 @@ internal fun VisualSectionSheetHost(
             if (!isGone) edits.changeTextMerged(PartNameEdit(part.block)) { ChordProSongBlocks.withBlockRenamed(it, part.block, environment, label) }
         } else null,
         players = playersOf(reading.text, block, isOwnLyrics && !isGone) { selector ->
-            edit("players set: ${selector ?: "any instrument"}") { ChordProConditionals.withSelectorOnLine(it, block.firstLine, selector) }
+            edit("players set: ${selector ?: "any instrument"}") { ChordProConditionals.withSelectorOnLine(it, block.startLine, selector) }
         },
         lyricActions = if (isGone || !isOwnLyrics) {
             null
@@ -235,7 +235,7 @@ private fun OwnLyricActions(
 private fun playersOf(text: String, block: SongBlock, isOffered: Boolean, onPicked: (String?) -> Unit): (@Composable () -> Unit)? {
     if (!isOffered || block.environment == null) return null
     return {
-        val line = remember(text, block.firstLine) { text.lines().getOrNull(block.firstLine)?.takeIf(ChordProConditionals::canTakeSelector) }
+        val line = remember(text, block.startLine) { text.lines().getOrNull(block.startLine)?.takeIf(ChordProConditionals::canTakeSelector) }
         if (line != null) VisualPartPlayers(written = ChordProConditionals.selectorOn(line), onPicked = onPicked)
     }
 }

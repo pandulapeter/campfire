@@ -24,25 +24,25 @@ import kotlin.math.roundToInt
  * A line of lyrics on the page as the strokes on it see it: where each character of its words starts, in the line's own
  * coordinates. Filled in as the line is laid out and read only by a drawing or a gesture, never in composition.
  */
-internal class MarkedLine(private val density: Density, private val places: WordPlaces, private val layout: () -> TextLayoutResult?) {
+internal class MarkedLine(private val density: Density, private val places: WordPlaces, private val layout: () -> TextLayoutResult?) : MarkedPlace {
 
-    var coordinates: LayoutCoordinates? = null
+    override var coordinates: LayoutCoordinates? = null
 
-    /** The size of the lyrics' font in pixels, which a stroke is measured in: the layout's own each time, since a line outlives a change of the text size. */
-    val fontSize get() = with(density) { checkNotNull(layout()).layoutInput.style.fontSize.toPx() }
+    /** The layout's own each time, since a line outlives a change of the text size. */
+    override val fontSize get() = with(density) { checkNotNull(layout()).layoutInput.style.fontSize.toPx() }
 
     /** The room of the rows of the line, null before it is laid out. */
-    val bounds get() = layout()?.let { Rect(0f, 0f, it.size.width.toFloat(), it.size.height.toFloat()) }
+    override val bounds get() = layout()?.let { Rect(0f, 0f, it.size.width.toFloat(), it.size.height.toFloat()) }
 
     /** Where [mark] is drawn on the line, nowhere before it is laid out. */
-    fun piecesOf(mark: LyricMark): List<StrokePiece> {
+    override fun piecesOf(mark: LyricMark): List<StrokePiece> {
         val layout = layout() ?: return emptyList()
         val rows = (0 until layout.lineCount).map { WordRow(left = layout.getLineLeft(it), right = layout.getLineRight(it), baseline = layout.getLineBaseline(it)) }
         return mark.piecesOn(rows = rows, startOf = { layout.startOf(it) }, fontSize = fontSize, isRightToLeft = layout.isRightToLeft)
     }
 
     /** The stroke through [points] of the line's own coordinates as one of the line's, null before it is laid out. */
-    fun markOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color): LyricMark? {
+    override fun markOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color): LyricMark? {
         val layout = layout() ?: return null
         val bounds = boundsOf(points)
         val row = layout.getLineForVerticalPosition(bounds.center.y)

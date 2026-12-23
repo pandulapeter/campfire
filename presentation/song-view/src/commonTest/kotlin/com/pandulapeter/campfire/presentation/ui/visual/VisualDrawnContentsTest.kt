@@ -40,6 +40,15 @@ class VisualDrawnContentsTest {
     }
 
     @Test
+    fun `the strokes drawn on a tab and on a tune are drawn on them`() {
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 0\"}"
+        val tab = "$stroke\n{start_of_tab}\ne|--0--|\n{end_of_tab}"
+        val tune = "$stroke\n{start_of_abc}\nX:1\nK:G\n{end_of_abc}"
+        assertEquals(listOf(tab, tune), textsOf("$tab\n\n$tune\n", selectors = null, title = null).toList())
+        assertEquals(listOf(tab), textsOf("{start_of_verse}\nWords\n$tab\n{end_of_verse}\n", selectors = null, title = null).toList())
+    }
+
+    @Test
     fun `of tabs written for instruments one after the other only the reader’s is drawn`() {
         val text = "{start_of_tab-guitar}\ne|--0--|\n{end_of_tab}\n\n{start_of_tab-ukulele}\nA|--0--|\n{end_of_tab}\n"
         assertEquals(listOf("{start_of_tab-ukulele}\nA|--0--|\n{end_of_tab}"), textsOf(text, selectors = listOf("ukulele"), title = null))

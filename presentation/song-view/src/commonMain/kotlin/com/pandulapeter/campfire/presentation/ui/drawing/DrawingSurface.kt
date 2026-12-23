@@ -26,8 +26,8 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 /**
  * Holds the page ([content]) and, while it is drawn on ([drawing], null while it is only read), takes everything pressed on it
  * ([drawnOn]) and draws the stroke under the finger over it, in lyrics of [fontSize] pixels. The page is turned by buttons and
- * scrolled by a wheel meanwhile, a drag being a stroke. [onNoLineShown] answers a stroke drawn where the page shows no line of
- * lyrics to hang it from.
+ * scrolled by a wheel meanwhile, a drag being a stroke. [onNoLineShown] answers a stroke drawn where the page shows
+ * nothing to hang it from.
  */
 @Composable
 fun DrawingSurface(modifier: Modifier = Modifier, drawing: SongDrawing?, fontSize: () -> Float, onNoLineShown: () -> Unit, content: @Composable () -> Unit) {

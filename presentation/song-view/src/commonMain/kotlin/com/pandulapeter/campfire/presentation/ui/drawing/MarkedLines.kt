@@ -15,22 +15,25 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.toSize
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 
-/** The lines of lyrics on the page being drawn on, by written line; a recalled chorus shows one more than once. */
+/**
+ * What is on the page being drawn on that strokes hang from, by the written line they stand above; a recalled chorus shows it
+ * more than once.
+ */
 internal class MarkedLines {
 
-    private val lines = LinkedHashMap<MarkedLine, Int>()
+    private val lines = LinkedHashMap<MarkedPlace, Int>()
 
-    fun add(writtenLine: Int, line: MarkedLine) {
+    fun add(writtenLine: Int, line: MarkedPlace) {
         lines[line] = writtenLine
     }
 
-    fun remove(line: MarkedLine) {
+    fun remove(line: MarkedPlace) {
         lines.remove(line)
     }
 
     /**
-     * The stroke through [points] of [surface] as one of the line its middle is nearest, and that line; null where the page
-     * shows none.
+     * The stroke through [points] of [surface] as one of what its middle is nearest, and the written line it stands above; null
+     * where the page shows nothing to hang it from.
      */
     fun markOf(points: List<Offset>, tool: LyricMark.Tool, color: LyricMark.Color, surface: LayoutCoordinates): Pair<Int, LyricMark>? {
         if (points.isEmpty()) return null
@@ -74,7 +77,7 @@ internal class MarkedLines {
         surface.localBoundingBoxOf(checkNotNull(line.coordinates), clipBounds = false).overlaps(Rect(Offset.Zero, surface.size.toSize()))
     }
 
-    private fun MarkedLine.distanceFrom(point: Offset, surface: LayoutCoordinates): Float {
+    private fun MarkedPlace.distanceFrom(point: Offset, surface: LayoutCoordinates): Float {
         val room = checkNotNull(bounds)
         val onLine = checkNotNull(coordinates).localPositionOf(surface, point)
         val nearest = Offset(onLine.x.coerceIn(room.left, room.right), onLine.y.coerceIn(room.top, room.bottom))

@@ -18,6 +18,8 @@ import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
+import com.pandulapeter.campfire.presentation.ui.drawing.RunPiece
+import com.pandulapeter.campfire.presentation.ui.drawing.runPieces
 import com.pandulapeter.campfire.presentation.ui.notation.AbcTune
 import com.pandulapeter.campfire.presentation.ui.notation.abcTune
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
@@ -214,6 +216,7 @@ sealed interface SectionItem {
     /**
      * The [slot]-th of the [slotCount] pieces of a run of tablature or grid lines, folded under [runFoldKey].
      *
+     * @param pieces What of the section's tabs, grids, and notation that strokes may be drawn on is in the run.
      * @param tune The run's ABC tune under the key change it stands after, null for a run that is no tune: one instance
      * shared by every slot of the run, worked out once when the model is built, since a long tune is cut into hundreds of
      * slots and each would otherwise join its whole text again, and hash it afresh, on every pass that asks for it.
@@ -226,6 +229,7 @@ sealed interface SectionItem {
         val slotCount: Int,
         val runFoldKey: String,
         val tune: AbcTune?,
+        val pieces: List<RunPiece> = emptyList(),
     ) : SectionItem {
 
         /**
@@ -243,6 +247,10 @@ sealed interface SectionItem {
  */
 private fun buildSectionItems(parts: List<SectionPart>, sectionFold: String): List<SectionItem> {
     val runNameCounts = mutableMapOf<String, Int>()
+    val foldableRuns = parts.filterIsInstance<SectionPart.Lines>().flatMap { part ->
+        part.runs.mapNotNull { run -> run.first().foldableKind()?.let { kind -> RunPiece.Place(run, kind, run.abcTune()?.let { AbcTune(it, part.tuneOffset) }) } }
+    }
+    val runs = foldableRuns.zip(foldableRuns.runPieces()).iterator()
     return parts.flatMap { part ->
         when (part) {
             is RenderSection.Comment, is RenderSection.KeyChange -> listOf(SectionItem.Inline(part))
@@ -253,8 +261,8 @@ private fun buildSectionItems(parts: List<SectionPart>, sectionFold: String): Li
                 } else {
                     val runFoldKey = runNameCounts.nextRunFoldKey(sectionFold = sectionFold, label = run.first().environmentLabel, kind = kind)
                     val slotCount = run.runSlotCount(kind)
-                    val tune = run.abcTune()?.let { AbcTune(it, part.tuneOffset) }
-                    List(slotCount) { slot -> SectionItem.RunSlot(run = run, kind = kind, slot = slot, slotCount = slotCount, runFoldKey = runFoldKey, tune = tune) }
+                    val (place, pieces) = runs.next()
+                    List(slotCount) { slot -> SectionItem.RunSlot(run = run, kind = kind, slot = slot, slotCount = slotCount, runFoldKey = runFoldKey, tune = place.tune, pieces = pieces) }
                 }
             }
         }

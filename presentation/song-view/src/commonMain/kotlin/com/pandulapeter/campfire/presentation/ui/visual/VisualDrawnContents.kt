@@ -14,6 +14,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
@@ -140,7 +141,7 @@ internal fun visualDrawnContentsOf(
     val written = blocks.flatMap { block -> block.contents.filterIsInstance<SongBlockContent.Other>().map { block to it } }
         .filter { (block, content) ->
             content.line !in texts && content.line !in hidden && content.lastLine < lines.size &&
-                (content.kind in UNDRAWN_KINDS || isUndrawn(lines[content.line]) || block.isOwnEnvironment() && isUndrawn(lines[block.firstLine]))
+                (content.kind in UNDRAWN_KINDS || isUndrawn(lines[content.line]) || block.isOwnEnvironment() && isUndrawn(lines[block.startLine]))
         }
         .associate { (_, content) -> content.line to lines.subList(content.line, content.lastLine + 1) }
     return VisualDrawnContents(texts, tabEnvironments, tunesOf(text, blocks, texts.keys), written, lines, isRightToLeft)
@@ -167,15 +168,19 @@ private fun tunesOf(text: String, blocks: List<SongBlock>, drawn: Set<Int>): Map
  */
 private fun String.isTabStart() = trimStart().lowercase().let { it.startsWith("{start_of_tab") || it.startsWith("{sot") }
 
-/** The written lines of [content], wrapped in the start and end lines of [block] where it is the inside of its environment. */
+/**
+ * The written lines of [content], wrapped in the start and end lines of [block] where it is the inside of its environment, under
+ * the strokes drawn on it.
+ */
 private fun drawnTextOf(lines: List<String>, block: SongBlock, content: SongBlockContent.Other): String? {
     if (content.lastLine >= lines.size || content.line > content.lastLine) return null
     val own = lines.subList(content.line, content.lastLine + 1)
-    val isInside = block.isOwnEnvironment() && content.line > block.firstLine && block.lastLine in content.lastLine + 1 until lines.size
-    val drawn = if (isInside) listOf(lines[block.firstLine]) + own + lines[block.lastLine] else own
+    val isInside = block.isOwnEnvironment() && content.line > block.startLine && block.lastLine in content.lastLine + 1 until lines.size
+    val drawn = if (isInside) listOf(lines[block.startLine]) + own + lines[block.lastLine] else own
     // LilyPond and SVG are text to the song view, which would show the source rather than the music or the picture.
     if (isUndrawn(drawn.first())) return null
-    return drawn.joinToString("\n")
+    val strokes = ChordProLyricMarks.strokesAbove(lines, if (isInside) block.startLine else content.line)
+    return (strokes + drawn).joinToString("\n")
 }
 
 /** The first lines of the runs of tabs and tunes the reader of [selectors] is not shown, see [visualDrawnContentsOf]. */
@@ -191,14 +196,14 @@ private fun hiddenRunsOf(blocks: List<SongBlock>, selectors: List<String>): Set<
  * (`{start_of_abc-piano}`), whose start line is the block's own rather than the run's.
  */
 private fun selectorOf(block: SongBlock, content: SongBlockContent.Other) = content.selector
-    ?: block.environment?.takeIf { block.isOwnEnvironment() && content.line > block.firstLine }?.substringAfter('-', "")?.ifEmpty { null }
+    ?: block.environment?.takeIf { block.isOwnEnvironment() && content.line > block.startLine }?.substringAfter('-', "")?.ifEmpty { null }
 
 /**
  * The lines of the item [content] of [block] typed as written: its own, or where it is the inside of its block's own
  * environment (an `abc` block's, a text block's), the whole block, start and end lines included.
  */
 internal fun sourceLinesOf(block: SongBlock, content: SongBlockContent.Other): IntRange =
-    if (block.isOwnEnvironment() && content.line > block.firstLine && block.lastLine > content.lastLine) block.firstLine..block.lastLine else content.line..content.lastLine
+    if (block.isOwnEnvironment() && content.line > block.startLine && block.lastLine > content.lastLine) block.startLine..block.lastLine else content.line..content.lastLine
 
 /** Whether [SongBlock.environment] is one handed to another program, whose start and end lines are the block's own. */
 private fun SongBlock.isOwnEnvironment() = environment?.substringBefore('-') in DELEGATED_ENVIRONMENTS

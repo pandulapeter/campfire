@@ -18,13 +18,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
+import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 
 /**
  * The song [text] while the reader draws on it, its lines named by [readerText], the same text as the page shows it (the
- * parts for other instruments blanked, every line where it was): every stroke on its lines, by written line, changed here at once and
- * written into the song's file only as [applyTo] says once the reader is done, so that no stroke waits for the song to be
- * read and laid out again.
+ * parts for other instruments blanked, every line where it was): every stroke on it, by the written line it stands above (a
+ * line of lyrics, or the start of a tab, a grid, or notation), changed here at once and written into the song's file only as
+ * [applyTo] says once the reader is done, so that no stroke waits for the song to be read and laid out again.
  */
 @Stable
 class SongDrawing(private val text: String, readerText: String) {
@@ -36,7 +37,8 @@ class SongDrawing(private val text: String, readerText: String) {
     var color by mutableStateOf(LyricMark.Color.RED)
 
     private val lyricLines: Map<Int, List<SongBlockLine>> = ChordProLyricMarks.lyricLinesOf(readerText)
-    private val original = ChordProLyricMarks.marksIn(readerText).let { there -> lyricLines.values.flatten().associate { it.line to there[it.line].orEmpty() } }
+    private val runs: Map<DrawnRun, Int> = ChordProLyricMarks.drawnRunsOf(readerText)
+    private val original = ChordProLyricMarks.marksIn(readerText).let { there -> (lyricLines.values.flatten().map { it.line } + runs.values).associateWith { there[it].orEmpty() } }
     private var marks by mutableStateOf(original)
     private val before = mutableStateListOf<Map<Int, List<LyricMark>>>()
     private val undone = mutableStateListOf<Map<Int, List<LyricMark>>>()
@@ -88,11 +90,14 @@ class SongDrawing(private val text: String, readerText: String) {
     /** Whether there is a stroke drawn or taken out since these were last written. */
     val isLeftUnwritten get() = marks != writtenMarks
 
-    /** Whether the song has a line to draw on. */
+    /** Whether the song has anything to draw on. */
     val canDraw get() = original.isNotEmpty()
 
     /** The lines of lyrics from the top-level block [block] on, as far as its section goes. */
     internal fun lyricLinesFrom(block: Int): List<SongBlockLine> = lyricLines[block].orEmpty()
+
+    /** The start line of [run], null for one the text has not. */
+    internal fun lineOf(run: DrawnRun): Int? = runs[run]
 
     internal fun marksOn(line: Int) = marks[line].orEmpty()
 
@@ -108,8 +113,8 @@ class SongDrawing(private val text: String, readerText: String) {
     internal fun dropStroke() = stroke.clear()
 
     /**
-     * Ends the stroke under the finger, drawn over the page at [surface], as one of the line it is nearest; false where the
-     * page shows none.
+     * Ends the stroke under the finger, drawn over the page at [surface], as one of what it is nearest; false where the
+     * page shows nothing to draw on.
      */
     internal fun endStroke(surface: LayoutCoordinates): Boolean {
         if (isErasing) return true

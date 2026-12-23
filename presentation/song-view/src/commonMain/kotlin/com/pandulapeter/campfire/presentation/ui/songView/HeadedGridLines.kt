@@ -22,12 +22,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.drawing.RunGeometry
+import com.pandulapeter.campfire.presentation.ui.drawing.runMarks
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLayout
 
 /**
- * The [shownSlots] of a run of a section whose grids are headed by rows of their own ([headedGrids]): each grid's first
- * line under its row, its name ([names], by environment) filling with its bars as they are heard ([sectionProgress]),
+ * The [shownSlots] of a run of grid lines, which strokes are drawn on where [geometry] says. In a section whose grids are
+ * headed by rows of their own ([headedGrids]), each grid's first line is under its row, its name ([names], by environment) filling with its bars as they are heard ([sectionProgress]),
  * then its play chip ([GridBackingControls]). The rows fold with the section, having no fold of their own;
  * each is drawn with its grid's first line, so a section cut there takes it along. Laid out left to right as the music
  * is, the rows in the song's direction ([isAtEnd] for a right-to-left song, whose lines move to its end by the run's
@@ -40,6 +42,7 @@ internal fun HeadedGridLines(
     layout: GridBarLayout,
     shownSlots: IntRange,
     names: Map<Int, String>,
+    geometry: RunGeometry,
     isAtEnd: Boolean,
     extentAt: (lineWidth: Int) -> Float,
     styles: RunStyles,
@@ -64,7 +67,7 @@ internal fun HeadedGridLines(
                 )
             }
         }
-        Box(modifier = Modifier.fillMaxWidth().atLineEnd(isAtEnd, extentAt)) {
+        Box(modifier = Modifier.fillMaxWidth().runMarks(geometry, slot, isAtEnd).atLineEnd(isAtEnd, extentAt)) {
             SongGridLine(layout = layout, lineIndex = slot, styles = styles, textMeasurements = textMeasurements, heardAs = line)
         }
     }

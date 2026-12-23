@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.monospaceText
 import com.pandulapeter.campfire.presentation.ui.notation.NotationPartPicker
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
 import com.pandulapeter.campfire.presentation.ui.notation.describedAs
+import com.pandulapeter.campfire.presentation.ui.drawing.runMarks
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERTICAL_PADDING
 
@@ -345,6 +346,7 @@ private fun SectionRun(
         }
     }
     val notationRun = if (kind == FoldableKind.VERBATIM) notations.of(tune) else null
+    val geometry = rememberRunGeometry(item, runStyles, textMeasurements, notations, notation)
     // Music is laid out from the left whatever the song's direction: a grid's bars, a staff, a tune. Its toggle above is
     // the song's, and so is the edge it is drawn at, read here before the direction is left to right.
     val isAtEnd = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -362,7 +364,7 @@ private fun SectionRun(
                 }
                 shownSlots.forEach { slot ->
                     SongNotationBlock(
-                        modifier = runModifier.fillMaxWidth(),
+                        modifier = runModifier.fillMaxWidth().runMarks(geometry, slot, isAtEnd),
                         run = notationRun,
                         description = description,
                         slot = slot,
@@ -383,7 +385,7 @@ private fun SectionRun(
                 shownSlots.forEach { slot ->
                     SongTabBlock(
                         // A tune's text tells where it was placed, which its first engraving is then made for.
-                        modifier = runModifier.fillMaxWidth().then(
+                        modifier = runModifier.fillMaxWidth().runMarks(geometry, slot, isAtEnd).then(
                             if (slot == 0 && kind == FoldableKind.VERBATIM) Modifier.onSizeChanged { notations.placeText(tune, it.width) } else Modifier,
                         ),
                         lines = lines,
@@ -400,7 +402,8 @@ private fun SectionRun(
                 modifier = runModifier.fillMaxWidth(),
                 run = run,
                 shownSlots = shownSlots,
-                gridNames = gridNames,
+                gridNames = gridNames.orEmpty(),
+                geometry = geometry,
                 isAtEnd = isAtEnd,
                 styles = runStyles,
                 textMeasurements = textMeasurements,

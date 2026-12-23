@@ -46,6 +46,9 @@ public object ChordProLyricMarks {
     /** The start line of every tab, grid, and block of notation of [text] that is drawn: no hidden grid's. */
     public fun drawnRunsOf(text: String): Map<DrawnRun, Int> = WrittenDrawnRun.allOf(text).filterNot { it.isHidden }.associate { it.run to it.start }
 
+    /** The written lines among [lines] of the strokes standing right above the line [line], the ones drawn on it. */
+    public fun strokesAbove(lines: List<String>, line: Int): List<String> = lines.subList(LyricMarkLines.startOf(lines, line), line)
+
     /**
      * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes
      * [marksOf] gives each of them, asked with the line in [text] and the strokes it has in [current]. A line that moved, or

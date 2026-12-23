@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.drawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -42,9 +43,33 @@ internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLa
     val drawing = LocalSongDrawing.current
     val writtenLine = LocalDrawnLine.current
     if (line.marks.isEmpty() && (drawing == null || writtenLine == null)) return this
-    val background = MaterialTheme.colorScheme.surface
     val density = LocalDensity.current
     val placement = remember(line, places, density) { MarkedLine(density = density, places = places, layout = layout) }
+    return marked(placement, writtenLine, line.marks)
+}
+
+/**
+ * The strokes drawn on the pieces of a run ([geometry]) that are on its slot [slot], as [lyricMarks] draws a line's; from the
+ * right edge where the song reads from the right ([isAtEnd]).
+ */
+@Composable
+internal fun Modifier.runMarks(geometry: RunGeometry, slot: Int, isAtEnd: Boolean): Modifier {
+    if (!LocalAreDrawingsShown.current) return this
+    val drawing = LocalSongDrawing.current
+    return geometry.pieces.foldIndexed(this) { index, modifier, piece ->
+        if (piece.marks.isEmpty() && drawing == null) return@foldIndexed modifier
+        key(piece.run) {
+            val placement = remember(geometry, index, slot, isAtEnd) { MarkedRun(geometry = geometry, piece = index, slot = slot, isAtEnd = isAtEnd) }
+            modifier.marked(placement, drawing?.lineOf(piece.run), piece.marks)
+        }
+    }
+}
+
+/** The strokes [written] on what [placement] is, or while the song is drawn on the drawing's on [writtenLine], which is told of it. */
+@Composable
+private fun Modifier.marked(placement: MarkedPlace, writtenLine: Int?, written: List<LyricMark>): Modifier {
+    val drawing = LocalSongDrawing.current
+    val background = MaterialTheme.colorScheme.surface
     if (drawing != null && writtenLine != null) {
         DisposableEffect(drawing, writtenLine, placement) {
             drawing.lines.add(writtenLine, placement)
@@ -52,7 +77,7 @@ internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLa
         }
     }
     return onPlaced { placement.coordinates = it }.drawWithContent {
-        val marks = if (drawing != null && writtenLine != null) drawing.marksOn(writtenLine) else line.marks
+        val marks = if (drawing != null && writtenLine != null) drawing.marksOn(writtenLine) else written
         fun draw(tool: LyricMark.Tool) = marks.forEach { mark ->
             if (mark.tool != tool) return@forEach
             placement.piecesOf(mark).forEach { drawStrokePiece(it, tool, mark.color.on(background, tool), placement.fontSize) }

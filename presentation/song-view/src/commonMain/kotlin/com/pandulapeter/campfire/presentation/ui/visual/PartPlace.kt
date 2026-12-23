@@ -54,6 +54,7 @@ internal fun SongBlock.holds(line: Int) = line in leadLine..pictureLineAfter(thi
 internal fun SongBlock.inOwnLines() = copy(
     leadLine = 0,
     firstLine = firstLine - leadLine,
+    startLine = startLine - leadLine,
     lastLine = lastLine - leadLine,
     lines = lines.map { it.copy(line = it.line - leadLine, lastLine = it.lastLine - leadLine, firstLine = it.firstLine - leadLine) },
     contents = contents.map { it.movedBy(-leadLine) },

@@ -122,6 +122,9 @@ private fun List<NotationSystemPaint>.pageWidth() = maxOfOrNull { it.width } ?: 
 /** The pixels to the SVG unit a page [pageWidth] units wide is drawn at in [width] pixels: [unitSize], or less to fit. */
 private fun scaleAt(width: Int, pageWidth: Float, unitSize: Float) = if (pageWidth <= 0f) unitSize else minOf(unitSize, width / pageWidth)
 
+/** How tall each system of a run is drawn at [unitSize] pixels to the unit, or less to fit [width]. */
+internal fun List<NotationSystemPaint>.heightsAt(width: Int, unitSize: Float) = scaleAt(width, pageWidth(), unitSize).let { scale -> map { it.height * scale } }
+
 private fun DrawScope.drawSystems(
     systems: List<NotationSystemPaint>,
     pageWidth: Float,
