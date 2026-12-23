@@ -32,8 +32,9 @@ import kotlin.uuid.Uuid
 
 /**
  * Two locks, taken in this order: [restoring] is held for as long as a restore takes, which may be an import's length,
- * since the restore waits for [ImageRepositoryImpl]'s own lock; [records] only around the records, because that same
- * repository asks for [heldFileNames] while holding its lock.
+ * since the restore waits for [ImageRepositoryImpl]'s own lock and the library's file lock; [records] only around the
+ * records, because that same repository asks for [heldFileNames] while holding its lock, and a deletion adds its entry
+ * while holding the library's.
  */
 @OptIn(ExperimentalTime::class, ExperimentalUuidApi::class)
 @Single
@@ -52,9 +53,6 @@ internal class RecentlyDeletedRepositoryImpl(
 
     /** The records that are there and could not be read. Guarded by [records]. */
     private var unreadable = emptySet<String>()
-
-    /** What [holdFiles] was told and no entry names yet, a set per deletion. */
-    private val pendingFiles = MutableStateFlow(emptyList<Set<String>>())
 
     override suspend fun loadIfNeeded() = records.withLock { load() }
 
@@ -76,46 +74,54 @@ internal class RecentlyDeletedRepositoryImpl(
         }
     }
 
-    override fun holdFiles(names: Set<String>) {
-        if (names.isNotEmpty()) pendingFiles.update { it + listOf(names) }
-    }
-
-    override suspend fun addSong(song: DeletedSong): RecentlyDeleted.Song {
-        val names = libraryFilesNamedBy(song.text)
-        return add(
-            save = { id, deletedAt -> localSource.saveSong(id = id, deletedAt = deletedAt, song = song) },
-            unsaved = { id, deletedAt ->
-                RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = song.fileName, artist = "", size = 0, song = song, libraryFileNames = names, isKept = false)
-            },
-            // One set of the names, as another deletion still under way may hold the same ones.
-            onAdded = { pendingFiles.update { it.minusElement(names) } },
+    override suspend fun addSong(song: DeletedSong) = add { id, deletedAt ->
+        RecentlyDeleted.Song(
+            id = id,
+            deletedAt = deletedAt,
+            title = song.fileName,
+            artist = "",
+            size = 0,
+            song = song,
+            libraryFileNames = libraryFilesNamedBy(song.text),
+            isKept = false,
         )
     }
 
-    override suspend fun addSetlist(setlist: Setlist) = add(
-        save = { id, deletedAt -> localSource.saveSetlist(id = id, deletedAt = deletedAt, setlist = setlist) },
-        unsaved = { id, deletedAt -> RecentlyDeleted.Setlist(id = id, deletedAt = deletedAt, size = 0, setlist = setlist, isKept = false) },
-        onAdded = {},
-    )
+    override suspend fun addSetlist(setlist: Setlist) =
+        add { id, deletedAt -> RecentlyDeleted.Setlist(id = id, deletedAt = deletedAt, size = 0, setlist = setlist, isKept = false) }
 
-    private suspend fun <T : RecentlyDeleted> add(
-        save: suspend (id: String, deletedAt: Long) -> T,
-        unsaved: (id: String, deletedAt: Long) -> T,
-        onAdded: () -> Unit,
-    ): T = withContext(NonCancellable) {
+    private suspend fun <E : RecentlyDeleted> add(unsaved: (id: String, deletedAt: Long) -> E): E = withContext(NonCancellable) {
         records.withLock {
             load()
-            val id = Uuid.random().toHexString()
-            val deletedAt = environment.clock.now().toEpochMilliseconds()
-            val entry = environment.logger.recovering(
-                describe = { "Could not keep what a deletion deleted past this session: ${it::class.simpleName}" },
-                fallback = { unsaved(id, deletedAt) },
-            ) { save(id, deletedAt) }
-            val listed = _entries.value
-            if (entry.isKept && listed != null) _entries.value = listOf(entry) + listed else unlisted[id] = entry
-            onAdded()
-            entry
+            keep(unsaved(Uuid.random().toHexString(), environment.clock.now().toEpochMilliseconds()))
         }
+    }
+
+    override suspend fun <E : RecentlyDeleted> keepAgain(deleted: E): E = withContext(NonCancellable) {
+        records.withLock { if (find(deleted.id) == null) deleted else keep(deleted) }
+    }
+
+    /** Writes the record of [entry] and has it listed, or keeps it for this process alone. Must be called under [records]. */
+    private suspend fun <E : RecentlyDeleted> keep(entry: E): E {
+        val kept = write(entry) { "Could not keep what a deletion deleted past this session: ${it::class.simpleName}" }
+        val listed = _entries.value
+        if (kept.isKept && listed != null) {
+            unlisted -= kept.id
+            _entries.value = (listOf(kept) + listed.filter { it.id != kept.id }).sortedByDescending { it.deletedAt }
+        } else {
+            unlisted[kept.id] = kept
+        }
+        return kept
+    }
+
+    override suspend fun withdraw(id: String) = withContext(NonCancellable) {
+        records.withLock { letGo(id) { "Could not delete the record of a deletion that failed: ${it::class.simpleName}" } }
+    }
+
+    /** Drops the entry whatever becomes of its record: one left behind only offers it again at the next launch. Must be called under [records]. */
+    private suspend fun letGo(id: String, describe: (Exception) -> String) {
+        environment.logger.recovering(describe = describe, fallback = {}) { localSource.deleteRecord(id) }
+        drop(setOf(id))
     }
 
     override suspend fun <E : RecentlyDeleted, T : Any> restoring(deleted: E, restore: suspend (latest: E) -> T): T? = restoring.withLock {
@@ -126,11 +132,7 @@ internal class RecentlyDeletedRepositoryImpl(
         val latest = records.withLock { find(id) } as E? ?: return@withLock null
         val restored = restore(latest)
         withContext(NonCancellable) {
-            records.withLock {
-                // Back in the library whatever happens here: a record left behind only offers it again at the next launch.
-                environment.logger.recovering(describe = { "Could not delete a restored deletion: ${it::class.simpleName}" }, fallback = {}) { localSource.deleteRecord(id) }
-                drop(setOf(id))
-            }
+            records.withLock { letGo(id) { "Could not delete a restored deletion: ${it::class.simpleName}" } }
         }
         restored
     }
@@ -138,23 +140,23 @@ internal class RecentlyDeletedRepositoryImpl(
     override suspend fun followRename(fileName: String, newFileName: String, restoredId: String?) = withContext(NonCancellable) {
         records.withLock {
             load()
-            val renamed = (_entries.value.orEmpty() + unlisted.values).followingRename(fileName, newFileName, restoredId).map { save(it) }.associateBy { it.id }
+            val renamed = (_entries.value.orEmpty() + unlisted.values).followingRename(fileName, newFileName, restoredId)
+                .map { entry -> if (entry.isKept) write(entry) { "Could not make a deletion follow a renamed song: ${it::class.simpleName}" } else entry }
+                .associateBy { it.id }
             unlisted += renamed.filterKeys { it in unlisted }
             _entries.update { listed -> listed?.map { renamed[it.id] ?: it } }
         }
     }
 
-    /** Writes [entry] over its record, where it has one. Must be called under [records]. */
-    private suspend fun save(entry: RecentlyDeleted): RecentlyDeleted = if (!entry.isKept) {
-        entry
-    } else {
-        environment.logger.recovering(describe = { "Could not make a deletion follow a renamed song: ${it::class.simpleName}" }, fallback = { entry }) {
+    /** Writes [entry] as its record and answers it as that reads, or [entry] itself where that fails. Must be called under [records]. */
+    @Suppress("UNCHECKED_CAST")
+    private suspend fun <E : RecentlyDeleted> write(entry: E, describe: (Exception) -> String): E =
+        environment.logger.recovering(describe = describe, fallback = { entry }) {
             when (entry) {
                 is RecentlyDeleted.Song -> localSource.saveSong(id = entry.id, deletedAt = entry.deletedAt, song = entry.song)
                 is RecentlyDeleted.Setlist -> localSource.saveSetlist(id = entry.id, deletedAt = entry.deletedAt, setlist = entry.setlist)
-            }
+            } as E
         }
-    }
 
     override suspend fun delete(id: String) = deleting {
         localSource.deleteRecord(id)
@@ -178,7 +180,7 @@ internal class RecentlyDeletedRepositoryImpl(
         load()
         val listed = _entries.value
         if (listed == null || unreadable.isNotEmpty()) return@withLock null
-        val names = pendingFiles.value.flatMapTo(mutableSetOf()) { it }
+        val names = mutableSetOf<String>()
         (listed + unlisted.values).forEach { if (it is RecentlyDeleted.Song) names += it.libraryFileNames }
         names
     }

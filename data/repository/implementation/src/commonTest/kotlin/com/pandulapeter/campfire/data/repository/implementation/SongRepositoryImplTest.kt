@@ -277,7 +277,7 @@ class SongRepositoryImplTest {
     }
 
     @Test
-    fun `a deletion answers the text a sync run wrote while it waited`() = runTest {
+    fun `a deletion hands over the text a sync run wrote while it waited`() = runTest {
         val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "original"))
         val lock = LibraryFileLock()
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), lock, LibraryChanges(), Logger.Standard)
@@ -290,23 +290,25 @@ class SongRepositoryImplTest {
         }
         runCurrent()
 
-        val deletion = async { repository.deleteSong(FILE_NAME) {} }
+        var text: String? = null
+        val deletion = launch { repository.deleteSong(FILE_NAME) { text = it } }
         runCurrent()
         release.complete(Unit)
+        deletion.join()
 
-        assertEquals("synced", deletion.await())
+        assertEquals("synced", text)
         assertTrue(FILE_NAME !in localSource.files)
     }
 
     @Test
-    fun `a song whose file cannot be read is deleted all the same and answers no text`() = runTest {
+    fun `a song whose file cannot be read is deleted all the same and hands over no text`() = runTest {
         val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "text")).apply { unreadableFileName = FILE_NAME }
         val logger = RecordingLogger()
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), logger)
         repository.loadSongsIfNeeded()
         val announced = mutableListOf<String>()
 
-        assertNull(repository.deleteSong(FILE_NAME) { announced += it })
+        repository.deleteSong(FILE_NAME) { announced += it }
 
         assertTrue(FILE_NAME !in localSource.files)
         assertEquals(emptyList(), repository.loadSongsIfNeeded())
@@ -315,14 +317,19 @@ class SongRepositoryImplTest {
     }
 
     @Test
-    fun `a deletion hands over the text while the file is still there`() = runTest {
+    fun `a deletion waits for what is kept of the text before the file goes`() = runTest {
         val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "text"))
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
-        val announced = mutableListOf<Pair<String, Boolean>>()
+        val gate = CompletableDeferred<Unit>()
 
-        repository.deleteSong(FILE_NAME) { announced += it to (FILE_NAME in localSource.files) }
+        val deletion = launch { repository.deleteSong(FILE_NAME) { gate.await() } }
+        runCurrent()
+        val isFileThereMeanwhile = FILE_NAME in localSource.files
+        gate.complete(Unit)
+        deletion.join()
 
-        assertEquals(listOf("text" to true), announced)
+        assertTrue(isFileThereMeanwhile)
+        assertTrue(FILE_NAME !in localSource.files)
     }
 
     @Test

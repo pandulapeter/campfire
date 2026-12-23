@@ -46,7 +46,7 @@ class SetlistSharedLinksTest {
         DeleteSetlistUseCaseImpl(
             recentlyDeletedRepository = recentlyDeleted,
             setlistRepository = object : SetlistRepositoryStub() {
-                override suspend fun deleteSetlist(fileName: String) = testSetlist(fileName)
+                override suspend fun deleteSetlist(fileName: String, onBeforeDeletion: suspend (Setlist) -> Unit) = onBeforeDeletion(testSetlist(fileName))
             },
             sharedLinksRepository = sharedLinks,
         ).invoke("gig.setlist.json")
@@ -56,16 +56,20 @@ class SetlistSharedLinksTest {
     }
 
     @Test
-    fun `a setlist that could not be deleted keeps being shared`() = runTest {
+    fun `a setlist that could not be deleted keeps being shared and is not listed as deleted`() = runTest {
         val useCase = DeleteSetlistUseCaseImpl(
             recentlyDeletedRepository = recentlyDeleted,
             setlistRepository = object : SetlistRepositoryStub() {
-                override suspend fun deleteSetlist(fileName: String) = throw IllegalStateException("The file could not be deleted.")
+                override suspend fun deleteSetlist(fileName: String, onBeforeDeletion: suspend (Setlist) -> Unit) {
+                    onBeforeDeletion(testSetlist(fileName))
+                    throw IllegalStateException("The file could not be deleted.")
+                }
             },
             sharedLinksRepository = sharedLinks,
         )
 
         assertFailsWith<IllegalStateException> { useCase.invoke("gig.setlist.json") }
+        assertEquals(0, recentlyDeleted.entries.value?.size)
         assertEquals(emptyList(), sharedLinks.noted)
     }
 

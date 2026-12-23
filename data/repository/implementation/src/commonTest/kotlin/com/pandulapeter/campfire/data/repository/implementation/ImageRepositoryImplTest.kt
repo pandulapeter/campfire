@@ -500,13 +500,13 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `a picture of a deleted song is saved again by its Undo and gone at the next launch otherwise`() = runTest {
+    fun `a picture of a deleted song is saved again by its Undo and leaves no copy behind at the next launch`() = runTest {
         val repository = repository()
         local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
         publish(song("a.cho", NAME))
         runCurrent()
 
-        recentlyDeleted.holdFiles(setOf(NAME))
+        val deleted = recentlyDeleted.addSong(deletedSong(NAME))
         repository.withImagesKept { publish() }
         runCurrent()
         assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
@@ -514,7 +514,9 @@ class ImageRepositoryImplTest {
         // An editor closing meanwhile empties the shelf of its own pictures alone.
         repository.clearDraftImages()
 
-        val renamed = repository.withImagesKept { writer -> writer.moveDraftImages(setOf(NAME)).also { publish(song("a.cho", NAME)) } }
+        val renamed = recentlyDeleted.restoring(deleted) {
+            repository.withImagesKept { writer -> writer.moveDraftImages(setOf(NAME)).also { publish(song("a.cho", NAME)) } }
+        }
         runCurrent()
         assertEquals(emptyMap(), renamed)
         assertContentEquals(PHOTO, local.shelves.getValue(ImageShelf.LIBRARY)[NAME])
@@ -534,7 +536,8 @@ class ImageRepositoryImplTest {
         publish(song("a.cho", NAME, other, unheld))
         runCurrent()
 
-        recentlyDeleted.holdFiles(setOf(NAME, other))
+        recentlyDeleted.addSong(deletedSong(NAME))
+        recentlyDeleted.addSong(deletedSong(other))
         repository.withImagesKept { publish() }
         runCurrent()
         assertEquals(setOf(NAME), local.shelves.getValue(ImageShelf.LIBRARY).keys)
@@ -558,7 +561,7 @@ class ImageRepositoryImplTest {
         publish(song("a.cho", NAME))
         runCurrent()
 
-        recentlyDeleted.holdFiles(setOf(NAME))
+        recentlyDeleted.addSong(deletedSong(NAME))
         repository.withImagesKept { publish() }
         runCurrent()
         repository.clearDraftImages()
@@ -773,10 +776,10 @@ class ImageRepositoryImplTest {
         local.shelves.getValue(ImageShelf.LIBRARY)[name] = PHOTO
         publish(song("a.cho", name))
         runCurrent()
-        recentlyDeleted.holdFiles(setOf(name))
+        val deleted = recentlyDeleted.addSong(deletedSong(name))
         repository.withImagesKept { publish() }
         runCurrent()
-        return recentlyDeleted.addSong(deletedSong(name)).id
+        return deleted.id
     }
 
     private fun deletedSong(name: String) =

@@ -233,18 +233,17 @@ internal class SongRepositoryImpl(
         }
     }
 
-    override suspend fun deleteSong(fileName: String, onBeforeDeletion: (text: String) -> Unit): String? = libraryFileLock.withLock {
+    override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit) = libraryFileLock.withLock {
         withContext(NonCancellable) {
             val text = logger.recovering(
                 describe = { "Could not read the song \"$fileName\" before deleting it: ${it.message}" },
                 fallback = { null },
             ) { songLocalSource.loadSongContent(fileName)?.text }
-            text?.let(onBeforeDeletion)
+            text?.let { onBeforeDeletion(it) }
             songLocalSource.deleteSong(fileName)
             songContentRepository.invalidate(fileName)
             dropFromCache(fileName)
             libraryChanges.onLibraryChanged()
-            text
         }
     }
 

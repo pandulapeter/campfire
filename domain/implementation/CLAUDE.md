@@ -48,6 +48,8 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
   Settings alike), never a rollback: a deletion takes effect at once, for sync and the shared link too, and what changed
   since stays. A stopped link is not brought back. Delete library empties what could be restored too. What waits to be
   restored follows a song's new name (`RecentlyDeletedRepository.followRename`), as the setlists in the library do.
+- **A deletion keeps its copy before the file goes** (`Delete…UseCaseImpl`), then completes it: a page reloaded right after
+  may find the song in both places, never in neither.
 
 ## Others with logic
 

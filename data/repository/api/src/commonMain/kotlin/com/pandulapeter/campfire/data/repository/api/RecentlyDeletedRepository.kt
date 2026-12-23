@@ -30,19 +30,27 @@ interface RecentlyDeletedRepository {
     suspend fun loadIfNeeded()
 
     /**
-     * Counts [names], which a song about to be deleted names, among [heldFileNames] until [addSong] has that song. Waits
-     * for nothing, and has to come before the song leaves the library's list: a prune may follow at once.
-     */
-    fun holdFiles(names: Set<String>)
-
-    /**
-     * Keeps [song], whose file is gone. Never throws for the storage, since the deletion stands, and so does its Undo:
-     * [RecentlyDeleted.isKept] says whether more than that is left of it.
+     * Keeps [song], whose file is about to go: before it does, so that a process killed in between leaves the song twice
+     * rather than nowhere, and so that no prune finds what it names unheld. Never throws for the storage, since a full
+     * device must not refuse the deletion that makes room: [RecentlyDeleted.isKept] says whether there is a record, which
+     * [keepAgain] tries again. A deletion that then fails takes the entry back with [withdraw].
+     *
+     * May be called under the library's file lock, which is taken before this repository's own.
      */
     suspend fun addSong(song: DeletedSong): RecentlyDeleted.Song
 
     /** [addSong] of a setlist. */
     suspend fun addSetlist(setlist: Setlist): RecentlyDeleted.Setlist
+
+    /**
+     * Writes the record of [deleted] again as [deleted] says it now, once its file is gone: with what only the deletion
+     * found out, and with the room it made. Answers the entry as it is kept; a write that fails leaves the record there was.
+     * Does nothing where the entry is gone, restored or deleted meanwhile.
+     */
+    suspend fun <E : RecentlyDeleted> keepAgain(deleted: E): E
+
+    /** Takes back the entry [id], whose deletion failed. Never throws: a record that stays offers what the library has too. */
+    suspend fun withdraw(id: String)
 
     /**
      * Runs [restore], which puts [deleted] back into the library, and lets go of the entry once it returns; one that

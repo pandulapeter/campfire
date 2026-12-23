@@ -9,9 +9,10 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
-import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
@@ -43,21 +44,27 @@ internal class DeleteSongUseCaseImpl(
      * A song shared as a link stops being shared: only here is the deletion known as one, since sync sees a rename the
      * same way.
      *
-     * What the text names is held before the file goes: once the list has changed, a prune may delete it.
-     * What brings the song back is kept last, once the walk has said what it removed, and after the file: a full device
-     * has room for it only then.
+     * What brings the song back is kept twice under one record: before the file goes, so that a process killed at any
+     * moment leaves the song in the library, among the recently deleted ones, or in both; and once the walk has said what
+     * it removed, which is also the try with the room the deletion made on a full device.
      */
     override suspend operator fun invoke(fileName: String): SongDeletion {
-        val text = songRepository.deleteSong(fileName) { recentlyDeletedRepository.holdFiles(libraryFilesNamedBy(it)) }
+        var kept: RecentlyDeleted.Song? = null
+        try {
+            songRepository.deleteSong(fileName) { text ->
+                kept = recentlyDeletedRepository.addSong(DeletedSong(fileName = fileName, text = text, setlists = emptyMap(), overrides = SongOverrides()))
+            }
+        } catch (exception: Exception) {
+            kept?.let { recentlyDeletedRepository.withdraw(it.id) }
+            throw exception
+        }
         return withContext(NonCancellable) {
             sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SONG, fileName)
             val references = followSongReferences(setlistRepository, userPreferencesRepository, logger, fileName = fileName, newFileName = null)
             SongDeletion(
                 haveReferencesBeenRemoved = references.haveAllFollowed,
-                deleted = text?.let {
-                    recentlyDeletedRepository.addSong(
-                        DeletedSong(fileName = fileName, text = it, setlists = references.setlists, overrides = references.overrides),
-                    )
+                deleted = kept?.let {
+                    recentlyDeletedRepository.keepAgain(it.copy(song = it.song.copy(setlists = references.setlists, overrides = references.overrides)))
                 },
             )
         }

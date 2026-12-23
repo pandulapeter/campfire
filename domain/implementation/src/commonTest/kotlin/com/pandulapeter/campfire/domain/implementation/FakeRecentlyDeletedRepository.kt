@@ -16,18 +16,13 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** The deletions in memory, the ids counted up from `1`. */
-internal class FakeRecentlyDeletedRepository : RecentlyDeletedRepository {
+/** The deletions in memory, the ids counted up from `1`. [onWrite] runs before a record is written. */
+internal class FakeRecentlyDeletedRepository(private val onWrite: () -> Unit = {}) : RecentlyDeletedRepository {
 
     override val entries = MutableStateFlow<List<RecentlyDeleted>?>(emptyList())
-    val heldFiles = mutableSetOf<String>()
     private var lastId = 0
 
     override suspend fun loadIfNeeded() = Unit
-
-    override fun holdFiles(names: Set<String>) {
-        heldFiles += names
-    }
 
     override suspend fun addSong(song: DeletedSong) =
         add(RecentlyDeleted.Song(id = "${++lastId}", deletedAt = lastId.toLong(), title = song.fileName, artist = "", size = 10, song = song, libraryFileNames = libraryFilesNamedBy(song.text)))
@@ -35,7 +30,19 @@ internal class FakeRecentlyDeletedRepository : RecentlyDeletedRepository {
     override suspend fun addSetlist(setlist: Setlist) =
         add(RecentlyDeleted.Setlist(id = "${++lastId}", deletedAt = lastId.toLong(), size = 10, setlist = setlist))
 
-    private fun <T : RecentlyDeleted> add(entry: T) = entry.also { entries.value = listOf(it) + entries.value.orEmpty() }
+    private fun <T : RecentlyDeleted> add(entry: T): T {
+        onWrite()
+        entries.value = listOf(entry) + entries.value.orEmpty()
+        return entry
+    }
+
+    override suspend fun <E : RecentlyDeleted> keepAgain(deleted: E): E {
+        onWrite()
+        entries.value = entries.value.orEmpty().map { if (it.id == deleted.id) deleted else it }
+        return deleted
+    }
+
+    override suspend fun withdraw(id: String) = delete(id)
 
     @Suppress("UNCHECKED_CAST")
     override suspend fun <E : RecentlyDeleted, T : Any> restoring(deleted: E, restore: suspend (latest: E) -> T): T? {
@@ -59,5 +66,5 @@ internal class FakeRecentlyDeletedRepository : RecentlyDeletedRepository {
         entries.value = emptyList()
     }
 
-    override suspend fun heldFileNames() = heldFiles.toSet()
+    override suspend fun heldFileNames() = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Song>().flatMapTo(mutableSetOf()) { it.libraryFileNames }
 }

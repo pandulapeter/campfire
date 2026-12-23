@@ -262,7 +262,7 @@ internal class RecordingSongRepository(
 
     override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean): Unit = throw UnsupportedOperationException()
 
-    override suspend fun deleteSong(fileName: String, onBeforeDeletion: (text: String) -> Unit): String? = throw UnsupportedOperationException()
+    override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit) = throw UnsupportedOperationException()
     override suspend fun deleteAllSongs(): Unit = throw UnsupportedOperationException()
 
     override suspend fun editSongs(fileNames: Collection<String>, edit: (text: String) -> String): EditedSongs =
@@ -319,7 +319,7 @@ internal class RecordingSetlistRepository : SetlistRepository {
 
     override suspend fun loadSetlistDocument(fileName: String): String? = throw UnsupportedOperationException()
 
-    override suspend fun deleteSetlist(fileName: String): Setlist? = throw UnsupportedOperationException()
+    override suspend fun deleteSetlist(fileName: String, onBeforeDeletion: suspend (Setlist) -> Unit) = throw UnsupportedOperationException()
     override suspend fun deleteAllSetlists(): Unit = throw UnsupportedOperationException()
 }
 

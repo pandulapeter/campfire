@@ -95,12 +95,20 @@ class SetlistRepositoryImplTest {
 
         launch { repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) } }
         runCurrent()
-        val deletion = async { repository.deleteSetlist(FILE_NAME) }
+        var deleted: Setlist? = null
+        var isFileThere = false
+        launch {
+            repository.deleteSetlist(FILE_NAME) {
+                deleted = it
+                isFileThere = localSource.files.isNotEmpty()
+            }
+        }
         runCurrent()
         gate.complete(Unit)
         advanceUntilIdle()
 
-        assertEquals(listOf("a.cho", "b.cho"), deletion.await()?.entries?.map { it.songFileName })
+        assertEquals(listOf("a.cho", "b.cho"), deleted?.entries?.map { it.songFileName })
+        assertTrue(isFileThere)
         assertTrue(localSource.files.isEmpty())
         assertTrue(repository.setlists.first().data.orEmpty().isEmpty())
     }

@@ -95,10 +95,12 @@ interface SetlistRepository {
     suspend fun loadSetlistDocument(fileName: String): String?
 
     /**
-     * Waits for a change to the setlist that is being written, which would otherwise put the file back. Returns the
-     * setlist as its file held it last, for an Undo; null where there was none this version could read.
+     * Waits for a change to the setlist that is being written, which would otherwise put the file back.
+     *
+     * @param onBeforeDeletion As [SongRepository.deleteSong]'s, with the setlist as its file holds it last; not called
+     *   where there is none this version can read.
      */
-    suspend fun deleteSetlist(fileName: String): Setlist?
+    suspend fun deleteSetlist(fileName: String, onBeforeDeletion: suspend (Setlist) -> Unit)
 
     /** Deletes every setlist file in the folder, the way [SongRepository.deleteAllSongs] deletes the songs. */
     suspend fun deleteAllSetlists()

@@ -93,17 +93,61 @@ class RecentlyDeletedRepositoryImplTest {
     }
 
     @Test
-    fun `a song’s files are held from before it goes until its deletion does`() = runTest {
+    fun `a song’s files are held until the last deletion naming them goes`() = runTest {
         val repository = repository()
-        repository.holdFiles(setOf(PICTURE))
-        repository.holdFiles(setOf(PICTURE))
+        val first = repository.addSong(SONG)
+        val second = repository.addSong(SONG)
+
+        repository.delete(first.id)
         assertEquals(setOf(PICTURE), repository.heldFileNames())
 
-        // Another deletion holding the same file is still under way.
-        repository.delete(repository.addSong(SONG).id)
-        assertEquals(setOf(PICTURE), repository.heldFileNames())
+        repository.delete(second.id)
+        assertEquals(emptySet<String>(), repository.heldFileNames())
+    }
 
-        repository.delete(repository.addSong(SONG).id)
+    @Test
+    fun `a deletion kept again is the same one with what it found out since`() = runTest {
+        val repository = repository()
+        val added = repository.addSong(SONG)
+        val whole = SONG.copy(setlists = mapOf("gig.setlist.json" to entries("a.cho")))
+
+        val kept = repository.keepAgain(added.copy(song = whole))
+
+        assertEquals(whole, kept.song)
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach { assertEquals(listOf<RecentlyDeleted>(kept), it.entries.value) }
+
+        // The record there was is not lost with the write that would have replaced it.
+        local.isFull = true
+        assertTrue(repository.keepAgain(kept.copy(song = SONG)).isKept)
+        assertEquals(whole, repository().apply { loadIfNeeded() }.song(added.id))
+    }
+
+    @Test
+    fun `a deletion a full device kept no record of has one once there is room`() = runTest {
+        val repository = repository()
+        local.isFull = true
+        val song = repository.addSong(SONG)
+        val setlist = repository.addSetlist(testSetlist("gig.setlist.json", "a.cho"))
+        assertFalse(repository.keepAgain(song).isKept)
+
+        local.isFull = false
+        assertTrue(repository.keepAgain(song).isKept)
+        assertTrue(repository.keepAgain(setlist).isKept)
+
+        assertEquals(setOf(song.id, setlist.id), repository.entries.value.orEmpty().map { it.id }.toSet())
+        assertEquals(setOf(song.id, setlist.id), local.records.keys)
+    }
+
+    @Test
+    fun `a deletion that failed takes its entry back and one that is gone is not kept again`() = runTest {
+        val repository = repository()
+        val added = repository.addSong(SONG)
+
+        repository.withdraw(added.id)
+        repository.keepAgain(added)
+
+        assertEquals(0, repository.entries.value?.size)
+        assertTrue(local.records.isEmpty())
         assertEquals(emptySet<String>(), repository.heldFileNames())
     }
 

@@ -147,7 +147,7 @@ class SongReferencesTest {
         val deleted = deleteSong(FakeSongRepository(text = text)).invoke("a.cho").deleted
 
         assertEquals(text, deleted?.song?.text)
-        assertEquals(setOf("0123456789abcdef.png"), recentlyDeleted.heldFiles)
+        assertEquals(setOf("0123456789abcdef.png"), recentlyDeleted.heldFileNames())
         assertEquals(listOf<RecentlyDeleted?>(deleted), recentlyDeleted.entries.value.orEmpty())
     }
 
@@ -161,10 +161,11 @@ class SongReferencesTest {
     }
 
     @Test
-    fun `a song that could not be deleted is not walked`() = runTest {
-        val songs = FakeSongRepository(isBroken = true)
+    fun `a song that could not be deleted is not walked and is not listed as deleted`() = runTest {
+        val songs = FakeSongRepository(isBroken = true, text = "Words")
 
         assertFailsWith<IllegalStateException> { deleteSong(songs).invoke("a.cho") }
+        assertEquals(0, recentlyDeleted.entries.value?.size)
         assertEquals(listOf("a.cho", "b.cho"), setlists.entriesOf("first.setlist.json"))
         assertEquals(mapOf("a.cho" to 2, "b.cho" to 1), preferences.transpositions)
         assertEquals(emptyList(), sharedLinks.noted)
@@ -274,11 +275,10 @@ class SongReferencesTest {
     ) : SongRepositoryStub() {
         val deleted = mutableListOf<String>()
 
-        override suspend fun deleteSong(fileName: String, onBeforeDeletion: (text: String) -> Unit): String? {
-            text?.let(onBeforeDeletion)
+        override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit) {
+            text?.let { onBeforeDeletion(it) }
             if (isBroken) throw IllegalStateException("The file could not be deleted.")
             deleted += fileName
-            return text
         }
 
         /** Every [finishSongRename], as the old name and whether its file was kept. */

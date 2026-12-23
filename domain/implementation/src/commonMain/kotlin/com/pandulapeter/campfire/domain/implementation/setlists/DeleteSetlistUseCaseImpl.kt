@@ -26,12 +26,21 @@ internal class DeleteSetlistUseCaseImpl(
     private val sharedLinksRepository: SharedLinksRepository,
 ) : DeleteSetlistUseCase {
 
-    /** A setlist shared as a link stops being shared, once the file is gone, whatever happens to the screen meanwhile. */
+    /**
+     * A setlist shared as a link stops being shared, once the file is gone, whatever happens to the screen meanwhile. What
+     * brings it back is kept before the file goes and tried again after, for `DeleteSongUseCaseImpl`'s reasons.
+     */
     override suspend operator fun invoke(fileName: String): RecentlyDeleted.Setlist? {
-        val deleted = setlistRepository.deleteSetlist(fileName)
+        var kept: RecentlyDeleted.Setlist? = null
+        try {
+            setlistRepository.deleteSetlist(fileName) { kept = recentlyDeletedRepository.addSetlist(it) }
+        } catch (exception: Exception) {
+            kept?.let { recentlyDeletedRepository.withdraw(it.id) }
+            throw exception
+        }
         return withContext(NonCancellable) {
             sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SETLIST, fileName)
-            deleted?.let { recentlyDeletedRepository.addSetlist(it) }
+            kept?.let { if (it.isKept) it else recentlyDeletedRepository.keepAgain(it) }
         }
     }
 }
