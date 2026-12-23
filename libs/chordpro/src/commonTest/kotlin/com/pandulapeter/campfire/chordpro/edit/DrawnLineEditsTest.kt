@@ -255,6 +255,14 @@ class DrawnLineEditsTest {
     }
 
     @Test
+    fun `an end a stroke says in a way not understood is kept as written as the stroke moves`() {
+        listOf("to=\"end\" span=\"200\"", "to=\"8\" span=\"2em\"", "to=\"8\"", "span=\"200\"").forEach { end ->
+            val text = "{x_campfire_mark: tool=\"pen\" at=\"4\" $end path=\"0.5 0\"}\nOne two"
+            assertEquals(text.replace("at=\"4\"", "at=\"7\"").replace("One", "Oh One"), ChordProLyricWords.withWordsEdited(text, line = 1, edit = ChordProLyricEdit(0, 0, "Oh ")))
+        }
+    }
+
+    @Test
     fun `a stroke said to stand past any line stays at the end of its own as words are typed before it`() {
         val text = "{x_campfire_mark: tool=\"pen\" at=\"2147483647\" to=\"2147483646\" span=\"-9\" path=\"0 0\"}\nOne two"
         val typed = ChordProLyricWords.withWordsEdited(text, line = 1, edit = ChordProLyricEdit(0, 0, "Oh "))

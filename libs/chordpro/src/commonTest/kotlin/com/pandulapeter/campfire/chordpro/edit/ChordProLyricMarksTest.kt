@@ -83,6 +83,19 @@ class ChordProLyricMarksTest {
     }
 
     @Test
+    fun `decimal numbers are read rounded - each point where the steps to it add up to`() {
+        val expected = listOf(circle.copy(position = 3, path = listOf(0, -40, 1, -39, 1, -39)))
+        listOf("at=\"2.6\" path=\"0.2 -40.4 .4 1.0 0.4 +0.1\"", "at=3.0 path='0.2 -40.4 .4 1. 0.4 0.1'").forEach { value ->
+            assertEquals(expected, marksOf("{x_campfire_mark: tool=\"pen\" color=\"red\" $value}\nOne two")["One two"], value)
+        }
+        val along = "{x_campfire_mark: tool=\"pen\" at=\"0.0\" to=\"5.4\" span=\"-99.6\" path=\"0 0\"}"
+        assertEquals(LyricMark.Reach(5, -100), marksOf("$along\nOne two").getValue("One two").single().reach)
+        listOf("at=\"1e1\" path=\"0 0\"", "at=\"0\" path=\"0 NaN\"", "at=\"0\" path=\"0 1.2.3\"", "at=\"-0.6\" path=\"0 0\"", "at=\"0\" path=\". 0\"", "at=\"0\" path=\"1f 0\"").forEach { value ->
+            assertEquals(emptyList(), marksOf("{x_campfire_mark: tool=\"pen\" $value}\nOne")["One"], value)
+        }
+    }
+
+    @Test
     fun `strokes whose line is gone are not drawn on the next section`() {
         assertEquals(emptyList(), marksOf("{sov}\n${lineOf(circle)}\n{eov}\n{sov}\nOne\n{eov}")["One"])
         assertEquals(emptyList(), marksOf("One\n${lineOf(circle)}\n\nTwo")["Two"])

@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * The directive holding one stroke drawn on the line of lyrics below it
@@ -53,10 +55,14 @@ internal object LyricMarkDirectives {
         return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" ${mark.anchor.id}=\"${mark.position}\" $reach$PATH=\"${steps.joinToString(" ")}\"}"
     }
 
-    /** The stroke [line] hanging from where [mark] does, everything else it says kept as written, which a later version may have added to. */
+    /**
+     * The stroke [line] hanging from where [mark] does, everything else it says kept as written, which a later version may
+     * have added to: an end this one does not understand too, while one it does is taken out where [mark] has none any more.
+     */
     fun withPlaces(line: String, mark: LyricMark): String {
-        val places = mapOf(mark.anchor.id to mark.position, TO to mark.reach?.position, SPAN to mark.reach?.distance)
         val value = ChordProDirectives.matchDirective(line.trim())?.value ?: return lineOf(mark)
+        val end = if (read(value)?.reach == null) emptyMap() else mapOf(TO to mark.reach?.position, SPAN to mark.reach?.distance)
+        val places = mapOf(mark.anchor.id to mark.position) + end
         val start = line.lastIndexOf(value)
         return ChordProKeyValues.wordsOf(value).orEmpty().filter { it.key.lowercase() in places }.asReversed().fold(line) { edited, word ->
             val place = places[word.key.lowercase()]
@@ -74,23 +80,28 @@ internal object LyricMarkDirectives {
     /** Null where either half of it is missing or says nothing, the stroke then keeping its shape. */
     private fun readReach(attributes: Map<String, String>): LyricMark.Reach? = LyricMark.Reach(
         position = readPosition(attributes[TO]) ?: return null,
-        distance = attributes[SPAN]?.toIntOrNull()?.takeIf { it != 0 && it in -MAX_DISTANCE..MAX_DISTANCE } ?: return null,
+        distance = readNumber(attributes[SPAN])?.roundToInt()?.takeIf { it != 0 && abs(it) <= MAX_DISTANCE } ?: return null,
     )
 
     /** A place among a line's characters or a run's notes, one past any end being as good as that end, and still a number to count on from. */
-    private fun readPosition(written: String?) = written?.toIntOrNull()?.takeIf { it >= 0 }?.coerceAtMost(MAX_DISTANCE)
+    private fun readPosition(written: String?) = readNumber(written)?.roundToInt()?.takeIf { it >= 0 }?.coerceAtMost(MAX_DISTANCE.toInt())
 
     private fun readPath(written: String): List<Int>? {
         val steps = written.split(' ').filter { it.isNotEmpty() }
         if (steps.isEmpty() || steps.size % 2 != 0 || steps.size > MAX_PATH_SIZE) return null
-        var x = 0
-        var y = 0
+        var x = 0.0
+        var y = 0.0
+        // Rounded where each point ends up rather than step by step, which would drift along a stroke of many.
         return steps.chunked(2).flatMap { (stepX, stepY) ->
-            x = (x + (stepX.toIntOrNull() ?: return null)).coerceIn(-MAX_DISTANCE, MAX_DISTANCE)
-            y = (y + (stepY.toIntOrNull() ?: return null)).coerceIn(-MAX_DISTANCE, MAX_DISTANCE)
-            listOf(x, y)
+            x = (x + (readNumber(stepX) ?: return null)).coerceIn(-MAX_DISTANCE, MAX_DISTANCE)
+            y = (y + (readNumber(stepY) ?: return null)).coerceIn(-MAX_DISTANCE, MAX_DISTANCE)
+            listOf(x.roundToInt(), y.roundToInt())
         }
     }
+
+    /** A whole number, or a decimal one as another program may write it: digits around a point alone, which every platform reads alike. */
+    private fun readNumber(written: String?): Double? = written?.toIntOrNull()?.toDouble()
+        ?: written?.takeIf { '.' in it && it.any(Char::isDigit) && it.trimStart('-', '+').all { character -> character in '0'..'9' || character == '.' } }?.toDoubleOrNull()
 
     private const val TOOL = "tool"
     private const val COLOR = "color"
@@ -99,5 +110,5 @@ internal object LyricMarkDirectives {
     private const val PATH = "path"
 
     private const val MAX_PATH_SIZE = 2 * LyricMark.MAX_POINT_COUNT
-    private const val MAX_DISTANCE = 100_000
+    private const val MAX_DISTANCE = 100_000.0
 }

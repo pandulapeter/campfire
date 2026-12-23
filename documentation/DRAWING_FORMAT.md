@@ -37,7 +37,8 @@ was drawn on.
 
 ## Where a stroke stands
 
-Each stroke is a directive of its own, on a line of its own, directly above what it is drawn on:
+Each stroke is a directive of its own, on one written line of its own (never continued on the next with a backslash),
+directly above what it is drawn on:
 
 - **a line of lyrics**, or
 - **the start directive of a whole tab, grid, or block of notation** (`{start_of_tab}`, `{start_of_grid}`,
@@ -100,9 +101,10 @@ that, the stroke is as it was drawn; elsewhere it is laid over all of them, row 
 ## Reading and writing
 
 - Attribute names are read in any case and order, with double or single quotes, or none around a value without spaces.
+- Numbers are written whole. A reader rounds a decimal one (`2.5`), a point of the path once its steps are added up.
 - **What a reader does not know it keeps, byte for byte.** A stroke with an unknown tool, with nothing known to hang from, or
   with an unreadable path is not drawn, and not removed either; an unknown attribute beside known ones is ignored, and stays
-  where the stroke is moved.
+  where the stroke is moved, as do a `to` and a `span` that say nothing it understands.
 - A program that moves, splits, or removes a line takes its strokes along. One that adds or takes out characters, notes,
   or bars counts the numbers after them again.
 - Strokes are never part of the lyrics: they are not searched, copied, or printed as text.
