@@ -31,6 +31,13 @@ What's planned for Campfire, grouped by area.
   `aria-checked` only from a `ToggleableState`, never from `Selected` (CMP-8621, open, targeted at 1.14.0). Not to be
   worked around: it waits for a Compose release that fixes it.
 
+## Short-term
+
+- **Choosing what a ChordPro export contains**: options on the export screen to leave out what mostly matters to
+  Campfire, so the files are clean for other apps: tags, attachments, images, drawings, and backing information, each on
+  its own. For one song's file and for the zip of several songs, a setlist, or the whole library. Everything is kept
+  unless switched off, and the songs in the library are never changed.
+
 ## Long-term
 
 - **Preferences of the audience screen's own**: an Audience page in Settings, opened from the screen's pill too, with a light
