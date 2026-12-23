@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMMENT
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
 import kotlin.math.abs
 
@@ -345,7 +346,7 @@ public object ChordProSongBlocks {
     /**
      * The last line of a section reading from [firstLine] to [endLine] that is not blank: a `{tempo}` or `{time}` line ending
      * a section left with no end line is the next one's ([SongBlock.leadLine]) where that one starts directly below it, as
-     * the strokes drawn on notation starting there are, and
+     * the strokes drawn on notation starting there are (and a `#` line above those, which the section never read), and
      * a change in this one before a blank line or the file's end. A blank line a backslash goes on in is part of the line
      * before it.
      */
@@ -353,7 +354,7 @@ public object ChordProSongBlocks {
         var last = maxOf(endLine, firstLine)
         while (last > firstLine && lines[last].isBlank() && !lines[last - 1].endsWith(ChordProContinuations.MARKER)) last--
         val isNextDirectlyAfter = last == endLine && lines.getOrNull(endLine + 1)?.isNotBlank() == true
-        if (isNextDirectlyAfter && isNotationStart(lines[endLine + 1])) while (last > firstLine && LyricMarkLines.isStroke(lines[last])) last--
+        if (isNextDirectlyAfter && isNotationStart(lines[endLine + 1])) while (last > firstLine && (LyricMarkLines.isStroke(lines[last]) || lines[last].trimStart().startsWith(SOURCE_COMMENT))) last--
         if (isNextDirectlyAfter) while (last > firstLine && ChordProSectionTimings.kindOf(lines[last]) != null) last--
         return last
     }

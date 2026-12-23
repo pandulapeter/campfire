@@ -236,6 +236,12 @@ class DrawnRunsTest {
     }
 
     @Test
+    fun `a private comment above notation drawn on stays with it as the part before it is removed`() {
+        val text = "One\n# note\n${lineOf(circle)}\n{start_of_abc}\nX:1\n{end_of_abc}"
+        assertEquals(text.removePrefix("One\n"), ChordProSongBlocks.withBlockRemoved(text, block = 0))
+    }
+
+    @Test
     fun `strokes stay on a run moved to another key`() {
         assertEquals(marksOf(drawn), marksOf(ChordProTransposer.transpose(ChordProParser.parse(drawn), 3)))
         assertEquals(marksOf(drawn), marksOf(ChordProTransposer.transposeText(drawn, 3)))
