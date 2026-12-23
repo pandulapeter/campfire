@@ -87,14 +87,26 @@ internal fun OnboardingSongPreview(
     }
 }
 
+/** The first words of the preview's song alone in [look], small enough for a card, on whatever is behind them. */
+@Composable
+internal fun OnboardingSongPhrase(
+    modifier: Modifier = Modifier,
+    look: OnboardingChordLook,
+) = SongLinesPreview(
+    modifier = modifier.clearAndSetSemantics { },
+    lines = remember(look.notation, look.accidentals) { onboardingPreviewLines(look.notation.toChordNotation(), look.accidentals, PREVIEW_PHRASE) },
+    areChordsInline = look.areChordsInline,
+    hasChordBackgrounds = look.areChordBackgroundsShown,
+)
+
 /** The lines of the preview with its chords spelled with [accidentals] first, as the song page does, then written in [notation]. */
-internal fun onboardingPreviewLines(notation: ChordNotation, accidentals: UserPreferences.Accidentals): List<ChordProLine.Lyrics> {
+internal fun onboardingPreviewLines(notation: ChordNotation, accidentals: UserPreferences.Accidentals, text: String = PREVIEW_SONG): List<ChordProLine.Lyrics> {
     val preferFlats = when (accidentals) {
         UserPreferences.Accidentals.ORIGINAL -> null
         UserPreferences.Accidentals.FLATS -> true
         UserPreferences.Accidentals.SHARPS -> false
     }
-    val song = ChordProParser.parse(ChordProTransposer.transposeText(PREVIEW_SONG, 0, preferFlats))
+    val song = ChordProParser.parse(ChordProTransposer.transposeText(text, 0, preferFlats))
     return ChordProNotation.withAccidentalSigns(ChordProNotation.toNotation(song, notation)).blocks
         .filterIsInstance<ChordProBlock.Section>()
         .flatMap { it.lines }
@@ -110,5 +122,7 @@ internal fun onboardingPreviewLines(notation: ChordNotation, accidentals: UserPr
 private const val PREVIEW_SONG = """{key: E}
 [E]Amazing [E7]grace, how [A]sweet the [E]sound
 That [E]saved a [C#m]wretch like [B]me"""
+
+private const val PREVIEW_PHRASE = "{key: E}\n[E]Amazing [E7]grace"
 
 private const val PREVIEW_LINE_COUNT = 2

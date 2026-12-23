@@ -13,13 +13,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.onboarding_chords_above
+import com.pandulapeter.campfire.presentation.resources.onboarding_chords_within_background
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds
@@ -68,15 +72,14 @@ internal class ChordBackgroundDisplayTest {
     }
 
     @Test
-    fun `the onboarding asks about backgrounds and inline chords together`() = runAppTest(isFirstRun = true) {
-        // Look, Instrument, Features, and Chords: the page about chords is the fourth after the welcome.
+    fun `the onboarding asks for one look of the chords`() = runAppTest(isFirstRun = true) {
+        // Look, Instrument, Features, and Chords: the page about how chords look is the fourth after the welcome.
         repeat(4) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
-        listOf(Res.string.settings_show_chords_inline, Res.string.settings_chord_backgrounds).forEach { title ->
-            val card = hasText(string(title)) and isToggleable()
-            onNode(card).assertIsOff()
-            tap(card)
-            onNode(card).assertIsOn()
-        }
+        onNode(hasText(string(Res.string.onboarding_chords_above))).assertIsSelected()
+        val card = hasText(string(Res.string.onboarding_chords_within_background))
+        tap(card)
+        onNode(card).assertIsSelected()
+        onNode(hasText(string(Res.string.onboarding_chords_above))).assertIsNotSelected()
         val preferences = viewModel.userPreferences.value
         assertEquals(true to true, preferences?.areChordsShownInline to preferences?.areChordBackgroundsShown)
     }

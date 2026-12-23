@@ -49,6 +49,7 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param detail A line under the [description] showing what the answer means in the case at hand (a song's own chords
  *   named that way), in the content color, since it is read as part of the answer.
+ * @param picture What the answer looks like, over the [title]; decoration only, as the [icon] is.
  * @param icon Drawn in the content color at the start, decoration only: the title says what the card is.
  */
 @Composable
@@ -57,6 +58,7 @@ fun ChoiceCard(
     title: String,
     description: String? = null,
     detail: String? = null,
+    picture: (@Composable () -> Unit)? = null,
     icon: (@Composable () -> Unit)? = null,
     isSelected: Boolean,
     role: Role,
@@ -90,6 +92,7 @@ fun ChoiceCard(
         ) {
             icon?.invoke()
             Column(modifier = Modifier.weight(1f)) {
+                picture?.invoke()
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,

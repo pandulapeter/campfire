@@ -1935,7 +1935,13 @@
     <string name="onboarding_instrument_title">Na co hraješ?</string>
     <string name="onboarding_instrument_message">Diagramy akordů a ladička se řídí tím, co vybereš.</string>
     <string name="onboarding_instrument_strings">Ladička bude poslouchat struny: %1$s</string>
-    <string name="onboarding_notation_title">Jak mají akordy vypadat?</string>
+    <string name="onboarding_chords_title">Jak mají akordy vypadat?</string>
+    <string name="onboarding_chords_message">Vyber to, co se ti při hraní čte nejlépe.</string>
+    <string name="onboarding_chords_above">Nad textem</string>
+    <string name="onboarding_chords_above_background">Nad textem, s pozadím</string>
+    <string name="onboarding_chords_within">V textu</string>
+    <string name="onboarding_chords_within_background">V textu, s pozadím</string>
+    <string name="onboarding_notation_title">Jak zapisuješ akordy?</string>
     <string name="onboarding_notation_message">Vyber, jak se mají akordy zobrazovat. Písně se vždy ukládají standardním způsobem, takže se v každé aplikaci čtou stejně.</string>
     <string name="onboarding_feature_chords_description">Akordy nad textem v libovolné tónině, s diagramy pro tvůj nástroj. Jen zpíváš? Odškrtni to a uvidíš jen text.</string>
     <string name="onboarding_feature_metronome_description">Drží rytmus v tempu každé písně, přímo v písních i na vlastní obrazovce</string>

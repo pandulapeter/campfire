@@ -24,12 +24,13 @@ enum class OnboardingStep {
     LOOK,
     INSTRUMENT,
     FEATURES,
+    CHORDS,
     NOTATION,
     SYNC,
 }
 
 /**
- * The steps worth showing, given the features switched on: the notation only with the chords on, and the cloud folder only
+ * The steps worth showing, given the features switched on: the chords' two pages only with the chords on, and the cloud folder only
  * where the build can connect one, since a page offering a button that does nothing is worse than no page. The
  * instrument is always asked, being asked before the features it is for. What a song card shows under its artist is
  * not asked: the defaults follow the features, and Settings changes it.
@@ -40,7 +41,7 @@ fun onboardingSteps(
 ) = OnboardingStep.entries.filter { step ->
     when (step) {
         OnboardingStep.WELCOME, OnboardingStep.LOOK, OnboardingStep.INSTRUMENT, OnboardingStep.FEATURES -> true
-        OnboardingStep.NOTATION -> areChordsEnabled
+        OnboardingStep.CHORDS, OnboardingStep.NOTATION -> areChordsEnabled
         OnboardingStep.SYNC -> canConnectSync
     }
 }

@@ -34,7 +34,7 @@ class OnboardingStepTest {
     }
 
     @Test
-    fun `the instrument is asked before the features and without the chords the notation is not asked`() {
+    fun `the instrument is asked before the features and without the chords neither their look nor their notation is asked`() {
         assertEquals(
             listOf(
                 OnboardingStep.WELCOME,

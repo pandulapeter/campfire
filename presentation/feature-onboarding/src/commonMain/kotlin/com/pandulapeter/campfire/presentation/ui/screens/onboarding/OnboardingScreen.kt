@@ -360,13 +360,18 @@ private fun OnboardingStepPage(
             onScalesEnabledChange = holders.preferencesController::setScalesWithSuggestionsEnabled,
         )
 
+        OnboardingStep.CHORDS -> ChordsStep(
+            markModifier = markModifier,
+            look = userPreferences.onboardingChordLook(),
+            isCompact = isCompact,
+            onLookSelected = holders.preferencesController::setChordLook,
+        )
+
         OnboardingStep.NOTATION -> NotationStep(
             markModifier = markModifier,
             look = userPreferences.onboardingChordLook(),
             isCompact = isCompact,
             onNotationSelected = holders.preferencesController::setNotation,
-            onChordsInlineChange = holders.preferencesController::setChordsShownInline,
-            onChordBackgroundsShownChange = holders.preferencesController::setChordBackgroundsShown,
         )
 
         OnboardingStep.SYNC -> {

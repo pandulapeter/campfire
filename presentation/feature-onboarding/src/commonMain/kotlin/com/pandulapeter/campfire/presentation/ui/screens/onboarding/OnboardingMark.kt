@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_campfire
 import com.pandulapeter.campfire.presentation.resources.ic_cloud
 import com.pandulapeter.campfire.presentation.resources.ic_palette
+import com.pandulapeter.campfire.presentation.resources.ic_scale_notes
 import com.pandulapeter.campfire.presentation.resources.ic_songs
 import com.pandulapeter.campfire.presentation.resources.ic_toggle_on
 import com.pandulapeter.campfire.presentation.resources.ic_tuner
@@ -121,7 +122,8 @@ private val OnboardingStep.markIcon
         OnboardingStep.LOOK -> Res.drawable.ic_palette
         OnboardingStep.INSTRUMENT -> Res.drawable.ic_tuner
         OnboardingStep.FEATURES -> Res.drawable.ic_toggle_on
-        OnboardingStep.NOTATION -> Res.drawable.ic_songs
+        OnboardingStep.CHORDS -> Res.drawable.ic_songs
+        OnboardingStep.NOTATION -> Res.drawable.ic_scale_notes
         OnboardingStep.SYNC -> Res.drawable.ic_cloud
     }
 

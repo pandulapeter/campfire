@@ -1873,7 +1873,13 @@
     <string name="onboarding_instrument_title">Wat speel je?</string>
     <string name="onboarding_instrument_message">De akkoorddiagrammen en de tuner volgen wat je kiest.</string>
     <string name="onboarding_instrument_strings">De tuner luistert naar %1$s</string>
-    <string name="onboarding_notation_title">Hoe wil je akkoorden zien?</string>
+    <string name="onboarding_chords_title">Hoe wil je akkoorden zien?</string>
+    <string name="onboarding_chords_message">Kies wat je tijdens het spelen het makkelijkst leest.</string>
+    <string name="onboarding_chords_above">Boven de tekst</string>
+    <string name="onboarding_chords_above_background">Boven de tekst, met achtergrond</string>
+    <string name="onboarding_chords_within">In de tekst</string>
+    <string name="onboarding_chords_within_background">In de tekst, met achtergrond</string>
+    <string name="onboarding_notation_title">Hoe schrijf je akkoorden?</string>
     <string name="onboarding_notation_message">Kies hoe akkoorden worden weergegeven. Nummers worden altijd op de standaardmanier opgeslagen, zodat ze er in elke app hetzelfde uitzien.</string>
     <string name="onboarding_feature_chords_description">Akkoorden boven de songtekst, in elke toonsoort, met diagrammen voor jouw instrument. Zing je alleen maar? Vink dit uit voor alleen songteksten.</string>
     <string name="onboarding_feature_metronome_description">Houdt de maat in het tempo van elk nummer, in nummers en op een eigen scherm</string>

@@ -1939,7 +1939,13 @@
     <string name="onboarding_instrument_title">על מה מנגנים?</string>
     <string name="onboarding_instrument_message">דיאגרמות האקורדים והטיונר מותאמים לבחירה.</string>
     <string name="onboarding_instrument_strings">הטיונר יקשיב למיתרים %1$s</string>
-    <string name="onboarding_notation_title">איך להציג את האקורדים?</string>
+    <string name="onboarding_chords_title">איך להציג את האקורדים?</string>
+    <string name="onboarding_chords_message">בחרו במה שהכי קל לקרוא בזמן הנגינה.</string>
+    <string name="onboarding_chords_above">מעל המילים</string>
+    <string name="onboarding_chords_above_background">מעל המילים, עם רקע</string>
+    <string name="onboarding_chords_within">בתוך המילים</string>
+    <string name="onboarding_chords_within_background">בתוך המילים, עם רקע</string>
+    <string name="onboarding_notation_title">איך כותבים אקורדים?</string>
     <string name="onboarding_notation_message">בחרו איך יוצגו האקורדים. השירים תמיד נשמרים בכתיב הרגיל, כך שהם נקראים אותו דבר בכל אפליקציה.</string>
     <string name="onboarding_feature_chords_description">אקורדים מעל המילים, בכל טונליות, עם דיאגרמות לכלי שלכם. רק שרים? בטלו את הסימון כדי להציג מילים בלבד.</string>
     <string name="onboarding_feature_metronome_description">שומר על הקצב בטמפו של כל שיר, בתוך השירים ובמסך משלו</string>
