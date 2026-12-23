@@ -176,7 +176,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             when {
                 // With the chords over the words the caret has no side of one after the last word, so Enter there leaves it.
                 written.lineSequence().count { it.isNotBlank() } < 2 ->
-                    typing.broken(if (!areChordsInline && written.endsWith('\n') && typed.end == lyrics.text.length) edit.copy(chordsBefore = null) else edit)
+                    typing.broken(if (!areChordsInline && written == "\n" && typed.end == lyrics.text.length) edit.copy(chordsBefore = null) else edit)
                 !isPasted -> {
                     isPasted = true
                     typing.pasted(written)

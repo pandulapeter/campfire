@@ -142,6 +142,10 @@ class TypedSongTest {
         val song = TypedSong("[D]sister[F]\n", line = 0, caret = 6)
         song.type("\nAnd")
         assertEquals("[D]sister[F]\nAnd\n", song.text)
+        val pasted = TypedSong("sister\n", line = 0, caret = 6)
+        pasted.type("[F]")
+        pasted.insert("hello\n")
+        assertEquals("sister[F]hello\n", pasted.text)
     }
 
     @Test
