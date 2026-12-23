@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_filter
 import com.pandulapeter.campfire.presentation.resources.songs_tags_followed
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
@@ -91,7 +92,8 @@ internal class FollowedSongFlowTest {
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.messageSink.messageQueue.value.isEmpty() }
             val opening = runOnIdle { viewModel.sharedLinkFollowing.open(link) }
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { opening.isCompleted }
-            assertEquals(emptyList(), viewModel.messageSink.messageQueue.value)
+            // The import's own message may come only now.
+            assertEquals(emptyList(), viewModel.messageSink.messageQueue.value.filterNot { it.value == Message.PreviewedSongImported })
         }
     }
 
