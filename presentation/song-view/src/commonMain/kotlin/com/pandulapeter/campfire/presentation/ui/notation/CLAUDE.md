@@ -19,7 +19,8 @@ and ignores `<style>`, and abc2svg writes every music symbol as text in its musi
   plain data (`NotationDrawing`, tested). **Anything else gives no drawing**, and the run stays text: better than
   notation with something silently missing. Shapes and music symbols take any transform (a grand staff's stretched
   brace, mirrored inverted decorations, turned arpeggios and glissandi); words, laid out upright, only a move and a
-  uniform scale. A rectangle sized in percent is `%%bgcolor`'s, left to the page.
+  uniform scale. A rectangle sized in percent is `%%bgcolor`'s, left to the page. A song's own `{start_of_svg}` is
+  never read here but by `:libs:chordpro`'s `svg/`, which shares the XML reader and the number and transform parsing.
 - **A tablature's frets cut its strings** as the app's own tabs do: `%%strtab` floods a white box behind each one, which
   is drawn in the colour behind the section (a chorus card's, else the surface; white in the PDF), given only when
   drawing. The frets, never a `<use>`'s texts (the clef's string names), are the notes of a system of tablature alone.

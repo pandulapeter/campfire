@@ -26,7 +26,7 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 - `layoutPrintDocument` is **pure**: PDF points, measured by a function it is handed, so tests measure with arithmetic.
 - Rows are never split; a heading stays with the first segment that prints anything, a lyric line with its chords, a
   tab system whole. A segment that fits a column is kept whole, except sheet music, which flows a staff system at a
-  time. A verbatim run (LilyPond, SVG, an ABC tune that did not render) prints preformatted, only with
+  time. A verbatim run (LilyPond, an ABC tune that did not render) prints preformatted, only with
   `showSheetMusic`, and never `isSelectable` (read back, ABC's `"G"` and `[CEG]` would be chords).
 - An `abc` run prints engraved, a row per staff system, for the column width right before each layout, which waits
   for them. Engravings are kept per width (the last two), so a step that keeps the width engraves nothing. A score of
@@ -63,7 +63,9 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
   printed capo); tempo and time with `showTempo`, which also prints later changes. **Values are three spaces apart**, so
   the importer reads them back one by one. A value too wide for its row wraps.
 - **A picture** is a row of its own, fitted to the column's width and height, so never cut; one a song starts with to
-  the height its heading leaves, so a tall one never leaves the heading alone on a page. One the library lacks prints the placeholder's sentence, never selectable (read back it would be a lyric).
+  the height its heading leaves, so a tall one never leaves the heading alone on a page. One the library lacks prints
+  the placeholder's sentence, never selectable (read back it would be a lyric). One within a line, and a drawing, are
+  never in the text layer either.
 - `showOverviewDetails` is read as `showMetadata` from a file older than it.
 
 ### Direction

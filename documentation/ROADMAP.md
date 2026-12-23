@@ -18,9 +18,6 @@ What's planned for Campfire, grouped by area.
   Plan: [google-cast-registration.md](plans/google-cast-registration.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
-- **SVG pictures and pictures within a line**: a picture a song writes out as SVG is drawn instead of noted as not shown, and
-  one named within a lyric line (`<img id="fermata"/>`) is drawn there, as ChordPro does, so that a song can carry signs
-  such as a fermata over a word. Plan: [svg-and-inline-images.md](plans/svg-and-inline-images.md)
 
 ## Long-term
 

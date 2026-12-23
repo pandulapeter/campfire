@@ -56,7 +56,11 @@ it draws, `grid/` places it.
   reads it from the song as built.
 - **A picture** answers its height at any width from its header's size, so it is placed before it is decoded; its room
   joins the measurements' keys only in a song holding a picture. On song details a long press or a right click opens
-  the viewer, a tap stepping the song.
+  the viewer, a tap stepping the song; a drawing the song writes out opens none, being drawn in the text's color.
+- **A picture within a line** is room in the drawn text alone (`songLayout/PictureRooms`), as the chords' padding is:
+  the line's own positions, which strokes, chords, and edits are kept by, never count it. One that cannot be drawn
+  takes no room and says nothing, as a notice would move the words. It is at most 12 em by 8 em, so that no line
+  outgrows a page.
 
 ### Backing on the page
 

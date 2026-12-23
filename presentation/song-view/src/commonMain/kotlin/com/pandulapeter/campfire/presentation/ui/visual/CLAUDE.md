@@ -17,9 +17,10 @@ to Text or is transposed.
 - **The parts are the song's blocks in the order written**, each moving whole with what stands before it. A head's
   title is a section's name, else its place ("Section 2", never its first words). A tab's or tune's selector is typed
   as written, never picked.
-- **Tabs, tunes, and pictures are drawn by song details' song view**; LilyPond, SVG, and grids among the words stay
-  rows, as all of it does on the Backing screen, which provides no drawing. A tab's row is the chart's row of a tab,
-  never its bars again in lane form, since no note is edited on a staff.
+- **Tabs, tunes, and pictures are drawn by song details' song view**; LilyPond, an SVG not drawn where it stands (one
+  named by its `id`, one that cannot be drawn), and grids among the words stay rows, as all of it does on the Backing
+  screen, which provides no drawing. A tab's row is the chart's row of a tab, never its bars again in lane form, since
+  no note is edited on a staff.
 - **Only parts near the viewport, focused, typed into, or heard are composed** (`PartWindow`), and of a long part only
   such rows (`WindowedRows`); the page stays a `Column` in the scroll the Backing screen's chart shares, not a lazy list.
 - **A song past the reader's `LayoutBudget` is not drawn**: the pane says so and Text edits it. Never cut short here, as

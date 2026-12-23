@@ -23,10 +23,11 @@ The pictures a song names (`{image: src=…}`), for the song view and the PDF.
   holds a text, so a song is laid out with its pictures' room on its first frame; a text that came another way has
   its pictures arrive as data (empty room, then the picture). The model takes only the sizes its text names
   (`imageSizesOf`), so a picture read for another song rebuilds nothing.
-- **Fitting** (`fittedImageSize`, tested; the screen in dp, the PDF in points, a pixel as one of either, as ChordPro
-  and browsers draw it): proportions kept, only ever smaller, by the least of its own size (never blown up), the
-  column's width, the room (one page, so never cut), and `width` / `height` (points, or percent of the column's width
-  or of the room); then `scale` of that. `align` left, centre (default), or right, physically.
+- **Fitting** (`fittedImageSize`, tested; the screen in dp, the PDF in points, a pixel as one of either, as ChordPro and
+  browsers draw it): proportions kept, only ever smaller (a drawing alone is enlarged, by its own width, height, or
+  scale), by the least of its own size (never blown up), the column's width, the room (one page, so never cut), and
+  `width` / `height` (points, or percent of the column's width or of the room); then `scale` of that. `align` left,
+  centre (default), or right, physically.
 - Decoded by Coil from the loader's bytes at the size laid out (`SongPicture`, a fetcher on the request rather than the
   app's image loader), never whole. A JPEG's EXIF orientation is applied by the decoder, as the header's size already
   is: Skia's (desktop, iOS, web; tested on the desktop, `SongPictureOrientationTest`) and Coil's BitmapFactory decoder
