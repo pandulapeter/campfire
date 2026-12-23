@@ -26,8 +26,9 @@ import com.pandulapeter.campfire.pageSong.textLinesOf
  * The title may stand alone over the labels, and may be labelled too (`Title: Riverlight`). A bare line is one only right over
  * a labelled line (a key, a tempo, a capo, an artist), where no lyric stands. Without it a first line may as well be the first
  * lyric or a remark, and two names on it or on two lines come in either order, so all of those stay lines of the song. So does
- * a line under a label no field of a header holds (`Style: Folk`), or saying more than its field does (`Capo: 2 (or 4 with D shapes)`): it stands as
- * written, under the header made of the rest.
+ * a line under a label no field of a header holds (`Style: Folk`), which stands as written under the header made of the rest.
+ * One saying more than its field does (`Capo: 2 (or 4 with D shapes)`) is both read and kept, and one naming several values of
+ * it (`Capo: 2 or 4`) only kept.
  */
 internal object ChordProPlainHeader {
 
@@ -57,7 +58,7 @@ internal object ChordProPlainHeader {
         if (rows.none { isLabelled(it.text) }) return null
         val first = start + names.size
         val kept = rows.indices.filter { index -> rows[index].text.let { !isLabelled(it) || !isEmptyLabel(it) && !ChordSheetMetadata.isReadWhole(it) } }
-        val valued = rows.filterIndexed { index, row -> index !in kept && !isEmptyLabel(row.text) }
+        val valued = rows.filter { row -> row.text.let { isLabelled(it) && !isEmptyLabel(it) && ChordSheetMetadata.isReadClearly(it) } }
         val fields = SongHeader.fields(valued, valued.map(::featuresOf), valued.map { LineKind.METADATA })
         // A second tempo is a change further on, and chords named as they sound over a capo would have to be moved.
         if (fields.changes.isNotEmpty() || fields.soundingCapo > 0) return null
@@ -71,21 +72,18 @@ internal object ChordProPlainHeader {
     /**
      * The title, or the title and the artist, that the [first] lines of a text name, none where they open with its labels, and
      * null where more names stand there than a header has. An artist is no `Label: value`, but for a credit (`Words: Someone`),
-     * and neither is a title with no artist under it, unless what stands before its colon is no label (`Psalm 23: The Lord`).
+     * and a title is none where its label is one of [remarkLabels]: any other may be a title's own colon (`Love: A Song`).
      */
     private fun namesOf(first: List<String>): List<String>? {
         val names = first.takeWhile(::isName)
-        val title = names.firstOrNull() ?: return emptyList()
+        val title = names.firstOrNull()?.takeUnless { ':' in it && it.substringBefore(':').trim().lowercase() in remarkLabels } ?: return emptyList()
         val artist = names.getOrNull(1)?.takeIf { ':' !in it || SongHeader.creditName(it) != null }
         return when {
-            artist == null -> if (':' in title && isLabelShaped(title.substringBefore(':'))) emptyList() else listOf(title)
+            artist == null -> listOf(title)
             names.getOrNull(2)?.let { ':' !in it } == true -> null
             else -> listOf(title, artist)
         }
     }
-
-    /** Whether [text], standing before a colon, reads as a label rather than the start of a title: a few words and no number. */
-    private fun isLabelShaped(text: String) = text.none(Char::isDigit) && text.trim().split(' ').size <= MAX_LABEL_WORDS
 
     /** Whether [line] is a `Label: value` a header has no field for. */
     private fun isRemark(line: String) = ':' in line && isName(line)
@@ -112,9 +110,22 @@ internal object ChordProPlainHeader {
     /** The title and the artist. */
     private const val MAX_NAMES = 2
 
-    /** The most words a label is told from the start of a title by (`Suggested strumming pattern`). */
-    private const val MAX_LABEL_WORDS = 3
-
     /** More labelled lines than any header holds, so that a text of nothing else is not read again from each of them. */
     private const val MAX_LABELS = 20
+
+    /**
+     * The labels, lowercase, a sheet prints over a song that no field holds, in the app's languages: its style, its strumming
+     * or picking, a note on playing it, a transposition, and where it was found.
+     */
+    private val remarkLabels = setOf(
+        "style", "genre", "stílus", "műfaj", "stil", "gen", "estilo", "género", "genere", "stile", "gênero", "styl", "gatunek", "žánr", "štýl", "žáner",
+        "стиль", "жанр", "stijl", "στυλ", "είδος", "סגנון", "ז'אנר", "سبک", "ژانر",
+        "strumming", "strum", "strumming pattern", "strum pattern", "suggested strumming", "suggested strumming pattern", "picking", "picking pattern",
+        "fingerpicking", "rhythm", "pengetés", "pengetési minta", "ritmus", "ritm", "schlagmuster", "anschlagmuster", "zupfmuster", "rhythmus", "rasgueo",
+        "ritmo", "rythme", "rythmique", "pennata", "plettrata", "batida", "levada", "dedilhado", "bicie", "rytm", "rytmus", "бій", "перебір", "ритм",
+        "slagpatroon", "ritme", "ρυθμός", "פריטה", "מקצב", "ریتم گیتار",
+        "note", "notes", "remark", "comment", "megjegyzés", "notă", "observații", "anmerkung", "hinweis", "notiz", "nota", "notas", "remarque", "remarques",
+        "observação", "uwaga", "uwagi", "poznámka", "примітка", "opmerking", "σημείωση", "הערה", "توضیح", "نکته",
+        "transpose", "transposed", "source", "link", "url", "http", "https",
+    )
 }

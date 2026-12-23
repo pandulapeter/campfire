@@ -129,19 +129,39 @@ internal object ChordSheetMetadata {
      * goes on after its number (`2 (or 4 with D shapes)`), nor where the line names a value no header is written for (a
      * transposition, a difficulty). A capo of none and the standard tuning go without saying, so they lose nothing.
      */
-    internal fun isReadWhole(text: String): Boolean =
-        (if (labelledRow(text, isHeader = true) != null) rowParts(text) else listOf(text)).all(::isValueReadWhole)
-
-    private fun isValueReadWhole(part: String): Boolean {
-        val folded = folded(part.trim(::isSpaceOrMark))
-        val value = (metadata.matchEntire(folded) ?: unlabelledMetadata.matchEntire(folded))?.groupValues?.get(2).orEmpty()
-        return when (metadata(part)?.first) {
+    internal fun isReadWhole(text: String): Boolean = valueParts(text).all { part ->
+        val value = valueOf(part)
+        when (metadata(part)?.first) {
             null, ChordSheetSiteDetails.DETAIL -> false
-            "capo", CAPO_SOUNDING, CAPO_SHAPES, NO_CAPO -> noCapo.matches(folded) || isCapoReadWhole(value)
+            in capoNames -> noCapo.matches(folded(part.trim(::isSpaceOrMark))) || isCapoReadWhole(value)
             "tempo" -> value.firstOrNull()?.isDigit() != true || wholeTempo.matches(value)
             else -> true
         }
     }
+
+    /**
+     * Whether the value read from each capo and tempo of a line of metadata is plainly the one it names, whatever else it
+     * says: the line names no other number outside parentheses, and none before it (`5th fret, standard tuning`, but not
+     * `2 or 4`, `96-104`, or `guitar 1 on 2`).
+     */
+    internal fun isReadClearly(text: String): Boolean = valueParts(text).all { part ->
+        val value = valueOf(part)
+        when (metadata(part)?.first) {
+            in capoNames -> noCapo.matches(folded(part.trim(::isSpaceOrMark))) || isCapoReadWhole(value) ||
+                withoutAsides(value).replace(capoPreposition, "").let { openingFret.containsMatchIn(it) && hasOneNumber(it) }
+            "tempo" -> value.firstOrNull()?.isDigit() != true || hasOneNumber(withoutAsides(value))
+            else -> true
+        }
+    }
+
+    private fun valueParts(text: String) = if (labelledRow(text, isHeader = true) != null) rowParts(text) else listOf(text)
+
+    /** What stands after the label of [part], folded, empty where it has none. */
+    private fun valueOf(part: String) = folded(part.trim(::isSpaceOrMark)).let { metadata.matchEntire(it) ?: unlabelledMetadata.matchEntire(it) }?.groupValues?.get(2).orEmpty()
+
+    private fun withoutAsides(value: String) = value.replace(parentheses, "").trim()
+
+    private fun hasOneNumber(value: String) = number.find(value)?.let { number.find(value, it.range.last + 1) == null } == true
 
     private fun isCapoReadWhole(value: String): Boolean {
         val isMarked = isSoundingCapo(value) || shapesKeyOf(value) != null
@@ -277,8 +297,13 @@ internal object ChordSheetMetadata {
     private val romanNumerals = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
     private val romanCapo = Regex("^(XII|XI|X|IX|IV|V?I{1,3}|V)(?:\\s+(?:FRET|TRASTE|TASTO|BUND|BUNDSTAB))?$")
     /** A fret with nothing after it but its ordinal's ending and the word for a fret, in the app's languages (`2nd fret`, `3. Bund`). */
-    private val wholeCapo = Regex("^[0-9]+(?:[.\u00aa\u00ba\u00b0]|-?\\p{L}{1,3})?(?:\\s+${ChordSheetSiteDetails.CAPO_UNIT})?$", RegexOption.IGNORE_CASE)
-    private val wholeTempo = Regex("^[0-9]+(?:\\s*BPM)?$", RegexOption.IGNORE_CASE)
+    private val wholeCapo = Regex(
+        "^(?:${ChordSheetSiteDetails.CAPO_UNIT}\\s+)?[0-9]+(?:[.\u00aa\u00ba\u00b0]|-?\\p{L}{1,3})?(?:\\s+${ChordSheetSiteDetails.CAPO_UNIT})?\\.?$",
+        RegexOption.IGNORE_CASE,
+    )
+    private val openingFret = Regex("^(?:${ChordSheetSiteDetails.CAPO_UNIT}\\s+)?[0-9]", RegexOption.IGNORE_CASE)
+    private val wholeTempo = Regex("^[0-9]+\\s*(?:BPM|b\\.\\s?p\\.\\s?m\\.?|/\\s?min\\.?|beats (?:per|a) minute)?$", RegexOption.IGNORE_CASE)
+    private val number = Regex("[0-9]+")
     private val noCapo = Regex(
         "^(?:no|sin|senza|nincs|sem|ohne|kein|sans|f\u0103r\u0103|bez)\\s+(?:capo|capotraste|cejilla|capotasto|kapodaster|kapodastr|kapodastru|" +
             "capodastre|capodastru|kapo)$",
@@ -314,6 +339,9 @@ internal object ChordSheetMetadata {
 
     /** What [metadata] names a capo marked with the key of the shapes the chords under it are, `2 (Em shapes)`. */
     internal const val CAPO_SHAPES = "capo shapes"
+
+    /** Every name [metadata] gives a capo. */
+    private val capoNames = setOf("capo", CAPO_SOUNDING, CAPO_SHAPES, NO_CAPO)
 
     /** What [metadata] names a credit (`By:`, `Words and music by:`), whose value may end in the year of the song. */
     internal const val CREDIT = "credit"

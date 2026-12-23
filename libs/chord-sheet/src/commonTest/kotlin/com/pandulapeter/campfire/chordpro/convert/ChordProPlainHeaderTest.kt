@@ -98,6 +98,8 @@ class ChordProPlainHeaderTest {
             "Riverlight\nThe Invented Band\nStyle: Folk\nKey: G" to "{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n\nStyle: Folk",
             "Style: Folk\nTitle: Riverlight\nKey: G" to "{title: Riverlight}\n{key: G}\n\nStyle: Folk",
             "Strumming: D DU\nKey: G" to "Strumming: D DU\nKey: G",
+            "Strumming pattern: D DU\nRiverlight\nKey: G" to "Strumming pattern: D DU\nRiverlight\nKey: G",
+            "Pengetés: le le fel\nKey: G" to "Pengetés: le le fel\nKey: G",
             "Riverlight\nStyle: Folk" to "Riverlight\nStyle: Folk",
         ).forEach { (header, expected) -> assertEquals("$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("$header\n\n$BODY")) }
     }
@@ -106,21 +108,30 @@ class ChordProPlainHeaderTest {
     fun `a title with a colon in it is a title still`() {
         mapOf(
             "Psalm 23: The Lord\nKey: G" to "{title: Psalm 23: The Lord}\n{key: G}",
+            "Love: A Song\nKey: G" to "{title: Love: A Song}\n{key: G}",
             "Riverlight: Reprise\nThe Invented Band\nKey: G" to "{title: Riverlight: Reprise}\n{artist: The Invented Band}\n{key: G}",
             "Riverlight\nWords: Some One\nKey: G" to "{title: Riverlight}\n{artist: Some One}\n{key: G}",
         ).forEach { (header, expected) -> assertEquals("$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("$header\n\n$BODY")) }
     }
 
     @Test
-    fun `a label saying more than its field holds stays as written`() {
+    fun `a label saying more than its field holds is read and stays as written too`() {
         mapOf(
-            "Riverlight\nCapo: 2 (or 4 with D shapes)\nKey: G" to "{title: Riverlight}\n{key: G}\n\nCapo: 2 (or 4 with D shapes)",
-            "Riverlight\nCapo: 0 or 2\nKey: G" to "{title: Riverlight}\n{key: G}\n\nCapo: 0 or 2",
-            "Riverlight\nKey: G\nTempo: 96 (slower at the end)" to "{title: Riverlight}\n{key: G}\n\nTempo: 96 (slower at the end)",
-            "Riverlight\nDifficulty: beginner\nTranscribed by: Me\nKey: G" to "{title: Riverlight}\n{key: G}\n\nDifficulty: beginner\nTranscribed by: Me",
-            "Riverlight\nKey: G  Transposition: +2  Capo: 3" to "{title: Riverlight}\n\nKey: G  Transposition: +2  Capo: 3",
-            "Riverlight\nKey: G  Capo:" to "Riverlight\nKey: G  Capo:",
-        ).forEach { (header, expected) -> assertEquals("$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("$header\n\n$BODY")) }
+            "Capo: 2 (or 4 with D shapes)\nKey: G" to "{capo: 2}\n{key: G}\n\nCapo: 2 (or 4 with D shapes)",
+            "Capo: 5th fret, standard tuning" to "{capo: 5}\n\nCapo: 5th fret, standard tuning",
+            "Capo: 2 (G shapes), low voice" to "{key: G}\n{capo: 2}\n\nCapo: 2 (G shapes), low voice",
+            "Key: G\nTempo: 96 (slower at the end)" to "{key: G}\n{tempo: 96}\n\nTempo: 96 (slower at the end)",
+            "Difficulty: beginner\nTranscribed by: Me\nKey: G" to "{key: G}\n\nDifficulty: beginner\nTranscribed by: Me",
+            "Key: G  Transposition: +2  Capo: 3" to "{key: G}\n{capo: 3}\n\nKey: G  Transposition: +2  Capo: 3",
+        ).forEach { (labels, expected) -> assertEquals("{title: Riverlight}\n$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\n$labels\n\n$BODY")) }
+    }
+
+    @Test
+    fun `a label naming several values of one field is only kept as written`() {
+        listOf("Capo: 0 or 2", "Capo: 2 or 4", "Capo: 2/4", "Capo: no (or 2)", "Capo: guitar 1 on 2", "Capo: 2 (G shapes) or 4 (D shapes)", "Tempo: 96-104", "Tempo: 96, then 120").forEach { label ->
+            assertEquals("{title: Riverlight}\n{key: G}\n\n$label\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\n$label\nKey: G\n\n$BODY"))
+        }
+        assertEquals("Riverlight\nKey: G  Capo:\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nKey: G  Capo:\n\n$BODY"))
     }
 
     @Test
@@ -129,6 +140,10 @@ class ChordProPlainHeaderTest {
             "Capo: 2nd fret" to "\n{capo: 2}",
             "Capo on 2nd fret" to "\n{capo: 2}",
             "Kapo: 3. Bund" to "\n{capo: 3}",
+            "Capo: fret 2" to "\n{capo: 2}",
+            "Capo: 2 fret." to "\n{capo: 2}",
+            "Tempo: 120 b.p.m." to "\n{tempo: 120}",
+            "Tempo: 120/min" to "\n{tempo: 120}",
             "Capo: III" to "\n{capo: 3}",
             "Capo: 2 (G shapes)" to "\n{key: G}\n{capo: 2}",
             "Capo: No capo" to "",
