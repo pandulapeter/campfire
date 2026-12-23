@@ -26,6 +26,8 @@ the words it covers apart, or together, leaves it with its old shape. Seen by re
    words apart (another key, chords hidden) and not cut where they wrap. On tabs, grids, and notation any stroke over two or
    more notes or bars has one already.
 3. **Tall strokes between things of two kinds**, such as from a line of lyrics into the tab under it.
+4. **A stroke around one chord name**, such as a circle: it hangs from the words under the chord, so it slides off the name as
+   the two move apart (Line spacing, and Chord distance above all).
 
 Multiplying a stroke by the line spacing is not the answer: it would turn a circle around one word into an oval, and spacing
 is only one of the causes.
@@ -42,6 +44,9 @@ To settle first, with the owner where it changes the format:
 - **Which line it stands above**: today the one nearest its middle, while the first one it covers is the natural start.
 - **What a stroke is where its ends are no longer in one column or page**, are in a folded section, or one of them is gone: cut
   in pieces, drawn on the first line alone, or hidden. `piecesOn` cuts a sideways stroke at the end of a row.
+- **Whether a stroke whose middle is in the chord row** is measured from that row instead of the words under it, and how the
+  file says so.
+- **What a new end is called**: `to` and `span` already mean a reach along the line, so it needs names of its own.
 - **Whether case 3 is anchored or keeps its shape**; a tab's and a grid's rows can be the last line too.
 
 ## Where it is
@@ -62,8 +67,8 @@ To settle first, with the owner where it changes the format:
 The earlier work was tested against the width, the text size, the key, wrapping, right-to-left lines, edits, and sync, and line
 spacing was missed. So before designing, list everything that changes a song's layout, from the preferences
 (`UserPreferences`), the PDF's options (`PrintSettings`), and what the page itself does, rather than from memory: line spacing,
-text size, chords hidden or inline, bold lyrics, chord change lines, columns and pages, Continuous and paged layout, folded
-sections, recalled choruses, comments hidden, the key and the capo, the instrument and its tabs, and the reading direction.
+chord distance, text size, chords hidden or inline, bold lyrics, chord change lines, columns and pages, Continuous and
+paged layout, folded sections, recalled choruses, comments hidden, the key and the capo, the instrument and its tabs, and the reading direction.
 Then test one set of strokes (a word, a phrase, a circle around several words, two lines, a whole verse, and one over lyrics
 and a tab) against each of them, on the page and in the PDF, by asserting that a stroke still covers what it was drawn over.
 Whatever fails there and is not listed above belongs to this plan too.
