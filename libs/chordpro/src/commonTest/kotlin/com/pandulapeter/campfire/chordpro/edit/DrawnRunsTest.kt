@@ -105,7 +105,7 @@ class DrawnRunsTest {
         val both = "${lineOf(circle)}\n${lineOf(onWords)}\n"
         assertEquals(mapOf(tab to listOf(circle)), marksOf("$both{sot}\ne|-0-|\n{eot}\nOne"))
         assertEquals(mapOf(2 to listOf(onWords)), ChordProLyricMarks.marksIn("${both}One"))
-        assertEquals("${both}{sot}\ne|-0-|\n{eot}".replace(lineOf(circle) + "\n", ""), ChordProLyricMarks.withMarks("$both{sot}\ne|-0-|\n{eot}", mapOf(2 to emptyList())))
+        assertEquals("$both{sot}\ne|-0-|\n{eot}".replace(lineOf(circle) + "\n", ""), ChordProLyricMarks.withMarks("$both{sot}\ne|-0-|\n{eot}", mapOf(2 to emptyList())))
     }
 
     @Test
