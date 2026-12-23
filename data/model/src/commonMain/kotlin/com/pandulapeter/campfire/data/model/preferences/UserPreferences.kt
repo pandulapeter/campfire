@@ -130,6 +130,8 @@ data class UserPreferences(
     val areDrawingsEnabled: Boolean = true,
     /** Whether a song can be shown on a second screen, large and for an audience, as the player pages through it. */
     val isAudienceScreenEnabled: Boolean = true,
+    /** How the audience screen looks and what it leaves out, only while [isAudienceScreenEnabled]. */
+    val audienceSettings: AudienceSettings = AudienceSettings(),
     /** How the song details screen lays a song out. */
     val songLayout: SongLayout = SongLayout.PAGES,
     /** Whether a [songLayout] was picked in Preferences or confirmed in the question the first song opened asks. */

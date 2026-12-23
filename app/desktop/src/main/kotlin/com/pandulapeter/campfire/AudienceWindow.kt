@@ -182,7 +182,7 @@ private fun AudienceWindow(
             }
         }
         PassKeysToApp(window = window, appWindow = appWindow, escape = escape, onEscape = if (isFilled) ({ fillScreen(false) }) else null, onClose = controller::stop)
-        AudienceContent(controller = controller, isFilled = isFilled, onFillScreenChange = ::fillScreen)
+        AudienceContent(window = window, controller = controller, isFilled = isFilled, onFillScreenChange = ::fillScreen)
     }
 }
 
@@ -225,13 +225,16 @@ private fun CoveredScreen(controller: AudienceController, screenId: String, titl
             }
         }
         PassKeysToApp(window = window, appWindow = appWindow, escape = escape, onEscape = onLeave, onClose = controller::stop)
-        AudienceContent(controller = controller, isFilled = true, onFillScreenChange = { onLeave() })
+        AudienceContent(window = window, controller = controller, isFilled = true, onFillScreenChange = { onLeave() })
     }
 }
 
 @Composable
-private fun AudienceContent(controller: AudienceController, isFilled: Boolean, onFillScreenChange: (Boolean) -> Unit) {
+private fun AudienceContent(window: ComposeWindow, controller: AudienceController, isFilled: Boolean, onFillScreenChange: (Boolean) -> Unit) {
     val frame by controller.frame.collectAsState()
+    // Seen beside the page as the window is resized.
+    val background = if (frame?.isLight == true) Color.WHITE else Color.BLACK
+    LaunchedEffect(window, background) { window.background = background }
     AudienceWindowContent(frame = frame, isScreenFilled = isFilled, hiddenPointer = NO_POINTER, onFillScreenChange = onFillScreenChange)
 }
 

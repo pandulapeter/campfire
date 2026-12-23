@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
 import com.pandulapeter.campfire.data.model.DataState
+import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
 import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
@@ -267,6 +268,8 @@ class PreferencesController(
     fun setDrawingsEnabled(value: Boolean) = changeUserPreferences { copy(areDrawingsEnabled = value) }
 
     fun setAudienceScreenEnabled(value: Boolean) = changeUserPreferences { copy(isAudienceScreenEnabled = value) }
+
+    fun updateAudienceSettings(change: AudienceSettings.() -> AudienceSettings) = changeUserPreferences { copy(audienceSettings = audienceSettings.change()) }
 
     fun setSectionNumberingEnabled(value: Boolean) = changeUserPreferences { copy(shouldNumberSections = value) }
 

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
@@ -21,7 +22,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal class AudienceFrameSourceTest {
 
@@ -56,6 +59,44 @@ internal class AudienceFrameSourceTest {
     fun `a page without words names what is played on it`() {
         val sections = frameOf("{start_of_verse: Intro}\n[Am] [G]\n{end_of_verse}\n{start_of_verse: Solo}\n[C] [D]\n{end_of_verse}", true, AudienceMode.LYRICS).sections
         assertEquals(listOf(AudienceFrame.Section(heading = "Intro"), AudienceFrame.Section(heading = "Solo")), sections)
+    }
+
+    @Test
+    fun `with the names of the sections left out their words stay and a section that is only its name goes`() {
+        val look = AudienceLook(settings = AudienceSettings(areSectionNamesShown = false))
+        assertEquals(
+            listOf(section(null, "First line", "Second line"), section(null, "Sing along"), section(null, "Third line")),
+            frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, look).sections,
+        )
+        val named = frameOf(inputsOf(SONG, true), AudienceMode.LYRICS_AND_CHORDS).sections
+        assertEquals(named.map { it.copy(heading = null) }, frameOf(inputsOf(SONG, true), AudienceMode.LYRICS_AND_CHORDS, look).sections)
+    }
+
+    @Test
+    fun `sections with nothing to sing are left out by themselves while the others stay named and the band keeps its chords`() {
+        val look = AudienceLook(settings = AudienceSettings(areWordlessSectionsShown = false))
+        assertEquals(
+            listOf(section("Verse", "First line", "Second line"), section("Chorus", "Sing along"), section("Verse", "Third line")),
+            frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, look).sections,
+        )
+        val band = AudienceMode.LYRICS_AND_CHORDS
+        assertEquals(frameOf(inputsOf(SONG, true), band).sections, frameOf(inputsOf(SONG, true), band, look).sections)
+    }
+
+    @Test
+    fun `a page left with nothing to sing has no section and still says which song it is`() {
+        val solo = inputsOf("{start_of_verse: Solo}\n[C] [D]\n{end_of_verse}", true)
+        listOf(AudienceLook(settings = AudienceSettings(areSectionNamesShown = false)), AudienceLook(settings = AudienceSettings(areWordlessSectionsShown = false)), AudienceLook(settings = AudienceSettings(areSectionNamesShown = false, isTitleShown = false))).forEach { look ->
+            val frame = frameOf(solo, AudienceMode.LYRICS, look)
+            assertEquals(emptyList(), frame.sections)
+            assertEquals("Song", frame.title)
+        }
+    }
+
+    @Test
+    fun `the title is over the first page unless it is left out`() = AudienceMode.entries.forEach { mode ->
+        assertTrue(frameOf(inputsOf(SONG, true), mode, isFirstPage = true).isFirstPage)
+        assertFalse(frameOf(inputsOf(SONG, true), mode, AudienceLook(settings = AudienceSettings(isTitleShown = false)), isFirstPage = true).isFirstPage)
     }
 
     @Test
@@ -144,14 +185,20 @@ internal class AudienceFrameSourceTest {
     )
 
     private fun frameOf(text: String, performerHasChords: Boolean, mode: AudienceMode, shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything) =
-        frameOf(inputsOf(text, performerHasChords), mode, shownOf)
+        frameOf(inputsOf(text, performerHasChords), mode, shownOf = shownOf)
 
-    private fun frameOf(inputs: SongLyricsInputs, mode: AudienceMode, shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything): AudienceFrame {
+    private fun frameOf(
+        inputs: SongLyricsInputs,
+        mode: AudienceMode,
+        look: AudienceLook = AudienceLook(),
+        isFirstPage: Boolean = false,
+        shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything,
+    ): AudienceFrame {
         val sections = buildSongLyrics(songRenderer, inputs, searchesShapes = false).sections
         return frames.frameOf(
-            source = AudienceSource(title = "", artist = "", inputs = inputs, sections = sections, shown = shownOf(sections), isRightToLeft = false, isFirstPage = false),
+            source = AudienceSource(title = "Song", artist = "", inputs = inputs, sections = sections, shown = shownOf(sections), isRightToLeft = false, isFirstPage = isFirstPage),
             mode = mode,
-            accentColor = 0,
+            look = look,
         )
     }
 

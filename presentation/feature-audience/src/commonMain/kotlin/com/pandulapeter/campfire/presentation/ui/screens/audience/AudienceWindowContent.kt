@@ -99,7 +99,7 @@ fun AudienceWindowContent(
     }
 }
 
-/** Drawn on the page's black in its own white, the window having no theme. */
+/** White on black over a light page too, the window having no theme. */
 @Composable
 private fun WindowButton(text: String, onClick: () -> Unit) = AudienceFonts { fontFamily ->
     BasicText(

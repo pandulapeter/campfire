@@ -19,8 +19,8 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -28,8 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -143,7 +141,7 @@ private class AudiencePresentation(
                 setContent {
                     val frame by controller.frame.collectAsState()
                     // A bar the system will not hide takes its room from the page rather than lying over its words.
-                    AudienceScreen(modifier = Modifier.background(Color.Black).systemBarsPadding(), frame = frame)
+                    AudienceScreen(frame = frame, insets = WindowInsets.systemBars)
                 }
             },
         )

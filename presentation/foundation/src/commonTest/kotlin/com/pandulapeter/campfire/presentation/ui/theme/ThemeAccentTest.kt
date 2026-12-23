@@ -63,6 +63,15 @@ class ThemeAccentTest {
     }
 
     @Test
+    fun `every accent is legible on the audience’s light page and on its dark one`() = (palettes + (ThemeColor.CAMPFIRE to CampfireColorScheme)).forEach { (themeColor, palette) ->
+        (palettes.keys + null).forEach { accentColor ->
+            val pair = palette.withAccent(themeColor = themeColor, accentColor = accentColor)
+            assertTrue(contrast(pair.lightSecondAccent, Color.White) >= 4.5f, "${accentColor?.id} of ${themeColor.id} on white: ${contrast(pair.lightSecondAccent, Color.White)}")
+            assertTrue(contrast(pair.darkSecondAccent, Color.Black) >= 4.5f, "${accentColor?.id} of ${themeColor.id} on black")
+        }
+    }
+
+    @Test
     fun `a palette without an accent of the user’s is itself`() {
         assertSame(CampfireColorScheme, CampfireColorScheme.withAccent(themeColor = ThemeColor.CAMPFIRE, accentColor = ThemeColor.GREEN))
         assertSame(CampfireColorScheme, CampfireColorScheme.withAccent(themeColor = null, accentColor = ThemeColor.GREEN))

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
+import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
@@ -374,6 +375,16 @@ internal class UserPreferencesMappersTest {
         assertFalse(UserPreferencesDocumentFormat.decode("{}").document.toModel().areLyricsBold)
         val saved = UserPreferencesDocumentFormat.encode(UserPreferencesDocument().toModel().copy(areLyricsBold = true).toDocument())
         assertTrue(UserPreferencesDocumentFormat.decode(saved).document.toModel().areLyricsBold)
+    }
+
+    @Test
+    fun `the audience screen is dark and leaves nothing out by default - and what is changed is kept`() {
+        val default = UserPreferencesDocumentFormat.decode("{}").document.toModel()
+        assertEquals(AudienceSettings(isLight = false, areSectionNamesShown = true, areWordlessSectionsShown = true, isTitleShown = true), default.audienceSettings)
+        val changed = default.copy(
+            audienceSettings = AudienceSettings(isLight = true, areSectionNamesShown = false, areWordlessSectionsShown = false, isTitleShown = false),
+        )
+        assertEquals(changed, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(changed.toDocument())).document.toModel())
     }
 
     @Test

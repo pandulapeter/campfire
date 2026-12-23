@@ -21,22 +21,23 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
 
     private var chorded: Pair<SongLyricsInputs, List<RenderSection>>? = null
 
-    fun frameOf(source: AudienceSource, mode: AudienceMode, accentColor: Int): AudienceFrame {
+    fun frameOf(source: AudienceSource, mode: AudienceMode, look: AudienceLook): AudienceFrame {
         val sections = when (mode) {
-            AudienceMode.LYRICS -> audienceSectionsOf(source.sections, source.shown, mode)
+            AudienceMode.LYRICS -> audienceSectionsOf(source.sections, source.shown, mode, look.settings)
             AudienceMode.LYRICS_AND_CHORDS -> {
                 val withChords = source.inputs?.let { chordedSectionsOf(it.forTheBand()) }.orEmpty()
                 val shown = if (source.sections.isLaidOutAs(withChords)) source.shown else shownWithChords(source.sections, withChords, source.shown)
-                audienceSectionsOf(withChords, shown, mode)
+                audienceSectionsOf(withChords, shown, mode, look.settings)
             }
         }
         return AudienceFrame(
             mode = mode,
             title = source.title,
             artist = source.artist,
-            isFirstPage = source.isFirstPage,
+            isFirstPage = source.isFirstPage && look.settings.isTitleShown,
             isRightToLeft = source.isRightToLeft,
-            accentColor = accentColor,
+            accentColor = look.accentColor,
+            isLight = look.settings.isLight,
             sections = sections,
         )
     }

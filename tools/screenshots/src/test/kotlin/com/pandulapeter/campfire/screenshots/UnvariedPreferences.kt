@@ -30,6 +30,7 @@ internal val unvariedPreferences = mapOf(
     UserPreferences::isUpdateCheckEnabled to "whether the website is asked (`UpdatePromptFlowTest`)",
     UserPreferences::areDrawingsEnabled to "strokes over the lyrics and an entry of the song's menu (`SongDrawingTest`)",
     UserPreferences::isAudienceScreenEnabled to "an entry of the song's menu (`AudienceScreenTest`)",
+    UserPreferences::audienceSettings to "the audience's screen, no layout of the app's (`AudienceScreenTest`)",
     UserPreferences::isAttachmentsEnabled to "a group of the About the song sheet and a button of the editor (`AttachmentsSwitchTest`)",
     UserPreferences::areTooltipsEnabled to "what a hover shows (`TooltipTest`)",
     // Heard or seen only while something plays, whose own tests vary them.

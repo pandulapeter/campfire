@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.audience
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -40,7 +39,7 @@ import kotlin.math.max
 internal class AudienceTypesetter(
     private val textMeasurer: TextMeasurer,
     private val fontFamily: FontFamily?,
-    private val accentColor: Color,
+    private val colors: AudienceColors,
 ) {
 
     /** Measures [text] once, each width as a multiple of the text size of a page. */
@@ -219,7 +218,7 @@ internal class AudienceTypesetter(
                 pop()
             }
         },
-        style = TextStyle(color = DIM_COLOR, fontSize = size.sp, fontFamily = fontFamily, fontWeight = FontWeight.Medium, textDirection = TextDirection.Content),
+        style = TextStyle(color = colors.dim, fontSize = size.sp, fontFamily = fontFamily, fontWeight = FontWeight.Medium, textDirection = TextDirection.Content),
         overflow = TextOverflow.Ellipsis,
         maxLines = 1,
         constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)),
@@ -228,7 +227,7 @@ internal class AudienceTypesetter(
     private fun chordLayout(name: String, size: Float) = textMeasurer.measure(
         text = name,
         style = TextStyle(
-            color = accentColor,
+            color = colors.accent,
             fontSize = (size * AudienceChordStyle.SCALE).sp,
             fontFamily = fontFamily,
             fontWeight = FontWeight.Bold,
@@ -242,9 +241,9 @@ internal class AudienceTypesetter(
         text = text,
         style = TextStyle(
             color = when (style) {
-                AudienceRowStyle.LYRICS, AudienceRowStyle.TITLE -> Color.White
-                AudienceRowStyle.CHORDS, AudienceRowStyle.HEADING -> accentColor
-                AudienceRowStyle.NOTE, AudienceRowStyle.ARTIST -> DIM_COLOR
+                AudienceRowStyle.LYRICS, AudienceRowStyle.TITLE -> colors.words
+                AudienceRowStyle.CHORDS, AudienceRowStyle.HEADING -> colors.accent
+                AudienceRowStyle.NOTE, AudienceRowStyle.ARTIST -> colors.dim
             },
             fontSize = (size * style.scale).sp,
             fontFamily = fontFamily,
@@ -283,6 +282,5 @@ internal class AudienceTypesetter(
 
         /** In pixels: a chord moved right beside another, a gap away, does not touch it. */
         const val ROUNDING = 0.1f
-        val DIM_COLOR = Color(0xFFB4B4B4)
     }
 }

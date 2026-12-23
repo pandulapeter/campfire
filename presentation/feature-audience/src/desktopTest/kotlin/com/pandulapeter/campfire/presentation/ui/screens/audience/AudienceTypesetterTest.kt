@@ -84,7 +84,7 @@ internal class AudienceTypesetterTest {
         assertTrue(pauses > 2 * lines.size + 10, "Only $pauses pauses")
     }
 
-    private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, accentColor = Color.Yellow)
+    private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow))
 
     private fun frame(vararg lines: AudienceFrame.Line, isRightToLeft: Boolean = false) =
         AudienceFrame(mode = AudienceMode.LYRICS_AND_CHORDS, title = "Song", isRightToLeft = isRightToLeft, accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))

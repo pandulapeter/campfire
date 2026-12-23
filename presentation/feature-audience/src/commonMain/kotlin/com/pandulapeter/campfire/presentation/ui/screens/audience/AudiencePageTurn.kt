@@ -18,8 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -29,6 +31,9 @@ import kotlinx.coroutines.launch
  * of the app's is: the old one is gone before the new one comes, so that no two lines are ever read through each other,
  * and both are quick, since the singers are already on the next line. Only a page whose words stay where they are, with
  * the chords coming or going over them, fades across.
+ *
+ * The [background] is no part of a page: it stays under the pages as they turn, and moves only between light and black.
+ * Faded with its page, a light one would flash black at every turn.
  */
 @Stable
 internal class AudiencePageTurn {
@@ -39,10 +44,22 @@ internal class AudiencePageTurn {
     private val leavingAlpha = Animatable(0f)
     private var frame: AudienceFrame? = null
     private var screen: Size? = null
-    private var lastTextSize: Triple<String, String, Float>? = null
+    private val lightness = Animatable(0f)
 
-    /** The text size the song of [frame] is set in on [screen] already, if it is. A mode has a size of its own. */
-    fun textSizeFor(frame: AudienceFrame, screen: Size) = lastTextSize?.takeIf { this.screen == screen && it.first == frame.songKey && it.second == frame.mode.name }?.third
+    /** The last page that was set, which stays known through a black screen, and its text size. */
+    private var lastSet: Pair<AudienceFrame, Float>? = null
+
+    /** The color under the pages. */
+    val background get() = lerp(Color.Black, Color.White, lightness.value)
+
+    /**
+     * The text size the song of [frame] is set in on [screen] already, if it is. A mode has a size of its own, and so has a
+     * page whose headings or title were switched on or off: whoever does that is making room for larger words, or taking
+     * it, and is to see so.
+     */
+    fun textSizeFor(frame: AudienceFrame, screen: Size) = lastSet
+        ?.takeIf { (last, _) -> this.screen == screen && last.songKey == frame.songKey && last.mode == frame.mode && !last.hasOtherHeadingsThan(frame) }
+        ?.second
 
     /**
      * Puts [page], made of [frame] for [screen], where the last one is. One for a screen that has just been connected or
@@ -54,26 +71,29 @@ internal class AudiencePageTurn {
         val previous = shown
         this.frame = frame
         this.screen = screen
-        if (frame != null && page != null) lastTextSize = Triple(frame.songKey, frame.mode.name, page.textSize)
+        if (frame != null && page != null) lastSet = frame to page.textSize
+        val lightnessShown = if (frame?.isLight == true && page != null) 1f else 0f
         // A page still coming in when the next is asked for leaves from as far as it got.
         val previousAlpha = shownAlpha.value
         shownAlpha.snapTo(0f)
         leaving = previous
         leavingAlpha.snapTo(previousAlpha)
         shown = page
-        when {
-            isAtOnce -> {
-                leaving = null
-                shownAlpha.snapTo(1f)
+        if (isAtOnce) {
+            leaving = null
+            lightness.snapTo(lightnessShown)
+            shownAlpha.snapTo(1f)
+            return
+        }
+        coroutineScope {
+            val isBlackout = page == null
+            if (lightness.value != lightnessShown) {
+                launch { lightness.animateTo(lightnessShown, tween(if (isSamePage) CROSSFADE_MILLISECONDS else BLACKOUT_MILLISECONDS, easing = LinearEasing)) }
             }
-
-            isSamePage -> coroutineScope {
+            if (isSamePage) {
                 launch { leavingAlpha.animateTo(0f, tween(CROSSFADE_MILLISECONDS, easing = LinearEasing)) }
                 shownAlpha.animateTo(1f, tween(CROSSFADE_MILLISECONDS, easing = LinearEasing))
-            }
-
-            else -> {
-                val isBlackout = page == null
+            } else {
                 if (previousAlpha > 0f) leavingAlpha.animateTo(0f, tween(if (isBlackout) BLACKOUT_MILLISECONDS else LEAVE_MILLISECONDS, easing = LinearEasing))
                 if (!isBlackout) shownAlpha.animateTo(1f, tween(if (previous == null) BLACKOUT_MILLISECONDS else ARRIVE_MILLISECONDS, easing = FastOutSlowInEasing))
             }
@@ -104,6 +124,9 @@ private val AudienceFrame.songKey get() = "$title\n$artist"
 
 /** Whether the two are one page, whatever is over its words: nobody singing from it has lost their place. */
 private fun AudienceFrame.hasWordsOf(other: AudienceFrame) = songKey == other.songKey && words == other.words
+
+private fun AudienceFrame.hasOtherHeadingsThan(other: AudienceFrame) =
+    hasWordsOf(other) && (isFirstPage != other.isFirstPage || sections.map { it.heading } != other.sections.map { it.heading })
 
 private val AudienceFrame.words
     get() = sections.flatMap { section -> section.lines.filter { it.kind == AudienceFrame.LineKind.LYRICS }.map { it.text } }

@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
@@ -25,7 +24,6 @@ import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsSteps
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
-import com.pandulapeter.campfire.presentation.ui.theme.darkAccentColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -59,18 +57,15 @@ internal fun AudiencePublisher(
     val latestDock by rememberUpdatedState(dock)
     val latestSteps by rememberUpdatedState(steps)
     val latestSongs by rememberUpdatedState(songs)
-    val accentColor by rememberUpdatedState(darkAccentColor(userPreferences).toArgb() and RGB_MASK)
+    val look by rememberUpdatedState(audienceLookOf(userPreferences))
     val builder = remember(songRenderer) { AudienceFrameSource(songRenderer) }
     LaunchedEffect(controller, reader, builder) {
-        val sources = snapshotFlow { reader.read(dock = latestDock, steps = latestSteps, songs = latestSongs)?.let { it to accentColor } }.filterNotNull().distinctUntilChanged()
-        combine(sources, controller.mode) { (source, color), mode -> Triple(source, color, mode) }.collectLatest { (source, color, mode) ->
-            controller.publish(owner = reader, frame = withContext(Dispatchers.Default) { builder.frameOf(source, mode, color) })
+        val sources = snapshotFlow { reader.read(dock = latestDock, steps = latestSteps, songs = latestSongs)?.let { it to look } }.filterNotNull().distinctUntilChanged()
+        combine(sources, controller.mode) { (source, look), mode -> Triple(source, look, mode) }.collectLatest { (source, look, mode) ->
+            controller.publish(owner = reader, frame = withContext(Dispatchers.Default) { builder.frameOf(source, mode, look) })
         }
     }
     DisposableEffect(controller, reader) {
         onDispose { controller.clear(owner = reader) }
     }
 }
-
-/** An accent colour without its opacity, which is always whole. */
-private const val RGB_MASK = 0xFFFFFF

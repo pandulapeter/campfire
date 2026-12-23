@@ -46,6 +46,8 @@ fun CampfireWebAudience() {
         hiddenPointer = PointerIcon("none"),
         onFillScreenChange = ::fillScreen,
     )
+    val isLight = frame?.isLight == true
+    LaunchedEffect(isLight) { paintAroundPage(if (isLight) "#fff" else "#000") }
     DisposableEffect(Unit) {
         startDisplaying(
             onFrame = { text -> AudienceFrames.decode(text)?.let { frame = it.frame } },
@@ -94,7 +96,6 @@ private fun displayLanguage(): String = js("window.campfireDisplay || ''")
  */
 private fun startDisplaying(onFrame: (String) -> Unit, onScreenFilledChange: (Boolean) -> Unit): Unit = js(
     """{
-        document.documentElement.style.background = '#000';
         var channel = new BroadcastChannel('$BROADCAST_CHANNEL');
         channel.onmessage = function (event) { if (event.data !== 'hello') onFrame(event.data); };
         channel.postMessage('hello');
@@ -136,6 +137,9 @@ private fun startDisplaying(onFrame: (String) -> Unit, onScreenFilledChange: (Bo
         };
     }"""
 )
+
+/** What the browser shows beside the canvas, as a window is resized faster than its page is drawn. */
+private fun paintAroundPage(color: String): Unit = js("{ document.documentElement.style.background = color; }")
 
 private fun stopDisplaying(): Unit = js("window.campfireStopDisplaying()")
 

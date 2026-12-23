@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.GridToken
+import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
@@ -24,15 +25,22 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * leaving its heading alone: a room waits through a solo better for knowing it is one. On a page with words such a
  * heading stays only between them, those before the first and after the last taking the room the words are read by. [AudienceMode.LYRICS_AND_CHORDS] adds the chords, the lines and the grids of nothing else, and the
  * comments, which are the band's. Neither shows tablature, staff notation, or pictures: they are read by one player from
- * an arm's length, and would shrink the words everybody else came for.
+ * an arm's length, and would shrink the words everybody else came for. Of the headings, [settings] may leave out all, or those
+ * with nothing under them.
  */
-internal fun audienceSectionsOf(sections: List<RenderSection>, shown: List<ShownItems>, mode: AudienceMode) = shown.flatMap { (index, items) ->
+internal fun audienceSectionsOf(sections: List<RenderSection>, shown: List<ShownItems>, mode: AudienceMode, settings: AudienceSettings) = shown.flatMap { (index, items) ->
     when (val section = sections.getOrNull(index)) {
         is RenderSection.Lines -> section.toAudienceSections(items, mode)
         is RenderSection.Comment -> if (mode == AudienceMode.LYRICS_AND_CHORDS) listOf(AudienceFrame.Section(lines = listOf(section.toNote()))) else emptyList()
         else -> emptyList()
     }
-}.withoutOuterHeadings()
+}.withHeadingsOf(settings).withoutOuterHeadings()
+
+private fun List<AudienceFrame.Section>.withHeadingsOf(settings: AudienceSettings) = when {
+    !settings.areSectionNamesShown -> filter { it.lines.isNotEmpty() }.map { it.copy(heading = null) }
+    !settings.areWordlessSectionsShown -> filter { it.lines.isNotEmpty() }
+    else -> this
+}
 
 private fun List<AudienceFrame.Section>.withoutOuterHeadings() =
     if (hasLines) dropWhile { it.lines.isEmpty() }.dropLastWhile { it.lines.isEmpty() } else this

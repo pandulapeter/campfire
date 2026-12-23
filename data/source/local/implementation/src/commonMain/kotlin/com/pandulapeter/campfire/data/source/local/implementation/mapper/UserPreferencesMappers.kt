@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
+import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
@@ -74,6 +75,12 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     isAttachmentsEnabled = isAttachmentsEnabled,
     areDrawingsEnabled = areDrawingsEnabled,
     isAudienceScreenEnabled = isAudienceScreenEnabled,
+    audienceSettings = AudienceSettings(
+        isLight = isAudienceScreenLight,
+        areSectionNamesShown = areAudienceSectionNamesShown,
+        areWordlessSectionsShown = areAudienceWordlessSectionsShown,
+        isTitleShown = isAudienceTitleShown,
+    ),
     shouldNumberSections = shouldNumberSections,
     areFoldButtonsShown = areFoldButtonsShown,
     areTitleLinksShown = areTitleLinksShown,
@@ -180,6 +187,10 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isAttachmentsEnabled = isAttachmentsEnabled,
     areDrawingsEnabled = areDrawingsEnabled,
     isAudienceScreenEnabled = isAudienceScreenEnabled,
+    isAudienceScreenLight = audienceSettings.isLight,
+    areAudienceSectionNamesShown = audienceSettings.areSectionNamesShown,
+    areAudienceWordlessSectionsShown = audienceSettings.areWordlessSectionsShown,
+    isAudienceTitleShown = audienceSettings.isTitleShown,
     shouldNumberSections = shouldNumberSections,
     areFoldButtonsShown = areFoldButtonsShown,
     areTitleLinksShown = areTitleLinksShown,

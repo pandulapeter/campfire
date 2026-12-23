@@ -23,7 +23,7 @@ internal class AudienceFramesTest {
     fun `a black screen arrives as one`() = assertNull(assertNotNull(AudienceFrames.decode(AudienceFrames.encode(null))).frame)
 
     @Test
-    fun `a frame that says less or more than this version knows is still drawn`() {
+    fun `a frame that says less or more than this version knows is still drawn - on black where it does not say`() {
         val received = AudienceFrames.decode(
             """{"version":1,"frame":{"mode":"LYRICS","title":"Song","accentColor":255,"mood":"calm","sections":[{"lines":[{"text":"Words","font":"serif"}]}]}}""",
         )
@@ -36,6 +36,7 @@ internal class AudienceFramesTest {
             ),
             received?.frame,
         )
+        assertEquals(false, received?.frame?.isLight)
     }
 
     @Test
@@ -57,6 +58,7 @@ internal class AudienceFramesTest {
             artist = "Artist",
             isFirstPage = true,
             isRightToLeft = true,
+            isLight = true,
             accentColor = 0xFFB86C,
             sections = listOf(
                 AudienceFrame.Section(

@@ -64,6 +64,9 @@ internal object SyncedSettings {
         number(COLORS, "warmth", 0..UserPreferences.MAX_BACKGROUND_WARMTH, { it.backgroundWarmth }) { copy(backgroundWarmth = it) },
         flag(COLORS, "themedAppIcon", { it.isAppIconThemed }) { copy(isAppIconThemed = it) },
         choice(LIGHT_OR_DARK, "mode", UiMode.entries, { it.id }, { it.uiMode }) { copy(uiMode = it) },
+        flag(LIGHT_OR_DARK, "lightAudienceScreen", { it.audienceSettings.isLight }) {
+            copy(audienceSettings = audienceSettings.copy(isLight = it))
+        },
         flag(FEATURES, "songs", { it.areSongsEnabled }) { copy(areSongsEnabled = it) },
         flag(FEATURES, "setlists", { it.areSetlistsEnabled }) { copy(areSetlistsEnabled = it) },
         flag(FEATURES, "backingTracks", { it.areBackingTracksEnabled }) { copy(areBackingTracksEnabled = it) },
@@ -101,6 +104,15 @@ internal object SyncedSettings {
         flag(SONG_CONTENTS, "numberedSections", { it.shouldNumberSections }) { copy(shouldNumberSections = it) },
         flag(SONG_CONTENTS, "collapsibleSections", { it.areFoldButtonsShown }) { copy(areFoldButtonsShown = it) },
         flag(SONG_CONTENTS, "titleLinks", { it.areTitleLinksShown }) { copy(areTitleLinksShown = it) },
+        flag(SONG_CONTENTS, "audienceSectionNames", { it.audienceSettings.areSectionNamesShown }) {
+            copy(audienceSettings = audienceSettings.copy(areSectionNamesShown = it))
+        },
+        flag(SONG_CONTENTS, "audienceWordlessSections", { it.audienceSettings.areWordlessSectionsShown }) {
+            copy(audienceSettings = audienceSettings.copy(areWordlessSectionsShown = it))
+        },
+        flag(SONG_CONTENTS, "audienceTitle", { it.audienceSettings.isTitleShown }) {
+            copy(audienceSettings = audienceSettings.copy(isTitleShown = it))
+        },
         flag(DOCK, "chordDiagrams", { it.areChordDiagramsEnabled }) { copy(areChordDiagramsEnabled = it) },
         flag(DOCK, "scaleSuggestions", { it.areScaleSuggestionsEnabled }) { copy(areScaleSuggestionsEnabled = it) },
         flag(DOCK, "metronome", { it.isDockMetronomeEnabled }) { copy(isDockMetronomeEnabled = it) },

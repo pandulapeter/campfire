@@ -10,16 +10,18 @@
 package com.pandulapeter.campfire.presentation.ui.screens.audience
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.semantics.semantics
@@ -35,28 +37,38 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
- * The page an audience reads: [frame] as large as it fits, on black whatever the app's theme is, since a projector turns
- * anything lighter into a grey wall. Null is a black screen.
+ * The page an audience reads: [frame] as large as it fits, on black or on white as it asks, whatever the app's theme is.
+ * Null is a black screen.
  *
  * It takes no input and shows nothing of the app, only the song. A page is laid out while the one before it is still
  * there, a few milliseconds of every frame, and then turned at once: on the platforms where the performer's page is drawn
  * by the same thread, neither waits for the other.
+ *
+ * @param insets What the page stays clear of. Its background does not, so that nothing around it is of another color.
  */
 @Composable
 fun AudienceScreen(
     modifier: Modifier = Modifier,
     frame: AudienceFrame?,
-) = BoxWithConstraints(modifier = modifier.fillMaxSize().background(Color.Black)) {
+    insets: WindowInsets = WindowInsets(0),
+) {
+    val turn = remember { AudiencePageTurn() }
+    Box(modifier = modifier.fillMaxSize().drawBehind { drawRect(turn.background) }.windowInsetsPadding(insets)) {
+        AudiencePage(turn = turn, frame = frame)
+    }
+}
+
+@Composable
+private fun AudiencePage(turn: AudiencePageTurn, frame: AudienceFrame?) = BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val screen = Size(width = constraints.maxWidth.toFloat(), height = constraints.maxHeight.toFloat())
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val localeList = LocalLocaleList.current
     val textMeasurer = remember(fontFamilyResolver, localeList) { TextMeasurer(fontFamilyResolver, localeList, Density(1f, 1f), LayoutDirection.Ltr, cacheSize = 0) }
-    val turn = remember { AudiencePageTurn() }
     AudienceFonts { fontFamily: FontFamily? ->
         LaunchedEffect(frame, screen, textMeasurer, fontFamily) {
             var pause = TimeSource.Monotonic.markNow()
             val page = frame?.let { shown ->
-                AudienceTypesetter(textMeasurer = textMeasurer, fontFamily = fontFamily, accentColor = Color(0xFF000000 or shown.accentColor.toLong())).prepare(
+                AudienceTypesetter(textMeasurer = textMeasurer, fontFamily = fontFamily, colors = audienceColorsOf(shown)).prepare(
                     frame = shown,
                     screen = screen,
                     previousSize = turn.textSizeFor(shown, screen),
