@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
+import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
@@ -86,6 +87,20 @@ internal class AudienceFrameSourceTest {
         val second = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS_AND_CHORDS) { shownOf(it, "Verse", 1..1) }
         assertEquals(listOf("First line"), first.sections.last().lines.map { it.text })
         assertEquals(listOf("Am   G", "Second line"), second.sections.single().lines.map { it.text })
+    }
+
+    @Test
+    fun `the lines on either side of a chord diagram are shown whether or not the performer’s page has it`() {
+        val text = "{start_of_verse}\n[G]Line one\n{chord: G}\n[C]Line two\n{end_of_verse}"
+        listOf(true to ChordTuning.GUITAR, true to null, false to ChordTuning.GUITAR).forEach { (performerHasChords, tuning) ->
+            val inputs = inputsOf(text, performerHasChords).copy(chordTuning = tuning)
+            AudienceMode.entries.forEach { mode ->
+                assertEquals(listOf("Line one", "Line two"), frameOf(inputs, mode).sections.flatMap { section -> section.lines.map { it.text } })
+            }
+        }
+        val inputs = inputsOf(text, performerHasChords = true).copy(chordTuning = ChordTuning.GUITAR)
+        val afterDiagram = frameOf(inputs, AudienceMode.LYRICS_AND_CHORDS) { sections -> listOf(ShownItems(sections.lastIndex, 0..0)) }
+        assertEquals(listOf("Line two"), afterDiagram.sections.flatMap { section -> section.lines.map { it.text } })
     }
 
     @Test

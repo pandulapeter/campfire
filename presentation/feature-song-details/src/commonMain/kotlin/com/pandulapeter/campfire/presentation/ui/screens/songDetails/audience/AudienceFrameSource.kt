@@ -50,12 +50,14 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
 /**
  * The song as a band reads it over a stage, whatever the performer has on their own page: with its chords, and those named
  * by what sounds rather than by the shapes above the performer's capo, which nobody else plays. The dock's parts of it are
- * left out, being the slow ones and the performer's alone.
+ * left out, being the slow ones and the performer's alone, but for the chords its diagrams are of: a diagram the
+ * performer's page draws cuts its section in two there, and only a song cut in the same places has the lines after it
+ * where that page's are looked for.
  */
 private fun SongLyricsInputs.forTheBand() = copy(
     shouldShowChords = true,
     shapeNames = null,
-    chordTuning = null,
+    chordTuning = chordTuning.takeIf { shouldShowChords },
     suggestsScales = false,
     showsDegrees = false,
     tunes = emptyMap(),
