@@ -27,27 +27,42 @@ Nieuw in 6.2: zoek nummers op hun tekst, pauzeer de begeleiding en ga verder in 
 ## Description (4,000 characters max)
 
 ```
-Campfire is een songboek voor de nummers die jij speelt: teksten en akkoorden om te lezen terwijl je handen op je instrument zijn, een metronoom die het tempo van elk nummer kent, een tuner en een band die meespeelt.
+Campfire is een songboek-app voor songteksten en akkoorden. Bewaar je akkoordenbladen op één plek, transponeer ze naar een toonsoort die je ligt en lees ze terwijl je speelt, met een metronoom, een tuner en een band die meespeelt.
 
-Akkoorden staan boven hun lettergrepen, en een nummer vult zoveel kolommen als er passen, zodat je weinig omslaat.
+Een nummer vult zoveel kolommen als er passen, zodat je weinig omslaat.
 
-Campfire heeft geen eigen nummers. Het is de plek voor de jouwe.
+De nummers breng je zelf mee: plak een akkoordenblad, importeer je bestanden of schrijf ze zelf. Campfire heeft geen songcatalogus.
 
-Lezen
-• Sla een pagina of kolom om met een klik, de pijltoetsen of een Bluetooth-pedaal, en bereik elke regel met alleen Omhoog en Omlaag
-• Of één kolom die vanzelf scrollt, per nummer in eigen tempo
+Neem je nummers mee
+• Plak een akkoordenblad, webpagina of alleen de link, of sleep het naar het venster: de rest blijft weg, de akkoorden worden transponeerbaar
+• Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden, zip-archieven en back-ups van andere songboek-apps
+
+Handsfree lezen
+• Sla een pagina of kolom om met een klik, de pijltoetsen of een Bluetooth-pedaal
+• Of automatisch scrollen, per nummer in eigen tempo
 • ABC-melodieën als bladmuziek
 • Afbeeldingen in een nummer, zoals een foto van de bladmuziek
 • Instelbare tekstgrootte, inklapbare secties, albumhoezen en links naar opnames
 • ‘Alleen songtekst’ voor zangers
 • ‘Alleen lezen’ beschermt nummers midden in een set tegen een verdwaalde klik
 
-Akkoorden en toonladders
+Transponeren, akkoorden en toonladders
+• Transponeer en zet een capo: Campfire noemt de klinkende toonsoort, of behoudt die en verandert alleen de grepen
 • Akkoorddiagrammen voor gitaar, ukelele, mandoline, banjo of keyboard, ook in andere stemmingen
-• ‘Akkoorden’ toont de gangbare akkoorden per toonsoort, ‘Toonladders’ tekent en speelt elke toonladder op je instrument
+• Gangbare akkoorden per toonsoort, en elke toonladder getekend en gespeeld op je instrument
 • Elk nummer stelt passende toonladders voor, en de tabs gaan mee naar je instrument
-• Transponeer en zet een capo; Campfire noemt de klinkende toonsoort
 • Akkoordnotatie: standaard, Duits (H), Latijns (Do Re Mi), Nashville, Romeins of Sargam
+
+Setlists
+• Speel de hele set door, het tempo wisselt op de volgende maat of tel
+• Elke setlist met per nummer een eigen toonsoort, capo en tempo
+• Optreeddatum met aftellen en de totale speelduur van de set
+• Archiveer een setlist na het optreden in plaats van hem te verwijderen
+
+Printen, delen en synchroniseren
+• Akkoordenblad of setlist als printklare PDF, met jouw papierformaat en kolommen
+• Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, altijd actueel
+• Optionele automatische sync via je eigen Dropbox of Google Drive
 
 Tuner
 • Stem gitaar, bas, ukelele, viool, mandoline of banjo snaar voor snaar, in allerlei stemmingen, of elk instrument chromatisch
@@ -58,13 +73,7 @@ Metronoom en begeleidingstracks
 • Per nummer een eigen tempo, maatsoort en accenten, tempowisselingen inbegrepen
 • Tempo tikken, onderverdelingen en vijf geluiden
 • Flits op elke tel, loopt door terwijl je andere apps gebruikt
-• Een gesynthetiseerde band speelt de akkoorden en tabs, of een akkoordenreeks, in stijlen die je bewerkt
-
-Setlists
-• Speel de hele set zonder pauze, het tempo wisselt op de volgende maat of tel
-• Elke setlist met per nummer een eigen toonsoort, capo en tempo
-• Optreeddatum met aftellen en de totale speelduur van de set
-• Archiveer een setlist na het optreden in plaats van hem te verwijderen
+• Oefen met een band die de akkoorden en tabs speelt, of een akkoordenreeks, in stijlen die je bewerkt
 
 Ordenen en bewerken
 • Zoek op titel, artiest, tag of songtekst
@@ -72,15 +81,8 @@ Ordenen en bewerken
 • Tags en talen in de nummerbestanden, 14 tagkleuren
 • Albumhoes en gegevens van een nummer online zoeken, alleen op verzoek
 • Klik met rechts op een nummer of setlist voor het menu
-• Bewerk een nummer direct op de pagina, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
+• Bewerk een nummer direct op de pagina, of als ChordPro-tekst
 • PDF, opname of video aan een nummer koppelen en daaruit openen
-
-Importeren, exporteren, delen en synchroniseren
-• Plak een akkoordenblad, webpagina of alleen de link, of sleep het naar het venster: de rest blijft weg, de akkoorden worden transponeerbaar
-• Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden, zip-archieven en back-ups van andere songboek-apps
-• Printklare PDF-export met jouw papierformaat en kolommen
-• Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, altijd actueel
-• Optionele automatische sync via je eigen Dropbox of Google Drive
 
 Helemaal van jou
 • Lichte en donkere thema's, sepiaschuif en tien kleurenschema's
@@ -97,5 +99,5 @@ Campfire is open source onder de Mozilla Public License 2.0.
 ## Keywords (100 bytes max)
 
 ```
-metronoom,chordpro,gitaar,ukelele,mandoline,banjo,bas,piano,capo,transponeren,tabs,toonladders
+metronoom,chordpro,chords,gitaar,ukelele,banjo,bas,piano,capo,transponeren,tabs,bladmuziek,worship
 ```

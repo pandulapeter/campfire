@@ -24,33 +24,47 @@ Campfire: Cancionero y acordes
 ## Short description (80 characters max)
 
 ```
-Letras, acordes, escalas y repertorios con metrónomo y afinador, sin conexión.
+Acordes para transponer, repertorios, metrónomo y afinador. Sin conexión.
 ```
 
 ## Full description (4,000 characters max)
 
 ```
-Campfire es un cancionero para las canciones que tocas: tus letras y acordes, listos para leer con las manos en el instrumento, con un metrónomo que conoce el tempo de cada canción, un afinador y una banda que toca contigo.
+Campfire es una app de cancionero para letras y acordes. Reúne tus hojas de acordes, transponlas al tono de tu voz y léelas mientras tocas, con metrónomo, afinador y una banda que te acompaña.
 
-Cada acorde va sobre su sílaba, y la canción ocupa tantas columnas como quepan, para pasar las menos páginas posibles.
+La canción ocupa tantas columnas como quepan, para pasar las menos páginas posibles.
 
-Campfire no trae canciones: es el lugar para las tuyas.
+Las canciones las pones tú: pega una hoja de acordes, importa tus archivos o escribe las tuyas. Campfire no tiene catálogo.
 
-Lectura
-• Pasa página o columna con un toque, una tecla o un pedal Bluetooth, y llega a cada línea con Arriba y Abajo
-• O una columna que avanza sola a la velocidad de cada canción
+Trae tus canciones
+• Pega, suelta o comparte una hoja de acordes, una página web o solo su enlace: sin el resto de la página y con acordes transponibles
+• Importa ChordPro, texto, PDF, Word, ABC, zip y copias de seguridad de otras apps de cancioneros
+
+Lectura con manos libres
+• Pasa página o columna con un toque, una tecla o un pedal Bluetooth
+• O desplazamiento automático, a la velocidad de cada canción
 • Melodías ABC como partitura
 • Imágenes en las páginas de una canción, como una foto de la partitura
 • Tamaño de texto ajustable, secciones plegables, portadas y enlaces a grabaciones
 • Vista Solo letra para cantantes
 • El modo Solo lectura evita que un toque por error cambie la canción
 
-Acordes y escalas
+Transposición, acordes y escalas
+• Transpón y pon el capo: verás la tonalidad real, o la mantendrás cambiando solo las posiciones
 • Diagramas de acordes para guitarra, ukelele, mandolina, banjo o teclado, también en afinaciones alternativas
-• Pestaña Acordes con los acordes habituales de cada tonalidad, y pestaña Escalas que dibuja y hace sonar cada escala en tu instrumento
+• Acordes habituales de cada tonalidad, y cada escala dibujada y tocada en tu instrumento
 • Cada canción sugiere sus escalas, y sus tablaturas pasan a tu instrumento
-• Transpón y pon el capo, y verás la tonalidad real
 • Notación estándar, alemana (H), latina (Do Re Mi), Nashville, números romanos o Sargam
+
+Repertorios
+• Toca todo el repertorio; el tempo cambia en el compás o el pulso siguiente
+• Cada repertorio guarda tonalidad, capo y tempo de cada canción
+• Fecha del concierto con cuenta regresiva y duración total
+
+Imprimir, compartir y sincronizar
+• Hojas de acordes y repertorios en PDF listos para imprimir, con tu tamaño de papel y columnas
+• Comparte canciones o repertorios como enlace o QR que cualquiera abre en Campfire
+• Sincronización automática opcional con tu Dropbox o Google Drive
 
 Afinador
 • Afina guitarra, bajo, ukelele, violín, mandolina o banjo cuerda a cuerda, en muchas afinaciones, o cualquier instrumento en cromático
@@ -61,27 +75,15 @@ Metrónomo y bases de acompañamiento
 • Cada canción guarda su tempo, compás y acentos, cambios de tempo incluidos
 • Tap tempo, subdivisiones y cinco sonidos
 • Un destello en cada pulso, y sigue sonando con la pantalla bloqueada
-• Una banda sintetizada toca los acordes y tablaturas, o una progresión, en estilos editables
-
-Repertorios
-• Toca todo el repertorio sin parar; el tempo cambia en el compás o el pulso siguiente
-• Cada repertorio guarda tonalidad, capo y tempo de cada canción
-• Fecha del concierto con cuenta regresiva y duración total
+• Practica con una banda que toca acordes y tablaturas, o una progresión, en estilos editables
 
 Organización y edición
 • Busca por título, artista, etiqueta o letra
 • Selecciona varias canciones para añadirlas a repertorios, etiquetarlas o exportarlas
 • Etiquetas e idiomas guardados en el archivo, con 14 colores
 • Portada y datos de la canción en línea, solo si lo pides
-• Edita la canción tal como se ve, o como texto ChordPro con resaltado y marcas de error
+• Edita la canción tal como se ve, o como texto ChordPro
 • Adjunta un PDF, una grabación o un video a una canción y ábrelo desde ella
-
-Importar, exportar, compartir y sincronizar
-• Pega, suelta o comparte una hoja de acordes, una página web o solo su enlace: sin el resto de la página y con acordes transponibles
-• Importa ChordPro, texto, PDF, Word, ABC, zip y copias de seguridad de otras apps de cancioneros
-• PDF listo para imprimir, con tu tamaño de papel y columnas
-• Comparte canciones o repertorios como enlace o QR que cualquiera abre en Campfire
-• Sincronización automática opcional con tu Dropbox o Google Drive
 
 A tu manera
 • Temas claro y oscuro, un control de sepia y diez paletas de colores, o los colores de tu fondo de pantalla

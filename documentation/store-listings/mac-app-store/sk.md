@@ -27,27 +27,42 @@ Novinky vo verzii 6.2: hľadanie v textoch piesní, pozastavenie sprievodu a ná
 ## Description (4,000 characters max)
 
 ```
-Campfire je spevník pre piesne, ktoré hráš: texty a akordy na čítanie počas hrania, metronóm, ktorý pozná tempo každej piesne, ladička a kapela, ktorá hrá s tebou.
+Campfire je spevník na texty piesní a akordy. Maj ich na jednom mieste, transponuj ich do tóniny, ktorá ti sedí, a čítaj ich počas hrania. Ku každej piesni patrí metronóm, ladička a kapela, ktorá hrá s tebou.
 
-Akordy stoja presne nad slabikami, ku ktorým patria, a pieseň sa rozloží do toľkých stĺpcov, koľko sa zmestí na obrazovku, takže otáčaš čo najmenej strán.
+Pieseň vyplní toľko stĺpcov, koľko sa zmestí na obrazovku, takže otáčaš čo najmenej strán.
 
-Campfire nemá vlastné piesne: je domovom pre tie tvoje.
+Piesne prinášaš ty: vlož text s akordmi, importuj súbory alebo napíš vlastné. Campfire nemá katalóg piesní.
 
-Čítanie
-• Listuj po stranách alebo stĺpcoch kliknutím, klávesom alebo pedálom Bluetooth a ku každému riadku sa dostaneš len šípkami hore a dole
-• Alebo jeden stĺpec, ktorý sa posúva sám, pri každej piesni vlastnou rýchlosťou
+Pridaj svoje piesne
+• Vlož alebo pretiahni do okna text s akordmi, webovú stránku či len jej odkaz: zvyšok stránky sa vynechá a akordy sa dajú transponovať
+• Importuj súbory ChordPro, textové, PDF, Word a ABC, archívy zip aj zálohy iných spevníkových aplikácií
+
+Čítanie bez použitia rúk
+• Listuj po stranách alebo stĺpcoch kliknutím, klávesom alebo pedálom Bluetooth
+• Alebo automatické posúvanie jedného stĺpca, pri každej piesni vlastnou rýchlosťou
 • Melódie ABC vykreslené ako noty
 • Obrázky na stranách piesne, napríklad fotka nôt
 • Nastaviteľná veľkosť písma, zbaliteľné časti, obaly a odkazy na nahrávky
 • Zobrazenie „Len text“ pre spevákov
 • Režim len na čítanie: náhodné kliknutie nezmení pieseň uprostred vystúpenia
 
-Akordy a stupnice
-• Diagramy akordov pre gitaru, ukulele, mandolínu, bendžo a klávesy, aj v iných ladeniach, v hmatoch, ktoré hráš
-• Karta Akordy s bežnými akordmi každej tóniny a karta Stupnice, ktorá nakreslí a zahrá každú stupnicu na tvojom nástroji
+Transpozícia, akordy a stupnice
+• Transponuj pieseň a nasaď kapodaster: Campfire povie, akú tóninu kapela počuje, alebo zmení len hmaty a tóninu zachová
+• Diagramy akordov pre gitaru, ukulele, mandolínu, bendžo a klávesy, aj v iných ladeniach
+• Bežné akordy každej tóniny a každá stupnica nakreslená a zahraná na tvojom nástroji
 • Každá pieseň navrhne stupnice, ktoré k nej sedia, a jej tabulatúry sa prenesú na tvoj nástroj
-• Transponuj a nasaď kapodaster a Campfire povie, akú tóninu kapela počuje
 • Akordy v štandardnom, nemeckom (H) či latinskom (Do Re Mi) zápise, ako nashvillské čísla, rímske číslice či Sargam
+
+Setlisty
+• Odohraj celý set, tempo sa zmení od ďalšieho taktu alebo doby
+• Každý setlist si pamätá tóninu, kapodaster a tempo každej piesne
+• Dátum koncertu s odpočítavaním a celková dĺžka setu
+• Po koncerte setlist archivuj, nemusíš ho mazať
+
+Tlač, zdieľanie a synchronizácia
+• Ulož pieseň alebo setlist ako PDF na tlač, s tvojím formátom papiera a stĺpcami
+• Zdieľaj pieseň či setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire, vždy aktuálny
+• Voliteľná automatická synchronizácia cez tvoj Dropbox alebo Disk Google
 
 Ladička
 • Laď gitaru, basgitaru, ukulele, husle, mandolínu alebo bendžo strunu po strune, v mnohých ladeniach, alebo akýkoľvek nástroj chromaticky
@@ -58,29 +73,16 @@ Metronóm a sprievodné stopy
 • Každá pieseň má vlastné tempo, takt a prízvuky, vrátane zmien tempa
 • Vyťukanie tempa, delenie doby a päť zvukov
 • Bliknutie na každú dobu a klikanie, aj keď používaš iné aplikácie
-• Syntetizovaná kapela hrá akordy a tabulatúry piesní či akordový postup v štýloch, ktoré upravíš
-
-Setlisty
-• Odohraj celý set bez zastavenia, tempo sa zmení od ďalšieho taktu alebo doby
-• Každý setlist si pamätá tóninu, kapodaster a tempo každej piesne
-• Dátum koncertu s odpočítavaním a celková dĺžka setu
-• Po koncerte setlist archivuj, nemusíš ho mazať
+• Cvič so sprievodom: kapela hrá akordy a tabulatúry piesne či akordový postup v štýloch, ktoré upravíš
 
 Organizácia a úpravy
 • Hľadaj podľa názvu, interpreta, štítku alebo textu
 • Vyber viac piesní naraz a pridaj ich do setlistov, označ štítkami alebo exportuj
 • Štítky a jazyky v súboroch piesní, so 14 farbami štítkov
 • Obaly a údaje o piesňach z internetu, len na požiadanie
-• Uprav pieseň tak, ako je vykreslená, alebo ako text ChordPro so zvýraznením syntaxe a chýb
+• Uprav pieseň tak, ako je vykreslená, alebo ako text ChordPro
 • Prilož k piesni PDF, nahrávku alebo video a otvor ich z piesne
 • Ponuku piesne či setlistu otvoríš pravým kliknutím
-
-Import, export, zdieľanie a synchronizácia
-• Vlož alebo pretiahni do okna text s akordmi, webovú stránku či len jej odkaz: zvyšok stránky sa vynechá a akordy sa dajú transponovať
-• Importuj súbory ChordPro, textové, PDF, Word a ABC, archívy zip aj zálohy iných spevníkových aplikácií
-• Export do PDF na tlač, s tvojím formátom papiera a stĺpcami
-• Zdieľaj pieseň či setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire, vždy aktuálny
-• Voliteľná automatická synchronizácia cez tvoj Dropbox alebo Disk Google
 
 Po tvojom
 • Svetlý a tmavý motív, posuvník sépie a desať farebných schém
@@ -97,5 +99,5 @@ Campfire je open source pod licenciou Mozilla Public License 2.0.
 ## Keywords (100 bytes max)
 
 ```
-ladička,metronóm,gitara,ukulele,kapodaster,transpozícia,taby,stupnice,pesničky,chvály,chordpro
+metronóm,gitara,ukulele,kapodaster,transpozícia,taby,stupnice,pesničky,chvály,chordpro,noty,basa
 ```

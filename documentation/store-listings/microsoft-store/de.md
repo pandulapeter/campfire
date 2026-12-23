@@ -26,34 +26,51 @@ Campfire: Liederbuch & Akkorde
 ## Short description (1,000 characters max)
 
 ```
-Ein Songbook für die Songs, die du spielst: Texte und Akkorde zum Lesen beim Spielen, Akkorddiagramme, Tonleitern, Setlists, ein Metronom, das das Tempo jedes Songs kennt, und ein Stimmgerät. Offline, ohne Konto und ohne Werbung.
+Eine Songbook-App für Songtexte und Akkorde. Füge ein Akkordblatt ein, transponiere es in eine Tonart, die du singen kannst, und lies es beim Spielen, mit Setlists, Akkorddiagrammen, Tonleitern, Begleitspuren, einem Metronom, das das Tempo jedes Songs kennt, und einem Stimmgerät. Funktioniert offline, ohne Konto und ohne Werbung.
 ```
 
 ## Description (10,000 characters max)
 
 ```
-Campfire ist ein Songbook für die Songs, die du spielst: deine Texte und Akkorde, so gesetzt, dass du sie lesen kannst, während deine Hände am Instrument beschäftigt sind, mit einem Metronom, das das Tempo jedes Songs kennt, einem Stimmgerät und einer Band, die mitspielt.
+Campfire ist eine Songbook-App für Songtexte und Akkorde. Sammle deine Akkordblätter an einem Ort, transponiere sie in eine Tonart, die du singen kannst, und lies sie, während deine Hände am Instrument beschäftigt sind. Jeder Song hat sein eigenes Metronomtempo, ein Stimmgerät ist zur Hand, und eine Band spielt mit.
 
 Die Akkorde stehen genau über den Silben, zu denen sie gehören, und ein Song verteilt sich auf so viele Spalten, wie der Bildschirm Platz bietet, damit du so selten wie möglich umblättern musst.
 
-Campfire bringt keine eigenen Songs mit. Hier ist Platz für deine. Schreib sie im eingebauten Editor, füge einen Song von einer Webseite oder nur den Link der Seite ein, oder bring die mit, die du schon hast, sogar das Backup einer anderen Songbook-App.
+Die Songs bringst du mit: Füge ein Akkordblatt ein, importiere deine Dateien oder schreib eigene. Campfire hat keinen Songkatalog, hier ist Platz für deine Songs.
 
-Lesen
+Bring deine Songs mit
+• Füge ein Akkordblatt ein oder zieh es ins Fenster, und es öffnet sich im Editor. Akkorde über dem Text werden zu echten Akkorden, die du transponieren kannst
+• Füge eine ganze Webseite oder nur ihren Link ein, und Campfire behält nur den Song und lässt den Rest der Seite weg, wie bei PDF- und Word-Dokumenten
+• Importiere ChordPro-, Text-, PDF-, Word- und ABC-Dateien, ganze Zip-Archive und Backups anderer Songbook-Apps, alles zum Durchsehen, bevor etwas gespeichert wird
+
+Freihändig lesen
 • Blättere per Klick, Pfeiltasten oder Bluetooth-Blätterpedal seiten- oder spaltenweise um und erreiche jede Zeile allein mit Hoch und Runter
-• Oder eine einzige Spalte, die von selbst scrollt, mit eigener Geschwindigkeit für jeden Song
+• Oder Auto-Scroll: eine einzige Spalte, die von selbst scrollt, mit eigener Geschwindigkeit für jeden Song
 • ABC-Melodien als Noten gezeichnet, auch im PDF
 • Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, auch im PDF
 • Einstellbare Textgröße, fetter Liedtext, einklappbare Abschnitte, und zu jedem Song Cover und Links zu Aufnahmen
 • Schalte die Akkorde ab für alle im Raum, die nur singen
 • Der Modus „Nur lesen“ verhindert, dass ein versehentlicher Klick mitten im Set einen Song ändert
 
-Akkorde und Tonleitern
+Transponieren, Akkorde und Tonleitern
+• Transponiere einen Song und setz den Capo: Campfire nennt die klingende Tonart und kann die Tonart auch beibehalten, sodass sich nur die Griffe ändern
 • Akkorddiagramme für Gitarre, Ukulele, Mandoline, Banjo oder Keyboard, auch in alternativen Stimmungen, in den Griffen, die du wirklich spielst
 • Unter „Akkorde“ die gängigen Akkorde jeder Tonart, und jeder Akkord über seinen Namen zu finden; der Griff, den du wählst, gilt überall
 • Unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument in deiner Stimmung
 • Jeder Song schlägt die passenden Tonleitern vor, und seine Tabs werden auf dein Instrument übertragen
-• Transponiere und setz den Capo, und Campfire nennt die klingende Tonart
 • Lies Akkorde in Standard-, deutscher (H) oder lateinischer (Do Re Mi) Schreibweise, als Nashville-Zahlen, als römische Ziffern oder in Sargam
+
+Setlists
+• Bring Songs in eine Reihenfolge und spiel das ganze Set ohne Pause durch, das Tempo wechselt mit dem nächsten Takt oder Schlag
+• Jede Setlist merkt sich für jeden Song ihre eigene Tonart, ihren Capo und ihr Tempo
+• Gib dem Auftritt ein Datum, sieh den Countdown dorthin und die Gesamtdauer des Sets
+• Archiviere eine Setlist nach dem Auftritt, statt sie zu löschen
+
+Drucken, teilen und synchronisieren
+• Speichere ein Akkordblatt oder eine ganze Setlist als druckfertiges PDF, mit deinem Papierformat und deinen Spalten
+• Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, immer auf dem Stand deiner Änderungen
+• Sichere die ganze Bibliothek als Zip
+• Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, automatisch nach jeder Änderung
 
 Stimmgerät
 • Stimme Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo Saite für Saite, in vielen Stimmungen, oder jedes Instrument chromatisch
@@ -69,12 +86,6 @@ Begleitspuren
 • Eine synthetische Band aus Schlagzeug, Bass, Tasten und mehr spielt die Akkorde, Tabs und ABC-Melodien eines Songs von seiner Seite aus, Abschnitt für Abschnitt
 • Ein Bildschirm „Begleitung“ zum Jammen über eine Akkordfolge wie den 12-taktigen Blues, in Stilen, die du Schritt für Schritt bearbeitest und speicherst
 
-Setlists
-• Bring Songs in eine Reihenfolge und spiel das ganze Set ohne Pause durch, das Tempo wechselt mit dem nächsten Takt oder Schlag
-• Jede Setlist merkt sich für jeden Song ihre eigene Tonart, ihren Capo und ihr Tempo
-• Gib dem Auftritt ein Datum, sieh den Countdown dorthin und die Gesamtdauer des Sets
-• Archiviere eine Setlist nach dem Auftritt, statt sie zu löschen
-
 Organisieren
 • Suche nach Titel, Interpret, Tag oder Liedtext, die besten Treffer zuerst
 • Wähle mehrere Songs auf einmal aus, um sie in einem Rutsch zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
@@ -85,15 +96,6 @@ Organisieren
 Schreiben und Bearbeiten
 • Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung, Fehlermarkierungen sowie fett, kursiv, unterstrichen und farbig
 • Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und aus dem Song öffnen
-
-Importieren, exportieren, teilen und synchronisieren
-• Füge ein Akkordblatt ein oder zieh es ins Fenster, und es öffnet sich im Editor. Akkorde über dem Text werden zu echten Akkorden, die du transponieren kannst
-• Füge eine ganze Webseite oder nur ihren Link ein, und Campfire behält nur den Song und lässt den Rest der Seite weg, wie bei PDF- und Word-Dokumenten
-• Importiere ChordPro-, Text-, PDF-, Word- und ABC-Dateien, ganze Zip-Archive und Backups anderer Songbook-Apps, alles zum Durchsehen, bevor etwas gespeichert wird
-• Exportiere Songs oder eine Setlist als druckfertiges PDF mit deinem Papierformat, deinen Spalten und Optionen
-• Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, immer auf dem Stand deiner Änderungen
-• Sichere die ganze Bibliothek als Zip
-• Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, automatisch nach jeder Änderung
 
 Ganz nach deinem Geschmack
 • Helles und dunkles Design, ein Sepia-Regler, der den Hintergrund wärmer macht, und zehn Farbschemata
@@ -110,10 +112,25 @@ Campfire ist Open Source unter der Mozilla Public License 2.0.
 ## Product features (20 max, 200 characters each)
 
 ```
+Füge ein Akkordblatt oder eine ganze Webseite ein, zieh sie herein oder füge nur den Link ein: Der Song öffnet sich im Editor ohne den Rest der Seite, mit echten Akkorden zum Transponieren
+```
+```
+Transponieren, Capo setzen und Akkorde in Standard-, deutscher, lateinischer, Nashville-, römischer oder Sargam-Schreibweise lesen
+```
+```
+Freihändig lesen: Blättere mit Bluetooth-Blätterpedal oder Pfeiltasten seiten- oder spaltenweise um, oder lass den Song von selbst scrollen
+```
+```
+Setlists mit eigener Tonart, eigenem Capo und Tempo für jeden Song, einem Auftrittsdatum mit Countdown und der Gesamtdauer
+```
+```
+Begleitspuren: Eine synthetische Band spielt die Akkorde, Tabs und ABC-Melodien eines Songs, und ein Bildschirm „Begleitung“ zum Jammen über Akkordfolgen wie den 12-taktigen Blues
+```
+```
+Speichere Akkordblätter und Setlists als druckfertige PDFs, mit deinem Papierformat, deinen Spalten und Optionen
+```
+```
 Texte und Akkorde in so vielen Spalten, wie das Fenster Platz bietet, damit ein Song so wenige Seiten wie möglich braucht
-```
-```
-Blättere per Klick, Pfeiltasten oder Bluetooth-Blätterpedal seiten- oder spaltenweise um, oder lies in einer Spalte, die von selbst scrollt
 ```
 ```
 Akkorddiagramme für Gitarre, Ukulele, Mandoline, Banjo oder Keyboard, auch in alternativen Stimmungen, in den Griffen, die du wirklich spielst
@@ -125,22 +142,13 @@ Unter „Akkorde“ die gängigen Akkorde jeder Tonart, und jeder Akkord über s
 Unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument, und die Tonleitern, die zu jedem Song passen
 ```
 ```
-Transponieren, Capo setzen und Akkorde in Standard-, deutscher, lateinischer, Nashville-, römischer oder Sargam-Schreibweise lesen
-```
-```
 Ein Stimmgerät für Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo, mit Referenztönen und chromatischem Modus
 ```
 ```
 Ein Metronom, das mit Tempo, Taktart und Akzenten jedes Songs startet, mit Tempo-Eintappen und fünf Klängen
 ```
 ```
-Setlists mit eigener Tonart, eigenem Capo und Tempo für jeden Song, einem Auftrittsdatum mit Countdown und der Gesamtdauer
-```
-```
 Wähle mehrere Songs auf einmal aus, um sie zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
-```
-```
-Begleitspuren: Eine synthetische Band spielt die Akkorde, Tabs und ABC-Melodien eines Songs, und ein Bildschirm „Begleitung“ zum Jammen über Akkordfolgen wie den 12-taktigen Blues
 ```
 ```
 Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, und an ihn angehängte PDFs, Aufnahmen oder Videos
@@ -149,13 +157,7 @@ Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, und an ihn angehäng
 Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung und Fehlermarkierungen
 ```
 ```
-Füge ein Akkordblatt oder eine ganze Webseite ein, zieh sie herein oder füge nur den Link ein: Der Song öffnet sich im Editor ohne den Rest der Seite, mit echten Akkorden zum Transponieren
-```
-```
 Importiere ChordPro-, Text-, PDF-, Word- und ABC-Dateien (als Noten gezeichnet), Zip-Archive und Backups anderer Songbook-Apps
-```
-```
-Exportiere Songs und Setlists als druckfertige PDFs mit deinem Papierformat, deinen Spalten und Optionen
 ```
 ```
 Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann
@@ -173,7 +175,7 @@ Funktioniert offline, ohne Konto, ohne Werbung und ohne Tracking, und ist Open S
 ## Search terms (7 max, 30 characters each, 21 words in all)
 
 ```
-chordpro, Akkorde, Songtexte, Setlist, Gitarre stimmen, Metronom, Liederbuch
+Songtexte mit Akkorden, Gitarrenakkorde, Setlist App, Akkorde transponieren, Gitarre stimmen, Metronom, chordpro
 ```
 
 ## Copyright and trademark info (200 characters max)

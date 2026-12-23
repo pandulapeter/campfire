@@ -26,34 +26,51 @@ Campfire : Paroles et accords
 ## Short description (1,000 characters max)
 
 ```
-Le recueil des chansons que tu joues : paroles et accords mis en page pour être lus en jouant, diagrammes d'accords, gammes, setlists, un métronome qui connaît le tempo de chaque chanson et un accordeur. Hors ligne, sans compte et sans publicité.
+Une app de recueil de chansons, avec paroles et accords. Colle des paroles avec accords, transpose-les dans une tonalité qui convient à ta voix et lis-les en jouant, avec setlists, diagrammes d'accords, gammes, pistes d'accompagnement, un métronome qui connaît le tempo de chaque chanson et un accordeur. Fonctionne hors ligne, sans compte et sans publicité.
 ```
 
 ## Description (10,000 characters max)
 
 ```
-Campfire est le recueil des chansons que tu joues : tes paroles et tes accords, mis en page pour être lus pendant que tes mains sont occupées par ton instrument, avec un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
+Campfire est une app de recueil de chansons, avec paroles et accords. Garde tes chansons au même endroit, transpose-les dans une tonalité qui convient à ta voix et lis-les pendant que tes mains sont occupées par ton instrument. Chaque chanson a son propre tempo au métronome, un accordeur est à portée de main et un groupe t'accompagne.
 
 Les accords sont placés juste au-dessus des syllabes auxquelles ils appartiennent, et une chanson se répartit sur autant de colonnes que l'écran peut en contenir, pour tourner le moins de pages possible.
 
-Campfire n'est pas livré avec ses propres chansons. Il est là pour les tiennes. Écris-les dans l'éditeur intégré, colle une chanson d'une page web, ou juste le lien de la page, ou apporte celles que tu as déjà, même la sauvegarde d'une autre app de recueil de chansons.
+Les chansons, c'est toi qui les apportes : colle des paroles avec accords, importe tes fichiers ou écris les tiennes. Campfire n'a pas de catalogue de chansons : il est là pour les tiennes.
 
-Lecture
+Apporte tes chansons
+• Colle des paroles avec accords ou fais-les glisser sur la fenêtre, et elles s'ouvrent dans l'éditeur. Les accords écrits au-dessus des paroles deviennent de vrais accords transposables
+• Colle une page web entière, ou juste son lien : Campfire n'en garde que la chanson, sans le superflu de la page, comme pour les PDF et les documents Word
+• Importe des fichiers ChordPro, texte brut, PDF, Word et ABC, des archives zip entières et les sauvegardes d'autres apps de recueil, à vérifier avant que rien ne soit enregistré
+
+Lecture mains libres
 • Tourne une page ou une colonne d'un clic, avec les flèches du clavier ou avec une pédale tourne-page Bluetooth, et atteins chaque ligne rien qu'avec Haut et Bas
-• Ou une seule colonne qui défile toute seule, à une vitesse réglée pour chaque chanson
+• Ou défilement automatique : une seule colonne qui avance toute seule, à la vitesse de chaque chanson
 • Les airs ABC dessinés en partition, dans le PDF aussi
 • Des images sur les pages d'une chanson, comme une photo de la partition, dans le PDF aussi
 • Taille du texte réglable, paroles en gras, sections repliables, et pour chaque chanson une pochette et des liens vers des enregistrements
 • Masque les accords pour celles et ceux qui ne font que chanter
 • Le mode Lecture seule empêche un clic malencontreux de modifier une chanson en plein concert
 
-Accords et gammes
+Transposition, accords et gammes
+• Transpose une chanson et place le capo : Campfire nomme la tonalité réelle, et peut aussi garder la tonalité en ne changeant que les doigtés
 • Des diagrammes d'accords pour guitare, ukulélé, mandoline, banjo ou clavier, aussi en accordages alternatifs, avec les doigtés que tu joues vraiment
 • Un onglet Accords avec les accords courants de chaque tonalité, et n'importe quel accord trouvé par son nom. Le doigté que tu choisis sert partout
 • Un onglet Gammes qui dessine et joue chaque gamme et chaque mode sur ton instrument et ton accordage
 • Chaque chanson suggère les gammes qui lui vont, et ses tablatures sont adaptées à ton instrument
-• Transpose et place le capo, et Campfire nomme la tonalité réelle
 • Lis les accords en notation standard, allemande (H) ou latine (Do Ré Mi), en chiffres de Nashville, en chiffres romains ou en Sargam
+
+Setlists
+• Mets les chansons dans l'ordre et enchaîne toute la setlist sans t'arrêter, le tempo changeant à la mesure ou au temps suivant
+• Chaque setlist garde sa propre tonalité, son capo et son tempo pour chaque chanson
+• Donne une date au concert, avec un compte à rebours et la durée totale de la setlist
+• Archive une setlist après le concert au lieu de la supprimer
+
+Impression, partage et synchronisation
+• Enregistre une chanson ou toute une setlist en PDF prêt à imprimer, avec ton format de papier et tes colonnes
+• Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, tenu à jour avec tes modifications
+• Sauvegarde toute la bibliothèque dans un zip
+• Synchronisation facultative via ton propre Dropbox ou Google Drive, automatique après chaque modification
 
 Accordeur
 • Accorde une guitare, une basse, un ukulélé, un violon, une mandoline ou un banjo corde par corde, dans de nombreux accordages, ou n'importe quel instrument en mode chromatique
@@ -69,12 +86,6 @@ Pistes d'accompagnement
 • Un groupe synthétisé de batterie, de basse, de claviers et plus encore joue les accords, les tablatures et les mélodies ABC d'une chanson depuis sa page, section par section
 • Un écran Accompagnement pour jouer sur une progression comme le blues en 12 mesures, dans des styles que tu modifies pas à pas et enregistres
 
-Setlists
-• Mets les chansons dans l'ordre et enchaîne toute la setlist sans t'arrêter, le tempo changeant à la mesure ou au temps suivant
-• Chaque setlist garde sa propre tonalité, son capo et son tempo pour chaque chanson
-• Donne une date au concert, avec un compte à rebours et la durée totale de la setlist
-• Archive une setlist après le concert au lieu de la supprimer
-
 Organisation
 • Recherche par titre, artiste, étiquette ou paroles, les résultats les plus proches en premier
 • Sélectionne plusieurs chansons à la fois pour les ajouter à des setlists, les étiqueter, définir leurs langues ou les exporter d'un coup
@@ -85,15 +96,6 @@ Organisation
 Écriture et édition
 • Modifie une chanson telle qu'elle s'affiche, en faisant glisser les accords sur leurs syllabes, ou en texte ChordPro avec coloration syntaxique, signalement des erreurs, et gras, italique, souligné et couleurs
 • Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le depuis la chanson
-
-Import, export, partage et synchronisation
-• Colle des paroles avec accords ou fais-les glisser sur la fenêtre, et elles s'ouvrent dans l'éditeur. Les accords écrits au-dessus des paroles deviennent de vrais accords transposables
-• Colle une page web entière, ou juste son lien : Campfire n'en garde que la chanson, sans le superflu de la page, comme pour les PDF et les documents Word
-• Importe des fichiers ChordPro, texte brut, PDF, Word et ABC, des archives zip entières et les sauvegardes d'autres apps de recueil, à vérifier avant que rien ne soit enregistré
-• Exporte des chansons ou une setlist en PDF prêt à imprimer, avec ton format de papier, tes colonnes et tes options
-• Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, tenu à jour avec tes modifications
-• Sauvegarde toute la bibliothèque dans un zip
-• Synchronisation facultative via ton propre Dropbox ou Google Drive, automatique après chaque modification
 
 À ton image
 • Thèmes clair et sombre, un curseur sépia qui réchauffe le fond, et dix palettes de couleurs
@@ -110,10 +112,25 @@ Campfire est open source, sous licence Mozilla Public License 2.0.
 ## Product features (20 max, 200 characters each)
 
 ```
+Colle ou dépose des paroles avec accords ou une page web entière, ou colle juste son lien : la chanson s'ouvre dans l'éditeur sans le superflu de la page, avec de vrais accords transposables
+```
+```
+Transpose, place le capo et lis les accords en notation standard, allemande, latine, Nashville, en chiffres romains ou en Sargam
+```
+```
+Lecture mains libres : tourne une page ou une colonne avec une pédale tourne-page Bluetooth ou les flèches du clavier, ou laisse la chanson défiler toute seule
+```
+```
+Des setlists avec leur propre tonalité, capo et tempo pour chaque chanson, une date de concert avec compte à rebours et la durée totale
+```
+```
+Pistes d'accompagnement : un groupe synthétisé joue les accords, les tablatures et les mélodies ABC d'une chanson, et un écran Accompagnement pour jouer sur des grilles comme le blues en 12 mesures
+```
+```
+Enregistre chansons et setlists en PDF prêts à imprimer, avec ton format de papier, tes colonnes et tes options
+```
+```
 Paroles et accords répartis sur autant de colonnes que la fenêtre peut en contenir, pour qu'une chanson tienne sur le moins de pages possible
-```
-```
-Tourne une page ou une colonne d'un clic, avec les flèches du clavier ou une pédale tourne-page Bluetooth, ou lis sur une seule colonne qui défile toute seule
 ```
 ```
 Diagrammes d'accords pour guitare, ukulélé, mandoline, banjo ou clavier, aussi en accordages alternatifs, avec les doigtés que tu joues vraiment
@@ -125,22 +142,13 @@ Un onglet Accords avec les accords courants de chaque tonalité, et n'importe qu
 Un onglet Gammes qui dessine et joue chaque gamme et chaque mode sur ton instrument, et les gammes qui vont avec chaque chanson
 ```
 ```
-Transpose, place le capo et lis les accords en notation standard, allemande, latine, Nashville, en chiffres romains ou en Sargam
-```
-```
 Un accordeur pour guitare, basse, ukulélé, violon, mandoline ou banjo, avec sons de référence et mode chromatique
 ```
 ```
 Un métronome qui démarre au tempo, à la mesure et aux accents de chaque chanson, avec tap tempo et cinq sons
 ```
 ```
-Des setlists avec leur propre tonalité, capo et tempo pour chaque chanson, une date de concert avec compte à rebours et la durée totale
-```
-```
 Sélectionne plusieurs chansons à la fois pour les ajouter à des setlists, les étiqueter, définir leurs langues ou les exporter
-```
-```
-Pistes d'accompagnement : un groupe synthétisé joue les accords, les tablatures et les mélodies ABC d'une chanson, et un écran Accompagnement pour jouer sur des grilles comme le blues en 12 mesures
 ```
 ```
 Des images sur les pages d'une chanson, comme une photo de la partition, et des PDF, enregistrements ou vidéos qui lui sont joints
@@ -149,13 +157,7 @@ Des images sur les pages d'une chanson, comme une photo de la partition, et des 
 Modifie une chanson telle qu'elle s'affiche, en faisant glisser les accords sur leurs syllabes, ou en texte ChordPro avec coloration syntaxique et erreurs signalées
 ```
 ```
-Colle ou dépose des paroles avec accords ou une page web entière, ou colle juste son lien : la chanson s'ouvre dans l'éditeur sans le superflu de la page, avec de vrais accords transposables
-```
-```
 Importe des fichiers ChordPro, texte brut, PDF, Word et ABC (dessinés en partition), des archives zip et les sauvegardes d'autres apps de recueil
-```
-```
-Exporte chansons et setlists en PDF prêts à imprimer, avec ton format de papier, tes colonnes et tes options
 ```
 ```
 Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire
@@ -173,7 +175,7 @@ Fonctionne hors ligne, sans compte, sans publicité et sans pistage, et est open
 ## Search terms (7 max, 30 characters each, 21 words in all)
 
 ```
-chordpro, accords, paroles, setlist, accordeur guitare, métronome, recueil de chansons
+paroles et accords, accords guitare, setlist, transposer accords, accordeur guitare, métronome, chordpro
 ```
 
 ## Copyright and trademark info (200 characters max)
