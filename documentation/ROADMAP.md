@@ -13,12 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- **Drawings over several lines or words**, before drawing is first released, since it adds to what a song file stores: a circle
-  around two lines, or a bracket beside a verse, no longer fits once the line spacing changes, the chords are hidden, or a
-  line wraps differently, and a circle around several words does not widen with them. Such a stroke has to remember the first
-  and the last thing it covers and stretch between them. It starts with checking drawings against everything that changes a
-  song's layout, in the PDF too, as line spacing was missed so far.
-  Plan: [drawing-tall-strokes.md](plans/drawing-tall-strokes.md)
 - **Registering Campfire with Google Cast**: the $5 developer account, the application ID, and a TV registered for testing,
   which the Chromecast item below needs first; done by the owner, with an agent leading through it.
   Plan: [google-cast-registration.md](plans/google-cast-registration.md)
