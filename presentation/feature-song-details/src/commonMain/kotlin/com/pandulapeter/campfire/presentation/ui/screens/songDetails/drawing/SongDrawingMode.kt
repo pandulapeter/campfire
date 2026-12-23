@@ -22,6 +22,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.drawing.SongDrawing
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsHolders
@@ -30,22 +31,28 @@ import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
 import kotlinx.coroutines.Job
 
 /**
- * Drawing on the song being read: while it is on, a finger on the page draws rather than steps, and the app bar holds what
- * it draws with. Every way out of it writes the strokes into the song's file, once.
+ * Drawing on the song being read: while it is on, a finger on the page draws rather than steps, the app bar holds what it
+ * draws with, and what else the screen plays and opens rests ([restsWhileDrawing]). Save writes the strokes into the song's
+ * file; the reader's own ways out ask first ([leave]), and one nobody can answer (the song gone, the screen left) saves.
  */
 @Stable
 internal class SongDrawingMode(
     private val write: (fileName: String, edit: (String) -> String) -> Job,
     private val sayNoLyrics: () -> Unit,
+    private val askToSave: (onAnswered: (isSaved: Boolean) -> Unit) -> Unit,
 ) {
 
     /** The song drawn on, by file name, kept once the mode is over: its page shows the strokes from here until it has read them. */
     private var drawn by mutableStateOf<Pair<String, SongDrawing>?>(null)
     private var isActive by mutableStateOf(false)
+    private var isResumed by mutableStateOf(false)
     private var writing: Job? = null
 
     /** What the finger draws on, null while the song is only read. */
     val active get() = drawn?.second?.takeIf { isActive }
+
+    /** Whether Save has something to do: strokes not saved yet, or saved but gone on with before the file had them, its write failed maybe. */
+    val canSave get() = active?.isUnsaved == true || isResumed
 
     /** Starts drawing on the song on screen, null where it cannot be drawn on. */
     var start by mutableStateOf<(() -> Unit)?>(null)
@@ -66,25 +73,43 @@ internal class SongDrawingMode(
     internal fun begin(fileName: String, drawing: SongDrawing) {
         println("Drawing: started")
         drawn = fileName to drawing
+        isResumed = drawing.isChanged
         isActive = true
     }
 
-    /** Writes what was drawn so far, drawing on. */
-    fun save() {
+    /** Writes what was drawn so far, drawing on: still the reader's to save or to give up. */
+    private fun write() {
         val (fileName, drawing) = drawn?.takeIf { isActive } ?: return
         if (drawing.isChanged) writing = write(fileName, drawing::applyTo)
     }
 
-    /** [save] for a process that may end right after: returns once what was drawn is in the file. */
-    suspend fun saveBeforeLeaving() {
-        save()
+    /** [write] for a process that may end right after: returns once what was drawn is in the file. */
+    suspend fun writeBeforeLeaving() {
+        write()
         writing?.join()
     }
 
+    /** Ends drawing, asking first where there is something to save: the bar's close button, a step back, and Escape. */
+    fun leave() {
+        val drawing = active ?: return
+        if (!drawing.isUnsaved) return finish()
+        askToSave { isSaved ->
+            // The song may have gone while the question was up, which saved.
+            if (active !== drawing) return@askToSave
+            if (!isSaved) {
+                println("Drawing: discarded")
+                drawing.revert()
+            }
+            finish()
+        }
+    }
+
+    /** Ends drawing with the strokes as they are, in the file. */
     fun finish() {
-        if (!isActive) return
-        println("Drawing: finished, ${if (active?.isChanged == true) "with" else "without"} a change")
-        save()
+        val drawing = active ?: return
+        println("Drawing: finished, ${if (drawing.isChanged) "with" else "without"} a change")
+        drawing.keep()
+        write()
         isActive = false
     }
 
@@ -105,8 +130,8 @@ internal val LocalSongDrawingMode = staticCompositionLocalOf<SongDrawingMode?> {
 
 /**
  * The [SongDrawingMode] of a song details screen on the song [fileName], whose file holds [text]: startable where it
- * [isOffered] and the song has a line to draw on, [onStarted] stopping what would move the page under the finger. The
- * song changing, the screen left, and a step back end it; the app no longer in front, or closed, writes what is drawn so far.
+ * [isOffered] and the song has a line to draw on. The song changing, the screen left, and a step back end it; the app no
+ * longer in front, or closed, writes what is drawn so far.
  */
 @Composable
 internal fun rememberSongDrawingMode(
@@ -115,9 +140,8 @@ internal fun rememberSongDrawingMode(
     fileName: String?,
     text: String?,
     isOffered: Boolean,
-    onStarted: () -> Unit,
 ): SongDrawingMode {
-    val mode = remember(holders.songTextStore, holders.messageSink) {
+    val mode = remember(holders.songTextStore, holders.messageSink, holders.dialogHost) {
         SongDrawingMode(
             write = { name, edit ->
                 holders.messageSink.launchLibraryChange("write the strokes drawn on a song") {
@@ -129,6 +153,7 @@ internal fun rememberSongDrawingMode(
                 }
             },
             sayNoLyrics = { holders.messageSink.sendMessage(Message.NoLyricsToDrawOn) },
+            askToSave = { onAnswered -> holders.dialogHost.showDialog(DialogType.UnsavedDrawing(onAnswered)) },
         )
     }
     val tabs = rememberTabReading(userPreferences)
@@ -136,26 +161,27 @@ internal fun rememberSongDrawingMode(
     mode.start = if (!isAllowed || fileName == null || text == null) null else {
         {
             val drawing = mode.unwrittenOf(fileName, text) ?: SongDrawing(text = text, readerText = tabs?.readerTextOf(text) ?: text)
-            if (drawing.canDraw) {
-                onStarted()
-                mode.begin(fileName, drawing)
-            } else {
-                mode.refuse()
-            }
+            if (drawing.canDraw) mode.begin(fileName, drawing) else mode.refuse()
         }
     }
     LaunchedEffect(mode, fileName, text) { mode.follow(fileName, text) }
     // A synced preference or setlist may take the drawing away in the middle of it.
     LaunchedEffect(mode, isAllowed) { if (!isAllowed) mode.finish() }
     DisposableEffect(mode, holders.pendingWrites) {
-        val release = holders.pendingWrites.hold(isUnwritten = { mode.active?.isLeftUnwritten == true }, write = mode::saveBeforeLeaving)
+        val release = holders.pendingWrites.hold(isUnwritten = { mode.active?.isLeftUnwritten == true }, write = mode::writeBeforeLeaving)
         onDispose {
             release()
             mode.finish()
         }
     }
     if (mode.active != null) {
-        NavigationBackHandler(state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None), onBackCompleted = mode::finish)
+        NavigationBackHandler(state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None), onBackCompleted = mode::leave)
+        // The desktop's Escape, which is no back event, would leave the song.
+        DisposableEffect(mode, holders.navigator.playback) {
+            val leave = mode::leave
+            holders.navigator.playback.register(stop = leave, isStopDragged = { false })
+            onDispose { holders.navigator.playback.unregister(leave) }
+        }
     }
     return mode
 }

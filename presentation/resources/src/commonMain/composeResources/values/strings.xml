@@ -1580,6 +1580,8 @@
     <string name="drawing_pen">Pen</string>
     <string name="drawing_highlighter">Highlighter</string>
     <string name="drawing_eraser">Eraser</string>
+    <string name="drawing_remove_all">Remove all drawings</string>
+    <string name="drawing_unsaved_confirmation">Would you like to save your drawing before you stop drawing?</string>
     <string name="drawing_color_red">Color: red</string>
     <string name="drawing_color_yellow">Color: yellow</string>
     <string name="drawing_color_green">Color: green</string>
@@ -1596,6 +1598,7 @@
     <string name="audience_blackout">Blackout</string>
     <string name="audience_stop">Stop</string>
     <string name="audience_fill_screen">Fill the screen</string>
+    <string name="audience_exit_full_screen">Exit full screen</string>
     <string name="audience_window_blocked">The browser blocked the new window. Allow pop-ups for this site, then try again.</string>
     <string name="audience_screen_gone">The audience screen was disconnected</string>
     <string name="song_details_info_tags">Tags</string>

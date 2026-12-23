@@ -1574,6 +1574,8 @@
     <string name="drawing_pen">Stylo</string>
     <string name="drawing_highlighter">Surligneur</string>
     <string name="drawing_eraser">Gomme</string>
+    <string name="drawing_remove_all">Retirer tous les dessins</string>
+    <string name="drawing_unsaved_confirmation">Enregistrer ton dessin avant d’arrêter de dessiner ?</string>
     <string name="drawing_color_red">Couleur : rouge</string>
     <string name="drawing_color_yellow">Couleur : jaune</string>
     <string name="drawing_color_green">Couleur : vert</string>
@@ -1590,6 +1592,7 @@
     <string name="audience_blackout">Écran noir</string>
     <string name="audience_stop">Arrêter</string>
     <string name="audience_fill_screen">Remplir l’écran</string>
+    <string name="audience_exit_full_screen">Quitter le plein écran</string>
     <string name="audience_window_blocked">Le navigateur a bloqué la nouvelle fenêtre. Autorise les fenêtres pop-up pour ce site, puis réessaie.</string>
     <string name="audience_screen_gone">L’écran du public a été déconnecté</string>
     <string name="song_details_info_tags">Étiquettes</string>

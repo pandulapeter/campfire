@@ -1571,6 +1571,8 @@
     <string name="drawing_pen">Caneta</string>
     <string name="drawing_highlighter">Marca-texto</string>
     <string name="drawing_eraser">Borracha</string>
+    <string name="drawing_remove_all">Remover todos os desenhos</string>
+    <string name="drawing_unsaved_confirmation">Quer salvar seu desenho antes de parar de desenhar?</string>
     <string name="drawing_color_red">Cor: vermelho</string>
     <string name="drawing_color_yellow">Cor: amarelo</string>
     <string name="drawing_color_green">Cor: verde</string>
@@ -1587,6 +1589,7 @@
     <string name="audience_blackout">Tela preta</string>
     <string name="audience_stop">Parar</string>
     <string name="audience_fill_screen">Preencher a tela</string>
+    <string name="audience_exit_full_screen">Sair da tela cheia</string>
     <string name="audience_window_blocked">O navegador bloqueou a nova janela. Permita pop-ups para este site e tente novamente.</string>
     <string name="audience_screen_gone">A tela do público foi desconectada</string>
     <string name="song_details_info_tags">Tags</string>

@@ -38,7 +38,11 @@ class SongDrawing(private val text: String, readerText: String) {
     private val lyricLines: Map<Int, List<SongBlockLine>> = ChordProLyricMarks.lyricLinesOf(readerText)
     private val original = ChordProLyricMarks.marksIn(readerText).let { there -> lyricLines.values.flatten().associate { it.line to there[it.line].orEmpty() } }
     private var marks by mutableStateOf(original)
+    private val before = mutableStateListOf<Map<Int, List<LyricMark>>>()
     private val undone = mutableStateListOf<Map<Int, List<LyricMark>>>()
+
+    /** The strokes as the reader last chose to keep them ([keep]), the file's own before. */
+    private var kept by mutableStateOf(original)
 
     /** The text as [applyTo] last gave it, null before it is asked. */
     private var written by mutableStateOf<String?>(null)
@@ -69,7 +73,14 @@ class SongDrawing(private val text: String, readerText: String) {
     private var erasedFrom: Offset? = null
     private var hasErased = false
 
-    val canUndo get() = undone.isNotEmpty()
+    val canUndo get() = before.isNotEmpty()
+    val canRedo get() = undone.isNotEmpty()
+
+    /** Whether there is any stroke to take out. */
+    val hasMarks get() = marks.values.any { it.isNotEmpty() }
+
+    /** Whether leaving now without asking would keep or lose something the reader has not said they want kept or lost. */
+    val isUnsaved get() = marks != kept
 
     /** Whether the file has other strokes than these: one written before says so even once they are the first ones again. */
     val isChanged get() = marks != original || written != null
@@ -134,7 +145,32 @@ class SongDrawing(private val text: String, readerText: String) {
     }
 
     fun undo() {
-        marks = undone.removeLastOrNull() ?: return
+        val last = before.removeLastOrNull() ?: return
+        undone += marks
+        marks = last
+    }
+
+    fun redo() {
+        val next = undone.removeLastOrNull() ?: return
+        before += marks
+        marks = next
+    }
+
+    /** Takes every stroke out, as one step to undo. */
+    fun clear() {
+        if (hasMarks) change(marks.mapValues { emptyList() })
+    }
+
+    /** Says that the strokes are to stay as they are now, which [revert] goes back to from then on. */
+    fun keep() {
+        kept = marks
+    }
+
+    /** Gives up what was drawn and taken out since the strokes were last [keep]t; the file, where it was written meanwhile, is put right by [applyTo]. */
+    fun revert() {
+        marks = kept
+        before.clear()
+        undone.clear()
     }
 
     /**
@@ -166,7 +202,8 @@ class SongDrawing(private val text: String, readerText: String) {
     fun isUnwrittenIn(current: String) = isChanged && isOf(current) && current != written
 
     private fun change(changed: Map<Int, List<LyricMark>>) {
-        undone += marks
+        before += marks
+        undone.clear()
         changed.forEach { (line, strokes) -> if (strokes != marksOn(line)) known[line] = known[line].orEmpty() + marksOn(line) + strokes }
         marks = changed
     }

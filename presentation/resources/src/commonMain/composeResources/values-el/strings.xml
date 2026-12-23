@@ -1570,6 +1570,8 @@
     <string name="drawing_pen">Στυλό</string>
     <string name="drawing_highlighter">Μαρκαδόρος</string>
     <string name="drawing_eraser">Γόμα</string>
+    <string name="drawing_remove_all">Αφαίρεση όλων των σχεδίων</string>
+    <string name="drawing_unsaved_confirmation">Θέλεις να αποθηκεύσεις το σχέδιό σου πριν σταματήσεις να σχεδιάζεις;</string>
     <string name="drawing_color_red">Χρώμα: κόκκινο</string>
     <string name="drawing_color_yellow">Χρώμα: κίτρινο</string>
     <string name="drawing_color_green">Χρώμα: πράσινο</string>
@@ -1586,6 +1588,7 @@
     <string name="audience_blackout">Μαύρη οθόνη</string>
     <string name="audience_stop">Διακοπή</string>
     <string name="audience_fill_screen">Γέμισμα της οθόνης</string>
+    <string name="audience_exit_full_screen">Έξοδος από πλήρη οθόνη</string>
     <string name="audience_window_blocked">Το πρόγραμμα περιήγησης απέκλεισε το νέο παράθυρο. Επίτρεψε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκίμασε ξανά.</string>
     <string name="audience_screen_gone">Η οθόνη κοινού αποσυνδέθηκε</string>
     <string name="song_details_info_tags">Ετικέτες</string>

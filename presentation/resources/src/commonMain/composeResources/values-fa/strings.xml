@@ -1580,6 +1580,8 @@
     <string name="drawing_pen">قلم</string>
     <string name="drawing_highlighter">ماژیک هایلایت</string>
     <string name="drawing_eraser">پاک‌کن</string>
+    <string name="drawing_remove_all">برداشتن همهٔ نقاشی‌ها</string>
+    <string name="drawing_unsaved_confirmation">می‌خواهید پیش از پایان کشیدن، نقاشی خود را ذخیره کنید؟</string>
     <string name="drawing_color_red">رنگ: قرمز</string>
     <string name="drawing_color_yellow">رنگ: زرد</string>
     <string name="drawing_color_green">رنگ: سبز</string>
@@ -1596,6 +1598,7 @@
     <string name="audience_blackout">سیاه کردن صفحه</string>
     <string name="audience_stop">توقف</string>
     <string name="audience_fill_screen">پر کردن نمایشگر</string>
+    <string name="audience_exit_full_screen">خروج از تمام‌صفحه</string>
     <string name="audience_window_blocked">مرورگر پنجرهٔ جدید را مسدود کرد. به پنجره‌های بازشو برای این سایت اجازه دهید و دوباره امتحان کنید.</string>
     <string name="audience_screen_gone">اتصال صفحهٔ تماشاگران قطع شد</string>
     <string name="song_details_info_tags">برچسب‌ها</string>

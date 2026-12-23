@@ -23,7 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * The controls drawn over the pager ([SongDetailsPager]) within [contentPadding]: the step buttons ([StepControls], a row
  * where [isRow]), the song's backing's play and pause and its stop at their end, and the controls of a song scrolling by
  * itself ([AutoScrollControls]); the backing's button tells the halo inviting to it ([invitation]) where it is. [songs]
- * are all the pager's, which one room for that button is kept for.
+ * are all the pager's, which one room for that button is kept for. While the song is drawn on ([isDrawing]) only the step
+ * buttons stay, which are then the one way to its other pages.
  */
 @Composable
 internal fun BoxScope.SongControlsOverPages(
@@ -34,14 +35,16 @@ internal fun BoxScope.SongControlsOverPages(
     contentPadding: PaddingValues,
     invitation: SongBackingInvitation,
     preferencesController: PreferencesController,
+    isDrawing: Boolean,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val backing = dock.backing
     val backingFileName = dock.songKey
-    val hasBackingButton = dock.rows.hasBackingButton && backing != null && backingFileName != null
+    val hasBacking = dock.rows.hasBackingButton && backing != null && backingFileName != null
+    val hasBackingButton = hasBacking && !isDrawing
     // The pages composed beside this one know of a backing the library's listing does not say.
     val isBackingInSetlist = remember(songs) { songs.size > 1 && songs.any { it.isListedWithBacking } } || songs.size > 1 && dock.contents.values.any { it.hasBacking }
-    val hasBackingRoom = hasBackingButton || backing != null && isBackingInSetlist
+    val hasBackingRoom = hasBacking || backing != null && isBackingInSetlist
     val backingStart = rememberBackingStartHolder(backing, steps.current.scrollState)
     val hasStopButton = hasBackingButton && rememberHasBackingStop(backing, backingFileName)
     StepControls(
@@ -86,7 +89,7 @@ internal fun BoxScope.SongControlsOverPages(
         },
     )
     AutoScrollControls(
-        isVisible = steps.isContinuous && steps.isSongScrollable,
+        isVisible = steps.isContinuous && steps.isSongScrollable && !isDrawing,
         autoScrolling = steps.autoScrolling,
         contentPadding = contentPadding,
         hasBackingRoom = hasBackingRoom,

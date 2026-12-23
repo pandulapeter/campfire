@@ -32,7 +32,9 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememb
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.AppBarOrDrawingBar
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.rememberSongDrawingMode
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.undoesDrawing
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.StopPlayingToDraw
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.restsWhileDrawing
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.drawingShortcuts
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import androidx.compose.foundation.layout.Column
@@ -161,6 +163,8 @@ fun SongDetailsScreen(
     // The side panel covers the end inset for what stands beside it, which keeps only what of it is still its own.
     val songPadding = remember(contentPadding, dock) { PaddingBesidePanel(contentPadding) { dock.panelWidth } }
     val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull())
+    val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly))
+    val isDrawing = drawingMode.active != null
     val steps = rememberSongDetailsSteps(
         pagerState = pagerState,
         songs = songs,
@@ -170,28 +174,29 @@ fun SongDetailsScreen(
         writeSpeed = holders.preferencesController::setAutoScrollSpeed,
         isSetlist = destination.setlistFileName != null && !isImportPreview,
         isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
+        isHeldToSong = isDrawing,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
-    val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
+    if (isDrawing) StopPlayingToDraw(steps.autoScrolling, holders.metronomeController)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
     AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences, isImportPreview)
     Column(
         modifier = modifier
             .fillMaxSize().keepScreenOn()
-            .undoesDrawing(drawingMode, isUncovered)
+            .drawingShortcuts(drawingMode, isUncovered)
             .songDetailsKeyboardShortcuts(
                 currentPageScrollState = { steps.current.scrollState },
                 coroutineScope = steps.coroutineScope,
                 pageStepper = steps.pageStepper,
                 canStepBack = steps.canStepBackInSong || steps.hasPreviousSongToStepTo,
                 canStepForward = steps.canStepForwardInSong || steps.hasNextSongToStepTo,
-                hasPreviousSong = canPage && pagerState.targetPage > 0,
-                hasNextSong = canPage && pagerState.targetPage < songs.lastIndex,
+                hasPreviousSong = canPage && !isDrawing && pagerState.targetPage > 0,
+                hasNextSong = canPage && !isDrawing && pagerState.targetPage < songs.lastIndex,
                 isUncovered = isUncovered,
                 stepActions = steps.stepActions,
-                space = SongSpaceKey(steps = steps, backingControls = backingControls, currentSongFileName = currentSong?.fileName),
+                space = SongSpaceKey(steps = steps, backingControls = backingControls, currentSongFileName = currentSong?.fileName).takeUnless { isDrawing },
                 songActions = songActions,
-                librarySong = currentSong?.takeIf { !isPerformanceModeEnabled && !isImportPreview && drawingMode.active == null },
+                librarySong = currentSong?.takeIf { !isPerformanceModeEnabled && !isImportPreview && !isDrawing },
                 setlistFileName = destination.setlistFileName,
                 importPreview = importPreview,
                 importController = holders.importController,
@@ -267,14 +272,10 @@ fun SongDetailsScreen(
                         )
                     }
                 }
-                SongDock(
-                    dock = dock,
-                    metronome = metronome,
-                    contentPadding = songPadding,
-                    targetPage = pagerState.targetPage,
-                )
+                SongDock(modifier = Modifier.restsWhileDrawing(isDrawing), dock = dock, metronome = metronome, contentPadding = songPadding, targetPage = pagerState.targetPage)
             }
             DockSidePanel(
+                modifier = Modifier.restsWhileDrawing(isDrawing),
                 dock = dock,
                 metronome = metronome,
                 contentPadding = contentPadding,
@@ -283,7 +284,7 @@ fun SongDetailsScreen(
             )
         }
         if (hasPagerControls) {
-            SetlistPagerBar(setlistTitle = setlist?.title, setlistSlots = setlistSlots, pagerState = pagerState, songs = songs, steps = steps, contentPadding = contentPadding, dock = dock, metronome = metronome)
+            SetlistPagerBar(modifier = Modifier.restsWhileDrawing(isDrawing), setlistTitle = setlist?.title, setlistSlots = setlistSlots, pagerState = pagerState, songs = songs, steps = steps, contentPadding = contentPadding, dock = dock, metronome = metronome)
         }
     }
 }
@@ -332,6 +333,7 @@ private fun SongPreviewBar(
  */
 @Composable
 private fun SetlistPagerBar(
+    modifier: Modifier = Modifier,
     setlistTitle: String?,
     setlistSlots: SetlistSlots?,
     pagerState: PagerState,
@@ -341,7 +343,7 @@ private fun SetlistPagerBar(
     dock: SongDockState,
     metronome: DockMetronome,
 ) = SongPagerControls(
-    modifier = Modifier
+    modifier = modifier
         .clip(
             RoundedCornerShape(
                 // Following the dock's height and the panel's width as they glide, so that no notch opens at the seam.

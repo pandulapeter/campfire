@@ -37,7 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.spaceActionOf
  *   the key does anything; the step itself is decided at the time of the press.
  * @param librarySong The song being read where its menu has Edit and Share or export, which Ctrl / Cmd + E and S then
  *   open: not in read only mode, nor in a preview, whose Ctrl / Cmd + S presses its import button instead.
- * @param space What Space plays and stops on the page being read ([spaceKeyOf]).
+ * @param space What Space plays and stops on the page being read ([spaceKeyOf]), null while the song is drawn on.
  * @param playingKeys Where the song has its playing controls, which are then the same song's: Ctrl / Cmd + Shift + Up and
  *   Down step its transposition and T taps its tempo, as its steppers do. T's series is the screen's, begun again for
  *   another song.
@@ -53,7 +53,7 @@ internal fun Modifier.songDetailsKeyboardShortcuts(
     hasNextSong: Boolean,
     isUncovered: Boolean,
     stepActions: SongStepActions,
-    space: SongSpaceKey,
+    space: SongSpaceKey?,
     songActions: SongActionHandler,
     librarySong: Song?,
     setlistFileName: String?,
@@ -79,7 +79,7 @@ internal fun Modifier.songDetailsKeyboardShortcuts(
         },
         songReadsLeftwards = stepActions.stripReadsLeftwards,
         isUncovered = isUncovered,
-        onPlay = space.also { it.backingControls?.isAutoScrollTaking = { it.steps.isAutoScrollTaking } }.let { key ->
+        onPlay = space?.also { it.backingControls?.isAutoScrollTaking = { it.steps.isAutoScrollTaking } }?.let { key ->
             spaceKeyOf(
                 onToggleAutoScroll = key.steps.autoScrolling::togglePlaying.takeIf { key.steps.isContinuous },
                 isAutoScrollTaking = { key.steps.isAutoScrollTaking },

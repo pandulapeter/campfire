@@ -18,15 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -35,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.drawing_color_blue
 import com.pandulapeter.campfire.presentation.resources.drawing_color_green
 import com.pandulapeter.campfire.presentation.resources.drawing_color_red
@@ -43,16 +41,24 @@ import com.pandulapeter.campfire.presentation.resources.drawing_color_yellow
 import com.pandulapeter.campfire.presentation.resources.drawing_eraser
 import com.pandulapeter.campfire.presentation.resources.drawing_highlighter
 import com.pandulapeter.campfire.presentation.resources.drawing_pen
-import com.pandulapeter.campfire.presentation.resources.ic_check
+import com.pandulapeter.campfire.presentation.resources.drawing_remove_all
+import com.pandulapeter.campfire.presentation.resources.ic_clear
+import com.pandulapeter.campfire.presentation.resources.ic_delete
 import com.pandulapeter.campfire.presentation.resources.ic_draw
 import com.pandulapeter.campfire.presentation.resources.ic_eraser
 import com.pandulapeter.campfire.presentation.resources.ic_highlighter
+import com.pandulapeter.campfire.presentation.resources.ic_redo
+import com.pandulapeter.campfire.presentation.resources.ic_save
 import com.pandulapeter.campfire.presentation.resources.ic_undo
+import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.ui.chordProField.undoShortcuts
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.drawing.SongDrawing
 import com.pandulapeter.campfire.presentation.ui.drawing.on
@@ -64,33 +70,24 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 internal fun AppBarOrDrawingBar(mode: SongDrawingMode, width: Dp, appBar: @Composable () -> Unit) = Crossfade(targetState = mode.active) { drawing ->
-    if (drawing == null) appBar() else SongDrawingBar(drawing = drawing, hasRoomForColors = width >= COLORS_IN_BAR_MIN_WIDTH, onDone = mode::finish)
+    if (drawing == null) appBar() else SongDrawingBar(drawing = drawing, width = width, canSave = mode.canSave, onClose = mode::leave, onSave = mode::finish)
 }
 
 @Composable
-private fun SongDrawingBar(drawing: SongDrawing, hasRoomForColors: Boolean, onDone: () -> Unit) = CampfireTopAppBar(
-    navigationIcon = { CampfireIconButton(icon = painterResource(Res.drawable.ic_check), label = stringResource(Res.string.done), onClick = onDone) },
+private fun SongDrawingBar(drawing: SongDrawing, width: Dp, canSave: Boolean, onClose: () -> Unit, onSave: () -> Unit) = CampfireTopAppBar(
+    navigationIcon = { CampfireIconButton(icon = painterResource(Res.drawable.ic_clear), label = stringResource(Res.string.close), onClick = onClose) },
     title = {},
     actions = {
-        SongDrawing.Tool.entries.forEach { tool -> ToolButton(tool = tool, isSelected = drawing.tool == tool, onClick = { drawing.tool = tool }) }
-        val isEnabled = drawing.tool != SongDrawing.Tool.ERASER
-        if (hasRoomForColors) {
-            Spacer(modifier = Modifier.width(16.dp))
-            LyricMark.Color.entries.forEach { color ->
-                val isSelected = drawing.color == color
-                CampfireIconButton(
-                    modifier = Modifier.semantics { selected = isSelected },
-                    label = color.label(),
-                    enabled = isEnabled,
-                    onClick = { drawing.color = color },
-                ) {
-                    ColorDisc(color = color, isEnabled = isEnabled, isRinged = isSelected)
-                }
+        val hasRoomForTools = width >= TOOLS_IN_BAR_MIN_WIDTH
+        if (hasRoomForTools) {
+            SongDrawing.Tool.entries.forEach { tool ->
+                val isSelected = drawing.tool == tool
+                ToolButton(modifier = Modifier.semantics { selected = isSelected }, tool = tool, isSelected = isSelected, onClick = { drawing.tool = tool })
             }
-            Spacer(modifier = Modifier.width(16.dp))
         } else {
-            ColorMenu(color = drawing.color, isEnabled = isEnabled, onChanged = { drawing.color = it })
+            ToolMenu(drawing)
         }
+        ColorPicker(drawing = drawing, isMenu = width < COLORS_IN_BAR_MIN_WIDTH)
         CampfireIconButton(
             icon = painterResource(Res.drawable.ic_undo),
             label = stringResource(Res.string.song_editor_undo),
@@ -98,39 +95,111 @@ private fun SongDrawingBar(drawing: SongDrawing, hasRoomForColors: Boolean, onDo
             enabled = drawing.canUndo,
             onClick = drawing::undo,
         )
+        CampfireIconButton(
+            icon = painterResource(Res.drawable.ic_redo),
+            label = stringResource(Res.string.song_editor_redo),
+            shortcut = KeyShortcut.REDO,
+            enabled = drawing.canRedo,
+            onClick = drawing::redo,
+        )
+        if (hasRoomForTools) {
+            CampfireIconButton(
+                icon = painterResource(Res.drawable.ic_delete),
+                label = stringResource(Res.string.drawing_remove_all),
+                enabled = drawing.hasMarks,
+                onClick = drawing::removeAll,
+            )
+        }
+        CampfireIconButton(
+            icon = painterResource(Res.drawable.ic_save),
+            label = stringResource(Res.string.save),
+            shortcut = KeyShortcut.SAVE,
+            enabled = canSave,
+            onClick = onSave,
+        )
     },
 )
 
-/** Takes the last stroke back with Ctrl / Cmd + Z while [mode]'s song is drawn on and nothing covers it ([isUncovered]). */
-internal fun Modifier.undoesDrawing(mode: SongDrawingMode, isUncovered: Boolean) = onPreviewKeyEvent { event ->
-    val drawing = mode.active?.takeIf { isUncovered && KeyShortcut.UNDO.matches(event) } ?: return@onPreviewKeyEvent false
-    if (event.type == KeyEventType.KeyDown) drawing.undo()
-    true
+/** The bar's keys while [mode]'s song is drawn on and nothing covers it ([isUncovered]): undo, redo, and save. */
+internal fun Modifier.drawingShortcuts(mode: SongDrawingMode, isUncovered: Boolean): Modifier {
+    val drawing = mode.active?.takeIf { isUncovered } ?: return this
+    return undoShortcuts(onUndo = drawing::undo, onRedo = drawing::redo).saveShortcut { if (mode.canSave) mode.finish() }
+}
+
+private fun SongDrawing.removeAll() {
+    println("Drawing: every stroke removed")
+    clear()
+}
+
+/** The colours beside one another, or, where there is no room for them ([isMenu]), the one drawn in, opening the others. */
+@Composable
+private fun ColorPicker(drawing: SongDrawing, isMenu: Boolean) {
+    val isEnabled = drawing.tool != SongDrawing.Tool.ERASER
+    if (isMenu) return ColorMenu(color = drawing.color, isEnabled = isEnabled, onChanged = { drawing.color = it })
+    Spacer(modifier = Modifier.width(16.dp))
+    LyricMark.Color.entries.forEach { color ->
+        val isSelected = drawing.color == color
+        CampfireIconButton(
+            modifier = Modifier.semantics { selected = isSelected },
+            label = color.label(),
+            enabled = isEnabled,
+            onClick = { drawing.color = color },
+        ) {
+            ColorDisc(color = color, isEnabled = isEnabled, isRinged = isSelected)
+        }
+    }
+    Spacer(modifier = Modifier.width(16.dp))
+}
+
+/** The tool drawn with, opening the others under it and, last, what takes every stroke out: a phone's bar has no room for them all. */
+@Composable
+private fun ToolMenu(drawing: SongDrawing) = OverflowMenu(
+    button = { open -> ToolButton(tool = drawing.tool, isSelected = true, onClick = open) },
+) { select ->
+    SongDrawing.Tool.entries.forEach { tool ->
+        val isSelected = drawing.tool == tool
+        CampfireMenuItem(
+            modifier = Modifier.semantics { selected = isSelected },
+            text = { Text(tool.label()) },
+            leadingIcon = { Icon(painter = painterResource(tool.icon), contentDescription = null) },
+            onClick = { select { drawing.tool = tool } },
+        )
+    }
+    CampfireMenuItem(
+        text = { Text(stringResource(Res.string.drawing_remove_all)) },
+        leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_delete), contentDescription = null) },
+        enabled = drawing.hasMarks,
+        onClick = { select(drawing::removeAll) },
+    )
 }
 
 @Composable
-private fun ToolButton(tool: SongDrawing.Tool, isSelected: Boolean, onClick: () -> Unit) = CampfireIconButton(
-    modifier = Modifier.semantics { selected = isSelected },
-    icon = painterResource(
-        when (tool) {
-            SongDrawing.Tool.PEN -> Res.drawable.ic_draw
-            SongDrawing.Tool.HIGHLIGHTER -> Res.drawable.ic_highlighter
-            SongDrawing.Tool.ERASER -> Res.drawable.ic_eraser
-        },
-    ),
-    label = stringResource(
-        when (tool) {
-            SongDrawing.Tool.PEN -> Res.string.drawing_pen
-            SongDrawing.Tool.HIGHLIGHTER -> Res.string.drawing_highlighter
-            SongDrawing.Tool.ERASER -> Res.string.drawing_eraser
-        },
-    ),
+private fun ToolButton(modifier: Modifier = Modifier, tool: SongDrawing.Tool, isSelected: Boolean, onClick: () -> Unit) = CampfireIconButton(
+    modifier = modifier,
+    icon = painterResource(tool.icon),
+    label = tool.label(),
     colors = if (isSelected) {
         IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)
     } else {
         IconButtonDefaults.iconButtonColors()
     },
     onClick = onClick,
+)
+
+private val SongDrawing.Tool.icon
+    get() = when (this) {
+        SongDrawing.Tool.PEN -> Res.drawable.ic_draw
+        SongDrawing.Tool.HIGHLIGHTER -> Res.drawable.ic_highlighter
+        SongDrawing.Tool.ERASER -> Res.drawable.ic_eraser
+    }
+
+@Composable
+private fun SongDrawing.Tool.label() = stringResource(
+    when (this) {
+        SongDrawing.Tool.PEN -> Res.string.drawing_pen
+        SongDrawing.Tool.HIGHLIGHTER -> Res.string.drawing_highlighter
+        SongDrawing.Tool.ERASER -> Res.string.drawing_eraser
+    },
 )
 
 /** The colour drawn in, opening the others under it: four beside the tools would not fit a narrow bar. */
@@ -178,5 +247,8 @@ private fun LyricMark.Color.label() = stringResource(
     },
 )
 
-/** Ten buttons of 48 dp, the room between them, and a little over. */
-private val COLORS_IN_BAR_MIN_WIDTH = 520.dp
+/** Nine buttons of 48 dp and a little over. */
+private val TOOLS_IN_BAR_MIN_WIDTH = 456.dp
+
+/** Twelve buttons, the room around the colours, and a little over. */
+private val COLORS_IN_BAR_MIN_WIDTH = 632.dp

@@ -64,6 +64,7 @@ internal class SongStepActionsTest {
             continuousScrolling = SongAutoScrolling(scope).apply {
                 scroller = SongAutoScroller(scrollState, RowSnapFlingBehavior(scrollState, exponentialDecay(), NoFling))
             },
+            isHeldToSong = false,
             lastPage = 1,
             nextSongConfirmation = confirmation,
         )

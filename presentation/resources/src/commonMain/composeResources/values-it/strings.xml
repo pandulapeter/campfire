@@ -1570,6 +1570,8 @@
     <string name="drawing_pen">Penna</string>
     <string name="drawing_highlighter">Evidenziatore</string>
     <string name="drawing_eraser">Gomma</string>
+    <string name="drawing_remove_all">Rimuovi tutti i disegni</string>
+    <string name="drawing_unsaved_confirmation">Vuoi salvare il tuo disegno prima di smettere di disegnare?</string>
     <string name="drawing_color_red">Colore: rosso</string>
     <string name="drawing_color_yellow">Colore: giallo</string>
     <string name="drawing_color_green">Colore: verde</string>
@@ -1586,6 +1588,7 @@
     <string name="audience_blackout">Schermo nero</string>
     <string name="audience_stop">Interrompi</string>
     <string name="audience_fill_screen">Riempi lo schermo</string>
+    <string name="audience_exit_full_screen">Esci da schermo intero</string>
     <string name="audience_window_blocked">Il browser ha bloccato la nuova finestra. Consenti i popup per questo sito, poi riprova.</string>
     <string name="audience_screen_gone">Lo schermo per il pubblico è stato scollegato</string>
     <string name="song_details_info_tags">Tag</string>

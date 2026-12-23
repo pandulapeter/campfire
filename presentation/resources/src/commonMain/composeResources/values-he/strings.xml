@@ -1628,6 +1628,8 @@
     <string name="drawing_pen">עט</string>
     <string name="drawing_highlighter">מדגיש</string>
     <string name="drawing_eraser">מחק</string>
+    <string name="drawing_remove_all">הסרת כל הציורים</string>
+    <string name="drawing_unsaved_confirmation">לשמור את הציור לפני שמפסיקים לצייר?</string>
     <string name="drawing_color_red">צבע: אדום</string>
     <string name="drawing_color_yellow">צבע: צהוב</string>
     <string name="drawing_color_green">צבע: ירוק</string>
@@ -1644,6 +1646,7 @@
     <string name="audience_blackout">החשכה</string>
     <string name="audience_stop">עצירה</string>
     <string name="audience_fill_screen">מילוי המסך</string>
+    <string name="audience_exit_full_screen">יציאה ממסך מלא</string>
     <string name="audience_window_blocked">הדפדפן חסם את החלון החדש. יש לאפשר חלונות קופצים לאתר הזה ולנסות שוב.</string>
     <string name="audience_screen_gone">המסך לקהל התנתק</string>
     <string name="song_details_info_tags">תגיות</string>

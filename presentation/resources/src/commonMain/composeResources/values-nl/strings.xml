@@ -1570,6 +1570,8 @@
     <string name="drawing_pen">Pen</string>
     <string name="drawing_highlighter">Markeerstift</string>
     <string name="drawing_eraser">Gum</string>
+    <string name="drawing_remove_all">Alle tekeningen verwijderen</string>
+    <string name="drawing_unsaved_confirmation">Wil je je tekening opslaan voordat je stopt met tekenen?</string>
     <string name="drawing_color_red">Kleur: rood</string>
     <string name="drawing_color_yellow">Kleur: geel</string>
     <string name="drawing_color_green">Kleur: groen</string>
@@ -1586,6 +1588,7 @@
     <string name="audience_blackout">Zwart scherm</string>
     <string name="audience_stop">Stoppen</string>
     <string name="audience_fill_screen">Scherm vullen</string>
+    <string name="audience_exit_full_screen">Volledig scherm sluiten</string>
     <string name="audience_window_blocked">De browser heeft het nieuwe venster geblokkeerd. Sta pop-ups toe voor deze site en probeer het opnieuw.</string>
     <string name="audience_screen_gone">Het publieksscherm is losgekoppeld</string>
     <string name="song_details_info_tags">Tags</string>

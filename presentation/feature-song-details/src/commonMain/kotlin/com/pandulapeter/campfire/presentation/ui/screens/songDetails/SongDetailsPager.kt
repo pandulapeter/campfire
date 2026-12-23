@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
-import com.pandulapeter.campfire.presentation.ui.drawing.LocalAreDrawingsShown
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.SongDrawingMode
@@ -120,7 +119,6 @@ internal fun SongDetailsPager(
         LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true),
         LocalChordsInline provides (userPreferences?.areChordsShownInline == true),
         LocalBoldLyrics provides (userPreferences?.areLyricsBold == true),
-        LocalAreDrawingsShown provides (userPreferences?.areDrawingsEnabled != false),
     ) {
         SongDrawingSurface(fontScale = { fontScaleController.fontScale }) {
             SongPages(
@@ -163,5 +161,6 @@ internal fun SongDetailsPager(
         contentPadding = controlsPadding,
         invitation = invitation,
         preferencesController = preferencesController,
+        isDrawing = drawingMode?.active != null,
     )
 }

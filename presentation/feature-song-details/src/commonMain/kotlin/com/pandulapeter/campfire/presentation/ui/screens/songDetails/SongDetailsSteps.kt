@@ -81,8 +81,8 @@ internal class CurrentSongPage {
  * what covers the screen, which a song scrolling by itself stops or pauses under, and [isSetlist] whether the songs are
  * a setlist's (outside an import preview), where, as the Preferences say, a step past a song's end waits for a second
  * press and a song scrolling by itself plays on into the next one; [isBackingPlaying] whether a song's backing plays on
- * the screen, which takes the scrolling by itself away while it does; [backStop] what the first step back stops
- * with it.
+ * the screen, which takes the scrolling by itself away while it does; [isHeldToSong]
+ * whether a step stays in the song, as while it is drawn on; [backStop] what the first step back stops with it.
  */
 @Composable
 internal fun rememberSongDetailsSteps(
@@ -94,6 +94,7 @@ internal fun rememberSongDetailsSteps(
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
     isSetlist: Boolean,
     isBackingPlaying: Boolean,
+    isHeldToSong: Boolean,
     backStop: SongBackStop,
 ): SongDetailsSteps {
     val canPage = songs.size > 1
@@ -106,8 +107,8 @@ internal fun rememberSongDetailsSteps(
     val pageScrollStates = remember { mutableStateMapOf<Int, ScrollState>() }
     // The steps go on to the song beside this one at either end of it, worked out from the page being headed for like the
     // pager bar's buttons. Both are decided again at the time of the press.
-    val hasPreviousSongToStepTo = canPage && pagerState.targetPage > 0
-    val hasNextSongToStepTo = canPage && pagerState.targetPage < songs.lastIndex
+    val hasPreviousSongToStepTo = canPage && !isHeldToSong && pagerState.targetPage > 0
+    val hasNextSongToStepTo = canPage && !isHeldToSong && pagerState.targetPage < songs.lastIndex
     // A song in one column scrolls by itself, and the step buttons, their keys, and a tap only nudge it there.
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
     val autoScrolling = rememberSongAutoScrolling(
@@ -141,6 +142,7 @@ internal fun rememberSongDetailsSteps(
         stepper = currentPageStepper,
         continuousScrolling = autoScrolling.takeIf { isContinuous },
         lastPage = songs.lastIndex,
+        isHeldToSong = isHeldToSong,
         nextSongConfirmation = nextSongConfirmation,
     )
     return SongDetailsSteps(

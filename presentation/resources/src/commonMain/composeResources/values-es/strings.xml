@@ -1570,6 +1570,8 @@
     <string name="drawing_pen">Bolígrafo</string>
     <string name="drawing_highlighter">Subrayador</string>
     <string name="drawing_eraser">Borrador</string>
+    <string name="drawing_remove_all">Quitar todos los dibujos</string>
+    <string name="drawing_unsaved_confirmation">¿Quieres guardar tu dibujo antes de dejar de dibujar?</string>
     <string name="drawing_color_red">Color: rojo</string>
     <string name="drawing_color_yellow">Color: amarillo</string>
     <string name="drawing_color_green">Color: verde</string>
@@ -1586,6 +1588,7 @@
     <string name="audience_blackout">Pantalla en negro</string>
     <string name="audience_stop">Detener</string>
     <string name="audience_fill_screen">Llenar la pantalla</string>
+    <string name="audience_exit_full_screen">Salir de pantalla completa</string>
     <string name="audience_window_blocked">El navegador bloqueó la ventana nueva. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.</string>
     <string name="audience_screen_gone">La pantalla para el público se desconectó</string>
     <string name="song_details_info_tags">Etiquetas</string>

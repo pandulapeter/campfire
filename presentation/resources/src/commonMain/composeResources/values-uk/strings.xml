@@ -1631,6 +1631,8 @@
     <string name="drawing_pen">Ручка</string>
     <string name="drawing_highlighter">Маркер</string>
     <string name="drawing_eraser">Гумка</string>
+    <string name="drawing_remove_all">Прибрати всі малюнки</string>
+    <string name="drawing_unsaved_confirmation">Зберегти малюнок, перш ніж завершити малювання?</string>
     <string name="drawing_color_red">Колір: червоний</string>
     <string name="drawing_color_yellow">Колір: жовтий</string>
     <string name="drawing_color_green">Колір: зелений</string>
@@ -1647,6 +1649,7 @@
     <string name="audience_blackout">Затемнення</string>
     <string name="audience_stop">Зупинити</string>
     <string name="audience_fill_screen">Заповнити екран</string>
+    <string name="audience_exit_full_screen">Вийти з повноекранного режиму</string>
     <string name="audience_window_blocked">Браузер заблокував нове вікно. Дозволь спливні вікна для цього сайту й спробуй ще раз.</string>
     <string name="audience_screen_gone">Екран для глядачів від’єднано</string>
     <string name="song_details_info_tags">Теги</string>

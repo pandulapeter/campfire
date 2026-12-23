@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
  * @param pageScrollStates The scroll of every page that is composed, see [stepBack].
  * @param continuousScrolling Null where the song is read in pages.
  * @param lastPage The index of the last song the pager has.
+ * @param isHeldToSong Whether a step stays in the song, as while it is drawn on.
  */
 internal class SongStepActions(
     private val coroutineScope: CoroutineScope,
@@ -37,6 +38,7 @@ internal class SongStepActions(
     private val stepper: SongStepper?,
     private val continuousScrolling: SongAutoScrolling?,
     private val lastPage: Int,
+    private val isHeldToSong: Boolean,
     private val nextSongConfirmation: NextSongConfirmation,
 ) {
     /** Whether the song is a strip read from the right, null where it is no strip, see [SongStepper.readsLeftwards]. */
@@ -48,7 +50,7 @@ internal class SongStepActions(
         if (continuousScrolling?.nudge(-1) == true) return
         if (continuousScrolling == null && stepper?.canStep(-1, from) == true) {
             coroutineScope.launch { stepper.step(-1, from) }
-        } else if (pagerState.targetPage > 0) {
+        } else if (!isHeldToSong && pagerState.targetPage > 0) {
             // Going back from the top of a song is going back to the last lines of the one before it, and landing on its
             // top instead would have the next press skip that song whole. A page not laid out yet has nowhere to go but
             // its top.
@@ -67,7 +69,7 @@ internal class SongStepActions(
             // nothing left to step to; the reader has not seen the end yet, so it is not the press that asks for the
             // next song, and the confirmation waits for one made once the step has come to rest.
             return
-        } else if (pagerState.targetPage < lastPage && nextSongConfirmation.confirm(pagerState.targetPage)) {
+        } else if (!isHeldToSong && pagerState.targetPage < lastPage && nextSongConfirmation.confirm(pagerState.targetPage)) {
             pageStepper.step(1)
         }
     }

@@ -1628,6 +1628,8 @@
     <string name="drawing_pen">Pero</string>
     <string name="drawing_highlighter">Zvýrazňovač</string>
     <string name="drawing_eraser">Guma</string>
+    <string name="drawing_remove_all">Odstrániť všetky kresby</string>
+    <string name="drawing_unsaved_confirmation">Chceš kresbu pred ukončením kreslenia uložiť?</string>
     <string name="drawing_color_red">Farba: červená</string>
     <string name="drawing_color_yellow">Farba: žltá</string>
     <string name="drawing_color_green">Farba: zelená</string>
@@ -1644,6 +1646,7 @@
     <string name="audience_blackout">Zatemnenie</string>
     <string name="audience_stop">Ukončiť</string>
     <string name="audience_fill_screen">Vyplniť obrazovku</string>
+    <string name="audience_exit_full_screen">Ukončiť celú obrazovku</string>
     <string name="audience_window_blocked">Prehliadač zablokoval nové okno. Povoľ pre túto stránku vyskakovacie okná a skús to znova.</string>
     <string name="audience_screen_gone">Obrazovka pre publikum bola odpojená</string>
     <string name="song_details_info_tags">Štítky</string>

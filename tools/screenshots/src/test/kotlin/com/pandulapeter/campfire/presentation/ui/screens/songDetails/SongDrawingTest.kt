@@ -15,6 +15,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerType
@@ -42,22 +44,30 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.drawing_eraser
 import com.pandulapeter.campfire.presentation.resources.drawing_no_lyrics
 import com.pandulapeter.campfire.presentation.resources.drawing_not_kept
+import com.pandulapeter.campfire.presentation.resources.drawing_pen
+import com.pandulapeter.campfire.presentation.resources.drawing_remove_all
 import com.pandulapeter.campfire.presentation.resources.error_operation_failed
+import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size_increase
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
+import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
+import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -74,7 +84,7 @@ import kotlinx.serialization.json.JsonPrimitive
 internal class SongDrawingTest {
 
     @Test
-    fun `a stroke over a line is written above it by Done, and is still on the page once the song is read again`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+    fun `a stroke over a line is written above it by Save, and is still on the page once the song is read again`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
         openSong()
         val before = songFile().readText()
         val line = firstLine()
@@ -83,7 +93,7 @@ internal class SongDrawingTest {
         drawOver(line)
         assertTrue(redIn(line) > 0, "The stroke is not on the page while drawing.")
         assertEquals(before, songFile().readText(), "The song was written before drawing ended.")
-        tap(hasContentDescription(string(Res.string.done)))
+        tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { MARK in songFile().readText() }
         val written = songFile().readText().lines()
         assertTrue(FIRST_WORDS in written[written.indexOfFirst { MARK in it } + 1].replace(CHORD, ""), "The stroke is not above the line drawn on.")
@@ -104,7 +114,7 @@ internal class SongDrawingTest {
         tap(hasContentDescription(string(Res.string.song_editor_undo)))
         assertEquals(0, redIn(line))
         drawOver(line)
-        tap(hasContentDescription(string(Res.string.drawing_eraser)))
+        pickEraser()
         drawOver(line)
         assertEquals(0, redIn(line))
         pressBack()
@@ -120,13 +130,13 @@ internal class SongDrawingTest {
         val line = firstLine()
         startDrawing()
         drawOver(line)
-        tap(hasContentDescription(string(Res.string.done)))
+        tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { MARK in songFile().readText() }
         startDrawing()
         assertTrue(redIn(line) > 0, "The strokes went as drawing started again.")
-        tap(hasContentDescription(string(Res.string.drawing_eraser)))
+        pickEraser()
         drawOver(line)
-        tap(hasContentDescription(string(Res.string.done)))
+        tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { songFile().readText() == before }
     }
 
@@ -148,7 +158,7 @@ internal class SongDrawingTest {
         sendPointers(PointerEventType.Press, hand(0f))
         sendPointers(PointerEventType.Move, hand(-60f))
         sendPointers(PointerEventType.Release, hand(-60f, isPressed = false))
-        tap(hasContentDescription(string(Res.string.done)))
+        tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { MARK in songFile().readText() }
         assertEquals(1, songFile().readLines().count { MARK in it })
     }
@@ -202,13 +212,14 @@ internal class SongDrawingTest {
     fun `a song or a page without lyrics says so instead of drawing`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to TABS.encodeToByteArray())) {
         openSong()
         startDrawing()
-        onNode(hasContentDescription(string(Res.string.done))).assertExists()
+        onNode(hasContentDescription(string(Res.string.save))).assertExists()
         onRoot().performTouchInput { swipe(start = Offset(60f, 200f), end = Offset(200f, 220f), durationMillis = 200) }
         waitForIdle()
         onNode(hasText(string(Res.string.drawing_no_lyrics))).assertExists()
         assertFalse(MARK in songFile().readText())
         pressBack()
         assertEquals(TABS, songFile().readText())
+        onNode(hasContentDescription(string(Res.string.save))).assertDoesNotExist()
     }
 
     @Test
@@ -219,7 +230,7 @@ internal class SongDrawingTest {
         onRoot().performTouchInput { swipe(start = Offset(20f, 110f), end = Offset(150f, 110f), durationMillis = 200) }
         waitForIdle()
         val shown = onAllNodes(hasContentDescription("Line ", substring = true)).fetchSemanticsNodes().filter { it.boundsInRoot.width > 0 && it.boundsInRoot.left >= 0 }.flatMap { node -> node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
-        tap(hasContentDescription(string(Res.string.done)))
+        tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { MARK in songFile().readText() }
         val lines = songFile().readLines()
         val drawnOn = lines[lines.indexOfFirst { MARK in it } + 1]
@@ -227,7 +238,8 @@ internal class SongDrawingTest {
     }
 
     @Test
-    fun `turning to the next song of a setlist writes what was drawn and ends the drawing`() = runAppTest(
+    fun `while a song of a setlist is drawn on the controls around it rest and no step leaves it`() = runAppTest(
+        platform = ImpersonatedPlatform.WINDOWS,
         libraryFiles = mapOf(
             "songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray(),
             "songs/other.cho" to "{title: Another song}\n\n[C]Other words\n".encodeToByteArray(),
@@ -236,14 +248,85 @@ internal class SongDrawingTest {
     ) {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         openSong()
+        val next = hasContentDescription(string(Res.string.song_details_next_song)) and hasClickAction()
+        val nextButton = onAllNodes(next).onLast().fetchSemanticsNode().boundsInRoot.center
+        val line = firstLine()
+        startDrawing()
+        assertTrue(onAllNodes(next).fetchSemanticsNodes().isEmpty(), "The setlist's next song can be stepped to while drawing.")
+        drawOver(line)
+        onRoot().performTouchInput { click(nextButton) }
+        onRoot().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionRight) } }
+        repeat(3) { onRoot().performKeyInput { pressKey(Key.DirectionDown) } }
+        waitForIdle()
+        assertTrue(redIn(line) > 0, "The page left the song drawn on.")
+        tap(hasContentDescription(string(Res.string.save)))
+        waitForLibrary { MARK in songFile().readText() }
+        assertFalse(MARK in File(songsFolder, "other.cho").readText())
+        onAllNodes(next).onLast().performTouchInput { click() }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasContentDescription("Other words", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `Escape asks about strokes not saved and discarding them leaves the song open and its file as it was`() = runAppTest(
+        platform = ImpersonatedPlatform.WINDOWS,
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray()),
+    ) {
+        fun pressEscape() = runOnIdle { viewModel.handleKeyEvent(KeyEvent(key = Key.Escape, type = KeyEventType.KeyDown), onExit = {}) }
+        openSong()
+        val line = firstLine()
+        startDrawing()
+        pressEscape()
+        waitForIdle()
+        onNode(hasContentDescription(string(Res.string.save))).assertDoesNotExist()
+        assertEquals(line, firstLine(), "Escape left the song rather than the drawing.")
+        startDrawing()
+        drawOver(line)
+        // The app put in the background meanwhile, which writes what a killed process would lose.
+        runBlocking { viewModel.settleSynchronizationBeforeExit() }
+        assertTrue(MARK in songFile().readText())
+        pressEscape()
+        waitForIdle()
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction())
+        waitForLibrary { songFile().readText() == SONG }
+        assertEquals(0, redIn(line))
+        startDrawing()
+        drawOver(line)
+        pressEscape()
+        waitForIdle()
+        tap(hasText(string(Res.string.save)) and hasClickAction())
+        waitForLibrary { MARK in songFile().readText() }
+        assertEquals(line, firstLine())
+    }
+
+    @Test
+    fun `the visual editor shows what is drawn as long as the drawings are switched on`() = runAppTest(
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.replace("In New", "$MARK tool=\"pen\" color=\"red\" at=\"3\" path=\"0 100 0 200\"}\nIn New").encodeToByteArray()),
+    ) {
+        openEditor()
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
+        waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(redHeight() > 0, "The visual editor does not show the stroke.")
+        runOnIdle { viewModel.preferencesController.setDrawingsEnabled(false) }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { redHeight() == 0 }
+    }
+
+    @Test
+    fun `every stroke is removed at once from a phone’s bar - and brought back by an undo and taken by a redo`() = runAppTest(
+        window = TestWindow(width = 360.dp, height = 640.dp),
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray()),
+    ) {
+        openSong()
         val line = firstLine()
         startDrawing()
         drawOver(line)
-        onAllNodes(hasContentDescription(string(Res.string.song_details_next_song)) and hasClickAction()).onLast().performTouchInput { click() }
-        waitForLibrary { MARK in songFile().readText() }
-        waitForIdle()
-        onNode(hasContentDescription(string(Res.string.done))).assertDoesNotExist()
-        assertFalse(MARK in File(songsFolder, "other.cho").readText())
+        tap(hasContentDescription(string(Res.string.drawing_pen)))
+        tap(hasText(string(Res.string.drawing_remove_all)))
+        assertEquals(0, redIn(line))
+        tap(hasContentDescription(string(Res.string.song_editor_undo)))
+        assertTrue(redIn(line) > 0, "The undo brought nothing back.")
+        tap(hasContentDescription(string(Res.string.song_editor_redo)))
+        assertEquals(0, redIn(line))
+        assertTrue(onNode(hasContentDescription(string(Res.string.save))).fetchSemanticsNode().boundsInRoot.right <= 360f * density.density)
     }
 
     @Test
@@ -268,7 +351,7 @@ internal class SongDrawingTest {
         drawOver(line)
         songsFolder.setWritable(false)
         try {
-            tap(hasContentDescription(string(Res.string.done)))
+            tap(hasContentDescription(string(Res.string.save)))
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(string(Res.string.error_operation_failed))).fetchSemanticsNodes().isNotEmpty() }
         } finally {
             songsFolder.setWritable(true)
@@ -276,7 +359,7 @@ internal class SongDrawingTest {
         assertFalse(MARK in songFile().readText())
         startDrawing()
         assertTrue(redIn(line) > 0, "The strokes went with the failed write.")
-        tap(hasContentDescription(string(Res.string.done)))
+        tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { MARK in songFile().readText() }
     }
 
@@ -297,7 +380,7 @@ internal class SongDrawingTest {
         runOnIdle { viewModel.preferencesController.setPerformanceModeEnabled(true) }
         waitForLibrary { MARK in songFile().readText() }
         waitForIdle()
-        onNode(hasContentDescription(string(Res.string.done))).assertDoesNotExist()
+        onNode(hasContentDescription(string(Res.string.save))).assertDoesNotExist()
     }
 
     @Test
@@ -324,7 +407,7 @@ internal class SongDrawingTest {
             change(songFile())
             runOnIdle { viewModel.libraryState.refresh() }
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(string(Res.string.drawing_not_kept))).fetchSemanticsNodes().isNotEmpty() }
-            onNode(hasContentDescription(string(Res.string.done))).assertDoesNotExist()
+            onNode(hasContentDescription(string(Res.string.save))).assertDoesNotExist()
             assertEquals(others + songFileNames, songFileNames())
             songFileNames.forEach { assertEquals(SONG, File(songsFolder, it).readText()) }
         }
@@ -349,6 +432,13 @@ internal class SongDrawingTest {
     private fun AppTestScope.startDrawing() {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.song_details_draw)) and hasAnyAncestor(isPopup()))
+        waitForIdle()
+    }
+
+    /** From the menu a phone's bar holds the tools in, opened by the one drawn with. */
+    private fun AppTestScope.pickEraser() {
+        tap(hasContentDescription(string(Res.string.drawing_pen)))
+        tap(hasText(string(Res.string.drawing_eraser)))
         waitForIdle()
     }
 

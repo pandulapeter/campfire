@@ -1622,6 +1622,8 @@
     <string name="drawing_pen">Pióro</string>
     <string name="drawing_highlighter">Zakreślacz</string>
     <string name="drawing_eraser">Gumka</string>
+    <string name="drawing_remove_all">Usuń wszystkie rysunki</string>
+    <string name="drawing_unsaved_confirmation">Zapisać rysunek przed zakończeniem rysowania?</string>
     <string name="drawing_color_red">Kolor: czerwony</string>
     <string name="drawing_color_yellow">Kolor: żółty</string>
     <string name="drawing_color_green">Kolor: zielony</string>
@@ -1638,6 +1640,7 @@
     <string name="audience_blackout">Zaciemnienie</string>
     <string name="audience_stop">Zatrzymaj</string>
     <string name="audience_fill_screen">Wypełnij ekran</string>
+    <string name="audience_exit_full_screen">Zamknij pełny ekran</string>
     <string name="audience_window_blocked">Przeglądarka zablokowała nowe okno. Zezwól na wyskakujące okna w tej witrynie i spróbuj ponownie.</string>
     <string name="audience_screen_gone">Ekran dla publiczności został odłączony</string>
     <string name="song_details_info_tags">Tagi</string>

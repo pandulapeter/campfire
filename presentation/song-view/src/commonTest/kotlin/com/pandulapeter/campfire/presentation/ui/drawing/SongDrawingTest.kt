@@ -122,6 +122,46 @@ class SongDrawingTest {
     }
 
     @Test
+    fun `strokes undone are redone until another is drawn`() {
+        val drawing = drawing()
+        drawing.draw(2, circle)
+        drawing.draw(3, highlight)
+        drawing.undo()
+        drawing.undo()
+        drawing.redo()
+        assertEquals(listOf(circle) to emptyList(), drawing.marksOn(2) to drawing.marksOn(3))
+        drawing.draw(4, circle)
+        assertFalse(drawing.canRedo)
+    }
+
+    @Test
+    fun `every stroke is taken out as one step - the file’s too`() {
+        val drawn = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle), 4 to listOf(highlight)))
+        val drawing = drawing(drawn)
+        assertTrue(drawing.hasMarks)
+        drawing.clear()
+        assertFalse(drawing.hasMarks)
+        assertEquals(text, drawing.applyTo(drawn))
+        drawing.undo()
+        assertEquals(drawn, drawing.applyTo(text))
+    }
+
+    @Test
+    fun `strokes given up go from the file they were written into meanwhile - back to those kept last`() {
+        val drawing = drawing()
+        drawing.draw(2, circle)
+        assertTrue(drawing.isUnsaved)
+        drawing.keep()
+        assertFalse(drawing.isUnsaved)
+        drawing.draw(3, highlight)
+        val written = drawing.applyTo(text)
+        assertTrue(drawing.isUnsaved)
+        drawing.revert()
+        assertFalse(drawing.isUnsaved || drawing.canUndo || drawing.canRedo)
+        assertEquals(ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle))), drawing.applyTo(written))
+    }
+
+    @Test
     fun `a song with no lyrics cannot be drawn on`() {
         assertFalse(drawing("{title: Song}\n\n{start_of_tab}\ne|---|\n{end_of_tab}").canDraw)
         assertTrue(drawing().canDraw)

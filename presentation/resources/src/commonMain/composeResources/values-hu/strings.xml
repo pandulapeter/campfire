@@ -1569,6 +1569,8 @@
     <string name="drawing_pen">Toll</string>
     <string name="drawing_highlighter">Szövegkiemelő</string>
     <string name="drawing_eraser">Radír</string>
+    <string name="drawing_remove_all">Összes rajz eltávolítása</string>
+    <string name="drawing_unsaved_confirmation">Szeretnéd menteni a rajzodat, mielőtt befejezed a rajzolást?</string>
     <string name="drawing_color_red">Szín: piros</string>
     <string name="drawing_color_yellow">Szín: sárga</string>
     <string name="drawing_color_green">Szín: zöld</string>
@@ -1585,6 +1587,7 @@
     <string name="audience_blackout">Elsötétítés</string>
     <string name="audience_stop">Leállítás</string>
     <string name="audience_fill_screen">Képernyő kitöltése</string>
+    <string name="audience_exit_full_screen">Kilépés a teljes képernyőből</string>
     <string name="audience_window_blocked">A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat ezen az oldalon, majd próbáld újra.</string>
     <string name="audience_screen_gone">A közönségképernyő kapcsolata megszakadt</string>
     <string name="song_details_info_tags">Címkék</string>

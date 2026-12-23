@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
  */
 @Composable
 fun UnsavedChangesDialog(
+    text: String = stringResource(Res.string.song_editor_unsaved_changes_confirmation),
     isSaving: Boolean,
     onCancel: () -> Unit,
     onDiscard: () -> Unit,
@@ -73,7 +74,7 @@ fun UnsavedChangesDialog(
                 }
                 Text(stringResource(Res.string.song_editor_unsaved_changes))
             },
-            text = { Text(stringResource(Res.string.song_editor_unsaved_changes_confirmation)) },
+            text = { Text(text) },
             confirmButton = {
                 CampfireTooltip(label = null, shortcut = KeyShortcut.SAVE) {
                     TextButton(

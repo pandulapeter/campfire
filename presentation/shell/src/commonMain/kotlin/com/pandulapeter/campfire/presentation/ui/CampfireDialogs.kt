@@ -20,7 +20,6 @@ import com.pandulapeter.campfire.presentation.ui.sync.PreferenceSyncSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
 import com.pandulapeter.campfire.presentation.ui.dialogs.SendProcessLogDialog
-import com.pandulapeter.campfire.presentation.ui.dialogs.UnsavedChangesDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.about.OpenSourceLicenseSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.about.OpenSourceLicensesSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.shortcuts.KeyboardShortcutsSheet
@@ -345,7 +344,7 @@ private fun CampfireDialog(
 
         DialogType.ConfirmExit, DialogType.StopImportBeforeExit -> ExitQuestionDialog(dialog = dialog, appExitController = viewModel.appExitController, dialogHost = viewModel.dialogHost)
 
-        DialogType.UnsavedChanges -> UnsavedChangesHost(viewModel = viewModel)
+        DialogType.UnsavedChanges, is DialogType.UnsavedDrawing -> UnsavedWorkDialog(dialog = dialog, viewModel = viewModel)
 
         DialogType.WhatsNew -> RecordedWhatsNewDialog(viewModel = viewModel, urlOpener = urlOpener)
 
@@ -353,15 +352,6 @@ private fun CampfireDialog(
         is DialogType.PageLink -> PageLinkHost(viewModel = viewModel, dialog = dialog, urlOpener = urlOpener)
     }
 }
-
-/** [UnsavedChangesDialog] over the editor session. */
-@Composable
-private fun UnsavedChangesHost(viewModel: CampfireViewModel) = UnsavedChangesDialog(
-    isSaving = viewModel.editorSession.isSavingSong.collectAsStateWithLifecycle().value,
-    onCancel = viewModel.dialogHost::dismissDialog,
-    onDiscard = viewModel.editorSession::leaveEditorWithoutSaving,
-    onSave = viewModel.editorSession::saveEditorChangesAndLeave,
-)
 
 /** [SongFiltersSheet] over the song list's filters as the view model holds them. */
 @Composable
