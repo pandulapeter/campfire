@@ -99,6 +99,28 @@ class SvgPictureReaderTest {
     }
 
     @Test
+    fun `sheet music exported by LilyPond is drawn`() {
+        val picture = SvgPictureReader.read(
+            """
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" width="210.00mm" height="297.00mm" viewBox="0.0000 -0.0000 119.5016 169.0094">
+            <style type="text/css">
+            <![CDATA[
+            tspan { white-space: pre; }
+            ]]>
+            </style>
+            <line transform="translate(8.5358, 10.0000)" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.1000" stroke="currentColor" x1="0.0500" y1="-0.0000" x2="102.3795" y2="-0.0000"/>
+            <a style="color:inherit;" xlink:href="textedit:///song.ly:3:4:5">
+            <path transform="translate(14.1286, 9.5000) scale(0.0040, -0.0040)" d="M218 136c55 0 108 -28 108 -89c0 -71 -55 -121 -102 -149z" fill="currentColor"/>
+            </a>
+            <text transform="translate(50.0000, 5.0000)" font-family="serif" font-weight="bold" font-size="3.0000" text-anchor="start" fill="currentColor"><tspan>
+            Song</tspan></text>
+            </svg>
+            """.trimIndent(),
+        )
+        assertEquals(3, assertNotNull(picture).marks.size)
+    }
+
+    @Test
     fun `a shared shape is drawn wherever it is used`() {
         val shapes = shapes("""<use href="#a" x="3"/><defs><path id="a" d="M0 0h1"/></defs><g transform="scale(2)"><use xlink:href="#a"/></g>""")
         assertEquals(listOf(SvgTransform(x = 3f), SvgTransform(a = 2f, d = 2f)), shapes.map { it.transform })

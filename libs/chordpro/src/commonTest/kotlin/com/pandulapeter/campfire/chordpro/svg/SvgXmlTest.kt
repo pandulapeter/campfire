@@ -31,13 +31,19 @@ class SvgXmlTest {
     }
 
     @Test
+    fun `character data in a section of its own is read as written`() {
+        assertEquals("a<b> &amp; ]]c", parseSvgXml("<t>a<![CDATA[<b> &amp; ]]]]><![CDATA[]]>c</t>")!!.text)
+    }
+
+    @Test
     fun `a document that is not well-formed is not read`() {
         assertNull(parseSvgXml("<svg><g></svg>"))
         assertNull(parseSvgXml("<svg>"))
         assertNull(parseSvgXml("<svg/><svg/>"))
         assertNull(parseSvgXml("<svg a=1/>"))
         assertNull(parseSvgXml("<svg>&nbsp;</svg>"))
-        assertNull(parseSvgXml("<svg><![CDATA[x]]></svg>"))
+        assertNull(parseSvgXml("<svg><![CDATA[x</svg>"))
+        assertNull(parseSvgXml("<svg><!DOCTYPE svg></svg>"))
     }
 
     @Test

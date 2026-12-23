@@ -28,8 +28,8 @@ public data class SvgElement(
 /**
  * Reads the root element of an SVG document, or returns null for anything that is not well-formed or nests elements
  * deeper than any drawing does: enough XML for what abc2svg writes and for the pictures of a song (elements, attributes in
- * either quote, character data, the five named entities and numeric ones), skipping a declaration, comments, and
- * processing instructions. CDATA, a DOCTYPE, and namespaces are not read.
+ * either quote, character data, CDATA, the five named entities and numeric ones), skipping a declaration, comments, and
+ * processing instructions. A DOCTYPE and namespaces are not read.
  */
 public fun parseSvgXml(xml: String): SvgElement? = try {
     SvgXmlReader(xml).readDocument()
@@ -114,6 +114,12 @@ private class SvgXmlReader(private val xml: String) {
 
                 xml.startsWith("<!--", position) -> position = indexAfter("-->")
                 xml.startsWith("<?", position) -> position = indexAfter("?>")
+                xml.startsWith(CDATA, position) -> {
+                    val end = indexAfter(CDATA_END)
+                    children += SvgText(xml.substring(position + CDATA.length, end - CDATA_END.length))
+                    position = end
+                }
+
                 xml.startsWith("<!", position) -> throw SvgXmlException()
                 peek() == '<' -> children += readElement()
                 else -> {
@@ -181,6 +187,8 @@ private class SvgXmlReader(private val xml: String) {
 
     private companion object {
         const val MAX_DEPTH = 64
+        const val CDATA = "<![CDATA["
+        const val CDATA_END = "]]>"
         const val NAME_PUNCTUATION = ":-_."
         val NAMED_ENTITIES = mapOf("amp" to '&', "lt" to '<', "gt" to '>', "quot" to '"', "apos" to '\'')
     }
