@@ -33,6 +33,9 @@ What's planned for Campfire, grouped by area.
 - **Recently deleted**: a deleted song or setlist can be restored from Settings for 30 days, on the device that deleted it,
   with its pictures, its place in every setlist, and its saved settings, where Undo lasts only as long as its message.
   Plan: [recently-deleted.md](plans/recently-deleted.md)
+- **SVG pictures and pictures within a line**: a picture a song writes out as SVG is drawn instead of noted as not shown, and
+  one named within a lyric line (`<img id="fermata"/>`) is drawn there, as ChordPro does, so that a song can carry signs
+  such as a fermata over a word. Plan: [svg-and-inline-images.md](plans/svg-and-inline-images.md)
 
 ## Long-term
 
