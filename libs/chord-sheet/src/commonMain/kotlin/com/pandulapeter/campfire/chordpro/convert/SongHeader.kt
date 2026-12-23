@@ -201,15 +201,17 @@ internal object SongHeader {
         val (name, named) = ChordSheetTitles.split(text)
         val under = lines.getOrNull(first + 1)?.text?.trim().orEmpty()
         val credit = creditName(under)
+        val isFurniture = kinds.getOrNull(first + 1) == LineKind.LYRIC && (isAboutChords(under) || ChordSheetArtistLine.isFurniture(under))
         val creditAt = (first + 1).takeIf {
-            named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isAboutChords(under) && (credit != null || when (kinds.getOrNull(it + 1)) {
+            named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isFurniture && (credit != null || when (kinds.getOrNull(it + 1)) {
                 LineKind.METADATA -> true
                 LineKind.BLANK -> under.length < text.length || ChordSheetArtistLine.isName(under)
                 LineKind.SECTION -> under.length < text.length && under.isNameShaped() || ChordSheetArtistLine.isName(under)
                 else -> false
             })
         }
-        var next = (creditAt ?: first) + 1
+        // A line that can be no name says nothing against the title over it, and stays in the song.
+        var next = (if (isFurniture) first + 1 else creditAt ?: first) + 1
         while (kinds.getOrNull(next) == LineKind.METADATA) next++
         val structure = kinds.indexOfFirst { it.isSongStructure }
         if (kinds.getOrNull(next) !in listOf(LineKind.BLANK, LineKind.CHORD, LineKind.SECTION) || structure !in (first + 1)..(first + 5)) return noTitle

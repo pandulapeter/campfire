@@ -28,9 +28,16 @@ internal object ChordSheetArtistLine {
             words.all { word -> word.first(Char::isLetter).isUpperCase() || word.count(Char::isLetter) < MIN_LONG_WORD }
     }
 
+    /**
+     * Whether [line] can be no artist's name, however short: a rule of dashes, an address, or a line naming the tuning or who
+     * tabbed the song ([ChordSheetSiteDetails.isTuningOrTranscriber]).
+     */
+    fun isFurniture(line: String) = line.isNotEmpty() && line.none(Char::isLetterOrDigit) || address.containsMatchIn(line) || ChordSheetSiteDetails.isTuningOrTranscriber(line)
+
     private const val MAX_WORDS = 6
     private const val MIN_LONG_WORD = 4
     private const val PHRASE_ENDS = ",;?!"
     private val spaces = Regex("[\\s\\u00A0]+")
+    private val address = Regex("https?://|\\bwww\\.|\\S@\\S+\\.\\S|\\S\\.(?:com|net|org|info)\\b", RegexOption.IGNORE_CASE)
     private val englishI = Regex("\\W*I(?:['\u2019]\\p{L}+)?\\W*")
 }

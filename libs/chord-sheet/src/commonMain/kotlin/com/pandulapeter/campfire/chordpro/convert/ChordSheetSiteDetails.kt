@@ -75,6 +75,15 @@ internal object ChordSheetSiteDetails {
     fun transcriber(part: String): Pair<String, String>? =
         labelled.matchEntire(part.trim())?.takeIf { it.groupValues[1].lowercase() in authorLabels }?.let { DETAIL to it.groupValues[2].trim() }
 
+    /**
+     * Whether [text] says, with no colon, how the song is tuned (`Drop D tuning`) or who wrote it down for the site
+     * (`Tabbed by John Smith`). Of the labels only those of several words are read so: one alone may be any line's first word.
+     */
+    fun isTuningOrTranscriber(text: String): Boolean {
+        val line = text.trim().lowercase()
+        return line.split(nonLetters).any { it in tuningLabels } || detailLabels.any { ' ' in it && line.startsWith("$it ") }
+    }
+
     /** Whether a tuning [value] names the standard one (`E A D G B E`, `Standard`, `Padrão (E A D G B E)`), written as nothing. */
     fun isStandardTuning(value: String): Boolean {
         val words = value.lowercase().replace('(', ' ').replace(')', ' ').split(' ', ',').filter { it.isNotEmpty() }
@@ -182,6 +191,7 @@ internal object ChordSheetSiteDetails {
         return trimmed in callsToAction || chromePatterns.any { it.matches(trimmed) }
     }
 
+    private val nonLetters = Regex("[^\\p{L}]+")
     private val tuningLabels = setOf(
         "tuning", "afinação", "afinación", "stimmung", "accordage", "accordatura", "hangolás", "acordaj", "strój",
         "strojenie", "ladění", "כיוונון",

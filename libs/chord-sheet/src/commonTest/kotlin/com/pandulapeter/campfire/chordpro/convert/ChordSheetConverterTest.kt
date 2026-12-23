@@ -1760,6 +1760,19 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a rule or an address or a tuning or who tabbed the song is no artist but stays under its title`() {
+        for (line in listOf("----------------", "www.chordsite.com", "Drop D tuning", "Tabbed by John Smith", "~~~")) {
+            val result = convert("Lantern Road by Night\n$line\n\n$VERSE")
+
+            assertTrue(result.startsWith("{title: Lantern Road by Night}\n"), result)
+            assertFalse("{artist" in result, result)
+            assertTrue("$line\n" in result, result)
+        }
+        assertEquals("Lantern Road" to "The 1980", headerOf("Lantern Road\nThe 1980\n\n$VERSE"))
+        assertEquals("Lantern Road" to null, headerOf("Lantern Road\nTabbed by John Smith\n\n$VERSE"))
+    }
+
+    @Test
     fun `a longer line under the first that may as well be sung stays in the song`() {
         val sung = listOf(
             "Lantern road" to "Leading all of us back home",
