@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.notation
 
+import com.pandulapeter.campfire.chordpro.svg.parseSvgLength
+import com.pandulapeter.campfire.chordpro.svg.parseSvgNumbers
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /**
@@ -82,14 +84,6 @@ private fun parseFontShorthand(value: String): NotationFont? {
         isItalic = "italic" in styles || "oblique" in styles,
         isMusic = family.substringBefore(',').trim() == MUSIC_FAMILY,
     )
-}
-
-/** A length with or without its `px`, which is the only unit abc2svg writes. */
-internal fun parseSvgLength(value: String) = value.trim().removeSuffix("px").toFloatOrNull()
-
-/** A list of numbers separated by commas or spaces (`x="12.0,4.5"`, `5,10`), or null where one is not a number. */
-internal fun parseSvgNumbers(value: String): List<Float>? = value.split(',', ' ', '\n', '\t').filter { it.isNotBlank() }.map {
-    parseSvgLength(it) ?: return null
 }
 
 /** The closing brace is escaped because Android's ICU engine, unlike the JVM's, rejects a bare `}` outside a class. */

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.edit.LyricMarkLines
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.pictures.ChordProSongPictures
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
@@ -51,11 +52,12 @@ public object ChordProSongBlocks {
         val lines = reading.lines
         val bodyStart = reading.bodyStart
         val colors = ColorsInForce(scanned)
+        val pictures = ChordProSongPictures.definedIn(reading.text)
         val sections = groups.mapIndexed { index, group ->
             val first = song.blocks[group.blocks.first()] as ChordProBlock.Section
             val environment = if (group.isExplicit) scanned.getOrNull(scannedAt(scanned, group.startLine))?.takeIf { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null
             val from = scannedAt(scanned, group.firstLine)
-            val blockLines = ChordProSongBlockLines.linesOf(scanned, from, group.endLine, colors)
+            val blockLines = ChordProSongBlockLines.linesOf(scanned, from, group.endLine, colors, pictures)
             val lastLine = lastLineOf(lines, group.firstLine, group.endLine)
             SongBlock(
                 section = index,

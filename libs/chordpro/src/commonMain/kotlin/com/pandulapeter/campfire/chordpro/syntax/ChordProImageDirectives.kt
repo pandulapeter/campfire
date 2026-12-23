@@ -112,12 +112,12 @@ internal object ChordProImageDirectives {
     }
 
     /**
-     * The files the image directive on [rawLine] names, read as generously as a line can be: as [sourcesOn] reads them,
-     * and with escapes read as the song view draws them besides, so that a picture is kept whichever of the two its file
+     * The files the image directive on [rawLine] names, or the `<img>` tags on any other line
+     * ([ChordProImageTags.sourcesOn]), read as generously as a line can be: a directive's as [sourcesOn] reads them, and with escapes read as the song view draws them besides, so that a picture is kept whichever of the two its file
      * name was written for. This decides which pictures a song keeps.
      */
     fun keptSourcesOn(rawLine: String): Set<String> =
-        sourcesOn(rawLine).mapTo(mutableSetOf()) { it.value } + sourcesOn(rawLine, readsEscapes = true).map { it.value }
+        (sourcesOn(rawLine) + sourcesOn(rawLine, readsEscapes = true)).ifEmpty { ChordProImageTags.sourcesOn(rawLine) }.mapTo(mutableSetOf()) { it.value }
 
     /**
      * The file attributes of the image directive on [rawLine], their ranges moved onto [rawLine], read as generously as

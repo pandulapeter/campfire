@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProImageTags
 import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
@@ -57,6 +58,9 @@ import com.pandulapeter.campfire.chordpro.syntax.SongReading
 import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
 import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ImageBlocks
+import com.pandulapeter.campfire.chordpro.syntax.InlinePictures
+import com.pandulapeter.campfire.chordpro.syntax.SvgBlock
+import com.pandulapeter.campfire.chordpro.pictures.ChordProSongPictures
 import com.pandulapeter.campfire.chordpro.syntax.MetadataBuilder
 import com.pandulapeter.campfire.chordpro.syntax.SectionBuilder
 import com.pandulapeter.campfire.chordpro.syntax.TimingChanges
@@ -108,7 +112,8 @@ public object ChordProParser {
         val section = SectionBuilder(blocks, recordsGroups = recordsGroups)
         val transposition = Transposition()
         val timing = TimingChanges()
-        val images = ImageBlocks()
+        val pictures = ChordProSongPictures.definedIn(text)
+        val images = ImageBlocks(pictures)
         // A grid is hidden by a line anywhere inside it, so which grids are must be known before their first line is read.
         val hiddenGrids = if (ChordProVocabulary.mayHold(text, HIDDEN)) GridSectionHiding.hiddenStartsIn(text) else emptySet()
         scanned.forEach { line ->
@@ -137,7 +142,7 @@ public object ChordProParser {
             when (block) {
                 is ChordProBlock.Transpose -> if (key == null) block else block.copy(key = key)
                 is ChordProBlock.Timing -> block.copy(tempo = block.tempo ?: tempo, time = block.time ?: time)
-                else -> block
+                else -> pictures.named(block)
             }
         }
         val sungBlocks = SectionGroup.applied(section.tabs.applied(keyedBlocks), section.groups)
@@ -186,9 +191,9 @@ public object ChordProParser {
         val attachmentSources = mutableSetOf<String>()
         var gridMargins: GridShapes.Margins? = null
         ChordProLineScanner.read(text).forEach { line ->
-            // Read as generously as ChordProImages.referencedSources reads them, which a directive line that is not an
-            // image cannot be outside an environment handed to another program, so only those and `#` lines are read again.
-            if (line.isSourceComment || line.isDelegated || line.directive?.name?.let(ChordProImageDirectives::isImageName) == true) {
+            // Read as generously as ChordProImages.referencedSources reads them, which a line that is neither an image nor
+            // holds one's tag cannot be outside an environment handed to another program, so only those and `#` lines are read again.
+            if (line.isSourceComment || line.isDelegated || line.directive?.name?.let(ChordProImageDirectives::isImageName) == true || ChordProImageTags.mayHold(line.raw)) {
                 imageSources += ChordProImageDirectives.keptSourcesOn(line.raw)
             }
             if (line.writtenLines.size > 1) line.writtenLines.forEach { written ->
@@ -321,7 +326,7 @@ public object ChordProParser {
                     sectionType = sectionType(environment),
                     label = ChordProEnvironments.label(directive.value),
                     selector = ChordProEnvironments.selectorOf(name),
-                    id = ChordProEnvironments.pictureId(environment, directive.value),
+                    options = if (environment.lowercase() == ChordProEnvironments.SVG) SvgBlock.startOptionsOf(directive.value) else emptyMap(),
                 )
                 return
             }
@@ -477,14 +482,9 @@ public object ChordProParser {
             val start = Graphemes.clusterStart(stripped.text, chord.position)
             if (start == chord.position) chord else chord.copy(position = start)
         }
-        val marks = ChordProRowMarks.marksOf(stripped.text, placedChords.map { it.position })
-        if (marks.isNullOrEmpty()) return ChordProLine.Lyrics(text = stripped.text, chords = placedChords, formatting = stripped.formatting)
-        // The marks leave blanks of their own length behind, so that every chord's offset still names the column it was
-        // written in, and a chord sharing its offset with a mark (`[D]x4`) stays before it: the sort is stable.
-        val blank = StringBuilder(stripped.text)
-        marks.forEach { range -> range.forEach { blank[it] = ' ' } }
-        val markChords = marks.map { ChordProLine.Lyrics.Chord(position = it.first, name = stripped.text.substring(it), isAnnotation = true, isMark = true) }
-        return ChordProLine.Lyrics(text = blank.toString(), chords = (placedChords + markChords).sortedBy { it.position })
+        return ChordProRowMarks.withMarksRead(
+            ChordProLine.Lyrics(text = stripped.text, chords = placedChords, formatting = stripped.formatting, pictures = InlinePictures.placed(stripped, chords)),
+        )
     }
 
     private const val VERSE = "verse"

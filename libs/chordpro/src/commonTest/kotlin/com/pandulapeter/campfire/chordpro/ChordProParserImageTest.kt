@@ -144,8 +144,9 @@ class ChordProParserImageTest {
     }
 
     @Test
-    fun `an id nothing defined draws nothing`() {
-        assertTrue(images("{image: id=missing}\n{image: id=missing src=late.png}").isEmpty())
+    fun `an id is found wherever the song defines it and draws nothing where it does not`() {
+        assertEquals(listOf("late.png"), images("{image: id=late}\n{image: id=late src=late.png}").map { it.src })
+        assertTrue(images("{image: id=missing}").isEmpty())
     }
 
     @Test

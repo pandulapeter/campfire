@@ -7,10 +7,11 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.notation
+package com.pandulapeter.campfire.chordpro.svg
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class SvgXmlTest {
@@ -37,5 +38,13 @@ class SvgXmlTest {
         assertNull(parseSvgXml("<svg a=1/>"))
         assertNull(parseSvgXml("<svg>&nbsp;</svg>"))
         assertNull(parseSvgXml("<svg><![CDATA[x]]></svg>"))
+    }
+
+    @Test
+    fun `elements nested too deep are not read`() {
+        assertNotNull(parseSvgXml("<g>".repeat(60) + "</g>".repeat(60)))
+        assertNull(parseSvgXml("<g>".repeat(100_000)))
+        assertNull(parseSvgXml("<g>".repeat(100_000) + "</g>".repeat(100_000)))
+        assertNotNull(parseSvgXml("<svg>" + "<g></g>".repeat(1000) + "</svg>"))
     }
 }

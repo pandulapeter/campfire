@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Where the pictures a song names (`{image: src=…}`) come from for whoever draws the song: the library's for a song of
+ * Where the pictures a song names (`{image: src=…}`, `<img src=…>`) come from for whoever draws the song: the library's for a song of
  * the library ([LibrarySongImages]), which is what [LocalSongImageLoader] holds unless a screen showing pictures from
  * elsewhere (an editor's unsaved ones, an archive's under review) provides its own.
  *
@@ -57,9 +57,9 @@ suspend fun SongImageLoader.loadSizesOf(texts: Collection<String>) {
     if (names.isNotEmpty()) loadSizes(names)
 }
 
-/** The pictures [text] names, read only where it could hold an image directive at all: most songs hold none. */
+/** The pictures [text] names, read only where it could hold an image directive or an `<img>` at all: most songs hold none. */
 fun imageNamesOf(text: String): Set<String> =
-    if (text.contains(IMAGE_DIRECTIVE, ignoreCase = true)) ChordProImages.referencedSources(text) else emptySet()
+    if (text.contains(IMAGE_DIRECTIVE, ignoreCase = true) || text.contains(IMAGE_TAG, ignoreCase = true)) ChordProImages.referencedSources(text) else emptySet()
 
 /** Of [sizes], those of the pictures [text] names: what its layout depends on, so a picture read for another song changes nothing. */
 fun imageSizesOf(text: String, sizes: Map<String, SongImageSize>): Map<String, SongImageSize> {
@@ -68,6 +68,7 @@ fun imageSizesOf(text: String, sizes: Map<String, SongImageSize>): Map<String, S
 }
 
 private const val IMAGE_DIRECTIVE = "image"
+private const val IMAGE_TAG = "<img"
 
 /**
  * What the pictures [text] names were read as ([imageSizesOf]), for a song view's model: already there for a text

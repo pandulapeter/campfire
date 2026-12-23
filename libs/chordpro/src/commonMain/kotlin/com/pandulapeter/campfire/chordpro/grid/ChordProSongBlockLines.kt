@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.pictures.ChordProSongPictures
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
@@ -24,9 +25,10 @@ internal object ChordProSongBlockLines {
 
     /**
      * The lines of a block among [scanned] (in order of their lines) from the one at [from] until the written line
-     * [lastLine], each in the [colors] in force where it stands and with the strokes drawn on it.
+     * [lastLine], each in the [colors] in force where it stands, with the strokes drawn on it and what its pictures' ids name
+     * among the song's [pictures].
      */
-    fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int, colors: ColorsInForce): List<SongBlockLine> {
+    fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int, colors: ColorsInForce, pictures: ChordProSongPictures): List<SongBlockLine> {
         val lines = mutableListOf<SongBlockLine>()
         var blank: Int? = null
         var read = 0
@@ -52,7 +54,7 @@ internal object ChordProSongBlockLines {
             blank = null
             lines += SongBlockLine(
                 line = line.index,
-                lyrics = colors.colored(ChordProParser.parseLyrics(line.raw), line.index).copy(marks = strokes.take()),
+                lyrics = pictures.named(colors.colored(ChordProParser.parseLyrics(line.raw), line.index)).copy(marks = strokes.take()),
                 isContinued = line.writtenLines.size > 1,
                 lastLine = line.index + line.writtenLines.size - 1,
                 lyricIndex = read++,

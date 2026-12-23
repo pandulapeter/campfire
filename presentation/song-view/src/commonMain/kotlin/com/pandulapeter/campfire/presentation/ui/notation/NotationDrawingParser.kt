@@ -10,7 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.notation
 
 import com.pandulapeter.campfire.abc.api.AbcSystem
-import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+import com.pandulapeter.campfire.chordpro.svg.SvgElement
+import com.pandulapeter.campfire.chordpro.svg.SvgText
+import com.pandulapeter.campfire.chordpro.svg.SvgTransform
+import com.pandulapeter.campfire.chordpro.svg.parseSvgLength
+import com.pandulapeter.campfire.chordpro.svg.parseSvgNumbers
+import com.pandulapeter.campfire.chordpro.svg.parseSvgXml
 
 /**
  * Reads the systems of one rendering into a [NotationDrawing], or returns null where any of them holds something the
@@ -36,7 +41,7 @@ internal fun parseNotationDrawing(systems: List<AbcSystem>): NotationDrawing? {
  * drawn as part of a shared shape ([isShared], a `<use>`'s), such as the clef that names a tab staff's strings.
  */
 private data class NotationContext(
-    val transform: NotationTransform,
+    val transform: SvgTransform,
     val font: NotationFont?,
     val strokeWidth: Float,
     val anchor: NotationAnchor,
@@ -79,7 +84,7 @@ private class NotationSystemReader {
         }
         val context = contextOf(
             element = root,
-            parent = NotationContext(NotationTransform.IDENTITY, font = null, strokeWidth = DEFAULT_STROKE_WIDTH, anchor = NotationAnchor.START),
+            parent = NotationContext(SvgTransform.IDENTITY, font = null, strokeWidth = DEFAULT_STROKE_WIDTH, anchor = NotationAnchor.START),
         )
         root.elements.forEach { read(it, context) }
         NotationSystem(
@@ -139,32 +144,9 @@ private class NotationSystemReader {
     }
 
     private fun contextOf(element: SvgElement, parent: NotationContext): NotationContext {
-        var transform = parent.transform
-        element.attributes["transform"]?.let { value ->
-            TRANSFORM.findAllInOnePass(value).forEach { match ->
-                val numbers = parseSvgNumbers(match.groupValues[2]) ?: throw NotationUnsupportedException()
-                transform = when (match.groupValues[1]) {
-                    "translate" -> transform.translated(numbers.getOrElse(0) { 0f }, numbers.getOrElse(1) { 0f })
-                    "scale" -> transform.scaled(numbers.getOrElse(0) { 1f }, numbers.getOrElse(1) { numbers.getOrElse(0) { 1f } })
-                    // A turn about a point of its own (`rotate(a, x, y)`) is a move there, the turn, and the move back.
-                    "rotate" -> numbers.getOrElse(0) { 0f }.let { angle ->
-                        val pivotX = numbers.getOrElse(1) { 0f }
-                        val pivotY = numbers.getOrElse(2) { 0f }
-                        transform.translated(pivotX, pivotY).rotated(angle).translated(-pivotX, -pivotY)
-                    }
-                    "matrix" -> if (numbers.size == 6) {
-                        transform * NotationTransform(a = numbers[0], b = numbers[1], c = numbers[2], d = numbers[3], x = numbers[4], y = numbers[5])
-                    } else {
-                        throw NotationUnsupportedException()
-                    }
-
-                    else -> throw NotationUnsupportedException()
-                }
-            }
-            if (value.replace(TRANSFORM, "").isNotBlank()) throw NotationUnsupportedException()
-        }
+        val own = element.attributes["transform"]?.let { SvgTransform.parse(it) ?: throw NotationUnsupportedException() }
         return NotationContext(
-            transform = transform,
+            transform = if (own == null) parent.transform else parent.transform * own,
             font = classesOf(element).firstNotNullOfOrNull { it.font } ?: parent.font,
             strokeWidth = element.attributes["stroke-width"]?.let(::parseSvgLength) ?: parent.strokeWidth,
             anchor = element.attributes["text-anchor"]?.let { parseTextAnchor(it) ?: NotationAnchor.START }
@@ -188,7 +170,7 @@ private class NotationSystemReader {
         addShape(element, context, path)
     }
 
-    private fun NotationUpright.placedBy(transform: NotationTransform) =
+    private fun NotationUpright.placedBy(transform: SvgTransform) =
         NotationUpright(x = transform.mapX(x, y), y = transform.mapY(x, y), endY = transform.mapY(x, endY))
 
     /** A circle or an ellipse (a chord diagram's dots, a Clairnote note head) as the path of its two halves. */
@@ -356,7 +338,6 @@ private class NotationSystemReader {
     private companion object {
         /** SVG's initial stroke width, which abc2svg's root element replaces with its own. */
         const val DEFAULT_STROKE_WIDTH = 1f
-        val TRANSFORM = Regex("""(translate|scale|rotate|matrix|skewX|skewY)\s*\(([^)]*)\)""")
         val FONT_SIZE = Regex("""font-size:\s*([\d.]+)px""")
 
         /** abc2svg's classes of the paths it draws a system's thin and thick bar lines with. */

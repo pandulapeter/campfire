@@ -50,13 +50,23 @@ public object ChordProLyricWords {
         val to = edit.end.coerceIn(from, lyrics.text.length)
         val moved = { position: Int -> positionAfterEdit(position, from, to, edit.words.length) }
         val before = edit.chordsBefore ?: lyrics.chords.count { it.position < to }
+        val movedChord = { index: Int -> lyrics.chords[index].position.let { if (index < before) minOf(it, from) else moved(it) } }
         return lyrics.copy(
             marks = lyrics.marks.map { with(LyricMarkLines) { it.placed(moved) } },
             text = lyrics.text.replaceRange(from, to, edit.words),
-            chords = lyrics.chords.take(before).map { it.copy(position = minOf(it.position, from)) } +
+            chords = lyrics.chords.take(before).mapIndexed { index, chord -> chord.copy(position = movedChord(index)) } +
                 edit.chords.map { ChordProLine.Lyrics.Chord(position = from + it.position, name = it.name, isAnnotation = false) } +
-                lyrics.chords.drop(before).map { it.copy(position = moved(it.position)) },
+                lyrics.chords.drop(before).mapIndexed { index, chord -> chord.copy(position = movedChord(before + index)) },
             formatting = lyrics.formatting.map { it.copy(start = moved(it.start), end = moved(it.end)) }.filter { it.end > it.start },
+            pictures = lyrics.pictures.map { picture ->
+                val chordsAfter = lyrics.chords.indices.filter { index ->
+                    lyrics.chords[index].position.let { it > picture.position || (it == picture.position && picture.isBeforeChords) }
+                }
+                // Words typed after a chord that is written after the picture leave the picture where it is.
+                val isBeforeWords = picture.position == from && chordsAfter.any { it < before && lyrics.chords[it].position == from }
+                val position = if (isBeforeWords) from else moved(picture.position)
+                picture.copy(position = position, isBeforeChords = chordsAfter.any { movedChord(it) == position })
+            },
         )
     }
 

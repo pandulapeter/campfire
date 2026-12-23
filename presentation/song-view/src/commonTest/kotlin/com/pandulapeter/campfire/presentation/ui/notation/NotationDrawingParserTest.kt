@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.notation
 
+import com.pandulapeter.campfire.chordpro.svg.SvgTransform
 import com.pandulapeter.campfire.abc.api.AbcSystem
 import com.pandulapeter.campfire.presentation.ui.notation.NotationFixtures.HEADER
 import com.pandulapeter.campfire.presentation.ui.notation.NotationFixtures.SYSTEM
@@ -33,7 +34,7 @@ class NotationDrawingParserTest {
         assertEquals(92.4f, system.height)
         val staff = system.shapes.first()
         assertEquals(NotationStroke(width = 0.7f, dashes = null), staff.stroke)
-        assertEquals(NotationTransform(y = 61.6f), staff.transform)
+        assertEquals(SvgTransform(y = 61.6f), staff.transform)
         assertEquals(NotationStroke(width = 3f, dashes = null), system.shapes[1].stroke)
         assertNull(system.shapes[2].stroke)
     }
@@ -238,7 +239,7 @@ class NotationDrawingParserTest {
     @Test
     fun `anything the drawing does not know gives no drawing`() {
         assertNull(parseNotationDrawing(listOf(HEADER, system("""<image href="x.png"/>"""))))
-        assertNull(parseNotationDrawing(listOf(HEADER, system("""<g transform="skewX(45)"><path d="M0 0h1"/></g>"""))))
+        assertNull(parseNotationDrawing(listOf(HEADER, system("""<g transform="tilt(45)"><path d="M0 0h1"/></g>"""))))
         assertNull(parseNotationDrawing(listOf(HEADER, system("""<text x="1" y="1">&#xF8FF;</text>"""))))
         assertNull(parseNotationDrawing(listOf(HEADER, system("""<use x="0" y="0" xlink:href="#missing"/>"""))))
         assertNull(parseNotationDrawing(listOf(HEADER, system("""<style>.f3{font:12.0px sans-serif}</style><text class="f3" transform="rotate(90)">Fine</text>"""))))

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.model
 
+import com.pandulapeter.campfire.chordpro.svg.SvgSource
+
 /**
  * One top-level element of a song body.
  */
@@ -105,7 +107,8 @@ public sealed interface ChordProBlock {
      *
      * [src] is the file the picture is read from, as the song names it (a bare name is looked up beside the song): the
      * `src=` attribute, the first word of the short form `{image: x.png}`, or for `{image: id=a}` the `src` of the last
-     * `{image: id=a src=…}` before it. A directive that names no file, or an `id` nothing defined, is no block at all.
+     * `{image: id=a src=…}` before it, else of any in the song. A directive that names no file, or an `id` nothing
+     * defined, is no block at all.
      *
      * Drawn: [width] and [height] (points, or a percentage of the width the image may take), [scale] (a factor,
      * `50%` already read as 0.5), [alignment], and [title]; each is null where the file leaves it out or writes
@@ -125,6 +128,11 @@ public sealed interface ChordProBlock {
         val alignment: ImageAlignment? = null,
         val title: String? = null,
         val attributes: Map<String, String> = emptyMap(),
+        /**
+         * The drawing the song writes out itself (`{start_of_svg}`) that stands here, named by its `id` or in the place its
+         * block is written, or null for a file: a picture that has one has an empty [src].
+         */
+        val svg: SvgSource? = null,
     ) : ChordProBlock
 }
 

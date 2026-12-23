@@ -9,11 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.notation
 
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
+import com.pandulapeter.campfire.chordpro.svg.SvgTransform
 
 /**
  * A tune's staff notation as plain data, read from one rendering by [parseNotationDrawing]: what is drawn of each
@@ -59,62 +55,15 @@ data class NotationNoteBox(val offset: Int, val left: Float, val top: Float, val
 /** SVG path data ([path]) in its own units, placed by [transform], filled where it has no [stroke]. */
 class NotationShape(
     val path: String,
-    val transform: NotationTransform,
+    val transform: SvgTransform,
     val stroke: NotationStroke?,
 )
 
 /** The width and dashes of a stroked [NotationShape], in the path's own units. */
 data class NotationStroke(val width: Float, val dashes: List<Float>?)
 
-/**
- * An SVG transform: a point p lands on (a·pₓ + c·pᵧ + x, b·pₓ + d·pᵧ + y). abc2svg stretches the brace of a grand
- * staff, mirrors inverted decorations and note heads, and turns arpeggios, glissandi, and some decorations, so shapes
- * and music symbols take any; words, which are laid out upright, take only an [isUpright] one.
- */
-data class NotationTransform(
-    val a: Float = 1f,
-    val b: Float = 0f,
-    val c: Float = 0f,
-    val d: Float = 1f,
-    val x: Float = 0f,
-    val y: Float = 0f,
-) {
-    /** How much it enlarges a length on average, which a stroke's width and a font's size are scaled by. */
-    val scale get() = sqrt(abs(a * d - b * c))
-
-    /** Whether it only moves and enlarges, the one way words can be drawn. */
-    val isUpright get() = b == 0f && c == 0f && a == d && a > 0f
-
-    /** This transform applied after [inner], as SVG applies the transforms of nested elements and of one list. */
-    operator fun times(inner: NotationTransform) = NotationTransform(
-        a = a * inner.a + c * inner.b,
-        b = b * inner.a + d * inner.b,
-        c = a * inner.c + c * inner.d,
-        d = b * inner.c + d * inner.d,
-        x = a * inner.x + c * inner.y + x,
-        y = b * inner.x + d * inner.y + y,
-    )
-
-    fun translated(dx: Float, dy: Float) = this * NotationTransform(x = dx, y = dy)
-
-    fun scaled(sx: Float, sy: Float = sx) = this * NotationTransform(a = sx, d = sy)
-
-    fun rotated(degrees: Float): NotationTransform {
-        val radians = degrees * PI.toFloat() / 180f
-        return this * NotationTransform(a = cos(radians), b = sin(radians), c = -sin(radians), d = cos(radians))
-    }
-
-    fun mapX(px: Float, py: Float) = a * px + c * py + x
-
-    fun mapY(px: Float, py: Float) = b * px + d * py + y
-
-    companion object {
-        val IDENTITY = NotationTransform()
-    }
-}
-
 /** A music symbol, its outline's font units placed by [transform] (its baseline origin, size, and any turn or stretch). */
-class NotationGlyph(val glyph: AbcMusicGlyph, val transform: NotationTransform)
+class NotationGlyph(val glyph: AbcMusicGlyph, val transform: SvgTransform)
 
 /**
  * Words drawn in the app's typeface ([runs], one after the other from the baseline point ([x], [y])), placed by

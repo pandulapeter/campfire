@@ -11,13 +11,15 @@ package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
+import com.pandulapeter.campfire.chordpro.model.InlinePicture
 
 /**
  * The markup of a lyrics line or a comment: the subset of ChordPro's Pango markup that sets text in bold (`<b>`,
  * `<strong>`), italic (`<i>`, `<em>`), underlined (`<u>`), struck through (`<s>`, `<strike>`, `<del>`), raised (`<sup>`),
  * or lowered (`<sub>`), in any letter case, and a `<span>` whose attributes say the same or name a colour
  * ([MarkupAttributes.spanStyles]). The other tags of Pango, of ChordPro (`<strut/>`), and of HTML's inline text
- * (`<big>`, `<font>`, `<img>`…) are markup too, read and dropped: the file keeps them, the page shows the text they wrap.
+ * (`<big>`, `<font>`…) are markup too, read and dropped: the file keeps them, the page shows the text they wrap. An
+ * `<img>` leaves nothing in the text but is a place in it ([InlinePictures]), which only a line of lyrics draws.
  * A `<br>` is a space, since the words on either side of it are two, and a `<sym flat/>` its symbol
  * ([MarkupSymbols.symbolOf]). Character references (`&lt;`, `&amp;`) are read as the characters they name. A tag may
  * carry attributes written `name=value` and close itself (`<br/>`). Anything else in angle brackets is lyrics, so a
@@ -48,6 +50,7 @@ public object ChordProMarkup {
         "a", "abbr", "big", "br", "cite", "code", "div", "font", "img", "ins", "kbd", "mark", "p", "q", "samp",
         "small", "span", "strut", "sym", "tt", "var", "wbr",
     )
+    internal const val IMAGE: String = "img"
     private val longestTagName = (tags.keys + ignoredTags).maxOf { it.length }
 
     /** A text with its markup taken out, see [strip]. */
@@ -57,6 +60,8 @@ public object ChordProMarkup {
         private val offsets: IntArray?,
         private val sources: IntArray?,
         private val produced: Map<Int, IntRange> = emptyMap(),
+        /** The pictures its `<img>` tags draw, by where each tag begins in the text before [strip]. */
+        internal val pictures: Map<Int, InlinePicture> = emptyMap(),
     ) {
 
         /** The characters of [text] the tag at [original] in the text before [strip] wrote (a `<br>`'s space, a symbol), or null for none. */
@@ -98,6 +103,7 @@ public object ChordProMarkup {
         val spans = mutableListOf<Set<Formatting.Style>>()
         val colors = mutableListOf<Int?>()
         val produced = mutableMapOf<Int, IntRange>()
+        val pictures = LinkedHashMap<Int, InlinePicture>()
         var index = 0
         while (index < text.length) {
             val entity = if (text[index] == '&') MarkupSymbols.entityAt(text, index) else null
@@ -121,6 +127,7 @@ public object ChordProMarkup {
                 produced[index] = result.length until result.length + 1
                 result.append(' ')
             }
+            if (tag.name == IMAGE && tag.attributes != null) InlinePictures.read(tag.attributes, position = result.length)?.let { pictures[index] = it }
             for (tagIndex in index until index + tag.length) offsets[tagIndex] = result.length
             tag.symbol?.let { symbol ->
                 for (symbolIndex in result.length until result.length + symbol.length) sources[symbolIndex] = -1
@@ -155,7 +162,7 @@ public object ChordProMarkup {
             if (depths[style.ordinal] > 0) formatting.addRange(starts[style.ordinal], result.length, style)
         }
         if (colors.isNotEmpty()) formatting.addRange(starts[Formatting.Style.COLOR.ordinal], result.length, Formatting.Style.COLOR, colors.last())
-        return Stripped(text = result.toString(), formatting = formatting.sortedWith(compareBy({ it.start }, { it.style })), offsets = offsets, sources = sources, produced = produced)
+        return Stripped(text = result.toString(), formatting = formatting.sortedWith(compareBy({ it.start }, { it.style })), offsets = offsets, sources = sources, produced = produced, pictures = pictures)
     }
 
     /** The tag that writes [style], without its angle brackets or attributes: `b`, `i`, `u`… */
@@ -209,7 +216,7 @@ public object ChordProMarkup {
         val name = text.substring(nameStart, index).lowercase()
         val style = tags[name]
         if (style == null && name !in ignoredTags) return null
-        val attributes = if (isClosing) null else MarkupAttributes.read(text, index, allowsBareNames = name == "sym") ?: return null
+        val attributes = if (isClosing) null else MarkupAttributes.read(text, index, allowsBareNames = name == "sym" || name == IMAGE) ?: return null
         if (attributes != null) index = attributes.end
         val isSelfClosing = !isClosing && text.getOrNull(index) == '/'
         if (isSelfClosing) index++

@@ -13,13 +13,14 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProImageTags
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
 /**
- * The pictures a song's text names in its `{image}` directives, read and rewritten in the text itself, every other byte
+ * The pictures a song's text names in its `{image}` directives and its `<img>` tags, read and rewritten in the text itself, every other byte
  * of it left as it was, since what comes out of here is written back to the user's own file.
  *
- * Both read every image directive generously, wherever it stands: one the song draws, an asset definition
+ * Both read every directive and tag generously, wherever it stands: one the song draws, an asset definition
  * (`{image: id=a src=x.png}`), one with a selector (`{image-piano: …}`), one inside an environment handed to another
  * program, and one on a `#` line. What they find decides which of the library's pictures are kept, exported, and
  * guarded from a sync deletion, so a picture is never lost because the line naming it was commented out for a moment or
@@ -28,7 +29,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 public object ChordProImages {
 
     /**
-     * Every file an image directive in [text] names, never an empty one: a quoted name both as drawn, a backslash
+     * Every file an image directive or an `<img>` tag in [text] names, never an empty one: a quoted name both as drawn, a backslash
      * escaping the character after it, and as written up to its first closing quote, so that a picture is kept whichever
      * of the two it was saved under.
      */
@@ -36,7 +37,7 @@ public object ChordProImages {
         .flatMapTo(mutableSetOf()) { line -> ChordProImageDirectives.keptSourcesOn(line) }
 
     /**
-     * Every file an image directive in [text] names as written, a backslash being text like any other: the ones
+     * Every file an image directive or an `<img>` tag in [text] names as written, a backslash being text like any other: the ones
      * [withSourcesRewritten] rewrites, and so the ones an import looks for (a Windows path in quotes, `"art\chart.png"`,
      * is a path to it, never the `artchart.png` its escapes would make). A part of [referencedSources].
      */
@@ -44,7 +45,7 @@ public object ChordProImages {
         .flatMapTo(mutableSetOf()) { line -> ChordProImageDirectives.sourcesOn(line).map { it.value } }
 
     /**
-     * [text] with the file of every image directive [referencedSources] reads replaced by what [rewrite] makes of it,
+     * [text] with the file of every image directive and tag [referencedSources] reads replaced by what [rewrite] makes of it,
      * or left as it is where [rewrite] returns null or a value holding a line break. Only the value changes: it is
      * quoted where the new one needs quotes and nowhere else, and the short form `{image: x.png}` stays short. A text
      * with nothing to rewrite returns unchanged.
@@ -53,14 +54,15 @@ public object ChordProImages {
         val lines = linesOf(text)
         var isChanged = false
         val rewritten = lines.map { line ->
-            val sources = ChordProImageDirectives.sourcesOn(line)
+            val directives = ChordProImageDirectives.sourcesOn(line)
+            val sources = directives.ifEmpty { ChordProImageTags.sourcesOn(line) }
             if (sources.isEmpty()) return@map line
             val builder = StringBuilder(line)
             // From the last one back, so the ranges of the ones before it still point where they did.
             sources.asReversed().forEach { source ->
                 // A line break would carry the rest of the directive onto a line of its own.
                 val replacement = rewrite(source.value)?.takeIf { it != source.value && it.none(::isLineBreak) } ?: return@forEach
-                builder.setRange(source.writtenRange.first, source.writtenRange.last + 1, ChordProImageDirectives.written(replacement))
+                builder.setRange(source.writtenRange.first, source.writtenRange.last + 1, if (directives.isEmpty()) ChordProImageTags.written(replacement) else ChordProImageDirectives.written(replacement))
                 isChanged = true
             }
             builder.toString()
@@ -69,13 +71,19 @@ public object ChordProImages {
     }
 
     /**
-     * [text] without the image directives whose file is [source], commented-out ones included, so that nothing in it names
-     * the file any more. A text naming it nowhere returns unchanged.
+     * [text] without the image directives and the `<img>` tags whose file is [source], commented-out ones included, so that
+     * nothing in it names the file any more: a directive goes with its line, a tag from among the words, which stay. A text
+     * naming it nowhere returns unchanged.
      */
     public fun withoutImage(text: String, source: String): String {
         val lines = linesOf(text)
-        val kept = lines.filterNot { line -> source in ChordProImageDirectives.keptSourcesOn(line) }
-        return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
+        var isChanged = false
+        val kept = lines.mapNotNull { line ->
+            if (source !in ChordProImageDirectives.keptSourcesOn(line)) return@mapNotNull line
+            isChanged = true
+            ChordProImageTags.withoutTagsNaming(line, source)?.takeIf { it.isNotBlank() }
+        }
+        return if (!isChanged) text else ChordProLines.joinLines(kept, text)
     }
 
     /**
@@ -160,5 +168,5 @@ public object ChordProImages {
     private fun isLineBreak(character: Char) = character == '\n' || character == '\r'
 
     private fun linesOf(text: String) =
-        ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProImageDirectives.isImageName(it.name) }
+        ChordProImageTags.withSplitTagsJoined(ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProImageDirectives.isImageName(it.name) })
 }

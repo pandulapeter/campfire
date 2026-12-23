@@ -28,8 +28,9 @@ data class FittedImage(val width: Float, val height: Float)
  * seen whole on one page, one pedal press), and what the directive asks: `width` and `height` in points or a percentage
  * (of the column's width for a width, of [maxHeight] for a height, or of the column's width where there is no height
  * to take one of), then `scale` of what that leaves, so `scale=0.5` is half of what would be drawn without it. A
- * request can only narrow it, never widen it past any of the others. Whole units, so that a measurement and the drawing
- * agree.
+ * request can only narrow it, never widen it past any of the others. A drawing ([ChordProBlock.Image.svg]) is as sharp at any
+ * size, so for it a request may also enlarge, up to the column and [maxHeight]. Whole units, so that a measurement and the
+ * drawing agree.
  */
 fun fittedImageSize(
     image: ChordProBlock.Image,
@@ -43,17 +44,31 @@ fun fittedImageSize(
     val naturalWidth = pixelWidth * unit
     val naturalHeight = pixelHeight * unit
     val heightBase = if (maxHeight.isFinite()) maxHeight else columnWidth
-    val factor = minOf(
-        1f,
-        columnWidth / naturalWidth,
-        if (maxHeight.isFinite()) maxHeight / naturalHeight else 1f,
-        image.width?.let { it.inUnits(unit, columnWidth) / naturalWidth } ?: 1f,
-        image.height?.let { it.inUnits(unit, heightBase) / naturalHeight } ?: 1f,
-    ).coerceAtLeast(0f) * (image.scale?.toFloat() ?: 1f).coerceAtMost(1f)
+    val room = minOf(columnWidth / naturalWidth, if (maxHeight.isFinite()) maxHeight / naturalHeight else Float.POSITIVE_INFINITY)
+    val asked = listOfNotNull(
+        image.width?.let { it.inUnits(unit, columnWidth) / naturalWidth },
+        image.height?.let { it.inUnits(unit, heightBase) / naturalHeight },
+    ).minOrNull() ?: 1f
+    val scale = image.scale?.toFloat() ?: 1f
+    val factor = (if (image.svg == null) minOf(1f, room, asked) * scale.coerceAtMost(1f) else minOf(room, asked * scale)).coerceAtLeast(0f)
     return FittedImage(
         width = min(columnWidth, floor(naturalWidth * factor)),
         height = floor(naturalHeight * factor).let { if (maxHeight.isFinite()) min(it, maxHeight) else it },
     )
+}
+
+/**
+ * The width past which a wider column shows [image] no larger ([fittedImageSize]), its height aside: a file's own, and a
+ * drawing's as enlarged as it asks to be, a share of the column counting as none of the picture's own size.
+ */
+fun widestImageWidth(image: ChordProBlock.Image, pixelWidth: Int, pixelHeight: Int, unit: Float): Float {
+    val own = pixelWidth * unit
+    if (image.svg == null || pixelHeight <= 0) return own
+    val asked = listOfNotNull(
+        (image.width as? ImageLength.Points)?.let { it.points.toFloat() * unit },
+        (image.height as? ImageLength.Points)?.let { it.points.toFloat() * unit * pixelWidth / pixelHeight },
+    ).minOrNull() ?: own
+    return (asked * (image.scale?.toFloat() ?: 1f)).coerceIn(0f, MAX_WIDTH * unit)
 }
 
 /** How far from the column's left edge a picture [imageWidth] wide stands in a column [columnWidth] wide, by [alignment]. */
@@ -65,6 +80,9 @@ fun imageLeftEdge(alignment: ImageAlignment?, columnWidth: Float, imageWidth: Fl
         ImageAlignment.RIGHT -> room
     }
 }
+
+/** In a drawing's pixels, more than any window is wide. */
+private const val MAX_WIDTH = 5_000f
 
 private fun ImageLength.inUnits(unit: Float, base: Float) = when (this) {
     is ImageLength.Points -> points.toFloat() * unit

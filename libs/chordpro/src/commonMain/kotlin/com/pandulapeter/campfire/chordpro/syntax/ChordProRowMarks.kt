@@ -54,6 +54,21 @@ public object ChordProRowMarks {
     }
 
     /**
+     * [line] with the marks of a chord row read as chords, or as it is where it is no such row or has none. The marks leave
+     * blanks of their own length behind, so that every chord's offset still names the column it was written in, and a
+     * chord sharing its offset with a mark (`[D]x4`) stays before it.
+     */
+    internal fun withMarksRead(line: ChordProLine.Lyrics): ChordProLine.Lyrics {
+        val marks = marksOf(line.text, line.chords.map { it.position })
+        if (marks.isNullOrEmpty()) return line
+        val blank = StringBuilder(line.text)
+        marks.forEach { range -> range.forEach { blank[it] = ' ' } }
+        val markChords = marks.map { ChordProLine.Lyrics.Chord(position = it.first, name = line.text.substring(it), isAnnotation = true, isMark = true) }
+        // The sort is stable, which is what keeps the chord before the mark.
+        return line.copy(text = blank.toString(), chords = (line.chords + markChords).sortedBy { it.position }, formatting = emptyList())
+    }
+
+    /**
      * The ranges of [line], as it is written, that the parser reads as marks, read by the parser's own steps (the
      * brackets taken out, then the markup), for the highlighter to colour. Empty where the line is no chord row.
      */

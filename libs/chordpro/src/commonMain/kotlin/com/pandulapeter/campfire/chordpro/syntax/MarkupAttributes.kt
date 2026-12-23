@@ -33,7 +33,7 @@ internal object MarkupAttributes {
     /**
      * The attributes starting at [start], or null where the text there is not attributes: each is a name, an `=`, and a
      * value, quoted or bare, after whitespace, and the text after them is a `>` or a `/`. A bare word (`<b c>`) is not
-     * one, since that reads as lyrics, unless [allowsBareNames] (a `<sym>` names its symbol so), when it is read with an
+     * one, since that reads as lyrics, unless [allowsBareNames] (a `<sym>` names its symbol so, and an `<img>` is nobody's lyrics), when it is read with an
      * empty value. A bare value may hold slashes (`src=https://…`) but gives a last one back when a `>` follows it,
      * since that ends a self-closing tag (`<img src=a.png/>`). Names are lowercased.
      */

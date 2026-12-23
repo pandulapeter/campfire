@@ -96,7 +96,7 @@ class SongRenderer(
         // The tabs of an instrument they are hidden from are not worth moving.
         val transposed = ChordProTransposer.transpose(parsed, parsed.metadata.transpose + transposition, spelling.accidentals.toPreferFlats(), tabs?.player?.takeUnless { it.hidesTabs }, capo)
         return tabs?.let { reading ->
-            ChordProSvgPictures.withNotices(ChordProTabs.withNotices(transposed, reading.player, reading.labels::describe), reading.labels.svgNotShown)
+            ChordProSvgPictures.placed(ChordProTabs.withNotices(transposed, reading.player, reading.labels::describe), reading.labels.svgNotShown)
         } ?: transposed
     }
 

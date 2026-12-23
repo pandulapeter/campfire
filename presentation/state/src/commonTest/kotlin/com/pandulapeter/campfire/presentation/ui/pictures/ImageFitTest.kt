@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.pictures
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ImageAlignment
 import com.pandulapeter.campfire.chordpro.model.ImageLength
+import com.pandulapeter.campfire.chordpro.svg.SvgSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,6 +33,19 @@ class ImageFitTest {
     @Test
     fun `a small picture is never blown up past a unit a pixel`() {
         assertEquals(FittedImage(200f, 100f), fittedImageSize(plain, pixelWidth = 100, pixelHeight = 50, unit = 2f, columnWidth = 800f, maxHeight = 1000f))
+    }
+
+    @Test
+    fun `a drawing is enlarged where it is asked to be up to its room`() {
+        val drawing = plain.copy(src = "", svg = SvgSource("<svg/>"))
+        fun sizeOf(image: ChordProBlock.Image) = fittedImageSize(image, pixelWidth = 100, pixelHeight = 50, unit = 1f, columnWidth = 800f, maxHeight = 300f)
+
+        assertEquals(FittedImage(100f, 50f), sizeOf(drawing))
+        assertEquals(FittedImage(400f, 200f), sizeOf(drawing.copy(scale = 4.0)))
+        assertEquals(FittedImage(400f, 200f), sizeOf(drawing.copy(width = ImageLength.Percent(100.0), scale = 0.5)))
+        assertEquals(FittedImage(600f, 300f), sizeOf(drawing.copy(scale = 40.0)))
+        fun widest(image: ChordProBlock.Image) = widestImageWidth(image, pixelWidth = 100, pixelHeight = 50, unit = 2f)
+        assertEquals(listOf(200f, 400f, 200f, 60f), listOf(drawing, drawing.copy(scale = 2.0), plain.copy(scale = 2.0), drawing.copy(height = ImageLength.Points(15.0))).map(::widest))
     }
 
     @Test

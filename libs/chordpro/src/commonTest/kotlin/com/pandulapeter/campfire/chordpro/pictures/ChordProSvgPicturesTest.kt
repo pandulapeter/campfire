@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentPlacement
+import com.pandulapeter.campfire.chordpro.model.ImageAlignment
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -21,7 +22,7 @@ import kotlin.test.assertTrue
 
 class ChordProSvgPicturesTest {
 
-    private fun blocksOf(text: String) = ChordProSvgPictures.withNotices(ChordProParser.parse(text), NOTICE).blocks
+    private fun blocksOf(text: String) = ChordProSvgPictures.placed(ChordProParser.parse(text), NOTICE).blocks
 
     private fun ChordProBlock.words() = (this as ChordProBlock.Section).lines.filterIsInstance<ChordProLine.Lyrics>().map { it.text }
 
@@ -72,14 +73,37 @@ class ChordProSvgPicturesTest {
     }
 
     @Test
+    fun `a picture that can be drawn stands where it is written with the options of its block`() {
+        val blocks = blocksOf("{start_of_verse}\nfirst\n{start_of_svg: align=left}\nscale=2 align=right\n$DRAWN\n{end_of_svg}\nsecond\n{end_of_verse}")
+
+        val image = blocks[1] as ChordProBlock.Image
+        assertEquals(2.0 to ImageAlignment.LEFT, image.scale to image.alignment)
+        assertEquals(10f, image.svg?.picture?.width)
+        assertTrue((blocks[2] as ChordProBlock.Section).isContinuation)
+    }
+
+    @Test
+    fun `an image draws the block it names wherever that is written`() {
+        val image = blocksOf("{image: id=a scale=3}\n\n{start_of_svg}\nid=a scale=2 align=right\n$DRAWN\n{end_of_svg}").single() as ChordProBlock.Image
+        assertEquals(3.0 to ImageAlignment.RIGHT, image.scale to image.alignment)
+        assertEquals("", image.src)
+
+        val notice = blocksOf("{image: id=a}\n\n{start_of_svg: id=a}\n$SVG\n{end_of_svg}").single() as ChordProBlock.Comment
+        assertEquals(NOTICE, notice.text)
+    }
+
+    @Test
     fun `a song without pictures is left as it is`() {
         val song = ChordProParser.parse("{start_of_abc}\nX:1\nK:C\nCDEF|\n{end_of_abc}")
 
-        assertSame(song, ChordProSvgPictures.withNotices(song, NOTICE))
+        assertSame(song, ChordProSvgPictures.placed(song, NOTICE))
     }
 
     private companion object {
         const val NOTICE = "not shown"
+
+        /** A picture with nothing to draw, which is not one that can be shown. */
         const val SVG = "<svg width=\"10\">\n  <rect/>\n</svg>"
+        const val DRAWN = "<svg width=\"10\" height=\"5\">\n  <path d=\"M0 0h1\"/>\n</svg>"
     }
 }

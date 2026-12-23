@@ -195,7 +195,7 @@ internal class SectionBuilder(
      * anywhere else a section of its own, named after it. Only an explicit section holds it, since a blank line or a
      * heading ends any other, and Prettify sets the environment apart from what stands before it with one.
      */
-    fun openDelegated(environment: String, sectionType: SectionType, label: String?, selector: String?, id: String?) {
+    fun openDelegated(environment: String, sectionType: SectionType, label: String?, selector: String?, options: Map<String, String>) {
         val isInSection = isExplicit && lineMode == null
         if (!isInSection) {
             close()
@@ -204,7 +204,7 @@ internal class SectionBuilder(
         }
         startLineMode(LineMode.VERBATIM, label = null, selector = selector, delegatedEnvironment = environment)
         isDelegatedInSection = isInSection
-        verbatimLines.id = id
+        verbatimLines.options = options
     }
 
     /** Whether `{end_of_[environment]}` ends only a delegated run inside the section, see [openDelegated]. */

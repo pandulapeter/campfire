@@ -7,31 +7,31 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.notation
+package com.pandulapeter.campfire.chordpro.svg
 
 /** A node of an XML document as [parseSvgXml] reads it. */
-internal sealed interface SvgNode
+public sealed interface SvgNode
 
 /** Character data, entities resolved. */
-internal data class SvgText(val text: String) : SvgNode
+public data class SvgText(val text: String) : SvgNode
 
 /** An element, attribute names as written (`xlink:href`), values with their entities resolved. */
-internal data class SvgElement(
+public data class SvgElement(
     val name: String,
     val attributes: Map<String, String>,
     val children: List<SvgNode>,
 ) : SvgNode {
-    val elements get() = children.filterIsInstance<SvgElement>()
-    val text: String get() = children.joinToString(separator = "") { if (it is SvgText) it.text else (it as SvgElement).text }
+    public val elements: List<SvgElement> get() = children.filterIsInstance<SvgElement>()
+    public val text: String get() = children.joinToString(separator = "") { if (it is SvgText) it.text else (it as SvgElement).text }
 }
 
 /**
- * Reads the root element of an SVG document, or returns null for anything that is not well-formed: enough XML for what
- * abc2svg writes (elements, attributes in either quote, character data, the five named entities and numeric ones),
- * skipping a declaration, comments, and processing instructions. CDATA, a DOCTYPE, and namespaces are not read; a
- * document that has them is not one abc2svg wrote, and the caller shows the tune as its text.
+ * Reads the root element of an SVG document, or returns null for anything that is not well-formed or nests elements
+ * deeper than any drawing does: enough XML for what abc2svg writes and for the pictures of a song (elements, attributes in
+ * either quote, character data, the five named entities and numeric ones), skipping a declaration, comments, and
+ * processing instructions. CDATA, a DOCTYPE, and namespaces are not read.
  */
-internal fun parseSvgXml(xml: String): SvgElement? = try {
+public fun parseSvgXml(xml: String): SvgElement? = try {
     SvgXmlReader(xml).readDocument()
 } catch (_: SvgXmlException) {
     null
@@ -42,6 +42,7 @@ private class SvgXmlException : Exception()
 private class SvgXmlReader(private val xml: String) {
 
     private var position = 0
+    private var depth = 0
 
     fun readDocument(): SvgElement {
         skipMisc()
@@ -77,7 +78,9 @@ private class SvgXmlReader(private val xml: String) {
 
                 peek() == '>' -> {
                     position++
-                    return SvgElement(name, attributes, readChildren(name))
+                    // Each level is read, and later drawn, inside the one around it, so a file must not choose how many there are.
+                    if (++depth > MAX_DEPTH) throw SvgXmlException()
+                    return SvgElement(name, attributes, readChildren(name)).also { depth-- }
                 }
 
                 else -> {
@@ -177,6 +180,7 @@ private class SvgXmlReader(private val xml: String) {
     }
 
     private companion object {
+        const val MAX_DEPTH = 64
         const val NAME_PUNCTUATION = ":-_."
         val NAMED_ENTITIES = mapOf("amp" to '&', "lt" to '<', "gt" to '>', "quot" to '"', "apos" to '\'')
     }

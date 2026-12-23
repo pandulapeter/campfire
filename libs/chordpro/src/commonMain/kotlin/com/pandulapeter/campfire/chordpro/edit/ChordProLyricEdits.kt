@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.edit
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
+import com.pandulapeter.campfire.chordpro.syntax.ChordProImageTags
 
 /**
  * Follows a text edited one keystroke at a time and tells which of its edits are **lyric edits**: an edit that stays
@@ -109,13 +110,13 @@ public class ChordProLyricEdits {
     /**
      * Non-blank, not a directive and not a `#` comment, which is what makes the parser read it as lyrics; chords are
      * allowed, since only the edit itself is checked for syntax. A line starting with a `{` that is not a directive is
-     * lyrics to the parser too, and is simply never a lyric edit's.
+     * lyrics to the parser too, and is simply never a lyric edit's, nor is one with an `<img>`, whose file an edit may rename.
      */
     private fun isLyricLine(text: String, start: Int, end: Int): Boolean {
         if (start < 0 || end > text.length || start >= end) return false
         var first = start
         while (first < end && text[first].isWhitespace()) first++
-        return first < end && text[first] != '{' && text[first] != '#' && (start until end).none { text[it] == '\r' || text[it] == '\n' }
+        return first < end && text[first] != '{' && text[first] != '#' && !ChordProImageTags.mayHold(text.substring(start, end)) && (start until end).none { text[it] == '\r' || text[it] == '\n' }
     }
 
     /**

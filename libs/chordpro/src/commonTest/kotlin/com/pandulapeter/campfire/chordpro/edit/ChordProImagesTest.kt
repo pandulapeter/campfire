@@ -151,6 +151,8 @@ class ChordProImagesTest {
             "{image: id=a src=def.png}\n{image: id=a}\n{image: id=b}\n{image: src=}\n{image}",
             "[C]Chords first\n[G]then\n{image: src=late.png}\n\t#\t{image:src='late comment.png'}",
             "{start_of_ly}\n{image: src=ly.png}\n{end_of_ly}\n{start_of_verse}\n{image: src=\"unterminated.png\n{end_of_verse}",
+            "la <img src=in.png/> la <IMG src='two words.png' w=0> [C]la\n# <img src=hash.png/>\n{comment: <img src=said.png/>}\n<img src=cut\n<img src=\"open.png/>",
+            "la <img \\\n  src=split.png/> la\n{start_of_tab}\n<img src=tab.png/>\n{end_of_tab}\n{start_of_svg}\n<img src=svg.png/>\n{end_of_svg}",
             "{image: src=\"a\\\"b.png\"}\n# {image: 'c\\'d.png'}\n{image: src=\"e\\\\f.png\"}",
         )
         corpus.forEach { text ->
@@ -159,6 +161,27 @@ class ChordProImagesTest {
             assertEquals(expected, ChordProParser.summarize(text).imageSources, text)
             assertEquals(expected, ChordProSummaryCache().summaryOf(text).imageSources, text)
         }
+    }
+
+    @Test
+    fun `a tag among the words is read and rewritten and taken out alone`() {
+        val text = "One <img src=a.png w=0/>two [C]<img src=\"b c.png\"/>three\r\n<img src=a.png/>\r\nla <img \\\r\n  src=a.png/>end\r\n"
+
+        assertEquals(setOf("a.png", "b c.png"), ChordProImages.referencedSources(text))
+        assertEquals(
+            "One <img src=\"x y/\" w=0/>two [C]<img src=\"b c.png\"/>three\r\n<img src=\"x y/\"/>\r\nla <img src=\"x y/\"/>end\r\n",
+            ChordProImages.withSourcesRewritten(text) { if (it == "a.png") "x y/" else null },
+        )
+        assertEquals("One two [C]<img src=\"b c.png\"/>three\r\nla end\r\n", ChordProImages.withoutImage(text, "a.png"))
+        assertEquals("One <img src=a.png w=0/>two [C]<img src=z.png/>three", ChordProImages.withSourcesRewritten(text.lines().first()) { if (it == "a.png") null else "z.png" })
+    }
+
+    @Test
+    fun `the summary cache follows a tag typed into a line`() {
+        val cache = ChordProSummaryCache()
+        val texts = listOf("La la", "La <img src=a/> la", "La <img src=ab/> la", "La <img src=abc/> la", "La la", "La  la")
+
+        texts.forEach { text -> assertEquals(ChordProImages.referencedSources(text), cache.summaryOf(text).imageSources, text) }
     }
 
     @Test

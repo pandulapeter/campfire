@@ -32,6 +32,8 @@ public sealed interface ChordProLine {
         val color: Int? = null,
         /** What the reader drew on the line, in the order drawn. */
         val marks: List<LyricMark> = emptyList(),
+        /** The pictures its `<img>` tags draw within it, by where they stand. */
+        val pictures: List<InlinePicture> = emptyList(),
     ) : ChordProLine {
 
         public data class Chord(
@@ -163,10 +165,10 @@ public sealed interface ChordProLine {
         /** Which such environment of the song holding a line it was written in, whatever program it is for, counted from 0 in file order. */
         val block: Int = 0,
         /**
-         * The `id` its `{start_of_svg}` gives the picture, on every line of it, or null: ChordPro draws such a picture only
-         * where something names it. An `id=` line before the `<svg` gives one too, and is a line like the others.
+         * What its `{start_of_svg}` says of the picture (`id=fermata scale=2`), on every line of it, and nothing for the other
+         * environments. The lines before the `<svg` say the same, and are lines like the others.
          */
-        val id: String? = null,
+        val options: Map<String, String> = emptyMap(),
         /** The strokes drawn on the block, on its first line alone ([runMarks]). */
         val marks: List<LyricMark> = emptyList(),
     ) : ChordProLine

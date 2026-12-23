@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
+import com.pandulapeter.campfire.chordpro.svg.SvgTransform
 import kotlin.math.abs
 
 /**
@@ -143,7 +144,7 @@ class NotationPainter(
                     is NotationTextRun.Glyphs -> {
                         var glyphX = x
                         run.glyphs.forEach { glyph ->
-                            fills.addGlyph(glyph, NotationTransform(x = glyphX, y = text.y + run.dy).scaled(run.size / AbcMusicGlyph.UNITS_PER_EM))
+                            fills.addGlyph(glyph, SvgTransform(x = glyphX, y = text.y + run.dy).scaled(run.size / AbcMusicGlyph.UNITS_PER_EM))
                             glyphX += glyph.advance * run.size / AbcMusicGlyph.UNITS_PER_EM
                         }
                     }
@@ -193,7 +194,7 @@ class NotationPainter(
 
     private fun parse(pathData: String) = pathParser.parsePathString(pathData).toPath().also { pathParser.clear() }
 
-    private fun Path.addGlyph(glyph: AbcMusicGlyph, transform: NotationTransform) {
+    private fun Path.addGlyph(glyph: AbcMusicGlyph, transform: SvgTransform) {
         addPath(outlineOf(glyph).placedBy(transform))
     }
 
@@ -224,7 +225,7 @@ class NotationSystemPaint(
  */
 class NotationNotePaint(
     val box: NotationNoteBox,
-    symbols: List<Pair<Path, NotationTransform>>,
+    symbols: List<Pair<Path, SvgTransform>>,
     val stems: List<NotationUpright>,
     val frets: List<NotationTextPaint>,
 ) {
@@ -249,8 +250,8 @@ class NotationStrokePaint(val path: Path, val width: Float, val dashes: List<Flo
 /** Words laid out at the pixels to the unit their drawing was rendered for, their baseline's start at ([x], [baseline]) units. */
 class NotationTextPaint(val layout: TextLayoutResult, val x: Float, val baseline: Float, val isChord: Boolean)
 
-private fun Path.transformed(transform: NotationTransform) = apply {
-    if (transform != NotationTransform.IDENTITY) {
+private fun Path.transformed(transform: SvgTransform) = apply {
+    if (transform != SvgTransform.IDENTITY) {
         transform(
             Matrix().apply {
                 this[0, 0] = transform.a
@@ -265,4 +266,4 @@ private fun Path.transformed(transform: NotationTransform) = apply {
 }
 
 /** A copy of this outline placed by [transform]. */
-private fun Path.placedBy(transform: NotationTransform) = Path().also { it.addPath(this) }.transformed(transform)
+private fun Path.placedBy(transform: SvgTransform) = Path().also { it.addPath(this) }.transformed(transform)

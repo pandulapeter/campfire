@@ -15,40 +15,43 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
-import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
+import com.pandulapeter.campfire.chordpro.syntax.ImageBlocks
+import com.pandulapeter.campfire.chordpro.syntax.SvgBlock
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs.withPlacementsMended
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs.withTrailingNoticesPlaced
 
-/** The pictures a song writes out as `{start_of_svg}` blocks, as a reader who cannot be shown them is told of them. */
+/** The pictures a song writes out as `{start_of_svg}` blocks, put where a reader sees them. */
 public object ChordProSvgPictures {
 
     /**
-     * [song] without the source of its SVG blocks, which says nothing to a reader. [notice] stands in the place of each as
-     * a comment, but for one that has an `id`: ChordPro draws that one only where an `<img>` or an `{image}` names it, so
-     * nothing is missing where it is written.
+     * [song] with a picture in the place of each of its SVG blocks, whose source says nothing to a reader, but for one that
+     * has an `id`: ChordPro draws that one only where an `<img>` or an `{image}` names it, so nothing is missing where it is
+     * written. [notice] stands as a comment in the place of a picture that cannot be drawn (`SvgPictureReader`), an
+     * `{image}`'s too; an `<img>`'s is only left out, as a sentence would break the line it stands in.
      */
-    public fun withNotices(song: ChordProSong, notice: String): ChordProSong {
-        val pictures = song.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Verbatim>().filter { it.isSvg() }
-        if (pictures.isEmpty()) return song
+    public fun placed(song: ChordProSong, notice: String): ChordProSong {
+        val lines = song.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Verbatim>().filter { it.isSvg() }
+        if (lines.isEmpty() && song.blocks.none { it is ChordProBlock.Image && it.svg != null }) return song
         // By block rather than by section, as a directive written inside a block cuts it in two.
-        val named = pictures.groupBy { it.block }.filterValues(::hasId).keys
-        return song.copy(blocks = blocksWithNotices(song.blocks, named, notice))
+        val pictures = lines.groupBy { it.block }.mapValues { (_, block) -> SvgBlock.read(block.map { it.text }, block.first().options) }
+        return song.copy(blocks = blocksPlaced(song.blocks, pictures, notice))
     }
 
-    private fun blocksWithNotices(blocks: List<ChordProBlock>, named: Set<Int>, notice: String): List<ChordProBlock> = blocks.flatMap { block ->
+    private fun blocksPlaced(blocks: List<ChordProBlock>, pictures: Map<Int, SvgBlock>, notice: String): List<ChordProBlock> = blocks.flatMap { block ->
         when (block) {
-            is ChordProBlock.Section -> sectionWithNotices(block, named, notice)
-            is ChordProBlock.ChorusRecall -> listOf(block.copy(blocks = blocksWithNotices(block.blocks, named, notice)))
+            is ChordProBlock.Section -> sectionPlaced(block, pictures, notice)
+            is ChordProBlock.ChorusRecall -> listOf(block.copy(blocks = blocksPlaced(block.blocks, pictures, notice)))
+            is ChordProBlock.Image -> listOf(if (block.svg != null && block.svg.picture == null) ChordProBlock.Comment(notice, CommentStyle.ITALIC) else block)
             else -> listOf(block)
         }
     }.withPlacementsMended()
 
-    private fun sectionWithNotices(section: ChordProBlock.Section, named: Set<Int>, notice: String): List<ChordProBlock> {
+    private fun sectionPlaced(section: ChordProBlock.Section, pictures: Map<Int, SvgBlock>, notice: String): List<ChordProBlock> {
         if (section.lines.none { it.isSvg() }) return listOf(section)
         val pieces = mutableListOf<ChordProBlock>()
         var lines = mutableListOf<ChordProLine>()
         var isContinuation = section.isContinuation
-        var noticed: Int? = null
+        var placed: Int? = null
         fun cut() {
             if (lines.any { it != ChordProLine.Blank }) {
                 pieces += section.copy(lines = lines, isContinuation = isContinuation)
@@ -59,14 +62,19 @@ public object ChordProSvgPictures {
         section.lines.forEach { line ->
             when {
                 line !is ChordProLine.Verbatim || !line.isSvg() -> lines += line
-                line.block !in named && line.block != noticed -> {
+                pictures[line.block]?.id == null && line.block != placed -> {
                     cut()
-                    noticed = line.block
-                    pieces += ChordProBlock.Comment(
-                        text = notice,
-                        style = CommentStyle.ITALIC,
-                        placement = if (isContinuation) CommentPlacement.IN_SECTION else CommentPlacement.START_OF_SECTION,
-                    )
+                    placed = line.block
+                    val picture = pictures[line.block]
+                    pieces += if (picture?.source?.picture != null) {
+                        ImageBlocks.image(src = "", svg = picture.source, options = picture.options)
+                    } else {
+                        ChordProBlock.Comment(
+                            text = notice,
+                            style = CommentStyle.ITALIC,
+                            placement = if (isContinuation) CommentPlacement.IN_SECTION else CommentPlacement.START_OF_SECTION,
+                        )
+                    }
                 }
             }
         }
@@ -74,12 +82,5 @@ public object ChordProSvgPictures {
         return pieces.withTrailingNoticesPlaced()
     }
 
-    /** Whether the block of [lines] has an `id`: its start's, or one of the `key=value` lines ChordPro reads before the `<svg`. */
-    private fun hasId(lines: List<ChordProLine.Verbatim>) = lines.first().id != null ||
-        lines.takeWhile { SVG_TAG !in it.text }.any { line -> !ChordProKeyValues.wordsOf(line.text.trim())?.let(ChordProKeyValues::keyed)?.get(ID).isNullOrEmpty() }
-
     private fun ChordProLine.isSvg() = this is ChordProLine.Verbatim && environment == ChordProEnvironments.SVG
-
-    private const val SVG_TAG = "<svg"
-    private const val ID = "id"
 }

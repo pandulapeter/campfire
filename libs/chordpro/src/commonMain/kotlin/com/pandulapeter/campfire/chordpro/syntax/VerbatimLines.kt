@@ -20,8 +20,8 @@ internal class VerbatimLines {
     private var tunes = 0
     private var blocks = 0
 
-    /** The `id` the start of the environment that is open gives it, see [ChordProLine.Verbatim.id]. */
-    var id: String? = null
+    /** What the start of the environment that is open says of its picture, see [ChordProLine.Verbatim.options]. */
+    var options: Map<String, String> = emptyMap()
 
     /** [text], a line of [environment], the first of it where [isFirst]: a text block's is prose, the others' another program's notation. */
     fun lineOf(text: String, environment: String?, selector: String?, isFirst: Boolean, marks: List<LyricMark>): ChordProLine {
@@ -36,7 +36,7 @@ internal class VerbatimLines {
             selector = selector,
             tune = if (environment == ABC) tunes - 1 else null,
             block = blocks - 1,
-            id = id,
+            options = options,
             marks = marks,
         )
     }
