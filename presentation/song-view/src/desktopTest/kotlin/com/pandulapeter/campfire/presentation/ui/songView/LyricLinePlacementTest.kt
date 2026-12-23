@@ -81,4 +81,21 @@ internal class LyricLinePlacementTest {
         assertEquals(11, placement.positionAt(Offset(roomEnd - 10f, 1f)))
         assertEquals(null, placement.chordAt(Offset(roomEnd - 10f, 5f), slop = 0f))
     }
+
+    @Test
+    fun `the words after a picture start past it at every density and text size`() {
+        val line = ChordProLine.Lyrics(text = "Sun is  rising", chords = emptyList(), pictures = listOf(InlinePicture(position = 7, src = "a", size = InlinePicture.Size(width = 160f, height = 20f))))
+        listOf(1f, 1.25f, 2f, 2.625f).forEach { density ->
+            listOf(14, 16, 18, 24).forEach { size ->
+                val style = TextStyle(fontSize = size.sp)
+                val em = size * density
+                val textMeasurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(density), LayoutDirection.Ltr)
+                val rooms = line.withPictureRooms(em = em, paddingWidth = SongTextMeasurements(textMeasurer, style, style, style).paddingWidth)
+                val layout = textMeasurer.measure(rooms.line.text, style)
+                val start = layout.getHorizontalPosition(rooms.line.pictures.single().position, usePrimaryDirection = true)
+                val next = layout.getHorizontalPosition(rooms.line.text.indexOf("rising"), usePrimaryDirection = true)
+                assertTrue(next >= start + rooms.boxes.single().width, "At $density and $size: the word starts at $next, ${rooms.boxes.single().width} wide from $start.")
+            }
+        }
+    }
 }

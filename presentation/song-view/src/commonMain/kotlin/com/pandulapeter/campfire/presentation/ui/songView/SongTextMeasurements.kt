@@ -61,8 +61,12 @@ internal class SongTextMeasurements(
         textMeasurer.measure(AnnotatedString(LINE_HEIGHT_SAMPLE), lyricsStyle.copy(lineHeight = TextUnit.Unspecified)).size.height
     }
 
-    /** The width of one [PADDING] character, which the lyrics under a chord wider than they are get filled up with. */
-    val paddingWidth by lazy(LazyThreadSafetyMode.NONE) { measureFragment(PADDING.toString()) }
+    /**
+     * The width of one [PADDING] character, which the lyrics under a chord wider than they are get filled up with, and which
+     * the room for a picture is made of. Taken from a run of them: a layout is a whole number of pixels wide, and one
+     * character rounded up is so much too wide on a screen of one pixel to the dp that a picture's room fell short of it.
+     */
+    val paddingWidth by lazy(LazyThreadSafetyMode.NONE) { measureFragment(PADDING.toString().repeat(PADDING_SAMPLE)) / PADDING_SAMPLE }
 
     /** How far over its baseline a line of lyrics reaches, without the leading its style's line height adds. */
     val lyricsAscent by lazy(LazyThreadSafetyMode.NONE) {
@@ -145,6 +149,9 @@ internal class SongTextMeasurements(
 internal const val LINE_HEIGHT_SAMPLE = "X"
 
 private const val EM_SAMPLE = "M"
+
+/** How many characters [SongTextMeasurements.paddingWidth] is taken from: more than any picture's room holds in a column of a phone. */
+private const val PADDING_SAMPLE = 100
 
 private const val MAX_MEASURED_TEXTS = 4096
 
