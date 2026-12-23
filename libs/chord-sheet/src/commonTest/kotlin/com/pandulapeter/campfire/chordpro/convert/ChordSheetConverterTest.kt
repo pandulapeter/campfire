@@ -1805,6 +1805,15 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `bracketed chord rows over lyrics are set into them by an import and left as written by a paste into a song`() {
+        val sheet = "[G]     [D]\nDown by the river\n[Em]     [C]\nLight on the water"
+
+        assertEquals("[G]Down by [D]the river\n[Em]Light on [C]the water\n", convert(sheet))
+        assertTrue(ChordSheetConverter.isChordPro(sheet))
+        assertEquals(null, ChordSheetConverter.convertFragment(sheet))
+    }
+
+    @Test
     fun `a text with one line only ChordPro writes keeps its rows of bracketed chords as written`() {
         listOf(
             "[G]     [D]\nDown by the river\n[Em]     [C]\nLight on the water\n[G] We sang until [D] morning\n[Em] Carry me [C] over\n[G] All the [D] way",

@@ -57,7 +57,7 @@ public object ChordSheetConverter {
         pageScores: List<PageLineScores>? = null,
         knownTitle: PageTitle? = null,
     ): List<String> {
-        sheet.originalText?.takeIf(::isChordPro)?.let { return listOf(it) }
+        sheet.originalText?.takeIf(::isWritten)?.let { return listOf(it) }
         val firstLines = sheet.pages.runningFold(0) { count, page -> count + page.lines.size }
         val pages = sheet.pages.mapIndexed { pageIndex, page ->
             ChordSheetMarginLabels.split(ChordSheetHeaderParts.split(page.lines)).map { placed ->
@@ -66,7 +66,7 @@ public object ChordSheetConverter {
         }
         val all = pages.flatten()
         val original = sheet.originalText ?: all.joinToString("\n") { it.text }
-        if (isChordPro(original)) return listOf(original)
+        if (isWritten(original)) return listOf(original)
         val profile = ChordSheetProfile.of(all.map { it.source })
         val cuts = ChordSheetSongSplit.cuts(pages.map { splitLines(it, profile) }, profile)
         val groups = mutableListOf<MutableList<Rendered>>()
@@ -264,12 +264,19 @@ public object ChordSheetConverter {
      * A file that holds a single directive ChordPro defines, or a chord in brackets written against the syllable it is
      * sung on (`[G]Hello`), is ChordPro: neither occurs in a chord-over-lyrics sheet or in prose, and treating such a
      * file as prose would escape every chord in it. Brackets that stand apart from the words only count in a majority
-     * of the lines, since a `[C]` in prose is as likely a footnote or an annotation, and the rows of nothing but
-     * bracketed chords spaced over lyrics that a chord sheet has ([ChordSheetBracketedRows.countOverLyrics]) count for
-     * nothing. The ChordPro program's own text export ([ChordProTextExport]) holds a directive and is no ChordPro. Pasted
-     * text is judged by it too, so that a ChordPro paste keeps its chords where a chord sheet would be converted.
+     * of the lines, since a `[C]` in prose is as likely a footnote or an annotation. The ChordPro program's own text
+     * export ([ChordProTextExport]) holds a directive and is no ChordPro. Pasted text is judged by it too, so that a
+     * ChordPro paste keeps its chords where a chord sheet would be converted.
+     *
+     * Rows of bracketed chords spaced over the lyrics are ChordPro here, since the editor asks before it moves them
+     * into the lyrics; [convert], which nobody is asked by, reads a text of them as the chord sheet it is.
      */
-    public fun isChordPro(text: String): Boolean {
+    public fun isChordPro(text: String): Boolean = isChordPro(text, countOverLyrics = { 0 })
+
+    /** Whether [text] is ChordPro [convert] hands back as it is: [isChordPro], and no sheet of bracketed chord rows. */
+    private fun isWritten(text: String) = isChordPro(text, ChordSheetBracketedRows::countOverLyrics)
+
+    private fun isChordPro(text: String, countOverLyrics: (List<String>) -> Int): Boolean {
         if (ChordProTextExport.isExport(text)) return false
         val lines = text.lines().filter { it.isNotBlank() }
         if (lines.any { line ->
@@ -282,7 +289,7 @@ public object ChordSheetConverter {
             }) return true
         val inline = lines.count { line -> ChordProDirectives.brackets(line).any { chord(it.content) } }
         if (inline == 0 || inline * 2 < lines.size) return false
-        return (inline - ChordSheetBracketedRows.countOverLyrics(text.lines())) * 2 >= lines.size
+        return (inline - countOverLyrics(text.lines())) * 2 >= lines.size
     }
 
     /**

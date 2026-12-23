@@ -55,6 +55,13 @@ class PastedLyricsTest {
     }
 
     @Test
+    fun `bracketed chords on lines of their own over the words are pasted as written`() {
+        val pasted = lyricsPasted(newSong, block = 0, before = null, pasted = "[G]     [C]\nPaper boat on the river\n[D]     [G]\nDrifting away\n")!!
+        assertEquals(PastedAs.CHORDPRO, pasted.readAs)
+        assertEquals("{title: Song}\n\n{start_of_verse}\n[G]     [C]\nPaper boat on the river\n[D]     [G]\nDrifting away\n{end_of_verse}\n", pasted.text)
+    }
+
+    @Test
     fun `a chord sheet with headings brings its sections and leaves no empty verse`() {
         val pasted = lyricsPasted(newSong, block = 0, before = null, pasted = "[Verse 1]\nG       C\nPaper boat on the river\n\n[Chorus]\nC       G\nSing it loud and clear\n")!!
         assertEquals(PastedAs.CHORD_SHEET, pasted.readAs)

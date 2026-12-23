@@ -9,10 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProField
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PastedLinesTest {
 
@@ -118,5 +120,12 @@ class PastedLinesTest {
     fun `a long document is not formatted on a paste`() {
         val text = "Am     C\nHello world\n" + "x".repeat(LONG_DOCUMENT_LENGTH)
         assertNull(formattedAfterPaste(text, PastedLines(start = 0, text = "Am     C\nHello world\n")))
+    }
+
+    @Test
+    fun `bracketed chords pasted on lines of their own over the lyrics are left for the banner to offer`() {
+        val paste = "[Am]        [E]\nDown by the river\n[C]     [G]\nLight on the water\n"
+        assertNull(formattedAfterPaste("{title: Song}\n\n$paste", PastedLines(start = 15, text = paste)))
+        assertTrue(ChordProChordLinesAbove.hasChordLinesAbove(paste))
     }
 }
