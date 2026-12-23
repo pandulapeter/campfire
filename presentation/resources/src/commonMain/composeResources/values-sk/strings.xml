@@ -594,7 +594,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Obaly uložené v tomto zariadení sa odstránia. Každý sa znova stiahne, keď sa nabudúce zobrazí.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vymazať</string>
     <string name="recently_deleted">Nedávno odstránené</string>
-    <string name="recently_deleted_note">Čo v tomto zariadení odstránite, tu zostane 30 dní.</string>
+    <string name="recently_deleted_note">Piesne a setlisty, ktoré v tomto zariadení odstránite, tu zostanú 30 dní.</string>
     <string name="recently_deleted_song">Pieseň</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Obnoviť</string>

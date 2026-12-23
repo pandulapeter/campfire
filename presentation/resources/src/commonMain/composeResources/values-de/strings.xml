@@ -548,7 +548,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Die auf diesem Gerät gespeicherten Cover werden gelöscht. Jedes wird erneut heruntergeladen, wenn es das nächste Mal angezeigt wird.</string>
     <string name="settings_library_cover_art_cache_clear_action">Leeren</string>
     <string name="recently_deleted">Zuletzt gelöscht</string>
-    <string name="recently_deleted_note">Was du auf diesem Gerät löschst, bleibt hier 30 Tage erhalten.</string>
+    <string name="recently_deleted_note">Songs und Setlists, die du auf diesem Gerät löschst, bleiben hier 30 Tage erhalten.</string>
     <string name="recently_deleted_song">Song</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Wiederherstellen</string>

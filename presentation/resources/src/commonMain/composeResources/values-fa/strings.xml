@@ -548,7 +548,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">تصویرهای جلدی که روی این دستگاه نگه داشته شده‌اند حذف می‌شوند. هر کدام دفعهٔ بعد که نمایش داده شود دوباره دانلود می‌شود.</string>
     <string name="settings_library_cover_art_cache_clear_action">پاک کردن</string>
     <string name="recently_deleted">حذف‌شده‌های اخیر</string>
-    <string name="recently_deleted_note">هرچه روی این دستگاه حذف کنید ۳۰ روز اینجا می‌ماند.</string>
+    <string name="recently_deleted_note">آهنگ‌ها و فهرست‌های اجرا که روی این دستگاه حذف کنید، ۳۰ روز اینجا می‌مانند.</string>
     <string name="recently_deleted_song">آهنگ</string>
     <string name="recently_deleted_setlist">فهرست اجرا</string>
     <string name="recently_deleted_restore">بازگرداندن</string>

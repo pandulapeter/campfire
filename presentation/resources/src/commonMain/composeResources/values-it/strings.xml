@@ -548,7 +548,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Le copertine salvate su questo dispositivo verranno eliminate. Ognuna verrà scaricata di nuovo la prossima volta che viene mostrata.</string>
     <string name="settings_library_cover_art_cache_clear_action">Svuota</string>
     <string name="recently_deleted">Eliminati di recente</string>
-    <string name="recently_deleted_note">Ciò che elimini su questo dispositivo resta qui per 30 giorni.</string>
+    <string name="recently_deleted_note">Le canzoni e le scalette che elimini su questo dispositivo restano qui per 30 giorni.</string>
     <string name="recently_deleted_song">Canzone</string>
     <string name="recently_deleted_setlist">Scaletta</string>
     <string name="recently_deleted_restore">Ripristina</string>

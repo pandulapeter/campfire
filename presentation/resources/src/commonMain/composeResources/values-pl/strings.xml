@@ -588,7 +588,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Okładki zapisane na tym urządzeniu zostaną usunięte. Każda zostanie pobrana ponownie, gdy będzie znów wyświetlana.</string>
     <string name="settings_library_cover_art_cache_clear_action">Wyczyść</string>
     <string name="recently_deleted">Ostatnio usunięte</string>
-    <string name="recently_deleted_note">To, co usuniesz na tym urządzeniu, zostaje tu przez 30 dni.</string>
+    <string name="recently_deleted_note">Piosenki i setlisty, które usuniesz na tym urządzeniu, zostają tu przez 30 dni.</string>
     <string name="recently_deleted_song">Piosenka</string>
     <string name="recently_deleted_setlist">Setlista</string>
     <string name="recently_deleted_restore">Przywróć</string>

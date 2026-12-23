@@ -548,7 +548,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Az eszközön tárolt borítóképek törlődnek. Mindegyiket újra letölti az alkalmazás, amikor legközelebb megjelenik.</string>
     <string name="settings_library_cover_art_cache_clear_action">Törlés</string>
     <string name="recently_deleted">Nemrég törölt</string>
-    <string name="recently_deleted_note">Amit ezen az eszközön törölsz, itt 30 napig megmarad.</string>
+    <string name="recently_deleted_note">Az ezen az eszközön törölt dalok és listák itt 30 napig megmaradnak.</string>
     <string name="recently_deleted_song">Dal</string>
     <string name="recently_deleted_setlist">Lista</string>
     <string name="recently_deleted_restore">Visszaállítás</string>

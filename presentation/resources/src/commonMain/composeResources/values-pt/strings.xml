@@ -549,7 +549,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">As imagens de capa guardadas neste dispositivo serão excluídas. Cada uma é baixada de novo na próxima vez que for exibida.</string>
     <string name="settings_library_cover_art_cache_clear_action">Limpar</string>
     <string name="recently_deleted">Excluídos recentemente</string>
-    <string name="recently_deleted_note">O que você exclui neste dispositivo fica guardado aqui por 30 dias.</string>
+    <string name="recently_deleted_note">As músicas e os repertórios que você exclui neste dispositivo ficam guardados aqui por 30 dias.</string>
     <string name="recently_deleted_song">Música</string>
     <string name="recently_deleted_setlist">Repertório</string>
     <string name="recently_deleted_restore">Restaurar</string>

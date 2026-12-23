@@ -551,7 +551,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Les pochettes conservées sur cet appareil seront supprimées. Chacune sera de nouveau téléchargée la prochaine fois qu\'elle s\'affichera.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vider</string>
     <string name="recently_deleted">Supprimés récemment</string>
-    <string name="recently_deleted_note">Ce que tu supprimes sur cet appareil est conservé ici pendant 30 jours.</string>
+    <string name="recently_deleted_note">Les chansons et les setlists que tu supprimes sur cet appareil sont conservées ici pendant 30 jours.</string>
     <string name="recently_deleted_song">Chanson</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Restaurer</string>

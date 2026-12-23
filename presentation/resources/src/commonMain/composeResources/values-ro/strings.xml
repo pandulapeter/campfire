@@ -597,7 +597,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Copertele păstrate pe acest dispozitiv vor fi șterse. Fiecare se descarcă din nou data viitoare când este afișată.</string>
     <string name="settings_library_cover_art_cache_clear_action">Golește</string>
     <string name="recently_deleted">Șterse recent</string>
-    <string name="recently_deleted_note">Ce ștergi pe acest dispozitiv se păstrează aici 30 de zile.</string>
+    <string name="recently_deleted_note">Cântecele și listele pe care le ștergi pe acest dispozitiv se păstrează aici 30 de zile.</string>
     <string name="recently_deleted_song">Cântec</string>
     <string name="recently_deleted_setlist">Listă</string>
     <string name="recently_deleted_restore">Restaurează</string>

@@ -596,7 +596,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">תמונות העטיפה שנשמרו במכשיר הזה יימחקו. כל אחת תורד מחדש בפעם הבאה שהיא מוצגת.</string>
     <string name="settings_library_cover_art_cache_clear_action">ניקוי</string>
     <string name="recently_deleted">נמחקו לאחרונה</string>
-    <string name="recently_deleted_note">מה שמוחקים במכשיר הזה נשמר כאן למשך 30 יום.</string>
+    <string name="recently_deleted_note">שירים וסט־ליסטים שמוחקים במכשיר הזה נשמרים כאן למשך 30 יום.</string>
     <string name="recently_deleted_song">שיר</string>
     <string name="recently_deleted_setlist">סט־ליסט</string>
     <string name="recently_deleted_restore">שחזור</string>

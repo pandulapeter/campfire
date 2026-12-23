@@ -548,7 +548,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Se eliminarán las portadas guardadas en este dispositivo. Cada una se volverá a descargar la próxima vez que se muestre.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vaciar</string>
     <string name="recently_deleted">Eliminado recientemente</string>
-    <string name="recently_deleted_note">Lo que eliminas en este dispositivo se conserva aquí durante 30 días.</string>
+    <string name="recently_deleted_note">Las canciones y los repertorios que eliminas en este dispositivo se conservan aquí durante 30 días.</string>
     <string name="recently_deleted_song">Canción</string>
     <string name="recently_deleted_setlist">Repertorio</string>
     <string name="recently_deleted_restore">Restaurar</string>

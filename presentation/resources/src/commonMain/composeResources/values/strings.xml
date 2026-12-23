@@ -548,7 +548,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">The cover images kept on this device will be deleted. Each one is downloaded again the next time it is shown.</string>
     <string name="settings_library_cover_art_cache_clear_action">Clear</string>
     <string name="recently_deleted">Recently deleted</string>
-    <string name="recently_deleted_note">What you delete on this device is kept here for 30 days.</string>
+    <string name="recently_deleted_note">Songs and setlists you delete on this device are kept here for 30 days.</string>
     <string name="recently_deleted_song">Song</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Restore</string>
