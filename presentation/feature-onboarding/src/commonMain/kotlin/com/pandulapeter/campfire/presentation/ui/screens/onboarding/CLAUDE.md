@@ -19,7 +19,9 @@ opens it again.
 - **Features** cards are coarse switches: chords also switch chord diagrams and the Chords tab, scales also switch scale
   suggestions (one write each), and setlists are left to Settings, to keep the list short. No roles (singer / player):
   the page asks about features, not people.
-- **Notation** only with chords on. The preview is in E so German turns B into H and a C#m shows the accidentals;
+- **Notation** only with chords on, asking how they look too: Show chords inline and Background behind chords come first,
+  next to the preview, since every reader has a taste in them and few need another notation. The preview is drawn by the
+  song view itself (`SongLinesPreview`), never by a copy of it. It is in E so German turns B into H and a C#m shows the accidentals;
   accidentals aren't asked, but the preview uses Settings'.
 - Not asked: the song layout (the first song opened asks it, where the choice can be seen), the chord names (once a capo
   matters, `screens/songDetails`), and song card details (their defaults follow the features). **Sync** only where the

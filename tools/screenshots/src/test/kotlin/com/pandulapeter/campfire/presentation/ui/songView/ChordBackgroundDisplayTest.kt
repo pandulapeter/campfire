@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.resources.settings_chord_backgrounds
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords
@@ -29,9 +30,10 @@ import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Background behind chords: its switch in the settings, and what it draws on an open song. */
+/** Background behind chords: its switch in the settings, its question in the onboarding, and what it draws on an open song. */
 @OptIn(ExperimentalTestApi::class)
 internal class ChordBackgroundDisplayTest {
 
@@ -63,6 +65,20 @@ internal class ChordBackgroundDisplayTest {
             assertTrue(bare > 0, "No chord is drawn in its color.")
             assertTrue(onBackgrounds > bare * 2, "$onBackgrounds pixels are in the chords' color on backgrounds, and $bare without them (inline: $isInline).")
         }
+    }
+
+    @Test
+    fun `the onboarding asks about backgrounds and inline chords together`() = runAppTest(isFirstRun = true) {
+        // Look, Instrument, Features, and Chords: the page about chords is the fourth after the welcome.
+        repeat(4) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
+        listOf(Res.string.settings_show_chords_inline, Res.string.settings_chord_backgrounds).forEach { title ->
+            val card = hasText(string(title)) and isToggleable()
+            onNode(card).assertIsOff()
+            tap(card)
+            onNode(card).assertIsOn()
+        }
+        val preferences = viewModel.userPreferences.value
+        assertEquals(true to true, preferences?.areChordsShownInline to preferences?.areChordBackgroundsShown)
     }
 
     /** How much of the window is in the song's `{chordcolour}` once it has settled, which nothing but its chords are in. */

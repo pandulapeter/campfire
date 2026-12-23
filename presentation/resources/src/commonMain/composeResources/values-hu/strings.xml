@@ -1844,7 +1844,7 @@
     <string name="onboarding_instrument_title">Min játszol?</string>
     <string name="onboarding_instrument_message">Az akkordábrák és a hangoló ahhoz igazodnak, amit itt választasz.</string>
     <string name="onboarding_instrument_strings">A hangoló ezekre a húrokra figyel: %1$s</string>
-    <string name="onboarding_notation_title">Hogyan írod az akkordokat?</string>
+    <string name="onboarding_notation_title">Hogyan nézzenek ki az akkordok?</string>
     <string name="onboarding_notation_message">Válaszd ki, hogyan jelenjenek meg az akkordok. A dalok mindig a szabványos módon kerülnek mentésre, így minden alkalmazásban ugyanúgy olvashatók.</string>
     <string name="onboarding_feature_chords_description">Akkordok a dalszöveg fölött, bármelyik hangnemben, a hangszeredre rajzolt fogásokkal. Csak énekelsz? Vedd ki a pipát, és csak a dalszöveg marad.</string>
     <string name="onboarding_feature_metronome_description">Tartja az ütemet a dal tempójában, a dalokban és egy saját képernyőn</string>

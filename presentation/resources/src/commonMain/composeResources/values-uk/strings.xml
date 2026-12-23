@@ -1914,7 +1914,7 @@
     <string name="onboarding_instrument_title">На чому ти граєш?</string>
     <string name="onboarding_instrument_message">Діаграми акордів і тюнер підлаштуються під твій вибір.</string>
     <string name="onboarding_instrument_strings">Тюнер слухатиме струни %1$s</string>
-    <string name="onboarding_notation_title">Як ти записуєш акорди?</string>
+    <string name="onboarding_notation_title">Який вигляд мають мати акорди?</string>
     <string name="onboarding_notation_message">Вибери, як показувати акорди. Пісні завжди зберігаються у стандартному записі, тож однаково читаються в будь-якому застосунку.</string>
     <string name="onboarding_feature_chords_description">Акорди над текстом, у будь-якій тональності, з аплікатурами для твого інструмента. Лише співаєш? Зніми позначку, щоб бачити тільки текст.</string>
     <string name="onboarding_feature_metronome_description">Тримає ритм у темпі кожної пісні – у піснях і на окремому екрані</string>

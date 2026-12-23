@@ -1902,7 +1902,7 @@
     <string name="onboarding_instrument_title">Na czym grasz?</string>
     <string name="onboarding_instrument_message">Diagramy akordów i tuner dopasują się do twojego wyboru.</string>
     <string name="onboarding_instrument_strings">Tuner będzie nasłuchiwać strun: %1$s</string>
-    <string name="onboarding_notation_title">Jak zapisujesz akordy?</string>
+    <string name="onboarding_notation_title">Jak mają wyglądać akordy?</string>
     <string name="onboarding_notation_message">Wybierz sposób wyświetlania akordów. Piosenki są zawsze zapisywane w standardowy sposób, więc wyglądają tak samo w każdej aplikacji.</string>
     <string name="onboarding_feature_chords_description">Akordy nad tekstem, w dowolnej tonacji, z diagramami dla twojego instrumentu. Tylko śpiewasz? Odznacz, aby widzieć sam tekst.</string>
     <string name="onboarding_feature_metronome_description">Wybija rytm w tempie każdej piosenki, w piosenkach i na osobnym ekranie</string>

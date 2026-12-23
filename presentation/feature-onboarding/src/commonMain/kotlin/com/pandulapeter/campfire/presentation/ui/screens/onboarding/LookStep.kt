@@ -44,8 +44,7 @@ internal fun LookStep(
     themeColor: UserPreferences.ThemeColor?,
     accentColor: UserPreferences.ThemeColor?,
     backgroundWarmth: Int,
-    notation: UserPreferences.Notation?,
-    accidentals: UserPreferences.Accidentals?,
+    chordLook: OnboardingChordLook,
     isCompact: Boolean,
     onUiModeSelected: (UiMode) -> Unit,
     onThemeColorSelected: (UserPreferences.ThemeColor) -> Unit,
@@ -72,8 +71,7 @@ internal fun LookStep(
         // stays where it is as the accent comes and goes.
         if (!isPreviewBesideWarmth) {
             OnboardingSongPreview(
-                notation = notation,
-                accidentals = accidentals,
+                look = chordLook,
                 lineCount = 1,
             )
         }
@@ -110,8 +108,7 @@ internal fun LookStep(
             if (isPreviewBesideWarmth) {
                 OnboardingSongPreview(
                     modifier = Modifier.weight(PREVIEW_WEIGHT),
-                    notation = notation,
-                    accidentals = accidentals,
+                    look = chordLook,
                     lineCount = 1,
                 )
             }

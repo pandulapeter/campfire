@@ -1845,7 +1845,7 @@
     <string name="onboarding_instrument_title">Cosa suoni?</string>
     <string name="onboarding_instrument_message">I diagrammi degli accordi e l\'accordatore seguono la tua scelta.</string>
     <string name="onboarding_instrument_strings">L\'accordatore ascolterà %1$s</string>
-    <string name="onboarding_notation_title">Come scrivi gli accordi?</string>
+    <string name="onboarding_notation_title">Come vuoi vedere gli accordi?</string>
     <string name="onboarding_notation_message">Scegli come mostrare gli accordi. Le canzoni vengono sempre salvate in notazione standard, così si leggono allo stesso modo in ogni app.</string>
     <string name="onboarding_feature_chords_description">Accordi sopra il testo, in qualsiasi tonalità, con i diagrammi disegnati per il tuo strumento. Canti soltanto? Deseleziona questa voce per avere solo il testo.</string>
     <string name="onboarding_feature_metronome_description">Tiene il tempo di ogni canzone, nelle canzoni e in una schermata tutta sua</string>

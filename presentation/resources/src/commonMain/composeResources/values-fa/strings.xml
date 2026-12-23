@@ -1855,7 +1855,7 @@
     <string name="onboarding_instrument_title">چه سازی می‌نوازید؟</string>
     <string name="onboarding_instrument_message">نمودارهای آکورد و تیونر از انتخاب شما پیروی می‌کنند.</string>
     <string name="onboarding_instrument_strings">تیونر به %1$s گوش می‌دهد</string>
-    <string name="onboarding_notation_title">آکوردها را چگونه می‌نویسید؟</string>
+    <string name="onboarding_notation_title">آکوردها چگونه دیده شوند؟</string>
     <string name="onboarding_notation_message">انتخاب کنید آکوردها چگونه نشان داده شوند. آهنگ‌ها همیشه به شیوهٔ استاندارد ذخیره می‌شوند تا در هر برنامه‌ای یکسان خوانده شوند.</string>
     <string name="onboarding_feature_chords_description">آکوردها بالای متن، در هر گامی، با نمودارهایی برای ساز شما. فقط می‌خوانید؟ تیکش را بردارید تا فقط متن بماند.</string>
     <string name="onboarding_feature_metronome_description">ضرب را با تمپوی هر آهنگ نگه می‌دارد، در آهنگ‌ها و در صفحه‌ای مخصوص خودش</string>

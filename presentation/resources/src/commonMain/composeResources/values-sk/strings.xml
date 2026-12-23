@@ -1911,7 +1911,7 @@
     <string name="onboarding_instrument_title">Na čo hráš?</string>
     <string name="onboarding_instrument_message">Diagramy akordov a ladička sa riadia tým, čo vyberieš.</string>
     <string name="onboarding_instrument_strings">Ladička bude počúvať struny: %1$s</string>
-    <string name="onboarding_notation_title">Ako zapisuješ akordy?</string>
+    <string name="onboarding_notation_title">Ako majú akordy vyzerať?</string>
     <string name="onboarding_notation_message">Vyber, ako sa majú akordy zobrazovať. Piesne sa vždy ukladajú štandardne, takže sa čítajú rovnako v každej aplikácii.</string>
     <string name="onboarding_feature_chords_description">Akordy nad textom v ľubovoľnej tónine, s diagramami pre tvoj nástroj. Len spievaš? Zruš označenie a budeš mať iba text.</string>
     <string name="onboarding_feature_metronome_description">Drží rytmus v tempe každej piesne, v piesňach aj na vlastnej obrazovke</string>

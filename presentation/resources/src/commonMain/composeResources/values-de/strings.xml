@@ -1845,7 +1845,7 @@
     <string name="onboarding_instrument_title">Was spielst du?</string>
     <string name="onboarding_instrument_message">Die Akkorddiagramme und das Stimmgerät richten sich nach deiner Wahl.</string>
     <string name="onboarding_instrument_strings">Das Stimmgerät achtet auf %1$s</string>
-    <string name="onboarding_notation_title">Wie schreibst du Akkorde?</string>
+    <string name="onboarding_notation_title">Wie sollen Akkorde aussehen?</string>
     <string name="onboarding_notation_message">Wähle, wie Akkorde angezeigt werden. Songs werden immer in der Standardschreibweise gespeichert, damit sie in jeder App gleich aussehen.</string>
     <string name="onboarding_feature_chords_description">Akkorde über dem Text, in jeder Tonart, mit Diagrammen für dein Instrument. Du singst nur? Wähle es ab, um nur den Text zu sehen.</string>
     <string name="onboarding_feature_metronome_description">Hält den Takt im Tempo jedes Songs, in Songs und auf einem eigenen Bildschirm</string>

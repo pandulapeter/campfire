@@ -1846,7 +1846,7 @@
     <string name="onboarding_instrument_title">O que você toca?</string>
     <string name="onboarding_instrument_message">Os diagramas de acorde e o afinador seguem o que você escolher.</string>
     <string name="onboarding_instrument_strings">O afinador vai ouvir %1$s</string>
-    <string name="onboarding_notation_title">Como você escreve os acordes?</string>
+    <string name="onboarding_notation_title">Como você quer ver os acordes?</string>
     <string name="onboarding_notation_message">Escolha como os acordes são mostrados. As músicas são sempre salvas no formato padrão, então ficam iguais em qualquer app.</string>
     <string name="onboarding_feature_chords_description">Acordes sobre a letra, em qualquer tom, com diagramas desenhados para o seu instrumento. Só canta? Desmarque para ver só a letra.</string>
     <string name="onboarding_feature_metronome_description">Marca o tempo no andamento de cada música, nas músicas e numa tela própria</string>

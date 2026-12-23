@@ -331,8 +331,7 @@ private fun OnboardingStepPage(
             themeColor = userPreferences?.themeColor,
             accentColor = userPreferences?.accentColor,
             backgroundWarmth = userPreferences?.backgroundWarmth ?: 0,
-            notation = notation,
-            accidentals = userPreferences?.chordSpelling?.accidentals,
+            chordLook = userPreferences.onboardingChordLook(),
             isCompact = isCompact,
             onUiModeSelected = holders.preferencesController::setUiMode,
             onThemeColorSelected = holders.preferencesController::setThemeColor,
@@ -363,10 +362,11 @@ private fun OnboardingStepPage(
 
         OnboardingStep.NOTATION -> NotationStep(
             markModifier = markModifier,
-            selected = notation,
-            accidentals = userPreferences?.chordSpelling?.accidentals,
+            look = userPreferences.onboardingChordLook(),
             isCompact = isCompact,
-            onSelected = holders.preferencesController::setNotation,
+            onNotationSelected = holders.preferencesController::setNotation,
+            onChordsInlineChange = holders.preferencesController::setChordsShownInline,
+            onChordBackgroundsShownChange = holders.preferencesController::setChordBackgroundsShown,
         )
 
         OnboardingStep.SYNC -> {

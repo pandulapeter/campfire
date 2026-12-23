@@ -1914,7 +1914,7 @@
     <string name="onboarding_instrument_title">La ce cânți?</string>
     <string name="onboarding_instrument_message">Diagramele de acorduri și acordorul se adaptează la ce alegi.</string>
     <string name="onboarding_instrument_strings">Acordorul va asculta corzile %1$s</string>
-    <string name="onboarding_notation_title">Cum scrii acordurile?</string>
+    <string name="onboarding_notation_title">Cum să arate acordurile?</string>
     <string name="onboarding_notation_message">Alege cum se afișează acordurile. Cântecele se salvează mereu în forma standard, ca să arate la fel în orice aplicație.</string>
     <string name="onboarding_feature_chords_description">Acorduri deasupra versurilor, în orice tonalitate, cu diagrame desenate pentru instrumentul tău. Cânți doar cu vocea? Debifează ca să vezi numai versurile.</string>
     <string name="onboarding_feature_metronome_description">Ține ritmul în tempoul fiecărui cântec, în cântece și pe un ecran separat</string>

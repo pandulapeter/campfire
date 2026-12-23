@@ -18,37 +18,48 @@ class OnboardingSongPreviewTest {
 
     @Test
     fun `the chords are shown as written where the accidentals are left alone`() {
-        assertEquals("C♯m", onboardingPreviewChordNames(ChordNotation.STANDARD, UserPreferences.Accidentals.ORIGINAL)["C#m"])
+        assertEquals(listOf("E", "E7", "A", "E", "E", "C♯m", "B"), namesIn(ChordNotation.STANDARD, UserPreferences.Accidentals.ORIGINAL))
     }
 
     @Test
     fun `flats respell the black key chord`() {
-        assertEquals("D♭m", onboardingPreviewChordNames(ChordNotation.STANDARD, UserPreferences.Accidentals.FLATS)["C#m"])
+        assertEquals("D♭m", namesIn(ChordNotation.STANDARD, UserPreferences.Accidentals.FLATS)[SIXTH])
     }
 
     @Test
     fun `the accidentals are applied before the notation`() {
-        val names = onboardingPreviewChordNames(ChordNotation.LATIN, UserPreferences.Accidentals.FLATS)
-        assertEquals("Re♭m", names["C#m"])
-        assertEquals("Si", names["B"])
+        val names = namesIn(ChordNotation.LATIN, UserPreferences.Accidentals.FLATS)
+        assertEquals("Re♭m", names[SIXTH])
+        assertEquals("Si", names.last())
     }
 
     @Test
     fun `german turns the fifth into an h`() {
-        assertEquals("H", onboardingPreviewChordNames(ChordNotation.GERMAN, UserPreferences.Accidentals.SHARPS)["B"])
+        assertEquals("H", namesIn(ChordNotation.GERMAN, UserPreferences.Accidentals.SHARPS).last())
     }
 
     @Test
     fun `a numbering counts every chord from the key whatever the accidentals`() {
         assertEquals(
-            onboardingPreviewChordNames(ChordNotation.NASHVILLE, UserPreferences.Accidentals.SHARPS),
-            onboardingPreviewChordNames(ChordNotation.NASHVILLE, UserPreferences.Accidentals.FLATS),
+            namesIn(ChordNotation.NASHVILLE, UserPreferences.Accidentals.SHARPS),
+            namesIn(ChordNotation.NASHVILLE, UserPreferences.Accidentals.FLATS),
         )
     }
 
     @Test
     fun `sargam names every chord by its swara with the key as sa`() {
-        val names = onboardingPreviewChordNames(ChordNotation.SARGAM, UserPreferences.Accidentals.ORIGINAL)
-        assertEquals(listOf("Sa", "Sa7", "Ma", "Dham", "Pa"), listOf("E", "E7", "A", "C#m", "B").map { names[it] })
+        assertEquals(
+            listOf("Sa", "Sa7", "Ma", "Sa", "Sa", "Dham", "Pa"),
+            namesIn(ChordNotation.SARGAM, UserPreferences.Accidentals.ORIGINAL),
+        )
+    }
+
+    /** The names of the preview's chords, in the order they are played. */
+    private fun namesIn(notation: ChordNotation, accidentals: UserPreferences.Accidentals) =
+        onboardingPreviewLines(notation, accidentals).flatMap { line -> line.chords.map { it.name } }
+
+    private companion object {
+        /** Where the C#m is among them. */
+        const val SIXTH = 5
     }
 }
