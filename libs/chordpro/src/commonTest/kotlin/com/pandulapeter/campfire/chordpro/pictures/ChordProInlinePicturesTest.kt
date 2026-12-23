@@ -115,6 +115,7 @@ class ChordProInlinePicturesTest {
         listOf("<", "<img ", "<img a=\"", "<img a='[", "<img src=\"[a]\"/>[Am]", "[<img src=a/>").forEach { piece ->
             assertTakesTimeInProportion(wholeSize = 32_000, inputOf = { "[" + piece.repeat(it) }) { ChordProDirectives.brackets(it) }
         }
+        assertTakesTimeInProportion(wholeSize = 32_000, inputOf = { "[A]".repeat(it) + "<img id=a>".repeat(it) }) { ChordProParser.parseLyrics(it) }
         assertTakesTimeInProportion(wholeSize = 32_000, inputOf = "["::repeat) { ChordProLineDirections.directionOfLineAt(it, 0) }
     }
 
