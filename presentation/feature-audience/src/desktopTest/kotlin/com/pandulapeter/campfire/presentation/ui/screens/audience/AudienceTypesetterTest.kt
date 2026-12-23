@@ -14,11 +14,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
+import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import kotlin.math.abs
 import kotlin.test.Test
@@ -84,7 +86,15 @@ internal class AudienceTypesetterTest {
         assertTrue(pauses > 2 * lines.size + 10, "Only $pauses pauses")
     }
 
-    private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow))
+    @Test
+    fun `a row is read as its line is, whichever words it begins with`() {
+        val text = List(12) { "שלום" }.joinToString(" ") + ", " + List(6) { "Hello" }.joinToString(" ") + " שלום"
+        val rows = prepare(line(text), isRightToLeft = true).texts.map { it.layout }
+        assertTrue(rows.any { it.layoutInput.text.startsWith("Hello") }, "No row begins with the words read the other way: ${rows.map { it.layoutInput.text.text }}")
+        rows.forEach { assertEquals(ResolvedTextDirection.Rtl, it.getParagraphDirection(0), it.layoutInput.text.text) }
+    }
+
+    private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow, announced = 0.4f))
 
     private fun frame(vararg lines: AudienceFrame.Line, isRightToLeft: Boolean = false) =
         AudienceFrame(mode = AudienceMode.LYRICS_AND_CHORDS, title = "Song", isRightToLeft = isRightToLeft, accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))

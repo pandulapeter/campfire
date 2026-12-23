@@ -29,7 +29,7 @@ internal class FitAudienceLinesTest {
             val page = MeasuredPage(List(4) { verse("A line of the song", "another, which is somewhat longer than it", "a third", hasChords = hasChords) })
             val lines = linesOf(page)
             assertEquals(12, lines.size)
-            val windows = AudienceLineWindows(lines, HEIGHT)
+            val windows = AudienceLineWindows(lines, HEIGHT, announced = 0.4f)
             lines.indices.forEach { sung ->
                 val shown = windows.shownWhile(sung)
                 assertTrue(shown.last >= minOf(sung + 2, lines.lastIndex))
@@ -58,18 +58,18 @@ internal class FitAudienceLinesTest {
     @Test
     fun `the last line shown is only announced and the ones before it are not`() {
         val lines = List(6) { AudienceLineSpan(section = 0, line = it, top = it * 10f, bottom = it * 10f + 10f) }
-        val windows = AudienceLineWindows(lines, height = 40f)
+        val windows = AudienceLineWindows(lines, height = 40f, announced = 0.4f)
         assertEquals(1..4, windows.shownWhile(1))
         assertEquals(0f, windows.alphaOf(line = 0, sung = 1))
         (1..3).forEach { assertEquals(1f, windows.alphaOf(line = it, sung = 1)) }
-        assertTrue(windows.alphaOf(line = 4, sung = 1) in 0.2f..0.6f)
+        assertEquals(0.4f, windows.alphaOf(line = 4, sung = 1))
         assertEquals(1f, windows.alphaOf(line = 5, sung = 4))
     }
 
     @Test
     fun `a line on the screen is moved to and any other is turned to`() {
         val lines = List(12) { AudienceLineSpan(section = it / 6, line = it % 6, top = it * 10f, bottom = it * 10f + 10f) }
-        val song = PreparedAudienceLines(textSize = 10f, width = 100f, lines = lines, texts = lines.map { emptyList() }, height = 30f)
+        val song = PreparedAudienceLines(textSize = 10f, width = 100f, lines = lines, texts = lines.map { emptyList() }, height = 30f, announced = 0.4f)
         val sheet = AudienceLinesSheet(song = song, sung = song.indexOf(section = 0, line = 4))
         assertTrue(sheet.leadsTo(song.indexOf(section = 0, line = 5)))
         assertTrue(sheet.leadsTo(song.indexOf(section = 1, line = 0)))

@@ -17,10 +17,10 @@ internal class AudienceLineSpan(val section: Int, val line: Int, val top: Float,
 
 /**
  * Which [lines] are on the screen while one of them is sung: that one, and as many after it as fit in [height], at least
- * the [LEAST_LINES_SHOWN] the song is set for. The last of them is only announced ([ANNOUNCED_ALPHA]), so that the eye knows
+ * the [LEAST_LINES_SHOWN] the song is set for. The last of them is only announced ([announced], how much of it is seen), so that the eye knows
  * where the song goes on without taking it for what is sung.
  */
-internal class AudienceLineWindows(private val lines: List<AudienceLineSpan>, private val height: Float) {
+internal class AudienceLineWindows(private val lines: List<AudienceLineSpan>, private val height: Float, private val announced: Float) {
 
     /** The lines shown while the one of index [sung] is. */
     fun shownWhile(sung: Int): IntRange {
@@ -34,7 +34,7 @@ internal class AudienceLineWindows(private val lines: List<AudienceLineSpan>, pr
         val shown = shownWhile(sung)
         return when {
             line !in shown -> 0f
-            line == shown.last && line - sung >= LEAST_LINES_SHOWN - 1 -> ANNOUNCED_ALPHA
+            line == shown.last && line - sung >= LEAST_LINES_SHOWN - 1 -> announced
             else -> 1f
         }
     }
@@ -48,4 +48,3 @@ internal const val LEAST_LINES_SHOWN = 3
 
 /** More would be a page again. */
 private const val MOST_LINES_SHOWN = 5
-private const val ANNOUNCED_ALPHA = 0.4f

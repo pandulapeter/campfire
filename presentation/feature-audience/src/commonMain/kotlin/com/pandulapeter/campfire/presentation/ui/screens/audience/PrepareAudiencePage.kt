@@ -96,6 +96,7 @@ internal suspend fun AudienceTypesetter.prepareLines(frame: AudienceFrame, scree
         lines = lines.map { AudienceLineSpan(it.section, it.line, top = it.top * layout.size, bottom = it.bottom * layout.size) },
         texts = texts,
         height = height,
+        announced = colors.announced,
     )
 }
 

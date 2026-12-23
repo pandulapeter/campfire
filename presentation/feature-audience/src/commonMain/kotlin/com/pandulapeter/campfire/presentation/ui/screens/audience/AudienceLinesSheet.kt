@@ -30,8 +30,9 @@ internal class PreparedAudienceLines(
     val lines: List<AudienceLineSpan>,
     val texts: List<List<PreparedAudiencePage.PlacedText>>,
     height: Float,
+    announced: Float,
 ) {
-    val windows = AudienceLineWindows(lines, height)
+    val windows = AudienceLineWindows(lines, height, announced)
     val tallest = windows.tallest
 
     /** The line at [line] of the section of index [section], or the nearest before it. */

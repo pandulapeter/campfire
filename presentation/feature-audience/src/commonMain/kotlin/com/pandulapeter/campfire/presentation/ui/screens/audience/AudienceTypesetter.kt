@@ -39,7 +39,7 @@ import kotlin.math.max
 internal class AudienceTypesetter(
     private val textMeasurer: TextMeasurer,
     private val fontFamily: FontFamily?,
-    private val colors: AudienceColors,
+    val colors: AudienceColors,
 ) {
 
     /** Measures [text] once, each width as a multiple of the text size of a page. */
@@ -56,7 +56,7 @@ internal class AudienceTypesetter(
     )
 
     private fun measure(line: AudiencePageText.Line, isRightToLeft: Boolean): MeasuredPage.MeasuredLine {
-        val layout = layOut(AnnotatedString(line.text, line.formatting.map { it.toRange() }), line.style, REFERENCE_SIZE, isRightToLeft)
+        val layout = layOut(AnnotatedString(line.text, line.formatting.map { it.toRange() }), line.style, REFERENCE_SIZE, if (isRightToLeft) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr)
         val runs = unbreakableRunsOf(line.text)
         // Each run's chords, one over a blank with the word before it, as (how far into the run it begins, its width).
         val chords = List(runs.size) { mutableListOf<Pair<Float, Float>>() }
@@ -76,7 +76,7 @@ internal class AudienceTypesetter(
             chords[index].indices.forEach { chords[index][it] = chords[index][it].copy(first = 0f) }
             max(width, reach)
         }
-        val blank = layOut(AnnotatedString("n n"), line.style, REFERENCE_SIZE, false).size.width - layOut(AnnotatedString("nn"), line.style, REFERENCE_SIZE, false).size.width
+        val blank = layOut(AnnotatedString("n n"), line.style, REFERENCE_SIZE, TextDirection.Ltr).size.width - layOut(AnnotatedString("nn"), line.style, REFERENCE_SIZE, TextDirection.Ltr).size.width
         val spaces = runs.indices.map { index ->
             if (index < runs.lastIndex && runs[index + 1].first > runs[index].last + 1) blank / REFERENCE_SIZE else 0f
         }.toMutableList()
@@ -102,6 +102,7 @@ internal class AudienceTypesetter(
         }
         return MeasuredPage.MeasuredLine(
             style = line.style,
+            isRightToLeft = layout.getParagraphDirection(0) == ResolvedTextDirection.Rtl,
             words = runs.mapIndexed { index, run ->
                 MeasuredPage.MeasuredWord(
                     start = run.first,
@@ -176,14 +177,14 @@ internal class AudienceTypesetter(
                 if (word.parting > 0f) addStyle(SpanStyle(letterSpacing = (word.parting / line.style.scale).em), word.end - start, word.end - start + 1)
             }
         }
-        val layout = layOut(rowText, line.style, size, isRightToLeft)
+        val layout = layOut(rowText, line.style, size, if (measured.isRightToLeft) TextDirection.Rtl else TextDirection.Ltr)
         // A row read from the right ends at its column's side, which its text as it is set now reaches exactly.
         val textLeft = if (isRightToLeft) left + row.width * size - layout.size.width else left
         val chordHeight = if (row.hasChords) AudienceChordStyle.HEIGHT * size else 0f
         val rowTop = row.top * size
         val chords = mutableListOf<PreparedAudiencePage.PlacedText>()
         if (row.hasChords) {
-            val isRowReadLeft = layout.getParagraphDirection(0) == ResolvedTextDirection.Rtl
+            val isRowReadLeft = measured.isRightToLeft
             line.chords.filter { chord -> measured.words.indexOfLast { it.start <= chord.position }.coerceAtLeast(0) in row.words }.forEach { chord ->
                 val position = (chord.position - start).coerceIn(0, rowText.length)
                 val chordLayout = chordLayout(chord.name, size)
@@ -250,7 +251,7 @@ internal class AudienceTypesetter(
         maxLines = 1,
     )
 
-    private fun layOut(text: AnnotatedString, style: AudienceRowStyle, size: Float, isRightToLeft: Boolean) = textMeasurer.measure(
+    private fun layOut(text: AnnotatedString, style: AudienceRowStyle, size: Float, direction: TextDirection) = textMeasurer.measure(
         text = text,
         style = TextStyle(
             color = when (style) {
@@ -267,11 +268,7 @@ internal class AudienceTypesetter(
             },
             fontStyle = if (style == AudienceRowStyle.NOTE) FontStyle.Italic else FontStyle.Normal,
             // Chords alone are read from the left in every song, as a grid is.
-            textDirection = when {
-                style == AudienceRowStyle.CHORDS -> TextDirection.Ltr
-                isRightToLeft -> TextDirection.ContentOrRtl
-                else -> TextDirection.ContentOrLtr
-            },
+            textDirection = if (style == AudienceRowStyle.CHORDS) TextDirection.Ltr else direction,
         ),
         softWrap = false,
         maxLines = 1,

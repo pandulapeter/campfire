@@ -19,7 +19,8 @@ internal class MeasuredPage(val sections: List<MeasuredSection>) {
     /** @param heading The section's first row, null for a stanza that goes on under the heading before it. */
     class MeasuredSection(val heading: MeasuredLine?, val lines: List<MeasuredLine>)
 
-    class MeasuredLine(val style: AudienceRowStyle, val words: List<MeasuredWord>)
+    /** @param isRightToLeft How the line as a whole is read, and so every row of it, one of another direction's words too. */
+    class MeasuredLine(val style: AudienceRowStyle, val words: List<MeasuredWord>, val isRightToLeft: Boolean = false)
 
     /**
      * What a line is never broken within, usually a word: the characters from [start] to [end] (exclusive) of its text.
