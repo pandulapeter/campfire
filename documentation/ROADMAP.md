@@ -44,6 +44,10 @@ What's planned for Campfire, grouped by area.
   Plan: [audience-screen-views.md](plans/audience-screen-views.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
+- **A background behind chords**: a switch in the Song preferences, off by default, that draws each chord above the
+  lyrics on a rounded background in the song's `{chordcolour}`, else the theme's accent color, its name in whichever
+  color reads on that. The chord a backing is playing has to stand out from the rest, and words should move apart as
+  little as possible. Asked for in [#37](https://github.com/pandulapeter/campfire/issues/37).
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into
