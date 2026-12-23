@@ -80,9 +80,10 @@ Metronom și piste de acompaniament
 Organizare și editare
 • Căutare după titlu, artist, etichetă sau versuri
 • Etichete și limbi în fișierele cântecelor, cu 14 culori
-• Coperta și detaliile cântecului, căutate online doar la cerere
-• Editezi un cântec așa cum e desenat, sau ca text ChordPro
-• Atașezi unui cântec PDF-uri, înregistrări sau videoclipuri și le deschizi din el
+• Coperta și detaliile, căutate online doar la cerere
+• Selecție multiplă: liste, etichete, export
+• Editezi cântecul vizual sau ca text ChordPro
+• Atașezi PDF-uri, înregistrări sau video cântecelor
 
 Pe gustul tău
 • Temă deschisă sau întunecată, glisor sepia și zece scheme de culori sau culorile imaginii de fundal
