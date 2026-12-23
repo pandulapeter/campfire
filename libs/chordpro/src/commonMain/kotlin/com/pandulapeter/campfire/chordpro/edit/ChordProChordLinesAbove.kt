@@ -9,11 +9,14 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
 
 /**
  * Bracketed chords written on a line of their own over the lyric they belong to, spaced out to stand over its syllables
@@ -37,34 +40,62 @@ public object ChordProChordLinesAbove {
     /**
      * [text] with every line of chords placed over a lyric set into that lyric, each chord before the character its name
      * starts over (one whose bracket stands over a word's first letter goes before the word, since a chord is never meant
-     * between a word's first two letters), and one past the lyric's end after it, a space apart. Null where there is none.
+     * between a word's first two letters), and one past the lyric's end after it, a space apart. The strokes of both stand
+     * above the line they are now, those of the chords where their chords went. Null where there is none.
      */
     public fun merged(text: String): String? {
         val lines = ChordProLines.splitLines(text)
         val chordLines = mergeableLines(lines)
         if (chordLines.isEmpty()) return null
-        val result = lines.mapIndexedNotNull { index, line ->
-            when {
-                index in chordLines -> null
-                index - 1 in chordLines -> mergedLine(chords = lines[index - 1], lyric = line)
-                else -> line
+        val result = mutableListOf<String>()
+        var index = 0
+        while (index < lines.size) {
+            val lyricLine = chordLines[index]
+            if (lyricLine == null) {
+                result += lines[index++]
+                continue
             }
+            val chords = lines[index]
+            val merged = mergedLine(chords = chords, lyric = lines[lyricLine])
+            for (stroke in LyricMarkLines.startOf(result, result.size) until result.size) result[stroke] = movedStroke(result[stroke], chords, merged)
+            result += lines.subList(index + 1, lyricLine)
+            result += merged
+            index = lyricLine + 1
         }
         return ChordProLines.joinLines(result, text)
     }
 
-    /** The indexes of the [lines] that are chords written over the lyric on the line after them. */
-    private fun mergeableLines(lines: List<String>): Set<Int> {
+    /**
+     * The line [stroke] drawn on the row [chords] once that is set into its lyric as [merged]: as many characters after the
+     * chord it stands on or after as it was, and no further than the next one or the line's end.
+     */
+    private fun movedStroke(stroke: String, chords: String, merged: String): String {
+        val mark = LyricMarkLines.markOf(stroke)?.takeIf { it.anchor == LyricMark.Anchor.CHARACTER } ?: return stroke
+        val line = ChordProParser.parseLyrics(merged)
+        val from = listOf(0) + ChordProParser.parseLyrics(chords).chords.map { it.position }
+        val to = listOf(0) + line.chords.filterNot { it.isMark }.map { it.position }
+        val moved = with(LyricMarkLines) {
+            mark.placed { position ->
+                val chord = from.indexOfLast { it <= position }
+                (to[chord] + position - from[chord]).coerceAtMost(to.getOrNull(chord + 1) ?: line.text.length)
+            }
+        }
+        return if (moved == mark) stroke else LyricMarkDirectives.withPlaces(stroke, moved)
+    }
+
+    /** The indexes of the [lines] that are chords written over the lyric on the line after them, past its strokes, each with that lyric's. */
+    private fun mergeableLines(lines: List<String>): Map<Int, Int> {
         val scanned = ChordProLineScanner.scan(lines).toList()
         val isPlain = scanned.map { line -> line.directive == null && !line.isSourceComment && !line.isLiteral && line.raw.isNotBlank() }
-        val chordLines = mutableSetOf<Int>()
+        val chordLines = mutableMapOf<Int, Int>()
         var index = 0
         while (index < lines.size - 1) {
             val chords = lines[index]
-            val lyric = lines[index + 1]
-            if (isPlain[index] && isPlain[index + 1] && isPlacedChordLine(chords) && ChordProDirectives.brackets(lyric).isEmpty()) {
-                chordLines += index
-                index += 2
+            var lyric = index + 1
+            while (isPlain[index] && lyric < lines.lastIndex && LyricMarkLines.isStroke(lines[lyric])) lyric++
+            if (isPlain[index] && isPlain[lyric] && isPlacedChordLine(chords) && ChordProDirectives.brackets(lines[lyric]).isEmpty()) {
+                chordLines[index] = lyric
+                index = lyric + 1
             } else {
                 index++
             }

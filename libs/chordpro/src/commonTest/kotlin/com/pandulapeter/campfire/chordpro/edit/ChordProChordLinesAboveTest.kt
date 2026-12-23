@@ -67,6 +67,21 @@ class ChordProChordLinesAboveTest {
         assertEquals("[G]Amazing [D]grace, how [G]sweet", ChordProChordLinesAbove.merged(over("G" to 1, "D" to 8, "G" to 19) + "\nAmazing grace, how sweet"))
     }
 
+    private fun stroke(places: String) = "{x_campfire_mark: tool=\"pen\" color=\"red\" $places path=\"0 0\"}"
+
+    @Test
+    fun `strokes on the chords and on the words both stand above the line they are set into`() {
+        val lyric = stroke("at=\"8\"")
+        val later = "{x_campfire_mark: tool=\"stamp\" at=\"6\"}"
+        val row = listOf(stroke("at=\"6\""), later, stroke("at=\"6\" to=\"13\" span=\"400\""), stroke("at=\"8\""), stroke("at=\"0\""), stroke("at=\"90\""))
+        // Over the C at column 6 and the G at 16, which goes past the end of the words.
+        val text = (listOf("One") + row + "      [C]       [G]" + lyric + "Hello <b>wor</b>" + "Two").joinToString("\n")
+        val expected = listOf("One", stroke("at=\"6\""), later, stroke("at=\"6\" to=\"10\" span=\"400\""), stroke("at=\"8\""), stroke("at=\"0\""), stroke("at=\"10\""), lyric, "Hello [C]<b>wor</b> [G]", "Two")
+        assertTrue(ChordProChordLinesAbove.hasChordLinesAbove(text))
+        assertEquals(expected.joinToString("\n"), ChordProChordLinesAbove.merged(text))
+        assertEquals(text.replace("\n", "\r\n").let(ChordProChordLinesAbove::merged), expected.joinToString("\r\n"))
+    }
+
     @Test
     fun `an instrumental row of chords stays where it is`() {
         listOf(
