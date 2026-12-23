@@ -95,6 +95,16 @@ class AudienceController(
         refresh()
     }
 
+    /**
+     * The audience's window went to [target] by itself, as the user left its full screen or filled a screen with it. What it
+     * shows stays as it is, a blackout too, and the screen it left can be picked again.
+     */
+    fun onTargetMoved(target: AudienceTarget) {
+        if (_target.value == null || _target.value == target) return
+        println("Audience screen: ${if (target is AudienceTarget.Screen) "fills a screen" else "in a window"} now")
+        _target.value = target
+    }
+
     /** Ends the presentation where the user asked for it: from the app, or by closing the window it is in. */
     fun stop() {
         if (_target.value == null) return

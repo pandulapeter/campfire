@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
+import java.awt.GraphicsDevice
 import java.awt.GraphicsEnvironment
 import java.awt.Window
 import kotlin.math.roundToInt
@@ -31,7 +32,8 @@ internal fun AudienceScreensEffect(controller: AudienceController, appWindow: Wi
     val target by controller.target.collectAsState()
     LaunchedEffect(controller, appWindow, isPickerOpen, target) {
         do {
-            controller.onTargetsChanged(targets = audienceTargets(appWindow = appWindow, target = target), areScreensKnown = !isWayland)
+            // Asked at once rather than as composed: a window filling the app's own screen meanwhile is on one offered to it alone.
+            controller.onTargetsChanged(targets = audienceTargets(appWindow = appWindow, target = controller.target.value), areScreensKnown = !isWayland)
             delay(1.seconds)
         } while (isPickerOpen || target != null)
     }
@@ -47,17 +49,19 @@ private fun audienceTargets(appWindow: Window, target: AudienceTarget?): List<Au
     val ownDevice = appWindow.graphicsConfiguration?.device?.iDstring
     val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
         .filter { it.iDstring != ownDevice || it.iDstring == (target as? AudienceTarget.Screen)?.id }
-        .map { device ->
-            val configuration = device.defaultConfiguration
-            val scale = configuration.defaultTransform
-            AudienceTarget.Screen(
-                id = device.iDstring,
-                // What AWT calls a screen ("\\.\DISPLAY2") is no name anybody knows it by.
-                name = "",
-                size = (configuration.bounds.width * scale.scaleX).roundToInt() to (configuration.bounds.height * scale.scaleY).roundToInt(),
-            )
-        }
+        .map { it.toAudienceTarget() }
     return screens + AudienceTarget.NewWindow
+}
+
+internal fun GraphicsDevice.toAudienceTarget(): AudienceTarget.Screen {
+    val configuration = defaultConfiguration
+    val scale = configuration.defaultTransform
+    return AudienceTarget.Screen(
+        id = iDstring,
+        // What AWT calls a screen ("\\.\DISPLAY2") is no name anybody knows it by.
+        name = "",
+        size = (configuration.bounds.width * scale.scaleX).roundToInt() to (configuration.bounds.height * scale.scaleY).roundToInt(),
+    )
 }
 
 internal val isWayland = isLinux && !System.getenv("WAYLAND_DISPLAY").isNullOrEmpty()

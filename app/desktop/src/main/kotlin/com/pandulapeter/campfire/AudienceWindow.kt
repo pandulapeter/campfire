@@ -15,10 +15,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
@@ -49,6 +48,7 @@ import java.awt.event.KeyEvent
 import java.awt.image.BufferedImage
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 
 /**
  * The audience screen while there is one, in a window beside the app's ([appWindow]): over the screen picked, filling it, or
@@ -61,19 +61,52 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun AudienceWindow(controller: AudienceController, icon: Painter?, appWindow: ComposeWindow?) {
     val target by controller.target.collectAsState()
-    when (val shownOn = target) {
-        is AudienceTarget.Screen -> key(shownOn.id) { AudienceWindow(controller = controller, icon = icon, appWindow = appWindow, pickedScreenId = shownOn.id) }
-        AudienceTarget.NewWindow -> AudienceWindow(controller = controller, icon = icon, appWindow = appWindow, pickedScreenId = null)
-        null -> Unit
+    val shownOn = target ?: return
+    val place = remember { AudienceWindowPlace() }
+    if (place.target != shownOn) place.pick(shownOn)
+    key(place.pickCount) {
+        AudienceWindow(
+            controller = controller,
+            icon = icon,
+            appWindow = appWindow,
+            target = shownOn,
+            pickedScreenId = remember { (shownOn as? AudienceTarget.Screen)?.id },
+            onMoved = { target ->
+                place.target = target
+                controller.onTargetMoved(target)
+            },
+        )
     }
 }
 
+/**
+ * Where the audience's window is, as the app was last told: a [target] of the controller's that is another one is a pick of
+ * the user's, which has a window of its own, rather than the window's own way in or out of a full screen.
+ */
+private class AudienceWindowPlace {
+    var target: AudienceTarget? = null
+    var pickCount = 0
+        private set
+
+    fun pick(target: AudienceTarget) {
+        this.target = target
+        pickCount++
+    }
+}
+
+/** @param onMoved Says that the window fills a screen now, or none, so that the app never names a screen it has left. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun AudienceWindow(controller: AudienceController, icon: Painter?, appWindow: ComposeWindow?, pickedScreenId: String?) {
+private fun AudienceWindow(
+    controller: AudienceController,
+    icon: Painter?,
+    appWindow: ComposeWindow?,
+    target: AudienceTarget,
+    pickedScreenId: String?,
+    onMoved: (AudienceTarget) -> Unit,
+) {
     val title = stringResource(Res.string.audience_screen)
     val isSystemFullScreen = remember { canFillWithSystemFullScreen() }
-    var coveredScreenId by remember { mutableStateOf(pickedScreenId.takeUnless { isSystemFullScreen }) }
     val state = remember {
         val size = DpSize(960.dp, 540.dp)
         val bounds = pickedScreenId?.let(::screenBounds)
@@ -82,9 +115,8 @@ private fun AudienceWindow(controller: AudienceController, icon: Painter?, appWi
             size = size,
         )
     }
-    val screenId = coveredScreenId
-    if (screenId != null) {
-        CoveredScreen(controller = controller, screenId = screenId, title = title, icon = icon, appWindow = appWindow, onLeave = { coveredScreenId = null })
+    if (!isSystemFullScreen && target is AudienceTarget.Screen) {
+        CoveredScreen(controller = controller, screenId = target.id, title = title, icon = icon, appWindow = appWindow, onLeave = { onMoved(AudienceTarget.NewWindow) })
         return
     }
     SwingWindow(
@@ -95,11 +127,22 @@ private fun AudienceWindow(controller: AudienceController, icon: Painter?, appWi
         init = { window -> window.background = Color.BLACK },
     ) {
         val isFilled = rememberIsFullscreen(window = window, windowState = state)
+        fun onFilledScreen() {
+            // On Wayland no window knows its screen, nor is one offered by name.
+            if (!isWayland) window.graphicsConfiguration?.device?.let { onMoved(it.toAudienceTarget()) }
+        }
         // Of the window rather than of its state, which macOS may leave as it was (see rememberIsFullscreen).
         fun fillScreen(isFilled: Boolean) {
-            if (isSystemFullScreen) window.placement = if (isFilled) WindowPlacement.Fullscreen else WindowPlacement.Floating else coveredScreenId = window.screenId
+            if (isSystemFullScreen) window.placement = if (isFilled) WindowPlacement.Fullscreen else WindowPlacement.Floating else onFilledScreen()
         }
         LaunchedEffect(window) { if (isSystemFullScreen && pickedScreenId != null) fillScreen(true) }
+        if (isSystemFullScreen) {
+            val latestIsFilled by rememberUpdatedState(isFilled)
+            LaunchedEffect(window) {
+                // The system's own controls fill a screen and leave it too. The window starts out filling none, on its way to one.
+                snapshotFlow { latestIsFilled }.drop(1).collect { if (it) onFilledScreen() else onMoved(AudienceTarget.NewWindow) }
+            }
+        }
         if (isFilled) {
             LaunchedEffect(window) {
                 // Unplugged, its screen would hand the window to the performer's, filling that.

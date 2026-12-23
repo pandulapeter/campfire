@@ -81,6 +81,27 @@ internal class AudienceControllerTest {
     }
 
     @Test
+    fun `a window that left its screen is said to be a window and can be sent to that screen again`() {
+        controller.publish(owner = this, frame = frame("One"))
+        controller.present(PROJECTOR)
+        controller.toggleBlackout()
+        controller.onTargetMoved(AudienceTarget.NewWindow)
+        assertEquals<AudienceTarget?>(AudienceTarget.NewWindow, controller.target.value)
+        assertTrue(controller.isBlackedOut.value)
+        controller.present(PROJECTOR)
+        assertEquals<AudienceTarget?>(PROJECTOR, controller.target.value)
+        assertEquals("One", controller.frame.value?.title)
+    }
+
+    @Test
+    fun `a window closed out of its full screen stays closed`() {
+        controller.present(PROJECTOR)
+        controller.stop()
+        controller.onTargetMoved(AudienceTarget.NewWindow)
+        assertNull(controller.target.value)
+    }
+
+    @Test
     fun `a screen unplugged ends the presentation with one message`() {
         controller.onTargetsChanged(listOf(PROJECTOR, AudienceTarget.NewWindow))
         controller.present(PROJECTOR)
