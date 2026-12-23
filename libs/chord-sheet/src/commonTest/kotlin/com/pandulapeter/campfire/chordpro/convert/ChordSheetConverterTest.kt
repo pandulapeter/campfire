@@ -1781,6 +1781,30 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `chord rows written in brackets are chord rows where every lyric has one and no heading stands among them`() {
+        val result = convert(
+            "Riverlight\n\n[G]  [D]  [Em]  [C]\n\n[G]     [D]\nDown by the river\n[Em]     [C]\nLight on the water\n\n" +
+                "[G]     [D]\nWe sang until morning\n[Em]     [C]\nCarry me over",
+        )
+
+        assertTrue(result.startsWith("{title: Riverlight}\n"), result)
+        assertTrue("[G] [D] [Em] [C]\n" in result, result)
+        assertTrue("[G]Down by [D]the river\n[Em]Light on [C]the water" in result, result)
+    }
+
+    @Test
+    fun `ChordPro whose chords stand apart from the words stays as written`() {
+        listOf(
+            "Riverlight\n[G] [D] [Em] [C]\n[G] [D]\n\n[C] [G]",
+            "Verse 1\n[G] [D] [Em]\nChorus\n[C] [G]",
+            "[G] [D] [Em]\nx2\n[C] [G]",
+            "[C]\nDown by the river",
+            "[G] Down by the [D] river\n[Em] Light on the [C] water",
+            "{title: Riverlight}\n[G]     [D]\nDown by the river\n[Em]     [C]\nLight on the water",
+        ).forEach { text -> assertEquals(listOf(text), ChordSheetConverter.convert(ChordSheet.ofPlainText(text))) }
+    }
+
+    @Test
     fun `letters in brackets naming the parts of a sheet with plain chord rows are no chords`() {
         val result = convert("Riverlight\n\n[A]\nDown by the river side\nWe sang until the morning came\n\n[B]\nG       Em7\nCarry me over the water\n\n[A]\nDown by the river again\nWe sang")
 

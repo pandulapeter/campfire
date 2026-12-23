@@ -264,7 +264,8 @@ public object ChordSheetConverter {
      * A file that holds a single directive ChordPro defines, or a chord in brackets written against the syllable it is
      * sung on (`[G]Hello`), is ChordPro: neither occurs in a chord-over-lyrics sheet or in prose, and treating such a
      * file as prose would escape every chord in it. Brackets that stand apart from the words only count in a majority
-     * of the lines, since a `[C]` in prose is as likely a footnote or an annotation. The ChordPro program's own text
+     * of the lines, since a `[C]` in prose is as likely a footnote or an annotation, and a row of nothing but bracketed
+     * chords right over a lyric ([ChordSheetBracketedRows]) is a chord sheet's, so it counts for nothing. The ChordPro program's own text
      * export ([ChordProTextExport]) holds a directive and is no ChordPro. Pasted text is judged by it too, so that a
      * ChordPro paste keeps its chords where a chord sheet would be converted.
      */
@@ -280,7 +281,8 @@ public object ChordSheetConverter {
                 }
             }) return true
         val inline = lines.count { line -> ChordProDirectives.brackets(line).any { chord(it.content) } }
-        return inline > 0 && inline * 2 >= lines.size
+        if (inline == 0 || inline * 2 < lines.size) return false
+        return (inline - ChordSheetBracketedRows.countOverLyrics(text.lines())) * 2 >= lines.size
     }
 
     /**

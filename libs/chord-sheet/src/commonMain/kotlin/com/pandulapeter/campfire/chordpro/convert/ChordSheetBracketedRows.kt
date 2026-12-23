@@ -26,24 +26,37 @@ internal object ChordSheetBracketedRows {
      * a footnote's mark, and over lyrics whose other chord rows stand without brackets it is the letter of a section.
      */
     fun unbracketed(lines: List<Rendered>): List<Rendered> {
-        val rows = lines.map(::rowOf)
-        val chordCounts = rows.mapNotNull { it?.second }
-        if (chordCounts.size < 2 && chordCounts.none { it >= 2 }) return lines
-        val hasPlainRows = lines.any { '[' !in it.text && chordRow(it.text) != null }
+        val rows = rowsWithoutBrackets(lines.map { it.text })
         return lines.mapIndexed { index, line ->
-            val text = rows[index]?.takeIf { (_, count) -> count >= 2 || !hasPlainRows }?.first?.trimEnd() ?: return@mapIndexed line
+            val text = rows[index]?.takeIf { line.bidi == null } ?: return@mapIndexed line
             line.copy(text = text, positions = line.positions.copyOf(text.length))
         }
     }
 
+    /** How many of [lines] are such rows with a lyric right under them that has no bracket of its own. */
+    fun countOverLyrics(lines: List<String>): Int =
+        rowsWithoutBrackets(lines).withIndex().count { (index, row) -> row != null && lines.getOrNull(index + 1)?.let(::isLyric) == true }
+
+    private fun isLyric(line: String) = '[' !in line && sungWord.containsMatchIn(line) && chordRow(line) == null && !ChordSheetConverter.isHeading(line)
+
+    /** Each of [lines] that is such a row without its brackets, null for any other. */
+    private fun rowsWithoutBrackets(lines: List<String>): List<String?> {
+        val rows = lines.map(::rowOf)
+        val chordCounts = rows.mapNotNull { it?.second }
+        if (chordCounts.size < 2 && chordCounts.none { it >= 2 }) return lines.map { null }
+        val hasPlainRows = lines.any { '[' !in it && chordRow(it) != null }
+        return rows.map { row -> row?.takeIf { (_, count) -> count >= 2 || !hasPlainRows }?.first?.trimEnd() }
+    }
+
     /** The text of [line] without its brackets, as long as it was, and how many there are; null where it is no such row. */
-    private fun rowOf(line: Rendered): Pair<String, Int>? {
-        if ('[' !in line.text || line.bidi != null) return null
-        val chords = bracket.findAllInOnePass(line.text).map { it.groupValues[1] }.toList()
+    private fun rowOf(line: String): Pair<String, Int>? {
+        if ('[' !in line) return null
+        val chords = bracket.findAllInOnePass(line).map { it.groupValues[1] }.toList()
         if (chords.isEmpty() || !chords.all(::rowChord)) return null
-        val text = bracket.replaceInOnePass(line.text) { "${it.groupValues[1]}  " }
+        val text = bracket.replaceInOnePass(line) { "${it.groupValues[1]}  " }
         return (text to chords.size).takeIf { chordRow(text) != null }
     }
 
+    private val sungWord = Regex("\\p{L}{2}")
     private val bracket = Regex("""\[([^\[\]\s]+)]""")
 }
