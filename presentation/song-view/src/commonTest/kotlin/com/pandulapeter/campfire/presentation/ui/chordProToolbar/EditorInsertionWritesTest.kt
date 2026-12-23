@@ -256,4 +256,10 @@ class EditorInsertionWritesTest {
         assertEquals("{comment: One}\nTwo", inserted("$stroke\n^One^\nTwo", comment))
         assertEquals("$stroke\nPlay \n{comment: softly}", inserted("$stroke\nPlay ^softly^", comment))
     }
+
+    @Test
+    fun `the start of a line drawn on made a comment leaves the strokes to the rest of the line`() {
+        assertEquals("{comment: One}\n$stroke\n$stroke\n two three", inserted("$stroke\n$stroke\n^One^ two three", comment))
+        assertEquals("{comment: One}\n{comment: Two}\n$stroke\n three", inserted("$stroke\n^One\n$stroke\nTwo^ three", comment))
+    }
 }

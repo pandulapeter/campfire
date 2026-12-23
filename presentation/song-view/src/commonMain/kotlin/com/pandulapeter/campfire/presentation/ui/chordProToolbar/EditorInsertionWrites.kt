@@ -189,9 +189,11 @@ private fun TextFieldState.insertAtSelection(insertion: EditorInsertion) = edit 
         insertion.isOwnLine && start > 0 && originalText[start - 1] != '\n' -> "\n$prefix"
         else -> prefix
     }
+    // What is left of a line only selected in part keeps the strokes, which stood above the whole of it.
+    val strokesOfRest = if (prefix.endsWith('\n')) emptyList() else text.split('\n').dropLast(1).takeLastWhile(ChordProLyricMarks::isStroke)
     val closing = when {
         hasTrailingBreak -> "$suffix\n"
-        insertion.isOwnLine && end < originalText.length && originalText[end] != '\n' -> "$suffix\n"
+        insertion.isOwnLine && end < originalText.length && originalText[end] != '\n' -> "$suffix\n" + strokesOfRest.joinToString("") { "$it\n" }
         else -> suffix
     }
     delete(start, end)
