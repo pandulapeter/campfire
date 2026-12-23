@@ -18,11 +18,17 @@ song details'.
   all, and no stroke is refused or cut for where it is, though another layout may then draw it over something else;
   comments, headings, and pictures own none of it. Only a page with no owner at all refuses, and says so.
 - **On lyrics it hangs from a character of the words**, since text size, transposing, chords, and columns may all change
-  around it. One along the words (`LyricMark.reach`) is stretched and cut with them as they wrap; any other keeps its
-  shape. **On a tab or notation it hangs from a note, on a grid from a bar** (`RunLayout`; from a line only where there is
+  around it. One along the words or around several (`LyricMark.reach`) is stretched and cut with them as they wrap, and one
+  over several lines (`LyricMark.fall`) with the lines, of which each draws only the part level with it, computed from how
+  they are laid out and never from where they are: a stroke drawn by one line would reach no other column or page. One on
+  a chord's name alone goes with the names; any other keeps its shape. **On a tab or notation it hangs from a note, on a grid from a bar** (`RunLayout`; from a line only where there is
   neither), and any stroke over two or more of them is stretched and cut with them. The screen, the Visual pane, and the
   PDF find them by the same functions (`tabRunLayout`, `gridRunLayout`, `notationRunLayout`): never one counting its own.
-- **A stroke whose note is not shown is not drawn**, never moved to another: another part of a score, a tune not engraved.
+- **A stroke beside two lines keeps its height** (`SectionStrokes.markOf`), a short bracket too: a letter written by hand looks
+  the same, and one stretched away from the others of its word is worse than a bracket left as it was drawn.
+- **What a stroke belongs to is decided once, as the finger lifts, and never moves it**: it is drawn where it was drawn.
+- **A stroke whose note is not shown is not drawn**, never moved to another: another part of a score, a tune not engraved,
+  a chord hidden.
 - **What is not drawn owns nothing and keeps its strokes**: a hidden grid, a folded run, a part for another instrument;
   Remove all leaves a hidden grid's and another instrument's in the file.
 - **The gestures are taken before the pages see them** (`drawnOn`: an ancestor of the pager, in the initial pass). Taken

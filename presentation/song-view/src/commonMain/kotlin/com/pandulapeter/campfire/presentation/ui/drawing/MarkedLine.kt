@@ -191,7 +191,7 @@ internal class MarkedLine(
 
     /**
      * The words a stroke of [bounds] is around (or through) that are several in [row] and in no other: from the start of the
-     * first to the last letter of the last, so that it stays around them as they move apart or wrap. Null for one that is not, as a word
+     * first to the end of the last, so that it stays around them as they move apart or wrap. Null for one that is not, as a word
      * written above the lyrics is not.
      */
     private fun TextLayoutResult.reachAround(bounds: Rect, row: Int): Pair<Int, LyricMark.Reach>? {
@@ -201,7 +201,8 @@ internal class MarkedLine(
         if (words.size < 2) return null
         mixedReach(bounds, row)?.let { return it }
         val from = places.writtenOf(words.first().first)
-        val to = places.writtenOf(words.last().last)
+        // A row broken right after the last word has the character after it start the next one.
+        val to = places.writtenOf(words.last().last + 1).takeIf { startOf(it).row == row } ?: places.writtenOf(words.last().last)
         val distance = hundredths(startOf(to).x - startOf(from).x)
         return if (distance == 0) null else from to LyricMark.Reach(to, distance)
     }
