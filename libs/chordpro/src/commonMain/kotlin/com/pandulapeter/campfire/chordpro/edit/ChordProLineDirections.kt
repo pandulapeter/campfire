@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
@@ -47,15 +48,11 @@ public object ChordProLineDirections {
 
     /** [line] without its `[…]` chords, an unclosed bracket kept as text, as the parser keeps it. */
     private fun withoutChords(line: String) = buildString {
-        var index = 0
-        while (index < line.length) {
-            val close = if (line[index] == '[') line.indexOf(']', startIndex = index + 1) else -1
-            if (close >= 0) {
-                index = close + 1
-            } else {
-                append(line[index])
-                index++
-            }
+        var consumedUntil = 0
+        ChordProDirectives.brackets(line).forEach { bracket ->
+            append(line, consumedUntil, bracket.range.first)
+            consumedUntil = bracket.range.last + 1
         }
+        append(line, consumedUntil, line.length)
     }
 }

@@ -35,6 +35,9 @@ internal object ChordProImageTags {
         return tags
     }
 
+    /** Where the tags of [line] stand, in order. */
+    fun rangesOn(line: String): List<IntRange> = tagsOn(line).map { (start, tag) -> start until start + tag.length }
+
     /** The file attributes of the tags on [line], in order, their ranges in it. */
     fun sourcesOn(line: String): List<Attribute> = tagsOn(line).flatMap { (_, tag) -> sourcesOf(line, tag) }
 

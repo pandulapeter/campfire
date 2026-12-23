@@ -129,14 +129,28 @@ public object ChordProDirectives {
     private fun isKnownName(name: String) = name in knownNames || startOfEnvironment(name) != null ||
             endOfEnvironment(name) != null || name.startsWith(CUSTOM_PREFIX) || hasSelectorSuffix(name)
 
-    /** Every closed bracket pair from left to right; an unclosed opening bracket ends the walk. */
+    /**
+     * Every closed bracket pair from left to right; an unclosed opening bracket ends the walk. A bracket inside an `<img>` tag
+     * is part of the tag, as a file's name may hold one.
+     */
     public fun brackets(line: String): List<Bracket> {
         val brackets = mutableListOf<Bracket>()
+        val tags = if (BRACKET_OPEN in line) ChordProImageTags.rangesOn(line) else emptyList()
+        var tag = 0
+        fun indexOfOutsideTags(character: Char, start: Int): Int {
+            var found = line.indexOf(character, start)
+            while (found >= 0) {
+                while (tag < tags.size && tags[tag].last < found) tag++
+                if (tag == tags.size || found < tags[tag].first) break
+                found = line.indexOf(character, tags[tag].last + 1)
+            }
+            return found
+        }
         var index = 0
         while (true) {
-            val openIndex = line.indexOf(BRACKET_OPEN, index)
+            val openIndex = indexOfOutsideTags(BRACKET_OPEN, index)
             if (openIndex < 0) break
-            val closeIndex = line.indexOf(BRACKET_CLOSE, openIndex + 1)
+            val closeIndex = indexOfOutsideTags(BRACKET_CLOSE, openIndex + 1)
             if (closeIndex < 0) break
             brackets += Bracket(openIndex..closeIndex, line.substring(openIndex + 1, closeIndex))
             index = closeIndex + 1
@@ -146,6 +160,7 @@ public object ChordProDirectives {
 
     /** Whether [line] contains at least one closed bracket pair. */
     internal fun hasBrackets(line: String): Boolean {
+        if (ChordProImageTags.mayHold(line)) return brackets(line).isNotEmpty()
         val openIndex = line.indexOf(BRACKET_OPEN)
         return openIndex >= 0 && line.indexOf(BRACKET_CLOSE, openIndex + 1) >= 0
     }

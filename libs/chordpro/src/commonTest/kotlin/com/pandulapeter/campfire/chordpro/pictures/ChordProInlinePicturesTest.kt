@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.chordpro.pictures
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.edit.ChordProLineDirections
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
@@ -19,7 +21,9 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ImageAlignment
 import com.pandulapeter.campfire.chordpro.model.InlineLength
 import com.pandulapeter.campfire.chordpro.model.InlinePicture
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.text.ChordProSungLines
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -79,6 +83,36 @@ class ChordProInlinePicturesTest {
         val pretty = ChordProPrettifier.prettify(FERMATA)
         assertTrue(TAG in pretty)
         assertTrue(FERMATA.substringAfter("\n\n").trim() in pretty, pretty)
+    }
+
+    @Test
+    fun `brackets in a tag are part of it and no chord`() {
+        val song = """[Am]Hi <img src="Riff [Am].png"/> the[C]re <img src=photo[1].png/>"""
+        val line = line(song)
+        assertEquals("Hi  there ", line.text)
+        assertEquals(listOf("Am", "C"), line.chords.map { it.name })
+        assertEquals(listOf<String?>("Riff [Am].png", "photo[1].png"), line.pictures.map { it.src })
+        assertEquals("""[Bm]Hi <img src="Riff [Am].png"/> the[D]re <img src=photo[1].png/>""", ChordProTransposer.transposeText(song, 2))
+        assertTrue(line("""<img src="[Am].png"/>""").chords.isEmpty())
+        assertEquals("a [Am b", line("""a [Am b<img src="].png"/>""").text)
+    }
+
+    @Test
+    fun `words and chords written after a tag leave its brackets as they are`() {
+        val raw = """Hi <img src="a [.png"/>there"""
+        val typed = ChordProLyricWords.withWordsEdited(raw, line = 0, ChordProLyricEdit(4, 4, "x", chords = listOf(ChordProLyricEdit.Chord(position = 0, name = "G"))))
+        assertTrue("""src="a [.png"""" in typed, typed)
+        assertEquals(listOf("G"), ChordProParser.parseLyrics(typed).chords.map { it.name })
+        val added = ChordProLyricChords.withChordAdded(raw, line = 0, position = 5, name = "C")
+        assertEquals("""Hi <img src="a [.png"/>th[C]ere""", added)
+    }
+
+    @Test
+    fun `a line of tags and brackets is read in one pass`() {
+        listOf("<", "<img ", "<img a=\"", "<img a='[", "<img src=\"[a]\"/>[Am]", "[<img src=a/>").forEach { piece ->
+            assertTakesTimeInProportion(wholeSize = 32_000, inputOf = { "[" + piece.repeat(it) }) { ChordProDirectives.brackets(it) }
+        }
+        assertTakesTimeInProportion(wholeSize = 32_000, inputOf = "["::repeat) { ChordProLineDirections.directionOfLineAt(it, 0) }
     }
 
     @Test

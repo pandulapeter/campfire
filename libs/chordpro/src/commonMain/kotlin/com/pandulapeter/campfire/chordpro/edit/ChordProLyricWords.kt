@@ -238,6 +238,7 @@ public object ChordProLyricWords {
         val from = edit.start.coerceIn(0, stripped.text.length)
         val to = edit.end.coerceIn(from, stripped.text.length)
         val isTaken = BooleanArray(written.length)
+        val isInTag = BooleanArray(written.length)
         var firstAfter = -1
         var lastTakenEnd = -1
         var index = 0
@@ -245,6 +246,7 @@ public object ChordProLyricWords {
             val entity = if (written[index] == '&') MarkupSymbols.entityAt(written, index) else null
             val tag = if (entity == null && written[index] == '<') ChordProMarkup.tagAt(written, index) else null
             val length = entity?.second ?: tag?.length ?: 1
+            if (tag != null) isInTag.fill(true, index, index + length)
             val offset = stripped.offsetOf(index)
             if (firstAfter < 0 && offset >= from) firstAfter = index
             // A tag that writes characters (a `<br>`'s space, a symbol) goes with them where the edit takes them all.
@@ -280,7 +282,7 @@ public object ChordProLyricWords {
             while (next < brackets.size && brackets[next].at == piece) result.append(brackets[next++].raw)
             if (piece < written.length && !isTaken[piece]) {
                 // A bracket nothing closes is a character of the words, which a chord written after it would close.
-                val isClosedByChord = written[piece] == '[' && piece < at && edit.chords.isNotEmpty()
+                val isClosedByChord = written[piece] == '[' && !isInTag[piece] && piece < at && edit.chords.isNotEmpty()
                 if (piece in typed.escaped || isClosedByChord) result.append(ChordProTypedWords.referenceOf(written[piece])) else result.append(written[piece])
             }
         }

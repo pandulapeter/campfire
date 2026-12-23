@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProImageTags
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.text.Graphemes
@@ -173,11 +174,21 @@ public object ChordProLyricChords {
 
     /**
      * [raw] with [bracket] at [offset], outside its brackets. A `[` before it that nothing closes is a character of the
-     * lyric, which the end of [bracket] would close, so it is written as a reference.
+     * lyric, which the end of [bracket] would close, so it is written as a reference, but in an `<img>` tag, which it is part of.
      */
     private fun withBracketAt(raw: String, offset: Int, bracket: String): String {
         val before = raw.substring(0, offset)
         val closedEnd = ChordProDirectives.brackets(before).lastOrNull()?.let { it.range.last + 1 } ?: 0
-        return before.substring(0, closedEnd) + before.substring(closedEnd).replace("[", ChordProTypedWords.referenceOf('[')) + bracket + raw.substring(offset)
+        return buildString {
+            append(before, 0, closedEnd)
+            var consumedUntil = closedEnd
+            (ChordProImageTags.rangesOn(before) + listOf(offset..offset)).forEach { tag ->
+                if (tag.first < closedEnd) return@forEach
+                append(before.substring(consumedUntil, tag.first).replace("[", ChordProTypedWords.referenceOf('[')))
+                consumedUntil = minOf(tag.last + 1, offset)
+                append(before, tag.first, consumedUntil)
+            }
+            append(bracket).append(raw, offset, raw.length)
+        }
     }
 }
