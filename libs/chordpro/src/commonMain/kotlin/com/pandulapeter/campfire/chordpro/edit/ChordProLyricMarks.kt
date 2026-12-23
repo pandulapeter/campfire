@@ -53,7 +53,7 @@ public object ChordProLyricMarks {
      * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes
      * [marksOf] gives each of them, asked with the line in [text] and the strokes it has in [current]. A line that moved, or
      * whose chords changed, is found by its words ([MovedLines]), the strokes' own lines not counted, and
-     * a run by most of the lines it holds, or, where they changed (a tab moved to another key), as the same one of as many.
+     * a run by all of the lines it holds, else by most of them, or, where they changed (a tab moved to another key), as the same one of as many.
      * What was drawn on a line or a run that is gone goes with it.
      */
     public fun withMarksMoved(text: String, current: String, lines: Set<Int>, marksOf: (line: Int, marks: List<LyricMark>) -> List<LyricMark>): String {
@@ -76,7 +76,14 @@ public object ChordProLyricMarks {
         val byLine = HashMap<Int, WrittenDrawnRun>()
         after.forEach { run -> run.lines.forEach { byLine[it] = run } }
         val moved = HashMap<Int, WrittenDrawnRun>()
+        // Two tunes opening with the same lines, or two grids sharing bars, may have changed places, which most of their lines do not tell.
+        val equalBefore = before.groupBy { it.run.kind to it.words }
+        val equalAfter = after.groupBy { it.run.kind to it.words }
         drawn.forEach { run ->
+            val equal = run.run.kind to run.words
+            equalAfter[equal]?.takeIf { it.size == equalBefore.getValue(equal).size }?.let { moved[run.start] = it[equalBefore.getValue(equal).indexOf(run)] }
+        }
+        drawn.filter { it.start !in moved }.forEach { run ->
             val found = run.lines.mapNotNull { places[it]?.let(byLine::get) }.groupingBy { it }.eachCount().maxByOrNull { it.value } ?: return@forEach
             if (found.value * 2 > run.lines.size && found.key.run.kind == run.run.kind && found.key !in moved.values) moved[run.start] = found.key
         }

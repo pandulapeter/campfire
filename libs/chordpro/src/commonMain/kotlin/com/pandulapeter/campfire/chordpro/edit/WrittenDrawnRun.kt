@@ -16,10 +16,11 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
- * A [run] where a text writes it: its start line [start], right above which its strokes stand, and the [lines] it holds.
+ * A [run] where a text writes it: its start line [start], right above which its strokes stand, and the [lines] it holds,
+ * which say [words].
  * [isHidden] where it is a grid never drawn, whose strokes, drawn while it was shown, wait in the file.
  */
-internal class WrittenDrawnRun(val run: DrawnRun, val start: Int, val lines: List<Int>, val isHidden: Boolean) {
+internal class WrittenDrawnRun(val run: DrawnRun, val start: Int, val lines: List<Int>, val words: List<String>, val isHidden: Boolean) {
 
     companion object {
 
@@ -29,16 +30,18 @@ internal class WrittenDrawnRun(val run: DrawnRun, val start: Int, val lines: Lis
             val counts = HashMap<DrawnRun.Kind, Int>()
             var open: Pair<DrawnRun.Kind, Int>? = null
             var lines = mutableListOf<Int>()
+            var words = mutableListOf<String>()
             var isHidden = false
             fun close() {
                 val (kind, start) = open ?: return
                 if (lines.isNotEmpty()) {
                     val index = counts[kind] ?: 0
                     counts[kind] = index + 1
-                    runs += WrittenDrawnRun(DrawnRun(kind, index), start, lines, isHidden)
+                    runs += WrittenDrawnRun(DrawnRun(kind, index), start, lines, words, isHidden)
                 }
                 open = null
                 lines = mutableListOf()
+                words = mutableListOf()
                 isHidden = false
             }
             ChordProLineScanner.read(text).forEach { line ->
@@ -51,7 +54,10 @@ internal class WrittenDrawnRun(val run: DrawnRun, val start: Int, val lines: Lis
                     }
                     directive != null && ChordProEnvironments.endOfEnvironment(directive.name) != null -> close()
                     directive != null -> if (open?.first == DrawnRun.Kind.GRID && GridSectionHiding.isHidingLine(line)) isHidden = true
-                    open != null && line.trimmed.isNotEmpty() -> lines += line.index
+                    open != null && line.trimmed.isNotEmpty() -> {
+                        lines += line.index
+                        words += line.trimmed
+                    }
                 }
             }
             close()

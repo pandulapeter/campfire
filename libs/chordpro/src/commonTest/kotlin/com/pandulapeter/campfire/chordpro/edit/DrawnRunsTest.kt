@@ -148,6 +148,14 @@ class DrawnRunsTest {
     }
 
     @Test
+    fun `strokes stay on their tune as it changes places with one much like it`() {
+        fun tune(notes: String) = "{start_of_abc}\nX:1\nK:C\nL:1/4\n$notes|\n{end_of_abc}"
+        val text = "${tune("CDEF")}\n\n${tune("GABc")}"
+        val moved = ChordProLyricMarks.withMarksMoved(text, "${tune("GABc")}\n\n${tune("CDEF")}", setOf(0)) { _, _ -> listOf(circle) }
+        assertEquals("${tune("GABc")}\n\n${lineOf(circle)}\n${tune("CDEF")}", moved)
+    }
+
+    @Test
     fun `strokes above a run are its own though the tab before it is left open or hides itself`() {
         listOf("{sot}\ne|-0-|", "{sot}\n{x_campfire_hidden}\ne|-0-|", "{x_campfire_hidden}").forEach { before ->
             val text = "$before\n{start_of_abc}\nX:1\n{end_of_abc}"
