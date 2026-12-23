@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProAttachmentDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChorusRecalls
@@ -356,7 +357,7 @@ public object ChordProParser {
             OVER -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
             TAB_PLAY -> section.readTabPlay(directive.value)
             // Inside a tab or a grid it is on no line of lyrics, but may be on a run starting there, the one before it left open.
-            MARK -> section.pendingMarks.add(LyricMarkDirectives.read(directive.value)?.takeIf { !section.isInLineMode || it.position == null }, section.line, section.lineEnd)
+            MARK -> section.pendingMarks.add(LyricMarkDirectives.read(directive.value)?.takeIf { !section.isInLineMode || it.anchor != LyricMark.Anchor.CHARACTER }, section.line, section.lineEnd)
             // The song's own only where no section holds it, which the section builder decides as the line is read.
             STYLE -> if (!section.readStyle(directive.value)) metadata.addSongStyle(directive.value)
             // Not the section's: each colour holds from here on, across sections, until another one changes it.

@@ -42,20 +42,26 @@ internal fun printGridRows(
     measure: (String, PrintStyle) -> Float,
 ): List<Row> {
     val styles = PrintGridStyles(fontSize)
-    val layout = GridBarLayout(
-        lines = gridBarLinesOf(lines.map { it.tokens }),
-        metrics = GridMetrics(em = fontSize, textHeight = fontSize * TEXT_HEIGHT),
-        labelWidth = { measure(it, styles.chord) },
-        textWidth = { measure(it, styles.text) },
-    )
+    val layout = printGridLayout(lines, fontSize, measure)
     val shift = if (isRightToLeft) (lineWidth - layout.widthAt(lineWidth)).coerceAtLeast(0f) else 0f
     return lines.indices.flatMap { index ->
         val placement = layout.placeLine(index, lineWidth)
         val written = lines[index].writtenText()
         // The line as written is wider than its drawing, and a text running into the next column would be read with it.
         val writtenStyle = styles.written.let { style -> style.copy(size = style.size * minOf(1f, lineWidth / measure(written, style))) }
-        PrintGridLine(placement, layout.metrics, styles, measure).rows(written, writtenStyle, shift, capacity).map { it.copy(line = index) }
+        PrintGridLine(placement, layout.metrics, styles, measure).rows(written, writtenStyle, shift, capacity)
     }
+}
+
+/** The bars of [lines], a run of a grid, measured in points for lyrics of [fontSize]. */
+internal fun printGridLayout(lines: List<ChordProLine.Grid>, fontSize: Float, measure: (String, PrintStyle) -> Float): GridBarLayout {
+    val styles = PrintGridStyles(fontSize)
+    return GridBarLayout(
+        lines = gridBarLinesOf(lines.map { it.tokens }),
+        metrics = GridMetrics(em = fontSize, textHeight = fontSize * TEXT_HEIGHT),
+        labelWidth = { measure(it, styles.chord) },
+        textWidth = { measure(it, styles.text) },
+    )
 }
 
 private class PrintGridStyles(fontSize: Float) {

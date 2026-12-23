@@ -19,8 +19,10 @@ song details'.
   comments, headings, and pictures own none of it. Only a page with no owner at all refuses, and says so.
 - **On lyrics it hangs from a character of the words**, since text size, transposing, chords, and columns may all change
   around it. One along the words (`LyricMark.reach`) is stretched and cut with them as they wrap; any other keeps its
-  shape. **On a tab, a grid, or notation it is counted from the top of the whole**, at the side the song is read from
-  (`RunPiece`), and drawn on the one row its middle is in, never stretched.
+  shape. **On a tab or notation it hangs from a note, on a grid from a bar** (`RunLayout`; from a line only where there is
+  neither), and any stroke over two or more of them is stretched and cut with them. The screen, the Visual pane, and the
+  PDF find them by the same functions (`tabRunLayout`, `gridRunLayout`, `notationRunLayout`): never one counting its own.
+- **A stroke whose note is not shown is not drawn**, never moved to another: another part of a score, a tune not engraved.
 - **What is not drawn owns nothing and keeps its strokes**: a hidden grid, a folded run, a part for another instrument;
   Remove all leaves a hidden grid's and another instrument's in the file.
 - **The gestures are taken before the pages see them** (`drawnOn`: an ancestor of the pager, in the initial pass). Taken

@@ -37,8 +37,8 @@ internal object LyricMarkLines {
         val lineStarts = listOf(0) + words.indices.filter { words[it] == '\n' }.map { start + it + 1 }
         val split = List(lineStarts.size) { mutableListOf<String>() }
         strokes.forEach { stroke ->
-            val mark = LyricMarkDirectives.read(directiveOf(stroke)?.value)
-            if (mark?.position == null) {
+            val mark = markOf(stroke)
+            if (mark?.anchor != LyricMark.Anchor.CHARACTER) {
                 split.first() += stroke
                 return@forEach
             }
@@ -54,12 +54,15 @@ internal object LyricMarkLines {
 
     /** The stroke with the characters it stands at where [placeOf] has them, one left with no words to reach along keeping its shape. */
     fun LyricMark.placed(placeOf: (position: Int) -> Int): LyricMark {
-        val place = placeOf(position ?: return this)
+        val place = placeOf(position)
         return copy(position = place, reach = reach?.copy(position = placeOf(reach.position))?.takeIf { it.position != place })
     }
 
     /** Whether [line] is a stroke, one that cannot be read included. */
     fun isStroke(line: String) = directiveOf(line) != null
+
+    /** The stroke [line] says, null where it is none or cannot be read. */
+    fun markOf(line: String): LyricMark? = LyricMarkDirectives.read(directiveOf(line)?.value)
 
     private fun directiveOf(line: String) = line.trim().takeIf { it.startsWith('{') }?.let(ChordProDirectives::matchDirective)?.takeIf { it.name == MARK }
 }

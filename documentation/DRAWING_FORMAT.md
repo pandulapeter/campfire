@@ -1,0 +1,102 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+# The drawing format
+
+What is drawn on a song in Campfire is written into the song's own ChordPro file, as custom `x_campfire_mark` directives,
+which every other ChordPro program ignores. This is version 1 of that format, the first released. Its files are frozen as
+a test fixture (`libs/chordpro/src/commonTest/…/edit/DrawingFormatV1.kt`), which every later version must read and write
+back unchanged.
+
+```
+{x_campfire_mark: tool="pen" color="red" at="6" path="0 -40 12 3 40 -8"}
+{x_campfire_mark: tool="highlighter" color="yellow" at="0" to="11" span="560" path="0 -30 560 0"}
+[Am]There is a [C]house
+
+{x_campfire_mark: tool="pen" color="blue" note="2" path="-40 0 40 -40 40 40 -40 40 -40 -40"}
+{start_of_tab}
+e|-0---2---|
+B|---1-----|
+{end_of_tab}
+
+{x_campfire_mark: tool="highlighter" color="green" bar="0" to="1" span="600" path="-150 0 900 0"}
+{start_of_grid}
+| C . . . | G . . . |
+{end_of_grid}
+```
+
+A stroke hangs from something of the song (a character, a note, a bar), never from a place on a page. Text size, chords,
+transposition, columns, the width of the screen, and the PDF all lay a song out differently, and a stroke goes with what it
+was drawn on.
+
+## Where a stroke stands
+
+Each stroke is a directive of its own, on a line of its own, directly above what it is drawn on:
+
+- **a line of lyrics**, or
+- **the start directive of a whole tab, grid, or block of notation** (`{start_of_tab}`, `{start_of_grid}`,
+  `{start_of_abc}`, `{start_of_ly}`, `{start_of_svg}`, and their short forms).
+
+Several strokes on one thing stand one under the other, in the order they were drawn. Nothing else stands between them and
+it, not even a blank line. A stroke above anything else (a comment, a heading, a blank line) belongs to nothing: it is not
+drawn, and it stays in the file.
+
+## Attributes
+
+| Attribute | | Value |
+|---|---|---|
+| `tool` | required | `pen` or `highlighter` |
+| `color` | | `red`, `yellow`, `green`, or `blue`; red where it is missing or unknown |
+| `at`, `note`, `bar`, or `line` | exactly one | what the stroke hangs from, a number counted from 0 |
+| `to` and `span` | both or neither | where a stroke along several of them ends |
+| `path` | required | the points of the stroke |
+
+Colours are names rather than values, since a program shows each as its own theme needs it to be read.
+
+### What it hangs from
+
+| Attribute | On | Counts | The path starts from |
+|---|---|---|---|
+| `at` | a line of lyrics | the characters of its words, without chords and tags | the character's start, on the baseline |
+| `note` | a tab | its notes, frets that sound together being one | the middle of the topmost of its frets |
+| `note` | an ABC tune | its notes as written, in every voice | the middle of the note |
+| `bar` | a grid | its bars as written | the middle of the bar |
+| `line` | any of these with no note or bar in it | its lines that are not blank | the start of the line, halfway up it |
+
+- **A tab's notes** are counted through the whole tab, staff after staff, each from left to right. A number of several digits
+  is one fret.
+- **A tune's notes** are counted in the order of its text, whichever voice they are in. Notes in brackets (`[CEG]`) are one.
+  Rests, grace notes, chord symbols, decorations, and header fields are not counted.
+- **A grid's bars** are all counted, empty and repeated (`%`) ones too, and those of a strumming row.
+- A number past the end is the last one there is. A note that is not shown (another part of a score) has its strokes hidden,
+  not moved to another note.
+
+### `path`
+
+Pairs of whole numbers: the first point, then each point as a step from the one before. The unit is a hundredth of the
+lyrics' font size, so a stroke grows with the text; *x* goes right and *y* goes down. One point alone is a dot. A path holds
+at most 512 points.
+
+### `to` and `span`
+
+A stroke drawn along the words, or over several notes or bars, also says where it ends: `to` is the last one it is over,
+counted as the first is, and `span` how far right of the first it stood as the stroke was drawn (negative where it was to
+the left, in lyrics read from the right), in the path's unit. Where the two now stand further apart, the stroke is stretched
+between them; where they stand in different rows, it is cut into a piece on each. What reached past either end keeps its
+length. Without the two, a stroke keeps its shape.
+
+## Reading and writing
+
+- Attribute names are read in any case and order, with double or single quotes, or none around a value without spaces.
+- **What a reader does not know it keeps, byte for byte.** A stroke with an unknown tool, with nothing known to hang from, or
+  with an unreadable path is not drawn, and not removed either; an unknown attribute beside known ones is ignored, and stays
+  where the stroke is moved.
+- A program that moves, splits, or removes a line takes its strokes along. One that adds or takes out notes or bars counts
+  the numbers after them again.
+- Strokes are never part of the lyrics: they are not searched, copied, or printed as text.

@@ -179,7 +179,7 @@ internal class PrintRows(
             }
         }
         val drawnOn = if (areMarksShown) segments.flatten().filterIsInstance<SectionPart.Lines>().flatMap { it.lines.groupIntoRuns() } else emptyList()
-        val runMarks = PrintRunMarks(drawnOn, fontSize = options.fontSize.toFloat(), startX = if (isRightToLeft) lineWidth else 0f).takeIf { areMarksShown }
+        val runMarks = PrintRunMarks(drawnOn, fontSize = options.fontSize.toFloat(), PrintRunLayouts(tabEngraver, lineWidth, options.fontSize.toFloat(), characterWidth = measure("M", tabStyle), notation, ::measure)).takeIf { areMarksShown }
         val printed = segments.map { parts -> parts.map { partRows(it, sectionLabel, lineWidth, runMarks) } }
         val printsLines = segments.zip(printed).any { (parts, rows) -> parts.indices.any { parts[it] is SectionPart.Lines && rows[it].isNotEmpty() } }
         // A section whose every line the options hide keeps its label, the cue for an instrumental part a singer has
@@ -274,7 +274,7 @@ internal class PrintRows(
     private fun monospaceRows(run: List<String>, isSelectable: Boolean, lineWidth: Float): List<Row> = buildList {
         val characters = (lineWidth / measure("M", tabStyle)).toInt().coerceAtLeast(1)
         ChordProTabWrapper.wrapPreformatted(run, characters, notation).forEach { system ->
-            val rows = system.flatMap { line ->
+            val rows = system.flatMap { (line) ->
                 if (!isSelectable || !ChordProTabWrapper.isChordLine(line, notation)) return@flatMap wrapped(line, tabStyle, lineWidth, isSelectable)
                 wrapped(line, gridStyle, lineWidth, isSelectable = false).map { row -> row.copy(parts = row.parts + row.parts.map(tabEngraver::selectable)) }
             }
@@ -461,7 +461,7 @@ internal data class Part(
 
 /**
  * The unit [PrintLayouter.place] never splits: a lyric line with its chords, a tab system, a row of chord diagrams, a
- * staff system. [line] is the first line of its run (`groupIntoRuns`) that a row of a tab or a grid shows.
+ * staff system.
  */
 internal data class Row(
     val parts: List<Part>,
@@ -472,7 +472,6 @@ internal data class Row(
     val boxes: List<PrintBox> = emptyList(),
     val images: List<PrintImage> = emptyList(),
     val marks: List<PrintMark> = emptyList(),
-    val line: Int = 0,
 )
 
 /**

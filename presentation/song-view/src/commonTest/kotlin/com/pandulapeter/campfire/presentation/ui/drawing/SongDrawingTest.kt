@@ -47,8 +47,8 @@ class SongDrawingTest {
         val drawing = drawing(tab)
         assertTrue(drawing.canDraw)
         assertEquals(1, drawing.lineOf(DrawnRun(DrawnRun.Kind.TAB, 0)))
-        drawing.draw(1, circle.copy(position = null))
-        assertEquals("{title: Song}\n{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 -40 12 3\"}\n{sot}\ne|-0-|\n{eot}", drawing.applyTo(tab))
+        drawing.draw(1, circle.copy(position = 0, anchor = LyricMark.Anchor.NOTE))
+        assertEquals("{title: Song}\n{x_campfire_mark: tool=\"pen\" color=\"red\" note=\"0\" path=\"0 -40 12 3\"}\n{sot}\ne|-0-|\n{eot}", drawing.applyTo(tab))
     }
 
     @Test

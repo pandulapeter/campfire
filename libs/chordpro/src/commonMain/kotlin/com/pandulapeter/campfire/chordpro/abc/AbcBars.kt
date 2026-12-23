@@ -38,6 +38,7 @@ internal object AbcBars {
     private const val ANNOTATION_MARKS = "^_<>@"
     private const val ABOVE_MARK = '^'
     private const val NOTE_LETTERS = "ABCDEFGabcdefgzZx"
+    private const val REST_LETTERS = "zZx"
 
     /**
      * The tokens of each line of music in [body] (the lines after the tune header): field lines (but for a `P:`, which
@@ -96,20 +97,42 @@ internal object AbcBars {
      * the grid so that the editor colours exactly the symbols the grid would take, of every voice. A field line, a
      * comment, and what follows a `%` are not music; an unclosed symbol runs to the end of the line, as it is read.
      */
-    fun chordSymbols(line: String): List<IntRange> {
-        if (line.isBlank() || AbcLines.isComment(line) || AbcLines.field(line) != null) return emptyList()
+    fun chordSymbols(line: String): List<IntRange> = buildList {
+        forEachToken(line) { range, token -> if (token is Token.Chord) add(range) }
+    }
+
+    /**
+     * Where each note of the tune [text] is written, of every voice, notes sounded together (`[CEG]`) being one; a rest is
+     * none. An accidental stands before the place of its note.
+     */
+    fun noteStarts(text: String): List<Int> = buildList {
+        var block: String? = null
+        var lineStart = 0
+        text.split('\n').forEach { line ->
+            val openBlock = block
+            if (openBlock != null) {
+                if (AbcLines.closesBlock(line, openBlock)) block = null
+            } else {
+                block = AbcLines.blockOpenedBy(line)
+                forEachToken(line) { range, token -> if (token is Token.Note && line[range.first] !in REST_LETTERS) add(lineStart + range.first) }
+            }
+            lineStart += line.length + 1
+        }
+    }
+
+    /** Calls [action] with every token of [line] and what of it says it; none for a line that is no music. */
+    private inline fun forEachToken(line: String, action: (IntRange, Token) -> Unit) {
+        if (line.isBlank() || AbcLines.isComment(line) || AbcLines.field(line) != null) return
         val music = AbcLines.withoutComment(line)
-        val ranges = mutableListOf<IntRange>()
         val tokens = mutableListOf<Token>()
         val voices = Voices(read = null)
         var index = 0
         while (index < music.length) {
             val start = index
-            val count = tokens.size
+            tokens.clear()
             index = next(music, index, tokens, voices)
-            if (music[start] == '"' && tokens.size > count && tokens.last() is Token.Chord) ranges += start until minOf(index, music.length)
+            tokens.lastOrNull()?.let { action(start until minOf(index, music.length), it) }
         }
-        return ranges
     }
 
     /** Reads the token at [index] of [line] into [tokens], answering where the next one starts. */

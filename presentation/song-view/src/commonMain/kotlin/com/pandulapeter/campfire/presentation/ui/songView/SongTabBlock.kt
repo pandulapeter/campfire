@@ -147,10 +147,10 @@ private fun DrawScope.drawStaff(row: TabRow, top: Float, columnWidth: Float, str
 }
 
 /**
- * One row of a run as it is drawn: its lines laid out in order, and the strokes of its staff under them; for tablature,
- * where in the run each line was cut from ([source]), by which a bar and a moment heard are lit ([TabRunLight]).
+ * One row of a run as it is drawn: its lines laid out in order, the strokes of its staff under them, and where in the run
+ * each line was cut from ([source]), by which a bar and a moment heard are lit ([TabRunLight]) and drawings placed ([tabRunLayout]).
  */
-internal class TabRow(val lines: List<TabLine>, val staff: TabStaffGeometry, val source: List<TabRowLine> = emptyList())
+internal class TabRow(val lines: List<TabLine>, val staff: TabStaffGeometry, val source: List<TabRowLine>)
 
 /**
  * The laid out rows of one run of tablature, per width, or of verbatim notation where [isPreformatted]: that is
@@ -221,8 +221,9 @@ internal class TabRows(
             } else {
                 ChordProTabWrapper.wrapPreformatted(lines, maxColumns, notation).map { row ->
                     TabRow(
-                        lines = row.map(::preformattedLine),
+                        lines = row.map { preformattedLine(it.text) },
                         staff = TabStaffGeometry(strings = emptyList(), bars = emptyList()),
+                        source = row,
                     )
                 }
             }

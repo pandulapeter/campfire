@@ -67,7 +67,7 @@ internal fun HeadedGridLines(
                 )
             }
         }
-        Box(modifier = Modifier.fillMaxWidth().runMarks(geometry, slot, isAtEnd).atLineEnd(isAtEnd, extentAt)) {
+        Box(modifier = Modifier.fillMaxWidth().runMarks(geometry, slot).atLineEnd(isAtEnd, extentAt)) {
             SongGridLine(layout = layout, lineIndex = slot, styles = styles, textMeasurements = textMeasurements, heardAs = line)
         }
     }

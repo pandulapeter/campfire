@@ -11,29 +11,50 @@ package com.pandulapeter.campfire.chordpro.model
 
 /**
  * One stroke the reader drew on a line of lyrics, or on a tab, a grid, or notation ([DrawnRun]) (`{x_campfire_mark}`), kept
- * in the song's file above the line, or right above the start line of the run.
+ * in the song's file above the line, or right above the start line of the run (`documentation/DRAWING_FORMAT.md`).
  *
- * @param position The character of the line's words ([ChordProLine.Lyrics.text]) it hangs from, so that it follows the
- *   words wherever they wrap; past the end of a line cut shorter since is its end. Null for one drawn on a [DrawnRun],
- *   which hangs from the run's top at the side the song's lines start at.
- * @param path The stroke's points, an x and a y each in turn, in hundredths of the size of the lyrics' font: from where the
- *   character starts, x growing rightwards whatever the line's direction, and from the baseline of its words, y growing
- *   downwards. Never empty; a single point is a dot. Without a [position], from the run's top in place of a baseline.
- * @param reach Where a stroke drawn along the words ends, null for one that keeps its shape wherever it is drawn (a circle,
- *   a letter).
+ * @param position What it hangs from, counted from 0 in what [anchor] says, so that it follows the words or the music
+ *   wherever they are laid out; past the end of what was cut shorter since is its end.
+ * @param path The stroke's points, an x and a y each in turn, in hundredths of the size of the lyrics' font, from the point
+ *   [anchor] says, x growing rightwards whatever the line's direction, and y downwards. Never empty; a single point is a dot.
+ * @param reach Where a stroke drawn along several of them ends, null for one that keeps its shape wherever it is drawn.
  */
 public data class LyricMark(
     val tool: Tool,
     val color: Color,
-    val position: Int?,
+    val position: Int,
     val path: List<Int>,
     val reach: Reach? = null,
+    val anchor: Anchor = Anchor.CHARACTER,
 ) {
 
+    /** What a stroke hangs from, by the attribute ([id]) its place is written in, a stored value. */
+    public enum class Anchor(public val id: String) {
+
+        /** A character of a line's words ([ChordProLine.Lyrics.text]), its path counted from where it starts, on the words' baseline. */
+        CHARACTER("at"),
+
+        /**
+         * A note of a tab or of notation, in the order they are written ([DrawnRunPlaces]), notes sounded together being one:
+         * the path is counted from its centre, that of the topmost of a tab's.
+         */
+        NOTE("note"),
+
+        /** A bar of a grid, in the order they are written, empty ones and a strum row's too: from the centre of its box. */
+        BAR("bar"),
+
+        /**
+         * A written line of a tab, a grid, or notation that has none of the above (chord names over words in a tab, LilyPond),
+         * blank ones not counted: from the start of the line, halfway up it.
+         */
+        LINE("line"),
+    }
+
     /**
-     * The words a stroke was drawn along, a line under them or a highlighter's over them: from [LyricMark.position] to the
-     * character at [position], which started [distance] hundredths of the font's size to the right of it (to the left where
-     * negative) as it was drawn. Wherever the two stand now, the stroke is stretched between them and broken where the line is.
+     * What a stroke was drawn along, a line under some words, a highlighter's over them, or a circle around some notes: from
+     * [LyricMark.position] to the one of its [anchor] at [position], which was [distance] hundredths of the font's size to the
+     * right of it (to the left where negative) as it was drawn. Wherever the two stand now, the stroke is stretched between
+     * them and broken where the line is.
      */
     public data class Reach(
         val position: Int,

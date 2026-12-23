@@ -236,7 +236,7 @@ class ChordProLatinNotationTest {
     fun `a Latin row of chords travels with the lyrics under it`() {
         assertEquals(
             listOf(listOf("    Lam", "Hello darkness"), listOf("Do", "my old friend")),
-            ChordProTabWrapper.wrapPreformatted(listOf("    Lam        Do", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.LATIN),
+            wrapPreformatted(listOf("    Lam        Do", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.LATIN),
         )
     }
 
@@ -300,4 +300,7 @@ class ChordProLatinNotationTest {
 
         assertEquals("[Sol]  [Lam] [Fa]", ChordProNotation.convertText(file, ChordNotation.STANDARD, ChordNotation.LATIN))
     }
+
+    private fun wrapPreformatted(lines: List<String>, maxColumns: Int, notation: ChordNotation) =
+        ChordProTabWrapper.wrapPreformatted(lines, maxColumns, notation).map { row -> row.map { it.text } }
 }

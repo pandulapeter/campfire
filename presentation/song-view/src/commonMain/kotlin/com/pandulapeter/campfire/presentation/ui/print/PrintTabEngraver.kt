@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.presentation.ui.songView.TabEngraving
+import com.pandulapeter.campfire.presentation.ui.songView.TabRunRow
 import com.pandulapeter.campfire.presentation.ui.songView.drawnText
 import com.pandulapeter.campfire.presentation.ui.songView.stringNameEnd
 import com.pandulapeter.campfire.presentation.ui.songView.tabStaffGeometryOf
@@ -35,7 +36,7 @@ internal class PrintTabEngraver(
     private val fretStyle = nameStyle.copy(bold = true)
     private val wordStyle = PrintStyle(size = fontSize)
     private val chordStyle = wordStyle.copy(bold = true)
-    private val columnWidth = measure(FIGURE_SAMPLE, fretStyle) / FIGURE_SAMPLE.length * TabEngraving.COLUMN_WIDTH_PER_FIGURE
+    val columnWidth = measure(FIGURE_SAMPLE, fretStyle) / FIGURE_SAMPLE.length * TabEngraving.COLUMN_WIDTH_PER_FIGURE
     private val textStyle = PrintStyle(
         size = fontSize * columnWidth / (measure(MONOSPACE_SAMPLE, PrintStyle(size = fontSize, monospace = true)) / MONOSPACE_SAMPLE.length),
         monospace = true,
@@ -50,17 +51,21 @@ internal class PrintTabEngraver(
      */
     fun rows(run: List<String>, lineWidth: Float, notation: ChordNotation): List<Row> =
         ChordProTabWrapper.wrapLines(run, (lineWidth / columnWidth).toInt().coerceAtLeast(1)).let { systems ->
-            systems.flatMapIndexed { index, system ->
-                val gap = systems.getOrNull(index - 1)?.let { Row(emptyList(), stringSpacing, line = it.first().line) }
-                listOfNotNull(gap, systemRow(system, notation).copy(line = system.first().line))
-            }
+            systems.flatMapIndexed { index, system -> listOfNotNull(Row(emptyList(), stringSpacing).takeIf { index > 0 }, systemRow(system, notation)) }
         }
+
+    /** What strokes drawn on the run see of its [rows]. */
+    fun runRows(run: List<String>, lineWidth: Float): List<TabRunRow> = ChordProTabWrapper.wrapLines(run, (lineWidth / columnWidth).toInt().coerceAtLeast(1)).map { system ->
+        TabRunRow(system, heights = system.map(::heightOf), gap = stringSpacing)
+    }
+
+    private fun heightOf(line: TabRowLine) = if (line.isStaffLine) stringSpacing else wordLineHeight
 
     /** [part], drawn in another style, as it reaches the text layer: in the regular weight, and only there. */
     fun selectable(part: Part) = part.copy(style = part.style.copy(bold = false), isSelectable = true, isDrawn = false)
 
     private fun systemRow(system: List<TabRowLine>, notation: ChordNotation): Row {
-        val tops = system.runningFold(0f) { top, line -> top + if (line.isStaffLine) stringSpacing else wordLineHeight }
+        val tops = system.runningFold(0f) { top, line -> top + heightOf(line) }
         val parts = system.flatMapIndexed { index, line ->
             val top = tops[index]
             // The invisible line shares its baseline with what is drawn of it: a string's, or a line of words'.

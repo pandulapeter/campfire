@@ -146,7 +146,7 @@ class ChordProTabsTest {
 
     @Test
     fun `strokes drawn on a tab stay on it as it is moved to another instrument`() {
-        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 40 12 -3\"}"
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" note=\"0\" path=\"0 40 12 -3\"}"
         val song = ChordProParser.parse("$stroke\n{sot}\ne|--0--|\nB|--1--|\nG|--0--|\nD|--2--|\nA|-----|\nE|-----|\n{eot}")
 
         val moved = ChordProTransposer.transpose(song, 0, tabPlayer = player(UKULELE))

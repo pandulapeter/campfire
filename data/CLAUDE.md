@@ -72,6 +72,7 @@ uninstall.
 - The backing format in songs and `.style` files (`documentation/BACKING_FORMAT.md`) has the same rule: each released
   version's files are frozen as fixtures (`:libs:chordpro`'s `backing/format/BackingFormatV1`), never edited, and
   `BackingFormatTest` reads every version's and checks that a write changing nothing, or one step, changes no other byte.
+  So has the drawing format (`documentation/DRAWING_FORMAT.md`, `DrawingFormatV1`, `DrawingFormatTest`).
 
 ## Files and names
 

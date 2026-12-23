@@ -350,10 +350,10 @@ private fun SectionRun(
         }
     }
     val notationRun = if (kind == FoldableKind.VERBATIM) notations.of(tune) else null
-    val geometry = rememberRunGeometry(item, runStyles, textMeasurements, notations, notation)
     // Music is laid out from the left whatever the song's direction: a grid's bars, a staff, a tune. Its toggle above is
     // the song's, and so is the edge it is drawn at, read here before the direction is left to right.
     val isAtEnd = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val geometry = rememberRunGeometry(item, isAtEnd, runStyles, textMeasurements, notations, notation)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         when {
             // An ABC tune once it has been engraved, which until then (and where it cannot be) is the text below.
@@ -368,7 +368,7 @@ private fun SectionRun(
                 }
                 shownSlots.forEach { slot ->
                     SongNotationBlock(
-                        modifier = runModifier.fillMaxWidth().runMarks(geometry, slot, isAtEnd),
+                        modifier = runModifier.fillMaxWidth().runMarks(geometry, slot),
                         run = notationRun,
                         description = description,
                         slot = slot,
@@ -389,7 +389,7 @@ private fun SectionRun(
                 shownSlots.forEach { slot ->
                     SongTabBlock(
                         // A tune's text tells where it was placed, which its first engraving is then made for.
-                        modifier = runModifier.fillMaxWidth().runMarks(geometry, slot, isAtEnd).then(
+                        modifier = runModifier.fillMaxWidth().runMarks(geometry, slot).then(
                             if (slot == 0 && kind == FoldableKind.VERBATIM) Modifier.onSizeChanged { notations.placeText(tune, it.width) } else Modifier,
                         ),
                         lines = lines,

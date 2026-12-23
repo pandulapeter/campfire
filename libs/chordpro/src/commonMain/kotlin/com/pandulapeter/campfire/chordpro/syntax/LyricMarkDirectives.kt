@@ -13,28 +13,30 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 
 /**
  * The directive holding one stroke drawn on the line of lyrics below it
- * (`{x_campfire_mark: tool="pen" color="red" at="12" path="0 -40 12 3"}`), or, without the `at`, on the tab, grid, or notation
- * whose start line is right below it, its attributes as [LyricMark] says them. The path
- * is its first point, then each point as a step from the one before, which keeps the numbers short. A stroke along the words
- * also has where it ends (`to="24"`) and how far from the first character that was (`span="1530"`), [LyricMark.Reach]. All
- * stored values.
+ * (`{x_campfire_mark: tool="pen" color="red" at="12" path="0 -40 12 3"}`), or, with a `note`, a `bar`, or a `line` in place of
+ * the `at` ([LyricMark.Anchor]), on the tab, grid, or notation whose start line is right below it, its attributes as
+ * [LyricMark] says them. The path is its first point, then each point as a step from the one before, which keeps the numbers
+ * short. A stroke along several of what it hangs from also has where it ends (`to="24"`) and how far from the first that was
+ * (`span="1530"`), [LyricMark.Reach]. All stored values.
  */
 internal object LyricMarkDirectives {
 
     /**
-     * What [value] says, or null where it says no stroke: no readable path, or a tool this version does not know. A colour
-     * it does not know is the first one, since a stroke in another colour still says what it was drawn to say.
+     * What [value] says, or null where it says no stroke: no readable path, a tool this version does not know, or nothing it
+     * knows to hang from. A colour it does not know is the first one, since a stroke in another colour still says what it was
+     * drawn to say.
      */
     fun read(value: String?): LyricMark? {
         val attributes = ChordProKeyValues.read(value ?: return null, PATH)
         val tool = LyricMark.Tool.entries.firstOrNull { it.id == attributes[TOOL]?.lowercase() } ?: return null
-        val position = attributes[AT]?.let { readPosition(it) ?: return null }
+        val anchor = LyricMark.Anchor.entries.firstOrNull { attributes[it.id] != null } ?: return null
         return LyricMark(
             tool = tool,
             color = LyricMark.Color.entries.firstOrNull { it.id == attributes[COLOR]?.lowercase() } ?: LyricMark.Color.entries.first(),
-            position = position,
+            position = readPosition(attributes[anchor.id]) ?: return null,
             path = readPath(attributes[PATH] ?: return null) ?: return null,
-            reach = if (position == null) null else readReach(attributes),
+            reach = readReach(attributes),
+            anchor = anchor,
         )
     }
 
@@ -48,13 +50,12 @@ internal object LyricMarkDirectives {
             }
         }
         val reach = mark.reach?.let { "$TO=\"${it.position}\" $SPAN=\"${it.distance}\" " }.orEmpty()
-        val at = mark.position?.let { "$AT=\"$it\" " }.orEmpty()
-        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" $at$reach$PATH=\"${steps.joinToString(" ")}\"}"
+        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" ${mark.anchor.id}=\"${mark.position}\" $reach$PATH=\"${steps.joinToString(" ")}\"}"
     }
 
     /** The stroke [line] hanging from where [mark] does, everything else it says kept as written, which a later version may have added to. */
     fun withPlaces(line: String, mark: LyricMark): String {
-        val places = mapOf(AT to mark.position, TO to mark.reach?.position, SPAN to mark.reach?.distance)
+        val places = mapOf(mark.anchor.id to mark.position, TO to mark.reach?.position, SPAN to mark.reach?.distance)
         val value = ChordProDirectives.matchDirective(line.trim())?.value ?: return lineOf(mark)
         val start = line.lastIndexOf(value)
         return ChordProKeyValues.wordsOf(value).orEmpty().filter { it.key in places }.asReversed().fold(line) { edited, word ->
@@ -76,7 +77,7 @@ internal object LyricMarkDirectives {
         distance = attributes[SPAN]?.toIntOrNull()?.takeIf { it != 0 && it in -MAX_DISTANCE..MAX_DISTANCE } ?: return null,
     )
 
-    /** A character of a line's words, one past any line's end being as good as its end, and still a number to count on from. */
+    /** A place among a line's characters or a run's notes, one past any end being as good as that end, and still a number to count on from. */
     private fun readPosition(written: String?) = written?.toIntOrNull()?.takeIf { it >= 0 }?.coerceAtMost(MAX_DISTANCE)
 
     private fun readPath(written: String): List<Int>? {
@@ -93,7 +94,6 @@ internal object LyricMarkDirectives {
 
     private const val TOOL = "tool"
     private const val COLOR = "color"
-    private const val AT = "at"
     private const val TO = "to"
     private const val SPAN = "span"
     private const val PATH = "path"

@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProLanguages
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridRowBreaks
@@ -191,7 +192,8 @@ class SongRenderer(
 
     /**
      * The editor's text, written in [notation], as the file is to hold it: in the standard notation, and with the line
-     * breaks of [replacedFileText], what the file holds until then, where it is about to be written. The last answer in
+     * breaks of [replacedFileText], what the file holds until then, and the strokes on its tabs, grids, and notation still on
+     * their notes, where it is about to be written. The last answer in
      * the standard notation is kept as [editorTextOf]'s is: an edit on the Visual pane reads the field's text that the
      * draft followed a moment before, and each reading parses the whole song.
      */
@@ -200,7 +202,7 @@ class SongRenderer(
             ?: ChordProNotation.convertText(editorText, notation.toChordNotation(), UserPreferences.Notation.STANDARD.toChordNotation()).also { fileText ->
                 lastFileText = EditorText(fileText = fileText, notation = notation, text = editorText)
             }
-        return if (replacedFileText == null) text else ChordProLineBreaks.asWrittenIn(fileText = replacedFileText, text = text)
+        return if (replacedFileText == null) text else ChordProLineBreaks.asWrittenIn(fileText = replacedFileText, text = ChordProLyricMarks.withRunMarksKept(before = replacedFileText, text = text))
     }
 
     @Volatile

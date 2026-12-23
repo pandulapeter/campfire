@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class ChordProTabWrapperTest {
@@ -379,7 +378,7 @@ class ChordProTabWrapperTest {
     @Test
     fun `preformatted text that fits is returned as it is`() {
         val lines = listOf("    Am         C", "Hello darkness my old friend")
-        assertSame(lines, ChordProTabWrapper.wrapPreformatted(lines, maxColumns = 40, notation = ChordNotation.STANDARD).single())
+        assertEquals(lines, wrapPreformatted(lines, maxColumns = 40, notation = ChordNotation.STANDARD).single())
     }
 
     @Test
@@ -389,7 +388,7 @@ class ChordProTabWrapperTest {
                 listOf("    Am", "Hello darkness"),
                 listOf("C", "my old friend"),
             ),
-            ChordProTabWrapper.wrapPreformatted(listOf("    Am         C", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.STANDARD),
+            wrapPreformatted(listOf("    Am         C", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.STANDARD),
         )
     }
 
@@ -397,21 +396,27 @@ class ChordProTabWrapperTest {
     fun `a line of lyrics alone is cut between its words`() {
         assertEquals(
             listOf(listOf("one two"), listOf("three"), listOf("four")),
-            ChordProTabWrapper.wrapPreformatted(listOf("one two three four"), maxColumns = 9, notation = ChordNotation.STANDARD),
+            wrapPreformatted(listOf("one two three four"), maxColumns = 9, notation = ChordNotation.STANDARD),
         )
+    }
+
+    @Test
+    fun `every piece of preformatted text names the line it was cut from`() {
+        val rows = ChordProTabWrapper.wrapPreformatted(listOf("one two three", "    Am         C", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.STANDARD)
+        assertEquals(listOf(listOf(0), listOf(1, 2), listOf(1, 2)), rows.map { row -> row.map { it.line } })
     }
 
     @Test
     fun `a word longer than the row is cut inside it`() {
         assertEquals(
             listOf(listOf("abcd"), listOf("efgh"), listOf("ij")),
-            ChordProTabWrapper.wrapPreformatted(listOf("abcdefghij"), maxColumns = 4, notation = ChordNotation.STANDARD),
+            wrapPreformatted(listOf("abcdefghij"), maxColumns = 4, notation = ChordNotation.STANDARD),
         )
     }
 
     @Test
     fun `lines that are not chord names are cut on their own`() {
-        val rows = ChordProTabWrapper.wrapPreformatted(listOf("first line of words", "second line of words"), maxColumns = 12, notation = ChordNotation.STANDARD)
+        val rows = wrapPreformatted(listOf("first line of words", "second line of words"), maxColumns = 12, notation = ChordNotation.STANDARD)
         assertTrue(rows.all { it.size == 1 })
         assertEquals("first line of words second line of words", rows.joinToString(" ") { it.single() })
     }
@@ -485,14 +490,17 @@ class ChordProTabWrapperTest {
         assertTrue(ChordProTabWrapper.isChordLine(block.first(), ChordNotation.SARGAM))
         assertEquals(
             listOf(listOf("Sa   Re"), listOf("Ga   Ma"), listOf("one  two"), listOf("six  ten")),
-            ChordProTabWrapper.wrapPreformatted(block, maxColumns = 10, notation = ChordNotation.STANDARD),
+            wrapPreformatted(block, maxColumns = 10, notation = ChordNotation.STANDARD),
         )
         assertEquals(
             listOf(listOf("Sa   Re", "one  two"), listOf("Ga   Ma", "six  ten")),
-            ChordProTabWrapper.wrapPreformatted(block, maxColumns = 10, notation = ChordNotation.SARGAM),
+            wrapPreformatted(block, maxColumns = 10, notation = ChordNotation.SARGAM),
         )
     }
 
     /** The rows' lines as text, which is what most of these tests are about. */
     private fun wrap(lines: List<String>, maxColumns: Int) = ChordProTabWrapper.wrapLines(lines, maxColumns).map { row -> row.map { it.text } }
+
+    private fun wrapPreformatted(lines: List<String>, maxColumns: Int, notation: ChordNotation) =
+        ChordProTabWrapper.wrapPreformatted(lines, maxColumns, notation).map { row -> row.map { it.text } }
 }

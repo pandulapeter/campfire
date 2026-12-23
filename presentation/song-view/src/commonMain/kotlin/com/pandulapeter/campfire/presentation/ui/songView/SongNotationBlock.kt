@@ -117,13 +117,10 @@ private fun notationSlotMeasurePolicy(run: NotationRun, shown: List<NotationSyst
     override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = ceil(run.minWidth).toInt()
 }
 
-private fun List<NotationSystemPaint>.pageWidth() = maxOfOrNull { it.width } ?: 0f
+internal fun List<NotationSystemPaint>.pageWidth() = maxOfOrNull { it.width } ?: 0f
 
 /** The pixels to the SVG unit a page [pageWidth] units wide is drawn at in [width] pixels: [unitSize], or less to fit. */
-private fun scaleAt(width: Int, pageWidth: Float, unitSize: Float) = if (pageWidth <= 0f) unitSize else minOf(unitSize, width / pageWidth)
-
-/** How tall each system of a run is drawn at [unitSize] pixels to the unit, or less to fit [width]. */
-internal fun List<NotationSystemPaint>.heightsAt(width: Int, unitSize: Float) = scaleAt(width, pageWidth(), unitSize).let { scale -> map { it.height * scale } }
+internal fun scaleAt(width: Int, pageWidth: Float, unitSize: Float) = if (pageWidth <= 0f) unitSize else minOf(unitSize, width / pageWidth)
 
 private fun DrawScope.drawSystems(
     systems: List<NotationSystemPaint>,

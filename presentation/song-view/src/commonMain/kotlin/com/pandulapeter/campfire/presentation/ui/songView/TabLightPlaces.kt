@@ -61,4 +61,4 @@ internal fun tabLitFretsOf(row: List<TabRowLine>, bar: TabDrawnBar, moment: Int)
     }
 }
 
-private fun String.isDigitAt(index: Int) = getOrNull(index)?.let { it in '0'..'9' } == true
+internal fun String.isDigitAt(index: Int) = getOrNull(index)?.let { it in '0'..'9' } == true

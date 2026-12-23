@@ -70,38 +70,50 @@ internal class PrintMarksTest {
     }
 
     @Test
-    fun `a stroke on a tab is printed from where it starts - on the system its middle is in`() = runTest {
-        val staff = List(6) { "e|" + "--$it--|".repeat(30) }.joinToString("\n")
-        val first = "{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"100 50\"}"
-        val far = "{x_campfire_mark: tool=\"pen\" color=\"blue\" path=\"0 1500\"}"
-        val page = pageOf("$first\n$far\n{sot: Riff}\n$staff\n{eot}", settings.copy(columns = 2))
-        val label = page.texts.first { it.text == "Riff" }
-        val (near, below) = page.marks.map { it.points.single() }
-        val size = page.marks.first().fontSize
-        assertEquals(size, near.x - label.x, 0.01f)
-        assertEquals(size * 14.5f, below.y - near.y, 0.01f)
-        assertTrue(near.y > label.y && page.rules.size > 6)
+    fun `a stroke on a tab is printed on its note in whichever system and column that is`() = runTest {
+        val staff = listOf("e|" + "--0--|".repeat(30) + "-12-|", "B|" + "-----|".repeat(30) + "----|").joinToString("\n")
+        val text = "${stroke("note", 0)}\n${stroke("note", 30)}\n{sot: Riff}\n$staff\n{eot}"
+        listOf(1, 2, 3).forEach { columns ->
+            val page = pageOf(text, settings.copy(columns = columns))
+            val frets = page.texts.filter { it.text.trim('-', '|', 'e').isNotEmpty() && it.text != "Riff" }
+            val (first, last) = page.marks.map { it.points.single() }
+            assertTrue(first.y < last.y || first.x < last.x)
+            listOf(first to "0", last to "12").forEach { (point, fret) ->
+                assertTrue(frets.any { fret in it.text && point.y in it.y..it.y + it.style.size * 1.5f && point.x in it.x..it.x + measure(it.text, it.style) }, "$columns $fret $point")
+            }
+        }
     }
 
     @Test
-    fun `strokes on a grid and on notation are printed with them and hidden with them`() = runTest {
-        val dot = "{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 40\"}"
-        val text = "Words\n\n{soc}\n$dot\n{sog}\n| C . | G . |\n{eog}\nMore\n{eoc}\n\n$dot\n{start_of_abc}\nX:1\nK:C\nCDEF|\n{end_of_abc}"
-        val all = settings.copy(showSheetMusic = true)
-        assertEquals(2, pageOf(text, all).marks.size)
-        assertEquals(1, pageOf(text, all.copy(showSheetMusic = false)).marks.size)
-        assertEquals(1, pageOf(text, all.copy(showChords = false)).marks.size)
-        assertTrue(pageOf(text, all, areDrawingsShown = false).marks.isEmpty())
+    fun `strokes on a grid are printed on their bars and hidden with them and those on a tune not engraved not at all`() = runTest {
+        val text = "Words\n\n{soc}\n${stroke("bar", 1)}\n{sog}\n| C . | G . |\n{eog}\nMore\n{eoc}\n\n${stroke("note", 0)}\n{start_of_abc}\nX:1\nK:C\nCDEF|\n{end_of_abc}"
+        val page = pageOf(text)
+        val name = page.texts.single { it.text == "G" }
+        val point = page.marks.single().points.single()
+        assertTrue(point.x > name.x - name.style.size && point.y in name.y - name.style.size..name.y + name.style.size * 2)
+        assertTrue(pageOf(text, settings.copy(showChords = false)).marks.isEmpty())
+        assertTrue(pageOf(text, areDrawingsShown = false).marks.isEmpty())
     }
 
     @Test
     fun `a stroke on the second part of a tab cut by a blank line is printed on it`() = runTest {
-        val dot = "{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 1600\"}"
-        val page = pageOf("$dot\n{sot}\ne|-0-|\nB|-1-|\n\ne|-2-|\nB|-3-|\n{eot}")
+        val page = pageOf("${stroke("note", 1)}\n{sot}\ne|-0-|\nB|-1-|\n\ne|-2-|\nB|-3-|\n{eot}")
         val second = page.texts.first { it.text == "e|-2-|" }
-        assertEquals(1, page.marks.size)
-        assertTrue(page.marks.single().points.single().y >= second.y - second.style.size)
+        val point = page.marks.single().points.single()
+        assertEquals(second.x + 3.5f * second.style.size * 0.6f, point.x, 0.01f)
+        assertTrue(point.y in second.y..second.y + second.style.size * 1.5f)
     }
+
+    @Test
+    fun `a stroke on a line of preformatted text is printed on it`() = runTest {
+        val page = pageOf("${stroke("line", 1)}\n{start_of_ly}\nfirst line\nsecond line\n{end_of_ly}", settings.copy(showSheetMusic = true))
+        val second = page.texts.single { it.text == "second line" }
+        val point = page.marks.single().points.single()
+        assertEquals(second.x, point.x, 0.01f)
+        assertTrue(point.y in second.y..second.y + second.style.size * 1.5f)
+    }
+
+    private fun stroke(anchor: String, position: Int) = "{x_campfire_mark: tool=\"pen\" color=\"red\" $anchor=\"$position\" path=\"0 0\"}"
 
     private companion object {
         const val DOT = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"5\" path=\"0 0\"}"

@@ -105,20 +105,22 @@ public object ChordProTabWrapper {
      * a line with nothing left to say in a row (the chord names past the last chord) is left out of that row.
      *
      * The run comes back as a single row whenever it fits as it is, and so does one that would wrap into more row lines
-     * than half its characters, for the reason [wrapLines] gives.
+     * than half its characters, for the reason [wrapLines] gives. Every line of every row tells which of the run's it is a
+     * piece of ([TabRowLine.line]).
      */
-    public fun wrapPreformatted(lines: List<String>, maxColumns: Int, notation: ChordNotation): List<List<String>> {
-        if ((lines.maxOfOrNull { it.length } ?: 0) <= maxColumns) return listOf(lines)
+    public fun wrapPreformatted(lines: List<String>, maxColumns: Int, notation: ChordNotation): List<List<TabRowLine>> {
+        fun unwrapped() = listOf(lines.mapIndexed { index, line -> TabRowLine(line, isStaffLine = false, line = index) })
+        if ((lines.maxOfOrNull { it.length } ?: 0) <= maxColumns) return unwrapped()
         val capacity = maxColumns.coerceAtLeast(1)
         val budget = lines.size + lines.sumOf { it.length } / 2
-        val rows = mutableListOf<List<String>>()
+        val rows = mutableListOf<List<TabRowLine>>()
         var lineCount = 0
         var index = 0
         while (index < lines.size) {
             val groupSize = if (index + 1 < lines.size && isChordLine(lines[index], notation) && !isChordLine(lines[index + 1], notation)) 2 else 1
-            cutTogether(lines.subList(index, index + groupSize), capacity).forEach { row ->
+            cutTogether(lines.subList(index, index + groupSize), firstLine = index, capacity).forEach { row ->
                 lineCount += row.size
-                if (lineCount > budget) return listOf(lines)
+                if (lineCount > budget) return unwrapped()
                 rows += row
             }
             index += groupSize
@@ -126,11 +128,11 @@ public object ChordProTabWrapper {
         return rows
     }
 
-    /** The rows of [wrapPreformatted] for [lines] that are cut at the same columns. */
-    private fun cutTogether(lines: List<String>, capacity: Int): List<List<String>> {
+    /** The rows of [wrapPreformatted] for [lines], the run's from [firstLine] on, that are cut at the same columns. */
+    private fun cutTogether(lines: List<String>, firstLine: Int, capacity: Int): List<List<TabRowLine>> {
         val length = lines.maxOf { it.length }
-        if (length <= capacity) return listOf(lines)
-        val rows = mutableListOf<List<String>>()
+        if (length <= capacity) return listOf(lines.mapIndexed { index, line -> TabRowLine(line, isStaffLine = false, line = firstLine + index) })
+        val rows = mutableListOf<List<TabRowLine>>()
         var start = 0
         while (start < length) {
             val maxEnd = start + capacity
@@ -139,10 +141,10 @@ public object ChordProTabWrapper {
             } else {
                 (maxEnd downTo start + 1).firstOrNull { end -> lines.all { isQuietColumn(it, isStaffLine = false, column = end) } } ?: maxEnd
             }
-            val row = lines.mapNotNull { line ->
+            val row = lines.mapIndexedNotNull { index, line ->
                 val from = cutBoundary(line, start)
                 val to = cutBoundary(line, end)
-                (if (from < to) line.substring(from, to) else "").trimEnd().takeIf { it.isNotEmpty() }
+                (if (from < to) line.substring(from, to) else "").trimEnd().takeIf { it.isNotEmpty() }?.let { TabRowLine(it, isStaffLine = false, line = firstLine + index) }
             }
             if (row.isNotEmpty()) rows += row
             start = end

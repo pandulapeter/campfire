@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 /**
  * The strokes read for what stands below them. Those of a line of lyrics wait through blank lines and other directives, but
  * never past a line of anything else or the end of the section they stand in, where the line they were drawn on is gone.
- * Those of a tab, a grid, or notation ([LyricMark.position] null) are of the start line right below them alone, so that they
+ * Those of a tab, a grid, or notation ([LyricMark.anchor]) are of the start line right below them alone, so that they
  * never fall to the next one where theirs is gone, or is left out for this reader.
  */
 internal class PendingLyricMarks {
@@ -36,7 +36,7 @@ internal class PendingLyricMarks {
             aboveStart = emptyList()
         }
         end = lineEnd
-        if (mark?.position != null) marks = marks + mark else if (mark != null) aboveStart = aboveStart + mark
+        if (mark?.anchor == LyricMark.Anchor.CHARACTER) marks = marks + mark else if (mark != null) aboveStart = aboveStart + mark
     }
 
     /** Where the strokes standing right above the written line [line] start, [line] itself where there are none. */

@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
 
@@ -58,17 +59,69 @@ public object ChordProLyricMarks {
      */
     public fun withMarksMoved(text: String, current: String, lines: Set<Int>, marksOf: (line: Int, marks: List<LyricMark>) -> List<LyricMark>): String {
         if (lines.isEmpty()) return current
-        val before = writtenLinesOf(text)
-        val after = writtenLinesOf(current)
         val there = marksIn(current)
         val runs = WrittenDrawnRun.allOf(text)
+        val runsNow = WrittenDrawnRun.allOf(current)
+        val moved = movedLines(text, current, lines, runs, runsNow)
+        val movers = moversOf(text, current, moved, runs, runsNow)
+        return withMarks(
+            text = current,
+            marks = moved.entries.associate { (from, to) ->
+                val stay = there[to].orEmpty()
+                val mover = movers[from]
+                to to marksOf(from, stay).map { if (mover == null || it in stay) it else with(LyricMarkLines) { it.placed { position -> mover(it.anchor, position) } } }
+            },
+        )
+    }
+
+    /**
+     * [text], which was [before] when an editor opened it, with every stroke on a tab, a grid, or notation on the note, the
+     * bar, or the line it was on, where some before it were added or taken out since. Asked once, of the whole of an editing: a
+     * fret deleted to type another would otherwise leave its strokes on the next one. A stroke whose own line was edited too
+     * is as that edit left it.
+     */
+    public fun withRunMarksKept(before: String, text: String): String {
+        if (!ChordProVocabulary.mayHold(before, MARK) || !ChordProVocabulary.mayHold(text, MARK)) return text
+        val writtenBefore = ChordProLines.splitLines(before)
+        val written = ChordProLines.splitLines(text)
+        val runs = WrittenDrawnRun.allOf(before)
+        val drawn = runs.filter { strokesAbove(writtenBefore, it.start).isNotEmpty() }
+        if (drawn.isEmpty()) return text
+        val runsNow = WrittenDrawnRun.allOf(text)
+        val moved = movedLines(before, text, drawn.mapTo(HashSet()) { it.start }, runs, runsNow)
+        val edited = HashMap<Int, String>()
+        moversOf(before, text, moved, runs, runsNow).forEach { (from, mover) ->
+            val strokes = strokesAbove(writtenBefore, from).toSet()
+            val start = moved.getValue(from)
+            (LyricMarkLines.startOf(written, start) until start).filter { written[it] in strokes }.forEach { line ->
+                val mark = LyricMarkLines.markOf(written[line])?.takeIf { it.anchor != LyricMark.Anchor.CHARACTER } ?: return@forEach
+                val now = with(LyricMarkLines) { mark.placed { mover(mark.anchor, it) } }
+                if (now != mark) edited[line] = LyricMarkDirectives.withPlaces(written[line], now)
+            }
+        }
+        return if (edited.isEmpty()) text else ChordProLines.joinLines(written.mapIndexed { index, line -> edited[index] ?: line }, text)
+    }
+
+    /** Where each of [lines], written lines of [text] drawn on, is in [current], what is gone left out; [runs] and [runsNow] are those of the two. */
+    private fun movedLines(text: String, current: String, lines: Set<Int>, runs: List<WrittenDrawnRun>, runsNow: List<WrittenDrawnRun>): Map<Int, Int> {
+        val before = writtenLinesOf(text)
+        val after = writtenLinesOf(current)
         val drawnRuns = runs.filter { it.start in lines }
         val runLines = drawnRuns.flatMapTo(HashSet()) { it.lines }
         val runStarts = drawnRuns.mapTo(HashSet()) { it.start }
         val wanted = before.indices.filterTo(HashSet()) { place -> before[place].index.let { it in runLines || it in lines && it !in runStarts } }
         val places = MovedLines.placesOf(before.map { it.value }, after.map { it.value }, wanted).entries.associate { (from, to) -> before[from].index to after[to].index }
-        val moved = places.filterKeys { it !in runLines } + movedRuns(drawnRuns, runs, WrittenDrawnRun.allOf(current), places)
-        return withMarks(current, moved.entries.associate { (from, to) -> to to marksOf(from, there[to].orEmpty()) })
+        return places.filterKeys { it !in runLines } + movedRuns(drawnRuns, runs, runsNow, places)
+    }
+
+    /** How the places moved in each of [runs] that [moved] says where it is now, by its start line, one whose lines are the same left out. */
+    private fun moversOf(text: String, current: String, moved: Map<Int, Int>, runs: List<WrittenDrawnRun>, runsNow: List<WrittenDrawnRun>): Map<Int, (LyricMark.Anchor, Int) -> Int> {
+        val now = runsNow.associateBy { it.start }
+        val changed = runs.mapNotNull { run -> moved[run.start]?.let(now::get)?.takeIf { it.words != run.words }?.let { run to it } }
+        if (changed.isEmpty()) return emptyMap()
+        val pieces = DrawnRunPlaces.piecesIn(ChordProParser.parse(text).blocks)
+        val piecesNow = DrawnRunPlaces.piecesIn(ChordProParser.parse(current).blocks)
+        return changed.associate { (run, runNow) -> run.start to DrawnRunPlaces.movedBetween(pieces[run.run].orEmpty(), piecesNow[runNow.run].orEmpty()) }
     }
 
     /** The start line in [after] of each of [drawn], some of the runs [before], by its own, one that is gone left out; [places] is where each line they hold is now. */
@@ -159,7 +212,7 @@ public object ChordProLyricMarks {
      * one of lyrics is on none inside a tab or a grid.
      */
     private fun readOn(stroke: ChordProLineScanner.ScannedLine, isRun: Boolean) = LyricMarkDirectives.read(stroke.directive?.value)
-        ?.takeIf { if (isRun) it.position == null else it.position != null && WrittenDrawnRun.kindOf(stroke.environment) == null }
+        ?.takeIf { if (isRun) it.anchor != LyricMark.Anchor.CHARACTER else it.anchor == LyricMark.Anchor.CHARACTER && WrittenDrawnRun.kindOf(stroke.environment) == null }
 
     /**
      * Calls [action] with every line of [text] that holds more than a directive, and the lines of strokes written since the one

@@ -53,7 +53,7 @@ internal object MovedLines {
      * Where each of [before] is among [after] in their longest common subsequence, -1 for one that is not in it: every one of
      * two texts too long to compare every line with every other.
      */
-    private fun placesInOrder(before: List<String>, after: List<String>): IntArray {
+    fun placesInOrder(before: List<String>, after: List<String>): IntArray {
         val places = IntArray(before.size) { -1 }
         val width = after.size + 1
         if ((before.size + 1L) * width > MAX_COMPARISONS) return places
