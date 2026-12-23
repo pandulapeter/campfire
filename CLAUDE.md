@@ -251,6 +251,7 @@ simulator runs debug test binaries (`.github`).
 ./gradlew wasmJsBrowserTest --continue           # commonTest in headless Chrome, the storage contract over OPFS too
 ./gradlew connectedAndroidDeviceTest --continue  # commonTest on a running emulator or device (ANDROID_SERIAL), Android 11+
 ./gradlew :data:source:local:implementation:largeArchiveImportTest  # archives past the heap in 128 MiB (-Pcampfire.largeArchiveTest=5g by hand)
+./gradlew :app:desktop:audienceWindowTest         # the audience's window beside the app's, real ones: under Xvfb only
 ./gradlew :tools:screenshots:benchmark           # timings of a 3,000-song library, by hand only (machine-dependent)
 ```
 

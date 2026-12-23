@@ -55,6 +55,16 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    filter.excludeTestsMatching("*AudienceWindowTest")
+}
+
+/** The test that opens windows, which takes a display and the focus of it: run by CI under Xvfb, never beside the others. */
+tasks.register<Test>("audienceWindowTest") {
+    val test = tasks.test.get()
+    testClassesDirs = test.testClassesDirs
+    classpath = test.classpath
+    useJUnitPlatform()
+    filter.includeTestsMatching("*AudienceWindowTest")
 }
 
 /** The name the multiplatform modules' tests run by on the desktop, so that whatever runs those runs these with them. */

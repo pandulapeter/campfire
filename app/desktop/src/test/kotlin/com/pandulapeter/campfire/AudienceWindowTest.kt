@@ -1,0 +1,131 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import java.awt.EventQueue
+import java.awt.Frame
+import java.awt.GraphicsEnvironment
+import java.awt.KeyboardFocusManager
+import java.awt.Toolkit
+import java.awt.event.KeyEvent
+import java.awt.event.WindowEvent
+import java.util.Collections
+import kotlin.concurrent.thread
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.flowOf
+
+/** The audience's window beside the app's, both real ones, which take a display: run by `audienceWindowTest` alone. */
+class AudienceWindowTest {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val controller = AudienceController(scope, flowOf(true), MessageSink(scope))
+    private val keysOfApp = Collections.synchronizedList(mutableListOf<Int>())
+    private var isOver by mutableStateOf(false)
+    private val app = thread {
+        application(exitProcessOnExit = false) {
+            var appWindow by remember { mutableStateOf<ComposeWindow?>(null) }
+            if (isOver) {
+                LaunchedEffect(Unit) { exitApplication() }
+            } else {
+                Window(
+                    onCloseRequest = {},
+                    title = APP,
+                    onPreviewKeyEvent = { event -> true.also { keysOfApp += event.key.nativeKeyCode } },
+                ) {
+                    LaunchedEffect(window) { appWindow = window }
+                }
+                AudienceWindow(controller = controller, icon = null, appWindow = appWindow)
+            }
+        }
+    }
+
+    @AfterTest
+    fun closeWindows() {
+        isOver = true
+        app.join(WAIT)
+        scope.cancel()
+    }
+
+    @Test
+    fun `keys pressed over the audience's window reach the app and closing it ends the presentation`() {
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        controller.present(AudienceTarget.NewWindow)
+        waitUntil("the audience's window can take the focus") { focusedTitle() == audienceWindow()?.title }
+        press(KeyEvent.VK_PAGE_DOWN)
+        waitUntil("the app hears the key") { KeyEvent.VK_PAGE_DOWN in keysOfApp }
+        onEventThread { audienceWindow()!!.let { it.dispatchEvent(WindowEvent(it, WindowEvent.WINDOW_CLOSING)) } }
+        waitUntil("the presentation has ended") { controller.target.value == null && audienceWindow() == null }
+    }
+
+    @Test
+    fun `leaving the full screen says so in the app and the screen can be picked again`() {
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice
+        val target = screen.toAudienceTarget()
+        repeat(2) {
+            controller.present(target)
+            waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.size == screen.defaultConfiguration.bounds.size }
+            press(KeyEvent.VK_ESCAPE)
+            waitUntil("the app says it is a window") { controller.target.value == AudienceTarget.NewWindow }
+            waitUntil("it is one") { audienceWindow()?.let { !it.isUndecorated && it.width < screen.defaultConfiguration.bounds.width } == true }
+        }
+        assertTrue(KeyEvent.VK_ESCAPE !in keysOfApp, "The key that left the full screen went to the app too.")
+        assertEquals(1, onEventThread { Frame.getFrames().count { it.isShowing && it.title != APP } })
+    }
+
+    /** Pressed as the system presses it: to whichever window has the focus. */
+    private fun press(code: Int) = listOf(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED).forEach { id ->
+        val focused = checkNotNull(onEventThread { KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner })
+        Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, System.currentTimeMillis(), 0, code, KeyEvent.CHAR_UNDEFINED))
+    }
+
+    private fun audienceWindow() = Frame.getFrames().firstOrNull { it.isShowing && it.title != APP }
+
+    private fun focusedTitle() = (KeyboardFocusManager.getCurrentKeyboardFocusManager().focusedWindow as? Frame)?.title
+
+    private fun waitUntil(what: String, condition: () -> Boolean) {
+        val end = System.nanoTime() + WAIT * 1_000_000
+        while (!onEventThread(condition)) {
+            check(System.nanoTime() < end) { "Never so that $what: focus on ${onEventThread(::focusedTitle)}, target ${controller.target.value}." }
+            Thread.sleep(20)
+        }
+    }
+
+    private fun <T> onEventThread(action: () -> T): T {
+        var result: Result<T>? = null
+        EventQueue.invokeAndWait { result = runCatching(action) }
+        return checkNotNull(result).getOrThrow()
+    }
+
+    private companion object {
+        const val APP = "App"
+        const val WAIT = 60_000L
+    }
+}

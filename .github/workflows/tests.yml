@@ -204,6 +204,12 @@ jobs:
       # pre-commit hook) for the gigabytes it writes.
       - name: Run the large-archive import test
         run: bash .github/scripts/gradlew_retrying.sh :data:source:local:implementation:largeArchiveImportTest
+      # The audience's window and the app's as the system has them, which takes a display; kept out of desktopTest, since it
+      # takes the focus of whoever is at the computer.
+      - name: Run the audience window's test
+        run: |
+          command -v xvfb-run > /dev/null || { sudo apt-get update && sudo apt-get install --yes xvfb; }
+          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest
       # The build logic is a build of its own (gradle/), whose tests the unqualified task above does not reach.
       - name: Run the build logic's tests
         run: bash .github/scripts/gradlew_retrying.sh -p gradle :build-logic:test
@@ -219,6 +225,8 @@ jobs:
             **/build/test-results/desktopTest/*.xml
             app/desktop/build/reports/tests/test/**
             app/desktop/build/test-results/test/*.xml
+            app/desktop/build/reports/tests/audienceWindowTest/**
+            app/desktop/build/test-results/audienceWindowTest/*.xml
             **/build/reports/tests/largeArchiveImportTest/**
             **/build/test-results/largeArchiveImportTest/*.xml
             tools/screenshots/build/reports/tests/test/**
