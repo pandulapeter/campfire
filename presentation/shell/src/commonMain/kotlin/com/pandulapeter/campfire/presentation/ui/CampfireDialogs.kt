@@ -481,7 +481,8 @@ private fun RemoveSongFromSetlistConfirmation(
 private fun OnThisDeviceDialog(viewModel: CampfireViewModel, dialog: DialogType, dismissSheet: () -> Unit) = when (dialog) {
     DialogType.RecentlyDeleted -> RecentlyDeletedSheet(viewModel.recentlyDeletedController, viewModel.dialogHost::showDialog, dismissSheet)
     is DialogType.ForgetDeleted -> ForgetDeletedConfirmation(dialog, viewModel.recentlyDeletedController::forget, viewModel.dialogHost::dismissDialog)
-    else -> ClearCoverArtCacheConfirmation(viewModel = viewModel)
+    DialogType.ClearCoverArtCache -> ClearCoverArtCacheConfirmation(viewModel = viewModel)
+    else -> Unit
 }
 
 @Composable
