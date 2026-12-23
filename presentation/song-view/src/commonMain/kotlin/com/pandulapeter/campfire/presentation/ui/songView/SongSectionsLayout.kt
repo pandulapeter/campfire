@@ -108,8 +108,8 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
  * instead, wider than it, which scrolls sideways (see [flowIntoStrip], [placeStrip]); such a scroll hands it no width of
  * its own, so it is told the viewport's ([viewportWidth], unspecified wherever the constraints say it).
  *
- * [lyricsLineHeight] is the height of one line of lyrics in pixels, at the size the song is drawn at: twice it is the
- * height of a chorded line, which the flows are handed as what the empty space of a column is counted in, and a unit
+ * [lyricsLineHeight] is the height of one line of lyrics in pixels, at the size the song is drawn at, with half of what the
+ * reader's Chord distance adds to a chorded line: twice it is the height of that, which the flows are handed as what the empty space of a column is counted in, and a unit
  * wraps a line more wherever a width makes it a line of lyrics taller than at the width that wraps nothing.
  */
 @Composable

@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
@@ -233,7 +234,7 @@ fun SongLyrics(
                     glidesEveryMove = sectionMotion == SectionMotion.SPRING && !isResizing,
                     arrival = notationArrival,
                     sectionMeasurements = sectionMeasurements,
-                    lyricsLineHeight = textMeasurements.lyricsLineHeight,
+                    lyricsLineHeight = halfChordedLineHeight(textMeasurements, lyricsStyle),
                     centeringHold = centeringHold,
                     onRowsPlaced = rememberRowsWithSections(sections, notations.systemNotes, onRowsPlaced),
                 ) {
@@ -292,4 +293,11 @@ private fun rememberSectionMeasurements(
     return remember(units, sizesPool, foldedSections, notations) {
         SectionMeasurements(sizesPool.sizesFor(unitContentsOf(units, sections, sharedSections, foldedSections, notations)), flatPastWidestOf(units, sections))
     }
+}
+
+/** Half of what a chorded line takes with the reader's Chord distance in it: a line of lyrics alone where its chords stand among its words. */
+@Composable
+private fun halfChordedLineHeight(textMeasurements: SongTextMeasurements, lyricsStyle: TextStyle): Int {
+    val distance = if (LocalChordsInline.current) 0f else LocalChordDistance.current
+    return textMeasurements.lyricsLineHeight + with(LocalDensity.current) { (lyricsStyle.fontSize * distance).roundToPx() / 2 }
 }
