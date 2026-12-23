@@ -105,7 +105,7 @@ class PictureRoomsTest {
 
     @Test
     fun `the rooms of a line are told from its words`() {
-        listOf("<img src=a/>One <img src=a w=0/>[G]two<img src=a/><img src=a/>", "One", "One<img src=a/>", "One<img src=a/>two[G]<img src=a/>.").forEach { text ->
+        listOf("<img src=a/>One <img src=a w=0/>[G]two<img src=a/><img src=a/>", "One", "One<img src=a/>", "One<img src=a/>two[G]<img src=a/>.", "One\u200B<img src=a/>\u200Btwo<img src=a/>").forEach { text ->
             listOf(Float.POSITIVE_INFINITY, 60f).forEach { columnWidth ->
                 val line = line(text)
                 val roomed = line.withPictureRooms(EM, paddingWidth = 12f, columnWidth = columnWidth).line

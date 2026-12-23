@@ -108,4 +108,5 @@ internal fun ChordProLine.Lyrics.roomsAddedTo(written: ChordProLine.Lyrics): Lis
     }
 }
 
-private fun String.isWordAt(index: Int) = getOrNull(index)?.isWhitespace() == false
+/** Whether a row could not break beside the character at [index]: neither at a space nor where the song itself writes a [BREAK_OPPORTUNITY]. */
+private fun String.isWordAt(index: Int) = getOrNull(index)?.let { !it.isWhitespace() && it != BREAK_OPPORTUNITY } == true
