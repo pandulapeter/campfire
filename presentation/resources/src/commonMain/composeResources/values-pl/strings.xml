@@ -2020,7 +2020,7 @@
     <string name="share_status_open_settings">Otwórz ustawienia</string>
     <string name="share_plays_differently">Link zawiera piosenkę taką, jaka jest w pliku, bez ustawionej przez ciebie tonacji, tempa ani kapodastra.</string>
     <string name="share_drawings">Dołącz rysunki</string>
-    <string name="share_drawings_description">Link zawiera to, co narysowano na tekście. Po wyłączeniu rysunki zostają tylko w twojej bibliotece.</string>
+    <string name="share_drawings_description">Link zawiera to, co narysowano na piosenkach. Po wyłączeniu rysunki zostają tylko w twojej bibliotece.</string>
     <string name="share_drawings_failed">Nie udało się zmienić rysunków w linku. Spróbuj ponownie za chwilę.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d załącznik pominięto w linku: za duży, by go udostępnić</item>

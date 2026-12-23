@@ -1960,7 +1960,7 @@
     <string name="share_status_open_settings">Apri le impostazioni</string>
     <string name="share_plays_differently">Il link contiene la canzone com\'è nel suo file, senza la tonalità, il tempo o il capotasto che hai impostato.</string>
     <string name="share_drawings">Includi i disegni</string>
-    <string name="share_drawings_description">Il link contiene ciò che è disegnato sul testo. Se disattivato, i disegni restano solo nella tua libreria.</string>
+    <string name="share_drawings_description">Il link contiene ciò che è disegnato sulle canzoni. Se disattivato, i disegni restano solo nella tua libreria.</string>
     <string name="share_drawings_failed">Impossibile modificare i disegni del link. Riprova tra un momento.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d allegato è escluso dal link: troppo grande da condividere</item>

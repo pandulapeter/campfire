@@ -2029,7 +2029,7 @@
     <string name="share_status_open_settings">Otvoriť nastavenia</string>
     <string name="share_plays_differently">Odkaz obsahuje pieseň tak, ako je v súbore, bez tóniny, tempa alebo kapodastra, ktoré máš nastavené.</string>
     <string name="share_drawings">Zahrnúť kresby</string>
-    <string name="share_drawings_description">Odkaz obsahuje to, čo je nakreslené na texte. Po vypnutí zostanú kresby iba v tvojej knižnici.</string>
+    <string name="share_drawings_description">Odkaz obsahuje to, čo je nakreslené na piesňach. Po vypnutí zostanú kresby iba v tvojej knižnici.</string>
     <string name="share_drawings_failed">Kresby v odkaze sa nepodarilo zmeniť. Skús to znova o chvíľu.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d príloha je z odkazu vynechaná: je príliš veľká na zdieľanie</item>

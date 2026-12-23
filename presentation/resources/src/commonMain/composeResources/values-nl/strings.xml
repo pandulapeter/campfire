@@ -1960,7 +1960,7 @@
     <string name="share_status_open_settings">Instellingen openen</string>
     <string name="share_plays_differently">De link bevat het nummer zoals het in het bestand staat, zonder de toonsoort, het tempo of de capo die je hebt ingesteld.</string>
     <string name="share_drawings">Tekeningen meesturen</string>
-    <string name="share_drawings_description">De link bevat wat er op de songtekst getekend is. Uitgeschakeld blijven de tekeningen alleen in je eigen bibliotheek.</string>
+    <string name="share_drawings_description">De link bevat wat er op de nummers getekend is. Uitgeschakeld blijven de tekeningen alleen in je eigen bibliotheek.</string>
     <string name="share_drawings_failed">De tekeningen van de link konden niet worden gewijzigd. Probeer het zo opnieuw.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d bijlage is weggelaten uit de link: te groot om te delen</item>

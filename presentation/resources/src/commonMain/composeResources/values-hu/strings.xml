@@ -1959,7 +1959,7 @@
     <string name="share_status_open_settings">Beállítások megnyitása</string>
     <string name="share_plays_differently">A link a dalt úgy tartalmazza, ahogy a fájljában van, az általad beállított hangnem, tempó vagy capo nélkül.</string>
     <string name="share_drawings">Rajzok megosztása</string>
-    <string name="share_drawings_description">A link tartalmazza a dalszövegre rajzoltakat. Kikapcsolva a rajzok csak a saját könyvtáradban maradnak meg.</string>
+    <string name="share_drawings_description">A link tartalmazza a dalokra rajzoltakat. Kikapcsolva a rajzok csak a saját könyvtáradban maradnak meg.</string>
     <string name="share_drawings_failed">Nem sikerült módosítani a link rajzait. Próbáld újra egy kicsit később.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d csatolmány kimarad a linkből: túl nagy a megosztáshoz</item>

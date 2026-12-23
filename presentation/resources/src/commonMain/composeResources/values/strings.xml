@@ -1970,7 +1970,7 @@
     <string name="share_status_open_settings">Open Settings</string>
     <string name="share_plays_differently">The link carries the song as its file has it, without the key, tempo, or capo you set for it.</string>
     <string name="share_drawings">Include drawings</string>
-    <string name="share_drawings_description">The link carries what is drawn on the lyrics. Off, the drawings stay only in your own library.</string>
+    <string name="share_drawings_description">The link carries what is drawn on the songs. Off, the drawings stay only in your own library.</string>
     <string name="share_drawings_failed">Couldn't change the link's drawings. Try again in a moment.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d attachment is left out of the link: too large to share</item>

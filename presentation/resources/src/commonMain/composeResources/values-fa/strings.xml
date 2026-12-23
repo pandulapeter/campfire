@@ -1970,7 +1970,7 @@
     <string name="share_status_open_settings">باز کردن تنظیمات</string>
     <string name="share_plays_differently">پیوند آهنگ را همان‌طور که در فایلش هست در بر دارد، بدون گام، تمپو یا کاپویی که برایش تنظیم کرده‌اید.</string>
     <string name="share_drawings">گنجاندن نقاشی‌ها</string>
-    <string name="share_drawings_description">پیوند آنچه را روی متن آهنگ کشیده شده در بر دارد. اگر خاموش باشد، نقاشی‌ها فقط در کتابخانهٔ خودتان می‌مانند.</string>
+    <string name="share_drawings_description">پیوند آنچه را روی آهنگ‌ها کشیده شده در بر دارد. اگر خاموش باشد، نقاشی‌ها فقط در کتابخانهٔ خودتان می‌مانند.</string>
     <string name="share_drawings_failed">تغییر نقاشی‌های پیوند ممکن نشد. لحظه‌ای دیگر دوباره امتحان کنید.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای اشتراک‌گذاری بیش از حد بزرگ است</item>

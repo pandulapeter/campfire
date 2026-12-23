@@ -2025,7 +2025,7 @@
     <string name="share_status_open_settings">Otevřít nastavení</string>
     <string name="share_plays_differently">Odkaz obsahuje píseň tak, jak je v souboru, bez tóniny, tempa nebo kapodastru, které máš nastavené.</string>
     <string name="share_drawings">Zahrnout kresby</string>
-    <string name="share_drawings_description">Odkaz obsahuje to, co je nakresleno na textu. Po vypnutí zůstanou kresby jen ve tvé knihovně.</string>
+    <string name="share_drawings_description">Odkaz obsahuje to, co je nakresleno na písních. Po vypnutí zůstanou kresby jen ve tvé knihovně.</string>
     <string name="share_drawings_failed">Kresby v odkazu se nepodařilo změnit. Zkus to za chvíli znovu.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d příloha v odkazu chybí: je příliš velká na sdílení</item>

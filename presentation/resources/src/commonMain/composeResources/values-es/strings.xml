@@ -1960,7 +1960,7 @@
     <string name="share_status_open_settings">Abrir los ajustes</string>
     <string name="share_plays_differently">El enlace lleva la canción tal como está en su archivo, sin la tonalidad, el tempo o el capo que le has puesto.</string>
     <string name="share_drawings">Incluir los dibujos</string>
-    <string name="share_drawings_description">El enlace lleva lo que hay dibujado en la letra. Si se desactiva, los dibujos se quedan solo en tu biblioteca.</string>
+    <string name="share_drawings_description">El enlace lleva lo que hay dibujado en las canciones. Si se desactiva, los dibujos se quedan solo en tu biblioteca.</string>
     <string name="share_drawings_failed">No se pudieron cambiar los dibujos del enlace. Vuelve a intentarlo en un momento.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d adjunto queda fuera del enlace: demasiado grande para compartir</item>
