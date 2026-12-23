@@ -161,7 +161,7 @@ internal class MarkedLine(
     /**
      * Where in the words the chord is whose name is all that a stroke of [bounds], drawn [halfWidth] wide to either side, marks: it holds the middle of that
      * name alone and is at most [MAX_NAME_MARGIN_IN_EM] wider than it. A word written by hand near a chord is no such
-     * stroke, and stays on the page once the chords are hidden.
+     * stroke, and stays on the page once the chords are hidden; nor is one that any letter beside a name among the words is in.
      */
     private fun TextLayoutResult.chordMarkedBy(bounds: Rect, halfWidth: Float): Int? {
         val drawn = bounds.inflate(halfWidth)
@@ -180,7 +180,14 @@ internal class MarkedLine(
             }
         }
         val (index, name) = names.entries.singleOrNull { (_, name) -> drawn.contains(name.center) } ?: return null
+        if (chords is ChordNames.Inline && holdsLetterBeside(chords.ranges, row = getLineForOffset(chords.ranges[index].first), bounds)) return null
         return chords.positions[index].takeIf { bounds.width <= name.width + fontSize * MAX_NAME_MARGIN_IN_EM }
+    }
+
+    /** Whether the middle of any character in [row] but those of [names] is between the sides of [bounds]. */
+    private fun TextLayoutResult.holdsLetterBeside(names: List<IntRange>, row: Int, bounds: Rect) = (getLineStart(row) until getLineEnd(row)).any { offset ->
+        val letter = layoutInput.text[offset]
+        !letter.isWhitespace() && letter != BREAK_OPPORTUNITY && names.none { offset in it } && getBoundingBox(offset).center.x in bounds.left..bounds.right
     }
 
     /** The room of the characters at [range] of the text in the row of the first. */

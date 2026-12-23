@@ -135,6 +135,22 @@ internal class MarkedLineTest {
     }
 
     @Test
+    fun `a stroke on a chord among the words is its name’s alone only where it is on none of their letters`() {
+        val text = "There [Am]is a house"
+        val layout = measurer.measure(text, TextStyle(fontSize = 20.sp), density = density)
+        val line = MarkedLine(density, WordPlaces(listOf(6), listOf(10)), { layout }, chords = ChordNames.Inline(listOf(6), listOf(6..9)))
+        fun isOnChord(words: String, isCircle: Boolean): Boolean {
+            val left = layout.getBoundingBox(text.indexOf(words)).left - 2f
+            val right = layout.getBoundingBox(text.indexOf(words) + words.lastIndex).right + 2f
+            val circle = listOf(Offset(left, 1f), Offset(right, 1f), Offset(right, 26f), Offset(left, 26f), Offset(left, 2f))
+            return line.drawn(if (isCircle) circle else listOf(Offset(left, 14f), Offset(right, 14f))).isOnChord
+        }
+        listOf(true, false).forEach { isCircle ->
+            assertEquals(listOf(true, false), listOf("[Am]", "[Am]is").map { isOnChord(it, isCircle) })
+        }
+    }
+
+    @Test
     fun `a stroke ending at a wrapped row’s end does not reach into the next`() {
         val line = lineOf("There is a house in New Orleans they call", width = 200)
         val mark = line.drawn(listOf(Offset(2f, 12f), Offset(198f, 12f)))
