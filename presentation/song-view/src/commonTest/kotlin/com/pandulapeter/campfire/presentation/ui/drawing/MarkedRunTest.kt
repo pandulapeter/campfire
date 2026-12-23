@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.drawing
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.DrawnRunPlaces
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -181,6 +182,20 @@ class MarkedRunTest {
         val mark = assertNotNull(run.drawn(Offset(12f, 28f)))
         assertEquals(LyricMark.Anchor.LINE to 1, mark.anchor to mark.position)
         assertEquals(Offset(12f, 28f), run.piecesOf(mark).single().points.single())
+    }
+
+    @Test
+    fun `a stroke on Hebrew text in a tab block stays on its first words where the line is cut`() {
+        val text = "{sot}\nשלום עולם יפה מאוד\n{eot}"
+        val mark = mark(0, LyricMark.Anchor.LINE, path = listOf(-200, 0))
+        val (whole, cut) = listOf(100, 10).map { columns ->
+            val lines = placesOf(text).single().run.map { it.monospaceText.orEmpty() }
+            val rows = ChordProTabWrapper.wrapPreformatted(lines, columns, ChordNotation.STANDARD).map { row -> TabRunRow(row, row.map { ROW }, gap = ROW) }
+            val layout = tabRunLayout(lines, listOf(lines.indices), rows, rows.map { it.heights.sum() + it.gap }, COLUMN, left = 0f)
+            rows.first().lines.single().text.length to slotsOf(placesOf(text).runPieces().single(), 0, width = 1000, layout).pointsOf(mark).single().second.x
+        }
+        assertTrue(cut.first < whole.first)
+        assertEquals(whole.first * COLUMN - whole.second, cut.first * COLUMN - cut.second)
     }
 
     @Test

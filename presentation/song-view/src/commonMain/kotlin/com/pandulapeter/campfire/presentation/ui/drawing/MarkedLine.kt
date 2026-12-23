@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
+import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.presentation.ui.songView.chordAnchorOf
 import kotlin.math.abs
@@ -96,7 +97,7 @@ internal class MarkedLine(private val density: Density, private val places: Word
     }
 
     /** Nothing of a line without a letter read from the right does, which most songs' lines are. */
-    private val TextLayoutResult.mayMixDirections get() = isRightToLeft || layoutInput.text.any { it >= FIRST_RIGHT_TO_LEFT_LETTER }
+    private val TextLayoutResult.mayMixDirections get() = isRightToLeft || layoutInput.text.any { isStrongRtl(it.code) }
 
     private fun hundredths(pixels: Float) = (pixels / fontSize * PATH_UNITS_PER_EM).roundToInt()
 
@@ -116,8 +117,6 @@ internal class MarkedLine(private val density: Density, private val places: Word
     }
 
     private companion object {
-        const val FIRST_RIGHT_TO_LEFT_LETTER = '\u0590'
-
         /** How much a stroke along the words may rise and fall: a hand's wavering, less than two rows of words. */
         const val MAX_REACH_HEIGHT_IN_EM = 1.2f
 

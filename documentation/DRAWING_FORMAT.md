@@ -68,7 +68,7 @@ Colours are names rather than values, since a program shows each as its own them
 | `note` | a tab | its notes, frets starting in the same column being one | the middle of the topmost of its frets |
 | `note` | an ABC tune | its notes as written, in every voice | the middle of the note |
 | `bar` | a grid | its bars as written | the middle of the bar |
-| `line` | any of these with no note or bar in it | its lines that are not blank | the start of the line, halfway up it |
+| `line` | any of these with no note or bar in it | its lines that are not blank | the start of the line (of its first word, where that is read from the right), halfway up it |
 
 - **A tab's notes** are counted through the whole tab, staff after staff, each from left to right. A number of several digits
   is one fret, and columns are counted from where each string's music starts, after its name.

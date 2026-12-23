@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.chordpro.edit.DrawnRunPlaces
+import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.TabNote
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBars
@@ -54,7 +55,7 @@ internal fun tabRunLayout(lines: List<String>, pieces: List<IntRange>, rows: Lis
     return RunLayout(
         blockHeights = blockHeights,
         rows = placed.flatMap { it.staves.values },
-        pieces = pieces.map { PiecePlaces(music = placed.notesOf(it, DrawnRunPlaces.tabNotesOf(lines.subList(it.first, it.last + 1)), columnWidth, left), lines = placed.linesOf(it, left)) },
+        pieces = pieces.map { PiecePlaces(music = placed.notesOf(it, DrawnRunPlaces.tabNotesOf(lines.subList(it.first, it.last + 1)), columnWidth, left), lines = placed.linesOf(it, columnWidth, left)) },
     )
 }
 
@@ -74,13 +75,24 @@ private fun List<PlacedTabRow>.notesOf(piece: IntRange, notes: List<TabNote>, co
     return places
 }
 
-private fun List<PlacedTabRow>.linesOf(piece: IntRange, left: Float): Map<Int, RunPlace> {
+private fun List<PlacedTabRow>.linesOf(piece: IntRange, columnWidth: Float, left: Float): Map<Int, RunPlace> {
     val places = HashMap<Int, RunPlace>()
     forEach { row ->
         row.lines.forEachIndexed { index, line ->
             val number = line.line - piece.first
-            if (line.line in piece && number !in places) places[number] = RunPlace(x = left, y = row.centres[index])
+            if (line.line in piece && number !in places) places[number] = RunPlace(x = left + line.text.startColumn() * columnWidth, y = row.centres[index])
         }
     }
     return places
+}
+
+/**
+ * The column a line's first word starts at as it is drawn: the first one, but for a line starting with words read from the
+ * right, whose first is at their right end. Monospaced lines are laid out from the left whatever they say.
+ */
+private fun String.startColumn(): Int {
+    val first = indexOfFirst { it.isLetter() }
+    if (first < 0 || !isStrongRtl(this[first].code)) return 0
+    val next = (first until length).firstOrNull { this[it].isLetter() && !isStrongRtl(this[it].code) } ?: length
+    return (first until next).last { isStrongRtl(this[it].code) } + 1
 }
