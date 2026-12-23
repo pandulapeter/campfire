@@ -50,9 +50,13 @@ internal class RestoreSongUseCaseImpl(
         // Every setlist is attempted, even after one fails.
         val setlistsRestored = song.setlists.map { (setlistFileName, entries) ->
             attempt {
-                setlistRepository.updateSetlist(setlistFileName) { latest ->
-                    latest.copy(entries = latest.entries.withSongRestored(before = entries, fileName = song.fileName, restoredFileName = fileName))
-                } != null
+                var isSameSetlist = true
+                val setlist = setlistRepository.updateSetlist(setlistFileName) { latest ->
+                    val restored = latest.entries.withSongRestored(before = entries, fileName = song.fileName, restoredFileName = fileName)
+                    isSameSetlist = restored != null
+                    latest.copy(entries = restored ?: latest.entries)
+                }
+                setlist != null && isSameSetlist
             }
         }
         val haveOverridesReturned = attempt {

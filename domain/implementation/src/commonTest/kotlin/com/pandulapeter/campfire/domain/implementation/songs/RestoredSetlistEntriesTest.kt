@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.songs
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** Where an undone deletion puts the song in a setlist that may have changed since. */
 class RestoredSetlistEntriesTest {
@@ -29,10 +30,20 @@ class RestoredSetlistEntriesTest {
     }
 
     @Test
-    fun `a song whose predecessor is gone stands before the one that followed it and at the end where neither is left`() {
+    fun `a song whose predecessor is gone stands before the one that followed it`() {
         assertEquals(listOf("c", "x", "b"), names(entries("c", "b").restored()))
-        assertEquals(listOf("c", "x"), names(entries("c").restored()))
-        assertEquals(listOf("x"), names(entries().restored()))
+    }
+
+    @Test
+    fun `a setlist that held no other song has it at the end`() {
+        val alone = before.filter { it.songFileName == "x.cho" }
+        assertEquals(listOf("c", "x"), names(entries("c").withSongRestored(alone, fileName = "x.cho", restoredFileName = "x.cho")))
+        assertEquals(listOf("x"), names(entries().withSongRestored(alone, fileName = "x.cho", restoredFileName = "x.cho")))
+    }
+
+    @Test
+    fun `a setlist with none of the songs it held is another one the song has no place in`() {
+        assertNull(entries("c", "d").restored())
     }
 
     @Test
@@ -47,7 +58,7 @@ class RestoredSetlistEntriesTest {
 
     private fun entries(vararg names: String) = names.map { Setlist.Entry("$it.cho") }
 
-    private fun names(entries: List<Setlist.Entry>) = entries.map { it.songFileName.removeSuffix(".cho") }
+    private fun names(entries: List<Setlist.Entry>?) = entries?.map { it.songFileName.removeSuffix(".cho") }
 
     private fun List<Setlist.Entry>.restored() = withSongRestored(before, fileName = "x.cho", restoredFileName = "x.cho")
 }

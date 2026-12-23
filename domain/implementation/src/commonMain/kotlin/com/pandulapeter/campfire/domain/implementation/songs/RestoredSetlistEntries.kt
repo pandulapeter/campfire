@@ -16,9 +16,14 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
  * These entries of a setlist, whatever became of them since, with the song [fileName] put back where [before] held it,
  * now filed as [restoredFileName]: after the nearest song before it that is still there, else in front of the nearest one
  * after it, else at the end. A setlist holding the song again already stays as it is.
+ *
+ * Null where [before] held other songs and none of them is left: the setlist's title may have been given to a new one
+ * since, which the song was never in.
  */
-internal fun List<Setlist.Entry>.withSongRestored(before: List<Setlist.Entry>, fileName: String, restoredFileName: String): List<Setlist.Entry> {
+internal fun List<Setlist.Entry>.withSongRestored(before: List<Setlist.Entry>, fileName: String, restoredFileName: String): List<Setlist.Entry>? {
     if (any { it.names(restoredFileName) }) return this
+    val others = before.filterNot { it.names(fileName) }
+    if (others.isNotEmpty() && none { entry -> others.any { it.names(entry.songFileName) } }) return null
     val was = before.map { if (it.names(fileName)) it.copy(songFileName = restoredFileName) else it }
     return was.foldIndexed(this) { index, entries, entry ->
         if (!entry.names(restoredFileName)) return@foldIndexed entries

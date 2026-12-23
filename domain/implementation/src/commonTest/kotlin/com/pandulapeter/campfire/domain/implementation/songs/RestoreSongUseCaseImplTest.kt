@@ -86,6 +86,15 @@ class RestoreSongUseCaseImplTest {
     }
 
     @Test
+    fun `a new setlist that took the name of a deleted one is left alone and the restore says so`() = runTest {
+        val another = testSetlist("gig.setlist.json", entries = listOf("c.cho", "d.cho"))
+        setlistFiles["gig.setlist.json"] = another
+        assertFalse(restoreDeleted())
+        assertEquals(another, setlistFiles["gig.setlist.json"])
+        assertEquals(mapOf("a.cho" to "Words"), files)
+    }
+
+    @Test
     fun `a file that cannot be written leaves the setlists and the preferences alone`() = runTest {
         isStorageFull = true
         assertFailsWith<IllegalStateException> { restoreDeleted() }

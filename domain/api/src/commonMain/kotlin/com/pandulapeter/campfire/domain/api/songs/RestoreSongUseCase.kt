@@ -23,7 +23,8 @@ interface RestoreSongUseCase {
      * numbered one; and a sync run that carried the deletion to other devices carries the song to them again. A shared
      * link ended with the deletion and stays ended, since a deleted copy's address never returns.
      *
-     * @return False where a setlist is gone or renamed since, or something could not be put back: the song is there without it.
+     * @return False where a setlist is gone or renamed since, or holds none of the other songs it held (it is left alone then, as a
+     *   new one may have its name), or something could not be put back: the song is there without it.
      *   True, with nothing done, where the deletion is no longer kept, another press having restored or deleted it.
      */
     suspend operator fun invoke(deleted: RecentlyDeleted.Song): Boolean
