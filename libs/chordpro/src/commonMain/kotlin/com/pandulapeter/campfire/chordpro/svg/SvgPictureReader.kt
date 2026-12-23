@@ -16,7 +16,7 @@ package com.pandulapeter.campfire.chordpro.svg
  * address, and a small file cannot make a large drawing of itself ([SvgReadingBudget]).
  *
  * Black, and what the picture names no color for, is the text's color ([SvgInk.color]), so that a sign drawn in ink shows
- * on a dark page; but in a picture that fills something with a light color it is black, which it was drawn to stand on.
+ * on a dark page; but in a picture that draws anything in a light color it is black, as one of the two stands on the other.
  */
 public object SvgPictureReader {
 
@@ -37,7 +37,7 @@ public object SvgPictureReader {
         private val styles: SvgStyles
         private val marks = mutableListOf<SvgMark>()
         private val budget = SvgReadingBudget()
-        private var hasLightFill = false
+        private var hasLightInk = false
 
         /** The space percentages are of: the picture's own units, across and down. */
         private var spaceWidth = 0f
@@ -65,7 +65,7 @@ public object SvgPictureReader {
             val transform = viewBox?.let { bounded(placed(it, width, height)) } ?: SvgTransform.IDENTITY
             val style = SvgStyle().with(styles.declarationsOf(root) - "width" - "height")
             root.elements.forEach { read(it, transform, style, depth = 0) }
-            return SvgPicture(width, height, if (hasLightFill) marks.map { it.withInks(UNNAMED_AS_BLACK) } else marks.map { it.withInks(BLACK_AS_TEXT) })
+            return SvgPicture(width, height, if (hasLightInk) marks.map { it.withInks(UNNAMED_AS_BLACK) } else marks.map { it.withInks(BLACK_AS_TEXT) })
         }
 
         /** The root's [name], null where it leaves it to the page (`100%`). */
@@ -189,7 +189,11 @@ public object SvgPictureReader {
         }
 
         private fun add(mark: SvgMark) {
-            if (mark is SvgMark.Shape && mark.fill?.color?.let(::isLight) == true) hasLightFill = true
+            val inks = when (mark) {
+                is SvgMark.Shape -> listOfNotNull(mark.fill, mark.stroke?.ink)
+                is SvgMark.Words -> mark.runs.map { it.ink }
+            }
+            if (inks.any { ink -> ink.color?.let(::isLight) == true }) hasLightInk = true
             marks += mark
         }
 

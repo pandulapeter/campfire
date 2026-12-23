@@ -69,11 +69,14 @@ class SvgPictureReaderTest {
     }
 
     @Test
-    fun `black stays black in a picture with a light ground of its own`() {
+    fun `black stays black in a picture that draws anything light`() {
         assertEquals(
             listOf<Int?>(0xFFFFFF, 0x000000, 0x000000),
             shapes("""<rect width="100%" height="100%" fill="white"/><path d="M0 0h1"/><path d="M0 0h1" fill="black"/>""").map { it.fill?.color },
         )
+        listOf("""<text font-size="4" fill="white">A</text>""", """<path d="M0 0h1" fill="none" stroke="#FFF"/>""").forEach { light ->
+            assertEquals(0x000000, (assertNotNull(read("""<circle r="5"/>$light""")).marks.first() as SvgMark.Shape).fill?.color, light)
+        }
     }
 
     @Test
