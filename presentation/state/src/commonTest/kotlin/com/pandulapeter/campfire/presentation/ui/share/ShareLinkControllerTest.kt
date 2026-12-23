@@ -183,6 +183,37 @@ class ShareLinkControllerTest {
     }
 
     @Test
+    fun `drawings that could not be left out of a link another device had made are said to be in it`() = runTest {
+        val listed = MutableStateFlow(emptyList<Share>())
+        val creations = Creations()
+        val (controller, messages) = controller(creations = creations, shares = listed)
+
+        controller.create(songA, title = "A", includesDrawings = false)
+        runCurrent()
+        listed.value = listOf(share.copy(fileName = "a.cho"))
+        runCurrent()
+        creations.answer("a.cho", CreateShareResult.Failed(SharingFailure.NETWORK))
+        runCurrent()
+
+        assertEquals(listOf<Message>(Message.ShareDrawingsFailed(SharingFailure.NETWORK, SyncProviderId.DROPBOX)), messages.messageQueue.value.map { it.value })
+        assertNull(controller.creations.value[songA])
+    }
+
+    @Test
+    fun `a link that could not be made without drawings leaves saying so to its screen`() = runTest {
+        val creations = Creations()
+        val (controller, messages) = controller(creations = creations, shares = flowOf(emptyList()))
+
+        controller.create(songA, title = "A", includesDrawings = false)
+        runCurrent()
+        creations.answer("a.cho", CreateShareResult.Failed(SharingFailure.NETWORK))
+        runCurrent()
+
+        assertEquals(CreateShareResult.Failed(SharingFailure.NETWORK), controller.creations.value[songA]?.result)
+        assertTrue(messages.messageQueue.value.isEmpty())
+    }
+
+    @Test
     fun `forgetting a creation keeps one still running and drops one that is over`() = runTest {
         val creations = Creations()
         val (controller, _) = controller(creations = creations)

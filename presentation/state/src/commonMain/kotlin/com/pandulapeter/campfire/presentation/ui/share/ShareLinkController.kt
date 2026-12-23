@@ -100,6 +100,13 @@ class ShareLinkController(
                     is CreateShareResult.Failed -> "failed (${result.reason})"
                 },
             )
+            val listed = shareOf(shares.value, target)?.takeIf { it.state != ShareState.COPY_MISSING }
+            if (result is CreateShareResult.Failed && !includesDrawings && listed?.includesDrawings == true) {
+                // Another device had made the link, which works and is what the screen shows, with the drawings asked to be left out.
+                messageSink.sendMessage(Message.ShareDrawingsFailed(result.reason, listed.link.provider))
+                _creations.update { it - target }
+                return@launch
+            }
             // Only into an entry still there, so that one cleared meanwhile by a stop is not put back.
             _creations.update { map -> map[target]?.let { map + (target to it.copy(result = result)) } ?: map }
         }

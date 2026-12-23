@@ -107,8 +107,9 @@ internal enum class LinkProblem {
 internal enum class LinkAction { CONNECT, CONNECT_AGAIN, CANCEL, CREATE, TRY_AGAIN, COPY }
 
 /**
- * What the Link format shows for [target]: the connection decides first, since a share needs one, then a share the
- * account already lists (made here or on another device), then how the last attempt to make one here went ([creation]).
+ * What the Link format shows for [target]: the connection decides first, since a share needs one, then one still being made
+ * here, then a share the account already lists (made here or on another device), then how the last attempt to make one
+ * here went ([creation]).
  */
 internal fun linkExportStateOf(
     syncState: SyncState,
@@ -132,7 +133,8 @@ internal fun linkExportStateOf(
     val isDead = share?.state == ShareState.COPY_MISSING
     return when {
         share != null && share.shareId in stoppingShareIds -> LinkExportState.Stopping
-        share != null && !isDead -> LinkExportState.Shared(share)
+        // One another device made may be listed before it is as asked for here, its drawings left out.
+        share != null && !isDead -> if (ownCreation != null && ownCreation.result == null) LinkExportState.Creating else LinkExportState.Shared(share)
         ownCreation == null -> if (isDead) LinkExportState.CopyMissing else LinkExportState.NotShared
         else -> when (val result = ownCreation.result) {
             null -> LinkExportState.Creating

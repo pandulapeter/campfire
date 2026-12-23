@@ -88,6 +88,11 @@ class LinkExportStateTest {
     }
 
     @Test
+    fun `an item another device shared is not passed on while its link is still being made as asked here`() {
+        assertEquals(LinkExportState.Creating, stateOf(connected, listOf(share()), creation = ShareCreation(target, result = null)))
+    }
+
+    @Test
     fun `a song and a setlist of one file name are different items`() {
         assertEquals(LinkExportState.NotShared, stateOf(connected, listOf(share(kind = SharedLinkKind.SONG))))
         assertEquals(LinkAction.CREATE, linkActionOf(LinkExportState.NotShared))
