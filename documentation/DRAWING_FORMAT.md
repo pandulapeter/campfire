@@ -103,6 +103,6 @@ that, the stroke is as it was drawn; elsewhere it is laid over all of them, row 
 - **What a reader does not know it keeps, byte for byte.** A stroke with an unknown tool, with nothing known to hang from, or
   with an unreadable path is not drawn, and not removed either; an unknown attribute beside known ones is ignored, and stays
   where the stroke is moved.
-- A program that moves, splits, or removes a line takes its strokes along. One that adds or takes out notes or bars counts
-  the numbers after them again.
+- A program that moves, splits, or removes a line takes its strokes along. One that adds or takes out characters, notes,
+  or bars counts the numbers after them again.
 - Strokes are never part of the lyrics: they are not searched, copied, or printed as text.

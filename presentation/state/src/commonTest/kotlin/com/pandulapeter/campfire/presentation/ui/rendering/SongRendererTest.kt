@@ -139,6 +139,17 @@ class SongRendererTest {
     }
 
     @Test
+    fun `strokes stay on their words through a save and an undo and another save in the reader’s notation`() {
+        fun file(at: Int, words: String) = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"$at\" path=\"0 0\"}\r\n[Bb]$words\r\n"
+        fun typed(at: Int, words: String) = renderer.editorTextOf(file(at, words), Notation.GERMAN).replace("\r\n", "\n")
+        val opened = file(4, "One two")
+        val saved = renderer.fileTextOf(typed(4, "One and two"), Notation.GERMAN, replacedFileText = opened)
+        assertEquals(file(8, "One and two"), saved)
+        assertEquals(saved, renderer.fileTextOf(typed(4, "One and two"), Notation.GERMAN, replacedFileText = saved))
+        assertEquals(opened, renderer.fileTextOf(typed(4, "One two"), Notation.GERMAN, replacedFileText = saved))
+    }
+
+    @Test
     fun `the editor’s text is kept for the same file and notation and worked out again for another notation`() {
         val text = "[Bb]One [B]two"
         val german = renderer.editorTextOf(text, Notation.GERMAN)

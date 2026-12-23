@@ -55,6 +55,6 @@ class DrawingFormatTest {
         val mark = marksIn(DrawingFormatV1.LATER).single()
         assertEquals(Triple(Anchor.NOTE, 0, LyricMark.Color.RED), Triple(mark.anchor, mark.position, mark.color))
         val edited = DrawingFormatV1.LATER.replace("e|-0-1-|", "e|-7-0-1-|")
-        assertEquals(edited.replaceFirst("note=\"0\"", "note=\"1\""), ChordProLyricMarks.withRunMarksKept(listOf(DrawingFormatV1.LATER), edited))
+        assertEquals(edited.replaceFirst("note=\"0\"", "note=\"1\""), ChordProLyricMarks.withMarksKept(listOf(DrawingFormatV1.LATER), edited))
     }
 }

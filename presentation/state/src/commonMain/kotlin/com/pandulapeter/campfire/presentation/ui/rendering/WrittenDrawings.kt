@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineBreaks
 import kotlin.concurrent.Volatile
 
 /**
- * Keeps what is drawn on a song's tabs, grids, and notation on its notes as the editor writes it. A save counts the notes
+ * Keeps what is drawn on a song on its words and notes as the editor writes it. A save counts the characters and notes
  * again in the file, which an undo in the editor takes back, or one that was being typed in meanwhile never has: the strokes
  * are then numbered as in a text written before, so the last few of them are kept.
  */
@@ -28,7 +28,7 @@ internal class WrittenDrawings {
     fun write(replaced: String, text: String): String {
         // A file this did not write is another song's, or was changed elsewhere.
         val known = if (replaced in texts) listOf(replaced) + (texts - replaced) else listOf(replaced)
-        val written = ChordProLineBreaks.asWrittenIn(fileText = replaced, text = ChordProLyricMarks.withRunMarksKept(known, text))
+        val written = ChordProLineBreaks.asWrittenIn(fileText = replaced, text = ChordProLyricMarks.withMarksKept(known, text))
         texts = (listOf(written) + known).distinct().take(MAX_TEXTS)
         return written
     }

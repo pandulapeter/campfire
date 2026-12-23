@@ -42,8 +42,9 @@
   or the stroke would hang from the next line. Its position counts the line's words alone, as a chord's does. One on a tab,
   a grid, or notation stands above its start directive the same way (`WrittenDrawnRun`) and hangs from a note, a bar, or a
   line of it, **counted from the text alone, never from how it is drawn** (`DrawnRunPlaces`, the one place that counts them);
-  above anything else it is nobody's, and stays in the file. Those numbers are set right once, as an editing is saved
-  (`withRunMarksKept`), never per keystroke: a fret deleted to type another would move its strokes to the next one.
+  above anything else it is nobody's, and stays in the file. Those numbers, and the characters of words typed on the
+  Text pane, are set right once, as an editing is saved (`withMarksKept`), never per keystroke: a fret deleted to type
+  another would move its strokes to the next one. A line not told with confidence keeps its strokes as written.
 - `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); a tag is taken out only with all it writes

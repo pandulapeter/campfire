@@ -53,7 +53,7 @@ To settle first, with the owner where it changes the format:
   `RunLayout`, and `StrokePlacing`. Each line draws its own strokes (`Modifier.marked`) and knows nothing of the others'
   places, which is the main thing a tall stroke changes, for the eraser (`marksAt`) too. The PDF does the same per line and
   run in `PrintLyricMarks` and `PrintRunMarks`.
-- Edits: `ChordProLyricMarks.withMarksMoved` and `withRunMarksKept`, `SongDrawing.applyTo`, `WrittenDrawings`, and the Visual pane.
+- Edits: `ChordProLyricMarks.withMarksMoved` and `withMarksKept` (`KeptLyricMarks` for lyrics), `SongDrawing.applyTo`, `WrittenDrawings`, and the Visual pane.
 - After it: the drawings section of the website's `support/song-format/` and its guide `support/draw-on-song/`, in every language.
   The website's commits about drawing are on its `main`, unpushed until the release.
 

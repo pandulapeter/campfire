@@ -92,15 +92,19 @@ public object ChordProLyricMarks {
     }
 
     /**
-     * [text], what an editing of a song leaves, with every stroke on a tab, a grid, or notation on the note, the bar, or the
+     * [text], what an editing of a song leaves, with every stroke on the letter, the note, the bar, or the
      * line it was on, where some before it were added or taken out since. Asked once, of the whole of an editing: a fret
      * deleted to type another would otherwise leave its strokes on the next one. [before] are the texts of the song whose
      * strokes were right, the last one first: the one in the file, and those written before it, which an undo brings back
      * the strokes of. Each stroke is moved from the first of them it stands in as it is written now; one in none of them was
-     * edited itself, and stays as it is.
+     * edited itself, and stays as it is, as does one whose line is not told with confidence from the words now below it.
      */
-    public fun withRunMarksKept(before: List<String>, text: String): String {
+    public fun withMarksKept(before: List<String>, text: String): String {
         if (!ChordProVocabulary.mayHold(text, MARK)) return text
+        return KeptLyricMarks.kept(before, withRunMarksKept(before, text))
+    }
+
+    private fun withRunMarksKept(before: List<String>, text: String): String {
         val written = ChordProLines.splitLines(text)
         val runsNow = WrittenDrawnRun.allOf(text)
         val left = runsNow.associateWith { run -> (LyricMarkLines.startOf(written, run.start) until run.start).toMutableSet() }.filterValues { it.isNotEmpty() }

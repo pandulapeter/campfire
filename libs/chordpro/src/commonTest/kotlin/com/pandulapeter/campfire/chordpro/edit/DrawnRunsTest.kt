@@ -328,9 +328,9 @@ class DrawnRunsTest {
         val typed = opened.replace("e|", "e|-7-8-|")
         val saved = kept(opened, typed)
         assertEquals("${lineOf(onNote(3))}\n{sot}\ne|-7-8-|-0-1-|\n{eot}", saved)
-        assertEquals(saved, ChordProLyricMarks.withRunMarksKept(listOf(saved, opened), typed))
-        assertEquals(opened, ChordProLyricMarks.withRunMarksKept(listOf(saved, opened), opened))
-        assertEquals(saved.replace("e|", "e|-5-").replace("note=\"3\"", "note=\"4\""), ChordProLyricMarks.withRunMarksKept(listOf(saved, opened), typed.replace("e|", "e|-5-")))
+        assertEquals(saved, ChordProLyricMarks.withMarksKept(listOf(saved, opened), typed))
+        assertEquals(opened, ChordProLyricMarks.withMarksKept(listOf(saved, opened), opened))
+        assertEquals(saved.replace("e|", "e|-5-").replace("note=\"3\"", "note=\"4\""), ChordProLyricMarks.withMarksKept(listOf(saved, opened), typed.replace("e|", "e|-5-")))
     }
 
     @Test
@@ -378,5 +378,5 @@ class DrawnRunsTest {
 
     private fun lineOf(mark: LyricMark) = LyricMarkDirectives.lineOf(mark)
 
-    private fun kept(before: String, text: String) = ChordProLyricMarks.withRunMarksKept(listOf(before), text)
+    private fun kept(before: String, text: String) = ChordProLyricMarks.withMarksKept(listOf(before), text)
 }

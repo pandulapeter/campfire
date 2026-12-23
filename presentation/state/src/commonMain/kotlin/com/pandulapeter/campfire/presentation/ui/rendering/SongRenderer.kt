@@ -191,8 +191,8 @@ class SongRenderer(
 
     /**
      * The editor's text, written in [notation], as the file is to hold it: in the standard notation, and with the line
-     * breaks of [replacedFileText], what the file holds until then, and the strokes on its tabs, grids, and notation still on
-     * their notes, where it is about to be written. The last answer in
+     * breaks of [replacedFileText], what the file holds until then, and the strokes on it still on their words and
+     * notes, where it is about to be written. The last answer in
      * the standard notation is kept as [editorTextOf]'s is: an edit on the Visual pane reads the field's text that the
      * draft followed a moment before, and each reading parses the whole song.
      */
