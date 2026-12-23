@@ -139,8 +139,8 @@ public object ChordProLyricMarks {
 
     /**
      * [text], what an edit of a song's lines made of [before], with every stroke going down over several lines of lyrics still
-     * ending on the line it did ([LyricMark.fall]). Asked after every edit of the Visual pane, which writes the strokes of the line it edits
-     * anew, so that [withMarksKept] knows them no more once the editing is saved; the lines of a text typed into are left to that.
+     * ending on the line it did ([LyricMark.fall]). Asked after every edit of the Visual pane, which writes the strokes of the
+     * line it edits anew, so that [withMarksKept] knows them no more once the editing is saved; a text typed into is left to that.
      */
     public fun withFallsFollowed(before: String, text: String): String =
         if (before == text || !ChordProVocabulary.mayHold(text, MARK)) text else KeptLyricMarks.fallsFollowed(before, text)

@@ -40,7 +40,8 @@
 - **A stroke drawn on a line** (`{x_campfire_mark}`) stands directly above it, and every edit moving, removing, splitting,
   or joining lines takes it along (`SongBlockLine.firstLine`, `LyricMarkLines`); nothing is ever written between the two,
   or the stroke would hang from the next line. Its position counts the line's words alone, as a chord's does, and
-  one over several lines counts them down to its last, again after every edit adding or removing one. One on a tab,
+  one over several lines counts them down to its last, again after every edit of the Visual pane (`withFallsFollowed`, asked
+  in one place, `LaneEdits`): the strokes of a line edited there are written anew and not known again at a save. One on a tab,
   a grid, or notation stands above its start directive the same way (`WrittenDrawnRun`) and hangs from a note, a bar, or a
   line of it, **counted from the text alone, never from how it is drawn** (`DrawnRunPlaces`, the one place that counts them);
   above anything else it is nobody's, and stays in the file. Those numbers, and the characters of words typed on the

@@ -132,7 +132,10 @@ internal object KeptLyricMarks {
             }.toMap()
         }
 
-        /** Those of the strokes [group], on the line [line] of [reading] and now on [lineNow] of [now], that go down over another number of lines, where they are. */
+        /**
+         * Those of the strokes [group], on the line [line] of [reading] and now on [lineNow] of [now], that go down over another
+         * number of lines, each where it is.
+         */
         private fun refallen(group: Group, line: Int, lineNow: Int) = group.strokes.mapNotNull { stroke ->
             refallen(stroke.raw, stroke.raw, line, lineNow).takeIf { it != stroke.raw }?.let { Triple(stroke, stroke.index, listOf(it)) }
         }

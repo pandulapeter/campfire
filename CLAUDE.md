@@ -173,9 +173,10 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - A directive or section written for an instrument (`{capo-guitar: 5}`, `{start_of_verse-ukulele}`) is read by its
   players alone, on the song's page, in its PDF, and in the lists; the file and its editor keep every one: `chordpro`.
 - Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.
-- Strokes drawn on a song are in its file, each on the line of lyrics, tab, grid, or notation nearest it, and none is
-  refused for where it is; the tools take the app bar's place, never the dock's, so the page does not move, and are not
-  offered in read only mode, a preview, or a followed song; everything else the song offers rests meanwhile: `ui/drawing`.
+- Strokes drawn on a song are in its file, each on the line of lyrics (the first of several), tab, grid, or notation
+  nearest it, and none is refused for where it is; the tools take the app bar's place, never the dock's, so the page
+  does not move, and are not offered in read only mode, a preview, or a followed song; everything else the song offers
+  rests meanwhile: `ui/drawing`.
 - The audience screen (a second screen or window) follows the performer's page, or by the pill's pick the section or the line
   the song is at, and never steers, slows, or interrupts it: words fitted as large as they go, on black or on white, none of the performer's drawings, black outside a song and in a
   blackout: `presentation/feature-audience`.

@@ -13,14 +13,15 @@
 Strokes drawn on a song (`LyricMark`, the song file's), on the page and in the PDF; the mode and its tools are
 song details'.
 
-- **A stroke belongs to what its middle is nearest on screen**, never to the page, however far off: a line of lyrics, or a
+- **A stroke belongs to what its middle is nearest on screen**, never to the page, however far off: a line of lyrics, or the first with words of several, or a
   whole tab, grid, or block of notation as written (not the run they are drawn as). The space between belongs to them
   all, and no stroke is refused or cut for where it is, though another layout may then draw it over something else;
   comments, headings, and pictures own none of it. Only a page with no owner at all refuses, and says so.
 - **On lyrics it hangs from a character of the words**, since text size, transposing, chords, and columns may all change
   around it. One along the words or around several (`LyricMark.reach`) is stretched and cut with them as they wrap, and one
   over several lines (`LyricMark.fall`) with the lines, of which each draws only the part level with it, computed from how
-  they are laid out and never from where they are: a stroke drawn by one line would reach no other column or page. One on
+  they are laid out and never from where they are: a stroke drawn by one line would reach no other column or page (the editor's
+  Visual pane, a list of single lines, draws it whole and unstretched by its first). One on
   a chord's name alone goes with the names; any other keeps its shape. **On a tab or notation it hangs from a note, on a
   grid from a bar** (`RunLayout`; from a line only where there is neither), and any stroke over two or more of them is
   stretched and cut with them. The screen, the Visual pane, and the PDF find them by the same functions (`tabRunLayout`,
