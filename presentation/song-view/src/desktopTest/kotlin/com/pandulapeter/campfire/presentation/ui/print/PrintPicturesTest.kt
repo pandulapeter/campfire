@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.print
 
+import com.pandulapeter.campfire.chordpro.svg.SvgPictureReader
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.TextMeasurer
@@ -98,6 +99,18 @@ internal class PrintPicturesTest {
                 delay(20)
             }
         }
+    }
+
+    @Test fun `a page draws a drawing it repeats without end only so many times`() {
+        val renderer = PrintRenderer(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr))
+        val drawing = SvgPictureReader.read("<svg width=\"9\" height=\"9\">${"<path d=\"M0 0h9v9h-9z\"/>".repeat(1_000)}</svg>")
+        fun shadeOfLast(count: Int): Int {
+            val elsewhere = PrintImage(name = "", x = 0f, y = 0f, width = 1f, height = 1f, drawing = drawing)
+            val last = PrintImage(name = "", x = 128f, y = 32f, width = 20f, height = 20f, drawing = drawing)
+            return (previewPixel(renderer, PrintPage(texts = emptyList(), images = List(count - 1) { elsewhere } + last)).red * 255).roundToInt()
+        }
+        assertEquals(0, shadeOfLast(10))
+        assertEquals(230, shadeOfLast(50))
     }
 
     /** The pixel in the middle of the picture of [page] as the preview draws it. */

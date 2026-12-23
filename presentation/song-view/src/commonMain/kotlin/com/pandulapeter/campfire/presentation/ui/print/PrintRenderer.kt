@@ -53,6 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.notation.drawNotationSystem
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songView.formattingSpans
+import com.pandulapeter.campfire.presentation.ui.songView.model.LayoutBudget
 import com.pandulapeter.campfire.presentation.ui.svg.SvgPaint
 import com.pandulapeter.campfire.presentation.ui.svg.SvgPainter
 import com.pandulapeter.campfire.presentation.ui.svg.drawSvg
@@ -96,10 +97,18 @@ class PrintRenderer(
         )
     }
 
-    /** [drawings] ready to draw, one that is repeated on a page once for it all. */
+    /**
+     * [drawings], those of one page, ready to draw, one that is repeated once for it all. A page draws no more of them than the
+     * screen does of a whole song, each place one is repeated at counted, as a line may name thousands that take no room; the
+     * rest are null.
+     */
     private fun paintsOf(drawings: List<SvgPicture?>): List<SvgPaint?> {
         val paints = HashMap<SvgPicture, SvgPaint>()
-        return drawings.map { drawing -> drawing?.let { paints.getOrPut(it) { svgPainter.paint(it) } } }
+        var length = 0L
+        return drawings.map { drawing ->
+            length += drawing?.textLength ?: 0
+            drawing?.takeIf { length <= LayoutBudget.MAX_CHARACTERS }?.let { paints.getOrPut(it) { svgPainter.paint(it) } }
+        }
     }
 
     private fun PrintStyle.toTextStyle() = TextStyle(
@@ -186,7 +195,7 @@ class PrintRenderer(
                     drawSvg(drawing, topLeft = Offset(image.x, image.y), size = Size(image.width, image.height), colorOf = ::printedSvgColor)
                     return@forEach
                 }
-                val painter = if (decoded != null) decoded[image] else pictures?.previewPainterOf(image)
+                val painter = if (image.drawing != null) null else if (decoded != null) decoded[image] else pictures?.previewPainterOf(image)
                 translate(image.x, image.y) {
                     val size = Size(image.width, image.height)
                     if (painter == null) drawRect(PICTURE_PLACEHOLDER_COLOR, size = size) else with(painter) { draw(size, colorFilter = PRINTED_GRAYS.takeIf { decoded == null || page.marks.isNotEmpty() }) }
@@ -372,7 +381,7 @@ private val PRINTED_GRAYS by lazy {
 /** An SVG color in the gray it prints as, a picture's own black where it names none. */
 private fun printedSvgColor(color: Int?): Color = printGray(color ?: 0).let { Color(it, it, it) }
 
-/** Where a picture that cannot be decoded, or is still being decoded for the preview, stands. */
+/** Where a picture that cannot be decoded, is still being decoded for the preview, or is past what a page draws, stands. */
 private val PICTURE_PLACEHOLDER_COLOR = Color(230, 230, 230)
 
 /** The rows of a page read out of the bitmap at a time, which is as often as an export checks whether it was cancelled. */
