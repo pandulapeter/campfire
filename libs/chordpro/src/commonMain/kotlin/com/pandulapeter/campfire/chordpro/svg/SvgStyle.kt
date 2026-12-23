@@ -115,7 +115,11 @@ internal data class SvgStyle(
             "letter-spacing", "word-spacing", "text-decoration", "baseline-shift", "dominant-baseline", "alignment-baseline",
             "writing-mode", "textLength", "transform-origin", "vector-effect", "paint-order", "stroke-alignment", "animation",
         )
-        private val WITHOUT_EFFECT = setOf("", "none", "normal", "auto", "baseline", "alphabetic", "0", "0px", "inherit")
+        private val WITHOUT_EFFECT = setOf(
+            "", "none", "normal", "auto", "baseline", "alphabetic", "0", "0px", "0em", "inherit",
+            // What Inkscape writes out for words that run as any do, and for a fill under its line.
+            "lr", "lr-tb", "horizontal-tb", "fill markers stroke", "fill stroke markers", "markers fill stroke",
+        )
 
         /**
          * [value] in pixels, an `em` being [fontSize] and a percentage a part of [relativeTo], which not every length has. What

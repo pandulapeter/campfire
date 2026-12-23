@@ -121,6 +121,14 @@ class SvgPictureReaderTest {
     }
 
     @Test
+    fun `a property written out as it is anyway changes nothing`() {
+        listOf("writing-mode:lr-tb", "writing-mode:horizontal-tb", "letter-spacing:0em", "word-spacing:0px", "paint-order:markers fill stroke", "marker:none").forEach {
+            assertNotNull(read("""<text font-size="4" style="$it"><tspan>Am</tspan></text>"""), it)
+        }
+        listOf("writing-mode:tb", "letter-spacing:1em", "paint-order:stroke fill markers").forEach { assertNull(read("""<text font-size="4" style="$it">Am</text>"""), it) }
+    }
+
+    @Test
     fun `a shared shape is drawn wherever it is used`() {
         val shapes = shapes("""<use href="#a" x="3"/><defs><path id="a" d="M0 0h1"/></defs><g transform="scale(2)"><use xlink:href="#a"/></g>""")
         assertEquals(listOf(SvgTransform(x = 3f), SvgTransform(a = 2f, d = 2f)), shapes.map { it.transform })
