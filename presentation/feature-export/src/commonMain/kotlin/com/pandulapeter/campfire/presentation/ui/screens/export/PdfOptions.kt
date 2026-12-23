@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
@@ -59,6 +60,7 @@ import com.pandulapeter.campfire.presentation.resources.print_tempo
 import com.pandulapeter.campfire.presentation.resources.print_title
 import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
+import com.pandulapeter.campfire.presentation.resources.settings_drawings
 import com.pandulapeter.campfire.presentation.resources.settings_scale_suggestions
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size_decrease
@@ -200,7 +202,7 @@ private fun RunningOrderOptions(
  * The song sheets: for a setlist whether they are printed at all, then, folding out while they are, their columns, and
  * for several songs whether each starts a page, then what each sheet prints, in the order it prints it: the artist under
  * the title, the key and the tempo, the chord diagrams and the scales, then the song's chords (and the lines at their changes),
- * tablature, sheet music, and comments.
+ * tablature, sheet music, comments, and what is drawn over all of it.
  * Like the running order, they cannot be left out while it is.
  */
 @Composable
@@ -308,6 +310,15 @@ private fun SongSheetOptions(
             isChecked = settings.showComments,
             onCheckedChange = { onSettings(settings.copy(showComments = it)) },
         )
+        // The source holds one song or a setlist's, whose texts are searched, so not at every step of the options.
+        val offersDrawings = remember(source) { offersPrintedDrawings(source) }
+        if (offersDrawings) {
+            CheckboxListItem(
+                title = stringResource(Res.string.settings_drawings),
+                isChecked = settings.showDrawings,
+                onCheckedChange = { onSettings(settings.copy(showDrawings = it)) },
+            )
+        }
     }
 }
 

@@ -135,6 +135,7 @@ internal object SyncedSettings {
         flag(PDF, "showKey", { it.printSettings.showKey }) { copy(printSettings = printSettings.copy(showKey = it)) },
         flag(PDF, "showTempo", { it.printSettings.showTempo }) { copy(printSettings = printSettings.copy(showTempo = it)) },
         flag(PDF, "showComments", { it.printSettings.showComments }) { copy(printSettings = printSettings.copy(showComments = it)) },
+        flag(PDF, "showDrawings", { it.printSettings.showDrawings }) { copy(printSettings = printSettings.copy(showDrawings = it)) },
         flag(PDF, "showTitle", { it.printSettings.showTitle }) { copy(printSettings = printSettings.copy(showTitle = it)) },
         flag(PDF, "showMetadata", { it.printSettings.showMetadata }) { copy(printSettings = printSettings.copy(showMetadata = it)) },
         flag(PDF, "showPageNumbers", { it.printSettings.showPageNumbers }) { copy(printSettings = printSettings.copy(showPageNumbers = it)) },

@@ -129,7 +129,7 @@ private class PrintLayouter(
 
     suspend fun layout(source: PrintSource): PrintDocument {
         page()
-        printRows.areMarksShown = source.areDrawingsShown
+        printRows.areMarksShown = source.areDrawingsShown && options.showDrawings
         // Only a setlist has a running order to print instead of its song sheets; any other source always prints them.
         val hasSongSheets = !source.hasRunningOrder || options.includeSongSheets
         if (source.hasRunningOrder && options.includeSetlistOverview) {

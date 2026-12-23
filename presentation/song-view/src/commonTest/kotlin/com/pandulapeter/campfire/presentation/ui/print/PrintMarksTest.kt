@@ -63,8 +63,9 @@ internal class PrintMarksTest {
     }
 
     @Test
-    fun `strokes hidden by the switch and those of a line the options hide are not printed`() = runTest {
+    fun `strokes hidden by the switch or left out of the PDF and those of a line the options hide are not printed`() = runTest {
         assertTrue(pageOf("$DOT\nThere is a house", areDrawingsShown = false).marks.isEmpty())
+        assertTrue(pageOf("$DOT\nThere is a house", settings.copy(showDrawings = false)).marks.isEmpty())
         assertTrue(pageOf("$DOT\n[Am] [C]\nThere is a house", settings.copy(showChords = false)).marks.isEmpty())
         assertEquals(1, pageOf("$DOT\n[Am] [C]\nThere is a house").marks.size)
     }
@@ -93,6 +94,7 @@ internal class PrintMarksTest {
         assertTrue(point.x > name.x - name.style.size && point.y in name.y - name.style.size..name.y + name.style.size * 2)
         assertTrue(pageOf(text, settings.copy(showChords = false)).marks.isEmpty())
         assertTrue(pageOf(text, areDrawingsShown = false).marks.isEmpty())
+        assertTrue(pageOf(text, settings.copy(showDrawings = false)).marks.isEmpty())
     }
 
     @Test

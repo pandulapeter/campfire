@@ -55,6 +55,10 @@ class LinkDrawingsTest {
 
         assertTrue(hasDrawings(source("One", null, drawn)))
         assertFalse(hasDrawings(source("One", null)))
+        // A PDF prints none of them then, so its own box has nothing to leave out.
+        assertFalse(offersPrintedDrawings(source(drawn)))
+        assertTrue(offersPrintedDrawings(source(drawn).copy(areDrawingsShown = true)))
+        assertFalse(offersPrintedDrawings(source("One").copy(areDrawingsShown = true)))
     }
 
     @Test

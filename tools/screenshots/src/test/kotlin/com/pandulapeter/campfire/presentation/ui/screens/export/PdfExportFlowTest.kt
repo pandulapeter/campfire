@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipeUp
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
@@ -52,6 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.print_song_sheets_includ
 import com.pandulapeter.campfire.presentation.resources.select_all
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
+import com.pandulapeter.campfire.presentation.resources.settings_drawings
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -125,6 +127,25 @@ internal class PdfExportFlowTest {
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
             val lines = pdfLines(savedFiles.values.single())
             assertTrue(lines.any { "Am" in it.split(' ') }, "No chords in $lines")
+        }
+
+    @Test
+    fun `a song drawn on offers to leave the drawings out of its PDF and remembers the choice`() =
+        runAppTest(libraryFiles = mapOf("songs/$DRAWN_FILE" to DRAWN_SONG.encodeToByteArray())) {
+            tap(hasText(DRAWN_TITLE) and hasClickAction())
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+            awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+            tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+            val drawings = hasText(string(Res.string.settings_drawings)) and hasClickAction()
+            // The last of the options, which stands too near the list's end for the shared scroll to bring it clear of Save.
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+                onRoot().performTouchInput { swipeUp() }
+                onAllNodes(drawings and isOn()).fetchSemanticsNodes().isNotEmpty()
+            }
+            onNode(drawings).performSemanticsAction(SemanticsActions.OnClick)
+            awaitNode(drawings and isOff())
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.preferencesController.userPreferences.value?.printSettings?.showDrawings == false }
         }
 
     @Test
@@ -306,6 +327,9 @@ internal class PdfExportFlowTest {
 }
 
 private const val A_TUNE = "campfire_tests-a_tune.cho"
+private const val DRAWN_FILE = "campfire_tests-drawn_on.cho"
+private const val DRAWN_TITLE = "Drawn On"
+private const val DRAWN_SONG = "{title: $DRAWN_TITLE}\n{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" path=\"0 0 100 0\"}\nA line with a stroke under it"
 private const val TWO_SONGS = "campfire_tests-two_songs.setlist.json"
 private val TWO_SONGS_FILES = setOf("traditional_american-home_on_the_range_my_western_home.cho", "traditional_american-house_of_the_rising_sun.cho")
 private const val A_TUNE_TITLE = "A Tune"

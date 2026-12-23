@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
  * reader's, whose part of a score of several the PDF engraves alone, as the screen does (`abcPartFor`).
  * [isSongWithPictures] is whether the one song of a [Kind.SONG] is exported as a zip of itself and the library's pictures
  * it names, rather than as its file (`IsExportedWithPicturesUseCase`). [areDrawingsShown] is whether the strokes drawn on the
- * songs are printed, as the Drawings switch shows them.
+ * songs may be printed, as the Drawings switch shows them; [PrintSettings.showDrawings] can still leave them out.
  */
 data class PrintSource(
     val title: String,

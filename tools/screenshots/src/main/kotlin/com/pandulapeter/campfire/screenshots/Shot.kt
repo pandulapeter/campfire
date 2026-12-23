@@ -320,6 +320,7 @@ internal fun printSettings(isLandscape: Boolean) = buildJsonObject {
         "showKey",
         "showTempo",
         "showComments",
+        "showDrawings",
         "showMetadata",
         "showPageNumbers",
         "startSongsOnNewPage",

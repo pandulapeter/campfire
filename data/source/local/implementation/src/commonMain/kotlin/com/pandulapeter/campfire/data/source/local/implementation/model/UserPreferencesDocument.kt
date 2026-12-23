@@ -171,6 +171,7 @@ internal data class PrintSettingsDocument(
     /** As [showKey]. */
     val showTempo: Boolean? = null,
     val showComments: Boolean = true,
+    val showDrawings: Boolean = true,
     val showTitle: Boolean = true,
     val showMetadata: Boolean = true,
     val showPageNumbers: Boolean = true,

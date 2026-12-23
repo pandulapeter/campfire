@@ -29,6 +29,9 @@ internal class LinkDrawings(
  */
 internal fun hasDrawings(source: PrintSource) = source.songs.any { song -> song.text?.let(ChordProLyricMarks::hasMarks) == true }
 
+/** Whether a PDF of [source] has drawings to leave out, which it never has with the Drawings switch off: that prints none. */
+internal fun offersPrintedDrawings(source: PrintSource) = source.areDrawingsShown && hasDrawings(source)
+
 /**
  * What the switch shows in [state]: what is being changed to ([changingTo]), else what the share says, which is what its
  * link gives. Before there is a share it is what was [picked] on this screen, else what the share lost with its copy
