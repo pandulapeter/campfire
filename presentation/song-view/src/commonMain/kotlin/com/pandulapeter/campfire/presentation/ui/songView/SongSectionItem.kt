@@ -14,16 +14,12 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
@@ -119,23 +115,11 @@ private fun LinesSectionItem(
     defaultLabels: DefaultSectionLabels,
     fontScale: Float,
 ) = if (section.isOnCard) {
-    // The card is drawn by the layout behind the chunks of every piece; the chunk only takes
-    // the card's corners, so that a press on its title row is drawn inside them.
-    val cardShape = MaterialTheme.shapes.large
-    val zeroCorner = CornerSize(0.dp)
-    val isFirstChunk = items.first == 0
-    val isLastChunk = items.last >= section.itemCount - 1
+    // The card is drawn by the layout behind the chunks of every piece, and clips nothing: a stroke may reach past it.
     val cardColor = sectionContainerColor
     CompositionLocalProvider(LocalContentColor provides contentColorFor(cardColor), LocalSectionBackground provides cardColor) {
         SongSectionContent(
-            modifier = modifier.clip(
-                cardShape.copy(
-                    topStart = if (isFirstChunk) cardShape.topStart else zeroCorner,
-                    topEnd = if (isFirstChunk) cardShape.topEnd else zeroCorner,
-                    bottomEnd = if (isLastChunk) cardShape.bottomEnd else zeroCorner,
-                    bottomStart = if (isLastChunk) cardShape.bottomStart else zeroCorner,
-                ),
-            ),
+            modifier = modifier,
             section = section,
             items = items,
             isOnCard = true,

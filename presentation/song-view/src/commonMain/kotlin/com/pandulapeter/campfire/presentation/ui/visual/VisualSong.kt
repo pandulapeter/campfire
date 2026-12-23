@@ -42,7 +42,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
 import com.pandulapeter.campfire.presentation.ui.components.bleedHorizontally
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
-import com.pandulapeter.campfire.presentation.ui.chart.SECTION_CARD_OUTSET
 import com.pandulapeter.campfire.presentation.ui.chart.ReorderableSections
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
@@ -84,9 +83,9 @@ internal fun VisualSong(
     editing: VisualLineEditing,
     linesMovedFromOutside: Int,
 ) = Column(
-    // The size's animation clips, so it reaches as far into the page's margin as the parts' cards do (DraggedSection).
-    modifier = modifier.fillMaxWidth().bleedHorizontally(SECTION_CARD_OUTSET)
-        .animateContentSize(animationSpec = rememberSizeMotion(parts.parts.size)).padding(horizontal = SECTION_CARD_OUTSET),
+    // The size's animation clips, so it reaches past the page's margin, where the parts' cards and the strokes drawn on them do.
+    modifier = modifier.fillMaxWidth().bleedHorizontally(CLIP_OUTSET)
+        .animateContentSize(animationSpec = rememberSizeMotion(parts.parts.size)).padding(horizontal = CLIP_OUTSET),
 ) {
     val typingEndFocus = LocalTypingEndFocus.current
     // Read in the composition the change arrives in: a line's field the change takes away (an undo of the part a pending
@@ -260,3 +259,6 @@ private fun EndTypingOfItemGone(parts: SongChartParts, editing: VisualLineEditin
         editing.stop()
     }
 }
+
+/** Further than any margin of the page, whose scroll clips what reaches past it. */
+private val CLIP_OUTSET = 48.dp

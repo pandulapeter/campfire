@@ -31,8 +31,7 @@ import org.jetbrains.compose.resources.painterResource
  * screen's chart ([BackingChordLane]) alike, so that the two never drift apart. Each hangs its own menu from the plus
  * ([menu], handed the button to open it from): what can go there differs, the control does not. Always shown, since a
  * touch screen has no hover to reveal it. The button is smaller than others ([BUTTON_SIZE]), so that the sections are not
- * pushed a button's height apart; the line is as tall as it is, since a section's surface (`DraggedSection`) clips a
- * ripple reaching past it.
+ * pushed a button's height apart; the line is as tall as it is, so that its ripple stays off the sections beside it.
  */
 @Composable
 internal fun AddHereLine(

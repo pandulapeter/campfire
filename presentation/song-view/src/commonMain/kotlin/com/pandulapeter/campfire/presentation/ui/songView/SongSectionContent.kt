@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.CornerSize
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldToggle
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -259,6 +262,7 @@ private fun SectionHeading(
             // The gap under the title belongs to the lines under it, so it is outside the row. A folded card is only its title.
             modifier = Modifier.padding(bottom = if (hasBody) CARD_HEADER_GAP else 0.dp),
             header = header,
+            hasBody = hasBody,
             toggle = toggle,
             style = style,
             chevronSize = chevronSize,
@@ -421,12 +425,14 @@ private fun SectionRun(
  * as they stand beside every heading; the row keeps their height with or without them, so that they
  * never make the card taller, and shows how far it has played as a header pill does ([sectionProgress]). Folded or not,
  * it is padded above and below as a header pill is, so that its name is centered in the progress and a folded chorus is as
- * tall as the folded sections around it.
+ * tall as the folded sections around it. Its press and its progress are drawn inside the card's corners: all of them where
+ * the card is only its title, with nothing under it ([hasBody]).
  */
 @Composable
 private fun CardTitleRow(
     modifier: Modifier = Modifier,
     header: String,
+    hasBody: Boolean,
     toggle: FoldToggle?,
     style: TextStyle,
     chevronSize: Dp,
@@ -436,6 +442,7 @@ private fun CardTitleRow(
     SectionTitle(
         modifier = modifier
             .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large.let { if (hasBody) it.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)) else it })
             .then(gestures)
             // Before the padding, so that the row fills from the card's own edge, top and start, as a pill does from its.
             .sectionProgress(backingPlace)

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.background
 import com.pandulapeter.campfire.presentation.ui.components.bleedHorizontally
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -88,8 +90,8 @@ import org.jetbrains.compose.resources.painterResource
  * fill changes tone, which a quick fade turns into a flash. The shadow keeps the fill's pace, so the two read as one
  * lift; the drag itself follows the finger from the first frame.
  *
- * The card clips what it holds, so it reaches [SECTION_CARD_OUTSET] into the page's margin on either side: a line's
- * backdrop and the change line before its first letter stand just past the section's edges.
+ * The card reaches [SECTION_CARD_OUTSET] into the page's margin on either side: a line's backdrop and the change line before
+ * its first letter stand just past the section's edges. It clips nothing, as a stroke drawn on the section may reach past it.
  */
 @Composable
 internal fun DraggedSection(
@@ -98,13 +100,16 @@ internal fun DraggedSection(
 ) {
     val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp, tween(LIFT_DURATION_MILLIS, easing = FastOutSlowInEasing))
     val lift by animateFloatAsState(if (isDragging) 1f else 0f, tween(LIFT_DURATION_MILLIS, easing = FastOutSlowInEasing))
-    Surface(
-        modifier = Modifier.bleedHorizontally(SECTION_CARD_OUTSET),
-        shape = MaterialTheme.shapes.medium,
-        color = if (lift == 0f) Color.Transparent else lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerHigh, lift),
-        shadowElevation = elevation,
+    val shape = MaterialTheme.shapes.medium
+    Column(
+        modifier = Modifier
+            .bleedHorizontally(SECTION_CARD_OUTSET)
+            .shadow(elevation = elevation, shape = shape, clip = false)
+            .background(if (lift == 0f) Color.Transparent else lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerHigh, lift), shape)
+            .fillMaxWidth()
+            .padding(horizontal = SECTION_CARD_OUTSET),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = SECTION_CARD_OUTSET)) { content() }
+        content()
     }
 }
 
