@@ -25,7 +25,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
@@ -141,9 +140,18 @@ internal class AudienceViewTest {
             present()
             choose(Res.string.audience_view_lines)
             whilePlaying {
-                repeat(STEPS) { mainClock.advanceTimeBy(STEP_MILLIS) }
-                onRoot().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionDown) } }
-                val shown = framesFor(NEXT_SONG_FRAMES).filter { it.title == NEXT_TITLE }
+                // Left well into its lines and still scrolling, at a place the next song has too.
+                assertTrue((0 until STEPS).any { framesFor(1, millis = STEP_MILLIS).any { frame -> (frame.place?.section ?: 0) >= 2 } })
+                // Let go of only later: the clock moves on for as long as a key is pressed, with nothing looking.
+                onRoot().performKeyInput {
+                    keyDown(Key.ShiftLeft)
+                    keyDown(Key.DirectionDown)
+                }
+                val shown = framesFor(NEXT_SONG_FRAMES, realMillis = 20).filter { it.title == NEXT_TITLE }
+                onRoot().performKeyInput {
+                    keyUp(Key.DirectionDown)
+                    keyUp(Key.ShiftLeft)
+                }
                 assertEquals(listOf<AudienceFrame.Place?>(AudienceFrame.Place(section = 0, line = 0)), shown.map { it.place }.distinct())
             }
         }
@@ -180,13 +188,17 @@ internal class AudienceViewTest {
         mainClock.autoAdvance = true
     }
 
-    /** The frames shown over [count] steps of the clock, each of [millis], driven by hand. */
-    private fun AppTestScope.framesFor(count: Int, millis: Long = 16): List<AudienceFrame> {
+    /**
+     * The frames shown over [count] steps of the clock, each of [millis], driven by hand.
+     *
+     * @param realMillis What each is given on the real clock, on which frames are made on another thread: too little, and one
+     *   that is wrong for a moment alone is never seen.
+     */
+    private fun AppTestScope.framesFor(count: Int, millis: Long = 16, realMillis: Long = 3): List<AudienceFrame> {
         val shown = mutableListOf<AudienceFrame>()
         repeat(count) {
             mainClock.advanceTimeBy(millis)
-            // The frame is made on another thread, on the time of the real clock.
-            Thread.sleep(3)
+            Thread.sleep(realMillis)
             audienceController.frame.value?.let { if (it != shown.lastOrNull()) shown += it }
         }
         return shown
