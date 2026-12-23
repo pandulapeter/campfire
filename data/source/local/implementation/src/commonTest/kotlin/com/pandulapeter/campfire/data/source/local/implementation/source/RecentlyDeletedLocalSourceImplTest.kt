@@ -56,6 +56,14 @@ class RecentlyDeletedLocalSourceImplTest {
     }
 
     @Test
+    fun `a deleted song says which pictures and attachments it names`() = runTest {
+        val song = SONG.copy(text = "{image: src=0123456789abcdef.png}\n{meta: attachment fedcba9876543210.m4a Take.m4a}")
+
+        assertEquals(setOf("0123456789abcdef.png", "fedcba9876543210.m4a"), localSource.saveSong(id = "1", deletedAt = 5, song = song).libraryFileNames)
+        assertEquals(localSource.loadRecords().readable, listOf(localSource.saveSong(id = "1", deletedAt = 5, song = song)))
+    }
+
+    @Test
     fun `a song naming no title is called after its file`() = runTest {
         assertEquals("some_song", localSource.saveSong(id = "1", deletedAt = 5, song = SONG).title)
     }

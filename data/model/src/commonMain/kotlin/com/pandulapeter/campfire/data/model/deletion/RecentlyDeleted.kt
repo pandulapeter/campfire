@@ -36,6 +36,8 @@ sealed interface RecentlyDeleted {
         val artist: String,
         override val size: Long,
         val song: DeletedSong,
+        /** The pictures and attachments [song]'s text names, read from it once rather than by everyone asking. */
+        val libraryFileNames: Set<String>,
         override val isKept: Boolean = true,
     ) : RecentlyDeleted
 

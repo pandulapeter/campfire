@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation
 
+import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -29,7 +30,7 @@ internal class FakeRecentlyDeletedRepository : RecentlyDeletedRepository {
     }
 
     override suspend fun addSong(song: DeletedSong) =
-        add(RecentlyDeleted.Song(id = "${++lastId}", deletedAt = lastId.toLong(), title = song.fileName, artist = "", size = 10, song = song))
+        add(RecentlyDeleted.Song(id = "${++lastId}", deletedAt = lastId.toLong(), title = song.fileName, artist = "", size = 10, song = song, libraryFileNames = libraryFilesNamedBy(song.text)))
 
     override suspend fun addSetlist(setlist: Setlist) =
         add(RecentlyDeleted.Setlist(id = "${++lastId}", deletedAt = lastId.toLong(), size = 10, setlist = setlist))

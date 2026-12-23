@@ -84,7 +84,9 @@ internal class RecentlyDeletedRepositoryImpl(
         val names = libraryFilesNamedBy(song.text)
         return add(
             save = { id, deletedAt -> localSource.saveSong(id = id, deletedAt = deletedAt, song = song) },
-            unsaved = { id, deletedAt -> RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = song.fileName, artist = "", size = 0, song = song, isKept = false) },
+            unsaved = { id, deletedAt ->
+                RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = song.fileName, artist = "", size = 0, song = song, libraryFileNames = names, isKept = false)
+            },
             // One set of the names, as another deletion still under way may hold the same ones.
             onAdded = { pendingFiles.update { it.minusElement(names) } },
         )
@@ -177,7 +179,7 @@ internal class RecentlyDeletedRepositoryImpl(
         val listed = _entries.value
         if (listed == null || unreadable.isNotEmpty()) return@withLock null
         val names = pendingFiles.value.flatMapTo(mutableSetOf()) { it }
-        (listed + unlisted.values).forEach { if (it is RecentlyDeleted.Song) names += libraryFilesNamedBy(it.song.text) }
+        (listed + unlisted.values).forEach { if (it is RecentlyDeleted.Song) names += it.libraryFileNames }
         names
     }
 

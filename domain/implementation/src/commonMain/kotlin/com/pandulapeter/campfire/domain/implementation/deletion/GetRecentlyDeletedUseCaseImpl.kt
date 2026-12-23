@@ -9,15 +9,16 @@
  */
 package com.pandulapeter.campfire.domain.implementation.deletion
 
-import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.domain.api.deletion.GetRecentlyDeletedUseCase
 import com.pandulapeter.campfire.domain.api.deletion.RecentlyDeletedItems
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import org.koin.core.annotation.Factory
@@ -31,7 +32,7 @@ internal class GetRecentlyDeletedUseCaseImpl(
 
     override operator fun invoke() = combine(
         recentlyDeletedRepository.entries.onStart { recentlyDeletedRepository.loadIfNeeded() }.map { entries ->
-            entries.orEmpty() to entries.orEmpty().filterIsInstance<RecentlyDeleted.Song>().flatMapTo(mutableSetOf()) { libraryFilesNamedBy(it.song.text) }
+            entries.orEmpty() to entries.orEmpty().filterIsInstance<RecentlyDeleted.Song>().flatMapTo(mutableSetOf()) { it.libraryFileNames }
         },
         songRepository.songs.map { songs -> songs.data.orEmpty().flatMapTo(mutableSetOf()) { it.libraryFileNames } }.distinctUntilChanged(),
         imageRepository.librarySizes,
@@ -40,5 +41,5 @@ internal class GetRecentlyDeletedUseCaseImpl(
             entries = entries,
             size = entries.sumOf { it.size } + heldFiles.sumOf { name -> if (name in libraryFiles) 0 else sizes?.fileSizes?.get(name) ?: 0 },
         )
-    }.distinctUntilChanged()
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 }

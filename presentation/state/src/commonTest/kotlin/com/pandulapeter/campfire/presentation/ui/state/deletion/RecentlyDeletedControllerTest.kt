@@ -38,6 +38,7 @@ class RecentlyDeletedControllerTest {
         artist = "",
         size = 0,
         song = DeletedSong(fileName = "gone.cho", text = "", setlists = emptyMap(), overrides = SongOverrides()),
+        libraryFileNames = emptySet(),
     )
     private val setlist = RecentlyDeleted.Setlist(
         id = "2",

@@ -24,14 +24,15 @@ import kotlinx.datetime.LocalDate
 
 /** The deleted song as a list shows it, titled as the library titled it. */
 internal fun DeletedSong.toRecentlyDeleted(id: String, deletedAt: Long, size: Long): RecentlyDeleted.Song {
-    val metadata = ChordProParser.summarize(text).metadata
+    val summary = ChordProParser.summarize(text)
     return RecentlyDeleted.Song(
         id = id,
         deletedAt = deletedAt,
-        title = metadata.displayTitle(fallback = fileName.withoutExtension()),
-        artist = metadata.artist.orEmpty(),
+        title = summary.metadata.displayTitle(fallback = fileName.withoutExtension()),
+        artist = summary.metadata.artist.orEmpty(),
         size = size,
         song = this,
+        libraryFileNames = summary.librarySources,
     )
 }
 

@@ -108,6 +108,12 @@ class RecentlyDeletedRepositoryImplTest {
     }
 
     @Test
+    fun `the held files are the ones each deletion says it names with no text read again`() = runTest {
+        local.records["old"] = record("old", deletedAt = now).copy(libraryFileNames = setOf(PICTURE))
+        assertEquals(setOf(PICTURE), repository().heldFileNames())
+    }
+
+    @Test
     fun `a deletion that could not be recorded is not listed and can still be undone`() = runTest {
         local.isFull = true
         val repository = repository()
@@ -181,7 +187,7 @@ class RecentlyDeletedRepositoryImplTest {
     @Test
     fun `of the songs that had a name one after the other only the setlists of the one that moved follow it`() = runTest {
         local.records["before"] = RecentlyDeleted.Setlist(id = "before", deletedAt = now - 3, size = 1, setlist = testSetlist("before.setlist.json", "a.cho"))
-        local.records["song"] = RecentlyDeleted.Song(id = "song", deletedAt = now - 2, title = "", artist = "", size = 1, song = SONG.copy(setlists = mapOf("x" to entries("a.cho"))))
+        local.records["song"] = RecentlyDeleted.Song(id = "song", deletedAt = now - 2, title = "", artist = "", size = 1, song = SONG.copy(setlists = mapOf("x" to entries("a.cho"))), libraryFileNames = emptySet())
         local.records["after"] = RecentlyDeleted.Setlist(id = "after", deletedAt = now - 1, size = 1, setlist = testSetlist("after.setlist.json", "a.cho"))
         val repository = repository()
 
@@ -213,7 +219,7 @@ class RecentlyDeletedRepositoryImplTest {
     private fun TestScope.repository() = RecentlyDeletedRepositoryImpl(localSource = local, environment = testEnvironment())
 
     private fun record(id: String, deletedAt: Long) =
-        RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = id, artist = "", size = 1, song = SONG.copy(text = "Words"))
+        RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = id, artist = "", size = 1, song = SONG.copy(text = "Words"), libraryFileNames = emptySet())
 
     private companion object {
         const val PICTURE = "0123456789abcdef.png"

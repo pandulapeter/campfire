@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
+import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -30,7 +31,7 @@ internal class FakeRecentlyDeletedLocalSource : RecentlyDeletedLocalSource {
     }
 
     override suspend fun saveSong(id: String, deletedAt: Long, song: DeletedSong) =
-        save(RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = song.fileName, artist = "", size = 1, song = song))
+        save(RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = song.fileName, artist = "", size = 1, song = song, libraryFileNames = libraryFilesNamedBy(song.text)))
 
     override suspend fun saveSetlist(id: String, deletedAt: Long, setlist: Setlist) =
         save(RecentlyDeleted.Setlist(id = id, deletedAt = deletedAt, size = 1, setlist = setlist))
