@@ -16,26 +16,32 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 
 /**
  * Draws [field], a text field that draws more than the words it holds ([drawing], handed to it as its output
- * transformation), so that copying or cutting puts [selectedWords] of the field's own text on the clipboard: Compose copies
+ * transformation, with the [modifier] it has to take), so that copying or cutting puts [selectedWords] of the field's own text on the clipboard: Compose copies
  * what a field draws (`TextFieldSelectionState.copyWithResult`), and what the drawing added would be pasted as if it had
  * been written.
  */
 @Composable
-fun CopyingWords(drawing: OutputTransformation, selectedWords: TextFieldBuffer.() -> String, field: @Composable (OutputTransformation) -> Unit) {
+fun CopyingWords(
+    modifier: Modifier = Modifier,
+    drawing: OutputTransformation,
+    selectedWords: TextFieldBuffer.() -> String,
+    field: @Composable (modifier: Modifier, drawing: OutputTransformation) -> Unit,
+) {
     val clipboard = LocalClipboard.current
     val currentSelectedWords by rememberUpdatedState(selectedWords)
     val selected = remember(drawing) { SelectedWords(drawing) { currentSelectedWords() } }
     CompositionLocalProvider(LocalClipboard provides remember(clipboard, selected) { WordsClipboard(clipboard) { selected.words } }) {
-        field(selected)
+        field(modifier.onFocusChanged { selected.isFocused = it.isFocused }, selected)
     }
-    // After the field, whose own listener has to have answered the event by then.
-    CopyEventsEffect { selected.words }
+    CopyEventsEffect { selected.words.takeIf { selected.isFocused } }
 }
 
 /**
@@ -47,6 +53,8 @@ private class SelectedWords(private val drawing: OutputTransformation, private v
 
     var words: String? = null
         private set
+
+    var isFocused = false
 
     override fun TextFieldBuffer.transformOutput() {
         if (!selection.collapsed) words = wordsOf()
@@ -67,6 +75,9 @@ private class WordsClipboard(private val clipboard: Clipboard, private val words
     }
 }
 
-/** Puts [words] into the copy and cut events a browser sends, which a field answers itself, past [LocalClipboard]. */
+/**
+ * Puts [words] into the copy and cut events a browser sends, which a field answers itself, past [LocalClipboard]; null, as
+ * another field is copied from, leaves them as they were answered.
+ */
 @Composable
 internal expect fun CopyEventsEffect(words: () -> String?)

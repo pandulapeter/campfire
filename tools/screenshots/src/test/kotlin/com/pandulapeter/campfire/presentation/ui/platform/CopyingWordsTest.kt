@@ -44,7 +44,7 @@ internal class CopyingWordsTest {
                 CopyingWords(
                     drawing = OutputTransformation { insert(3, "[Am]") },
                     selectedWords = { asCharSequence().substring(selection.min, selection.max) },
-                ) { BasicTextField(state = state, outputTransformation = it) }
+                ) { modifier, drawing -> BasicTextField(modifier = modifier, state = state, outputTransformation = drawing) }
             }
         }
         val field = onNode(hasSetTextAction())

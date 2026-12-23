@@ -42,9 +42,9 @@ internal fun LyricLineFieldWords(
     style: TextStyle,
     cursorColor: Color,
     onTextLayout: (TextLayoutResult) -> Unit,
-) = CopyingWords(drawing = drawing, selectedWords = { selectedWords(field.wordsStart) }) { transformation ->
+) = CopyingWords(modifier = modifier, drawing = drawing, selectedWords = { selectedWords(field.wordsStart) }) { fieldModifier, transformation ->
     BasicTextField(
-        modifier = modifier.then(field.modifier),
+        modifier = fieldModifier.then(field.modifier),
         state = field.state,
         inputTransformation = field.inputTransformation,
         outputTransformation = transformation,
