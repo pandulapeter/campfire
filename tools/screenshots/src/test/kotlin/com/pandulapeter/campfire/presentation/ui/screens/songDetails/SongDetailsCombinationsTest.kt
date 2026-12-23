@@ -219,7 +219,8 @@ internal class SongDetailsCombinationsTest {
         }
         if (tempoChips > 0) {
             openTempoSheet()
-            expect("The way to undo the tempo", count(screen.overrides.tempo != null), undoes(Res.string.song_details_tempo_reset))
+            // Beside a number that is typed into, so a button of its own.
+            expect("The way to undo the tempo", count(screen.overrides.tempo != null), described(Res.string.song_details_tempo_reset) and isEnabled())
             pressBack()
         }
         return problems
