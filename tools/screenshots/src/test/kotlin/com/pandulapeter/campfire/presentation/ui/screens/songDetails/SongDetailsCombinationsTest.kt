@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.screenshots.label
 import com.pandulapeter.campfire.screenshots.leaves
 import com.pandulapeter.campfire.screenshots.misplaced
 import com.pandulapeter.campfire.screenshots.opensPlayingSheet
+import com.pandulapeter.campfire.screenshots.openTempoSheet
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.show
@@ -217,7 +218,7 @@ internal class SongDetailsCombinationsTest {
             pressBack()
         }
         if (tempoChips > 0) {
-            tap(opensTempoSheet())
+            openTempoSheet()
             expect("The way to undo the tempo", count(screen.overrides.tempo != null), undoes(Res.string.song_details_tempo_reset))
             pressBack()
         }
