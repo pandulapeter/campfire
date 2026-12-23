@@ -85,6 +85,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   that loses its graphics again within a minute says so with a Retry instead of going round.
 - **`campfire-keyboard-scroll` takes back Safari's scroll to a focused field only once the keyboard has shrunk the page**
   (tested): where a keyboard lies over the page instead, that scroll is all that shows the field.
+- **`campfire-resource-cache` lets Compose go on without its own cache** (tested) where the browser refuses a write, so
+  that the app starts with the storage full; the kept app's cache still hears of every refusal.
 - **`campfire-pen-hover` keeps a hovering pen's moves from Compose** (tested), which takes them for a pressed finger's
   that is never lifted (Compose Multiplatform 1.13; remove once it tells them apart).
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside

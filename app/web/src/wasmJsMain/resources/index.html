@@ -65,6 +65,29 @@
             };
         }(window.Selection.prototype, window.Node));
     </script>
+    <!-- Compose keeps each string, font, and drawing it loads in a cache of its own, emptied at every page load, and lets
+         a refused write of it end the load: with the browser's storage full the app never started, and the player could
+         not free any of it. What it could not keep it is simply asked for again. -->
+    <script id="campfire-resource-cache" type="application/javascript">
+        (function (storage) {
+            if (!storage) {
+                return;
+            }
+            var open = storage.open;
+            storage.open = function (name) {
+                var opening = open.apply(storage, arguments);
+                return name !== 'compose_web_resources_cache' ? opening : opening.then(function (cache) {
+                    var put = cache.put;
+                    cache.put = function () {
+                        return put.apply(cache, arguments).catch(function (error) {
+                            console.warn('A resource was not cached: ' + (error && error.name));
+                        });
+                    };
+                    return cache;
+                });
+            };
+        }(window.caches));
+    </script>
     <!-- Compose's web text input applies each letter typed, each Backspace, and each composed text at the range the browser
          reports for its hidden element in beforeinput, not at the field's own caret, and the two disagree: Chrome and
          Safari have no line to stand on after the text's last line break, so they put a caret there before it (what is
