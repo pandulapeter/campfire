@@ -17,9 +17,6 @@ What's planned for Campfire, grouped by area.
   Campfire, so the files are clean for other apps: tags, attachments, images, drawings, and backing information, each on
   its own. For one song's file and for the zip of several songs, a setlist, or the whole library. Everything is kept
   unless switched off, and the songs in the library are never changed.
-
-## Long-term
-
 - **Preferences of the audience screen's own**: an Audience page in Settings, opened from the screen's pill too, with a light
   or dark background and switches for the section names, the sections with nothing to sing, and the song's title.
   Plan: [audience-screen-preferences.md](plans/audience-screen-preferences.md)
@@ -34,6 +31,9 @@ What's planned for Campfire, grouped by area.
   little as possible. The onboarding's setup asks about it too, together with Show chords inline (in Settings only so
   far), on the page about chords, whose preview shows both.
   Asked for in [#37](https://github.com/pandulapeter/campfire/issues/37).
+
+## Long-term
+
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into
