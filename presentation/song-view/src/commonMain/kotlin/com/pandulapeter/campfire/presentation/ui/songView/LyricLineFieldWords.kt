@@ -60,7 +60,7 @@ internal fun TextFieldBuffer.selectedWords(wordsStart: Int) =
 
 /** The words of [field] padded by [padOf] under the chords drawn over them, and formatted to read on [background]. */
 @Composable
-internal fun rememberPaddedWords(field: LyricLineField, padOf: (ChordProLine.Lyrics) -> ChordProLine.Lyrics, background: Color): OutputTransformation {
+internal fun rememberPaddedWords(field: LyricLineField, padOf: (ChordProLine.Lyrics) -> PaddedLine, background: Color): OutputTransformation {
     val currentPadOf by rememberUpdatedState(padOf)
     val currentBackground by rememberUpdatedState(background)
     return remember(field) { PaddedWords(line = field.line, padOf = { currentPadOf }, background = { currentBackground }, wordsStart = field.wordsStart) }

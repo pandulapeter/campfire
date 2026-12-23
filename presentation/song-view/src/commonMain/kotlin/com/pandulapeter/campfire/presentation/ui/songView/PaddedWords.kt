@@ -17,12 +17,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
+import com.pandulapeter.campfire.presentation.ui.songLayout.roomsAddedTo
 
 /**
  * The words of a field ([LyricLineField]) drawn as [line], the line they are, padded by [padOf] and formatted to read on
- * [background]: the characters before [wordsStart] left out, then each character the padding adds put in where it stands,
- * and each space it makes non-breaking replaced, one at a time, so that the field maps a place in the words to its place
- * in the drawing (a place at a piece's end before the padding closing it) and back.
+ * [background]: the characters before [wordsStart] left out, the rooms of its pictures put in whole, then each character the
+ * padding adds put in where it stands, and each space it makes non-breaking replaced, one at a time, so that the field maps
+ * a place in the words to its place in the drawing (a place at a piece's end before the padding closing it) and back. The
+ * rooms go first since they are spaces too, which a space written after a picture could be taken for.
  *
  * The drawing follows the field's own text and the line its edit wrote, so [line] has to be that line already as the edit
  * is committed. A touch keyboard is shown the drawing and counts in it, but is told of it only at the field's edits: a
@@ -33,7 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
  */
 internal class PaddedWords(
     private val line: () -> ChordProLine.Lyrics,
-    private val padOf: () -> (ChordProLine.Lyrics) -> ChordProLine.Lyrics,
+    private val padOf: () -> (ChordProLine.Lyrics) -> PaddedLine,
     private val background: () -> Color,
     private val wordsStart: Int,
 ) : OutputTransformation {
@@ -44,14 +46,15 @@ internal class PaddedWords(
     override fun TextFieldBuffer.transformOutput() {
         val line = line()
         // Read however the words turn out, so that the field draws again as any of them changes.
-        val padded = paddedTextOf(line, padOf(), background())
+        val drawn = drawnOf(line, padOf(), background())
         delete(0, wordsStart.coerceAtMost(length))
         // The value before the edit, which the line is no longer of, is drawn unpadded.
         if (asCharSequence().toString() != line.text) return
+        drawn.roomed.roomsAddedTo(line).forEach { (start, room) -> insert(start, room) }
         var at = 0
         var written = 0
-        padded.text.forEach { character ->
-            val original = line.text.getOrNull(written)
+        drawn.text.text.forEach { character ->
+            val original = drawn.roomed.text.getOrNull(written)
             if (original != null && (character == original || character == PADDING && original.isWhitespace())) {
                 if (character != original) replace(at, at + 1, character.toString())
                 written++
@@ -60,19 +63,21 @@ internal class PaddedWords(
             }
             at++
         }
-        padded.spanStyles.forEach { addStyle(it.item, it.start, it.end) }
+        drawn.text.spanStyles.forEach { addStyle(it.item, it.start, it.end) }
     }
 
-    private fun paddedTextOf(line: ChordProLine.Lyrics, padOf: (ChordProLine.Lyrics) -> ChordProLine.Lyrics, background: Color): AnnotatedString {
-        last?.takeIf { it.line == line && it.padOf === padOf && it.background == background }?.let { return it.text }
+    private fun drawnOf(line: ChordProLine.Lyrics, padOf: (ChordProLine.Lyrics) -> PaddedLine, background: Color): Drawn {
+        last?.takeIf { it.line == line && it.padOf === padOf && it.background == background }?.let { return it }
         val padded = padOf(line)
-        return formattedText(padded.text, padded.formatting, background).also { last = Drawn(line, padOf, background, it) }
+        val text = formattedText(padded.padded.text, padded.padded.formatting, background)
+        return Drawn(line, padOf, background, padded.roomed, text).also { last = it }
     }
 
     private class Drawn(
         val line: ChordProLine.Lyrics,
-        val padOf: (ChordProLine.Lyrics) -> ChordProLine.Lyrics,
+        val padOf: (ChordProLine.Lyrics) -> PaddedLine,
         val background: Color,
+        val roomed: ChordProLine.Lyrics,
         val text: AnnotatedString,
     )
 }

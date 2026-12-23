@@ -86,7 +86,7 @@ internal fun SongLineWithChords(
     val rooms = remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
     val pictures = rememberLinePictures(rooms, textMeasurements)
     val padOf = rememberPadding(lyricsStyle, textMeasurements, chordPaint.hasBackgrounds, paragraphDirection)
-    val paddedLine = remember(line, padOf) { padOf(line) }
+    val paddedLine = remember(line, padOf) { padOf(line).padded }
     val chordLineHeight = chordLayouts.maxOfOrNull { it.size.height } ?: emptyChordRowHeight
     // A line being typed into keeps the room of its words even once they are all taken, so the caret has a row to stand in.
     val keepsWords = field != null || line.chords.isEmpty() || line.pictures.isNotEmpty()
@@ -179,25 +179,26 @@ private fun rememberPadding(
     textMeasurements: SongTextMeasurements,
     hasBackgrounds: Boolean,
     paragraphDirection: WritingDirection,
-): (ChordProLine.Lyrics) -> ChordProLine.Lyrics {
+): (ChordProLine.Lyrics) -> PaddedLine {
     val density = LocalDensity.current
     val fontSize = with(density) { lyricsStyle.fontSize.toPx() }
     val gap = density.chordGapOf(fontSize, hasBackgrounds)
     val pictureWidth = LocalLinePictureWidth.current
     return remember(textMeasurements, fontSize, pictureWidth, gap, paragraphDirection) {
         { written ->
-            val unpadded = written.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth).line
-            if (unpadded.chords.isEmpty()) {
-                unpadded
+            val roomed = written.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth).line
+            val padded = if (roomed.chords.isEmpty()) {
+                roomed
             } else {
-                unpadded.padLyricsToFitChords(
-                    chordWidths = unpadded.chords.map { textMeasurements.chordLayout(it).size.width.toFloat() },
+                roomed.padLyricsToFitChords(
+                    chordWidths = roomed.chords.map { textMeasurements.chordLayout(it).size.width.toFloat() },
                     gap = gap,
                     paddingWidth = textMeasurements.paddingWidth,
                     measureWidth = textMeasurements::fragmentWidth,
                     paragraphDirection = paragraphDirection,
                 )
             }
+            PaddedLine(roomed = roomed, padded = padded)
         }
     }
 }

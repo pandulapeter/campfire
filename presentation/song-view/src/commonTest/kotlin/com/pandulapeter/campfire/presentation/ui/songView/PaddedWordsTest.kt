@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.delete
@@ -17,7 +18,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.InlinePicture
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
+import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.visual.LineTyping
 import com.pandulapeter.campfire.presentation.ui.visual.TypingRun
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState
@@ -50,6 +53,22 @@ class PaddedWordsTest {
         val before = state.text.text.toString()
         type { insert(selection.start, " abc") }
         assertEquals(LINE.text, drawn(before).text.toString())
+    }
+
+    @OptIn(ExperimentalFoundationApi::class)
+    @Test
+    fun `the room of a picture is put in before the space written after it`() {
+        val line = ChordProLine.Lyrics(
+            text = "Hold  on",
+            chords = emptyList(),
+            pictures = listOf(InlinePicture(position = 5, src = "a", size = InlinePicture.Size(width = 12f, height = 12f))),
+        )
+        val drawing = PaddedWords(line = { line }, padOf = { { it.withPictureRooms(em = 12f, paddingWidth = 4f).line.let { roomed -> PaddedLine(roomed = roomed, padded = roomed) } } }, background = { Color.White }, wordsStart = 0)
+        TextFieldState(line.text).edit {
+            with(drawing) { transformOutput() }
+            // The field places a caret by what the drawing changed, so the space after the picture is none of it.
+            assertEquals(listOf(TextRange(5) to TextRange(5, 9)), (0 until changes.changeCount).map { changes.getOriginalRange(it) to changes.getRange(it) })
+        }
     }
 
     /** Asserts that the field, with no recomposition since its last edit, draws [typed] after its padded words, its caret at the end. */
@@ -89,7 +108,10 @@ class PaddedWordsTest {
 
         /** Chords of no width, so that only the places a line may wrap at are put in. */
         val PAD = { line: ChordProLine.Lyrics ->
-            line.padLyricsToFitChords(chordWidths = line.chords.map { 0f }, gap = 0f, paddingWidth = 1f, measureWidth = { 0f }, paragraphDirection = null)
+            PaddedLine(
+                roomed = line,
+                padded = line.padLyricsToFitChords(chordWidths = line.chords.map { 0f }, gap = 0f, paddingWidth = 1f, measureWidth = { 0f }, paragraphDirection = null),
+            )
         }
     }
 }
