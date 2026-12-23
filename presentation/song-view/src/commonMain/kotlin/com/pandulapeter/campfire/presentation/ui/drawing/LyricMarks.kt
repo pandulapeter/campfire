@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 
 /** Whether the strokes drawn on songs are shown. */
@@ -59,14 +60,17 @@ internal fun Modifier.runMarks(geometry: RunGeometry, slot: Int): Modifier {
         if (piece.marks.isEmpty() && drawing == null) return@foldIndexed modifier
         key(piece.run) {
             val placement = remember(geometry, index, slot) { MarkedRun(geometry = geometry, piece = index, slot = slot) }
-            modifier.marked(placement, drawing?.lineOf(piece.run), piece.marks)
+            modifier.marked(placement, drawing?.lineOf(piece.run), piece.marks, isOpaque = piece.run.kind == DrawnRun.Kind.GRID)
         }
     }
 }
 
-/** The strokes [written] on what [placement] is, or while the song is drawn on the drawing's on [writtenLine], which is told of it. */
+/**
+ * The strokes [written] on what [placement] is, or while the song is drawn on the drawing's on [writtenLine], which is told of
+ * it. A highlighter's would be hidden behind something [isOpaque], as a grid's boxes are, and are over it instead.
+ */
 @Composable
-private fun Modifier.marked(placement: MarkedPlace, writtenLine: Int?, written: List<LyricMark>): Modifier {
+private fun Modifier.marked(placement: MarkedPlace, writtenLine: Int?, written: List<LyricMark>, isOpaque: Boolean = false): Modifier {
     val drawing = LocalSongDrawing.current
     val background = MaterialTheme.colorScheme.surface
     if (drawing != null && writtenLine != null) {
@@ -81,8 +85,9 @@ private fun Modifier.marked(placement: MarkedPlace, writtenLine: Int?, written: 
             if (mark.tool != tool) return@forEach
             placement.piecesOf(mark).forEach { drawStrokePiece(it, tool, mark.color.on(background, tool), placement.fontSize) }
         }
-        draw(LyricMark.Tool.HIGHLIGHTER)
+        if (!isOpaque) draw(LyricMark.Tool.HIGHLIGHTER)
         drawContent()
+        if (isOpaque) draw(LyricMark.Tool.HIGHLIGHTER)
         draw(LyricMark.Tool.PEN)
     }
 }

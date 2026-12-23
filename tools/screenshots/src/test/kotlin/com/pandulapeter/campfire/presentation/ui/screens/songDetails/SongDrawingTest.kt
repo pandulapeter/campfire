@@ -337,6 +337,17 @@ internal class SongDrawingTest {
     }
 
     @Test
+    fun `a bar of a grid highlighted inside its box is seen`() = runAppTest(
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to TABS.replace("{sog}", "$MARK tool=\"highlighter\" color=\"yellow\" bar=\"0\" path=\"-50 0 100 0\"}\n{sog}").encodeToByteArray()),
+    ) {
+        openSong()
+        waitForIdle()
+        val map = captureWindow().toPixelMap()
+        val highlighted = (0 until map.height).sumOf { y -> (0 until map.width).count { x -> map[x, y].let { it.red > 0.9f && it.green > 0.75f && it.red - it.blue > 0.2f } } }
+        assertTrue(highlighted > 50, "Only $highlighted pixels are highlighted.")
+    }
+
+    @Test
     fun `the visual editor shows what is drawn as long as the drawings are switched on`() = runAppTest(
         libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.replace("In New", "$MARK tool=\"pen\" color=\"red\" at=\"3\" path=\"0 100 0 200\"}\nIn New").encodeToByteArray()),
     ) {

@@ -64,7 +64,7 @@ Colours are names rather than values, since a program shows each as its own them
 | Attribute | On | Counts | The path starts from |
 |---|---|---|---|
 | `at` | a line of lyrics | the characters of its words, without chords and tags | the character's start, on the baseline |
-| `note` | a tab | its notes, frets that sound together being one | the middle of the topmost of its frets |
+| `note` | a tab | its notes, frets starting in the same column being one | the middle of the topmost of its frets |
 | `note` | an ABC tune | its notes as written, in every voice | the middle of the note |
 | `bar` | a grid | its bars as written | the middle of the bar |
 | `line` | any of these with no note or bar in it | its lines that are not blank | the start of the line, halfway up it |
@@ -81,7 +81,7 @@ Colours are names rather than values, since a program shows each as its own them
 
 Pairs of whole numbers: the first point, then each point as a step from the one before. The unit is a hundredth of the
 lyrics' font size, so a stroke grows with the text; *x* goes right and *y* goes down. One point alone is a dot. A path holds
-at most 512 points.
+at most 2,000 points.
 
 ### `to` and `span`
 

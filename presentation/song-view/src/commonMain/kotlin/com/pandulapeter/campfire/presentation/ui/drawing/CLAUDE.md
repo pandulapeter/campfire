@@ -36,5 +36,6 @@ song details'.
   read only mode arriving) saves. What was written meanwhile for a paused app is taken out again by Discard.
 - **While a song is drawn on, what else it offers rests in its place** (the dock, a setlist's songs, playback, their
   keys), so the page never moves under the pen; the steps turn its pages, never to another song.
-- Colours are named in the file and drawn as the theme needs them to be read, the highlighter behind the words. Nothing
+- Colours are named in the file and drawn as the theme needs them to be read, the highlighter behind the words (over
+  a grid, whose boxes would hide it). Nothing
   of a stroke is in the PDF's text, and the Drawings switch hides them there as on the page: no export option.
