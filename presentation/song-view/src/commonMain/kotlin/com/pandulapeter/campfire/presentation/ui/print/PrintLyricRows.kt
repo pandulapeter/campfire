@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
 import com.pandulapeter.campfire.presentation.ui.songView.TabEngraving
 import com.pandulapeter.campfire.presentation.ui.songView.chordChangeLineCenter
 import com.pandulapeter.campfire.presentation.ui.songView.chordStandsAtItsChange
+import com.pandulapeter.campfire.presentation.ui.songView.chordedLyricsLift
 import com.pandulapeter.campfire.presentation.ui.songView.hasChordChangeLine
 import kotlin.math.ceil
 
@@ -106,6 +107,7 @@ internal class PrintLyricRows(
         // The line spacing moves the chords' lines and the lyrics' alike, as on screen, so a chord keeps its place over its word.
         val spacing = LineSpacing.scaleOf(options.lineSpacing)
         val chordLineHeight = options.fontSize * 1.3f * spacing
+        val lift = chordedLyricsLift(lyrics.text, fontSize = options.fontSize.toFloat(), leading = chordLineHeight - options.fontSize * TEXT_HEIGHT)
         val wrappingStyle = lyrics.formatting.wrappingStyle(lyricStyle)
         val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }
         var start = 0
@@ -170,11 +172,12 @@ internal class PrintLyricRows(
                     val lastWidth = if (names.size == 1) chordWidth else measure(names.last(), style)
                     previousChordEdge = if (isRightToLeft) x - measure(" ", lyricStyle) else x + lastWidth + measure(" ", lyricStyle)
                 }
-                val lyricY = if (parts.isEmpty()) 0f else chordY + chordLineHeight
+                val lyricY = if (parts.isEmpty()) 0f else chordY + chordLineHeight - lift
+                val unliftedLyricY = if (isChordsOnly || parts.isEmpty()) chordY else chordY + chordLineHeight
                 // Words of nothing but padding under chords are not printed, and what was drawn there was drawn at the chords.
                 marks.addFragment(fragment, start, formatting, x = lyricX, y = if (isChordsOnly) chordY else lyricY)
                 if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
-                val rowHeight = (if (isChordsOnly) chordY else lyricY) + options.fontSize * 1.45f * spacing
+                val rowHeight = unliftedLyricY + options.fontSize * 1.45f * spacing
                 if (rowHeight <= capacity) {
                     marks.placeFragment(row = size, top = 0f)
                     add(Row(parts, rowHeight, rules = changes.map { it.rule(lyricTop = lyricY, lyricBottom = lyricY + lyricStyle.size * TEXT_HEIGHT) }))

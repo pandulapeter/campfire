@@ -516,7 +516,8 @@ internal class SongDrawingTest {
         return (0 until map.height).count { y -> (0 until map.width).any { x -> map[x, y].isRed } }
     }
 
-    private val Color.isRed get() = red > 0.7f && green < 0.4f && blue < 0.4f
+    /** A thin stroke lying between two rows of pixels is paler on each and still counts; the chords' brown never does. */
+    private val Color.isRed get() = red - maxOf(green, blue) > 0.42f
 }
 
 private const val SONG = "{title: House of the Rising Sun}\n{artist: Traditional American}\n\n{start_of_verse}\n[Am]There is a [C]house\nIn New Orleans\n{end_of_verse}\n"

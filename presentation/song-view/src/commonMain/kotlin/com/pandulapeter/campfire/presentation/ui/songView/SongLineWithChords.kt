@@ -115,8 +115,13 @@ internal fun SongLineWithChords(
     val chordLineHeight = chordLayouts.maxOfOrNull { it.size.height } ?: emptyChordRowHeight
     // A line being typed into keeps the room of its words even once they are all taken, so the caret has a row to stand in.
     val keepsWords = field != null || line.chords.isEmpty()
-    val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, density, keepsWords) {
-        chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, density, keepsWords)
+    val lyricsLeading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
+    // Words with no chord row over them have nothing to be lifted towards.
+    val lift = remember(line.text, lyricsStyle, lyricsLeading, chordLineHeight, density) {
+        if (chordLineHeight == 0) 0f else chordedLyricsLift(line.text, fontSize = with(density) { lyricsStyle.fontSize.toPx() }, leading = lyricsLeading.toFloat())
+    }
+    val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, lyricsLeading, lift, density, keepsWords) {
+        chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, lyricsLeading, lift, density, keepsWords)
     }
     var lyricsLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // The chords are drawn rather than composed, so a screen reader would read the padded lyrics alone. It is given
@@ -142,8 +147,8 @@ internal fun SongLineWithChords(
                 colorOf = { chord -> if (chord.isAnnotation) annotationColor else chord.color?.let(writtenChordColors::get) ?: chordColor },
                 lightOf = { index, topLeft, size -> drawChordLight(litColor, topLeft, size, (light?.alphaOf(index) ?: 0f) * chordAlpha) },
                 alpha = chordAlpha,
-                // The words sit at the bottom of the line with their leading under them, so a change line ends where they do.
-                changeLinesBottomInset = if (showsChangeLines) (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0).toFloat() else null,
+                // The words have their leading and their lift under them, so a change line ends where they do.
+                changeLinesBottomInset = if (showsChangeLines) lyricsLeading + lift else null,
             )
             if (placement != null) placement.chordBounds = chordBounds
         }
@@ -153,18 +158,17 @@ internal fun SongLineWithChords(
             layout = { lyricsLayout },
             colorOf = { it.colorOn(background, chordColor) },
             litColor = litColor,
-            // A line's height holds its chord row above the words and their leading below them, so the light sits
+            // A line's height holds its chord row above the words and their leading and lift below them, so the light sits
             // over the words alone, as tall as a line of lyrics, the leading shared above and below them.
             rowOf = { index ->
-                val leading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0) / 2f
-                val bottom = getLineBottom(index) - leading
+                val bottom = getLineBottom(index) - lift - lyricsLeading / 2f
                 (bottom - textMeasurements.lyricsLineHeight)..bottom
             },
             positionOf = positionOf,
         )
     val onTextLayout: (TextLayoutResult) -> Unit = { layout ->
         lyricsLayout = layout
-        placement?.placed(layout, line, paddedLine, chordLineHeight.toFloat())
+        placement?.placed(layout, line, paddedLine, chordLineHeight - lift)
     }
     if (field == null) {
         Text(modifier = modifier, text = rememberFormattedText(paddedLine), style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
@@ -261,12 +265,14 @@ private fun DrawScope.drawChords(
 /** How far down the capitals of a chord's name start: a line's height also holds the leading over them. */
 private fun TextLayoutResult.capTop() = firstBaseline - with(layoutInput.density) { layoutInput.style.fontSize.toPx() } * TabEngraving.CAP_HEIGHT_PER_EM
 
-/** The lyrics' style on a line with chords: as tall as its chords and words, the words at its bottom. */
+/** The lyrics' style on a line with chords: as tall as its chords and words, the words under the chords, [lift] nearer to them. */
 private fun chordedLyricsStyleOf(
     line: ChordProLine.Lyrics,
     lyricsStyle: TextStyle,
     textMeasurements: SongTextMeasurements,
     chordLineHeight: Int,
+    lyricsLeading: Int,
+    lift: Float,
     density: Density,
     keepsWords: Boolean,
 ): TextStyle {
@@ -278,12 +284,10 @@ private fun chordedLyricsStyleOf(
     val lineHeight = with(density) {
         (if (line.text.isBlank() && !keepsWords) chordLineHeight else chordLineHeight + textMeasurements.lyricsLineHeight).toFloat() / lyricsStyle.fontSize.toPx()
     }.em
-    // The chords are drawn with the leading of their style above and below them, and the lyrics start right under that,
-    // so their own leading goes below them instead: a chord then sits as close to the words it is played over as the
-    // leading of one line, and the next line's chords are three times that further down. Sat on the very bottom of the
-    // line, the lyrics would be exactly the other way around, closer to the chords of the next line than to their own.
-    val lyricsLeading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
-    val lyricsAlignment = LineHeightStyle.Alignment(topRatio = chordLineHeight.toFloat() / (chordLineHeight + lyricsLeading))
+    // The chords are drawn with the leading of their style above and below them. The lyrics start right under that, less
+    // their lift, so their own leading goes below them instead. Sat on the very bottom of the line, the lyrics would be
+    // closer to the chords of the next line than to their own.
+    val lyricsAlignment = LineHeightStyle.Alignment(topRatio = ((chordLineHeight - lift) / (chordLineHeight + lyricsLeading)).coerceIn(0f, 1f))
     return lyricsStyle.copy(
         lineHeight = lineHeight,
         lineHeightStyle = LineHeightStyle(

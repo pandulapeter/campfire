@@ -72,7 +72,7 @@ internal fun lineSpans(
 }
 
 /** Whether this is a letter of the Arabic script, Persian's and Urdu's too, or of a script joined like it. */
-private fun Char.isArabic() = this in '\u0600'..'\u08FF' || this in '\uFB50'..'\uFDFF' || this in '\uFE70'..'\uFEFF'
+internal fun Char.isArabic() = this in '\u0600'..'\u08FF' || this in '\uFB50'..'\uFDFF' || this in '\uFE70'..'\uFEFF'
 
 /** The first of [size] indices for which [isAtOrAfter] holds, it holding for every index after one it holds for. */
 private inline fun firstIndex(size: Int, isAtOrAfter: (Int) -> Boolean): Int {
