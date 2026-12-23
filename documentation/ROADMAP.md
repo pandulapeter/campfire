@@ -36,8 +36,11 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
+- **Preferences of the audience screen's own**: an Audience page in Settings, opened from the screen's pill too, with a light
+  or dark background and switches for the section names, the sections with nothing to sing, and the song's title.
+  Plan: [audience-screen-preferences.md](plans/audience-screen-preferences.md)
 - **An audience screen read from a distance**: the section or the lines being played instead of the whole page, following
-  the performer, with a choice of what is shown and motion between lines.
+  the performer, with motion between lines.
   Plan: [audience-screen-views.md](plans/audience-screen-views.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)

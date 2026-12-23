@@ -42,8 +42,9 @@ the audience's screen on the performer's, tapped at the section to show.
 
 ## What is shown
 
-Switches beside the view, kept for the session like the mode: section names, chords, notes to the band, the title on the
-first page, and tabs and notation (never shown today). Drawings stay the player's own.
+The Audience page of the Preferences says what is left out of every view
+([audience-screen-preferences.md](audience-screen-preferences.md), which comes first); the view itself is picked in the pill,
+like the mode. Tabs, notation, and drawings stay the player's own.
 
 ## Motion
 
@@ -62,7 +63,7 @@ crossfade, and none of it on a screen just connected.
 1. The place in the frame, from playback and from steps, with tests of each source and its fallbacks.
 2. The section view, without motion.
 3. The lines view and its motion.
-4. The switches, then the performer's preview.
+4. The performer's preview.
 
 ## Decisions for the owner
 
