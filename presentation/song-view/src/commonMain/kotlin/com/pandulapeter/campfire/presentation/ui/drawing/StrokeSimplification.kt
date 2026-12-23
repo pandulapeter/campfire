@@ -16,16 +16,17 @@ import kotlin.math.roundToInt
 /**
  * [points] without those a line between their neighbours passes within [tolerance] of (Ramer, Douglas, and Peucker's), so
  * that a stroke written into a song's file is a few numbers rather than one a frame. The ends are always kept. Walks a stack
- * of its own rather than recursing, since a long scribble would recurse once a point.
+ * of its own rather than recursing, since a long scribble would recurse once a point, and goes a stretch of [MAX_STRETCH]
+ * points at a time, whose ends are kept too, since one going back and forth is walked whole again for every point it keeps.
  */
 internal fun simplifiedStroke(points: List<Offset>, tolerance: Float): List<Offset> {
     if (points.size < 3) return points
     val isKept = BooleanArray(points.size)
     isKept[0] = true
-    isKept[points.lastIndex] = true
-    val ranges = ArrayDeque(listOf(0 to points.lastIndex))
+    val ranges = ArrayDeque((0 until points.lastIndex step MAX_STRETCH).map { it to minOf(it + MAX_STRETCH, points.lastIndex) })
     while (ranges.isNotEmpty()) {
         val (first, last) = ranges.removeLast()
+        isKept[last] = true
         val furthest = (first + 1 until last).maxByOrNull { distanceToSegment(points[it], points[first], points[last]) } ?: continue
         if (distanceToSegment(points[furthest], points[first], points[last]) <= tolerance) continue
         isKept[furthest] = true
@@ -41,8 +42,12 @@ internal fun simplifiedStroke(points: List<Offset>, tolerance: Float): List<Offs
  */
 internal fun strokePathOf(points: List<Offset>): List<Int> {
     var tolerance = TOLERANCE
+    var simplified = points
     while (true) {
-        val kept = simplifiedStroke(points, tolerance).map { it.x.roundToInt() to it.y.roundToInt() }
+        // From what the last pass kept, never from all the points again: each pass keeps the ends of its stretches, so only
+        // passes over fewer and fewer points come under the limit however long the stroke is.
+        simplified = simplifiedStroke(simplified, tolerance)
+        val kept = simplified.map { it.x.roundToInt() to it.y.roundToInt() }
         val path = kept.filterIndexed { index, point -> index == 0 || point != kept[index - 1] }
         if (path.size <= LyricMark.MAX_POINT_COUNT) return path.flatMap { (x, y) -> listOf(x, y) }
         tolerance *= 2
@@ -60,3 +65,6 @@ internal fun distanceToSegment(point: Offset, start: Offset, end: Offset): Float
 
 /** Finer than a pen's line is thick, so what is left out is never seen. */
 private const val TOLERANCE = 3f
+
+/** Two seconds or more of drawing: long enough that the ends it keeps are few, and short enough to be walked once a point. */
+private const val MAX_STRETCH = 256

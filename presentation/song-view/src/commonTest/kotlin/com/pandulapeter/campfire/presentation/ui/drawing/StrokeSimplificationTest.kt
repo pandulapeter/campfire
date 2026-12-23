@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.drawing
 
 import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -42,9 +43,18 @@ class StrokeSimplificationTest {
 
     @Test
     fun `a scribble of any length is short enough to be read back`() {
-        val scribble = List(30_000) { Offset(if (it % 2 == 0) 0f else 100f, it / 10f) }
+        val scribble = List(300_000) { Offset(if (it % 2 == 0) 0f else 100f, it / 10f) }
         val path = strokePathOf(scribble)
         assertTrue(path.size <= 2 * LyricMark.MAX_POINT_COUNT)
         assertEquals(listOf(0, 0), path.take(2))
+    }
+
+    @Test
+    fun `a scribble takes time in proportion to its length`() {
+        assertTakesTimeInProportion(
+            wholeSize = 64_000,
+            inputOf = { size -> List(size) { Offset(if (it % 2 == 0) 0f else 100f, it / 10f) } },
+            read = { strokePathOf(it) },
+        )
     }
 }
