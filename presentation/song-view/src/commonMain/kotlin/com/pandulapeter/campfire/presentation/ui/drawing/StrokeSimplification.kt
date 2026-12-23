@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.drawing
 
 import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -54,6 +55,30 @@ internal fun strokePathOf(points: List<Offset>): List<Int> {
     }
 }
 
+/**
+ * The two ends of the straight stroke that [points], drawn over lyrics of [fontSize] pixels, were meant as; null for a stroke
+ * too short to tell, or one that strays from the line between its ends.
+ */
+internal fun straightened(points: List<Offset>, fontSize: Float): List<Offset>? {
+    if (points.size < 2) return null
+    val start = points.first()
+    val end = points.last()
+    val length = (end - start).getDistance()
+    if (length < fontSize * MIN_STRAIGHT_LENGTH_IN_EM || points.any { distanceToSegment(it, start, end) > length * MAX_STRAYING_PART }) return null
+    return listOf(start, levelled(start, end))
+}
+
+/** [end], or the place beside it that makes the line from [start] exactly horizontal or vertical where it nearly is. */
+internal fun levelled(start: Offset, end: Offset): Offset {
+    val width = abs(end.x - start.x)
+    val height = abs(end.y - start.y)
+    return when {
+        height <= width * MAX_LEVELLED_SLOPE -> Offset(end.x, start.y)
+        width <= height * MAX_LEVELLED_SLOPE -> Offset(start.x, end.y)
+        else -> end
+    }
+}
+
 /** How far [point] is from the nearest place of the line from [start] to [end]. */
 internal fun distanceToSegment(point: Offset, start: Offset, end: Offset): Float {
     val direction = end - start
@@ -65,6 +90,14 @@ internal fun distanceToSegment(point: Offset, start: Offset, end: Offset): Float
 
 /** Finer than a pen's line is thick, so what is left out is never seen. */
 private const val TOLERANCE = 3f
+
+private const val MIN_STRAIGHT_LENGTH_IN_EM = 1f
+
+/** How far from the line between its ends, as a part of that line's length, a stroke meant as straight goes. */
+private const val MAX_STRAYING_PART = 0.15f
+
+/** The tangent of 5 degrees. */
+private const val MAX_LEVELLED_SLOPE = 0.08748866f
 
 /** Two seconds or more of drawing: long enough that the ends it keeps are few, and short enough to be walked once a point. */
 private const val MAX_STRETCH = 256

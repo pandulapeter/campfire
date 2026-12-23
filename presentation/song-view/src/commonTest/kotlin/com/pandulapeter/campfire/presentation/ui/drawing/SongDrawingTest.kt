@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.drawing
 
+import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
@@ -171,5 +172,33 @@ class SongDrawingTest {
         drawing.revert()
         assertFalse(drawing.isUnsaved || drawing.canUndo || drawing.canRedo)
         assertEquals(ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle))), drawing.applyTo(written))
+    }
+
+    @Test
+    fun `a stroke held still is a straight line whose end alone goes on`() {
+        val drawing = drawing()
+        drawing.beginStroke(isPen = false, isErasing = false)
+        listOf(Offset(0f, 0f), Offset(50f, 6f), Offset(100f, 30f)).forEach(drawing::drawTo)
+        drawing.straighten(fontSize = 20f)
+        assertEquals(listOf(Offset(0f, 0f), Offset(100f, 30f)), drawing.stroke.toList())
+        drawing.drawTo(Offset(150f, 90f))
+        drawing.drawTo(Offset(200f, 5f))
+        drawing.straighten(fontSize = 20f)
+        assertEquals(listOf(Offset(0f, 0f), Offset(200f, 0f)), drawing.stroke.toList())
+        assertFalse(drawing.canUndo)
+        drawing.beginStroke(isPen = false, isErasing = false)
+        listOf(Offset(0f, 0f), Offset(50f, 6f), Offset(100f, 30f)).forEach(drawing::drawTo)
+        assertEquals(3, drawing.stroke.size)
+    }
+
+    @Test
+    fun `a bent stroke held still goes on as it was drawn`() {
+        val drawing = drawing()
+        val bent = listOf(Offset(0f, 0f), Offset(50f, 60f), Offset(100f, 0f))
+        drawing.beginStroke(isPen = false, isErasing = false)
+        bent.forEach(drawing::drawTo)
+        drawing.straighten(fontSize = 20f)
+        drawing.drawTo(Offset(150f, 60f))
+        assertEquals(bent + Offset(150f, 60f), drawing.stroke.toList())
     }
 }

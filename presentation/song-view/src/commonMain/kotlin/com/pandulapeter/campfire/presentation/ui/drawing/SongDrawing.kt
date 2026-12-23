@@ -64,6 +64,9 @@ class SongDrawing(private val text: String, readerText: String) {
     internal val stroke = mutableStateListOf<Offset>()
     internal val lines = MarkedLines()
 
+    /** Whether the stroke under the finger is a straight line, of which only the end follows the finger. */
+    private var isStraight = false
+
     /** Whether a pen has drawn, after which a finger on the page is the hand holding it. */
     internal var isDrawnByPen = false
         private set
@@ -117,7 +120,24 @@ class SongDrawing(private val text: String, readerText: String) {
     }
 
     /** Gives the stroke under the finger up. */
-    internal fun dropStroke() = stroke.clear()
+    internal fun dropStroke() {
+        stroke.clear()
+        isStraight = false
+    }
+
+    /** The stroke under the finger goes on to [point]. */
+    internal fun drawTo(point: Offset) {
+        if (isStraight) stroke[stroke.lastIndex] = levelled(stroke.first(), point) else stroke += point
+    }
+
+    /** Makes the stroke under the finger, held still over lyrics of [fontSize] pixels, a straight line where it nearly is one. */
+    internal fun straighten(fontSize: Float) {
+        if (isErasing || isStraight) return
+        val ends = straightened(stroke.toList(), fontSize) ?: return
+        stroke.clear()
+        stroke += ends
+        isStraight = true
+    }
 
     /**
      * Ends the stroke under the finger, drawn over the page at [surface], as one of what it is nearest; false where the
@@ -126,7 +146,7 @@ class SongDrawing(private val text: String, readerText: String) {
     internal fun endStroke(surface: LayoutCoordinates): Boolean {
         if (isErasing) return true
         val points = stroke.toList()
-        stroke.clear()
+        dropStroke()
         return add(if (tool == Tool.HIGHLIGHTER) LyricMark.Tool.HIGHLIGHTER else LyricMark.Tool.PEN) { lines.markOf(points, it, color, surface) }
     }
 

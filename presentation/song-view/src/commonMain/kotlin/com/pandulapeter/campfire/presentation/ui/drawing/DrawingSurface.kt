@@ -32,11 +32,12 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 @Composable
 fun DrawingSurface(modifier: Modifier = Modifier, drawing: SongDrawing?, fontSize: () -> Float, onNothingShown: () -> Unit, content: @Composable () -> Unit) {
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val latestFontSize by rememberUpdatedState(fontSize)
     val latestOnNothingShown by rememberUpdatedState(onNothingShown)
     Box(
         modifier = modifier
             .onPlaced { coordinates = it }
-            .then(if (drawing == null) Modifier else Modifier.drawnOn(drawing = drawing, surface = { coordinates }, onNothingShown = { latestOnNothingShown() })),
+            .then(if (drawing == null) Modifier else Modifier.drawnOn(drawing = drawing, surface = { coordinates }, fontSize = { latestFontSize() }, onNothingShown = { latestOnNothingShown() })),
         propagateMinConstraints = true,
     ) {
         content()

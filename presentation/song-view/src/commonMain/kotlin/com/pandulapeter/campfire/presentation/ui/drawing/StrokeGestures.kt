@@ -21,24 +21,37 @@ import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.platform.pressedWith
 
 /**
  * Draws on [drawing] what is drawn over the page at [surface]: a stroke follows one finger, pen, or mouse until it is lifted.
  * A second finger gives a finger's stroke up, since two are a pinch. A pen draws whatever hand rests on the page, before it
- * and under it alike, and once one has drawn the fingers no longer do, since what touches the page then is a palm.
+ * and under it alike, and once one has drawn the fingers no longer do, since what touches the page then is a palm. Held still,
+ * it straightens the stroke over lyrics of [fontSize] pixels ([SongDrawing.straighten]).
  *
  * It is a modifier of what holds the page, and takes what is pressed in the initial pass, before anything on the page sees it:
  * a sibling over the page would have to share its events for a wheel to still scroll it, and the page would then take a hand
  * and a pen for a pinch. A wheel and two fingers are left to the page.
  */
-internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordinates?, onNothingShown: () -> Unit) = this
+internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordinates?, fontSize: () -> Float, onNothingShown: () -> Unit) = this
     .pointerInput(drawing) {
         awaitPointerEventScope {
             var followed: PointerId? = null
             var isPenFollowed = false
+            val hold = StrokeHold(reach = HOLD_REACH.toPx())
+            fun follow(point: Offset, time: Long, coordinates: LayoutCoordinates) {
+                drawing.follow(point, coordinates)
+                if (hold.follow(point, time)) drawing.straighten(fontSize())
+            }
             while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val timeLeft = hold.timeLeft
+                val event = if (timeLeft == null) awaitPointerEvent(PointerEventPass.Initial) else withTimeoutOrNull(timeLeft) { awaitPointerEvent(PointerEventPass.Initial) }
+                if (event == null) {
+                    hold.runOut()
+                    drawing.straighten(fontSize())
+                    continue
+                }
                 if (event.type == PointerEventType.Scroll) continue
                 val coordinates = surface() ?: continue
                 val change = event.changes.firstOrNull { it.id == followed }
@@ -49,20 +62,23 @@ internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordin
                         followed = down.id
                         isPenFollowed = tool.isPen
                         drawing.beginStroke(isPen = tool.isPen, isErasing = tool == PointerType.Eraser)
-                        drawing.follow(down.position, coordinates)
+                        hold.reset()
+                        follow(down.position, down.uptimeMillis, coordinates)
                     }
                     followed == null -> Unit
                     // Lifted and already taken is the system taking the press away, for its back gesture or a palm it knows.
                     change == null || !change.pressed && change.isConsumed || !isPenFollowed && event.changes.count { it.pressed } > 1 -> {
                         followed = null
+                        hold.reset()
                         drawing.dropStroke()
                     }
                     else -> {
                         // What a fast stroke passed through between two frames, without which it is cut into corners.
-                        change.historical.forEach { drawing.follow(it.position, coordinates) }
-                        drawing.follow(change.position, coordinates)
+                        change.historical.forEach { follow(it.position, it.uptimeMillis, coordinates) }
+                        follow(change.position, change.uptimeMillis, coordinates)
                         if (!change.pressed) {
                             followed = null
+                            hold.reset()
                             if (!drawing.endStroke(coordinates)) onNothingShown()
                         }
                     }
@@ -82,4 +98,7 @@ private fun PointerInputChange.startsStroke(event: PointerEvent, drawing: SongDr
     else -> !drawing.isDrawnByPen && event.changes.count { it.pressed } == 1
 }
 
-private fun SongDrawing.follow(point: Offset, surface: LayoutCoordinates) = if (isErasing) eraseTo(point, surface) else stroke += point
+private fun SongDrawing.follow(point: Offset, surface: LayoutCoordinates) = if (isErasing) eraseTo(point, surface) else drawTo(point)
+
+/** How far a pointer held still wavers. */
+private val HOLD_REACH = 4.dp

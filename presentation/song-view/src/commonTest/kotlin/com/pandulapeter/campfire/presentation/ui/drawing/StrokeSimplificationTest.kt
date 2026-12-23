@@ -17,6 +17,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StrokeSimplificationTest {
@@ -56,5 +57,30 @@ class StrokeSimplificationTest {
             inputOf = { size -> List(size) { Offset(if (it % 2 == 0) 0f else 100f, it / 10f) } },
             read = { strokePathOf(it) },
         )
+    }
+
+    @Test
+    fun `a wavering stroke is straightened from its first point to its last`() {
+        val wavering = List(21) { Offset(it * 10f, if (it % 2 == 0) it * 5f else it * 5f + 20f) }
+        assertEquals(listOf(Offset(0f, 0f), Offset(200f, 100f)), straightened(wavering, fontSize = 20f))
+    }
+
+    @Test
+    fun `a stroke that is short or bent or closed is not straightened`() {
+        assertNull(straightened(listOf(Offset(0f, 0f), Offset(19f, 0f)), fontSize = 20f))
+        assertNull(straightened(listOf(Offset(0f, 0f), Offset(50f, 16f), Offset(100f, 0f)), fontSize = 20f))
+        assertNull(straightened(List(37) { Offset(100 * cos(it * PI / 18).toFloat(), 100 * sin(it * PI / 18).toFloat()) }, fontSize = 20f))
+        assertNull(straightened(listOf(Offset(0f, 0f)), fontSize = 20f))
+        assertNull(straightened(emptyList(), fontSize = 20f))
+    }
+
+    @Test
+    fun `a line within five degrees of level or upright is exactly so`() {
+        val start = Offset(10f, 10f)
+        assertEquals(Offset(110f, 10f), levelled(start, Offset(110f, 18f)))
+        assertEquals(Offset(-90f, 10f), levelled(start, Offset(-90f, 2f)))
+        assertEquals(Offset(10f, 110f), levelled(start, Offset(2f, 110f)))
+        assertEquals(Offset(110f, 20f), levelled(start, Offset(110f, 20f)))
+        assertEquals(Offset(20f, -90f), levelled(start, Offset(20f, -90f)))
     }
 }

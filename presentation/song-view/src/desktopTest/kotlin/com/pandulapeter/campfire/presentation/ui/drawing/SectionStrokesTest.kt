@@ -295,4 +295,21 @@ internal class SectionStrokesTest {
         assertEquals(4, page.drawn().size)
         assertEquals(listOf(mark), drawing.marksOn(1))
     }
+
+    @Test
+    fun `a straight stroke over several lines is one straight line on all of them at any line height and width`() {
+        val page = drawnOn(verse)
+        val points = listOf(page.middleOf("two") - Offset(0f, 8f), page.middleOf("twelve") + Offset(0f, 8f))
+        assertEquals(4, page.draw(points).path.size)
+        page.drawn().values.forEach { assertNear(points, it.single().points) }
+        listOf(24 to 1_000, 55 to 1_000, 30 to 130).forEach { (lineHeight, width) ->
+            val pieces = Page(page.drawing!!.applyTo(verse), lineHeight = lineHeight, width = width).drawn().values.map { it.single() }
+            assertEquals(3, pieces.size)
+            pieces.forEach { piece ->
+                assertEquals(2, piece.points.size)
+                assertNear(pieces.first().points, piece.points)
+            }
+            pieces.zipWithNext().forEach { (piece, next) -> assertEquals(piece.bottom, next.top) }
+        }
+    }
 }

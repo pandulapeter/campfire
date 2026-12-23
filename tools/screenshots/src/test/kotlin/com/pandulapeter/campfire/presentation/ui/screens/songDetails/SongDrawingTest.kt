@@ -186,6 +186,39 @@ internal class SongDrawingTest {
     }
 
     @Test
+    fun `a wavering stroke held still is straightened and its end follows the finger - as one step to undo`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        val line = firstLine()
+        val y = line.bottom - 8f
+        startDrawing()
+        fun draw(isHeld: Boolean) {
+            onRoot().performTouchInput {
+                down(Offset(line.left + 10f, y))
+                (1..10).forEach { moveTo(Offset(line.left + 10f + 8f * it, y + if (it % 2 == 0) 0f else 6f)) }
+            }
+            if (isHeld) mainClock.advanceTimeBy(600)
+            onRoot().performTouchInput {
+                moveTo(Offset(line.left + 120f, y + 3f))
+                up()
+            }
+            waitForIdle()
+        }
+        draw(isHeld = true)
+        tap(hasContentDescription(string(Res.string.song_editor_undo)))
+        assertEquals(0, redIn(line), "The straight stroke took more than one step to undo.")
+        draw(isHeld = false)
+        draw(isHeld = true)
+        tap(hasContentDescription(string(Res.string.save)))
+        waitForLibrary { MARK in songFile().readText() }
+        val (wavering, straight) = songFile().readLines().filter { MARK in it }.map { mark -> mark.substringAfter("path=\"").substringBefore('"').split(' ').map { it.toInt() } }
+        assertTrue(wavering.size > 4, "The stroke not held was straightened: $wavering")
+        assertEquals(4, straight.size, "The stroke held is not a straight line: $straight")
+        assertEquals(0, straight[3], "The straight stroke is not level: $straight")
+        val width = { path: List<Int> -> path.drop(2).chunked(2).sumOf { it.first() } }
+        assertEquals(width(wavering), width(straight), "The end of the straight stroke did not follow the finger.")
+    }
+
+    @Test
     fun `with a mouse and a keyboard the wheel still moves the page - Ctrl and Z take a stroke back and the other buttons draw nothing`() = runAppTest(
         window = TestWindow(width = 520.dp, height = 480.dp),
         songLayout = SongLayout.CONTINUOUS,
