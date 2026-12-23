@@ -62,6 +62,38 @@ class TypedSongTest {
         assertEquals("{start_of_verse}\nOne\n my\n{end_of_verse}\n", song.text)
     }
 
+    private fun stroke(at: Int, more: String = "") = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"$at\"$more path=\"0 0 9 9\"}"
+
+    private fun down(lines: Int, at: Int = 0) = stroke(at, " down=\"$lines\" drop=\"900\"")
+
+    @Test
+    fun `a stroke over several lines ends on the same line whatever is typed on its own before one is added`() {
+        val lines = "One two\nThree\nFive\nSeven\n{end_of_verse}\n"
+        val retyped = TypedSong("{start_of_verse}\n${down(2)}\n$lines", line = 2, caret = 0)
+        retyped.type("Oh ")
+        retyped.select(10)
+        retyped.type("\nNew")
+        assertEquals("{start_of_verse}\n${down(3, at = 3)}\nOh One two\nNew\n" + lines.substringAfter('\n'), retyped.text)
+        val beside = TypedSong("{start_of_verse}\n${down(2)}\n${stroke(4)}\n$lines", line = 3, caret = 3)
+        beside.type("s")
+        beside.select(8)
+        beside.type("\nNew")
+        assertEquals("{start_of_verse}\n${down(3)}\n${stroke(5)}\nOnes two\nNew\n" + lines.substringAfter('\n'), beside.text)
+    }
+
+    @Test
+    fun `a stroke over several lines ends on the same line once its own is split and joined or the next is joined to it`() {
+        val text = "{start_of_verse}\n${down(2)}\nOne two\n${stroke(1)}\nThree\nFive\nSeven\n{end_of_verse}\n"
+        val split = TypedSong(text, line = 2, caret = 4)
+        split.type("\n")
+        assertEquals(text.replace(down(2), down(3)).replace("One two", "One \ntwo"), split.text)
+        split.backspace()
+        assertEquals(text, split.text)
+        val joined = TypedSong(text, line = 4, caret = 0)
+        joined.backspace()
+        assertEquals("{start_of_verse}\n${down(1)}\n${stroke(8)}\nOne twoThree\nFive\nSeven\n{end_of_verse}\n", joined.text)
+    }
+
     @Test
     fun `words taken and typed again after a chord stay after it`() {
         val song = TypedSong("Oh boat\n", line = 0, caret = 3)

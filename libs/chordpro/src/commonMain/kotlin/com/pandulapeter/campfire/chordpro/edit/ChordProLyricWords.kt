@@ -116,8 +116,10 @@ public object ChordProLyricWords {
         if (scanned.any { !isLyricLine(it) } || ChordProParser.parseLyrics(lines[line]).text.isBlank()) return refused
         if (lines[above].isBlank()) return SongBlockEdit(ChordProLines.joinLines(lines.subList(0, above) + lines.subList(first, lines.size), text), lines = listOf(line - 1))
         val strokes = LyricMarkLines.edited(lines.subList(first, line), start = 0, end = 0, words = " ".repeat(ChordProParser.parseLyrics(lines[above]).text.length)).single()
+        val firstAbove = LyricMarkLines.startOf(lines, above)
+        val strokesAbove = lines.subList(firstAbove, above).map(LyricMarkLines::withLineJoined)
         return SongBlockEdit(
-            text = ChordProLines.joinLines(lines.subList(0, above) + strokes + (lines[above] + lines[line]) + lines.subList(line + 1, lines.size), text),
+            text = ChordProLines.joinLines(lines.subList(0, firstAbove) + strokesAbove + strokes + (lines[above] + lines[line]) + lines.subList(line + 1, lines.size), text),
             lines = listOf(above + strokes.size),
         )
     }

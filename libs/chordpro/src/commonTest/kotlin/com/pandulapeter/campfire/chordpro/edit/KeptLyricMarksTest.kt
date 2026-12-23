@@ -164,6 +164,24 @@ class KeptLyricMarksTest {
     }
 
     @Test
+    fun `a stroke over several lines whose last line is split or joined to the next still ends on it`() {
+        fun assertEnds(lines: Int, before: String, typed: String) = assertEquals(typed.replace(down(2), down(lines)), ChordProLyricMarks.withFallsFollowed(before, typed))
+        assertEnds(3, verse, verse.replace("Five six", "Five\nsix"))
+        assertEnds(2, verse, verse.replace("Five six\nSeven", "Five six Seven"))
+        assertEnds(1, verse, verse.replace("four\nFive", "four Five"))
+        val last = verse.replace("\nSeven eight", "")
+        assertEnds(3, last, last.replace("Five six", "Five\nsix"))
+    }
+
+    @Test
+    fun `a stroke over several lines is left as the edit of its own line wrote it`() {
+        val split = ChordProLyricWords.withWordsEdited(verse, verse.lines().indexOf("One two"), ChordProLyricEdit(start = 3, end = 4, words = "\n"))
+        assertEquals(split, ChordProLyricMarks.withFallsFollowed(verse, split))
+        assertEquals(verse.replace("One two", "Onetwo"), ChordProLyricWords.withLineJoined(split, split.lines().indexOf("two")))
+        listOf("Oh one two", "Five").forEach { words -> verse.replace("One two", words).let { assertEquals(it, ChordProLyricMarks.withFallsFollowed(verse, it)) } }
+    }
+
+    @Test
     fun `a stroke over several lines drawn while the song was edited elsewhere ends on the same line`() {
         val bare = ChordProLyricMarks.withoutMarks(verse)
         val now = bare.replace("Before", "New\nBefore").replace("Five", "New\nFive")

@@ -61,6 +61,13 @@ internal object LyricMarkLines {
         return copy(position = place, reach = reach?.copy(position = placeOf(reach.position))?.takeIf { it.position != place })
     }
 
+    /** The stroke [stroke] once the line below its own is joined to that: one going down over several still ends on the last of them. */
+    fun withLineJoined(stroke: String): String {
+        val mark = markOf(stroke) ?: return stroke
+        val joined = mark.fallingTo(mark.fall?.lines?.minus(1))
+        return if (joined == mark) stroke else LyricMarkDirectives.withPlaces(stroke, joined)
+    }
+
     /**
      * The stroke with the last line it goes down over [lines] further down than its own, one left with none keeping its height;
      * unchanged where it goes down over none.
@@ -74,8 +81,9 @@ internal object LyricMarkLines {
     /**
      * How many lines of lyrics below its own the last one a stroke goes down over is now, which was [lines] below it: where
      * [placeOf] has it, both counted from the stroke's own line, [last] and [lastNow] being the ends of its section. One that
-     * is not told, its words changed or the line gone, is as far as it was from the nearest line below it that is there, or
-     * else above it, and never above that one. A number past the section's end is left alone where that end is.
+     * is not told, its words changed or the line gone, is among those now between the nearest ones above and below it that are
+     * there: the last where it was the last, so that both halves of one split are gone down over, else as far below the
+     * upper one as it was. A number past the section's end is left alone where that end is.
      */
     fun followedFall(lines: Int, last: Int, lastNow: Int, placeOf: (Int) -> Int?): Int {
         val end = lines.coerceAtMost(last)
@@ -86,8 +94,9 @@ internal object LyricMarkLines {
     private fun nearestFall(end: Int, last: Int, lastNow: Int, placeOf: (Int) -> Int?): Int {
         val (above, aboveNow) = (end - 1 downTo 1).firstNotNullOfOrNull { line -> placeOf(line)?.let { line to it } } ?: (0 to 0)
         val (below, belowNow) = (end + 1..last).firstNotNullOfOrNull { line -> placeOf(line)?.let { line to it } }
-            ?: return (aboveNow + end - above).coerceAtMost(lastNow)
-        return (belowNow - (below - end)).coerceAtLeast(aboveNow)
+            ?: (last + 1 to lastNow + 1)
+        val lastBetween = belowNow - 1
+        return (if (end == below - 1) lastBetween else minOf(aboveNow + end - above, lastBetween)).coerceAtLeast(aboveNow)
     }
 
     /** Whether [line] is a stroke, one that cannot be read included. */

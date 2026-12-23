@@ -43,6 +43,32 @@ internal object KeptLyricMarks {
         return ChordProLines.joinLines(lines, text)
     }
 
+    /**
+     * [text], what an edit made of [before], with every stroke going down over several lines ending on the line it did, but for
+     * one the edit wrote itself. Told from the lines around the edit alone where it is within one, as nearly every letter typed is.
+     */
+    fun fallsFollowed(before: String, text: String): String {
+        if (isWithinLine(before, text)) return text
+        val now = Reading(text)
+        val followed = Before(Reading(before), now).followedFalls()
+        return if (followed.isEmpty()) text else ChordProLines.joinLines(ChordProLines.splitLines(text).mapIndexed { index, line -> followed[index] ?: line }, text)
+    }
+
+    /** Whether [text] is [before] with nothing but the words of one line of lyrics, and the strokes on it, written otherwise. */
+    private fun isWithinLine(before: String, text: String): Boolean {
+        val lines = ChordProLines.splitLines(before)
+        val linesNow = ChordProLines.splitLines(text)
+        val shorter = minOf(lines.size, linesNow.size)
+        var start = 0
+        while (start < shorter && lines[start] == linesNow[start]) start++
+        var end = 0
+        while (end < shorter - start && lines[lines.lastIndex - end] == linesNow[linesNow.lastIndex - end]) end++
+        val changed = lines.subList(start, lines.size - end).filterNot(LyricMarkLines::isStroke)
+        val changedNow = linesNow.subList(start, linesNow.size - end).filterNot(LyricMarkLines::isStroke)
+        if (changed.isEmpty() && changedNow.isEmpty()) return true
+        return listOf(changed, changedNow).all { it.size == 1 && it.single().trim().let { line -> line.isNotEmpty() && line[0] != '{' && line[0] != '#' } }
+    }
+
     private val ScannedLine.writtenRange get() = index until index + writtenLines.size
 
     /** Strokes written one under the other, those of a run of tab, grid, or notation left out, right above the line [next] of [Reading.lines]. */
@@ -55,9 +81,11 @@ internal object KeptLyricMarks {
         private val places by lazy { MovedLines.placesOf(reading.lines.map { it.raw }, now.lines.map { it.raw }, reading.lines.indices.toSet()) }
         private val taken by lazy { places.values.toHashSet() }
 
+        /** The line of [reading] each of [now] was, by its place. */
+        private val linesBefore by lazy { places.entries.associate { (line, place) -> place to line } }
+
         /** The line of [reading] each of [now] would be, counted from the nearest one above it that is still there. */
         private val expected by lazy {
-            val linesBefore = places.entries.associate { (line, place) -> place to line }
             var last = -1
             IntArray(now.lines.size + 1) { line -> (linesBefore[line] ?: (last + 1)).also { last = it } }
         }
@@ -90,6 +118,18 @@ internal object KeptLyricMarks {
                     else -> null
                 }
             }
+        }
+
+        /** The strokes of [now] going down over another number of lines than they did on the same line of [reading], by their written line. */
+        fun followedFalls(): Map<Int, String> {
+            val strokes = HashMap<Int, MutableSet<String>>()
+            reading.groups.forEach { group -> reading.lyricsFrom(group.next).firstOrNull()?.let { line -> group.strokes.mapTo(strokes.getOrPut(line) { HashSet() }) { it.raw } } }
+            return now.groups.flatMap { group ->
+                val home = now.lyricsFrom(group.next).firstOrNull() ?: return@flatMap emptyList()
+                val line = linesBefore[home] ?: return@flatMap emptyList()
+                val kept = group.strokes.filter { it.writtenLines.size == 1 && it.raw in strokes[line].orEmpty() }
+                refallen(Group(kept, group.next), line, home).map { (stroke, _, written) -> stroke.index to written.single() }
+            }.toMap()
         }
 
         /** Those of the strokes [group], on the line [line] of [reading] and now on [lineNow] of [now], that go down over another number of lines, where they are. */

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricMarks
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
@@ -48,7 +49,7 @@ internal class LaneEdits(
     fun changeText(edit: (String) -> String) = changeTextMerged(null, edit)
 
     /** The draft with [edit] of its text, merged into one undo step with the edit before it naming the same [merge]. */
-    fun changeTextMerged(merge: Any?, edit: (String) -> String) = onDraftChanged(merge) { current ->
+    fun changeTextMerged(merge: Any?, edit: (String) -> String) = onLinesChanged(merge) { current ->
         edit(current).let { if (it == current || keepsStyles) it else BackingDraftText.withoutStylesLeft(current, it) }
     }
 
@@ -60,7 +61,10 @@ internal class LaneEdits(
      * [merge]. Such an edit never takes a style's last section away, so the styles are not read again to find one to
      * drop: a keystroke would otherwise read the whole draft twice more.
      */
-    fun changeLineMerged(merge: Any?, edit: (String) -> String) = onDraftChanged(merge) { current -> edit(current) }
+    fun changeLineMerged(merge: Any?, edit: (String) -> String) = onLinesChanged(merge, edit)
+
+    /** The one way every edit of the text's lines goes, so that no stroke drawn over several of them loses count of them. */
+    private fun onLinesChanged(merge: Any?, edit: (String) -> String) = onDraftChanged(merge) { current -> ChordProLyricMarks.withFallsFollowed(current, edit(current)) }
 }
 
 /**
