@@ -18,12 +18,18 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class SongDrawingModeTest {
 
     private var file = DRAWN
+    private var isWritable = true
+    private var savedCount = 0
+    private var answer: ((isSaved: Boolean) -> Unit)? = null
 
     @Test
     fun `what was drawn is written on the way out though the scope of the other writes is gone`() = runTest {
@@ -72,11 +78,63 @@ class SongDrawingModeTest {
         assertEquals(PLAIN, file)
     }
 
+    @Test
+    fun `Save writes and draws on and Discard goes back to what it wrote`() = runTest {
+        val mode = drawingModeIn(this)
+        val drawing = SongDrawing(text = DRAWN, readerText = DRAWN)
+        mode.begin("song.cho", drawing)
+        drawing.clear()
+        mode.save()
+        runCurrent()
+
+        assertEquals(PLAIN, file)
+        assertEquals(1, savedCount)
+        assertSame(drawing, mode.active)
+        assertFalse(mode.canSave)
+        drawing.undo()
+        assertTrue(mode.canSave)
+        mode.leave()
+        assertNotNull(answer)(false)
+        runCurrent()
+
+        assertNull(mode.active)
+        assertEquals(PLAIN, file)
+    }
+
+    @Test
+    fun `a Save that failed says nothing of saving and can be pressed again and is asked about on the way out`() = runTest {
+        val mode = drawingModeIn(this)
+        val drawing = SongDrawing(text = DRAWN, readerText = DRAWN)
+        mode.begin("song.cho", drawing)
+        drawing.clear()
+        isWritable = false
+        mode.save()
+        runCurrent()
+
+        assertEquals(0, savedCount)
+        assertTrue(mode.canSave)
+        mode.leave()
+        assertNotNull(answer)
+        assertNotNull(mode.active)
+        isWritable = true
+        mode.save()
+        runCurrent()
+
+        assertEquals(PLAIN, file)
+        assertEquals(1, savedCount)
+        assertFalse(mode.canSave)
+    }
+
     private fun drawingModeIn(scope: CoroutineScope) = SongDrawingMode(
-        write = { _, edit -> file = edit(file) },
+        write = { _, edit ->
+            val edited = edit(file)
+            if (isWritable) file = edited
+            isWritable
+        },
         launch = { block -> scope.launch { block() } },
         sayNothingHere = {},
-        askToSave = {},
+        saySaved = { savedCount++ },
+        askToSave = { answer = it },
     )
 
     private companion object {

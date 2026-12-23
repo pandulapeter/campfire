@@ -32,14 +32,16 @@ import kotlinx.coroutines.Job
 
 /**
  * Drawing on the song being read: while it is on, a finger on the page draws rather than steps, the app bar holds what it
- * draws with, and what else the screen plays and opens rests ([restsWhileDrawing]). Save writes the strokes into the song's
- * file; the reader's own ways out ask first ([leave]), and one nobody can answer (the song gone, the screen left) saves.
+ * draws with, and what else the screen plays and opens rests ([restsWhileDrawing]). [save] writes the strokes into the song's
+ * file and draws on, as the song editor's Save does; the reader's own ways out ask first ([leave]), and one nobody can answer
+ * (the song gone, the screen left) saves. [write] answers whether the file holds what it was given.
  */
 @Stable
 internal class SongDrawingMode(
-    private val write: suspend (fileName: String, edit: (String) -> String) -> Unit,
+    private val write: suspend (fileName: String, edit: (String) -> String) -> Boolean,
     private val launch: (suspend () -> Unit) -> Job,
     private val sayNothingHere: () -> Unit,
+    private val saySaved: () -> Unit,
     private val askToSave: (onAnswered: (isSaved: Boolean) -> Unit) -> Unit,
 ) {
 
@@ -47,6 +49,7 @@ internal class SongDrawingMode(
     private var drawn by mutableStateOf<Pair<String, SongDrawing>?>(null)
     private var isActive by mutableStateOf(false)
     private var isResumed by mutableStateOf(false)
+    private var isSaving by mutableStateOf(false)
     private var writing: Job? = null
     private var readerSelectors: List<String>? = null
 
@@ -54,7 +57,7 @@ internal class SongDrawingMode(
     val active get() = drawn?.second?.takeIf { isActive }
 
     /** Whether Save has something to do: strokes not saved yet, or saved but gone on with before the file had them, its write failed maybe. */
-    val canSave get() = active?.isUnsaved == true || isResumed
+    val canSave get() = active != null && !isSaving && (active?.isUnsaved == true || isResumed)
 
     /** Starts drawing on the song on screen, null where it cannot be drawn on. */
     var start by mutableStateOf<(() -> Unit)?>(null)
@@ -82,7 +85,34 @@ internal class SongDrawingMode(
     /** Writes what was drawn so far, drawing on: still the reader's to save or to give up. */
     private fun write() {
         val (fileName, drawing) = drawn?.takeIf { isActive } ?: return
-        if (drawing.isChanged) writing = launch { write(fileName, drawing::applyTo) }
+        if (drawing.isChanged) writing = launch { val _ = write(fileName, drawing::applyTo) }
+    }
+
+    /**
+     * Writes what was drawn so far and draws on: the bar's Save button and its key. The strokes are the ones to go back to only
+     * once the file has them, so that a failed write leaves them to be saved again, and asked about on the way out.
+     */
+    fun save() {
+        val (fileName, drawing) = drawn?.takeIf { canSave } ?: return
+        println("Drawing: saving, drawing on")
+        isSaving = true
+        writing = launch {
+            try {
+                var strokes = drawing.strokes
+                val isWritten = write(fileName) { current ->
+                    strokes = drawing.strokes
+                    drawing.applyTo(current)
+                }
+                // Left meanwhile, the answer given then stands.
+                if (isWritten && active === drawing) {
+                    drawing.keep(strokes)
+                    isResumed = false
+                    saySaved()
+                }
+            } finally {
+                isSaving = false
+            }
+        }
     }
 
     /**
@@ -93,7 +123,9 @@ internal class SongDrawingMode(
     suspend fun writeBeforeLeaving() {
         writing?.join()
         val (fileName, drawing) = drawn ?: return
-        if (if (isActive) drawing.isChanged else drawing.isLeftUnwritten) write(fileName, drawing::applyTo)
+        if (if (isActive) drawing.isChanged else drawing.isLeftUnwritten) {
+            val _ = write(fileName, drawing::applyTo)
+        }
     }
 
     /** Ends drawing, asking first where there is something to save: the bar's close button, a step back, and Escape. */
@@ -162,16 +194,20 @@ internal fun rememberSongDrawingMode(
     val mode = remember(holders.songTextStore, holders.messageSink, holders.dialogHost) {
         SongDrawingMode(
             write = { name, edit ->
+                var edited: String? = null
                 holders.messageSink.changeLibrary("write the strokes drawn on a song") {
                     // The song's new name, where it was renamed elsewhere, is nowhere said: sync sees a file gone and another come.
-                    if (!holders.songTextStore.editSongText(name, edit)) {
+                    if (!holders.songTextStore.editSongText(name) { text -> edit(text).also { edited = it } }) {
                         println("Drawing: not kept, the song's file is gone")
                         holders.messageSink.sendMessage(Message.DrawingNotKept)
                     }
                 }
+                // A write that failed has said so itself, and left the store with the text of before.
+                edited != null && holders.songTextStore.songTexts.value[name] == edited
             },
             launch = holders.messageSink::launch,
             sayNothingHere = { holders.messageSink.sendMessage(Message.NothingToDrawOn) },
+            saySaved = { holders.messageSink.sendMessageOnce(Message.SongSaved) },
             askToSave = { onAnswered -> holders.dialogHost.showDialog(DialogType.UnsavedDrawing(onAnswered)) },
         )
     }

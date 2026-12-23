@@ -173,9 +173,12 @@ class SongDrawing(private val text: String, readerText: String) {
         if (hasMarks) change(marks.mapValues { emptyList() })
     }
 
-    /** Says that the strokes are to stay as they are now, which [revert] goes back to from then on. */
-    fun keep() {
-        kept = marks
+    /** The strokes as they are now, by the line each is on. */
+    val strokes: Map<Int, List<LyricMark>> get() = marks
+
+    /** Says that the [strokes] are to stay as they are, or were once, which [revert] goes back to from then on. */
+    fun keep(strokes: Map<Int, List<LyricMark>> = marks) {
+        kept = strokes
     }
 
     /** Gives up what was drawn and taken out since the strokes were last [keep]t; the file, where it was written meanwhile, is put right by [applyTo]. */

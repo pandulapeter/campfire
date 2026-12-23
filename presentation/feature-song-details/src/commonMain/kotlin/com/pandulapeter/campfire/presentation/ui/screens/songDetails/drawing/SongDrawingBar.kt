@@ -70,7 +70,7 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 internal fun AppBarOrDrawingBar(mode: SongDrawingMode, width: Dp, appBar: @Composable () -> Unit) = Crossfade(targetState = mode.active) { drawing ->
-    if (drawing == null) appBar() else SongDrawingBar(drawing = drawing, width = width, canSave = mode.canSave, onClose = mode::leave, onSave = mode::finish)
+    if (drawing == null) appBar() else SongDrawingBar(drawing = drawing, width = width, canSave = mode.canSave, onClose = mode::leave, onSave = mode::save)
 }
 
 @Composable
@@ -123,7 +123,7 @@ private fun SongDrawingBar(drawing: SongDrawing, width: Dp, canSave: Boolean, on
 /** The bar's keys while [mode]'s song is drawn on and nothing covers it ([isUncovered]): undo, redo, and save. */
 internal fun Modifier.drawingShortcuts(mode: SongDrawingMode, isUncovered: Boolean): Modifier {
     val drawing = mode.active?.takeIf { isUncovered } ?: return this
-    return undoShortcuts(onUndo = drawing::undo, onRedo = drawing::redo).saveShortcut { if (mode.canSave) mode.finish() }
+    return undoShortcuts(onUndo = drawing::undo, onRedo = drawing::redo).saveShortcut(mode::save)
 }
 
 private fun SongDrawing.removeAll() {
