@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.unit.Dp
 
 /**
@@ -86,6 +88,12 @@ val canAskForDonations get() = platformStore?.isApple != true
  * pixels there - about a hundred for a notch - or in lines.
  */
 expect fun PointerEvent.wheelNotches(): Offset
+
+/**
+ * What presses with [change], asked of the event it is pressed in: on the web Compose calls a pen a finger, and only the
+ * browser's own event, which is about the one pointer pressed, says that it is a pen.
+ */
+expect fun PointerEvent.pressedWith(change: PointerInputChange): PointerType
 
 /** How far one of [wheelNotches] scrolls, which is as far as it scrolls a list: macOS counts a notch as many small ones. */
 expect val wheelNotchDistance: Dp

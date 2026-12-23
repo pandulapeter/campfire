@@ -21,6 +21,7 @@ import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import com.pandulapeter.campfire.presentation.ui.platform.pressedWith
 
 /**
  * Draws on [drawing] what is drawn over the page at [surface]: a stroke follows one finger, pen, or mouse until it is lifted.
@@ -35,21 +36,24 @@ internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordin
     .pointerInput(drawing) {
         awaitPointerEventScope {
             var followed: PointerId? = null
+            var isPenFollowed = false
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 if (event.type == PointerEventType.Scroll) continue
                 val coordinates = surface() ?: continue
                 val change = event.changes.firstOrNull { it.id == followed }
                 val down = event.changes.firstOrNull { it.startsStroke(event, drawing) }
+                val tool = down?.let(event::pressedWith)
                 when {
-                    down != null && (followed == null || down.isPen) -> {
+                    down != null && tool != null && (followed == null || tool.isPen) -> {
                         followed = down.id
-                        drawing.beginStroke(isPen = down.isPen, isErasing = down.type == PointerType.Eraser)
+                        isPenFollowed = tool.isPen
+                        drawing.beginStroke(isPen = tool.isPen, isErasing = tool == PointerType.Eraser)
                         drawing.follow(down.position, coordinates)
                     }
                     followed == null -> Unit
                     // Lifted and already taken is the system taking the press away, for its back gesture or a palm it knows.
-                    change == null || !change.pressed && change.isConsumed || !change.isPen && event.changes.count { it.pressed } > 1 -> {
+                    change == null || !change.pressed && change.isConsumed || !isPenFollowed && event.changes.count { it.pressed } > 1 -> {
                         followed = null
                         drawing.dropStroke()
                     }
@@ -69,10 +73,10 @@ internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordin
         }
     }
 
-private val PointerInputChange.isPen get() = type == PointerType.Stylus || type == PointerType.Eraser
+private val PointerType.isPen get() = this == PointerType.Stylus || this == PointerType.Eraser
 
 /** Whether this is a press to draw with: a pen's, a mouse's own button, or a finger's alone where no pen draws. */
-private fun PointerInputChange.startsStroke(event: PointerEvent, drawing: SongDrawing) = changedToDown() && when (type) {
+private fun PointerInputChange.startsStroke(event: PointerEvent, drawing: SongDrawing) = changedToDown() && when (event.pressedWith(this)) {
     PointerType.Stylus, PointerType.Eraser -> true
     PointerType.Mouse -> event.buttons.isPrimaryPressed
     else -> !drawing.isDrawnByPen && event.changes.count { it.pressed } == 1

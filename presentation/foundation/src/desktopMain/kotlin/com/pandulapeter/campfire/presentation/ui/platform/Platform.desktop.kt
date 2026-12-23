@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.library.isDesktopDebugRun
 
@@ -58,6 +59,8 @@ actual val platformStore: Distribution?
     }
 
 actual fun PointerEvent.wheelNotches() = changes.fold(Offset.Zero) { total, change -> total + change.scrollDelta }
+
+actual fun PointerEvent.pressedWith(change: PointerInputChange) = change.type
 
 actual val wheelNotchDistance get() = if (isMacOs) 10.dp else 100.dp
 
