@@ -24,27 +24,42 @@ New in 6.2: find songs by their lyrics, pause a song's backing and resume from t
 ## Description (4,000 characters max)
 
 ```
-Campfire is a songbook for the songs you play: your lyrics and chords, laid out to be read while your hands are busy with an instrument, with a metronome that knows every song's tempo, a tuner, and a band that plays along.
+Campfire is a songbook app for lyrics and chords. Keep your chord sheets in one place, transpose them to a key you can sing, and read them while your hands are busy with an instrument. A metronome, a tuner, and a band to play along with come with every song.
 
-Chords sit right above the syllables they belong to, and a song flows into as many columns as the screen has room for, so you turn as few pages as possible.
+A song flows into as many columns as the screen has room for, so you turn as few pages as possible.
 
-Campfire doesn't come with songs of its own. It is a home for yours.
+You bring the songs: paste a chord sheet, import your files, or write your own. Campfire has no song catalog.
 
-Reading
-• Turn a page or a column with a click, the arrow keys, or a Bluetooth page-turner pedal, and reach every line with Up and Down alone
-• Or one column that scrolls by itself at each song's own speed
+Bring your songs
+• Paste a chord sheet, a web page, or just its link, or drag it onto the window: the page's clutter is left out, and the chords become chords you can transpose
+• Import ChordPro, text, PDF, Word, and ABC files, zip archives, and other songbook apps' backups
+
+Read hands-free
+• Turn a page or a column with a click, the arrow keys, or a Bluetooth page-turner pedal
+• Or auto-scroll: one column that moves by itself at each song's own speed
 • ABC tunes drawn as sheet music
 • Pictures on a song's pages, such as a photo of the sheet music
 • Adjustable text size, foldable sections, cover art, and links to recordings
 • A lyrics-only view for singers
 • Read only mode keeps a stray click from changing a song mid-set
 
-Chords and scales
-• Chord diagrams for guitar, ukulele, mandolin, banjo, or keyboard, in alternate tunings too, in the shapes you actually play
-• A Chords tab with every key's common chords, and a Scales tab that draws and plays every scale on your instrument
+Transpose, chords, and scales
+• Transpose a song and set the capo: Campfire names the key the band hears, or moves only the shapes and keeps the key
+• Chord diagrams for guitar, ukulele, mandolin, banjo, or keyboard, in alternate tunings too
+• Every key's common chords, and every scale drawn and played on your instrument
 • Every song suggests the scales that fit it, and its tabs are moved to your instrument
-• Transpose and set the capo, and Campfire names the key the band hears
 • Chords in standard, German (H), Latin (Do Re Mi), Nashville, Roman, or Sargam notation
+
+Setlists
+• Play through the whole set, the tempo changing on the next bar or beat
+• Every setlist keeps its own key, capo, and tempo for each song
+• A gig date with a countdown, and the set's total running time
+• Archive a setlist after the gig instead of deleting it
+
+Print, share, and sync
+• Save a chord sheet or a setlist as a print-ready PDF, with your paper size and columns
+• Share a song or setlist as a link or QR code that anyone opens in Campfire, kept up to date
+• Optional automatic sync through your own Dropbox or Google Drive
 
 Tuner
 • Tune a guitar, bass, ukulele, violin, mandolin, or banjo string by string, in many tunings, or any instrument chromatically
@@ -55,13 +70,7 @@ Metronome and backing tracks
 • Every song keeps its own tempo, time signature, and accents, tempo changes included
 • Tap tempo, subdivisions, and five sounds
 • A flash on every beat, and it keeps going while you use other apps
-• A synthesized band plays songs' chords and tabs, or a progression, in styles you edit
-
-Setlists
-• Play through the whole set without stopping, the tempo changing on the next bar or beat
-• Every setlist keeps its own key, capo, and tempo for each song
-• A gig date with a countdown, and the set's total running time
-• Archive a setlist after the gig instead of deleting it
+• Practice with backing tracks: a band plays a song's chords and tabs, or a progression, in styles you edit
 
 Organizing and editing
 • Search by title, artist, tag, or lyrics
@@ -69,15 +78,8 @@ Organizing and editing
 • Tags and languages stored in the song files, with 14 tag colors
 • Find a song's cover art and details online, only when you ask
 • Right-click any song or setlist to open its menu
-• Edit a song as it is drawn, or as ChordPro text with syntax highlighting and error marks
+• Edit a song as it is drawn, or as ChordPro text
 • Attach a PDF, a recording, or a video to a song and open it there
-
-Import, export, share, and sync
-• Paste a chord sheet, a web page, or just its link, or drag it onto the window: the page's clutter is left out, and the chords become chords you can transpose
-• Import ChordPro, text, PDF, Word, and ABC files, zip archives, and other songbook apps' backups
-• Print-ready PDF export with your paper size and columns
-• Share a song or setlist as a link or QR code that anyone opens in Campfire, kept up to date
-• Optional automatic sync through your own Dropbox or Google Drive
 
 Make it yours
 • Light and dark themes, a sepia slider, and ten color schemes
@@ -94,7 +96,7 @@ Campfire is open source under the Mozilla Public License 2.0.
 ## Keywords (100 bytes max)
 
 ```
-tuner,metronome,chordpro,guitar,ukulele,mandolin,banjo,bass,piano,capo,transpose,tabs,scales,worship
+metronome,chordpro,guitar,ukulele,mandolin,banjo,bass,piano,capo,transpose,tabs,scales,worship,sheet
 ```
 
 ## App Review Information: Notes (4,000 characters max)
