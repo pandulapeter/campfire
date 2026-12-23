@@ -24,6 +24,13 @@ internal const val UNSURE = 0.02
  */
 internal const val CERTAIN = 0.998f
 
+/**
+ * The chance of being clutter from which a line is likely so. Of the labelled pages' songs set under their title and
+ * artist alone, the model gave one title in sixteen more than this, and two in three of the menu lines set there in
+ * their place.
+ */
+internal const val LIKELY = 0.98f
+
 /** Fewer lines the model calls the song than this, and it does not see one: the gate's `MIN_SONG_LINES`. */
 internal const val MIN_SONG_LINES = 4
 

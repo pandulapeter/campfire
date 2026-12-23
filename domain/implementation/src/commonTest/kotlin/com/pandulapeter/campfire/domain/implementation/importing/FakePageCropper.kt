@@ -42,7 +42,7 @@ internal class FakePageCropper(
 
 /**
  * A crop keeping [kept], with [headerLines] heading the song, with [isCut] leaving out lines past the model's cap, and
- * certain that [clutterLines] are clutter.
+ * certain that [clutterLines] are clutter and nearly so of [likelyClutterLines].
  */
 internal fun songLines(
     vararg kept: Int,
@@ -51,4 +51,13 @@ internal fun songLines(
     headerLines: List<Int> = emptyList(),
     isCut: Boolean = false,
     clutterLines: Set<Int> = emptySet(),
-) = PageSongLines(keptLines = kept.toList(), titleLine = titleLine, artistLine = artistLine, headerLines = headerLines, isCut = isCut, clutterLines = clutterLines)
+    likelyClutterLines: Set<Int> = clutterLines,
+) = PageSongLines(
+    keptLines = kept.toList(),
+    titleLine = titleLine,
+    artistLine = artistLine,
+    headerLines = headerLines,
+    isCut = isCut,
+    clutterLines = clutterLines,
+    likelyClutterLines = likelyClutterLines,
+)

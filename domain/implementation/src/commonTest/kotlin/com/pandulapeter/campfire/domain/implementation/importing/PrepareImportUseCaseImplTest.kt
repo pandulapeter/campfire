@@ -412,6 +412,41 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a title and its artist head a clean paste whichever of the two the crop leaves out or mistakes`() = runTest {
+        val crops = listOf(
+            songLines(3, 4, 5, 6),
+            songLines(3, 4, 5, 6, titleLine = 0, headerLines = listOf(0)),
+            songLines(3, 4, 5, 6, titleLine = 1, headerLines = listOf(1)),
+            songLines(3, 4, 5, 6, artistLine = 1, headerLines = listOf(1)),
+        )
+        for (crop in crops) {
+            val song = prepare(pageCropper = FakePageCropper { crop })(listOf(page("Lantern Road\nKitchen Table Band\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric"))).songs.single()
+
+            assertEquals("Lantern Road" to "Kitchen Table Band", song.title to song.artist, "$crop")
+            assertNull(song.wholePageText, "$crop")
+        }
+    }
+
+    @Test
+    fun `the whole page offered beside a crop has the title and the artist it opens with`() = runTest {
+        val text = "Lantern Road\nKitchen Table Band\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric\n\nComments (12)"
+
+        val song = prepare(pageCropper = FakePageCropper { songLines(3, 4, 5, 6) })(listOf(page(text))).songs.single()
+
+        val whole = ChordProParser.parseMetadata(song.wholePageText.orEmpty())
+        assertEquals("Lantern Road" to "Kitchen Table Band", whole.title to whole.artist)
+    }
+
+    @Test
+    fun `two menu lines over a song are not its title and its artist`() = runTest {
+        val song = prepare(pageCropper = FakePageCropper { songLines(3, 4, 5, 6, likelyClutterLines = setOf(0)) })(
+            listOf(page("Sign in\nMy Account\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric")),
+        ).songs.single()
+
+        assertTrue("Sign in" !in song.text && "My Account" !in song.text, song.text)
+    }
+
+    @Test
     fun `a menu row over a song without a title does not title it`() = runTest {
         suspend fun songUnder(head: String, clutterLines: Set<Int>) = prepare(pageCropper = FakePageCropper { songLines(2, 3, 4, 5, clutterLines = clutterLines) })(
             listOf(page("$head\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric")),

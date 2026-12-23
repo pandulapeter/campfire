@@ -151,6 +151,24 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `the cropper tells the title from the artist where the page names the artist first and labels neither`() = runTest {
+        suspend fun convertedUnder(head: String) = PageTextCrop.cropped(
+            text = "Sign in\n$head\n\nEm7      G\nLanterns swing along the hill\n\nComments",
+            marks = null,
+            cropper = FakePageCropper { songLines(4, 5, titleLine = 2, artistLine = 1, headerLines = listOf(1, 2)) },
+            logger = Logger { },
+        )?.let(PageTextCrop::converted)
+
+        val bare = convertedUnder("The Kettles\nLantern Road at Night")
+        val labelled = convertedUnder("Title: The Kettles\nArtist: Lantern Road at Night")
+
+        assertEquals("Lantern Road at Night" to "The Kettles", bare?.title to bare?.artist)
+        assertEquals("[Em7]Lanterns [G]swing along the hill\n", bare?.songs?.single())
+        assertNull(labelled?.title)
+        assertEquals("The Kettles", ChordProParser.parseMetadata(labelled?.songs?.single().orEmpty()).title)
+    }
+
+    @Test
     fun `the cropped lines keep the blank lines between kept ones and leave the heading out of the body`() {
         val cropped = PageTextCrop.croppedLines(HEADED_PAGE.lines(), songLines(2, 4, 5, 7, 8, titleLine = 1, headerLines = listOf(1)))
 

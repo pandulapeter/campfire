@@ -29,9 +29,10 @@ internal object PageTextCrop {
     /**
      * A page's song as the crop found it: [text], the kept lines with the lines naming the title and artist, and [body],
      * the same without the ones heading the song, which name its [title] and [artist]. Null [body] where no line heads it.
-     * [droppedHead] is what the crop leaves out where that is no more than the page's first one or two printed lines, the
-     * ones straight over its first kept line (trimmed); null where it leaves out anything else, a line that can only be the
-     * page's own among them ([PageSongLines.clutterLines], [isMenuRow]). [cutAfterLines] is the
+     * [droppedHead] is what the crop leaves out where that is no more than one or both of the page's first two printed
+     * lines (trimmed); null where it leaves out anything else, a line that can only be the page's own among them
+     * ([PageSongLines.clutterLines], [isMenuRow]). [isHeadDoubtful] says whether the page's first printed line is left out
+     * and likely the page's own ([PageSongLines.likelyClutterLines]). [cutAfterLines] is the
      * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
      * nothing was cut.
      */
@@ -41,6 +42,7 @@ internal object PageTextCrop {
         val title: String?,
         val artist: String?,
         val droppedHead: List<String>?,
+        val isHeadDoubtful: Boolean,
         val cutAfterLines: Int?,
     )
 
@@ -99,18 +101,20 @@ internal object PageTextCrop {
             title = title?.title,
             artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
             droppedHead = droppedHeadOf(lines, cropped.withHeader, found.clutterLines),
+            isHeadDoubtful = lines.indexOfFirst { it.isNotBlank() }.let { it !in cropped.withHeader && it in found.likelyClutterLines },
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
         )
     }
 
     /**
-     * The trimmed printed lines of [lines] that [kept] leaves out, where they are at most two, all before its first, and
-     * none of them [clutter] or a menu.
+     * The trimmed printed lines of [lines] that [kept] leaves out, where they are among the first two and none of them is
+     * [clutter] or a menu.
      */
     private fun droppedHeadOf(lines: List<String>, kept: List<Int>, clutter: Set<Int>): List<String>? {
-        val first = kept.firstOrNull() ?: return null
-        val dropped = lines.indices.filter { it !in kept && lines[it].isNotBlank() }
-        return dropped.takeIf { it.size in 1..MAX_DROPPED_HEAD && it.all { index -> index < first && index !in clutter && !isMenuRow(lines[index]) } }
+        val printed = lines.indices.filter { lines[it].isNotBlank() }
+        val head = printed.take(MAX_DROPPED_HEAD)
+        val dropped = printed - kept.toSet()
+        return dropped.takeIf { it.isNotEmpty() && it.all { index -> index in head && index !in clutter && !isMenuRow(lines[index]) } }
             ?.map { lines[it].trim() }
     }
 
@@ -126,12 +130,14 @@ internal object PageTextCrop {
      */
     fun isOnlyTheHeaderDropped(whole: List<String>, page: CroppedPage, converted: ConvertedPage): Boolean {
         val dropped = page.droppedHead ?: return false
-        if (page.title != null) return false
         val header = whole.flatMap(ChordProSplitter::split).singleOrNull()?.let(ChordProParser::parseMetadata) ?: return false
         val title = header.title?.takeIf { it.isNotBlank() } ?: return false
         val artist = header.artist
+        // Two lines read as a title and its artist are a page's links as readily as one line alone is, so of those the
+        // model has to be less sure that the title is clutter.
+        if (artist != null && page.isHeadDoubtful) return false
         val values = setOfNotNull(title, artist, header.subtitle, artist?.let { "$title - $it" }, artist?.let { "$it - $title" })
-        if (dropped.any { it !in values }) return false
+        if (dropped.any { it !in values } || page.title != null && page.title !in values) return false
         val cropped = converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return false
         return ChordProParser.parseMetadata(cropped).title.let { it.isNullOrBlank() || it in values }
     }
@@ -155,9 +161,10 @@ internal object PageTextCrop {
 
     /**
      * [page] converted as the import converts a chord sheet. Its header lines are left in where the converter reads the
-     * song's title from them (or from any other line) itself, since the text's own header wins: only a page converted
-     * into one song with no title is converted again without them, its [CroppedPage.title] and [CroppedPage.artist]
-     * then suggested in their place. That second conversion guesses no title, which with the header gone could only be
+     * song's title from them (or from any other line) itself, since the text's own header wins. A page converted into one
+     * song with no title is converted again without them, its [CroppedPage.title] and [CroppedPage.artist] then suggested
+     * in their place; and so is one whose title no label declares where the cropper found both, since of two bare lines the
+     * converter can only guess which is the artist. That second conversion guesses no title, which with the header gone could only be
      * the song's first lyric, but a line before the song restating that title and artist is left out by them. Null where
      * the crop holds nothing the converter finds a song in.
      */
@@ -166,10 +173,13 @@ internal object PageTextCrop {
         val asItIs = ConvertedPage(songs = songs, title = null, artist = null)
         val body = page.body ?: return asItIs
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
-        if (!ChordProParser.parseMetadata(song).title.isNullOrBlank()) return asItIs
+        val isNamedByCropper = page.title != null && page.artist != null
+        if (hasTitle(song) && !(isNamedByCropper && convert(page.text, guessesTitle = false).orEmpty().none(::hasTitle))) return asItIs
         val bodySongs = convert(body, guessesTitle = false, knownTitle = page.title?.let { PageTitle(it, page.artist) }) ?: return asItIs
         return ConvertedPage(songs = bodySongs, title = page.title, artist = page.artist)
     }
+
+    private fun hasTitle(song: String) = !ChordProParser.parseMetadata(song).title.isNullOrBlank()
 
     /** The indices of [lines] in [kept], with the blank lines between the first and the last; null for none. */
     private fun keptText(lines: List<String>, kept: Set<Int>): List<Int>? {
@@ -181,7 +191,7 @@ internal object PageTextCrop {
 
     private const val MIN_MENU_LINKS = 3
 
-    /** The most lines over a song a crop may leave out and still be found to leave out only the header ([CroppedPage.droppedHead]). */
+    /** How many of a page's first lines a crop may leave out and still be found to leave out only the header ([CroppedPage.droppedHead]). */
     private const val MAX_DROPPED_HEAD = 2
 
     private fun convert(text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null) =
