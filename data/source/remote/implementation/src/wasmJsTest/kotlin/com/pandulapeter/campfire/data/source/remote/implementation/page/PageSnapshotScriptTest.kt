@@ -365,7 +365,8 @@ class PageSnapshotScriptTest {
 
     @Test
     fun `a right-to-left lyric drawing a tick at each chord change has its chords set on the letters after the ticks`() {
-        fun page(lyric: String) = "$PROPORTIONAL_STYLE<style>.tick::after { content: ''; border-right: 1px solid; }</style>" +
+        // The ticks take no room, so that a chord stands over the same place of the lyric with and without them in any font.
+        fun page(lyric: String) = "$PROPORTIONAL_STYLE<style>.tick::after { content: ''; border-right: 1px solid; margin-right: -1px; }</style>" +
             "<div dir=\"rtl\"><div class=\"row\" dir=\"ltr\">Am   C</div><div class=\"row\" dir=\"ltr\">$lyric</div></div>"
         val ticked = snapshotTextOf(page("<span class=\"tick\"></span>שלום עולם י<span class=\"tick\"></span>פה"))
         val miscounted = snapshotTextOf(page("<span class=\"tick\"></span>שלום עולם י<span class=\"tick\"></span>פ<span class=\"tick\"></span>ה"))
