@@ -138,6 +138,13 @@ class TypedSongTest {
     }
 
     @Test
+    fun `Enter at the end of a line leaves its last chord there where the chords stand over the words`() {
+        val song = TypedSong("[D]sister[F]\n", line = 0, caret = 6)
+        song.type("\nAnd")
+        assertEquals("[D]sister[F]\nAnd\n", song.text)
+    }
+
+    @Test
     fun `one chorded line pasted with its line break keeps its chords`() {
         val song = TypedSong("{start_of_verse}\nOne\n{end_of_verse}\n", line = 1, caret = 0)
         song.insert("[Am]Hello [G]world\n")
