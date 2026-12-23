@@ -151,6 +151,31 @@ internal class MarkedLineTest {
     }
 
     @Test
+    fun `a circle around several words read from the right stays around them to the end of the last`() {
+        fun around(text: String, words: String): List<Offset> {
+            val style = TextStyle(fontSize = 20.sp, textDirection = TextDirection.Rtl)
+            val layout = measurer.measure(text, style, constraints = Constraints(minWidth = 2_000, maxWidth = 2_000), density = density)
+            val right = layout.getBoundingBox(text.indexOf(words)).right + 4f
+            val left = layout.getBoundingBox(text.indexOf(words) + words.lastIndex).left - 4f
+            return listOf(Offset(left, 1f), Offset(right, 1f), Offset(right, 26f), Offset(left, 26f), Offset(left, 2f))
+        }
+        listOf("בית בניו אורלינס", "בית בניו א").forEach { words ->
+            val text = "יש $words עכשיו"
+            val line = lineOf(text, isRightToLeft = true)
+            val mark = line.drawn(around(text, words))
+            assertEquals(text.indexOf(words) to text.indexOf(words) + words.length, mark.position to mark.reach?.position)
+            assertTrue(assertNotNull(mark.reach).distance < 0)
+            assertNear(around(text, words), line.piecesOf(mark).single().points)
+            listOf(200, 120, 60).forEach { width ->
+                val style = TextStyle(fontSize = 20.sp, textDirection = TextDirection.Rtl)
+                val layout = measurer.measure(text, style, constraints = Constraints(minWidth = width, maxWidth = width), density = density)
+                val rows = layout.getLineForOffset(text.indexOf(words))..layout.getLineForOffset(text.indexOf(words) + words.lastIndex)
+                assertEquals(rows.toList(), lineOf(text, width, isRightToLeft = true).piecesOf(mark).map { it.row }, "$words in $width")
+            }
+        }
+    }
+
+    @Test
     fun `a stroke ending at a wrapped row’s end does not reach into the next`() {
         val line = lineOf("There is a house in New Orleans they call", width = 200)
         val mark = line.drawn(listOf(Offset(2f, 12f), Offset(198f, 12f)))
