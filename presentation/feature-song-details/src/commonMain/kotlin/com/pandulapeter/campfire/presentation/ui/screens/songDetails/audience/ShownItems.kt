@@ -73,6 +73,17 @@ internal fun placeWithChords(bare: List<RenderSection>, chorded: List<RenderSect
     return SongPlace(section = source, item = item)
 }
 
+/**
+ * The index in [other], the same song laid out with or without some of its sections, of the section of index [index] of
+ * these: the nearest one after it where [other] has none of it, else the nearest before. Null where it has no section.
+ */
+internal fun List<RenderSection>.sectionIn(other: List<RenderSection>, index: Int): Int? {
+    if (this === other) return index
+    val places = other.withIndex().mapNotNull { (place, section) -> (section as? RenderSection.Lines)?.let { it.foldKey to place } }.toMap()
+    val placeOf = { at: Int -> (getOrNull(at) as? RenderSection.Lines)?.let { places[it.foldKey] } }
+    return (index..lastIndex).firstNotNullOfOrNull(placeOf) ?: (index - 1 downTo 0).firstNotNullOfOrNull(placeOf)
+}
+
 /** The items of [chorded] that go with [items] of [bare], the same section without its chords. */
 private fun itemsWithChords(bare: RenderSection.Lines, chorded: RenderSection.Lines, items: IntRange): IntRange {
     val sung = chorded.sectionItems.indices.filter { chorded.sectionItems[it].isSung }

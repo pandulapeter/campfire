@@ -67,7 +67,7 @@ internal fun AudiencePublisher(
         combine(sources, controller.mode) { (source, look), mode -> Triple(source, look, mode) }.collectLatest { (source, look, mode) ->
             val made = withContext(Dispatchers.Default) { builder.frameOf(source, mode, look) }
             controller.publish(owner = reader, frame = made.frame)
-            preview.show(made.frame) { index -> made.sources.getOrNull(index)?.let { reader.pick(latestSongs, it) } }
+            preview.show(made.frame) { index -> made.sources.getOrNull(index)?.let { reader.pick(latestSongs, source.sections, it) } }
         }
     }
     DisposableEffect(controller, reader) {

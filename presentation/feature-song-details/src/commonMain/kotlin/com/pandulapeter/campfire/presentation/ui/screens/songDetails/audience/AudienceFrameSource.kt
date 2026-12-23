@@ -50,18 +50,11 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
             place = if (source.view == AudienceView.LINES) placeInSong else placeInSong?.copy(line = null),
             sections = shown.map { it.section },
         )
-        return SourcedAudienceFrame(frame = frame, sources = shown.map { if (isSameLayout) it.source else sourceWithoutChords(source.sections, sections, it.source) })
+        return SourcedAudienceFrame(frame = frame, sources = shown.map { if (isSameLayout) it.source else sections.sectionIn(source.sections, it.source) ?: it.source })
     }
 
     private fun itemsOf(items: List<ShownItems>, bare: List<RenderSection>, sections: List<RenderSection>, isSameLayout: Boolean) =
         if (isSameLayout) items else shownWithChords(bare, sections, items)
-
-    /** The section of [bare] that the one of index [section] of [chorded] is, or that comes after it. */
-    private fun sourceWithoutChords(bare: List<RenderSection>, chorded: List<RenderSection>, section: Int) =
-        (section..chorded.lastIndex).firstNotNullOfOrNull { index ->
-            val foldKey = (chorded[index] as? RenderSection.Lines)?.foldKey
-            bare.indexOfFirst { foldKey != null && (it as? RenderSection.Lines)?.foldKey == foldKey }.takeIf { it >= 0 }
-        } ?: bare.lastIndex
 
     private fun chordedSectionsOf(inputs: SongLyricsInputs): List<RenderSection> {
         chorded?.takeIf { it.first == inputs }?.let { return it.second }

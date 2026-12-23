@@ -18,12 +18,15 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -33,7 +36,10 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_view_lines
 import com.pandulapeter.campfire.presentation.resources.audience_view_page
 import com.pandulapeter.campfire.presentation.resources.audience_view_section
+import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.song_details_section_collapse
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceView
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -41,6 +47,7 @@ import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.StringResource
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
@@ -124,6 +131,80 @@ internal class AudienceViewTest {
             }
         }
 
+    @Test
+    fun `a song played on into the next of a setlist begins there at its first line`() =
+        runAppTest(window = TestWindow.PHONE, libraryFiles = SETLIST_FILES, songLayout = SongLayout.CONTINUOUS) {
+            tap(hasText(string(Res.string.setlists)) and hasClickAction())
+            // A setlist's row is numbered, which its text starts with.
+            onAllNodes(hasText(TITLE, substring = true) and hasClickAction()).onFirst().performClick()
+            waitForIdle()
+            present()
+            choose(Res.string.audience_view_lines)
+            whilePlaying {
+                repeat(STEPS) { mainClock.advanceTimeBy(STEP_MILLIS) }
+                onRoot().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionDown) } }
+                val shown = framesFor(NEXT_SONG_FRAMES).filter { it.title == NEXT_TITLE }
+                assertEquals(listOf<AudienceFrame.Place?>(AudienceFrame.Place(section = 0, line = 0)), shown.map { it.place }.distinct())
+            }
+        }
+
+    @Test
+    fun `a folded section is read by the line as the song scrolls past it`() =
+        runAppTest(window = TestWindow.PHONE, libraryFiles = SONG_FILES, songLayout = SongLayout.CONTINUOUS) {
+            openSong()
+            present()
+            choose(Res.string.audience_view_lines)
+            onAllNodes(hasContentDescription(string(Res.string.song_details_section_collapse), substring = true), useUnmergedTree = true)[1].performClick()
+            waitForIdle()
+            whilePlaying {
+                val shown = framesFor(STEPS, millis = STEP_MILLIS).dropWhile { it.view != AudienceView.LINES }
+                assertEquals(setOf(AudienceView.LINES), shown.map { it.view }.toSet())
+                assertTrue(shown.any { frame -> frame.place!!.section == 1 } && shown.any { frame -> frame.place!!.section == 2 })
+            }
+        }
+
+    @Test
+    fun `a part picked is still shown once the window has another size`() = runAppTest(window = TestWindow.DESKTOP, libraryFiles = SONG_FILES) {
+        openSong()
+        present()
+        choose(Res.string.audience_view_section)
+        waitForIdle()
+        tap(part(lineOf(2, 1)))
+        waitUntil { shownPart() == lineOf(2, 1) }
+        mainClock.autoAdvance = false
+        listOf(500.dp to 400.dp, 1200.dp to 700.dp, 700.dp to 300.dp).forEach { (width, height) ->
+            resizeWindow(width, height)
+            framesFor(NEXT_SONG_FRAMES)
+            assertEquals(lineOf(2, 1), shownPart())
+        }
+        mainClock.autoAdvance = true
+    }
+
+    /** The frames shown over [count] steps of the clock, each of [millis], driven by hand. */
+    private fun AppTestScope.framesFor(count: Int, millis: Long = 16): List<AudienceFrame> {
+        val shown = mutableListOf<AudienceFrame>()
+        repeat(count) {
+            mainClock.advanceTimeBy(millis)
+            // The frame is made on another thread, on the time of the real clock.
+            Thread.sleep(3)
+            audienceController.frame.value?.let { if (it != shown.lastOrNull()) shown += it }
+        }
+        return shown
+    }
+
+    private fun AppTestScope.whilePlaying(check: () -> Unit) {
+        waitUntil { audienceController.frame.value?.view == AudienceView.SECTION }
+        mainClock.autoAdvance = false
+        try {
+            onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            check()
+        } finally {
+            onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            mainClock.advanceTimeByFrame()
+            mainClock.autoAdvance = true
+        }
+    }
+
     private val AppTestScope.audienceController get() = viewModel.audienceController
 
     private fun AppTestScope.openSong() {
@@ -180,6 +261,8 @@ internal class AudienceViewTest {
         const val GRID_BARS = 4
         const val STEPS = 300
         const val STEP_MILLIS = 100L
+        const val NEXT_TITLE = "Campfire audience view test, the next"
+        const val NEXT_SONG_FRAMES = 90
         const val LINE_START = "Boats "
 
         fun lineOf(verse: Int, line: Int) = if (line == 1) "on river number $verse" else "by mill number $verse"
@@ -193,11 +276,17 @@ internal class AudienceViewTest {
             {end_of_verse}
             """.trimIndent()
         }
+        private fun songOf(title: String) = (
+            "{title: $title}\n{artist: Campfire Tests}\n{key: G}\n{tempo: 120}\n\n" +
+                "{start_of_grid: label=\"$INTRO\"}\n{x_campfire_hidden}\n| G . . . | C . . . | D . . . | G . . . |\n{end_of_grid}\n\n" + VERSE_TEXT + "\n"
+            ).encodeToByteArray()
         val SONG_FILES = mapOf(
-            "songs/campfire_tests-audience_view.cho" to (
-                "{title: $TITLE}\n{artist: Campfire Tests}\n{key: G}\n{tempo: 120}\n\n" +
-                    "{start_of_grid: label=\"$INTRO\"}\n{x_campfire_hidden}\n| G . . . | C . . . | D . . . | G . . . |\n{end_of_grid}\n\n" + VERSE_TEXT + "\n"
-                ).encodeToByteArray(),
+            "songs/campfire_tests-audience_view.cho" to songOf(TITLE),
+        )
+        val SETLIST_FILES = SONG_FILES + mapOf(
+            "songs/campfire_tests-audience_view_next.cho" to songOf(NEXT_TITLE),
+            "setlists/set.setlist.json" to
+                """{"title": "Set", "songs": [{"file": "campfire_tests-audience_view.cho"}, {"file": "campfire_tests-audience_view_next.cho"}]}""".encodeToByteArray(),
         )
     }
 }

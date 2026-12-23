@@ -96,6 +96,14 @@ internal class SongStepper(
     val isAtEnd get() = shownOffset >= scrollState.maxValue
     private val shownOffset get() = stepTarget ?: flingBehavior.flingTarget ?: scrollState.value
 
+    /**
+     * What [shownPieces] depends on besides where the reader is: while it stays equal, other pieces on the screen are the
+     * reader's doing, and with another they are the same place laid out anew.
+     */
+    val layout get() = Layout(rows = flingBehavior.rows, window = flingBehavior.readingWindow, viewport = scrollState.viewportSize, extent = scrollState.maxValue)
+
+    data class Layout(val rows: SongRows, val window: ReadingWindow, val viewport: Int, val extent: Int)
+
     /** Whether there is anything to step to in [direction] from [from], or from [origin] where it is null. */
     fun canStep(direction: Int, from: Int? = null) = when {
         from != null -> stepTargetFrom(from, direction) != null
