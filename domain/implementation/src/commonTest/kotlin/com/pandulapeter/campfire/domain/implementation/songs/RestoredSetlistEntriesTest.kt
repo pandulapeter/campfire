@@ -47,6 +47,11 @@ class RestoredSetlistEntriesTest {
     }
 
     @Test
+    fun `a setlist whose songs were all deleted takes each of them back`() {
+        assertEquals(listOf("x"), names(entries().restored()))
+    }
+
+    @Test
     fun `a setlist that holds the song again is left alone`() {
         assertEquals(entries("X", "a"), entries("X", "a").restored())
     }
