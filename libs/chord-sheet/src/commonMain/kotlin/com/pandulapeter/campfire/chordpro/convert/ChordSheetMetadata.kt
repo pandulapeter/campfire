@@ -141,15 +141,15 @@ internal object ChordSheetMetadata {
 
     /**
      * Whether the value read from each capo and tempo of a line of metadata is plainly the one it names, whatever else it
-     * says: the line names no other number outside parentheses, and none before it (`5th fret, standard tuning`, but not
-     * `2 or 4`, `96-104`, or `guitar 1 on 2`).
+     * says: the line names no other number outside parentheses but a tempo's time signature, and none before it (`5th fret,
+     * standard tuning` and `120 BPM, 4/4`, but not `2 or 4`, `96-104`, or `guitar 1 on 2`).
      */
     internal fun isReadClearly(text: String): Boolean = valueParts(text).all { part ->
         val value = valueOf(part)
         when (metadata(part)?.first) {
             in capoNames -> noCapo.matches(folded(part.trim(::isSpaceOrMark))) || isCapoReadWhole(value) ||
                 withoutAsides(value).replace(capoPreposition, "").let { openingFret.containsMatchIn(it) && hasOneNumber(it) }
-            "tempo" -> value.firstOrNull()?.isDigit() != true || hasOneNumber(withoutAsides(value))
+            "tempo" -> value.firstOrNull()?.isDigit() != true || hasOneNumber(withoutAsides(value).replace(meterAfterTempo, ""))
             else -> true
         }
     }
@@ -303,6 +303,7 @@ internal object ChordSheetMetadata {
     )
     private val openingFret = Regex("^(?:${ChordSheetSiteDetails.CAPO_UNIT}\\s+)?[0-9]", RegexOption.IGNORE_CASE)
     private val wholeTempo = Regex("^[0-9]+\\s*(?:BPM|b\\.\\s?p\\.\\s?m\\.?|/\\s?min\\.?|beats (?:per|a) minute)?$", RegexOption.IGNORE_CASE)
+    private val meterAfterTempo = Regex("\\s[0-9]{1,2}/(?:2|4|8|16)(?![0-9])")
     private val number = Regex("[0-9]+")
     private val noCapo = Regex(
         "^(?:no|sin|senza|nincs|sem|ohne|kein|sans|f\u0103r\u0103|bez)\\s+(?:capo|capotraste|cejilla|capotasto|kapodaster|kapodastr|kapodastru|" +

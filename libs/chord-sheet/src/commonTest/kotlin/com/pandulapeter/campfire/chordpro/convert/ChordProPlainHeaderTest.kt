@@ -121,6 +121,7 @@ class ChordProPlainHeaderTest {
             "Capo: 5th fret, standard tuning" to "{capo: 5}\n\nCapo: 5th fret, standard tuning",
             "Capo: 2 (G shapes), low voice" to "{key: G}\n{capo: 2}\n\nCapo: 2 (G shapes), low voice",
             "Key: G\nTempo: 96 (slower at the end)" to "{key: G}\n{tempo: 96}\n\nTempo: 96 (slower at the end)",
+            "Key: G\nTempo: 120 BPM, 4/4" to "{key: G}\n{tempo: 120}\n\nTempo: 120 BPM, 4/4",
             "Difficulty: beginner\nTranscribed by: Me\nKey: G" to "{key: G}\n\nDifficulty: beginner\nTranscribed by: Me",
             "Key: G  Transposition: +2  Capo: 3" to "{key: G}\n{capo: 3}\n\nKey: G  Transposition: +2  Capo: 3",
         ).forEach { (labels, expected) -> assertEquals("{title: Riverlight}\n$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\n$labels\n\n$BODY")) }
