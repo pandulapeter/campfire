@@ -101,6 +101,13 @@ internal class PrintImagesTest {
         }
     }
 
+    @Test fun `a line of only a picture is printed without the chords`() = runTest {
+        listOf("<img src=a.png/>", "[G]<img src=a.png/>").forEach { line ->
+            val document = layout("{title: Pictures}\nabove\n$line\nunder", mapOf("a.png" to SongImageSize.Known(24, 24)), PrintSettings(showChords = false))
+            assertEquals(1, document.pages.single().images.size, line)
+        }
+    }
+
     @Test fun `a picture the library lacks leaves the words as they are`() = runTest {
         assertEquals(layout("{title: Pictures}\none two", emptyMap()), layout("{title: Pictures}\none <img src=gone.png/><img id=gone/>two", emptyMap()))
     }

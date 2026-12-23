@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
+import com.pandulapeter.campfire.presentation.ui.songView.model.showsWithoutChords
 
 /*
  * A line of the page and a written line of the song's text, told apart and matched through what both can name: one of the
@@ -81,7 +82,7 @@ internal fun pieceOfWrittenLine(text: String, rows: SongRows, line: Int, showsCh
 private fun ChordProSong.lyricsOf(block: Int) = (blocks.getOrNull(block) as? ChordProBlock.Section)?.lines?.filterIsInstance<ChordProLine.Lyrics>().orEmpty()
 
 /** Whether the page shows this line of lyrics, which lyrics-only mode leaves out where it was only chords. */
-private fun ChordProLine.Lyrics.isShown(showsChords: Boolean) = showsChords || text.isNotBlank()
+private fun ChordProLine.Lyrics.isShown(showsChords: Boolean) = showsChords || showsWithoutChords()
 
 /** Which of the section's lines of lyrics is the first of [items], counted among those it shows; null where none is. */
 private fun RenderSection.Lines.lyricIndexIn(items: IntRange): Int? {

@@ -356,7 +356,7 @@ private fun List<ChordProLine>.prepareForDisplay(shouldShowChords: Boolean, afte
     when {
         line.isHiddenGrid -> null
         shouldShowChords -> IndexedValue(index, line)
-        line is ChordProLine.Lyrics -> if (line.text.isBlank()) null else {
+        line is ChordProLine.Lyrics -> if (!line.showsWithoutChords()) null else {
             IndexedValue(index, line.copy(chords = emptyList(), marks = line.marks.withoutChordLines(below = subList(index + 1, size).asSequence() + after)))
         }
         line.needsChords() -> null
@@ -367,7 +367,7 @@ private fun List<ChordProLine>.prepareForDisplay(shouldShowChords: Boolean, afte
 /** The strokes of a line, going down over none but the lines of [below] that are shown without the chords. */
 private fun List<LyricMark>.withoutChordLines(below: Sequence<ChordProLine>): List<LyricMark> = map { mark ->
     val fall = mark.fall ?: return@map mark
-    val lines = below.filterIsInstance<ChordProLine.Lyrics>().take(fall.lines).count { it.text.isBlank() }.let(fall.lines::minus)
+    val lines = below.filterIsInstance<ChordProLine.Lyrics>().take(fall.lines).count { !it.showsWithoutChords() }.let(fall.lines::minus)
     if (lines == fall.lines) mark else mark.copy(fall = fall.copy(lines = lines).takeIf { lines > 0 })
 }
 
@@ -376,6 +376,9 @@ private fun List<LyricMark>.withoutChordLines(below: Sequence<ChordProLine>): Li
  * the notation of an ABC, LilyPond, or SVG block is music for somebody who plays.
  */
 private fun ChordProLine.needsChords() = this is ChordProLine.Tab || this is ChordProLine.Grid || this is ChordProLine.Verbatim
+
+/** Whether a line of lyrics leaves anything to see once its chords are hidden: words, or a picture that can be drawn. */
+fun ChordProLine.Lyrics.showsWithoutChords() = text.isNotBlank() || pictures.any { it.src != null || it.svg?.picture != null }
 
 internal fun ChordProLine.isBlank() = when (this) {
     ChordProLine.Blank -> true

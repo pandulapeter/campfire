@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -35,6 +36,14 @@ class SongTextLinesTest {
         val rows = rowsOf(showsChords = false)
         assertEquals(10, writtenLineOf(SONG, rows.sections, rows.pieceOf("Chorus two"), showsChords = false))
         assertEquals(rows.pieceOf("Chorus two"), pieceOfWrittenLine(SONG, rows, line = 10, showsChords = false))
+    }
+
+    @Test
+    fun `lyrics-only mode counts a line of a picture and its chord`() {
+        val song = "[G]One\n[G]<img src=a.png/>\n[D]\n[D]<img id=gone/>\nTwo"
+        val rows = rowsOf(showsChords = false, song = song)
+        assertEquals(4, writtenLineOf(song, rows.sections, rows.pieceOf("Two"), showsChords = false))
+        assertEquals(rows.pieceOf("Two"), pieceOfWrittenLine(song, rows, line = 4, showsChords = false))
     }
 
     @Test
@@ -79,8 +88,9 @@ class SongTextLinesTest {
     }
 
     /** The song laid out one piece per item, as a single column cuts it. */
-    private fun rowsOf(showsChords: Boolean): SongRows {
-        val sections = prepareSongLyrics(ChordProParser.parse(SONG), shouldShowChords = showsChords, labels = LABELS).sections
+    private fun rowsOf(showsChords: Boolean, song: String = SONG): SongRows {
+        val sizes = mapOf("a.png" to SongImageSize.Known(24, 24))
+        val sections = prepareSongLyrics(ChordProParser.parse(song), shouldShowChords = showsChords, labels = LABELS, imageSizes = sizes).sections
         var top = 0
         val pieces = sections.flatMapIndexed { index, section ->
             val count = (section as? RenderSection.Lines)?.itemCount?.coerceAtLeast(1) ?: 1

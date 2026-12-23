@@ -311,6 +311,21 @@ class RenderSectionsTest {
     }
 
     @Test
+    fun `lyrics-only mode keeps a line that holds only a picture and counts it for a stroke`() {
+        val text = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"0\" path=\"0 40 12 -3\" down=\"3\" drop=\"900\"}\nAbove\n[G]\n[G]<img src=a.png/>\nUnder\n\n<img src=a.png/>"
+        val sections = prepareSongLyrics(
+            song = ChordProParser.parse(text),
+            shouldShowChords = false,
+            labels = labels,
+            imageSizes = mapOf("a.png" to SongImageSize.Known(24, 24)),
+        ).sections.filterIsInstance<RenderSection.Lines>()
+
+        val lines = sections.map { section -> section.lines.filterIsInstance<ChordProLine.Lyrics>() }
+        assertEquals(listOf(listOf(0, 1, 0), listOf(1)), lines.map { section -> section.map { it.pictures.size } })
+        assertEquals(2, lines.first().first().marks.single().fall?.lines)
+    }
+
+    @Test
     fun `lyrics-only mode keeps the heading of a section that is only a tab or a grid`() {
         val text = "{sot: Solo}\ne|-0-|\n{eot}\n\n{start_of_grid: Bridge}\n| G . . . |\n{end_of_grid}\n\n{sov}\nla\n{eov}"
 

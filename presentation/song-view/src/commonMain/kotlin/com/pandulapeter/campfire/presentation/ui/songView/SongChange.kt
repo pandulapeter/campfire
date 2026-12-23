@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
+import com.pandulapeter.campfire.presentation.ui.songView.model.showsWithoutChords
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -131,7 +132,7 @@ private fun SectionItem.isChordsOnly() = when (this) {
     is SectionItem.RunSlot -> true
     is SectionItem.Inline -> part is RenderSection.KeyChange
     is SectionItem.Line -> when (val line = line) {
-        is ChordProLine.Lyrics -> line.text.isBlank() && line.chords.isNotEmpty()
+        is ChordProLine.Lyrics -> line.chords.isNotEmpty() && !line.showsWithoutChords()
         is ChordProLine.Tab, is ChordProLine.Grid, is ChordProLine.Verbatim -> true
         ChordProLine.Blank -> false
     }

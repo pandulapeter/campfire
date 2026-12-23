@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.InlinePicture
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionPart
 import kotlin.test.Test
@@ -32,6 +33,11 @@ class SongChangeTest {
         val section = lines(lyrics("Words"), chordRow())
         assertFalse(section.leavesWith(chordsOff, 0..0))
         assertTrue(section.leavesWith(chordsOff, 1..1))
+    }
+
+    @Test
+    fun `a line of a chord and a picture stays without its chord`() {
+        assertFalse(lines(chordRow().copy(pictures = listOf(InlinePicture(position = 1, src = "a.png")))).leavesWith(chordsOff, 0..0))
     }
 
     @Test
