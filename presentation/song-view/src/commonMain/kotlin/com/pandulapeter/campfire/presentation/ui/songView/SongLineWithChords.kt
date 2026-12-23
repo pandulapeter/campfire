@@ -173,7 +173,7 @@ internal fun SongLineWithChords(
         )
     val onTextLayout: (TextLayoutResult) -> Unit = { layout ->
         lyricsLayout = layout
-        placement?.placed(layout, line, paddedLine, chordLineHeight + distance - lift)
+        placement?.placed(layout, line, paddedLine, chordRowHeight = chordLineHeight.toFloat(), wordsTop = chordLineHeight + distance - lift)
     }
     if (field == null) {
         Text(modifier = modifier, text = rememberFormattedText(paddedLine), style = style, color = lyricsColor(line), onTextLayout = onTextLayout)

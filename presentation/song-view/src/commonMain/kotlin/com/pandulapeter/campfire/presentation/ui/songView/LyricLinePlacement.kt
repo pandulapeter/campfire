@@ -30,6 +30,7 @@ internal class LyricLinePlacement {
     private var paddedPositions: List<Int> = emptyList()
     private var positions: List<Int> = emptyList()
     private var chordRowHeight = 0f
+    private var wordsTop = 0f
     var chordBounds: List<Rect> = emptyList()
 
     /** The index among the line's chords of the one drawn at [point], or null for none. */
@@ -52,7 +53,7 @@ internal class LyricLinePlacement {
     /** Whether [point] is over the line's words rather than the chord row over them, or null before it is laid out. */
     fun isOverWords(point: Offset): Boolean? {
         val layout = layout ?: return null
-        return point.y >= layout.getLineTop(layout.getLineForVerticalPosition(point.y)) + chordRowHeight
+        return point.y >= layout.getLineTop(layout.getLineForVerticalPosition(point.y)) + wordsTop
     }
 
     /**
@@ -90,9 +91,13 @@ internal class LyricLinePlacement {
         return padded.coerceIn(0, textLength)
     }
 
-    /** Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it) under chord rows [chordRowHeight] tall. */
-    fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics, chordRowHeight: Float) {
+    /**
+     * Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it) under chord rows
+     * [chordRowHeight] tall, the words of each starting [wordsTop] under its row's top.
+     */
+    fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics, chordRowHeight: Float, wordsTop: Float) {
         this.layout = layout
+        this.wordsTop = wordsTop
         this.chordRowHeight = chordRowHeight
         positions = line.chords.map { it.position }
         paddedPositions = paddedLine.chords.map { it.position }
