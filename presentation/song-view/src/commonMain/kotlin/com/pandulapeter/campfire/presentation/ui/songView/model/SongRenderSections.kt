@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 import com.pandulapeter.campfire.presentation.ui.notation.groupStartOffsetsOf
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
+import com.pandulapeter.campfire.presentation.ui.pictures.sizeAmong
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.UNNAMED_SECTION_HEADER
@@ -135,7 +136,7 @@ internal fun ChordProSong.toRenderSections(
             is ChordProBlock.Break -> Unit // The column layout makes its own breaks.
 
             // Kept in lyrics-only mode too: a picture may be all the song holds.
-            is ChordProBlock.Image -> sections += RenderSection.Image(block, imageSizes[block.src])
+            is ChordProBlock.Image -> sections += RenderSection.Image(block, block.sizeAmong(imageSizes))
 
             is ChordProBlock.ChordDiagram -> placedChords.drop(diagramCount).take(pieces.size).filter { it >= 0 }.let { places ->
                 if (places.isNotEmpty()) sections += RenderSection.Chords(cells = emptyList(), places = places)
@@ -378,7 +379,7 @@ private fun ChordProLine.needsChords() = this is ChordProLine.Tab || this is Cho
 
 internal fun ChordProLine.isBlank() = when (this) {
     ChordProLine.Blank -> true
-    is ChordProLine.Lyrics -> text.isBlank() && chords.isEmpty()
+    is ChordProLine.Lyrics -> text.isBlank() && chords.isEmpty() && pictures.isEmpty()
     is ChordProLine.Tab -> text.isBlank()
     is ChordProLine.Verbatim -> text.isBlank()
     is ChordProLine.Grid -> tokens.isEmpty()

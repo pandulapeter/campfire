@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
 import com.pandulapeter.campfire.presentation.ui.songLayout.joinCutSections
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
@@ -95,7 +96,7 @@ private class PrintLayouter(
     measureText: (text: String, style: PrintStyle) -> Float,
     measureLyric: PrintLyricMeasure?,
     private val notations: Map<String, Map<AbcTune, NotationDrawing>>,
-    imageSizes: Map<String, SongImageSize>,
+    private val imageSizes: Map<String, SongImageSize>,
 ) {
     private val width = if (options.isLandscape) options.paper.height else options.paper.width
     private val height = if (options.isLandscape) options.paper.width else options.paper.height
@@ -255,7 +256,7 @@ private class PrintLayouter(
         // a column together, otherwise its first two rows, after which it flows on from under its heading. A break before
         // the first segment is ignored, since the heading has just started the song where it is. The blocks are grouped
         // as the screen groups them, which joins a change of tempo or time or a diagram over exactly where it is not shown.
-        val groups = entry.song?.blocks.orEmpty().withNumberedSections(labels.sections).joinCutSections(
+        val groups = entry.song?.withPictureSizes(imageSizes)?.blocks.orEmpty().withNumberedSections(labels.sections).joinCutSections(
             joinsTimings = !options.showTempo,
             joinsDiagram = { place -> !options.showChordDiagrams || entry.chords.none { place in it.places } },
         )

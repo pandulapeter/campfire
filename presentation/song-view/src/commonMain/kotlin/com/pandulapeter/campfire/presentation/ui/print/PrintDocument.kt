@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 import androidx.compose.ui.geometry.Offset
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.chordpro.svg.SvgPicture
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
 import com.pandulapeter.campfire.presentation.ui.drawing.StrokePiece
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
@@ -298,13 +299,17 @@ data class PrintNotation(
     val scale: Float,
 )
 
-/** A picture a song names, the library's file [name], drawn into the [width] by [height] box at [x], [y], in PDF points. */
+/**
+ * A picture drawn into the [width] by [height] box at [x], [y], in PDF points: the library's file [name], or a [drawing] the
+ * song writes out itself, which has none.
+ */
 data class PrintImage(
     val name: String,
     val x: Float,
     val y: Float,
     val width: Float,
     val height: Float,
+    val drawing: SvgPicture? = null,
 )
 
 /**

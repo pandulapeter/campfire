@@ -18,10 +18,13 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.TextUnit
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.svg.SvgPicture
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLayout
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridMetrics
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import com.pandulapeter.campfire.presentation.ui.songLayout.gridBarLinesOf
+import com.pandulapeter.campfire.presentation.ui.svg.SvgPaint
+import com.pandulapeter.campfire.presentation.ui.svg.SvgPainter
 
 /**
  * What the chorded lines of the song pages have had measured, shared between them because they keep asking for the
@@ -61,6 +64,13 @@ internal class SongTextMeasurements(
     /** The width of one [PADDING] character, which the lyrics under a chord wider than they are get filled up with. */
     val paddingWidth by lazy(LazyThreadSafetyMode.NONE) { measureFragment(PADDING.toString()) }
 
+    /** How far over its baseline a line of lyrics reaches, without the leading its style's line height adds. */
+    val lyricsAscent by lazy(LazyThreadSafetyMode.NONE) {
+        textMeasurer.measure(AnnotatedString(LINE_HEIGHT_SAMPLE), lyricsStyle.copy(lineHeight = TextUnit.Unspecified)).firstBaseline
+    }
+
+    private val svgPainter by lazy(LazyThreadSafetyMode.NONE) { SvgPainter(textMeasurer, lyricsStyle.fontFamily) }
+    private val svgPaints = HashMap<SvgPicture, SvgPaint>()
     private val chordLayouts = HashMap<String, TextLayoutResult>()
     private val annotationLayouts = HashMap<String, TextLayoutResult>()
     private val markLayouts = HashMap<String, TextLayoutResult>()
@@ -81,6 +91,9 @@ internal class SongTextMeasurements(
         }
         else -> chordLayouts.bounded().getOrPut(chord.name) { textMeasurer.measure(AnnotatedString(chord.name), chordStyle) }
     }
+
+    /** [picture] ready to draw, once for all the lines a sign is repeated on. */
+    fun svgPaint(picture: SvgPicture) = svgPaints.boundedTo(MAX_SVG_PAINTS).getOrPut(picture) { svgPainter.paint(picture) }
 
     /** The width of a piece of lyrics. Only the number is kept, since nothing is ever drawn from this layout. */
     fun fragmentWidth(fragment: String) = fragmentWidths.bounded().getOrPut(fragment) { measureFragment(fragment) }
@@ -134,6 +147,8 @@ internal const val LINE_HEIGHT_SAMPLE = "X"
 private const val EM_SAMPLE = "M"
 
 private const val MAX_MEASURED_TEXTS = 4096
+
+private const val MAX_SVG_PAINTS = 32
 
 /** A song has a handful of runs; the bound is for the editor's Visual pane, which makes a new run on every keystroke typed into one. */
 internal const val MAX_TAB_RUNS = 64

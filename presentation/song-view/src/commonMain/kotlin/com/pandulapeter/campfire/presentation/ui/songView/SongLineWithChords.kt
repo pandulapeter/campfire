@@ -35,7 +35,9 @@ import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
 import com.pandulapeter.campfire.presentation.ui.drawing.ChordNames
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
+import com.pandulapeter.campfire.presentation.ui.songLayout.extraRoom
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
+import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
@@ -79,30 +81,20 @@ internal fun SongLineWithChords(
     val showsChangeLines = LocalChordChangeLines.current
     val chordLayouts = remember(line, textMeasurements) { line.chords.map(textMeasurements::chordLayout) }
     val paragraphDirection = if (lyricsStyle.textDirection == TextDirection.Rtl) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
-    val padOf = remember(textMeasurements, density, paragraphDirection, chordPaint.hasBackgrounds) {
-        { unpadded: ChordProLine.Lyrics ->
-            if (unpadded.chords.isEmpty()) {
-                unpadded
-            } else {
-                unpadded.padLyricsToFitChords(
-                    chordWidths = unpadded.chords.map { textMeasurements.chordLayout(it).size.width.toFloat() },
-                    gap = with(density) { chordGapOf(lyricsStyle.fontSize.toPx(), chordPaint.hasBackgrounds) },
-                    paddingWidth = textMeasurements.paddingWidth,
-                    measureWidth = textMeasurements::fragmentWidth,
-                    paragraphDirection = paragraphDirection,
-                )
-            }
-        }
-    }
+    val fontSize = with(density) { lyricsStyle.fontSize.toPx() }
+    val rooms = remember(line, fontSize, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth) }
+    val pictures = rememberLinePictures(rooms, textMeasurements)
+    val padOf = rememberPadding(lyricsStyle, textMeasurements, chordPaint.hasBackgrounds, paragraphDirection)
     val paddedLine = remember(line, padOf) { padOf(line) }
     val chordLineHeight = chordLayouts.maxOfOrNull { it.size.height } ?: emptyChordRowHeight
     // A line being typed into keeps the room of its words even once they are all taken, so the caret has a row to stand in.
-    val keepsWords = field != null || line.chords.isEmpty()
+    val keepsWords = field != null || line.chords.isEmpty() || line.pictures.isNotEmpty()
     val lyricsLeading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
-    val distance = if (chordLineHeight == 0) 0f else with(density) { lyricsStyle.fontSize.toPx() } * LocalChordDistance.current
+    val chordDistance = if (chordLineHeight == 0) 0f else fontSize * LocalChordDistance.current
+    val distance = chordDistance + rooms.boxes.extraRoom(fontSize, textMeasurements.lyricsAscent, chordDistance, chordLineHeight.toFloat())
     // Words with no chord row over them have nothing to be lifted towards.
     val lift = remember(line.text, lyricsStyle, lyricsLeading, chordLineHeight, density) {
-        if (chordLineHeight == 0) 0f else chordedLyricsLift(line.text, fontSize = with(density) { lyricsStyle.fontSize.toPx() }, leading = lyricsLeading.toFloat())
+        if (chordLineHeight == 0) 0f else chordedLyricsLift(line.text, fontSize = fontSize, leading = lyricsLeading.toFloat())
     }
     val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, distance, lyricsLeading, lift, density, keepsWords) {
         chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, distance, lyricsLeading, lift, density, keepsWords)
@@ -112,17 +104,18 @@ internal fun SongLineWithChords(
     // the line the way ChordPro writes it instead, each chord in brackets where it falls.
     val description = remember(line) { line.withChordsInline() }
     // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
-    val positionOf = remember(paddedLine) { { place: SungWordPlace -> paddedLine.chords.getOrNull(place.chord)?.position ?: place.position } }
+    val positionOf = remember(rooms, paddedLine) { { place: SungWordPlace -> paddedLine.chords.getOrNull(place.chord)?.position ?: rooms.places?.drawnOf(place.position) ?: place.position } }
     val modifier = Modifier
         .fillMaxWidth()
         .semantics { contentDescription = description }
         .lyricMarks(
             line = line,
             layout = { lyricsLayout },
-            places = remember(line, paddedLine) { WordPlaces(line.chords.map { it.position }, paddedLine.chords.map { it.position }) },
+            places = remember(rooms, paddedLine) { rooms.placesIn(WordPlaces(rooms.line.chords.map { it.position }, paddedLine.chords.map { it.position })) },
             chords = remember(line, chordLayouts) { if (line.chords.isEmpty()) null else ChordNames.Above(line.chords.map { it.position }, chordLayouts) },
             isOpaque = chordPaint.hasBackgrounds,
         )
+        .linePictures(pictures, positions = paddedLine.pictures.map { it.position }, color = lyricsColor(line), layout = { lyricsLayout })
         .sungWordsPlayed(played = played, layout = { lyricsLayout }, overhang = chordOverhang(lyricsStyle), positionOf = positionOf)
         .drawBehind {
             val layout = lyricsLayout ?: return@drawBehind
@@ -162,7 +155,7 @@ internal fun SongLineWithChords(
         )
     val onTextLayout: (TextLayoutResult) -> Unit = { layout ->
         lyricsLayout = layout
-        placement?.placed(layout, line, paddedLine, chordRowHeight = chordLineHeight.toFloat(), wordsTop = chordLineHeight + distance - lift)
+        placement?.placed(layout, rooms, paddedLine, chordRowHeight = chordLineHeight.toFloat(), wordsTop = chordLineHeight + distance - lift)
     }
     if (field == null) {
         Text(modifier = modifier, text = rememberFormattedText(paddedLine), style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
@@ -175,6 +168,35 @@ internal fun SongLineWithChords(
             cursorColor = chordPaint.chordColor,
             onTextLayout = onTextLayout,
         )
+    }
+}
+
+/** Makes room in a line for its pictures, then for its chords: for the line drawn, and for each state of one typed into. */
+@Composable
+private fun rememberPadding(
+    lyricsStyle: TextStyle,
+    textMeasurements: SongTextMeasurements,
+    hasBackgrounds: Boolean,
+    paragraphDirection: WritingDirection,
+): (ChordProLine.Lyrics) -> ChordProLine.Lyrics {
+    val density = LocalDensity.current
+    val fontSize = with(density) { lyricsStyle.fontSize.toPx() }
+    val gap = density.chordGapOf(fontSize, hasBackgrounds)
+    return remember(textMeasurements, fontSize, gap, paragraphDirection) {
+        { written ->
+            val unpadded = written.withPictureRooms(fontSize, textMeasurements.paddingWidth).line
+            if (unpadded.chords.isEmpty()) {
+                unpadded
+            } else {
+                unpadded.padLyricsToFitChords(
+                    chordWidths = unpadded.chords.map { textMeasurements.chordLayout(it).size.width.toFloat() },
+                    gap = gap,
+                    paddingWidth = textMeasurements.paddingWidth,
+                    measureWidth = textMeasurements::fragmentWidth,
+                    paragraphDirection = paragraphDirection,
+                )
+            }
+        }
     }
 }
 

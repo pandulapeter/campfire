@@ -20,7 +20,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.InlinePicture
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
+import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -44,7 +46,7 @@ internal class LyricLinePlacementTest {
         val inline = line.inlineChordText(background = Color.White, isRightToLeft = false, hasBackgrounds = false) { Color.Red }
         val layout = measurer.measure(inline.text, TextStyle(fontSize = 20.sp), constraints = Constraints(maxWidth = 200), density = density)
         val placement = LyricLinePlacement()
-        placement.drawnInline(inline)
+        placement.drawnInline(inline, line.withPictureRooms(em = 20f, paddingWidth = 4f))
         placement.placedInline(layout)
         val annotation = inline.chordRanges.single()
         val rows = layout.getLineForOffset(annotation.first)..layout.getLineForOffset(annotation.last)
@@ -54,5 +56,29 @@ internal class LyricLinePlacementTest {
             assertEquals(if (offset in annotation) 0 else null, placement.chordAt(center, slop = 0f), "At $offset")
             assertEquals(offset !in annotation, placement.isOverWords(Offset(center.x, center.y), slop = 0f), "At $offset")
         }
+    }
+
+    @Test
+    fun `the words around a picture are pressed where they are drawn and the picture at its place`() {
+        val line = ChordProLine.Lyrics(
+            text = "Paper boat on the river",
+            chords = listOf(6, 14).map { ChordProLine.Lyrics.Chord(position = it, name = "Am", isAnnotation = false) },
+            pictures = listOf(InlinePicture(position = 11, src = "a", size = InlinePicture.Size(width = 24f, height = 12f))),
+        )
+        val rooms = line.withPictureRooms(em = 20f, paddingWidth = 4f)
+        val inline = rooms.line.inlineChordText(background = Color.White, isRightToLeft = false, hasBackgrounds = false) { Color.Red }
+        val layout = measurer.measure(inline.text, TextStyle(fontSize = 20.sp), density = density)
+        val placement = LyricLinePlacement()
+        placement.drawnInline(inline, rooms)
+        placement.placedInline(layout)
+        val drawn = layout.layoutInput.text.text
+        val places = listOf("aper" to 1, "oat" to 7, "n [" to 12, "he r" to 15, "iver" to 19).associate { (words, position) -> drawn.indexOf(words) to position }
+        places.forEach { (offset, position) ->
+            assertEquals(position, placement.positionAt(Offset(layout.getHorizontalPosition(offset, usePrimaryDirection = true) + 1f, 1f)), "At $offset")
+            assertEquals(layout.getHorizontalPosition(offset, usePrimaryDirection = true), placement.anchorOf(position)?.x, "Of $position")
+        }
+        val roomEnd = layout.getHorizontalPosition(drawn.indexOf("on ["), usePrimaryDirection = true)
+        assertEquals(11, placement.positionAt(Offset(roomEnd - 10f, 1f)))
+        assertEquals(null, placement.chordAt(Offset(roomEnd - 10f, 5f), slop = 0f))
     }
 }

@@ -19,6 +19,9 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.pictures.ChordProSongPictures
+import com.pandulapeter.campfire.chordpro.pictures.ChordProSvgPictures
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 
@@ -46,7 +49,7 @@ internal data class VisualDrawnContents(
 
     fun textOf(content: SongBlockContent.Other): String? = texts[content.line]
 
-    /** The lines of [content] as written, where the pane has no drawing for them (other lines, LilyPond, SVG); else null. */
+    /** The lines of [content] as written, where the pane has no drawing for them (other lines, LilyPond, SVG that is not shown); else null. */
     fun writtenOf(content: SongBlockContent.Other): List<String>? = written[content.line]
 
     /** The tab environment (`ChordProLine.Tab.environment`) [content] is drawn from, or null for no tab drawn. */
@@ -126,11 +129,12 @@ internal fun visualDrawnContentsOf(
     val hidden = if (selectors == null) emptySet() else hiddenRunsOf(blocks, selectors)
     // A tab or a tune holds no words to read a direction from, and its place and its strokes' are counted from the song's side.
     val header = title?.let { "{title: $it}\n" }.orEmpty() + if (isRightToLeft) "{language: he}\n" else ""
+    val pictures = ChordProSongPictures.definedIn(text)
     val texts = buildMap {
         blocks.forEach { block ->
             block.contents.forEach { content ->
                 if (content is SongBlockContent.Other && (content.kind in DRAWN_KINDS || block.isTextBlock()) && content.line !in hidden) {
-                    drawnTextOf(lines, block, content)?.let { put(content.line, header + it) }
+                    drawnTextOf(lines, block, content, pictures)?.let { put(content.line, header + it) }
                 }
             }
         }
@@ -171,17 +175,25 @@ private fun String.isTabStart() = trimStart().lowercase().let { it.startsWith("{
 
 /**
  * The written lines of [content], wrapped in the start and end lines of [block] where it is the inside of its environment, under
- * the strokes drawn on it.
+ * the strokes drawn on it, and followed by the drawing an `{image}` names by its id among the song's [pictures].
  */
-private fun drawnTextOf(lines: List<String>, block: SongBlock, content: SongBlockContent.Other): String? {
+private fun drawnTextOf(lines: List<String>, block: SongBlock, content: SongBlockContent.Other, pictures: ChordProSongPictures): String? {
     if (content.lastLine >= lines.size || content.line > content.lastLine) return null
     val own = lines.subList(content.line, content.lastLine + 1)
     val isInside = block.isOwnEnvironment() && content.line > block.startLine && block.lastLine in content.lastLine + 1 until lines.size
     val drawn = if (isInside) listOf(lines[block.startLine]) + own + lines[block.lastLine] else own
-    // LilyPond and SVG are text to the song view, which would show the source rather than the music or the picture.
-    if (isUndrawn(drawn.first())) return null
+    // LilyPond is text to the song view, which would show the source rather than the music, and an SVG block it draws
+    // nothing of (one with an id, or past what is known of SVG) says more here as written.
+    if (isUndrawn(drawn.first()) && !isDrawnSvg(drawn)) return null
     val strokes = ChordProLyricMarks.strokesAbove(lines, if (isInside) block.startLine else content.line)
-    return (strokes + drawn).joinToString("\n")
+    val named = if (content.kind == SongBlockContent.Kind.PICTURE) drawn.firstNotNullOfOrNull(pictures::drawingNamedBy) else null
+    return (strokes + drawn + listOfNotNull(named)).joinToString("\n")
+}
+
+/** Whether [lines], one or more SVG blocks, are drawn where they stand. */
+private fun isDrawnSvg(lines: List<String>): Boolean {
+    val blocks = ChordProSvgPictures.placed(ChordProParser.parse(lines.joinToString("\n")), notice = "").blocks
+    return blocks.any { it is ChordProBlock.Image } && blocks.none { it is ChordProBlock.Comment }
 }
 
 /** The first lines of the runs of tabs and tunes the reader of [selectors] is not shown, see [visualDrawnContentsOf]. */
@@ -212,7 +224,7 @@ private fun SongBlock.isOwnEnvironment() = environment?.substringBefore('-') in 
 /** Whether this is a text block, whose prose the song view draws as it reads it. */
 private fun SongBlock.isTextBlock() = environment?.substringBefore('-') == TEXT_BLOCK
 
-/** Whether [line] starts what the song view shows the source of rather than drawing it: LilyPond, SVG. */
+/** Whether [line] starts what the song view may have no drawing of: LilyPond, SVG. */
 private fun isUndrawn(line: String) = line.trimStart().lowercase().let { start -> UNDRAWN_STARTS.any(start::startsWith) }
 
 private val UNDRAWN_KINDS = setOf(SongBlockContent.Kind.OTHER, SongBlockContent.Kind.GRID)

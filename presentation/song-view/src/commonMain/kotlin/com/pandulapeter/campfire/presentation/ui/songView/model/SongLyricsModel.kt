@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
+import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSongLyricsModel
 import androidx.compose.runtime.getValue
@@ -209,7 +210,7 @@ fun prepareSongLyrics(
     val grouped = collected.groupedByKey(keys, notation, nameCapo)
     val chords = (if (degreesShown) grouped.withDegrees(keys, notation) else grouped).namedAsShapes(namedSong, notation, nameCapo, namedInferredKey)
     val sectionBlocks = mutableListOf<IntRange>()
-    val (fitted, isCut) = LayoutBudget.fit(song.toRenderSections(shouldShowChords, labels, showsTiming, imageSizes, placedChordsOf(standardSong, chords), sectionBlocks))
+    val (fitted, isCut) = LayoutBudget.fit(song.withPictureSizes(imageSizes).toRenderSections(shouldShowChords, labels, showsTiming, imageSizes, placedChordsOf(standardSong, chords), sectionBlocks))
     val shown = fitted.withoutEmptyTimings()
     val openingIndex = if (showsTiming) shown.openingTimingIndex() else -1
     val timed = if (openingIndex < 0) shown else shown.toMutableList().apply { add(openingIndex, song.openingTiming()) }

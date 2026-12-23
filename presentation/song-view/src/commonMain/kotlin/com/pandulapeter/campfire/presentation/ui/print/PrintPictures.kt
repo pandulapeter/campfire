@@ -50,8 +50,8 @@ class PrintPictures(
         return loader.sizes.value.filterKeys { it in names }
     }
 
-    /** Every picture of [page] decoded for a page image [scale] pixels a point, null for one that cannot be. */
-    suspend fun decodedFor(page: PrintPage, scale: Float): Map<PrintImage, Painter?> = page.images.associateWith { decode(it.keyAt(scale)) }
+    /** Every file among the pictures of [page] decoded for a page image [scale] pixels a point, null for one that cannot be. */
+    suspend fun decodedFor(page: PrintPage, scale: Float): Map<PrintImage, Painter?> = page.images.filter { it.drawing == null }.associateWith { decode(it.keyAt(scale)) }
 
     /** [image] as the preview draws it, or null while it is decoded (which this starts) and where it cannot be. */
     fun previewPainterOf(image: PrintImage): Painter? {

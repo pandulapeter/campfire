@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.InlinePicture
+import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.visual.LineTyping
 import com.pandulapeter.campfire.presentation.ui.visual.TypingRun
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState
@@ -144,6 +146,23 @@ class InlineWordsTest {
                 val field = TextFieldState(state.text.text.toString())
                 field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawn(hasBackgrounds) } }, wordsStart = 1)) { transformOutput() } }
                 assertEquals(expected.text.text, field.text.toString())
+            }
+        }
+    }
+
+    @Test
+    fun `the field draws the room of the pictures among its words`() {
+        val pictures = listOf(0, 4, 7).map { InlinePicture(position = it, isBeforeChords = it == 4, src = "a", size = InlinePicture.Size(width = 12f, height = 12f)) }
+        listOf(listOf(), listOf(0 to "Am"), listOf(4 to "Am", 4 to "D/F#", 7 to "G")).forEach { chords ->
+            val line = lineOf(*chords.toTypedArray()).copy(pictures = pictures)
+            val state = VisualLineFieldState(line, caret = 0, areChordsInline = true)
+            fun ChordProLine.Lyrics.drawnWithRooms() = withPictureRooms(em = 12f, paddingWidth = 4f).line.drawn(hasBackgrounds = false)
+            val field = TextFieldState(state.text.text.toString())
+            field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawnWithRooms() } }, wordsStart = 1)) { transformOutput() } }
+            assertEquals(line.drawnWithRooms().text.text, field.text.toString())
+            state.text.edit {
+                selection = TextRange(0, length)
+                assertEquals("the sea", selectedWords(wordsStart = 1))
             }
         }
     }

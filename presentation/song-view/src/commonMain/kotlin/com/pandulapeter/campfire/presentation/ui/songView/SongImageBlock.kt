@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.rememberTextMeasurer
+import com.pandulapeter.campfire.chordpro.svg.SvgPicture
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,6 +54,10 @@ import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.SongPicture
 import com.pandulapeter.campfire.presentation.ui.pictures.fittedImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.imageLeftEdge
+import com.pandulapeter.campfire.presentation.ui.pictures.widestImageWidth
+import com.pandulapeter.campfire.presentation.ui.svg.SvgPainter
+import com.pandulapeter.campfire.presentation.ui.svg.drawSvg
+import com.pandulapeter.campfire.presentation.ui.svg.svgColorOf
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -85,10 +93,41 @@ internal fun SongImageBlock(
     modifier: Modifier = Modifier,
     section: RenderSection.Image,
 ) = when (val size = section.size) {
-    is SongImageSize.Known -> KnownImage(modifier = modifier, image = section.image, size = size)
+    is SongImageSize.Known -> when (val drawing = section.image.svg?.picture) {
+        null -> KnownImage(modifier = modifier, image = section.image, size = size)
+        else -> DrawnImage(modifier = modifier, image = section.image, drawing = drawing, size = size)
+    }
     SongImageSize.Missing -> MissingImage(modifier = modifier, name = section.image.src, actions = LocalMissingImageActions.current)
     null -> MissingImage(modifier = modifier, name = section.image.src, actions = null, isShown = false)
 }
+
+/** A drawing the song writes out itself, in the color of its text where it names none, on the page rather than on a tile of its own. */
+@Composable
+private fun DrawnImage(
+    modifier: Modifier,
+    image: ChordProBlock.Image,
+    drawing: SvgPicture,
+    size: SongImageSize.Known,
+) {
+    val description = imageDescription(image)
+    val color = MaterialTheme.colorScheme.onSurface
+    val textMeasurer = rememberTextMeasurer(cacheSize = 0)
+    val fontFamily = MaterialTheme.typography.bodyLarge.fontFamily
+    val paint = remember(drawing, textMeasurer, fontFamily) { SvgPainter(textMeasurer, fontFamily).paint(drawing) }
+    val room = LocalSongImageRoom.current
+    Layout(
+        modifier = modifier,
+        content = {
+            Canvas(modifier = Modifier.fillMaxSize(), contentDescription = description) {
+                drawSvg(paint, topLeft = Offset.Zero, size = this.size) { svgColorOf(it, text = color) }
+            }
+        },
+        measurePolicy = remember(image, size, room) { imageMeasurePolicy(image, size, room) },
+    )
+}
+
+@Composable
+private fun imageDescription(image: ChordProBlock.Image) = image.title?.let { textResource(Res.string.song_image_titled, it) } ?: stringResource(Res.string.song_image)
 
 @Composable
 private fun KnownImage(
@@ -97,7 +136,7 @@ private fun KnownImage(
     size: SongImageSize.Known,
 ) {
     var isViewerOpen by remember { mutableStateOf(false) }
-    val description = image.title?.let { textResource(Res.string.song_image_titled, it) } ?: stringResource(Res.string.song_image)
+    val description = imageDescription(image)
     val room = LocalSongImageRoom.current
     Layout(
         modifier = modifier,
@@ -152,21 +191,23 @@ private fun Modifier.opensViewer(label: String, onOpen: () -> Unit): Modifier = 
 
 /**
  * How a picture of [size] is measured: as tall as [fittedImageSize] makes it at any width, its least width nothing (any
- * column fits it) and its widest its own size, so a column is never widened for it.
+ * column fits it) and its widest what [widestImageWidth] says, so a column is never widened for it.
  */
 private fun imageMeasurePolicy(image: ChordProBlock.Image, size: SongImageSize.Known, room: Dp) = object : MeasurePolicy {
+
+    private fun IntrinsicMeasureScope.widest() = widestImageWidth(image, pixelWidth = size.width, pixelHeight = size.height, unit = density)
 
     private fun IntrinsicMeasureScope.fitted(width: Int) = fittedImageSize(
         image = image,
         pixelWidth = size.width,
         pixelHeight = size.height,
         unit = density,
-        columnWidth = if (width == Constraints.Infinity) size.width * density else width.toFloat(),
+        columnWidth = if (width == Constraints.Infinity) widest() else width.toFloat(),
         maxHeight = if (room.isSpecified) room.toPx() else Float.POSITIVE_INFINITY,
     )
 
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
-        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else ceil(size.width * density).toInt()
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else ceil(widest()).toInt()
         val fitted = fitted(width)
         val pictureWidth = fitted.width.roundToInt()
         val pictureHeight = fitted.height.roundToInt()
@@ -178,7 +219,7 @@ private fun imageMeasurePolicy(image: ChordProBlock.Image, size: SongImageSize.K
 
     override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = 0
 
-    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = ceil(size.width * density).toInt()
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = ceil(widest()).toInt()
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int) = fitted(width).height.roundToInt()
 

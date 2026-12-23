@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
@@ -33,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SungWords
 import com.pandulapeter.campfire.presentation.ui.drawing.ChordNames
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
+import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
@@ -57,9 +59,13 @@ internal fun SongLineWithInlineChords(
     val chordPaint = rememberChordPaint(line)
     val background = MaterialTheme.colorScheme.surface
     val isRightToLeft = lyricsStyle.textDirection == TextDirection.Rtl
-    val drawnOf = remember(background, chordPaint, isRightToLeft) {
+    val fontSize = with(LocalDensity.current) { lyricsStyle.fontSize.toPx() }
+    val rooms = remember(line, fontSize, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth) }
+    val pictures = rememberLinePictures(rooms, textMeasurements)
+    val style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { lyricsStyleWithPictures(rooms, lyricsStyle, fontSize, textMeasurements) }
+    val drawnOf = remember(background, chordPaint, isRightToLeft, fontSize, textMeasurements) {
         { written: ChordProLine.Lyrics ->
-            written.inlineChordText(background = background, isRightToLeft = isRightToLeft, hasBackgrounds = chordPaint.hasBackgrounds, colorOf = chordPaint::colorOf)
+            written.withPictureRooms(fontSize, textMeasurements.paddingWidth).line.inlineChordText(background = background, isRightToLeft = isRightToLeft, hasBackgrounds = chordPaint.hasBackgrounds, colorOf = chordPaint::colorOf)
         }
     }
     val inline = remember(line, drawnOf) { drawnOf(line) }
@@ -69,21 +75,24 @@ internal fun SongLineWithInlineChords(
     val played = rememberSungLinePlayed(sung)
     val change = LocalSongChange.current
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    if (placement != null) SideEffect { placement.drawnInline(inline) }
+    if (placement != null) SideEffect { placement.drawnInline(inline, rooms) }
     val onTextLayout: (TextLayoutResult) -> Unit = {
         layout = it
         placement?.placedInline(it)
     }
+    // Where the words between the chords are in the text, by the line with room for its pictures.
+    val words = remember(rooms, inline) { WordPlaces(rooms.line.chords.map { it.position }, inline.chordRanges.map { it.last + 1 }) }
     val modifier = Modifier
         .fillMaxWidth()
         .semantics { contentDescription = description }
         .lyricMarks(
             line = line,
             layout = { layout },
-            places = remember(line, inline) { WordPlaces(line.chords.map { it.position }, inline.chordRanges.map { it.last + 1 }) },
+            places = remember(rooms, words) { rooms.placesIn(words) },
             chords = remember(line, inline) { if (line.chords.isEmpty()) null else ChordNames.Inline(line.chords.map { it.position }, inline.chordRanges) },
             isOpaque = chordPaint.hasBackgrounds,
         )
+        .linePictures(pictures, positions = rooms.line.pictures.map { words.drawnOf(it.position) }, color = lyricsColor(line), layout = { layout })
         .inlineChordsFaded(change = change, chordRanges = inline.chordRanges, liftedChord = liftedChord, layout = { layout })
         .sungWordsPlayed(played = played, layout = { layout }, positionOf = inline.sungText::positionOf)
         .sungWords(
@@ -102,13 +111,13 @@ internal fun SongLineWithInlineChords(
             },
         )
     if (field == null) {
-        Text(modifier = modifier, text = inline.text, style = lyricsStyle, color = lyricsColor(line), onTextLayout = onTextLayout)
+        Text(modifier = modifier, text = inline.text, style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
     } else {
         LyricLineFieldWords(
             modifier = modifier,
             field = field,
             drawing = rememberInlineWords(field, drawnOf),
-            style = lyricsStyle.copy(color = lyricsColor(line)),
+            style = style.copy(color = lyricsColor(line)),
             cursorColor = chordPaint.chordColor,
             onTextLayout = onTextLayout,
         )

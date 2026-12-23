@@ -34,6 +34,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
@@ -41,6 +42,9 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberCoveredTextToolbar
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
+import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
+import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
@@ -89,6 +93,8 @@ internal fun VisualLyricLine(
     onChordRemoved: (bracket: Int) -> Unit,
 ) {
     val isMarkedRow = line != null && lyrics.chords.any { it.isMark }
+    val imageLoader = LocalSongImageLoader.current
+    val imageSizes by imageLoader.sizes.collectAsStateWithLifecycle()
     val fieldState = rememberFieldState(isTypedInto = line == null || editing.line == line.line, isMarkedRow, lyrics, editing, LocalChordsInline.current)
     val areWordsEditable = fieldState != null || !isMarkedRow
     val isSelected = line != null && !areWordsEditable && editing.line == line.line
@@ -100,6 +106,7 @@ internal fun VisualLyricLine(
             state = state,
             written = lyrics,
             notation = notation,
+            imageSizes = imageSizes,
             editing = editing,
             typing = typing { state.lyrics },
             row = row.takeIf { edits != null },
@@ -109,7 +116,7 @@ internal fun VisualLyricLine(
         )
     }
     val drawn = fieldState?.lyrics ?: lyrics
-    val shown = remember(drawn, notation) { shownIn(drawn, notation) }
+    val shown = remember(drawn, notation, imageSizes) { shownIn(drawn, notation, imageSizes) }
     val hapticFeedback = LocalHapticFeedback.current
     val overlayState = LocalOverlayState.current
     val isPageScrolling = LocalIsPageScrolling.current
@@ -278,9 +285,9 @@ private fun TypedLineActionsAtCaret(selection: () -> TextRange, isStyled: Boolea
     pictures = edits.pictures,
 )
 
-/** [lyrics] with its chords in [notation], an annotation's and a mark's words as written. */
-internal fun shownIn(lyrics: ChordProLine.Lyrics, notation: ChordNotation) =
-    lyrics.copy(chords = lyrics.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })
+/** [lyrics] with its chords in [notation], an annotation's and a mark's words as written, and its pictures as large as [imageSizes] has them. */
+internal fun shownIn(lyrics: ChordProLine.Lyrics, notation: ChordNotation, imageSizes: Map<String, SongImageSize>) =
+    lyrics.withPictureSizes(imageSizes).copy(chords = lyrics.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })
 
 /** Whether the chord at [chord] of [lyrics] is pressed and dragged: a chord, an annotation, or a chord row's mark. */
 private fun isMovable(lyrics: ChordProLine.Lyrics, chord: Int) = isEditableChord(lyrics, chord) || lyrics.chords.getOrNull(chord)?.isMark == true

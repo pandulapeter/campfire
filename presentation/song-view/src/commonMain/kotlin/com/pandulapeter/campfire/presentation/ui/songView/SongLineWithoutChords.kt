@@ -18,11 +18,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
+import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
@@ -36,27 +39,34 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 internal fun SongLineWithoutChords(
     line: ChordProLine.Lyrics,
     lyricsStyle: TextStyle,
+    textMeasurements: SongTextMeasurements,
     sung: SungLine?,
 ) {
     val light = rememberSungWordsLight(sung, SungText(line.text.length))
     val played = rememberSungLinePlayed(sung)
     val chordColor = LocalSecondAccentColor.current
     val background = MaterialTheme.colorScheme.surface
+    val fontSize = with(LocalDensity.current) { lyricsStyle.fontSize.toPx() }
+    val rooms = remember(line, fontSize, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth) }
+    val pictures = rememberLinePictures(rooms, textMeasurements)
+    val positionOf = remember(rooms) { { place: SungWordPlace -> rooms.places?.drawnOf(place.position) ?: place.position } }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         modifier = Modifier
             .fillMaxWidth()
-            .lyricMarks(line = line, layout = { layout }, places = remember { WordPlaces() })
-            .sungWordsPlayed(played = played, layout = { layout })
+            .lyricMarks(line = line, layout = { layout }, places = remember(rooms) { rooms.places ?: WordPlaces() })
+            .linePictures(pictures, positions = rooms.line.pictures.map { it.position }, color = lyricsColor(line), layout = { layout })
+            .sungWordsPlayed(played = played, layout = { layout }, positionOf = positionOf)
             .sungWords(
                 light = light,
                 sung = sung,
                 layout = { layout },
                 colorOf = { it.colorOn(background, chordColor) },
                 litColor = MaterialTheme.colorScheme.secondaryContainer,
+                positionOf = positionOf,
             ),
-        text = rememberFormattedText(line),
-        style = lyricsStyle,
+        text = rememberFormattedText(rooms.line),
+        style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { lyricsStyleWithPictures(rooms, lyricsStyle, fontSize, textMeasurements) },
         color = lyricsColor(line),
         onTextLayout = { layout = it },
     )

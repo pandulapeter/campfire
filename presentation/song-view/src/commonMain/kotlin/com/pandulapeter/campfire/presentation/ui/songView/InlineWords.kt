@@ -12,7 +12,9 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.delete
+import androidx.compose.foundation.text.input.insert
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.songLayout.roomsAddedTo
 
 /**
  * What stands for each chord in the words of a field drawing them inline: a character of its own, so that the caret can
@@ -54,6 +56,8 @@ internal class InlineWords(
         delete(0, wordsStart.coerceAtMost(length))
         // The value before the edit, which the line is no longer of, is drawn without its chords.
         if (asCharSequence().toString() != line.withChordStandIns()) return
+        // The line is drawn with the room of its pictures in it, which the pieces are counted with.
+        drawn.line.roomsAddedTo(line).forEach { (start, room) -> insert(start + drawn.line.chords.count { it.position <= start }, room) }
         drawn.pieces.windowed(2).forEach { (before, after) -> replace(before.end, before.end + 1, drawn.text.text.substring(before.end, after.start)) }
         drawn.text.spanStyles.forEach { addStyle(it.item, it.start, it.end) }
     }

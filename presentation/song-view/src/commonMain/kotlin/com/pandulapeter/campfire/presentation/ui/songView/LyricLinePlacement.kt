@@ -14,6 +14,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
+import com.pandulapeter.campfire.presentation.ui.songLayout.LineWithPictureRooms
 
 /**
  * Where a drawn lyric line put its words and chords, for the gestures of the editor's Visual pane: filled in as the line
@@ -100,10 +102,9 @@ internal class LyricLinePlacement {
     }
 
     /** The line is drawn as [inline], its chords among its words, its layout handed over by [placedInline]. */
-    fun drawnInline(inline: InlineChordText) {
+    fun drawnInline(inline: InlineChordText, rooms: LineWithPictureRooms) {
         this.inline = inline
-        positions = inline.pieces.drop(1).map { it.from }
-        paddedPositions = inline.pieces.drop(1).map { it.start }
+        placedBy(rooms.placesIn(WordPlaces(inline.pieces.drop(1).map { it.from }, inline.pieces.drop(1).map { it.start })))
     }
 
     fun placedInline(layout: TextLayoutResult) {
@@ -127,16 +128,20 @@ internal class LyricLinePlacement {
     }
 
     /**
-     * Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it) under chord rows
-     * [chordRowHeight] tall, the words of each starting [wordsTop] under its row's top.
+     * Records the layout of the line of [rooms], drawn as [paddedLine] (that line itself where nothing pads it) under
+     * chord rows [chordRowHeight] tall, the words of each starting [wordsTop] under its row's top.
      */
-    fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics, chordRowHeight: Float, wordsTop: Float) {
+    fun placed(layout: TextLayoutResult, rooms: LineWithPictureRooms, paddedLine: ChordProLine.Lyrics, chordRowHeight: Float, wordsTop: Float) {
         inline = null
         this.layout = layout
         this.wordsTop = wordsTop
         this.chordRowHeight = chordRowHeight
-        positions = line.chords.map { it.position }
-        paddedPositions = paddedLine.chords.map { it.position }
+        placedBy(rooms.placesIn(WordPlaces(rooms.line.chords.map { it.position }, paddedLine.chords.map { it.position })))
+    }
+
+    private fun placedBy(places: WordPlaces) {
+        positions = places.written
+        paddedPositions = places.drawn
     }
 }
 

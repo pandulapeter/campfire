@@ -29,7 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.directionOf
  * ([chordRanges]), and the [pieces] of its words, one before each chord in the order they are written in and one after the
  * last, an empty one where two chords stand together.
  */
-internal class InlineChordText(val text: AnnotatedString, val chordRanges: List<IntRange>, val pieces: List<Piece>) {
+internal class InlineChordText(val line: ChordProLine.Lyrics, val text: AnnotatedString, val chordRanges: List<IntRange>, val pieces: List<Piece>) {
 
     /** The words from [from] until [until] of the line, drawn from [start] of the text. */
     class Piece(val from: Int, val until: Int, val start: Int) {
@@ -104,7 +104,7 @@ internal fun ChordProLine.Lyrics.inlineChordText(background: Color, isRightToLef
             },
         )
     }.toAnnotatedString()
-    return InlineChordText(text = text, chordRanges = chordRanges.asList(), pieces = pieces)
+    return InlineChordText(line = this, text = text, chordRanges = chordRanges.asList(), pieces = pieces)
 }
 
 /**

@@ -121,6 +121,10 @@ internal fun ChordProLine.Lyrics.padLyricsToFitChords(
             )
         },
         color = color,
+        // The room of a picture is part of the text by now, so one written before a chord ends the piece before it.
+        pictures = pictures.map { picture ->
+            picture.copy(position = paddedOffset(picture.position, pieceStarts, markOffsets, isEnd = false) { from -> innerPadding(from, picture.position, isEnd = false) })
+        },
     )
 }
 

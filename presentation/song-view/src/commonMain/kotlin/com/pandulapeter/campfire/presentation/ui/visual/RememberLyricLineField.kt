@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.chart.typedChordOf
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 
 /**
@@ -67,6 +68,7 @@ internal fun rememberLyricLineField(
     state: VisualLineFieldState,
     written: ChordProLine.Lyrics,
     notation: ChordNotation,
+    imageSizes: Map<String, SongImageSize>,
     editing: PartLineEditing,
     typing: LineTyping,
     row: TypedLineRow? = null,
@@ -83,6 +85,7 @@ internal fun rememberLyricLineField(
     val currentRow by rememberUpdatedState(row)
     val currentTyping by rememberUpdatedState(typing)
     val currentNotation by rememberUpdatedState(notation)
+    val currentImageSizes by rememberUpdatedState(imageSizes)
     val chordOf = remember { { name: String -> typedChordOf(name, currentNotation) } }
     LaunchedEffect(state, written) { state.follow(written) }
     LaunchedEffect(state) {
@@ -161,7 +164,7 @@ internal fun rememberLyricLineField(
             }
     }
     return remember(state) {
-        val line by derivedStateOf { shownIn(state.lyrics, currentNotation) }
+        val line by derivedStateOf { shownIn(state.lyrics, currentNotation, currentImageSizes) }
         LyricLineField(
             state = state.text,
             wordsStart = VisualLineFieldState.WORDS_START.length,

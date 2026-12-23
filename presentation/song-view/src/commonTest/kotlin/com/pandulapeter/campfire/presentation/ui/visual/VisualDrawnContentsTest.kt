@@ -13,10 +13,12 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class VisualDrawnContentsTest {
 
@@ -86,6 +88,30 @@ class VisualDrawnContentsTest {
     fun `a picture is drawn from its line and LilyPond is not drawn`() {
         val text = "{start_of_verse}\nWords\n{image: src=\"cover.png\"}\n{end_of_verse}\n\n{start_of_ly}\n\\relative { c' }\n{end_of_ly}\n"
         assertEquals(listOf("{image: src=\"cover.png\"}"), textsOf(text, selectors = null, title = null))
+    }
+
+    @Test
+    fun `an SVG block is drawn where it stands and shown as written where nothing of it is`() {
+        fun svg(options: String, inside: String) = "{start_of_svg$options}\n<svg width=\"5\" height=\"5\">$inside</svg>\n{end_of_svg}"
+        val drawn = svg("", "<path d=\"M0 0h1\"/>")
+        val others = listOf(svg(": id=a", "<path d=\"M0 0h1\"/>"), svg("", "<filter/>"))
+
+        assertEquals(listOf(drawn), textsOf("$drawn\n", selectors = null, title = null))
+        others.forEach { block ->
+            val blocks = ChordProSongBlocks.blocksOf("$block\n")
+            val contents = visualDrawnContentsOf("$block\n", blocks, title = null, selectors = null)
+            val content = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>().single()
+            assertNull(contents.textOf(content), block)
+            assertTrue(contents.writtenOf(content).orEmpty().isNotEmpty(), block)
+        }
+    }
+
+    @Test
+    fun `an image naming a drawing by its id is drawn with it`() {
+        val text = "{start_of_verse}\nWords\n{image: id=a}\n{end_of_verse}\n\n{start_of_svg: id=a scale=2}\n<svg width=\"5\" height=\"5\"><path d=\"M0 0h1\"/></svg>\n{end_of_svg}\n"
+        val image = ChordProParser.parse(textsOf(text, selectors = null, title = null).single()).blocks.filterIsInstance<ChordProBlock.Image>().single()
+        assertEquals(5f, image.svg?.picture?.width)
+        assertEquals(2.0, image.scale)
     }
 
     @Test

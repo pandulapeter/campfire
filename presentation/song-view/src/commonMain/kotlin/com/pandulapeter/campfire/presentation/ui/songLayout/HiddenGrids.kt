@@ -28,4 +28,4 @@ internal fun List<ChordProBlock>.isOnlyHiddenGrids(): Boolean {
     return lines.any { it.isHiddenGrid } && lines.all { it.isHiddenGrid || it.isEmptyLine() }
 }
 
-private fun ChordProLine.isEmptyLine() = this == ChordProLine.Blank || (this is ChordProLine.Lyrics && text.isBlank() && chords.isEmpty())
+private fun ChordProLine.isEmptyLine() = this == ChordProLine.Blank || (this is ChordProLine.Lyrics && text.isBlank() && chords.isEmpty() && pictures.isEmpty())

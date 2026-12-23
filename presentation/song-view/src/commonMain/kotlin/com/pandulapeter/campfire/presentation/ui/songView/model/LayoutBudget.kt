@@ -30,6 +30,9 @@ internal object LayoutBudget {
     const val MAX_LINES = 3_000
     const val MAX_CHARACTERS = 200_000
 
+    /** What a picture among the words counts as: a tag says little, and each is measured and drawn apart. */
+    private const val PICTURE_CHARACTERS = 50
+
     /**
      * The longest run of characters with no space in it that is laid out. Breaking one takes time out of all proportion to
      * its length, on the main thread: one of 200 000 holds it for over a minute. No word, address, or tab line comes near.
@@ -149,7 +152,7 @@ internal object LayoutBudget {
     }
 
     private fun ChordProLine.characterCount(): Int = when (this) {
-        is ChordProLine.Lyrics -> text.length + chords.sumOf { it.name.length }
+        is ChordProLine.Lyrics -> text.length + chords.sumOf { it.name.length } + pictures.size * PICTURE_CHARACTERS
         is ChordProLine.Tab -> text.length
         is ChordProLine.Verbatim -> text.length
         is ChordProLine.Grid -> tokens.sumOf { token ->

@@ -13,7 +13,7 @@ package com.pandulapeter.campfire.presentation.ui.drawing
  * Where the characters of a line's words are in the text it is drawn as, which holds padding or chords among them: from
  * [written], ascending places in the words, on, they stand at [drawn], until the next. Before the first the two agree.
  */
-internal class WordPlaces(private val written: List<Int> = emptyList(), private val drawn: List<Int> = emptyList()) {
+internal class WordPlaces(val written: List<Int> = emptyList(), val drawn: List<Int> = emptyList()) {
 
     fun drawnOf(position: Int): Int {
         val piece = written.indexOfLast { it <= position }
@@ -25,5 +25,10 @@ internal class WordPlaces(private val written: List<Int> = emptyList(), private 
         val piece = drawn.indexOfLast { it <= offset }
         val position = if (piece < 0) offset else written[piece] + offset - drawn[piece]
         return position.coerceAtMost(written.getOrNull(piece + 1) ?: Int.MAX_VALUE)
+    }
+    /** Where the words are in a text that this one, as drawn, is written into by [next]. */
+    fun then(next: WordPlaces): WordPlaces {
+        val places = written.indices.map { written[it] to next.drawnOf(drawn[it]) } + next.written.indices.map { writtenOf(next.written[it]) to next.drawn[it] }
+        return places.sortedBy { it.second }.let { sorted -> WordPlaces(written = sorted.map { it.first }, drawn = sorted.map { it.second }) }
     }
 }

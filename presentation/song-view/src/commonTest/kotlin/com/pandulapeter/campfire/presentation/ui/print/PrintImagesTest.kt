@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.pictures.ChordProSvgPictures
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,7 +31,7 @@ internal class PrintImagesTest {
     private fun measure(text: String, style: PrintStyle) = text.length * style.size * 0.6f
 
     private suspend fun layout(text: String, imageSizes: Map<String, SongImageSize>, settings: PrintSettings = PrintSettings()) = layoutPrintDocument(
-        source = PrintSource("Pictures", songs = listOf(PrintSong("pictures.cho", "Pictures", "Artist", song = ChordProParser.parse(text), text = text))),
+        source = PrintSource("Pictures", songs = listOf(PrintSong("pictures.cho", "Pictures", "Artist", song = ChordProSvgPictures.placed(ChordProParser.parse(text), notice = "SVG not shown"), text = text))),
         settings = settings,
         labels = labels,
         measureText = ::measure,
@@ -73,7 +75,49 @@ internal class PrintImagesTest {
         assertTrue(document.pages.all { it.images.isEmpty() })
     }
 
+    @Test fun `a sign over a word prints over it and moves none of the words`() = runTest {
+        val plain = layout("{title: Pictures}\nNine [A]months or [G]better still", emptyMap()).pages.single()
+        val page = layout("{title: Pictures}\nNine [A]months or [G]better <img id=sign scale=0.5 w=0 dy=14/>still\n\n$SIGN", emptyMap()).pages.single()
+
+        val sign = page.images.single()
+        assertEquals(plain.texts, page.texts)
+        assertEquals(20f, sign.drawing?.width)
+        val words = page.texts.single { "months" in it.text }
+        assertEquals(words.x + measure(words.text.substringBefore("still"), words.style), sign.x, 0.01f)
+        assertTrue(sign.y + sign.height < words.y + words.style.size / 2, "The sign is $sign, in the words at ${words.y}.")
+    }
+
+    @Test fun `a picture among the words takes its room and its line is as tall as it is`() = runTest {
+        val sizes = mapOf("a.png" to SongImageSize.Known(24, 48))
+        val texts = listOf("one <img src=a.png/>two", "[G]one <img src=a.png/>[C]two", "{start_of_chorus}\none [G]<img src=a.png/>two\n{end_of_chorus}")
+        texts.forEach { text ->
+            val page = layout("{title: Pictures}\nabove\n$text\nunder", sizes).pages.single()
+            val image = page.images.single()
+            val words = page.texts.single { "two" in it.text }
+            assertTrue(image.y >= page.texts.single { it.text == "above" }.y + words.style.size, "$image $text")
+            assertTrue(image.y + image.height < page.texts.single { it.text == "under" }.y, "$image $text")
+            assertTrue(image.x >= words.x + measure("one ", words.style) && image.x + image.width <= words.x + measure(words.text.substringBefore("two"), words.style), "$image $text")
+            page.texts.filter { it.text == "G" || it.text == "C" }.forEach { assertTrue(it.y + it.style.size <= image.y + 1, "$image is under ${it.text} at ${it.y} $text") }
+        }
+    }
+
+    @Test fun `a picture the library lacks leaves the words as they are`() = runTest {
+        assertEquals(layout("{title: Pictures}\none two", emptyMap()), layout("{title: Pictures}\none <img src=gone.png/><img id=gone/>two", emptyMap()))
+    }
+
+    @Test fun `the padding of a room is told from the spaces after it`() {
+        val mark = PADDING_MARK
+        assertEquals(listOf(1, 2, 8), "$mark\u00A0\u00A0$mark$mark\u00A0x$mark\u00A0".paddingRuns().indicesOfTrue())
+        assertEquals(listOf(1, 5), "$mark\u00A0$mark$mark$mark\u00A0".paddingRuns().indicesOfTrue())
+    }
+
+    private fun BooleanArray.indicesOfTrue() = indices.filter { this[it] }
+
     @Test fun `a song with no picture prints no picture`() = runTest {
         assertTrue(layout("{title: Pictures}\nWords", emptyMap()).pages.all { it.images.isEmpty() })
+    }
+
+    private companion object {
+        const val SIGN = "{start_of_svg: id=sign}\n<svg width=\"20\" height=\"10\">\n<path d=\"M0 0h20v10z\"/>\n</svg>\n{end_of_svg}"
     }
 }

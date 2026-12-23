@@ -52,6 +52,9 @@ import com.pandulapeter.campfire.presentation.ui.notation.drawNotationSystem
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songView.formattingSpans
+import com.pandulapeter.campfire.presentation.ui.svg.SvgPaint
+import com.pandulapeter.campfire.presentation.ui.svg.SvgPainter
+import com.pandulapeter.campfire.presentation.ui.svg.drawSvg
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -81,10 +84,13 @@ class PrintRenderer(
         textStyle = TextStyle(fontFamily = textFontFamily, fontFeatureSettings = "liga=0"),
     )
 
+    private val svgPainter = SvgPainter(measurer, textFontFamily)
+
     /** The laid out texts and painted notation systems of the pages drawn last, which the preview draws on every frame. */
     private val layouts = PrintPageCache { page ->
         PrintPageLayouts(
             texts = page.texts.map { text(it.text, it.style, it.formatting) },
+            drawings = page.images.map { image -> image.drawing?.let(svgPainter::paint) },
             notations = page.notations.map { notationPainter.paintSystem(it.drawing.systems[it.system], unitSize = it.scale) },
         )
     }
@@ -167,7 +173,12 @@ class PrintRenderer(
     fun draw(scope: DrawScope, page: PrintPage, scale: Float, decoded: Map<PrintImage, Painter?>? = null) = with(scope) {
         drawRect(Color.White)
         scale(scale, scale, pivot = Offset.Zero) {
-            page.images.forEach { image ->
+            val pageLayouts = layouts.of(page)
+            page.images.zip(pageLayouts.drawings).forEach { (image, drawing) ->
+                if (drawing != null) {
+                    drawSvg(drawing, topLeft = Offset(image.x, image.y), size = Size(image.width, image.height), colorOf = ::printedSvgColor)
+                    return@forEach
+                }
                 val painter = if (decoded != null) decoded[image] else pictures?.previewPainterOf(image)
                 translate(image.x, image.y) {
                     val size = Size(image.width, image.height)
@@ -182,7 +193,6 @@ class PrintRenderer(
                     size = Size(rule.width, rule.height),
                 )
             }
-            val pageLayouts = layouts.of(page)
             drawMarks(page, LyricMark.Tool.HIGHLIGHTER, scale)
             page.texts.zip(pageLayouts.texts).forEach { (item, layout) -> if (item.isDrawn) drawText(layout, topLeft = Offset(item.x, item.y)) }
             drawMarks(page, LyricMark.Tool.PEN, scale)
@@ -317,8 +327,8 @@ class PrintRenderer(
     }
 }
 
-/** What [PrintRenderer] lays out of a page: one layout for each of its [PrintPage.texts], one paint for each of its notations. */
-private class PrintPageLayouts(val texts: List<TextLayoutResult>, val notations: List<NotationSystemPaint>)
+/** What [PrintRenderer] lays out of a page: one layout for each of its [PrintPage.texts], one paint for each of its notations and of its [PrintPage.images] that is a drawing. */
+private class PrintPageLayouts(val texts: List<TextLayoutResult>, val drawings: List<SvgPaint?>, val notations: List<NotationSystemPaint>)
 
 private fun String.withSpans(formatting: List<Formatting>): AnnotatedString {
     if (formatting.isEmpty()) return AnnotatedString(this)
@@ -352,6 +362,9 @@ private val PRINTED_GRAYS by lazy {
     )
 }
 
+/** An SVG color in the gray it prints as, a picture's own black where it names none. */
+private fun printedSvgColor(color: Int?): Color = printGray(color ?: 0).let { Color(it, it, it) }
+
 /** Where a picture that cannot be decoded, or is still being decoded for the preview, stands. */
 private val PICTURE_PLACEHOLDER_COLOR = Color(230, 230, 230)
 
@@ -369,11 +382,11 @@ internal fun printGray(argb: Int): Int {
     return (299 * red + 587 * green + 114 * blue) / 1000
 }
 
-/** Which characters of a padded lyric are padding: the no-break spaces after a [PADDING_MARK]. */
-private fun String.paddingRuns() = BooleanArray(length).also { runs ->
+/** Which characters of a padded lyric are padding: the no-break spaces after a [PADDING_MARK], a second one right after it closing the run. */
+internal fun String.paddingRuns() = BooleanArray(length).also { runs ->
     var isPadding = false
     forEachIndexed { index, character ->
-        isPadding = character == PADDING_MARK || character == PADDING && isPadding
+        isPadding = if (character == PADDING_MARK) !isPadding || getOrNull(index - 1) != PADDING_MARK else character == PADDING && isPadding
         runs[index] = character == PADDING && isPadding
     }
 }

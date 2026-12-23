@@ -48,6 +48,7 @@ private fun SectionLineContent(
         SongLineWithoutChords(
             line = line,
             lyricsStyle = lyricsStyle,
+            textMeasurements = textMeasurements,
             sung = item.sung,
         )
     } else if (LocalChordsInline.current) {

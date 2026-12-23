@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.fittedImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.imageLeftEdge
+import com.pandulapeter.campfire.presentation.ui.pictures.sizeAmong
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.firstSection
 import com.pandulapeter.campfire.presentation.ui.songLayout.environmentLabel
@@ -127,11 +128,11 @@ internal class PrintRows(
      * never in the text layer: read back, it would be a line of the song.
      */
     private fun imageRows(image: ChordProBlock.Image, width: Float, maxHeight: Float): List<Row> {
-        val size = imageSizes[image.src] as? SongImageSize.Known ?: return wrapped(labels.imageNotFound(image.src), commentStyle, width, isSelectable = false)
+        val size = image.sizeAmong(imageSizes) as? SongImageSize.Known ?: return wrapped(labels.imageNotFound(image.src), commentStyle, width, isSelectable = false)
         val fitted = fittedImageSize(image, size.width, size.height, unit = 1f, columnWidth = width, maxHeight = maxHeight)
         if (fitted.width <= 0f || fitted.height <= 0f) return emptyList()
         val x = imageLeftEdge(image.alignment, width, fitted.width)
-        return listOf(Row(parts = emptyList(), height = fitted.height, images = listOf(PrintImage(image.src, x, y = 0f, fitted.width, fitted.height))))
+        return listOf(Row(parts = emptyList(), height = fitted.height, images = listOf(PrintImage(image.src, x, y = 0f, fitted.width, fitted.height, image.svg?.picture))))
     }
 
     /**
@@ -223,7 +224,7 @@ internal class PrintRows(
                     }
                 }.rowsWithTallMarks()
             }
-        }.takeIf { rows -> rows.any { row -> row.notations.isNotEmpty() || row.parts.any { !it.text.isPrintBlank() } } }.orEmpty()
+        }.takeIf { rows -> rows.any { row -> row.notations.isNotEmpty() || row.images.isNotEmpty() || row.parts.any { !it.text.isPrintBlank() } } }.orEmpty()
         is SectionPart.Comment -> commentRows(part.comment, lineWidth)
         is SectionPart.KeyChange -> keyChangeRows(part.keyChange, lineWidth)
     }
@@ -440,6 +441,7 @@ internal class PrintRows(
                 PrintRule(x = if (isRightToLeft) width - CHORUS_BAR_WIDTH else 0f, y = top, width = CHORUS_BAR_WIDTH, height = row.height - top),
             notations = row.notations.map { it.copy(x = it.x + indent) },
             boxes = row.boxes.map { it.copy(x = it.x + indent) },
+            images = row.images.map { it.copy(x = it.x + indent) },
             marks = row.marks.map { it.movedBy(indent, 0f) },
         )
     }

@@ -92,7 +92,7 @@ internal class WrittenLineTyping(
                 val left = ChordProLyricWords.lyricsEdited(typed, unbroken)
                 when {
                     unbroken.isEmpty -> editing.startPending(PendingLine(place.block, before = line.lastLine + 1))
-                    left.text.isBlank() && left.chords.isEmpty() -> emptied(run = null)
+                    left.isEmptied() -> emptied(run = null)
                     else -> {
                         val _ = actions.onWordsEdited(line.line, unbroken, null)
                         // The edit has written a continued line on one.
@@ -142,7 +142,7 @@ internal class PendingLineTyping(
 
     override fun broken(edit: ChordProLyricEdit) {
         val typed = ChordProLyricWords.lyricsEdited(lyrics(), edit)
-        if (typed.text.isBlank() && typed.chords.isEmpty()) endTyping() else write(typed, run = null)
+        if (typed.isEmptied()) endTyping() else write(typed, run = null)
     }
 
     override fun pasted(text: String) {
@@ -169,3 +169,6 @@ internal class PendingLineTyping(
         }
     }
 }
+
+/** Whether nothing is left of the line but blanks: a picture among its words is still there once they are all taken. */
+internal fun ChordProLine.Lyrics.isEmptied() = text.isBlank() && chords.isEmpty() && pictures.isEmpty()
