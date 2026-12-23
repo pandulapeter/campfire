@@ -50,7 +50,18 @@ elif [ "$status" -ne 0 ]; then
 fi
 cat "$ANSWER"
 [ -n "${GITHUB_OUTPUT:-}" ] && cat "$ANSWER" >> "$GITHUB_OUTPUT"
-if ! grep -qx 'verdict=passed' "$ANSWER"; then
-  echo "::error::Not every test passed ($(sed -n 's/^verdict=//p' "$ANSWER")): the table in the summary names them. A job without a runner is no failure; finish-release.yml runs it again."
+VERDICT=$(sed -n 's/^verdict=//p' "$ANSWER")
+if [ "$VERDICT" != passed ]; then
+  NOTE=""
+  if [ "$VERDICT" = unacquired ]; then
+    NOTE=" No test failed, but a job never ran, most likely for want of a runner."
+    # finish-release.yml looks after releases alone, whose runs are their tag's.
+    if [ "${GITHUB_REF_TYPE:-}" = tag ]; then
+      NOTE+=" finish-release.yml runs it again."
+    else
+      NOTE+=" Nothing runs it again by itself: the next push does, or a run of tests.yml started by hand."
+    fi
+  fi
+  echo "::error::Not every test passed ($VERDICT): the table in the summary names them.$NOTE"
   exit 1
 fi
