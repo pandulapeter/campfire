@@ -30,6 +30,9 @@ What's planned for Campfire, grouped by area.
   Plan: [google-cast-registration.md](plans/google-cast-registration.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
+- **Recently deleted**: a deleted song or setlist can be restored from Settings for 30 days, on the device that deleted it,
+  with its pictures, its place in every setlist, and its saved settings, where Undo lasts only as long as its message.
+  Plan: [recently-deleted.md](plans/recently-deleted.md)
 
 ## Long-term
 
