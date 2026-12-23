@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.repository.api.EditorDraftRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.LibraryImageWriter
+import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.implementation.base.RepositoryEnvironment
 import com.pandulapeter.campfire.data.source.local.api.ImageLocalSource
@@ -61,6 +62,7 @@ internal class ImageRepositoryImpl(
     private val songRepository: SongRepository,
     private val libraryFileLocalSource: LibraryFileLocalSource,
     private val editorDraftRepository: EditorDraftRepository,
+    private val recentlyDeletedRepository: RecentlyDeletedRepository,
     private val environment: RepositoryEnvironment,
 ) : ImageRepository {
 
@@ -97,14 +99,14 @@ internal class ImageRepositoryImpl(
 
     /**
      * What a prune moved from the library to the draft shelf for an editor, kept there for the rest of the process rather
-     * than only while that editor is open, and for a deleted song's Undo: a line cut from one song is pasted into another in the next editor, whose Save
+     * than only while that editor is open: a line cut from one song is pasted into another in the next editor, whose Save
      * takes the file from the shelf. The next launch's tidying deletes it, and a picture nothing named in either is
      * never shelved. Guarded by [keeping].
      */
     private val prunedToDraft = mutableSetOf<String>()
 
-    /** What the songs deleted by this process named, which their Undo needs back ([keepForUndo]). */
-    private val deletedSongFiles = MutableStateFlow(emptySet<String>())
+    /** What the draft found at the launch names, null until it has been read, or where it cannot be. Guarded by [keeping]. */
+    private var launchDraftFiles: Set<String>? = null
 
     /**
      * The names the songs held at the last prune, null before the first. A prune with the same set is skipped unless a
@@ -132,11 +134,12 @@ internal class ImageRepositoryImpl(
             keeping.withLock {
                 // An editor that has already said what it holds knows better than the draft it was restored from.
                 if (!hasEditorReported) editorImages = draftNames.orEmpty()
+                launchDraftFiles = draftNames
             }
             if (draftNames != null) {
                 launch {
                     havePicksBeenReported.first { it }
-                    keeping.withLock { tidyDraftShelf(keep = draftNames + editorImages + editorSessionImages + pickedAttachments) }
+                    releaseDeletedFiles()
                 }
             }
             launch { songRepository.songs.filterIsInstance<DataState.Idle<*>>().collect { pruneRequests.send(Unit) } }
@@ -197,7 +200,7 @@ internal class ImageRepositoryImpl(
     private suspend fun nameFor(content: IncomingContent, examine: suspend () -> LibraryImages.Examined): ImageIntake = withContext(environment.computation) {
         val examined = examine()
         examined.refusal?.let { return@withContext ImageIntake.Refused(it) }
-        contentNamesOf(content, examined.extension)?.firstOrNull { name -> !otherBytesUnder(name, content, ImageShelf.LIBRARY) }
+        LibraryImages.contentNamesOf(content, examined.extension)?.firstOrNull { name -> !otherBytesUnder(name, content, ImageShelf.LIBRARY) }
             ?.let { ImageIntake.Accepted(it) }
             ?: ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE)
     }
@@ -211,16 +214,6 @@ internal class ImageRepositoryImpl(
             val head = imageLocalSource.readStagedHead(content.file, ImageInfo.MAX_HEADER_BYTES) ?: throw StagedFileMissingException(content.file.name)
             LibraryImages.examine(head = head, size = content.size)
         }
-    }
-
-    /**
-     * The names [content] may take ([LibraryImages.contentNames]): a staged file's from the SHA-256 its staging took over
-     * exactly the bytes it wrote, so it is never read whole for it. Null for a staged file with no hash (an archive), which
-     * is nothing a song shows or attaches.
-     */
-    private suspend fun contentNamesOf(content: IncomingContent, extension: String) = when (content) {
-        is IncomingContent.Bytes -> LibraryImages.contentNames(content.bytes, extension)
-        is IncomingContent.Staged -> content.file.sha256Hex?.let { LibraryImages.contentNamesOf(it, extension) }
     }
 
     override suspend fun addDraftImage(bytes: ByteArray): ImageIntake = addDraft(bytes) { LibraryImages.examine(bytes) }
@@ -254,13 +247,22 @@ internal class ImageRepositoryImpl(
         havePicksBeenReported.value = true
     }
 
-    override fun keepForUndo(names: Set<String>) = deletedSongFiles.update { it + names }
-
     override suspend fun clearDraftImages() = withContext(NonCancellable) {
         keeping.withLock {
             draftImagesWrittenHere.clear()
             editorSessionImages.clear()
-            tidyDraftShelf(keep = pickedAttachments + prunedToDraft)
+            launchDraftFiles = emptySet()
+            tidyDraftShelf(keep = pickedAttachments)
+        }
+    }
+
+    /** Also the launch's tidying. Before an Attachments sheet could say what it holds, or with a draft unread, that is left to it. */
+    override suspend fun releaseDeletedFiles() = withContext(NonCancellable) {
+        keeping.withLock {
+            val draftFiles = launchDraftFiles
+            if (havePicksBeenReported.value && draftFiles != null) {
+                tidyDraftShelf(keep = draftFiles + editorImages + editorSessionImages + pickedAttachments)
+            }
         }
     }
 
@@ -373,7 +375,7 @@ internal class ImageRepositoryImpl(
             val examined = examine()
             if (examined.refusal != null) return@withContext examined to null
             // Every name taken by another picture would take 49 pictures sharing a SHA-256 prefix of 64 digits.
-            examined to contentNamesOf(content, examined.extension)?.firstOrNull { !isTaken(it) }
+            examined to LibraryImages.contentNamesOf(content, examined.extension)?.firstOrNull { !isTaken(it) }
         }
         examined.refusal?.let { return ImageIntake.Refused(it) }
         if (name == null) return ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE)
@@ -414,11 +416,12 @@ internal class ImageRepositoryImpl(
         }
     }
 
-    /** Must be called under [keeping]. */
+    /** Must be called under [keeping]. Deletes nothing while the deletions cannot say what they name, for the next launch's tidying. */
     private suspend fun tidyDraftShelf(keep: Set<String>) {
+        val held = keep + prunedToDraft + (recentlyDeletedRepository.heldFileNames() ?: return)
         environment.logger.recovering(describe = { "Could not tidy the draft's pictures: ${it::class.simpleName}" }, fallback = {}) {
             imageLocalSource.listImageNames(ImageShelf.DRAFT)
-                .filter { it !in keep && it !in draftImagesWrittenHere && it !in prunedToDraft }
+                .filter { it !in held && it !in draftImagesWrittenHere }
                 .forEach { imageLocalSource.deleteImage(ImageShelf.DRAFT, it) }
         }
     }
@@ -462,10 +465,11 @@ internal class ImageRepositoryImpl(
      * and what nothing holds goes first: songs are often deleted to make room on a full device. Under [keeping].
      */
     private suspend fun takeOutOfLibrary(unnamed: List<String>): Boolean {
-        val held = editorSessionImages + deletedSongFiles.value
-        val goneCount = unnamed.sortedBy { it in held }.count { name ->
+        // Null where the deletions cannot say what they name, and any of the files may be one of theirs.
+        val held = recentlyDeletedRepository.heldFileNames()?.let { it + editorSessionImages }
+        val goneCount = unnamed.sortedBy { held == null || it in held }.count { name ->
             environment.logger.recovering(describe = { "Could not take \"$name\" out of the library: ${it::class.simpleName}" }, fallback = { false }) {
-                if (name in held) moveToDraftShelf(name) else imageLocalSource.deleteImage(ImageShelf.LIBRARY, name)
+                if (held == null || name in held) moveToDraftShelf(name) else imageLocalSource.deleteImage(ImageShelf.LIBRARY, name)
                 true
             }
         }
@@ -478,11 +482,12 @@ internal class ImageRepositoryImpl(
 
     /**
      * The library holds only what a saved song names, so what an Undo or a paste into another song may bring back waits on
-     * the draft shelf, which the next Save takes it from, until the process ends.
+     * the draft shelf, which the next Save takes it from: an editor's until the process ends, a deleted song's for as long
+     * as it can be brought back.
      */
     private suspend fun moveToDraftShelf(name: String) {
         // Before the move, which can fail with the file already on the shelf, whose tidying would then delete the only copy.
-        prunedToDraft += name
+        if (name in editorSessionImages) prunedToDraft += name
         if (imageLocalSource.imageSize(ImageShelf.DRAFT, name) == null) {
             imageLocalSource.moveImage(from = ImageShelf.LIBRARY, name = name, to = ImageShelf.DRAFT)
         } else {

@@ -9,14 +9,15 @@
  */
 package com.pandulapeter.campfire.domain.api.setlists
 
-import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 
 interface DeleteSetlistUseCase {
 
     /**
      * Deletes the file and stops sharing the setlist. Throws when the file could not be deleted, with nothing else touched.
+     * What was deleted is kept on the device for `RecentlyDeletedRepository.KEPT_DAYS`.
      *
      * @return What [RestoreSetlistUseCase] brings back, null where the file could not be read before it went.
      */
-    suspend operator fun invoke(fileName: String): Setlist?
+    suspend operator fun invoke(fileName: String): RecentlyDeleted.Setlist?
 }

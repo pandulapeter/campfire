@@ -349,7 +349,13 @@ internal class FoundationFileStorage(
         val LISTED_KEYS = listOf(NSURLIsDirectoryKey, NSURLFileSizeKey, NSURLContentModificationDateKey, NSURLIsExcludedFromBackupKey)
 
         /** The directories kept out of the backup by a mark on the folder, since everything they hold stays out. */
-        val FOLDER_MARKED = setOf(StorageDirectory.COVERS, StorageDirectory.DRAFT_IMAGES, StorageDirectory.IMPORTS, StorageDirectory.FOLLOWED)
+        val FOLDER_MARKED = setOf(
+            StorageDirectory.COVERS,
+            StorageDirectory.DRAFT_IMAGES,
+            StorageDirectory.IMPORTS,
+            StorageDirectory.FOLLOWED,
+            StorageDirectory.DELETED,
+        )
     }
 }
 

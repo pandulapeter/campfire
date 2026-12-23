@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.setlists
 
-import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlinx.coroutines.CancellationException
@@ -34,7 +34,7 @@ class SetlistDeletionController(
         messageSink.sendMessage(Message.SetlistDeleted(title = title, undo = deleted?.let { { restore(it, title) } }))
     }
 
-    private fun restore(setlist: Setlist, title: String) {
+    private fun restore(setlist: RecentlyDeleted.Setlist, title: String) {
         messageSink.launchLibraryChange("undo the deletion of a setlist") {
             try {
                 useCases.restore(setlist)

@@ -150,6 +150,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in
   bulk: `ui/screens/songs`.
 - A song is named by its own header; renames happen only when asked or when lossless: `domain/implementation`.
+- A deleted song or setlist can be restored for 30 days, on the device that deleted it alone, and is gone for everything
+  else at once; Delete library is permanent: `domain/implementation`, `data/repository/implementation`.
 - Files use standard chord notation; German, Latin, Nashville, Roman, and Sargam are display (German and Latin also
   input, Roman for an import that names its key): `chordpro`, `chord-sheet`.
 

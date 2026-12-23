@@ -295,6 +295,10 @@ sealed interface DialogType {
     data object PreferenceSync : DialogType
     /** Asked before the copies of the covers are deleted, which costs a download of each one shown again. */
     data object ClearCoverArtCache : DialogType
+    /** The songs and setlists deleted on this device that can still be restored, opened from the Library section. */
+    data object RecentlyDeleted : DialogType
+    /** Asked over [RecentlyDeleted] before one of its entries is deleted for good, or all of them where [id] is null. */
+    data class ForgetDeleted(val id: String?, val title: String) : DialogType
     /**
      * Asked before every song and setlist is deleted, and answered by typing a word rather than by a tap, since it
      * is the one thing in the app that loses the user's own work wholesale.

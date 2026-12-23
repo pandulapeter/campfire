@@ -9,12 +9,14 @@
  */
 package com.pandulapeter.campfire.domain.api.songs
 
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+
 interface RestoreSongUseCase {
 
     /**
-     * Undoes a deletion made since the app started: the file, with its pictures and attachments, its place in each
-     * setlist that held it, and what the preferences kept for it. Throws where the file could not be written, with nothing
-     * else touched.
+     * Undoes a deletion, whether the message about it offers it or the list of them: the file, with its pictures and attachments, its place in each
+     * setlist that held it, and what the preferences kept for it. The deletion is then forgotten. Throws where the file
+     * could not be written, with nothing else touched, so that it can be tried again.
      *
      * To the library it is a new file, so nothing that happened since is lost: a setlist changed meanwhile only gains the
      * song, next to the songs it stood by; a file that took its name meanwhile keeps it, the song coming back under a
@@ -22,6 +24,7 @@ interface RestoreSongUseCase {
      * link ended with the deletion and stays ended, since a deleted copy's address never returns.
      *
      * @return False where a setlist is gone or renamed since, or something could not be put back: the song is there without it.
+     *   True, with nothing done, where the deletion is no longer kept, another press having restored or deleted it.
      */
-    suspend operator fun invoke(song: DeletedSong): Boolean
+    suspend operator fun invoke(deleted: RecentlyDeleted.Song): Boolean
 }

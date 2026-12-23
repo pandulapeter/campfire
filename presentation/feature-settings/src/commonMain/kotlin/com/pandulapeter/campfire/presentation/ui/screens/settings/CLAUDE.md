@@ -21,7 +21,8 @@ beside the selected page; the layouts crossfade across the breakpoint.
   old addresses (`settings/preferences`, `settings/songs`, `settings/sharing`) still open a tab.
 - **Library**: On this device last, since its rows can't be undone (Import / export comes before a shared links list
   that can grow long). Deleting the library wants `DELETE` typed in every language. Its size lists `library/files`,
-  never reads it; styles that could not be read count as none.
+  never reads it; styles that could not be read count as none. **Recently deleted** is there only while it holds
+  something, and not in read only mode or with the songs off.
 - **Shared links**: there only while an account is connected. The list is read once per visit as the Library tab
   settles into view (not as the pager composes it); the mirror shows meanwhile and offline. A row being stopped shrinks
   in place, or comes back with a snackbar saying why where the stop fails.

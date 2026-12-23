@@ -595,6 +595,15 @@
     <string name="settings_library_cover_art_cache_clear">ניקוי מטמון תמונות העטיפה</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">תמונות העטיפה שנשמרו במכשיר הזה יימחקו. כל אחת תורד מחדש בפעם הבאה שהיא מוצגת.</string>
     <string name="settings_library_cover_art_cache_clear_action">ניקוי</string>
+    <string name="recently_deleted">נמחקו לאחרונה</string>
+    <string name="recently_deleted_note">מה שמוחקים במכשיר הזה נשמר כאן למשך 30 יום.</string>
+    <string name="recently_deleted_song">שיר</string>
+    <string name="recently_deleted_setlist">סט־ליסט</string>
+    <string name="recently_deleted_restore">שחזור</string>
+    <string name="recently_deleted_delete_all">מחיקת הכול</string>
+    <string name="recently_deleted_delete_confirmation">למחוק את “%1$s” לצמיתות? אי אפשר לבטל את הפעולה.</string>
+    <string name="recently_deleted_delete_all_confirmation">כל מה שברשימה הזאת יימחק לצמיתות. אי אפשר לבטל את הפעולה.</string>
+    <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, תחת “נמחקו לאחרונה”.</string>
     <string name="settings_library_delete">מחיקת הספרייה</string>
     <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והסגנונות במכשיר הזה יימחקו. אי אפשר לבטל את הפעולה.</string>
     <string name="settings_library_delete_confirmation_shared">כל קישורי השיתוף יפסיקו לעבוד.</string>

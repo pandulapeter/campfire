@@ -35,7 +35,8 @@ private fun appRootPath(directory: StorageDirectory): String {
     // directory, which no backup takes and the system may empty while the app is not running, by when they are no longer
     // needed. The imports are not: the system may purge the caches while the app is suspended with a review waiting.
     val isApplicationSupport = directory == StorageDirectory.PREFERENCES || directory == StorageDirectory.COVERS ||
-        directory == StorageDirectory.DRAFT_IMAGES || directory == StorageDirectory.IMPORTS || directory == StorageDirectory.FOLLOWED
+        directory == StorageDirectory.DRAFT_IMAGES || directory == StorageDirectory.IMPORTS || directory == StorageDirectory.FOLLOWED ||
+        directory == StorageDirectory.DELETED
     return requireNotNull(
         NSFileManager.defaultManager.URLForDirectory(
             directory = when {

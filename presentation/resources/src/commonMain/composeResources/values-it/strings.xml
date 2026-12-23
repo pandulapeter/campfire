@@ -547,6 +547,15 @@
     <string name="settings_library_cover_art_cache_clear">Svuota cache delle copertine</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Le copertine salvate su questo dispositivo verranno eliminate. Ognuna verrà scaricata di nuovo la prossima volta che viene mostrata.</string>
     <string name="settings_library_cover_art_cache_clear_action">Svuota</string>
+    <string name="recently_deleted">Eliminati di recente</string>
+    <string name="recently_deleted_note">Ciò che elimini su questo dispositivo resta qui per 30 giorni.</string>
+    <string name="recently_deleted_song">Canzone</string>
+    <string name="recently_deleted_setlist">Scaletta</string>
+    <string name="recently_deleted_restore">Ripristina</string>
+    <string name="recently_deleted_delete_all">Elimina tutto</string>
+    <string name="recently_deleted_delete_confirmation">Eliminare definitivamente «%1$s»? L\'operazione non può essere annullata.</string>
+    <string name="recently_deleted_delete_all_confirmation">Tutto ciò che è in questo elenco verrà eliminato definitivamente. L\'operazione non può essere annullata.</string>
+    <string name="recently_deleted_kept">Una copia resta per 30 giorni nelle Impostazioni, in «Eliminati di recente».</string>
     <string name="settings_library_delete">Elimina libreria</string>
     <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e gli stili su questo dispositivo verranno eliminati. L\'operazione non può essere annullata.</string>
     <string name="settings_library_delete_confirmation_shared">Tutti i link condivisi smetteranno di funzionare.</string>

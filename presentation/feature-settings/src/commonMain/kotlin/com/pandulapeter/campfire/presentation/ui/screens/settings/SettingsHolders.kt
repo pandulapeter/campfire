@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.state.deletion.RecentlyDeletedController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
@@ -47,6 +48,7 @@ data class SettingsHolders(
     val navigator: Navigator,
     val pastedSongController: PastedSongController,
     val preferencesController: PreferencesController,
+    val recentlyDeletedController: RecentlyDeletedController,
     val shareLinkController: ShareLinkController,
     val syncController: SyncController,
     val tunerController: TunerController,

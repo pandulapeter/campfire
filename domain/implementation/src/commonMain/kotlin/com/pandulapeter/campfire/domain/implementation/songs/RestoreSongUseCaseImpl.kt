@@ -10,13 +10,16 @@
 package com.pandulapeter.campfire.domain.implementation.songs
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.withSongOverrides
+import com.pandulapeter.campfire.data.repository.api.ImageRepository
+import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
-import com.pandulapeter.campfire.domain.api.songs.DeletedSong
 import com.pandulapeter.campfire.domain.api.songs.RestoreSongUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -25,6 +28,8 @@ import org.koin.core.annotation.Factory
 
 @Factory
 internal class RestoreSongUseCaseImpl(
+    private val recentlyDeletedRepository: RecentlyDeletedRepository,
+    private val imageRepository: ImageRepository,
     private val songRepository: SongRepository,
     private val songContentRepository: SongContentRepository,
     private val setlistRepository: SetlistRepository,
@@ -34,7 +39,13 @@ internal class RestoreSongUseCaseImpl(
 ) : RestoreSongUseCase {
 
     /** Not cancellable, as the deletion's walk is not; the setlists only once the song they name is there. */
-    override suspend operator fun invoke(song: DeletedSong): Boolean = withContext(NonCancellable) {
+    override suspend operator fun invoke(deleted: RecentlyDeleted.Song): Boolean = withContext(NonCancellable) {
+        val isWhole = recentlyDeletedRepository.restoring(deleted.id) { restore(deleted.song) } ?: return@withContext true
+        imageRepository.releaseDeletedFiles()
+        isWhole
+    }
+
+    private suspend fun restore(song: DeletedSong): Boolean {
         val fileName = saveWithDraftImages(song.text) { write(song, it) }
         // Every setlist is attempted, even after one fails.
         val setlistsRestored = song.setlists.map { (setlistFileName, entries) ->
@@ -48,7 +59,7 @@ internal class RestoreSongUseCaseImpl(
             userPreferencesRepository.updateUserPreferences { it.withSongOverrides(fileName, song.overrides) }
             true
         }
-        haveOverridesReturned && setlistsRestored.all { it }
+        return haveOverridesReturned && setlistsRestored.all { it }
     }
 
     /** The name the song is filed under: its own, also where another device's edit or a sync run put the same text back meanwhile. */

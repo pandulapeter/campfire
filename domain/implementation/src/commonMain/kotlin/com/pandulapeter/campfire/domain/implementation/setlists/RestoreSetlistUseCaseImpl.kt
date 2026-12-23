@@ -9,7 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation.setlists
 
-import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.domain.api.setlists.RestoreSetlistUseCase
 import kotlinx.coroutines.NonCancellable
@@ -18,11 +19,14 @@ import org.koin.core.annotation.Factory
 
 @Factory
 internal class RestoreSetlistUseCaseImpl(
+    private val recentlyDeletedRepository: RecentlyDeletedRepository,
     private val setlistRepository: SetlistRepository,
 ) : RestoreSetlistUseCase {
 
     /** Not cancellable, so that a written file is never left out of the list. */
-    override suspend operator fun invoke(setlist: Setlist) = withContext(NonCancellable) {
-        setlistRepository.adoptImported(listOf(setlistRepository.importSetlist(setlist, shouldReplace = false)))
+    override suspend operator fun invoke(deleted: RecentlyDeleted.Setlist) = withContext(NonCancellable) {
+        recentlyDeletedRepository.restoring(deleted.id) {
+            setlistRepository.adoptImported(listOf(setlistRepository.importSetlist(deleted.setlist, shouldReplace = false)))
+        } ?: Unit
     }
 }

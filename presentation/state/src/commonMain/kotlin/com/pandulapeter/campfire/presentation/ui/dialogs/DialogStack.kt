@@ -34,7 +34,8 @@ private val DialogType.kindName get() = this::class.simpleName.orEmpty()
  * lookup over the metadata form it fills, each only over a parent about the same text; and a scale over the chord sheet
  * it is suggested in, and a chord over the scale sheet it is a chord of; and the notation's, the instrument's, and the
  * tuning's choices over the Preferences sheet their chips are in, the last two over the tuner and the scale sheet too; the tuner (U) over a song's Playing and Tempo
- * sheets; and an open-source license over the list it is an entry of.
+ * sheets; an open-source license over the list it is an entry of; and the question whether to delete for good over what
+ * was deleted recently.
  */
 internal fun DialogType.stacksOver(parent: DialogType) = when (this) {
     is DialogType.SongMetadata, is DialogType.SongTags, is DialogType.SongLinks, is DialogType.SongLanguages,
@@ -50,6 +51,7 @@ internal fun DialogType.stacksOver(parent: DialogType) = when (this) {
     is DialogType.Instrument, is DialogType.Tuning -> parent is DialogType.Preferences || parent is DialogType.Tuner || parent is DialogType.Scale
     is DialogType.Tuner -> parent is DialogType.Playing || parent is DialogType.Tempo
     is DialogType.OpenSourceLicense -> parent is DialogType.OpenSourceLicenses
+    is DialogType.ForgetDeleted -> parent is DialogType.RecentlyDeleted
     else -> false
 }
 

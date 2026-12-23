@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.repository.implementation
 
 import com.pandulapeter.campfire.data.model.DataState
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.image.ImageSize
@@ -18,10 +19,12 @@ import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.importing.StagedFileMissingException
 import com.pandulapeter.campfire.data.model.library.LibraryFileSizes
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.repository.api.EditorDraftRepository
 import com.pandulapeter.campfire.data.repository.implementation.base.RepositoryEnvironment
+import com.pandulapeter.campfire.data.repository.implementation.base.TEST_NOW
 import com.pandulapeter.campfire.data.repository.implementation.base.testEnvironment
 import com.pandulapeter.campfire.data.source.local.api.ImageShelf
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
@@ -42,6 +45,10 @@ class ImageRepositoryImplTest {
     private val songs = MutableStateFlow<DataState<List<Song>>>(DataState.Idle(emptyList()))
     private var songFiles = emptySet<String>()
     private var isSongFolderMissing = false
+    private val deletions = FakeRecentlyDeletedLocalSource()
+
+    /** Of the process the last [repository] was made for. */
+    private lateinit var recentlyDeleted: RecentlyDeletedRepositoryImpl
 
     @Test
     fun `a picture is named by its content and its format whatever it arrived as`() = runTest {
@@ -499,7 +506,7 @@ class ImageRepositoryImplTest {
         publish(song("a.cho", NAME))
         runCurrent()
 
-        repository.keepForUndo(setOf(NAME))
+        recentlyDeleted.holdFiles(setOf(NAME))
         repository.withImagesKept { publish() }
         runCurrent()
         assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
@@ -527,7 +534,7 @@ class ImageRepositoryImplTest {
         publish(song("a.cho", NAME, other, unheld))
         runCurrent()
 
-        repository.keepForUndo(setOf(NAME, other))
+        recentlyDeleted.holdFiles(setOf(NAME, other))
         repository.withImagesKept { publish() }
         runCurrent()
         assertEquals(setOf(NAME), local.shelves.getValue(ImageShelf.LIBRARY).keys)
@@ -551,7 +558,7 @@ class ImageRepositoryImplTest {
         publish(song("a.cho", NAME))
         runCurrent()
 
-        repository.keepForUndo(setOf(NAME))
+        recentlyDeleted.holdFiles(setOf(NAME))
         repository.withImagesKept { publish() }
         runCurrent()
         repository.clearDraftImages()
@@ -694,11 +701,93 @@ class ImageRepositoryImplTest {
         assertEquals(null, repository.loadStagedImage(large))
     }
 
+    @Test
+    fun `a deleted song’s picture outlives an editor closing and a restart and goes with its deletion`() = runTest {
+        val repository = repository()
+        val id = deleteSongNaming(repository, NAME)
+        repository.clearDraftImages()
+        assertEquals(setOf(NAME), local.shelves.getValue(ImageShelf.DRAFT).keys)
+
+        val restarted = repository()
+        restarted.holdPickedAttachments(emptySet())
+        runCurrent()
+        assertContentEquals(PHOTO, restarted.loadImage(NAME))
+
+        recentlyDeleted.delete(id)
+        restarted.releaseDeletedFiles()
+        assertTrue(local.shelves.values.all { it.isEmpty() })
+    }
+
+    @Test
+    fun `a picture two deleted songs name goes with the last of them`() = runTest {
+        val repository = repository()
+        val first = deleteSongNaming(repository, NAME)
+        val second = recentlyDeleted.addSong(deletedSong(NAME)).id
+        repository.holdPickedAttachments(emptySet())
+        runCurrent()
+
+        recentlyDeleted.delete(first)
+        repository.releaseDeletedFiles()
+        assertEquals(setOf(NAME), local.shelves.getValue(ImageShelf.DRAFT).keys)
+
+        recentlyDeleted.delete(second)
+        repository.releaseDeletedFiles()
+        assertTrue(local.shelves.getValue(ImageShelf.DRAFT).isEmpty())
+    }
+
+    @Test
+    fun `letting go of a deletion leaves what the draft or an open sheet or an editor names`() = runTest {
+        val other = Sha256.hashToHex(OTHER).take(16) + ".png"
+        val sheet = Sha256.hashToHex(DOCUMENT).take(16) + ".pdf"
+        local.shelves.getValue(ImageShelf.DRAFT) += mapOf(other to OTHER, sheet to DOCUMENT)
+        val repository = repository(draft = EditorDraft(fileName = "draft.cho", text = "{image: src=$other}"))
+        repository.holdPickedAttachments(setOf(sheet))
+        val id = deleteSongNaming(repository, NAME)
+        repository.holdEditorImages(setOf(NAME))
+        runCurrent()
+
+        recentlyDeleted.delete(id)
+        repository.releaseDeletedFiles()
+
+        assertEquals(setOf(NAME, other, sheet), local.shelves.getValue(ImageShelf.DRAFT).keys)
+    }
+
+    @Test
+    fun `nothing is deleted from either shelf while a deletion cannot be read`() = runTest {
+        deletions.unreadable["damaged"] = TEST_NOW.toEpochMilliseconds()
+        val other = Sha256.hashToHex(OTHER).take(16) + ".png"
+        local.shelves.getValue(ImageShelf.DRAFT)[other] = OTHER
+        local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+        val repository = repository()
+        repository.holdPickedAttachments(emptySet())
+        publish(song("a.cho"))
+        runCurrent()
+        repository.clearDraftImages()
+
+        assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
+        assertEquals(setOf(NAME, other), local.shelves.getValue(ImageShelf.DRAFT).keys)
+    }
+
+    /** Answers the deletion's id, the picture [name] having been the library's until the song naming it went. */
+    private suspend fun TestScope.deleteSongNaming(repository: ImageRepositoryImpl, name: String): String {
+        local.shelves.getValue(ImageShelf.LIBRARY)[name] = PHOTO
+        publish(song("a.cho", name))
+        runCurrent()
+        recentlyDeleted.holdFiles(setOf(name))
+        repository.withImagesKept { publish() }
+        runCurrent()
+        return recentlyDeleted.addSong(deletedSong(name)).id
+    }
+
+    private fun deletedSong(name: String) =
+        DeletedSong(fileName = "a.cho", text = "{image: src=$name}", setlists = emptyMap(), overrides = SongOverrides())
+
     private fun TestScope.repository(
         draft: EditorDraft? = null,
         draftReadFails: Boolean = false,
         environment: RepositoryEnvironment = testEnvironment(),
     ) = ImageRepositoryImpl(
+        recentlyDeletedRepository = RecentlyDeletedRepositoryImpl(localSource = deletions, environment = environment).also { recentlyDeleted = it },
         imageLocalSource = local,
         songRepository = RecordingSongRepository(songs = songs, songFileNames = { songFiles }),
         libraryFileLocalSource = FakeSongFolder(isMissing = { isSongFolderMissing }),

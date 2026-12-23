@@ -132,6 +132,7 @@ internal fun CampfireViewModel.settingsHolders() = SettingsHolders(
     navigator = navigator,
     pastedSongController = pastedSongController,
     preferencesController = preferencesController,
+    recentlyDeletedController = recentlyDeletedController,
     shareLinkController = shareLinkController,
     syncController = syncController,
     tunerController = tunerController,

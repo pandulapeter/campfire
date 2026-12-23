@@ -1,0 +1,68 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.local.implementation.mapper
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.displayTitle
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.preferences.SongOverrides
+import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.source.local.implementation.model.DeletedSetlistDocument
+import com.pandulapeter.campfire.data.source.local.implementation.model.DeletedSongDocument
+import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocument
+import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
+import com.pandulapeter.campfire.data.source.local.implementation.withoutExtension
+import kotlinx.datetime.LocalDate
+
+/** The deleted song as a list shows it, titled as the library titled it. */
+internal fun DeletedSong.toRecentlyDeleted(id: String, deletedAt: Long, size: Long): RecentlyDeleted.Song {
+    val metadata = ChordProParser.summarize(text).metadata
+    return RecentlyDeleted.Song(
+        id = id,
+        deletedAt = deletedAt,
+        title = metadata.displayTitle(fallback = fileName.withoutExtension()),
+        artist = metadata.artist.orEmpty(),
+        size = size,
+        song = this,
+    )
+}
+
+internal fun DeletedSongDocument.toModel() = DeletedSong(
+    fileName = fileName,
+    text = text,
+    setlists = setlists.mapValues { (_, text) -> SetlistDocumentFormat.decode(text).songs.map { it.toModel() } },
+    overrides = SongOverrides(
+        transposition = transposition,
+        tempo = tempo,
+        capo = capo,
+        autoScrollSpeed = autoScrollSpeed,
+        beatLevels = beatLevels,
+        foldedSections = foldedSections,
+    ),
+)
+
+internal fun DeletedSong.toDocument() = DeletedSongDocument(
+    fileName = fileName,
+    text = text,
+    setlists = setlists.mapValues { (_, entries) -> SetlistDocumentFormat.encode(SetlistDocument(songs = entries.map { it.toDocument() })) },
+    transposition = overrides.transposition,
+    tempo = overrides.tempo,
+    capo = overrides.capo,
+    autoScrollSpeed = overrides.autoScrollSpeed,
+    beatLevels = overrides.beatLevels,
+    foldedSections = overrides.foldedSections,
+)
+
+/** @param undatedDay The day of a setlist naming none, which only a record edited by hand holds. */
+internal fun DeletedSetlistDocument.toModel(undatedDay: LocalDate) =
+    SetlistDocumentFormat.decode(text).toModel(fileName = fileName, size = 0, undatedDay = undatedDay)
+
+internal fun Setlist.toDeletedSetlistDocument() = DeletedSetlistDocument(fileName = fileName, text = SetlistDocumentFormat.encode(toDocument()))

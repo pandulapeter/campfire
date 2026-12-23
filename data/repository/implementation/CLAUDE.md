@@ -91,8 +91,9 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   name the picture) or the songs' folder itself is missing (moved away in a file manager, it lists as empty). The editor's held names (or, until it reports, its saved draft's) are kept too. What the editor's
   text has named since it opened is moved to the draft shelf rather than deleted (never copied: a full device has no room
   for one; one that cannot be moved stays in the library until the next finished read), and kept there until the process
-  ends, for an Undo after Save or a line cut from one song and pasted into another; so is what a deleted song named
-  (`keepForUndo`). The library never holds a file only for an Undo, so sync carries the deletion as any other.
+  ends, for an Undo after Save or a line cut from one song and pasted into another; so is what a deleted song named,
+  for as long as its deletion can be restored. The library never holds a file only for a restore, so sync carries the
+  deletion as any other.
 - An import, a Save, and the placeholder's Add store pictures and write their songs inside one `withImagesKept`, so a
   prune never runs between the two. A sync run holds the pruning for its whole length (`withPruningHeld`, through
   `LibrarySyncObserver.duringRun`), its last refresh included, since its downloads write pictures before the songs
@@ -100,8 +101,10 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
 - The draft shelf is tidied on launch, once the app has said what a restored Attachments sheet picked (keeping what the
   saved draft and the editor name, and what this process wrote; nothing at all where the draft is there and cannot be
   read, which `EditorDraftLocalSource` throws for) and emptied by `clearDraftImages`, both sparing what an open
-  Attachments sheet picked (`holdPickedAttachments`) and what this process pruned onto the shelf; nothing else deletes
-  from it.
+  Attachments sheet picked (`holdPickedAttachments`), what this process pruned onto the shelf, and what the recent
+  deletions name (`RecentlyDeletedRepository.heldFileNames`; a record that cannot be read may name anything, so nothing
+  is deleted from either shelf while there is one). Besides them, only a deletion gone for good deletes from it.
+- Locks are taken in one order: a restore's, `withImagesKept`'s, the records' (`RecentlyDeletedRepositoryImpl`).
 - Sync decides its deletions of pictures inside `withImagesKept` and keeps `heldNames` (the editor's) too.
 - **Attachments are kept exactly as pictures are**: the same shelves, pruning, and holds, every "named" set being
   `libraryFilesNamedBy` / `Song.libraryFileNames`. An attachment is judged by its size and the extension it arrived with

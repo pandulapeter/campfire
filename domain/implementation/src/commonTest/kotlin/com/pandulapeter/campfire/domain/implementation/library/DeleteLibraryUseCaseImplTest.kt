@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
+import com.pandulapeter.campfire.domain.api.deletion.ForgetDeletedUseCase
 import com.pandulapeter.campfire.domain.implementation.FollowedRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.StyleRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
@@ -44,6 +45,7 @@ class DeleteLibraryUseCaseImplTest {
                 "deleteAllSongs",
                 "deleteAllSetlists",
                 "deleteAllStyles",
+                "forgetDeleted(null)",
                 "updateUserPreferences",
                 "stopSharingEverything",
                 "synchronize(DELETE_REMOTELY)",
@@ -65,6 +67,7 @@ class DeleteLibraryUseCaseImplTest {
                 "cancelSynchronization",
                 "deleteAllSetlists",
                 "deleteAllStyles",
+                "forgetDeleted(null)",
                 "updateUserPreferences",
                 "stopSharingEverything",
                 "synchronize(DELETE_REMOTELY)",
@@ -118,6 +121,11 @@ class DeleteLibraryUseCaseImplTest {
         },
         sharedLinksRepository = RecordingSharedLinksRepository(events),
         followedRepository = FollowedRepositoryStub(),
+        forgetDeleted = object : ForgetDeletedUseCase {
+            override suspend fun invoke(id: String?) {
+                events += "forgetDeleted($id)"
+            }
+        },
         logger = Logger.Standard,
     )
 }

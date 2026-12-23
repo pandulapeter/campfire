@@ -16,12 +16,16 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
-import com.pandulapeter.campfire.domain.api.songs.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
+import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.setlists.RestoreSetlistUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import com.pandulapeter.campfire.domain.implementation.testSong
 import kotlinx.coroutines.test.runTest
@@ -38,6 +42,8 @@ class RestoreSongUseCaseImplTest {
     private val setlistFiles = mutableMapOf("gig.setlist.json" to testSetlist("gig.setlist.json", entries = listOf("b.cho")))
     private var preferences = TEST_PREFERENCES
     private var isStorageFull = false
+    private var releases = 0
+    private val recentlyDeleted = FakeRecentlyDeletedRepository()
     private val deleted = DeletedSong(
         fileName = "a.cho",
         text = "Words",
@@ -47,7 +53,7 @@ class RestoreSongUseCaseImplTest {
 
     @Test
     fun `the file and its setlists and what was kept for it are back`() = runTest {
-        assertTrue(restore(deleted))
+        assertTrue(restoreDeleted())
         assertEquals(mapOf("a.cho" to "Words"), files)
         assertEquals(listOf(Setlist.Entry("a.cho", transposition = 3), Setlist.Entry("b.cho")), setlistFiles.getValue("gig.setlist.json").entries)
         assertEquals(mapOf("a.cho" to 2), preferences.transpositions)
@@ -56,7 +62,7 @@ class RestoreSongUseCaseImplTest {
     @Test
     fun `a file that took the name since keeps it and everything names the numbered one`() = runTest {
         files["a.cho"] = "Another song"
-        assertTrue(restore(deleted))
+        assertTrue(restoreDeleted())
         assertEquals(mapOf("a.cho" to "Another song", "a_(2).cho" to "Words"), files)
         assertEquals(listOf("a_(2).cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
         assertEquals(mapOf("a_(2).cho" to 2), preferences.transpositions)
@@ -65,7 +71,7 @@ class RestoreSongUseCaseImplTest {
     @Test
     fun `a song that is back already is not written twice`() = runTest {
         files["a.cho"] = "Words"
-        assertTrue(restore(deleted))
+        assertTrue(restoreDeleted())
         assertEquals(mapOf("a.cho" to "Words"), files)
         assertEquals(listOf("a.cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
     }
@@ -73,7 +79,7 @@ class RestoreSongUseCaseImplTest {
     @Test
     fun `a setlist deleted since stays deleted and the rest comes back`() = runTest {
         setlistFiles.clear()
-        assertFalse(restore(deleted))
+        assertFalse(restoreDeleted())
         assertTrue(setlistFiles.isEmpty())
         assertEquals(mapOf("a.cho" to "Words"), files)
         assertEquals(mapOf("a.cho" to 2), preferences.transpositions)
@@ -82,12 +88,63 @@ class RestoreSongUseCaseImplTest {
     @Test
     fun `a file that cannot be written leaves the setlists and the preferences alone`() = runTest {
         isStorageFull = true
-        assertFailsWith<IllegalStateException> { restore(deleted) }
+        assertFailsWith<IllegalStateException> { restoreDeleted() }
         assertEquals(listOf("b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
         assertEquals(TEST_PREFERENCES, preferences)
     }
 
+    @Test
+    fun `a restored song is no longer listed and is not restored twice`() = runTest {
+        restoreDeleted()
+        assertEquals(0, recentlyDeleted.entries.value?.size)
+        assertEquals(1, releases)
+        files["a.cho"] = "Edited since"
+
+        assertTrue(restoreDeleted())
+        assertEquals(mapOf("a.cho" to "Edited since"), files)
+    }
+
+    @Test
+    fun `a song that could not be written stays listed to be restored later`() = runTest {
+        isStorageFull = true
+        assertFailsWith<IllegalStateException> { restoreDeleted() }
+        assertEquals(1, recentlyDeleted.entries.value?.size)
+
+        isStorageFull = false
+        assertTrue(restoreDeleted())
+        assertEquals(mapOf("a.cho" to "Words"), files)
+    }
+
+    @Test
+    fun `a song has its place back in a setlist deleted after it and restored before it`() = runTest {
+        val gig = recentlyDeleted.addSetlist(setlistFiles.remove("gig.setlist.json")!!)
+        restoreSetlist(gig)
+
+        assertTrue(restoreDeleted())
+        assertEquals(listOf("a.cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
+    }
+
+    private var entry: RecentlyDeleted.Song? = null
+
+    private suspend fun restoreDeleted() = restore(entry ?: recentlyDeleted.addSong(deleted).also { entry = it })
+
+    private val setlistRepository = object : SetlistRepositoryStub() {
+        override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist) = setlistFiles[fileName]?.let(transform)?.also { setlistFiles[fileName] = it }
+
+        override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean) = setlist.also { setlistFiles[it.fileName] = it }
+
+        override suspend fun adoptImported(setlists: Collection<Setlist>) = Unit
+    }
+
+    private val restoreSetlist = RestoreSetlistUseCaseImpl(recentlyDeleted, setlistRepository)
+
     private val restore = RestoreSongUseCaseImpl(
+        recentlyDeletedRepository = recentlyDeleted,
+        imageRepository = object : ImageRepositoryStub() {
+            override suspend fun releaseDeletedFiles() {
+                releases++
+            }
+        },
         songRepository = object : SongRepositoryStub() {
             override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song {
                 check(!isStorageFull) { "No room." }
@@ -101,9 +158,7 @@ class RestoreSongUseCaseImplTest {
         songContentRepository = object : SongContentRepositoryStub() {
             override suspend fun loadSongContent(fileName: String, useCache: Boolean) = files[fileName]?.let { SongContent(fileName = fileName, text = it) }
         },
-        setlistRepository = object : SetlistRepositoryStub() {
-            override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist) = setlistFiles[fileName]?.let(transform)?.also { setlistFiles[fileName] = it }
-        },
+        setlistRepository = setlistRepository,
         userPreferencesRepository = object : UserPreferencesRepositoryStub() {
             override suspend fun updateUserPreferences(transform: (UserPreferences) -> UserPreferences) {
                 preferences = transform(preferences)

@@ -1,0 +1,101 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.local.implementation.source
+
+import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.preferences.SongOverrides
+import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
+import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class RecentlyDeletedLocalSourceImplTest {
+
+    private val storage = InMemoryFileStorage()
+    private val localSource = RecentlyDeletedLocalSourceImpl(storage, Logger.Standard)
+
+    @Test
+    fun `a deleted song is read back whole with its place in every setlist and all its settings`() = runTest {
+        val song = DeletedSong(
+            fileName = "катюша.cho",
+            text = "{title: Катюша}\n{artist: Блантер}\n[Am]100% \"груши\"\r\n\n",
+            setlists = mapOf(
+                "gig.setlist.json" to listOf(
+                    Setlist.Entry("a.cho", transposition = -2, tempo = 90, capo = 0, unknownFields = """{"solo":["Eva",2]}"""),
+                    Setlist.Entry("катюша.cho"),
+                ),
+            ),
+            overrides = SongOverrides(
+                transposition = 3,
+                tempo = 120,
+                capo = 0,
+                autoScrollSpeed = 4,
+                beatLevels = mapOf("4/4" to listOf("ACCENT", "NORMAL")),
+                foldedSections = setOf("chorus#1"),
+            ),
+        )
+
+        val saved = localSource.saveSong(id = "1", deletedAt = 5, song = song)
+
+        assertEquals(song, saved.song)
+        assertEquals("Катюша", saved.title)
+        assertEquals("Блантер", saved.artist)
+        assertEquals(listOf(saved), localSource.loadRecords().readable)
+        assertEquals(storage.list(StorageDirectory.DELETED).single().size, saved.size)
+    }
+
+    @Test
+    fun `a song naming no title is called after its file`() = runTest {
+        assertEquals("some_song", localSource.saveSong(id = "1", deletedAt = 5, song = SONG).title)
+    }
+
+    @Test
+    fun `a deleted setlist is read back whole with the fields a later version added`() = runTest {
+        val setlist = Setlist(
+            fileName = "gig.setlist.json",
+            title = "Gig",
+            description = "By the fire",
+            date = LocalDate(2026, 12, 24),
+            isCountdownShown = true,
+            isArchived = true,
+            entries = listOf(Setlist.Entry("a.cho", capo = 2, unknownFields = """{"key":"value"}""")),
+            size = 0,
+            unknownFields = """{"venue":{"name":"Barn"}}""",
+        )
+
+        val saved = localSource.saveSetlist(id = "2", deletedAt = 7, setlist = setlist)
+
+        assertEquals(setlist, saved.setlist)
+        assertEquals(listOf(saved), localSource.loadRecords().readable)
+    }
+
+    @Test
+    fun `a record that is damaged or empty or from a later version is told apart from the ones that read`() = runTest {
+        val saved = localSource.saveSong(id = "1", deletedAt = 5, song = SONG)
+        storage.writeText(StorageDirectory.DELETED, "damaged.json", "{")
+        storage.writeText(StorageDirectory.DELETED, "empty.json", """{"deletedAt":5}""")
+        storage.writeText(StorageDirectory.DELETED, "later.json", """{"version":2,"deletedAt":5,"song":{"fileName":"a.cho","text":""}}""")
+
+        val records = localSource.loadRecords()
+
+        assertEquals(listOf(saved), records.readable)
+        assertEquals(setOf("damaged", "empty", "later"), records.unreadable.keys)
+        localSource.deleteRecord("damaged")
+        assertEquals(setOf("empty", "later"), localSource.loadRecords().unreadable.keys)
+    }
+
+    private companion object {
+        val SONG = DeletedSong(fileName = "some_song.cho", text = "Words", setlists = emptyMap(), overrides = SongOverrides())
+    }
+}

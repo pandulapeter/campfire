@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseReque
 import com.pandulapeter.campfire.presentation.ui.dialogs.SendProcessLogDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.about.OpenSourceLicenseSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.about.OpenSourceLicensesSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.deletion.ForgetDeletedConfirmation
+import com.pandulapeter.campfire.presentation.ui.dialogs.deletion.RecentlyDeletedSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.shortcuts.KeyboardShortcutsSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.about.WhatsNewDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.ChordReferenceSheet
@@ -292,7 +294,7 @@ private fun CampfireDialog(
             dialog = dialog,
         )
 
-        DialogType.ClearCoverArtCache -> ClearCoverArtCacheConfirmation(viewModel = viewModel)
+        DialogType.ClearCoverArtCache, DialogType.RecentlyDeleted, is DialogType.ForgetDeleted -> OnThisDeviceDialog(viewModel, dialog, dismissSheet)
 
         is DialogType.SendProcessLog -> SendProcessLogDialog(
             isAfterCrash = dialog.isAfterCrash,
@@ -473,6 +475,14 @@ private fun RemoveSongFromSetlistConfirmation(
         viewModel.dialogHost.dismissDialog()
     },
 )
+
+/** What the rows of the Library settings' On this device section open, Delete library's own dialog aside. */
+@Composable
+private fun OnThisDeviceDialog(viewModel: CampfireViewModel, dialog: DialogType, dismissSheet: () -> Unit) = when (dialog) {
+    DialogType.RecentlyDeleted -> RecentlyDeletedSheet(viewModel.recentlyDeletedController, viewModel.dialogHost::showDialog, dismissSheet)
+    is DialogType.ForgetDeleted -> ForgetDeletedConfirmation(dialog, viewModel.recentlyDeletedController::forget, viewModel.dialogHost::dismissDialog)
+    else -> ClearCoverArtCacheConfirmation(viewModel = viewModel)
+}
 
 @Composable
 private fun ClearCoverArtCacheConfirmation(viewModel: CampfireViewModel) = ConfirmationDialog(

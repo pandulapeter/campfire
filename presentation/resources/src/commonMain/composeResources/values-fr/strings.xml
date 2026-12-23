@@ -550,6 +550,15 @@
     <string name="settings_library_cover_art_cache_clear">Vider le cache des pochettes</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Les pochettes conservées sur cet appareil seront supprimées. Chacune sera de nouveau téléchargée la prochaine fois qu\'elle s\'affichera.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vider</string>
+    <string name="recently_deleted">Supprimés récemment</string>
+    <string name="recently_deleted_note">Ce que tu supprimes sur cet appareil est conservé ici pendant 30 jours.</string>
+    <string name="recently_deleted_song">Chanson</string>
+    <string name="recently_deleted_setlist">Setlist</string>
+    <string name="recently_deleted_restore">Restaurer</string>
+    <string name="recently_deleted_delete_all">Tout supprimer</string>
+    <string name="recently_deleted_delete_confirmation">Supprimer définitivement « %1$s » ? Cette action est irréversible.</string>
+    <string name="recently_deleted_delete_all_confirmation">Tout le contenu de cette liste sera supprimé définitivement. Cette action est irréversible.</string>
+    <string name="recently_deleted_kept">Une copie est conservée pendant 30 jours dans les Réglages, sous « Supprimés récemment ».</string>
     <string name="settings_library_delete">Supprimer la bibliothèque</string>
     <string name="settings_library_delete_confirmation">Toutes les chansons, toutes les setlists et tous les styles de cet appareil seront supprimés. Cette action est irréversible.</string>
     <string name="settings_library_delete_confirmation_shared">Tous les liens partagés cesseront de fonctionner.</string>

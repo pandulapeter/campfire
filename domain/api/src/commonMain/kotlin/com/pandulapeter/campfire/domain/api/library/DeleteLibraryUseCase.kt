@@ -13,7 +13,8 @@ interface DeleteLibraryUseCase {
 
     /**
      * Deletes every song and every setlist file of the library, unfollows every followed link, and what the preferences keep for each song by its file
-     * name ([com.pandulapeter.campfire.data.model.preferences.UserPreferences.withoutSongOverrides]). Nothing else is touched: the preferences, the
+     * name ([com.pandulapeter.campfire.data.model.preferences.UserPreferences.withoutSongOverrides]). None of it can be restored, and what was
+     * deleted before and still could be is deleted for good with it. Nothing else is touched: the preferences, the
      * sync connection and the covers stay. Where an account is connected a sync run then starts at once with the
      * deletions allowed ([com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy.DELETE_REMOTELY]): the
      * confirmation the user typed is the answer the run's guard would otherwise stop to ask for, so the cloud folder,

@@ -547,6 +547,15 @@
     <string name="settings_library_cover_art_cache_clear">Εκκαθάριση εξωφύλλων</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Τα εξώφυλλα που είναι αποθηκευμένα σε αυτή τη συσκευή θα διαγραφούν. Καθένα κατεβαίνει ξανά την επόμενη φορά που θα εμφανιστεί.</string>
     <string name="settings_library_cover_art_cache_clear_action">Εκκαθάριση</string>
+    <string name="recently_deleted">Πρόσφατα διαγραμμένα</string>
+    <string name="recently_deleted_note">Ό,τι διαγράφεις σε αυτή τη συσκευή μένει εδώ για 30 ημέρες.</string>
+    <string name="recently_deleted_song">Τραγούδι</string>
+    <string name="recently_deleted_setlist">Setlist</string>
+    <string name="recently_deleted_restore">Επαναφορά</string>
+    <string name="recently_deleted_delete_all">Διαγραφή όλων</string>
+    <string name="recently_deleted_delete_confirmation">Να διαγραφεί οριστικά το «%1$s»; Η ενέργεια δεν αναιρείται.</string>
+    <string name="recently_deleted_delete_all_confirmation">Όλα όσα υπάρχουν σε αυτή τη λίστα θα διαγραφούν οριστικά. Η ενέργεια δεν αναιρείται.</string>
+    <string name="recently_deleted_kept">Ένα αντίγραφο μένει για 30 ημέρες στις Ρυθμίσεις, στα «Πρόσφατα διαγραμμένα».</string>
     <string name="settings_library_delete">Διαγραφή βιβλιοθήκης</string>
     <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα στιλ σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
     <string name="settings_library_delete_confirmation_shared">Όλοι οι κοινόχρηστοι σύνδεσμοι παύουν να λειτουργούν.</string>

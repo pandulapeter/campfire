@@ -131,18 +131,20 @@ interface ImageRepository {
     suspend fun holdPickedAttachments(names: Set<String>)
 
     /**
-     * Has the library files called [names], which a song about to be deleted names, moved to the draft shelf rather than
-     * deleted when they are pruned, and kept there until the process ends: its Undo saves the song as an editor's text is
-     * saved, which takes them back from there. Waits for nothing, a deletion made during a long import included.
-     */
-    fun keepForUndo(names: Set<String>)
-
-    /**
      * Deletes the draft's pictures, once its text is saved (what it named moved into the library) or discarded, all but
-     * the ones an Attachments sheet holds ([holdPickedAttachments]) and the library files an editor or a deleted
-     * song named that were pruned, kept until the process ends for a line pasted into another song and for [keepForUndo].
+     * the ones an Attachments sheet holds ([holdPickedAttachments]), the library files an editor named that were pruned,
+     * kept until the process ends for a line pasted into another song, and the ones a deleted song names
+     * ([RecentlyDeletedRepository.heldFileNames]), which wait there for as long as it can be brought back: bringing it back
+     * saves the song as an editor's text is saved, which takes them from there.
      */
     suspend fun clearDraftImages()
+
+    /**
+     * Deletes the files that waited outside the library for a deleted song alone, once it can no longer be brought back or
+     * is back. What another deleted song, the editor, its draft, or an Attachments sheet names stays, and so does
+     * everything while any of them cannot say.
+     */
+    suspend fun releaseDeletedFiles()
 
     /**
      * Runs [block] with the pruning held off, so that pictures it stores are not deleted before the songs naming them are

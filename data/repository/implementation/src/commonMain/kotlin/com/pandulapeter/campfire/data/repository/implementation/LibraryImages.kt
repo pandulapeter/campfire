@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.formats.image.ImageInfo
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.image.ImageSize
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 
@@ -72,4 +73,14 @@ internal object LibraryImages {
     /** [contentNames] of a file whose SHA-256 is [hex], hashed where it lies. */
     fun contentNamesOf(hex: String, extension: String): Sequence<String> =
         (LibraryFiles.MIN_IMAGE_NAME_DIGITS..LibraryFiles.MAX_IMAGE_NAME_DIGITS).asSequence().map { hex.take(it) + extension }
+
+    /**
+     * The names [content] may take ([contentNames]): a staged file's from the SHA-256 its staging took over
+     * exactly the bytes it wrote, so it is never read whole for it. Null for a staged file with no hash (an archive), which
+     * is nothing a song shows or attaches.
+     */
+    suspend fun contentNamesOf(content: IncomingContent, extension: String) = when (content) {
+        is IncomingContent.Bytes -> contentNames(content.bytes, extension)
+        is IncomingContent.Staged -> content.file.sha256Hex?.let { contentNamesOf(it, extension) }
+    }
 }

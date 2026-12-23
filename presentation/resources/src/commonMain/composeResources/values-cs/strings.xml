@@ -592,6 +592,15 @@
     <string name="settings_library_cover_art_cache_clear">Vymazat mezipaměť obalů</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Obaly uložené v tomto zařízení budou smazány. Každý se znovu stáhne, až bude příště zobrazen.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vymazat</string>
+    <string name="recently_deleted">Nedávno smazané</string>
+    <string name="recently_deleted_note">Co v tomto zařízení smažete, zde zůstane 30 dní.</string>
+    <string name="recently_deleted_song">Píseň</string>
+    <string name="recently_deleted_setlist">Setlist</string>
+    <string name="recently_deleted_restore">Obnovit</string>
+    <string name="recently_deleted_delete_all">Smazat vše</string>
+    <string name="recently_deleted_delete_confirmation">Smazat „%1$s“ natrvalo? Tuto akci nelze vrátit zpět.</string>
+    <string name="recently_deleted_delete_all_confirmation">Vše v tomto seznamu bude natrvalo smazáno. Tuto akci nelze vrátit zpět.</string>
+    <string name="recently_deleted_kept">Kopie zůstane 30 dní v Nastavení, v části Nedávno smazané.</string>
     <string name="settings_library_delete">Smazat knihovnu</string>
     <string name="settings_library_delete_confirmation">Všechny písně, setlisty a styly v tomto zařízení budou smazány. Tuto akci nelze vrátit zpět.</string>
     <string name="settings_library_delete_confirmation_shared">Všechny sdílené odkazy přestanou fungovat.</string>

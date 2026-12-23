@@ -9,9 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songs
 
+import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
-import com.pandulapeter.campfire.domain.api.songs.DeletedSong
 import com.pandulapeter.campfire.domain.api.songs.RestoreSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.SongDeletion
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -30,7 +31,14 @@ import kotlin.test.assertTrue
 
 class SongDeletionControllerTest {
 
-    private val deleted = DeletedSong(fileName = "gone.cho", text = "{title: Gone}", setlists = emptyMap(), overrides = SongOverrides())
+    private val deleted = RecentlyDeleted.Song(
+        id = "1",
+        deletedAt = 0,
+        title = "Gone",
+        artist = "",
+        size = 0,
+        song = DeletedSong(fileName = "gone.cho", text = "{title: Gone}", setlists = emptyMap(), overrides = SongOverrides()),
+    )
     private var deletion = SongDeletion(haveReferencesBeenRemoved = true, deleted = deleted)
     private var restore: () -> Boolean = { true }
     private val calls = mutableListOf<String>()
@@ -50,8 +58,8 @@ class SongDeletionControllerTest {
                     override suspend fun invoke(fileName: String) = deletion
                 },
                 restore = object : RestoreSongUseCase {
-                    override suspend fun invoke(song: DeletedSong): Boolean {
-                        calls += "restore ${song.fileName}"
+                    override suspend fun invoke(deleted: RecentlyDeleted.Song): Boolean {
+                        calls += "restore ${deleted.song.fileName}"
                         return restore()
                     }
                 },

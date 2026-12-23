@@ -593,6 +593,15 @@
     <string name="settings_library_cover_art_cache_clear">Vymazať pamäť obalov</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Obaly uložené v tomto zariadení sa odstránia. Každý sa znova stiahne, keď sa nabudúce zobrazí.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vymazať</string>
+    <string name="recently_deleted">Nedávno odstránené</string>
+    <string name="recently_deleted_note">Čo v tomto zariadení odstránite, tu zostane 30 dní.</string>
+    <string name="recently_deleted_song">Pieseň</string>
+    <string name="recently_deleted_setlist">Setlist</string>
+    <string name="recently_deleted_restore">Obnoviť</string>
+    <string name="recently_deleted_delete_all">Odstrániť všetko</string>
+    <string name="recently_deleted_delete_confirmation">Natrvalo odstrániť „%1$s“? Túto akciu nie je možné vrátiť späť.</string>
+    <string name="recently_deleted_delete_all_confirmation">Všetko v tomto zozname sa natrvalo odstráni. Túto akciu nie je možné vrátiť späť.</string>
+    <string name="recently_deleted_kept">Kópia zostane 30 dní v Nastaveniach, v časti Nedávno odstránené.</string>
     <string name="settings_library_delete">Odstrániť knižnicu</string>
     <string name="settings_library_delete_confirmation">Všetky piesne, setlisty a štýly v tomto zariadení sa odstránia. Túto akciu nie je možné vrátiť späť.</string>
     <string name="settings_library_delete_confirmation_shared">Všetky zdieľané odkazy prestanú fungovať.</string>

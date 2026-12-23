@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +24,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.domain.api.deletion.RecentlyDeletedItems
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.grouped
@@ -32,7 +35,9 @@ import com.pandulapeter.campfire.presentation.resources.add_demo_library
 import com.pandulapeter.campfire.presentation.resources.ic_export
 import com.pandulapeter.campfire.presentation.resources.ic_delete
 import com.pandulapeter.campfire.presentation.resources.ic_import
+import com.pandulapeter.campfire.presentation.resources.ic_next
 import com.pandulapeter.campfire.presentation.resources.ic_songs
+import com.pandulapeter.campfire.presentation.resources.recently_deleted
 import com.pandulapeter.campfire.presentation.resources.settings_export_all
 import com.pandulapeter.campfire.presentation.resources.settings_group_import_export
 import com.pandulapeter.campfire.presentation.resources.settings_group_on_this_device
@@ -77,7 +82,7 @@ import org.jetbrains.compose.resources.painterResource
  * can grow long and would otherwise push them down. The rows that say what is on the device are also how it is taken
  * off, last on the page since they are the ones that cannot be undone: the library's row deletes every song and
  * setlist, behind a dialog that wants a word typed, and the cover cache's row deletes the copies of the covers, behind
- * an ordinary one.
+ * an ordinary one. Between them is the way to what was deleted on purpose or by mistake (`RecentlyDeletedSheet`).
  *
  * The actions are disabled rather than hidden by performance mode, unlike the Preferences' rows: they act on the
  * library rather than set how it is shown, and this screen is the one place the mode can be switched back off, so they
@@ -92,6 +97,8 @@ internal fun LibrarySections(
     librarySummary: StateFlow<LibrarySummary?>,
     libraryPersistence: StateFlow<LibraryPersistence?>,
     coverArtCacheSize: StateFlow<Long?>,
+    recentlyDeleted: StateFlow<RecentlyDeletedItems>,
+    areSongsEnabled: Boolean,
     isImporting: Boolean,
     isPerformanceModeEnabled: Boolean,
     sharedLinks: @Composable () -> Unit,
@@ -109,6 +116,8 @@ internal fun LibrarySections(
         librarySummaryFlow = librarySummary,
         libraryPersistenceFlow = libraryPersistence,
         coverArtCacheSizeFlow = coverArtCacheSize,
+        recentlyDeletedFlow = recentlyDeleted,
+        areSongsEnabled = areSongsEnabled,
         isImporting = isImporting,
         isPerformanceModeEnabled = isPerformanceModeEnabled,
     )
@@ -158,6 +167,8 @@ private fun OnThisDeviceSection(
     librarySummaryFlow: StateFlow<LibrarySummary?>,
     libraryPersistenceFlow: StateFlow<LibraryPersistence?>,
     coverArtCacheSizeFlow: StateFlow<Long?>,
+    recentlyDeletedFlow: StateFlow<RecentlyDeletedItems>,
+    areSongsEnabled: Boolean,
     isImporting: Boolean,
     isPerformanceModeEnabled: Boolean,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_on_this_device)) {
@@ -165,6 +176,7 @@ private fun OnThisDeviceSection(
     val librarySummary by librarySummaryFlow.collectAsStateWithLifecycle()
     val libraryPersistence by libraryPersistenceFlow.collectAsStateWithLifecycle()
     val coverArtCacheSize by coverArtCacheSizeFlow.collectAsStateWithLifecycle()
+    val recentlyDeleted by recentlyDeletedFlow.collectAsStateWithLifecycle()
     AnimatedSettingsRow(value = librarySummary) { summary ->
         DeletableSettingsRow(
             // Styles only where there are any: most libraries hold none, and nothing in the app saves one yet.
@@ -183,6 +195,9 @@ private fun OnThisDeviceSection(
             isEnabled = !summary.isEmpty && !isImporting && !isPerformanceModeEnabled,
             onClick = { showDialog(DialogType.DeleteLibrary) },
         )
+    }
+    AnimatedSettingsRow(value = recentlyDeleted.takeIf { it.entries.isNotEmpty() && areSongsEnabled && !isPerformanceModeEnabled }) { items ->
+        RecentlyDeletedRow(items = items, onClick = { showDialog(DialogType.RecentlyDeleted) })
     }
     // Not while there is nothing in it: an empty cache says nothing a library without covers does not.
     AnimatedSettingsRow(value = coverArtCacheSize?.takeIf { it > 0 }) { size ->
@@ -219,6 +234,29 @@ private fun OnThisDeviceSection(
         )
     }
 }
+
+/** How much of what was deleted can still be restored, opening the list of it. */
+@Composable
+private fun RecentlyDeletedRow(
+    items: RecentlyDeletedItems,
+    onClick: () -> Unit,
+) = CampfireListItem(
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    onClick = onClick,
+    headlineContent = { Text(stringResource(Res.string.recently_deleted)) },
+    supportingContent = {
+        val songCount = items.entries.count { it is RecentlyDeleted.Song }
+        val counts = plainTextResource(Res.string.settings_library_summary, songCount.grouped(), (items.entries.size - songCount).grouped())
+        Text(listOf(counts, stringResource(Res.string.settings_library_size, formattedSize(items.size))).joinIsolated(" · "))
+    },
+    trailingContent = {
+        Icon(
+            painter = painterResource(Res.drawable.ic_next),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    },
+)
 
 /**
  * The library's size on disk, and under it what that is made of once more than one part takes up space, the line coming

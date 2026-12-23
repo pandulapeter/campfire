@@ -596,6 +596,15 @@
     <string name="settings_library_cover_art_cache_clear">Golește cache-ul copertelor</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Copertele păstrate pe acest dispozitiv vor fi șterse. Fiecare se descarcă din nou data viitoare când este afișată.</string>
     <string name="settings_library_cover_art_cache_clear_action">Golește</string>
+    <string name="recently_deleted">Șterse recent</string>
+    <string name="recently_deleted_note">Ce ștergi pe acest dispozitiv se păstrează aici 30 de zile.</string>
+    <string name="recently_deleted_song">Cântec</string>
+    <string name="recently_deleted_setlist">Listă</string>
+    <string name="recently_deleted_restore">Restaurează</string>
+    <string name="recently_deleted_delete_all">Șterge tot</string>
+    <string name="recently_deleted_delete_confirmation">Ștergi definitiv „%1$s”? Acțiunea nu poate fi anulată.</string>
+    <string name="recently_deleted_delete_all_confirmation">Tot ce este în această listă va fi șters definitiv. Acțiunea nu poate fi anulată.</string>
+    <string name="recently_deleted_kept">O copie se păstrează 30 de zile în Setări, la „Șterse recent”.</string>
     <string name="settings_library_delete">Șterge biblioteca</string>
     <string name="settings_library_delete_confirmation">Toate cântecele, listele și stilurile de pe acest dispozitiv vor fi șterse. Acțiunea nu poate fi anulată.</string>
     <string name="settings_library_delete_confirmation_shared">Niciun link partajat nu va mai funcționa.</string>

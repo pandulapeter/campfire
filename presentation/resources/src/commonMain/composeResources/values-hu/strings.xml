@@ -547,6 +547,15 @@
     <string name="settings_library_cover_art_cache_clear">Borítóképek gyorsítótárának törlése</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Az eszközön tárolt borítóképek törlődnek. Mindegyiket újra letölti az alkalmazás, amikor legközelebb megjelenik.</string>
     <string name="settings_library_cover_art_cache_clear_action">Törlés</string>
+    <string name="recently_deleted">Nemrég törölt</string>
+    <string name="recently_deleted_note">Amit ezen az eszközön törölsz, itt 30 napig megmarad.</string>
+    <string name="recently_deleted_song">Dal</string>
+    <string name="recently_deleted_setlist">Lista</string>
+    <string name="recently_deleted_restore">Visszaállítás</string>
+    <string name="recently_deleted_delete_all">Összes törlése</string>
+    <string name="recently_deleted_delete_confirmation">Véglegesen törlöd ezt: „%1$s”? Ez nem vonható vissza.</string>
+    <string name="recently_deleted_delete_all_confirmation">A listán szereplő összes elem véglegesen törlődik. Ez nem vonható vissza.</string>
+    <string name="recently_deleted_kept">Egy másolat 30 napig megmarad a Beállítások „Nemrég törölt” részében.</string>
     <string name="settings_library_delete">Könyvtár törlése</string>
     <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal, lista és stílus törlődik. Ez nem vonható vissza.</string>
     <string name="settings_library_delete_confirmation_shared">Egyik megosztott link sem működik többé.</string>

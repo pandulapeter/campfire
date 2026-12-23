@@ -65,6 +65,12 @@ enum class StorageDirectory {
      * are somebody else's: no export, sync run, or backup takes them, and a link without its copy downloads it again.
      */
     FOLLOWED,
+
+    /**
+     * What this device deleted and can bring back, a record per deletion (`RecentlyDeletedLocalSource`); the pictures and
+     * attachments they name wait in [DRAFT_IMAGES]. Outside the library, since sync carried the deletions as such.
+     */
+    DELETED,
 }
 
 data class StoredFileInfo(
@@ -297,6 +303,7 @@ internal val StorageDirectory.pathSegments: List<String>
         StorageDirectory.EXPORTS -> listOf("exports")
         StorageDirectory.IMPORTS -> listOf("imports")
         StorageDirectory.FOLLOWED -> listOf("followed")
+        StorageDirectory.DELETED -> listOf("deleted")
     }
 
 /** Whether [name] is a name rather than a path or nothing: what every storage can be asked about at all. */

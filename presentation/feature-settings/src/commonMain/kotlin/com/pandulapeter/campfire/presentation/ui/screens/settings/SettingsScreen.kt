@@ -257,6 +257,8 @@ private fun SettingsTabContent(
                     librarySummary = holders.libraryState.librarySummary,
                     libraryPersistence = holders.preferencesController.libraryPersistence,
                     coverArtCacheSize = holders.coverArtSearchController.coverArtCacheSize,
+                    recentlyDeleted = holders.recentlyDeletedController.items,
+                    areSongsEnabled = userPreferences?.areSongsEnabled != false,
                     isImporting = isImporting,
                     isPerformanceModeEnabled = isPerformanceModeEnabled,
                 ) {

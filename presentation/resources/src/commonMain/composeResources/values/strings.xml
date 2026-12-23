@@ -547,6 +547,15 @@
     <string name="settings_library_cover_art_cache_clear">Clear cover art cache</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">The cover images kept on this device will be deleted. Each one is downloaded again the next time it is shown.</string>
     <string name="settings_library_cover_art_cache_clear_action">Clear</string>
+    <string name="recently_deleted">Recently deleted</string>
+    <string name="recently_deleted_note">What you delete on this device is kept here for 30 days.</string>
+    <string name="recently_deleted_song">Song</string>
+    <string name="recently_deleted_setlist">Setlist</string>
+    <string name="recently_deleted_restore">Restore</string>
+    <string name="recently_deleted_delete_all">Delete all</string>
+    <string name="recently_deleted_delete_confirmation">Delete \"%1$s\" for good? This cannot be undone.</string>
+    <string name="recently_deleted_delete_all_confirmation">Everything in this list will be deleted for good. This cannot be undone.</string>
+    <string name="recently_deleted_kept">A copy is kept for 30 days in Settings, under Recently deleted.</string>
     <string name="settings_library_delete">Delete library</string>
     <string name="settings_library_delete_confirmation">Every song, setlist, and style on this device will be deleted. This cannot be undone.</string>
     <string name="settings_library_delete_confirmation_shared">Every shared link stops working.</string>

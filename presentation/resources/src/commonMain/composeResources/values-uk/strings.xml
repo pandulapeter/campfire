@@ -596,6 +596,15 @@
     <string name="settings_library_cover_art_cache_clear">Очистити кеш обкладинок</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Обкладинки, збережені на цьому пристрої, буде видалено. Кожну з них буде завантажено знову, коли її наступного разу буде показано.</string>
     <string name="settings_library_cover_art_cache_clear_action">Очистити</string>
+    <string name="recently_deleted">Нещодавно видалені</string>
+    <string name="recently_deleted_note">Усе, що ви видаляєте на цьому пристрої, зберігається тут 30 днів.</string>
+    <string name="recently_deleted_song">Пісня</string>
+    <string name="recently_deleted_setlist">Сетлист</string>
+    <string name="recently_deleted_restore">Відновити</string>
+    <string name="recently_deleted_delete_all">Видалити все</string>
+    <string name="recently_deleted_delete_confirmation">Видалити «%1$s» назавжди? Цю дію не можна скасувати.</string>
+    <string name="recently_deleted_delete_all_confirmation">Усе в цьому списку буде видалено назавжди. Цю дію не можна скасувати.</string>
+    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у Параметрах, у розділі «Нещодавно видалені».</string>
     <string name="settings_library_delete">Видалити бібліотеку</string>
     <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та стилі на цьому пристрої буде видалено. Цю дію не можна скасувати.</string>
     <string name="settings_library_delete_confirmation_shared">Усі спільні посилання перестануть працювати.</string>

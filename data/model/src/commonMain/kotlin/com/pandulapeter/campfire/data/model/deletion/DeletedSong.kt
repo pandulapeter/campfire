@@ -7,13 +7,13 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.domain.api.songs
+package com.pandulapeter.campfire.data.model.deletion
 
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 
 /**
- * A song [DeleteSongUseCase] deleted, as [RestoreSongUseCase] brings it back.
+ * A song deleted from the library, with everything bringing it back takes.
  *
  * @param text What its file held.
  * @param setlists The entries of each setlist that held it, by the setlist's file name, as they were with it: what says

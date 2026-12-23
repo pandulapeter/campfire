@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songs
 
-import com.pandulapeter.campfire.domain.api.songs.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
@@ -46,7 +46,7 @@ class SongDeletionController(
         )
     }
 
-    private fun restore(song: DeletedSong, title: String) {
+    private fun restore(song: RecentlyDeleted.Song, title: String) {
         messageSink.launchLibraryChange("undo the deletion of a song") {
             val isWhole = try {
                 useCases.restore(song)

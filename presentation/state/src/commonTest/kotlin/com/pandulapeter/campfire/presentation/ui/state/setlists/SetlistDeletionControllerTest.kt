@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.setlists
 
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
 import com.pandulapeter.campfire.domain.api.setlists.RestoreSetlistUseCase
@@ -35,7 +36,7 @@ class SetlistDeletionControllerTest {
         entries = listOf(Setlist.Entry("a.cho", transposition = 3)),
         size = 0L,
     )
-    private var deleted: Setlist? = setlist
+    private var deleted: RecentlyDeleted.Setlist? = RecentlyDeleted.Setlist(id = "1", deletedAt = 0, size = 0, setlist = setlist)
     private var isStorageFull = false
     private val restored = mutableListOf<Setlist>()
     private val reordersStopped = mutableListOf<String>()
@@ -53,9 +54,9 @@ class SetlistDeletionControllerTest {
                     override suspend fun invoke(fileName: String) = deleted
                 },
                 restore = object : RestoreSetlistUseCase {
-                    override suspend fun invoke(setlist: Setlist) {
+                    override suspend fun invoke(deleted: RecentlyDeleted.Setlist) {
                         check(!isStorageFull) { "No room." }
-                        restored += setlist
+                        restored += deleted.setlist
                     }
                 },
             ),

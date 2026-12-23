@@ -57,8 +57,8 @@ internal class RecordingImageRepository : ImageRepository {
 
     override suspend fun holdPickedAttachments(names: Set<String>) = throw UnsupportedOperationException()
 
-    override fun keepForUndo(names: Set<String>) = throw UnsupportedOperationException()
     override suspend fun clearDraftImages() = throw UnsupportedOperationException()
+    override suspend fun releaseDeletedFiles() = throw UnsupportedOperationException()
 
     override suspend fun <T> withImagesKept(block: suspend (LibraryImageWriter) -> T): T = block(
         object : LibraryImageWriter {

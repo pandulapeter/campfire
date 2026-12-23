@@ -103,6 +103,8 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.PreferenceSync to emptyList(),
         DialogType.ExportLibrary(extras = ChordProExtra.entries.toSet()) to emptyList(),
         DialogType.ClearCoverArtCache to emptyList(),
+        DialogType.RecentlyDeleted to emptyList(),
+        DialogType.ForgetDeleted(id = null, title = "") to emptyList(),
         DialogType.DeleteLibrary to emptyList(),
         DialogType.UnsavedChanges to editor,
         DialogType.UnsavedDrawing(onAnswered = {}) to overSong,

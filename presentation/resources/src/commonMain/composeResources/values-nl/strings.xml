@@ -547,6 +547,15 @@
     <string name="settings_library_cover_art_cache_clear">Cache van albumhoezen wissen</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">De albumhoezen die op dit apparaat zijn bewaard, worden verwijderd. Elke hoes wordt opnieuw gedownload zodra hij weer wordt getoond.</string>
     <string name="settings_library_cover_art_cache_clear_action">Wissen</string>
+    <string name="recently_deleted">Recent verwijderd</string>
+    <string name="recently_deleted_note">Wat je op dit apparaat verwijdert, blijft hier 30 dagen bewaard.</string>
+    <string name="recently_deleted_song">Nummer</string>
+    <string name="recently_deleted_setlist">Setlist</string>
+    <string name="recently_deleted_restore">Herstellen</string>
+    <string name="recently_deleted_delete_all">Alles verwijderen</string>
+    <string name="recently_deleted_delete_confirmation">‘%1$s’ definitief verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="recently_deleted_delete_all_confirmation">Alles in deze lijst wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in de Instellingen, onder ‘Recent verwijderd’.</string>
     <string name="settings_library_delete">Bibliotheek verwijderen</string>
     <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="settings_library_delete_confirmation_shared">Alle gedeelde links werken dan niet meer.</string>

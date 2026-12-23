@@ -9,8 +9,9 @@
  */
 package com.pandulapeter.campfire.domain.implementation.setlists
 
-import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
 import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
@@ -20,14 +21,17 @@ import org.koin.core.annotation.Factory
 
 @Factory
 internal class DeleteSetlistUseCaseImpl(
+    private val recentlyDeletedRepository: RecentlyDeletedRepository,
     private val setlistRepository: SetlistRepository,
     private val sharedLinksRepository: SharedLinksRepository,
 ) : DeleteSetlistUseCase {
 
     /** A setlist shared as a link stops being shared, once the file is gone, whatever happens to the screen meanwhile. */
-    override suspend operator fun invoke(fileName: String): Setlist? {
+    override suspend operator fun invoke(fileName: String): RecentlyDeleted.Setlist? {
         val deleted = setlistRepository.deleteSetlist(fileName)
-        withContext(NonCancellable) { sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SETLIST, fileName) }
-        return deleted
+        return withContext(NonCancellable) {
+            sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SETLIST, fileName)
+            deleted?.let { recentlyDeletedRepository.addSetlist(it) }
+        }
     }
 }

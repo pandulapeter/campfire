@@ -34,9 +34,9 @@ import com.pandulapeter.campfire.domain.api.catalogue.ClearCoverArtCacheUseCase
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
 import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
-import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistDeletionUseCases
+import com.pandulapeter.campfire.presentation.ui.state.deletion.DeletionUseCases
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionController
-import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionUseCases
+import com.pandulapeter.campfire.presentation.ui.state.deletion.RecentlyDeletedController
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.EditSongsUseCase
@@ -142,7 +142,7 @@ class CampfireViewModel(
     createSong: CreateSongUseCase,
     duplicateSong: DuplicateSongUseCase,
     editSongs: EditSongsUseCase,
-    songDeletionUseCases: SongDeletionUseCases,
+    deletionUseCases: DeletionUseCases,
     private val deleteLibrary: DeleteLibraryUseCase,
     importWork: ImportWork,
     exportUseCases: ExportUseCases,
@@ -152,7 +152,6 @@ class CampfireViewModel(
     private val editSetlist: EditSetlistUseCase,
     private val updateSetlist: UpdateSetlistUseCase,
     renameSongFile: RenameSongFileUseCase,
-    setlistDeletionUseCases: SetlistDeletionUseCases,
     saveSongContent: SaveSongContentUseCase,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val setChordProTag: SetChordProTagUseCase,
@@ -488,7 +487,8 @@ class CampfireViewModel(
         duplicateSongFile = duplicateSong,
         renameSongFile = renameSongFile,
     )
-    internal val songDeletionController: SongDeletionController = songDeletionController(songDeletionUseCases)
+    internal val songDeletionController: SongDeletionController = songDeletionController(deletionUseCases.songs)
+    internal val recentlyDeletedController = RecentlyDeletedController(viewModelScope, messageSink, deletionUseCases.recentlyDeleted)
 
     internal val savedDialogRestorer: SavedDialogRestorer = SavedDialogRestorer(
         scope = viewModelScope,
@@ -540,7 +540,7 @@ class CampfireViewModel(
         normalizeSearchText = normalizeSearchText,
         changeUserPreferences = { preferencesController.changeUserPreferences(it) },
     )
-    internal val setlistDeletionController = setlistDeletionController(useCases = setlistDeletionUseCases)
+    internal val setlistDeletionController = setlistDeletionController(useCases = deletionUseCases.setlists)
 
     internal val exportController: ExportController = ExportController(
         scope = viewModelScope,

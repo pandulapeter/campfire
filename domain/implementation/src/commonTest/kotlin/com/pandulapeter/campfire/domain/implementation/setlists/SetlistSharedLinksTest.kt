@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.setlists
 
 import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.testSetlist
@@ -23,6 +24,7 @@ import kotlin.test.assertFailsWith
 class SetlistSharedLinksTest {
 
     private val sharedLinks = RecordingSharedLinksRepository()
+    private val recentlyDeleted = FakeRecentlyDeletedRepository()
 
     @Test
     fun `a new title that renames the file is followed by its link`() = runTest {
@@ -42,6 +44,7 @@ class SetlistSharedLinksTest {
     @Test
     fun `a deleted setlist stops being shared`() = runTest {
         DeleteSetlistUseCaseImpl(
+            recentlyDeletedRepository = recentlyDeleted,
             setlistRepository = object : SetlistRepositoryStub() {
                 override suspend fun deleteSetlist(fileName: String) = testSetlist(fileName)
             },
@@ -49,11 +52,13 @@ class SetlistSharedLinksTest {
         ).invoke("gig.setlist.json")
 
         assertEquals(listOf("stopSharingDeleted(setlist, gig.setlist.json)"), sharedLinks.noted)
+        assertEquals(1, recentlyDeleted.entries.value?.size)
     }
 
     @Test
     fun `a setlist that could not be deleted keeps being shared`() = runTest {
         val useCase = DeleteSetlistUseCaseImpl(
+            recentlyDeletedRepository = recentlyDeleted,
             setlistRepository = object : SetlistRepositoryStub() {
                 override suspend fun deleteSetlist(fileName: String) = throw IllegalStateException("The file could not be deleted.")
             },

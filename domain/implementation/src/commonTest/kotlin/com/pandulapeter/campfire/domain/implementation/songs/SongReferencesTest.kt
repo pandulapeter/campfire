@@ -9,9 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
-import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
-import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
@@ -20,6 +19,8 @@ import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepository
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import com.pandulapeter.campfire.domain.implementation.testSong
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
@@ -48,6 +49,7 @@ class SongReferencesTest {
     )
     private val preferences = FakeUserPreferencesRepository(mapOf("a.cho" to 2, "b.cho" to 1))
     private val sharedLinks = RecordingSharedLinksRepository()
+    private val recentlyDeleted = FakeRecentlyDeletedRepository()
 
     @Test
     fun `a rename moves every entry and the transposition`() = runTest {
@@ -135,20 +137,27 @@ class SongReferencesTest {
     @Test
     fun `a song whose file cannot be read is deleted with nothing to bring back`() = runTest {
         assertNull(deleteSong(FakeSongRepository()).invoke("a.cho").deleted)
+        assertEquals(0, recentlyDeleted.entries.value?.size)
     }
 
     @Test
     fun `a deletion brings back the text the file was deleted with and holds what that text names`() = runTest {
         val text = "{title: A}\n{image: src=0123456789abcdef.png}"
-        val held = mutableSetOf<String>()
-        val images = object : ImageRepositoryStub() {
-            override fun keepForUndo(names: Set<String>) {
-                held += names
-            }
-        }
 
-        assertEquals(text, deleteSong(FakeSongRepository(text = text), images).invoke("a.cho").deleted?.text)
-        assertEquals(setOf("0123456789abcdef.png"), held)
+        val deleted = deleteSong(FakeSongRepository(text = text)).invoke("a.cho").deleted
+
+        assertEquals(text, deleted?.song?.text)
+        assertEquals(setOf("0123456789abcdef.png"), recentlyDeleted.heldFiles)
+        assertEquals(listOf<RecentlyDeleted?>(deleted), recentlyDeleted.entries.value.orEmpty())
+    }
+
+    @Test
+    fun `what is kept of a deleted song says where it stood and what the preferences held for it`() = runTest {
+        val song = deleteSong(FakeSongRepository(text = "Words")).invoke("a.cho").deleted?.song
+
+        assertEquals(setOf("first.setlist.json", "second.setlist.json"), song?.setlists?.keys)
+        assertEquals(listOf("b.cho", "a.cho"), song?.setlists?.get("second.setlist.json")?.map { it.songFileName })
+        assertEquals(SongOverrides(transposition = 2), song?.overrides)
     }
 
     @Test
@@ -193,8 +202,8 @@ class SongReferencesTest {
         assertEquals(emptyList(), sharedLinks.noted)
     }
 
-    private fun deleteSong(songs: SongRepository, images: ImageRepository = ImageRepositoryStub()) =
-        DeleteSongUseCaseImpl(songs, images, setlists, preferences, sharedLinks, Logger.Standard)
+    private fun deleteSong(songs: SongRepository) =
+        DeleteSongUseCaseImpl(songs, recentlyDeleted, setlists, preferences, sharedLinks, Logger.Standard)
 
     private suspend fun follow(newFileName: String?, fileName: String = "a.cho") = followSongReferences(
         setlistRepository = setlists,

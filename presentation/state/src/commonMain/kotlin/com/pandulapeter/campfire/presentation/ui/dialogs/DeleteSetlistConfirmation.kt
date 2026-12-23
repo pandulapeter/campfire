@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.delete
+import com.pandulapeter.campfire.presentation.resources.recently_deleted_kept
 import com.pandulapeter.campfire.presentation.resources.setlists_delete_setlist
 import com.pandulapeter.campfire.presentation.resources.setlists_delete_setlist_confirmation
 import com.pandulapeter.campfire.presentation.resources.setlists_delete_setlist_confirmation_shared
@@ -42,7 +43,7 @@ fun DeleteSetlistConfirmation(
                 Res.string.setlists_delete_setlist_confirmation
             },
             dialog.setlist.title,
-        ),
+        ) + " " + stringResource(Res.string.recently_deleted_kept),
         confirmLabel = stringResource(Res.string.delete),
         onDismiss = onDismiss,
         onConfirm = {

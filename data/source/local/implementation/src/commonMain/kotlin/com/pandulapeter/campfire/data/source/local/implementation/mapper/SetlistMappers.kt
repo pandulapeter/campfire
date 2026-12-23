@@ -36,9 +36,7 @@ internal fun SetlistDocument.toModel(fileName: String, size: Long, undatedDay: L
     // A document that was edited by hand can leave a blank entry behind or name the same song twice. The second
     // mention is dropped and the first one wins, its transposition with it: the screens key their rows and the
     // pager its pages by the song's file name, and a setlist naming a song twice would put the same key up twice.
-    entries = songs.filter { it.file.isNotBlank() }.distinctBy { it.file }.map {
-        Setlist.Entry(songFileName = it.file, transposition = it.transposition, tempo = it.tempo, capo = it.capo, unknownFields = it.unknownFields.toFieldsText())
-    },
+    entries = songs.filter { it.file.isNotBlank() }.distinctBy { it.file }.map { it.toModel() },
     size = size,
     unknownFields = unknownFields.toFieldsText(),
 )
@@ -50,11 +48,15 @@ internal fun Setlist.toDocument() = SetlistDocument(
     isCountdownShown = isCountdownShown,
     isArchived = isArchived,
     // Written the way it is read, so that a file never carries a duplicate whatever built the setlist in memory.
-    songs = entries.distinctBy { it.songFileName }.map {
-        SetlistSongDocument(file = it.songFileName, transposition = it.transposition, tempo = it.tempo, capo = it.capo, unknownFields = it.unknownFields.toFields())
-    },
+    songs = entries.distinctBy { it.songFileName }.map { it.toDocument() },
     unknownFields = unknownFields.toFields(),
 )
+
+internal fun SetlistSongDocument.toModel() =
+    Setlist.Entry(songFileName = file, transposition = transposition, tempo = tempo, capo = capo, unknownFields = unknownFields.toFieldsText())
+
+internal fun Setlist.Entry.toDocument() =
+    SetlistSongDocument(file = songFileName, transposition = transposition, tempo = tempo, capo = capo, unknownFields = unknownFields.toFields())
 
 /** An ISO date, or the day of an ISO date-time (`2026-10-06T20:00:00`), which names the day just as well. */
 private fun String.toLocalDate() = try {

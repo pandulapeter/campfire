@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.api.songs
 
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+
 /**
  * What [DeleteSongUseCase] did, the file being gone either way.
  *
@@ -18,5 +20,5 @@ package com.pandulapeter.campfire.domain.api.songs
  */
 data class SongDeletion(
     val haveReferencesBeenRemoved: Boolean,
-    val deleted: DeletedSong?,
+    val deleted: RecentlyDeleted.Song?,
 )
