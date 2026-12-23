@@ -60,7 +60,7 @@ internal class AudienceTypesetterTest {
 
     @Test
     fun `chords over a line of both directions stand clear of each other and on the screen`() {
-        listOf("על שלום love", "2026 שלום על", "love על a").forEach { text ->
+        listOf("על שלום love", "2026 שלום על", "love על a", "2026 על", "על 7 שלום 7 על", "a על").forEach { text ->
             val starts = text.indices.filter { it == 0 || text[it - 1] == ' ' }
             listOf("G", "F#m7b5/C#").forEach { name ->
                 val page = prepare(line(text, *starts.map { it to name }.toTypedArray()), isRightToLeft = true)

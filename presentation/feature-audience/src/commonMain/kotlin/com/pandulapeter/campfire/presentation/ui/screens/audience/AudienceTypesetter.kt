@@ -67,7 +67,16 @@ internal class AudienceTypesetter(
             val left = abs(layout.getHorizontalPosition(position.coerceAtMost(runs[run].last + 1), true) - layout.getHorizontalPosition(runs[run].first, true))
             chords[run] += left / REFERENCE_SIZE to chordLayout(chord.name, REFERENCE_SIZE).size.width / REFERENCE_SIZE
         }
-        val widths = runs.map { layout.getPathForRange(it.first, it.last + 1).getBounds().width / REFERENCE_SIZE }
+        val widths = runs.mapIndexed { index, run ->
+            val width = layout.getPathForRange(run.first, run.last + 1).getBounds().width / REFERENCE_SIZE
+            // A word read against its line has its chords reach past its other end, where the line's next word gives them no
+            // room: the word itself is counted as wide as they are, so that they stay in the row wherever it is cut.
+            val isAgainstLine = layout.getBidiRunDirection(run.first) != layout.getParagraphDirection(0)
+            if (!isAgainstLine || chords[index].isEmpty()) return@mapIndexed width
+            val reach = chords[index].maxOf { (left, chordWidth) -> left + chordWidth }
+            chords[index].indices.forEach { chords[index][it] = chords[index][it].copy(first = 0f) }
+            max(width, reach)
+        }
         val blank = layOut(AnnotatedString("n n"), line.style, REFERENCE_SIZE, false).size.width - layOut(AnnotatedString("nn"), line.style, REFERENCE_SIZE, false).size.width
         val spaces = runs.indices.map { index ->
             if (index < runs.lastIndex && runs[index + 1].first > runs[index].last + 1) blank / REFERENCE_SIZE else 0f
