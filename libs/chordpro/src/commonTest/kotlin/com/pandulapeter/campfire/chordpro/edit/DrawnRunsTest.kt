@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSerializer
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
@@ -169,6 +171,25 @@ class DrawnRunsTest {
         )
         edits.forEach { (name, text) -> assertEquals(expected, marksByFirstLine(assertNotNull(text, name)), "$name:\n$text") }
         assertTrue("{start_of_abc}" in ChordProSongBlocks.blocksOf(drawn)[notation].let { drawn.lines()[it.startLine] })
+    }
+
+    @Test
+    fun `what is written at the end of the header goes above the strokes on the song’s first line`() {
+        val style = "{start_of_x_campfire_style: Mine}\n{end_of_x_campfire_style}"
+        listOf("{sot}\ne|-0-|\n{eot}" to circle, "One little line" to onWords).forEach { (first, mark) ->
+            val strokes = "${lineOf(mark)}\n$first"
+            val text = "{title: Song}\n\n$strokes"
+            val definition = ChordProHeader.insertDefinition(text, "{define: X base-fret 1 frets 0 0 0 0 0 0}")
+            mapOf(
+                "a style for the song" to ChordProBacking.withStyleName(text, "rock"),
+                "a chord definition" to text.replaceRange(definition.offset, definition.offset, definition.text),
+                "a style of its own" to ChordProBacking.withStyle(text, BackingStyle(name = "Mine", tracks = emptyList())),
+                "a style moved up" to ChordProPrettifier.prettify("$text\n\n$style"),
+            ).forEach { (name, edited) ->
+                assertTrue(strokes in edited, "$name:\n$edited")
+                assertTrue(edited.length > text.length, name)
+            }
+        }
     }
 
     @Test

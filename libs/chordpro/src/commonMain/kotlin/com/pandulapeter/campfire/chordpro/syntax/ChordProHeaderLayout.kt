@@ -100,7 +100,7 @@ internal object ChordProHeaderLayout {
         return end
     }
 
-    /** True for the directives a song is described by, as opposed to the ones that make up its body. */
+    /** True for the directives a song is described by, as opposed to the ones that make up its body, a stroke drawn on it ([startsBody]) among those. */
     private val Directive.isMetadata
         get() = startOfEnvironment(name) == null && endOfEnvironment(name) == null && name !in bodyNames
 
@@ -114,7 +114,7 @@ internal object ChordProHeaderLayout {
         "new_physical_page", "npp", "column_break", "colb", "image",
     )
 
-    private val bodyNames = blockNames + setOf("new_song", "ns")
+    private val bodyNames = blockNames + setOf("new_song", "ns", ChordProVocabulary.MARK)
 
     /**
      * Whether [directive] begins the body of a song, see [bodyStartIndex]. A stroke drawn on the song's first line does, or
