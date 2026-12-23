@@ -13,6 +13,7 @@ import android.app.Presentation
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Display
 import android.view.KeyEvent
 import android.view.View
@@ -24,6 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
@@ -65,9 +69,20 @@ internal fun AudiencePresentationEffect(controller: AudienceController) {
     }
     val target by controller.target.collectAsState()
     val screenId = (target as? AudienceTarget.Screen)?.id
-    DisposableEffect(controller, context, screenId) {
+    // Counted up to show it again: Android up to 11 closes the window of a display whose resolution changes.
+    var showCount by remember(controller, context, screenId) { mutableIntStateOf(0) }
+    DisposableEffect(controller, context, screenId, showCount) {
         val display = context.getSystemService(DisplayManager::class.java).audienceDisplays(appView).firstOrNull { it.displayId.toString() == screenId }
         val presentation = display?.let { AudiencePresentation(context = context, display = it, controller = controller, appView = appView) }
+        val shownAt = SystemClock.uptimeMillis()
+        var isOver = false
+        presentation?.setOnDismissListener {
+            if (isOver) return@setOnDismissListener
+            val isThere = context.getSystemService(DisplayManager::class.java).audienceDisplays(appView).any { it.displayId.toString() == screenId }
+            println("Audience screen: the system closed the window, its display ${if (isThere) "still there" else "gone"}")
+            // One closed as soon as it is shown would only be closed again.
+            if (isThere && SystemClock.uptimeMillis() - shownAt > SHORTEST_SHOWN_MILLIS) showCount++ else controller.onTargetGone()
+        }
         try {
             if (presentation != null) presentation.show() else if (screenId != null) controller.onTargetGone()
         } catch (exception: RuntimeException) {
@@ -77,9 +92,14 @@ internal fun AudiencePresentationEffect(controller: AudienceController) {
             controller.onTargetGone()
         }
         // The system has dismissed it already where its display is gone.
-        onDispose { presentation?.dismiss() }
+        onDispose {
+            isOver = true
+            presentation?.dismiss()
+        }
     }
 }
+
+private const val SHORTEST_SHOWN_MILLIS = 1000L
 
 /** Without the one the app itself is on, which since Android 16 may be the connected one rather than the device's own. */
 private fun DisplayManager.audienceDisplays(appView: View) =
