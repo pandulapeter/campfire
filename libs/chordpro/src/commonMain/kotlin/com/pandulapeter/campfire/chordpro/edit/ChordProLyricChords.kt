@@ -98,13 +98,15 @@ public object ChordProLyricChords {
         raw.substring(0, found.range.first) + "[$written]" + raw.substring(found.range.last + 1)
     }
 
-    /** [text] without the chord [bracket] of the line [line]. */
+    /** [text] without the chord [bracket] of the line [line], nor the line's strokes where that leaves nothing on it: they would fall to the next line. */
     public fun withChordRemoved(text: String, line: Int, bracket: Int): String {
         if (isMarkedRowAt(text, line)) return ChordProRowTokens.withChordRemoved(text, line, bracket)
-        return withLine(text, line) { raw ->
-            val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
-            raw.removeRange(found.range)
-        }
+        val lines = ChordProLines.splitLines(text)
+        val raw = lines.getOrNull(line) ?: return text
+        val found = chordBracketsOf(raw).getOrNull(bracket) ?: return text
+        val edited = raw.removeRange(found.range)
+        val before = lines.subList(0, if (edited.isBlank()) LyricMarkLines.startOf(lines, line) else line)
+        return ChordProLines.joinLines(before + edited + lines.subList(line + 1, lines.size), text)
     }
 
     /** [text] with the chord [bracket] of the line [line] moved before the character at [position] of the line's lyrics. */

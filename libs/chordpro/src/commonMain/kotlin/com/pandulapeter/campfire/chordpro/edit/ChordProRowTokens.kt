@@ -84,13 +84,13 @@ public object ChordProRowTokens {
         tokens.indexOfNth(bracket, isMark = false)?.let { movedTo(raw, tokens, chords, it, position) } ?: raw
     }
 
-    /** [text] without the chord [bracket] of the marked row [line], and without the row where it was its last. */
+    /** [text] without the chord [bracket] of the marked row [line], and without the row and its strokes where it was its last. */
     internal fun withChordRemoved(text: String, line: Int, bracket: Int): String {
         val lines = ChordProLines.splitLines(text)
         val raw = lines.getOrNull(line) ?: return text
         val tokens = tokensOf(raw) ?: return text
         val index = tokens.indexOfNth(bracket, isMark = false) ?: return text
-        if (tokens.count { !it.isMark } == 1) return ChordProLines.joinLines(lines.toMutableList().apply { removeAt(line) }, text)
+        if (tokens.count { !it.isMark } == 1) return ChordProLines.joinLines(lines.subList(0, LyricMarkLines.startOf(lines, line)) + lines.subList(line + 1, lines.size), text)
         return withRow(text, line) { row, rowTokens, _ -> removedFrom(row, rowTokens, index) }
     }
 

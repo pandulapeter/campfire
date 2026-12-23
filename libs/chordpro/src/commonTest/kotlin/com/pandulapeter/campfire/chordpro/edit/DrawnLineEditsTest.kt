@@ -243,6 +243,18 @@ class DrawnLineEditsTest {
     }
 
     @Test
+    fun `a chord row whose last chord is taken out takes its strokes with it`() {
+        listOf("| [Am] | x2", "[Am]").forEach { row ->
+            val text = "{sov}\nOne\n" + ChordProLyricMarks.withMarks("$row\nTwo", mapOf(0 to listOf(word, along), 1 to listOf(word))) + "\n{eov}"
+            val without = ChordProLyricChords.withChordRemoved(text, line = 4, bracket = 0)
+            assertEquals(mapOf("Two" to listOf(word)), marksOf(without), without)
+            assertEquals(1, without.lines().count { "x_campfire_mark" in it })
+        }
+        val rest = ChordProLyricMarks.withMarks("| [Am] | [G] |", mapOf(0 to listOf(word)))
+        assertEquals(mapOf("| | [G] |" to listOf(word)), marksOf(ChordProLyricChords.withChordRemoved(rest, line = 1, bracket = 0)))
+    }
+
+    @Test
     fun `a stroke said to stand past any line stays at the end of its own as words are typed before it`() {
         val text = "{x_campfire_mark: tool=\"pen\" at=\"2147483647\" to=\"2147483646\" span=\"-9\" path=\"0 0\"}\nOne two"
         val typed = ChordProLyricWords.withWordsEdited(text, line = 1, edit = ChordProLyricEdit(0, 0, "Oh "))
