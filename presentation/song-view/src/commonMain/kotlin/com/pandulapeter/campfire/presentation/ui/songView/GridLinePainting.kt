@@ -54,7 +54,8 @@ internal class GridTextLayouts(
  * Draws one placed grid line ([GridLinePlacement]) left to right from the start of the scope, whatever its direction. A
  * lit bar ([litAlphaOf]) is filled from its left edge as far as it is heard ([litFillOf], [gridBarFillEndOf]) over a
  * fainter box of the same colour, the track it fills; music is always drawn left to right, so the fill runs as its chords
- * do in a right-to-left song too.
+ * do in a right-to-left song too. Its chords' names are drawn as opaque as [chordAlphaOf] says, on backgrounds where it
+ * [hasChordBackgrounds]; a strum's arrows are no names and have none.
  */
 internal fun DrawScope.drawGridLine(
     placement: GridLinePlacement,
@@ -63,6 +64,8 @@ internal fun DrawScope.drawGridLine(
     colors: GridColors,
     litAlphaOf: (bar: Int) -> Float,
     litFillOf: (bar: Int) -> Float,
+    hasChordBackgrounds: Boolean = false,
+    chordAlphaOf: () -> Float = { 1f },
 ) {
     val stroke = maxOf(metrics.strokeWidth, 1f)
     placement.margin?.let { drawCentred(texts.text(it), x = 0f, top = placement.rowTops.first(), metrics, colors.text) }
@@ -77,7 +80,15 @@ internal fun DrawScope.drawGridLine(
         }
         placed.segments.forEach { segment ->
             when (val drawn = segment.segment) {
-                is GridSegment.Chord -> drawCentred(texts.chord(gridSegmentLabel(drawn)!!), segment.x + metrics.segmentPadding, top, metrics, colors.chord)
+                is GridSegment.Chord -> {
+                    val layout = texts.chord(gridSegmentLabel(drawn)!!)
+                    val topLeft = centredIn(layout, segment.x + metrics.segmentPadding, top, metrics)
+                    if (hasChordBackgrounds && drawn.strokes == null) {
+                        drawChordOnBackground(layout, topLeft, colors.chord, chordAlphaOf())
+                    } else {
+                        drawText(layout, color = colors.chord, topLeft = topLeft, alpha = chordAlphaOf())
+                    }
+                }
                 is GridSegment.Hold -> {
                     val y = top + metrics.boxHeight / 2
                     val end = segment.x + segment.width - metrics.segmentPadding
@@ -146,7 +157,9 @@ private fun DrawScope.drawLitBar(placed: PlacedGridBar, top: Float, metrics: Gri
 }
 
 private fun DrawScope.drawCentred(layout: TextLayoutResult, x: Float, top: Float, metrics: GridMetrics, color: Color) =
-    drawText(layout, color = color, topLeft = Offset(x, top + (metrics.boxHeight - layout.size.height) / 2))
+    drawText(layout, color = color, topLeft = centredIn(layout, x, top, metrics))
+
+private fun centredIn(layout: TextLayoutResult, x: Float, top: Float, metrics: GridMetrics) = Offset(x, top + (metrics.boxHeight - layout.size.height) / 2)
 
 /**
  * A heavy edge as a bar standing inside the box's side, and a repeat's two dots inside that; drawn under the outline, so

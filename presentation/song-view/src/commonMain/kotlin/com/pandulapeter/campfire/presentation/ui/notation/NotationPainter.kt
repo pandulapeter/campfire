@@ -74,6 +74,7 @@ class NotationPainter(
         system.glyphs.forEach { fills.addGlyph(it.glyph, it.transform) }
         val texts = mutableListOf<NotationTextPaint>()
         val frets = HashMap<NotationNoteBox, MutableList<NotationTextPaint>>()
+        val chordNames = mutableListOf<NotationChordName>()
         val knockouts = Path()
         system.texts.forEach { text ->
             // A lyric's font is larger than it is drawn, to leave room for the app's wider typeface (see AbcSystem).
@@ -120,6 +121,14 @@ class NotationPainter(
                     ),
                 )
             }
+            text.runs.indices.filter { (text.runs[it] as? NotationTextRun.Words)?.role == NotationTextRole.CHORD }.takeIf { it.isNotEmpty() }?.let { runs ->
+                chordNames += NotationChordName(
+                    left = x + widths.take(runs.first()).sum(),
+                    right = x + widths.take(runs.last() + 1).sum(),
+                    baseline = text.y,
+                    fontSize = runs.maxOf { (text.runs[it] as NotationTextRun.Words).font.size },
+                )
+            }
             text.runs.forEachIndexed { index, run ->
                 when (run) {
                     is NotationTextRun.Words -> texts += NotationTextPaint(
@@ -150,7 +159,7 @@ class NotationPainter(
                 frets = frets[box].orEmpty(),
             )
         }
-        return NotationSystemPaint(width = system.width, height = system.height, fills = fills, strokes = strokes, knockouts = knockouts, texts = texts, notes = notes, staff = system.staff)
+        return NotationSystemPaint(width = system.width, height = system.height, fills = fills, strokes = strokes, knockouts = knockouts, texts = texts, notes = notes, staff = system.staff, chordBackgrounds = chordBackgroundsOf(chordNames))
     }
 
     private fun layout(text: String, font: NotationFont, unitSize: Float): TextLayoutResult = textMeasurer.measure(
@@ -194,7 +203,8 @@ class NotationPainter(
 /**
  * One system of a [NotationDrawing] ready to draw (see [drawNotationSystem]), in its SVG units: [knockouts] are the boxes
  * filled in the page's colour between the lines and the words, behind the texts abc2svg floods the background of;
- * [notes] and [staff] are what only a light on the bar and the notes heard draws.
+ * [notes] and [staff] are what only a light on the bar and the notes heard draws, and [chordBackgrounds] what only a
+ * reader who has chords on backgrounds sees.
  */
 class NotationSystemPaint(
     val width: Float,
@@ -205,6 +215,7 @@ class NotationSystemPaint(
     val texts: List<NotationTextPaint>,
     val notes: List<NotationNotePaint> = emptyList(),
     val staff: NotationStaff = NotationStaff(),
+    val chordBackgrounds: List<Rect> = emptyList(),
 )
 
 /**

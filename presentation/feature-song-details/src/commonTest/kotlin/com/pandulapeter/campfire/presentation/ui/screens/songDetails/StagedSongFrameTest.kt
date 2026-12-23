@@ -105,6 +105,7 @@ class StagedSongFrameTest {
         val inline = everything.copy(areChordsInline = true)
         listOf(leavingPartsOf(everything, inline), leavingPartsOf(inline, everything)).forEach { parts ->
             assertTrue(parts.chordLooks)
+            assertFalse(parts.chordBackgrounds)
             assertTrue(parts.copy(chordLooks = false).isEmpty)
         }
         assertTrue(bringsChords(everything, inline) && bringsChords(inline, everything))
@@ -116,8 +117,8 @@ class StagedSongFrameTest {
     fun `putting the chords on backgrounds and back takes them alone`() {
         val onBackgrounds = everything.copy(hasChordBackgrounds = true)
         listOf(leavingPartsOf(everything, onBackgrounds), leavingPartsOf(onBackgrounds, everything)).forEach { parts ->
-            assertTrue(parts.chordLooks)
-            assertTrue(parts.copy(chordLooks = false).isEmpty)
+            assertTrue(parts.chordLooks && parts.chordBackgrounds)
+            assertTrue(parts.copy(chordLooks = false, chordBackgrounds = false).isEmpty)
         }
         assertTrue(bringsChords(everything, onBackgrounds) && bringsChords(onBackgrounds, everything))
     }

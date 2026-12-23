@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -63,6 +64,28 @@ internal class TabStaffLinesTest {
 
         assertTrue(wrapped.size > whole.size)
         listOf("Am", "5", "7", "8").forEach { assertSame(layoutOf(whole, it), layoutOf(wrapped, it)) }
+    }
+
+    @Test
+    fun `only the names of a line of chords stand on backgrounds and never touch`() {
+        val onBackgrounds = styles.copy(hasChordBackgrounds = true)
+        val texts = TabStaffLines(onBackgrounds, textMeasurer, ChordNotation.STANDARD).line(TabRowLine("| Cmaj7 Am7 | G x4", isStaffLine = false)).texts
+
+        assertEquals(listOf("Cmaj7", "Am7", "G"), texts.filter { it.hasBackground }.map { it.layout.layoutInput.text.text })
+        val bounds = texts.filter { it.hasBackground }.map { Density(1f).chordBackgroundBounds(it.layout, Offset(it.x, it.y)) }
+        assertTrue(bounds.zipWithNext { first, second -> first.right < second.left }.all { it })
+        assertTrue(TabStaffLines(styles, textMeasurer, ChordNotation.STANDARD).line(TabRowLine("| Cmaj7 Am7 | G x4", isStaffLine = false)).texts.none { it.hasBackground })
+    }
+
+    @Test
+    fun `the chords over preformatted lyrics keep their columns on backgrounds`() {
+        fun rowsIn(styles: RunStyles) = TabRows(listOf("Am   C  x2", "Some words"), styles, textMeasurer, ChordNotation.STANDARD, isPreformatted = false).at(Int.MAX_VALUE).single()
+        val plain = rowsIn(styles).lines.first()
+        val names = rowsIn(styles.copy(hasChordBackgrounds = true)).lines.first()
+
+        assertEquals(plain.height to plain.width, names.height to names.width)
+        assertEquals(listOf("Am" to true, "C" to true, "x2" to false), names.texts.map { it.layout.layoutInput.text.text to it.hasBackground })
+        assertEquals(plain.texts.single().layout.getHorizontalPosition(5, usePrimaryDirection = true), names.texts[1].x)
     }
 
     @Test

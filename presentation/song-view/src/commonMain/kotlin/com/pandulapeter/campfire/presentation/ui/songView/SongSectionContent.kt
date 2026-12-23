@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -51,7 +50,6 @@ import com.pandulapeter.campfire.presentation.ui.notation.NotationPartPicker
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
 import com.pandulapeter.campfire.presentation.ui.notation.describedAs
 import com.pandulapeter.campfire.presentation.ui.drawing.runMarks
-import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERTICAL_PADDING
 
 /**
@@ -117,15 +115,7 @@ internal fun SongSectionContent(
     val isLastChunk = items.last >= section.itemCount - 1
     // Tablature and grids are both columns of characters that have to line up with the ones above and below them, and
     // music, read from the left in a song that reads from the right too.
-    val monospaceFontFamily = LocalMonospaceFontFamily.current
-    val runStyles = remember(lyricsStyle, chordStyle, monospaceFontFamily) {
-        RunStyles(
-            text = lyricsStyle.copy(textDirection = TextDirection.Ltr),
-            chord = chordStyle,
-            monospaceText = lyricsStyle.copy(fontFamily = monospaceFontFamily, textDirection = TextDirection.Ltr),
-            monospaceChord = chordStyle.copy(fontFamily = monospaceFontFamily),
-        )
-    }
+    val runStyles = rememberRunStyles(lyricsStyle, chordStyle)
     if (isFirstChunk) SectionHeading(
         section = section,
         isHeaderShown = isHeaderShown,

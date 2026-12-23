@@ -72,6 +72,22 @@ internal class ChordBackgroundDisplayTest {
     }
 
     @Test
+    fun `the chords of a grid and of a tab stand on their color as those of the lyrics do`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to GRID_AND_TAB_TEXT.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(TAB_CHORDS, substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val bare = pixelsByColor()
+        viewModel.preferencesController.setChordBackgroundsShown(true)
+        val onBackgrounds = pixelsByColor()
+        // Drawn in the theme's color of chords, which a song's own reaches only over its lyrics.
+        val (color, count) = onBackgrounds.maxBy { (color, count) -> count - (bare[color] ?: 0) }
+        val before = bare[color] ?: 0
+        assertTrue(before > 0, "The backgrounds are in a color no chord was drawn in.")
+        assertTrue(count > before * 2, "$count pixels are in the chords' color on backgrounds, and $before without them.")
+    }
+
+    @Test
     fun `the onboarding asks for one look of the chords`() = runAppTest(isFirstRun = true) {
         // Look, Instrument, Features, and Chords: the page about how chords look is the fourth after the welcome.
         repeat(4) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
@@ -85,13 +101,14 @@ internal class ChordBackgroundDisplayTest {
     }
 
     /** How much of the window is in the song's `{chordcolour}` once it has settled, which nothing but its chords are in. */
-    private fun AppTestScope.chordColoredPixels(): Int {
+    private fun AppTestScope.chordColoredPixels() = pixelsByColor()[Color.Red.toArgb()] ?: 0
+
+    private fun AppTestScope.pixelsByColor(): Map<Int, Int> {
         waitForIdle()
         mainClock.advanceTimeBy(SETTLING_MILLIS)
         waitForIdle()
         val pixels = captureWindow().toPixelMap()
-        val color = Color.Red.toArgb()
-        return (0 until pixels.height).sumOf { y -> (0 until pixels.width).count { x -> pixels[x, y].toArgb() == color } }
+        return (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y].toArgb() } }.groupingBy { it }.eachCount()
     }
 }
 
@@ -99,5 +116,8 @@ private const val TITLE = "Chord background test"
 private const val SONG_PATH = "songs/campfire_tests-chord_background_test.cho"
 private const val CHORDED_LINE = "[G]Amazing [D]grace"
 private const val SONG_TEXT = "{title: $TITLE}\n{chordcolour: red}\n$CHORDED_LINE\n"
+private const val TAB_CHORDS = "Am      C"
+private const val GRID_AND_TAB_TEXT =
+    "{title: $TITLE}\n{start_of_grid}\n| G . D . |\n{end_of_grid}\n{start_of_tab}\n  $TAB_CHORDS\ne|--5---|--3---|\nB|--5---|--1---|\n{end_of_tab}\n"
 private const val SETTLING_MILLIS = 3_000L
 private const val TIMEOUT_MILLIS = 10_000L

@@ -111,6 +111,7 @@ internal fun leavingPartsOf(shown: SongLook, target: SongLook) = LeavingParts(
     foldChevrons = shown.isFoldable && !target.isFoldable,
     backingOffer = shown.offersBacking && !target.offersBacking,
     chordLooks = redrawsChords(shown, target),
+    chordBackgrounds = shown.hasChordBackgrounds != target.hasChordBackgrounds,
 )
 
 /** Whether a change from the [shown] look to the [target] one brings the lyrics' chords, back or drawn another way. */
@@ -149,6 +150,7 @@ internal fun rememberStagedSongFrame(
         change.leavingAlpha.snapTo(1f)
         change.arrivingAlpha.snapTo(1f)
         change.areChordsArriving = false
+        change.areChordBackgroundsArriving = false
         change.areFoldChevronsArriving = false
         change.leaving = null
         change.phase = SongChange.Phase.IDLE
@@ -162,6 +164,7 @@ internal fun rememberStagedSongFrame(
         // arrived with the change, so it waits to fade in.
         change.arrivingAlpha.snapTo(0f)
         change.areChordsArriving = bringsChords(stage.shownLook, look)
+        change.areChordBackgroundsArriving = stage.shownLook.hasChordBackgrounds != look.hasChordBackgrounds
         change.areFoldChevronsArriving = !stage.shownLook.isFoldable && look.isFoldable
         change.leaving = null
         change.phase = SongChange.Phase.MOVING
@@ -171,6 +174,7 @@ internal fun rememberStagedSongFrame(
         change.phase = SongChange.Phase.ARRIVING
         change.arrivingAlpha.animateTo(1f, arrivingSpec)
         change.areChordsArriving = false
+        change.areChordBackgroundsArriving = false
         change.areFoldChevronsArriving = false
         change.phase = SongChange.Phase.IDLE
     }

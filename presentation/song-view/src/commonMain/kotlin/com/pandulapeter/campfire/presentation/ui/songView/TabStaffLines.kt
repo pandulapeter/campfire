@@ -30,11 +30,11 @@ import kotlin.math.roundToInt
  * it takes, in the proportions of the sheet music's tab staff ([TabEngraving]). Every other line of a run is set
  * in the lyrics' face from the column each word starts at, pushed along where the word before it ran past its columns,
  * since a proportional word is not as wide as the characters it was typed in; a line of chord names (in [notation]) in
- * the chords' style.
+ * the chords' style, its names parted by what keeps their backgrounds from touching where they have any.
  * A run's thousands of frets are a few dozen distinct texts, and a layout is placed and coloured only when drawn, so each
  * distinct text is laid out once per style and shared by every line and every column count of the run that holds it.
  */
-internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMeasurer, private val notation: ChordNotation) {
+internal class TabStaffLines(private val styles: RunStyles, private val textMeasurer: TextMeasurer, private val notation: ChordNotation) {
 
     private val textStyle = styles.text
     private val nameStyle = textStyle.copy(
@@ -80,7 +80,7 @@ internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMe
     private fun staffLine(line: TabRowLine): TabLine {
         val text = line.drawnText
         val nameEnd = line.stringNameEnd
-        val texts = WORD.findAllInOnePass(text).map { word ->
+        val texts = TAB_WORD.findAllInOnePass(text).map { word ->
             val layout = (if (word.range.first < nameEnd) names else frets)[word.value]
             val centre = (word.range.first + word.range.last + 1) / 2f * columnWidth
             PlacedTabText(layout = layout, x = centre - layout.size.width / 2f, y = stringOffset - layout.firstBaseline + figureHeight / 2f, column = word.range.first)
@@ -90,12 +90,15 @@ internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMe
 
     private fun wordLine(text: String): TabLine {
         val isChord = ChordProTabWrapper.isChordLine(text, notation)
+        val hasBackgrounds = isChord && styles.hasChordBackgrounds
+        val columnGap = columnWidth * TabEngraving.MIN_WORD_GAP_PER_COLUMN
+        val gap = if (hasBackgrounds) maxOf(columnGap, figures.layoutInput.density.chordGapOf(textSize, hasBackgrounds = true)) else columnGap
         var end = Float.NEGATIVE_INFINITY
-        val texts = WORD.findAllInOnePass(text).map { word ->
+        val texts = TAB_WORD.findAllInOnePass(text).map { word ->
             val layout = (if (isChord) chords else words)[word.value]
-            val x = maxOf(word.range.first * columnWidth, end + columnWidth * TabEngraving.MIN_WORD_GAP_PER_COLUMN)
+            val x = maxOf(word.range.first * columnWidth, end + gap)
             end = x + layout.size.width
-            PlacedTabText(layout = layout, x = x, y = 0f, isChord = isChord)
+            PlacedTabText(layout = layout, x = x, y = 0f, isChord = isChord, hasBackground = hasBackgrounds && ChordProTabWrapper.isChordWord(word.value, notation))
         }.toList()
         return TabLine(height = wordLineHeight, texts = texts, width = end.coerceAtLeast(0f))
     }
@@ -125,11 +128,20 @@ internal class TabLine(val height: Int, val texts: List<PlacedTabText>, val widt
 }
 
 /**
- * A text of a [TabLine] and where it is drawn, in the chords' colour where it [isChord]; on a staff line, the [column] of
+ * A text of a [TabLine] and where it is drawn, in the chords' colour where it [isChord], and on a background where it
+ * [hasBackground]: a chord's name, not a mark beside it (`x4`, `|`); on a staff line, the [column] of
  * its row it starts at, by which a moment heard lights it ([tabLitFretsOf]), else -1.
  */
-internal class PlacedTabText(val layout: TextLayoutResult, val x: Float, val y: Float, val isChord: Boolean = false, val column: Int = -1)
+internal class PlacedTabText(
+    val layout: TextLayoutResult,
+    val x: Float,
+    val y: Float,
+    val isChord: Boolean = false,
+    val hasBackground: Boolean = false,
+    val column: Int = -1,
+)
 
-private val WORD = Regex("\\S+")
+/** A word of a line of a run, by which its chord names are placed. */
+internal val TAB_WORD = Regex("\\S+")
 private const val FIGURE_SAMPLE = "0"
 private const val FIGURE_SAMPLE_LENGTH = 64

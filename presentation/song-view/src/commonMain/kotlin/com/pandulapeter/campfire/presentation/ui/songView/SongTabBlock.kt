@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Constraints
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.presentation.ui.songLayout.runSlotCount
@@ -72,6 +73,7 @@ internal fun SongTabBlock(
     val color = MaterialTheme.colorScheme.onSurface
     val litColor = MaterialTheme.colorScheme.secondaryContainer
     val chordColor = LocalSecondAccentColor.current
+    val change = LocalSongChange.current
     val staffColor = MaterialTheme.colorScheme.onSurfaceVariant
     // The rows of the slot at a width, and whether the run goes on after them, which is what leaves the gap that keeps
     // the last string of one system from being read as the first string of the next under them.
@@ -97,7 +99,14 @@ internal fun SongTabBlock(
                             drawStaff(row = row, top = top, columnWidth = rows.columnWidth, stringOffset = rows.stringOffset, color = staffColor)
                             var lineTop = top
                             row.lines.forEach { line ->
-                                line.texts.forEach { text -> drawText(textLayoutResult = text.layout, color = if (text.isChord) chordColor else color, topLeft = Offset(text.x, lineTop + text.y)) }
+                                line.texts.forEach { text ->
+                                    val topLeft = Offset(text.x, lineTop + text.y)
+                                    when {
+                                        text.hasBackground -> drawChordOnBackground(text.layout, topLeft, chordColor, change.chordBackgroundsAlpha())
+                                        text.isChord -> drawText(textLayoutResult = text.layout, color = chordColor, topLeft = topLeft, alpha = change.chordBackgroundsAlpha())
+                                        else -> drawText(textLayoutResult = text.layout, color = color, topLeft = topLeft)
+                                    }
+                                }
                                 lineTop += line.height
                             }
                             light?.let { drawLitFrets(row = row, top = top, light = it, color = chordColor) }
@@ -241,12 +250,27 @@ internal class TabRows(
 
     /**
      * A line of a run with no staff, drawn whole: a line of chord names over lyrics in a tab run is drawn as the page's
-     * chords are, while another program's notation is only text.
+     * chords are, while another program's notation is only text. On backgrounds its names are drawn one by one, each where
+     * it stands in the whole line.
      */
     private fun preformattedLine(line: String): TabLine {
         val isChord = !isPreformatted && ChordProTabWrapper.isChordLine(line, notation)
         val style = if (isChord) styles.monospaceChord else styles.monospaceText
-        return TabLine.of(textMeasurer.measure(AnnotatedString(line), style, softWrap = false), isChord = isChord)
+        val whole = textMeasurer.measure(AnnotatedString(line), style, softWrap = false)
+        if (!isChord || !styles.hasChordBackgrounds) return TabLine.of(whole, isChord = isChord)
+        return TabLine(
+            height = whole.size.height,
+            texts = TAB_WORD.findAllInOnePass(line).map { word ->
+                PlacedTabText(
+                    layout = textMeasurer.measure(AnnotatedString(word.value), style, softWrap = false),
+                    x = whole.getHorizontalPosition(word.range.first, usePrimaryDirection = true),
+                    y = 0f,
+                    isChord = true,
+                    hasBackground = ChordProTabWrapper.isChordWord(word.value, notation),
+                )
+            }.toList(),
+            width = whole.size.width.toFloat(),
+        )
     }
 }
 

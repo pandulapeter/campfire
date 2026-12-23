@@ -66,6 +66,7 @@ internal fun SongGridLine(
             volta = { textMeasurements.gridText(it, voltaStyle) },
         )
     }
+    val change = LocalSongChange.current
     val words = rememberGridLineWords()
     val description = remember(layout, lineIndex, words) { gridLineDescription(layout.lines[lineIndex], words) }
     val placement = remember(layout, lineIndex) { arrayOfNulls<GridLinePlacement>(1) }
@@ -87,6 +88,8 @@ internal fun SongGridLine(
                             colors = colors,
                             litAlphaOf = { bar -> progress?.light?.alphaOf(bar) ?: 0f },
                             litFillOf = { bar -> progress?.fillOf(bar) ?: 1f },
+                            hasChordBackgrounds = styles.hasChordBackgrounds,
+                            chordAlphaOf = change::chordBackgroundsAlpha,
                         )
                     }
                 }

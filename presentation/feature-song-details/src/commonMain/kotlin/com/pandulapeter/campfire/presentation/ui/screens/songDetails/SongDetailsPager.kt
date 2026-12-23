@@ -121,7 +121,7 @@ internal fun SongDetailsPager(
     CompositionLocalProvider(
         LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true),
         LocalChordsInline provides (userPreferences?.areChordsShownInline == true),
-        LocalChordBackgrounds provides (userPreferences?.areChordBackgroundsShown == true),
+        LocalChordBackgrounds provides (userPreferences?.areChordsEnabled != false && userPreferences?.areChordBackgroundsShown == true),
         LocalChordDistance provides ChordDistance.emsOf(userPreferences?.chordDistance ?: 0),
         LocalBoldLyrics provides (userPreferences?.areLyricsBold == true),
     ) {

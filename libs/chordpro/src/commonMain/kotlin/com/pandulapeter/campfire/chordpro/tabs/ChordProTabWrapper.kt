@@ -173,7 +173,7 @@ public object ChordProTabWrapper {
      * them written across words (`(G`, `D)`) — the parentheses inside a name kept, since they are part of it (`5(7)`, a
      * numbered extension, and `C(add9)`) — and the stars marking a second shape of it left out (`G/B*`).
      */
-    internal fun isChordWord(word: String, notation: ChordNotation) = ChordProChordNames.withoutShapeMark(word).let { name ->
+    public fun isChordWord(word: String, notation: ChordNotation): Boolean = ChordProChordNames.withoutShapeMark(word).let { name ->
         ChordProChordNames.isDisplayedChordName(name.trim('(', ')'), notation) ||
             ChordProChordNames.isDisplayedChordName(withoutUnmatchedParentheses(name), notation)
     }

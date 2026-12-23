@@ -45,6 +45,9 @@ class SongChange {
     /** Whether the change brings the chords of the lyrics, back or drawn another way, which then fade in with [arrivingAlpha]. */
     var areChordsArriving by mutableStateOf(false)
 
+    /** Whether the change brings the song's chords on backgrounds, or off them, wherever they are drawn, fading in with [arrivingAlpha]. */
+    var areChordBackgroundsArriving by mutableStateOf(false)
+
     /** Whether the change brings back the chevrons that fold the sections (read only mode left), fading in with [arrivingAlpha]. */
     var areFoldChevronsArriving by mutableStateOf(false)
 
@@ -60,6 +63,16 @@ class SongChange {
     fun chordAlpha() = when {
         leaving?.chords == true || leaving?.chordLooks == true -> leavingAlpha.value
         areChordsArriving -> arrivingAlpha.value
+        else -> 1f
+    }
+
+    /**
+     * How opaque the chords outside the lyrics (a grid's, a tab's, a tune's) are drawn, which only their backgrounds change:
+     * state, read where they are drawn.
+     */
+    fun chordBackgroundsAlpha() = when {
+        leaving?.chordBackgrounds == true -> leavingAlpha.value
+        areChordBackgroundsArriving -> arrivingAlpha.value
         else -> 1f
     }
 
@@ -81,9 +94,11 @@ data class LeavingParts(
     val backingOffer: Boolean = false,
     /** The chords of the lyrics alone, to come back at their other place (over the words, or among them) or on a background, or off it. */
     val chordLooks: Boolean = false,
+    /** Every chord of the song, to come back on a background, or off it. */
+    val chordBackgrounds: Boolean = false,
 ) {
 
-    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons && !backingOffer && !chordLooks
+    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons && !backingOffer && !chordLooks && !chordBackgrounds
 }
 
 /** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's Visual pane). */

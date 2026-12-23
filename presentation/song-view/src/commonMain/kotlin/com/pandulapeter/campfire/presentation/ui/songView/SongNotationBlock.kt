@@ -78,6 +78,8 @@ internal fun SongNotationBlock(
     val shown = run.systems.inSlot(slot, isLastSlot)
     val unitSize = run.unitSize
     val pageWidth = run.systems.pageWidth()
+    val hasChordBackgrounds = LocalChordBackgrounds.current
+    val change = LocalSongChange.current
     val noteLight = rememberTuneNoteLight(run.tune)
     val litColor = MaterialTheme.colorScheme.secondaryContainer
     Layout(
@@ -86,10 +88,11 @@ internal fun SongNotationBlock(
             .then(if (slot == 0) Modifier.semantics { description?.let { contentDescription = it } }.onSizeChanged { run.onPlaced(it.width) } else Modifier)
             .drawBehind {
                 val progress = crossfade.progress
+                val chordAlpha = change.chordBackgroundsAlpha()
                 crossfade.leaving?.let { leaving ->
-                    drawSystems(leaving.systems.inSlot(slot, isLastSlot), leaving.systems.pageWidth(), unitSize, leaving.measuredUnitSize, colors.faded(1f - progress), isAtEnd)
+                    drawSystems(leaving.systems.inSlot(slot, isLastSlot), leaving.systems.pageWidth(), unitSize, leaving.measuredUnitSize, colors.faded(1f - progress, chordAlpha), hasChordBackgrounds, isAtEnd)
                 }
-                drawSystems(shown, pageWidth, unitSize, run.measuredUnitSize, colors.faded(progress), isAtEnd, noteLight?.let { TuneLightDrawing(it, litColor, run.systems, slot) })
+                drawSystems(shown, pageWidth, unitSize, run.measuredUnitSize, colors.faded(progress, chordAlpha), hasChordBackgrounds, isAtEnd, noteLight?.let { TuneLightDrawing(it, litColor, run.systems, slot) })
             },
         measurePolicy = notationSlotMeasurePolicy(run, shown, pageWidth),
     )
@@ -128,6 +131,7 @@ private fun DrawScope.drawSystems(
     unitSize: Float,
     measuredUnitSize: Float,
     colors: NotationColors,
+    hasChordBackgrounds: Boolean,
     isAtEnd: Boolean,
     noteLight: TuneLightDrawing? = null,
 ) {
@@ -151,6 +155,7 @@ private fun DrawScope.drawSystems(
                     color = colors.color,
                     chordColor = colors.chordColor,
                     background = colors.background,
+                    hasChordBackgrounds = hasChordBackgrounds,
                     onKnockouts = litBar,
                 )
                 noteLight?.let { inUnitsOf(top, scale) { drawLitNotes(system, measuredUnitSize, it.light, colors.chordColor) } }
@@ -169,9 +174,9 @@ private class TuneLightDrawing(val light: TuneNoteLight, val color: Color, val s
 /** Draws [block] in the units of the system drawn from [top] at [scale] pixels to its unit. */
 private fun DrawScope.inUnitsOf(top: Float, scale: Float, block: DrawScope.() -> Unit) = translate(top = top) { scale(scale = scale, pivot = Offset.Zero, block = block) }
 
-/** The colours a rendering is drawn in, each faded together with the rest of it by a cross-fade. */
+/** The colours a rendering is drawn in, each faded together with the rest of it by a cross-fade, and its chords by a change of theirs too. */
 private class NotationColors(val color: Color, val chordColor: Color, val background: Color) {
-    fun faded(alpha: Float) = NotationColors(color.fade(alpha), chordColor.fade(alpha), background.fade(alpha))
+    fun faded(alpha: Float, chordAlpha: Float) = NotationColors(color.fade(alpha), chordColor.fade(alpha * chordAlpha), background.fade(alpha))
 
     private fun Color.fade(alpha: Float) = copy(alpha = this.alpha * alpha)
 }

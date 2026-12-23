@@ -29,8 +29,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.components.isDarkerMoreLegible
 
 /**
- * Whether each chord of a lyric line is drawn on a rounded background of its colour, over the words and among them alike,
- * the reader's Background behind chords (`UserPreferences.areChordBackgroundsShown`). Provided by song details, each page
+ * Whether each chord of a song is drawn on a rounded background of its colour, over the words and among them, in grids and
+ * tablature, and over sheet music alike, the reader's Background behind chords (`UserPreferences.areChordBackgroundsShown`). Provided by song details, each page
  * holding what its chords had until they faded out of it ([SongChange]), the song editor's Visual pane, and the
  * onboarding's preview; the PDF, which prints every chord black, has none.
  */
@@ -95,6 +95,10 @@ internal fun DrawScope.drawChordOnBackground(name: TextLayoutResult, topLeft: Of
     val nameColor = chordNameColorOn(color)
     drawText(textLayoutResult = name, color = if (lit > 0f) lerp(nameColor, color, lit) else nameColor, topLeft = topLeft, alpha = alpha)
 }
+
+/** Draws [name] at [topLeft] on its background in [color], for a chord no light turns inside out: one of a grid, a tab, or a tune. */
+internal fun DrawScope.drawChordOnBackground(name: TextLayoutResult, topLeft: Offset, color: Color, alpha: Float) =
+    drawChordOnBackground(name = name, topLeft = topLeft, bounds = chordBackgroundBounds(name, topLeft), color = color, litColor = color, lit = 0f, alpha = alpha)
 
 private const val MARGIN_PER_EM = 0.2f
 private const val CORNER_PER_EM = 0.3f

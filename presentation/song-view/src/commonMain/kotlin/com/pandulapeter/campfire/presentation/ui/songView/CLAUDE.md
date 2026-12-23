@@ -34,8 +34,9 @@ it draws, `grid/` places it.
   its syllable or the keyline for it, only chords that would touch move their words, and no line grows taller. The chord
   a backing plays is turned inside out (its name in the color, outlined, on the light its words stand on), since a light
   behind a solid background would not show and a lighter fill could be another song's `{chordcolour}`. Whatever is drawn
-  in the chords' color has one, `[N.C.]` and rows without lyrics included; annotations, row marks, grids, tabs, and
-  diagrams have none. Inline it stands in for the brackets.
+  in the chords' color has one, wherever the song names it: `[N.C.]`, rows without lyrics, grids, tabs, and sheet music
+  included; annotations, row marks (a tab's too), a strum's arrows, and diagrams, which are no names over music, have
+  none. Inline it stands in for the brackets; over a tune, touching ones are cut back, never the music respaced.
 - Because chords are drawn, a chorded line's content description is its ChordPro form (`[Am]There is a…`); an engraved
   tune's is its title, its chords, and its words, never its ABC source.
 - Each run of tab lines is one block, since its columns only line up measured together; so is each verbatim run, always

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordBackgrounds
 
 /** Whether the strokes drawn on songs are shown. */
 val LocalAreDrawingsShown = staticCompositionLocalOf { true }
@@ -64,11 +65,12 @@ internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLa
 internal fun Modifier.runMarks(geometry: RunGeometry, slot: Int): Modifier {
     if (!LocalAreDrawingsShown.current) return this
     val drawing = LocalSongDrawing.current
+    val hasChordBackgrounds = LocalChordBackgrounds.current
     return geometry.pieces.foldIndexed(this) { index, modifier, piece ->
         if (piece.marks.isEmpty() && drawing == null) return@foldIndexed modifier
         key(piece.run) {
             val placement = remember(geometry, index, slot) { MarkedRun(geometry = geometry, piece = index, slot = slot) }
-            modifier.marked(placement, drawing?.lineOf(piece.run), piece.marks, isOpaque = piece.run.kind == DrawnRun.Kind.GRID)
+            modifier.marked(placement, drawing?.lineOf(piece.run), piece.marks, isOpaque = piece.run.kind == DrawnRun.Kind.GRID || hasChordBackgrounds)
         }
     }
 }

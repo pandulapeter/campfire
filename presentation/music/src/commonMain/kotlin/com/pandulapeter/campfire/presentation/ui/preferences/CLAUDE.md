@@ -92,7 +92,7 @@ Song preferences (the Song and Chords pages), each hidden while another preferen
 - **Show chords inline** (`areChordsShownInline`, off by default): hidden while chords are off. Song details only: the
   editor's Visual pane keeps the chords over the words, where they are dragged, and the PDF is laid out with them there.
 - **Background behind chords** (`areChordBackgroundsShown`, off by default): hidden while chords are off, there for
-  inline ones too. Song details and the editor's Visual pane; not the PDF, which prints every chord black, nor the
+  inline ones too, and for every chord of the page (grids, tabs, and sheet music). Song details and the editor's Visual pane; not the PDF, which prints every chord black, nor the
   audience screen, which follows only the Audience page.
 - **Chord change lines** (`areChordChangeLinesShown`, off by default): hidden while chords are off or inline; a line at
   the starting edge of each chord sung over words, from the top of its capitals (neither above them nor halfway down) down
