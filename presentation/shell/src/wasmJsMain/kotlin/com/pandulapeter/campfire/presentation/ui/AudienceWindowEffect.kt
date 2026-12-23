@@ -26,6 +26,7 @@ import kotlin.js.JsAny
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 
 /**
  * The audience screen of the web build: a window of the browser's holding this same page in its display mode
@@ -61,7 +62,10 @@ internal fun AudienceWindowEffect(controller: AudienceController, language: AppL
         }
     }
     LaunchedEffect(controller) {
-        controller.target.collectLatest { target ->
+        // Where the window went by itself, which is no pick to open another one for.
+        var movedTo: AudienceTarget? = null
+        controller.target.filter { it == null || it != movedTo }.collectLatest { target ->
+            movedTo = null
             if (target == null) return@collectLatest
             val place = (target as? AudienceTarget.Screen)?.let { places[it.id] }
             val isOpen = openAudienceWindow(
@@ -70,7 +74,18 @@ internal fun AudienceWindowEffect(controller: AudienceController, language: AppL
             )
             if (!isOpen) return@collectLatest controller.onTargetRefused()
             try {
-                while (isAudienceWindowOpen()) delay(WINDOW_CHECK_INTERVAL)
+                var isFilled = false
+                while (isAudienceWindowOpen()) {
+                    val wasFilled = isFilled
+                    isFilled = isAudienceWindowFilled()
+                    if (isFilled != wasFilled) {
+                        // Filled where the browser does not say which screen that is, it is a window to the app still.
+                        val filled = if (isFilled) places.entries.firstOrNull { it.value.isUnderAudienceWindow() } else null
+                        movedTo = filled?.let { (id, place) -> place.toTarget(id) } ?: AudienceTarget.NewWindow.takeUnless { isFilled }
+                        movedTo?.let(controller::onTargetMoved)
+                    }
+                    delay(WINDOW_CHECK_INTERVAL)
+                }
                 controller.stop()
             } finally {
                 closeAudienceWindow()
@@ -89,6 +104,9 @@ private class ScreenPlace(val label: String, val left: Int, val top: Int, val wi
 
     /** A browser that cannot open a window filling its screen leaves this one as large as the screen lets it be. */
     val features get() = "popup,left=$left,top=$top,width=$width,height=$height,fullscreen"
+
+    /** Whether the audience's window is on this screen: where it begins, as a window filling a screen begins with it. */
+    fun isUnderAudienceWindow() = isAudienceWindowAt(left, top)
 
     fun toTarget(id: String) = AudienceTarget.Screen(id = id, name = label, size = (width * scale).toInt() to (height * scale).toInt())
 }
@@ -138,6 +156,18 @@ private fun openAudienceWindow(query: String, features: String): Boolean = js(
 )
 
 private fun isAudienceWindowOpen(): Boolean = js("!!window.campfireAudienceWindow && !window.campfireAudienceWindow.closed")
+
+/** As the window itself tells (`startDisplaying`): by its element, or by its size where the browser opened it filling the screen. */
+private fun isAudienceWindowFilled(): Boolean = js(
+    """{
+        var opened = window.campfireAudienceWindow;
+        if (!opened || opened.closed || !opened.document) return false;
+        return !!opened.document.fullscreenElement || (opened.innerWidth === opened.screen.width && opened.innerHeight === opened.screen.height);
+    }"""
+)
+
+private fun isAudienceWindowAt(left: Int, top: Int): Boolean =
+    js("!!window.campfireAudienceWindow && window.campfireAudienceWindow.screenX === left && window.campfireAudienceWindow.screenY === top")
 
 private fun closeAudienceWindow(): Unit = js(
     """{
