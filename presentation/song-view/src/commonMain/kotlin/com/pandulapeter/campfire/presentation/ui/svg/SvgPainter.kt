@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.svg
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
@@ -28,7 +27,6 @@ import com.pandulapeter.campfire.chordpro.svg.SvgAnchor
 import com.pandulapeter.campfire.chordpro.svg.SvgMark
 import com.pandulapeter.campfire.chordpro.svg.SvgPicture
 import com.pandulapeter.campfire.chordpro.svg.SvgStroke
-import com.pandulapeter.campfire.chordpro.svg.SvgTransform
 import com.pandulapeter.campfire.chordpro.svg.SvgWordRun
 
 /**
@@ -106,15 +104,6 @@ internal class SvgPainter(private val textMeasurer: TextMeasurer, private val fo
         },
         pathEffect = if (dashes.isEmpty()) null else PathEffect.dashPathEffect(dashes.toFloatArray(), dashOffset),
     )
-
-    private fun SvgTransform.toMatrix() = Matrix().also {
-        it[0, 0] = a
-        it[0, 1] = b
-        it[1, 0] = c
-        it[1, 1] = d
-        it[3, 0] = x
-        it[3, 1] = y
-    }
 
     private companion object {
         const val LAYOUT_SIZE = 64f

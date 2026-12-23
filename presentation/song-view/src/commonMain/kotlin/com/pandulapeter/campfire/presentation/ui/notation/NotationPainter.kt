@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.notation
 
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Matrix
 import com.pandulapeter.campfire.abc.api.AbcSystem
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.PathParser
@@ -22,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import com.pandulapeter.campfire.chordpro.svg.SvgTransform
+import com.pandulapeter.campfire.presentation.ui.svg.toMatrix
 import kotlin.math.abs
 
 /**
@@ -250,19 +250,8 @@ class NotationStrokePaint(val path: Path, val width: Float, val dashes: List<Flo
 /** Words laid out at the pixels to the unit their drawing was rendered for, their baseline's start at ([x], [baseline]) units. */
 class NotationTextPaint(val layout: TextLayoutResult, val x: Float, val baseline: Float, val isChord: Boolean)
 
-private fun Path.transformed(transform: SvgTransform) = apply {
-    if (transform != SvgTransform.IDENTITY) {
-        transform(
-            Matrix().apply {
-                this[0, 0] = transform.a
-                this[0, 1] = transform.b
-                this[1, 0] = transform.c
-                this[1, 1] = transform.d
-                this[3, 0] = transform.x
-                this[3, 1] = transform.y
-            },
-        )
-    }
+private fun Path.transformed(placement: SvgTransform) = apply {
+    if (placement != SvgTransform.IDENTITY) transform(placement.toMatrix())
 }
 
 /** A copy of this outline placed by [transform]. */
