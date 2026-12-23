@@ -121,13 +121,14 @@ internal class SectionStrokes(private val section: RenderSection.Lines, private 
         // As wide as it is drawn: a highlighter runs along the middle of the words of its first and last line.
         val bounds = boundsOf(points).inflate(line.fontSize * tool.widthInEm / 2)
         if (line.rowsWithin(bounds).isEmpty()) return null
+        val hasWords = { it: Held -> !section.sectionItems[it.item].lyrics?.text.isNullOrBlank() }
         val held = (heldBeside(item, line, bounds, step = -1).asReversed() + Held(item, line, 0f) + heldBeside(item, line, bounds, step = 1))
-            .let { held -> held.drop(held.indexOfFirst { !section.sectionItems[it.item].lyrics?.text.isNullOrBlank() }.coerceAtLeast(0)) }
+            .let { held -> held.drop(held.indexOfFirst(hasWords).coerceAtLeast(0)) }
         val firstRow = held.first().run { this.line.rowsAround(bounds.translate(0f, -top)) }.firstOrNull()
         val lastRow = held.last().run { this.line.rowsAround(bounds.translate(0f, -top)) }.lastOrNull()
         val isAroundWords = firstRow != null && lastRow != null
         val isWhole = { it: Held -> it.line.isWithin(bounds.translate(0f, -it.top)) }
-        val covered = if (isAroundWords) held else held.dropWhile { !isWhole(it) }.dropLastWhile { !isWhole(it) }
+        val covered = if (isAroundWords) held else held.dropWhile { !isWhole(it) || !hasWords(it) }.dropLastWhile { !isWhole(it) }
         if (covered.size < if (isAroundWords) 2 else 3) return null
         val first = covered.first()
         val last = covered.last()

@@ -231,6 +231,15 @@ internal class SectionStrokesTest {
     }
 
     @Test
+    fun `a stroke beside whole lines under a part of one hangs from the first of them with words`() {
+        val text = "{sov}\nOne two three four\n[Am] [C]\nFive\nSix\nSeven\n{eov}"
+        val page = drawnOn(text, width = 130)
+        assertEquals(2, page.line("One").layout.lineCount)
+        assertEquals(2, page.draw(listOf(Offset(2f, page.line("One").lastBaseline - 8f), Offset(3f, page.line("Seven").lastBaseline + 4f))).fall?.lines)
+        assertTrue(page.drawing!!.applyTo(text).lines()[3].startsWith("{x_campfire_mark"))
+    }
+
+    @Test
     fun `a stroke goes down no further than the lines follow one another`() {
         val text = "{sov}\nOne two\nThree four\nFive six\nSeven eight\n{eov}"
         val page = drawnOn(text)
