@@ -170,6 +170,24 @@ class SvgPictureReaderTest {
     }
 
     @Test
+    fun `what is repeated is counted each time it is read`() {
+        val uses = """<use href="#a"/>""".repeat(2_400)
+        listOf(
+            "<defs><text id=\"a\">${"a ".repeat(9_000)}</text></defs>$uses",
+            "<defs><text id=\"a\">${"a".repeat(100)}</text></defs>$uses",
+            "<defs><text id=\"a\">${"<tspan>a</tspan>".repeat(100)}</text></defs>$uses",
+            "<defs><text id=\"a\">${"<tspan/>".repeat(100)}</text><path id=\"b\" d=\"M0 0h1\"/></defs>$uses<use href=\"#b\"/>",
+            "<defs><g id=\"a\" style=\"${"fill:red;".repeat(9_000)}\"><path d=\"M0 0h1\"/></g></defs>$uses",
+            "<defs><g id=\"a\">${"<title/>".repeat(9_000)}<path d=\"M0 0h1\"/></g></defs>$uses",
+            "<defs><symbol id=\"a\" style=\"${"fill:red;".repeat(9_000)}\"><path d=\"M0 0h1\"/></symbol></defs>$uses",
+            "<style>path{${"fill:red;".repeat(9_000)}}</style>${"<path d=\"M0 0h1\"/>".repeat(2_400)}",
+            "<defs><path id=\"a\" class=\"${"b ".repeat(9_000)}\" d=\"M0 0h1\"/></defs>$uses",
+        ).forEachIndexed { index, content -> assertNull(read(content), "Picture $index") }
+        assertNotNull(read("""<style>path{fill:red;stroke:blue;stroke-width:0.5}</style>""" + """<path class="b" d="M0 0h1v1h-1z"/>""".repeat(4_000)))
+        assertNotNull(read("""<text font-size="4">Hold on</text>""".repeat(500)))
+    }
+
+    @Test
     fun `reading takes time in proportion to the picture`() {
         fun text(count: Int) = """<svg width="9" height="9"><style>.a{fill:red}</style>""" + """<path class="a" d="M0 0h1v1z"/>""".repeat(count) + "</svg>"
         assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::text) { SvgPictureReader.read(it) }

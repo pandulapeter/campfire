@@ -13,8 +13,7 @@ package com.pandulapeter.campfire.chordpro.svg
  * Reads an SVG document into the [SvgPicture] it draws, or into null where it uses a part of SVG that is not drawn here
  * (gradients, masks, filters, animation, pictures of its own, anything a script or a style sheet of selectors would do):
  * a picture is shown whole or not at all, never with something silently missing. It never throws and never asks for an
- * address, and a small file cannot make a large drawing of itself: what is drawn is counted, shared shapes each time they
- * are used ([MAX_ELEMENTS], [MAX_PATH_LENGTH]).
+ * address, and a small file cannot make a large drawing of itself ([SvgReadingBudget]).
  *
  * Black, and what the picture names no color for, is the text's color ([SvgInk.color]), so that a sign drawn in ink shows
  * on a dark page; but in a picture that fills something with a light color it is black, which it was drawn to stand on.
@@ -37,8 +36,7 @@ public object SvgPictureReader {
         private val definitions = HashMap<String, SvgElement>()
         private val styles: SvgStyles
         private val marks = mutableListOf<SvgMark>()
-        private var elementCount = 0
-        private var pathLength = 0
+        private val budget = SvgReadingBudget()
         private var hasLightFill = false
 
         /** The space percentages are of: the picture's own units, across and down. */
@@ -52,7 +50,7 @@ public object SvgPictureReader {
                 if (element.name == "style") sheets += element.text else element.elements.forEach(::collect)
             }
             collect(root)
-            styles = SvgStyles(sheets)
+            styles = SvgStyles(sheets, budget)
         }
 
         fun picture(): SvgPicture {
@@ -96,7 +94,7 @@ public object SvgPictureReader {
         private fun read(element: SvgElement, around: SvgTransform, inherited: SvgStyle, depth: Int) {
             // Inkscape's and Illustrator's notes to themselves have names of their own (`sodipodi:namedview`).
             if (element.name in UNDRAWN || ':' in element.name) return
-            if (++elementCount > MAX_ELEMENTS || depth > MAX_DEPTH) throw SvgUnsupportedException()
+            if (depth > MAX_DEPTH) throw SvgUnsupportedException()
             val declarations = styles.declarationsOf(element)
             if (declarations["display"]?.trim() == "none") return
             val style = inherited.with(declarations)
@@ -109,12 +107,13 @@ public object SvgPictureReader {
                     val moved = transform.translated(element.across("x", style), element.down("y", style))
                     if (shared.name == "symbol") {
                         if ("viewBox" in shared.attributes) throw SvgUnsupportedException()
-                        shared.elements.forEach { read(it, moved, style.with(styles.declarationsOf(shared)), depth + 1) }
+                        val sharedStyle = style.with(styles.declarationsOf(shared))
+                        shared.elements.forEach { read(it, moved, sharedStyle, depth + 1) }
                     } else {
                         read(shared, moved, style, depth + 1)
                     }
                 }
-                "text" -> SvgTextReader(styles).read(element, transform, style).forEach(::add)
+                "text" -> SvgTextReader(styles, budget).read(element, transform, style).forEach(::add)
                 else -> {
                     if (element.elements.any { it.name !in UNDRAWN }) throw SvgUnsupportedException()
                     outlineOf(element, style)?.let { addShape(it, transform, style) }
@@ -172,8 +171,7 @@ public object SvgPictureReader {
         }
 
         private fun addShape(path: String, transform: SvgTransform, style: SvgStyle) {
-            pathLength += path.length
-            if (pathLength > MAX_PATH_LENGTH) throw SvgUnsupportedException()
+            budget.read(path.length)
             val fill = style.fill?.let { SvgInk(it, style.opacity * style.fillOpacity) }
             val stroke = style.stroke?.takeIf { style.strokeWidth > 0f }?.let {
                 SvgStroke(
@@ -223,8 +221,6 @@ public object SvgPictureReader {
     )
     private val SIZES = 0.1f..10_000f
     private const val MAX_LENGTH = 1_000_000
-    private const val MAX_ELEMENTS = 5_000
-    private const val MAX_PATH_LENGTH = 1_000_000
     private const val MAX_DEPTH = 64
     private const val MAX_TRANSFORM = 1_000_000f
     private const val MAX_DASHES_ACROSS = 1_000

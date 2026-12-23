@@ -14,11 +14,12 @@ internal class SvgUnsupportedException : Exception()
 
 /**
  * The rules of a picture's `<style>` elements ([sheets]), which may select every element, one by its name, its class, or its
- * id, or a list of those; any other selector, and any `@` rule, is not known.
+ * id, or a list of those; any other selector, and any `@` rule, is not known. Every element read asks for what it says
+ * here, which is where the [budget] counts it.
  */
-internal class SvgStyles(sheets: List<String>) {
+internal class SvgStyles(sheets: List<String>, private val budget: SvgReadingBudget) {
 
-    private val rules = HashMap<String, MutableList<Map<String, String>>>()
+    private val rules = HashMap<String, MutableList<Rule>>()
 
     init {
         sheets.forEach(::read)
@@ -29,13 +30,19 @@ internal class SvgStyles(sheets: List<String>) {
      * everything, its name, its classes, and its id), and over those its `style`.
      */
     fun declarationsOf(element: SvgElement): Map<String, String> {
+        budget.readElement(element.children.size + element.attributes.entries.sumOf { (name, value) -> name.length + value.length })
         val own = element.attributes["style"]
         if (rules.isEmpty() && own == null) return element.attributes
         val declarations = HashMap(element.attributes)
         val selectors = listOf("*", element.name) +
             element.attributes["class"].orEmpty().split(' ', '\n', '\t').filter { it.isNotEmpty() }.map { ".$it" } +
             listOfNotNull(element.attributes["id"]?.let { "#$it" })
-        selectors.forEach { selector -> rules[selector]?.forEach(declarations::putAll) }
+        selectors.forEach { selector ->
+            rules[selector]?.forEach { rule ->
+                budget.read(rule.length)
+                declarations += rule.declarations
+            }
+        }
         if (own != null) declarations += declarationsIn(own)
         return declarations
     }
@@ -47,17 +54,20 @@ internal class SvgStyles(sheets: List<String>) {
             val open = css.indexOf('{', start)
             if (open < 0) break
             val close = css.indexOf('}', open).takeIf { it >= 0 } ?: throw SvgUnsupportedException()
-            val declarations = declarationsIn(css.substring(open + 1, close))
+            val rule = Rule(declarationsIn(css.substring(open + 1, close)), length = close - open)
             css.substring(start, open).split(',').forEach { written ->
                 val selector = written.trim()
                 val name = selector.removePrefix(".").removePrefix("#")
                 if (selector != "*" && (name.isEmpty() || name.any { !it.isLetterOrDigit() && it != '-' && it != '_' })) throw SvgUnsupportedException()
-                rules.getOrPut(selector) { mutableListOf() } += declarations
+                rules.getOrPut(selector) { mutableListOf() } += rule
             }
             start = close + 1
         }
         if (css.substring(start).isNotBlank()) throw SvgUnsupportedException()
     }
+
+    /** What a sheet declares between braces, written in [length] characters. */
+    private class Rule(val declarations: Map<String, String>, val length: Int)
 
     private fun withoutComments(css: String): String {
         if ("/*" !in css) return css

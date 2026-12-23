@@ -14,7 +14,7 @@ package com.pandulapeter.campfire.chordpro.svg
  * its own, and any other goes on after the one before it. Letters placed one by one, turned, or set along a path are not
  * read.
  */
-internal class SvgTextReader(private val styles: SvgStyles) {
+internal class SvgTextReader(private val styles: SvgStyles, private val budget: SvgReadingBudget) {
 
     private val words = mutableListOf<SvgMark.Words>()
     private var runs = mutableListOf<SvgWordRun>()
@@ -60,6 +60,7 @@ internal class SvgTextReader(private val styles: SvgStyles) {
 
     /** Adds [written] with each run of whitespace as one space, none where the words begin. */
     private fun add(written: String, style: SvgStyle) {
+        budget.read(written.length)
         val text = StringBuilder(written.length)
         written.forEach { character ->
             if (!character.isWhitespace()) text.append(character) else if (!isAfterSpace) text.append(' ')
@@ -68,6 +69,7 @@ internal class SvgTextReader(private val styles: SvgStyles) {
         val paint = style.fill
         if (text.isEmpty()) return
         if (!style.isVisible || paint == null || style.stroke != null || style.fontSize !in SIZES) throw SvgUnsupportedException()
+        budget.drawWords(text.length)
         runs += SvgWordRun(text.toString(), style.fontSize, style.isBold, style.isItalic, SvgInk(paint, style.opacity * style.fillOpacity), dx, dy)
         dx = 0f
     }
