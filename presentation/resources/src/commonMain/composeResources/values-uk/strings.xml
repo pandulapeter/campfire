@@ -604,7 +604,7 @@
     <string name="recently_deleted_delete_all">Видалити все</string>
     <string name="recently_deleted_delete_confirmation">Видалити «%1$s» назавжди? Цю дію не можна скасувати.</string>
     <string name="recently_deleted_delete_all_confirmation">Усе в цьому списку буде видалено назавжди. Цю дію не можна скасувати.</string>
-    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у Параметрах, у розділі «Нещодавно видалені».</string>
+    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у Параметрах, на вкладці «Бібліотека», у розділі «Нещодавно видалені».</string>
     <string name="recently_deleted_not_kept">Видалено «%1$s», але зберегти копію не вдалося</string>
     <string name="settings_library_delete">Видалити бібліотеку</string>
     <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та стилі на цьому пристрої буде видалено. Цю дію не можна скасувати.</string>

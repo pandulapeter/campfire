@@ -555,7 +555,7 @@
     <string name="recently_deleted_delete_all">Eliminar todo</string>
     <string name="recently_deleted_delete_confirmation">¿Eliminar «%1$s» para siempre? Esta acción no se puede deshacer.</string>
     <string name="recently_deleted_delete_all_confirmation">Todo lo que hay en esta lista se eliminará para siempre. Esta acción no se puede deshacer.</string>
-    <string name="recently_deleted_kept">Se conserva una copia durante 30 días en Ajustes, en «Eliminado recientemente».</string>
+    <string name="recently_deleted_kept">Se conserva una copia durante 30 días en Ajustes, en la pestaña Biblioteca, en «Eliminado recientemente».</string>
     <string name="recently_deleted_not_kept">Se eliminó «%1$s», pero no se pudo conservar una copia</string>
     <string name="settings_library_delete">Eliminar biblioteca</string>
     <string name="settings_library_delete_confirmation">Se eliminarán todas las canciones, todos los repertorios y todos los estilos de este dispositivo. Esta acción no se puede deshacer.</string>

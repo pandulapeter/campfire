@@ -555,7 +555,7 @@
     <string name="recently_deleted_delete_all">Alles verwijderen</string>
     <string name="recently_deleted_delete_confirmation">‘%1$s’ definitief verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="recently_deleted_delete_all_confirmation">Alles in deze lijst wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in de Instellingen, onder ‘Recent verwijderd’.</string>
+    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in de Instellingen, op het tabblad Bibliotheek, onder ‘Recent verwijderd’.</string>
     <string name="recently_deleted_not_kept">‘%1$s’ verwijderd, maar er kon geen kopie worden bewaard</string>
     <string name="settings_library_delete">Bibliotheek verwijderen</string>
     <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>

@@ -555,7 +555,7 @@
     <string name="recently_deleted_delete_all">Elimina tutto</string>
     <string name="recently_deleted_delete_confirmation">Eliminare definitivamente «%1$s»? L\'operazione non può essere annullata.</string>
     <string name="recently_deleted_delete_all_confirmation">Tutto ciò che è in questo elenco verrà eliminato definitivamente. L\'operazione non può essere annullata.</string>
-    <string name="recently_deleted_kept">Una copia resta per 30 giorni nelle Impostazioni, in «Eliminati di recente».</string>
+    <string name="recently_deleted_kept">Una copia resta per 30 giorni nelle Impostazioni, nella scheda Libreria, in «Eliminati di recente».</string>
     <string name="recently_deleted_not_kept">Eliminazione di «%1$s» completata, ma non è stato possibile conservarne una copia</string>
     <string name="settings_library_delete">Elimina libreria</string>
     <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e gli stili su questo dispositivo verranno eliminati. L\'operazione non può essere annullata.</string>

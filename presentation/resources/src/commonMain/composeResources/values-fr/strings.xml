@@ -558,7 +558,7 @@
     <string name="recently_deleted_delete_all">Tout supprimer</string>
     <string name="recently_deleted_delete_confirmation">Supprimer définitivement « %1$s » ? Cette action est irréversible.</string>
     <string name="recently_deleted_delete_all_confirmation">Tout le contenu de cette liste sera supprimé définitivement. Cette action est irréversible.</string>
-    <string name="recently_deleted_kept">Une copie est conservée pendant 30 jours dans les Réglages, sous « Supprimés récemment ».</string>
+    <string name="recently_deleted_kept">Une copie est conservée pendant 30 jours dans les Réglages, onglet Bibliothèque, sous « Supprimés récemment ».</string>
     <string name="recently_deleted_not_kept">Suppression de « %1$s » effectuée, mais aucune copie n\'a pu être conservée</string>
     <string name="settings_library_delete">Supprimer la bibliothèque</string>
     <string name="settings_library_delete_confirmation">Toutes les chansons, toutes les setlists et tous les styles de cet appareil seront supprimés. Cette action est irréversible.</string>

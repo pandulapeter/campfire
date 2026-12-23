@@ -555,7 +555,7 @@
     <string name="recently_deleted_delete_all">Összes törlése</string>
     <string name="recently_deleted_delete_confirmation">Véglegesen törlöd ezt: „%1$s”? Ez nem vonható vissza.</string>
     <string name="recently_deleted_delete_all_confirmation">A listán szereplő összes elem véglegesen törlődik. Ez nem vonható vissza.</string>
-    <string name="recently_deleted_kept">Egy másolat 30 napig megmarad a Beállítások „Nemrég törölt” részében.</string>
+    <string name="recently_deleted_kept">Egy másolat 30 napig megmarad a Beállítások Könyvtár fülén, a „Nemrég törölt” részben.</string>
     <string name="recently_deleted_not_kept">„%1$s” törölve, de másolatot nem sikerült megőrizni</string>
     <string name="settings_library_delete">Könyvtár törlése</string>
     <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal, lista és stílus törlődik. Ez nem vonható vissza.</string>

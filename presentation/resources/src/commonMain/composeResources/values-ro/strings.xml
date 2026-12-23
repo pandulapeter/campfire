@@ -604,7 +604,7 @@
     <string name="recently_deleted_delete_all">Șterge tot</string>
     <string name="recently_deleted_delete_confirmation">Ștergi definitiv „%1$s”? Acțiunea nu poate fi anulată.</string>
     <string name="recently_deleted_delete_all_confirmation">Tot ce este în această listă va fi șters definitiv. Acțiunea nu poate fi anulată.</string>
-    <string name="recently_deleted_kept">O copie se păstrează 30 de zile în Setări, la „Șterse recent”.</string>
+    <string name="recently_deleted_kept">O copie se păstrează 30 de zile în Setări, în fila Bibliotecă, la „Șterse recent”.</string>
     <string name="recently_deleted_not_kept">S-a șters „%1$s”, dar nu s-a putut păstra o copie</string>
     <string name="settings_library_delete">Șterge biblioteca</string>
     <string name="settings_library_delete_confirmation">Toate cântecele, listele și stilurile de pe acest dispozitiv vor fi șterse. Acțiunea nu poate fi anulată.</string>

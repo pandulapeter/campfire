@@ -603,7 +603,7 @@
     <string name="recently_deleted_delete_all">מחיקת הכול</string>
     <string name="recently_deleted_delete_confirmation">למחוק את “%1$s” לצמיתות? אי אפשר לבטל את הפעולה.</string>
     <string name="recently_deleted_delete_all_confirmation">כל מה שברשימה הזאת יימחק לצמיתות. אי אפשר לבטל את הפעולה.</string>
-    <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, תחת “נמחקו לאחרונה”.</string>
+    <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, בלשונית “ספרייה”, תחת “נמחקו לאחרונה”.</string>
     <string name="recently_deleted_not_kept">“%1$s” נמחק, אבל לא היה אפשר לשמור עותק</string>
     <string name="settings_library_delete">מחיקת הספרייה</string>
     <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והסגנונות במכשיר הזה יימחקו. אי אפשר לבטל את הפעולה.</string>

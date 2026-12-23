@@ -555,7 +555,7 @@
     <string name="recently_deleted_delete_all">Alle löschen</string>
     <string name="recently_deleted_delete_confirmation">„%1$s“ endgültig löschen? Das lässt sich nicht rückgängig machen.</string>
     <string name="recently_deleted_delete_all_confirmation">Alles in dieser Liste wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.</string>
-    <string name="recently_deleted_kept">Eine Kopie bleibt 30 Tage in den Einstellungen unter „Zuletzt gelöscht“ erhalten.</string>
+    <string name="recently_deleted_kept">Eine Kopie bleibt 30 Tage in den Einstellungen, im Tab „Bibliothek“ unter „Zuletzt gelöscht“.</string>
     <string name="recently_deleted_not_kept">„%1$s“ gelöscht, aber es konnte keine Kopie aufbewahrt werden</string>
     <string name="settings_library_delete">Bibliothek löschen</string>
     <string name="settings_library_delete_confirmation">Alle Songs, Setlists und Stile auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</string>

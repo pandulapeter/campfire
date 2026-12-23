@@ -595,7 +595,7 @@
     <string name="recently_deleted_delete_all">Usuń wszystko</string>
     <string name="recently_deleted_delete_confirmation">Usunąć trwale „%1$s”? Tego nie da się cofnąć.</string>
     <string name="recently_deleted_delete_all_confirmation">Wszystko z tej listy zostanie trwale usunięte. Tego nie da się cofnąć.</string>
-    <string name="recently_deleted_kept">Kopia pozostanie przez 30 dni w Ustawieniach, w sekcji „Ostatnio usunięte”.</string>
+    <string name="recently_deleted_kept">Kopia pozostanie przez 30 dni w Ustawieniach, na karcie Biblioteka, w sekcji „Ostatnio usunięte”.</string>
     <string name="recently_deleted_not_kept">Usunięto „%1$s”, ale nie udało się zachować kopii</string>
     <string name="settings_library_delete">Usuń bibliotekę</string>
     <string name="settings_library_delete_confirmation">Wszystkie piosenki, setlisty i style na tym urządzeniu zostaną usunięte. Tego nie da się cofnąć.</string>
