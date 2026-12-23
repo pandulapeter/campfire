@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.platform.CopyingWords
 
 /**
  * The words of a lyric line typed into ([field]), laid out as the line is: the field holds the written words, and draws
@@ -30,7 +32,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
  * The [drawing] is one transformation for the field's lifetime: `BasicTextField` restarts its text input session whenever
  * it is handed another, which would make a touch keyboard drop its composition at every letter (a Korean syllable
  * falling apart into its letters, a word's suggestions starting over). It draws the line the field's own edit wrote
- * ([LyricLineField.line]), never one handed over by a recomposition.
+ * ([LyricLineField.line]), never one handed over by a recomposition. What is copied is the words alone ([CopyingWords]).
  */
 @Composable
 internal fun LyricLineFieldWords(
@@ -40,15 +42,21 @@ internal fun LyricLineFieldWords(
     style: TextStyle,
     cursorColor: Color,
     onTextLayout: (TextLayoutResult) -> Unit,
-) = BasicTextField(
-    modifier = modifier.then(field.modifier),
-    state = field.state,
-    inputTransformation = field.inputTransformation,
-    outputTransformation = drawing,
-    textStyle = style,
-    cursorBrush = SolidColor(cursorColor),
-    onTextLayout = { getResult -> getResult()?.let(onTextLayout) },
-)
+) = CopyingWords(drawing = drawing, selectedWords = { selectedWords(field.wordsStart) }) { transformation ->
+    BasicTextField(
+        modifier = modifier.then(field.modifier),
+        state = field.state,
+        inputTransformation = field.inputTransformation,
+        outputTransformation = transformation,
+        textStyle = style,
+        cursorBrush = SolidColor(cursorColor),
+        onTextLayout = { getResult -> getResult()?.let(onTextLayout) },
+    )
+}
+
+/** What is selected of the words from [wordsStart] on, without the chords among them. */
+internal fun TextFieldBuffer.selectedWords(wordsStart: Int) =
+    asCharSequence().substring(selection.min.coerceAtLeast(wordsStart), selection.max.coerceAtLeast(wordsStart)).replace(CHORD_STAND_IN.toString(), "")
 
 /** The words of [field] padded by [padOf] under the chords drawn over them, and formatted to read on [background]. */
 @Composable

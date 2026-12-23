@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.awtClipboard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
@@ -18,9 +20,10 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
 /** Written through AWT rather than Compose's clipboard, which drops a busy clipboard's refusal ([awtClipboardCopy]). */
+@OptIn(ExperimentalComposeUiApi::class)
 actual suspend fun Clipboard.copyText(text: String) = awtClipboardCopy {
     val selection = StringSelection(text)
-    Toolkit.getDefaultToolkit().systemClipboard.setContents(selection, selection)
+    (awtClipboard ?: Toolkit.getDefaultToolkit().systemClipboard).setContents(selection, selection)
 }
 
 /**
