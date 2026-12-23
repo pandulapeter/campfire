@@ -33,13 +33,33 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lines import chord_tokens, is_labelled, normalized  # noqa: E402
+from lines import chord_tokens, is_labelled, normalized, visible  # noqa: E402
 
 MIN_FOUND = 0.6
 DIRECTIVE = re.compile(r"^\{\s*([a-z_-]+)\s*[: ]?\s*(.*?)\s*\}$")
 INLINE_CHORD = re.compile(r"\[[^\]]*\]")
 METADATA_KEYS = {"key", "capo", "tempo", "time", "composer", "lyricist", "copyright", "arranger", "meta", "duration", "year", "album"}
 SECTION_KEYS = {"start_of_verse", "start_of_chorus", "start_of_bridge", "start_of_tab", "start_of_grid", "comment", "c", "soc", "sov", "sob", "ci", "comment_italic"}
+
+
+LEADERS = re.compile(r"[.…]{2,}|-{2,}")
+
+
+def printed_words(text):
+    """
+    A printed line's words for matching, or its marks where it has no words (a staff string at rest, `|-----|`, an icon):
+    only a line that prints nothing is blank, and the gate counts keeping any other one.
+    """
+    return normalized(text) or "".join(visible(text).split())
+
+
+def is_chord_line(text):
+    """
+    A chord row as a song's own document may write one: its chords spaced by leaders (`E...... ..B6..C#m`, `C----C`) or
+    starred for a footnote (`Bb*`), which the model's own chord row feature does not read.
+    """
+    spaced = " ".join(word.rstrip("*") for word in LEADERS.sub(" ", text).split())
+    return bool(chord_tokens(spaced))
 
 
 def song_parts(cho):
@@ -80,7 +100,7 @@ def is_song_line(text, parts, lyric_words):
     if words in parts["lyrics"] or words in parts["labels"]:
         return words
     # Every chord row of a song's own document is the song's, whatever spelling (D#, Eb) or voicing it prints.
-    if chord_tokens(text.strip()):
+    if is_chord_line(text):
         return ""
     # A lyric a narrow column wrapped is a run of a song line's words; a joined or respelled one matches most of one.
     if len(words) >= 8:
@@ -93,14 +113,14 @@ def is_song_line(text, parts, lyric_words):
 
 def label_import(document, cho):
     parts = song_parts(cho)
-    lyric_words = list(parts["lyrics"])
+    lyric_words = sorted(parts["lyrics"])
     labels, found = [], set()
     for line in document["lines"]:
         text = line["text"]
         words = normalized(text)
         label = "JUNK"
         if not words:
-            label = "BLANK"
+            label = "IGNORE" if printed_words(text) else "BLANK"
         elif is_labelled(text.strip()) or any(value and re.search(rf"\b{re.escape(value)}\b", words) and len(words) < len(value) + 12 and words not in parts["lyrics"] for value in parts["metadata"]):
             label = "METADATA"
         else:
@@ -112,7 +132,7 @@ def label_import(document, cho):
         labels.append(label)
     # A word or two a narrow column wrapped onto a line of its own ("us", "minds.") is the song's when it sits between
     # the song's lines and a lyric holds it.
-    printed = [index for index, label in enumerate(labels) if label != "BLANK"]
+    printed = [index for index, label in enumerate(labels) if label not in ("BLANK", "IGNORE")]
     for position, index in enumerate(printed):
         if labels[index] != "JUNK" or not 0 < position < len(printed) - 1:
             continue
@@ -145,15 +165,15 @@ def label_printed(document, page, page_labels):
     The printed lines take the labels of the page's lines they match, in order; a line print wrapped differently from
     the screen takes the label of the page line holding it. The alignment is judged by the song's own lines found.
     """
-    page_words = [normalized(line) for line in page["lines"][: len(page_labels)]]
-    printed_words = [normalized(line["text"]) for line in document["lines"]]
-    labels = ["BLANK" if not words else None for words in printed_words]
-    matcher = difflib.SequenceMatcher(None, page_words, printed_words, autojunk=False)
+    page_words = [printed_words(line) for line in page["lines"][: len(page_labels)]]
+    document_words = [printed_words(line["text"]) for line in document["lines"]]
+    labels = ["BLANK" if not words else None for words in document_words]
+    matcher = difflib.SequenceMatcher(None, page_words, document_words, autojunk=False)
     found = set()
     for tag, a0, a1, b0, b1 in matcher.get_opcodes():
         if tag == "equal":
             for offset in range(a1 - a0):
-                if printed_words[b0 + offset]:
+                if document_words[b0 + offset]:
                     labels[b0 + offset] = page_labels[a0 + offset]
                     found.add(a0 + offset)
     # A two-column print reads its lines in another order than the screen: a line found anywhere on the page counts.
@@ -162,16 +182,16 @@ def label_printed(document, page, page_labels):
         if words and label != "IGNORE":
             label_of.setdefault(words, set()).add(label)
     for index, label in enumerate(labels):
-        if label is None and len(label_of.get(printed_words[index], ())) == 1:
-            labels[index] = next(iter(label_of[printed_words[index]]))
-        if labels[index] is None and len(printed_words[index]) >= 6:
-            labels[index] = next((page_labels[at] for at, words in enumerate(page_words) if printed_words[index] in words and page_labels[at] != "IGNORE"), "IGNORE")
+        if label is None and len(label_of.get(document_words[index], ())) == 1:
+            labels[index] = next(iter(label_of[document_words[index]]))
+        if labels[index] is None and len(normalized(document_words[index])) >= 6:
+            labels[index] = next((page_labels[at] for at, words in enumerate(page_words) if document_words[index] in words and page_labels[at] != "IGNORE"), "IGNORE")
         elif labels[index] is None:
             labels[index] = "IGNORE"
     song = [index for index, label in enumerate(page_labels) if label in ("SONG", "METADATA") and page_words[index]]
     if not song:
         return labels, 1.0 if sum(1 for label in labels if label not in ("IGNORE", "BLANK")) > len(labels) / 2 else 0.0
-    printed = set(printed_words)
+    printed = set(document_words)
     return labels, sum(1 for index in song if index in found or page_words[index] in printed) / len(song)
 
 
@@ -180,30 +200,30 @@ def label_synthetic(document, made):
     A made-up document's lines take the labels they were made with. A printed line nothing was made for is the browser's
     running header or footer where it opens or closes its page, and is left out of training anywhere else.
     """
-    made_words = [normalized(text) for text, _ in made]
-    printed_words = [normalized(line["text"]) for line in document["lines"]]
-    labels = ["BLANK" if not words else None for words in printed_words]
-    matcher = difflib.SequenceMatcher(None, made_words, printed_words, autojunk=False)
+    made_words = [printed_words(text) for text, _ in made]
+    document_words = [printed_words(line["text"]) for line in document["lines"]]
+    labels = ["BLANK" if not words else None for words in document_words]
+    matcher = difflib.SequenceMatcher(None, made_words, document_words, autojunk=False)
     for tag, a0, a1, b0, b1 in matcher.get_opcodes():
         if tag == "equal":
             for offset in range(a1 - a0):
-                if printed_words[b0 + offset]:
+                if document_words[b0 + offset]:
                     labels[b0 + offset] = made[a0 + offset][1]
     # A line a narrow column wrapped is a run of the words of the line it was made from.
     for index, label in enumerate(labels):
-        if label is None and len(printed_words[index]) >= 6:
-            label_of = next((made[at][1] for at, words in enumerate(made_words) if printed_words[index] in words), None)
+        if label is None and len(normalized(document_words[index])) >= 6:
+            label_of = next((made[at][1] for at, words in enumerate(made_words) if document_words[index] in words), None)
             labels[index] = label_of
     pages = {}
     for index, line in enumerate(document["lines"]):
-        if printed_words[index]:
+        if document_words[index]:
             pages.setdefault(line.get("page", 0), []).append(index)
     edges = {index for indices in pages.values() for index in indices[:2] + indices[-2:]}
     for index, label in enumerate(labels):
         if label is None:
             labels[index] = "JUNK" if index in edges else "IGNORE"
     matched = sum(1 for label in labels if label not in ("IGNORE", "BLANK"))
-    return labels, matched / max(sum(1 for words in printed_words if words), 1)
+    return labels, matched / max(sum(1 for words in document_words if words), 1)
 
 
 def group_of(cho):

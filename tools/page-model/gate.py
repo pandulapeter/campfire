@@ -22,6 +22,8 @@ The report goes to `<corpus>/.runs/gate.txt` (or `--out`'s folder, so two runs c
 many pages the crop beats keeping everything on (line F1 of the song's lines, its metadata included), how many lose a
 song line (and how many lines), how pages with no song are told, and how often the title and artist lines are hit,
 then the song pages' scores by language (a printed page's is its page's), so a language short of pages shows.
+A page with no song (`holds` is `none`) has no F1 worth averaging: told rightly as none, it is kept whole and scores 0, so
+`gate.tsv`'s F1 and extra lines are read over the rows holding a song alone, and the others by `told`.
 Each variant's predictions are kept in `predictions.json`, so `--rescore` tries the crop rules again without training.
 A page read with structure marks (`pages/<id>.json`'s `marks`) trains twice, with and without them, and is scored both
 ways: as itself, and as an `unmarked page`, the way a paste of the same text reaches the model, which must hold up
@@ -367,12 +369,12 @@ def main():
                 name = f"{variant}, {rule} crop"
                 report.append(summary(f"{name}, scored on {source}s", part) + "\n" + by_language(part, lambda identity: by_id[identity]["language"]))
                 lost += [f"## {name}: {s['id']}\n" + "\n".join(f"{index}\t{label}\t{text}" for index, text, label in s["lost"]) for s in part if s["lost"]]
-                rows += [f"{name}\t{s['source']}\t{s['id']}\t{s['baseline']:.3f}\t{s['crop']:.3f}\t{s['lostSong']}\t{s['songLines']}\t{s['extra']}" for s in part]
+                rows += [f"{name}\t{s['source']}\t{s['id']}\t{s['baseline']:.3f}\t{s['crop']:.3f}\t{s['lostSong']}\t{s['songLines']}\t{s['extra']}\t{'none' if s['noSong'] else 'song'}\t{'song' if s['saysSong'] else 'none'}" for s in part]
         print(f"{variant}: {time.time() - started:.0f} s", flush=True)
     with open(os.path.join(runs, "gate.txt"), "w", encoding="utf-8") as file:
         file.write("\n\n".join(report) + "\n")
     with open(os.path.join(runs, "gate.tsv"), "w", encoding="utf-8") as file:
-        file.write("variant\tsource\tid\tkeepAllF1\tcropF1\tlostSongLines\tsongLines\textraLines\n" + "\n".join(rows) + "\n")
+        file.write("variant\tsource\tid\tkeepAllF1\tcropF1\tlostSongLines\tsongLines\textraLines\tholds\ttold\n" + "\n".join(rows) + "\n")
     with open(os.path.join(runs, "lost.txt"), "w", encoding="utf-8") as file:
         file.write("\n\n".join(lost) + "\n")
     for finished in finished_folds:

@@ -78,12 +78,16 @@ Two folders feed it, both named in `local.properties`:
   documents hold up against the last model's (the plain one's gated with `--no-marks`, the marked one's without): how
   many song pages the crop beats keeping everything on, mean line F1, pages and lines of the song lost, pages with no
   song told as such, and title and artist hits. Its `unsure` crop is the rule the app runs (`CropRule.kt`). The
-  baselines in `.runs/` are the shipped models' gates, gate-plain-persian-s7 and -s11 for the plain model and
-  gate-marked-persian-s7 and -s11 for the marked one, compared page by page on the pages both sides scored; give each
-  run its own `--out`.
+  baselines in `.runs/` are the shipped models' gates scored on the labels as corrected on 2026-12-23,
+  gate-plain-persian-relabelled-s7 and -s11 for the plain model and gate-marked-persian-relabelled-s7 and -s11 for the
+  marked one, compared page by page on the pages both sides scored; give each run its own `--out`.
 - **One training proves little**: seeds of one recipe differ by up to 0.02 F1 and tens of lost song lines; compare
   the mean of two seeds or more (`--seed`), the spread beside the difference. If that is too slow, make training faster
   first, and say before an overnight run what it can and cannot show.
+- **Pages that print the song twice are not worth a retrain of their own**, though they are the commonest failure left (56
+  of the 156 songs below 0.8): 6 of 298 Ultimate Guitar songs and one Hungarian one have a second copy, and closing half
+  the gap would raise the mean by about 0.003. Try made-up pages with a copy in the next retrain made for another
+  reason, over all five folds: on two, chance alone moves those songs by 0.025.
 - **What matters, in order**: Ultimate Guitar (about nine in ten users; a change that regresses it never ships), then
   Hungarian (the owner's priority: more Hungarian pages across sites, never a rule for one site), then the overall
   held-out score, then unseen sites. A solution that works everywhere, never tuning for one site: a site a bug is
