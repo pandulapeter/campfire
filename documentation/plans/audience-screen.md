@@ -26,6 +26,8 @@ left is Google Cast, the only wireless route from an Android phone without Mirac
   whose content can be cast, while the audience screen is opened from song details' overflow menu. Also: protection
   against burn-in, nothing stored on the TV, casting only when asked, working on every Cast device, and reasonable
   compliance with the [design checklist](https://developers.google.com/cast/docs/design_checklist).
+- **Open, for the owner to decide when this starts: Android only, or iOS too.** AirPlay already takes the audience screen
+  to an Apple TV from iOS 27 on, and the Cast SDK would raise the app's minimum from iOS 15.3 to 16.
 - **A frame carries a protocol version** (`AudienceFrames`). The deployed receiver is always the latest build and the phone
   may be older or, on a stale cache, newer: the receiver draws every older version it knows and shows "Update Campfire" for
   a newer one, which nothing says yet.
