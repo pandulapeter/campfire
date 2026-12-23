@@ -117,7 +117,10 @@ internal data class SvgStyle(
         )
         private val WITHOUT_EFFECT = setOf("", "none", "normal", "auto", "baseline", "alphabetic", "0", "0px", "inherit")
 
-        /** [value] in pixels, an `em` being [fontSize] and a percentage a part of [relativeTo], which not every length has. */
+        /**
+         * [value] in pixels, an `em` being [fontSize] and a percentage a part of [relativeTo], which not every length has. What
+         * comes of the two is held to the limit of a number written out ([SvgNumberReader.isReadable]).
+         */
         fun lengthOf(value: String, fontSize: Float, relativeTo: Float? = null): Float {
             val reader = SvgNumberReader(value.trim())
             val number = reader.number() ?: throw SvgUnsupportedException()
@@ -134,7 +137,7 @@ internal data class SvgStyle(
                 "%" -> number / 100 * (relativeTo ?: throw SvgUnsupportedException())
                 else -> throw SvgUnsupportedException()
             }
-            return length
+            return if (SvgNumberReader.isReadable(length)) length else throw SvgUnsupportedException()
         }
 
         private const val PIXELS_PER_INCH = 96f

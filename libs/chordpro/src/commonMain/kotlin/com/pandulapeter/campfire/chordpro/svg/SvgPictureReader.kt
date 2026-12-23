@@ -64,7 +64,7 @@ public object SvgPictureReader {
             if (width !in SIZES || height !in SIZES) throw SvgUnsupportedException()
             spaceWidth = viewBox?.get(2) ?: width
             spaceHeight = viewBox?.get(3) ?: height
-            val transform = viewBox?.let { placed(it, width, height) } ?: SvgTransform.IDENTITY
+            val transform = viewBox?.let { bounded(placed(it, width, height)) } ?: SvgTransform.IDENTITY
             val style = SvgStyle().with(styles.declarationsOf(root) - "width" - "height")
             root.elements.forEach { read(it, transform, style, depth = 0) }
             return SvgPicture(width, height, if (hasLightFill) marks.map { it.withInks(UNNAMED_AS_BLACK) } else marks.map { it.withInks(BLACK_AS_TEXT) })
@@ -124,7 +124,10 @@ public object SvgPictureReader {
 
         private fun placed(written: String?, around: SvgTransform): SvgTransform {
             if (written.isNullOrBlank() || written.trim() == "none") return around
-            val transform = around * (SvgTransform.parse(written) ?: throw SvgUnsupportedException())
+            return bounded(around * (SvgTransform.parse(written) ?: throw SvgUnsupportedException()))
+        }
+
+        private fun bounded(transform: SvgTransform): SvgTransform {
             val parts = with(transform) { listOf(a, b, c, d, x, y) }
             if (parts.any { !it.isFinite() || it !in -MAX_TRANSFORM..MAX_TRANSFORM }) throw SvgUnsupportedException()
             return transform

@@ -146,12 +146,16 @@ class SvgPictureReaderTest {
             """<path d="M0 0 a"/>""",
             """<path d="M0 0h1""",
             """<text font-size="1e6">a</text>""",
+            """<g font-size="1000000em">""".repeat(8) + """<rect width="1em" height="1"/><rect x="0em" width="1" height="1"/>""" + "</g>".repeat(8),
+            """<g font-size="1000%">""".repeat(6) + """<path d="M0 0h1" stroke="red" stroke-width="1em"/>""" + "</g>".repeat(6),
+            """<path d="M0 0h1" stroke="red" stroke-width="1000000in"/>""",
             "&".repeat(1_000),
             "<path d=\"M0 0h1\"/>".repeat(6_000),
         ).forEach { assertNull(read(it), it.take(60)) }
         assertNull(read("""<path d="M0 0h1"/>""", """width="1e9" height="10""""))
         assertNull(read("""<path d="M0 0h1"/>""", """width="10" height="10" viewBox="0 0 0 0""""))
         assertNull(read("""<path d="M0 0h1"/>""", """width="-10" height="10""""))
+        assertNull(read("""<path d="M0 0h1"/>""", """width="10" height="10" viewBox="0 0 1e-37 1e-37""""))
         assertTrue(shapes("""<path d="M0 0h1" stroke="red" stroke-dasharray="0.0001"/>""").single().stroke!!.dashes.isEmpty())
     }
 

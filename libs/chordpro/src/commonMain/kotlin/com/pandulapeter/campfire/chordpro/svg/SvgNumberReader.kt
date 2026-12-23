@@ -56,7 +56,7 @@ internal class SvgNumberReader(private val text: String) {
             // An `e` with no digits after it is a unit's (`2em`).
             if (skipDigits() == 0) position = exponent
         }
-        return text.substring(start, position).toFloatOrNull()?.takeIf { it in -LIMIT..LIMIT }
+        return text.substring(start, position).toFloatOrNull()?.takeIf(::isReadable)
     }
 
     /** One of an arc's two flags, a single digit which the next number may follow at once (`a1 1 0 01.5 0`). */
@@ -74,6 +74,9 @@ internal class SvgNumberReader(private val text: String) {
 
     companion object {
         private const val LIMIT = 1_000_000f
+
+        /** Whether [number] is one a picture may hold, which an infinite one and one that is no number are not either. */
+        fun isReadable(number: Float) = number in -LIMIT..LIMIT
 
         /** Every number of [text], or null where it holds anything else. */
         fun numbersOf(text: String): List<Float>? {
