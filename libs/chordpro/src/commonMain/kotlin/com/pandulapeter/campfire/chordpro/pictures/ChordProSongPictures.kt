@@ -32,12 +32,12 @@ public class ChordProSongPictures private constructor(private val named: Map<Str
 
     internal fun find(id: String): Named? = named[id]
 
-    /** [line] with each of its pictures told what its id names. */
+    /** [line] with each of its pictures told what its id names; one that names a file of its own keeps it, as an `{image}` does. */
     public fun named(line: ChordProLine.Lyrics): ChordProLine.Lyrics {
         if (named.isEmpty() || line.pictures.none { it.id in named }) return line
         return line.copy(
             pictures = line.pictures.map { picture ->
-                val found = picture.id?.let(named::get) ?: return@map picture
+                val found = picture.id?.takeIf { picture.src == null }?.let(named::get) ?: return@map picture
                 val (scaleX, scaleY) = found.options[SCALE]?.let(InlinePictures::scales) ?: (1.0 to 1.0)
                 picture.copy(src = found.src, svg = found.svg, scaleX = picture.scaleX * scaleX, scaleY = picture.scaleY * scaleY)
             },

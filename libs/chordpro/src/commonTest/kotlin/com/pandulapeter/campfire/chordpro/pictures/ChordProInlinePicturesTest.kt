@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ChordProInlinePicturesTest {
@@ -68,6 +69,8 @@ class ChordProInlinePicturesTest {
     fun `an id names a block or a file wherever the song defines it`() {
         assertEquals("late.png", line("a <img id=x/>\n\n{image: id=x src=late.png}").pictures.single().src)
         assertEquals(6.0, line("a <img id=x scale=3/>\n\n{start_of_svg: id=x scale=2}\n$SVG\n{end_of_svg}").pictures.single().scaleX)
+        assertEquals("own.png", line("a <img id=x src=own.png/>\n\n{image: id=x src=late.png}").pictures.single().src)
+        assertNull(line("a <img id=x src=own.png/>\n\n{start_of_svg: id=x}\n$SVG\n{end_of_svg}").pictures.single().svg)
         assertEquals(null to null, line("a <img id=gone/> b").pictures.single().let { it.svg to it.src })
     }
 
