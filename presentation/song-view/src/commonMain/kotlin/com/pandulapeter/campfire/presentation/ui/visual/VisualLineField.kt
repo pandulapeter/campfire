@@ -118,6 +118,15 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
     }
 
     /**
+     * Puts a selection reaching before the words, where Home, an arrow, or a press at the line's start leaves it, back to
+     * their start: what is drawn there stands for [WORDS_START] too, so the field selects it along, and a Backspace or a
+     * Delete would then take it alone and do nothing.
+     */
+    fun keepSelectionInWords() {
+        if (text.selection.min < WORDS_START.length) text.edit { selection = TextRange(selection.start.coerceAtLeast(WORDS_START.length), selection.end.coerceAtLeast(WORDS_START.length)) }
+    }
+
+    /**
      * Takes a change typed into the field ([buffer]) and hands it to [typing] as one change of its line: the words typed (a
      * run of typing one undo step), every word taken from a line left with no chord, a line break typed, or Backspace at the
      * start. A name typed in brackets becomes the chord [chordOf] reads in it ([ChordProTypedEdit]), an undo step of its

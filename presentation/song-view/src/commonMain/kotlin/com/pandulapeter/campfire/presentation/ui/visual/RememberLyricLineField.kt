@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -88,6 +89,7 @@ internal fun rememberLyricLineField(
     val currentImageSizes by rememberUpdatedState(imageSizes)
     val chordOf = remember { { name: String -> typedChordOf(name, currentNotation) } }
     LaunchedEffect(state, written) { state.follow(written) }
+    LaunchedEffect(state) { snapshotFlow { state.text.selection }.collect { state.keepSelectionInWords() } }
     LaunchedEffect(state) {
         focusRequester.requestFocus()
         keyboard?.show()

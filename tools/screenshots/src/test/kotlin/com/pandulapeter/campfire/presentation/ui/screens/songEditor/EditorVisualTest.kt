@@ -136,6 +136,19 @@ internal class EditorVisualTest {
         assertDrawn(hasContentDescription(VERSE_LINE))
     }
 
+    @Test
+    fun `one Backspace joins a line whose start the arrows took the caret to`() = runVisualTest {
+        onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Paper ".length))
+        typedLine().performKeyInput { pressKey(Key.Enter) }
+        assertDrawn(hasContentDescription("boat on the river"))
+        typedLine().performKeyInput { repeat(2) { pressKey(Key.DirectionRight) } }
+        typedLine().performKeyInput { repeat(2) { pressKey(Key.DirectionLeft) } }
+        waitForIdle()
+        typedLine().performKeyInput { pressKey(Key.Backspace) }
+        assertDrawn(hasContentDescription(VERSE_LINE))
+    }
+
     /** The line being typed into. */
     private fun AppTestScope.typedLine(): SemanticsNodeInteraction {
         val field = hasSetTextAction() and isFocused() and !inSheet
