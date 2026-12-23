@@ -11,17 +11,18 @@ package com.pandulapeter.campfire
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -38,79 +39,109 @@ import com.pandulapeter.campfire.presentation.ui.screens.audience.AudienceScreen
 import com.pandulapeter.campfire.presentation.ui.screens.audience.AudienceWindowContent
 import java.awt.Color
 import java.awt.GraphicsEnvironment
+import java.awt.KeyEventDispatcher
+import java.awt.KeyboardFocusManager
 import java.awt.Point
 import java.awt.Rectangle
 import java.awt.Toolkit
+import java.awt.Window
+import java.awt.event.KeyEvent
 import java.awt.image.BufferedImage
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
 /**
- * The audience screen while there is one, in a window beside the app's: all of the screen picked, or a window to drag to
- * wherever it is wanted. Neither ever takes the keyboard, which is the performer's pedal, so that no click in the wrong
- * place and no window coming up can stop the pages from turning.
+ * The audience screen while there is one, in a window beside the app's ([appWindow]): on the screen picked, filling it, or a
+ * window to drag to wherever it is wanted. Neither ever takes the keyboard, which is the performer's pedal, so that no click
+ * in the wrong place and no window coming up can stop the pages from turning.
+ *
+ * **It never holds the user**: wherever it fills a screen, the system's own ways out of it (switching apps, the menu bar,
+ * the window's buttons) keep working, and Escape ends it on the screen the app is on.
  */
 @Composable
-internal fun AudienceWindow(controller: AudienceController, icon: Painter?) {
+internal fun AudienceWindow(controller: AudienceController, icon: Painter?, appWindow: Window?) {
     val target by controller.target.collectAsState()
     when (val shownOn = target) {
         is AudienceTarget.Screen -> key(shownOn.id) {
-            val frame by controller.frame.collectAsState()
-            FilledScreen(screenId = shownOn.id, icon = icon, onStop = controller::stop, onScreenGone = controller::onTargetGone) {
-                AudienceScreen(modifier = Modifier.fillMaxSize().pointerHoverIcon(NO_POINTER), frame = frame)
+            if (remember { canFillWithSystemFullScreen() }) {
+                TitledWindow(controller = controller, icon = icon, appWindow = appWindow, filledScreenId = shownOn.id)
+            } else {
+                val frame by controller.frame.collectAsState()
+                CoveredScreen(screenId = shownOn.id, icon = icon, appWindow = appWindow, onLeave = controller::stop, onScreenGone = controller::onTargetGone) {
+                    AudienceScreen(modifier = Modifier.fillMaxSize().pointerHoverIcon(NO_POINTER), frame = frame)
+                }
             }
         }
 
-        AudienceTarget.NewWindow -> DraggedWindow(controller, icon)
+        AudienceTarget.NewWindow -> TitledWindow(controller = controller, icon = icon, appWindow = appWindow, filledScreenId = null)
         null -> Unit
     }
 }
 
 /**
- * All of the screen [screenId] names, over its menu bar or task bar. Not the system's own full screen: on macOS that is a
- * space of its own, which can take the performer's screen with it, and AWT's exclusive one throws as it is left on a
- * screen unplugged.
+ * Whether a screen is filled with the system's own full screen, which the user knows the ways out of: on macOS, but where
+ * all screens share one space, since it would then take the performer's screen with it (only the main one has a menu bar
+ * then), and on Wayland, whose compositor fills the screen a window is on without telling it which that is. Elsewhere AWT's
+ * is exclusive, and throws as it is left on a screen unplugged.
+ */
+private fun canFillWithSystemFullScreen(): Boolean {
+    val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
+    return isWayland || isMacOs && (screens.size == 1 || screens.all { Toolkit.getDefaultToolkit().getScreenInsets(it.defaultConfiguration).top > 0 })
+}
+
+/**
+ * All of the screen [screenId] names, over its task bar, in a window with no frame. Kept on top only while the app is on
+ * another screen: over the app itself it would leave nothing to switch to.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun FilledScreen(screenId: String, icon: Painter?, onStop: () -> Unit, onScreenGone: () -> Unit, content: @Composable () -> Unit) {
+private fun CoveredScreen(screenId: String, icon: Painter?, appWindow: Window?, onLeave: () -> Unit, onScreenGone: () -> Unit, content: @Composable () -> Unit) {
     val bounds = remember { screenBounds(screenId) }
     if (bounds == null) {
         LaunchedEffect(Unit) { onScreenGone() }
         return
     }
+    var isAppHere by remember { mutableStateOf(appWindow?.screenId == screenId) }
     SwingWindow(
-        onCloseRequest = onStop,
+        onCloseRequest = onLeave,
         state = remember { bounds.toWindowState() },
         title = WINDOW_TITLE,
         icon = icon,
         decoration = WindowDecoration.Undecorated(resizerThickness = 0.dp),
         resizable = false,
         focusable = false,
-        alwaysOnTop = true,
+        alwaysOnTop = !isAppHere,
         init = { window -> window.background = Color.BLACK },
     ) {
         LaunchedEffect(window) {
-            window.raiseOverMacMenuBar()
             // The system rearranges windows as screens come, go, and change their size, and tells none of them.
             while (true) {
                 delay(1.seconds)
                 val current = screenBounds(screenId)
                 if (current == null) onScreenGone() else if (window.bounds != current) window.bounds = current
+                isAppHere = appWindow?.screenId == screenId
             }
         }
+        LeaveOnEscape(isAppHere = { appWindow?.screenId == screenId }, onLeave = onLeave)
         content()
     }
 }
 
-/** A window with a title bar, on whichever screen it is dragged to, which it then fills when asked to. */
+/** A window with a title bar: over [filledScreenId], filling it, or on whichever screen it is dragged to, which it fills when asked to. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun DraggedWindow(controller: AudienceController, icon: Painter?) {
+private fun TitledWindow(controller: AudienceController, icon: Painter?, appWindow: Window?, filledScreenId: String?) {
     val frame by controller.frame.collectAsState()
-    var filledScreenId by remember { mutableStateOf<String?>(null) }
-    val state = remember { WindowState(position = WindowPosition(Alignment.BottomEnd), size = DpSize(960.dp, 540.dp)) }
-    when (val screenId = filledScreenId) {
+    var coveredScreenId by remember { mutableStateOf<String?>(null) }
+    val state = remember {
+        val size = DpSize(960.dp, 540.dp)
+        val bounds = filledScreenId?.let(::screenBounds)
+        WindowState(
+            position = if (bounds == null) WindowPosition(Alignment.BottomEnd) else WindowPosition(bounds.centerX.dp - size.width / 2, bounds.centerY.dp - size.height / 2),
+            size = size,
+        )
+    }
+    when (val screenId = coveredScreenId) {
         null -> SwingWindow(
             onCloseRequest = controller::stop,
             state = state,
@@ -119,33 +150,69 @@ private fun DraggedWindow(controller: AudienceController, icon: Painter?) {
             focusable = false,
             init = { window -> window.background = Color.BLACK },
         ) {
+            val isFilled = rememberIsFullscreen(window = window, windowState = state)
+            // Of the window rather than of its state, which macOS may leave as it was (see rememberIsFullscreen).
+            fun fillScreen(isFilled: Boolean) {
+                window.placement = if (isFilled) WindowPlacement.Fullscreen else WindowPlacement.Floating
+            }
+            LaunchedEffect(window) { if (filledScreenId != null) fillScreen(true) }
+            if (isFilled) {
+                LaunchedEffect(window) {
+                    // Unplugged, its screen would hand the window to the performer's, filling that.
+                    val shownOn = window.screenId
+                    while (!isWayland && shownOn != null) {
+                        delay(1.seconds)
+                        if (screenBounds(shownOn) == null) controller.onTargetGone()
+                    }
+                }
+                LeaveOnEscape(isAppHere = { appWindow?.screenId == window.screenId }, onLeave = { fillScreen(false) })
+            }
             AudienceWindowContent(
                 frame = frame,
-                isScreenFilled = state.placement == WindowPlacement.Fullscreen,
+                isScreenFilled = isFilled,
                 hiddenPointer = NO_POINTER,
-                onFillScreenChange = { isFilled ->
-                    // On Wayland a window does not know its screen, but the compositor can fill the one it is on.
-                    when {
-                        !isWayland -> filledScreenId = window.graphicsConfiguration.device.iDstring
-                        isFilled -> state.placement = WindowPlacement.Fullscreen
-                        else -> state.placement = WindowPlacement.Floating
-                    }
-                },
-                onStop = controller::stop,
+                onFillScreenChange = { if (canFillWithSystemFullScreen()) fillScreen(it) else coveredScreenId = window.screenId },
             )
         }
 
-        else -> FilledScreen(screenId = screenId, icon = icon, onStop = controller::stop, onScreenGone = controller::onTargetGone) {
+        else -> CoveredScreen(
+            screenId = screenId,
+            icon = icon,
+            appWindow = appWindow,
+            onLeave = { coveredScreenId = null },
+            onScreenGone = controller::onTargetGone,
+        ) {
             AudienceWindowContent(
                 frame = frame,
                 isScreenFilled = true,
                 hiddenPointer = NO_POINTER,
-                onFillScreenChange = { filledScreenId = null },
-                onStop = controller::stop,
+                onFillScreenChange = { coveredScreenId = null },
             )
         }
     }
 }
+
+/**
+ * Has Escape call [onLeave] while the app is on the filled screen too ([isAppHere]): the app under it still holds the
+ * keyboard, and would go back unseen. On a screen of the audience's own Escape stays the performer's.
+ */
+@Composable
+private fun LeaveOnEscape(isAppHere: () -> Boolean, onLeave: () -> Unit) {
+    val latestIsAppHere by rememberUpdatedState(isAppHere)
+    val latestOnLeave by rememberUpdatedState(onLeave)
+    DisposableEffect(Unit) {
+        val dispatcher = KeyEventDispatcher { event ->
+            val isLeaving = event.keyCode == KeyEvent.VK_ESCAPE && event.id == KeyEvent.KEY_PRESSED && latestIsAppHere()
+            if (isLeaving) latestOnLeave()
+            isLeaving
+        }
+        val focusManager = KeyboardFocusManager.getCurrentKeyboardFocusManager()
+        focusManager.addKeyEventDispatcher(dispatcher)
+        onDispose { focusManager.removeKeyEventDispatcher(dispatcher) }
+    }
+}
+
+private val Window.screenId get() = graphicsConfiguration?.device?.iDstring
 
 private fun screenBounds(id: String) = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
     .firstOrNull { it.iDstring == id }
@@ -153,22 +220,6 @@ private fun screenBounds(id: String) = GraphicsEnvironment.getLocalGraphicsEnvir
     ?.bounds
 
 private fun Rectangle.toWindowState() = WindowState(position = WindowPosition(x.dp, y.dp), size = DpSize(width.dp, height.dp))
-
-/**
- * Puts the window above the menu bar, which macOS draws on every screen and over every window that is only always on top.
- * AWT raises only its menus that far, with a call it exports to nobody, so the macOS build starts with the `--add-opens`
- * that lets it through. Without it the page is still there, its first lines under the menu bar.
- */
-private fun ComposeWindow.raiseOverMacMenuBar() {
-    if (!isMacOs) return
-    try {
-        val nsWindow = Class.forName("sun.lwawt.macosx.CWrapper\$NSWindow")
-        val popUpMenuLevel = nsWindow.getDeclaredField("NSPopUpMenuWindowLevel").apply { isAccessible = true }.getInt(null)
-        nsWindow.getDeclaredMethod("setLevel", Long::class.java, Int::class.java).apply { isAccessible = true }.invoke(null, windowHandle, popUpMenuLevel)
-    } catch (exception: Exception) {
-        println("Audience screen: the menu bar stays over it: $exception")
-    }
-}
 
 /** The pointer left on the audience's screen is not theirs to look at. */
 private val NO_POINTER by lazy {

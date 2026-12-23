@@ -151,7 +151,7 @@ compose.desktop {
         }
         // The packages the JDK hands a trackpad pinch and the full screen notifications to only exist on macOS, and
         // are not exported either (see TouchpadMagnification.kt and TitleBar.kt), nor is the way to its main thread
-        // (see ProcessEnd.kt), nor the level of a window (see AudienceWindow.kt), which is not even public there.
+        // (see ProcessEnd.kt).
         if (isMacHost) {
             jvmArgs(
                 "--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED",

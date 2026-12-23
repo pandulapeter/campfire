@@ -45,7 +45,6 @@ fun CampfireWebAudience() {
         isScreenFilled = isScreenFilled,
         hiddenPointer = PointerIcon("none"),
         onFillScreenChange = ::fillScreen,
-        onStop = ::closeWindow,
     )
     DisposableEffect(Unit) {
         startDisplaying(
@@ -92,6 +91,9 @@ private fun startDisplaying(onFrame: (String) -> Unit, onScreenFilledChange: (Bo
                 document.documentElement.requestFullscreen().catch(function (error) { console.log('Audience screen: ' + error.message); });
             } else if (document.fullscreenElement) {
                 document.exitFullscreen();
+            } else {
+                // Opened filling its screen by the browser, it has no smaller size to go back to.
+                window.close();
             }
         };
         window.addEventListener('keydown', onKey, true);
@@ -112,5 +114,3 @@ private fun startDisplaying(onFrame: (String) -> Unit, onScreenFilledChange: (Bo
 private fun stopDisplaying(): Unit = js("window.campfireStopDisplaying()")
 
 private fun fillScreen(isFilled: Boolean): Unit = js("window.campfireFillScreen(isFilled)")
-
-private fun closeWindow(): Unit = js("window.close()")

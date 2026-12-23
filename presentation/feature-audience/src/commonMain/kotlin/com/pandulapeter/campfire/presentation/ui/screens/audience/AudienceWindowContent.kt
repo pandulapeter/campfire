@@ -44,8 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.audience_exit_full_screen
 import com.pandulapeter.campfire.presentation.resources.audience_fill_screen
-import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.theme.AudienceFonts
 import kotlin.time.Duration.Companion.seconds
@@ -53,9 +53,8 @@ import kotlinx.coroutines.delay
 
 /**
  * The [AudienceScreen] in a window of its own, which whoever sets the evening up drags to the other screen and has fill
- * it: with the button, there while the pointer moves and gone once an audience reads the page, or with a double click,
- * which also takes it back ([onFillScreenChange]). The button of a filled screen ends it all ([onStop]), since that screen
- * may turn out to be the one the app is on, with nothing of the app left to end it from.
+ * it: with the button, there while the pointer moves and gone once an audience reads the page, or with a double click. Either
+ * takes it back too ([onFillScreenChange]), to a window that can be moved and closed.
  *
  * @param hiddenPointer What the pointer looks like once it rests: nothing, which each platform has its own way of drawing.
  */
@@ -66,7 +65,6 @@ fun AudienceWindowContent(
     isScreenFilled: Boolean,
     hiddenPointer: PointerIcon,
     onFillScreenChange: (Boolean) -> Unit,
-    onStop: () -> Unit,
 ) {
     var moves by remember { mutableIntStateOf(0) }
     var isButtonShown by remember { mutableStateOf(true) }
@@ -96,8 +94,8 @@ fun AudienceWindowContent(
             exit = fadeOut(),
         ) {
             WindowButton(
-                text = stringResource(if (isScreenFilled) Res.string.audience_stop else Res.string.audience_fill_screen),
-                onClick = { if (isScreenFilled) onStop() else onFillScreenChange(true) },
+                text = stringResource(if (isScreenFilled) Res.string.audience_exit_full_screen else Res.string.audience_fill_screen),
+                onClick = { onFillScreenChange(!isScreenFilled) },
             )
         }
     }

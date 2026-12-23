@@ -125,6 +125,7 @@ fun main(args: Array<String>) {
         MacQuitHandlerEffect(leave = leave)
         // Set before the window is shown, which the content cannot do (see extendContentIntoTitleBar).
         var titleBar by remember { mutableStateOf<ExtendedTitleBar?>(null) }
+        var appWindow by remember { mutableStateOf<ComposeWindow?>(null) }
         // Window itself, with a hook for the window before it is shown.
         SwingWindow(
             state = windowState,
@@ -134,7 +135,10 @@ fun main(args: Array<String>) {
             icon = appIcon(viewModel.value),
             onPreviewKeyEvent = ::handlePreviewKeyEvent,
             onKeyEvent = { keyEvent -> viewModel.value?.handleKeyEvent(keyEvent, onExit = exit) == true },
-            init = { window -> titleBar = window.extendContentIntoTitleBar() },
+            init = { window ->
+                appWindow = window
+                titleBar = window.extendContentIntoTitleBar()
+            },
         ) {
             WindowInputEffects(window = window, viewModel = viewModel)
             StartupLogEffect(window = window)
@@ -172,7 +176,7 @@ fun main(args: Array<String>) {
             }
         }
         // Beside the app's window rather than in it, gone with it as the app leaves.
-        viewModel.value?.takeUnless { desktopExit.isLeaving }?.let { AudienceWindow(controller = it.audienceController, icon = appIcon(it)) }
+        viewModel.value?.takeUnless { desktopExit.isLeaving }?.let { AudienceWindow(controller = it.audienceController, icon = appIcon(it), appWindow = appWindow) }
     }
 }
 
