@@ -25,6 +25,9 @@ What's planned for Campfire, grouped by area.
 - **An audience screen read from a distance**: the section or the lines being played instead of the whole page, following
   the performer, with motion between lines.
   Plan: [audience-screen-views.md](plans/audience-screen-views.md)
+- **Registering Campfire with Google Cast**: the $5 developer account, the application ID, and a TV registered for testing,
+  which the Chromecast item below needs first; done by the owner, with an agent leading through it.
+  Plan: [google-cast-registration.md](plans/google-cast-registration.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 
