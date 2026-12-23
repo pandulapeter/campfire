@@ -59,7 +59,7 @@ internal fun ExportPreviewPane(
     } else if (shownFormat == PrintSettings.Format.FILES) {
         FilesPreview(
             modifier = if (isSideBySide) Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
-            source = state.source!!,
+            source = state.filesSource!!,
             isInList = !isSideBySide,
             // Beside the options the save button floats over the end of this pane.
             bottomPadding = if (isSideBySide) bottomInset + FLOATING_CONTROLS_CLEARANCE else 0.dp,

@@ -561,6 +561,8 @@
     <string name="settings_library_storage_online_only">A Campfire-t nem sikerült elmenteni ebben a böngészőben, ezért csak internetkapcsolattal nyílik meg.</string>
     <string name="settings_import">Dalok, dokumentumok vagy zip archívumok importálása…</string>
     <string name="settings_export_all">Könyvtár exportálása zipként</string>
+    <string name="settings_export_all_kept_description">Ha minden be van kapcsolva, a fájl a könyvtárad teljes másolata. Hagyd ki, amire más alkalmazásoknak nincs szükségük: maga a könyvtár nem változik.</string>
+    <string name="settings_export_all_left_out_description">Ami ki van kapcsolva, az hiányzik a fájlból, így az nem a könyvtárad teljes másolata. Maga a könyvtár nem változik.</string>
     <string name="settings_preferences">Preferenciák</string>
     <string name="settings_features">Funkciók</string>
     <string name="settings_group_performance">Előadás</string>
@@ -1881,10 +1883,16 @@
     <string name="print_format_zip_description">ChordPro-fájlok egy tömörített fájlban, a legtöbb daloskönyv-alkalmazásnak</string>
     <string name="print_files_song_description">A dalszöveg és az akkordok egyszerű szövegként, szerkeszthetően és transzponálhatóan, bármely ChordPro-t olvasó alkalmazásnak, a Campfire-t is beleértve.</string>
     <string name="print_files_song_with_pictures_description">A dalszöveg és az akkordok egyszerű szövegként, szerkeszthetően és transzponálhatóan, a dal képeivel együtt tömörítve, bármely ChordPro-t olvasó alkalmazásnak, a Campfire-t is beleértve.</string>
+    <string name="print_files_song_with_attachments_description">A dalszöveg és az akkordok egyszerű szövegként, szerkeszthetően és transzponálhatóan, a dal csatolmányaival együtt tömörítve, bármely ChordPro-t olvasó alkalmazásnak, a Campfire-t is beleértve.</string>
     <string name="print_as_played">Ahogy itt játszod</string>
     <string name="print_as_played_songs_description">Minden dal azzal a transzponálással, capóval és tempóval, amellyel itt játszod, ahogy a PDF is nyomtatja</string>
     <string name="print_as_written">Ahogy le van írva</string>
     <string name="print_as_written_description">Minden fájl pontosan úgy, ahogy a könyvtáradban van, ahogy egy link is megosztja</string>
+    <string name="print_extras">Tartalom</string>
+    <string name="print_extras_images">Képek és borítókép</string>
+    <string name="print_extras_backing_description">Stílusok, a részek, a tabok és a dallamok lejátszása, valamint az oldalon elrejtett rácsok</string>
+    <string name="print_extras_kept_description">Hagyd ki, amire más alkalmazásoknak nincs szükségük, hogy tisztább fájlokat kapj. A könyvtáradban lévő dalok nem változnak.</string>
+    <string name="print_extras_left_out_description">Ami ki van kapcsolva, az hiányzik a fájlból. A könyvtáradban lévő dalok nem változnak.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">A lista egyetlen dala ChordPro-fájlként bármely daloskönyv-alkalmazásnak, a sorrenddel együtt, amelyből a Campfire visszaállítja a listát.</item>
         <item quantity="other">A lista %1$d dala ChordPro-fájlokként bármely daloskönyv-alkalmazásnak, a sorrenddel együtt, amelyből a Campfire visszaállítja a listát.</item>

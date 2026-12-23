@@ -564,6 +564,8 @@
     <string name="settings_library_storage_online_only">Campfire n\'a pas pu être enregistré dans ce navigateur : il faut donc une connexion pour l\'ouvrir.</string>
     <string name="settings_import">Importer des chansons, documents ou archives zip…</string>
     <string name="settings_export_all">Exporter la bibliothèque en zip</string>
+    <string name="settings_export_all_kept_description">Si tout est activé, le fichier est une copie complète de ta bibliothèque. Laisse de côté ce dont les autres apps n\'ont pas besoin : la bibliothèque elle-même ne change pas.</string>
+    <string name="settings_export_all_left_out_description">Ce qui est désactivé manque dans le fichier, qui n\'est donc pas une copie complète de ta bibliothèque. La bibliothèque elle-même ne change pas.</string>
     <string name="settings_preferences">Préférences</string>
     <string name="settings_features">Fonctionnalités</string>
     <string name="settings_group_performance">Sur scène</string>
@@ -1886,10 +1888,16 @@
     <string name="print_format_zip_description">Fichiers ChordPro dans une seule archive, pour la plupart des apps de recueil de chansons</string>
     <string name="print_files_song_description">Paroles et accords en texte brut, toujours modifiable et transposable, pour toute app qui lit le ChordPro, Campfire compris.</string>
     <string name="print_files_song_with_pictures_description">Paroles et accords en texte brut, toujours modifiable et transposable, compressés avec les images de la chanson, pour toute app qui lit le ChordPro, Campfire compris.</string>
+    <string name="print_files_song_with_attachments_description">Paroles et accords en texte brut, toujours modifiable et transposable, compressés avec les pièces jointes de la chanson, pour toute app qui lit le ChordPro, Campfire compris.</string>
     <string name="print_as_played">Version jouée ici</string>
     <string name="print_as_played_songs_description">Chaque chanson avec la transposition, le capo et le tempo avec lesquels tu la joues ici, comme le PDF l\'imprime</string>
     <string name="print_as_written">Version d\'origine</string>
     <string name="print_as_written_description">Chaque fichier tel qu\'il est dans ta bibliothèque, comme un lien le partage</string>
+    <string name="print_extras">Inclure</string>
+    <string name="print_extras_images">Images et pochette</string>
+    <string name="print_extras_backing_description">Styles, façon de jouer les sections, les tablatures et les mélodies, et grilles masquées sur la page</string>
+    <string name="print_extras_kept_description">Laisse de côté ce dont les autres apps n\'ont pas besoin, pour des fichiers plus propres. Les chansons de ta bibliothèque ne changent pas.</string>
+    <string name="print_extras_left_out_description">Ce qui est désactivé manque dans le fichier. Les chansons de ta bibliothèque ne changent pas.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="zero">Aucune chanson de la setlist en fichier ChordPro pour toute app de recueil de chansons, avec l\'ordre de passage que Campfire relit comme la setlist.</item>
         <item quantity="one">%1$d chanson de la setlist en fichier ChordPro pour toute app de recueil de chansons, avec l\'ordre de passage que Campfire relit comme la setlist.</item>

@@ -30,6 +30,10 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   never for a setlist, whose manifest already carries how each song is played (both would apply twice on a reimport).
   A link shares the file as stored, but for drawings left out. Chosen with As written / As played here segments, never a switch, whose off side
   names no file; the line under them describes the chosen one.
+- **The library's own files hold everything unless told otherwise** (`ExtrasOptions`): tags, pictures with the cover,
+  attachments, drawings, and backing, each offered only where a song holds it. Never remembered, so no later file is
+  short of something unasked. The library's export asks in a sheet, since its zip may be a backup: the line under the
+  boxes says when it is no full copy. A link keeps its own rule (drawings alone).
 - **Every song goes out**: no song ticks or choice of a setlist's content, which would only clutter the screen. A
   setlist's PDF is its sheets after its running order, or either alone (never both off: each box is disabled while the
   other is unticked); its zip holds the stored manifest unchanged. Original slot numbers and each entry's transposition

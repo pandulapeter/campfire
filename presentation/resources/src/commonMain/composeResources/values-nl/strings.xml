@@ -561,6 +561,8 @@
     <string name="settings_library_storage_online_only">Campfire kon niet in deze browser worden opgeslagen, dus om de app te openen is een verbinding nodig.</string>
     <string name="settings_import">Nummers, documenten of zip-archieven importeren…</string>
     <string name="settings_export_all">Bibliotheek exporteren als zip</string>
+    <string name="settings_export_all_kept_description">Als alles is ingeschakeld, is het bestand een volledige kopie van je bibliotheek. Laat weg wat andere apps niet nodig hebben: de bibliotheek zelf verandert niet.</string>
+    <string name="settings_export_all_left_out_description">Wat is uitgeschakeld, ontbreekt in het bestand, dus het is geen volledige kopie van je bibliotheek. De bibliotheek zelf verandert niet.</string>
     <string name="settings_preferences">Voorkeuren</string>
     <string name="settings_features">Functies</string>
     <string name="settings_group_performance">Op het podium</string>
@@ -1882,10 +1884,16 @@
     <string name="print_format_zip_description">ChordPro-bestanden in één archief, voor de meeste songbook-apps</string>
     <string name="print_files_song_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
     <string name="print_files_song_with_pictures_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, gezipt met de afbeeldingen die het nummer toont, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
+    <string name="print_files_song_with_attachments_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, gezipt met de bijlagen van het nummer, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
     <string name="print_as_played">Zoals hier gespeeld</string>
     <string name="print_as_played_songs_description">Elk nummer met de transpositie, capo en het tempo waarmee het hier wordt gespeeld, zoals de PDF het afdrukt</string>
     <string name="print_as_written">Zoals geschreven</string>
     <string name="print_as_written_description">Elk bestand precies zoals je bibliotheek het bewaart, zoals een link het deelt</string>
+    <string name="print_extras">Opnemen</string>
+    <string name="print_extras_images">Afbeeldingen en albumhoes</string>
+    <string name="print_extras_backing_description">Stijlen, hoe secties, tabs en melodieën worden gespeeld, en de rasters die op de pagina verborgen zijn</string>
+    <string name="print_extras_kept_description">Laat weg wat andere apps niet nodig hebben, voor schonere bestanden. De nummers in je bibliotheek veranderen niet.</string>
+    <string name="print_extras_left_out_description">Wat is uitgeschakeld, ontbreekt in het bestand. De nummers in je bibliotheek veranderen niet.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d nummer van de setlist als ChordPro-bestand voor elke songbook-app, met de volgorde die Campfire weer als setlist inleest.</item>
         <item quantity="other">De %1$d nummers van de setlist als ChordPro-bestanden voor elke songbook-app, met de volgorde die Campfire weer als setlist inleest.</item>

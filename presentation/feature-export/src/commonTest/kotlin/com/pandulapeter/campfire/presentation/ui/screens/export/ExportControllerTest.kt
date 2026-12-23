@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -25,6 +26,7 @@ import com.pandulapeter.campfire.domain.api.export.DiscardExportedFileUseCase
 import com.pandulapeter.campfire.domain.api.export.ExportLibraryUseCase
 import com.pandulapeter.campfire.domain.api.export.ExportSetlistUseCase
 import com.pandulapeter.campfire.domain.api.export.ExportSongsUseCase
+import com.pandulapeter.campfire.domain.api.export.FindLibraryExtrasUseCase
 import com.pandulapeter.campfire.domain.api.export.IsExportedWithPicturesUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -70,6 +72,9 @@ class ExportControllerTest {
     private var libraryExport: ExportLibraryUseCase.Result? = null
     private var libraryExportFailure: Exception? = null
 
+    /** What the library's search finds that an export could leave out. */
+    private var libraryExtras = emptySet<ChordProExtra>()
+
     /** Where set, what a setlist's archive waits for before it is finished. */
     private var setlistExportGate: CompletableDeferred<Unit>? = null
 
@@ -83,7 +88,7 @@ class ExportControllerTest {
     @Test
     fun `a setlist’s files are saved whole and confirmed and the screen closes`() = runTest {
         val (controller, dialogHost, messageSink) = controller(visibleDialog = setlistExport)
-        controller.exportFiles(picker, setlistExport, isShare = false, rewrite = asStored)
+        controller.exportFiles(picker, setlistExport, isShare = false, leftOut = emptySet(), rewrite = asStored)
         runCurrent()
         assertEquals(listOf("setlist gig.setlist.json"), requests)
         assertEquals(listOf("gig.zip"), picker.saved.map { it.name })
@@ -94,7 +99,7 @@ class ExportControllerTest {
     @Test
     fun `several songs are exported as an archive of them all`() = runTest {
         val (controller, _, messageSink) = controller(visibleDialog = songsExport)
-        controller.exportFiles(picker, songsExport, isShare = false, rewrite = asStored)
+        controller.exportFiles(picker, songsExport, isShare = false, leftOut = emptySet(), rewrite = asStored)
         runCurrent()
         assertEquals(listOf("songs [a.cho, b.cho, c.cho] archive: true"), requests)
         assertEquals(listOf<Message>(Message.SongsExported), messageSink.messages())
@@ -103,7 +108,7 @@ class ExportControllerTest {
     @Test
     fun `nothing is exported for a screen that is no longer shown`() = runTest {
         val (controller, _, _) = controller(visibleDialog = null)
-        controller.exportFiles(picker, setlistExport, isShare = false, rewrite = asStored)
+        controller.exportFiles(picker, setlistExport, isShare = false, leftOut = emptySet(), rewrite = asStored)
         runCurrent()
         assertTrue(requests.isEmpty())
         assertTrue(picker.saved.isEmpty())
@@ -113,7 +118,7 @@ class ExportControllerTest {
     fun `an archive finished for a screen that has gone is discarded rather than saved`() = runTest {
         val gate = CompletableDeferred<Unit>().also { setlistExportGate = it }
         val (controller, dialogHost, _) = controller(visibleDialog = setlistExport)
-        controller.exportFiles(picker, setlistExport, isShare = false, rewrite = asStored)
+        controller.exportFiles(picker, setlistExport, isShare = false, leftOut = emptySet(), rewrite = asStored)
         runCurrent()
         dialogHost.setVisibleDialog(null)
         gate.complete(Unit)
@@ -125,7 +130,7 @@ class ExportControllerTest {
     @Test
     fun `a share is not confirmed and leaves the screen open`() = runTest {
         val (controller, dialogHost, messageSink) = controller(visibleDialog = setlistExport)
-        controller.exportFiles(picker, setlistExport, isShare = true, rewrite = asStored)
+        controller.exportFiles(picker, setlistExport, isShare = true, leftOut = emptySet(), rewrite = asStored)
         runCurrent()
         assertEquals(listOf("gig.zip"), picker.shared.map { it.name })
         assertTrue(messageSink.messages().isEmpty())
@@ -136,7 +141,7 @@ class ExportControllerTest {
     fun `a dismissed picker says nothing and leaves the screen open`() = runTest {
         picker.isSaved = false
         val (controller, dialogHost, messageSink) = controller(visibleDialog = setlistExport)
-        controller.exportFiles(picker, setlistExport, isShare = false, rewrite = asStored)
+        controller.exportFiles(picker, setlistExport, isShare = false, leftOut = emptySet(), rewrite = asStored)
         runCurrent()
         assertTrue(messageSink.messages().isEmpty())
         assertEquals(setlistExport, dialogHost.visibleDialog.value)
@@ -189,6 +194,34 @@ class ExportControllerTest {
         runCurrent()
         assertEquals(listOf("campfire.zip"), picker.saved.map { it.name })
         assertEquals(listOf<Message>(Message.ExportTooLargeToImport), messageSink.messages())
+    }
+
+    @Test
+    fun `a library holding anything to leave out is asked about before it is exported without it`() = runTest {
+        libraryExtras = setOf(ChordProExtra.TAGS, ChordProExtra.BACKING)
+        libraryExport = ExportLibraryUseCase.Result(file = zip("campfire.zip", size = 1), skippedFileNames = emptyList())
+        val (controller, dialogHost, messageSink) = controller(visibleDialog = null)
+        controller.exportLibrary(picker)
+        runCurrent()
+        assertTrue(requests.isEmpty())
+        assertEquals<DialogType?>(DialogType.ExportLibrary(libraryExtras), dialogHost.visibleDialog.value)
+
+        controller.exportLibrary(picker, leftOut = setOf(ChordProExtra.TAGS))
+        runCurrent()
+        assertEquals(listOf("library without: TAGS"), requests)
+        assertEquals(listOf<Message>(Message.LibraryExported), messageSink.messages())
+    }
+
+    @Test
+    fun `what is left out reaches the files of a setlist and of songs`() = runTest {
+        val leftOut = setOf(ChordProExtra.DRAWINGS)
+        val (setlistController, _, _) = controller(visibleDialog = setlistExport)
+        setlistController.exportFiles(picker, setlistExport, isShare = true, leftOut = leftOut, rewrite = asStored)
+        runCurrent()
+        val (songsController, _, _) = controller(visibleDialog = songsExport)
+        songsController.exportFiles(picker, songsExport, isShare = true, leftOut = leftOut, rewrite = asStored)
+        runCurrent()
+        assertEquals(listOf("setlist gig.setlist.json without: DRAWINGS", "songs [a.cho, b.cho, c.cho] archive: true without: DRAWINGS"), requests)
     }
 
     @Test
@@ -269,6 +302,21 @@ class ExportControllerTest {
         assertFalse(controller.preparePrintSource(DialogType.Export(song = song("b.cho")), tabNoticeLabels, sectionLabels).isSongWithPictures)
     }
 
+    @Test
+    fun `the songs’ files are offered without what any of them holds - and a lone song is a file again without its picture`() = runTest {
+        val (controller, _, _) = controller(
+            visibleDialog = null,
+            songFiles = FakeSongFiles(mapOf("a.cho" to "{title: A}\n{tag: Slow}\n{image: src=$LIBRARY_PICTURE}", "b.cho" to "{title: B}\n{x_campfire_style: folk}")),
+        )
+        val lone = controller.preparePrintSource(DialogType.Export(song = song("a.cho")), tabNoticeLabels, sectionLabels)
+        assertEquals(setOf(ChordProExtra.TAGS, ChordProExtra.IMAGES), lone.extras)
+        assertTrue(lone.without(setOf(ChordProExtra.TAGS)).isSongWithPictures)
+        assertFalse(lone.without(setOf(ChordProExtra.IMAGES)).isSongWithPictures)
+
+        val several = controller.preparePrintSource(DialogType.Export(songs = listOf(song("a.cho"), song("b.cho"))), tabNoticeLabels, sectionLabels)
+        assertEquals(setOf(ChordProExtra.TAGS, ChordProExtra.IMAGES, ChordProExtra.BACKING), several.extras)
+    }
+
     private val tabNoticeLabels = TabNoticeLabels(
         octaveUp = "", octaveDown = "", otherInstrument = "", notMoved = "", notMovedInstrument = "", hidden = "", hiddenInstrument = "",
         instruments = emptyMap(),
@@ -278,6 +326,9 @@ class ExportControllerTest {
         verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", intro = "Intro", preChorus = "Pre-chorus",
         solo = "Solo", outro = "Outro", abc = "ABC notation", lilyPond = "LilyPond", svg = "SVG", shouldNumberSections = false,
     )
+
+    /** How a request of the use cases names what it leaves out: nothing where it leaves out nothing. */
+    private fun Set<ChordProExtra>.asRequest() = if (isEmpty()) "" else " without: " + joinToString()
 
     private fun MessageSink.messages() = messageQueue.value.map { it.value }
 
@@ -312,21 +363,28 @@ class ExportControllerTest {
                     override suspend fun invoke(
                         fileNames: List<String>,
                         isArchive: Boolean,
+                        leftOut: Set<ChordProExtra>,
                         rewrite: (fileName: String, text: String) -> String,
                     ): ExportedFile {
-                        requests += "songs $fileNames archive: $isArchive"
+                        requests += "songs $fileNames archive: $isArchive" + leftOut.asRequest()
                         return zip("songs.zip", size = 1)
                     }
                 },
                 exportSetlist = object : ExportSetlistUseCase {
-                    override suspend fun invoke(setlistFileName: String): ExportedFile {
+                    override suspend fun invoke(setlistFileName: String, leftOut: Set<ChordProExtra>): ExportedFile {
                         setlistExportGate?.await()
-                        requests += "setlist $setlistFileName"
+                        requests += "setlist $setlistFileName" + leftOut.asRequest()
                         return zip("gig.zip", size = 1)
                     }
                 },
                 exportLibrary = object : ExportLibraryUseCase {
-                    override suspend fun invoke() = libraryExportFailure?.let { throw it } ?: libraryExport
+                    override suspend fun invoke(leftOut: Set<ChordProExtra>): ExportLibraryUseCase.Result? {
+                        requests += "library" + leftOut.asRequest()
+                        return libraryExportFailure?.let { throw it } ?: libraryExport
+                    }
+                },
+                findLibraryExtras = object : FindLibraryExtrasUseCase {
+                    override suspend fun invoke() = libraryExtras
                 },
                 // A writer that takes the pages and is never finished: an export failing here would end on another
                 // dispatcher, clearing its progress before a test reads it.

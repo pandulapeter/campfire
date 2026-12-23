@@ -561,6 +561,8 @@
     <string name="settings_library_storage_online_only">No se pudo guardar Campfire en este navegador, así que necesita conexión para abrirse.</string>
     <string name="settings_import">Importar canciones, documentos o archivos zip…</string>
     <string name="settings_export_all">Exportar biblioteca como zip</string>
+    <string name="settings_export_all_kept_description">Con todo activado, el archivo es una copia completa de tu biblioteca. Deja fuera lo que otras apps no necesitan: la biblioteca en sí no cambia.</string>
+    <string name="settings_export_all_left_out_description">Lo que está desactivado falta en el archivo, así que no es una copia completa de tu biblioteca. La biblioteca en sí no cambia.</string>
     <string name="settings_preferences">Preferencias</string>
     <string name="settings_features">Funciones</string>
     <string name="settings_group_performance">En el escenario</string>
@@ -1882,10 +1884,16 @@
     <string name="print_format_zip_description">Archivos ChordPro en un solo archivo comprimido, para la mayoría de las apps de cancioneros</string>
     <string name="print_files_song_description">Letra y acordes como texto sin formato que se puede editar y transponer, para cualquier app que lea ChordPro, incluido Campfire.</string>
     <string name="print_files_song_with_pictures_description">Letra y acordes como texto sin formato que se puede editar y transponer, comprimidos junto con las imágenes de la canción, para cualquier app que lea ChordPro, incluido Campfire.</string>
+    <string name="print_files_song_with_attachments_description">Letra y acordes como texto sin formato que se puede editar y transponer, comprimidos junto con los adjuntos de la canción, para cualquier app que lea ChordPro, incluido Campfire.</string>
     <string name="print_as_played">Como se toca aquí</string>
     <string name="print_as_played_songs_description">Cada canción con la transposición, el capo y el tempo con que la tocas aquí, como la imprime el PDF</string>
     <string name="print_as_written">Como está escrita</string>
     <string name="print_as_written_description">Cada archivo tal como está en tu biblioteca, como lo comparte un enlace</string>
+    <string name="print_extras">Incluir</string>
+    <string name="print_extras_images">Imágenes y portada</string>
+    <string name="print_extras_backing_description">Estilos, cómo suenan las secciones, las tablaturas y las melodías, y las cuadrículas ocultas en la página</string>
+    <string name="print_extras_kept_description">Deja fuera lo que otras apps no necesitan para tener archivos más limpios. Las canciones de tu biblioteca no cambian.</string>
+    <string name="print_extras_left_out_description">Lo que está desactivado falta en el archivo. Las canciones de tu biblioteca no cambian.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d canción del repertorio como archivo ChordPro para cualquier app de cancioneros, con el orden de canciones que Campfire vuelve a leer como repertorio.</item>
         <item quantity="other">%1$d canciones del repertorio como archivos ChordPro para cualquier app de cancioneros, con el orden de canciones que Campfire vuelve a leer como repertorio.</item>

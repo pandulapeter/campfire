@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
@@ -100,6 +101,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.SongDetailsLookup(song = song, target = target, values = emptyMap(), draft = emptyMap(), formFillCount = 0) to overSong,
         DialogType.DisconnectSync(accountName = TOUR_ACCOUNT, providerId = SyncProviderId.DROPBOX) to emptyList(),
         DialogType.PreferenceSync to emptyList(),
+        DialogType.ExportLibrary(extras = ChordProExtra.entries.toSet()) to emptyList(),
         DialogType.ClearCoverArtCache to emptyList(),
         DialogType.DeleteLibrary to emptyList(),
         DialogType.UnsavedChanges to editor,

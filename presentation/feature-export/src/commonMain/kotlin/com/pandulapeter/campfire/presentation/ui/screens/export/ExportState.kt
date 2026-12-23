@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.print.PrintDocument
@@ -42,6 +43,7 @@ internal class ExportState(
     page: MutableIntState,
     pageView: MutableState<PageView>,
     layoutFailed: MutableState<Boolean>,
+    leftOut: MutableState<Set<ChordProExtra>>,
 ) {
     /** The options the preview is laid out with, ahead of the saved preferences until those catch up. */
     var settings by settings
@@ -69,6 +71,15 @@ internal class ExportState(
 
     /** Whether the last layout failed, which the screen offers to try again the way a failed read is. */
     var layoutFailed by layoutFailed
+
+    /**
+     * What the library's own files are exported without. Chosen for this opening alone and never stored: a file missing
+     * something is to be asked for each time, not found out about once the songs are read back.
+     */
+    var leftOut by leftOut
+
+    /** [source] as the library's own files write it, without [leftOut]. */
+    val filesSource get() = source?.without(leftOut)
 }
 
 /**
@@ -93,6 +104,7 @@ internal fun rememberExportState(
         page = rememberSaveable(dialog) { mutableIntStateOf(0) },
         pageView = rememberSaveable(dialog, stateSaver = PAGE_VIEW_SAVER) { mutableStateOf(PageView()) },
         layoutFailed = remember { mutableStateOf(false) },
+        leftOut = rememberLeftOutExtras(dialog),
     )
     LaunchedEffect(stored) {
         if (pendingSettings() == null) state.settings = stored.copy(format = state.settings.format)

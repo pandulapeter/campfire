@@ -561,6 +561,8 @@
     <string name="settings_library_storage_online_only">Campfire could not be saved in this browser, so opening it needs a connection.</string>
     <string name="settings_import">Import songs, documents, or zip archives…</string>
     <string name="settings_export_all">Export library as zip</string>
+    <string name="settings_export_all_kept_description">With everything on, the file is a full copy of your library. Leave out what other apps do not need: the library itself does not change.</string>
+    <string name="settings_export_all_left_out_description">What is switched off is missing from the file, so it is not a full copy of your library. The library itself does not change.</string>
     <string name="settings_preferences">Preferences</string>
     <string name="settings_features">Features</string>
     <string name="settings_group_performance">On stage</string>
@@ -1892,10 +1894,16 @@
     <string name="print_format_zip_description">ChordPro files in one archive, for most songbook apps</string>
     <string name="print_files_song_description">Lyrics and chords as plain text that stays editable and transposable, for any app that reads ChordPro, Campfire included.</string>
     <string name="print_files_song_with_pictures_description">Lyrics and chords as plain text that stays editable and transposable, zipped with the pictures the song shows, for any app that reads ChordPro, Campfire included.</string>
+    <string name="print_files_song_with_attachments_description">Lyrics and chords as plain text that stays editable and transposable, zipped with the files attached to the song, for any app that reads ChordPro, Campfire included.</string>
     <string name="print_as_played">As played here</string>
     <string name="print_as_played_songs_description">Each song with the transposition, capo, and tempo it is played with here, as the PDF prints it</string>
     <string name="print_as_written">As written</string>
     <string name="print_as_written_description">Each file exactly as your library keeps it, as a link shares it</string>
+    <string name="print_extras">Include</string>
+    <string name="print_extras_images">Pictures and cover art</string>
+    <string name="print_extras_backing_description">Styles, how sections, tabs, and tunes are played, and the grids hidden from the page</string>
+    <string name="print_extras_kept_description">Leave out what other apps do not need for cleaner files. The songs in your library do not change.</string>
+    <string name="print_extras_left_out_description">What is switched off is missing from the file. The songs in your library do not change.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">The setlist's only song as a ChordPro file for any songbook app, with the running order Campfire reads back as the setlist.</item>
         <item quantity="other">The setlist's %1$d songs as ChordPro files for any songbook app, with the running order Campfire reads back as the setlist.</item>

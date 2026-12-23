@@ -607,6 +607,8 @@
     <string name="settings_library_storage_online_only">Campfire sa nepodarilo uložiť v tomto prehliadači, takže na jeho otvorenie je potrebné pripojenie na internet.</string>
     <string name="settings_import">Importovať piesne, dokumenty alebo archívy zip…</string>
     <string name="settings_export_all">Exportovať knižnicu ako zip</string>
+    <string name="settings_export_all_kept_description">Keď je zapnuté všetko, súbor je úplnou kópiou tvojej knižnice. Vynechaj, čo iné aplikácie nepotrebujú: samotná knižnica sa nezmení.</string>
+    <string name="settings_export_all_left_out_description">Čo je vypnuté, v súbore chýba, takže to nie je úplná kópia tvojej knižnice. Samotná knižnica sa nezmení.</string>
     <string name="settings_preferences">Predvoľby</string>
     <string name="settings_features">Funkcie</string>
     <string name="settings_group_performance">Na pódiu</string>
@@ -1948,10 +1950,16 @@
     <string name="print_format_zip_description">Súbory ChordPro v jednom archíve, pre väčšinu spevníkových aplikácií</string>
     <string name="print_files_song_description">Text a akordy ako obyčajný text, ktorý sa dá ďalej upravovať a transponovať, pre každú aplikáciu, ktorá číta ChordPro, vrátane Campfire.</string>
     <string name="print_files_song_with_pictures_description">Text a akordy ako obyčajný text, ktorý sa dá ďalej upravovať a transponovať, zbalený spolu s obrázkami, ktoré pieseň zobrazuje, pre každú aplikáciu, ktorá číta ChordPro, vrátane Campfire.</string>
+    <string name="print_files_song_with_attachments_description">Text a akordy ako obyčajný text, ktorý sa dá ďalej upravovať a transponovať, zbalený spolu s prílohami piesne, pre každú aplikáciu, ktorá číta ChordPro, vrátane Campfire.</string>
     <string name="print_as_played">Ako sa hrá tu</string>
     <string name="print_as_played_songs_description">Každá pieseň s transpozíciou, kapodastrom a tempom, s akými sa hrá tu, tak, ako ju vytlačí PDF</string>
     <string name="print_as_written">Ako je zapísané</string>
     <string name="print_as_written_description">Každý súbor presne tak, ako ho uchováva tvoja knižnica, rovnako ako ho zdieľa odkaz</string>
+    <string name="print_extras">Zahrnúť</string>
+    <string name="print_extras_images">Obrázky a obal</string>
+    <string name="print_extras_backing_description">Štýly, spôsob prehrávania častí, tabulatúr a melódií a mriežky skryté na stránke</string>
+    <string name="print_extras_kept_description">Vynechaj, čo iné aplikácie nepotrebujú, a súbory budú čistejšie. Piesne v tvojej knižnici sa nezmenia.</string>
+    <string name="print_extras_left_out_description">Čo je vypnuté, v súbore chýba. Piesne v tvojej knižnici sa nezmenia.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d pieseň zo setlistu ako súbor ChordPro pre ľubovoľnú spevníkovú aplikáciu, s poradím, ktoré Campfire načíta späť ako setlist.</item>
         <item quantity="few">%1$d piesne zo setlistu ako súbory ChordPro pre ľubovoľnú spevníkovú aplikáciu, s poradím, ktoré Campfire načíta späť ako setlist.</item>

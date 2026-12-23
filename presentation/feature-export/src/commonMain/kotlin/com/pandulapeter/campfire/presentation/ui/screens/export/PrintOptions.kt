@@ -25,20 +25,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.print_extras
+import com.pandulapeter.campfire.presentation.resources.print_extras_kept_description
+import com.pandulapeter.campfire.presentation.resources.print_extras_left_out_description
 import com.pandulapeter.campfire.presentation.resources.print_missing
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
  * The options, in one list that scrolls on its own: the format and what it is good for, then the preview where it is
  * stacked with them ([header]), then for a PDF its options ([PdfOptions]). Every song goes out, a setlist whole. The library's own files are the songs as the library
  * holds them, so the PDF's options fold away under the format while it is chosen, leaving only whether they are written as
- * played ([AsPlayedOption]); a link offers [linkOptions] instead.
+ * played ([AsPlayedOption]) and, where the songs hold any, what they are written with ([ExtrasOptions]); a link offers [linkOptions] instead.
  * [onSettings] takes every change, normalized and saved by the screen.
  */
 @Composable
@@ -46,6 +51,7 @@ internal fun PrintOptions(
     modifier: Modifier,
     source: PrintSource,
     settings: PrintSettings,
+    leftOut: Set<ChordProExtra>,
     formats: List<PrintSettings.Format>,
     areChordsEnabled: Boolean,
     isMetronomeEnabled: Boolean,
@@ -53,6 +59,7 @@ internal fun PrintOptions(
     bottomPadding: Dp,
     header: (@Composable () -> Unit)? = null,
     onSettings: (PrintSettings) -> Unit,
+    onLeftOut: (Set<ChordProExtra>) -> Unit,
     linkOptions: @Composable () -> Unit,
 ) {
     val state = rememberLazyListState()
@@ -82,6 +89,18 @@ internal fun PrintOptions(
         item(key = "asPlayed") {
             FoldingOption(modifier = listItemAnimation(state, placementSpec = null), isVisible = isFiles && isAsPlayedOffered(source)) {
                 AsPlayedOption(modifier = Modifier, source = source, settings = settings, onSettings = onSettings)
+            }
+        }
+        item(key = "extras") {
+            FoldingOption(modifier = listItemAnimation(state, placementSpec = null), isVisible = isFiles && source.extras.isNotEmpty()) {
+                SettingsSectionTitle(text = stringResource(Res.string.print_extras))
+                ExtrasOptions(
+                    offered = source.extras,
+                    leftOut = leftOut,
+                    keptNote = stringResource(Res.string.print_extras_kept_description),
+                    leftOutNote = stringResource(Res.string.print_extras_left_out_description),
+                    onLeftOut = onLeftOut,
+                )
             }
         }
         item(key = "pdf") {

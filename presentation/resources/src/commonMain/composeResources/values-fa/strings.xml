@@ -561,6 +561,8 @@
     <string name="settings_library_storage_online_only">Campfire در این مرورگر ذخیره نشد، پس باز کردنش به اتصال نیاز دارد.</string>
     <string name="settings_import">وارد کردن آهنگ‌ها، سندها یا فایل‌های zip…</string>
     <string name="settings_export_all">خروجی کتابخانه به‌صورت zip</string>
+    <string name="settings_export_all_kept_description">وقتی همه روشن باشند، فایل رونوشت کامل کتابخانهٔ شماست. آنچه را برنامه‌های دیگر لازم ندارند کنار بگذارید: خود کتابخانه تغییر نمی‌کند.</string>
+    <string name="settings_export_all_left_out_description">آنچه خاموش است در فایل نیست، پس فایل رونوشت کامل کتابخانهٔ شما نیست. خود کتابخانه تغییر نمی‌کند.</string>
     <string name="settings_preferences">ترجیحات</string>
     <string name="settings_features">قابلیت‌ها</string>
     <string name="settings_group_performance">روی صحنه</string>
@@ -1892,10 +1894,16 @@
     <string name="print_format_zip_description">فایل‌های ChordPro در یک بایگانی، برای بیشتر برنامه‌های آهنگ‌نامه</string>
     <string name="print_files_song_description">متن و آکوردها به‌صورت متن ساده که ویرایش‌پذیر و قابل تغییر گام می‌ماند، برای هر برنامه‌ای که ChordPro می‌خواند، از جمله Campfire.</string>
     <string name="print_files_song_with_pictures_description">متن و آکوردها به‌صورت متن ساده که ویرایش‌پذیر و قابل تغییر گام می‌ماند، همراه تصویرهایی که آهنگ نشان می‌دهد در یک zip، برای هر برنامه‌ای که ChordPro می‌خواند، از جمله Campfire.</string>
+    <string name="print_files_song_with_attachments_description">متن و آکوردها به‌صورت متن ساده که ویرایش‌پذیر و قابل تغییر گام می‌ماند، همراه پیوست‌های آهنگ در یک zip، برای هر برنامه‌ای که ChordPro می‌خواند، از جمله Campfire.</string>
     <string name="print_as_played">همان‌طور که اینجا نواخته می‌شود</string>
     <string name="print_as_played_songs_description">هر آهنگ با تغییر گام، کاپو و تمپویی که اینجا با آن نواخته می‌شود، همان‌طور که PDF چاپش می‌کند</string>
     <string name="print_as_written">همان‌طور که نوشته شده</string>
     <string name="print_as_written_description">هر فایل دقیقاً همان‌طور که کتابخانهٔ شما نگهش می‌دارد، همان‌طور که پیوند آن را به اشتراک می‌گذارد</string>
+    <string name="print_extras">شامل</string>
+    <string name="print_extras_images">تصویرها و جلد</string>
+    <string name="print_extras_backing_description">سبک‌ها، شیوهٔ نواختن بخش‌ها، تبلچرها و ملودی‌ها، و جدول‌های پنهان از صفحه</string>
+    <string name="print_extras_kept_description">آنچه را برنامه‌های دیگر لازم ندارند کنار بگذارید تا فایل‌ها تمیزتر باشند. آهنگ‌های کتابخانهٔ شما تغییر نمی‌کنند.</string>
+    <string name="print_extras_left_out_description">آنچه خاموش است در فایل نیست. آهنگ‌های کتابخانهٔ شما تغییر نمی‌کنند.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d آهنگ فهرست اجرا به‌صورت فایل ChordPro برای هر برنامهٔ آهنگ‌نامه، با ترتیب اجرایی که Campfire دوباره به‌عنوان فهرست اجرا می‌خواند.</item>
         <item quantity="other">%1$d آهنگ فهرست اجرا به‌صورت فایل‌های ChordPro برای هر برنامهٔ آهنگ‌نامه، با ترتیب اجرایی که Campfire دوباره به‌عنوان فهرست اجرا می‌خواند.</item>

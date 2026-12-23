@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.print
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -41,8 +42,10 @@ internal class PrintFileNameTest {
 
     @Test
     fun `a song that leaves with its pictures is named as the zip it is written as - its pdf as before`() {
-        val source = songSource(fileName = "chart.cho", title = "Chart", artist = "Band").copy(isSongWithPictures = true)
+        val source = songSource(fileName = "chart.cho", title = "Chart", artist = "Band").copy(filedExtras = setOf(ChordProExtra.IMAGES, ChordProExtra.ATTACHMENTS))
         assertEquals("band-chart.zip", filesFileName(source))
+        assertEquals("band-chart.zip", filesFileName(source.without(setOf(ChordProExtra.IMAGES, ChordProExtra.TAGS))))
+        assertEquals("band-chart.cho", filesFileName(source.without(setOf(ChordProExtra.IMAGES, ChordProExtra.ATTACHMENTS))))
         assertEquals("band-chart.pdf", pdfFileName(source))
     }
 

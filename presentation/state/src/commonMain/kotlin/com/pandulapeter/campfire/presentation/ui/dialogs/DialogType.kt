@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
 import com.pandulapeter.campfire.chordpro.model.ChordProLink
@@ -36,6 +37,8 @@ sealed interface DialogType {
         val songs: List<Song> = emptyList(),
         val format: PrintSettings.Format? = null,
     ) : DialogType
+    /** What the whole library's zip is saved with, asked where its songs hold any of [extras], which is what it can go without. */
+    data class ExportLibrary(val extras: Set<ChordProExtra>) : DialogType
     data object NewSetlist : DialogType
     data object NewSong : DialogType
 

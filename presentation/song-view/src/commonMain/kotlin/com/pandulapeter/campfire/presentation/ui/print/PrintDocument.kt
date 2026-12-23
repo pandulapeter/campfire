@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.print
 
 import androidx.compose.ui.geometry.Offset
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
@@ -42,8 +43,8 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
  * What a PDF is made of, read once when the export screen opens: a snapshot, so that the preview and the file agree even
  * if the library changes underneath the screen. [date] is already formatted in the app's language. [instrument] is the
  * reader's, whose part of a score of several the PDF engraves alone, as the screen does (`abcPartFor`).
- * [isSongWithPictures] is whether the one song of a [Kind.SONG] is exported as a zip of itself and the library's pictures
- * it names, rather than as its file (`IsExportedWithPicturesUseCase`). [areDrawingsShown] is whether the strokes drawn on the
+ * [extras] is what the songs' own files can be exported without; [filedExtras] is which of them name files of the library
+ * that make the one song of a [Kind.SONG] a zip of itself and them rather than its file (`IsExportedWithPicturesUseCase`). [areDrawingsShown] is whether the strokes drawn on the
  * songs may be printed, as the Drawings switch shows them; [PrintSettings.showDrawings] can still leave them out.
  */
 data class PrintSource(
@@ -53,17 +54,24 @@ data class PrintSource(
     val kind: Kind = Kind.SONG,
     val songs: List<PrintSong>,
     val instrument: Instrument? = null,
-    val isSongWithPictures: Boolean = false,
+    val extras: Set<ChordProExtra> = emptySet(),
+    val filedExtras: Set<ChordProExtra> = emptySet(),
     val areDrawingsShown: Boolean = true,
 ) {
     /** What is being exported: one song, a setlist, or several songs ticked in the songs screen's selection mode. */
     enum class Kind { SONG, SETLIST, SONGS }
+
+    /** Whether the one song is exported as a zip of itself and the library's files it names. */
+    val isSongWithPictures get() = filedExtras.isNotEmpty()
 
     /** Whether the songs are in an order of somebody's making, which is what a running order and a manifest are of. */
     val hasRunningOrder get() = kind == Kind.SETLIST
 
     /** Whether the songs can be put on pages of their own and zipped together. */
     val hasSeveralSongs get() = kind != Kind.SONG
+
+    /** What is written of it as the library's own files once [leftOut] is left out of them. */
+    fun without(leftOut: Set<ChordProExtra>) = if (leftOut.isEmpty()) this else copy(filedExtras = filedExtras - leftOut)
 }
 
 /**

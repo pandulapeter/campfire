@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSetlistConfirmati
 import com.pandulapeter.campfire.presentation.ui.dialogs.DeleteSongConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DisconnectSyncConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.audience.AudienceScreenSheet
+import com.pandulapeter.campfire.presentation.ui.screens.export.ExportLibrarySheet
 import com.pandulapeter.campfire.presentation.ui.state.importing.importOffer
 import com.pandulapeter.campfire.presentation.ui.sync.PreferenceSyncSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -116,6 +117,7 @@ private fun CampfireDialog(
     when (dialog) {
         // Drawn by ExportHost, which deals it over the screens rather than in a window of its own.
         is DialogType.Export -> Unit
+        is DialogType.ExportLibrary -> ExportLibrarySheet(exportController = viewModel.exportController, dialog = dialog, onDismiss = dismissSheet)
         DialogType.NewSetlist -> SetlistDetailsDialog(
             title = stringResource(Res.string.setlists_new_setlist),
             confirmLabel = stringResource(Res.string.create),
@@ -290,16 +292,7 @@ private fun CampfireDialog(
             dialog = dialog,
         )
 
-        DialogType.ClearCoverArtCache -> ConfirmationDialog(
-            title = stringResource(Res.string.settings_library_cover_art_cache_clear),
-            text = stringResource(Res.string.settings_library_cover_art_cache_clear_confirmation),
-            confirmLabel = stringResource(Res.string.settings_library_cover_art_cache_clear_action),
-            onDismiss = viewModel.dialogHost::dismissDialog,
-            onConfirm = {
-                viewModel.coverArtSearchController.clearCoverArtCache()
-                viewModel.dialogHost.dismissDialog()
-            },
-        )
+        DialogType.ClearCoverArtCache -> ClearCoverArtCacheConfirmation(viewModel = viewModel)
 
         is DialogType.SendProcessLog -> SendProcessLogDialog(
             isAfterCrash = dialog.isAfterCrash,
@@ -477,6 +470,18 @@ private fun RemoveSongFromSetlistConfirmation(
     onDismiss = viewModel.dialogHost::dismissDialog,
     onConfirm = {
         viewModel.setlistsController.removeSongFromSetlist(songFileName = dialog.songFileName, setlistFileName = dialog.setlistFileName)
+        viewModel.dialogHost.dismissDialog()
+    },
+)
+
+@Composable
+private fun ClearCoverArtCacheConfirmation(viewModel: CampfireViewModel) = ConfirmationDialog(
+    title = stringResource(Res.string.settings_library_cover_art_cache_clear),
+    text = stringResource(Res.string.settings_library_cover_art_cache_clear_confirmation),
+    confirmLabel = stringResource(Res.string.settings_library_cover_art_cache_clear_action),
+    onDismiss = viewModel.dialogHost::dismissDialog,
+    onConfirm = {
+        viewModel.coverArtSearchController.clearCoverArtCache()
         viewModel.dialogHost.dismissDialog()
     },
 )

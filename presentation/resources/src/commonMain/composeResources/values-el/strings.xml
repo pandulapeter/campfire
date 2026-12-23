@@ -561,6 +561,8 @@
     <string name="settings_library_storage_online_only">Το Campfire δεν μπόρεσε να αποθηκευτεί σε αυτόν τον browser, οπότε χρειάζεται σύνδεση για να ανοίξει.</string>
     <string name="settings_import">Εισαγωγή τραγουδιών, εγγράφων ή αρχείων zip…</string>
     <string name="settings_export_all">Εξαγωγή βιβλιοθήκης ως zip</string>
+    <string name="settings_export_all_kept_description">Με όλα ενεργά, το αρχείο είναι πλήρες αντίγραφο της βιβλιοθήκης σου. Άφησε έξω όσα δεν χρειάζονται άλλες εφαρμογές: η ίδια η βιβλιοθήκη δεν αλλάζει.</string>
+    <string name="settings_export_all_left_out_description">Ό,τι είναι απενεργοποιημένο λείπει από το αρχείο, άρα δεν είναι πλήρες αντίγραφο της βιβλιοθήκης σου. Η ίδια η βιβλιοθήκη δεν αλλάζει.</string>
     <string name="settings_preferences">Προτιμήσεις</string>
     <string name="settings_features">Λειτουργίες</string>
     <string name="settings_group_performance">Στη σκηνή</string>
@@ -1882,10 +1884,16 @@
     <string name="print_format_zip_description">Αρχεία ChordPro σε ένα αρχείο zip, για τις περισσότερες εφαρμογές τραγουδιών</string>
     <string name="print_files_song_description">Στίχοι και συγχορδίες ως απλό κείμενο, με δυνατότητα επεξεργασίας και αλλαγής τόνου, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</string>
     <string name="print_files_song_with_pictures_description">Στίχοι και συγχορδίες ως απλό κείμενο, με δυνατότητα επεξεργασίας και αλλαγής τόνου, σε ένα αρχείο zip μαζί με τις εικόνες του τραγουδιού, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</string>
+    <string name="print_files_song_with_attachments_description">Στίχοι και συγχορδίες ως απλό κείμενο, με δυνατότητα επεξεργασίας και αλλαγής τόνου, σε ένα αρχείο zip μαζί με τα συνημμένα του τραγουδιού, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</string>
     <string name="print_as_played">Όπως παίζεται εδώ</string>
     <string name="print_as_played_songs_description">Κάθε τραγούδι με τον τόνο, το καπό και το τέμπο με τα οποία παίζεται εδώ, όπως το τυπώνει το PDF</string>
     <string name="print_as_written">Όπως είναι γραμμένο</string>
     <string name="print_as_written_description">Κάθε αρχείο ακριβώς όπως βρίσκεται στη βιβλιοθήκη σου, όπως το κοινοποιεί ένας σύνδεσμος</string>
+    <string name="print_extras">Συμπερίληψη</string>
+    <string name="print_extras_images">Εικόνες και εξώφυλλο</string>
+    <string name="print_extras_backing_description">Στιλ, πώς παίζονται τα μέρη, οι ταμπλατούρες και οι μελωδίες, και τα πλέγματα που είναι κρυμμένα από τη σελίδα</string>
+    <string name="print_extras_kept_description">Άφησε έξω όσα δεν χρειάζονται άλλες εφαρμογές, για πιο καθαρά αρχεία. Τα τραγούδια στη βιβλιοθήκη σου δεν αλλάζουν.</string>
+    <string name="print_extras_left_out_description">Ό,τι είναι απενεργοποιημένο λείπει από το αρχείο. Τα τραγούδια στη βιβλιοθήκη σου δεν αλλάζουν.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">Το μοναδικό τραγούδι της setlist ως αρχείο ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
         <item quantity="other">%1$d τραγούδια της setlist ως αρχεία ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>

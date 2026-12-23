@@ -32,6 +32,9 @@
   One past 4 GB or 65,534 entries is ZIP64 and imports back.
 - A single song is named by the import's rule (`SongRepository.importFileName`), so it comes back under the same name.
   Inside an archive, library names are kept, since setlists point at songs by file name.
+- What an export leaves out (`ChordProExtra`) goes from the text before its files are named, so a picture or an attachment
+  leaves the zip with the last line naming it, and a song left with none is a `.cho` again. The library's own styles go
+  with the backing. A followed setlist is packed anew then, else handed out as it arrived.
 - A setlist is exported whole, its document the stored file unchanged; a song missing from the library is still named.
 - A library export whose song or setlist scan failed returns null, never a partial archive. Files are taken from the
   folder, not the scan, so new files are included and undecodable setlist JSON is backed up as stored. Unreadable or

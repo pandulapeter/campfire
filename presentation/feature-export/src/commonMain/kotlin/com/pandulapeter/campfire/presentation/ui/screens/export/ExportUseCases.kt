@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.domain.api.export.DiscardExportedFileUseCase
 import com.pandulapeter.campfire.domain.api.export.ExportLibraryUseCase
 import com.pandulapeter.campfire.domain.api.export.ExportSetlistUseCase
 import com.pandulapeter.campfire.domain.api.export.ExportSongsUseCase
+import com.pandulapeter.campfire.domain.api.export.FindLibraryExtrasUseCase
 import com.pandulapeter.campfire.domain.api.export.IsExportedWithPicturesUseCase
 import org.koin.core.annotation.Factory
 
@@ -24,6 +25,7 @@ class ExportUseCases(
     internal val exportSongs: ExportSongsUseCase,
     internal val exportSetlist: ExportSetlistUseCase,
     internal val exportLibrary: ExportLibraryUseCase,
+    internal val findLibraryExtras: FindLibraryExtrasUseCase,
     internal val createExportFile: CreateExportFileUseCase,
     internal val discardExportedFile: DiscardExportedFileUseCase,
     internal val clearExportFiles: ClearExportFilesUseCase,

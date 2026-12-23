@@ -610,6 +610,8 @@
     <string name="settings_library_storage_online_only">Campfire nu a putut fi salvat în acest browser, așa că are nevoie de conexiune pentru a se deschide.</string>
     <string name="settings_import">Importă cântece, documente sau arhive zip…</string>
     <string name="settings_export_all">Exportă biblioteca în format zip</string>
+    <string name="settings_export_all_kept_description">Cu totul activat, fișierul este o copie completă a bibliotecii tale. Lasă deoparte ce nu le trebuie altor aplicații: biblioteca în sine nu se schimbă.</string>
+    <string name="settings_export_all_left_out_description">Ce este dezactivat lipsește din fișier, deci acesta nu este o copie completă a bibliotecii tale. Biblioteca în sine nu se schimbă.</string>
     <string name="settings_preferences">Preferințe</string>
     <string name="settings_features">Funcții</string>
     <string name="settings_group_performance">Pe scenă</string>
@@ -1951,10 +1953,16 @@
     <string name="print_format_zip_description">Fișiere ChordPro într-o singură arhivă, pentru majoritatea aplicațiilor de cântece</string>
     <string name="print_files_song_description">Versuri și acorduri ca text simplu, care rămâne editabil și transpozabil, pentru orice aplicație care citește ChordPro, inclusiv Campfire.</string>
     <string name="print_files_song_with_pictures_description">Versuri și acorduri ca text simplu, care rămâne editabil și transpozabil, arhivate împreună cu imaginile cântecului, pentru orice aplicație care citește ChordPro, inclusiv Campfire.</string>
+    <string name="print_files_song_with_attachments_description">Versuri și acorduri ca text simplu, care rămâne editabil și transpozabil, arhivate împreună cu atașamentele cântecului, pentru orice aplicație care citește ChordPro, inclusiv Campfire.</string>
     <string name="print_as_played">Cum îl cânți aici</string>
     <string name="print_as_played_songs_description">Fiecare cântec cu transpunerea, capodastrul și tempoul cu care îl cânți aici, așa cum îl tipărește PDF-ul</string>
     <string name="print_as_written">Cum e scris</string>
     <string name="print_as_written_description">Fiecare fișier exact cum e în biblioteca ta, așa cum îl partajează un link</string>
+    <string name="print_extras">Include</string>
+    <string name="print_extras_images">Imagini și copertă</string>
+    <string name="print_extras_backing_description">Stiluri, cum se cântă secțiunile, tablaturile și melodiile și grilele ascunse pe pagină</string>
+    <string name="print_extras_kept_description">Lasă deoparte ce nu le trebuie altor aplicații, pentru fișiere mai curate. Cântecele din biblioteca ta nu se schimbă.</string>
+    <string name="print_extras_left_out_description">Ce este dezactivat lipsește din fișier. Cântecele din biblioteca ta nu se schimbă.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">Singurul cântec al listei ca fișier ChordPro pentru orice aplicație de cântece, cu ordinea din care Campfire reface lista.</item>
         <item quantity="few">Cele %1$d cântece ale listei ca fișiere ChordPro pentru orice aplicație de cântece, cu ordinea din care Campfire reface lista.</item>

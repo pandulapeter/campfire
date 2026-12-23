@@ -245,15 +245,15 @@ internal fun ExportScreen(
             when {
                 isLink -> if (request == ExportRequest.SHARE) link?.onShare?.invoke() else link?.onSaveQrCode?.invoke()
                 isFiles -> asPlayedFilesOf(state.source, state.settings).let { asPlayed ->
-                    holders.exportController.exportFiles(filePicker, dialog, isShare = request == ExportRequest.SHARE, rewrite = asPlayed::rewritten)
+                    holders.exportController.exportFiles(filePicker, dialog, isShare = request == ExportRequest.SHARE, leftOut = state.leftOut, rewrite = asPlayed::rewritten)
                 }
                 else -> requestedExport = request
             }
         }
     }
     val close = { holders.dialogHost.dismissSheet(dialog) }
-    val isShareOffered = remember(filePicker, state.settings.format, state.source) {
-        canShareExport(filePicker, state.settings.format, state.source)
+    val isShareOffered = remember(filePicker, state.settings.format, state.source, state.leftOut) {
+        canShareExport(filePicker, state.settings.format, state.filesSource)
     }
     val content = exportContentOf(isFailed = state.failed, isLayoutFailed = state.layoutFailed, isPdf = isPdf, hasSource = state.source != null)
     val canSaveNow = content == PrintScreenContent.LOADED && when {
@@ -382,6 +382,7 @@ internal fun ExportScreen(
                                         modifier = modifier,
                                         source = state.source!!,
                                         settings = state.settings,
+                                        leftOut = state.leftOut,
                                         formats = formats,
                                         areChordsEnabled = areChordsEnabled,
                                         isMetronomeEnabled = isMetronomeEnabled,
@@ -390,6 +391,7 @@ internal fun ExportScreen(
                                         bottomPadding = bottomInset + if (isSideBySide) 8.dp else FLOATING_CONTROLS_CLEARANCE,
                                         header = if (isSideBySide) null else { { preview(Modifier.fillMaxWidth()) } },
                                         onSettings = update,
+                                        onLeftOut = { if (isOpen) state.leftOut = it },
                                         linkOptions = {
                                             LinkOptions(
                                                 link = link,
@@ -398,11 +400,7 @@ internal fun ExportScreen(
                                         },
                                     )
                                 }
-                                PrintPanes(
-                                    optionsWidth = optionsWidth,
-                                    options = options,
-                                    preview = preview,
-                                )
+                                PrintPanes(optionsWidth = optionsWidth, options = options, preview = preview)
                             }
                         }
                     }

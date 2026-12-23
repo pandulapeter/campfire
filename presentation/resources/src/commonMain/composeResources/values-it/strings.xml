@@ -561,6 +561,8 @@
     <string name="settings_library_storage_online_only">Non è stato possibile salvare Campfire in questo browser, quindi per aprirlo serve una connessione.</string>
     <string name="settings_import">Importa canzoni, documenti o archivi zip…</string>
     <string name="settings_export_all">Esporta la libreria come zip</string>
+    <string name="settings_export_all_kept_description">Con tutto attivato, il file è una copia completa della tua libreria. Lascia fuori ciò che non serve alle altre app: la libreria stessa non cambia.</string>
+    <string name="settings_export_all_left_out_description">Ciò che è disattivato manca dal file, che quindi non è una copia completa della tua libreria. La libreria stessa non cambia.</string>
     <string name="settings_preferences">Preferenze</string>
     <string name="settings_features">Funzionalità</string>
     <string name="settings_group_performance">Sul palco</string>
@@ -1882,10 +1884,16 @@
     <string name="print_format_zip_description">File ChordPro in un unico archivio, per la maggior parte delle app di canzonieri</string>
     <string name="print_files_song_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
     <string name="print_files_song_with_pictures_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, compressi insieme alle immagini della canzone, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
+    <string name="print_files_song_with_attachments_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, compressi insieme agli allegati della canzone, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
     <string name="print_as_played">Come lo suoni qui</string>
     <string name="print_as_played_songs_description">Ogni canzone con la trasposizione, il capotasto e il tempo con cui la suoni qui, come la stampa il PDF</string>
     <string name="print_as_written">Come è scritto</string>
     <string name="print_as_written_description">Ogni file esattamente com\'è nella tua libreria, come lo condivide un link</string>
+    <string name="print_extras">Includi</string>
+    <string name="print_extras_images">Immagini e copertina</string>
+    <string name="print_extras_backing_description">Stili, come si suonano le sezioni, le tablature e le melodie, e le griglie nascoste nella pagina</string>
+    <string name="print_extras_kept_description">Lascia fuori ciò che non serve alle altre app, per file più puliti. Le canzoni nella tua libreria non cambiano.</string>
+    <string name="print_extras_left_out_description">Ciò che è disattivato manca dal file. Le canzoni nella tua libreria non cambiano.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">L\'unica canzone della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza delle canzoni che Campfire rilegge come scaletta.</item>
         <item quantity="other">Le %1$d canzoni della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza delle canzoni che Campfire rilegge come scaletta.</item>

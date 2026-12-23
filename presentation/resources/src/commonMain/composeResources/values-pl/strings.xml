@@ -601,6 +601,8 @@
     <string name="settings_library_storage_online_only">Nie udało się zapisać Campfire w tej przeglądarce, więc do otwarcia aplikacji potrzebne jest połączenie z internetem.</string>
     <string name="settings_import">Importuj piosenki, dokumenty lub archiwa zip…</string>
     <string name="settings_export_all">Eksportuj bibliotekę jako zip</string>
+    <string name="settings_export_all_kept_description">Gdy wszystko jest włączone, plik jest pełną kopią twojej biblioteki. Pomiń to, czego inne aplikacje nie potrzebują: sama biblioteka się nie zmieni.</string>
+    <string name="settings_export_all_left_out_description">Tego, co wyłączone, nie ma w pliku, więc nie jest on pełną kopią twojej biblioteki. Sama biblioteka się nie zmieni.</string>
     <string name="settings_preferences">Preferencje</string>
     <string name="settings_features">Funkcje</string>
     <string name="settings_group_performance">Występ</string>
@@ -1939,10 +1941,16 @@
     <string name="print_format_zip_description">Pliki ChordPro w jednym archiwum, dla większości aplikacji śpiewnikowych</string>
     <string name="print_files_song_description">Tekst i akordy jako zwykły tekst, który można dalej edytować i transponować, dla każdej aplikacji obsługującej ChordPro, także Campfire.</string>
     <string name="print_files_song_with_pictures_description">Tekst i akordy jako zwykły tekst, który można dalej edytować i transponować, spakowane razem z obrazami piosenki, dla każdej aplikacji obsługującej ChordPro, także Campfire.</string>
+    <string name="print_files_song_with_attachments_description">Tekst i akordy jako zwykły tekst, który można dalej edytować i transponować, spakowane razem z załącznikami piosenki, dla każdej aplikacji obsługującej ChordPro, także Campfire.</string>
     <string name="print_as_played">Tak, jak grasz tutaj</string>
     <string name="print_as_played_songs_description">Każda piosenka z transpozycją, kapodastrem i tempem, z jakimi tu ją grasz, tak jak drukuje ją PDF</string>
     <string name="print_as_written">Tak, jak zapisano</string>
     <string name="print_as_written_description">Każdy plik dokładnie taki, jak w twojej bibliotece, tak jak udostępnia go link</string>
+    <string name="print_extras">Dołącz</string>
+    <string name="print_extras_images">Obrazy i okładka</string>
+    <string name="print_extras_backing_description">Style, sposób grania części, tabulatur i melodii oraz siatki ukryte na stronie</string>
+    <string name="print_extras_kept_description">Pomiń to, czego inne aplikacje nie potrzebują, aby pliki były czystsze. Piosenki w twojej bibliotece się nie zmienią.</string>
+    <string name="print_extras_left_out_description">Tego, co wyłączone, nie ma w pliku. Piosenki w twojej bibliotece się nie zmienią.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d piosenka z setlisty jako plik ChordPro dla dowolnej aplikacji śpiewnikowej, z kolejnością utworów, którą Campfire odczyta z powrotem jako setlistę.</item>
         <item quantity="few">%1$d piosenki z setlisty jako pliki ChordPro dla dowolnej aplikacji śpiewnikowej, z kolejnością utworów, którą Campfire odczyta z powrotem jako setlistę.</item>

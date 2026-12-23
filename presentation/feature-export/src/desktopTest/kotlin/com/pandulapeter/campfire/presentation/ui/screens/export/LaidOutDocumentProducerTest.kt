@@ -59,6 +59,7 @@ internal class LaidOutDocumentProducerTest {
             page = mutableIntStateOf(0),
             pageView = mutableStateOf(PageView()),
             layoutFailed = mutableStateOf(false),
+            leftOut = mutableStateOf(emptySet()),
         )
         var fonts by mutableIntStateOf(0)
         var laidOut: LaidOutDocument? = null

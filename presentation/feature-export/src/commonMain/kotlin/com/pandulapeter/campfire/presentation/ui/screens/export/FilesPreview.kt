@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.grouped
@@ -33,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.print_files_missing
 import com.pandulapeter.campfire.presentation.resources.print_files_setlist_description
 import com.pandulapeter.campfire.presentation.resources.print_files_song_description
+import com.pandulapeter.campfire.presentation.resources.print_files_song_with_attachments_description
 import com.pandulapeter.campfire.presentation.resources.print_files_song_with_pictures_description
 import com.pandulapeter.campfire.presentation.resources.print_files_songs_description
 import com.pandulapeter.campfire.presentation.resources.print_missing
@@ -86,7 +88,11 @@ private fun FilesSummary(
     val missing = source.songs.size - included
     val description = when (source.kind) {
         PrintSource.Kind.SONG -> stringResource(
-            if (source.isSongWithPictures) Res.string.print_files_song_with_pictures_description else Res.string.print_files_song_description,
+            when {
+                ChordProExtra.IMAGES in source.filedExtras -> Res.string.print_files_song_with_pictures_description
+                source.isSongWithPictures -> Res.string.print_files_song_with_attachments_description
+                else -> Res.string.print_files_song_description
+            },
         )
         PrintSource.Kind.SETLIST -> pluralTextResource(Res.plurals.print_files_setlist_description, included, included.grouped())
         PrintSource.Kind.SONGS -> pluralTextResource(Res.plurals.print_files_songs_description, included, included.grouped())

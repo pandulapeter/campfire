@@ -610,6 +610,8 @@
     <string name="settings_library_storage_online_only">Не вдалося зберегти Campfire в цьому браузері, тож для його відкриття потрібне з’єднання.</string>
     <string name="settings_import">Імпортувати пісні, документи чи zip-архіви…</string>
     <string name="settings_export_all">Експортувати бібліотеку в zip</string>
+    <string name="settings_export_all_kept_description">Коли ввімкнено все, файл є повною копією твоєї бібліотеки. Вилучи те, що не потрібне іншим застосункам: сама бібліотека не зміниться.</string>
+    <string name="settings_export_all_left_out_description">Того, що вимкнено, немає у файлі, тож він не є повною копією твоєї бібліотеки. Сама бібліотека не зміниться.</string>
     <string name="settings_preferences">Налаштування</string>
     <string name="settings_features">Функції</string>
     <string name="settings_group_performance">На сцені</string>
@@ -1951,10 +1953,16 @@
     <string name="print_format_zip_description">Файли ChordPro в одному архіві, для більшості застосунків-пісенників</string>
     <string name="print_files_song_description">Текст і акорди як звичайний текст, який можна редагувати й транспонувати, для будь-якого застосунку, що читає ChordPro, зокрема Campfire.</string>
     <string name="print_files_song_with_pictures_description">Текст і акорди як звичайний текст, який можна редагувати й транспонувати, в архіві разом із зображеннями пісні, для будь-якого застосунку, що читає ChordPro, зокрема Campfire.</string>
+    <string name="print_files_song_with_attachments_description">Текст і акорди як звичайний текст, який можна редагувати й транспонувати, в архіві разом із вкладеннями пісні, для будь-якого застосунку, що читає ChordPro, зокрема Campfire.</string>
     <string name="print_as_played">Як ти граєш тут</string>
     <string name="print_as_played_songs_description">Кожна пісня з транспонуванням, каподастром і темпом, з якими ти граєш її тут, як у PDF</string>
     <string name="print_as_written">Як записано</string>
     <string name="print_as_written_description">Кожен файл точно таким, яким його зберігає твоя бібліотека, як ним ділиться посилання</string>
+    <string name="print_extras">Додати до файлу</string>
+    <string name="print_extras_images">Зображення й обкладинка</string>
+    <string name="print_extras_backing_description">Стилі, те, як грають частини, табулатури й мелодії, і сітки, приховані на сторінці</string>
+    <string name="print_extras_kept_description">Вилучи те, що не потрібне іншим застосункам, щоб файли були чистіші. Пісні у твоїй бібліотеці не зміняться.</string>
+    <string name="print_extras_left_out_description">Того, що вимкнено, немає у файлі. Пісні у твоїй бібліотеці не зміняться.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d пісня сетлиста як файл ChordPro для будь-якого застосунку-пісенника, з порядком, який Campfire зчитує назад як сетлист.</item>
         <item quantity="few">%1$d пісні сетлиста як файли ChordPro для будь-якого застосунку-пісенника, з порядком, який Campfire зчитує назад як сетлист.</item>

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
@@ -262,16 +263,11 @@ class ExportController(
         return PrintSource(
             title = setlist?.title ?: dialog.song?.title.orEmpty(),
             description = setlist?.description.orEmpty(),
-            kind = when {
-                setlist != null -> PrintSource.Kind.SETLIST
-                dialog.songs.isNotEmpty() -> PrintSource.Kind.SONGS
-                else -> PrintSource.Kind.SONG
-            },
+            kind = if (setlist != null) PrintSource.Kind.SETLIST else if (dialog.songs.isNotEmpty()) PrintSource.Kind.SONGS else PrintSource.Kind.SONG,
             songs = printSongs,
             instrument = preferences?.instrument,
             areDrawingsShown = preferences?.areDrawingsEnabled != false,
-            isSongWithPictures = setlist == null && dialog.songs.isEmpty() && printSongs.singleOrNull()?.text?.let { useCases.isExportedWithPictures(it) } == true,
-        )
+        ).withExtras(useCases.isExportedWithPictures)
     }
 
     fun setPrintSettings(value: PrintSettings) = printSettingsPreference.set(value.normalized())
@@ -344,10 +340,16 @@ class ExportController(
 
     /**
      * The export screen's other format: a song as its `.cho` file, a setlist as a zip of its manifest and songs, several
-     * songs as a zip of those alone, each song file as [rewrite] answers it (`SongAsPlayed`). A saved file closes
-     * the screen, as a saved PDF does; the guard keeps a tap as the screen slides away from bringing a picker up over it.
+     * songs as a zip of those alone, each song file as [rewrite] answers it (`SongAsPlayed`) and without [leftOut]. A saved
+     * file closes the screen, as a saved PDF does; the guard keeps a tap as the screen slides away from bringing a picker up over it.
      */
-    fun exportFiles(filePicker: FilePicker, dialog: DialogType.Export, isShare: Boolean, rewrite: (fileName: String, text: String) -> String) {
+    fun exportFiles(
+        filePicker: FilePicker,
+        dialog: DialogType.Export,
+        isShare: Boolean,
+        leftOut: Set<ChordProExtra>,
+        rewrite: (fileName: String, text: String) -> String,
+    ) {
         if (dialogHost.visibleDialog.value != dialog) return
         val setlist = dialog.setlist
         launchFileTransfer {
@@ -364,10 +366,11 @@ class ExportController(
                 isWanted = { dialogHost.visibleDialog.value == dialog },
                 onSaved = { dialogHost.dismissSheet(dialog) },
             ) {
+                if (leftOut.isNotEmpty()) println("Exporting without ${leftOut.joinToString()}.")
                 when {
-                    setlist != null -> useCases.exportSetlist(setlistFileName = setlist.fileName)
-                    dialog.songs.isNotEmpty() -> useCases.exportSongs(fileNames = dialog.songs.map { it.fileName }, isArchive = true, rewrite = rewrite)
-                    else -> useCases.exportSongs(fileNames = listOf(requireNotNull(dialog.song).fileName), isArchive = false, rewrite = rewrite)
+                    setlist != null -> useCases.exportSetlist(setlistFileName = setlist.fileName, leftOut = leftOut)
+                    dialog.songs.isNotEmpty() -> useCases.exportSongs(fileNames = dialog.songs.map { it.fileName }, isArchive = true, leftOut = leftOut, rewrite = rewrite)
+                    else -> useCases.exportSongs(fileNames = listOf(requireNotNull(dialog.song).fileName), isArchive = false, leftOut = leftOut, rewrite = rewrite)
                 }
             }
         }
@@ -406,7 +409,31 @@ class ExportController(
         }
     }
 
+    /**
+     * The library's export as Settings asks for it: its sheet ([DialogType.ExportLibrary]) where its songs hold anything to
+     * leave out, else its zip at once, as there is nothing to choose.
+     */
     fun exportLibrary(filePicker: FilePicker) = launchFileTransfer {
+        val extras = try {
+            useCases.findLibraryExtras()
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            println("Could not search the library for its export: ${exception::class.simpleName}")
+            emptySet()
+        }
+        when {
+            extras.isEmpty() -> saveLibrary(filePicker, leftOut = emptySet())
+            // The search of a large library can end over something else the user has opened meanwhile.
+            dialogHost.visibleDialog.value == null -> dialogHost.setVisibleDialog(DialogType.ExportLibrary(extras))
+        }
+    }
+
+    /** The whole library without [leftOut], which its sheet closes for. */
+    fun exportLibrary(filePicker: FilePicker, leftOut: Set<ChordProExtra>) = launchFileTransfer { saveLibrary(filePicker, leftOut) }
+
+    private suspend fun saveLibrary(filePicker: FilePicker, leftOut: Set<ChordProExtra>) {
+        if (leftOut.isNotEmpty()) println("Exporting the library without ${leftOut.joinToString()}.")
         var skippedFileNames = emptyList<String>()
         saver.save(
             filePicker = filePicker,
@@ -415,7 +442,7 @@ class ExportController(
             // and what it is missing is the one thing the user could not otherwise find out.
             warnings = { listOfNotNull(skippedFileNames.takeIf { it.isNotEmpty() }?.let(Message::ExportSkippedFiles)) },
         ) {
-            useCases.exportLibrary.invoke()?.also { skippedFileNames = it.skippedFileNames }?.file
+            useCases.exportLibrary(leftOut)?.also { skippedFileNames = it.skippedFileNames }?.file
         }
     }
 

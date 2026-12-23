@@ -609,6 +609,8 @@
     <string name="settings_library_storage_online_only">לא ניתן היה לשמור את Campfire בדפדפן הזה, ולכן פתיחתו דורשת חיבור.</string>
     <string name="settings_import">ייבוא שירים, מסמכים או ארכיוני zip…</string>
     <string name="settings_export_all">ייצוא הספרייה כ־zip</string>
+    <string name="settings_export_all_kept_description">כשהכול מופעל, הקובץ הוא עותק מלא של הספרייה שלכם. השמיטו את מה שאפליקציות אחרות לא צריכות: הספרייה עצמה לא משתנה.</string>
+    <string name="settings_export_all_left_out_description">מה שכבוי חסר בקובץ, ולכן הוא אינו עותק מלא של הספרייה שלכם. הספרייה עצמה לא משתנה.</string>
     <string name="settings_preferences">העדפות</string>
     <string name="settings_features">תכונות</string>
     <string name="settings_group_performance">על הבמה</string>
@@ -1948,10 +1950,16 @@
     <string name="print_format_zip_description">קובצי ChordPro בארכיון אחד, לרוב אפליקציות השירים</string>
     <string name="print_files_song_description">מילים ואקורדים כטקסט פשוט שנשאר ניתן לעריכה ולטרנספוזיציה, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</string>
     <string name="print_files_song_with_pictures_description">מילים ואקורדים כטקסט פשוט שנשאר ניתן לעריכה ולטרנספוזיציה, דחוסים יחד עם התמונות של השיר, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</string>
+    <string name="print_files_song_with_attachments_description">מילים ואקורדים כטקסט פשוט שנשאר ניתן לעריכה ולטרנספוזיציה, דחוסים יחד עם הקבצים המצורפים לשיר, לכל אפליקציה שקוראת ChordPro, כולל Campfire.</string>
     <string name="print_as_played">כפי שמנוגן כאן</string>
     <string name="print_as_played_songs_description">כל שיר עם הטרנספוזיציה, הקאפו והטמפו שבהם הוא מנוגן כאן, כפי שה־PDF מדפיס אותו</string>
     <string name="print_as_written">כפי שנכתב</string>
     <string name="print_as_written_description">כל קובץ בדיוק כפי שהוא בספרייה שלכם, כפי שקישור משתף אותו</string>
+    <string name="print_extras">מה לכלול</string>
+    <string name="print_extras_images">תמונות ותמונת עטיפה</string>
+    <string name="print_extras_backing_description">סגנונות, אופן הנגינה של חלקים, טאבים ומנגינות, והגרידים המוסתרים מהדף</string>
+    <string name="print_extras_kept_description">השמיטו את מה שאפליקציות אחרות לא צריכות, כדי שהקבצים יהיו נקיים יותר. השירים בספרייה שלכם לא משתנים.</string>
+    <string name="print_extras_left_out_description">מה שכבוי חסר בקובץ. השירים בספרייה שלכם לא משתנים.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">השיר היחיד בסט־ליסט כקובץ ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש־Campfire קורא בחזרה כסט־ליסט.</item>
         <item quantity="two">שני השירים בסט־ליסט כקובצי ChordPro לכל אפליקציית שירים, עם סדר ההופעה ש־Campfire קורא בחזרה כסט־ליסט.</item>
