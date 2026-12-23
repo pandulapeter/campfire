@@ -50,7 +50,9 @@ internal class SetlistMissingSongFlowTest {
         tap(hasText(string(Res.string.setlists_move_up)) and hasAnyAncestor(isPopup()))
         waitForLibrary { storedOrder() == listOf(MISSING, HOME_ON_THE_RANGE) }
 
-        // The first row's menu is now the missing song's.
+        // The first row's menu is the missing song's once the rows have followed the file.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { topOf(MISSING) < topOf("Home on the Range") }
+        waitForIdle()
         onAllNodes(hasContentDescription(string(Res.string.songs_actions)) and hasClickAction())[0].performClick()
         tap(hasText(string(Res.string.setlists_remove_song)) and hasAnyAncestor(isPopup()))
         tap(hasText(string(Res.string.setlists_remove_song)) and hasClickAction() and hasAnyAncestor(isDialog()))
@@ -65,6 +67,8 @@ internal class SetlistMissingSongFlowTest {
 
     private fun AppTestScope.awaitNode(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun AppTestScope.topOf(title: String) = onAllNodes(hasText(title, substring = true)).onLast().fetchSemanticsNode().positionInRoot.y
 
     private fun AppTestScope.storedOrder() =
         storedSetlist(SETLIST)["songs"]?.jsonArray?.map { it.jsonObject.getValue("file").jsonPrimitive.content }.orEmpty()
