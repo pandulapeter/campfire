@@ -1587,7 +1587,6 @@
     <string name="audience_blackout">Elsötétítés</string>
     <string name="audience_stop">Leállítás</string>
     <string name="audience_fill_screen">Képernyő kitöltése</string>
-    <string name="audience_exit_full_screen">Kilépés a teljes képernyőből</string>
     <string name="audience_window_blocked">A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat ezen az oldalon, majd próbáld újra.</string>
     <string name="audience_screen_gone">A közönségképernyő kapcsolata megszakadt</string>
     <string name="song_details_info_tags">Címkék</string>

@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.audience_exit_full_screen
 import com.pandulapeter.campfire.presentation.resources.audience_fill_screen
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.theme.AudienceFonts
@@ -53,8 +52,9 @@ import kotlinx.coroutines.delay
 
 /**
  * The [AudienceScreen] in a window of its own, which whoever sets the evening up drags to the other screen and has fill
- * it: with the button, there while the pointer moves and gone once an audience reads the page, or with a double click. Either
- * takes it back too ([onFillScreenChange]), to a window that can be moved and closed.
+ * it: with the button, there only while the pointer moves over a window that fills none, or with a double click. The button
+ * never shows by itself nor over a filled screen, since an audience would be reading it: a double click takes the screen back
+ * ([onFillScreenChange]), to a window that can be moved and closed, as the keys of the platform do.
  *
  * @param hiddenPointer What the pointer looks like once it rests: nothing, which each platform has its own way of drawing.
  */
@@ -67,18 +67,19 @@ fun AudienceWindowContent(
     onFillScreenChange: (Boolean) -> Unit,
 ) {
     var moves by remember { mutableIntStateOf(0) }
-    var isButtonShown by remember { mutableStateOf(true) }
+    var isPointerMoving by remember { mutableStateOf(false) }
     val isFilled by rememberUpdatedState(isScreenFilled)
     val change by rememberUpdatedState(onFillScreenChange)
     LaunchedEffect(moves) {
-        isButtonShown = true
-        delay(BUTTON_STAY)
-        isButtonShown = false
+        if (moves == 0) return@LaunchedEffect
+        isPointerMoving = true
+        delay(POINTER_STAY)
+        isPointerMoving = false
     }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerHoverIcon(if (isButtonShown) PointerIcon.Default else hiddenPointer)
+            .pointerHoverIcon(if (isPointerMoving) PointerIcon.Default else hiddenPointer)
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) if (awaitPointerEvent().type == PointerEventType.Move) moves++
@@ -88,15 +89,12 @@ fun AudienceWindowContent(
     ) {
         AudienceScreen(frame = frame)
         AnimatedVisibility(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp),
-            visible = isButtonShown,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            visible = isPointerMoving && !isScreenFilled,
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            WindowButton(
-                text = stringResource(if (isScreenFilled) Res.string.audience_exit_full_screen else Res.string.audience_fill_screen),
-                onClick = { onFillScreenChange(!isScreenFilled) },
-            )
+            WindowButton(text = stringResource(Res.string.audience_fill_screen), onClick = { onFillScreenChange(true) })
         }
     }
 }
@@ -110,10 +108,10 @@ private fun WindowButton(text: String, onClick: () -> Unit) = AudienceFonts { fo
             .background(Color.Black)
             .border(width = 1.dp, color = Color.White, shape = CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         text = text,
-        style = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, fontFamily = fontFamily),
+        style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, fontFamily = fontFamily),
     )
 }
 
-private val BUTTON_STAY = 4.seconds
+private val POINTER_STAY = 2.seconds

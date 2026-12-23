@@ -1649,7 +1649,6 @@
     <string name="audience_blackout">Ecran negru</string>
     <string name="audience_stop">Oprește</string>
     <string name="audience_fill_screen">Umple ecranul</string>
-    <string name="audience_exit_full_screen">Ieși din ecranul complet</string>
     <string name="audience_window_blocked">Browserul a blocat fereastra nouă. Permite ferestrele pop-up pentru acest site, apoi încearcă din nou.</string>
     <string name="audience_screen_gone">Ecranul publicului a fost deconectat</string>
     <string name="song_details_info_tags">Etichete</string>

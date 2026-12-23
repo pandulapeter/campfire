@@ -1588,7 +1588,6 @@
     <string name="audience_blackout">Pantalla en negro</string>
     <string name="audience_stop">Detener</string>
     <string name="audience_fill_screen">Llenar la pantalla</string>
-    <string name="audience_exit_full_screen">Salir de pantalla completa</string>
     <string name="audience_window_blocked">El navegador bloqueó la ventana nueva. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.</string>
     <string name="audience_screen_gone">La pantalla para el público se desconectó</string>
     <string name="song_details_info_tags">Etiquetas</string>

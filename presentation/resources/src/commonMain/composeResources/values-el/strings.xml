@@ -1588,7 +1588,6 @@
     <string name="audience_blackout">Μαύρη οθόνη</string>
     <string name="audience_stop">Διακοπή</string>
     <string name="audience_fill_screen">Γέμισμα της οθόνης</string>
-    <string name="audience_exit_full_screen">Έξοδος από πλήρη οθόνη</string>
     <string name="audience_window_blocked">Το πρόγραμμα περιήγησης απέκλεισε το νέο παράθυρο. Επίτρεψε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκίμασε ξανά.</string>
     <string name="audience_screen_gone">Η οθόνη κοινού αποσυνδέθηκε</string>
     <string name="song_details_info_tags">Ετικέτες</string>

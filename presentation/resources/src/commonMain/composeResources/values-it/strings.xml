@@ -1588,7 +1588,6 @@
     <string name="audience_blackout">Schermo nero</string>
     <string name="audience_stop">Interrompi</string>
     <string name="audience_fill_screen">Riempi lo schermo</string>
-    <string name="audience_exit_full_screen">Esci da schermo intero</string>
     <string name="audience_window_blocked">Il browser ha bloccato la nuova finestra. Consenti i popup per questo sito, poi riprova.</string>
     <string name="audience_screen_gone">Lo schermo per il pubblico è stato scollegato</string>
     <string name="song_details_info_tags">Tag</string>

@@ -1645,7 +1645,6 @@
     <string name="audience_blackout">Zatemnění</string>
     <string name="audience_stop">Ukončit</string>
     <string name="audience_fill_screen">Vyplnit obrazovku</string>
-    <string name="audience_exit_full_screen">Ukončit celou obrazovku</string>
     <string name="audience_window_blocked">Prohlížeč zablokoval nové okno. Povol pro tento web vyskakovací okna a zkus to znovu.</string>
     <string name="audience_screen_gone">Obrazovka pro publikum byla odpojena</string>
     <string name="song_details_info_tags">Štítky</string>

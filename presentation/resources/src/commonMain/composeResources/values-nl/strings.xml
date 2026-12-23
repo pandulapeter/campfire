@@ -1588,7 +1588,6 @@
     <string name="audience_blackout">Zwart scherm</string>
     <string name="audience_stop">Stoppen</string>
     <string name="audience_fill_screen">Scherm vullen</string>
-    <string name="audience_exit_full_screen">Volledig scherm sluiten</string>
     <string name="audience_window_blocked">De browser heeft het nieuwe venster geblokkeerd. Sta pop-ups toe voor deze site en probeer het opnieuw.</string>
     <string name="audience_screen_gone">Het publieksscherm is losgekoppeld</string>
     <string name="song_details_info_tags">Tags</string>

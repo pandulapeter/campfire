@@ -1646,7 +1646,6 @@
     <string name="audience_blackout">החשכה</string>
     <string name="audience_stop">עצירה</string>
     <string name="audience_fill_screen">מילוי המסך</string>
-    <string name="audience_exit_full_screen">יציאה ממסך מלא</string>
     <string name="audience_window_blocked">הדפדפן חסם את החלון החדש. יש לאפשר חלונות קופצים לאתר הזה ולנסות שוב.</string>
     <string name="audience_screen_gone">המסך לקהל התנתק</string>
     <string name="song_details_info_tags">תגיות</string>

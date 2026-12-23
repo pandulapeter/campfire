@@ -1640,7 +1640,6 @@
     <string name="audience_blackout">Zaciemnienie</string>
     <string name="audience_stop">Zatrzymaj</string>
     <string name="audience_fill_screen">Wypełnij ekran</string>
-    <string name="audience_exit_full_screen">Zamknij pełny ekran</string>
     <string name="audience_window_blocked">Przeglądarka zablokowała nowe okno. Zezwól na wyskakujące okna w tej witrynie i spróbuj ponownie.</string>
     <string name="audience_screen_gone">Ekran dla publiczności został odłączony</string>
     <string name="song_details_info_tags">Tagi</string>

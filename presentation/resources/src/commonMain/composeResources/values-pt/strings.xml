@@ -1589,7 +1589,6 @@
     <string name="audience_blackout">Tela preta</string>
     <string name="audience_stop">Parar</string>
     <string name="audience_fill_screen">Preencher a tela</string>
-    <string name="audience_exit_full_screen">Sair da tela cheia</string>
     <string name="audience_window_blocked">O navegador bloqueou a nova janela. Permita pop-ups para este site e tente novamente.</string>
     <string name="audience_screen_gone">A tela do público foi desconectada</string>
     <string name="song_details_info_tags">Tags</string>
