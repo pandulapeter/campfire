@@ -149,7 +149,7 @@ internal fun visualDrawnContentsOf(
     val written = blocks.flatMap { block -> block.contents.filterIsInstance<SongBlockContent.Other>().map { block to it } }
         .filter { (block, content) ->
             content.line !in texts && content.line !in hidden && content.lastLine < lines.size &&
-                (content.kind in UNDRAWN_KINDS || isUndrawn(lines[content.line]) || block.isOwnEnvironment() && isUndrawn(lines[block.startLine]))
+                (content.kind in UNDRAWN_KINDS || mayBeUndrawn(lines[content.line]) || block.isOwnEnvironment() && mayBeUndrawn(lines[block.startLine]))
         }
         .associate { (_, content) -> content.line to lines.subList(content.line, content.lastLine + 1) }
     return VisualDrawnContents(texts, tabEnvironments, tunesOf(text, blocks, texts.keys), written, lines, isRightToLeft)
@@ -187,7 +187,7 @@ private fun drawnTextOf(lines: List<String>, block: SongBlock, content: SongBloc
     val drawn = if (isInside) listOf(lines[block.startLine]) + own + lines[block.lastLine] else own
     // LilyPond is text to the song view, which would show the source rather than the music, and an SVG block it draws
     // nothing of (one with an id, or past what is known of SVG) says more here as written.
-    if (isUndrawn(drawn.first()) && !isDrawnSvg(drawn)) return null
+    if (mayBeUndrawn(drawn.first()) && !isDrawnSvg(drawn)) return null
     val strokes = ChordProLyricMarks.strokesAbove(lines, if (isInside) block.startLine else content.line)
     val named = if (content.kind == SongBlockContent.Kind.PICTURE) drawn.firstNotNullOfOrNull(pictures::drawingNamedBy) else null
     return (strokes + drawn + listOfNotNull(named)).joinToString("\n")
@@ -228,10 +228,10 @@ private fun SongBlock.isOwnEnvironment() = environment?.substringBefore('-') in 
 private fun SongBlock.isTextBlock() = environment?.substringBefore('-') == TEXT_BLOCK
 
 /** Whether [line] starts what the song view may have no drawing of: LilyPond, SVG. */
-private fun isUndrawn(line: String) = line.trimStart().lowercase().let { start -> UNDRAWN_STARTS.any(start::startsWith) }
+private fun mayBeUndrawn(line: String) = line.trimStart().lowercase().let { start -> MAYBE_UNDRAWN_STARTS.any(start::startsWith) }
 
 private val UNDRAWN_KINDS = setOf(SongBlockContent.Kind.OTHER, SongBlockContent.Kind.GRID)
 private val DRAWN_KINDS = setOf(SongBlockContent.Kind.TAB, SongBlockContent.Kind.SHEET_MUSIC, SongBlockContent.Kind.PICTURE)
 private const val TEXT_BLOCK = "textblock"
 private val DELEGATED_ENVIRONMENTS = setOf("abc", "ly", "svg", TEXT_BLOCK)
-private val UNDRAWN_STARTS = listOf("{start_of_ly", "{start_of_svg")
+private val MAYBE_UNDRAWN_STARTS = listOf("{start_of_ly", "{start_of_svg")
