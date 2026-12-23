@@ -20,6 +20,8 @@ import org.w3c.dom.clipboard.ClipboardEvent
 import org.w3c.dom.events.Event
 import kotlin.js.ExperimentalWasmJsInterop
 
+internal actual val IS_CLIPBOARD_REPLACEABLE = true
+
 /**
  * Listens on the document, which an event reaches after the hidden element Compose mirrors the focused field into, where
  * the field has answered it by then: that element is another one for every field focused, and not there yet as one is composed.

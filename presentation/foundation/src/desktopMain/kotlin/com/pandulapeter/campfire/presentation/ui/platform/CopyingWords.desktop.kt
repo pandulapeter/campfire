@@ -11,5 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.runtime.Composable
 
+internal actual val IS_CLIPBOARD_REPLACEABLE = true
+
 @Composable
 internal actual fun CopyEventsEffect(words: () -> String?) = Unit

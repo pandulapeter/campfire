@@ -38,7 +38,8 @@ fun CopyingWords(
     val clipboard = LocalClipboard.current
     val currentSelectedWords by rememberUpdatedState(selectedWords)
     val selected = remember(drawing) { SelectedWords(drawing) { currentSelectedWords() } }
-    CompositionLocalProvider(LocalClipboard provides remember(clipboard, selected) { WordsClipboard(clipboard) { selected.words } }) {
+    val wordsClipboard = remember(clipboard, selected) { if (IS_CLIPBOARD_REPLACEABLE) WordsClipboard(clipboard) { selected.words } else clipboard }
+    CompositionLocalProvider(LocalClipboard provides wordsClipboard) {
         field(modifier.onFocusChanged { selected.isFocused = it.isFocused }, selected)
     }
     CopyEventsEffect { selected.words.takeIf { selected.isFocused } }
@@ -76,8 +77,25 @@ private class WordsClipboard(private val clipboard: Clipboard, private val words
 }
 
 /**
- * Puts [words] into the copy and cut events a browser sends, which a field answers itself, past [LocalClipboard]; null, as
- * another field is copied from, leaves them as they were answered.
+ * Whether a text field takes a [LocalClipboard] that is not the platform's own: Android's casts it to that as the text
+ * toolbar opens, and throws.
+ */
+internal expect val IS_CLIPBOARD_REPLACEABLE: Boolean
+
+/**
+ * Whether [copied] can be what a field drew of [words], which only ever adds to them: something else copied meanwhile is
+ * left as it is, and so are the words themselves.
+ */
+internal fun isDrawnOf(words: String, copied: String): Boolean {
+    if (copied.length <= words.length) return false
+    var found = 0
+    copied.forEach { if (found < words.length && it == words[found]) found++ }
+    return found == words.length
+}
+
+/**
+ * Puts [words] in the place of what a field copied past [LocalClipboard]: into the copy and cut events a browser sends, and
+ * on Android's clipboard once the field has written to it; null, as another field is copied from, leaves it as it is.
  */
 @Composable
 internal expect fun CopyEventsEffect(words: () -> String?)
