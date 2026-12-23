@@ -145,6 +145,14 @@ class KeptLyricMarksTest {
     }
 
     @Test
+    fun `a stroke over several lines left without its own line ends on the same line from the next one`() {
+        val emptied = verse.replace("One two", "")
+        assertEquals(emptied.replace(down(2), down(1)), kept(verse, emptied))
+        val short = verse.replace(down(2), down(1))
+        assertEquals(emptied.replace(down(2), pen(0)), kept(short, short.replace("One two", "")))
+    }
+
+    @Test
     fun `a stroke over several lines reaches as far once its own line is split or typed into`() {
         val split = verse.replace("One two", "One\ntwo")
         assertEquals(split.replace(down(2), down(3)), kept(verse, split))

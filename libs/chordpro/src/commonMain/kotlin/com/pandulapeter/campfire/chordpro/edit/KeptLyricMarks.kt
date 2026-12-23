@@ -68,7 +68,8 @@ internal object KeptLyricMarks {
             val line = reading.lyricBelow(drawn) ?: return emptyList()
             val home = places[line]
             val below = now.linesBelow(group, home, taken)
-            val first = below.firstOrNull() ?: return emptyList()
+            // The words are gone and not the strokes, which the next line of lyrics has now.
+            val first = below.firstOrNull() ?: return now.lyricsFrom(group.next).firstOrNull()?.let { refallen(group, line, it) }.orEmpty()
             // Lines typed or a blank one put between the strokes and their line part them from it; what was between them already may stay.
             val isParted = first - group.next != line - drawn.next
             if (below.last() == home) {
@@ -91,6 +92,11 @@ internal object KeptLyricMarks {
             }
         }
 
+        /** Those of the strokes [group], on the line [line] of [reading] and now on [lineNow] of [now], that go down over another number of lines, where they are. */
+        private fun refallen(group: Group, line: Int, lineNow: Int) = group.strokes.mapNotNull { stroke ->
+            refallen(stroke.raw, stroke.raw, line, lineNow).takeIf { it != stroke.raw }?.let { Triple(stroke, stroke.index, listOf(it)) }
+        }
+
         /**
          * The stroke now written as [written] going down as far as it did as [stroke] on the line [line] of [reading], now the line
          * [lineNow] of [now]: to the same last line, however many were added or taken out above that.
@@ -100,7 +106,7 @@ internal object KeptLyricMarks {
             val covered = reading.lyricsFrom(line).take(MAX_COVERED).toList()
             val coveredNow = now.lyricsFrom(lineNow).take(MAX_COVERED).toList()
             val lines = LyricMarkLines.followedFall(fall.lines, last = covered.lastIndex, lastNow = coveredNow.lastIndex) { index ->
-                places[covered[index]]?.let(coveredNow::binarySearch)?.takeIf { it > 0 }
+                places[covered[index]]?.let(coveredNow::binarySearch)?.takeIf { it >= 0 }
             }
             val mark = LyricMarkLines.markOf(written) ?: return written
             val refallen = with(LyricMarkLines) { mark.fallingTo(lines) }
