@@ -42,9 +42,8 @@ the audience's screen on the performer's, tapped at the section to show.
 
 ## What is shown
 
-The Audience page of the Preferences says what is left out of every view
-([audience-screen-preferences.md](audience-screen-preferences.md), which comes first); the view itself is picked in the pill,
-like the mode. Tabs, notation, and drawings stay the player's own.
+The Audience page of the Preferences says what is left out of every view; the view itself is picked in the pill, like the
+mode. Tabs, notation, and drawings stay the player's own.
 
 ## Motion
 

@@ -19,9 +19,6 @@ What's planned for Campfire, grouped by area.
   and the last thing it covers and stretch between them. It starts with checking drawings against everything that changes a
   song's layout, in the PDF too, as line spacing was missed so far.
   Plan: [drawing-tall-strokes.md](plans/drawing-tall-strokes.md)
-- **Preferences of the audience screen's own**: an Audience page in Settings, opened from the screen's pill too, with a light
-  or dark background and switches for the section names, the sections with nothing to sing, and the song's title.
-  Plan: [audience-screen-preferences.md](plans/audience-screen-preferences.md)
 - **An audience screen read from a distance**: the section or the lines being played instead of the whole page, following
   the performer, with motion between lines.
   Plan: [audience-screen-views.md](plans/audience-screen-views.md)
