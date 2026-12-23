@@ -189,7 +189,7 @@ internal class EditorBacking(
         val draft = session.draft.current ?: return
         val field = editorField.textFieldState
         if (pagePlace.isShown) {
-            val line = pagePlace.topBlock()?.let { ChordProSongBlocks.blocksOf(draft).getOrNull(it)?.firstLine }
+            val line = pagePlace.topBlock()?.let { ChordProSongBlocks.blocksOf(draft).getOrNull(it)?.startLine }
             val offset = line?.let { ChordProLineOffsets.lineStartOf(field.text, fieldLineOf(draft = draft, field = field.text, line = it)) } ?: 0
             field.edit { selection = TextRange(offset) }
         }

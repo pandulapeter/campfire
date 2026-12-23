@@ -35,11 +35,14 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
      */
     var endLine: Int = startLine
 
+    /** The first of the strokes drawn on it, notation, which stand right above its [startLine] and go where it goes; that line where there are none. */
+    var drawnFrom: Int = startLine
+
     /**
-     * Its first written line, a directive heading it and the strokes drawn on a paragraph's first line included: where
+     * Its first written line, a directive heading it and the strokes drawn on its first line or on all of it included: where
      * something written directly before it goes.
      */
-    val firstLine get() = (directiveLines + styleLines + startLine + insertAt).min()
+    val firstLine get() = (directiveLines + styleLines + startLine + insertAt + drawnFrom).min()
 
     /** The first readable directive read in it or heading it, which is the one that counts. */
     var directive: SungOverDirectives.Value? = null

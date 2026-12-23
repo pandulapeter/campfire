@@ -43,9 +43,9 @@ internal fun writtenLineOf(text: String, sections: List<RenderSection>, piece: S
     val (block, lyric) = blockLyricOf(song, checkNotNull(section.block), shownLyric, showsChords)
     val songBlocks = ChordProSongBlocks.blocksOf(text)
     val owner = songBlocks.firstOrNull { block in it.pieces } ?: songBlocks.firstOrNull { (it.pieces.firstOrNull() ?: -1) > block } ?: return null
-    if (lyric == null) return owner.firstLine
+    if (lyric == null) return owner.startLine
     val lyricIndex = owner.pieces.filter { it < block }.sumOf { song.lyricsOf(it).size } + lyric
-    return owner.lines.firstOrNull { it.lyricIndex == lyricIndex }?.line ?: owner.firstLine
+    return owner.lines.firstOrNull { it.lyricIndex == lyricIndex }?.line ?: owner.startLine
 }
 
 /**

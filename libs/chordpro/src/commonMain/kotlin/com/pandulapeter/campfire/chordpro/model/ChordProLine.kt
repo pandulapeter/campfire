@@ -113,6 +113,8 @@ public sealed interface ChordProLine {
          * every line of it, or null: what the band under the tab plays.
          */
         val style: String? = null,
+        /** The strokes drawn on the tab, on its first line alone ([runMarks]). */
+        val marks: List<LyricMark> = emptyList(),
     ) : ChordProLine
 
     /** One line inside {start_of_grid}: tokens separated by whitespace. */
@@ -133,6 +135,8 @@ public sealed interface ChordProLine {
          * is sung over, neither drawn nor played at its own place.
          */
         val isHidden: Boolean = false,
+        /** The strokes drawn on the grid, on its first line alone ([runMarks]). */
+        val marks: List<LyricMark> = emptyList(),
     ) : ChordProLine
 
     /**
@@ -156,6 +160,10 @@ public sealed interface ChordProLine {
          * in file order ([com.pandulapeter.campfire.chordpro.grid.PlayableTune.environment]); null for `ly` and `svg`.
          */
         val tune: Int? = null,
+        /** Which such environment of the song holding a line it was written in, whatever program it is for, counted from 0 in file order. */
+        val block: Int = 0,
+        /** The strokes drawn on the block, on its first line alone ([runMarks]). */
+        val marks: List<LyricMark> = emptyList(),
     ) : ChordProLine
 
     /** An empty line inside an environment. */

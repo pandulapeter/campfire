@@ -10,20 +10,22 @@
 package com.pandulapeter.campfire.chordpro.model
 
 /**
- * One stroke the reader drew on a line of lyrics (`{x_campfire_mark}`), kept in the song's file above the line.
+ * One stroke the reader drew on a line of lyrics, or on a tab, a grid, or notation ([DrawnRun]) (`{x_campfire_mark}`), kept
+ * in the song's file above the line, or right above the start line of the run.
  *
  * @param position The character of the line's words ([ChordProLine.Lyrics.text]) it hangs from, so that it follows the
- *   words wherever they wrap; past the end of a line cut shorter since is its end.
+ *   words wherever they wrap; past the end of a line cut shorter since is its end. Null for one drawn on a [DrawnRun],
+ *   which hangs from the run's top at the side the song's lines start at.
  * @param path The stroke's points, an x and a y each in turn, in hundredths of the size of the lyrics' font: from where the
  *   character starts, x growing rightwards whatever the line's direction, and from the baseline of its words, y growing
- *   downwards. Never empty; a single point is a dot.
+ *   downwards. Never empty; a single point is a dot. Without a [position], from the run's top in place of a baseline.
  * @param reach Where a stroke drawn along the words ends, null for one that keeps its shape wherever it is drawn (a circle,
  *   a letter).
  */
 public data class LyricMark(
     val tool: Tool,
     val color: Color,
-    val position: Int,
+    val position: Int?,
     val path: List<Int>,
     val reach: Reach? = null,
 ) {

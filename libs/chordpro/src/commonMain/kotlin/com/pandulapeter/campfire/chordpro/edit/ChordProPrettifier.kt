@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEMPO
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
@@ -69,6 +70,12 @@ public object ChordProPrettifier {
 
         fun gap() {
             if (output.isNotEmpty() && output.last().isNotBlank()) output += ""
+        }
+
+        /** [gap] before the start of an environment, whose strokes stay right above it. */
+        fun gapAboveStrokes() {
+            val at = LyricMarkLines.startOf(output, output.size)
+            if (at > 0 && output[at - 1].isNotBlank()) output.add(at, "")
         }
 
         fun flushTimings() {
@@ -188,9 +195,10 @@ public object ChordProPrettifier {
                 directive.name in ChordProHeaderLayout.blockNames && !isLegacyHeading
             val isNewSong = directive?.name == "new_song" || directive?.name == "ns"
             if ((!isHeadedByTimings || isNewSong) && (gapBeforeNext || (start != null && !isLineMode) ||
-                    (directive?.name in ChordProHeaderLayout.blockNames && !cutsRunningSection) || isNewSong)) gap()
+                    (directive?.name in ChordProHeaderLayout.blockNames && !cutsRunningSection) || isNewSong)) if (start != null) gapAboveStrokes() else gap()
             gapBeforeNext = false
-            isHeadedByTimings = false
+            // The strokes above a section's start are as much its first line as that is.
+            if (directive?.name != MARK) isHeadedByTimings = false
             output += if (directive == null) rawLine else trimmed
             when {
                 directive == null || isLegacyHeading || isLineMode -> isImplicitSectionRunning = true

@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.model.runMarks
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
@@ -204,7 +205,8 @@ object ChordProSerializer {
         // A delegated environment that is the section says who it is for on its lines, which the start writes back.
         val selected = section.lines.filterIsInstance<ChordProLine.Verbatim>().firstOrNull()?.selector?.let { "$name-$it" } ?: name
         val header = section.label?.let { "{start_of_$selected: $it}" } ?: "{start_of_$selected}"
-        return if (body.isEmpty()) "$header\n$sungOver{end_of_$name}" else "$header\n$sungOver$body\n{end_of_$name}"
+        val strokes = section.lines.firstOrNull()?.takeIf { it is ChordProLine.Verbatim && it.environment == name }?.let(::strokesOf).orEmpty()
+        return strokes + if (body.isEmpty()) "$header\n$sungOver{end_of_$name}" else "$header\n$sungOver$body\n{end_of_$name}"
     }
 
     /**
@@ -230,6 +232,7 @@ object ChordProSerializer {
         var openEnvironmentLabel: String? = null
         var openEnvironmentSelector: String? = null
         var openGridEnvironment: Int? = null
+        var openVerbatimBlock: Int? = null
         var label = environmentLabel
         // Whether the environment that is open was opened for a comment and has had no line yet, which is then the
         // line that started it rather than one that starts another.
@@ -239,13 +242,14 @@ object ChordProSerializer {
                 val environmentLabel = line.environmentLabel ?: label
                 val selector = (line as? ChordProLine.Tab)?.selector ?: (line as? ChordProLine.Verbatim)?.selector
                 val name = selector?.let { "$environmentName-$it" } ?: environmentName
-                add(environmentLabel?.let { "{start_of_$name: $it}" } ?: "{start_of_$name}")
+                add(strokesOf(line) + (environmentLabel?.let { "{start_of_$name: $it}" } ?: "{start_of_$name}"))
                 if ((line as? ChordProLine.Grid)?.isHidden == true) add("{x_campfire_hidden}")
                 if ((line as? ChordProLine.Tab)?.isPlayed == false) add("{x_campfire_tab: play=\"false\"}")
                 (line as? ChordProLine.Tab)?.style?.let { add("{x_campfire_style: $it}") }
                 openEnvironmentLabel = environmentLabel
                 openEnvironmentSelector = selector
                 openGridEnvironment = (line as? ChordProLine.Grid)?.environment
+                openVerbatimBlock = (line as? ChordProLine.Verbatim)?.block
                 label = null
             }
             openEnvironment = environment
@@ -284,7 +288,7 @@ object ChordProSerializer {
             // is a grid line of another environment than the one before it.
             val startsTab = line is ChordProLine.Tab && !line.continuesEnvironment && openEnvironment == "tab" && !isEnvironmentAwaitingLine
             val startsGrid = line is ChordProLine.Grid && openEnvironment == "grid" && (line.label != openEnvironmentLabel || line.environment != openGridEnvironment)
-            val startsVerbatim = line is ChordProLine.Verbatim && environment != null && environment == openEnvironment && line.selector != openEnvironmentSelector
+            val startsVerbatim = line is ChordProLine.Verbatim && environment != null && environment == openEnvironment && (line.selector != openEnvironmentSelector || line.block != openVerbatimBlock)
             if (line != ChordProLine.Blank) isEnvironmentAwaitingLine = false
             if (environment != openEnvironment || startsTab || startsGrid || startsVerbatim) {
                 openEnvironment?.let { add("{end_of_$it}") }
@@ -326,6 +330,9 @@ object ChordProSerializer {
         is SectionType.Custom -> type.name
         SectionType.Paragraph -> "verse"
     }
+
+    /** The strokes drawn on the run [line] is the first of, which stand right above its start line. */
+    private fun strokesOf(line: ChordProLine) = line.runMarks.joinToString("") { LyricMarkDirectives.lineOf(it) + "\n" }
 
     private fun serializeLine(line: ChordProLine) = when (line) {
         is ChordProLine.Lyrics -> line.marks.joinToString("") { LyricMarkDirectives.lineOf(it) + "\n" } + serializeLyrics(line)

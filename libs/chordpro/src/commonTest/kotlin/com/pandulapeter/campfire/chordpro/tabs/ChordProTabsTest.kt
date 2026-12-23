@@ -16,9 +16,12 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.CommentPlacement
+import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.TabNotice
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.model.TabTuning
+import com.pandulapeter.campfire.chordpro.model.drawnRun
+import com.pandulapeter.campfire.chordpro.model.runMarks
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -139,6 +142,19 @@ class ChordProTabsTest {
 
         assertEquals(listOf("G|--0--|", "D|--2--|", "A|-----|", "E|-----|"), moved.tabLines())
         assertEquals(listOf(TabNotice(TabNotice.Kind.MOVED, instrument = "bass")), moved.notices())
+    }
+
+    @Test
+    fun `strokes drawn on a tab stay on it as it is moved to another instrument`() {
+        val stroke = "{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 40 12 -3\"}"
+        val song = ChordProParser.parse("$stroke\n{sot}\ne|--0--|\nB|--1--|\nG|--0--|\nD|--2--|\nA|-----|\nE|-----|\n{eot}")
+
+        val moved = ChordProTransposer.transpose(song, 0, tabPlayer = player(UKULELE))
+
+        val lines = moved.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }
+        assertEquals(4, lines.size)
+        assertEquals(listOf(1, 0, 0, 0), lines.map { it.runMarks.size })
+        assertEquals(setOf(DrawnRun(DrawnRun.Kind.TAB, 0)), lines.map { it.drawnRun }.toSet())
     }
 
     @Test

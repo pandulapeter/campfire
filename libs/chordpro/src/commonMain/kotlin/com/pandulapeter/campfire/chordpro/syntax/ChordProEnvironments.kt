@@ -15,6 +15,7 @@ internal object ChordProEnvironments {
     const val LABEL = "label"
     const val START_OF_PREFIX = "start_of_"
     const val END_OF_PREFIX = "end_of_"
+    const val TEXTBLOCK = "textblock"
 
     internal val startShortNames = mapOf(
         "soc" to "chorus",
@@ -37,7 +38,7 @@ internal object ChordProEnvironments {
      * it as a ChordPro chord would corrupt music nobody asked to change. They are kept line for line and nothing in
      * them is a chord.
      */
-    val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", "svg", "textblock")
+    val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", "svg", TEXTBLOCK)
 
     /**
      * The label the start of an environment or a `{chorus}` recall gives it, read as ChordPro reads it

@@ -197,6 +197,9 @@ internal object ChordProChordRewriter {
                             isFirst -> tabRun.notice
                             else -> null
                         },
+                        // The first line may be one the rewrite leaves out.
+                        continuesEnvironment = !isFirst || tabs.first().continuesEnvironment,
+                        marks = if (isFirst) tabs.first().marks else emptyList(),
                     )
                     isFirst = false
                 } else {

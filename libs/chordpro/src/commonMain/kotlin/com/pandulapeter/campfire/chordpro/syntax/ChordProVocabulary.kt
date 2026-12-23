@@ -81,7 +81,7 @@ public object ChordProVocabulary {
     internal const val TUNE = "x_campfire_tune"
     internal const val TUNE_INSTRUMENT_KEY = "instrument"
 
-    /** The directive holding a stroke drawn on the line of lyrics below it: a stored value, see [LyricMarkDirectives]. */
+    /** The directive holding a stroke drawn on the line of lyrics, or the tab, grid, or notation, below it: a stored value, see [LyricMarkDirectives]. */
     internal const val MARK = "x_campfire_mark"
 
     /**

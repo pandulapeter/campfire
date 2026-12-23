@@ -355,7 +355,7 @@ public object ChordProParser {
             // The section's, never metadata; one inside notation handed to another program is that program's text.
             OVER -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
             TAB_PLAY -> section.readTabPlay(directive.value)
-            // One inside a tab, a grid, or a delegated environment is drawn on no line of lyrics.
+            // One inside a tab, a grid, or a delegated environment is drawn on nothing: the ones drawn on it stand above it.
             MARK -> if (!section.isInLineMode) section.pendingMarks.add(LyricMarkDirectives.read(directive.value), section.line, section.lineEnd)
             // The song's own only where no section holds it, which the section builder decides as the line is read.
             STYLE -> if (!section.readStyle(directive.value)) metadata.addSongStyle(directive.value)

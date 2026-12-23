@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.edit.LyricMarkLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -44,6 +45,9 @@ internal class GridEnvironmentSpan(
      */
     val directives: List<ChordProLineScanner.ScannedLine>,
 ) {
+
+    /** The first of the strokes drawn on it, right above its start line among the text's [lines], which nothing is written between; [start] where there are none. */
+    fun drawnFrom(lines: List<String>) = LyricMarkLines.startOf(lines, start)
 
     companion object {
 

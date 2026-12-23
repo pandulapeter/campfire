@@ -75,7 +75,7 @@ class ChordProLyricMarksTest {
 
     @Test
     fun `a line that says no stroke draws nothing and is marked in the editor`() {
-        listOf("tool=\"pen\" at=\"0\" path=\"1\"", "tool=\"pen\" at=\"0\" path=\"a b\"", "tool=\"brush\" at=\"0\" path=\"0 0\"", "tool=\"pen\" path=\"0 0\"").forEach { value ->
+        listOf("tool=\"pen\" at=\"0\" path=\"1\"", "tool=\"pen\" at=\"0\" path=\"a b\"", "tool=\"brush\" at=\"0\" path=\"0 0\"", "tool=\"pen\" at=\"-1\" path=\"0 0\"").forEach { value ->
             val line = "{x_campfire_mark: $value}"
             assertEquals(emptyList(), marksOf("$line\nOne")["One"])
             assertTrue(ChordProHighlighter.tokenize("$line\nOne").any { it.type == ChordProHighlighter.TokenType.INVALID }, value)

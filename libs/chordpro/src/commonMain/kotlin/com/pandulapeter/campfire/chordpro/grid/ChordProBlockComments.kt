@@ -69,7 +69,7 @@ public object ChordProBlockComments {
      */
     public fun withCommentAdded(text: String, block: Int, after: Int, words: String, style: CommentStyle = CommentStyle.PLAIN): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
-        val lastLine = if (after == -1 && target.environment != null) target.firstLine else target.lines.getOrNull(after)?.lastLine ?: return null
+        val lastLine = if (after == -1 && target.environment != null) ChordProSongBlocks.openingLineOf(text, target) - 1 else target.lines.getOrNull(after)?.lastLine ?: return null
         val value = valueOf(words) ?: return null
         val written = ChordProLines.splitLines(text)
         val at = lastLine + 1

@@ -129,8 +129,7 @@ internal class SectionBuilder(
     private var gridEnvironments = 0
     private var gridLines = 0
 
-    /** The `{start_of_abc}`s read so far that hold a line, which number the tunes as the grids are numbered. */
-    private var abcEnvironments = 0
+    private val verbatimLines = VerbatimLines()
     private val lineModeComments = mutableListOf<Int>()
 
     /**
@@ -201,6 +200,7 @@ internal class SectionBuilder(
         if (!isInSection) {
             close()
             open(sectionType, label, isExplicit = true)
+            group?.drawnFrom = pendingMarks.startAbove(line)
         }
         startLineMode(LineMode.VERBATIM, label = null, selector = selector, delegatedEnvironment = environment)
         isDelegatedInSection = isInSection
@@ -211,6 +211,7 @@ internal class SectionBuilder(
 
     private fun startLineMode(mode: LineMode, label: String?, selector: String?, delegatedEnvironment: String?) {
         if (lineMode == LineMode.TAB) tabs.close(hasTabLine)
+        pendingMarks.startRun(line)
         if (type == null) {
             open(SectionType.Paragraph, label = label, isExplicit = false)
             isOpenedByLineMode = true
@@ -460,6 +461,7 @@ internal class SectionBuilder(
                 label = lineModeLabel,
                 selector = lineModeSelector,
                 environment = tabs.environmentOf(continues = hasTabLine),
+                marks = pendingMarks.takeOfRun(),
             ).also { hasTabLine = true }
             LineMode.GRID -> ChordProLine.Grid(
                 tokens = ChordProTokens.parseGridTokens(trimmedLine, gridMargins),
@@ -467,8 +469,9 @@ internal class SectionBuilder(
                 environment = if (gridLines == 0) gridEnvironments++ else gridEnvironments - 1,
                 line = gridLines++,
                 isHidden = isGridHidden,
+                marks = pendingMarks.takeOfRun(),
             )
-            LineMode.VERBATIM -> verbatimLine(rawLine)
+            LineMode.VERBATIM -> verbatimLines.lineOf(rawLine, delegatedEnvironment, lineModeSelector, isFirst = !hasLineModeLine, marks = pendingMarks.takeOfRun())
             null -> ChordProParser.parseLyrics(rawLine).withChordColor(chordColor).copy(color = textColor, marks = pendingMarks.take())
         }
         pendingMarks.clear()
@@ -476,25 +479,9 @@ internal class SectionBuilder(
         hasContentLine = true
     }
 
-    /** A line of a delegated environment: a text block's is prose, the others' another program's notation. */
-    private fun verbatimLine(rawLine: String): ChordProLine {
-        val environment = delegatedEnvironment
-        return if (environment == null || environment == TEXTBLOCK) {
-            ChordProLine.Lyrics(text = rawLine, chords = emptyList())
-        } else {
-            val tune = if (environment != ABC) null else if (hasLineModeLine) abcEnvironments - 1 else abcEnvironments++
-            ChordProLine.Verbatim(text = rawLine, environment = environment, selector = lineModeSelector, tune = tune)
-        }
-    }
-
     private fun ChordProLine.Lyrics.withChordColor(color: Int?) = if (color == null) {
         this
     } else {
         copy(chords = chords.map { if (it.isAnnotation) it else it.copy(color = color) })
-    }
-
-    private companion object {
-        const val TEXTBLOCK = "textblock"
-        const val ABC = "abc"
     }
 }

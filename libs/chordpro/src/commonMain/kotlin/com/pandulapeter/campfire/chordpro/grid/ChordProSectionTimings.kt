@@ -131,7 +131,7 @@ public object ChordProSectionTimings {
      */
     internal fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
         val wanted = inForceOf(before)
-        var text = withOpeningLinesInHeader(after) { GridEnvironmentSpan.spansOf(it).firstOrNull()?.start }
+        var text = withOpeningLinesInHeader(after) { GridEnvironmentSpan.spansOf(it).firstOrNull()?.let { span -> span.drawnFrom(ChordProLines.splitLines(it)) } }
         var inForce = inForceOf(text)
         // Read again only after a line is written, so that a long chart's grids are not found again for each of them.
         var spans = GridEnvironmentSpan.spansOf(text)
@@ -152,20 +152,21 @@ public object ChordProSectionTimings {
     }
 
     /**
-     * Where the grid [span] stands with its own lines ([ownLinesOf]): the first of them, else its start line. What a section
+     * Where the grid [span] stands with its own lines ([ownLinesOf]) and the strokes drawn on it: the first of them, else its start line. What a section
      * edit takes with it.
      */
     internal fun blockStartOf(lines: List<String>, span: GridEnvironmentSpan): Int =
-        if (isOpening(lines, span)) span.start else ownLinesOf(lines, span).firstOrNull() ?: span.start
+        if (isOpening(lines, span)) span.drawnFrom(lines) else ownLinesOf(lines, span).firstOrNull() ?: span.drawnFrom(lines)
 
-    /** The `{tempo}` and `{time}` lines standing directly before the grid [span]'s start line, top down. */
+    /** The `{tempo}` and `{time}` lines standing directly before the grid [span]'s start line and its strokes, top down. */
     private fun ownLinesOf(lines: List<String>, span: GridEnvironmentSpan): List<Int> {
-        var first = span.start
+        val end = span.drawnFrom(lines)
+        var first = end
         while (first > 0 && kindOf(lines[first - 1]) != null) first--
-        return (first until span.start).toList()
+        return (first until end).toList()
     }
 
-    private fun isOpening(lines: List<String>, span: GridEnvironmentSpan) = ChordProHeaderLayout.bodyStartIndex(lines) >= span.start
+    private fun isOpening(lines: List<String>, span: GridEnvironmentSpan) = ChordProHeaderLayout.bodyStartIndex(lines) >= span.drawnFrom(lines)
 
     /** [text] with a `{tempo}` or `{time}` line of [value] directly before the grid [environment], replacing its own one. */
     private fun withOwnLine(text: String, environment: Int, field: Field, value: String): String {
@@ -173,7 +174,7 @@ public object ChordProSectionTimings {
         val lines = ChordProLines.splitLines(text).toMutableList()
         val line = "{${field.directiveName}: $value}"
         val existing = ownLinesOf(lines, span).firstOrNull { kindOf(lines[it]) == field }
-        if (existing == null) lines.add(span.start, line) else lines[existing] = line
+        if (existing == null) lines.add(span.drawnFrom(lines), line) else lines[existing] = line
         return ChordProLines.joinLines(lines, text)
     }
 

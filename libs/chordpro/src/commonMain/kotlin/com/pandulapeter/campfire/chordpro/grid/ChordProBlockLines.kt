@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProTypedWords
+import com.pandulapeter.campfire.chordpro.edit.LyricMarkLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
@@ -38,7 +39,7 @@ public object ChordProBlockLines {
         val target = blocks.getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val added = writtenLinesOf(lines, isChordPro, keepsGaps = target.environment != null).ifEmpty { return null }
         val written = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
-        val place = (before ?: firstLineOf(text, target)).let { place -> target.lines.firstOrNull { it.line == place }?.firstLine ?: place }
+        val place = (before ?: firstLineOf(text, target)).let { place -> target.lines.firstOrNull { it.line == place }?.firstLine ?: if (place in written.indices) LyricMarkLines.itemStartOf(written, place) else place }
         if (place !in placesOf(text, blocks, block, written)) return null
         var after = place
         if (target.lines.isEmpty() && target.environment != null) {
@@ -155,7 +156,7 @@ public object ChordProBlockLines {
         val isClosed = block.environment != null && block.contents.none { last in it.line..it.lastLine } && ChordProSongBlocks.isEndLine(written[last])
         val start = if (block.environment == null) blocks.getOrNull(at - 1)?.let { it.lastLine + 1 } ?: 0 else ChordProSongBlocks.openingLineOf(text, block)
         val end = if (isClosed) last else blocks.getOrNull(at + 1)?.firstLine ?: written.size
-        return (start..end).filter { place -> block.contents.none { place in it.line + 1..it.lastLine } }
+        return (start..end).filter { place -> block.contents.none { place in LyricMarkLines.itemStartOf(written, it.line) + 1..it.lastLine } }
     }
 
     /** Whether the Visual pane types into this block's lines: a lyric section, no recall. */

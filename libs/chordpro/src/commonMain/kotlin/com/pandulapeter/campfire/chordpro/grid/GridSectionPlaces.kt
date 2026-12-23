@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.edit.LyricMarkLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -60,7 +61,8 @@ internal object GridSectionPlaces {
         val places = mutableListOf<Int>()
         var sectionStart: Int? = null
         var blockStart: Int? = null
-        for (scanned in ChordProLineScanner.read(text)) {
+        val written = ChordProLines.splitLines(text)
+        for (scanned in ChordProLineScanner.read(written)) {
             while (places.size < lines.size && scanned.index >= lines[places.size]) places += sectionStart ?: blockStart ?: lines[places.size]
             if (places.size == lines.size) break
             val (start, end) = environmentsOf(scanned) ?: continue
@@ -70,7 +72,7 @@ internal object GridSectionPlaces {
                     sectionStart = sectionStart ?: blockStart ?: scanned.index
                     blockStart = null
                 }
-                start != null -> blockStart = blockStart ?: scanned.index
+                start != null -> blockStart = blockStart ?: LyricMarkLines.startOf(written, scanned.index)
                 end != null && end.isSection() -> {
                     sectionStart = null
                     blockStart = null

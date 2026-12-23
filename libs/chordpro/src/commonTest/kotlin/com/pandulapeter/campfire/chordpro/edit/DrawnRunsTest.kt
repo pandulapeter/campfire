@@ -1,0 +1,204 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProSerializer
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockTimings
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.DrawnRun
+import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.chordpro.model.drawnRun
+import com.pandulapeter.campfire.chordpro.model.runMarks
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
+import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** Strokes drawn on a tab, a grid, or notation, which stand right above its start line: read, written, merged, and carried by every edit. */
+class DrawnRunsTest {
+
+    private val circle = LyricMark(LyricMark.Tool.PEN, LyricMark.Color.RED, position = null, path = listOf(0, 40, 12, 37))
+    private val cross = circle.copy(color = LyricMark.Color.BLUE)
+    private val onWords = circle.copy(position = 2)
+
+    private val song = """
+        {title: Song}
+
+        {start_of_verse}
+        One little line
+        {start_of_tab}
+        e|--0--|
+        B|--1--|
+        {end_of_tab}
+        Two of them
+        {end_of_verse}
+
+        {start_of_grid: Riff}
+        | C . | G . |
+        {end_of_grid}
+
+        {start_of_abc}
+        X:1
+        K:C
+        CDEF|
+        {end_of_abc}
+
+        {start_of_ly}
+        c d e f
+        {end_of_ly}
+    """.trimIndent()
+
+    private val tab = DrawnRun(DrawnRun.Kind.TAB, 0)
+    private val grid = DrawnRun(DrawnRun.Kind.GRID, 0)
+    private val tune = DrawnRun(DrawnRun.Kind.NOTATION, 0)
+    private val score = DrawnRun(DrawnRun.Kind.NOTATION, 1)
+
+    private val drawn = song.drawnOn(mapOf(tab to listOf(circle), grid to listOf(cross), tune to listOf(circle, cross), score to listOf(cross)))
+
+    private fun String.drawnOn(marks: Map<DrawnRun, List<LyricMark>>): String {
+        val starts = ChordProLyricMarks.drawnRunsOf(this)
+        return ChordProLyricMarks.withMarks(this, marks.mapKeys { starts.getValue(it.key) })
+    }
+
+    private fun marksOf(song: ChordProSong) = song.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }
+        .filter { it.runMarks.isNotEmpty() }.associate { checkNotNull(it.drawnRun) to it.runMarks }
+
+    private fun marksOf(text: String) = marksOf(ChordProParser.parse(text))
+
+    /** The strokes of each run of [text], by the first line it holds, whatever number it has now. */
+    private fun marksByFirstLine(text: String) = WrittenDrawnRun.allOf(text).associate { run ->
+        text.lines()[run.lines.first()] to ChordProLyricMarks.marksIn(text)[run.start].orEmpty()
+    }
+
+    @Test
+    fun `strokes on a run stand right above its start line and are read back from it alone`() {
+        val expected = mapOf(tab to listOf(circle), grid to listOf(cross), tune to listOf(circle, cross), score to listOf(cross))
+        assertEquals(expected, marksOf(drawn))
+        assertTrue("{x_campfire_mark: tool=\"pen\" color=\"red\" path=\"0 40 12 -3\"}\n{start_of_tab}" in drawn, drawn)
+        assertEquals(song, drawn.lines().filterNot { "x_campfire_mark" in it }.joinToString("\n"))
+        assertEquals(song, drawn.drawnOn(expected.mapValues { emptyList() }))
+        assertEquals(marksOf(drawn), marksOf(ChordProSerializer.serialize(ChordProParser.parse(drawn))))
+        assertEquals(marksOf(drawn).values.toList(), ChordProLyricMarks.marksIn(drawn).entries.sortedBy { it.key }.map { it.value })
+    }
+
+    @Test
+    fun `strokes on a run are never those of a line of lyrics - nor the other way round`() {
+        val both = "${lineOf(circle)}\n${lineOf(onWords)}\n"
+        assertEquals(mapOf(tab to listOf(circle)), marksOf("$both{sot}\ne|-0-|\n{eot}\nOne"))
+        assertEquals(mapOf(2 to listOf(onWords)), ChordProLyricMarks.marksIn("${both}One"))
+        assertEquals("${both}{sot}\ne|-0-|\n{eot}".replace(lineOf(circle) + "\n", ""), ChordProLyricMarks.withMarks("$both{sot}\ne|-0-|\n{eot}", mapOf(2 to emptyList())))
+    }
+
+    @Test
+    fun `strokes parted from their run fall to no other`() {
+        listOf("\n", "# a note\n", "{c: Softly}\n").forEach { between ->
+            assertEquals(emptyMap(), marksOf("${lineOf(circle)}\n$between{sot}\ne|-0-|\n{eot}"), between)
+        }
+        val text = "${lineOf(circle)}\n{start_of_tab-ukulele}\nA|-0-|\n{end_of_tab}\n{start_of_tab-guitar}\ne|-0-|\n{end_of_tab}"
+        assertEquals(emptyMap(), marksOf(ChordProConditionals.resolved(text, listOf("guitar"))))
+        assertEquals(setOf(tab), marksOf(ChordProConditionals.resolved(text, listOf("ukulele"))).keys)
+    }
+
+    @Test
+    fun `a hidden grid is not drawn on and keeps the strokes it has`() {
+        val hidden = ChordProGridSections.withHidden(drawn, environment = 0, isHidden = true)
+        assertTrue(grid !in ChordProLyricMarks.drawnRunsOf(hidden))
+        assertTrue(ChordProLyricMarks.drawnRunsOf(hidden).getValue(tab) in ChordProLyricMarks.marksIn(hidden))
+        assertEquals(3, ChordProLyricMarks.marksIn(hidden).size)
+        assertEquals(drawn, ChordProGridSections.withHidden(hidden, environment = 0, isHidden = false))
+    }
+
+    @Test
+    fun `strokes drawn on a run land on it where it is now`() {
+        val starts = ChordProLyricMarks.drawnRunsOf(song)
+        val marks = mapOf(starts.getValue(tab) to listOf(circle), starts.getValue(grid) to listOf(cross))
+        fun movedTo(current: String) = marksByFirstLine(ChordProLyricMarks.withMarksMoved(song, current, marks.keys) { line, there -> there + marks.getValue(line) })
+        val before = "{start_of_tab}\ne|--7--|\nB|--8--|\n{end_of_tab}\n\n"
+        val shifted = movedTo(song.replace("{start_of_verse}", before + "{start_of_verse}"))
+        assertEquals(listOf(circle), shifted["e|--0--|"])
+        assertEquals(emptyList(), shifted["e|--7--|"])
+        assertEquals(listOf(cross), shifted["| C . | G . |"])
+        // Moved to another key, no line of it is as it was.
+        val transposed = movedTo(ChordProTransposer.transposeText(song, 2))
+        assertEquals(listOf(circle), transposed["e|--2--|"])
+        assertEquals(listOf(cross), transposed["| D . | A . |"])
+        val without = movedTo(song.replace("{start_of_tab}\ne|--0--|\nB|--1--|\n{end_of_tab}\n", ""))
+        assertEquals(listOf(listOf(cross), emptyList(), emptyList()), without.values.toList())
+    }
+
+    @Test
+    fun `strokes keep to their run through every edit of the text around it`() {
+        val expected = marksByFirstLine(drawn)
+        val verse = ChordProSongBlocks.blocksOf(drawn).first()
+        val notation = ChordProSongBlocks.blocksOf(drawn).indexOfFirst { it.environment == "abc" }
+        val tabLine = ChordProLyricMarks.drawnRunsOf(drawn).getValue(tab)
+        val tabItem = verse.contents.filterIsInstance<SongBlockContent.Other>().single()
+        assertEquals(tabLine, tabItem.line)
+        val edits = mapOf(
+            "prettified" to ChordProPrettifier.prettify(drawn.replace("\n\n", "\n")),
+            "a line added before the tab" to ChordProBlockLines.withLinesAdded(drawn, block = 0, before = tabLine, lines = listOf("New"), isChordPro = false)?.text,
+            "a line removed" to ChordProBlockLines.withLineRemoved(drawn, block = 0, line = 0)?.text,
+            "the tab moved up" to ChordProBlockItems.withItemMoved(drawn, tabItem.line..tabItem.lastLine, isUp = true)?.text,
+            "the tab moved down" to ChordProBlockItems.withItemMoved(drawn, tabItem.line..tabItem.lastLine, isUp = false)?.text,
+            "a line moved past the tab" to ChordProBlockItems.withItemMoved(drawn, verse.lines.last().line..verse.lines.last().lastLine, isUp = true)?.text,
+            "the verse moved" to ChordProSongBlocks.withBlockMoved(drawn, block = 0, offset = 2),
+            "the tune moved" to ChordProSongBlocks.withBlockMoved(drawn, block = notation, offset = -1),
+            "the tune in a tempo of its own" to ChordProBlockTimings.withTempo(drawn, notation, "90", "120"),
+            "the grid in a tempo of its own" to ChordProSectionTimings.withTempo(drawn, environment = 0, "90", "120"),
+            "the grid renamed" to ChordProGridSections.withLabel(drawn, environment = 0, "Intro"),
+            "a comment first in the verse" to ChordProBlockComments.withCommentAdded(drawn, block = 0, after = -1, words = "Softly")?.text,
+        )
+        edits.forEach { (name, text) -> assertEquals(expected, marksByFirstLine(assertNotNull(text, name)), "$name:\n$text") }
+        assertTrue("{start_of_abc}" in ChordProSongBlocks.blocksOf(drawn)[notation].let { drawn.lines()[it.startLine] })
+    }
+
+    @Test
+    fun `a run taken out or copied takes its strokes with it`() {
+        val tabItem = ChordProSongBlocks.blocksOf(drawn).first().contents.filterIsInstance<SongBlockContent.Other>().single()
+        val without = assertNotNull(ChordProBlockItems.withItemRemoved(drawn, tabItem.line..tabItem.lastLine))
+        assertEquals(marksByFirstLine(drawn) - "e|--0--|", marksByFirstLine(without))
+        assertEquals(4, without.lines().count { "x_campfire_mark" in it })
+        val notation = ChordProSongBlocks.blocksOf(drawn).indexOfFirst { it.environment == "abc" }
+        assertEquals(3, ChordProSongBlocks.withBlockRemoved(drawn, notation).lines().count { "x_campfire_mark" in it })
+        assertEquals(7, ChordProSongBlocks.withBlockDuplicated(drawn, notation).lines().count { "x_campfire_mark" in it })
+        assertEquals(6, ChordProGridSections.withSectionDuplicated(drawn, environment = 0).lines().count { "x_campfire_mark" in it })
+        val twoGrids = ChordProGridSections.withSectionDuplicated(song, environment = 0).drawnOn(mapOf(grid to listOf(circle)))
+        assertEquals(0, ChordProGridSections.withSectionRemoved(twoGrids, environment = 0).lines().count { "x_campfire_mark" in it })
+        assertEquals(mapOf(grid.copy(index = 1) to listOf(circle)), marksOf(ChordProGridSections.withSectionMoved(twoGrids, environment = 0, offset = 1)))
+    }
+
+    @Test
+    fun `notation right under a paragraph takes its strokes and not the paragraph`() {
+        val text = "One\n${lineOf(circle)}\n{start_of_abc}\nX:1\nK:C\nCDEF|\n{end_of_abc}\n\nTwo"
+        val moved = ChordProSongBlocks.withBlockMoved(text, block = 0, offset = 1)
+        assertEquals(marksOf(text), marksOf(moved), moved)
+        assertEquals(text.lines().size, ChordProSongBlocks.blocksOf(text).sumOf { it.lastLine - it.leadLine + 1 } + 1)
+    }
+
+    @Test
+    fun `strokes stay on a run moved to another key`() {
+        assertEquals(marksOf(drawn), marksOf(ChordProTransposer.transpose(ChordProParser.parse(drawn), 3)))
+        assertEquals(marksOf(drawn), marksOf(ChordProTransposer.transposeText(drawn, 3)))
+    }
+
+    private fun lineOf(mark: LyricMark) = LyricMarkDirectives.lineOf(mark)
+}

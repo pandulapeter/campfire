@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.edit.LyricMarkLines
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
@@ -70,6 +71,7 @@ public object ChordProSongBlocks {
                 isLyricSection = environment !in ChordProEnvironments.delegateEnvironments,
                 contents = ChordProSongBlockContents.contentsOf(scanned, from, lastLine, blockLines, ownLinesOf(group, lines)),
                 selector = if (environment == null) null else ChordProConditionals.selectorOn(lines[group.startLine]),
+                startLine = group.startLine,
             )
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
@@ -342,7 +344,8 @@ public object ChordProSongBlocks {
 
     /**
      * The last line of a section reading from [firstLine] to [endLine] that is not blank: a `{tempo}` or `{time}` line ending
-     * a section left with no end line is the next one's ([SongBlock.leadLine]) where that one starts directly below it, and
+     * a section left with no end line is the next one's ([SongBlock.leadLine]) where that one starts directly below it, as
+     * the strokes drawn on notation starting there are, and
      * a change in this one before a blank line or the file's end. A blank line a backslash goes on in is part of the line
      * before it.
      */
@@ -350,6 +353,7 @@ public object ChordProSongBlocks {
         var last = maxOf(endLine, firstLine)
         while (last > firstLine && lines[last].isBlank() && !lines[last - 1].endsWith(ChordProContinuations.MARKER)) last--
         val isNextDirectlyAfter = last == endLine && lines.getOrNull(endLine + 1)?.isNotBlank() == true
+        if (isNextDirectlyAfter && isNotationStart(lines[endLine + 1])) while (last > firstLine && LyricMarkLines.isStroke(lines[last])) last--
         if (isNextDirectlyAfter) while (last > firstLine && ChordProSectionTimings.kindOf(lines[last]) != null) last--
         return last
     }
@@ -387,12 +391,12 @@ public object ChordProSongBlocks {
 
     /**
      * The line that opened the section [block]: its start line or heading, after any directive heading it, or a paragraph's
-     * first line, from the strokes drawn on it on.
+     * first line, from the strokes drawn on that (on a tab or a grid it starts with too) on.
      */
     internal fun startLineOf(text: String, block: SongBlock): Int {
         val groups = ChordProParser.readAsWritten(text).groups
-        val start = block.section?.let(groups::getOrNull)?.startLine ?: return block.firstLine
-        return block.lines.firstOrNull()?.takeIf { it.line == start }?.firstLine ?: start
+        val group = block.section?.let(groups::getOrNull) ?: return block.firstLine
+        return if (group.isParagraph) group.insertAt else group.startLine
     }
 
     internal fun isHeading(text: String, block: SongBlock): Boolean {
@@ -401,6 +405,8 @@ public object ChordProSongBlocks {
     }
 
     internal fun isEndLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment) != null
+
+    private fun isNotationStart(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() in ChordProEnvironments.delegateEnvironments
 
     internal fun isStartLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::startOfEnvironment) != null
 

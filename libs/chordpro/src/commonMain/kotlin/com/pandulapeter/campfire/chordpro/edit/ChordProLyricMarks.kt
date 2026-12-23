@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.DrawnRun
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -22,7 +23,10 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
 
-/** The strokes drawn on a song's lines of lyrics ([LyricMark]), written into its text. */
+/**
+ * The strokes drawn on a song's lines of lyrics, tabs, grids, and notation ([LyricMark]), written into its text. Everywhere here
+ * a line drawn on is a written line (0-based): that of the lyrics, or the start line of a [DrawnRun].
+ */
 public object ChordProLyricMarks {
 
     /**
@@ -39,22 +43,46 @@ public object ChordProLyricMarks {
         return lines
     }
 
+    /** The start line of every tab, grid, and block of notation of [text] that is drawn: no hidden grid's. */
+    public fun drawnRunsOf(text: String): Map<DrawnRun, Int> = WrittenDrawnRun.allOf(text).filterNot { it.isHidden }.associate { it.run to it.start }
+
     /**
      * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes
      * [marksOf] gives each of them, asked with the line in [text] and the strokes it has in [current]. A line that moved, or
-     * whose chords changed, is found by its words ([MovedLines]), the strokes' own lines not counted. What was drawn on a line that
-     * is gone goes with it.
+     * whose chords changed, is found by its words ([MovedLines]), the strokes' own lines not counted, and
+     * a run by most of the lines it holds, or, where they changed (a tab moved to another key), as the same one of as many.
+     * What was drawn on a line or a run that is gone goes with it.
      */
     public fun withMarksMoved(text: String, current: String, lines: Set<Int>, marksOf: (line: Int, marks: List<LyricMark>) -> List<LyricMark>): String {
         if (lines.isEmpty()) return current
         val before = writtenLinesOf(text)
         val after = writtenLinesOf(current)
         val there = marksIn(current)
-        val drawn = before.indices.filterTo(HashSet()) { before[it].index in lines }
-        val moved = MovedLines.placesOf(before.map { it.value }, after.map { it.value }, drawn).entries.associate { (from, to) ->
-            after[to].index to marksOf(before[from].index, there[after[to].index].orEmpty())
+        val runs = WrittenDrawnRun.allOf(text)
+        val drawnRuns = runs.filter { it.start in lines }
+        val runLines = drawnRuns.flatMapTo(HashSet()) { it.lines }
+        val runStarts = drawnRuns.mapTo(HashSet()) { it.start }
+        val wanted = before.indices.filterTo(HashSet()) { place -> before[place].index.let { it in runLines || it in lines && it !in runStarts } }
+        val places = MovedLines.placesOf(before.map { it.value }, after.map { it.value }, wanted).entries.associate { (from, to) -> before[from].index to after[to].index }
+        val moved = places.filterKeys { it !in runLines } + movedRuns(drawnRuns, runs, WrittenDrawnRun.allOf(current), places)
+        return withMarks(current, moved.entries.associate { (from, to) -> to to marksOf(from, there[to].orEmpty()) })
+    }
+
+    /** The start line in [after] of each of [drawn], some of the runs [before], by its own, one that is gone left out; [places] is where each line they hold is now. */
+    private fun movedRuns(drawn: List<WrittenDrawnRun>, before: List<WrittenDrawnRun>, after: List<WrittenDrawnRun>, places: Map<Int, Int>): Map<Int, Int> {
+        val byLine = HashMap<Int, WrittenDrawnRun>()
+        after.forEach { run -> run.lines.forEach { byLine[it] = run } }
+        val moved = HashMap<Int, WrittenDrawnRun>()
+        drawn.forEach { run ->
+            val found = run.lines.mapNotNull { places[it]?.let(byLine::get) }.groupingBy { it }.eachCount().maxByOrNull { it.value } ?: return@forEach
+            if (found.value * 2 > run.lines.size && found.key.run.kind == run.run.kind && found.key !in moved.values) moved[run.start] = found.key
         }
-        return withMarks(current, moved)
+        val countsBefore = before.groupingBy { it.run.kind }.eachCount()
+        val countsAfter = after.groupingBy { it.run.kind }.eachCount()
+        drawn.filter { it.start !in moved && countsBefore[it.run.kind] == countsAfter[it.run.kind] }.forEach { run ->
+            after.firstOrNull { it.run == run.run }?.takeIf { it !in moved.values }?.let { moved[run.start] = it }
+        }
+        return moved.mapValues { it.value.start }
     }
 
     /** The written lines of [text] that are no strokes. */
@@ -103,17 +131,27 @@ public object ChordProLyricMarks {
         }
     }
 
-    /** The strokes on each written line of lyrics of [text] (0-based) that has any, as the page draws them. */
+    /** The strokes on each line of [text] drawn on that has any, as the page draws them. */
     public fun marksIn(text: String): Map<Int, List<LyricMark>> {
         val marks = HashMap<Int, List<LyricMark>>()
         forEachPiece(text, ChordProParser.readAsWritten(text).song) { _, lyrics, _ ->
             lyrics.forEach { (written, line) -> if (written != null && line.marks.isNotEmpty()) marks[written.line] = line.marks }
         }
+        val shown = drawnRunsOf(text).values.toSet()
+        forEachMarkable(text) { line, isRun, strokes ->
+            if (isRun && line.index in shown) strokes.mapNotNull { readOn(it, isRun) }.takeIf { it.isNotEmpty() }?.let { marks[line.index] = it }
+        }
         return marks
     }
 
-    /** Calls [action] with every line of [text] that holds more than a directive, and the lines of strokes waiting for it. */
-    private inline fun forEachMarkable(text: String, action: (line: ChordProLineScanner.ScannedLine, strokes: List<ChordProLineScanner.ScannedLine>) -> Unit) {
+    /** What the line [stroke] says, null where it cannot be read, or is no stroke of a run or of a line of lyrics as [isRun] has it. */
+    private fun readOn(stroke: ChordProLineScanner.ScannedLine, isRun: Boolean) = LyricMarkDirectives.read(stroke.directive?.value)?.takeIf { (it.position == null) == isRun }
+
+    /**
+     * Calls [action] with every line of [text] that holds more than a directive, and the lines of strokes waiting for it, and
+     * with the start line of every run (isRun), and those right above it.
+     */
+    private inline fun forEachMarkable(text: String, action: (line: ChordProLineScanner.ScannedLine, isRun: Boolean, strokes: List<ChordProLineScanner.ScannedLine>) -> Unit) {
         var pending = mutableListOf<ChordProLineScanner.ScannedLine>()
         ChordProLineScanner.read(text).forEach { line ->
             when {
@@ -121,9 +159,13 @@ public object ChordProLyricMarks {
                 line.directive?.name == MARK -> pending += line
                 // Strokes left at a section's end are nobody's, as the parser has them.
                 line.directive?.let { ChordProEnvironments.endOfEnvironment(it.name) } != null -> pending = mutableListOf()
+                line.directive?.let { ChordProEnvironments.startOfEnvironment(it.name) } != null -> if (WrittenDrawnRun.kindOf(line.environmentAfter) != null) {
+                    var start = line.index
+                    action(line, true, pending.takeLastWhile { stroke -> (stroke.index + stroke.writtenLines.size == start).also { start = stroke.index } })
+                }
                 line.directive != null || line.trimmed.isEmpty() -> Unit
                 else -> {
-                    action(line, pending)
+                    action(line, false, pending)
                     pending = mutableListOf()
                 }
             }
@@ -131,7 +173,7 @@ public object ChordProLyricMarks {
     }
 
     /**
-     * [text] with the strokes of the lines of lyrics [marks] names by their written line (0-based) replaced by the ones given
+     * [text] with the strokes of the lines drawn on that [marks] names replaced by the ones given
      * for each, none taking them out. They are written directly above their line, whatever stood among the old ones kept;
      * every other line is kept as written, and a line whose strokes do not change changes no byte. A stroke that stays is
      * written as it was, and one that cannot be read is never taken out: a later version may say more of either.
@@ -141,9 +183,9 @@ public object ChordProLyricMarks {
         val lines = ChordProLines.splitLines(text)
         val removed = HashSet<Int>()
         val inserted = HashMap<Int, List<String>>()
-        forEachMarkable(text) { line, pending ->
+        forEachMarkable(text) { line, isRun, pending ->
             val wanted = marks[line.index]
-            val old = pending.mapNotNull { stroke -> LyricMarkDirectives.read(stroke.directive?.value)?.let { it to stroke } }
+            val old = pending.mapNotNull { stroke -> readOn(stroke, isRun)?.let { it to stroke } }
             if (wanted != null && wanted != old.map { it.first }) {
                 old.forEach { (_, stroke) -> removed += stroke.index until stroke.index + stroke.writtenLines.size }
                 val written = old.associate { (mark, stroke) -> mark to stroke.writtenLines }

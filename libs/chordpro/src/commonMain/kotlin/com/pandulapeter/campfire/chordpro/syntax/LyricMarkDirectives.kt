@@ -13,7 +13,8 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 
 /**
  * The directive holding one stroke drawn on the line of lyrics below it
- * (`{x_campfire_mark: tool="pen" color="red" at="12" path="0 -40 12 3"}`), its attributes as [LyricMark] says them. The path
+ * (`{x_campfire_mark: tool="pen" color="red" at="12" path="0 -40 12 3"}`), or, without the `at`, on the tab, grid, or notation
+ * whose start line is right below it, its attributes as [LyricMark] says them. The path
  * is its first point, then each point as a step from the one before, which keeps the numbers short. A stroke along the words
  * also has where it ends (`to="24"`) and how far from the first character that was (`span="1530"`), [LyricMark.Reach]. All
  * stored values.
@@ -27,12 +28,13 @@ internal object LyricMarkDirectives {
     fun read(value: String?): LyricMark? {
         val attributes = ChordProKeyValues.read(value ?: return null, PATH)
         val tool = LyricMark.Tool.entries.firstOrNull { it.id == attributes[TOOL]?.lowercase() } ?: return null
+        val position = attributes[AT]?.let { readPosition(it) ?: return null }
         return LyricMark(
             tool = tool,
             color = LyricMark.Color.entries.firstOrNull { it.id == attributes[COLOR]?.lowercase() } ?: LyricMark.Color.entries.first(),
-            position = readPosition(attributes[AT]) ?: return null,
+            position = position,
             path = readPath(attributes[PATH] ?: return null) ?: return null,
-            reach = readReach(attributes),
+            reach = if (position == null) null else readReach(attributes),
         )
     }
 
@@ -46,7 +48,8 @@ internal object LyricMarkDirectives {
             }
         }
         val reach = mark.reach?.let { "$TO=\"${it.position}\" $SPAN=\"${it.distance}\" " }.orEmpty()
-        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" $AT=\"${mark.position}\" $reach$PATH=\"${steps.joinToString(" ")}\"}"
+        val at = mark.position?.let { "$AT=\"$it\" " }.orEmpty()
+        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" $at$reach$PATH=\"${steps.joinToString(" ")}\"}"
     }
 
     /** The stroke [line] hanging from where [mark] does, everything else it says kept as written, which a later version may have added to. */

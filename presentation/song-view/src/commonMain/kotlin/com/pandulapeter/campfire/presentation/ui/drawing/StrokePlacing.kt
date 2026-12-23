@@ -34,6 +34,7 @@ internal class StrokePiece(
  */
 internal fun LyricMark.piecesOn(rows: List<WordRow>, startOf: (Int) -> WordStart, fontSize: Float, isRightToLeft: Boolean): List<StrokePiece> {
     val unit = fontSize / PATH_UNITS_PER_EM
+    val position = position ?: return emptyList()
     val start = startOf(position)
     return reach?.let { reach ->
         val end = startOf(reach.position)

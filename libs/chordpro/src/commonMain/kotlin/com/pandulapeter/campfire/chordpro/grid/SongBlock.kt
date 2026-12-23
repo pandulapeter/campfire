@@ -25,7 +25,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   [LyricSection.block] names it); null for a section.
  * @param leadLine Its first written line: the first line that is not blank of what stands between it and the block before
  *   it (its lead: a note, a picture, a `{tempo}` or `{time}`), never the header's (the song's own).
- * @param firstLine Its own first written line: its start line, a directive heading it, or a paragraph's first line.
+ * @param firstLine Its own first written line: its start line, a directive heading it, or a paragraph's first line, from the
+ *   strokes drawn on that on.
  * @param lastLine Its last written line: its `{end_of_…}`, else the last line of it that is neither blank nor a `{tempo}`
  *   or `{time}` line standing directly before the next block, which is that one's.
  * @param environment The environment its start line opens, lowercase (`verse`, `pre-chorus`), or null where it has none
@@ -55,6 +56,8 @@ public data class SongBlock(
     val isLyricSection: Boolean = true,
     val contents: List<SongBlockContent> = emptyList(),
     val selector: String? = null,
+    /** The written line that opened it: [firstLine], or, below what heads it and the strokes drawn on it, its start line. */
+    val startLine: Int = firstLine,
 )
 
 /**
