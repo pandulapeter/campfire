@@ -61,7 +61,7 @@ internal fun SongLineWithInlineChords(
     val isRightToLeft = lyricsStyle.textDirection == TextDirection.Rtl
     val fontSize = with(LocalDensity.current) { lyricsStyle.fontSize.toPx() }
     val pictureWidth = LocalLinePictureWidth.current
-    val rooms = remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
+    val rooms = rememberPictureRooms(line, fontSize, textMeasurements)
     val pictures = rememberLinePictures(rooms, textMeasurements)
     val style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { lyricsStyleWithPictures(rooms, lyricsStyle, fontSize, textMeasurements) }
     val drawnOf = remember(background, chordPaint, isRightToLeft, fontSize, pictureWidth, textMeasurements) {

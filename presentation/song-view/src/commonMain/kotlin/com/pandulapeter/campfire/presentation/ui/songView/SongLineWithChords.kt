@@ -82,8 +82,7 @@ internal fun SongLineWithChords(
     val chordLayouts = remember(line, textMeasurements) { line.chords.map(textMeasurements::chordLayout) }
     val paragraphDirection = if (lyricsStyle.textDirection == TextDirection.Rtl) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
     val fontSize = with(density) { lyricsStyle.fontSize.toPx() }
-    val pictureWidth = LocalLinePictureWidth.current
-    val rooms = remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
+    val rooms = rememberPictureRooms(line, fontSize, textMeasurements)
     val pictures = rememberLinePictures(rooms, textMeasurements)
     val padOf = rememberPadding(lyricsStyle, textMeasurements, chordPaint.hasBackgrounds, paragraphDirection)
     val paddedLine = remember(line, padOf) { padOf(line).padded }

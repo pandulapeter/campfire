@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.InlinePicture
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.pictures.songPictureRequest
@@ -38,6 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.InlinePictureBox
 import com.pandulapeter.campfire.presentation.ui.songLayout.LineWithPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songLayout.extraRoom
 import com.pandulapeter.campfire.presentation.ui.songLayout.widestLinePicture
+import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.svg.drawSvg
 import com.pandulapeter.campfire.presentation.ui.svg.svgColorOf
 import kotlin.math.ceil
@@ -54,6 +56,13 @@ internal val LocalLinePictureWidth = compositionLocalOf { Float.POSITIVE_INFINIT
  */
 internal fun Density.linePictureWidthOf(lyricsStyle: TextStyle, columnWidth: Dp) =
     widestLinePicture(em = lyricsStyle.fontSize.toPx(), columnWidth = if (columnWidth.isSpecified) columnWidth.toPx() else Float.POSITIVE_INFINITY)
+
+/** [line], its words set [fontSize] high, with room among them for its pictures, no wider than [LocalLinePictureWidth]. */
+@Composable
+internal fun rememberPictureRooms(line: ChordProLine.Lyrics, fontSize: Float, textMeasurements: SongTextMeasurements): LineWithPictureRooms {
+    val pictureWidth = LocalLinePictureWidth.current
+    return remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
+}
 
 /** A picture among the words of a line: the [box] it is drawn in, and what draws it in a size, in the color of the text. */
 internal class LinePicture(val box: InlinePictureBox, val draw: DrawScope.(topLeft: Offset, size: Size, color: Color) -> Unit)

@@ -25,7 +25,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
-import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
@@ -47,8 +46,7 @@ internal fun SongLineWithoutChords(
     val chordColor = LocalSecondAccentColor.current
     val background = MaterialTheme.colorScheme.surface
     val fontSize = with(LocalDensity.current) { lyricsStyle.fontSize.toPx() }
-    val pictureWidth = LocalLinePictureWidth.current
-    val rooms = remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
+    val rooms = rememberPictureRooms(line, fontSize, textMeasurements)
     val pictures = rememberLinePictures(rooms, textMeasurements)
     val positionOf = remember(rooms) { { place: SungWordPlace -> rooms.places?.drawnOf(place.position) ?: place.position } }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
