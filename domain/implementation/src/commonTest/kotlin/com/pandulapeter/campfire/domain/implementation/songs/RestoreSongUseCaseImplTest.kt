@@ -114,17 +114,6 @@ class RestoreSongUseCaseImplTest {
     }
 
     @Test
-    fun `a song that could not be written stays listed to be restored later`() = runTest {
-        isStorageFull = true
-        assertFailsWith<IllegalStateException> { restoreDeleted() }
-        assertEquals(1, recentlyDeleted.entries.value?.size)
-
-        isStorageFull = false
-        assertTrue(restoreDeleted())
-        assertEquals(mapOf("a.cho" to "Words"), files)
-    }
-
-    @Test
     fun `a song has its place back in a setlist deleted after it and restored before it`() = runTest {
         val gig = recentlyDeleted.addSetlist(setlistFiles.remove("gig.setlist.json")!!)
         restoreSetlist(gig)

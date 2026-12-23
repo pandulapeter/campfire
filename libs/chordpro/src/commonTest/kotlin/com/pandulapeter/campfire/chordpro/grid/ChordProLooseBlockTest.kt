@@ -100,7 +100,7 @@ class ChordProLooseBlockTest {
 
     @Test
     fun `a line is typed beside what a song of no part holds and never inside it`() {
-        assertEquals("$picture\nWords".replace("\n\nWords", "\nWords\n"), ChordProBlockLines.withLinesAdded(picture, block = 0, before = 3, lines = listOf("Words"), isChordPro = false)?.text)
+        assertEquals("${picture}Words\n", ChordProBlockLines.withLinesAdded(picture, block = 0, before = 3, lines = listOf("Words"), isChordPro = false)?.text)
         val tab = "{title: Song}\n\n{start_of_tab}\n{end_of_tab}\n"
         assertNull(ChordProBlockLines.withLinesAdded(tab, block = 0, before = 3, lines = listOf("Words"), isChordPro = false))
     }

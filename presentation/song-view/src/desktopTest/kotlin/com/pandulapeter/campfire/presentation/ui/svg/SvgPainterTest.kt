@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.svg.SvgPictureReader
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import kotlin.test.Test
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal class SvgPainterTest {
 
@@ -29,7 +30,7 @@ internal class SvgPainterTest {
 
     @Test
     fun `whatever the reader reads can be painted`() {
-        listOf(
+        val pictures = listOf(
             """<g font-size="1000000em">""".repeat(8) + """<rect width="1em" height="1"/>""" + "</g>".repeat(8),
             """<g font-size="1000000em">""".repeat(8) + """<rect x="0em" width="1" height="1"/>""" + "</g>".repeat(8),
             """<rect width="1e-7" height="1e-38" rx="1e-9"/>""",
@@ -40,8 +41,10 @@ internal class SvgPainterTest {
             """<g transform="matrix(1e6 0 0 1e6 1e6 1e6)"><use href="#a" x="1e6"/></g><path id="a" d="M0 0h1e6"/>""",
             """<path transform="scale(0)" d="M0 0h1"/>""",
             """<text font-size="0.1" x="1e6" dx="1e-30">a</text>""",
-        ).forEach { content ->
-            val picture = SvgPictureReader.read("""<svg width="10" height="10">$content</svg>""") ?: return@forEach
+        ).mapNotNull { content -> SvgPictureReader.read("""<svg width="10" height="10">$content</svg>""")?.let { content to it } }
+
+        assertTrue(pictures.isNotEmpty(), "The reader refused every picture.")
+        pictures.forEach { (content, picture) ->
             assertNull(runCatching { painter.paint(picture) }.exceptionOrNull(), content.take(80))
         }
     }

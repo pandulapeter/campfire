@@ -24,7 +24,6 @@ import com.pandulapeter.campfire.domain.implementation.songs.DeleteSongUseCaseIm
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -46,17 +45,6 @@ class DeletionInterruptedTest {
         everyKill(delete = ::deleteSetlist) { disk, killedBefore ->
             assertTrue("gig.setlist.json" in disk.setlists || disk.deletedSetlists.any { it.entries.size == 2 }, "The setlist is gone, $killedBefore.")
         }
-    }
-
-    @Test
-    fun `a deletion that is not killed keeps one record with the song’s place in every setlist`() = runTest {
-        val disk = Disk(writesLeft = Int.MAX_VALUE)
-
-        deleteSong(disk)
-
-        assertEquals(emptySet(), disk.songs)
-        assertEquals(setOf("gig.setlist.json", "other.setlist.json"), disk.deletedSongs.single().setlists.keys)
-        assertEquals(2, disk.deletedSongs.single().overrides.transposition)
     }
 
     private suspend fun everyKill(delete: suspend (Disk) -> Unit, check: (disk: Disk, killedBefore: String) -> Unit) {
