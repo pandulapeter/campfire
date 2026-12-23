@@ -133,6 +133,17 @@ class RestoreSongUseCaseImplTest {
         assertEquals(listOf("a.cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
     }
 
+    @Test
+    fun `a setlist deleted before its song and restored after it holds the song under its new name`() = runTest {
+        val gig = recentlyDeleted.addSetlist(testSetlist("gig.setlist.json", entries = listOf("a.cho", "b.cho")))
+        setlistFiles.clear()
+        files["a.cho"] = "Another song"
+        restoreDeleted()
+
+        restoreSetlist(gig)
+        assertEquals(listOf("a_(2).cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
+    }
+
     private var entry: RecentlyDeleted.Song? = null
 
     private suspend fun restoreDeleted() = restore(entry ?: recentlyDeleted.addSong(deleted).also { entry = it })

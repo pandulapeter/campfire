@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.songs
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -25,6 +26,7 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class RenameSongFileUseCaseImpl(
     private val songRepository: SongRepository,
+    private val recentlyDeletedRepository: RecentlyDeletedRepository,
     private val setlistRepository: SetlistRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val sharedLinksRepository: SharedLinksRepository,
@@ -59,6 +61,8 @@ internal class RenameSongFileUseCaseImpl(
                 fileName = song.fileName,
                 newFileName = renamed.fileName,
             ).haveAllFollowed
+            // Before the old file goes, so that a kill leaves no deletion naming a song that is not there.
+            if (renamed.fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, renamed.fileName)
             songRepository.finishSongRename(fileName = song.fileName, renamed = renamed, shouldKeepOldFile = !haveReferencesFollowed)
             SongFileRename(fileName = renamed.fileName, haveReferencesFollowed = haveReferencesFollowed)
         }

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.repository.implementation
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.implementation.base.TEST_NOW
 import com.pandulapeter.campfire.data.repository.implementation.base.testEnvironment
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
@@ -19,6 +20,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -115,17 +117,17 @@ class RecentlyDeletedRepositoryImplTest {
         assertFalse(added.isKept)
         assertEquals(0, repository.entries.value?.size)
         assertEquals(setOf(PICTURE), repository.heldFileNames())
-        assertEquals("back", repository.restoring(added.id) { "back" })
+        assertEquals("back", repository.restoring(added) { "back" })
         assertEquals(emptySet<String>(), repository.heldFileNames())
     }
 
     @Test
     fun `two restores of one deletion at once run once`() = runTest {
         val repository = repository()
-        val id = repository.addSong(SONG).id
+        val added = repository.addSong(SONG)
         var restores = 0
 
-        val answers = listOf(async { repository.restoring(id) { ++restores } }, async { repository.restoring(id) { ++restores } }).awaitAll()
+        val answers = listOf(async { repository.restoring(added) { ++restores } }, async { repository.restoring(added) { ++restores } }).awaitAll()
 
         assertEquals(1, restores)
         assertEquals(listOf(1, null), answers)
@@ -135,17 +137,78 @@ class RecentlyDeletedRepositoryImplTest {
     @Test
     fun `a restore that fails keeps the deletion and one that cannot be deleted stays listed`() = runTest {
         val repository = repository()
-        val id = repository.addSong(SONG).id
+        val added = repository.addSong(SONG)
 
-        assertFailsWith<IllegalStateException> { repository.restoring<Unit>(id) { error("No room.") } }
+        assertFailsWith<IllegalStateException> { repository.restoring(added) { error("No room.") } }
         assertEquals(1, repository.entries.value?.size)
 
         local.isUndeletable = true
-        assertFailsWith<LibraryStorageException> { repository.delete(id) }
+        assertFailsWith<LibraryStorageException> { repository.delete(added.id) }
         assertFailsWith<LibraryStorageException> { repository.deleteAll() }
         assertEquals(1, repository.entries.value?.size)
         assertEquals(setOf(PICTURE), repository.heldFileNames())
     }
+
+    @Test
+    fun `the deletions naming a renamed song name it by its new name after a restart too`() = runTest {
+        val repository = repository()
+        val gig = repository.addSetlist(testSetlist("gig.setlist.json", "a.cho", "b.cho"))
+        val neighbour = repository.addSong(DeletedSong("b.cho", "", setlists = mapOf("other.setlist.json" to entries("A.cho", "b.cho")), overrides = SongOverrides()))
+
+        repository.followRename("a.cho", "c.cho")
+
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach { read ->
+            assertEquals(entries("c.cho", "b.cho"), read.setlist(gig.id).entries)
+            assertEquals(entries("c.cho", "b.cho"), read.song(neighbour.id).setlists["other.setlist.json"])
+        }
+        // An Undo holds the deletion as it was.
+        assertEquals(entries("c.cho", "b.cho"), repository.restoring(gig) { it.setlist.entries })
+    }
+
+    @Test
+    fun `a record that cannot be written again fails no rename and is right until the process ends`() = runTest {
+        val repository = repository()
+        val gig = repository.addSetlist(testSetlist("gig.setlist.json", "a.cho"))
+        local.isFull = true
+        val unkept = repository.addSetlist(testSetlist("other.setlist.json", "a.cho"))
+
+        repository.followRename("a.cho", "c.cho")
+
+        assertEquals(entries("c.cho"), repository.setlist(gig.id).entries)
+        assertEquals(entries("c.cho"), repository.restoring(unkept) { it.setlist.entries })
+    }
+
+    @Test
+    fun `of the songs that had a name one after the other only the setlists of the one that moved follow it`() = runTest {
+        local.records["before"] = RecentlyDeleted.Setlist(id = "before", deletedAt = now - 3, size = 1, setlist = testSetlist("before.setlist.json", "a.cho"))
+        local.records["song"] = RecentlyDeleted.Song(id = "song", deletedAt = now - 2, title = "", artist = "", size = 1, song = SONG.copy(setlists = mapOf("x" to entries("a.cho"))))
+        local.records["after"] = RecentlyDeleted.Setlist(id = "after", deletedAt = now - 1, size = 1, setlist = testSetlist("after.setlist.json", "a.cho"))
+        val repository = repository()
+
+        repository.followRename("a.cho", "library.cho")
+        repository.followRename("a.cho", "restored.cho", restoredId = "song")
+
+        assertEquals(entries("restored.cho"), repository.setlist("before").entries)
+        assertEquals(entries("library.cho"), repository.setlist("after").entries)
+        assertEquals(entries("a.cho"), repository.song("song").setlists["x"])
+    }
+
+    private fun RecentlyDeletedRepositoryImpl.setlist(id: String) = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Setlist>().first { it.id == id }.setlist
+
+    private fun RecentlyDeletedRepositoryImpl.song(id: String) = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Song>().first { it.id == id }.song
+
+    private fun entries(vararg names: String) = names.map { Setlist.Entry(it) }
+
+    private fun testSetlist(fileName: String, vararg songs: String) = Setlist(
+        fileName = fileName,
+        title = fileName,
+        description = "",
+        date = LocalDate(2026, 12, 24),
+        isCountdownShown = false,
+        isArchived = false,
+        entries = entries(*songs),
+        size = 0,
+    )
 
     private fun TestScope.repository() = RecentlyDeletedRepositoryImpl(localSource = local, environment = testEnvironment())
 

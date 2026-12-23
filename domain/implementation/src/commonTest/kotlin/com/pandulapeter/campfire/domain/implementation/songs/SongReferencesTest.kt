@@ -173,7 +173,7 @@ class SongReferencesTest {
     @Test
     fun `a rename answers the name the file moved to and whether the references followed it`() = runTest {
         val songs = FakeSongRepository(renamedTo = "c.cho")
-        val rename = RenameSongFileUseCaseImpl(songs, setlists, preferences, sharedLinks, Logger.Standard).invoke(testSong("a.cho"))
+        val rename = RenameSongFileUseCaseImpl(songs, recentlyDeleted, setlists, preferences, sharedLinks, Logger.Standard).invoke(testSong("a.cho"))
 
         assertEquals(SongFileRename(fileName = "c.cho", haveReferencesFollowed = true), rename)
         assertEquals(listOf("c.cho", "b.cho"), setlists.entriesOf("first.setlist.json"))
@@ -182,11 +182,21 @@ class SongReferencesTest {
     }
 
     @Test
+    fun `a deleted setlist follows a rename so that a restore brings it back with the song`() = runTest {
+        recentlyDeleted.addSetlist(testSetlist("gone.setlist.json", entries = listOf("a.cho", "b.cho")))
+
+        RenameSongFileUseCaseImpl(FakeSongRepository(renamedTo = "c.cho"), recentlyDeleted, setlists, preferences, sharedLinks, Logger.Standard).invoke(testSong("a.cho"))
+
+        val setlist = recentlyDeleted.entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Setlist>().single().setlist
+        assertEquals(listOf("c.cho", "b.cho"), setlist.entries.map { it.songFileName })
+    }
+
+    @Test
     fun `a rename whose references did not all follow keeps the old file`() = runTest {
         setlists.unwritable = setOf("first.setlist.json")
         val songs = FakeSongRepository(renamedTo = "c.cho")
 
-        val rename = RenameSongFileUseCaseImpl(songs, setlists, preferences, sharedLinks, Logger.Standard).invoke(testSong("a.cho"))
+        val rename = RenameSongFileUseCaseImpl(songs, recentlyDeleted, setlists, preferences, sharedLinks, Logger.Standard).invoke(testSong("a.cho"))
 
         assertEquals(SongFileRename(fileName = "c.cho", haveReferencesFollowed = false), rename)
         assertEquals(listOf("a.cho" to true), songs.finished)
@@ -194,7 +204,7 @@ class SongReferencesTest {
 
     @Test
     fun `a file that did not move leaves every reference where it was`() = runTest {
-        val rename = RenameSongFileUseCaseImpl(FakeSongRepository(renamedTo = null), setlists, preferences, sharedLinks, Logger.Standard).invoke(testSong("a.cho"))
+        val rename = RenameSongFileUseCaseImpl(FakeSongRepository(renamedTo = null), recentlyDeleted, setlists, preferences, sharedLinks, Logger.Standard).invoke(testSong("a.cho"))
 
         assertNull(rename)
         assertEquals(listOf("a.cho", "b.cho"), setlists.entriesOf("first.setlist.json"))

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SharedLinksRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
@@ -70,6 +71,7 @@ class RenameSongFileInterruptedTest {
 
     private suspend fun rename(disk: Disk) = RenameSongFileUseCaseImpl(
         songRepository = DiskSongRepository(disk),
+        recentlyDeletedRepository = FakeRecentlyDeletedRepository(),
         setlistRepository = DiskSetlistRepository(disk),
         userPreferencesRepository = DiskUserPreferencesRepository(disk),
         sharedLinksRepository = DiskSharedLinksRepository(disk),

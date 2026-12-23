@@ -40,13 +40,14 @@ internal class RestoreSongUseCaseImpl(
 
     /** Not cancellable, as the deletion's walk is not; the setlists only once the song they name is there. */
     override suspend operator fun invoke(deleted: RecentlyDeleted.Song): Boolean = withContext(NonCancellable) {
-        val isWhole = recentlyDeletedRepository.restoring(deleted.id) { restore(deleted.song) } ?: return@withContext true
+        val isWhole = recentlyDeletedRepository.restoring(deleted) { restore(it.id, it.song) } ?: return@withContext true
         imageRepository.releaseDeletedFiles()
         isWhole
     }
 
-    private suspend fun restore(song: DeletedSong): Boolean {
+    private suspend fun restore(id: String, song: DeletedSong): Boolean {
         val fileName = saveWithDraftImages(song.text) { write(song, it) }
+        if (fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, fileName, restoredId = id)
         // Every setlist is attempted, even after one fails.
         val setlistsRestored = song.setlists.map { (setlistFileName, entries) ->
             attempt {

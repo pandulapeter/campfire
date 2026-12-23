@@ -36,9 +36,18 @@ internal class FakeRecentlyDeletedRepository : RecentlyDeletedRepository {
 
     private fun <T : RecentlyDeleted> add(entry: T) = entry.also { entries.value = listOf(it) + entries.value.orEmpty() }
 
-    override suspend fun <T : Any> restoring(id: String, restore: suspend () -> T): T? {
-        if (entries.value.orEmpty().none { it.id == id }) return null
-        return restore().also { delete(id) }
+    @Suppress("UNCHECKED_CAST")
+    override suspend fun <E : RecentlyDeleted, T : Any> restoring(deleted: E, restore: suspend (latest: E) -> T): T? {
+        val latest = entries.value.orEmpty().firstOrNull { it.id == deleted.id } as E? ?: return null
+        return restore(latest).also { delete(deleted.id) }
+    }
+
+    /** Only the setlists, and whichever song had the name: the repository's own tests are about the rest. */
+    override suspend fun followRename(fileName: String, newFileName: String, restoredId: String?) {
+        entries.value = entries.value.orEmpty().map { entry ->
+            if (entry !is RecentlyDeleted.Setlist) return@map entry
+            entry.copy(setlist = entry.setlist.copy(entries = entry.setlist.entries.map { if (it.songFileName == fileName) it.copy(songFileName = newFileName) else it }))
+        }
     }
 
     override suspend fun delete(id: String) {

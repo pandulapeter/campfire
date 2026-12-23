@@ -29,7 +29,9 @@ internal class FakeRecentlyDeletedRepository(private val heldFileNames: Set<Stri
 
     override suspend fun addSetlist(setlist: Setlist) = throw UnsupportedOperationException()
 
-    override suspend fun <T : Any> restoring(id: String, restore: suspend () -> T): T? = throw UnsupportedOperationException()
+    override suspend fun <E : RecentlyDeleted, T : Any> restoring(deleted: E, restore: suspend (latest: E) -> T): T? = throw UnsupportedOperationException()
+
+    override suspend fun followRename(fileName: String, newFileName: String, restoredId: String?) = throw UnsupportedOperationException()
 
     override suspend fun delete(id: String) = throw UnsupportedOperationException()
 

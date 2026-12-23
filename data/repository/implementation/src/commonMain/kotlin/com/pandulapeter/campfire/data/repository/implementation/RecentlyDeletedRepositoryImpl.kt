@@ -116,9 +116,13 @@ internal class RecentlyDeletedRepositoryImpl(
         }
     }
 
-    override suspend fun <T : Any> restoring(id: String, restore: suspend () -> T): T? = restoring.withLock {
-        if (!records.withLock { isThere(id) }) return@withLock null
-        val restored = restore()
+    override suspend fun <E : RecentlyDeleted, T : Any> restoring(deleted: E, restore: suspend (latest: E) -> T): T? = restoring.withLock {
+        val id = deleted.id
+
+        // An id never changes what kind of deletion it is.
+        @Suppress("UNCHECKED_CAST")
+        val latest = records.withLock { find(id) } as E? ?: return@withLock null
+        val restored = restore(latest)
         withContext(NonCancellable) {
             records.withLock {
                 // Back in the library whatever happens here: a record left behind only offers it again at the next launch.
@@ -127,6 +131,27 @@ internal class RecentlyDeletedRepositoryImpl(
             }
         }
         restored
+    }
+
+    override suspend fun followRename(fileName: String, newFileName: String, restoredId: String?) = withContext(NonCancellable) {
+        records.withLock {
+            load()
+            val renamed = (_entries.value.orEmpty() + unlisted.values).followingRename(fileName, newFileName, restoredId).map { save(it) }.associateBy { it.id }
+            unlisted += renamed.filterKeys { it in unlisted }
+            _entries.update { listed -> listed?.map { renamed[it.id] ?: it } }
+        }
+    }
+
+    /** Writes [entry] over its record, where it has one. Must be called under [records]. */
+    private suspend fun save(entry: RecentlyDeleted): RecentlyDeleted = if (!entry.isKept) {
+        entry
+    } else {
+        environment.logger.recovering(describe = { "Could not make a deletion follow a renamed song: ${it::class.simpleName}" }, fallback = { entry }) {
+            when (entry) {
+                is RecentlyDeleted.Song -> localSource.saveSong(id = entry.id, deletedAt = entry.deletedAt, song = entry.song)
+                is RecentlyDeleted.Setlist -> localSource.saveSetlist(id = entry.id, deletedAt = entry.deletedAt, setlist = entry.setlist)
+            }
+        }
     }
 
     override suspend fun delete(id: String) = deleting {
@@ -157,9 +182,9 @@ internal class RecentlyDeletedRepositoryImpl(
     }
 
     /** Must be called under [records]. */
-    private suspend fun isThere(id: String): Boolean {
+    private suspend fun find(id: String): RecentlyDeleted? {
         load()
-        return id in unlisted || _entries.value.orEmpty().any { it.id == id }
+        return unlisted[id] ?: _entries.value.orEmpty().firstOrNull { it.id == id }
     }
 
     /** Must be called under [records]. */

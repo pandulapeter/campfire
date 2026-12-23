@@ -45,11 +45,21 @@ interface RecentlyDeletedRepository {
     suspend fun addSetlist(setlist: Setlist): RecentlyDeleted.Setlist
 
     /**
-     * Runs [restore], which puts the entry [id] back into the library, and lets go of the entry once it returns; one that
-     * throws leaves the entry to be restored again. Null, with nothing run, where the entry is gone: restored or deleted
+     * Runs [restore], which puts [deleted] back into the library, and lets go of the entry once it returns; one that
+     * throws leaves the entry to be restored again. It is given the entry as it is now, since a [followRename] may have
+     * changed it after the caller read it. Null, with nothing run, where the entry is gone: restored or deleted
      * meanwhile. One restore or deletion runs at a time, so that two presses never bring a setlist back twice.
      */
-    suspend fun <T : Any> restoring(id: String, restore: suspend () -> T): T?
+    suspend fun <E : RecentlyDeleted, T : Any> restoring(deleted: E, restore: suspend (latest: E) -> T): T?
+
+    /**
+     * Makes the entries follow a song from [fileName] to [newFileName]: the setlists deleted with it in them, and the
+     * places other deleted songs had beside it. [restoredId] is the deletion that came back under [newFileName], from
+     * inside its [restoring]; null for a song of the library that was renamed. Where songs shared the name one after the
+     * other, only what named that very song follows. Never throws for the storage: a record that cannot be written is
+     * right until the process ends.
+     */
+    suspend fun followRename(fileName: String, newFileName: String, restoredId: String? = null)
 
     /** Deletes the entry [id] for good. Throws where its record could not be deleted, with the entry still listed. */
     suspend fun delete(id: String)

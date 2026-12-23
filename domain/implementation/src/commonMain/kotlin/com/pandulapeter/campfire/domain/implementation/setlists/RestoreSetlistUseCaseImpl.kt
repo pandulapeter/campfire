@@ -25,8 +25,8 @@ internal class RestoreSetlistUseCaseImpl(
 
     /** Not cancellable, so that a written file is never left out of the list. */
     override suspend operator fun invoke(deleted: RecentlyDeleted.Setlist) = withContext(NonCancellable) {
-        recentlyDeletedRepository.restoring(deleted.id) {
-            setlistRepository.adoptImported(listOf(setlistRepository.importSetlist(deleted.setlist, shouldReplace = false)))
+        recentlyDeletedRepository.restoring(deleted) { latest ->
+            setlistRepository.adoptImported(listOf(setlistRepository.importSetlist(latest.setlist, shouldReplace = false)))
         } ?: Unit
     }
 }
