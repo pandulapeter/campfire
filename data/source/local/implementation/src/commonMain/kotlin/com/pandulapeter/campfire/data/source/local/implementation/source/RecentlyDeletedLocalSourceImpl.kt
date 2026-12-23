@@ -52,7 +52,7 @@ internal class RecentlyDeletedLocalSourceImpl(
                 fallback = { unreadable[id] = file.lastModified },
             ) {
                 when (answer) {
-                    is BatchRead.Text -> readable += recordOf(id = id, text = answer.text, size = file.size)
+                    is BatchRead.Text -> if (answer.text.isCutOff()) deleteCutOff(id) else readable += recordOf(id = id, text = answer.text, size = file.size)
                     BatchRead.Missing -> Unit
                     is BatchRead.Failed -> throw answer.cause
                 }
@@ -60,6 +60,20 @@ internal class RecentlyDeletedLocalSourceImpl(
         }
         RecentlyDeletedLocalSource.Records(readable = readable, unreadable = unreadable)
     }
+
+    /**
+     * Whether the write of a record was cut off, as by a page reloaded in the middle of its first one: every version writes
+     * one JSON object and nothing after it, so a text not ending as one is not a later version's. Nothing is lost with it,
+     * as the first write comes before the deletion, and a later one replaces the record in one step.
+     */
+    private fun String.isCutOff() = !trimEnd().endsWith('}')
+
+    /** One that stays is tried again by the next load; it names nothing, so it is not among the unreadable ones. */
+    private suspend fun deleteCutOff(id: String) =
+        logger.recovering(describe = { "Could not delete a record that was cut off: ${it::class.simpleName}" }, fallback = {}) {
+            deleteRecord(id)
+            logger.log("Deleted the record of a deletion that was cut off.")
+        }
 
     private fun recordOf(id: String, text: String, size: Long): RecentlyDeleted {
         val document = json.decodeFromString<RecentlyDeletedDocument>(text)

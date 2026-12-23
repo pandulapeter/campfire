@@ -19,7 +19,10 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
  */
 interface RecentlyDeletedLocalSource {
 
-    /** Every record. One that cannot be read is its own answer, never the others'; a folder that cannot be listed throws. */
+    /**
+     * Every record. One that cannot be read is its own answer, never the others'; a folder that cannot be listed throws.
+     * One whose write was cut off is deleted: the file it was to keep had not gone yet.
+     */
     suspend fun loadRecords(): Records
 
     /** Writes the record [id] and answers it as [loadRecords] would read it back. */

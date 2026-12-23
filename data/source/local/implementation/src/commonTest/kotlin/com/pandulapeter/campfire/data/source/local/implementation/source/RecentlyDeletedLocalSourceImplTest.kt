@@ -91,7 +91,7 @@ class RecentlyDeletedLocalSourceImplTest {
     @Test
     fun `a record that is damaged or empty or from a later version is told apart from the ones that read`() = runTest {
         val saved = localSource.saveSong(id = "1", deletedAt = 5, song = SONG)
-        storage.writeText(StorageDirectory.DELETED, "damaged.json", "{")
+        storage.writeText(StorageDirectory.DELETED, "damaged.json", "{?}")
         storage.writeText(StorageDirectory.DELETED, "empty.json", """{"deletedAt":5}""")
         storage.writeText(StorageDirectory.DELETED, "later.json", """{"version":2,"deletedAt":5,"song":{"fileName":"a.cho","text":""}}""")
 
@@ -101,6 +101,19 @@ class RecentlyDeletedLocalSourceImplTest {
         assertEquals(setOf("damaged", "empty", "later"), records.unreadable.keys)
         localSource.deleteRecord("damaged")
         assertEquals(setOf("empty", "later"), localSource.loadRecords().unreadable.keys)
+    }
+
+    @Test
+    fun `a record whose write was cut off is deleted and is not taken for one that may name any file`() = runTest {
+        localSource.saveSong(id = "1", deletedAt = 5, song = SONG)
+        val whole = storage.readText(StorageDirectory.DELETED, "1.json").orEmpty()
+        listOf("", "\u0000\u0000", whole.take(whole.length / 2)).forEachIndexed { index, text -> storage.writeText(StorageDirectory.DELETED, "cut$index.json", text) }
+
+        val records = localSource.loadRecords()
+
+        assertEquals(listOf("1"), records.readable.map { it.id })
+        assertEquals(emptySet(), records.unreadable.keys)
+        assertEquals(listOf("1.json"), storage.list(StorageDirectory.DELETED).map { it.name })
     }
 
     private companion object {
