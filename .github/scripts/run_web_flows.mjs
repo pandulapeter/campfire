@@ -78,10 +78,13 @@ function chromePath() {
 }
 
 const profile = mkdtempSync(join(tmpdir(), 'campfire-web-'));
-// As start_web_release_build.mjs says: no sandbox (the runner's AppArmor), and SwiftShader's WebGL for Skia.
+// As start_web_release_build.mjs says: no sandbox (the runner's AppArmor), and SwiftShader's WebGL for Skia. A runner has
+// no mouse, and Chrome says so to the page, which then offers no window for an audience, as on a phone: the blink settings
+// give it one (a fine pointer is 4 to Blink, and one that hovers 2).
 const chrome = spawn(chromePath(), [
     '--headless', '--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
-    '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1280,800', 'about:blank',
+    '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1280,800',
+    '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2', 'about:blank',
 ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
 let chromeOutput = '';
 chrome.stderr.on('data', (chunk) => {
@@ -624,7 +627,7 @@ try {
         await waitFor(/^The Long Road North$/);
         await tap(/^Song actions$/);
         await tap(/^Draw on the song$/);
-        await waitFor(/^Done$/);
+        await waitFor(/^Save$/);
         const asksBeforeLeaving = '!!window.campfireUnloadWarning';
         const line = await waitFor(/^Verse 1$/);
         const across = [0, 20, 40, 60, 80].map((x) => ({ x: line.x + x, y: line.y + 60 }));
@@ -640,7 +643,7 @@ try {
         for (const { x } of across) await page('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: line.y + 160 }] });
         await page('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await frames(10);
-        await tap(/^Done$/);
+        await tap(/^Save$/);
         await waitForPage('!window.campfireUnloadWarning');
         await waitFor(/^Song actions$/);
         await startApp('?/song/campfire_tests-the_long_road_north');
