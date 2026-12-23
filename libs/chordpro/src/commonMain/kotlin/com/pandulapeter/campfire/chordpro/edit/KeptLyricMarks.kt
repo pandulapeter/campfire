@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner.ScannedLine
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
+import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
 
 /**
  * The strokes on lines of lyrics after their words were typed into as text, where nothing moved them with their letters
@@ -71,12 +72,17 @@ internal object KeptLyricMarks {
             // Lines typed or a blank one put between the strokes and their line part them from it; what was between them already may stay.
             val isParted = first - group.next != line - drawn.next
             if (below.last() == home) {
-                if (below.size == 1 && !isParted) return emptyList()
-                return group.strokes.map { Triple(it, now.lines[home].index, it.writtenLines) }
+                val isMoved = below.size > 1 || isParted
+                return group.strokes.mapNotNull { stroke ->
+                    val written = refallen(stroke.raw, stroke.raw, line, home)
+                    if (!isMoved && written == stroke.raw) return@mapNotNull null
+                    Triple(stroke, if (isMoved) now.lines[home].index else stroke.index, if (written == stroke.raw) stroke.writtenLines else listOf(written))
+                }
             }
             val change = WordChange.of(reading.wordsOf(line), below.map(now::wordsOf)) ?: return emptyList()
             return group.strokes.mapNotNull { stroke ->
-                val (place, written) = change.moved(stroke.raw)
+                val (place, moved) = change.moved(stroke.raw)
+                val written = refallen(stroke.raw, moved, line, below[place])
                 when {
                     place > 0 || isParted -> Triple(stroke, now.lines[below[place]].index, if (written == stroke.raw) stroke.writtenLines else listOf(written))
                     written != stroke.raw -> Triple(stroke, stroke.index, listOf(written))
@@ -84,7 +90,26 @@ internal object KeptLyricMarks {
                 }
             }
         }
+
+        /**
+         * The stroke now written as [written] going down as far as it did as [stroke] on the line [line] of [reading], now the line
+         * [lineNow] of [now]: to the same last line, however many were added or taken out above that.
+         */
+        private fun refallen(stroke: String, written: String, line: Int, lineNow: Int): String {
+            val fall = LyricMarkLines.markOf(stroke)?.fall ?: return written
+            val covered = reading.lyricsFrom(line).take(MAX_COVERED).toList()
+            val coveredNow = now.lyricsFrom(lineNow).take(MAX_COVERED).toList()
+            val lines = LyricMarkLines.followedFall(fall.lines, last = covered.lastIndex, lastNow = coveredNow.lastIndex) { index ->
+                places[covered[index]]?.let(coveredNow::binarySearch)?.takeIf { it > 0 }
+            }
+            val mark = LyricMarkLines.markOf(written) ?: return written
+            val refallen = with(LyricMarkLines) { mark.fallingTo(lines) }
+            return if (refallen == mark) written else LyricMarkDirectives.withPlaces(written, refallen)
+        }
     }
+
+    /** No more lines than a stroke may go down over are looked through for the last of them. */
+    private const val MAX_COVERED = LyricMark.MAX_FALL_LINES + 1
 
     /** The [lines] of a text that are no strokes, as the song reads them, and the strokes standing between them. */
     private class Reading(private val text: String) {
@@ -152,7 +177,7 @@ internal object KeptLyricMarks {
         }
 
         /** The lines of lyrics from [line] on, past blank lines and directives, up to the end of their section or anything else drawn. */
-        private fun lyricsFrom(line: Int) = (line until lines.size).asSequence()
+        fun lyricsFrom(line: Int) = (line until lines.size).asSequence()
             .takeWhile { at ->
                 val name = lines[at].directive?.name
                 val isBoundary = name != null && (ChordProEnvironments.startOfEnvironment(name) != null || ChordProEnvironments.endOfEnvironment(name) != null)

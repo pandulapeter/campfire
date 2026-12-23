@@ -70,7 +70,7 @@ public object ChordProLyricMarks {
     /**
      * [current], which was [text] when strokes were drawn on the written lines [lines] of it (0-based), with the strokes
      * [marksOf] gives each of them, asked with the line in [text], the strokes it has in [current], and what a stroke on it in
-     * [text] is in [current], on the same note. A line that moved, or
+     * [text] is in [current], on the same note, or down to the same line of lyrics. A line that moved, or
      * whose chords changed, is found by its words ([MovedLines]), the strokes' own lines not counted, and
      * a run by all of the lines it holds, else by most of them, or, where they changed (a tab moved to another key), as the same one of as many.
      * What was drawn on a line or a run that is gone goes with it.
@@ -88,7 +88,40 @@ public object ChordProLyricMarks {
         val moved = movedLines(text, current, lines, runs, runsNow)
         val now = runsNow.associateBy { it.start }
         val movers = moversOf(text, current, runs.mapNotNull { run -> moved[run.start]?.let(now::get)?.let { run to it } }).associate { (run, _, mover) -> run.start to mover }
-        return withMarks(current, moved.entries.associate { (from, to) -> to to marksOf(from, there[to].orEmpty(), movers[from] ?: { it }) })
+        val falls by lazy { MovedFalls(text, current) }
+        return withMarks(
+            text = current,
+            marks = moved.entries.associate { (from, to) ->
+                to to marksOf(from, there[to].orEmpty(), movers[from] ?: { mark -> if (mark.fall == null) mark else falls.moved(mark, from, to) })
+            },
+        )
+    }
+
+    /** Where the strokes going down over several lines of [text] end in [current] ([LyricMark.fall]). */
+    private class MovedFalls(text: String, current: String) {
+        private val lines = lyricLinesBelow(text)
+        private val linesNow = lyricLinesBelow(current)
+        private val places = movedLines(text, current, lines.keys, runs = emptyList(), runsNow = emptyList())
+
+        /** The stroke [mark] on the line [from] of the one, now the line [to] of the other. */
+        fun moved(mark: LyricMark, from: Int, to: Int): LyricMark {
+            val covered = lines[from] ?: return mark
+            val coveredNow = linesNow[to] ?: return mark
+            val last = LyricMarkLines.followedFall(mark.fall?.lines ?: return mark, last = covered.lastIndex, lastNow = coveredNow.lastIndex) { index ->
+                places[covered[index]]?.let { coveredNow.binarySearch(it) }?.takeIf { it > 0 }
+            }
+            return with(LyricMarkLines) { mark.fallingTo(last) }
+        }
+    }
+
+    /** Each line of lyrics of [text] with it and the ones below it in its section, in order: what a stroke's [LyricMark.fall] counts. */
+    public fun lyricLinesBelow(text: String): Map<Int, List<Int>> {
+        val below = HashMap<Int, List<Int>>()
+        lyricLinesOf(text).values.forEach { section ->
+            val lines = section.filter { it.lyrics != null }.map { it.line }
+            lines.forEachIndexed { index, line -> if (line !in below) below[line] = lines.subList(index, lines.size) }
+        }
+        return below
     }
 
     /**

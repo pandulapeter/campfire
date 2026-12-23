@@ -19,7 +19,8 @@ import kotlin.math.roundToInt
  * the `at` ([LyricMark.Anchor]), on the tab, grid, or notation whose start line is right below it, its attributes as
  * [LyricMark] says them. The path is its first point, then each point as a step from the one before, which keeps the numbers
  * short. A stroke along several of what it hangs from also has where it ends (`to="24"`) and how far from the first that was
- * (`span="1530"`), [LyricMark.Reach]. All stored values.
+ * (`span="1530"`), [LyricMark.Reach]; one over several lines of lyrics, how many further down the last of them is (`down="3"`)
+ * and how far below the first that was (`drop="840"`), [LyricMark.Fall]. All stored values.
  */
 internal object LyricMarkDirectives {
 
@@ -32,13 +33,15 @@ internal object LyricMarkDirectives {
         val attributes = ChordProKeyValues.read(value ?: return null, PATH).mapKeys { it.key.lowercase() }
         val tool = LyricMark.Tool.entries.firstOrNull { it.id == attributes[TOOL]?.lowercase() } ?: return null
         val anchor = LyricMark.Anchor.entries.firstOrNull { attributes[it.id] != null } ?: return null
+        val fall = if (anchor == LyricMark.Anchor.CHARACTER) readFall(attributes) else null
         return LyricMark(
             tool = tool,
             color = LyricMark.Color.entries.firstOrNull { it.id == attributes[COLOR]?.lowercase() } ?: LyricMark.Color.entries.first(),
             position = readPosition(attributes[anchor.id]) ?: return null,
             path = readPath(attributes[PATH] ?: return null) ?: return null,
-            reach = readReach(attributes),
+            reach = if (fall == null) readReach(attributes) else null,
             anchor = anchor,
+            fall = fall,
         )
     }
 
@@ -52,7 +55,8 @@ internal object LyricMarkDirectives {
             }
         }
         val reach = mark.reach?.let { "$TO=\"${it.position}\" $SPAN=\"${it.distance}\" " }.orEmpty()
-        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" ${mark.anchor.id}=\"${mark.position}\" $reach$PATH=\"${steps.joinToString(" ")}\"}"
+        val fall = mark.fall?.let { "$DOWN=\"${it.lines}\" $DROP=\"${it.distance}\" " }.orEmpty()
+        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" ${mark.anchor.id}=\"${mark.position}\" $reach$fall$PATH=\"${steps.joinToString(" ")}\"}"
     }
 
     /**
@@ -61,8 +65,10 @@ internal object LyricMarkDirectives {
      */
     fun withPlaces(line: String, mark: LyricMark): String {
         val value = ChordProDirectives.matchDirective(line.trim())?.value ?: return lineOf(mark)
-        val end = if (read(value)?.reach == null) emptyMap() else mapOf(TO to mark.reach?.position, SPAN to mark.reach?.distance)
-        val places = mapOf(mark.anchor.id to mark.position) + end
+        val written = read(value)
+        val end = if (written?.reach == null) emptyMap() else mapOf(TO to mark.reach?.position, SPAN to mark.reach?.distance)
+        val fall = if (written?.fall == null) emptyMap() else mapOf(DOWN to mark.fall?.lines, DROP to mark.fall?.distance)
+        val places = mapOf(mark.anchor.id to mark.position) + end + fall
         val start = line.lastIndexOf(value)
         return ChordProKeyValues.wordsOf(value).orEmpty().filter { it.key.lowercase() in places }.asReversed().fold(line) { edited, word ->
             val place = places[word.key.lowercase()]
@@ -81,6 +87,12 @@ internal object LyricMarkDirectives {
     private fun readReach(attributes: Map<String, String>): LyricMark.Reach? = LyricMark.Reach(
         position = readPosition(attributes[TO]) ?: return null,
         distance = readNumber(attributes[SPAN])?.roundToInt()?.takeIf { it != 0 && abs(it) <= MAX_DISTANCE } ?: return null,
+    )
+
+    /** Null where either half of it is missing or says nothing, the stroke then keeping its height. */
+    private fun readFall(attributes: Map<String, String>): LyricMark.Fall? = LyricMark.Fall(
+        lines = readNumber(attributes[DOWN])?.roundToInt()?.takeIf { it > 0 }?.coerceAtMost(LyricMark.MAX_FALL_LINES) ?: return null,
+        distance = readNumber(attributes[DROP])?.roundToInt()?.takeIf { it > 0 && it <= MAX_DISTANCE } ?: return null,
     )
 
     /** A place among a line's characters or a run's notes, one past any end being as good as that end, and still a number to count on from. */
@@ -107,6 +119,8 @@ internal object LyricMarkDirectives {
     private const val COLOR = "color"
     private const val TO = "to"
     private const val SPAN = "span"
+    private const val DOWN = "down"
+    private const val DROP = "drop"
     private const val PATH = "path"
 
     private const val MAX_PATH_SIZE = 2 * LyricMark.MAX_POINT_COUNT

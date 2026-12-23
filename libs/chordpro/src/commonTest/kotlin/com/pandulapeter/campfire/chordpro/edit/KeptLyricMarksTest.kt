@@ -118,6 +118,52 @@ class KeptLyricMarksTest {
         assertEquals(typed.replace(pen(4), pen(7)).replace("note=\"1\"", "note=\"2\""), kept(drawn, typed))
     }
 
+    private fun down(lines: Int, at: Int = 0) = pen(at, " down=\"$lines\" drop=\"900\"")
+
+    private val verse = text("{sov}", "Before", down(2), "One two", "", "Three four", "Five six", "Seven eight", "{eov}")
+
+    @Test
+    fun `a stroke over several lines still ends on the last of them once lines are added or taken out or moved`() {
+        fun assertEnds(lines: Int, typed: String) = assertEquals(typed.replace(down(2), down(lines)), kept(verse, typed))
+        assertEnds(3, verse.replace("Five", "New\nFive"))
+        assertEnds(1, verse.replace("Three four\n", ""))
+        assertEnds(2, verse.replace("Seven", "New\nSeven"))
+        assertEnds(2, verse.replace("Before", "Before\nNew"))
+        assertEnds(2, verse.replace("Five six", "Five sixes"))
+        assertEnds(3, verse.replace("Five six", "New\nFive sixes"))
+        assertEnds(1, verse.replace("Five six\n", ""))
+        assertEnds(1, verse.replace("Five six\nSeven eight\n", ""))
+        assertEnds(3, verse.replace("Five six\nSeven eight", "Seven eight\nFive six"))
+        assertEnds(2, verse.replace("[G]", "").replace("Three", "[C]Three"))
+    }
+
+    @Test
+    fun `a stroke over several lines keeps its height once none of the others is left`() {
+        val alone = verse.replace("\n\nThree four\nFive six\nSeven eight", "")
+        assertEquals(alone.replace(down(2), pen(0, "")), kept(verse, alone))
+        listOf(verse, verse.replace(down(2), down(9)), alone).forEach { assertEquals(it, kept(it, it)) }
+    }
+
+    @Test
+    fun `a stroke over several lines reaches as far once its own line is split or typed into`() {
+        val split = verse.replace("One two", "One\ntwo")
+        assertEquals(split.replace(down(2), down(3)), kept(verse, split))
+        val typed = verse.replace("One two", "Oh one two").replace("Five", "New\nFive").replace(down(2), down(2, at = 4))
+        val before = verse.replace(down(2), down(2, at = 4))
+        assertEquals(typed.replace(down(2, at = 4), down(3, at = 7)), kept(before, typed))
+        assertEquals(split.replace(down(2), down(3)), ChordProLyricWords.withWordsEdited(verse, verse.lines().indexOf("One two"), ChordProLyricEdit(start = 3, end = 4, words = "\n")))
+    }
+
+    @Test
+    fun `a stroke over several lines drawn while the song was edited elsewhere ends on the same line`() {
+        val bare = ChordProLyricMarks.withoutMarks(verse)
+        val now = bare.replace("Before", "New\nBefore").replace("Five", "New\nFive")
+        val drawn = ChordProLyricMarks.marksIn(verse).values.single()
+        val line = bare.lines().indexOf("One two")
+        val merged = ChordProLyricMarks.withMarksMoved(bare, now, setOf(line)) { _, _, moved -> drawn.map(moved) }
+        assertEquals(now.replace("One two", down(3) + "\nOne two"), merged)
+    }
+
     @Test
     fun `finding the lines of a long song again takes time in proportion to it`() {
         fun songOf(lines: Int, words: String) = (1..lines).joinToString("\n") { "${pen(4)}\n$words number $it" }

@@ -19,6 +19,11 @@ back unchanged.
 {x_campfire_mark: tool="highlighter" color="yellow" at="0" to="11" span="560" path="0 -30 560 0"}
 [Am]There is a [C]house
 
+{x_campfire_mark: tool="pen" color="red" at="0" down="2" drop="840" path="-60 -90 -25 10 0 960 25 10"}
+They [Am]call the [C]Rising Sun
+And it's [Am]been the [C]ruin
+Of [D]many a poor [F]boy
+
 {x_campfire_mark: tool="pen" color="blue" note="2" path="-40 0 40 -40 40 40 -40 40 -40 -40"}
 {start_of_tab}
 e|-0---2---|
@@ -57,6 +62,7 @@ that is above neither belongs to nothing: it is not drawn, and it stays in the f
 | `color` | | `red`, `yellow`, `green`, or `blue`; red where it is missing or unknown |
 | `at`, `note`, `bar`, or `line` | exactly one | what the stroke hangs from, a number counted from 0 |
 | `to` and `span` | both or neither | where a stroke along several of them ends |
+| `down` and `drop` | both or neither, with `at` alone | where a stroke over several lines of lyrics ends |
 | `path` | required | the points of the stroke |
 
 Colours are names rather than values, since a program shows each as its own theme needs it to be read.
@@ -98,13 +104,37 @@ over them has no first and last place along the row. There, `at` is the first ch
 `to` the one after the last, and `span` the width those words took as it was drawn. Where they stand in one row as wide as
 that, the stroke is as it was drawn; elsewhere it is laid over all of them, row after row.
 
+### `down` and `drop`
+
+A stroke drawn over several lines of lyrics (a circle around two of them, a bracket beside a verse) hangs from the first
+line with words that it is over, and also says where it ends: `down` is how many lines of lyrics further down in the same
+section the last one is, and `drop` how far below the first it stood as the stroke was drawn, in the path's unit, always
+more than 0. A line of chords alone is counted; blank lines and directives are not. A number past the section's end is its
+last line, and none is more than 200.
+
+- With the two, *y* starts from the baseline of the **first** row of the line the stroke stands above, whichever row the
+  character of `at` is in, and `drop` is measured from there to the baseline of the **last** row of the last line. *x* still
+  starts at the character.
+- Where the two baselines now stand further apart or closer together, everything between them is stretched or pressed
+  evenly. What reached past either end keeps its length, and the width stays as it was drawn.
+- Each line draws the part of the stroke that is level with it, so that lines in another column or on another page take
+  their part along.
+- The stroke goes down only as far as lines of lyrics (and blank lines) follow one another: above a comment, a tab, or
+  anything else between them, the last line is the one before it. A line not shown is passed over. Where no second line is
+  left to stretch to, the stroke is drawn as high as it was.
+- A `to` and a `span` beside them say nothing.
+
+A stroke over two lines that is around no words of both of them is not written so: a letter written by hand two lines tall
+has to stay as it is beside the others of its word.
+
 ## Reading and writing
 
 - Attribute names are read in any case and order, with double or single quotes, or none around a value without spaces.
 - Numbers are written whole. A reader rounds a decimal one (`2.5`), a point of the path once its steps are added up.
 - **What a reader does not know it keeps, byte for byte.** A stroke with an unknown tool, with nothing known to hang from, or
   with an unreadable path is not drawn, and not removed either; an unknown attribute beside known ones is ignored, and stays
-  where the stroke is moved, as do a `to` and a `span` that say nothing it understands.
+  where the stroke is moved, as do a `to` and a `span`, or a `down` and a `drop`, that say nothing it understands.
 - A program that moves, splits, or removes a line takes its strokes along. One that adds or takes out characters, notes,
-  or bars counts the numbers after them again.
+  or bars counts the numbers after them again, and one that adds or takes out a line of lyrics the `down` of the strokes
+  going over it.
 - Strokes are never part of the lyrics: they are not searched, copied, or printed as text.

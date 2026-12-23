@@ -31,7 +31,7 @@ internal object LyricMarkLines {
     /**
      * The stroke lines [strokes] once the words from [start] until [end] of their line are replaced by [words], for each of
      * the lines the breaks in [words] split it into: a stroke goes where its letter goes, and one along words that are cut
-     * in two ends where its own line does. One that cannot be read, or is no line of lyrics', stays with the first line as it is.
+     * in two ends where its own line does, one going down over the lines below it still reaching the last of them. One that cannot be read, or is no line of lyrics', stays with the first line as it is.
      */
     fun edited(strokes: List<String>, start: Int, end: Int, words: String): List<List<String>> {
         val lineStarts = listOf(0) + words.indices.filter { words[it] == '\n' }.map { start + it + 1 }
@@ -46,7 +46,9 @@ internal object LyricMarkLines {
             val position = moved(mark.position)
             val line = lineStarts.indexOfLast { it <= position }
             val lineEnd = lineStarts.getOrNull(line + 1)?.let { it - 1 } ?: Int.MAX_VALUE
-            val edited = mark.placed { moved(it).coerceIn(lineStarts[line], lineEnd) - lineStarts[line] }
+            val edited = mark.placed { moved(it).coerceIn(lineStarts[line], lineEnd) - lineStarts[line] }.let { placed ->
+                placed.fallingTo(placed.fall?.lines?.plus(lineStarts.lastIndex - line))
+            }
             split[line] += if (edited == mark) stroke else LyricMarkDirectives.withPlaces(stroke, edited)
         }
         return split
@@ -56,6 +58,35 @@ internal object LyricMarkLines {
     fun LyricMark.placed(placeOf: (position: Int) -> Int): LyricMark {
         val place = placeOf(position)
         return copy(position = place, reach = reach?.copy(position = placeOf(reach.position))?.takeIf { it.position != place })
+    }
+
+    /**
+     * The stroke with the last line it goes down over [lines] further down than its own, one left with none keeping its height;
+     * unchanged where it goes down over none.
+     */
+    fun LyricMark.fallingTo(lines: Int?): LyricMark = if (fall == null || lines == null || fall.lines == lines) {
+        this
+    } else {
+        copy(fall = fall.copy(lines = lines.coerceAtMost(LyricMark.MAX_FALL_LINES)).takeIf { lines > 0 })
+    }
+
+    /**
+     * How many lines of lyrics below its own the last one a stroke goes down over is now, which was [lines] below it: where
+     * [placeOf] has it, both counted from the stroke's own line, [last] and [lastNow] being the ends of its section. One that
+     * is not told, its words changed or the line gone, is as far as it was from the nearest line below it that is there, or
+     * else above it, and never above that one. A number past the section's end is left alone where that end is.
+     */
+    fun followedFall(lines: Int, last: Int, lastNow: Int, placeOf: (Int) -> Int?): Int {
+        val end = lines.coerceAtMost(last)
+        val endNow = placeOf(end) ?: nearestFall(end, last, lastNow, placeOf)
+        return if (endNow == end) lines else endNow
+    }
+
+    private fun nearestFall(end: Int, last: Int, lastNow: Int, placeOf: (Int) -> Int?): Int {
+        val (above, aboveNow) = (end - 1 downTo 1).firstNotNullOfOrNull { line -> placeOf(line)?.let { line to it } } ?: (0 to 0)
+        val (below, belowNow) = (end + 1..last).firstNotNullOfOrNull { line -> placeOf(line)?.let { line to it } }
+            ?: return (aboveNow + end - above).coerceAtMost(lastNow)
+        return (belowNow - (below - end)).coerceAtLeast(aboveNow)
     }
 
     /** Whether [line] is a stroke, one that cannot be read included. */

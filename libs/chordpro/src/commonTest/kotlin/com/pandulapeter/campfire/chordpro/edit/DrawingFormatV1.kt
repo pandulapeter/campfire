@@ -18,6 +18,11 @@ internal object DrawingFormatV1 {
 {x_campfire_mark: tool="highlighter" color="yellow" at="0" to="11" span="560" path="0 -30 560 0"}
 [Am]There is a [C]house
 
+{x_campfire_mark: tool="pen" color="red" at="0" down="2" drop="840" path="-60 -90 -25 10 0 960 25 10"}
+They [Am]call the [C]Rising Sun
+And it's [Am]been the [C]ruin
+Of [D]many a poor [F]boy
+
 {x_campfire_mark: tool="pen" color="blue" note="2" path="-40 0 40 -40 40 40 -40 40 -40 -40"}
 {x_campfire_mark: tool="pen" color="green" note="0" to="3" span="720" path="-10 -60 750 4"}
 {start_of_tab}

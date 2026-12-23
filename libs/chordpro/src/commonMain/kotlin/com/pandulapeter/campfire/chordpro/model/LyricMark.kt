@@ -18,6 +18,8 @@ package com.pandulapeter.campfire.chordpro.model
  * @param path The stroke's points, an x and a y each in turn, in hundredths of the size of the lyrics' font, from the point
  *   [anchor] says, x growing rightwards whatever the line's direction, and y downwards. Never empty; a single point is a dot.
  * @param reach Where a stroke drawn along several of them ends, null for one that keeps its shape wherever it is drawn.
+ * @param fall Where a stroke drawn over several lines of lyrics ends, null for one that keeps its height wherever it is drawn.
+ *   With one, y is counted from the baseline of the first row of the line it hangs from, whichever row its character is in.
  */
 public data class LyricMark(
     val tool: Tool,
@@ -26,6 +28,7 @@ public data class LyricMark(
     val path: List<Int>,
     val reach: Reach? = null,
     val anchor: Anchor = Anchor.CHARACTER,
+    val fall: Fall? = null,
 ) {
 
     /** What a stroke hangs from, by the attribute ([id]) its place is written in, a stored value. */
@@ -61,6 +64,17 @@ public data class LyricMark(
         val distance: Int,
     )
 
+    /**
+     * What a stroke was drawn down over, a circle around some lines of lyrics or a bracket beside a verse: from the line it
+     * hangs from to the one [lines] lines of lyrics further down in its section, blank ones not counted, whose last row stood
+     * [distance] hundredths of the font's size under the first row of its own as it was drawn, baseline to baseline. Wherever
+     * the lines are now, the stroke is stretched between the two and drawn on each line it is over.
+     */
+    public data class Fall(
+        val lines: Int,
+        val distance: Int,
+    )
+
     /** What drew the stroke, by the [id] the file names it by, a stored value. */
     public enum class Tool(public val id: String) {
         PEN("pen"),
@@ -78,5 +92,8 @@ public data class LyricMark(
     public companion object {
         /** The most points a stroke is read with, so that a damaged file cannot make a page draw forever: a longer one is none. */
         public const val MAX_POINT_COUNT: Int = 2_000
+
+        /** The most lines of lyrics a stroke is read as going down over, more than any page shows, for the same reason. */
+        public const val MAX_FALL_LINES: Int = 200
     }
 }
