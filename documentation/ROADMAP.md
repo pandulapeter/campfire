@@ -36,8 +36,6 @@ What's planned for Campfire, grouped by area.
 - **An audience screen read from a distance**: the section or the lines being played instead of the whole page, following
   the performer, with a choice of what is shown and motion between lines.
   Plan: [audience-screen-views.md](plans/audience-screen-views.md)
-- **Drawing anywhere on a song**: on tabs, grids, and notation, in the margin, and across several lines, not only along the
-  lyrics. Plan: [drawing-anywhere.md](plans/drawing-anywhere.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 - **Multi-cursor support in the editor**: multiple carets and column selection.

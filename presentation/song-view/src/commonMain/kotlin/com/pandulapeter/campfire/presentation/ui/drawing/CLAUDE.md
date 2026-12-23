@@ -10,13 +10,19 @@
 
 # :presentation — ui/drawing
 
-Strokes drawn on a song's lines (`LyricMark`, the song file's), on the page and in the PDF; the mode and its tools are
+Strokes drawn on a song (`LyricMark`, the song file's), on the page and in the PDF; the mode and its tools are
 song details'.
 
-- **A stroke belongs to one line of lyrics**, the one on screen its middle is nearest, and to a character of its words,
-  never to the page: text size, transposing, chords, and columns may all change around it. One along the words
-  (`LyricMark.reach`) is stretched and cut with them as they wrap; any other keeps its shape. A song or page with no line
-  of lyrics (tabs, grids, and sheet music are none) refuses to be drawn on and says so.
+- **A stroke belongs to what its middle is nearest on screen**, never to the page, however far off: a line of lyrics, or a
+  whole tab, grid, or block of notation as written (not the run they are drawn as). The space between belongs to them
+  all, and no stroke is refused or cut for where it is, though another layout may then draw it over something else;
+  comments, headings, and pictures own none of it. Only a page with no owner at all refuses, and says so.
+- **On lyrics it hangs from a character of the words**, since text size, transposing, chords, and columns may all change
+  around it. One along the words (`LyricMark.reach`) is stretched and cut with them as they wrap; any other keeps its
+  shape. **On a tab, a grid, or notation it is counted from the top of the whole**, at the side the song is read from
+  (`RunPiece`), and drawn on the one row its middle is in, never stretched.
+- **What is not drawn owns nothing and keeps its strokes**: a hidden grid, a folded run, a part for another instrument;
+  Remove all leaves a hidden grid's and another instrument's in the file.
 - **The gestures are taken before the pages see them** (`drawnOn`: an ancestor of the pager, in the initial pass). Taken
   beside or under the pages, a hand resting next to a pen is a pinch that zooms the text. Two fingers are left to the
   page to zoom until a pen has drawn; from then on fingers draw nothing.
