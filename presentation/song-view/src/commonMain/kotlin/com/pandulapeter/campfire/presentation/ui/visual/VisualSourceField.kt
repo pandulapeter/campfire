@@ -12,14 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +39,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -110,13 +106,7 @@ internal fun VisualSourceField(
         overlayState.onValueTypingStarted(bounds = { coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero }, isHandedOn = true, onEnd = endTyping)
         onDispose { overlayState.onValueTypingEnded() }
     }
-    val ime = WindowInsets.ime
-    val density = LocalDensity.current
-    val isImeVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
-    var hasImeBeenVisible by remember { mutableStateOf(false) }
-    LaunchedEffect(isImeVisible) {
-        if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) endTyping()
-    }
+    EndTypingWithKeyboard(field = state, onEnd = endTyping)
     Column(
         modifier = Modifier
             .fillMaxWidth()

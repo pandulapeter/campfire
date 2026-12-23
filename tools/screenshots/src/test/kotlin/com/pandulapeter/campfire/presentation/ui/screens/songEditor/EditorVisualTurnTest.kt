@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -32,33 +33,51 @@ import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The editor's Visual pane keeps its place as a phone is turned, though its lines then wrap into fewer rows. */
+/**
+ * The editor's Visual pane keeps its place as a phone is turned, though its lines then wrap into fewer rows, and the line
+ * typed into its typing.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualTurnTest {
 
+    private val typedField = hasSetTextAction() and isFocused()
+
     @Test
     fun `a phone turned on its side keeps the line at the pane’s top on the screen`() = runTurnTest {
-        turnKeepingPlace()
-    }
-
-    @Test
-    fun `a phone turned while a line is typed into keeps the line at the pane’s top on the screen`() = runTurnTest {
-        onNode(hasContentDescription(shownLines().first())).performTouchInput { click(Offset(width / 2f, height - 4f)) }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty() }
-        keyboardHeight = KEYBOARD_HEIGHT
-        waitForIdle()
-        turnKeepingPlace()
-    }
-
-    /** Turns the phone, its keyboard going away with that, and asserts that the first line shown whole is shown still. */
-    private fun AppTestScope.turnKeepingPlace() {
         val top = shownLines().first()
-        keyboardHeight = 0.dp
         resizeWindow(TestWindow.PHONE_ON_ITS_SIDE.width, TestWindow.PHONE_ON_ITS_SIDE.height)
         waitForIdle()
         assertTrue(top in shownLines(), "$top left the screen, which shows ${shownLines()}.")
+    }
+
+    @Test
+    fun `a phone turned while a line is typed into keeps it on the screen and typed into until its keyboard is put away`() = runTurnTest {
+        startTyping()
+        // As Android 11 orders it: the keyboard gone, the window's new size a moment later, then the keyboard back.
+        keyboardHeight = 0.dp
+        mainClock.advanceTimeBy(MOMENT_MILLIS)
+        resizeWindow(TestWindow.PHONE_ON_ITS_SIDE.width, TestWindow.PHONE_ON_ITS_SIDE.height)
+        mainClock.advanceTimeBy(LONG_MILLIS)
+        waitForIdle()
+        assertEquals(1, onAllNodes(typedField).fetchSemanticsNodes().size, "The turn ended the typing.")
+        assertTrue(onNode(typedField).fetchSemanticsNode().boundsInRoot.height > 0f, "The line typed into left the screen.")
+        keyboardHeight = KEYBOARD_HEIGHT_ON_ITS_SIDE
+        waitForIdle()
+        onNode(typedField).performTextInput(ADDED)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField and hasText(ADDED, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        keyboardHeight = 0.dp
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** Types into the first line shown, the keyboard up. */
+    private fun AppTestScope.startTyping() {
+        onNode(hasContentDescription(shownLines().first())).performTouchInput { click(Offset(width / 2f, height - 4f)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isNotEmpty() }
+        keyboardHeight = KEYBOARD_HEIGHT
+        waitForIdle()
     }
 
     /** The lines drawn whole, from the top. */
@@ -88,7 +107,11 @@ internal class EditorVisualTurnTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val MAX_SWIPES = 10
+        const val MOMENT_MILLIS = 200L
+        const val LONG_MILLIS = 2_000L
+        const val ADDED = "home"
         val KEYBOARD_HEIGHT = 310.dp
+        val KEYBOARD_HEIGHT_ON_ITS_SIDE = 180.dp
         const val TITLE = "Campfire visual turn test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_turn.cho"
         const val VERSES = 8
