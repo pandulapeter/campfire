@@ -49,7 +49,10 @@ internal data class VisualDrawnContents(
 
     fun textOf(content: SongBlockContent.Other): String? = texts[content.line]
 
-    /** The lines of [content] as written, where the pane has no drawing for them (other lines, LilyPond, SVG that is not shown); else null. */
+    /**
+     * The lines of [content] as written, where the pane has no drawing for them (other lines, LilyPond, SVG that is not
+     * shown); else null.
+     */
     fun writtenOf(content: SongBlockContent.Other): List<String>? = written[content.line]
 
     /** The tab environment (`ChordProLine.Tab.environment`) [content] is drawn from, or null for no tab drawn. */

@@ -66,8 +66,8 @@
         }(window.Selection.prototype, window.Node));
     </script>
     <!-- Compose keeps each string, font, and drawing it loads in a cache of its own, emptied at every page load, and lets
-         a refused write of it end the load: with the browser's storage full the app never started, and the player could
-         not free any of it. What it could not keep it is simply asked for again. -->
+         a refused write of it end the load, so that with the browser's storage full the app would not start, and the
+         player could free none of it. What it could not keep it is simply asked for again. -->
     <script id="campfire-resource-cache" type="application/javascript">
         (function (storage) {
             if (!storage) {

@@ -78,10 +78,10 @@ public object ChordProBlockComments {
     }
 
     /**
-     * [text] with a comment of [style] saying [words] (as [withCommentWritten] writes them) on a line of its own after the
-     * block [block], a blank line either side, where it stands before the next block (its lead) or ends the song (the last
-     * block's tail); where [block] is null, before the song's first block, or after the header of a song with none. Its written line is in [SongBlockEdit.lines]. Null where
-     * there is no such block or [words] say nothing.
+     * [text] with a comment of [style] saying [words] (as [withCommentWritten] writes them) on a line of its own after
+     * the block [block], a blank line either side, where it stands before the next block (its lead) or ends the song
+     * (the last block's tail); where [block] is null, before the song's first block, or after the header of a song with
+     * none. Its written line is in [SongBlockEdit.lines]. Null where there is no such block or [words] say nothing.
      */
     public fun withCommentAfterBlock(text: String, block: Int?, words: String, style: CommentStyle = CommentStyle.PLAIN): SongBlockEdit? {
         val value = valueOf(words) ?: return null

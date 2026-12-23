@@ -43,7 +43,10 @@ internal object InlinePictures {
         )
     }
 
-    /** The pictures of a line read as [stripped], each told whether some of its [chords], still placed as written and in order, come after it. */
+    /**
+     * The pictures of a line read as [stripped], each told whether some of its [chords], still placed as written and in
+     * order, come after it.
+     */
     fun placed(stripped: ChordProMarkup.Stripped, chords: List<ChordProLine.Lyrics.Chord>): List<InlinePicture> = stripped.pictures.map { (tag, picture) ->
         // The first chord after it is the nearest, and a line may hold thousands of both.
         val next = chords.getOrNull(-chords.binarySearch { if (it.position > tag) 1 else -1 } - 1)

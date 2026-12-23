@@ -65,7 +65,10 @@ internal class VisualLineEditing {
     var caret = 0
         private set
 
-    /** How many of the line's chords the [caret] starts after, or null for every one standing there: it is next to the word they are played on. */
+    /**
+     * How many of the line's chords the [caret] starts after, or null for every one standing there: it is next to the
+     * word they are played on.
+     */
     var caretChords: Int? = null
         private set
 

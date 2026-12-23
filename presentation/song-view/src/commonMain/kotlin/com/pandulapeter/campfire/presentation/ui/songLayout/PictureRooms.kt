@@ -91,7 +91,10 @@ internal fun ChordProLine.Lyrics.withPictureRooms(
     )
 }
 
-/** What this line, [written] with rooms for its pictures ([withPictureRooms]), has in its text besides its words, in order, each with where it starts. */
+/**
+ * What this line, [written] with rooms for its pictures ([withPictureRooms]), has in its text besides its words, in
+ * order, each with where it starts.
+ */
 internal fun ChordProLine.Lyrics.roomsAddedTo(written: ChordProLine.Lyrics): List<Pair<Int, String>> = buildList {
     // Where the words before each picture end in the line, which only a place to break the row at may keep from its room.
     val wordsEnds = pictures.indices.map { index ->
@@ -108,5 +111,8 @@ internal fun ChordProLine.Lyrics.roomsAddedTo(written: ChordProLine.Lyrics): Lis
     }
 }
 
-/** Whether a row could not break beside the character at [index]: neither at a space nor where the song itself writes a [BREAK_OPPORTUNITY]. */
+/**
+ * Whether a row could not break beside the character at [index]: neither at a space nor where the song itself writes a
+ * [BREAK_OPPORTUNITY].
+ */
 private fun String.isWordAt(index: Int) = getOrNull(index)?.let { !it.isWhitespace() && it != BREAK_OPPORTUNITY } == true

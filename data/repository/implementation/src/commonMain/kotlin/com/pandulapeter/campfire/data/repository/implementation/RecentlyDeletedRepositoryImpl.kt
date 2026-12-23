@@ -48,7 +48,10 @@ internal class RecentlyDeletedRepositoryImpl(
     private val _entries = MutableStateFlow<List<RecentlyDeleted>?>(null)
     override val entries = _entries.asStateFlow()
 
-    /** The deletions of this process that are not in [entries]: their record could not be written, or the rest not read yet. Guarded by [records]. */
+    /**
+     * The deletions of this process that are not in [entries]: their record could not be written, or the rest not read
+     * yet. Guarded by [records].
+     */
     private val unlisted = mutableMapOf<String, RecentlyDeleted>()
 
     /** The records that are there and could not be read. Guarded by [records]. */
@@ -118,7 +121,10 @@ internal class RecentlyDeletedRepositoryImpl(
         records.withLock { letGo(id) { "Could not delete the record of a deletion that failed: ${it::class.simpleName}" } }
     }
 
-    /** Drops the entry whatever becomes of its record: one left behind only offers it again at the next launch. Must be called under [records]. */
+    /**
+     * Drops the entry whatever becomes of its record: one left behind only offers it again at the next launch. Must be
+     * called under [records].
+     */
     private suspend fun letGo(id: String, describe: (Exception) -> String) {
         environment.logger.recovering(describe = describe, fallback = {}) { localSource.deleteRecord(id) }
         drop(setOf(id))

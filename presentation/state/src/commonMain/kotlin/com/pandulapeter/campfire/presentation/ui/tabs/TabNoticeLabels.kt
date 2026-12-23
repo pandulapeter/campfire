@@ -25,7 +25,10 @@ data class TabNoticeLabels(
     val hidden: String,
     val hiddenInstrument: String,
     val instruments: Map<String, String>,
-    /** What stands in place of a picture the song writes as SVG (`ChordProSvgPictures`), which uses a part of SVG the page does not draw. */
+    /**
+     * What stands in place of a picture the song writes as SVG (`ChordProSvgPictures`), which uses a part of SVG the
+     * page does not draw.
+     */
     val svgNotShown: String,
 ) {
 

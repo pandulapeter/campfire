@@ -29,10 +29,11 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.components.isDarkerMoreLegible
 
 /**
- * Whether each chord of a song is drawn on a rounded background of its colour, over the words and among them, in grids and
- * tablature, and over sheet music alike, the reader's Background behind chords (`UserPreferences.areChordBackgroundsShown`). Provided by song details, each page
- * holding what its chords had until they faded out of it ([SongChange]), the song editor's Visual pane, and the
- * onboarding's preview; the PDF, which prints every chord black, has none.
+ * Whether each chord of a song is drawn on a rounded background of its colour, over the words and among them, in grids
+ * and tablature, and over sheet music alike, the reader's Background behind chords
+ * (`UserPreferences.areChordBackgroundsShown`). Provided by song details, each page holding what its chords had until
+ * they faded out of it ([SongChange]), the song editor's Visual pane, and the onboarding's preview; the PDF, which
+ * prints every chord black, has none.
  */
 val LocalChordBackgrounds = staticCompositionLocalOf { false }
 

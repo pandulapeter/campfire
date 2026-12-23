@@ -22,8 +22,8 @@ opens it again.
 - **Chords** and **Notation**, only with chords on, are two pages, never one: a page asks one question with one answer.
   Chords comes first, since every reader has a taste in how they look and few need another notation: its four cards are
   the pairings of Show chords inline and Background behind chords, each drawn in its own look. Every preview is drawn by
-  the song view itself (`SongLinesPreview`), never by a copy of it. It is in E so German turns B into H and a C#m shows the accidentals;
-  accidentals aren't asked, but the preview uses Settings'.
+  the song view itself (`SongLinesPreview`), never by a copy of it. It is in E so German turns B into H and a C#m shows
+  the accidentals; accidentals aren't asked, but the preview uses Settings'.
 - Not asked: the song layout (the first song opened asks it, where the choice can be seen), the chord names (once a capo
   matters, `screens/songDetails`), and song card details (their defaults follow the features). **Sync** only where the
   build can connect a service: a button for each it offers, the message naming every one, so none reads as the way.

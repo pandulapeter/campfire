@@ -88,10 +88,9 @@ reads.
 - **Markup** (`ChordProMarkup`): `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, and a `<span>`'s colour (and their HTML
   and Pango spellings) in a lyrics line move into `Lyrics.formatting`; an `<img>` becomes an `InlinePicture` at its
   place, never a character of the text, and a bracket in its tag is no chord's (a file's name may hold one); the other
-  inline tags are dropped, the file keeping them; tags are read inside
-  one line only, and any other angle bracket (`<intro>`) is lyrics. A chord renamed inside markup keeps the tags around
-  it. A comment keeps its markup in its text, since its chords are rewritten there after parsing: whoever draws it calls
-  `ChordProMarkup.strip`.
+  inline tags are dropped, the file keeping them; tags are read inside one line only, and any other angle bracket
+  (`<intro>`) is lyrics. A chord renamed inside markup keeps the tags around it. A comment keeps its markup in its text,
+  since its chords are rewritten there after parsing: whoever draws it calls `ChordProMarkup.strip`.
 - **`{chordcolour}`** (`ChordProColors`: `#RRGGBB`, `#RGB`, or a CSS name) colours every real chord after it, across
   sections, until the next one; an empty or unreadable value, and `foreground`, give back the reader's colour. It is the
   one look the model carries (`Lyrics.Chord.color`); annotations and marks never take it. `{textcolour}` is read the
@@ -107,10 +106,11 @@ reads.
   `ChordProSummary.imageSources`): definitions, `<img>` tags, selectors, delegated environments, `#` lines, and a quoted
   name read without escapes too count, since the set decides which library pictures are kept, exported, and guarded from
   a sync deletion.
-- **A song's own SVG** (`svg/`, `pictures/`) is drawn whole or not at all: an element or a style the reader does not know
-  refuses the picture, which keeps its notice, and no address in it is ever followed. Sizes, nesting, and what `<use>`
-  repeats are bounded. One with an `id` is drawn only where it is named, and names are resolved once the whole song is
-  read, the last definition winning, as in ChordPro.
+- **A song's own SVG** (`svg/`, `pictures/`) is drawn whole or not at all: an element or a style the reader does not
+  know refuses the picture, which keeps its notice, and no address in it is ever followed. Sizes, nesting, and what
+  `<use>` repeats are bounded. One with an `id` is drawn only where it is named, and names are resolved once the whole
+  song is read, the last definition winning, as in ChordPro; an `{image: id=…}` alone takes the last file defined above
+  it first (`ImageBlocks`).
 - **Attachments** (`{meta: attachment <library file> <name>}`) are read the same generous way
   (`ChordProAttachments.referencedSources`, `ChordProSummary.attachmentSources`); a source is a bare file name, never an
   address or a path. **`libraryFilesNamedBy`** (and `ChordProSummary.librarySources`) is the one set of files a song

@@ -49,16 +49,17 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 
 /**
  * The field a line of the Visual pane is typed into while [editing] names it ([state], the draft's line [written]
- * followed, its chords drawn in [notation]): focused with the keyboard up as it opens, the caret where the line was selected, and kept above the keyboard
- * ([rememberKeptAboveKeyboard]). Typing ends as the field
- * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
- * keys from the letters typed), at Escape, and as a touch keyboard is put away ([EndTypingWithKeyboard]), since a field left focused with nothing
- * to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its keys are
- * heard again. What is typed goes to [typing]. The line's actions under it ([row], null while none stand there) count
- * as the line for both the press and the keyboard; their keys ([LINE_SHORTCUTS]: Chord, Move up and down, a new section
- * from here, Bold, Italic, and Underline) go to [onShortcut], press and release both taken, so that the field never also selects by them. Up or Down is
- * offered to [onArrow] first, which takes it where the caret stands on the field's first or last row and typing goes on
- * in the line above or below. Escape and Tab ([onTab]) leave the line as [LineLeavingKeys] says.
+ * followed, its chords drawn in [notation]): focused with the keyboard up as it opens, the caret where the line was
+ * selected, and kept above the keyboard ([rememberKeptAboveKeyboard]). Typing ends as the field loses the focus: at a
+ * press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own keys from the letters
+ * typed), at Escape, and as a touch keyboard is put away ([EndTypingWithKeyboard]), since a field left focused with
+ * nothing to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its
+ * keys are heard again. What is typed goes to [typing]. The line's actions under it ([row], null while none stand
+ * there) count as the line for both the press and the keyboard; their keys ([LINE_SHORTCUTS]: Chord, Move up and down,
+ * a new section from here, Bold, Italic, and Underline) go to [onShortcut], press and release both taken, so that the
+ * field never also selects by them. Up or Down is offered to [onArrow] first, which takes it where the caret stands on
+ * the field's first or last row and typing goes on in the line above or below. Escape and Tab ([onTab]) leave the line
+ * as [LineLeavingKeys] says.
  */
 @Composable
 internal fun rememberLyricLineField(

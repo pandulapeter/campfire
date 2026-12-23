@@ -38,8 +38,9 @@ preferences/backing-draft.cho          the Backing screen's draft, plain ChordPr
 preferences/backing-draft-origin.json  where that draft's styles came from (a built-in's id, or a library style's file
                                        name and the text it held; the song's and each section's), written with the draft
 editor-draft-images/<sha256 hex>.<ext> pictures the draft names that no saved song holds yet; moved in by Save
-deleted/<id>.json                      a song or setlist deleted on this device, whole, restorable for 30 days; never exported,
-                                       synced, or backed up; the pictures and attachments it names wait on the shelf above
+deleted/<id>.json                      a song or setlist deleted on this device, whole, restorable for 30 days; never
+                                       exported, synced, or backed up; the pictures and attachments it names wait on
+                                       the shelf above
 covers/<sha256 of the address>         cover copies; never exported or synced, deleted once unreferenced
 exports/<name>                         an archive or PDF written before it is saved or shared, emptied on launch (iOS: Caches)
 imports/<name>                         an archive being imported and the pictures and attachments it unpacks to, named by

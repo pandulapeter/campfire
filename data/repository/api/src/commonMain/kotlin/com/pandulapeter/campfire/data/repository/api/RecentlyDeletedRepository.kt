@@ -16,7 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The songs and setlists this device deleted, each kept for [KEPT_DAYS] days so that it can be brought back. To the
- * library, to sync, and to every other device they are deleted; only [ImageRepository] asks which files they name.
+ * library, to sync, and to every other device they are deleted; only [ImageRepository] and a sync run's deletions ask
+ * which files they name ([heldFileNames]).
  */
 interface RecentlyDeletedRepository {
 

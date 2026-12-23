@@ -48,7 +48,10 @@ import kotlin.math.ceil
  */
 internal val LocalLinePictureWidth = compositionLocalOf { Float.POSITIVE_INFINITY }
 
-/** What [LocalLinePictureWidth] is of lines in [lyricsStyle] in a column [columnWidth] wide: the same in all that no picture can fill, so that no line is laid out again as they change. */
+/**
+ * What [LocalLinePictureWidth] is of lines in [lyricsStyle] in a column [columnWidth] wide: the same in all that no
+ * picture can fill, so that no line is laid out again as they change.
+ */
 internal fun Density.linePictureWidthOf(lyricsStyle: TextStyle, columnWidth: Dp) =
     widestLinePicture(em = lyricsStyle.fontSize.toPx(), columnWidth = if (columnWidth.isSpecified) columnWidth.toPx() else Float.POSITIVE_INFINITY)
 

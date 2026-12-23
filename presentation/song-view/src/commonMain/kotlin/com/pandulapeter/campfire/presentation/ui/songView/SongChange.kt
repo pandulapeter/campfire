@@ -46,7 +46,10 @@ class SongChange {
     /** Whether the change brings the chords of the lyrics, back or drawn another way, which then fade in with [arrivingAlpha]. */
     var areChordsArriving by mutableStateOf(false)
 
-    /** Whether the change brings the song's chords on backgrounds, or off them, wherever they are drawn, fading in with [arrivingAlpha]. */
+    /**
+     * Whether the change brings the song's chords on backgrounds, or off them, wherever they are drawn, fading in with
+     * [arrivingAlpha].
+     */
     var areChordBackgroundsArriving by mutableStateOf(false)
 
     /** Whether the change brings back the chevrons that fold the sections (read only mode left), fading in with [arrivingAlpha]. */

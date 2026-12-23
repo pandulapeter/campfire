@@ -14,9 +14,9 @@ import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 interface RestoreSongUseCase {
 
     /**
-     * Undoes a deletion, whether the message about it offers it or the list of them: the file, with its pictures and attachments, its place in each
-     * setlist that held it, and what the preferences kept for it. The deletion is then forgotten. Throws where the file
-     * could not be written, with nothing else touched, so that it can be tried again.
+     * Undoes a deletion, from the message about it or from Settings' list: the file, with its pictures and attachments,
+     * its place in each setlist that held it, and what the preferences kept for it. The deletion is then forgotten.
+     * Throws where the file could not be written, with nothing else touched, so that it can be tried again.
      *
      * To the library it is a new file, so nothing that happened since is lost: a setlist changed meanwhile only gains the
      * song, next to the songs it stood by; a file that took its name meanwhile keeps it, the song coming back under a

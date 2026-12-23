@@ -16,7 +16,10 @@ package com.pandulapeter.campfire.chordpro.svg
  */
 public class SvgPicture internal constructor(public val width: Float, public val height: Float, public val marks: List<SvgMark>) {
 
-    /** What it takes to draw it, in characters of text: a letter is an outline too, of about [PATH_CHARACTERS] of its path, and so is a dash. */
+    /**
+     * What it takes to draw it, in characters of text: a letter is an outline too, of about [PATH_CHARACTERS] of its
+     * path, and so is a dash.
+     */
     public val textLength: Int = marks.sumOf { mark ->
         when (mark) {
             is SvgMark.Shape -> MARK_LENGTH + mark.path.length / PATH_CHARACTERS + (mark.stroke?.dashCount ?: 0)

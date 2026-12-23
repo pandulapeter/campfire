@@ -343,7 +343,10 @@ class PrintRenderer(
     }
 }
 
-/** What [PrintRenderer] lays out of a page: one layout for each of its [PrintPage.texts], one paint for each of its notations and of its [PrintPage.images] that is a drawing. */
+/**
+ * What [PrintRenderer] lays out of a page: one layout for each of its [PrintPage.texts], one paint for each of its
+ * notations and of its [PrintPage.images] that is a drawing.
+ */
 private class PrintPageLayouts(val texts: List<TextLayoutResult>, val drawings: List<SvgPaint?>, val notations: List<NotationSystemPaint>)
 
 private fun String.withSpans(formatting: List<Formatting>): AnnotatedString {
@@ -398,7 +401,10 @@ internal fun printGray(argb: Int): Int {
     return (299 * red + 587 * green + 114 * blue) / 1000
 }
 
-/** Which characters of a padded lyric are padding: the no-break spaces after a [PADDING_MARK], a second one right after it closing the run. */
+/**
+ * Which characters of a padded lyric are padding: the no-break spaces after a [PADDING_MARK], a second one right after
+ * it closing the run.
+ */
 internal fun String.paddingRuns() = BooleanArray(length).also { runs ->
     var isPadding = false
     forEachIndexed { index, character ->

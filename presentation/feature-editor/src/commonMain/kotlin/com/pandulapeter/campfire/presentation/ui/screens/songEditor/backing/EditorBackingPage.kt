@@ -110,7 +110,8 @@ internal fun EditorBackingPage(
         LocalVisualLineSpacing provides LineSpacing.scaleOf(preferences?.lineSpacing ?: 0),
         LocalChordDistance provides ChordDistance.emsOf(preferences?.chordDistance ?: 0),
         LocalBoldLyrics provides (preferences?.areLyricsBold == true),
-        // The pane draws the chords over the words with the reader's chords off too, but the switches of how they look are then hidden, and the change lines' with them inline, so a hidden switch adds nothing.
+        // The pane draws chords even while the reader's are off. The switches of how they look are hidden then, and the
+        // change lines' switch with inline chords, so what a hidden switch says is not followed.
         LocalChordsInline provides (preferences?.areChordsEnabled != false && preferences?.areChordsShownInline == true),
         LocalChordChangeLines provides (preferences?.areChordsEnabled != false && preferences?.areChordsShownInline != true && preferences?.areChordChangeLinesShown == true),
         LocalChordBackgrounds provides (preferences?.areChordsEnabled != false && preferences?.areChordBackgroundsShown == true),

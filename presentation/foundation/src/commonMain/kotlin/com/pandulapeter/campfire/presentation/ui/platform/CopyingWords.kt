@@ -24,9 +24,9 @@ import androidx.compose.ui.platform.LocalClipboard
 
 /**
  * Draws [field], a text field that draws more than the words it holds ([drawing], handed to it as its output
- * transformation, with the [modifier] it has to take), so that copying or cutting puts [selectedWords] of the field's own text on the clipboard: Compose copies
- * what a field draws (`TextFieldSelectionState.copyWithResult`), and what the drawing added would be pasted as if it had
- * been written.
+ * transformation, with the [modifier] it has to take), so that copying or cutting puts [selectedWords] of the field's
+ * own text on the clipboard: Compose copies what a field draws (`TextFieldSelectionState.copyWithResult`), and what the
+ * drawing added would be pasted as if it had been written.
  */
 @Composable
 fun CopyingWords(

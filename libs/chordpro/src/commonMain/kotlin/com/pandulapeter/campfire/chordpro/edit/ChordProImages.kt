@@ -17,8 +17,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProImageTags
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
 /**
- * The pictures a song's text names in its `{image}` directives and its `<img>` tags, read and rewritten in the text itself, every other byte
- * of it left as it was, since what comes out of here is written back to the user's own file.
+ * The pictures a song's text names in its `{image}` directives and its `<img>` tags, read and rewritten in the text
+ * itself, every other byte of it left as it was, since what comes out of here is written back to the user's own file.
  *
  * Both read every directive and tag generously, wherever it stands: one the song draws, an asset definition
  * (`{image: id=a src=x.png}`), one with a selector (`{image-piano: …}`), one inside an environment handed to another

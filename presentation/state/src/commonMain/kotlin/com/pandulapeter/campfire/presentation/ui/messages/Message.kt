@@ -235,7 +235,10 @@ sealed interface Message {
      */
     class SongDeleted(val title: String, val haveReferencesBeenRemoved: Boolean, val isKept: Boolean, val undo: (() -> Unit)?) : Message
 
-    /** The Undo of a deletion brought the song back, but not into every setlist, or not everything kept for it. */
+    /**
+     * A deleted song was brought back, by the message's Undo or from Settings, but not into every setlist, or not
+     * everything kept for it.
+     */
     data object SongRestoredPartly : Message
 
     /** A setlist was deleted; [title], [isKept], and [undo] as in [SongDeleted]. */

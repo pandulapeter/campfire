@@ -174,7 +174,10 @@ private class TuneLightDrawing(val light: TuneNoteLight, val color: Color, val s
 /** Draws [block] in the units of the system drawn from [top] at [scale] pixels to its unit. */
 private fun DrawScope.inUnitsOf(top: Float, scale: Float, block: DrawScope.() -> Unit) = translate(top = top) { scale(scale = scale, pivot = Offset.Zero, block = block) }
 
-/** The colours a rendering is drawn in, each faded together with the rest of it by a cross-fade, and its chords by a change of theirs too. */
+/**
+ * The colours a rendering is drawn in, each faded together with the rest of it by a cross-fade, and its chords by a
+ * change of theirs too.
+ */
 private class NotationColors(val color: Color, val chordColor: Color, val background: Color) {
     fun faded(alpha: Float, chordAlpha: Float) = NotationColors(color.fade(alpha), chordColor.fade(alpha * chordAlpha), background.fade(alpha))
 

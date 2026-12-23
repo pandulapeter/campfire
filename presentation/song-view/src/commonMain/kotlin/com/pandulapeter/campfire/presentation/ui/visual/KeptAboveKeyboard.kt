@@ -39,13 +39,14 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Keeps the line typed into above the touch keyboard, for the modifier this returns to be set on its field: as the line
  * starts being typed into, whenever the keyboard's height changes, whenever the field's own does (its words wrapping
  * onto another row as they are typed, which pushes its actions down), and whenever its text ([typed]) does, for as long
- * after it as what the text brings in above the line (a first chord's offer of a backing) takes to push it down, a line the keyboard would cover is brought into
- * view with the keyboard's height added below it. The pane runs on under the keyboard to the window's bottom edge, the
- * room the keyboard takes being the editor's content padding under the song, so a request reaching the window's bottom
- * scrolls the line just above the keyboard; one that only brought the line itself into view would leave it under the
- * keyboard, the pane seeing it within its bounds. What stands under the line and goes with it (its actions), whose
- * bottom in the root [below] answers while it is placed, is kept above the keyboard too, also as it appears under a line
- * already typed into ([isBelowShown]: a pending line's first character writes it, and its actions come with that).
+ * after it as what the text brings in above the line (a first chord's offer of a backing) takes to push it down, a line
+ * the keyboard would cover is brought into view with the keyboard's height added below it. The pane runs on under the
+ * keyboard to the window's bottom edge, the room the keyboard takes being the editor's content padding under the song,
+ * so a request reaching the window's bottom scrolls the line just above the keyboard; one that only brought the line
+ * itself into view would leave it under the keyboard, the pane seeing it within its bounds. What stands under the line
+ * and goes with it (its actions), whose bottom in the root [below] answers while it is placed, is kept above the
+ * keyboard too, also as it appears under a line already typed into ([isBelowShown]: a pending line's first character
+ * writes it, and its actions come with that).
  */
 @Composable
 internal fun rememberKeptAboveKeyboard(typed: () -> CharSequence, isBelowShown: Boolean, below: () -> Float?): Modifier {

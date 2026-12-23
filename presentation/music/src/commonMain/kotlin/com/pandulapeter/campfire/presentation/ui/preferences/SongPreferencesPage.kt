@@ -76,12 +76,13 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
  * The Preferences' Song page, the same in Settings and in the song details screen's sheet, which opens on it: first a
- * song's layout ([ReadingSection]), pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
- * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
- * they are picked, or the lead-in before one column scrolls while that is; then whether a reader sees the chords at all, and how
- * they are drawn ([ChordsSection]; how they are named is the Chords page's); then what the dock beside the song holds ([DockSection]), its
- * diagrams right under the chords they are of; then how the song's sections are named and whether they fold ([SectionsSection]); last how a
- * setlist moves on to its next song ([SetlistsSection]).
+ * song's layout ([ReadingSection]), pages or one column that scrolls by itself, the one choice here that changes how
+ * the page is used rather than what is on it, and so a segmented control rather than one more switch, with how pages
+ * are turned under it while they are picked, or the lead-in before one column scrolls while that is; then whether a
+ * reader sees the chords at all, and how they are drawn ([ChordsSection]; how they are named is the Chords page's);
+ * then what the dock beside the song holds ([DockSection]), its diagrams right under the chords they are of; then how
+ * the song's sections are named and whether they fold ([SectionsSection]); last how a setlist moves on to its next song
+ * ([SetlistsSection]).
  * Each only hides; a row another preference or a Feature makes irrelevant is hidden, its value kept (`FeatureRows.kt`).
  */
 @Composable

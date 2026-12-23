@@ -33,8 +33,8 @@ song details'.
   a chord hidden.
 - **What is not drawn owns nothing and keeps its strokes**: a hidden grid, a folded run, a part for another instrument;
   Remove all leaves a hidden grid's and another instrument's in the file.
-- **Held still, a stroke that is nearly a straight line becomes one**, its end following the pointer from then on, stored as an
-  ordinary path of two points; one that is not is left as drawn, never forced into a shape.
+- **Held still, a stroke that is nearly a straight line becomes one**, its end following the pointer from then on,
+  stored as an ordinary path of two points; one that is not is left as drawn, never forced into a shape.
 - **The gestures are taken before the pages see them** (`drawnOn`: an ancestor of the pager, in the initial pass). Taken
   beside or under the pages, a hand resting next to a pen is a pinch that zooms the text. Two fingers are left to the
   page to zoom until a pen has drawn; from then on fingers draw nothing.

@@ -52,7 +52,10 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
     /** The line as the field holds it after [WORDS_START]. */
     private val held get() = heldOf(lyrics)
 
-    /** A line selected at a chord is typed into after it, next to the word the chord is played on, unless said otherwise ([VisualLineEditing.caretChords]). */
+    /**
+     * A line selected at a chord is typed into after it, next to the word the chord is played on, unless said otherwise
+     * ([VisualLineEditing.caretChords]).
+     */
     val text = TextFieldState(WORDS_START + held, fieldSelectionOf(TextRange(caretChords?.takeIf { areChordsInline }?.plus(caret) ?: heldOffsetOf(lyrics, caret)), held.length))
 
     /** Where the caret stands in the words as typed: the start of the selection, [WORDS_START] left out. */
@@ -224,7 +227,10 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
     /** The place in the words of [offset] of the field. */
     private fun wordsOffsetOf(offset: Int) = wordsBefore((offset - WORDS_START.length).coerceIn(0, held.length))
 
-    /** How many characters of the words stand before [offset] of what is [held], told by the chords' places, since the words may hold the stand-in's character themselves. */
+    /**
+     * How many characters of the words stand before [offset] of what is [held], told by the chords' places, since the
+     * words may hold the stand-in's character themselves.
+     */
     private fun wordsBefore(offset: Int) = if (areChordsInline) offset - lyrics.chords.map { it.position }.sorted().withIndex().count { (index, position) -> position + index < offset } else offset
 
     private fun TextFieldBuffer.setWords(words: String, selection: TextRange) {

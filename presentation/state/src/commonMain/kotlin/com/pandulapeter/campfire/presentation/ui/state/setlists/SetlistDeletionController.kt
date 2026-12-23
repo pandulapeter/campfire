@@ -46,7 +46,7 @@ class SetlistDeletionController(
             } catch (exception: Exception) {
                 println("The deleted setlist could not be written back: ${exception.message}")
                 messageSink.sendFailure(exception, Message.OperationFailed)
-                // Pressing Undo took the message that offered it, and with it the only way back to the setlist.
+                // Pressing Undo took the message that offered it, which is the only way back where no copy could be kept.
                 messageSink.sendMessage(Message.SetlistDeleted(title = title, isKept = setlist.isKept, undo = { restore(setlist, title) }))
             }
         }

@@ -16,11 +16,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
-/**
- * An SVG transform: a point p lands on (a·pₓ + c·pᵧ + x, b·pₓ + d·pᵧ + y). abc2svg stretches the brace of a grand
- * staff, mirrors inverted decorations and note heads, and turns arpeggios, glissandi, and some decorations, so shapes
- * and music symbols take any; words, which are laid out upright, take only an [isUpright] one.
- */
+/** An SVG transform: a point p lands on (a·pₓ + c·pᵧ + x, b·pₓ + d·pᵧ + y). */
 public data class SvgTransform(
     public val a: Float = 1f,
     public val b: Float = 0f,
@@ -32,7 +28,7 @@ public data class SvgTransform(
     /** How much it enlarges a length on average, which a stroke's width and a font's size are scaled by. */
     public val scale: Float get() = sqrt(abs(a * d - b * c))
 
-    /** Whether it only moves and enlarges, the one way words can be drawn. */
+    /** Whether it only moves and enlarges, the one way the words of engraved notation are drawn. */
     public val isUpright: Boolean get() = b == 0f && c == 0f && a == d && a > 0f
 
     /** This transform applied after [inner], as SVG applies the transforms of nested elements and of one list. */

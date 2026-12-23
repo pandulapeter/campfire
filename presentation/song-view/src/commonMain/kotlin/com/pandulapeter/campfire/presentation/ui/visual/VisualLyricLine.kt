@@ -292,7 +292,10 @@ private fun TypedLineActionsAtCaret(selection: () -> TextRange, isStyled: Boolea
     pictures = edits.pictures,
 )
 
-/** [lyrics] with its chords in [notation], an annotation's and a mark's words as written, and its pictures as large as [imageSizes] has them. */
+/**
+ * [lyrics] with its chords in [notation], an annotation's and a mark's words as written, and its pictures as large as
+ * [imageSizes] has them.
+ */
 internal fun shownIn(lyrics: ChordProLine.Lyrics, notation: ChordNotation, imageSizes: Map<String, SongImageSize>) =
     lyrics.withPictureSizes(imageSizes).copy(chords = lyrics.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })
 

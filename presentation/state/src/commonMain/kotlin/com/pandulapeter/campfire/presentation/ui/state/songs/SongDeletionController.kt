@@ -58,7 +58,7 @@ class SongDeletionController(
             } catch (exception: Exception) {
                 println("The deleted song could not be written back: ${exception.message}")
                 messageSink.sendFailure(exception, Message.OperationFailed)
-                // Pressing Undo took the message that offered it, and with it the only way back to the song.
+                // Pressing Undo took the message that offered it, which is the only way back where no copy could be kept.
                 messageSink.sendMessage(
                     Message.SongDeleted(title = title, haveReferencesBeenRemoved = true, isKept = song.isKept, undo = { restore(song, title) }),
                 )

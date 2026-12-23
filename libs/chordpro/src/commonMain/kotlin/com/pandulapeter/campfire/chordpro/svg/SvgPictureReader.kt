@@ -72,7 +72,10 @@ public object SvgPictureReader {
         private fun SvgElement.sizeOf(name: String): Float? = attributes[name]?.trim()?.takeIf { it.isNotEmpty() && it != "auto" && !it.endsWith('%') }
             ?.let { SvgStyle.lengthOf(it, SvgStyle().fontSize) }
 
-        /** [viewBox] fitted into [width] by [height] as `preserveAspectRatio` says, which is whole and in the middle where it says nothing. */
+        /**
+         * [viewBox] fitted into [width] by [height] as `preserveAspectRatio` says, which is whole and in the middle
+         * where it says nothing.
+         */
         private fun placed(viewBox: List<Float>, width: Float, height: Float): SvgTransform {
             val (left, top, boxWidth, boxHeight) = viewBox
             val words = root.attributes["preserveAspectRatio"].orEmpty().trim().split(' ').filter { it.isNotEmpty() }
