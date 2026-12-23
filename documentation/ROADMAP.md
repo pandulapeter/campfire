@@ -30,6 +30,9 @@ What's planned for Campfire, grouped by area.
 - **Radio buttons read as unchecked on the web**, picked or not, segmented buttons included: Compose writes
   `aria-checked` only from a `ToggleableState`, never from `Selected` (CMP-8621, open, targeted at 1.14.0). Not to be
   worked around: it waits for a Compose release that fixes it.
+- **Drawings on tabs, grids, and notation leave their notes** where the song is laid out differently than when they were
+  drawn: on a narrower screen and in the PDF. Those on lyrics always stay on their words. Best fixed before drawing on them
+  is released, since it adds to what a song file stores. Plan: [drawing-anchors.md](plans/drawing-anchors.md)
 
 ## Long-term
 
