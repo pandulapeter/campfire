@@ -14,11 +14,12 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 
 /**
  * A part of a song as its text writes it, in order ([ChordProSongBlocks.blocksOf]): a section the file writes once (its
- * pieces a comment, a picture, or a recall cut it into included), or a `{chorus}` recall. What the editor's Visual pane
- * draws and moves, copies, renames, and removes whole.
+ * pieces a comment, a picture, or a recall cut it into included), a `{chorus}` recall, or all a song without either holds
+ * ([isLoose]). What the editor's Visual pane draws and moves, copies, renames, and removes whole.
  *
- * @param section Which section of the file it is, counted from 0 as [LyricSection.section] counts them; null for a recall
- *   and for an explicit lyric environment holding no line (no [pieces], [recall] null), which the parser reads none of.
+ * @param section Which section of the file it is, counted from 0 as [LyricSection.section] counts them; null for a recall,
+ *   for an explicit lyric environment holding no line, and for a loose block (no [pieces], [recall] null), which the parser
+ *   reads none of.
  * @param pieces Where its pieces stand among the top-level blocks of the song `ChordProParser.parse` reads, in order: a
  *   section's every piece, a recall itself.
  * @param recall Where a recall stands among the top-level blocks of the song `ChordProParser.parse` reads (as
@@ -58,7 +59,14 @@ public data class SongBlock(
     val selector: String? = null,
     /** The written line that opened it: [firstLine], or, below what heads it and the strokes drawn on it, its start line. */
     val startLine: Int = firstLine,
-)
+) {
+
+    /**
+     * Whether it is no part of the song but what a song of none holds: notes, pictures, and anything else but lyrics. Always
+     * the only block, and one until the song has a part, whose lead or tail its [contents] then are.
+     */
+    val isLoose: Boolean get() = section == null && recall == null && environment == null
+}
 
 /**
  * A line of a [SongBlock]: a line of lyrics, the written line [line] of the text, parsed ([lyrics]), or a blank line between

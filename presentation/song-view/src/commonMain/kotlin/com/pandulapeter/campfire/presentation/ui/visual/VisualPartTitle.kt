@@ -103,9 +103,10 @@ private fun environmentNameOf(environment: String?) = when (environment) {
 
 /**
  * The one item [block] holds where it holds nothing else, no line of words and no recall (a tab, a tune, a picture, or a
- * text block of its own): its head names it, so it stands under the head with no row naming it again.
+ * text block of its own): its head names it, so it stands under the head with no row naming it again. Never of a loose
+ * block (`SongBlock.isLoose`), which has no head.
  */
 internal fun onlyItemOf(block: SongBlock): SongBlockContent.Other? = block.contents
     .filter { it.line in block.firstLine..block.lastLine }
-    .takeIf { block.lines.isEmpty() && block.recall == null }
+    .takeIf { block.lines.isEmpty() && block.recall == null && !block.isLoose }
     ?.singleOrNull() as? SongBlockContent.Other

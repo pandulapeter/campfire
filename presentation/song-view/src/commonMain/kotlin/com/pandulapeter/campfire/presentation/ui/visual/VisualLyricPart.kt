@@ -11,7 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.visual
 
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -39,6 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungPartTitleOf
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
+import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 import com.pandulapeter.campfire.presentation.ui.songView.SectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SongPlayOrder
 import com.pandulapeter.campfire.presentation.ui.songView.chordOverhang
@@ -52,7 +55,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
  * be given backing, else "No backing"; lit while heard,
  * its pencil opening its sheet), then what it holds ([PartLines]). A part with no line
  * yet shows where its first will stand instead ([EmptyPartLine]), and Paste lyrics where the song has none at all
- * ([VisualPartKind.Lyrics.isPasteOffered], [PasteLyricsButton]).
+ * ([VisualPartKind.Lyrics.isPasteOffered], [PasteLyricsButton]). What a song without a part holds (`SongBlock.isLoose`)
+ * has no head.
  *
  * @param gridTitle The title of what it is played over, null where that is nothing or the song has no grid, which leaves it no note.
  * @param readLitSung The section heard over a grid, read here, so that a new one heard recomposes only the part it lights and
@@ -86,17 +90,21 @@ internal fun VisualLyricPart(
     val dimming = remember(plays) { plays?.sectionDimming() }
     CompositionLocalProvider(LocalSectionPlays provides plays) {
         Column(modifier = Modifier.fillMaxWidth().jumpTarget(PartJump.Lyrics(part.block)).then(if (dimming == null) Modifier else Modifier.dimmedBy(dimming, overhang = chordOverhang(styles.lyrics)))) {
-            VisualLyricPartHead(
-                part = part,
-                lyrics = lyrics,
-                title = title,
-                gridTitle = gridTitle,
-                readLitSung = readLitSung,
-                head = head,
-                handle = handle,
-                isReorderable = isReorderable,
-                actions = actions,
-            )
+            if (part.songBlock.isLoose) {
+                Spacer(modifier = Modifier.height(SECTION_GAP))
+            } else {
+                VisualLyricPartHead(
+                    part = part,
+                    lyrics = lyrics,
+                    title = title,
+                    gridTitle = gridTitle,
+                    readLitSung = readLitSung,
+                    head = head,
+                    handle = handle,
+                    isReorderable = isReorderable,
+                    actions = actions,
+                )
+            }
             PartLines(
                 block = part.block,
                 songBlock = part.songBlock,

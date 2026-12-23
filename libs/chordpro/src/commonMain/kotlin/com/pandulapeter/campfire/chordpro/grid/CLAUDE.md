@@ -129,7 +129,9 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 ## Writing: a song's blocks, sections, and lines
 
 - A block (`ChordProSongBlocks`) is found by the parser's `SectionGroup`. An empty lyric environment (a new song's
-  verse) is a block of none, which the parser and the song view read nothing of. A block with no end line gets a blank
+  verse) is a block of none, which the parser and the song view read nothing of. What a song of no section and no recall
+  holds (a picture imported as a song, a note) is one loose block, never one beside another: it is the lead or tail of
+  the first section added. A block with no end line gets a blank
   line before a line written directly after it (or it would run on). Rename leaves an environment handed to another
   program as it is, every section playing what it did. A recall's label is its display alone, so nothing names a
   section by it.

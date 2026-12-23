@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.pictures.ChordProSongPictures
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
@@ -34,12 +35,13 @@ import kotlin.math.abs
 public object ChordProSongBlocks {
 
     private const val CHORUS = "{chorus}"
+    private const val CHORD_DIAGRAM = "chord"
     private const val CAMPFIRE_PREFIX = "x_campfire_"
 
     /**
      * Every section of [text] the file writes once, every explicit lyric environment holding no line (a block of none,
      * [SongBlock.section] null, which the parser reads no section of), and every `{chorus}` recall standing between them,
-     * in order.
+     * in order; where there is none of these, what else the body holds is one block ([SongBlock.isLoose]).
      */
     public fun blocksOf(text: String): List<SongBlock> = ChordProTextReading(text).blocks
 
@@ -50,7 +52,7 @@ public object ChordProSongBlocks {
         val scanned = reading.scanned
         val spans = reading.gridSpans
         val lines = reading.lines
-        val bodyStart = reading.bodyStart
+        val bodyStart = shownStartOf(scanned, reading.bodyStart)
         val colors = ColorsInForce(scanned)
         val pictures = ChordProSongPictures.definedIn(reading.text)
         val sections = groups.mapIndexed { index, group ->
@@ -117,7 +119,48 @@ public object ChordProSongBlocks {
                 isLyricSection = false,
             )
         }
+        if (written.isEmpty() && recalls.isEmpty()) return listOfNotNull(looseBlockOf(scanned, lines, bodyStart))
         return withLeadsAndTail((written + recalls).sortedBy { it.firstLine }, scanned, lines, bodyStart)
+    }
+
+    /**
+     * Where what the song shows starts: its body ([bodyStart]), or the chord diagrams, and the notes and pictures for some
+     * players alone, standing directly before it, which begin no body: the header ends with the last line it reads.
+     */
+    private fun shownStartOf(scanned: List<ChordProLineScanner.ScannedLine>, bodyStart: Int): Int {
+        var start = bodyStart
+        for (at in scannedAt(scanned, bodyStart) - 1 downTo 0) {
+            val line = scanned[at]
+            if (line.isSourceComment || line.trimmed.isEmpty()) continue
+            val name = line.directive?.name ?: break
+            val base = ChordProConditionals.conditionalBaseOf(name) ?: name
+            if (base != CHORD_DIAGRAM && base !in ChordProHeaderLayout.blockNames) break
+            start = line.index
+        }
+        return start
+    }
+
+    /**
+     * What the body of a song with no section and no recall holds, a picture or a note alone in its file, as one block
+     * ([SongBlock.isLoose]): there is no part to be its lead or tail. Null where it holds nothing but Campfire's own lines.
+     */
+    private fun looseBlockOf(scanned: List<ChordProLineScanner.ScannedLine>, lines: List<String>, bodyStart: Int): SongBlock? {
+        val contents = ChordProSongBlockContents.contentsOf(scanned, scannedAt(scanned, bodyStart), lines.lastIndex, emptyList(), campfireOwnLinesOf(scanned))
+        if (contents.isEmpty()) return null
+        return SongBlock(
+            section = null,
+            recall = null,
+            pieces = emptyList(),
+            leadLine = contents.first().line,
+            firstLine = contents.first().line,
+            lastLine = contents.last().lastLine,
+            type = SectionType.Paragraph,
+            label = null,
+            environment = null,
+            grids = emptyList(),
+            lines = emptyList(),
+            contents = contents,
+        )
     }
 
     /**
@@ -130,7 +173,7 @@ public object ChordProSongBlocks {
      * part moved never takes the song's styles with it.
      */
     private fun withLeadsAndTail(blocks: List<SongBlock>, scanned: List<ChordProLineScanner.ScannedLine>, lines: List<String>, bodyStart: Int): List<SongBlock> {
-        val ownLines = scanned.filter(::isCampfireOwn).flatMapTo(HashSet()) { line -> line.index until line.index + line.writtenLines.size }
+        val ownLines = campfireOwnLinesOf(scanned)
         fun contentsBetween(from: Int, to: Int): List<SongBlockContent> {
             if (from > to) return emptyList()
             val left = (from..to).filterTo(HashSet()) { it in ownLines }
@@ -150,6 +193,10 @@ public object ChordProSongBlocks {
             if (leading.isEmpty() && trailing.isEmpty() && lead == block.leadLine) block else block.copy(leadLine = lead, contents = leading + block.contents + trailing)
         }
     }
+
+    /** The written lines of [scanned] that are Campfire's own ([isCampfireOwn]), which no block holds. */
+    private fun campfireOwnLinesOf(scanned: List<ChordProLineScanner.ScannedLine>): Set<Int> =
+        scanned.filter(::isCampfireOwn).flatMapTo(HashSet()) { line -> line.index until line.index + line.writtenLines.size }
 
     /**
      * Whether [line] is one of Campfire's own, a backing style's: an `{x_campfire_…}` directive or a line inside one. A

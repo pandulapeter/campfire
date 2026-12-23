@@ -44,7 +44,7 @@ public object ChordProBlockSections {
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
         val opened = HashMap<Int, String>()
         val closed = HashMap<Int, String>()
-        val sections = ChordProSongBlocks.blocksOf(fragment).filter { it.firstLine >= bodyStart }.ifEmpty { return null }
+        val sections = ChordProSongBlocks.blocksOf(fragment).filter { it.firstLine >= bodyStart && !it.isLoose }.ifEmpty { return null }
         sections.forEach { block ->
             when {
                 block.environment != null -> if (!ChordProSongBlocks.isEndLine(lines[block.lastLine])) closed[block.lastLine] = "{end_of_${block.environment}}"
@@ -91,9 +91,11 @@ public object ChordProBlockSections {
             blocks.isNotEmpty() -> withLinesBefore(lines, blocks.first().leadLine, added)
             else -> lines.dropLastWhile { it.isBlank() }.let { header -> if (header.isEmpty()) added else header + "" + added }
         }
-        val place = after?.plus(1) ?: 0
-        val count = ChordProSongBlocks.blocksOf(ChordProLines.joinLines(written, text)).size - blocks.size
-        val origins = blocks.indices.toMutableList<Int?>().apply { addAll(place, List(count) { null }) }
+        // A loose block is no part any more once the song has one, but the lead or tail of what is added.
+        val kept = blocks.filterNot { it.isLoose }
+        val place = if (after == null || kept.isEmpty()) 0 else after + 1
+        val count = ChordProSongBlocks.blocksOf(ChordProLines.joinLines(written, text)).size - kept.size
+        val origins = kept.indices.toMutableList<Int?>().apply { addAll(place, List(count) { null }) }
         return SongBlockEdit(ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(written, text), origins), blocks = (place until place + count).toList())
     }
 
