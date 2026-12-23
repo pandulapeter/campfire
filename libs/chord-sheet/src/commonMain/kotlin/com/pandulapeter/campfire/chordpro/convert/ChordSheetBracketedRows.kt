@@ -10,7 +10,10 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
 
@@ -33,11 +36,26 @@ internal object ChordSheetBracketedRows {
         }
     }
 
-    /** How many of [lines] are such rows with a lyric right under them that has no bracket of its own. */
-    fun countOverLyrics(lines: List<String>): Int =
-        rowsWithoutBrackets(lines).withIndex().count { (index, row) -> row != null && lines.getOrNull(index + 1)?.let(::isLyric) == true }
+    /**
+     * How many of [lines] are such rows placed over a lyric by their spacing ([ChordProChordLinesAbove]), 0 where the text may
+     * be ChordPro all the same, since reading that as a chord sheet would lose its chords. It may be where a line sets a chord
+     * among words or holds an annotation (`[*stop]`), where chords stand over a lyric without being spaced over it, which is
+     * how ChordPro writes an instrumental bar, and where a single row is all there is, as likely one over a remark.
+     */
+    fun countOverLyrics(lines: List<String>): Int {
+        val rows = rowsWithoutBrackets(lines)
+        val chordLines = lines.indices.filter { index -> ChordProDirectives.brackets(lines[index]).any { it.content.startsWith('*') || isChordOrLatinName(it.content) } }
+        if (chordLines.any { rows[it] == null }) return 0
+        val (placed, unplaced) = chordLines.filter { index -> lines.getOrNull(index + 1)?.let(::isLyric) == true }
+            .partition { ChordProChordLinesAbove.isPlacedChordLine(lines[it]) }
+        // A single chord at the start of a line is written alike either way.
+        if (unplaced.any { ChordProDirectives.brackets(lines[it]).size >= 2 }) return 0
+        return placed.size.takeIf { it >= 2 } ?: 0
+    }
 
-    private fun isLyric(line: String) = '[' !in line && sungWord.containsMatchIn(line) && chordRow(line) == null && !ChordSheetConverter.isHeading(line)
+    /** Whether [line] is sung words, and not a remark on how the row over it is played (`(repeat)`, `x2 times`). */
+    private fun isLyric(line: String) = '[' !in line && !line.trimStart().startsWith('#') && sungWord.containsMatchIn(line) &&
+        !line.trim().let { it.startsWith('(') && it.endsWith(')') } && !repeatCount.containsMatchIn(line) && chordRow(line) == null && !ChordSheetConverter.isHeading(line)
 
     /** Each of [lines] that is such a row without its brackets, null for any other. */
     private fun rowsWithoutBrackets(lines: List<String>): List<String?> {
@@ -57,6 +75,7 @@ internal object ChordSheetBracketedRows {
         return (text to chords.size).takeIf { chordRow(text) != null }
     }
 
+    private val repeatCount = Regex("(?:^|\\s)(?:x\\s?[0-9]+|[0-9]+\\s?x)(?:\\s|$)", RegexOption.IGNORE_CASE)
     private val sungWord = Regex("\\p{L}{2}")
     private val bracket = Regex("""\[([^\[\]\s]+)]""")
 }

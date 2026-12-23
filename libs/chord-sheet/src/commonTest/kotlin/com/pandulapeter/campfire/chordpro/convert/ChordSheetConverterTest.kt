@@ -1805,6 +1805,31 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a text with one line only ChordPro writes keeps its rows of bracketed chords as written`() {
+        listOf(
+            "[G]     [D]\nDown by the river\n[Em]     [C]\nLight on the water\n[G] We sang until [D] morning\n[Em] Carry me [C] over\n[G] All the [D] way",
+            "[Am]  [G]  [*stop]\nDown by the river\n[C]   [D]\nLight on",
+            "[Am]  [G]\nDown by the river\n[C]   [D]\nLight on\n[*stop]\n[G]  [D]\n[C]  [D]",
+            "[Am]  [G]\nDown by the river\n[C]   [D]\nLight on\n[Am] [G]\nWe sang until morning",
+        ).forEach { text -> assertEquals(listOf(text), ChordSheetConverter.convert(ChordSheet.ofPlainText(text))) }
+    }
+
+    @Test
+    fun `bracketed chords played without words are no chord row over the line under them`() {
+        listOf(
+            "[Am]  [G]\n(repeat)\n[C]  [D]\nx2 times",
+            "[Am]  [G]\nPlay 2x\n[C]  [D]\n# Quietly now",
+            "[G] [D] [Em]\nSolo guitar",
+            "[G]  [D]  [Em]\nSolo guitar",
+            "[Am] [G]\nDown by the river\n[C] [D]\nLight on the water",
+            "[Am]\nDown by the river\n[C]\nLight on the water",
+        ).forEach { text ->
+            assertEquals(listOf(text), ChordSheetConverter.convert(ChordSheet.ofPlainText(text)))
+            assertEquals(null, ChordSheetConverter.convertFragment(text))
+        }
+    }
+
+    @Test
     fun `letters in brackets naming the parts of a sheet with plain chord rows are no chords`() {
         val result = convert("Riverlight\n\n[A]\nDown by the river side\nWe sang until the morning came\n\n[B]\nG       Em7\nCarry me over the water\n\n[A]\nDown by the river again\nWe sang")
 
