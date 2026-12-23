@@ -597,7 +597,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Обкладинки, збережені на цьому пристрої, буде видалено. Кожну з них буде завантажено знову, коли її наступного разу буде показано.</string>
     <string name="settings_library_cover_art_cache_clear_action">Очистити</string>
     <string name="recently_deleted">Нещодавно видалені</string>
-    <string name="recently_deleted_note">Пісні та сетлисти, які ви видаляєте на цьому пристрої, зберігаються тут 30 днів.</string>
+    <string name="recently_deleted_note">Пісні та сетлисти, які ти видаляєш на цьому пристрої, зберігаються тут 30 днів.</string>
     <string name="recently_deleted_song">Пісня</string>
     <string name="recently_deleted_setlist">Сетлист</string>
     <string name="recently_deleted_restore">Відновити</string>

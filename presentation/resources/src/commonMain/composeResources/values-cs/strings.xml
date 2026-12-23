@@ -593,7 +593,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Obaly uložené v tomto zařízení budou smazány. Každý se znovu stáhne, až bude příště zobrazen.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vymazat</string>
     <string name="recently_deleted">Nedávno smazané</string>
-    <string name="recently_deleted_note">Písně a setlisty, které v tomto zařízení smažete, zde zůstanou 30 dní.</string>
+    <string name="recently_deleted_note">Písně a setlisty, které v tomto zařízení smažeš, zde zůstanou 30 dní.</string>
     <string name="recently_deleted_song">Píseň</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Obnovit</string>
