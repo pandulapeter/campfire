@@ -112,7 +112,7 @@ fun main(args: Array<String>) {
             }
         }
     }
-    val websiteJobs = websiteShots.map { (name, device, shot) -> Job("website", "Website", name, device, shot) }
+    val websiteJobs = websiteShots.filter { (_, _, shot) -> shot.language in languages }.map { (name, device, shot) -> Job("website", "Website", name, device, shot) }
     val promoJobs = promoShots.map { Job("promo", "Promo", it.name, it.device, it.shot, isClip = it.isClip) }
     // The promotional video's footage is a minute of frames, so a run renders it only when its set is asked for by name,
     // never along with its device.

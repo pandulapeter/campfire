@@ -176,9 +176,24 @@ internal enum class Device(
         density = 1.32f,
         chrome = SystemChrome.None,
         isInListing = false,
+    ),
+
+    /**
+     * The screen the website's guides show: a phone's width, but only as tall as a guide needs, with no system
+     * chrome, so that a picture beside a guide's steps is short, its words are readable, and it is the same size in every
+     * language, with nothing cut out of it.
+     */
+    GUIDE(
+        folder = "Website",
+        platform = ImpersonatedPlatform.ANDROID,
+        widthPx = 800,
+        heightPx = 1200,
+        density = 2f,
+        chrome = SystemChrome.None,
+        isInListing = false,
     );
 
-    val isPhone get() = this == ANDROID_PHONE || this == ANDROID_FOLDABLE_FOLDED || this == IPHONE
+    val isPhone get() = this == ANDROID_PHONE || this == GUIDE || this == ANDROID_FOLDABLE_FOLDED || this == IPHONE
 
     /** Whether the app has an upright screen too narrow for what a wide one shows side by side. */
     val isUpright get() = widthPx < heightPx

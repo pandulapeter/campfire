@@ -40,7 +40,7 @@ internal val Device.listingCanvas
         Device.IPAD -> ListingCanvas(APP_STORE, "ipad", 2752, 2064, FrameKind.TABLET)
         Device.MAC -> ListingCanvas("mac-app-store", "mac", 2880, 1800, FrameKind.LAPTOP)
         Device.WINDOWS -> ListingCanvas("microsoft-store", "windows", 2880, 1800, FrameKind.LAPTOP)
-        Device.IPAD_PORTRAIT, Device.MAC_FULL_SCREEN, Device.LAPTOP -> null
+        Device.IPAD_PORTRAIT, Device.MAC_FULL_SCREEN, Device.LAPTOP, Device.GUIDE -> null
     }
 
 /**

@@ -20,7 +20,8 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * The screenshots of campfire-songbook.com (`assets/screenshots` in the website's repository): the three devices of
  * its hero and the page of the PDF export its tour shows, everything else on the home page being drawn by the page
- * itself, and the Backing screen its guide to backing tracks shows (the guide's other screenshot is the hero's song).
+ * itself, the Backing screen its guide to backing tracks shows (the guide's other screenshot is the hero's song),
+ * and the picture of each guide ([guideShots]).
  * Each is in the light and the dark theme the page switches between, named as the page names them, and in every
  * language of the app: English at the top of the folder, the others in a folder named after the language
  * (`hu/phone-songs-dark`), as the website keeps them for its pages in that language. The library's songs are the same
@@ -82,7 +83,7 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
             ),
         ),
         Triple("laptop-setlists", Device.LAPTOP, setlists),
-    ).flatMap { (name, device, shot) ->
+    ).plus(guideShots).flatMap { (name, device, shot) ->
         AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMap { language ->
             val folder = if (language == AppLanguage.ENGLISH) "" else "${language.id}/"
             if (name == PDF_PAGE) {

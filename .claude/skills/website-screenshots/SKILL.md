@@ -86,5 +86,11 @@ device, or the layout changes, find the size again by rendering every one from 8
 section (or anything else) to make a song fit.** The laptop is a Mac window with no system chrome at 1.32×, a maximized
 window on a 14" MacBook Pro (`Device.LAPTOP`).
 
+Each guide of the site (`support/<guide>/`) has one picture, `guide-<guide>` in `GuideShots.kt`, on `Device.GUIDE`: a
+small phone screen with no system chrome, the same size in every language. Its shot presses the buttons the guide's steps
+name, by their string resources, and fails where one is gone or the screen it ends on is not the one it should be. A step
+that changes in the app is changed in the shot and in the guide's text together. The song is the public domain Red River
+Valley, written into the library for these shots alone.
+
 A new website image also needs the page that shows it, in the website's repository, and a size in the script's `SIZES`
 if it is a new kind of device.

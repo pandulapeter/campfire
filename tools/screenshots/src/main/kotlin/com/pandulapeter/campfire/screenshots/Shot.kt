@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -208,12 +209,25 @@ internal class ShotScope(
 
     /** Taps what is labelled [label] the way [tap] does, where the screen shows it, and says whether it did. */
     suspend fun tapIfPresent(label: String): Boolean {
-        val center = centerOf(label) ?: return false
-        touch(PointerEventType.Press, center)
-        settle(FRAME_MILLIS * 4)
-        touch(PointerEventType.Release, center)
-        settle()
+        tapAt(centerOf(label) ?: return false)
         return true
+    }
+
+    /** Taps the control whose press a screen reader says as [action], for one named by what it shows (a song's key). */
+    @OptIn(ExperimentalComposeUiApi::class)
+    suspend fun tapAction(action: String) {
+        val control = scene.semanticsOwners.firstNotNullOfOrNull { owner ->
+            owner.unmergedRootSemanticsNode.find { it.config.getOrNull(SemanticsActions.OnClick)?.label == action }
+        }
+        tapAt(checkNotNull(control) { "Nothing on screen is pressed to \"$action\"." }.boundsInRoot.center.onScreen())
+    }
+
+    /** Taps [position], in the screen's pixels. */
+    suspend fun tapAt(position: Offset) {
+        touch(PointerEventType.Press, position)
+        settle(FRAME_MILLIS * 4)
+        touch(PointerEventType.Release, position)
+        settle()
     }
 
     /**
@@ -232,7 +246,8 @@ internal class ShotScope(
         drag(from, Offset(from.x, from.y - device.heightPx * fraction))
     }
 
-    private suspend fun drag(from: Offset, to: Offset) {
+    /** Moves a finger from [from] to [to], in the screen's pixels, the way [scrollTo] does. */
+    suspend fun drag(from: Offset, to: Offset) {
         touch(PointerEventType.Press, from)
         repeat(SCROLL_FRAMES) { frame ->
             settle(FRAME_MILLIS)

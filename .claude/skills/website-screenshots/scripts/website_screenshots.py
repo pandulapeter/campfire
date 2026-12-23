@@ -36,8 +36,9 @@ from PIL import Image, ImageChops
 SIBLINGS = ("CampfireWebsite", "campfire-website")
 # The page draws each device no wider than it ever needs: at its widest a laptop or a tablet screen is about 600 CSS
 # pixels across, so 1200 device pixels on a 2x screen, and a phone 170, so 340. Each is saved at about that, in its own
-# proportions, which keeps the text sharp at the fewest bytes.
-SIZES = {"phone": (450, 978), "tablet": (1200, 900), "laptop": (1200, 753)}
+# proportions, which keeps the text sharp at the fewest bytes. The picture of a
+# guide is shown up to 300 CSS pixels wide and is there to be read, so it is saved a little larger than twice that.
+SIZES = {"phone": (450, 978), "tablet": (1200, 900), "laptop": (1200, 753), "guide": (720, 1080)}
 # The page of the PDF export, which the site's own Share song screen shows about 530 CSS pixels wide at its largest.
 PAGE = "page"
 PAGE_WIDTH = 800
