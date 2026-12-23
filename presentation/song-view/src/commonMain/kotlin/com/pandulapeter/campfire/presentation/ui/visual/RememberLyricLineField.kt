@@ -129,7 +129,7 @@ internal fun rememberLyricLineField(
     val currentOnArrow by rememberUpdatedState(onArrow)
     val currentOnTab by rememberUpdatedState(onTab)
     val currentOverlayState by rememberUpdatedState(overlayState)
-    val keptAboveKeyboard = rememberKeptAboveKeyboard(isBelowShown = row != null, below = { currentRow?.boundsInRoot()?.bottom })
+    val keptAboveKeyboard = rememberKeptAboveKeyboard(typed = { state.text.text }, isBelowShown = row != null, below = { currentRow?.boundsInRoot()?.bottom })
     val leavingKeys = remember(state) {
         LineLeavingKeys(isMenuOpen = { currentOverlayState.isAnyMenuOpen }, onLineLeft = { currentOnTab?.invoke(it) == true }, onEnded = endTyping)
     }

@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
@@ -70,6 +71,14 @@ internal class EditorVisualKeyboardTest {
     }
 
     @Test
+    fun `a line whose first chord brings in the offer of a backing above it stays above the keyboard`() = runKeyboardTest(CHORDLESS_SONG) {
+        startTypingLowLine(::chordlessLineOf)
+        "[C]".forEach { onNode(typedField).performTextInput(it.toString()) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
+    }
+
+    @Test
     fun `the play button leaves while the keyboard is up and comes back once it is down`() = runKeyboardTest {
         val play = hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
@@ -80,7 +89,7 @@ internal class EditorVisualKeyboardTest {
     }
 
     /** Types into the lowest line drawn whole under where the keyboard will reach, then raises the keyboard. */
-    private fun AppTestScope.startTypingLowLine() {
+    private fun AppTestScope.startTypingLowLine(lineOf: (Int) -> String = ::lineOf) {
         // The style and tempo over the song can reach past the window on a phone: the song's end is brought up to its bottom.
         onAllNodes(hasContentDescription(lineOf(LINES))).onFirst().performScrollTo()
         waitForIdle()
@@ -97,8 +106,8 @@ internal class EditorVisualKeyboardTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
     }
 
-    private fun runKeyboardTest(block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runKeyboardTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.PHONE,
     ) {
         openVisual()
@@ -121,13 +130,18 @@ internal class EditorVisualKeyboardTest {
         const val SONG_PATH = "songs/campfire_tests-editor_visual_keyboard.cho"
         const val LINES = 16
 
-        fun lineOf(line: Int) = "[G]Paper boat number $line"
+        fun lineOf(line: Int) = "[G]${chordlessLineOf(line)}"
 
-        val SONG = """
+        fun chordlessLineOf(line: Int) = "Paper boat number $line"
+
+        val SONG = songOf(::lineOf)
+        val CHORDLESS_SONG = songOf(::chordlessLineOf)
+
+        private fun songOf(lineOf: (Int) -> String) = """
             {title: $TITLE}
             {artist: Campfire Tests}
 
             {start_of_verse}
-        """.trimIndent() + "\n" + (1..LINES).joinToString("\n", transform = ::lineOf) + "\n{end_of_verse}\n"
+        """.trimIndent() + "\n" + (1..LINES).joinToString("\n", transform = lineOf) + "\n{end_of_verse}\n"
     }
 }
