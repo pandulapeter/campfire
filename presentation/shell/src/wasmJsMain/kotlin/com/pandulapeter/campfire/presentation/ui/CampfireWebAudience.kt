@@ -53,12 +53,26 @@ fun CampfireWebAudience() {
         )
         onDispose { stopDisplaying() }
     }
+    DisposableEffect(Unit) {
+        startWatchingGraphics(findAppCanvas()) {
+            println("Audience screen: the browser took the graphics context away, starting the page again.")
+            restartDisplay()
+        }
+        onDispose { stopWatchingGraphics() }
+    }
     LaunchedEffect(Unit) {
         // As in the app: a frame resumes this while it is still being put together, and the second one follows it drawn.
         repeat(2) { withFrameNanos { } }
         dismissLoadingScreen()
     }
 }
+
+/**
+ * Starts the page again with the graphics it lost, as the app's own does ([GraphicsLossEffect]), but with nothing to write
+ * first, since it asks for its frame anew, and nothing to say: the audience has a black screen until then. One that has
+ * only just started waits a little, so that a browser taking them away again and again is not asked without a pause.
+ */
+private fun restartDisplay(): Unit = js("{ setTimeout(function () { location.reload(); }, performance.now() < 60000 ? 5000 : 0); }")
 
 private fun displayLanguage(): String = js("window.campfireDisplay || ''")
 

@@ -613,6 +613,11 @@ try {
             if (attempt === 40) throw new Error('The page the audience sees did not turn with a key pressed in its window.');
             await new Promise((resolve) => setTimeout(resolve, 250));
         }
+        // Its graphics taken away, the window starts again and asks for the page it had.
+        await evaluate('window.isBeforeRestart = true');
+        await loseGraphics();
+        await waitForRestart();
+        await waitFor(AUDIENCE_LINES, START_TIMEOUT);
         sessionId = app;
         await tap(/^Audience screen: Lyrics$/);
         await tap(/^Stop$/);

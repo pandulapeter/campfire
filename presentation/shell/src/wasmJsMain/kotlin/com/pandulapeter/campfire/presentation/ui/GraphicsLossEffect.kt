@@ -37,6 +37,7 @@ internal fun GraphicsLossEffect(
     onRestarting: () -> Unit,
 ) = DisposableEffect(viewModel) {
     startWatchingGraphics(findAppCanvas()) {
+        showLoadingScreen()
         println("The browser took the graphics context away, starting the page again.")
         viewModel.viewModelScope.launch {
             viewModel.appExitController.settleBeforeRestart()
@@ -47,14 +48,13 @@ internal fun GraphicsLossEffect(
 }
 
 /** The event stays on the canvas, and one lost before this listens sends none, so that is asked for too. */
-private fun startWatchingGraphics(canvas: JsAny?, onLost: () -> Unit): Unit = js(
+internal fun startWatchingGraphics(canvas: JsAny?, onLost: () -> Unit): Unit = js(
     """{
         if (!canvas) return;
         var isLost = false;
         var lose = function () {
             if (isLost) return;
             isLost = true;
-            if (window.campfireGraphicsLost) window.campfireGraphicsLost();
             onLost();
         };
         canvas.addEventListener('webglcontextlost', lose);
@@ -64,11 +64,13 @@ private fun startWatchingGraphics(canvas: JsAny?, onLost: () -> Unit): Unit = js
     }"""
 )
 
-private fun stopWatchingGraphics(): Unit = js(
+internal fun stopWatchingGraphics(): Unit = js(
     """{
         if (window.campfireStopWatchingGraphics) window.campfireStopWatchingGraphics();
         window.campfireStopWatchingGraphics = null;
     }"""
 )
+
+private fun showLoadingScreen(): Unit = js("{ if (window.campfireGraphicsLost) window.campfireGraphicsLost(); }")
 
 private fun restartPage(onRestarting: () -> Unit): Unit = js("{ if (window.campfireRestart) window.campfireRestart(onRestarting); }")
