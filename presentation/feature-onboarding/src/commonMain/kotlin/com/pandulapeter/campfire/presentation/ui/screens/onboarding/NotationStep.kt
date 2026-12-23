@@ -14,7 +14,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -49,7 +48,7 @@ internal fun NotationStep(
     // Two columns where they fit, since so many cards with a name each would otherwise make the longest page of the
     // onboarding out of the shortest answers.
     BoxWithConstraints {
-        val columns = if (maxWidth >= NOTATION_TWO_COLUMN_WIDTH) 2 else 1
+        val columns = if (maxWidth >= ONBOARDING_TWO_COLUMN_WIDTH) 2 else 1
         OnboardingChoiceGrid(
             modifier = Modifier.selectableGroup(),
             columns = columns,
@@ -66,6 +65,3 @@ internal fun NotationStep(
         }
     }
 }
-
-/** The least width the answers are laid out in two columns at: "Nashville numbers" on one line in each. */
-private val NOTATION_TWO_COLUMN_WIDTH = 480.dp

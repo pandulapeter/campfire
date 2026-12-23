@@ -99,7 +99,8 @@ internal fun VisualLyricLine(
     val isMarkedRow = line != null && lyrics.chords.any { it.isMark }
     val imageLoader = LocalSongImageLoader.current
     val imageSizes by imageLoader.sizes.collectAsStateWithLifecycle()
-    val fieldState = rememberFieldState(isTypedInto = line == null || editing.line == line.line, isMarkedRow, lyrics, editing, LocalChordsInline.current)
+    val isInline = LocalChordsInline.current
+    val fieldState = rememberFieldState(isTypedInto = line == null || editing.line == line.line, isMarkedRow, lyrics, editing, isInline)
     val areWordsEditable = fieldState != null || !isMarkedRow
     val isSelected = line != null && !areWordsEditable && editing.line == line.line
     val placement = remember { LyricLinePlacement() }
@@ -127,8 +128,7 @@ internal fun VisualLyricLine(
     val hapticFeedback = LocalHapticFeedback.current
     val overlayState = LocalOverlayState.current
     val isPageScrolling = LocalIsPageScrolling.current
-    val isInline = LocalChordsInline.current
-    val slop = with(LocalDensity.current) { (if (isInline) INLINE_CHORD_SLOP else CHORD_SLOP).toPx() }
+    val slop = with(density) { (if (isInline) INLINE_CHORD_SLOP else CHORD_SLOP).toPx() }
     var dragged by remember { mutableStateOf<DraggedChord?>(null) }
     // A drag is of the line it started on: one the line changed under (an undo) is let go, its chord's index now naming
     // another chord or none.

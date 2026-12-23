@@ -23,6 +23,12 @@ import com.pandulapeter.campfire.presentation.ui.components.preferences.THEME_CO
 internal val ONBOARDING_CONTENT_WIDTH = max(560.dp, THEME_COLOR_CHOICE_WIDTH)
 
 /**
+ * The least width the answers about chords are laid out in two columns at: the chords' preview, and "Nashville numbers"
+ * among the notations, on one line in each.
+ */
+internal val ONBOARDING_TWO_COLUMN_WIDTH = 480.dp
+
+/**
  * Room kept beside a page and its bar on top of the margin each answer keeps for itself, since the pages hold little and
  * read better with air around them than with cards reaching for the window's edges. It grows with the room [width]
  * leaves beyond the smallest supported phone, which gives none of it up: there the chord preview's first line would

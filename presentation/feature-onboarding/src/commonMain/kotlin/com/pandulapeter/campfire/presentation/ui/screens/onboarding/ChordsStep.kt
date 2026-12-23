@@ -48,7 +48,7 @@ internal fun ChordsStep(
     BoxWithConstraints {
         OnboardingChoiceGrid(
             modifier = Modifier.selectableGroup(),
-            columns = if (maxWidth >= CHORDS_TWO_COLUMN_WIDTH) 2 else 1,
+            columns = if (maxWidth >= ONBOARDING_TWO_COLUMN_WIDTH) 2 else 1,
             count = CHORD_LOOKS.size,
         ) { index, itemModifier ->
             val (title, isInline, isOnBackground) = CHORD_LOOKS[index]
@@ -76,6 +76,3 @@ private val CHORD_LOOKS = listOf(
     Triple(Res.string.onboarding_chords_within, true, false),
     Triple(Res.string.onboarding_chords_within_background, true, true),
 )
-
-/** The least width the answers are laid out in two columns at: the words of the preview on one line in each. */
-private val CHORDS_TWO_COLUMN_WIDTH = 480.dp
