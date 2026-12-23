@@ -37,10 +37,6 @@ public class PageLineScores(
     public val isCertainlyClutter: Boolean
         get() = this[PageLineLabel.JUNK] >= CERTAIN
 
-    /** Whether the model takes the line for clutter surely enough to doubt a reader of the text alone who takes it for a title. */
-    public val isLikelyClutter: Boolean
-        get() = this[PageLineLabel.JUNK] >= LIKELY
-
     override fun equals(other: Any?): Boolean = other is PageLineScores && probabilities.contentEquals(other.probabilities)
 
     override fun hashCode(): Int = probabilities.contentHashCode()

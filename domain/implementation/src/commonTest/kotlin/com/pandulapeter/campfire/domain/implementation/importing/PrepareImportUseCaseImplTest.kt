@@ -416,7 +416,7 @@ class PrepareImportUseCaseImplTest {
         val crops = listOf(
             songLines(3, 4, 5, 6),
             songLines(3, 4, 5, 6, titleLine = 0, headerLines = listOf(0)),
-            songLines(3, 4, 5, 6, titleLine = 1, headerLines = listOf(1)),
+            songLines(3, 4, 5, 6, titleLine = 1, headerLines = listOf(1), clutterChances = listOf(0.55f, 0.02f)),
             songLines(3, 4, 5, 6, artistLine = 1, headerLines = listOf(1)),
         )
         for (crop in crops) {
@@ -439,11 +439,20 @@ class PrepareImportUseCaseImplTest {
 
     @Test
     fun `two menu lines over a song are not its title and its artist`() = runTest {
-        val song = prepare(pageCropper = FakePageCropper { songLines(3, 4, 5, 6, likelyClutterLines = setOf(0)) })(
+        val song = prepare(pageCropper = FakePageCropper { songLines(3, 4, 5, 6, clutterChances = listOf(0.99f, 0.9f)) })(
             listOf(page("Sign in\nMy Account\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric")),
         ).songs.single()
 
         assertTrue("Sign in" !in song.text && "My Account" !in song.text, song.text)
+    }
+
+    @Test
+    fun `a menu line over the title does not make the title the artist`() = runTest {
+        val crop = songLines(3, 4, 5, 6, titleLine = 1, headerLines = listOf(1), clutterChances = listOf(0.9f, 0.05f))
+        val song = prepare(pageCropper = FakePageCropper { crop })(listOf(page("Home\nLantern Road\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric"))).songs.single()
+
+        assertEquals("Lantern Road" to "", song.title to song.artist)
+        assertTrue("Home" !in song.text, song.text)
     }
 
     @Test

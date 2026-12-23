@@ -31,8 +31,8 @@ internal object PageTextCrop {
      * the same without the ones heading the song, which name its [title] and [artist]. Null [body] where no line heads it.
      * [droppedHead] is what the crop leaves out where that is no more than one or both of the page's first two printed
      * lines (trimmed); null where it leaves out anything else, a line that can only be the page's own among them
-     * ([PageSongLines.clutterLines], [isMenuRow]). [isHeadDoubtful] says whether the page's first printed line is left out
-     * and likely the page's own ([PageSongLines.likelyClutterLines]). [cutAfterLines] is the
+     * ([PageSongLines.clutterLines], [isMenuRow]). [headClutterChance] is the model's chance of the page's first printed line
+     * being the page's own where it is left out, 0 where it is kept. [cutAfterLines] is the
      * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
      * nothing was cut.
      */
@@ -42,7 +42,7 @@ internal object PageTextCrop {
         val title: String?,
         val artist: String?,
         val droppedHead: List<String>?,
-        val isHeadDoubtful: Boolean,
+        val headClutterChance: Float,
         val cutAfterLines: Int?,
     )
 
@@ -101,7 +101,7 @@ internal object PageTextCrop {
             title = title?.title,
             artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
             droppedHead = droppedHeadOf(lines, cropped.withHeader, found.clutterLines),
-            isHeadDoubtful = lines.indexOfFirst { it.isNotBlank() }.let { it !in cropped.withHeader && it in found.likelyClutterLines },
+            headClutterChance = lines.indexOfFirst { it.isNotBlank() }.let { if (it in cropped.withHeader) 0f else found.clutterChances.getOrNull(it) ?: 0f },
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
         )
     }
@@ -134,8 +134,10 @@ internal object PageTextCrop {
         val title = header.title?.takeIf { it.isNotBlank() } ?: return false
         val artist = header.artist
         // Two lines read as a title and its artist are a page's links as readily as one line alone is, so of those the
-        // model has to be less sure that the title is clutter.
-        if (artist != null && page.isHeadDoubtful) return false
+        // model has to be less sure that the title is clutter; and where it takes the second for the title, a line of the
+        // page over a title alone is far likelier than a header, so there it must hardly lean to clutter at all.
+        val isTitleReadAsArtist = page.title != null && page.title == artist && page.title != title
+        if (artist != null && page.headClutterChance >= if (isTitleReadAsArtist) UNSURE_CLUTTER else LIKELY_CLUTTER) return false
         val values = setOfNotNull(title, artist, header.subtitle, artist?.let { "$title - $it" }, artist?.let { "$it - $title" })
         if (dropped.any { it !in values } || page.title != null && page.title !in values) return false
         val cropped = converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return false
@@ -190,6 +192,19 @@ internal object PageTextCrop {
     }
 
     private const val MIN_MENU_LINKS = 3
+
+    /**
+     * The chance of being clutter from which a line read as the title of a header of two lines is taken for the page's. Of
+     * the labelled pages' songs set under their title and artist alone, the model gave one title in sixteen more than
+     * this, and two in three of the menu lines set there in their place.
+     */
+    private const val LIKELY_CLUTTER = 0.98f
+
+    /**
+     * The same where the model takes the second line for the title. Of the labelled pages' songs set under a menu line and
+     * their title, one in seventy such menu lines was given less than this.
+     */
+    private const val UNSURE_CLUTTER = 0.6f
 
     /** How many of a page's first lines a crop may leave out and still be found to leave out only the header ([CroppedPage.droppedHead]). */
     private const val MAX_DROPPED_HEAD = 2

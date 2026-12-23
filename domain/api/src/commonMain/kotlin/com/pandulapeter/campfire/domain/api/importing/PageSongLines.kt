@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.api.importing
 
 import com.pandulapeter.campfire.pageSong.PageCrop
+import com.pandulapeter.campfire.pageSong.PageLineLabel
 
 /**
  * Where a page's song is among its lines, as [PageCropper.songLinesOf] found it. Every index is a position in the lines
@@ -24,8 +25,7 @@ import com.pandulapeter.campfire.pageSong.PageCrop
  * reads as its title and artist and leaves out of it; the others stay in the song, since they may be lines of it.
  * @param isCut `PageCrop.isCut`: lines past the model's cap were left out unread.
  * @param clutterLines the lines the model is certain are clutter (`PageLineScores.isCertainlyClutter`).
- * @param likelyClutterLines the lines the model is nearly certain are clutter (`PageLineScores.isLikelyClutter`), the
- * [clutterLines] among them.
+ * @param clutterChances the model's chance of each line it read being clutter, by the line's position.
  */
 data class PageSongLines(
     val keptLines: List<Int>,
@@ -34,7 +34,7 @@ data class PageSongLines(
     val headerLines: List<Int>,
     val isCut: Boolean = false,
     val clutterLines: Set<Int> = emptySet(),
-    val likelyClutterLines: Set<Int> = clutterLines,
+    val clutterChances: List<Float> = emptyList(),
 ) {
     companion object {
 
@@ -46,7 +46,7 @@ data class PageSongLines(
             headerLines = crop.headerLines,
             isCut = crop.isCut,
             clutterLines = crop.scores.indices.filterTo(mutableSetOf()) { crop.scores[it].isCertainlyClutter },
-            likelyClutterLines = crop.scores.indices.filterTo(mutableSetOf()) { crop.scores[it].isLikelyClutter },
+            clutterChances = crop.scores.map { it[PageLineLabel.JUNK] },
         )
     }
 }
