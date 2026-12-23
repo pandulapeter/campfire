@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.data.model.importing.StagingRefusedException
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
@@ -41,6 +42,7 @@ import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.DocumentRepository
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -545,6 +547,29 @@ class PrepareImportUseCaseImplTest {
         assertTrue("morning" in plan.songs.single().text)
     }
 
+    @Test
+    fun `a soft line break in a text file’s plain header takes no other file of the batch with it`() = runTest {
+        val plan = prepare()(listOf(ImportedFile("scan.txt", "Riverlight\nKey: G\u2028Capo: 2\n\n[G]Down by the [D]river".encodeToByteArray()), song("other.cho")))
+
+        assertEquals(listOf("scan.txt", "other.cho"), plan.songs.map { it.sourceFileName })
+        assertTrue("{title: Riverlight}\n{key: G}\n{capo: 2}" in plan.songs.first().text, plan.songs.first().text)
+        assertTrue(plan.skippedFiles.isEmpty())
+    }
+
+    @Test
+    fun `a file whose reading fails is reported as unreadable and the rest is still planned`() = runTest {
+        val plan = prepare(extract = { error("Broken") })(listOf(song("one.cho"), ImportedFile("broken.pdf", byteArrayOf(1))))
+
+        assertEquals(listOf(SkippedFile("broken.pdf", SkippedFile.Reason.UNREADABLE_FILE)), plan.skippedFiles)
+        assertEquals(listOf("one.cho"), plan.songs.map { it.sourceFileName })
+    }
+
+    @Test
+    fun `a file that a full device or a cancellation stops from being read ends the preparation`() = runTest {
+        assertFailsWith<OutOfSpaceException> { prepare(extract = { throw OutOfSpaceException() })(listOf(ImportedFile("chart.pdf", byteArrayOf(1)))) }
+        assertFailsWith<CancellationException> { prepare(extract = { throw CancellationException("Left") })(listOf(ImportedFile("chart.pdf", byteArrayOf(1)))) }
+    }
+
     private fun page(text: String) = ImportedFile("page.txt", text.encodeToByteArray(), isPageText = true)
 
     private fun song(name: String) = ImportedFile(name, "{title: ${name.substringBeforeLast('.')}}\n".encodeToByteArray())
@@ -560,6 +585,7 @@ class PrepareImportUseCaseImplTest {
         archive: ArchiveRepository = FakeArchiveRepository(),
         parseSetlist: (String) -> ParsedSetlist? = { null },
         pageCropper: PageCropper = FakePageCropper(),
+        extract: () -> ChordSheet? = { null },
     ) = PrepareImportUseCaseImpl(
         archiveRepository = archive,
         songRepository = object : SongRepositoryStub() {
@@ -575,7 +601,7 @@ class PrepareImportUseCaseImplTest {
         },
         styleRepository = FakeStyleRepository(),
         documentRepository = object : DocumentRepository {
-            override suspend fun extract(file: ImportedFile): ChordSheet? = null
+            override suspend fun extract(file: ImportedFile): ChordSheet? = extract()
         },
         imageRepository = FakeImageRepository(),
         pictureLinks = incomingPictureLinks(),

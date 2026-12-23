@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headerValue
+import com.pandulapeter.campfire.pageSong.textLinesOf
 
 /**
  * The header of a text that has its chords in brackets, and is ChordPro by them, but names its song in plain lines on top,
@@ -31,7 +32,7 @@ internal object ChordProPlainHeader {
     /** [text] with its plain header written as directives, or null where it has none, or names its song already. */
     fun written(text: String): String? {
         if (ChordProParser.parseMetadata(text).title != null) return null
-        val lines = text.lines()
+        val lines = textLinesOf(text)
         val start = lines.indexOfFirst { it.isNotBlank() }
         val header = if (start < 0) null else headerAt(lines, start)
         // A text of several songs is not one of its first song's name.
@@ -46,21 +47,28 @@ internal object ChordProPlainHeader {
         (from until lines.size).any { index -> lines[index].isNotBlank() && lines.getOrNull(index - 1)?.isBlank() == true && headerAt(lines, index) != null }
 
     private fun headerAt(lines: List<String>, start: Int): Header? {
-        val names = (start until lines.size).asSequence().map { lines[it].trim() }.take(MAX_NAMES + 1).takeWhile(::isName).toList()
+        // Judged as the converter renders them, so that a line taken for a label here is one to it too.
+        val rendered = (start until lines.size).asSequence().map { render(lines[it]) }
+        val names = rendered.take(MAX_NAMES + 1).map { it.text.trim() }.takeWhile(::isName).toList()
         if (names.size > MAX_NAMES) return null
-        val first = start + names.size
-        val labelled = lines.subList(first, minOf(first + MAX_LABELS, lines.size)).takeWhile { it.isNotBlank() && '[' !in it && '{' !in it && isLabelled(it) && !isSeveralLabels(it) }
+        val labelled = rendered.drop(names.size).take(MAX_LABELS).takeWhile { isLabelled(it.text) && '[' !in it.text && '{' !in it.text && !isSeveralLabels(it.text) }.toList()
         if (labelled.isEmpty()) return null
-        val rendered = labelled.filterNot(::isEmptyLabel).map { ChordSheetConverter.render(ChordSheet.ofPlainText(it).pages.single().lines.single()) { text -> text } }
-        val fields = SongHeader.fields(rendered, LineFeatures.of(rendered), rendered.map { LineKind.METADATA })
+        val valued = labelled.filterNot { isEmptyLabel(it.text) }
+        val fields = SongHeader.fields(valued, valued.map(::featuresOf), valued.map { LineKind.METADATA })
         // A second tempo is a change further on, and chords named as they sound over a capo would have to be moved.
         if (fields.changes.isNotEmpty() || fields.soundingCapo > 0) return null
         val hasTitle = fields.entries.any { it.startsWith("{title: ") }
         val hasArtist = fields.entries.any { it.startsWith("{artist: ") }
         if (hasTitle == names.isNotEmpty() || hasArtist && names.size == MAX_NAMES) return null
         val directives = listOfNotNull(names.getOrNull(0)?.let { "{title: ${headerValue(it)}}" }, names.getOrNull(1)?.let { "{artist: ${headerValue(SongHeader.creditName(it) ?: it)}}" }) + fields.entries
-        return Header(directives, first + labelled.size)
+        return Header(directives, start + names.size + labelled.size)
     }
+
+    /** One of the lines [textLinesOf] parts a text into, as the converter reads it. */
+    private fun render(line: String) = ChordSheetConverter.render(ChordSheet.ofPlainText(line).pages.single().lines.single()) { it }
+
+    /** What [line] says as a line of the header, however many stand over it. */
+    private fun featuresOf(line: Rendered) = LineFeatures.of(listOf(line)).single()
 
     private fun isLabelled(line: String) = isEmptyLabel(line) || ChordSheetMetadata.metadata(line)?.second?.isNotBlank() == true || ChordSheetMetadata.labelledRow(line, isHeader = true) != null
 

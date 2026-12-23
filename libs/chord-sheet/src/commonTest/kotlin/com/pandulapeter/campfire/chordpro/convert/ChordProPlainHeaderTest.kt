@@ -68,6 +68,27 @@ class ChordProPlainHeaderTest {
         ).forEach { text -> assertEquals(text, ChordSheetConverter.withPlainHeader(text)) }
     }
 
+    @Test
+    fun `soft line breaks and invisible characters among the labels are read as the converter reads them`() {
+        val body = BODY.substringAfter('\n')
+        mapOf(
+            "Riverlight\nKey: G\u000BCapo: 2" to "{title: Riverlight}\n{key: G}\n{capo: 2}",
+            "Riverlight\nKey: G\u2028Capo: 2" to "{title: Riverlight}\n{key: G}\n{capo: 2}",
+            "Riverlight\nKey: G\u2028" to "{title: Riverlight}\n{key: G}",
+            "Riverlight\nArtist: Foo\u000BKey: G" to "{title: Riverlight}\n{artist: Foo}\n{key: G}",
+            "Riverlight\nKey: \u200B" to "{title: Riverlight}",
+        ).forEach { (header, expected) -> assertEquals("$expected\n\n$body", ChordSheetConverter.withPlainHeader("$header\n\n$body")) }
+    }
+
+    @Test
+    fun `a row of labels far down the header is read like the first`() {
+        val credits = List(16) { "Composer: Someone $it" }
+        assertEquals(
+            "{title: Riverlight}\n${credits.joinToString("\n") { "{${it.replaceFirstChar(Char::lowercase)}}" }}\n{key: G}\n{capo: 2}\n\n$BODY",
+            ChordSheetConverter.withPlainHeader("Riverlight\n${credits.joinToString("\n")}\nKey: G  Capo: 2\n\n$BODY"),
+        )
+    }
+
     private companion object {
         const val BODY = "Verse 1:\n[G]Down by the [D]river\n[Em]Light on the [C]water"
     }

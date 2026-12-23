@@ -233,98 +233,17 @@ internal class PrepareImportUseCaseImpl(
             // The web's default dispatcher is a queue on its only thread, so yielding between files and songs keeps
             // the page painting and lets a preparation nobody awaits any more notice cancellation.
             yield()
-            if (file.leftOutPartCount > 0) logger.log("Import: ${file.leftOutPartCount} parts of a score left out.")
-            val isDocument = index >= files.size
-            val original = if (isDocument) null else file.bytes.decodeImportedSongText()
-            var wholePage: List<String>? = null
-            var croppedPage: PageTextCrop.ConvertedPage? = null
-            var cutAfterLines: Int? = null
-            val converted = when {
-                isDocument -> {
-                    val extracted = try {
-                        documentRepository.extract(file)
-                    } catch (_: SheetMusicException) {
-                        logger.log("Import: a document is sheet music")
-                        triage.skip(file.name, SkippedFile.Reason.SHEET_MUSIC)
-                        return@flatMapIndexed emptyList()
-                    }
-                    if (extracted == null) {
-                        triage.skip(file.name, SkippedFile.Reason.UNREADABLE_DOCUMENT)
-                        return@flatMapIndexed emptyList()
-                    }
-                    ChordSheetConverter.convert(extracted, String::normalizedToNfc, pageScores = PageDocumentCrop.scoresOf(extracted, pageCropper, logger))
-                }
-                file.name.endsWith(LibraryFiles.TEXT_EXTENSION, true) || file.isPlainTextByContent -> if (AbcText.isAbc(original!!)) {
-                    // Asked first: the chord sheet converter would read ABC's bracketed note groups (`[CEG]`) as chords
-                    // and the rest as prose, where each tune is a song with a chord grid and the tune kept whole.
-                    AbcTunes.split(original).map { tune -> AbcToChordPro.convert(tune).text }
-                } else {
-                    val whole = ChordSheetConverter.convert(ChordSheet.ofPlainText(original), String::normalizedToNfc)
-                    // A page's clutter is cropped before the converter reads it, but never from ChordPro, which the
-                    // converter hands back untouched: that text is a song somebody wrote, not a page around one. A crop
-                    // the converter finds nothing in is no crop either, so the whole page stands, as it does for one that
-                    // leaves out only the header the converter reads.
-                    val cropped = if (file.isPageText && whole != listOf(original)) PageTextCrop.cropped(original, file.pageMarks, pageCropper, logger) else null
-                    cropped?.let(PageTextCrop::converted)
-                        ?.takeUnless { converted ->
-                            PageTextCrop.isOnlyTheHeaderDropped(whole, cropped, converted).also { if (it) logger.log("Page crop: only the header left out, converted whole") }
-                        }
-                        ?.also { wholePage = whole; croppedPage = it; cutAfterLines = cropped.cutAfterLines }?.songs
-                        ?: if (whole == listOf(original)) listOf(ChordSheetConverter.withPlainHeader(original)) else whole
-                }
-                else -> listOf(original!!)
-            }
-            if (converted.sumOf { it.encodeToByteArray().size.toLong() } > ImportLimits.MAX_TEXT_FILE_SIZE) {
-                triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
-                return@flatMapIndexed emptyList()
-            }
-            val isConverted = isDocument || converted != listOf(original)
-            val parts = converted.flatMap(ChordProSplitter::split)
-            if (parts.isEmpty()) {
-                triage.skip(file.name, if (isDocument) SkippedFile.Reason.UNREADABLE_DOCUMENT else SkippedFile.Reason.UNSUPPORTED)
-                return@flatMapIndexed emptyList()
-            }
-            // Offered only to a page that is one song, which is what opens the editor where Use the whole page is.
-            val wholePageText = wholePage?.takeIf { parts.size == 1 }?.flatMap(ChordProSplitter::split)?.joinToString("\n") { it.prettified() }
-            val (arrivedAttachments, arrivedPictures) = file.images.partition { it.isAttachment }
-            val images = linkedImages + IncomingImages.planned(arrivedPictures, imageRepository)
-            val attachments = IncomingImages.planned(arrivedAttachments, imageRepository)
-            val songs = parts.map { part ->
-                yield()
-                // Every song is named by its own header, whichever file it arrived in. The name a file came under is
-                // only worth anything where the song inside it declares no title: then it is what titles the song,
-                // and a collection's parts do not even have that, since the file they came from named none of them.
-                val fallbackTitle = if (parts.size == 1) file.baseName else ""
-                // All sources share the same formatter after conversion and splitting, and before naming or
-                // comparing. The editor's manual action uses it too. Notation conversion still precedes formatting.
-                val (text, songImages) = IncomingImages.rewritten(
-                    text = (if (isConverted && !file.isPageText) part.titledIfUntitled(fallbackTitle) else part).prettified(),
-                    planned = images,
-                    plannedAttachments = attachments,
-                )
-                val metadata = ChordProParser.parseMetadata(text)
-                ImportPlanner.IncomingSong(
-                    fileName = songRepository.importFileName(fallbackTitle = fallbackTitle, text = text),
-                    text = text,
-                    sourceFileName = file.name.takeIf { parts.size == 1 },
-                    isConverted = isConverted,
-                    origin = origin,
-                    title = metadata.displayTitle(fallback = fallbackTitle),
-                    artist = metadata.artist.orEmpty(),
-                    images = songImages,
-                    wholePageText = wholePageText?.takeIf { it != text },
-                    pageTitle = croppedPage?.title?.takeIf { parts.size == 1 },
-                    pageArtist = croppedPage?.artist?.takeIf { parts.size == 1 },
-                    cutAfterLines = cutAfterLines,
-                    leftOutPartCount = file.leftOutPartCount,
-                )
-            }
-            // Formatting adds section separators and a final newline; keep the resulting text within the same
-            // limit as converted input, so a file at the boundary is not written too large to read back.
-            if (songs.sumOf { it.text.encodeToByteArray().size.toLong() } > ImportLimits.MAX_TEXT_FILE_SIZE) {
-                triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+            try {
+                songsOf(incoming = IncomingFile(file, origin), isDocument = index >= files.size, triage = triage, linkedImages = linkedImages)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                // A text nothing expected to be unreadable is one file left out, never the end of the whole batch.
+                if (exception.isOutOfSpace()) throw exception
+                logger.log("Could not read \"${file.name}\": ${exception.message}")
+                triage.skip(file.name, SkippedFile.Reason.UNREADABLE_FILE)
                 emptyList()
-            } else songs
+            }
         }
         onProgress(ImportProgress(ImportProgress.Phase.READING, files.size + documents.size, files.size + documents.size))
         onProgress(ImportProgress(ImportProgress.Phase.COMPARING))
@@ -338,6 +257,108 @@ internal class PrepareImportUseCaseImpl(
             // other reason to hold on to.
             readLibraryText = { fileName -> songContentRepository.loadSongContent(fileName, useCache = false)?.text },
         )
+    }
+
+    /** The songs one file of the batch holds, converted, split, and named; none where [triage] is told why it is left out. */
+    private suspend fun songsOf(
+        incoming: IncomingFile,
+        isDocument: Boolean,
+        triage: ImportTriage,
+        linkedImages: Map<String, ImportPlan.SongImage>,
+    ): List<ImportPlanner.IncomingSong> {
+        val (file, origin) = incoming
+        if (file.leftOutPartCount > 0) logger.log("Import: ${file.leftOutPartCount} parts of a score left out.")
+        val original = if (isDocument) null else file.bytes.decodeImportedSongText()
+        var wholePage: List<String>? = null
+        var croppedPage: PageTextCrop.ConvertedPage? = null
+        var cutAfterLines: Int? = null
+        val converted = when {
+            isDocument -> {
+                val extracted = try {
+                    documentRepository.extract(file)
+                } catch (_: SheetMusicException) {
+                    logger.log("Import: a document is sheet music")
+                    triage.skip(file.name, SkippedFile.Reason.SHEET_MUSIC)
+                    return emptyList()
+                }
+                if (extracted == null) {
+                    triage.skip(file.name, SkippedFile.Reason.UNREADABLE_DOCUMENT)
+                    return emptyList()
+                }
+                ChordSheetConverter.convert(extracted, String::normalizedToNfc, pageScores = PageDocumentCrop.scoresOf(extracted, pageCropper, logger))
+            }
+            file.name.endsWith(LibraryFiles.TEXT_EXTENSION, true) || file.isPlainTextByContent -> if (AbcText.isAbc(original!!)) {
+                // Asked first: the chord sheet converter would read ABC's bracketed note groups (`[CEG]`) as chords
+                // and the rest as prose, where each tune is a song with a chord grid and the tune kept whole.
+                AbcTunes.split(original).map { tune -> AbcToChordPro.convert(tune).text }
+            } else {
+                val whole = ChordSheetConverter.convert(ChordSheet.ofPlainText(original), String::normalizedToNfc)
+                // A page's clutter is cropped before the converter reads it, but never from ChordPro, which the
+                // converter hands back untouched: that text is a song somebody wrote, not a page around one. A crop
+                // the converter finds nothing in is no crop either, so the whole page stands, as it does for one that
+                // leaves out only the header the converter reads.
+                val cropped = if (file.isPageText && whole != listOf(original)) PageTextCrop.cropped(original, file.pageMarks, pageCropper, logger) else null
+                cropped?.let(PageTextCrop::converted)
+                    ?.takeUnless { converted ->
+                        PageTextCrop.isOnlyTheHeaderDropped(whole, cropped, converted).also { if (it) logger.log("Page crop: only the header left out, converted whole") }
+                    }
+                    ?.also { wholePage = whole; croppedPage = it; cutAfterLines = cropped.cutAfterLines }?.songs
+                    ?: if (whole == listOf(original)) listOf(ChordSheetConverter.withPlainHeader(original)) else whole
+            }
+            else -> listOf(original!!)
+        }
+        if (converted.sumOf { it.encodeToByteArray().size.toLong() } > ImportLimits.MAX_TEXT_FILE_SIZE) {
+            triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+            return emptyList()
+        }
+        val isConverted = isDocument || converted != listOf(original)
+        val parts = converted.flatMap(ChordProSplitter::split)
+        if (parts.isEmpty()) {
+            triage.skip(file.name, if (isDocument) SkippedFile.Reason.UNREADABLE_DOCUMENT else SkippedFile.Reason.UNSUPPORTED)
+            return emptyList()
+        }
+        // Offered only to a page that is one song, which is what opens the editor where Use the whole page is.
+        val wholePageText = wholePage?.takeIf { parts.size == 1 }?.flatMap(ChordProSplitter::split)?.joinToString("\n") { it.prettified() }
+        val (arrivedAttachments, arrivedPictures) = file.images.partition { it.isAttachment }
+        val images = linkedImages + IncomingImages.planned(arrivedPictures, imageRepository)
+        val attachments = IncomingImages.planned(arrivedAttachments, imageRepository)
+        val songs = parts.map { part ->
+            yield()
+            // Every song is named by its own header, whichever file it arrived in. The name a file came under is
+            // only worth anything where the song inside it declares no title: then it is what titles the song,
+            // and a collection's parts do not even have that, since the file they came from named none of them.
+            val fallbackTitle = if (parts.size == 1) file.baseName else ""
+            // All sources share the same formatter after conversion and splitting, and before naming or
+            // comparing. The editor's manual action uses it too. Notation conversion still precedes formatting.
+            val (text, songImages) = IncomingImages.rewritten(
+                text = (if (isConverted && !file.isPageText) part.titledIfUntitled(fallbackTitle) else part).prettified(),
+                planned = images,
+                plannedAttachments = attachments,
+            )
+            val metadata = ChordProParser.parseMetadata(text)
+            ImportPlanner.IncomingSong(
+                fileName = songRepository.importFileName(fallbackTitle = fallbackTitle, text = text),
+                text = text,
+                sourceFileName = file.name.takeIf { parts.size == 1 },
+                isConverted = isConverted,
+                origin = origin,
+                title = metadata.displayTitle(fallback = fallbackTitle),
+                artist = metadata.artist.orEmpty(),
+                images = songImages,
+                wholePageText = wholePageText?.takeIf { it != text },
+                pageTitle = croppedPage?.title?.takeIf { parts.size == 1 },
+                pageArtist = croppedPage?.artist?.takeIf { parts.size == 1 },
+                cutAfterLines = cutAfterLines,
+                leftOutPartCount = file.leftOutPartCount,
+            )
+        }
+        // Formatting adds section separators and a final newline; keep the resulting text within the same
+        // limit as converted input, so a file at the boundary is not written too large to read back.
+        if (songs.sumOf { it.text.encodeToByteArray().size.toLong() } > ImportLimits.MAX_TEXT_FILE_SIZE) {
+            triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+            return emptyList()
+        }
+        return songs
     }
 
     /** A setlist file of the batch as it was read, before the songs it names are known. */
