@@ -20,8 +20,7 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * The screenshots of campfire-songbook.com (`assets/screenshots` in the website's repository): the three devices of
  * its hero and the page of the PDF export its tour shows, everything else on the home page being drawn by the page
- * itself, the Backing screen its guide to backing tracks shows (the guide's other screenshot is the hero's song),
- * and the picture of each guide ([guideShots]).
+ * itself, and the picture of each guide ([guideShots]).
  * Each is in the light and the dark theme the page switches between, named as the page names them, and in every
  * language of the app: English at the top of the folder, the others in a folder named after the language
  * (`hu/phone-songs-dark`), as the website keeps them for its pages in that language. The library's songs are the same
@@ -65,23 +64,6 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
                 drive = { viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE))) },
             ),
         ),
-        // The Backing screen for the website's guide to backing tracks: a style as a step grid over its chart of chords.
-        // The style is Pop, picked from the style it opens with, for its six tracks of drums, bass, guitar, and pad in
-        // one bar of eighths. The built-in styles are named the same in every language.
-        Triple(
-            "tablet-backing",
-            Device.IPAD,
-            Shot(
-                id = "tablet-backing",
-                uiMode = UiMode.DARK,
-                drive = {
-                    viewModel.selectTopLevelDestination(CampfireDestination.Backing)
-                    settle()
-                    tap(BACKING_OPENING_STYLE)
-                    tap(BACKING_STYLE)
-                },
-            ),
-        ),
         Triple("laptop-setlists", Device.LAPTOP, setlists),
     ).plus(guideShots).flatMap { (name, device, shot) ->
         AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMap { language ->
@@ -111,12 +93,6 @@ private val setlists = Shot(
  * screen on the iPad, of which only the preview's first page is kept.
  */
 private const val PDF_PAGE = "page-export"
-
-/** The built-in style the Backing screen opens with, whose name its style picker is opened by. */
-private const val BACKING_OPENING_STYLE = "Boom-chuck"
-
-/** The built-in style the Backing screen's shot shows. */
-private const val BACKING_STYLE = "Pop"
 
 private const val AMAZING_GRACE = "john_newton-amazing_grace.cho"
 

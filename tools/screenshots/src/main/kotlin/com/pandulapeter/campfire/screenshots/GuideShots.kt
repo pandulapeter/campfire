@@ -44,11 +44,10 @@ internal val guideShots: List<Triple<String, Device, Shot>> = listOf(
         openSong(RED_RIVER_VALLEY)
         tap(string("song_details_auto_scroll_play"))
     },
-    // The editor's Visual pane once every section has a backing.
-    guide("guide-practice-track", shows = "backing_view_visual") {
-        openEditor()
-        tap(string("backing_add_everywhere"))
-    },
+    // The editor's Visual pane with the button that gives every section a backing.
+    guide("guide-practice-track", shows = "backing_add_everywhere") { openEditor() },
+    // The Backing screen: the style it opens with as a step grid.
+    guide("guide-backing-tracks", shows = "backing_add_track") { tap(string("backing")) },
     // The share screen of a setlist, on its link.
     guide("guide-share-setlist", shows = "setlists_share") {
         tap(string("setlists"))

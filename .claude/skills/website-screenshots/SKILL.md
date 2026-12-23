@@ -75,10 +75,8 @@ hero (the setlists on the Mac, Amazing Grace on the iPad, the song list on the i
 shows, of Amazing Grace too, the song the tour follows. Of the export the site shows only the PDF's first page, in a
 Share song screen it draws itself in its own colors: `page-export` is rendered once, in the dark theme, where the page
 is the one white sheet, and the script cuts the page out of it, so nothing may come to cover the page in that shot.
-Everything else on that page is drawn by the page itself, from what its `tour-extract.py` copies out of this repository. The help pages under the site's `support/` show the iPad's
-Amazing Grace again (its intro's grid, play button, and style for the backing tracks guide, its sheet music for the
-song files page), and the Backing screen on the iPad (`tablet-backing`), with the built-in Pop style picked for its
-six tracks in one bar. The iPad's Amazing Grace is set at 120%, the largest size at
+Everything else on that page is drawn by the page itself, from what its `tour-extract.py` copies out of this repository. The song files page under the site's
+`support/` shows the iPad's Amazing Grace again, for its sheet music. The iPad's Amazing Grace is set at 120%, the largest size at
 which its intro's 16 bars, the sheet music, and the picking pattern all fit its first column (at 130% the pattern runs
 into the second), with its first three verses in the second column and its fourth on the next page: chords over lyrics,
 sheet music, and a picking pattern. If the song, the
