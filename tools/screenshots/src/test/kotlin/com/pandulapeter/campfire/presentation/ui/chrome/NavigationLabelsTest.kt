@@ -59,7 +59,7 @@ internal class NavigationLabelsTest {
                         }
                     }
                     labels.forEach { label ->
-                        assertTrue(barItems().any { label in it.texts }, "$context: the navigation item \"$label\" has no name for screen readers.")
+                        assertTrue(barItems().any { label in namesOf(it) }, "$context: the navigation item \"$label\" has no name for screen readers.")
                     }
                 }
             }
@@ -104,7 +104,9 @@ internal class NavigationLabelsTest {
         assertTrue(it.node.textLayout.isWhole, "$context: the navigation label \"${it.text}\" is cut short.")
     }
 
-    private val SemanticsNode.texts get() = config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text }
+    /** What a screen reader calls the item: Android's do not find a label that is composed but not placed. */
+    private fun AppTestScope.namesOf(item: SemanticsNode) = item.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() } +
+        shownLabels().filter { it.node.boundsInRoot.center in item.boundsInRoot }.map { it.text }
 
     private class ShownLabel(val text: String, val node: SemanticsNode)
 

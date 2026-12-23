@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chrome
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.pandulapeter.campfire.presentation.ui.CampfireScreens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -255,8 +257,8 @@ private fun Bar(
 
 /**
  * An item of the navigation bar. Where [isLabelAlwaysShown] is false it shows only its icon unless selected (Material's
- * selected-only labels), the selected item widened for its label and the others named in their tooltips. Material
- * still composes a hidden label, unplaced, so screen readers read every item's name in either mode.
+ * selected-only labels), the selected item widened for its label and the others named in their tooltips and to screen
+ * readers: Material still composes a hidden label, but unplaced, where Android's do not find it.
  */
 @Composable
 private fun RowScope.BarItem(
@@ -287,7 +289,7 @@ private fun RowScope.BarItem(
         hiddenLabel = label.takeUnless { isSelected || isLabelAlwaysShown },
     ) {
         NavigationBarItem(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { if (!isSelected && !isLabelAlwaysShown) contentDescription = label },
             selected = isSelected,
             onClick = onClick,
             enabled = isShown,
