@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
@@ -41,11 +42,16 @@ internal object LyricMarkLines {
             val position = moved(mark.position)
             val line = lineStarts.indexOfLast { it <= position }
             val lineEnd = lineStarts.getOrNull(line + 1)?.let { it - 1 } ?: Int.MAX_VALUE
-            val reach = mark.reach?.let { it.copy(position = moved(it.position).coerceIn(lineStarts[line], lineEnd) - lineStarts[line]) }
-            val edited = mark.copy(position = position - lineStarts[line], reach = reach?.takeIf { it.position != position - lineStarts[line] })
+            val edited = mark.placed { moved(it).coerceIn(lineStarts[line], lineEnd) - lineStarts[line] }
             split[line] += if (edited == mark) stroke else LyricMarkDirectives.withPlaces(stroke, edited)
         }
         return split
+    }
+
+    /** The stroke with the characters it stands at where [placeOf] has them, one left with no words to reach along keeping its shape. */
+    fun LyricMark.placed(placeOf: (position: Int) -> Int): LyricMark {
+        val place = placeOf(position)
+        return copy(position = place, reach = reach?.copy(position = placeOf(reach.position))?.takeIf { it.position != place })
     }
 
     private fun directiveOf(line: String) = line.trim().takeIf { it.startsWith('{') }?.let(ChordProDirectives::matchDirective)?.takeIf { it.name == MARK }

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -54,6 +55,19 @@ class ChordProSongBlocksTest {
             block.label != null -> block.label
             else -> block.type.toString()
         }
+    }
+
+    @Test
+    fun `a line of a block has the strokes drawn on it as the page reads them`() {
+        fun stroke(at: Int) = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"$at\" path=\"0 0\"}"
+        val drawn = text(
+            "{start_of_verse}", stroke(1), "{comment: Softly}", stroke(2), "", "[C]One", "Two",
+            stroke(3), "{start_of_tab}", "e|--0--|", "{end_of_tab}", "Three", stroke(4), "Four", "{end_of_verse}",
+        )
+        val lines = ChordProSongBlocks.blocksOf(drawn).single().lines.mapNotNull { it.lyrics }
+        assertEquals(listOf("One" to listOf(1, 2), "Two" to emptyList(), "Three" to emptyList(), "Four" to listOf(4)), lines.map { line -> line.text to line.marks.map { it.position } })
+        val read = ChordProParser.parse(drawn).blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Lyrics>()
+        assertEquals(read.map { it.marks }, lines.map { it.marks })
     }
 
     @Test

@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
+import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
+import com.pandulapeter.campfire.chordpro.syntax.PendingLyricMarks
 
 /**
  * The lyric lines of a [SongBlock], each where the text writes it: a line that is no directive, `#` line, or line of a
@@ -22,21 +24,26 @@ internal object ChordProSongBlockLines {
 
     /**
      * The lines of a block among [scanned] (in order of their lines) from the one at [from] until the written line
-     * [lastLine], each in the [colors] in force where it stands.
+     * [lastLine], each in the [colors] in force where it stands and with the strokes drawn on it.
      */
     fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int, colors: ColorsInForce): List<SongBlockLine> {
         val lines = mutableListOf<SongBlockLine>()
         var blank: Int? = null
         var read = 0
-        var strokes: IntRange? = null
+        val strokes = PendingLyricMarks()
         for (at in from until scanned.size) {
             val line = scanned[at]
             if (line.index > lastLine) break
-            if (line.directive?.name == MARK) strokes = (strokes?.takeIf { it.last + 1 == line.index }?.first ?: line.index)..<line.index + line.writtenLines.size
+            line.directive?.takeIf { it.name == MARK && !isLineMode(line.environment) }?.let {
+                strokes.add(LyricMarkDirectives.read(it.value), line.index, line.index + line.writtenLines.size)
+            }
             if (line.isSourceComment || line.directive != null) continue
             // A text block's prose is read as lyrics, though it is no line of the block's to edit.
             if (line.environment == TEXTBLOCK && line.trimmed.isNotEmpty()) read++
-            if (line.isDelegated || isLineMode(line.environment)) continue
+            if (line.isDelegated || isLineMode(line.environment)) {
+                if (line.trimmed.isNotEmpty()) strokes.clear()
+                continue
+            }
             if (line.trimmed.isEmpty()) {
                 if (blank == null && lines.isNotEmpty()) blank = line.index
                 continue
@@ -45,11 +52,11 @@ internal object ChordProSongBlockLines {
             blank = null
             lines += SongBlockLine(
                 line = line.index,
-                lyrics = colors.colored(ChordProParser.parseLyrics(line.raw), line.index),
+                lyrics = colors.colored(ChordProParser.parseLyrics(line.raw), line.index).copy(marks = strokes.take()),
                 isContinued = line.writtenLines.size > 1,
                 lastLine = line.index + line.writtenLines.size - 1,
                 lyricIndex = read++,
-                firstLine = strokes?.takeIf { it.last + 1 == line.index }?.first ?: line.index,
+                firstLine = strokes.startAbove(line.index),
             )
         }
         return lines

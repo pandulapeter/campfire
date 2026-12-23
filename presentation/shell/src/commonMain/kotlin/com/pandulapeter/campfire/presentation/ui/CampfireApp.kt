@@ -40,14 +40,12 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.SharedTextPayload
 import com.pandulapeter.campfire.presentation.ui.platform.areBeatHapticsFeltInBackground
 import com.pandulapeter.campfire.presentation.ui.platform.rememberBeatHaptics
-import com.pandulapeter.campfire.presentation.ui.components.LocalAreTooltipsEnabled
 import com.pandulapeter.campfire.presentation.ui.components.LocalPopupRoom
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.LocalShowsShortcutHints
 import com.pandulapeter.campfire.presentation.ui.platform.rememberHasHardwareKeyboard
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverlayState
 import com.pandulapeter.campfire.presentation.ui.components.rememberPopupRoom
-import com.pandulapeter.campfire.presentation.ui.components.labels.LocalTagColors
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.ProvideCoverArtImageLoader
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
@@ -78,7 +76,6 @@ import com.pandulapeter.campfire.presentation.ui.notation.LocalAbcRenderer
 import com.pandulapeter.campfire.domain.api.importing.CropPastedLyricsUseCase
 import com.pandulapeter.campfire.presentation.ui.workbench.LocalPastedLyricsCrop
 import com.pandulapeter.campfire.presentation.ui.notation.LocalNotationCache
-import com.pandulapeter.campfire.presentation.ui.notation.LocalNotationInstrument
 import com.pandulapeter.campfire.presentation.ui.notation.NotationCache
 import com.pandulapeter.campfire.presentation.ui.notation.WarmNotationEngine
 import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
@@ -150,14 +147,12 @@ fun CampfireApp(
         LocalOverlayState provides viewModel.dialogHost.overlayState,
         LocalScreenPlayback provides viewModel.navigator.playback,
         *keyboardLocals(),
+        *rootPreferences.locals(),
         LocalPopupRoom provides rememberPopupRoom(),
-        LocalTagColors provides rootPreferences.tagColors,
-        LocalAreTooltipsEnabled provides rootPreferences.areTooltipsEnabled,
         LocalShowsShortcutHints provides rememberHasHardwareKeyboard(),
         LocalAbcRenderer provides koinInject<AbcRenderer>(),
         LocalPastedLyricsCrop provides koinInject<CropPastedLyricsUseCase>(),
         LocalNotationCache provides remember { NotationCache() },
-        LocalNotationInstrument provides rootPreferences.instrument,
         LocalSongImageLoader provides viewModel.songImages,
         LocalMessagePlaces provides remember { MessagePlaces() },
     ) {

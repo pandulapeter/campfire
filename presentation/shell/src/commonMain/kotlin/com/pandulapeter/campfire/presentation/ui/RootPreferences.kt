@@ -18,6 +18,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.components.LocalAreTooltipsEnabled
+import com.pandulapeter.campfire.presentation.ui.components.labels.LocalTagColors
+import com.pandulapeter.campfire.presentation.ui.drawing.LocalAreDrawingsShown
+import com.pandulapeter.campfire.presentation.ui.notation.LocalNotationInstrument
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -30,12 +34,22 @@ internal data class RootPreferences(
     val language: AppLanguage? = null,
     val tagColors: Map<String, String> = emptyMap(),
     val areTooltipsEnabled: Boolean = true,
+    val areDrawingsShown: Boolean = true,
     val instrument: UserPreferences.Instrument? = null,
     val uiMode: UiMode? = null,
     val themeColor: UserPreferences.ThemeColor? = null,
     val accentColor: UserPreferences.ThemeColor? = null,
     val backgroundWarmth: Int = 0,
-)
+) {
+
+    /** What the whole app reads of them without being handed it. */
+    fun locals() = arrayOf(
+        LocalTagColors provides tagColors,
+        LocalAreTooltipsEnabled provides areTooltipsEnabled,
+        LocalAreDrawingsShown provides areDrawingsShown,
+        LocalNotationInstrument provides instrument,
+    )
+}
 
 @Composable
 internal fun rememberRootPreferences(userPreferences: StateFlow<UserPreferences?>): State<RootPreferences> {
@@ -47,6 +61,7 @@ internal fun rememberRootPreferences(userPreferences: StateFlow<UserPreferences?
                     language = it.language,
                     tagColors = it.tagColors,
                     areTooltipsEnabled = it.areTooltipsEnabled,
+                    areDrawingsShown = it.areDrawingsEnabled,
                     instrument = it.instrument,
                     uiMode = it.uiMode,
                     themeColor = it.themeColor,

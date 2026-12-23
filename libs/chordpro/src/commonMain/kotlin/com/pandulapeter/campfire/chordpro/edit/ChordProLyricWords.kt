@@ -51,6 +51,7 @@ public object ChordProLyricWords {
         val moved = { position: Int -> positionAfterEdit(position, from, to, edit.words.length) }
         val before = edit.chordsBefore ?: lyrics.chords.count { it.position < to }
         return lyrics.copy(
+            marks = lyrics.marks.map { with(LyricMarkLines) { it.placed(moved) } },
             text = lyrics.text.replaceRange(from, to, edit.words),
             chords = lyrics.chords.take(before).map { it.copy(position = minOf(it.position, from)) } +
                 edit.chords.map { ChordProLine.Lyrics.Chord(position = from + it.position, name = it.name, isAnnotation = false) } +
