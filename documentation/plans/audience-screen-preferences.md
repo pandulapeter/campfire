@@ -9,8 +9,9 @@
 -->
 # Plan: the audience screen's own preferences
 
-**Status:** not started. The audience screen's look is fixed (white on black, the theme's accent) and so is what it holds,
-but for the pill's choice of lyrics with or without chords.
+**Status:** not started; nothing left to decide. The owner wants the light background. The audience screen's look is
+fixed (white on black, the theme's accent) and so is what it holds, but for the pill's choice of lyrics with or without
+chords.
 
 ## Goal
 
@@ -77,10 +78,5 @@ Left out on purpose, since the page is always fitted to the screen:
    platforms' windows. Tests: a frame without the field is dark, and every theme's accent is legible on white.
 4. The page, its tab, its icon, its context, and the pill's entry, with the strings in every language. Tests:
    `settingsTabs`, `preferencesPages`, `FeatureRows`, and one UI test from the pill's menu to a changed page.
-5. The rulings in `CLAUDE.md`: the root's audience line and `presentation/feature-audience` (no longer always black, but black
+5. The lines in `CLAUDE.md` that say the page is on black: the root's audience line and `presentation/feature-audience` (no longer always black, but black
    outside a song and in a blackout), `ui/preferences`, and `ui/screens/settings`.
-
-## Decision for the owner
-
-- Whether the background is worth its step: it is most of the work, and it changes the ruling that the words go on black.
-  Without it, steps 1, 2, and 4 stand on their own with the three switches.
