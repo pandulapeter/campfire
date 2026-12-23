@@ -181,10 +181,10 @@ internal object SongHeader {
      * its credit and the metadata lines the page heads the song with, either straight away or after a blank line. Two
      * lines are read title first, since nothing in them tells the order.
      *
-     * A line longer than the title is its credit only where it reads as a name, by its capitals ([isNameShaped]) or by
-     * being no more than a few words, unless a metadata line follows it, where no lyric ever stands: a longer phrase
-     * is as likely the song's first lyrics. A credit straight over a section heading counts only by its capitals: a PDF
-     * sets no blank line under a header, and the first two lines of an untagged stanza run into a heading the same way.
+     * A line longer than the title is its credit only where its capitals show a name ([ChordSheetArtistLine.isName]),
+     * unless a metadata line follows it, where no lyric ever stands: any other is as likely the song's first lyrics. A
+     * shorter one straight over a section heading counts only where it may be a name ([isNameShaped]): a PDF sets no
+     * blank line under a header, and the first two lines of an untagged stanza run into a heading the same way.
      * A line that opens with markup, a summary of the chords used or a chord's shape, a bare "Chords", or a label ending
      * in a colon (an album's name over its songs, `Various Positions:`) is the page's furniture instead.
      */
@@ -204,8 +204,8 @@ internal object SongHeader {
         val creditAt = (first + 1).takeIf {
             named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isAboutChords(under) && (credit != null || when (kinds.getOrNull(it + 1)) {
                 LineKind.METADATA -> true
-                LineKind.BLANK -> under.length < text.length || under.isNameShaped() || under.isFewWords()
-                LineKind.SECTION -> under.isNameShaped()
+                LineKind.BLANK -> under.length < text.length || ChordSheetArtistLine.isName(under)
+                LineKind.SECTION -> under.length < text.length && under.isNameShaped() || ChordSheetArtistLine.isName(under)
                 else -> false
             })
         }
@@ -224,16 +224,9 @@ internal object SongHeader {
 
     /**
      * Whether this line reads as a name rather than a lyric: no word of four letters or more starts lowercase ("Florence and
-     * the Machine", "Kispál és a Borz", but not "That saved a wretch like me"), and none is a label ("Album: Riverlight").
-     * A script without case passes.
+     * the Machine", "Kispál és a Borz", but not "That saved a wretch like me"). A script without case passes.
      */
-    private fun String.isNameShaped() =
-        split(' ').none { word -> word.endsWith(':') || word.count(Char::isLetter) >= 4 && word.first(Char::isLetter).isLowerCase() }
-
-    /** Whether this line, no label, is short enough to be a name whatever its case: many languages capitalize only a name's first word. */
-    private fun String.isFewWords() = ':' !in this && split(' ').size <= MAX_NAME_WORDS
-
-    private const val MAX_NAME_WORDS = 3
+    private fun String.isNameShaped() = split(' ').none { word -> word.count(Char::isLetter) >= 4 && word.first(Char::isLetter).isLowerCase() }
 
     /** Whether [line] is centred under a centred [title], which a lyric set against the left margin never is. */
     private fun isCenteredUnder(line: Rendered, title: Rendered, lines: List<Rendered>): Boolean {

@@ -119,8 +119,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   heading.
 - **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web, and two bare
   lines title first; a title ending in a page word with no credit after it (`Three Chords`) loses that word.
-- Under the title of a plain text, a line longer than it is the artist only where it is shaped as a name or a few words
-  long: a longer phrase there may be the song's first lyrics, and stays in the song.
+- Under the title of a plain text, a line longer than it is the artist only where its capitals show a name
+  (`ChordSheetArtistLine`): a lyric taken for the artist would leave the song, which is worse than an artist missed, so
+  a line in a script without case, in capitals only, or of one word stays in the song.
 
 ## Entry points
 

@@ -1749,20 +1749,36 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `an artist longer than the title is read as one where it is a name and stays a line where it may be sung`() {
-        fun headerOf(sheet: String) = ChordProParser.parseMetadata(convert(sheet)).let { it.title to it.artist }
-        val verse = "Am     C\nHello world"
+    fun `an artist longer than the title is read as one where its capitals show a name`() {
+        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\nKitchen Table Band\n\n$VERSE"))
+        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\r\nKitchen Table Band\r\n\r\nCapo 2\r\n\r\n${VERSE.replace("\n", "\r\n")}"))
+        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\nKitchen Table Band\n[Verse 1]\n$VERSE"))
+        assertEquals("Lantern" to "Leonard Kettle", headerOf("Lantern\nLeonard Kettle\n\n$VERSE"))
+        assertEquals("Rain Riff" to "Florence and the Kettles", headerOf("Rain Riff\nFlorence and the Kettles\n\n$VERSE"))
+        assertEquals("Eső" to "Kispál és a Borz", headerOf("Eső\nKispál és a Borz\n\n$VERSE"))
+        assertEquals("ФОНАРЬ" to "Кухонный Оркестр", headerOf("ФОНАРЬ\nКухонный Оркестр\n\n$VERSE"))
+    }
 
-        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\nKitchen Table Band\n\n$verse"))
-        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\r\nKitchen Table Band\r\n\r\nCapo 2\r\n\r\n${verse.replace("\n", "\r\n")}"))
-        assertEquals("Lantern Road" to "Kitchen Table Band", headerOf("Lantern Road\nKitchen Table Band\n[Verse 1]\n$verse"))
-        assertEquals("Rain Riff" to "Florence and the Kettles", headerOf("Rain Riff\nFlorence and the Kettles\n\n$verse"))
-        assertEquals("lantern road" to "kitchen table band", headerOf("lantern road\nkitchen table band\n\n$verse"))
-        assertEquals("Фонарь" to "Кухонный оркестр", headerOf("Фонарь\nКухонный оркестр\n\n$verse"))
-        assertEquals("ランタン" to "キッチンバンド", headerOf("ランタン\nキッチンバンド\n\n$verse"))
-        assertEquals(null to null, headerOf("Lantern road\nLeading all of us back home\n\n$verse"))
-        assertEquals(null to null, headerOf("Lantern road\nMood: Slow Waltz Nights\n\n$verse"))
-        assertEquals(null to null, headerOf("Lantern road\nleading us home\n[Chorus]\n$verse"))
+    @Test
+    fun `a longer line under the first that may as well be sung stays in the song`() {
+        val sung = listOf(
+            "Lantern road" to "Leading all of us back home",
+            "Lantern road" to "Mood: Slow Waltz Nights",
+            "Oh Lord" to "I am on my way to you",
+            "Oh Lord" to "Here am I",
+            "OH LORD" to "I KNOW YOU ARE WITH ME TONIGHT",
+            "Rain" to "Falling down again",
+            "Rain" to "Forever",
+            "lantern road" to "kitchen table band",
+            "\u05d1\u05d5\u05e7\u05e8 \u05d8\u05d5\u05d1" to "\u05d0\u05e0\u05d9 \u05d4\u05d5\u05dc\u05da \u05dc\u05d1\u05d3 \u05d1\u05e8\u05d7\u05d5\u05d1 \u05d1\u05dc\u05d9\u05dc\u05d4 \u05d4\u05e7\u05e8",
+            "ランタン" to "ひとりでよるのみちをあるく",
+        )
+        for ((first, second) in sung) for (under in listOf("\n\n", "\n[Chorus]\n")) {
+            val result = convert("$first\n$second$under$VERSE")
+
+            assertFalse("{title" in result || "{artist" in result, result)
+            assertTrue("$first\n$second\n" in result, result)
+        }
     }
 
     @Test
@@ -2609,5 +2625,10 @@ class ChordSheetConverterTest {
 
         /** Songs in a quarter of the lyrics-only book whose conversion time is compared with the whole's. */
         const val SONGBOOK_QUARTER = 500
+
+        /** A chord row over its lyric, which makes a text a song. */
+        const val VERSE = "Am     C\nHello world"
     }
+
+    private fun headerOf(sheet: String) = ChordProParser.parseMetadata(convert(sheet)).let { it.title to it.artist }
 }
