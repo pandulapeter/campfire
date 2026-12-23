@@ -113,7 +113,9 @@ internal class PrintLyricRows(
         val wrappingStyle = lyrics.formatting.wrappingStyle(lyricStyle)
         val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }
         var start = 0
-        val marks = PrintLyricMarks(original.marks.takeIf { areMarksShown() }.orEmpty(), lyricStyle, WordPlaces(original.chords.map { it.position }, lyrics.chords.map { it.position }), measureLyric, measure)
+        // One on a chord's name goes with it, whatever comments are printed beside it.
+        val shownMarks = original.marks.filter { mark -> areMarksShown() && (!mark.isOnChord || options.showChords || original.chords.any { it.position == mark.position }) }
+        val marks = PrintLyricMarks(shownMarks, lyricStyle, WordPlaces(original.chords.map { it.position }, lyrics.chords.map { it.position }), measureLyric, measure)
         val rows = buildList {
             fragments.forEachIndexed { fragmentIndex, fragment ->
                 val end = start + fragment.length

@@ -92,6 +92,9 @@ internal class PrintMarksTest {
             assertEquals(name.y + name.style.size * TabEngraving.ASCENT_PER_EM, point.y, 0.01f)
         }
         assertTrue(pageOf(text, settings.copy(showChords = false)).marks.isEmpty())
+        val noted = text.replace("[Am]", "[*Softly]")
+        assertTrue(pageOf(noted, settings.copy(showChords = false, showComments = true)).marks.isEmpty())
+        assertEquals(1, pageOf(noted.replace("at=\"11\"", "at=\"0\""), settings.copy(showChords = false, showComments = true)).marks.size)
     }
 
     @Test
