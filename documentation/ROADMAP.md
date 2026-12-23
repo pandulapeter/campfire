@@ -19,10 +19,6 @@ What's planned for Campfire, grouped by area.
   and the last thing it covers and stretch between them. It starts with checking drawings against everything that changes a
   song's layout, in the PDF too, as line spacing was missed so far.
   Plan: [drawing-tall-strokes.md](plans/drawing-tall-strokes.md)
-- **Choosing what a ChordPro export contains**: options on the export screen to leave out what mostly matters to
-  Campfire, so the files are clean for other apps: tags, attachments, images, drawings, and backing information, each on
-  its own. For one song's file and for the zip of several songs, a setlist, or the whole library. Everything is kept
-  unless switched off, and the songs in the library are never changed.
 - **Preferences of the audience screen's own**: an Audience page in Settings, opened from the screen's pill too, with a light
   or dark background and switches for the section names, the sections with nothing to sing, and the song's title.
   Plan: [audience-screen-preferences.md](plans/audience-screen-preferences.md)
