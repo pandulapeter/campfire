@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.pictures.fittedImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.imageLeftEdge
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.firstSection
+import com.pandulapeter.campfire.presentation.ui.songLayout.environmentLabel
 import com.pandulapeter.campfire.presentation.ui.songLayout.foldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.groupIntoRuns
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
@@ -177,7 +178,9 @@ internal class PrintRows(
                 is ChordProBlock.Timing, is ChordProBlock.ChorusRecall, is ChordProBlock.Image, is ChordProBlock.ChordDiagram -> Unit
             }
         }
-        val printed = segments.map { parts -> parts.map { partRows(it, sectionLabel, lineWidth) } }
+        val drawnOn = if (areMarksShown) segments.flatten().filterIsInstance<SectionPart.Lines>().flatMap { it.lines.groupIntoRuns() } else emptyList()
+        val runMarks = PrintRunMarks(drawnOn, fontSize = options.fontSize.toFloat(), startX = if (isRightToLeft) lineWidth else 0f).takeIf { areMarksShown }
+        val printed = segments.map { parts -> parts.map { partRows(it, sectionLabel, lineWidth, runMarks) } }
         val printsLines = segments.zip(printed).any { (parts, rows) -> parts.indices.any { parts[it] is SectionPart.Lines && rows[it].isNotEmpty() } }
         // A section whose every line the options hide keeps its label, the cue for an instrumental part a singer has
         // to know is there, as the screen keeps it. Only one that is nothing but notation (ABC, LilyPond, SVG) leaves
@@ -205,12 +208,13 @@ internal class PrintRows(
     }
 
     /** What a part of a section prints, nothing for lines that print only blank rows. */
-    private fun partRows(part: SectionPart, sectionLabel: String?, lineWidth: Float): List<Row> = when (part) {
+    private fun partRows(part: SectionPart, sectionLabel: String?, lineWidth: Float, runMarks: PrintRunMarks?): List<Row> = when (part) {
         is SectionPart.Lines -> part.lines.groupIntoRuns().flatMap { run ->
+            fun List<Row>.drawnOn() = runMarks?.marked(this) ?: this
             when (run.first().foldableKind()) {
-                FoldableKind.TAB -> if (options.showTabs) tabRows(run, sectionLabel, lineWidth) else emptyList()
-                FoldableKind.GRID -> if (options.showChords) gridRows(run, lineWidth) else emptyList()
-                FoldableKind.VERBATIM -> if (options.showSheetMusic) verbatimRows(run, part.tuneOffset, lineWidth) else emptyList()
+                FoldableKind.TAB -> tabLabelRows(run, sectionLabel, lineWidth) + (if (options.showTabs) tabRows(run, lineWidth) else emptyList()).drawnOn()
+                FoldableKind.GRID -> (if (options.showChords) gridRows(run, lineWidth) else emptyList()).drawnOn()
+                FoldableKind.VERBATIM -> (if (options.showSheetMusic) verbatimRows(run, part.tuneOffset, lineWidth) else emptyList()).drawnOn()
                 null -> run.flatMap { line ->
                     when (line) {
                         is ChordProLine.Lyrics -> lyricRows.rows(line, lineWidth, lyricStyle, chordStyle, annotationStyle)
@@ -230,12 +234,15 @@ internal class PrintRows(
     }
 
     /** A run of tab lines (`groupIntoRuns`), wrapped into systems of the column's width. */
-    private fun tabRows(lines: List<ChordProLine>, sectionLabel: String?, lineWidth: Float): List<Row> {
+    private fun tabRows(lines: List<ChordProLine>, lineWidth: Float): List<Row> {
         val run = lines.map { (it as ChordProLine.Tab).text }
-        val label = (lines.first() as ChordProLine.Tab).label?.takeUnless { it == sectionLabel }?.let { labelRows(it, lineWidth) }.orEmpty()
         val systems = if (ChordProTabWrapper.isTablature(run)) tabEngraver.rows(run, lineWidth, notation) else monospaceRows(run, isSelectable = true, lineWidth)
-        return label + systems.atLineEnd(lineWidth)
+        return systems.atLineEnd(lineWidth)
     }
+
+    /** The name of a run of tab lines, where it is not the section's. */
+    private fun tabLabelRows(lines: List<ChordProLine>, sectionLabel: String?, lineWidth: Float): List<Row> =
+        lines.first().environmentLabel?.takeIf { options.showTabs && it != sectionLabel }?.let { labelRows(it, lineWidth) }.orEmpty()
 
     /**
      * A run of verbatim lines (`groupIntoRuns`), always preformatted, as the viewer draws it. Another program's notation
@@ -454,7 +461,7 @@ internal data class Part(
 
 /**
  * The unit [PrintLayouter.place] never splits: a lyric line with its chords, a tab system, a row of chord diagrams, a
- * staff system.
+ * staff system. [line] is the first line of its run (`groupIntoRuns`) that a row of a tab or a grid shows.
  */
 internal data class Row(
     val parts: List<Part>,
@@ -465,6 +472,7 @@ internal data class Row(
     val boxes: List<PrintBox> = emptyList(),
     val images: List<PrintImage> = emptyList(),
     val marks: List<PrintMark> = emptyList(),
+    val line: Int = 0,
 )
 
 /**

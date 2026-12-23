@@ -54,7 +54,7 @@ internal fun printGridRows(
         val written = lines[index].writtenText()
         // The line as written is wider than its drawing, and a text running into the next column would be read with it.
         val writtenStyle = styles.written.let { style -> style.copy(size = style.size * minOf(1f, lineWidth / measure(written, style))) }
-        PrintGridLine(placement, layout.metrics, styles, measure).rows(written, writtenStyle, shift, capacity)
+        PrintGridLine(placement, layout.metrics, styles, measure).rows(written, writtenStyle, shift, capacity).map { it.copy(line = index) }
     }
 }
 

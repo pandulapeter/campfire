@@ -49,8 +49,11 @@ internal class PrintTabEngraver(
      * chord names in [notation].
      */
     fun rows(run: List<String>, lineWidth: Float, notation: ChordNotation): List<Row> =
-        ChordProTabWrapper.wrapLines(run, (lineWidth / columnWidth).toInt().coerceAtLeast(1)).flatMapIndexed { index, system ->
-            listOfNotNull(Row(emptyList(), stringSpacing).takeIf { index > 0 }, systemRow(system, notation))
+        ChordProTabWrapper.wrapLines(run, (lineWidth / columnWidth).toInt().coerceAtLeast(1)).let { systems ->
+            systems.flatMapIndexed { index, system ->
+                val gap = systems.getOrNull(index - 1)?.let { Row(emptyList(), stringSpacing, line = it.first().line) }
+                listOfNotNull(gap, systemRow(system, notation).copy(line = system.first().line))
+            }
         }
 
     /** [part], drawn in another style, as it reaches the text layer: in the regular weight, and only there. */
