@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 /**
  * What stands for each chord in the words of a field drawing them inline: a character of its own, so that the caret can
  * stand on either side of the chord and says by it where a letter typed goes. An invisible separator, which nobody
- * types and which shows as nothing where words copied from the field are pasted elsewhere.
+ * types, though a page's text may hold one.
  */
 internal const val CHORD_STAND_IN = '\u2063'
 

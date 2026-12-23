@@ -58,6 +58,8 @@ internal class PartLineEditing(private val song: VisualLineEditing, private val 
 
     val caret get() = song.caret
 
+    val caretChords get() = song.caretChords
+
     val pictures get() = song.pictures
 
     /** Whether an item is typed as written, in this part or any other. */
@@ -66,7 +68,7 @@ internal class PartLineEditing(private val song: VisualLineEditing, private val 
     /** The text's line the part's own line [line] is now, for what names it past the part (a picture written after it). */
     fun textLineOf(line: Int) = place.textLineOf(line)
 
-    fun start(line: Int, caret: Int) = song.start(place.textLineOf(line), caret)
+    fun start(line: Int, caret: Int, caretChords: Int? = null) = song.start(place.textLineOf(line), caret, caretChords)
 
     fun startSource(line: Int, lineCount: Int) = song.startSource(place.textLineOf(line), lineCount)
 

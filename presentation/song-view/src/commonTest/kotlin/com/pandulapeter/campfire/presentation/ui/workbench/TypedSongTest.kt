@@ -117,6 +117,27 @@ class TypedSongTest {
     }
 
     @Test
+    fun `a space typed between two lines joined goes before the chord of the second`() {
+        val song = TypedSong("on the river[C]\n[G]Paper\n", line = 1, caret = 0, areChordsInline = true)
+        // Past the chord first, then into the line above.
+        song.backspace()
+        song.backspace()
+        song.type(" ")
+        assertEquals("on the river[C] [G]Paper\n", song.text)
+    }
+
+    @Test
+    fun `Enter before the chord at the end of a line takes the chord to the next line`() {
+        val song = TypedSong("on the river [G]\n", line = 0, caret = 13, areChordsInline = true)
+        song.select(13)
+        song.type("\n")
+        assertEquals("on the river \n[G]\n", song.text)
+        val after = TypedSong("on the river [G]\n", line = 0, caret = 13, areChordsInline = true)
+        after.type("\nAnd")
+        assertEquals("on the river [G]\nAnd\n", after.text)
+    }
+
+    @Test
     fun `one chorded line pasted with its line break keeps its chords`() {
         val song = TypedSong("{start_of_verse}\nOne\n{end_of_verse}\n", line = 1, caret = 0)
         song.insert("[Am]Hello [G]world\n")

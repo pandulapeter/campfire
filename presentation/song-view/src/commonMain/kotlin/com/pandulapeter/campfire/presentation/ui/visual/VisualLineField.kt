@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.withChordStandIns
  * do: it is put back and the caret passes it.
  */
 @Stable
-internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, private val areChordsInline: Boolean = false) {
+internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, private val areChordsInline: Boolean = false, caretChords: Int? = null) {
 
     var lyrics by mutableStateOf(withMarksAsWords(written))
         private set
@@ -52,8 +52,8 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
     /** The line as the field holds it after [WORDS_START]. */
     private val held get() = heldOf(lyrics)
 
-    /** A line selected at a chord is typed into after it, next to the word the chord is played on. */
-    val text = TextFieldState(WORDS_START + held, fieldSelectionOf(TextRange(heldOffsetOf(lyrics, caret)), held.length))
+    /** A line selected at a chord is typed into after it, next to the word the chord is played on, unless said otherwise ([VisualLineEditing.caretChords]). */
+    val text = TextFieldState(WORDS_START + held, fieldSelectionOf(TextRange(caretChords?.takeIf { areChordsInline }?.plus(caret) ?: heldOffsetOf(lyrics, caret)), held.length))
 
     /** Where the caret stands in the words as typed: the start of the selection, [WORDS_START] left out. */
     val caret get() = wordsOffsetOf(text.selection.start)
@@ -145,7 +145,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             return
         }
         val taken = typedEditOf(old, words, selection.end.coerceIn(0, words.length))
-        val typed = TypedEdit(start = old.wordsBefore(taken.start), end = old.wordsBefore(taken.end), words = taken.words)
+        val typed = TypedEdit(start = wordsBefore(taken.start), end = wordsBefore(taken.end), words = taken.words)
         val written = typed.words.replace("\r\n", "\n").replace('\r', '\n').replace(NO_BREAK_SPACE, ' ').replace(WORDS_START, "").replace(CHORD_STAND_IN.toString(), "")
         if (written.isEmpty() && typed.start == typed.end) {
             // Nothing but chords' stand-ins: the caret passes them, onwards where they were taken from before them.
@@ -211,10 +211,10 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
     private fun heldOffsetOf(lyrics: ChordProLine.Lyrics, position: Int) = if (areChordsInline) position + lyrics.chords.count { it.position <= position } else position
 
     /** The place in the words of [offset] of the field. */
-    private fun wordsOffsetOf(offset: Int) = held.wordsBefore((offset - WORDS_START.length).coerceIn(0, held.length))
+    private fun wordsOffsetOf(offset: Int) = wordsBefore((offset - WORDS_START.length).coerceIn(0, held.length))
 
-    /** How many characters of the words stand before [offset] of this text the field holds. */
-    private fun String.wordsBefore(offset: Int) = if (areChordsInline) (0 until offset.coerceAtMost(length)).count { this[it] != CHORD_STAND_IN } else offset
+    /** How many characters of the words stand before [offset] of what is [held], told by the chords' places, since the words may hold the stand-in's character themselves. */
+    private fun wordsBefore(offset: Int) = if (areChordsInline) offset - lyrics.chords.map { it.position }.sorted().withIndex().count { (index, position) -> position + index < offset } else offset
 
     private fun TextFieldBuffer.setWords(words: String, selection: TextRange) {
         replace(0, length, WORDS_START + words)

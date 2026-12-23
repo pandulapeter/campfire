@@ -113,6 +113,29 @@ class InlineWordsTest {
     }
 
     @Test
+    fun `an invisible separator of the words is a letter as any other`() {
+        val state = VisualLineFieldState(ChordProLine.Lyrics(text = "a${CHORD_STAND_IN}bc", chords = emptyList()), caret = 3, areChordsInline = true)
+        state.edit { delete(selection.start - 1, selection.start) }
+        assertEquals("a${CHORD_STAND_IN}c", state.lyrics.text)
+    }
+
+    @Test
+    fun `a caret put between two chords types between them`() {
+        val state = VisualLineFieldState(lineOf(3 to "Am", 3 to "G"), caret = 3, areChordsInline = true, caretChords = 1)
+        state.type(" ")
+        assertLine("the[Am] [G] sea", state)
+    }
+
+    @Test
+    fun `what is selected is copied as its words alone`() {
+        val state = stateOf(chords = listOf(3 to "Am"))
+        state.text.edit {
+            selection = TextRange(0, 7)
+            assertEquals("the s", selectedWords(wordsStart = 1))
+        }
+    }
+
+    @Test
     fun `the field draws the line as the line itself is drawn`() {
         listOf(listOf(), listOf(0 to "Am"), listOf(3 to "Am", 3 to "D/F#", 7 to "G")).forEach { chords ->
             listOf(false, true).forEach { hasBackgrounds ->

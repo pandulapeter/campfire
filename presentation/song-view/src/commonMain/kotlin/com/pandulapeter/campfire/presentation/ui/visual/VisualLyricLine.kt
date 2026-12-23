@@ -336,7 +336,7 @@ private data class DraggedChord(val index: Int, val origin: Offset, val distance
 private fun rememberFieldState(isTypedInto: Boolean, isMarkedRow: Boolean, lyrics: ChordProLine.Lyrics, editing: PartLineEditing, areChordsInline: Boolean): VisualLineFieldState? {
     if (!isTypedInto) return null
     val opened = remember(editing.session, areChordsInline) { OpenedField() }
-    return opened.state ?: if (isMarkedRow) null else VisualLineFieldState(lyrics, editing.caret, areChordsInline).also { opened.state = it }
+    return opened.state ?: if (isMarkedRow) null else VisualLineFieldState(lyrics, editing.caret, areChordsInline, editing.caretChords).also { opened.state = it }
 }
 
 /** The field of a line typed into, once there is one, for as long as its typing goes on. */

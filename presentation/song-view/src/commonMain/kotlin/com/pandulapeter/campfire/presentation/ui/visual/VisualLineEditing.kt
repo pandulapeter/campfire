@@ -65,6 +65,10 @@ internal class VisualLineEditing {
     var caret = 0
         private set
 
+    /** How many of the line's chords the [caret] starts after, or null for every one standing there: it is next to the word they are played on. */
+    var caretChords: Int? = null
+        private set
+
     private var ahead = ""
 
     /** Whether anything is typed into: a line, written or pending, or an item as written. */
@@ -73,9 +77,10 @@ internal class VisualLineEditing {
     /** The lines of the text typed into: the line's, or the item's typed as written; null while nothing written is. */
     val typedLines get() = line?.let { it..it } ?: source?.let { it until it + sourceLineCount }
 
-    /** Starts typing into the line [line], the caret at [caret]. */
-    fun start(line: Int, caret: Int) {
+    /** Starts typing into the line [line], the caret at [caret], after [caretChords] of its chords where that is said. */
+    fun start(line: Int, caret: Int, caretChords: Int? = null) {
         this.caret = caret
+        this.caretChords = caretChords
         startSession()
         pending = null
         source = null
@@ -110,6 +115,7 @@ internal class VisualLineEditing {
     /** Starts typing into a line not yet written, at [place]. */
     fun startPending(place: PendingLine) {
         caret = 0
+        caretChords = null
         startSession()
         line = null
         source = null
@@ -144,6 +150,7 @@ internal class VisualLineEditing {
         val caret = words.split('\n')[written.indexOfLast { it.isNotBlank() }].trimEnd().length
         if (written.size == 1) {
             this.caret = caret
+            caretChords = null
             pending = null
             line = last
         } else {
@@ -169,6 +176,7 @@ internal class VisualLineEditing {
     fun lineEmptied(remove: () -> PendingLine?): Boolean {
         val place = remove() ?: return false
         caret = 0
+        caretChords = null
         line = null
         pending = place
         return true

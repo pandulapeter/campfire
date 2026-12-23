@@ -60,7 +60,7 @@ internal class CurrentLineTyping(
 /**
  * What a written line of the Visual pane, [line] at [place] among its part's lines, does with what is typed into it: the
  * words written; every word of a line with no chord taken removing it, typing going on in a pending line at its place
- * ([VisualLineEditing.lineEmptied]); Enter at the end of its words starting a pending line after it (with what was
+ * ([VisualLineEditing.lineEmptied]); Enter at the end of its words and chords starting a pending line after it (with what was
  * pasted before it written first), at their start (where there are any) one before it, anywhere else splitting it;
  * several lines pasted going after it, typing ending; and Backspace at the start joining it to [joinedTo] ([joinedLineOf]). [lyrics] is the line as typed, which the draft may not hold yet.
  */
@@ -85,8 +85,9 @@ internal class WrittenLineTyping(
     override fun broken(edit: ChordProLyricEdit) {
         val typed = lyrics()
         val isBreakLast = edit.words.indexOf('\n') == edit.words.lastIndex && edit.chords.none { it.position == edit.words.length }
+        val isBeforeChord = edit.chordsBefore?.let { before -> before < typed.chords.count { !it.isMark } } == true
         when {
-            isBreakLast && edit.end == typed.text.length -> {
+            isBreakLast && edit.end == typed.text.length && !isBeforeChord -> {
                 val unbroken = edit.copy(words = edit.words.dropLast(1))
                 val left = ChordProLyricWords.lyricsEdited(typed, unbroken)
                 when {
@@ -115,7 +116,8 @@ internal class WrittenLineTyping(
     override fun joined() {
         val above = joinedTo ?: return
         val joined = actions.onLineJoined(line.line) ?: return
-        editing.start(joined, above.lyrics?.text?.length ?: 0)
+        // Between the chords of the two lines, so that the space the join may want goes before the joined words' own chord.
+        editing.start(joined, caret = above.lyrics?.text?.length ?: 0, caretChords = above.lyrics?.chords?.size ?: 0)
     }
 }
 

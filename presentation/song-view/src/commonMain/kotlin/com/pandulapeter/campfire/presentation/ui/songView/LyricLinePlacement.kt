@@ -34,15 +34,18 @@ internal class LyricLinePlacement {
     private var wordsTop = 0f
     private var inline: InlineChordText? = null
     var chordBounds: List<Rect> = emptyList()
-        get() = if (inline == null) field else inlineChordBounds()
+        get() = if (inline == null) field else inlineChordRows().map { it.first() }
 
     /** Whether the line's chords stand among its words, where it has no chord row to press. */
     val isInline get() = inline != null
 
     /** The index among the line's chords of the one drawn at [point], or null for none. */
-    fun chordAt(point: Offset, slop: Float): Int? = chordBounds.indexOfFirst { it.inflate(slop).contains(point) }.takeIf { it >= 0 }
+    fun chordAt(point: Offset, slop: Float): Int? {
+        val rows = if (isInline) inlineChordRows() else chordBounds.map(::listOf)
+        return rows.indexOfFirst { chord -> chord.any { it.inflate(slop).contains(point) } }.takeIf { it >= 0 }
+    }
 
-    /** Where the chord [chord] is drawn, or null before the line is. */
+    /** Where the chord [chord] is drawn, on its first row where it is an annotation broken over several, or null before the line is. */
     fun boundsOf(chord: Int): Rect? = chordBounds.getOrNull(chord)
 
     /**
@@ -107,11 +110,14 @@ internal class LyricLinePlacement {
         this.layout = layout
     }
 
-    /** Where the chords among the words are, worked out as they are asked for; none in the frame a field typed into is a letter ahead of its line. */
-    private fun inlineChordBounds(): List<Rect> {
+    /**
+     * Where the chords among the words are, a box for each row one stands on, since an annotation is broken as words are;
+     * worked out as they are asked for, and none in the frame a field typed into is a letter ahead of its line.
+     */
+    private fun inlineChordRows(): List<List<Rect>> {
         val layout = layout ?: return emptyList()
         val inline = inline?.takeIf { it.text.text == layout.layoutInput.text.text } ?: return emptyList()
-        return inline.chordRanges.map { layout.getPathForRange(it.first, it.last + 1).getBounds() }
+        return inline.chordRanges.map(layout::rowBoxesOf)
     }
 
     private fun paddedOffsetOf(position: Int, textLength: Int): Int {

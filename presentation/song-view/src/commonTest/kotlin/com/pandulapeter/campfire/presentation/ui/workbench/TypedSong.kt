@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.withMarksAsWords
  * with what is typed, and the edits of the text are the pane's own, and the text keeps its undo steps as the editor does.
  * The first part is typed into, and starts at the first line of the text.
  */
-internal class TypedSong(text: String, line: Int, caret: Int, private val notation: ChordNotation = ChordNotation.STANDARD) {
+internal class TypedSong(text: String, line: Int, caret: Int, private val notation: ChordNotation = ChordNotation.STANDARD, private val areChordsInline: Boolean = false) {
 
     var text = text
         private set
@@ -110,7 +110,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
         val read = drawn?.lyrics ?: NO_WORDS
         if (session != editing.session) {
             session = editing.session
-            field = VisualLineFieldState(read, editing.caret)
+            field = VisualLineFieldState(read, editing.caret, areChordsInline, editing.caretChords)
         } else if (read != followed) {
             field.follow(read)
         }
