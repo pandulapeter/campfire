@@ -37,6 +37,7 @@ internal class AudienceFramesTest {
             received?.frame,
         )
         assertEquals(false, received?.frame?.isLight)
+        assertEquals(AudienceView.PAGE, received?.frame?.view)
     }
 
     @Test
@@ -59,10 +60,13 @@ internal class AudienceFramesTest {
             isFirstPage = true,
             isRightToLeft = true,
             isLight = true,
+            view = AudienceView.LINES,
+            place = AudienceFrame.Place(section = 0, line = 1),
             accentColor = 0xFFB86C,
             sections = listOf(
                 AudienceFrame.Section(
                     heading = "Verse",
+                    isContinued = true,
                     lines = listOf(
                         AudienceFrame.Line(text = "| Am | F |", kind = AudienceFrame.LineKind.CHORDS),
                         AudienceFrame.Line(

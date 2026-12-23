@@ -15,14 +15,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 
-/** A page whose every text is set and placed, so that drawing it, and fading it, lays nothing out. */
+/** A page of the song, or a part of it shown alone. */
 internal class PreparedAudiencePage(
-    val textSize: Float,
+    override val textSize: Float,
     private val width: Float,
     private val height: Float,
     val texts: List<PlacedText>,
     private val title: TextLayoutResult? = null,
-) {
+) : AudienceSheet {
 
     class PlacedText(val layout: TextLayoutResult, val left: Float, val top: Float)
 
@@ -32,7 +32,7 @@ internal class PreparedAudiencePage(
      * Drawn in the middle of the screen, the lines in it still beginning at one edge, which is where the eye looks for the
      * next. The song's title stays in the screen's corner, where it is found without being read.
      */
-    fun DrawScope.draw(alpha: Float) {
+    override fun DrawScope.draw(alpha: Float) {
         val margin = audienceMarginsOf(size)
         val titleHeight = title?.let { titleRoomOf(size) } ?: 0f
         val left = (size.width - width) / 2

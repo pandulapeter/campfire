@@ -24,8 +24,8 @@ import kotlinx.coroutines.launch
  * and keeps the [frame] on the one chosen ([target]). None of them waits for another: with nothing presented the song
  * writes nothing, and a screen that goes away ([onTargetGone]) changes nothing of the song.
  *
- * All of it lasts as long as the app runs and no longer, the mode too: the next evening begins with the words alone on
- * no screen, rather than with whatever a rehearsal ended in. Called from the main thread only.
+ * All of it lasts as long as the app runs and no longer, the mode and the view too: the next evening begins with the words
+ * alone, a page of them, on no screen, rather than with whatever a rehearsal ended in. Called from the main thread only.
  *
  * @param isEnabled Whether the feature is switched on, which stops the presentation as it turns false.
  */
@@ -51,6 +51,9 @@ class AudienceController(
 
     private val _mode = MutableStateFlow(AudienceMode.LYRICS)
     val mode: StateFlow<AudienceMode> = _mode.asStateFlow()
+
+    private val _view = MutableStateFlow(AudienceView.PAGE)
+    val view: StateFlow<AudienceView> = _view.asStateFlow()
 
     private val _isBlackedOut = MutableStateFlow(false)
     val isBlackedOut: StateFlow<Boolean> = _isBlackedOut.asStateFlow()
@@ -131,6 +134,14 @@ class AudienceController(
     fun setMode(mode: AudienceMode) {
         println("Audience screen: ${mode.name}")
         _mode.value = mode
+        _isBlackedOut.value = false
+        refresh()
+    }
+
+    /** Picks how much is shown at a time, which ends a blackout as [setMode] does. */
+    fun setView(view: AudienceView) {
+        println("Audience screen: by the ${view.name}")
+        _view.value = view
         _isBlackedOut.value = false
         refresh()
     }
