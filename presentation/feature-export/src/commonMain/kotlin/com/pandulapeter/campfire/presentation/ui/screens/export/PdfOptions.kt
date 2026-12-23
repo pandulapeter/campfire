@@ -304,7 +304,7 @@ private fun SongSheetOptions(
             isChecked = settings.showComments,
             onCheckedChange = { onSettings(settings.copy(showComments = it)) },
         )
-        // The source holds one song or a setlist's, whose texts are searched, so not at every step of the options.
+        // Searches every song's text, which may be a whole library's, so not at every step of the options.
         val offersDrawings = remember(source) { offersPrintedDrawings(source) }
         if (offersDrawings) {
             CheckboxListItem(

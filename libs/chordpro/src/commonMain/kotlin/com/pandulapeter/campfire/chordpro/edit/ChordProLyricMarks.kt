@@ -196,6 +196,7 @@ public object ChordProLyricMarks {
 
     /** The written lines of [text] (0-based) that are strokes, those on no line of lyrics and those that cannot be read too. */
     private fun strokeLinesOf(text: String): Set<Int> {
+        if (!ChordProVocabulary.mayHold(text, MARK)) return emptySet()
         val strokes = HashSet<Int>()
         ChordProLineScanner.read(text).forEach { line -> if (line.directive?.name == MARK) strokes += line.index until line.index + line.writtenLines.size }
         return strokes
