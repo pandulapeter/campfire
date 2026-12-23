@@ -77,6 +77,14 @@ class PreferencesPagesTest {
     }
 
     @Test
+    fun `the audience screen’s pill opens its page beside general - gone with the feature and with the songs`() {
+        assertEquals(listOf(PreferencesPage.GENERAL, PreferencesPage.AUDIENCE), preferencesPages(context = PreferencesContext.AUDIENCE, userPreferences = testPreferences()))
+        listOf(testPreferences().copy(isAudienceScreenEnabled = false), testPreferences().copy(areSongsEnabled = false)).forEach { off ->
+            assertEquals(listOf(PreferencesPage.GENERAL), preferencesPages(context = PreferencesContext.AUDIENCE, userPreferences = off))
+        }
+    }
+
+    @Test
     fun `preferences not yet read show every page of the context`() {
         PreferencesContext.entries.forEach { context ->
             assertEquals(context.pages, preferencesPages(context = context, userPreferences = null))

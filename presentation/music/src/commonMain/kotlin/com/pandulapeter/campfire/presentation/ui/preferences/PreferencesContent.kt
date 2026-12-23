@@ -112,6 +112,7 @@ fun PreferencesContent(
                         userPreferences = userPreferences,
                         areSongPartsShown = areSongPartsShown,
                     )
+                    PreferencesPage.AUDIENCE -> AudiencePreferencesPage(userPreferences = userPreferences, preferencesController = preferencesController)
                 }
             }
         }

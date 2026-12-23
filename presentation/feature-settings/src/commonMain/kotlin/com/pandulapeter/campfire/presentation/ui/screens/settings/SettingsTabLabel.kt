@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
+import com.pandulapeter.campfire.presentation.resources.preferences_page_audience
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.resources.settings_about
 import com.pandulapeter.campfire.presentation.resources.settings_features
@@ -31,6 +32,7 @@ internal fun SettingsTab.label() = stringResource(
         SettingsTab.CHORDS -> Res.string.chords
         SettingsTab.METRONOME -> Res.string.metronome
         SettingsTab.BACKING -> Res.string.backing
+        SettingsTab.AUDIENCE -> Res.string.preferences_page_audience
         SettingsTab.FEATURES -> Res.string.settings_features
         SettingsTab.LIBRARY -> Res.string.settings_library
         SettingsTab.ABOUT -> Res.string.settings_about

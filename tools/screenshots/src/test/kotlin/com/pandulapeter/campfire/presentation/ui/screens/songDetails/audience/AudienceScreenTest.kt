@@ -37,8 +37,14 @@ import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
+import com.pandulapeter.campfire.presentation.resources.preferences_page_audience
+import com.pandulapeter.campfire.presentation.resources.settings_audience_background
+import com.pandulapeter.campfire.presentation.resources.settings_audience_background_light
+import com.pandulapeter.campfire.presentation.resources.settings_audience_section_names
+import com.pandulapeter.campfire.presentation.resources.settings_audience_wordless_sections
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
@@ -47,6 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.flipSwitch
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -98,6 +105,25 @@ internal class AudienceScreenTest {
             waitUntil { audienceController.target.value == null }
             waitForIdle()
             onNode(pill(Res.string.audience_lyrics_and_chords)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `the pill opens the audience's preferences, which change the page behind them at once`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
+        runAppTest(window = window) {
+            openSong()
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            waitUntil { audienceController.frame.value != null }
+            val words = audienceController.frame.value?.sections?.flatMap { it.lines }
+            choose(state = Res.string.audience_lyrics, entry = Res.string.settings_preferences)
+            tap(hasText(string(Res.string.settings_audience_background_light)) and hasClickAction())
+            waitUntil { audienceController.frame.value?.isLight == true }
+            flipSwitch(Res.string.settings_audience_section_names)
+            waitUntil { audienceController.frame.value?.sections?.all { it.heading == null } == true }
+            assertEquals(words, audienceController.frame.value?.sections?.flatMap { it.lines })
+            waitForIdle()
+            onNode(hasText(string(Res.string.settings_audience_wordless_sections))).assertDoesNotExist()
         }
     }
 
@@ -187,12 +213,14 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `Settings has a switch for it only where the platform can show one`() = runAppTest {
+    fun `Settings has a switch and a tab for it only where the platform can show one`() = runAppTest {
         openSettingsTab(string(Res.string.settings_features))
         waitForIdle()
         onNode(hasText(string(Res.string.audience_screen))).assertDoesNotExist()
         offerScreens()
         onNode(hasText(string(Res.string.audience_screen))).assertExists()
+        openSettingsTab(string(Res.string.preferences_page_audience))
+        onNode(hasText(string(Res.string.settings_audience_background))).assertExists()
     }
 
     @Test

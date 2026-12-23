@@ -92,3 +92,6 @@ internal fun areSongCapoRowsShown(userPreferences: UserPreferences?) =
  */
 internal fun isChordNamesRowShown(userPreferences: UserPreferences?) =
     areSongCapoRowsShown(userPreferences) && userPreferences?.instrument != UserPreferences.Instrument.KEYBOARD
+
+/** Whether the Audience page's Sections with nothing to sing is there: only with the sections named, as such a section is nothing but its name. */
+internal fun isAudienceWordlessSectionsRowShown(userPreferences: UserPreferences?) = userPreferences?.audienceSettings?.areSectionNamesShown != false

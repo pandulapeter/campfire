@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.preferences
 
+import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlin.test.Test
@@ -31,8 +32,13 @@ class FeatureRowsTest {
             assertTrue(areRowsOfChordsOverWordsShown(preferences))
             assertTrue(isDockSectionShown(preferences))
             assertTrue(isChordNamesRowShown(preferences))
+            assertTrue(isAudienceWordlessSectionsRowShown(preferences))
         }
     }
+
+    @Test
+    fun `the audience’s sections with nothing to sing are asked about only while sections are named`() =
+        assertFalse(isAudienceWordlessSectionsRowShown(testPreferences().copy(audienceSettings = AudienceSettings(areSectionNamesShown = false))))
 
     @Test
     fun `the setlists section goes with the setlists and with the songs they need`() {

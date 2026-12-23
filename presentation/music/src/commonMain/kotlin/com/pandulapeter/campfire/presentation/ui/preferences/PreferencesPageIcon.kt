@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.ic_audience_screen
 import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.resources.ic_settings
 import com.pandulapeter.campfire.presentation.resources.ic_songs
@@ -38,4 +39,5 @@ fun PreferencesPageIcon(
         contentDescription = null,
     )
     PreferencesPage.BACKING -> Icon(painter = painterResource(Res.drawable.ic_backing), contentDescription = null)
+    PreferencesPage.AUDIENCE -> Icon(painter = painterResource(Res.drawable.ic_audience_screen), contentDescription = null)
 }

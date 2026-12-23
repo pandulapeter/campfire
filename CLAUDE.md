@@ -177,8 +177,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   refused for where it is; the tools take the app bar's place, never the dock's, so the page does not move, and are not
   offered in read only mode, a preview, or a followed song; everything else the song offers rests meanwhile: `ui/drawing`.
 - The audience screen (a second screen or window) follows the performer's page and never steers, slows, or interrupts it:
-  words fitted as large as they go on black, none of the performer's drawings, black outside a song:
-  `presentation/feature-audience`.
+  words fitted as large as they go, on black or on white, none of the performer's drawings, black outside a song and in a
+  blackout: `presentation/feature-audience`.
 - A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
 - One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,
   `ui/tabs`.

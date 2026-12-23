@@ -10,13 +10,14 @@
 
 # :presentation — ui/screens/settings
 
-Eight tabs under a tab row, else, past `SETTINGS_TAB_ROW_MAX_WIDTH` + `SETTINGS_CATEGORY_PANE_WIDTH`, a category pane
+Nine tabs under a tab row, else, past `SETTINGS_TAB_ROW_MAX_WIDTH` + `SETTINGS_CATEGORY_PANE_WIDTH`, a category pane
 beside the selected page; the layouts crossfade across the breakpoint.
 
 ## Tab contents
 
-- **General**, **Song**, **Chords**, **Metronome**, **Backing** are the Preferences' pages, the same component and name
-  as in the Preferences sheet, so Settings has one tab row and nothing nested. Which show is `settingsTabs` (tested);
+- **General**, **Song**, **Chords**, **Metronome**, **Backing**, **Audience** are the Preferences' pages, the same
+  component and name as in the Preferences sheet, so Settings has one tab row and nothing nested. Which show is
+  `settingsTabs` (tested);
   old addresses (`settings/preferences`, `settings/songs`, `settings/sharing`) still open a tab.
 - **Library**: On this device last, since its rows can't be undone (Import / export comes before a shared links list
   that can grow long). Deleting the library wants `DELETE` typed in every language. Its size lists `library/files`,

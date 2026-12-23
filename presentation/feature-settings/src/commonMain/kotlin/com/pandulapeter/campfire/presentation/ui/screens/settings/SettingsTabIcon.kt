@@ -37,6 +37,7 @@ internal fun SettingsTabIcon(
     SettingsTab.CHORDS -> PreferencesPageIcon(page = PreferencesPage.CHORDS, isKeyboard = isKeyboard)
     SettingsTab.METRONOME -> PreferencesPageIcon(page = PreferencesPage.METRONOME, isKeyboard = isKeyboard)
     SettingsTab.BACKING -> PreferencesPageIcon(page = PreferencesPage.BACKING, isKeyboard = isKeyboard)
+    SettingsTab.AUDIENCE -> PreferencesPageIcon(page = PreferencesPage.AUDIENCE, isKeyboard = isKeyboard)
     SettingsTab.LIBRARY -> Icon(painter = painterResource(Res.drawable.ic_folder), contentDescription = null)
     SettingsTab.FEATURES -> Icon(painter = painterResource(Res.drawable.ic_toggle_on), contentDescription = null)
     SettingsTab.ABOUT -> Icon(painter = painterResource(Res.drawable.ic_info), contentDescription = null)

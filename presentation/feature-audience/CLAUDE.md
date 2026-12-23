@@ -15,12 +15,15 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
 (`ui/screens/songDetails/audience`).
 
 - **The page draws an `AudienceFrame` and nothing else**: no preference, no library, no ChordPro. On the web it is
-  another page than the app's, which has none of them.
+  another page than the app's, which has none of them. What the Preferences leave out is left out by the sender.
+- **Black outside a song and in a blackout, on a light page too**: a blackout is there to darken the room. The background
+  follows no theme, light or dark, which can change by itself in the middle of a song.
 - **It is never cut short.** A page too long for the audience's screen is set smaller, never clipped or paged: the
   performer has nothing to steer it with.
 - The page is laid out on the thread that draws the performer's on most platforms, so it is measured once, fitted by
   arithmetic, and set in pieces of a few milliseconds a frame. A text laid out inside the size search would be felt.
-- One text size per song and mode where it nearly fits (`KEPT_SIZE_RATING`), and no motion on a screen just connected.
+- One text size per song and mode where it nearly fits (`KEPT_SIZE_RATING`), but for a page whose headings or title were
+  just switched on or off, which would seem to do nothing; and no motion on a screen just connected.
 - **Strokes drawn on a song are not shown**, whatever the Drawings switch says: they are the player's notes to themselves,
   placed on a page laid out otherwise.
 - **It never holds the user, and its window is the system's to manage**: one like any other, listed, focused, and switched

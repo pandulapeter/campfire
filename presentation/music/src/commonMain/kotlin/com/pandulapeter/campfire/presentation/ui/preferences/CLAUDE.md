@@ -10,9 +10,9 @@
 
 # :presentation — ui/preferences
 
-How the app looks and a song is read, played, clicked, and backed: five pages, each drawn identically as a Settings tab
-of its own name and as a page of the Preferences sheet (`dialogs/songDisplay/PreferencesSheet.kt`,
-`PreferencesContent`). **Never a second UI for the same setting**: a page is one component wherever it appears (the
+How the app looks and a song is read, played, clicked, backed, and shown to an audience: six pages, each drawn
+identically as a Settings tab of its own name and as a page of the Preferences sheet
+(`dialogs/songDisplay/PreferencesSheet.kt`, `PreferencesContent`). **Never a second UI for the same setting**: a page is one component wherever it appears (the
 Metronome page is `ui/metronome`'s `MetronomePlaybackSection`, also the Metronome screen's second section, and the
 Backing page `ui/backing`'s `BackingSection`).
 
@@ -28,7 +28,7 @@ Backing page `ui/backing`'s `BackingSection`).
   meanwhile (`SheetFooterFrame` places them itself, in the pass the page changes the lag in), and the page snaps to its
   size so the sheet's own height animation is the only one. Settings has no buttons: its own tab row picks the page, as
   nested navigation (tabs over buttons) read as two.
-- Pages: General, Song, Chords, Metronome, Backing, in the same order everywhere. Every switch that adds to song
+- Pages: General, Song, Chords, Metronome, Backing, Audience, in the same order everywhere. Every switch that adds to song
   details' dock is in the Song page's Dock section. The Metronome page stays with the metronome off while the backing
   tracks are on, since a backing's click and count-in play in it.
 - Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
@@ -38,12 +38,15 @@ Backing page `ui/backing`'s `BackingSection`).
 ## Contexts (`PreferencesContext`, `preferencesPages`, tested)
 
 - A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has every
-  page (Backing for its grids' backing, read only mode too), the Chords and Scales tabs General and Chords, the song
-  editor every page but Chords, the Backing
+  page but Audience (Backing for its grids' backing, read only mode too), the Chords and Scales
+  tabs General and Chords, the song editor every page but Chords, the Backing
   screen General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page
   whose feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's
   toolbar metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with
-  the metronome off too, and in the song editor only with the backing tracks; Backing with the backing tracks); General and Chords always stay.
+  the metronome off too, and in the song editor only with the backing tracks; Backing with the backing tracks; Audience
+  with the audience screen); General and Chords always stay.
+- **Audience is no page of song details' own sheet**, where a sixth button would leave the unpicked ones little more than
+  their icons at 360 dp: the audience screen's pill opens it, beside General, whose theme colors its headings and chords.
 - **The song editor never gets the Chords page**: its field is in the reader's notation and Save reads it back in it, so
   a notation changed under an open editor would write other chords into the file (`ui/screens/songEditor`).
 - The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' and the song
@@ -63,7 +66,8 @@ Backing page `ui/backing`'s `BackingSection`).
   switch beside a palette that leaves the icon the app's own (Campfire, System where the device hands out none); Chord
   change lines with the chords off or inline; Show chords inline, Background behind chords, and Chord diagrams with the chords off; the Dock's
   Metronome (Metronome off), Tuner (Tuner off or chords
-  off), and Scale suggestions (Scales off, or the chords and the Chords tab), the Dock section once none is left; the degrees where no diagram
+  off), and Scale suggestions (Scales off, or the chords and the Chords tab), the Dock section once none is left; the
+  Audience page's Sections with nothing to sing (Section names off); the degrees where no diagram
   they label is drawn; the Names section once nothing shown names a chord; Chord names with a capo with the songs or
   their chords off or on the keyboard; Capo keeps the key with the songs or their chords off. No row of the Preferences
   is ever disabled.
@@ -72,6 +76,13 @@ Backing page `ui/backing`'s `BackingSection`).
 - The Dock section's Tuner (`isDockTunerEnabled`) puts the tuner in the dock's instrument card, else the song's menu;
   kept on with the diagrams off, the card staying one line for it; hidden with the chords off, the menu then holding
   the tuner whatever it says.
+
+## The audience's page
+
+- **No text size, bold, spacing, or alignment**: the page is fitted to the screen, so a scale could only make its words
+  smaller, and each of the others trades their size away. Nor an accent of its own: it follows the theme.
+- The chords, the notes to the band, and the blackout are the pill's, live tonight: the mode starts at the words alone on
+  every launch, so that a rehearsal's chords are never shown to a room by surprise.
 
 ## What each song preference takes
 
@@ -82,7 +93,7 @@ Song preferences (the Song and Chords pages), each hidden while another preferen
   editor's Visual pane keeps the chords over the words, where they are dragged, and the PDF is laid out with them there.
 - **Background behind chords** (`areChordBackgroundsShown`, off by default): hidden while chords are off, there for
   inline ones too. Song details and the editor's Visual pane; not the PDF, which prints every chord black, nor the
-  audience screen, which follows no preference.
+  audience screen, which follows only the Audience page.
 - **Chord change lines** (`areChordChangeLinesShown`, off by default): hidden while chords are off or inline; a line at
   the starting edge of each chord sung over words, from the top of its capitals (neither above them nor halfway down) down
   through the words (annotations and marks none), in a softer tint of the chord's color (a neutral gray looked like the

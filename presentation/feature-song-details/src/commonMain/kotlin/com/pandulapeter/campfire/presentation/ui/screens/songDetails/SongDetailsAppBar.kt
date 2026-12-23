@@ -139,7 +139,7 @@ internal fun SongDetailsAppBar(
         actions = {
             SongDetailsActions(
                 keyChip = {
-                    AppBarAudiencePill(controller = holders.audienceController, isCompact = audience.isCompact)
+                    AppBarAudiencePill(controller = holders.audienceController, isCompact = audience.isCompact, onPreferencesClicked = audience.onPreferencesClicked)
                     AppBarKeyChip(
                         isShown = isKeyShown,
                         songs = songs,
