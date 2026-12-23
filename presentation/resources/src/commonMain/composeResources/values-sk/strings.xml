@@ -1623,7 +1623,7 @@
     <string name="song_details_metadata_edit">Upraviť údaje o piesni</string>
     <string name="song_details_song_info">O piesni</string>
     <string name="song_details_draw">Kresliť do piesne</string>
-    <string name="drawing_no_lyrics">Nie je tu text piesne, do ktorého by sa dalo kresliť.</string>
+    <string name="drawing_nothing_here">Nie je tu nič, do čoho by sa dalo kresliť.</string>
     <string name="drawing_not_kept">Tvoja kresba sa nezachovala: pieseň bola inde odstránená alebo premenovaná</string>
     <string name="drawing_pen">Pero</string>
     <string name="drawing_highlighter">Zvýrazňovač</string>

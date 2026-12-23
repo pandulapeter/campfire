@@ -46,7 +46,7 @@ import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.drawing_eraser
-import com.pandulapeter.campfire.presentation.resources.drawing_no_lyrics
+import com.pandulapeter.campfire.presentation.resources.drawing_nothing_here
 import com.pandulapeter.campfire.presentation.resources.drawing_not_kept
 import com.pandulapeter.campfire.presentation.resources.drawing_pen
 import com.pandulapeter.campfire.presentation.resources.drawing_remove_all
@@ -209,17 +209,55 @@ internal class SongDrawingTest {
     }
 
     @Test
-    fun `a song or a page without lyrics says so instead of drawing`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to TABS.encodeToByteArray())) {
+    fun `a page of nothing but comments says so instead of drawing`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to COMMENTS.encodeToByteArray())) {
         openSong()
         startDrawing()
         onNode(hasContentDescription(string(Res.string.save))).assertExists()
         onRoot().performTouchInput { swipe(start = Offset(60f, 200f), end = Offset(200f, 220f), durationMillis = 200) }
         waitForIdle()
-        onNode(hasText(string(Res.string.drawing_no_lyrics))).assertExists()
+        onNode(hasText(string(Res.string.drawing_nothing_here))).assertExists()
         assertFalse(MARK in songFile().readText())
         pressBack()
-        assertEquals(TABS, songFile().readText())
+        assertEquals(COMMENTS, songFile().readText())
         onNode(hasContentDescription(string(Res.string.save))).assertDoesNotExist()
+    }
+
+    @Test
+    fun `strokes over a tab and a grid are written above where each starts and are on them once the song is read again`() =
+        runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to TABS.encodeToByteArray())) {
+            openSong()
+            waitForIdle()
+            fun placeOf(description: String) = onAllNodes(hasContentDescription(description, substring = true)).fetchSemanticsNodes().first().boundsInRoot
+            val tab = placeOf("e|---0---|")
+            val grid = placeOf("C, ")
+            startDrawing()
+            listOf(tab, grid).forEach {
+                drawOver(it)
+                assertTrue(redIn(it) > 0, "The stroke is not on the page while drawing.")
+            }
+            tap(hasContentDescription(string(Res.string.save)))
+            waitForLibrary { MARK in songFile().readText() }
+            val written = songFile().readText().lines()
+            assertEquals(listOf("{sot}", "{sog}"), written.indices.filter { MARK in written[it] }.map { written[it + 1] })
+            assertEquals(TABS, written.filterNot { MARK in it }.joinToString("\n"))
+            restart()
+            openSong()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { redIn(tab) > 0 && redIn(grid) > 0 }
+        }
+
+    @Test
+    fun `a stroke is drawn whole past the edge of a chorus’s card`() = runAppTest(
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.replace("_of_verse", "_of_chorus").encodeToByteArray()),
+    ) {
+        openSong()
+        val words = onAllNodes(hasText("In New Orleans", substring = true)).fetchSemanticsNodes().first().boundsInRoot
+        val far = Rect(left = words.left, top = words.bottom + 60f * density.density, right = words.left + 40f, bottom = words.bottom + 90f * density.density)
+        startDrawing()
+        onRoot().performTouchInput { swipe(start = Offset(words.left + 20f, words.top), end = Offset(words.left + 20f, far.bottom), durationMillis = 200) }
+        assertTrue(redIn(far) > 0, "The stroke is cut while drawing.")
+        tap(hasContentDescription(string(Res.string.save)))
+        waitForLibrary { MARK in songFile().readText() }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { redIn(far) > 0 }
     }
 
     @Test
@@ -472,7 +510,8 @@ internal class SongDrawingTest {
 
 private const val SONG = "{title: House of the Rising Sun}\n{artist: Traditional American}\n\n{start_of_verse}\n[Am]There is a [C]house\nIn New Orleans\n{end_of_verse}\n"
 private val LONG_SONG = "{title: House of the Rising Sun}\n\n" + List(12) { verse -> "{sov}\n" + (if (verse == 0) "[Am]There is a house\n" else "") + List(4) { "[C]Line ${verse * 4 + it + 100}\n" }.joinToString("") + "{eov}\n" }.joinToString("\n")
-private val TABS = "{title: House of the Rising Sun}\n\n" + List(6) { "{sot}\ne|---0---|\nB|---1---|\nG|---1---|\nD|---1---|\nA|---1---|\nE|---1---|\n{eot}\n\n{sog}\n| C | G |\n{eog}\n" }.joinToString("\n") + "\n[C]Some words\n"
+private const val TABS = "{title: House of the Rising Sun}\n\n{sot}\ne|---0---|\nB|---1---|\nG|---1---|\nD|---1---|\nA|---1---|\nE|---1---|\n{eot}\n\n{sog}\n| C | G |\n{eog}\n"
+private val COMMENTS = "{title: House of the Rising Sun}\n\n" + List(60) { "{c: Remark ${it + 1}}\n" }.joinToString("") + "\n[C]Some words\n"
 private const val MARK = "{x_campfire_mark:"
 private const val FIRST_WORDS = "There is a house"
 private val CHORD = Regex("\\[[^]]*]")

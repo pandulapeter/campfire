@@ -24,7 +24,7 @@ internal fun SongDrawingSurface(modifier: Modifier = Modifier, fontScale: () -> 
         modifier = modifier,
         drawing = mode?.active,
         fontSize = { lyricsSize * fontScale() },
-        onNoLineShown = { mode?.refuse() },
+        onNothingShown = { mode?.refuse() },
         content = content,
     )
 }

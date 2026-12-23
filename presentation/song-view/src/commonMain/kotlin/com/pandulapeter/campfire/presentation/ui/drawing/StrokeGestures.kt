@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.pressedWith
  * a sibling over the page would have to share its events for a wheel to still scroll it, and the page would then take a hand
  * and a pen for a pinch. A wheel and two fingers are left to the page.
  */
-internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordinates?, onNoLineShown: () -> Unit) = this
+internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordinates?, onNothingShown: () -> Unit) = this
     .pointerInput(drawing) {
         awaitPointerEventScope {
             var followed: PointerId? = null
@@ -63,7 +63,7 @@ internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordin
                         drawing.follow(change.position, coordinates)
                         if (!change.pressed) {
                             followed = null
-                            if (!drawing.endStroke(coordinates)) onNoLineShown()
+                            if (!drawing.endStroke(coordinates)) onNothingShown()
                         }
                     }
                 }

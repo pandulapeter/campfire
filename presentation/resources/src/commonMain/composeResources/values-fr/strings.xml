@@ -1569,7 +1569,7 @@
     <string name="song_details_metadata_edit">Modifier les infos</string>
     <string name="song_details_song_info">À propos de la chanson</string>
     <string name="song_details_draw">Dessiner sur la chanson</string>
-    <string name="drawing_no_lyrics">Il n’y a pas de paroles ici sur lesquelles dessiner.</string>
+    <string name="drawing_nothing_here">Il n’y a rien ici sur quoi dessiner.</string>
     <string name="drawing_not_kept">Ton dessin n’a pas été conservé : la chanson a été supprimée ou renommée ailleurs</string>
     <string name="drawing_pen">Stylo</string>
     <string name="drawing_highlighter">Surligneur</string>

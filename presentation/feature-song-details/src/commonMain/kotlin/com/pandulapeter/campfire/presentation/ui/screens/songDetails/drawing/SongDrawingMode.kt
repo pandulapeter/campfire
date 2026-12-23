@@ -38,7 +38,7 @@ import kotlinx.coroutines.Job
 @Stable
 internal class SongDrawingMode(
     private val write: (fileName: String, edit: (String) -> String) -> Job,
-    private val sayNoLyrics: () -> Unit,
+    private val sayNothingHere: () -> Unit,
     private val askToSave: (onAnswered: (isSaved: Boolean) -> Unit) -> Unit,
 ) {
 
@@ -64,10 +64,10 @@ internal class SongDrawingMode(
     /** The drawing of [fileName], whose text is [text], to go on with where what was drawn is not in the file yet, or could not be written. */
     internal fun unwrittenOf(fileName: String, text: String) = drawingOf(fileName)?.takeIf { it.isUnwrittenIn(text) }
 
-    /** Says that there is no line of lyrics to draw on, in the song or on the page of it shown. */
+    /** Says that there is nothing to draw on, in the song or on the page of it shown. */
     internal fun refuse() {
-        println("Drawing: refused, no line of lyrics ${if (active == null) "in the song" else "on the page"}")
-        sayNoLyrics()
+        println("Drawing: refused, nothing to draw on ${if (active == null) "in the song" else "on the page"}")
+        sayNothingHere()
     }
 
     internal fun begin(fileName: String, drawing: SongDrawing) {
@@ -152,7 +152,7 @@ internal fun rememberSongDrawingMode(
                     }
                 }
             },
-            sayNoLyrics = { holders.messageSink.sendMessage(Message.NoLyricsToDrawOn) },
+            sayNothingHere = { holders.messageSink.sendMessage(Message.NothingToDrawOn) },
             askToSave = { onAnswered -> holders.dialogHost.showDialog(DialogType.UnsavedDrawing(onAnswered)) },
         )
     }

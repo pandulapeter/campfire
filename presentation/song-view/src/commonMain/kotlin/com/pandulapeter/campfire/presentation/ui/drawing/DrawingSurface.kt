@@ -26,17 +26,17 @@ import com.pandulapeter.campfire.chordpro.model.LyricMark
 /**
  * Holds the page ([content]) and, while it is drawn on ([drawing], null while it is only read), takes everything pressed on it
  * ([drawnOn]) and draws the stroke under the finger over it, in lyrics of [fontSize] pixels. The page is turned by buttons and
- * scrolled by a wheel meanwhile, a drag being a stroke. [onNoLineShown] answers a stroke drawn where the page shows
+ * scrolled by a wheel meanwhile, a drag being a stroke. [onNothingShown] answers a stroke drawn where the page shows
  * nothing to hang it from.
  */
 @Composable
-fun DrawingSurface(modifier: Modifier = Modifier, drawing: SongDrawing?, fontSize: () -> Float, onNoLineShown: () -> Unit, content: @Composable () -> Unit) {
+fun DrawingSurface(modifier: Modifier = Modifier, drawing: SongDrawing?, fontSize: () -> Float, onNothingShown: () -> Unit, content: @Composable () -> Unit) {
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val latestOnNoLineShown by rememberUpdatedState(onNoLineShown)
+    val latestOnNothingShown by rememberUpdatedState(onNothingShown)
     Box(
         modifier = modifier
             .onPlaced { coordinates = it }
-            .then(if (drawing == null) Modifier else Modifier.drawnOn(drawing = drawing, surface = { coordinates }, onNoLineShown = { latestOnNoLineShown() })),
+            .then(if (drawing == null) Modifier else Modifier.drawnOn(drawing = drawing, surface = { coordinates }, onNothingShown = { latestOnNothingShown() })),
         propagateMinConstraints = true,
     ) {
         content()

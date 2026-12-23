@@ -1626,7 +1626,7 @@
     <string name="song_details_metadata_edit">Змінити відомості</string>
     <string name="song_details_song_info">Про пісню</string>
     <string name="song_details_draw">Малювати на пісні</string>
-    <string name="drawing_no_lyrics">Тут немає тексту пісні, на якому можна малювати.</string>
+    <string name="drawing_nothing_here">Тут немає нічого, на чому можна малювати.</string>
     <string name="drawing_not_kept">Твій малюнок не збережено: пісню видалили або перейменували деінде</string>
     <string name="drawing_pen">Ручка</string>
     <string name="drawing_highlighter">Маркер</string>

@@ -1564,7 +1564,7 @@
     <string name="song_details_metadata_edit">Adatok szerkesztése</string>
     <string name="song_details_song_info">A dalról</string>
     <string name="song_details_draw">Rajzolás a dalra</string>
-    <string name="drawing_no_lyrics">Itt nincs dalszöveg, amire rajzolni lehetne.</string>
+    <string name="drawing_nothing_here">Itt nincs semmi, amire rajzolni lehetne.</string>
     <string name="drawing_not_kept">A rajzod nem maradt meg: a dalt máshol törölték vagy átnevezték</string>
     <string name="drawing_pen">Toll</string>
     <string name="drawing_highlighter">Szövegkiemelő</string>

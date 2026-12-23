@@ -1565,7 +1565,7 @@
     <string name="song_details_metadata_edit">Gegevens bewerken</string>
     <string name="song_details_song_info">Over het nummer</string>
     <string name="song_details_draw">Op het nummer tekenen</string>
-    <string name="drawing_no_lyrics">Hier staat geen songtekst om op te tekenen.</string>
+    <string name="drawing_nothing_here">Hier staat niets om op te tekenen.</string>
     <string name="drawing_not_kept">Je tekening is niet bewaard: het nummer is ergens anders verwijderd of hernoemd</string>
     <string name="drawing_pen">Pen</string>
     <string name="drawing_highlighter">Markeerstift</string>
