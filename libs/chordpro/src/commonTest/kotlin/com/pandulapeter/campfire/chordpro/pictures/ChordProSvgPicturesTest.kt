@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.pictures
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 import com.pandulapeter.campfire.chordpro.model.ImageAlignment
 import kotlin.test.Test
@@ -90,6 +91,27 @@ class ChordProSvgPicturesTest {
 
         val notice = blocksOf("{image: id=a}\n\n{start_of_svg: id=a}\n$SVG\n{end_of_svg}").single() as ChordProBlock.Comment
         assertEquals(NOTICE, notice.text)
+    }
+
+    @Test
+    fun `a song keeps no more drawings than a page shows however many it writes`() {
+        fun large(width: Int) = "<svg width=\"$width\" height=\"9\"><defs><g id=\"a\">${"<path d=\"M0 0h1\"/>".repeat(60)}</g></defs>${"<use href=\"#a\"/>".repeat(60)}</svg>"
+        fun ChordProSong.drawings() = blocks.flatMap { block ->
+            when (block) {
+                is ChordProBlock.Image -> listOfNotNull(block.svg)
+                is ChordProBlock.Section -> block.lines.filterIsInstance<ChordProLine.Lyrics>().flatMap { line -> line.pictures.mapNotNull { it.svg } }
+                else -> emptyList()
+            }
+        }
+        val standing = (1..40).joinToString("\n") { "{start_of_svg}\n${large(it)}\n{end_of_svg}\n" }
+        val named = (1..40).joinToString("\n") { "la <img id=a$it/>\n\n{start_of_svg: id=a$it}\n${large(it)}\n{end_of_svg}\n" }
+        listOf(standing, named, "$standing\n$named").forEach { text ->
+            val drawings = ChordProSvgPictures.placed(ChordProParser.parse(text), NOTICE).drawings().distinct()
+            assertTrue(drawings.size in 2..10, "${drawings.size} drawings are kept.")
+        }
+        val repeated = ChordProSvgPictures.placed(ChordProParser.parse("{start_of_svg}\n${large(1)}\n{end_of_svg}\n\n".repeat(40)), NOTICE).drawings()
+        assertEquals(40, repeated.size)
+        repeated.forEach { assertSame(repeated.first(), it) }
     }
 
     @Test

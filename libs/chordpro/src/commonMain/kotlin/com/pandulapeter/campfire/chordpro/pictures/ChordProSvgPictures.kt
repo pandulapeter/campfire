@@ -27,26 +27,41 @@ public object ChordProSvgPictures {
      * [song] with a picture in the place of each of its SVG blocks, whose source says nothing to a reader, but for one that
      * has an `id`: ChordPro draws that one only where an `<img>` or an `{image}` names it, so nothing is missing where it is
      * written. [notice] stands as a comment in the place of a picture that cannot be drawn (`SvgPictureReader`), an
-     * `{image}`'s too; an `<img>`'s is only left out, as a sentence would break the line it stands in.
+     * `{image}`'s too; an `<img>`'s is only left out, as a sentence would break the line it stands in. So do those past what
+     * one song may draw ([SongDrawings]).
      */
     public fun placed(song: ChordProSong, notice: String): ChordProSong {
         val lines = song.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Verbatim>().filter { it.isSvg() }
-        if (lines.isEmpty() && song.blocks.none { it is ChordProBlock.Image && it.svg != null }) return song
+        if (lines.isEmpty() && song.blocks.none { it.holdsDrawing() }) return song
         // By block rather than by section, as a directive written inside a block cuts it in two.
         val pictures = lines.groupBy { it.block }.mapValues { (_, block) -> SvgBlock.read(block.map { it.text }, block.first().options) }
-        return song.copy(blocks = blocksPlaced(song.blocks, pictures, notice))
+        return song.copy(blocks = blocksPlaced(song.blocks, pictures, SongDrawings(), notice))
     }
 
-    private fun blocksPlaced(blocks: List<ChordProBlock>, pictures: Map<Int, SvgBlock>, notice: String): List<ChordProBlock> = blocks.flatMap { block ->
+    private fun ChordProBlock.holdsDrawing() = when (this) {
+        is ChordProBlock.Section -> lines.any { it.holdsDrawing() }
+        is ChordProBlock.Image -> svg != null
+        else -> false
+    }
+
+    private fun ChordProLine.holdsDrawing() = this is ChordProLine.Lyrics && pictures.any { it.svg != null }
+
+    private fun blocksPlaced(blocks: List<ChordProBlock>, pictures: Map<Int, SvgBlock>, drawings: SongDrawings, notice: String): List<ChordProBlock> = blocks.flatMap { block ->
         when (block) {
-            is ChordProBlock.Section -> sectionPlaced(block, pictures, notice)
-            is ChordProBlock.ChorusRecall -> listOf(block.copy(blocks = blocksPlaced(block.blocks, pictures, notice)))
-            is ChordProBlock.Image -> listOf(if (block.svg != null && block.svg.picture == null) ChordProBlock.Comment(notice, CommentStyle.ITALIC) else block)
+            is ChordProBlock.Section -> sectionPlaced(if (block.holdsDrawing()) block.withDrawings(drawings) else block, pictures, drawings, notice)
+            is ChordProBlock.ChorusRecall -> listOf(block.copy(blocks = blocksPlaced(block.blocks, pictures, drawings, notice)))
+            is ChordProBlock.Image -> listOf(if (block.svg == null) block else drawings.drawn(block.svg)?.let { block.copy(svg = it) } ?: ChordProBlock.Comment(notice, CommentStyle.ITALIC))
             else -> listOf(block)
         }
     }.withPlacementsMended()
 
-    private fun sectionPlaced(section: ChordProBlock.Section, pictures: Map<Int, SvgBlock>, notice: String): List<ChordProBlock> {
+    private fun ChordProBlock.Section.withDrawings(drawings: SongDrawings) = copy(
+        lines = lines.map { line ->
+            if (line is ChordProLine.Lyrics && line.holdsDrawing()) line.copy(pictures = line.pictures.map { it.copy(svg = it.svg?.let(drawings::drawn)) }) else line
+        },
+    )
+
+    private fun sectionPlaced(section: ChordProBlock.Section, pictures: Map<Int, SvgBlock>, drawings: SongDrawings, notice: String): List<ChordProBlock> {
         if (section.lines.none { it.isSvg() }) return listOf(section)
         val pieces = mutableListOf<ChordProBlock>()
         var lines = mutableListOf<ChordProLine>()
@@ -66,8 +81,9 @@ public object ChordProSvgPictures {
                     cut()
                     placed = line.block
                     val picture = pictures[line.block]
-                    pieces += if (picture?.source?.picture != null) {
-                        ImageBlocks.image(src = "", svg = picture.source, options = picture.options)
+                    val drawing = picture?.source?.let(drawings::drawn)
+                    pieces += if (drawing != null) {
+                        ImageBlocks.image(src = "", svg = drawing, options = picture.options)
                     } else {
                         ChordProBlock.Comment(
                             text = notice,
