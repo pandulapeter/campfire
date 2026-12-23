@@ -169,6 +169,20 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `a title and an artist the converter reads in the cropper’s order stay as it read them`() = runTest {
+        suspend fun headerOf(head: String, titleLine: Int, artistLine: Int): Pair<String?, String?> {
+            val lines = "Sign in\n$head\n\nEm7      G\nLanterns swing along the hill\n\nComments".lines()
+            val crop = songLines(lines.size - 4, lines.size - 3, titleLine = titleLine, artistLine = artistLine, headerLines = listOf(titleLine, artistLine))
+            val converted = PageTextCrop.cropped(lines.joinToString("\n"), null, FakePageCropper { crop }, Logger { })?.let(PageTextCrop::converted)
+            assertNull(converted?.title)
+            return ChordProParser.parseMetadata(converted?.songs?.single().orEmpty()).let { it.title to it.artist }
+        }
+
+        assertEquals("Lantern Road" to "John Kettle", headerOf("Lantern Road\nJohn Kettle (1779)", titleLine = 1, artistLine = 2))
+        assertEquals("Lantern Road" to "Kettles", headerOf("Kettles - Lantern Road\n\nKettles", titleLine = 1, artistLine = 3))
+    }
+
+    @Test
     fun `the cropped lines keep the blank lines between kept ones and leave the heading out of the body`() {
         val cropped = PageTextCrop.croppedLines(HEADED_PAGE.lines(), songLines(2, 4, 5, 7, 8, titleLine = 1, headerLines = listOf(1)))
 

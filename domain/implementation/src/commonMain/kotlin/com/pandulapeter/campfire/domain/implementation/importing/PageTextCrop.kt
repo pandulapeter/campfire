@@ -165,9 +165,9 @@ internal object PageTextCrop {
      * [page] converted as the import converts a chord sheet. Its header lines are left in where the converter reads the
      * song's title from them (or from any other line) itself, since the text's own header wins. A page converted into one
      * song with no title is converted again without them, its [CroppedPage.title] and [CroppedPage.artist] then suggested
-     * in their place; and so is one whose title no label declares where the cropper found both, since of two bare lines the
-     * converter can only guess which is the artist. That second conversion guesses no title, which with the header gone could only be
-     * the song's first lyric, but a line before the song restating that title and artist is left out by them. Null where
+     * in their place; and so is one whose title, declared by no label, is what the cropper found to be the artist beside a
+     * title of its own, since of two bare lines the converter can only guess which is which. That second conversion
+     * guesses no title, which with the header gone could only be the song's first lyric, but a line before the song restating that title and artist is left out by them. Null where
      * the crop holds nothing the converter finds a song in.
      */
     fun converted(page: CroppedPage): ConvertedPage? {
@@ -175,8 +175,9 @@ internal object PageTextCrop {
         val asItIs = ConvertedPage(songs = songs, title = null, artist = null)
         val body = page.body ?: return asItIs
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
-        val isNamedByCropper = page.title != null && page.artist != null
-        if (hasTitle(song) && !(isNamedByCropper && convert(page.text, guessesTitle = false).orEmpty().none(::hasTitle))) return asItIs
+        val title = ChordProParser.parseMetadata(song).title
+        val isWrongOrder = page.title != null && title.equals(page.artist, ignoreCase = true) && !title.equals(page.title, ignoreCase = true)
+        if (!title.isNullOrBlank() && !(isWrongOrder && convert(page.text, guessesTitle = false).orEmpty().none(::hasTitle))) return asItIs
         val bodySongs = convert(body, guessesTitle = false, knownTitle = page.title?.let { PageTitle(it, page.artist) }) ?: return asItIs
         return ConvertedPage(songs = bodySongs, title = page.title, artist = page.artist)
     }
