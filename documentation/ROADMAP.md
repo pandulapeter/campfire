@@ -47,7 +47,9 @@ What's planned for Campfire, grouped by area.
 - **A background behind chords**: a switch in the Song preferences, off by default, that draws each chord above the
   lyrics on a rounded background in the song's `{chordcolour}`, else the theme's accent color, its name in whichever
   color reads on that. The chord a backing is playing has to stand out from the rest, and words should move apart as
-  little as possible. Asked for in [#37](https://github.com/pandulapeter/campfire/issues/37).
+  little as possible. The onboarding's setup asks about it too, together with Show chords inline (in Settings only so
+  far), on the page about chords, whose preview shows both.
+  Asked for in [#37](https://github.com/pandulapeter/campfire/issues/37).
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into
