@@ -69,6 +69,7 @@ internal fun AudienceWindow(controller: AudienceController, icon: Painter?, appW
             controller = controller,
             icon = icon,
             appWindow = appWindow,
+            escape = place.escape,
             target = shownOn,
             pickedScreenId = remember { (shownOn as? AudienceTarget.Screen)?.id },
             onMoved = { target ->
@@ -87,11 +88,20 @@ private class AudienceWindowPlace {
     var target: AudienceTarget? = null
     var pickCount = 0
         private set
+    val escape = HeldEscape()
 
     fun pick(target: AudienceTarget) {
         this.target = target
         pickCount++
     }
+}
+
+/**
+ * Whether the Escape that left a full screen is still down. What it repeats until then is that press going on, though
+ * another window may be the one to hear it by now, and never the app's, which would leave the song.
+ */
+private class HeldEscape {
+    var isDown = false
 }
 
 /** @param onMoved Says that the window fills a screen now, or none, so that the app never names a screen it has left. */
@@ -101,6 +111,7 @@ private fun AudienceWindow(
     controller: AudienceController,
     icon: Painter?,
     appWindow: ComposeWindow?,
+    escape: HeldEscape,
     target: AudienceTarget,
     pickedScreenId: String?,
     onMoved: (AudienceTarget) -> Unit,
@@ -116,7 +127,7 @@ private fun AudienceWindow(
         )
     }
     if (!isSystemFullScreen && target is AudienceTarget.Screen) {
-        CoveredScreen(controller = controller, screenId = target.id, title = title, icon = icon, appWindow = appWindow, onLeave = { onMoved(AudienceTarget.NewWindow) })
+        CoveredScreen(controller = controller, screenId = target.id, title = title, icon = icon, appWindow = appWindow, escape = escape, onLeave = { onMoved(AudienceTarget.NewWindow) })
         return
     }
     SwingWindow(
@@ -153,7 +164,7 @@ private fun AudienceWindow(
                 }
             }
         }
-        PassKeysToApp(window = window, appWindow = appWindow, onEscape = if (isFilled) ({ fillScreen(false) }) else null, onClose = controller::stop)
+        PassKeysToApp(window = window, appWindow = appWindow, escape = escape, onEscape = if (isFilled) ({ fillScreen(false) }) else null, onClose = controller::stop)
         AudienceContent(controller = controller, isFilled = isFilled, onFillScreenChange = ::fillScreen)
     }
 }
@@ -173,7 +184,7 @@ private fun canFillWithSystemFullScreen(): Boolean {
 /** All of the screen [screenId] names, in a window with no frame, until [onLeave]. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun CoveredScreen(controller: AudienceController, screenId: String, title: String, icon: Painter?, appWindow: ComposeWindow?, onLeave: () -> Unit) {
+private fun CoveredScreen(controller: AudienceController, screenId: String, title: String, icon: Painter?, appWindow: ComposeWindow?, escape: HeldEscape, onLeave: () -> Unit) {
     val bounds = remember { screenBounds(screenId) }
     if (bounds == null) {
         LaunchedEffect(Unit) { controller.onTargetGone() }
@@ -196,7 +207,7 @@ private fun CoveredScreen(controller: AudienceController, screenId: String, titl
                 if (current == null) controller.onTargetGone() else if (window.bounds != current) window.bounds = current
             }
         }
-        PassKeysToApp(window = window, appWindow = appWindow, onEscape = onLeave, onClose = controller::stop)
+        PassKeysToApp(window = window, appWindow = appWindow, escape = escape, onEscape = onLeave, onClose = controller::stop)
         AudienceContent(controller = controller, isFilled = true, onFillScreenChange = { onLeave() })
     }
 }
@@ -213,17 +224,21 @@ private fun AudienceContent(controller: AudienceController, isFilled: Boolean, o
  * fills a screen ([onEscape]), and on macOS Cmd+W ([onClose]) and Cmd+`, which AppKit switches windows by.
  */
 @Composable
-private fun PassKeysToApp(window: ComposeWindow, appWindow: ComposeWindow?, onEscape: (() -> Unit)?, onClose: () -> Unit) {
+private fun PassKeysToApp(window: ComposeWindow, appWindow: ComposeWindow?, escape: HeldEscape, onEscape: (() -> Unit)?, onClose: () -> Unit) {
     val latestOnEscape by rememberUpdatedState(onEscape)
     val latestOnClose by rememberUpdatedState(onClose)
     DisposableEffect(window, appWindow) {
         val focusManager = KeyboardFocusManager.getCurrentKeyboardFocusManager()
         val dispatcher = KeyEventDispatcher { event ->
-            val escape = latestOnEscape
+            val leave = latestOnEscape
             val isPressed = event.id == KeyEvent.KEY_PRESSED
             when {
+                event.keyCode == KeyEvent.VK_ESCAPE && escape.isDown -> if (event.id == KeyEvent.KEY_RELEASED) escape.isDown = false
                 focusManager.focusedWindow != window -> return@KeyEventDispatcher false
-                event.keyCode == KeyEvent.VK_ESCAPE && escape != null -> if (isPressed) escape()
+                event.keyCode == KeyEvent.VK_ESCAPE && leave != null -> if (isPressed) {
+                    escape.isDown = true
+                    leave()
+                }
                 isMacOs && event.isMetaDown && event.keyCode == KeyEvent.VK_W -> if (isPressed) latestOnClose()
                 isMacOs && event.isMetaDown && event.keyCode == KeyEvent.VK_BACK_QUOTE -> return@KeyEventDispatcher false
                 else -> (appWindow?.mostRecentFocusOwner ?: appWindow)?.let { target ->

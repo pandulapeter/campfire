@@ -92,16 +92,24 @@ class AudienceWindowTest {
         repeat(2) {
             controller.present(target)
             waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.size == screen.defaultConfiguration.bounds.size }
-            press(KeyEvent.VK_ESCAPE)
+            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED)
             waitUntil("the app says it is a window") { controller.target.value == AudienceTarget.NewWindow }
-            waitUntil("it is one") { audienceWindow()?.let { !it.isUndecorated && it.width < screen.defaultConfiguration.bounds.width } == true }
+            waitUntil("it is one") { audienceWindow()?.let { !it.isUndecorated && it.width < screen.defaultConfiguration.bounds.width && focusedTitle() == it.title } == true }
+            // Held down, the key goes on being pressed.
+            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED)
+            send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_RELEASED)
         }
+        // The app hears this one, so it has heard every key before it.
+        press(KeyEvent.VK_PAGE_DOWN)
+        waitUntil("the app hears the key") { KeyEvent.VK_PAGE_DOWN in keysOfApp }
         assertTrue(KeyEvent.VK_ESCAPE !in keysOfApp, "The key that left the full screen went to the app too.")
         assertEquals(1, onEventThread { Frame.getFrames().count { it.isShowing && it.title != APP } })
     }
 
-    /** Pressed as the system presses it: to whichever window has the focus. */
-    private fun press(code: Int) = listOf(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED).forEach { id ->
+    private fun press(code: Int) = listOf(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED).forEach { send(code, it) }
+
+    /** Sent as the system sends it: to whichever window has the focus. */
+    private fun send(code: Int, id: Int) {
         val focused = checkNotNull(onEventThread { KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner })
         Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, System.currentTimeMillis(), 0, code, KeyEvent.CHAR_UNDEFINED))
     }
