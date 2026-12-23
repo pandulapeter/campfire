@@ -1660,6 +1660,7 @@
     <string name="audience_view_page">Cała strona</string>
     <string name="audience_view_section">Sekcja po sekcji</string>
     <string name="audience_view_lines">Wers po wersie</string>
+    <string name="audience_preview_show">Pokaż na ekranie dla publiczności</string>
     <string name="audience_blackout">Zaciemnienie</string>
     <string name="audience_stop">Zatrzymaj</string>
     <string name="audience_fill_screen">Wypełnij ekran</string>

@@ -1607,6 +1607,7 @@
     <string name="audience_view_page">Teljes oldal</string>
     <string name="audience_view_section">Szakaszonként</string>
     <string name="audience_view_lines">Soronként</string>
+    <string name="audience_preview_show">Megjelenítés a közönségképernyőn</string>
     <string name="audience_blackout">Elsötétítés</string>
     <string name="audience_stop">Leállítás</string>
     <string name="audience_fill_screen">Képernyő kitöltése</string>

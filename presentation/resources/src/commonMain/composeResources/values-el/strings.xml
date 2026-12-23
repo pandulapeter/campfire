@@ -1608,6 +1608,7 @@
     <string name="audience_view_page">Ολόκληρη η σελίδα</string>
     <string name="audience_view_section">Μέρος προς μέρος</string>
     <string name="audience_view_lines">Στίχος προς στίχο</string>
+    <string name="audience_preview_show">Εμφάνιση στην οθόνη κοινού</string>
     <string name="audience_blackout">Μαύρη οθόνη</string>
     <string name="audience_stop">Διακοπή</string>
     <string name="audience_fill_screen">Γέμισμα της οθόνης</string>

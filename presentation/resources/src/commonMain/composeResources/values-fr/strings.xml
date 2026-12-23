@@ -1612,6 +1612,7 @@
     <string name="audience_view_page">Page entière</string>
     <string name="audience_view_section">Section par section</string>
     <string name="audience_view_lines">Ligne par ligne</string>
+    <string name="audience_preview_show">Afficher sur l\'écran du public</string>
     <string name="audience_blackout">Écran noir</string>
     <string name="audience_stop">Arrêter</string>
     <string name="audience_fill_screen">Remplir l’écran</string>

@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -43,9 +44,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.audience_preview_show
 import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.ControlPillFrame
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockControlPill
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * The [preview] as a row over the song's page: every part of the song by its name and its first words, the one the
@@ -60,12 +63,16 @@ internal fun AudiencePreviewStrip(modifier: Modifier = Modifier, preview: Audien
 ) {
     val listState = rememberLazyListState()
     val shownPart = preview.shownPart
-    LaunchedEffect(shownPart, preview.parts) {
-        // The one before it stays in view, so that there is always a way back.
-        if (shownPart != null && shownPart in preview.parts.indices) listState.animateScrollToItem((shownPart - 1).coerceAtLeast(0))
+    LaunchedEffect(preview, listState) {
+        snapshotFlow { preview.parts to preview.shownPart }.collectLatest { (parts, part) ->
+            // Whoever is looking through the parts is not taken away from them. The one before it stays in view, so that
+            // there is always a way back.
+            if (part != null && part in parts.indices && !listState.isScrollInProgress) listState.animateScrollToItem((part - 1).coerceAtLeast(0))
+        }
     }
     val layoutDirection = LocalLayoutDirection.current
     val label = stringResource(Res.string.audience_screen)
+    val pickLabel = stringResource(Res.string.audience_preview_show)
     LazyRow(
         modifier = Modifier.fillMaxWidth().height(STRIP_HEIGHT).selectableGroup().semantics { contentDescription = label },
         state = listState,
@@ -77,7 +84,7 @@ internal fun AudiencePreviewStrip(modifier: Modifier = Modifier, preview: Audien
         verticalAlignment = Alignment.CenterVertically,
     ) {
         itemsIndexed(preview.parts) { index, part ->
-            PartPill(part = part, isShown = index == shownPart, onClickLabel = label, onClick = { preview.pick(part) })
+            PartPill(part = part, isShown = index == shownPart, onClickLabel = pickLabel, onClick = { preview.pick(part) })
         }
     }
 }
