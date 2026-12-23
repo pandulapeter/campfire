@@ -25,13 +25,14 @@ import kotlin.math.roundToInt
 /**
  * A line of lyrics on the page as the strokes on it see it: where each character of its words starts, in the line's own
  * coordinates. Filled in as the line is laid out and read only by a drawing or a gesture, never in composition. [place] is where it
- * is in its section, which a stroke over several lines is drawn by.
+ * is in its section, which a stroke over several lines is drawn by, and [chords] the names drawn with it, null where there are none.
  */
 internal class MarkedLine(
     private val density: Density,
     private val places: WordPlaces,
     private val layout: () -> TextLayoutResult?,
     private val place: DrawnLine? = null,
+    private val chords: ChordNames? = null,
 ) : MarkedPlace {
 
     override var coordinates: LayoutCoordinates? = null
@@ -78,6 +79,7 @@ internal class MarkedLine(
     /** Where [mark] is drawn on the line, nowhere before it is laid out. */
     override fun piecesOf(mark: LyricMark): List<StrokePiece> {
         val layout = layout() ?: return emptyList()
+        if (mark.isOnChord) return listOfNotNull(layout.chordStartOf(mark.position)?.let { StrokePiece(0, mark.pointsFrom(it, fontSize)) })
         if (mark.fall != null) {
             val stroke = place?.run { strokes.strokeOf(mark, item) }
                 ?: return listOf(StrokePiece(0, mark.pointsFrom(Offset(layout.startOf(mark.position).x, firstBaselineOf(mark) ?: return emptyList()), fontSize)))
@@ -95,6 +97,10 @@ internal class MarkedLine(
         val layout = layout() ?: return null
         val bounds = boundsOf(points)
         val row = layout.getLineForVerticalPosition(bounds.center.y)
+        layout.chordMarkedBy(bounds, halfWidth = fontSize * tool.widthInEm / 2)?.let { chord ->
+            val anchor = layout.chordStartOf(chord) ?: return@let
+            return LyricMark(tool = tool, color = color, position = chord, path = pathOf(points, anchor), isOnChord = true)
+        }
         fun reach(): Pair<Int, LyricMark.Reach>? {
             val width = points.last().x - points.first().x
             val isAlongWords = bounds.height <= fontSize * MAX_REACH_HEIGHT_IN_EM && bounds.width >= fontSize && abs(width) >= bounds.width * MIN_REACH_PART
@@ -138,6 +144,50 @@ internal class MarkedLine(
     }
 
     private fun TextLayoutResult.middleOf(word: IntRange) = (getBoundingBox(word.first).center.x + getBoundingBox(word.last).center.x) / 2
+
+    /**
+     * The start of the name of the chord at [position] of the words, on what it stands on; where that character is, for a
+     * chord since taken away, and null where no chords are drawn.
+     */
+    private fun TextLayoutResult.chordStartOf(position: Int): Offset? = when (chords) {
+        null -> null
+        is ChordNames.Above -> chords.layouts.firstOrNull()?.let { name -> startOf(position).let { Offset(it.x, getLineTop(it.row) + name.firstBaseline) } }
+        is ChordNames.Inline -> {
+            val name = chords.positions.indexOf(position).takeIf { it >= 0 }?.let(chords.ranges::get)
+            if (name == null) startOf(position).let { Offset(it.x, getLineBaseline(it.row)) } else Offset(nameBoundsOf(name).left, getLineBaseline(getLineForOffset(name.first)))
+        }
+    }
+
+    /**
+     * Where in the words the chord is whose name is all that a stroke of [bounds], drawn [halfWidth] wide to either side, marks: it holds the middle of that
+     * name alone and is at most [MAX_NAME_MARGIN_IN_EM] wider than it. A word written by hand near a chord is no such
+     * stroke, and stays on the page once the chords are hidden.
+     */
+    private fun TextLayoutResult.chordMarkedBy(bounds: Rect, halfWidth: Float): Int? {
+        val drawn = bounds.inflate(halfWidth)
+        if (chords == null || chords is ChordNames.Above && rowsWithin(drawn).isNotEmpty()) return null
+        val names = chords.positions.indices.associateWith { index ->
+            when (chords) {
+                is ChordNames.Above -> {
+                    val start = startOf(chords.positions[index])
+                    val size = chords.layouts[index].size
+                    val offset = places.drawnOf(chords.positions[index])
+                    val isRunRightToLeft = if (offset < layoutInput.text.length) getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isRightToLeft
+                    val left = if (isRunRightToLeft) start.x - size.width else start.x
+                    getLineTop(start.row).let { top -> Rect(left, top, left + size.width, top + size.height) }
+                }
+                is ChordNames.Inline -> nameBoundsOf(chords.ranges[index])
+            }
+        }
+        val (index, name) = names.entries.singleOrNull { (_, name) -> drawn.contains(name.center) } ?: return null
+        return chords.positions[index].takeIf { bounds.width <= name.width + fontSize * MAX_NAME_MARGIN_IN_EM }
+    }
+
+    /** The room of the characters at [range] of the text in the row of the first. */
+    private fun TextLayoutResult.nameBoundsOf(range: IntRange): Rect {
+        val boxes = range.filter { getLineForOffset(it) == getLineForOffset(range.first) }.map(::getBoundingBox)
+        return Rect(boxes.minOf { it.left }, boxes.minOf { it.top }, boxes.maxOf { it.right }, boxes.maxOf { it.bottom })
+    }
 
     /**
      * The words a stroke of [bounds] is around (or through) that are several in [row] and in no other: from the start of the
@@ -207,6 +257,9 @@ internal class MarkedLine(
         const val MIN_REACH_PART = 0.8f
 
         const val WORDS_MIDDLE_IN_EM = 0.3f
+
+        /** How much wider than a chord's name a stroke on it is: a circle by a loose hand goes some 0.8 em past it on either side. */
+        const val MAX_NAME_MARGIN_IN_EM = 1.6f
 
         /** How far above and below what the words stand on a stroke around them goes: over their chords, not to other lines. */
         const val MAX_RISE_IN_EM = 2.4f

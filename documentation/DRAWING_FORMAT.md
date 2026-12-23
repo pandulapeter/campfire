@@ -61,8 +61,9 @@ that is above neither belongs to nothing: it is not drawn, and it stays in the f
 | `tool` | required | `pen` or `highlighter` |
 | `color` | | `red`, `yellow`, `green`, or `blue`; red where it is missing or unknown |
 | `at`, `note`, `bar`, or `line` | exactly one | what the stroke hangs from, a number counted from 0 |
-| `to` and `span` | both or neither | where a stroke along several of them ends |
+| `to` and `span` | both or neither, but for a `to` with a `down` | where a stroke along several of them ends |
 | `down` and `drop` | both or neither, with `at` alone | where a stroke over several lines of lyrics ends |
+| `row` | with `at` alone | `chords` for a stroke on the name of the chord at that character, anything else as if left out |
 | `path` | required | the points of the stroke |
 
 Colours are names rather than values, since a program shows each as its own theme needs it to be read.
@@ -93,7 +94,7 @@ at most 2,000 points.
 
 ### `to` and `span`
 
-A stroke drawn along the words, or over several notes or bars, also says where it ends: `to` is the last one it is over,
+A stroke drawn along the words, around several words of a line, or over several notes or bars also says where it ends: `to` is the last one it is over,
 counted as the first is, and `span` how far right of the first it stood as the stroke was drawn (negative where it was to
 the left, in lyrics read from the right), in the path's unit. Where the two now stand further apart, the stroke is stretched
 between them; where they stand in different rows, it is cut into a piece on each. What reached past either end keeps its
@@ -129,6 +130,13 @@ last line, and none is more than 200.
 
 A stroke over two lines that is around no words of both of them is not written so: a letter written by hand two lines tall
 has to stay as it is beside the others of its word.
+
+### `row`
+
+A stroke around the name of one chord, or through it, has `row="chords"`: *y* starts from the baseline of the row of chord
+names above the words' row, and *x* still from the character. Where the names are written among the words, it starts from the
+beginning of the name on the words' baseline. Where no chords are shown, the stroke is not drawn. A `to`, a `span`, a `down`, and
+a `drop` are not written with it.
 
 ## Reading and writing
 

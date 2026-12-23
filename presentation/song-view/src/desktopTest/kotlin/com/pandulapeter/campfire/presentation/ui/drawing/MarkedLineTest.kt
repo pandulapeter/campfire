@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -107,6 +108,30 @@ internal class MarkedLineTest {
         assertTrue(pieces.last().points.maxOf { it.x } < 120f)
         // A word written by hand over the lyrics is around none of theirs.
         assertNull(line.drawn(around("house in New").map { it.copy(y = it.y / 4 - 14f) } + Offset(100f, -30f)).reach)
+    }
+
+    @Test
+    fun `a stroke on a chord’s name stays on it at any distance and among the words and is not drawn without the chords`() {
+        val name = measurer.measure("Am", TextStyle(fontSize = 20.sp), density = density)
+        fun above(lineHeight: Int, chords: ChordNames? = ChordNames.Above(listOf(6), listOf(name))): Pair<MarkedLine, Offset> {
+            val alignment = LineHeightStyle(LineHeightStyle.Alignment.Bottom, LineHeightStyle.Trim.None)
+            val layout = measurer.measure("There is a house", TextStyle(fontSize = 20.sp, lineHeight = lineHeight.sp, lineHeightStyle = alignment), density = density)
+            val center = Offset(layout.getHorizontalPosition(6, true) + name.size.width / 2f, name.size.height / 2f)
+            return MarkedLine(density, WordPlaces(), { layout }, chords = chords) to center
+        }
+        fun around(center: Offset, width: Float) = listOf(Offset(-width, -12f), Offset(width, -12f), Offset(width, 12f), Offset(-width, 12f), Offset(-width, -11f)).map { center + it }
+        val (line, center) = above(lineHeight = 60)
+        val mark = line.drawn(around(center, name.size.width / 2f + 8f))
+        assertEquals(true to 6, mark.isOnChord to mark.position)
+        val (taller, centerThere) = above(lineHeight = 90)
+        assertNear(around(centerThere, name.size.width / 2f + 8f), taller.piecesOf(mark).single().points)
+        assertEquals(emptyList(), above(lineHeight = 60, chords = null).first.piecesOf(mark))
+        // Written by hand near the name, wider than it or beside it.
+        assertEquals(false, line.drawn(around(center, name.size.width / 2f + 40f)).isOnChord)
+        assertEquals(false, line.drawn(around(center + Offset(60f, 0f), 15f)).isOnChord)
+        val inline = measurer.measure("There [Am]is a house", TextStyle(fontSize = 20.sp), density = density)
+        val among = MarkedLine(density, WordPlaces(listOf(6), listOf(10)), { inline }, chords = ChordNames.Inline(listOf(6), listOf(6..9)))
+        assertEquals(inline.getBoundingBox(6).left - 8f, among.piecesOf(mark).single().points.first().x, 0.5f)
     }
 
     @Test

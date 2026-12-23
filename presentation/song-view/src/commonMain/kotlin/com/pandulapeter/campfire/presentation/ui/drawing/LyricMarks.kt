@@ -36,18 +36,18 @@ internal val LocalDrawnLine = staticCompositionLocalOf<DrawnLine?> { null }
 /**
  * The strokes drawn on [line], laid out as [layout] with its words at [places]: a highlighter's behind the words and a
  * pen's over them, wherever they reach outside the line. While the song is drawn on, they are the drawing's, which changes
- * with every stroke without the song being read again, and the line tells it where its words are. Chords on backgrounds are
- * [isOpaque].
+ * with every stroke without the song being read again, and the line tells it where its words are. The names
+ * of its [chords] are drawn with it, and those on backgrounds are [isOpaque].
  */
 @Composable
-internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLayoutResult?, places: WordPlaces, isOpaque: Boolean = false): Modifier {
+internal fun Modifier.lyricMarks(line: ChordProLine.Lyrics, layout: () -> TextLayoutResult?, places: WordPlaces, chords: ChordNames? = null, isOpaque: Boolean = false): Modifier {
     if (!LocalAreDrawingsShown.current) return this
     val drawing = LocalSongDrawing.current
     val place = LocalDrawnLine.current
     val writtenLine = place?.writtenLine
     if (line.marks.isEmpty() && (drawing == null || writtenLine == null) && place?.run { strokes.isCrossed(item) } != true) return this
     val density = LocalDensity.current
-    val placement = remember(line, places, density, place) { MarkedLine(density = density, places = places, layout = layout, place = place) }
+    val placement = remember(line, places, density, place, chords) { MarkedLine(density = density, places = places, layout = layout, place = place, chords = chords) }
     if (place != null) {
         DisposableEffect(placement) {
             place.strokes.add(place.item, placement)

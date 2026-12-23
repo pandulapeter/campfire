@@ -20,7 +20,8 @@ import kotlin.math.roundToInt
  * [LyricMark] says them. The path is its first point, then each point as a step from the one before, which keeps the numbers
  * short. A stroke along several of what it hangs from also has where it ends (`to="24"`) and how far from the first that was
  * (`span="1530"`), [LyricMark.Reach]; one over several lines of lyrics, how many further down the last of them is (`down="3"`)
- * and how far below the first that was (`drop="840"`), [LyricMark.Fall]. All stored values.
+ * and how far below the first that was (`drop="840"`), [LyricMark.Fall]. One
+ * on a chord's name says so (`row="chords"`), [LyricMark.isOnChord]. All stored values.
  */
 internal object LyricMarkDirectives {
 
@@ -34,14 +35,16 @@ internal object LyricMarkDirectives {
         val tool = LyricMark.Tool.entries.firstOrNull { it.id == attributes[TOOL]?.lowercase() } ?: return null
         val anchor = LyricMark.Anchor.entries.firstOrNull { attributes[it.id] != null } ?: return null
         val fall = if (anchor == LyricMark.Anchor.CHARACTER) readFall(attributes) else null
+        val isOnChord = anchor == LyricMark.Anchor.CHARACTER && fall == null && attributes[ROW] == CHORDS
         return LyricMark(
             tool = tool,
             color = LyricMark.Color.entries.firstOrNull { it.id == attributes[COLOR]?.lowercase() } ?: LyricMark.Color.entries.first(),
             position = readPosition(attributes[anchor.id]) ?: return null,
             path = readPath(attributes[PATH] ?: return null) ?: return null,
-            reach = if (fall == null) readReach(attributes) else null,
+            reach = if (fall == null && !isOnChord) readReach(attributes) else null,
             anchor = anchor,
             fall = fall,
+            isOnChord = isOnChord,
         )
     }
 
@@ -55,8 +58,9 @@ internal object LyricMarkDirectives {
             }
         }
         val reach = mark.reach?.let { "$TO=\"${it.position}\" $SPAN=\"${it.distance}\" " }.orEmpty()
+        val row = if (mark.isOnChord) "$ROW=\"$CHORDS\" " else ""
         val fall = mark.fall?.let { "${it.position?.let { to -> "$TO=\"$to\" " }.orEmpty()}$DOWN=\"${it.lines}\" $DROP=\"${it.distance}\" " }.orEmpty()
-        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" ${mark.anchor.id}=\"${mark.position}\" $reach$fall$PATH=\"${steps.joinToString(" ")}\"}"
+        return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" ${mark.anchor.id}=\"${mark.position}\" $reach$fall$row$PATH=\"${steps.joinToString(" ")}\"}"
     }
 
     /**
@@ -122,6 +126,8 @@ internal object LyricMarkDirectives {
     private const val SPAN = "span"
     private const val DOWN = "down"
     private const val DROP = "drop"
+    private const val ROW = "row"
+    private const val CHORDS = "chords"
     private const val PATH = "path"
 
     private const val MAX_PATH_SIZE = 2 * LyricMark.MAX_POINT_COUNT

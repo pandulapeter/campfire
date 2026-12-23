@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.em
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
+import com.pandulapeter.campfire.presentation.ui.drawing.ChordNames
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
 import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
@@ -115,7 +116,13 @@ internal fun SongLineWithChords(
     val modifier = Modifier
         .fillMaxWidth()
         .semantics { contentDescription = description }
-        .lyricMarks(line = line, layout = { lyricsLayout }, places = remember(line, paddedLine) { WordPlaces(line.chords.map { it.position }, paddedLine.chords.map { it.position }) }, isOpaque = chordPaint.hasBackgrounds)
+        .lyricMarks(
+            line = line,
+            layout = { lyricsLayout },
+            places = remember(line, paddedLine) { WordPlaces(line.chords.map { it.position }, paddedLine.chords.map { it.position }) },
+            chords = remember(line, chordLayouts) { if (line.chords.isEmpty()) null else ChordNames.Above(line.chords.map { it.position }, chordLayouts) },
+            isOpaque = chordPaint.hasBackgrounds,
+        )
         .sungWordsPlayed(played = played, layout = { lyricsLayout }, overhang = chordOverhang(lyricsStyle), positionOf = positionOf)
         .drawBehind {
             val layout = lyricsLayout ?: return@drawBehind

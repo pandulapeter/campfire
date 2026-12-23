@@ -82,6 +82,19 @@ internal class PrintMarksTest {
     }
 
     @Test
+    fun `a stroke on a chord’s name is printed on it at any distance and not without the chords`() = runTest {
+        val text = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"11\" row=\"chords\" path=\"0 0\"}\n[Am]There is a [C]house"
+        listOf(settings, settings.copy(chordDistance = 4)).forEach { settings ->
+            val page = pageOf(text, settings)
+            val name = page.texts.single { it.text == "C" }
+            val point = page.marks.single().points.single()
+            assertEquals(name.x, point.x, 0.01f)
+            assertEquals(name.y + name.style.size * TabEngraving.ASCENT_PER_EM, point.y, 0.01f)
+        }
+        assertTrue(pageOf(text, settings.copy(showChords = false)).marks.isEmpty())
+    }
+
+    @Test
     fun `strokes hidden by the switch or left out of the PDF and those of a line the options hide are not printed`() = runTest {
         assertTrue(pageOf("$DOT\nThere is a house", areDrawingsShown = false).marks.isEmpty())
         assertTrue(pageOf("$DOT\nThere is a house", settings.copy(showDrawings = false)).marks.isEmpty())

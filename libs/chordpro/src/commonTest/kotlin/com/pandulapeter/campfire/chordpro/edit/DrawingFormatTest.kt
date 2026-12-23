@@ -28,11 +28,12 @@ class DrawingFormatTest {
     fun `a song of version 1 reads as the format says`() {
         val marks = marksIn(DrawingFormatV1.SONG)
         assertEquals(
-            listOf(Anchor.CHARACTER to 6, Anchor.CHARACTER to 0, Anchor.CHARACTER to 0, Anchor.CHARACTER to 9, Anchor.NOTE to 2, Anchor.NOTE to 0, Anchor.BAR to 0, Anchor.NOTE to 1, Anchor.LINE to 1),
+            listOf(Anchor.CHARACTER to 6, Anchor.CHARACTER to 0, Anchor.CHARACTER to 0, Anchor.CHARACTER to 9, Anchor.CHARACTER to 3, Anchor.NOTE to 2, Anchor.NOTE to 0, Anchor.BAR to 0, Anchor.NOTE to 1, Anchor.LINE to 1),
             marks.map { it.anchor to it.position },
         )
-        assertEquals(listOf(null, 11 to 560, null, null, null, 3 to 720, 1 to 600, null, null), marks.map { mark -> mark.reach?.let { it.position to it.distance } })
-        assertEquals(listOf(null, null, LyricMark.Fall(lines = 2, distance = 840), LyricMark.Fall(lines = 1, distance = 300, position = 3)) + List(5) { null }, marks.map { it.fall })
+        assertEquals(listOf(null, 11 to 560, null, null, null, null, 3 to 720, 1 to 600, null, null), marks.map { mark -> mark.reach?.let { it.position to it.distance } })
+        assertEquals(listOf(null, null, LyricMark.Fall(lines = 2, distance = 840), LyricMark.Fall(lines = 1, distance = 300, position = 3)) + List(6) { null }, marks.map { it.fall })
+        assertEquals(listOf(4), marks.indices.filter { marks[it].isOnChord })
         assertEquals(listOf(0, -40, 12, -37, 52, -45), marks.first().path)
         assertEquals(LyricMark.Tool.HIGHLIGHTER to LyricMark.Color.YELLOW, marks[1].tool to marks[1].color)
     }

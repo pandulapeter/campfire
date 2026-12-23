@@ -133,6 +133,7 @@ internal class PrintLyricRows(
                 // a blank fragment without chords is an empty line the song asked for.
                 val isChordsOnly = chords.isNotEmpty() && fragment.isPrintBlank()
                 val parts = mutableListOf<Part>()
+                val nameTops = mutableMapOf<Int, Float>()
                 var previousChordEdge = if (isRightToLeft) lineWidth else 0f
                 var chordY = 0f
                 var isMissingPaddingFound = false
@@ -156,6 +157,7 @@ internal class PrintLyricRows(
                             chordY += chordLineHeight
                             if (isRightToLeft) lineWidth - chordWidth else 0f
                         }
+                    nameTops[original.chords[chordIndices[index]].position] = chordY
                     val names = wrapPrintText(chord.name, lineWidth) { measure(it, style) }
                     names.forEachIndexed { nameIndex, name ->
                         if (nameIndex > 0) {
@@ -177,7 +179,7 @@ internal class PrintLyricRows(
                 val lyricY = if (parts.isEmpty()) 0f else chordY + chordLineHeight + distance - lift
                 val unliftedLyricY = if (isChordsOnly || parts.isEmpty()) chordY else chordY + chordLineHeight + distance
                 // Words of nothing but padding under chords are not printed, and what was drawn there was drawn at the chords.
-                marks.addFragment(fragment, start, formatting, x = lyricX, y = if (isChordsOnly) chordY else lyricY)
+                marks.addFragment(fragment, start, formatting, x = lyricX, y = if (isChordsOnly) chordY else lyricY, names = nameTops)
                 if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
                 val rowHeight = unliftedLyricY + options.fontSize * 1.45f * spacing
                 if (rowHeight <= capacity) {

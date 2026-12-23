@@ -20,6 +20,8 @@ package com.pandulapeter.campfire.chordpro.model
  * @param reach Where a stroke drawn along several of them ends, null for one that keeps its shape wherever it is drawn.
  * @param fall Where a stroke drawn over several lines of lyrics ends, null for one that keeps its height wherever it is drawn.
  *   With one that names no character, y is counted from the baseline of the first row of its line, whichever its own is in.
+ * @param isOnChord Whether the stroke marks the name of the chord at [position]: y is counted from what the chords' names stand
+ *   on, and it is drawn only where they are.
  */
 public data class LyricMark(
     val tool: Tool,
@@ -29,6 +31,7 @@ public data class LyricMark(
     val reach: Reach? = null,
     val anchor: Anchor = Anchor.CHARACTER,
     val fall: Fall? = null,
+    val isOnChord: Boolean = false,
 ) {
 
     /** What a stroke hangs from, by the attribute ([id]) its place is written in, a stored value. */
