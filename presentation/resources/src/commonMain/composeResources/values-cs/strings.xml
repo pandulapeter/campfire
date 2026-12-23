@@ -1662,6 +1662,9 @@
     <string name="audience_screen_unnamed">Připojená obrazovka</string>
     <string name="audience_lyrics">Text</string>
     <string name="audience_lyrics_and_chords">Text a akordy</string>
+    <string name="audience_view_page">Celá stránka</string>
+    <string name="audience_view_section">Část po části</string>
+    <string name="audience_view_lines">Řádek po řádku</string>
     <string name="audience_blackout">Zatemnění</string>
     <string name="audience_stop">Ukončit</string>
     <string name="audience_fill_screen">Vyplnit obrazovku</string>

@@ -1663,6 +1663,9 @@
     <string name="audience_screen_unnamed">מסך מחובר</string>
     <string name="audience_lyrics">מילים</string>
     <string name="audience_lyrics_and_chords">מילים ואקורדים</string>
+    <string name="audience_view_page">עמוד שלם</string>
+    <string name="audience_view_section">קטע אחר קטע</string>
+    <string name="audience_view_lines">שורה אחר שורה</string>
     <string name="audience_blackout">החשכה</string>
     <string name="audience_stop">עצירה</string>
     <string name="audience_fill_screen">מילוי המסך</string>

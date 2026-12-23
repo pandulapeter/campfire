@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
+import com.pandulapeter.campfire.presentation.ui.songView.heardLine
 import kotlinx.coroutines.flow.drop
 
 /**
@@ -101,7 +102,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
         controls.heardParts[page.fileName] = heardPart
         onDispose { if (controls.heardParts[page.fileName] === heardPart) controls.heardParts.remove(page.fileName) }
     }
-    return remember(controls, hearing) {
+    val backing = remember(controls, hearing) {
         fun progressOf(place: BackingPlace, barFraction: Float): Float? = songSectionProgressOf(
             heard = tabAlone.value?.let(grids::heardOfTab) ?: grids.heard,
             // A pause holds the heading's fill at the bar it comes in at.
@@ -159,6 +160,13 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             onStyleSelected = null,
         )
     }
+    val heardTune = rememberTuneHeard(backing, plays)
+    DisposableEffect(controls, page.fileName, backing, heardTune) {
+        val heardLine = { backing.heardLine() ?: heardTune?.invoke() }
+        controls.heardLines[page.fileName] = heardLine
+        onDispose { if (controls.heardLines[page.fileName] === heardLine) controls.heardLines.remove(page.fileName) }
+    }
+    return backing
 }
 
 /** A press of the play chip of [place] on [page]: a stop where it [isStoppable], else a play of the song from there. */

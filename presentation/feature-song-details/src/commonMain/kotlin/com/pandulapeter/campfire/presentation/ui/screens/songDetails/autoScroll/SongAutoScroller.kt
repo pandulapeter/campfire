@@ -78,6 +78,18 @@ internal class SongAutoScroller(
     }
 
     /**
+     * Where the line being played is, in the coordinates of the song's rows: at the reading line, or on its way down to it
+     * while the song holds still for its lead-in.
+     */
+    val playedPosition: Float
+        get() {
+            val currentTrack = track
+            val played = leadInPlayed?.takeIf { currentTrack != null && scrollState.value == 0 }
+            if (currentTrack == null || played == null) return readingLineAt(scrollState.value).toFloat()
+            return currentTrack.leadInPosition(seconds = played, secondsPerLine = pace.secondsPerLine(currentTrack.lineCount))
+        }
+
+    /**
      * How much of the lead-in has been played, in seconds of the song's own pace, while the song holds still at its top
      * ([AutoScrollTrack.leadInSeconds]); null when none is being played. Kept in the song's own time rather than in
      * pixels or seconds, so that a speed changed or a song laid out again while it holds goes on from the same moment of

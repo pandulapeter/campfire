@@ -1604,6 +1604,9 @@
     <string name="audience_screen_unnamed">Csatlakoztatott képernyő</string>
     <string name="audience_lyrics">Dalszöveg</string>
     <string name="audience_lyrics_and_chords">Dalszöveg és akkordok</string>
+    <string name="audience_view_page">Teljes oldal</string>
+    <string name="audience_view_section">Szakaszonként</string>
+    <string name="audience_view_lines">Soronként</string>
     <string name="audience_blackout">Elsötétítés</string>
     <string name="audience_stop">Leállítás</string>
     <string name="audience_fill_screen">Képernyő kitöltése</string>

@@ -1615,6 +1615,9 @@
     <string name="audience_screen_unnamed">نمایشگر وصل‌شده</string>
     <string name="audience_lyrics">متن ترانه</string>
     <string name="audience_lyrics_and_chords">متن ترانه و آکوردها</string>
+    <string name="audience_view_page">تمام صفحه</string>
+    <string name="audience_view_section">بخش به بخش</string>
+    <string name="audience_view_lines">خط به خط</string>
     <string name="audience_blackout">سیاه کردن صفحه</string>
     <string name="audience_stop">توقف</string>
     <string name="audience_fill_screen">پر کردن نمایشگر</string>

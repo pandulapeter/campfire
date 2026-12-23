@@ -199,7 +199,7 @@ internal class AudienceFrameSourceTest {
             source = AudienceSource(title = "Song", artist = "", inputs = inputs, sections = sections, shown = shownOf(sections), isRightToLeft = false, isFirstPage = isFirstPage),
             mode = mode,
             look = look,
-        )
+        ).frame
     }
 
     private companion object {

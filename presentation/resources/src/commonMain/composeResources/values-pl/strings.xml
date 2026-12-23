@@ -1657,6 +1657,9 @@
     <string name="audience_screen_unnamed">Podłączony ekran</string>
     <string name="audience_lyrics">Tekst</string>
     <string name="audience_lyrics_and_chords">Tekst i akordy</string>
+    <string name="audience_view_page">Cała strona</string>
+    <string name="audience_view_section">Sekcja po sekcji</string>
+    <string name="audience_view_lines">Wers po wersie</string>
     <string name="audience_blackout">Zaciemnienie</string>
     <string name="audience_stop">Zatrzymaj</string>
     <string name="audience_fill_screen">Wypełnij ekran</string>

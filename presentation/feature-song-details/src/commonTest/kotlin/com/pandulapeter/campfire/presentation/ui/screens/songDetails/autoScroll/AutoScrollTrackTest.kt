@@ -43,6 +43,14 @@ internal class AutoScrollTrackTest {
     }
 
     @Test
+    fun `through the lead-in the line played moves down over the lines at the song’s top at their speed`() {
+        val track = trackOf(tops = listOf(100, 200, 400), bottoms = listOf(200, 400, 500), playedLines = listOf(1, 1, 1))!!
+        assertEquals(100f, track.leadInPosition(seconds = 0.0, secondsPerLine = 4.0))
+        assertEquals(150f, track.leadInPosition(seconds = 2.0, secondsPerLine = 4.0))
+        assertEquals(300f, track.leadInPosition(seconds = 6.0, secondsPerLine = 4.0))
+    }
+
+    @Test
     fun `a chunk of no height plays none of its lines`() {
         val track = trackOf(tops = listOf(0, 100, 100), bottoms = listOf(100, 100, 200), playedLines = listOf(1, 3, 1))!!
         assertEquals(2.0, track.lineCount)

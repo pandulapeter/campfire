@@ -102,9 +102,12 @@ data class SongRows(
      * chorus is its second), or the first place where it has no such play; a line the page leaves out (lyrics-only mode
      * drops a line of chords alone) is followed by the nearest one before it. Null where no section draws any.
      */
-    fun pieceOfSungLine(line: SungLine, occurrence: Int): SongPiece? {
+    fun pieceOfSungLine(line: SungLine, occurrence: Int): SongPiece? = placeOfSungLine(line, occurrence)?.let(::pieceAt)
+
+    /** The section and the item of it that [pieceOfSungLine] finds the piece of, which may hold other lines too. */
+    fun placeOfSungLine(line: SungLine, occurrence: Int): GridLinePlace? {
         val places = (line.line downTo 0).firstNotNullOfOrNull { sungLines[SungLine(line.ordinal, it)] } ?: return null
-        return pieceAt(places.getOrNull(occurrence) ?: places.first())
+        return places.getOrNull(occurrence) ?: places.first()
     }
 
     /** The piece drawing the system [key] of a tab, or its section's first where no piece holds it; null where none draws it. */
@@ -115,10 +118,13 @@ data class SongRows(
      * or the tune's first while it is drawn as its text; null where no section draws the tune, or its staff none of
      * [notes] (a part not drawn, a bar of rests).
      */
-    fun pieceOfTuneNotes(tune: String, notes: Set<Int>): SongPiece? {
+    fun pieceOfTuneNotes(tune: String, notes: Set<Int>): SongPiece? = placeOfTuneNotes(tune, notes)?.let(::pieceAt)
+
+    /** The section and the item of it that [pieceOfTuneNotes] finds the piece of. */
+    fun placeOfTuneNotes(tune: String, notes: Set<Int>): GridLinePlace? {
         val places = tunes[tune] ?: return null
-        if (places.notes.isEmpty()) return pieceAt(places.first)
-        return notes.sorted().firstNotNullOfOrNull(places.notes::get)?.let(::pieceAt)
+        if (places.notes.isEmpty()) return places.first
+        return notes.sorted().firstNotNullOfOrNull(places.notes::get)
     }
 
     /** The piece drawing the item of [place], or its section's first where no piece holds the item (a folded run). */

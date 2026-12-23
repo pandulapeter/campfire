@@ -52,3 +52,11 @@ fun SongRows.pieceOf(line: BackingHeardLine): SongPiece? = when (line) {
     is BackingHeardLine.Sung -> pieceOfSungLine(line.line, line.occurrence)
     is BackingHeardLine.Tune -> pieceOfTuneNotes(line.tune, line.notes)
 }
+
+/** The section and the item of it drawing [line], or null where none does: more than [pieceOf] says of a section laid out whole. */
+fun SongRows.placeOf(line: BackingHeardLine): GridLinePlace? = when (line) {
+    is BackingHeardLine.Grid -> gridLines[line.key]
+    is BackingHeardLine.Tab -> tabSystems[line.key]
+    is BackingHeardLine.Sung -> placeOfSungLine(line.line, line.occurrence)
+    is BackingHeardLine.Tune -> placeOfTuneNotes(line.tune, line.notes)
+}

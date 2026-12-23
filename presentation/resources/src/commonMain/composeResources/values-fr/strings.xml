@@ -1609,6 +1609,9 @@
     <string name="audience_screen_unnamed">Écran connecté</string>
     <string name="audience_lyrics">Paroles</string>
     <string name="audience_lyrics_and_chords">Paroles et accords</string>
+    <string name="audience_view_page">Page entière</string>
+    <string name="audience_view_section">Section par section</string>
+    <string name="audience_view_lines">Ligne par ligne</string>
     <string name="audience_blackout">Écran noir</string>
     <string name="audience_stop">Arrêter</string>
     <string name="audience_fill_screen">Remplir l’écran</string>

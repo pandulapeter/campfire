@@ -32,16 +32,18 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.withContext
 
 /**
- * Keeps the audience screen on the page the performer reads, for as long as there is one ([AudienceController.target]):
- * with none, nothing here is composed, watched, or built. Only the reading of the page ([AudiencePageReader]) runs where
- * the performer's page is drawn; the audience's is made of it in the background, the last one asked for winning.
+ * Keeps the audience screen where the performer is, for as long as there is one ([AudienceController.target]): with none,
+ * nothing here is composed, watched, or built. Only the reading of the page ([AudiencePageReader]) runs where the
+ * performer's page is drawn; the audience's is made of it in the background, the last one asked for winning.
  *
+ * @param preview Told what was made, and says which section is picked on it.
  * @param isImportPreview Whether [songs] are an import's, which are for the performer alone to look through: the audience's
  *   screen is black until one is in the library.
  */
 @Composable
 internal fun AudiencePublisher(
     controller: AudienceController,
+    preview: AudiencePreview,
     songs: List<Song>,
     pagerState: PagerState,
     dock: SongDockState,
@@ -58,14 +60,20 @@ internal fun AudiencePublisher(
     val latestSteps by rememberUpdatedState(steps)
     val latestSongs by rememberUpdatedState(songs)
     val look by rememberUpdatedState(audienceLookOf(userPreferences))
+    val view by controller.view.collectAsStateWithLifecycle()
     val builder = remember(songRenderer) { AudienceFrameSource(songRenderer) }
     LaunchedEffect(controller, reader, builder) {
-        val sources = snapshotFlow { reader.read(dock = latestDock, steps = latestSteps, songs = latestSongs)?.let { it to look } }.filterNotNull().distinctUntilChanged()
+        val sources = snapshotFlow { reader.read(dock = latestDock, steps = latestSteps, songs = latestSongs, view = view)?.let { it to look } }.filterNotNull().distinctUntilChanged()
         combine(sources, controller.mode) { (source, look), mode -> Triple(source, look, mode) }.collectLatest { (source, look, mode) ->
-            controller.publish(owner = reader, frame = withContext(Dispatchers.Default) { builder.frameOf(source, mode, look) })
+            val made = withContext(Dispatchers.Default) { builder.frameOf(source, mode, look) }
+            controller.publish(owner = reader, frame = made.frame)
+            preview.show(made.frame) { index -> made.sources.getOrNull(index)?.let { reader.pick(latestSongs, it) } }
         }
     }
     DisposableEffect(controller, reader) {
-        onDispose { controller.clear(owner = reader) }
+        onDispose {
+            controller.clear(owner = reader)
+            preview.clear()
+        }
     }
 }

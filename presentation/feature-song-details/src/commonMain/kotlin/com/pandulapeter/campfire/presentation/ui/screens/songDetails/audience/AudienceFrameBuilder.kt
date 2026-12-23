@@ -23,54 +23,65 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  *
  * [AudienceMode.LYRICS] keeps the words that are sung and the headings, a section of nothing but chords or tablature
  * leaving its heading alone: a room waits through a solo better for knowing it is one. On a page with words such a
- * heading stays only between them, those before the first and after the last taking the room the words are read by. [AudienceMode.LYRICS_AND_CHORDS] adds the chords, the lines and the grids of nothing else, and the
- * comments, which are the band's. Neither shows tablature, staff notation, or pictures: they are read by one player from
+ * heading stays only between them, those before the first and after the last taking the room the words are read by.
+ * [AudienceMode.LYRICS_AND_CHORDS] adds the chords, the lines and the grids of nothing else, and the comments, which are
+ * the band's. Neither shows tablature, staff notation, or pictures: they are read by one player from
  * an arm's length, and would shrink the words everybody else came for. Of the headings, [settings] may leave out all, or those
  * with nothing under them.
  */
-internal fun audienceSectionsOf(sections: List<RenderSection>, shown: List<ShownItems>, mode: AudienceMode, settings: AudienceSettings) = shown.flatMap { (index, items) ->
+internal fun audienceSectionsOf(
+    sections: List<RenderSection>,
+    shown: List<ShownItems>,
+    mode: AudienceMode,
+    settings: AudienceSettings,
+): List<PlacedAudienceSection> = shown.flatMap { (index, items) ->
     when (val section = sections.getOrNull(index)) {
-        is RenderSection.Lines -> section.toAudienceSections(items, mode)
-        is RenderSection.Comment -> if (mode == AudienceMode.LYRICS_AND_CHORDS) listOf(AudienceFrame.Section(lines = listOf(section.toNote()))) else emptyList()
+        is RenderSection.Lines -> section.toAudienceSections(index, items, mode)
+        is RenderSection.Comment -> listOfNotNull(
+            section.toNote(mode)?.let { PlacedAudienceSection(AudienceFrame.Section(lines = listOf(it)), source = index, items = listOf(0)) },
+        )
         else -> emptyList()
     }
 }.withHeadingsOf(settings).withoutOuterHeadings()
 
-private fun List<AudienceFrame.Section>.withHeadingsOf(settings: AudienceSettings) = when {
-    !settings.areSectionNamesShown -> filter { it.lines.isNotEmpty() }.map { it.copy(heading = null) }
-    !settings.areWordlessSectionsShown -> filter { it.lines.isNotEmpty() }
+private fun List<PlacedAudienceSection>.withHeadingsOf(settings: AudienceSettings) = when {
+    !settings.areSectionNamesShown -> filter { it.items.isNotEmpty() }.map { it.copy(section = it.section.copy(heading = null)) }
+    !settings.areWordlessSectionsShown -> filter { it.items.isNotEmpty() }
     else -> this
 }
 
-private fun List<AudienceFrame.Section>.withoutOuterHeadings() =
-    if (hasLines) dropWhile { it.lines.isEmpty() }.dropLastWhile { it.lines.isEmpty() } else this
-
-/** Whether [this] holds a word to sing or a chord to play, rather than headings alone. */
-internal val List<AudienceFrame.Section>.hasLines get() = any { it.lines.isNotEmpty() }
+private fun List<PlacedAudienceSection>.withoutOuterHeadings() =
+    if (any { it.items.isNotEmpty() }) dropWhile { it.items.isEmpty() }.dropLastWhile { it.items.isEmpty() } else this
 
 /** The section's [items], cut where the file leaves a line blank, so that the stanzas of one environment stay apart. */
-private fun RenderSection.Lines.toAudienceSections(items: IntRange, mode: AudienceMode): List<AudienceFrame.Section> {
-    val stanzas = mutableListOf(mutableListOf<AudienceFrame.Line>())
+private fun RenderSection.Lines.toAudienceSections(source: Int, items: IntRange, mode: AudienceMode): List<PlacedAudienceSection> {
+    val stanzas = mutableListOf(mutableListOf<Pair<Int, AudienceFrame.Line>>())
     items.forEach { index ->
         val item = sectionItems.getOrNull(index) ?: return@forEach
         if ((item as? SectionItem.Line)?.line == ChordProLine.Blank) {
-            stanzas += mutableListOf<AudienceFrame.Line>()
+            stanzas += mutableListOf<Pair<Int, AudienceFrame.Line>>()
         } else {
-            item.toAudienceLine(mode)?.let { stanzas.last() += it }
+            item.toAudienceLine(mode)?.let { stanzas.last() += index to it }
         }
     }
     val written = stanzas.filter { it.isNotEmpty() }
     val heading = header?.trim()?.takeIf { it.isNotEmpty() }
     return if (written.isEmpty()) {
-        listOfNotNull(heading?.let { AudienceFrame.Section(heading = it) })
+        listOfNotNull(heading?.let { PlacedAudienceSection(AudienceFrame.Section(heading = it), source, items = emptyList()) })
     } else {
-        written.mapIndexed { index, lines -> AudienceFrame.Section(heading = heading.takeIf { index == 0 }, lines = lines) }
+        written.mapIndexed { index, lines ->
+            PlacedAudienceSection(
+                section = AudienceFrame.Section(heading = heading.takeIf { index == 0 }, lines = lines.map { it.second }),
+                source = source,
+                items = lines.map { it.first },
+            )
+        }
     }
 }
 
 private fun SectionItem.toAudienceLine(mode: AudienceMode): AudienceFrame.Line? = when (this) {
     is SectionItem.Line -> (line as? ChordProLine.Lyrics)?.toAudienceLine(mode)
-    is SectionItem.Inline -> (part as? RenderSection.Comment)?.takeIf { mode == AudienceMode.LYRICS_AND_CHORDS }?.toNote()
+    is SectionItem.Inline -> (part as? RenderSection.Comment)?.toNote(mode)
     is SectionItem.RunSlot -> if (mode == AudienceMode.LYRICS_AND_CHORDS && kind == FoldableKind.GRID) {
         run.filterIsInstance<ChordProLine.Grid>().getOrNull(slot)?.toAudienceLine()
     } else {
@@ -102,7 +113,8 @@ private fun ChordProLine.Grid.toAudienceLine(): AudienceFrame.Line? {
     return text.takeIf { it.isNotBlank() }?.let { AudienceFrame.Line(text = it, kind = AudienceFrame.LineKind.CHORDS) }
 }
 
-private fun RenderSection.Comment.toNote() = AudienceFrame.Line(text = text.trim(), kind = AudienceFrame.LineKind.NOTE)
+private fun RenderSection.Comment.toNote(mode: AudienceMode) =
+    text.trim().takeIf { it.isNotEmpty() && mode == AudienceMode.LYRICS_AND_CHORDS }?.let { AudienceFrame.Line(text = it, kind = AudienceFrame.LineKind.NOTE) }
 
 /**
  * The line with every run of blanks as one space and none at its ends, its [chords] and formatting moved along: the blanks a

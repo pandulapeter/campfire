@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
+import com.pandulapeter.campfire.presentation.ui.songView.BackingHeardLine
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
@@ -85,6 +86,12 @@ class SongBackingControls(
      * changes; null while no part is heard (the count-in) or the part has no name.
      */
     val heardParts = mutableStateMapOf<String, () -> String?>()
+
+    /**
+     * The line each composed page's backing plays, by its song's file name, a held one's where it is paused: what the
+     * audience's screen follows. Read on every beat; null while no line is heard (the count-in).
+     */
+    val heardLines = mutableStateMapOf<String, () -> BackingHeardLine?>()
 
     /** Whether Space plays and stops the song scrolling by itself rather than its backing, written by the screen. */
     var isAutoScrollTaking: () -> Boolean = { false }

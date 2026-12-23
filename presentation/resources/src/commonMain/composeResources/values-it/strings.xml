@@ -1605,6 +1605,9 @@
     <string name="audience_screen_unnamed">Schermo collegato</string>
     <string name="audience_lyrics">Testo</string>
     <string name="audience_lyrics_and_chords">Testo e accordi</string>
+    <string name="audience_view_page">Pagina intera</string>
+    <string name="audience_view_section">Sezione per sezione</string>
+    <string name="audience_view_lines">Riga per riga</string>
     <string name="audience_blackout">Schermo nero</string>
     <string name="audience_stop">Interrompi</string>
     <string name="audience_fill_screen">Riempi lo schermo</string>

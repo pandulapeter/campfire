@@ -1605,6 +1605,9 @@
     <string name="audience_screen_unnamed">Aangesloten scherm</string>
     <string name="audience_lyrics">Tekst</string>
     <string name="audience_lyrics_and_chords">Tekst en akkoorden</string>
+    <string name="audience_view_page">Hele pagina</string>
+    <string name="audience_view_section">Sectie voor sectie</string>
+    <string name="audience_view_lines">Regel voor regel</string>
     <string name="audience_blackout">Zwart scherm</string>
     <string name="audience_stop">Stoppen</string>
     <string name="audience_fill_screen">Scherm vullen</string>
