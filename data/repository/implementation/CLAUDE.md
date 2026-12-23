@@ -105,7 +105,8 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   deletions name (`RecentlyDeletedRepository.heldFileNames`; a record that cannot be read may name anything, so nothing
   is deleted from either shelf while there is one). Besides them, only a deletion gone for good deletes from it.
 - Locks are taken in one order: a restore's, `withImagesKept`'s, the records' (`RecentlyDeletedRepositoryImpl`).
-- Sync decides its deletions of pictures inside `withImagesKept` and keeps `heldNames` (the editor's) too.
+- Sync decides its deletions of pictures inside `withImagesKept` and keeps `heldNames` (the editor's) too; what the recent
+  deletions name it leaves in place, for the prune after the run to shelve.
 - **Attachments are kept exactly as pictures are**: the same shelves, pruning, and holds, every "named" set being
   `libraryFilesNamedBy` / `Song.libraryFileNames`. An attachment is judged by its size and the extension it arrived with
   only (`LibraryImages.examineAttachment`). Save copies a draft file into the library by the content name it took at

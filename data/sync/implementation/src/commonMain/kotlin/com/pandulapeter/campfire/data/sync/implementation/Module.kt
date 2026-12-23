@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.sync.implementation.followed.FollowedLinks
 import com.pandulapeter.campfire.data.sync.implementation.followed.FollowedLinksStep
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesCodec
+import com.pandulapeter.campfire.data.sync.implementation.run.HeldContentFiles
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunSteps
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedCopyBuilder
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRegi
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
+import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
@@ -74,6 +76,7 @@ object DataSyncModule {
         setlistComparison: SetlistComparison,
         userPreferencesRepository: UserPreferencesRepository,
         imageRepository: ImageRepository,
+        recentlyDeletedRepository: RecentlyDeletedRepository,
         folderDocument: MergedFolderDocument<*>,
         logger: Logger,
     ): SyncEngine = SyncEngine(
@@ -87,7 +90,11 @@ object DataSyncModule {
         collections = LibraryCollections.all,
         largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,
         folderDocument = folderDocument,
-        imageWritesGate = { block -> imageRepository.withImagesKept { writer -> block(writer.heldNames) } },
+        imageWritesGate = { block ->
+            imageRepository.withImagesKept { writer ->
+                block(HeldContentFiles(named = writer.heldNames, restorable = recentlyDeletedRepository.heldFileNames()))
+            }
+        },
     )
 
     /**

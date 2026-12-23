@@ -238,6 +238,39 @@ class ImageSyncTest {
     }
 
     @Test
+    fun `a picture gone from the folder that a deleted song here can still be restored with stays and does not go back up`() = runTest {
+        val a = pictureGoneFromTheFolder()
+        a.restorablePictures = setOf(PHOTO.key.name)
+        repeat(2) { a.sync(cloud) }
+
+        assertContentEquals(PHOTO.bytes, a.library.files[PHOTO.key])
+        assertNull(cloud.files[PHOTO.key])
+    }
+
+    @Test
+    fun `a picture gone from the folder stays while what the deleted songs here name is not known`() = runTest {
+        val a = pictureGoneFromTheFolder()
+        a.restorablePictures = null
+        repeat(2) { a.sync(cloud) }
+        assertContentEquals(PHOTO.bytes, a.library.files[PHOTO.key])
+        assertNull(cloud.files[PHOTO.key])
+
+        a.restorablePictures = emptySet()
+        a.sync(cloud)
+        assertNull(a.library.files[PHOTO.key])
+    }
+
+    /** A device that has not heard yet that another one deleted the only song naming its picture, and the picture. */
+    private suspend fun pictureGoneFromTheFolder(): Device {
+        val (a, b) = inStep(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes))
+        b.library.files -= song(1)
+        b.library.files -= PHOTO.key
+        repeat(2) { b.sync(cloud) }
+        assertNull(cloud.files[PHOTO.key])
+        return a
+    }
+
+    @Test
     fun `an intact picture replaces a folder copy of the same name holding other bytes`() = runTest {
         cloud.files[PHOTO.key] = "planted".encodeToByteArray() to "r1"
         val a = Device(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes))

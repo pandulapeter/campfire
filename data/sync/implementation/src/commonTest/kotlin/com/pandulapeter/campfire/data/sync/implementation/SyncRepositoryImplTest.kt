@@ -254,6 +254,35 @@ class SyncRepositoryImplTest {
     }
 
     @Test
+    fun `a run deletes no picture the recently deleted songs name`() = runTest {
+        val bytes = "photo".encodeToByteArray()
+        val picture = SyncKey(kind = LibraryCollections.FILES, name = localContentHash(bytes).take(16) + ".png")
+
+        suspend fun isPictureLeft(recentlyDeletedNames: Set<String>?): Boolean {
+            val library = FakeLibraryFileLocalSource(librarySongs(3) + (picture to bytes))
+            val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+            val repository = syncRepository(
+                provider = provider,
+                libraryFileLocalSource = library,
+                recentlyDeletedRepository = FakeRecentlyDeletedRepository(heldFileNames = recentlyDeletedNames),
+            )
+            repository.restore {}
+            repository.synchronize(SyncDeletionPolicy.ASK)
+            repository.awaitOutcome()
+            assertTrue(picture in provider.files)
+
+            provider.files -= picture
+            repository.synchronize(SyncDeletionPolicy.ASK)
+            assertIs<SyncOutcome.Success>(repository.awaitOutcome().lastOutcome)
+            return picture in library.files
+        }
+
+        assertTrue(isPictureLeft(recentlyDeletedNames = setOf(picture.name)))
+        assertTrue(isPictureLeft(recentlyDeletedNames = null))
+        assertFalse(isPictureLeft(recentlyDeletedNames = emptySet()))
+    }
+
+    @Test
     fun `a run that fails after moving files reads them again`() = runTest {
         val local = FakeLibraryFileLocalSource(files = mapOf(song(2) to "Two".encodeToByteArray()))
         val songRepository = RecordingSongRepository()

@@ -96,7 +96,7 @@ internal class SyncEngine(
      */
     private val folderDocument: MergedFolderDocument<*>,
     /** Runs the deletion of content files here exclusively of the app's writes of such a file and the document naming it. */
-    imageWritesGate: suspend (suspend (held: Set<String>) -> Unit) -> Unit = { it(emptySet()) },
+    imageWritesGate: suspend (suspend (held: HeldContentFiles) -> Unit) -> Unit = { it(HeldContentFiles()) },
 ) {
 
     private val conflictResolver = ConflictResolver(libraryFileLocalSource, libraryFileLock, conflictPolicies, plantedContentHash, logger)

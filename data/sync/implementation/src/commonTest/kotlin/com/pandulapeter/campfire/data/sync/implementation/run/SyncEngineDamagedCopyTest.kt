@@ -45,9 +45,10 @@ class SyncEngineDamagedCopyTest {
         collections = LibraryCollections.all,
         largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,
         folderDocument = preferencesDocument(local),
-        imageWritesGate = { it(heldByEditor) },
+        imageWritesGate = { it(HeldContentFiles(named = heldByEditor, restorable = restorable)) },
     )
     private var heldByEditor = emptySet<String>()
+    private var restorable: Set<String>? = emptySet()
     private var index = SyncIndexDocument()
 
     @Test
@@ -83,6 +84,14 @@ class SyncEngineDamagedCopyTest {
 
         assertEquals(listOf(PHOTO.name), run().summary.failed)
         assertEquals(listOf(PHOTO.name), run().summary.failed)
+    }
+
+    @Test
+    fun `a damaged copy only a deleted song names is no failure`() = runTest {
+        restorable = setOf(PHOTO.name)
+        cloud.files[PHOTO] = DAMAGED to "r1"
+
+        assertEquals(emptyList(), run().summary.failed)
     }
 
     private suspend fun run(): SyncEngine.Result.Completed {

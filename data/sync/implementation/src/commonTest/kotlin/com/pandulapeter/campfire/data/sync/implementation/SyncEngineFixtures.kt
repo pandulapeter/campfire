@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
+import com.pandulapeter.campfire.data.sync.implementation.run.HeldContentFiles
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
@@ -98,6 +99,7 @@ internal suspend fun synchronize(
     onLocalFileChanged: suspend (SyncKey) -> Unit = {},
     deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
     heldPictures: () -> Set<String> = { emptySet() },
+    restorablePictures: () -> Set<String>? = { emptySet() },
     onProgress: (SyncProgress) -> Unit = {},
 ) = SyncEngine(
     libraryFileLocalSource = local,
@@ -110,7 +112,7 @@ internal suspend fun synchronize(
     collections = LibraryCollections.all,
     largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,
     folderDocument = preferencesDocument(local),
-    imageWritesGate = { block -> block(heldPictures()) },
+    imageWritesGate = { block -> block(HeldContentFiles(named = heldPictures(), restorable = restorablePictures())) },
 ).synchronize(
     provider = provider,
     document = document,

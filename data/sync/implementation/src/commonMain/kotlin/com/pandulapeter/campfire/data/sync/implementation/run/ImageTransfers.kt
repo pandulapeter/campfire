@@ -46,7 +46,7 @@ internal class ImageTransfers(
     private val libraryFileLock: LibraryFileLock,
     private val references: Map<SyncCollection, SyncReferences>,
     private val logger: Logger,
-    private val imageWritesGate: suspend (suspend (held: Set<String>) -> Unit) -> Unit,
+    private val imageWritesGate: suspend (suspend (held: HeldContentFiles) -> Unit) -> Unit,
     private val batchSize: Int,
 ) {
 
@@ -63,9 +63,9 @@ internal class ImageTransfers(
      * The pass's deletions of content files here, as one batch: the plan knew what the documents named when the run
      * listed the library, which says nothing about a document saved since. So what every referencing document here names
      * is read again, under the library's lock and inside [imageWritesGate], and a file one names now goes back up
-     * instead; where a referencing document cannot be read, nothing is deleted. A file the gate's held names hold (in
-     * Campfire, what the editor's open text names) is kept the same way. A file changed since the listing goes up too,
-     * as [sendUp] decides.
+     * instead; where a referencing document cannot be read, nothing is deleted. A file an unsaved document names
+     * ([HeldContentFiles.named]) is kept the same way, and one only a restorable document names is left here, for the app
+     * to move away after the run. A file changed since the listing goes up too, as [sendUp] decides.
      */
     suspend fun deleteLocally(pass: SyncPass, operations: List<SyncOperation>): List<Pair<SyncOperation, SyncEngine.OperationOutcome>> {
         if (operations.isEmpty()) return emptyList()
@@ -74,8 +74,13 @@ internal class ImageTransfers(
             decided = libraryFileLock.withLock {
                 // What the editor's unsaved text names counts as named: a Save after this would otherwise name a picture
                 // gone from every device.
-                val named = namedNow()?.plus(held) ?: return@withLock operations.map { it to SyncEngine.OperationOutcome() }
-                operations.map { operation -> operation to deleteUnlessNamed(pass, operation.key, named) }
+                val named = namedNow()?.plus(held.named)
+                val restorable = held.restorable
+                if (named == null || restorable == null) return@withLock operations.map { it to SyncEngine.OperationOutcome() }
+                operations.map { operation ->
+                    val isRestorableOnly = operation.key.name in restorable && operation.key.name !in named
+                    operation to if (isRestorableOnly) SyncEngine.OperationOutcome() else deleteUnlessNamed(pass, operation.key, named)
+                }
             }
         }
         return decided.map { (operation, outcome) ->
@@ -162,14 +167,14 @@ internal class ImageTransfers(
 
     /**
      * A folder copy that is not what its name says, with no intact copy here to replace it. It is a failure only where a
-     * document here names it, or the gate's held names do, since only then is something missing here; otherwise it is
+     * document here names it, or an unsaved one does, since only then is something missing here; otherwise it is
      * left out quietly, the index left alone. It is never deleted from the folder either way: whether a document on
      * another device names it, nothing here can tell, and a content file is never deleted on a guess. Where some
      * referencing document here could not be read, it counts as named.
      */
     private suspend fun damagedFolderCopy(pass: SyncPass, key: SyncKey, reason: String): SyncEngine.OperationOutcome {
         var isHeld = false
-        imageWritesGate { held -> isHeld = key.name in held }
+        imageWritesGate { held -> isHeld = key.name in held.named }
         val isNamed = isHeld || pass.imageReferences?.values?.any { key.name in it } != false
         return if (isNamed) failed(key, reason) else SyncEngine.OperationOutcome()
     }

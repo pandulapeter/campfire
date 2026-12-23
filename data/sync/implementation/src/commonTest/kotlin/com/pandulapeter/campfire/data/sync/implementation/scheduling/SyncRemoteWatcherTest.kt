@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSo
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncIndexLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.LibrarySyncObserver
 import com.pandulapeter.campfire.data.sync.implementation.preferencesDocument
+import com.pandulapeter.campfire.data.sync.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.FakeUserPreferencesRepository
 import com.pandulapeter.campfire.data.sync.implementation.NoSetlistComparison
@@ -636,6 +637,7 @@ class SyncRemoteWatcherTest {
                 setlistComparison = NoSetlistComparison,
                 userPreferencesRepository = userPreferencesRepository,
                 imageRepository = RecordingImageRepository(),
+                recentlyDeletedRepository = FakeRecentlyDeletedRepository(),
                 folderDocument = folderDocument,
                 logger = Logger.Standard,
             ),

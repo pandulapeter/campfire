@@ -97,7 +97,7 @@ internal object OtherAppLibrary {
                 collections = collections,
                 largeFileThreshold = MAX_SIZE,
                 folderDocument = MergedFolderDocument(NotesSettingsCodec(), local, Logger.Standard),
-                imageWritesGate = { block -> block(emptySet()) },
+                imageWritesGate = { block -> block(HeldContentFiles()) },
             ).synchronize(
                 provider = provider,
                 document = document,

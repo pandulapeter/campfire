@@ -71,6 +71,9 @@ internal class Device(
      */
     var heldPictures = emptySet<String>()
 
+    /** What the songs deleted here that can still be restored name, null where that is unknown; read as [heldPictures] is. */
+    var restorablePictures: Set<String>? = emptySet()
+
     /** Whether a run's shared-copy step is under way, which holds the journal's lock that every stop takes too. */
     var isSettlingSharedCopies = false
         private set
@@ -178,6 +181,7 @@ internal class Device(
                 setlistComparison = DayBlindSetlistComparison,
                 lock = lock,
                 heldPictures = { heldPictures },
+                restorablePictures = { restorablePictures },
                 onIndexChanged = { snapshot ->
                     reported = snapshot
                     writtenIndexes += snapshot()
