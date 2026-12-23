@@ -86,6 +86,16 @@ class SvgPictureReaderTest {
     }
 
     @Test
+    fun `a list of transforms is read whole or not at all`() {
+        assertEquals(SvgTransform(a = 2f, d = 3f, x = 10f, y = 5f), SvgTransform.parse(" translate (10, 5) ,\nscale(2 3) "))
+        assertEquals(SvgTransform(1f, 2f, 3f, 4f, 5f, 6f), SvgTransform.parse("matrix(1 2 3 4 5 6)"))
+        assertEquals(SvgTransform.IDENTITY, SvgTransform.parse(""))
+        listOf("scale", "scale(", "scale(2", "scale 2)", "scale()", "scale(2)x", "x scale(2)", "Scale(2)", "matrix(1 2)", "scale(scale(2))", "(2)", "2").forEach {
+            assertNull(SvgTransform.parse(it), it)
+        }
+    }
+
+    @Test
     fun `a shared shape is drawn wherever it is used`() {
         val shapes = shapes("""<use href="#a" x="3"/><defs><path id="a" d="M0 0h1"/></defs><g transform="scale(2)"><use xlink:href="#a"/></g>""")
         assertEquals(listOf(SvgTransform(x = 3f), SvgTransform(a = 2f, d = 2f)), shapes.map { it.transform })
@@ -164,5 +174,8 @@ class SvgPictureReaderTest {
         fun text(count: Int) = """<svg width="9" height="9"><style>.a{fill:red}</style>""" + """<path class="a" d="M0 0h1v1z"/>""".repeat(count) + "</svg>"
         assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::text) { SvgPictureReader.read(it) }
         assertTakesTimeInProportion(wholeSize = 60_000, inputOf = { "M0 0" + "h1v1".repeat(it) }) { SvgPathData.normalized(it) }
+        listOf("scale(", "scale(1", "scale", "scale(1)", "rotate(1 ").forEach { piece ->
+            assertTakesTimeInProportion(wholeSize = 16_000, inputOf = piece::repeat) { SvgTransform.parse(it) }
+        }
     }
 }

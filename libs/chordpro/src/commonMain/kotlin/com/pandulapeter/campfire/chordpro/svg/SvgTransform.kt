@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.svg
 
-import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -62,18 +61,23 @@ public data class SvgTransform(
     public companion object {
         public val IDENTITY: SvgTransform = SvgTransform()
 
-        private val LISTED = Regex("""(translate|scale|rotate|matrix|skewX|skewY)\s*\(([^)]*)\)""")
-
-        /** The transforms [list] writes (`translate(10,20) scale(2)`) as the one they make together, or null where it is no such list. */
+        /**
+         * The transforms [list] writes (`translate(10,20) scale(2)`) as the one they make together, or null where it is no such list.
+         * Read by hand, since a pattern tries `scale(scale(scale(` again from each of its names.
+         */
         public fun parse(list: String): SvgTransform? {
             var transform = IDENTITY
-            var end = 0
-            LISTED.findAllInOnePass(list).forEach { match ->
-                if (!list.isSeparator(end, match.range.first)) return null
-                end = match.range.last + 1
-                transform *= listed(match.groupValues[1], SvgNumberReader.numbersOf(match.groupValues[2]) ?: return null) ?: return null
+            var position = 0
+            while (true) {
+                while (position < list.length && (list[position] == ',' || list[position].isWhitespace())) position++
+                if (position == list.length) return transform
+                val open = list.indexOf('(', position)
+                val close = if (open < 0) -1 else list.indexOf(')', open)
+                if (close < 0) return null
+                val numbers = SvgNumberReader.numbersOf(list.substring(open + 1, close)) ?: return null
+                transform *= listed(list.substring(position, open).trimEnd(), numbers) ?: return null
+                position = close + 1
             }
-            return transform.takeIf { list.isSeparator(end, list.length) }
         }
 
         private fun listed(name: String, numbers: List<Float>): SvgTransform? {
@@ -89,10 +93,9 @@ public data class SvgTransform(
                 }
                 "skewX" -> SvgTransform(c = tan(first * PI.toFloat() / 180f))
                 "skewY" -> SvgTransform(b = tan(first * PI.toFloat() / 180f))
-                else -> if (numbers.size == 6) SvgTransform(first, numbers[1], numbers[2], numbers[3], numbers[4], numbers[5]) else null
+                "matrix" -> if (numbers.size == 6) SvgTransform(first, numbers[1], numbers[2], numbers[3], numbers[4], numbers[5]) else null
+                else -> null
             }
         }
-
-        private fun String.isSeparator(start: Int, end: Int) = (start until end).all { this[it] == ',' || this[it].isWhitespace() }
     }
 }
