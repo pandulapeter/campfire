@@ -19,7 +19,7 @@ interface RestoreSetlistUseCase {
      * deletion is no longer kept.
      *
      * To the library it is a new file, as a song brought back is (`RestoreSongUseCase`): a setlist that took its name
-     * meanwhile keeps it, this one coming back under a numbered one, and its shared link stays ended. It names the songs
+     * meanwhile keeps it, this one coming back under a numbered one unless it is the same setlist, and its shared link stays ended. It names the songs
      * it named, so one deleted meanwhile is shown as missing.
      */
     suspend operator fun invoke(deleted: RecentlyDeleted.Setlist)

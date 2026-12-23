@@ -138,6 +138,8 @@ class RestoreSongUseCaseImplTest {
     private suspend fun restoreDeleted() = restore(entry ?: recentlyDeleted.addSong(deleted).also { entry = it })
 
     private val setlistRepository = object : SetlistRepositoryStub() {
+        override suspend fun loadSetlistDocument(fileName: String): String? = null
+
         override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist) = setlistFiles[fileName]?.let(transform)?.also { setlistFiles[fileName] = it }
 
         override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean) = setlist.also { setlistFiles[it.fileName] = it }

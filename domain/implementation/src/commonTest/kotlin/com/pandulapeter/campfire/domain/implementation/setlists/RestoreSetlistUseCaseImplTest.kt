@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.setlists
 
+import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
@@ -35,6 +36,10 @@ class RestoreSetlistUseCaseImplTest {
                 override suspend fun adoptImported(setlists: Collection<Setlist>) {
                     listed += setlists
                 }
+
+                override suspend fun loadSetlistDocument(fileName: String) = fileName.takeIf { it in files }
+
+                override suspend fun parseSetlist(document: String) = ParsedSetlist(files.getValue(document).copy(fileName = "parsed.setlist.json", size = 0), isDated = true)
             },
         )
 
