@@ -84,6 +84,16 @@ class ChordProBlockCommentsTest {
     }
 
     @Test
+    fun `a comment added over the song’s first block opens the song`() {
+        val added = ChordProBlockComments.withCommentAfterBlock(song, block = null, words = "Slowly")!!
+        val block = ChordProSongBlocks.blocksOf(song).first()
+        val written = song.lines().toMutableList().apply { addAll(block.leadLine, listOf("{comment: Slowly}", "")) }
+        assertEquals(written.joinToString("\n"), added.text)
+        assertEquals("{comment: Slowly}", added.text.lines()[added.lines.single()])
+        assertEquals(added.lines.single(), ChordProSongBlocks.blocksOf(added.text).first().leadLine)
+    }
+
+    @Test
     fun `a comment moved walks past one item at a time out of its section and into the next`() {
         val two = song + "\n{start_of_chorus}\n[C]Third\n{end_of_chorus}\n"
         val up = ChordProBlockComments.withCommentMoved(two, commentOf(two), isUp = true)!!
