@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.export_songs_saved
 import com.pandulapeter.campfire.presentation.resources.print_as_played
 import com.pandulapeter.campfire.presentation.resources.print_as_written
 import com.pandulapeter.campfire.presentation.resources.print_as_written_description
+import com.pandulapeter.campfire.presentation.resources.print_as_written_left_out_description
 import com.pandulapeter.campfire.presentation.resources.print_chords
 import com.pandulapeter.campfire.presentation.resources.print_format_chordpro
 import com.pandulapeter.campfire.presentation.resources.print_format_pdf
@@ -59,6 +60,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_drawings
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_tags
 import com.pandulapeter.campfire.presentation.resources.songs_select_multiple
 import com.pandulapeter.campfire.presentation.resources.songs_selection_actions
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -279,6 +281,13 @@ internal class PdfExportFlowTest {
         // As written, the file is the library's own.
         openChordProExport()
         tap(hasText(string(Res.string.print_as_written)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_as_written_description)))
+        // Nor does it say so once something is left out.
+        val tags = box(Res.string.songs_tags) and hasClickAction()
+        tap(tags)
+        awaitNode(hasText(string(Res.string.print_as_written_left_out_description)))
+        onNode(hasText(string(Res.string.print_as_written_description))).assertDoesNotExist()
+        tap(tags)
         awaitNode(hasText(string(Res.string.print_as_written_description)))
         assertEquals(stored, save())
     }

@@ -1889,6 +1889,7 @@
     <string name="print_as_played_songs_description">Jeder Song mit der Transposition, dem Capo und dem Tempo, mit denen du ihn hier spielst, so wie ihn das PDF druckt</string>
     <string name="print_as_written">Wie notiert</string>
     <string name="print_as_written_description">Jede Datei genau so, wie sie in deiner Bibliothek steht, wie ein Link sie teilt</string>
+    <string name="print_as_written_left_out_description">Jede Datei so, wie sie in deiner Bibliothek steht, ohne das, was ausgeschaltet ist</string>
     <string name="print_extras">Enthalten</string>
     <string name="print_extras_images">Bilder und Cover</string>
     <string name="print_extras_backing_description">Stile, wie Abschnitte, Tabs und Melodien gespielt werden, und die auf der Seite ausgeblendeten Raster</string>

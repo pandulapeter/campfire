@@ -1889,6 +1889,7 @@
     <string name="print_as_played_songs_description">Κάθε τραγούδι με τον τόνο, το καπό και το τέμπο με τα οποία παίζεται εδώ, όπως το τυπώνει το PDF</string>
     <string name="print_as_written">Όπως είναι γραμμένο</string>
     <string name="print_as_written_description">Κάθε αρχείο ακριβώς όπως βρίσκεται στη βιβλιοθήκη σου, όπως το κοινοποιεί ένας σύνδεσμος</string>
+    <string name="print_as_written_left_out_description">Κάθε αρχείο όπως βρίσκεται στη βιβλιοθήκη σου, χωρίς ό,τι είναι απενεργοποιημένο</string>
     <string name="print_extras">Συμπερίληψη</string>
     <string name="print_extras_images">Εικόνες και εξώφυλλο</string>
     <string name="print_extras_backing_description">Στιλ, πώς παίζονται τα μέρη, οι ταμπλατούρες και οι μελωδίες, και τα πλέγματα που είναι κρυμμένα από τη σελίδα</string>

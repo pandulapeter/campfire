@@ -1946,6 +1946,7 @@
     <string name="print_as_played_songs_description">Każda piosenka z transpozycją, kapodastrem i tempem, z jakimi tu ją grasz, tak jak drukuje ją PDF</string>
     <string name="print_as_written">Tak, jak zapisano</string>
     <string name="print_as_written_description">Każdy plik dokładnie taki, jak w twojej bibliotece, tak jak udostępnia go link</string>
+    <string name="print_as_written_left_out_description">Każdy plik taki, jak w twojej bibliotece, bez tego, co wyłączone</string>
     <string name="print_extras">Dołącz</string>
     <string name="print_extras_images">Obrazy i okładka</string>
     <string name="print_extras_backing_description">Style, sposób grania części, tabulatur i melodii oraz siatki ukryte na stronie</string>

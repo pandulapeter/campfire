@@ -1899,6 +1899,7 @@
     <string name="print_as_played_songs_description">Each song with the transposition, capo, and tempo it is played with here, as the PDF prints it</string>
     <string name="print_as_written">As written</string>
     <string name="print_as_written_description">Each file exactly as your library keeps it, as a link shares it</string>
+    <string name="print_as_written_left_out_description">Each file as your library keeps it, without what is switched off</string>
     <string name="print_extras">Include</string>
     <string name="print_extras_images">Pictures and cover art</string>
     <string name="print_extras_backing_description">Styles, how sections, tabs, and tunes are played, and the grids hidden from the page</string>

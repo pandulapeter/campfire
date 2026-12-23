@@ -1893,6 +1893,7 @@
     <string name="print_as_played_songs_description">Chaque chanson avec la transposition, le capo et le tempo avec lesquels tu la joues ici, comme le PDF l\'imprime</string>
     <string name="print_as_written">Version d\'origine</string>
     <string name="print_as_written_description">Chaque fichier tel qu\'il est dans ta bibliothèque, comme un lien le partage</string>
+    <string name="print_as_written_left_out_description">Chaque fichier tel qu\'il est dans ta bibliothèque, sans ce qui est désactivé</string>
     <string name="print_extras">Inclure</string>
     <string name="print_extras_images">Images et pochette</string>
     <string name="print_extras_backing_description">Styles, façon de jouer les sections, les tablatures et les mélodies, et grilles masquées sur la page</string>

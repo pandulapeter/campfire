@@ -1958,6 +1958,7 @@
     <string name="print_as_played_songs_description">Кожна пісня з транспонуванням, каподастром і темпом, з якими ти граєш її тут, як у PDF</string>
     <string name="print_as_written">Як записано</string>
     <string name="print_as_written_description">Кожен файл точно таким, яким його зберігає твоя бібліотека, як ним ділиться посилання</string>
+    <string name="print_as_written_left_out_description">Кожен файл таким, яким його зберігає твоя бібліотека, без того, що вимкнено</string>
     <string name="print_extras">Додати до файлу</string>
     <string name="print_extras_images">Зображення й обкладинка</string>
     <string name="print_extras_backing_description">Стилі, те, як грають частини, табулатури й мелодії, і сітки, приховані на сторінці</string>

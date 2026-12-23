@@ -1899,6 +1899,7 @@
     <string name="print_as_played_songs_description">هر آهنگ با تغییر گام، کاپو و تمپویی که اینجا با آن نواخته می‌شود، همان‌طور که PDF چاپش می‌کند</string>
     <string name="print_as_written">همان‌طور که نوشته شده</string>
     <string name="print_as_written_description">هر فایل دقیقاً همان‌طور که کتابخانهٔ شما نگهش می‌دارد، همان‌طور که پیوند آن را به اشتراک می‌گذارد</string>
+    <string name="print_as_written_left_out_description">هر فایل همان‌طور که کتابخانهٔ شما نگهش می‌دارد، بدون آنچه خاموش است</string>
     <string name="print_extras">شامل</string>
     <string name="print_extras_images">تصویرها و جلد</string>
     <string name="print_extras_backing_description">سبک‌ها، شیوهٔ نواختن بخش‌ها، تبلچرها و ملودی‌ها، و جدول‌های پنهان از صفحه</string>

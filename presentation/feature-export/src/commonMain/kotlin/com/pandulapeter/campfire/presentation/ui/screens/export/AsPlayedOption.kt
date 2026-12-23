@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.print_as_played
 import com.pandulapeter.campfire.presentation.resources.print_as_played_songs_description
 import com.pandulapeter.campfire.presentation.resources.print_as_written
 import com.pandulapeter.campfire.presentation.resources.print_as_written_description
+import com.pandulapeter.campfire.presentation.resources.print_as_written_left_out_description
 import com.pandulapeter.campfire.presentation.resources.song_details_capo
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_override_transposition
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
@@ -50,6 +51,7 @@ internal fun AsPlayedOption(
     modifier: Modifier,
     source: PrintSource,
     settings: PrintSettings,
+    isAnythingLeftOut: Boolean,
     onSettings: (PrintSettings) -> Unit,
 ) = Column(modifier.padding(vertical = 8.dp)) {
     SegmentedChoice(
@@ -60,7 +62,11 @@ internal fun AsPlayedOption(
         selected = settings.exportsAsPlayed,
         onSelected = { onSettings(settings.copy(exportsAsPlayed = it)) },
     )
-    val description = if (settings.exportsAsPlayed) asPlayedDescription(source) else stringResource(Res.string.print_as_written_description)
+    val description = when {
+        settings.exportsAsPlayed -> asPlayedDescription(source)
+        isAnythingLeftOut -> stringResource(Res.string.print_as_written_left_out_description)
+        else -> stringResource(Res.string.print_as_written_description)
+    }
     AnimatedContent(
         modifier = Modifier.padding(start = LIST_ITEM_KEYLINE, end = LIST_ITEM_KEYLINE, top = 8.dp),
         targetState = description,

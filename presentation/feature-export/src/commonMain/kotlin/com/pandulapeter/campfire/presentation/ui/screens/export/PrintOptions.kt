@@ -88,7 +88,7 @@ internal fun PrintOptions(
         }
         item(key = "asPlayed") {
             FoldingOption(modifier = listItemAnimation(state, placementSpec = null), isVisible = isFiles && isAsPlayedOffered(source)) {
-                AsPlayedOption(modifier = Modifier, source = source, settings = settings, onSettings = onSettings)
+                AsPlayedOption(modifier = Modifier, source = source, settings = settings, isAnythingLeftOut = leftOut.isNotEmpty(), onSettings = onSettings)
             }
         }
         item(key = "extras") {

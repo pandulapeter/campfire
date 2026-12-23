@@ -1889,6 +1889,7 @@
     <string name="print_as_played_songs_description">Ogni canzone con la trasposizione, il capotasto e il tempo con cui la suoni qui, come la stampa il PDF</string>
     <string name="print_as_written">Come è scritto</string>
     <string name="print_as_written_description">Ogni file esattamente com\'è nella tua libreria, come lo condivide un link</string>
+    <string name="print_as_written_left_out_description">Ogni file com\'è nella tua libreria, senza ciò che è disattivato</string>
     <string name="print_extras">Includi</string>
     <string name="print_extras_images">Immagini e copertina</string>
     <string name="print_extras_backing_description">Stili, come si suonano le sezioni, le tablature e le melodie, e le griglie nascoste nella pagina</string>

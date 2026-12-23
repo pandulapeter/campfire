@@ -1889,6 +1889,7 @@
     <string name="print_as_played_songs_description">Elk nummer met de transpositie, capo en het tempo waarmee het hier wordt gespeeld, zoals de PDF het afdrukt</string>
     <string name="print_as_written">Zoals geschreven</string>
     <string name="print_as_written_description">Elk bestand precies zoals je bibliotheek het bewaart, zoals een link het deelt</string>
+    <string name="print_as_written_left_out_description">Elk bestand zoals je bibliotheek het bewaart, zonder wat is uitgeschakeld</string>
     <string name="print_extras">Opnemen</string>
     <string name="print_extras_images">Afbeeldingen en albumhoes</string>
     <string name="print_extras_backing_description">Stijlen, hoe secties, tabs en melodieën worden gespeeld, en de rasters die op de pagina verborgen zijn</string>

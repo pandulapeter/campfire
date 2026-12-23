@@ -1951,6 +1951,7 @@
     <string name="print_as_played_songs_description">Každá píseň s transpozicí, kapodastrem a tempem, se kterými se hraje tady, stejně jako ji vytiskne PDF</string>
     <string name="print_as_written">Jak je zapsáno</string>
     <string name="print_as_written_description">Každý soubor přesně tak, jak ho uchovává tvoje knihovna, stejně jako ho sdílí odkaz</string>
+    <string name="print_as_written_left_out_description">Každý soubor tak, jak ho uchovává tvoje knihovna, bez toho, co je vypnuté</string>
     <string name="print_extras">Zahrnout</string>
     <string name="print_extras_images">Obrázky a obal</string>
     <string name="print_extras_backing_description">Styly, způsob přehrávání částí, tabulatur a melodií a mřížky skryté na stránce</string>

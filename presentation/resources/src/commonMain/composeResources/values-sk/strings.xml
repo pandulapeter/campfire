@@ -1955,6 +1955,7 @@
     <string name="print_as_played_songs_description">Každá pieseň s transpozíciou, kapodastrom a tempom, s akými sa hrá tu, tak, ako ju vytlačí PDF</string>
     <string name="print_as_written">Ako je zapísané</string>
     <string name="print_as_written_description">Každý súbor presne tak, ako ho uchováva tvoja knižnica, rovnako ako ho zdieľa odkaz</string>
+    <string name="print_as_written_left_out_description">Každý súbor tak, ako ho uchováva tvoja knižnica, bez toho, čo je vypnuté</string>
     <string name="print_extras">Zahrnúť</string>
     <string name="print_extras_images">Obrázky a obal</string>
     <string name="print_extras_backing_description">Štýly, spôsob prehrávania častí, tabulatúr a melódií a mriežky skryté na stránke</string>
