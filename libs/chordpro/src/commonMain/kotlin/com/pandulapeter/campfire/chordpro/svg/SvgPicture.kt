@@ -14,7 +14,23 @@ package com.pandulapeter.campfire.chordpro.svg
  * placed in the picture by its own transform, and nothing shown past the picture's edges. Read by [SvgPictureReader],
  * which knows a part of SVG and reads nothing of a picture that uses any other.
  */
-public class SvgPicture internal constructor(public val width: Float, public val height: Float, public val marks: List<SvgMark>)
+public class SvgPicture internal constructor(public val width: Float, public val height: Float, public val marks: List<SvgMark>) {
+
+    /** What it takes to draw it, in characters of text: a letter is an outline too, of about [PATH_CHARACTERS] of its path. */
+    public val textLength: Int = marks.sumOf { mark ->
+        when (mark) {
+            is SvgMark.Shape -> MARK_LENGTH + mark.path.length / PATH_CHARACTERS
+            is SvgMark.Words -> mark.runs.sumOf { MARK_LENGTH + it.text.length }
+        }
+    }
+
+    private companion object {
+        const val PATH_CHARACTERS = 20
+
+        /** What a mark takes apart from its outline: it is placed, colored, and drawn on its own, as a word is measured on its own. */
+        const val MARK_LENGTH = 10
+    }
+}
 
 /** One thing an [SvgPicture] draws, in units of its own that [transform] places in the picture. */
 public sealed interface SvgMark {

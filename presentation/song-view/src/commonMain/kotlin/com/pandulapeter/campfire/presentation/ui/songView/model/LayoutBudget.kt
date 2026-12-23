@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.GridToken
+import com.pandulapeter.campfire.chordpro.svg.SvgSource
 
 /**
  * How much of a song [SongLyrics] lays out. The screen fits every section into its columns at once, and measures every
@@ -30,7 +31,7 @@ internal object LayoutBudget {
     const val MAX_LINES = 3_000
     const val MAX_CHARACTERS = 200_000
 
-    /** What a picture among the words counts as: a tag says little, and each is measured and drawn apart. */
+    /** What a picture among the words counts as besides its drawing: a tag says little, and each is measured and drawn apart. */
     private const val PICTURE_CHARACTERS = 50
 
     /**
@@ -46,15 +47,16 @@ internal object LayoutBudget {
      */
     fun fit(sections: List<RenderSection>): Pair<List<RenderSection>, Boolean> {
         var lines = 0
-        var characters = 0
+        var characters = 0L
         sections.forEachIndexed { index, section ->
             val sectionLines = (section as? RenderSection.Lines)?.lines?.size ?: 1
             val sectionCharacters = when (section) {
                 is RenderSection.Lines -> section.lines.sumOf { it.characterCount() }
-                is RenderSection.Comment -> section.text.length
-                is RenderSection.KeyChange -> section.key.length
-                is RenderSection.Timing -> section.time.length + (section.tempo?.length ?: 0)
-                is RenderSection.Chords, is RenderSection.Image, is RenderSection.BackingOffer -> 0
+                is RenderSection.Comment -> section.text.length.toLong()
+                is RenderSection.KeyChange -> section.key.length.toLong()
+                is RenderSection.Timing -> section.time.length.toLong() + (section.tempo?.length ?: 0)
+                is RenderSection.Image -> section.image.svg.drawnLength()
+                is RenderSection.Chords, is RenderSection.BackingOffer -> 0L
             }
             if (lines + sectionLines > MAX_LINES || characters + sectionCharacters > MAX_CHARACTERS || section.hasUnbrokenRun()) {
                 return if (index == 0 && section is RenderSection.Lines) listOf(section.cut()) to true else sections.subList(0, index) to true
@@ -71,7 +73,7 @@ internal object LayoutBudget {
      */
     fun fits(song: ChordProSong): Boolean {
         var lines = 0
-        var characters = 0
+        var characters = 0L
         return song.blocks.all { block ->
             when (block) {
                 is ChordProBlock.Section -> {
@@ -86,6 +88,7 @@ internal object LayoutBudget {
                 }
                 else -> {
                     lines++
+                    if (block is ChordProBlock.Image) characters += block.svg.drawnLength()
                     true
                 }
             } && lines <= MAX_LINES && characters <= MAX_CHARACTERS
@@ -95,7 +98,7 @@ internal object LayoutBudget {
     /** The lines of [this] that fit the budget on their own, with the comments between them. */
     private fun RenderSection.Lines.cut(): RenderSection.Lines {
         var lines = 0
-        var characters = 0
+        var characters = 0L
         val keptParts = mutableListOf<SectionPart>()
         for (part in parts) {
             when (part) {
@@ -151,10 +154,13 @@ internal object LayoutBudget {
         }
     }
 
-    private fun ChordProLine.characterCount(): Int = when (this) {
-        is ChordProLine.Lyrics -> text.length + chords.sumOf { it.name.length } + pictures.size * PICTURE_CHARACTERS
-        is ChordProLine.Tab -> text.length
-        is ChordProLine.Verbatim -> text.length
+    /** What a drawing counts as wherever it is shown, as every place it is repeated at draws it again. */
+    private fun SvgSource?.drawnLength(): Long = this?.picture?.textLength?.toLong() ?: 0L
+
+    private fun ChordProLine.characterCount(): Long = when (this) {
+        is ChordProLine.Lyrics -> text.length + chords.sumOf { it.name.length } + pictures.sumOf { PICTURE_CHARACTERS + it.svg.drawnLength() }
+        is ChordProLine.Tab -> text.length.toLong()
+        is ChordProLine.Verbatim -> text.length.toLong()
         is ChordProLine.Grid -> tokens.sumOf { token ->
             when (token) {
                 is GridToken.Bar -> token.text.length
@@ -164,7 +170,7 @@ internal object LayoutBudget {
                 is GridToken.Strum -> token.text.length
                 is GridToken.Text -> token.text.length
             }
-        }
-        ChordProLine.Blank -> 0
+        }.toLong()
+        ChordProLine.Blank -> 0L
     }
 }

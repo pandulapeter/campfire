@@ -92,7 +92,7 @@ internal class SongTextMeasurements(
         else -> chordLayouts.bounded().getOrPut(chord.name) { textMeasurer.measure(AnnotatedString(chord.name), chordStyle) }
     }
 
-    /** [picture] ready to draw, once for all the lines a sign is repeated on. */
+    /** [picture] ready to draw, once for all the places it is repeated at. */
     fun svgPaint(picture: SvgPicture) = svgPaints.boundedTo(MAX_SVG_PAINTS).getOrPut(picture) { svgPainter.paint(picture) }
 
     /** The width of a piece of lyrics. Only the number is kept, since nothing is ever drawn from this layout. */

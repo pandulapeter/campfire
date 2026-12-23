@@ -77,7 +77,7 @@ internal fun SongSectionItem(
         style = sentenceStyle,
     )
 
-    is RenderSection.Image -> SongImageBlock(modifier = modifier.padding(horizontal = CARD_PADDING), section = section)
+    is RenderSection.Image -> SongImageBlock(modifier = modifier.padding(horizontal = CARD_PADDING), section = section, textMeasurements = textMeasurements)
 
     is RenderSection.BackingOffer -> SongBackingOfferCard(modifier = modifier, offer = section)
 

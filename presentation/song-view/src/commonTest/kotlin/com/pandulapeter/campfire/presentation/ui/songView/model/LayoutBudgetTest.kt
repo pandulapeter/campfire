@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -94,6 +95,17 @@ class LayoutBudgetTest {
         assertFalse(LayoutBudget.fits(songOf("{comment: ${"x".repeat(LayoutBudget.MAX_UNBROKEN_CHARACTERS + 1)}}")))
     }
 
+    @Test
+    fun `a large drawing is shown once but not a thousand times`() {
+        val group = """<g id="b">${"<path d='M0 0h1v1'/>".repeat(48)}</g>"""
+        val drawing = """<svg width="9" height="9">$group${"<use href='#b'/>".repeat(90)}</svg>"""
+        listOf("{image: id=x}\n", "{image: id=x}\n\n", "<img id=x/>\n", "<img id=x/>").forEach { use ->
+            val songs = listOf(1, 1_000).map { songOf("{start_of_svg: id=x}\n$drawing\n{end_of_svg}\n\n" + use.repeat(it)) }
+            assertEquals(listOf(true, false), songs.map(LayoutBudget::fits), use)
+            assertEquals(listOf(false, true), songs.map { prepareSongLyrics(it, shouldShowChords = true, labels = LABELS).isCut }, use)
+        }
+    }
+
     private fun songOf(text: String) = ChordProParser.parse(text)
 
     private fun section(lines: Int, lineLength: Int = 10, line: String = "x".repeat(lineLength)) = RenderSection.Lines(
@@ -102,4 +114,21 @@ class LayoutBudgetTest {
         parts = listOf(SectionPart.Lines(List(lines) { ChordProLine.Lyrics(text = line, chords = emptyList()) })),
         isOnCard = false,
     )
+
+    private companion object {
+        val LABELS = DefaultSectionLabels(
+            verse = "Verse",
+            chorus = "Chorus",
+            bridge = "Bridge",
+            tab = "Tab",
+            grid = "Grid",
+            intro = "Intro",
+            preChorus = "Pre-chorus",
+            solo = "Solo",
+            outro = "Outro",
+            abc = "ABC",
+            lilyPond = "LilyPond",
+            svg = "SVG",
+        )
+    }
 }

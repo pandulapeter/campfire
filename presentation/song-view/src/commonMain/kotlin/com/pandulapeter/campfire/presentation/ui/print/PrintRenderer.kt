@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
 import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.chordpro.svg.SvgPicture
 import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.presentation.ui.chords.drawChordDiagram
 import com.pandulapeter.campfire.presentation.ui.drawing.StrokePiece
@@ -90,9 +91,15 @@ class PrintRenderer(
     private val layouts = PrintPageCache { page ->
         PrintPageLayouts(
             texts = page.texts.map { text(it.text, it.style, it.formatting) },
-            drawings = page.images.map { image -> image.drawing?.let(svgPainter::paint) },
+            drawings = paintsOf(page.images.map { it.drawing }),
             notations = page.notations.map { notationPainter.paintSystem(it.drawing.systems[it.system], unitSize = it.scale) },
         )
+    }
+
+    /** [drawings] ready to draw, one that is repeated on a page once for it all. */
+    private fun paintsOf(drawings: List<SvgPicture?>): List<SvgPaint?> {
+        val paints = HashMap<SvgPicture, SvgPaint>()
+        return drawings.map { drawing -> drawing?.let { paints.getOrPut(it) { svgPainter.paint(it) } } }
     }
 
     private fun PrintStyle.toTextStyle() = TextStyle(

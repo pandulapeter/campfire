@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.text.rememberTextMeasurer
 import com.pandulapeter.campfire.chordpro.svg.SvgPicture
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import androidx.compose.foundation.background
@@ -55,7 +54,6 @@ import com.pandulapeter.campfire.presentation.ui.pictures.SongPicture
 import com.pandulapeter.campfire.presentation.ui.pictures.fittedImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.imageLeftEdge
 import com.pandulapeter.campfire.presentation.ui.pictures.widestImageWidth
-import com.pandulapeter.campfire.presentation.ui.svg.SvgPainter
 import com.pandulapeter.campfire.presentation.ui.svg.drawSvg
 import com.pandulapeter.campfire.presentation.ui.svg.svgColorOf
 import kotlin.math.ceil
@@ -92,10 +90,11 @@ internal fun songImageRoomOf(sections: List<RenderSection>, availableHeight: Dp,
 internal fun SongImageBlock(
     modifier: Modifier = Modifier,
     section: RenderSection.Image,
+    textMeasurements: SongTextMeasurements,
 ) = when (val size = section.size) {
     is SongImageSize.Known -> when (val drawing = section.image.svg?.picture) {
         null -> KnownImage(modifier = modifier, image = section.image, size = size)
-        else -> DrawnImage(modifier = modifier, image = section.image, drawing = drawing, size = size)
+        else -> DrawnImage(modifier = modifier, image = section.image, drawing = drawing, size = size, textMeasurements = textMeasurements)
     }
     SongImageSize.Missing -> MissingImage(modifier = modifier, name = section.image.src, actions = LocalMissingImageActions.current)
     null -> MissingImage(modifier = modifier, name = section.image.src, actions = null, isShown = false)
@@ -108,12 +107,11 @@ private fun DrawnImage(
     image: ChordProBlock.Image,
     drawing: SvgPicture,
     size: SongImageSize.Known,
+    textMeasurements: SongTextMeasurements,
 ) {
     val description = imageDescription(image)
     val color = MaterialTheme.colorScheme.onSurface
-    val textMeasurer = rememberTextMeasurer(cacheSize = 0)
-    val fontFamily = MaterialTheme.typography.bodyLarge.fontFamily
-    val paint = remember(drawing, textMeasurer, fontFamily) { SvgPainter(textMeasurer, fontFamily).paint(drawing) }
+    val paint = remember(drawing, textMeasurements) { textMeasurements.svgPaint(drawing) }
     val room = LocalSongImageRoom.current
     Layout(
         modifier = modifier,
