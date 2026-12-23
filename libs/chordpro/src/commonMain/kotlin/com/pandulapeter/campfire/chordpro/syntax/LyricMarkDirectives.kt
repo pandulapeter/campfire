@@ -20,8 +20,8 @@ import kotlin.math.roundToInt
  * [LyricMark] says them. The path is its first point, then each point as a step from the one before, which keeps the numbers
  * short. A stroke along several of what it hangs from also has where it ends (`to="24"`) and how far from the first that was
  * (`span="1530"`), [LyricMark.Reach]; one over several lines of lyrics, how many further down the last of them is (`down="3"`)
- * and how far below the first that was (`drop="840"`), [LyricMark.Fall]. One
- * on a chord's name says so (`row="chords"`), [LyricMark.isOnChord]. All stored values.
+ * and how far below the first that was (`drop="840"`), [LyricMark.Fall]. One on a chord's name says so (`row="chords"`),
+ * [LyricMark.isOnChord]. All stored values.
  */
 internal object LyricMarkDirectives {
 

@@ -21,7 +21,8 @@ song details'.
   around it. One along the words or around several (`LyricMark.reach`) is stretched and cut with them as they wrap, and one
   over several lines (`LyricMark.fall`) with the lines, of which each draws only the part level with it, computed from how
   they are laid out and never from where they are: a stroke drawn by one line would reach no other column or page. One on
-  a chord's name alone goes with the names; any other keeps its shape. **On a tab or notation it hangs from a note, on a grid from a bar** (`RunLayout`; from a line only where there is
+  a chord's name alone goes with the names; any other keeps its shape. **On a tab or notation it hangs from a note, on a
+  grid from a bar** (`RunLayout`; from a line only where there is
   neither), and any stroke over two or more of them is stretched and cut with them. The screen, the Visual pane, and the
   PDF find them by the same functions (`tabRunLayout`, `gridRunLayout`, `notationRunLayout`): never one counting its own.
 - **A stroke beside two lines keeps its height** (`SectionStrokes.markOf`), a short bracket too: a letter written by hand looks

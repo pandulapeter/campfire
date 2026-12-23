@@ -151,6 +151,7 @@ class KeptLyricMarksTest {
         val typed = verse.replace("One two", "Oh one two").replace("Five", "New\nFive").replace(down(2), down(2, at = 4))
         val before = verse.replace(down(2), down(2, at = 4))
         assertEquals(typed.replace(down(2, at = 4), down(3, at = 7)), kept(before, typed))
+        assertEquals(split.replace(down(2), down(3)), kept(verse, split.replace(down(2), down(3))))
         assertEquals(split.replace(down(2), down(3)), ChordProLyricWords.withWordsEdited(verse, verse.lines().indexOf("One two"), ChordProLyricEdit(start = 3, end = 4, words = "\n")))
     }
 

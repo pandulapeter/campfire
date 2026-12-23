@@ -153,7 +153,9 @@ internal class SectionStrokesTest {
     fun `a stroke over several lines reaches from the first to the last at any line height and with a blank line between`() {
         listOf(verse, verse.replace("\nNine", "\n\nNine")).forEach { text ->
             val page = drawnOn(text)
-            val points = page.bracket("One", "Nine")
+            // Bent halfway between the two baselines, which is where it stays.
+            val middle = Offset(-10f, (page.line("One").firstBaseline + page.line("Nine").lastBaseline) / 2)
+            val points = page.bracket("One", "Nine").let { (from, to) -> listOf(from, middle, to) }
             assertNull(assertNotNull(page.draw(points).fall).position)
             val written = page.drawing!!.applyTo(text)
             listOf(24, 30, 55).forEach { lineHeight ->
@@ -161,6 +163,8 @@ internal class SectionStrokesTest {
                 val (top, bottom) = shown.heights()
                 assertEquals(shown.line("One").firstBaseline - 14f, top, 0.5f)
                 assertEquals(shown.line("Nine").lastBaseline + 4f, bottom, 0.5f)
+                val bend = shown.drawn().values.first().single().points.minBy { it.x }
+                assertEquals((shown.line("One").firstBaseline + shown.line("Nine").lastBaseline) / 2, bend.y, 0.5f)
             }
         }
     }
@@ -200,13 +204,13 @@ internal class SectionStrokesTest {
     @Test
     fun `a highlighter through the words of two lines goes down over both`() {
         val page = drawnOn(verse)
-        val points = listOf(page.middleOf("One"), page.middleOf("three"), page.middleOf("Five"), page.middleOf("seven"))
+        val points = listOf("One", "three").map { page.middleOf(it) + Offset(0f, 2f) } + listOf("Five", "seven").map { page.middleOf(it) - Offset(0f, 2f) }
         assertEquals(1, page.draw(points, LyricMark.Tool.HIGHLIGHTER).fall?.lines)
     }
 
     @Test
     fun `a stroke from a line of chords hangs from the first with words and counts the lines the lyrics alone leave out`() {
-        val text = "{sov}\n[Am] [C]\nOne two\n[G] [D]\nThree four\nFive six\n{eov}"
+        val text = "{sov}\n[Am] [C]\nOne two\n[G] [D]\nThree four\nFive six\nSeven eight\n{eov}"
         val withChords = drawnOn(text)
         val chords = withChords.lines.first()
         assertEquals(3, withChords.draw(listOf(Offset(2f, chords.firstBaseline - 14f), Offset(3f, withChords.line("Five").lastBaseline + 4f))).fall?.lines)

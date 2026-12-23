@@ -31,7 +31,8 @@ internal object LyricMarkLines {
     /**
      * The stroke lines [strokes] once the words from [start] until [end] of their line are replaced by [words], for each of
      * the lines the breaks in [words] split it into: a stroke goes where its letter goes, and one along words that are cut
-     * in two ends where its own line does, one going down over the lines below it still reaching the last of them. One that cannot be read, or is no line of lyrics', stays with the first line as it is.
+     * in two ends where its own line does, one going down over the lines below it still reaching the last of them. One that
+     * cannot be read, or is no line of lyrics', stays with the first line as it is.
      */
     fun edited(strokes: List<String>, start: Int, end: Int, words: String): List<List<String>> {
         val lineStarts = listOf(0) + words.indices.filter { words[it] == '\n' }.map { start + it + 1 }
