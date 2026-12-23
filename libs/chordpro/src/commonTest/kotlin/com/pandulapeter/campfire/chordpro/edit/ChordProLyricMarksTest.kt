@@ -205,6 +205,21 @@ class ChordProLyricMarksTest {
     }
 
     @Test
+    fun `the strokes the page draws on a line are the ones written off it - and those it draws on none stay as they are`() {
+        val other = lineOf(highlight)
+        listOf(
+            "${lineOf(circle)}\n{eov}\nTwo" to "{eov}\nTwo",
+            "One\n$other\n{c: Softly}\n${lineOf(circle)}\nTwo" to "One\n$other\n{c: Softly}\nTwo",
+            "{sov}\n${lineOf(circle)}\n{sot}\n$other\n{eot}\nTwo" to "{sov}\n{sot}\n$other\n{eot}\nTwo",
+        ).forEach { (text, without) ->
+            val line = text.lines().indexOf("Two")
+            assertEquals(listOf(circle), ChordProLyricMarks.marksIn(text)[line], text)
+            assertEquals(text, ChordProLyricMarks.withMarks(text, mapOf(line to listOf(circle))))
+            assertEquals(without, ChordProLyricMarks.withMarks(text, mapOf(line to emptyList())))
+        }
+    }
+
+    @Test
     fun `lines after prose in a text block are still named by their own place`() {
         val text = "{sov}\nOne\n{start_of_textblock}\nSome prose\nand more\n{end_of_textblock}\nTwo\n{c: Softly}\nThree\n{eov}"
         val song = ChordProParser.parse(text)

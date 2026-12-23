@@ -147,12 +147,17 @@ public object ChordProLyricMarks {
         return marks
     }
 
-    /** What the line [stroke] says, null where it cannot be read, or is no stroke of a run or of a line of lyrics as [isRun] has it. */
-    private fun readOn(stroke: ChordProLineScanner.ScannedLine, isRun: Boolean) = LyricMarkDirectives.read(stroke.directive?.value)?.takeIf { (it.position == null) == isRun }
+    /**
+     * What the line [stroke] says, null where it cannot be read, or is no stroke of a run or of a line of lyrics as [isRun] has it:
+     * one of lyrics is on none inside a tab or a grid.
+     */
+    private fun readOn(stroke: ChordProLineScanner.ScannedLine, isRun: Boolean) = LyricMarkDirectives.read(stroke.directive?.value)
+        ?.takeIf { if (isRun) it.position == null else it.position != null && WrittenDrawnRun.kindOf(stroke.environment) == null }
 
     /**
-     * Calls [action] with every line of [text] that holds more than a directive, and the lines of strokes waiting for it, and
-     * with the start line of every run (isRun), and those right above it.
+     * Calls [action] with every line of [text] that holds more than a directive, and the lines of strokes written since the one
+     * before it, whose last ones the parser may hang from it ([marksIn] says how many), and with the start line of every run
+     * (isRun), and those right above it.
      */
     private inline fun forEachMarkable(text: String, action: (line: ChordProLineScanner.ScannedLine, isRun: Boolean, strokes: List<ChordProLineScanner.ScannedLine>) -> Unit) {
         var pending = mutableListOf<ChordProLineScanner.ScannedLine>()
@@ -160,8 +165,6 @@ public object ChordProLyricMarks {
             when {
                 line.isSourceComment -> Unit
                 line.directive?.name == MARK -> pending += line
-                // Strokes left at a section's end are nobody's, as the parser has them.
-                line.directive?.let { ChordProEnvironments.endOfEnvironment(it.name) } != null -> pending = mutableListOf()
                 line.directive?.let { ChordProEnvironments.startOfEnvironment(it.name) } != null -> if (WrittenDrawnRun.kindOf(line.environmentAfter) != null) {
                     var start = line.index
                     action(line, true, pending.takeLastWhile { stroke -> (stroke.index + stroke.writtenLines.size == start).also { start = stroke.index } })
@@ -186,9 +189,10 @@ public object ChordProLyricMarks {
         val lines = ChordProLines.splitLines(text)
         val removed = HashSet<Int>()
         val inserted = HashMap<Int, List<String>>()
+        val shown = marksIn(text)
         forEachMarkable(text) { line, isRun, pending ->
             val wanted = marks[line.index]
-            val old = pending.mapNotNull { stroke -> readOn(stroke, isRun)?.let { it to stroke } }
+            val old = pending.mapNotNull { stroke -> readOn(stroke, isRun)?.let { it to stroke } }.takeLast(shown[line.index].orEmpty().size)
             if (wanted != null && wanted != old.map { it.first }) {
                 old.forEach { (_, stroke) -> removed += stroke.index until stroke.index + stroke.writtenLines.size }
                 val written = old.associate { (mark, stroke) -> mark to stroke.writtenLines }

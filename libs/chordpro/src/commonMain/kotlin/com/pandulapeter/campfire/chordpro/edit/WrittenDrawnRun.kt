@@ -50,7 +50,7 @@ internal class WrittenDrawnRun(val run: DrawnRun, val start: Int, val lines: Lis
                         open = kindOf(line.environmentAfter)?.let { it to line.index }
                     }
                     directive != null && ChordProEnvironments.endOfEnvironment(directive.name) != null -> close()
-                    directive != null -> if (GridSectionHiding.isHidingLine(line)) isHidden = true
+                    directive != null -> if (open?.first == DrawnRun.Kind.GRID && GridSectionHiding.isHidingLine(line)) isHidden = true
                     open != null && line.trimmed.isNotEmpty() -> lines += line.index
                 }
             }

@@ -148,6 +148,18 @@ class DrawnRunsTest {
     }
 
     @Test
+    fun `strokes above a run are its own though the tab before it is left open or hides itself`() {
+        listOf("{sot}\ne|-0-|", "{sot}\n{x_campfire_hidden}\ne|-0-|", "{x_campfire_hidden}").forEach { before ->
+            val text = "$before\n{start_of_abc}\nX:1\n{end_of_abc}"
+            val start = text.lines().indexOf("{start_of_abc}")
+            val drawn = ChordProLyricMarks.withMarks(text, mapOf(start to listOf(circle)))
+            assertEquals(mapOf(tune to listOf(circle)), marksOf(drawn), drawn)
+            assertEquals(mapOf(start + 1 to listOf(circle)), ChordProLyricMarks.marksIn(drawn), drawn)
+        }
+        assertEquals(setOf(tab), ChordProLyricMarks.drawnRunsOf("{sot}\n{x_campfire_hidden}\ne|-0-|\n{eot}").keys)
+    }
+
+    @Test
     fun `strokes keep to their run through every edit of the text around it`() {
         val expected = marksByFirstLine(drawn)
         val verse = ChordProSongBlocks.blocksOf(drawn).first()
