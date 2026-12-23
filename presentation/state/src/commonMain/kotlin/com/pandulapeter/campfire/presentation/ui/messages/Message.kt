@@ -230,15 +230,16 @@ sealed interface Message {
      * The file of the song called [title] was deleted.
      *
      * @param haveReferencesBeenRemoved False where a setlist or its saved transposition still names it, which is said instead.
+     * @param isKept False where Settings has no copy to restore, which the confirmation promised and is said before all else.
      * @param undo Brings the song back, the snackbar's Undo; null where the file could not be read before it went.
      */
-    class SongDeleted(val title: String, val haveReferencesBeenRemoved: Boolean, val undo: (() -> Unit)?) : Message
+    class SongDeleted(val title: String, val haveReferencesBeenRemoved: Boolean, val isKept: Boolean, val undo: (() -> Unit)?) : Message
 
     /** The Undo of a deletion brought the song back, but not into every setlist, or not everything kept for it. */
     data object SongRestoredPartly : Message
 
-    /** A setlist was deleted; [title] and [undo] as in [SongDeleted]. */
-    class SetlistDeleted(val title: String, val undo: (() -> Unit)?) : Message
+    /** A setlist was deleted; [title], [isKept], and [undo] as in [SongDeleted]. */
+    class SetlistDeleted(val title: String, val isKept: Boolean, val undo: (() -> Unit)?) : Message
 
     /** A link nothing on this machine would open. The address is shown, since reading it is all that is left. */
     data class LinkNotOpened(val url: String) : Message

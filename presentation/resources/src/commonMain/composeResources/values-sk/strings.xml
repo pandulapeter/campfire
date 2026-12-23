@@ -602,6 +602,7 @@
     <string name="recently_deleted_delete_confirmation">Natrvalo odstrániť „%1$s“? Túto akciu nie je možné vrátiť späť.</string>
     <string name="recently_deleted_delete_all_confirmation">Všetko v tomto zozname sa natrvalo odstráni. Túto akciu nie je možné vrátiť späť.</string>
     <string name="recently_deleted_kept">Kópia zostane 30 dní v Nastaveniach, v časti Nedávno odstránené.</string>
+    <string name="recently_deleted_not_kept">„%1$s“: odstránené, ale kópiu sa nepodarilo uchovať</string>
     <string name="settings_library_delete">Odstrániť knižnicu</string>
     <string name="settings_library_delete_confirmation">Všetky piesne, setlisty a štýly v tomto zariadení sa odstránia. Túto akciu nie je možné vrátiť späť.</string>
     <string name="settings_library_delete_confirmation_shared">Všetky zdieľané odkazy prestanú fungovať.</string>

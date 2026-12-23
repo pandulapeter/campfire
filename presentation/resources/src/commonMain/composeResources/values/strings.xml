@@ -556,6 +556,7 @@
     <string name="recently_deleted_delete_confirmation">Delete \"%1$s\" for good? This cannot be undone.</string>
     <string name="recently_deleted_delete_all_confirmation">Everything in this list will be deleted for good. This cannot be undone.</string>
     <string name="recently_deleted_kept">A copy is kept for 30 days in Settings, under Recently deleted.</string>
+    <string name="recently_deleted_not_kept">Deleted \"%1$s\", but no copy could be kept</string>
     <string name="settings_library_delete">Delete library</string>
     <string name="settings_library_delete_confirmation">Every song, setlist, and style on this device will be deleted. This cannot be undone.</string>
     <string name="settings_library_delete_confirmation_shared">Every shared link stops working.</string>

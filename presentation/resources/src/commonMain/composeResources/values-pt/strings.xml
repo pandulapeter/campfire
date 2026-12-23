@@ -557,6 +557,7 @@
     <string name="recently_deleted_delete_confirmation">Excluir “%1$s” para sempre? Não é possível desfazer.</string>
     <string name="recently_deleted_delete_all_confirmation">Tudo nesta lista será excluído para sempre. Não é possível desfazer.</string>
     <string name="recently_deleted_kept">Uma cópia fica guardada por 30 dias nos Ajustes, em “Excluídos recentemente”.</string>
+    <string name="recently_deleted_not_kept">Exclusão de “%1$s” concluída, mas não foi possível guardar uma cópia</string>
     <string name="settings_library_delete">Excluir biblioteca</string>
     <string name="settings_library_delete_confirmation">Todas as músicas, repertórios e estilos deste dispositivo serão excluídos. Não é possível desfazer.</string>
     <string name="settings_library_delete_confirmation_shared">Todos os links compartilhados deixam de funcionar.</string>

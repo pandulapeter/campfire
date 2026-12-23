@@ -31,7 +31,9 @@ class SetlistDeletionController(
         stopReordering(fileName)
         val deleted = useCases.delete(fileName)
         followReportedFileNames { it.takeUnless { it == fileName } }
-        messageSink.sendMessage(Message.SetlistDeleted(title = title, undo = deleted?.let { { restore(it, title) } }))
+        val isKept = deleted?.isKept == true
+        if (!isKept) println("Library: no copy of the deleted setlist could be kept")
+        messageSink.sendMessage(Message.SetlistDeleted(title = title, isKept = isKept, undo = deleted?.let { { restore(it, title) } }))
     }
 
     private fun restore(setlist: RecentlyDeleted.Setlist, title: String) {
@@ -45,7 +47,7 @@ class SetlistDeletionController(
                 println("The deleted setlist could not be written back: ${exception.message}")
                 messageSink.sendFailure(exception, Message.OperationFailed)
                 // Pressing Undo took the message that offered it, and with it the only way back to the setlist.
-                messageSink.sendMessage(Message.SetlistDeleted(title = title, undo = { restore(setlist, title) }))
+                messageSink.sendMessage(Message.SetlistDeleted(title = title, isKept = setlist.isKept, undo = { restore(setlist, title) }))
             }
         }
     }

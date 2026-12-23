@@ -84,7 +84,7 @@ internal class RecentlyDeletedRepositoryImpl(
         val names = libraryFilesNamedBy(song.text)
         return add(
             save = { id, deletedAt -> localSource.saveSong(id = id, deletedAt = deletedAt, song = song) },
-            unsaved = { id, deletedAt -> RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = song.fileName, artist = "", size = 0, song = song) },
+            unsaved = { id, deletedAt -> RecentlyDeleted.Song(id = id, deletedAt = deletedAt, title = song.fileName, artist = "", size = 0, song = song, isKept = false) },
             // One set of the names, as another deletion still under way may hold the same ones.
             onAdded = { pendingFiles.update { it.minusElement(names) } },
         )
@@ -92,7 +92,7 @@ internal class RecentlyDeletedRepositoryImpl(
 
     override suspend fun addSetlist(setlist: Setlist) = add(
         save = { id, deletedAt -> localSource.saveSetlist(id = id, deletedAt = deletedAt, setlist = setlist) },
-        unsaved = { id, deletedAt -> RecentlyDeleted.Setlist(id = id, deletedAt = deletedAt, size = 0, setlist = setlist) },
+        unsaved = { id, deletedAt -> RecentlyDeleted.Setlist(id = id, deletedAt = deletedAt, size = 0, setlist = setlist, isKept = false) },
         onAdded = {},
     )
 
@@ -105,16 +105,12 @@ internal class RecentlyDeletedRepositoryImpl(
             load()
             val id = Uuid.random().toHexString()
             val deletedAt = environment.clock.now().toEpochMilliseconds()
-            var isSaved = true
             val entry = environment.logger.recovering(
                 describe = { "Could not keep what a deletion deleted past this session: ${it::class.simpleName}" },
-                fallback = {
-                    isSaved = false
-                    unsaved(id, deletedAt)
-                },
+                fallback = { unsaved(id, deletedAt) },
             ) { save(id, deletedAt) }
             val listed = _entries.value
-            if (isSaved && listed != null) _entries.value = listOf(entry) + listed else unlisted[id] = entry
+            if (entry.isKept && listed != null) _entries.value = listOf(entry) + listed else unlisted[id] = entry
             onAdded()
             entry
         }

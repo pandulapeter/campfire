@@ -35,7 +35,10 @@ interface RecentlyDeletedRepository {
      */
     fun holdFiles(names: Set<String>)
 
-    /** Keeps [song], whose file is gone. Never throws for the storage: the deletion stands, and so does its Undo. */
+    /**
+     * Keeps [song], whose file is gone. Never throws for the storage, since the deletion stands, and so does its Undo:
+     * [RecentlyDeleted.isKept] says whether more than that is left of it.
+     */
     suspend fun addSong(song: DeletedSong): RecentlyDeleted.Song
 
     /** [addSong] of a setlist. */

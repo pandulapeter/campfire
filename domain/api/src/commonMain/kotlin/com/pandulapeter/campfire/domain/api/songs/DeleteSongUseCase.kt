@@ -15,8 +15,8 @@ interface DeleteSongUseCase {
      * Deletes the file and removes the song from every setlist and from everything the preferences keep for it
      * ([com.pandulapeter.campfire.data.model.preferences.UserPreferences.withSongRenamed]). Throws when the file
      * could not be deleted, and nothing else has been touched then. Once it is gone the rest is attempted whatever
-     * fails, and what was deleted is kept on the device for `RecentlyDeletedRepository.KEPT_DAYS`. [RestoreSongUseCase]
-     * undoes it.
+     * fails, and what was deleted is kept on the device for `RecentlyDeletedRepository.KEPT_DAYS`, unless `RecentlyDeleted.isKept`
+     * says that it could not be. [RestoreSongUseCase] undoes it.
      */
     suspend operator fun invoke(fileName: String): SongDeletion
 }

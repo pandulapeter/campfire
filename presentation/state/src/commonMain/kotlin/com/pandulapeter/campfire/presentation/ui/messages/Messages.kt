@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.resources.followed_already
 import com.pandulapeter.campfire.presentation.resources.followed_follow_failed
 import com.pandulapeter.campfire.presentation.resources.followed_save_copy
+import com.pandulapeter.campfire.presentation.resources.recently_deleted_not_kept
 import com.pandulapeter.campfire.presentation.resources.setlists_setlist_deleted
 import com.pandulapeter.campfire.presentation.resources.songs_restore_song_partly
 import com.pandulapeter.campfire.presentation.resources.songs_song_deleted
@@ -298,10 +299,13 @@ private fun messageText(current: Message?): String? =
         Message.PictureLinkUnreachable -> stringResource(Res.string.picture_link_unreachable)
         is Message.SongsNotUpdated -> pluralTextResource(Res.plurals.songs_selection_failed, current.count, current.count.grouped())
         Message.SongFileRenamedPartly -> stringResource(Res.string.songs_update_file_name_partly)
-        is Message.SongDeleted ->
-            if (current.haveReferencesBeenRemoved) textResource(Res.string.songs_song_deleted, current.title) else stringResource(Res.string.songs_delete_song_partly)
+        is Message.SongDeleted -> when {
+            !current.isKept -> textResource(Res.string.recently_deleted_not_kept, current.title)
+            current.haveReferencesBeenRemoved -> textResource(Res.string.songs_song_deleted, current.title)
+            else -> stringResource(Res.string.songs_delete_song_partly)
+        }
         Message.SongRestoredPartly -> stringResource(Res.string.songs_restore_song_partly)
-        is Message.SetlistDeleted -> textResource(Res.string.setlists_setlist_deleted, current.title)
+        is Message.SetlistDeleted -> textResource(if (current.isKept) Res.string.setlists_setlist_deleted else Res.string.recently_deleted_not_kept, current.title)
         is Message.LinkNotOpened -> textResource(Res.string.error_link_not_opened, current.url)
         is Message.MetronomeStopped -> stringResource(
             when (current.reason) {

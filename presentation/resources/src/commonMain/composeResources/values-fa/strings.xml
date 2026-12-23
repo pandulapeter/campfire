@@ -556,6 +556,7 @@
     <string name="recently_deleted_delete_confirmation">«%1$s» برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</string>
     <string name="recently_deleted_delete_all_confirmation">همهٔ موارد این فهرست برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
     <string name="recently_deleted_kept">یک نسخه ۳۰ روز در تنظیمات، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
+    <string name="recently_deleted_not_kept">«%1$s» حذف شد، اما نگه‌داشتن نسخه‌ای از آن ممکن نشد</string>
     <string name="settings_library_delete">حذف کتابخانه</string>
     <string name="settings_library_delete_confirmation">همهٔ آهنگ‌ها، فهرست‌های اجرا و سبک‌های این دستگاه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
     <string name="settings_library_delete_confirmation_shared">همهٔ پیوندهای اشتراکی دیگر کار نمی‌کنند.</string>

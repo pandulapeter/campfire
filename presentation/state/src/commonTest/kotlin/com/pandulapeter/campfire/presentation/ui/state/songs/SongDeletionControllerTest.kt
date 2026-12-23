@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -80,6 +81,7 @@ class SongDeletionControllerTest {
 
         val message = assertIs<Message.SongDeleted>(messages().single())
         assertEquals("Gone", message.title)
+        assertTrue(message.isKept)
         assertNotNull(message.undo).invoke()
         runCurrent()
         assertEquals("restore gone.cho", calls.last())
@@ -87,13 +89,28 @@ class SongDeletionControllerTest {
     }
 
     @Test
-    fun `a song whose file could not be read offers no Undo`() = runTest {
+    fun `a song whose file could not be read offers no Undo and says that no copy was kept`() = runTest {
         deletion = SongDeletion(haveReferencesBeenRemoved = false, deleted = null)
         controller().deleteSong("gone.cho", "Gone")
         runCurrent()
         val message = assertIs<Message.SongDeleted>(messages().single())
         assertNull(message.undo)
+        assertFalse(message.isKept)
         assertEquals(false, message.haveReferencesBeenRemoved)
+    }
+
+    @Test
+    fun `a song no copy could be kept of says so and offers Undo until it worked`() = runTest {
+        deletion = SongDeletion(haveReferencesBeenRemoved = true, deleted = deleted.copy(isKept = false))
+        restore = { error("No room.") }
+        controller().deleteSong("gone.cho", "Gone")
+        runCurrent()
+        val message = assertIs<Message.SongDeleted>(messages().single())
+        assertFalse(message.isKept)
+
+        assertNotNull(message.undo).invoke()
+        runCurrent()
+        assertFalse(assertIs<Message.SongDeleted>(messages().last()).isKept)
     }
 
     @Test

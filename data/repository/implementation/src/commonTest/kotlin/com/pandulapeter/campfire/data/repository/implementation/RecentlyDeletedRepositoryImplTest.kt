@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -43,6 +44,7 @@ class RecentlyDeletedRepositoryImplTest {
 
         assertEquals(listOf(added.id, "old"), repository.entries.value?.map { it.id })
         assertEquals(now, added.deletedAt)
+        assertTrue(added.isKept)
         assertEquals(listOf(added.id, "old"), repository().apply { loadIfNeeded() }.entries.value?.map { it.id })
     }
 
@@ -110,6 +112,7 @@ class RecentlyDeletedRepositoryImplTest {
 
         val added = repository.addSong(SONG)
 
+        assertFalse(added.isKept)
         assertEquals(0, repository.entries.value?.size)
         assertEquals(setOf(PICTURE), repository.heldFileNames())
         assertEquals("back", repository.restoring(added.id) { "back" })

@@ -21,9 +21,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SetlistDeletionControllerTest {
 
@@ -73,6 +75,7 @@ class SetlistDeletionControllerTest {
         assertEquals(listOf("other.setlist.json"), reported)
         val message = assertIs<Message.SetlistDeleted>(messages().single())
         assertEquals("Gig", message.title)
+        assertTrue(message.isKept)
 
         assertNotNull(message.undo).invoke()
         runCurrent()
@@ -81,10 +84,21 @@ class SetlistDeletionControllerTest {
     }
 
     @Test
-    fun `a setlist whose file could not be read offers no Undo`() = runTest {
+    fun `a setlist whose file could not be read offers no Undo and says that no copy was kept`() = runTest {
         deleted = null
         delete()
-        assertNull(assertIs<Message.SetlistDeleted>(messages().single()).undo)
+        val message = assertIs<Message.SetlistDeleted>(messages().single())
+        assertNull(message.undo)
+        assertFalse(message.isKept)
+    }
+
+    @Test
+    fun `a setlist no copy could be kept of says so and offers Undo`() = runTest {
+        deleted = deleted?.copy(isKept = false)
+        delete()
+        val message = assertIs<Message.SetlistDeleted>(messages().single())
+        assertFalse(message.isKept)
+        assertNotNull(message.undo)
     }
 
     @Test

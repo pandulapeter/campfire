@@ -36,11 +36,14 @@ class SongDeletionController(
         closeScreensShowing(fileName)
         songTextStore.updateSongTexts { it - fileName }
         followReportedFileNames { it.takeUnless { it == fileName } }
+        val isKept = deletion.deleted?.isKept == true
+        if (!isKept) println("Library: no copy of the deleted song could be kept")
         // Said once the screens have let go of the file, which is gone whatever else could not be rewritten.
         messageSink.sendMessage(
             Message.SongDeleted(
                 title = title,
                 haveReferencesBeenRemoved = deletion.haveReferencesBeenRemoved,
+                isKept = isKept,
                 undo = deletion.deleted?.let { { restore(it, title) } },
             ),
         )
@@ -56,7 +59,9 @@ class SongDeletionController(
                 println("The deleted song could not be written back: ${exception.message}")
                 messageSink.sendFailure(exception, Message.OperationFailed)
                 // Pressing Undo took the message that offered it, and with it the only way back to the song.
-                messageSink.sendMessage(Message.SongDeleted(title = title, haveReferencesBeenRemoved = true, undo = { restore(song, title) }))
+                messageSink.sendMessage(
+                    Message.SongDeleted(title = title, haveReferencesBeenRemoved = true, isKept = song.isKept, undo = { restore(song, title) }),
+                )
                 return@launchLibraryChange
             }
             println("Library: the deleted song is back" + if (isWhole) "" else ", but not everything that named it")

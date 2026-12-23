@@ -15,7 +15,8 @@ interface DeleteSetlistUseCase {
 
     /**
      * Deletes the file and stops sharing the setlist. Throws when the file could not be deleted, with nothing else touched.
-     * What was deleted is kept on the device for `RecentlyDeletedRepository.KEPT_DAYS`.
+     * What was deleted is kept on the device for `RecentlyDeletedRepository.KEPT_DAYS`, unless `RecentlyDeleted.isKept` says
+     * that it could not be.
      *
      * @return What [RestoreSetlistUseCase] brings back, null where the file could not be read before it went.
      */

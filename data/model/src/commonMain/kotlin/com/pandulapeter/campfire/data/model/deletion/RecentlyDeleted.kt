@@ -25,6 +25,9 @@ sealed interface RecentlyDeleted {
     /** The bytes its record takes up on disk, without the pictures and attachments kept for it. */
     val size: Long
 
+    /** False where no record could be written, so that only this process can bring it back, and no list shows it. */
+    val isKept: Boolean
+
     /** @param artist Empty where the song names none. */
     data class Song(
         override val id: String,
@@ -33,6 +36,7 @@ sealed interface RecentlyDeleted {
         val artist: String,
         override val size: Long,
         val song: DeletedSong,
+        override val isKept: Boolean = true,
     ) : RecentlyDeleted
 
     data class Setlist(
@@ -40,6 +44,7 @@ sealed interface RecentlyDeleted {
         override val deletedAt: Long,
         override val size: Long,
         val setlist: LibrarySetlist,
+        override val isKept: Boolean = true,
     ) : RecentlyDeleted {
         override val title get() = setlist.title
     }
