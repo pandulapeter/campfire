@@ -33,8 +33,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * ([ChordSheetStructure]), or one of at least four lines under a key named `lyrics`: a notes app writes every note as a
  * `title` and a `content`, and none of them is a song. What else such an object holds that a header can carry - the
  * artist, the key, the capo, the tempo, the time signature, the copyright, the tags - is written into it. The content's
- * first lines are never taken for a title the object names differently, and the object's spelling of its title is the
- * one written.
+ * first lines are never taken for a title or an artist the object names differently, and stay in the song then; the
+ * object's spelling of its title is the one written.
  *
  * Bounded twice: the document is at most [ImportLimits.MAX_TEXT_FILE_SIZE], and the walk stops after [MAX_NODES] values
  * or [MAX_DEPTH] levels with what it has found, JSON inside a string included. No setlists: what a set is in another
@@ -78,13 +78,22 @@ internal object JsonSongs {
             val content = song.content()?.let(::withSections) ?: return null
             val sheet = ChordSheet.ofPlainText(content)
             val guessed = ChordSheetConverter.convert(sheet, String::normalizedToNfc).firstOrNull() ?: return null
-            val guessedTitle = ChordProParser.parseMetadata(guessed).title
+            val guessedHeader = ChordProParser.parseMetadata(guessed)
+            val guessedTitle = guessedHeader.title
             val ownTitle = ForeignSongHeader.headerValue(title.normalizedToNfc())
+            val ownArtist = song.firstText(ARTIST_KEYS)?.let { ForeignSongHeader.headerValue(it.normalizedToNfc()) }
             val converted = when {
                 guessedTitle == null || ChordProParser.parseMetadata(content).title != null -> guessed
                 // The guess only took the title line the content repeats, and perhaps its credit; its `{title}` is
-                // always the first line, dropped so that the object's own spelling of the title is the one written.
-                guessedTitle.equals(ownTitle, ignoreCase = true) -> guessed.substringAfter('\n')
+                // always the first line, dropped so that the object's own spelling of the title is the one written, and so
+                // is the credit where the object names the same artist.
+                guessedTitle.equals(ownTitle, ignoreCase = true) -> guessed.substringAfter('\n').let { credited ->
+                    when {
+                        ownArtist == null || guessedHeader.artist == null -> credited
+                        guessedHeader.artist.equals(ownArtist, ignoreCase = true) -> credited.lines().filterNot { it.startsWith("{artist: ") }.joinToString("\n")
+                        else -> withoutTitleLine(content) ?: credited
+                    }
+                }
                 else -> ChordSheetConverter.convert(sheet, String::normalizedToNfc, guessesTitle = false).firstOrNull() ?: return null
             }
             val text = ForeignSongHeader.songText(converted) {
@@ -101,6 +110,17 @@ internal object JsonSongs {
                 name = ForeignSongHeader.uniqueName(base = title, extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames),
                 bytes = text.encodeToByteArray(),
             )
+        }
+
+        /**
+         * [content] converted without its first line, the title it repeats, and with no credit guessed from the line under
+         * it, which is a line of the song where the object names another artist. Null where the title was not that line's
+         * but a label's further down.
+         */
+        private fun withoutTitleLine(content: String): String? {
+            val rest = content.lines().dropWhile(String::isBlank).drop(1).joinToString("\n")
+            return ChordSheetConverter.convert(ChordSheet.ofPlainText(rest), String::normalizedToNfc, guessesTitle = false).firstOrNull()
+                ?.takeIf { ChordProParser.parseMetadata(it).title == null }
         }
 
         /**

@@ -40,6 +40,23 @@ class JsonSongsTest {
     }
 
     @Test
+    fun `the artist an entry names wins over the line under the title its text repeats - which stays in the song`() {
+        fun textOf(second: String, artist: String?) = texts(
+            """[{"title": "Lantern Road by Night"${artist?.let { ", \"artist\": \"$it\"" }.orEmpty()}, "content": "Lantern Road by Night\n$second\n\nG       D\nDown by the river\nC       G\nWe sang until morning"}]""",
+        ).single()
+
+        val other = textOf(second = "Carry me over", artist = "Kitchen Table Band")
+        assertEquals("Kitchen Table Band", ChordProParser.parseMetadata(other).artist)
+        assertTrue("\nCarry me over\n" in other, other)
+        assertEquals(1, other.split("Lantern Road by Night").size - 1, other)
+
+        val same = textOf(second = "kitchen table band", artist = "Kitchen Table Band")
+        assertEquals("Kitchen Table Band", ChordProParser.parseMetadata(same).artist)
+        assertTrue("kitchen table band" !in same, same)
+        assertEquals("The Kettles", ChordProParser.parseMetadata(textOf(second = "The Kettles", artist = null)).artist)
+    }
+
+    @Test
     fun `reads numbers written as text`() {
         val text = texts(song("One", extra = """, "capo": "2", "bpm": "96.0"""")).single()
 
