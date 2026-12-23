@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.pageSong.textLinesOf
  * The title may stand alone over the labels, and may be labelled too (`Title: Riverlight`). A bare line is one only right over
  * a labelled line (a key, a tempo, a capo, an artist), where no lyric stands. Without it a first line may as well be the first
  * lyric or a remark, and two names on it or on two lines come in either order, so all of those stay lines of the song. So does
- * a line under a label no field of a header holds (`Style: Folk`): it stands as written, under the header made of the rest.
+ * a line under a label no field of a header holds (`Style: Folk`), or saying more than its field does (`Capo: 2 (or 4 with D shapes)`): it stands as
+ * written, under the header made of the rest.
  */
 internal object ChordProPlainHeader {
 
@@ -41,7 +42,7 @@ internal object ChordProPlainHeader {
         return (header.directives + "" + (header.kept + lines.drop(header.end)).dropWhile { it.isBlank() }).joinToString("\n")
     }
 
-    /** The [directives] a header makes, its lines [kept] as written since no directive holds them, and the index of the line after it. */
+    /** The [directives] a header makes, its lines [kept] as written since no directive holds all they say, and the index of the line after it. */
     private class Header(val directives: List<String>, val kept: List<String>, val end: Int)
 
     private fun hasHeaderAfter(lines: List<String>, from: Int) =
@@ -55,7 +56,7 @@ internal object ChordProPlainHeader {
             .takeWhile { (isLabelled(it.text) || isRemark(it.text)) && '[' !in it.text && '{' !in it.text && !isSeveralLabels(it.text) }.toList()
         if (rows.none { isLabelled(it.text) }) return null
         val first = start + names.size
-        val kept = rows.indices.filter { !isLabelled(rows[it].text) }
+        val kept = rows.indices.filter { index -> rows[index].text.let { !isLabelled(it) || !isEmptyLabel(it) && !ChordSheetMetadata.isReadWhole(it) } }
         val valued = rows.filterIndexed { index, row -> index !in kept && !isEmptyLabel(row.text) }
         val fields = SongHeader.fields(valued, valued.map(::featuresOf), valued.map { LineKind.METADATA })
         // A second tempo is a change further on, and chords named as they sound over a capo would have to be moved.
@@ -95,10 +96,11 @@ internal object ChordProPlainHeader {
     /** What [line] says as a line of the header, however many stand over it. */
     private fun featuresOf(line: Rendered) = LineFeatures.of(listOf(line)).single()
 
-    private fun isLabelled(line: String) = isEmptyLabel(line) || ChordSheetMetadata.metadata(line)?.second?.isNotBlank() == true || ChordSheetMetadata.labelledRow(line, isHeader = true) != null
+    private fun isLabelled(line: String) = isEmptyLabel(line) || !line.endsWith(':') &&
+        (ChordSheetMetadata.metadata(line)?.second?.isNotBlank() == true || ChordSheetMetadata.labelledRow(line, isHeader = true) != null)
 
     /** Whether [line] is a label with nothing after it, as a template's are, which a value would make a labelled line. */
-    private fun isEmptyLabel(line: String) = line.trimEnd().let { it.endsWith(':') && ChordSheetMetadata.metadata("$it 1") != null }
+    private fun isEmptyLabel(line: String) = line.trimEnd().let { it.indexOf(':') == it.lastIndex && ChordSheetMetadata.metadata("$it 1") != null }
 
     /** Whether [line] names more after a comma (`Capo 2, Key: G`), which would be lost, since a label is read with one value. */
     private fun isSeveralLabels(line: String) = line.split(',', ';').drop(1).any { ChordSheetMetadata.metadata(it) != null }

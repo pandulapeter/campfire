@@ -111,6 +111,35 @@ class ChordProPlainHeaderTest {
         ).forEach { (header, expected) -> assertEquals("$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("$header\n\n$BODY")) }
     }
 
+    @Test
+    fun `a label saying more than its field holds stays as written`() {
+        mapOf(
+            "Riverlight\nCapo: 2 (or 4 with D shapes)\nKey: G" to "{title: Riverlight}\n{key: G}\n\nCapo: 2 (or 4 with D shapes)",
+            "Riverlight\nCapo: 0 or 2\nKey: G" to "{title: Riverlight}\n{key: G}\n\nCapo: 0 or 2",
+            "Riverlight\nKey: G\nTempo: 96 (slower at the end)" to "{title: Riverlight}\n{key: G}\n\nTempo: 96 (slower at the end)",
+            "Riverlight\nDifficulty: beginner\nTranscribed by: Me\nKey: G" to "{title: Riverlight}\n{key: G}\n\nDifficulty: beginner\nTranscribed by: Me",
+            "Riverlight\nKey: G  Transposition: +2  Capo: 3" to "{title: Riverlight}\n\nKey: G  Transposition: +2  Capo: 3",
+            "Riverlight\nKey: G  Capo:" to "Riverlight\nKey: G  Capo:",
+        ).forEach { (header, expected) -> assertEquals("$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("$header\n\n$BODY")) }
+    }
+
+    @Test
+    fun `a value its field holds whole is read however it is worded`() {
+        mapOf(
+            "Capo: 2nd fret" to "\n{capo: 2}",
+            "Capo on 2nd fret" to "\n{capo: 2}",
+            "Kapo: 3. Bund" to "\n{capo: 3}",
+            "Capo: III" to "\n{capo: 3}",
+            "Capo: 2 (G shapes)" to "\n{key: G}\n{capo: 2}",
+            "Capo: No capo" to "",
+            "Capo: 0" to "",
+            "Tuning: E A D G B E" to "",
+            "Tempo: 96 BPM" to "\n{tempo: 96}",
+            "Tempo: Slow" to "\n{tempo: Slow}",
+            "96 BPM" to "\n{tempo: 96}",
+        ).forEach { (label, expected) -> assertEquals("{title: Riverlight}$expected\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\n$label\n\n$BODY")) }
+    }
+
     private companion object {
         const val BODY = "Verse 1:\n[G]Down by the [D]river\n[Em]Light on the [C]water"
     }

@@ -99,7 +99,7 @@ internal object ChordSheetMetadata {
      * among them, [ChordSheetSiteDetails.transcriber]) are read in the song's header.
      */
     internal fun labelledRow(text: String, isHeader: Boolean): List<Pair<String, String>>? {
-        val parts = text.trim().split(labelGap).flatMap(ChordSheetSiteDetails::parts)
+        val parts = rowParts(text)
         val hasSiteValue = parts.any { ChordSheetSiteDetails.detail(it)?.first == ChordSheetSiteDetails.DETAIL }
         return parts.mapNotNull { part ->
             val folded = folded(part.trim(::isSpaceOrMark))
@@ -119,6 +119,35 @@ internal object ChordSheetMetadata {
                 }
             }
         }
+    }
+
+    /** The labelled values of a row, as [labelledRow] cuts it. */
+    private fun rowParts(text: String) = text.trim().split(labelGap).flatMap(ChordSheetSiteDetails::parts)
+
+    /**
+     * Whether the header made of a line of metadata ([metadata], [labelledRow]) says all that the line does: not where a value
+     * goes on after its number (`2 (or 4 with D shapes)`), nor where the line names a value no header is written for (a
+     * transposition, a difficulty). A capo of none and the standard tuning go without saying, so they lose nothing.
+     */
+    internal fun isReadWhole(text: String): Boolean =
+        (if (labelledRow(text, isHeader = true) != null) rowParts(text) else listOf(text)).all(::isValueReadWhole)
+
+    private fun isValueReadWhole(part: String): Boolean {
+        val folded = folded(part.trim(::isSpaceOrMark))
+        val value = (metadata.matchEntire(folded) ?: unlabelledMetadata.matchEntire(folded))?.groupValues?.get(2).orEmpty()
+        return when (metadata(part)?.first) {
+            null, ChordSheetSiteDetails.DETAIL -> false
+            "capo", CAPO_SOUNDING, CAPO_SHAPES, NO_CAPO -> noCapo.matches(folded) || isCapoReadWhole(value)
+            "tempo" -> value.firstOrNull()?.isDigit() != true || wholeTempo.matches(value)
+            else -> true
+        }
+    }
+
+    private fun isCapoReadWhole(value: String): Boolean {
+        val isMarked = isSoundingCapo(value) || shapesKeyOf(value) != null
+        val fret = (if (isMarked) value.replaceFirst(parentheses, "") else value).trim().replace(capoPreposition, "")
+        // Asked of the value as it stands, since the "No" of "No capo" is a preposition of Portuguese too.
+        return noCapoValue.matches(value.trim()) || romanCapo.matches(fret.uppercase()) || wholeCapo.matches(fret)
     }
 
     /** Whether a capo [value] is Campfire's PDF saying the chords under it are named as they sound (`2 (chords as they sound)`). */
@@ -247,6 +276,9 @@ internal object ChordSheetMetadata {
     private val capoPreposition = Regex("^(?:on|at|na|no|en|in|im|am|auf|au|sur|al|pe|\u00e0|\u05e2\u05dc(?:\\s+\u05e9\u05e8\u05d9\u05d2)?|\u05d1\u05e9\u05e8\u05d9\u05d2)\\s+", RegexOption.IGNORE_CASE)
     private val romanNumerals = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
     private val romanCapo = Regex("^(XII|XI|X|IX|IV|V?I{1,3}|V)(?:\\s+(?:FRET|TRASTE|TASTO|BUND|BUNDSTAB))?$")
+    /** A fret with nothing after it but its ordinal's ending and the word for a fret, in the app's languages (`2nd fret`, `3. Bund`). */
+    private val wholeCapo = Regex("^[0-9]+(?:[.\u00aa\u00ba\u00b0]|-?\\p{L}{1,3})?(?:\\s+${ChordSheetSiteDetails.CAPO_UNIT})?$", RegexOption.IGNORE_CASE)
+    private val wholeTempo = Regex("^[0-9]+(?:\\s*BPM)?$", RegexOption.IGNORE_CASE)
     private val noCapo = Regex(
         "^(?:no|sin|senza|nincs|sem|ohne|kein|sans|f\u0103r\u0103|bez)\\s+(?:capo|capotraste|cejilla|capotasto|kapodaster|kapodastr|kapodastru|" +
             "capodastre|capodastru|kapo)$",

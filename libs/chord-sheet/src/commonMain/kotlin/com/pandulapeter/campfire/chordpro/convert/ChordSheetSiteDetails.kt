@@ -220,7 +220,9 @@ internal object ChordSheetSiteDetails {
     private val rowStart = Regex("^(?:$rowLabels)\\s*:", RegexOption.IGNORE_CASE)
     private val emptyLabel = Regex("($rowLabels)\\s*:$")
     private const val CAPO_FRET = "[0-9]{1,2}(?:st|nd|rd|th|\\.|ª|º|°)?"
-    private const val CAPO_UNIT = "(?:frets?|traste|casa|tasto|bund|case|tastă|próg|pražec|שריג)"
+
+    /** The word for a fret in the app's languages. */
+    internal const val CAPO_UNIT = "(?:frets?|traste|casa|tasto|bund|case|tastă|próg|pražec|שריג)"
     private val capoValue = Regex("^$CAPO_FRET(?:\\s+$CAPO_UNIT)?$")
     private val capoOption = Regex("^$CAPO_FRET\\s+$CAPO_UNIT$")
 
