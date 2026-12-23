@@ -122,7 +122,10 @@ last line, and none is more than 200.
 - The stroke goes down only as far as lines of lyrics (and blank lines) follow one another: above a comment, a tab, or
   anything else between them, the last line is the one before it. A line not shown is passed over. Where no second line is
   left to stretch to, the stroke is drawn as high as it was.
-- A `to` and a `span` beside them say nothing.
+- A stroke around words of both the first and the last line also has a `to`, here a character of the **last** line. It goes
+  from the row of its `at` to the row of its `to` instead of from the first row to the last, *y* and `drop` counted from
+  there too, so that it stays around the words when their lines wrap. Only the row of `to` matters, so an edit of the last
+  line's words need not move it. A `span` beside a `down` says nothing.
 
 A stroke over two lines that is around no words of both of them is not written so: a letter written by hand two lines tall
 has to stay as it is beside the others of its word.

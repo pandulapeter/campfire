@@ -19,7 +19,7 @@ package com.pandulapeter.campfire.chordpro.model
  *   [anchor] says, x growing rightwards whatever the line's direction, and y downwards. Never empty; a single point is a dot.
  * @param reach Where a stroke drawn along several of them ends, null for one that keeps its shape wherever it is drawn.
  * @param fall Where a stroke drawn over several lines of lyrics ends, null for one that keeps its height wherever it is drawn.
- *   With one, y is counted from the baseline of the first row of the line it hangs from, whichever row its character is in.
+ *   With one that names no character, y is counted from the baseline of the first row of its line, whichever its own is in.
  */
 public data class LyricMark(
     val tool: Tool,
@@ -67,12 +67,15 @@ public data class LyricMark(
     /**
      * What a stroke was drawn down over, a circle around some lines of lyrics or a bracket beside a verse: from the line it
      * hangs from to the one [lines] lines of lyrics further down in its section, blank ones not counted, whose last row stood
-     * [distance] hundredths of the font's size under the first row of its own as it was drawn, baseline to baseline. Wherever
-     * the lines are now, the stroke is stretched between the two and drawn on each line it is over.
+     * [distance] hundredths of the font's size under the first row of its own as it was drawn, baseline to baseline. One around
+     * words of both lines goes from the row of its own character to that of the one [position] characters into the last line
+     * instead, so that it stays around them where the lines wrap. Wherever the rows are now, the stroke is stretched between the
+     * two and drawn on each line it is over.
      */
     public data class Fall(
         val lines: Int,
         val distance: Int,
+        val position: Int? = null,
     )
 
     /** What drew the stroke, by the [id] the file names it by, a stored value. */

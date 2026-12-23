@@ -20,6 +20,7 @@ internal object DrawingFormatV1 {
 
 {x_campfire_mark: tool="pen" color="red" at="0" down="2" drop="840" path="-60 -90 -25 10 0 960 25 10"}
 They [Am]call the [C]Rising Sun
+{x_campfire_mark: tool="pen" color="green" at="9" to="3" down="1" drop="300" path="-90 -90 180 0 0 480 -180 0 0 -480"}
 And it's [Am]been the [C]ruin
 Of [D]many a poor [F]boy
 

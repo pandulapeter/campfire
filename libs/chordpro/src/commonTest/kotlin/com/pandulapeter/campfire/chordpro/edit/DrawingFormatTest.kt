@@ -28,11 +28,11 @@ class DrawingFormatTest {
     fun `a song of version 1 reads as the format says`() {
         val marks = marksIn(DrawingFormatV1.SONG)
         assertEquals(
-            listOf(Anchor.CHARACTER to 6, Anchor.CHARACTER to 0, Anchor.CHARACTER to 0, Anchor.NOTE to 2, Anchor.NOTE to 0, Anchor.BAR to 0, Anchor.NOTE to 1, Anchor.LINE to 1),
+            listOf(Anchor.CHARACTER to 6, Anchor.CHARACTER to 0, Anchor.CHARACTER to 0, Anchor.CHARACTER to 9, Anchor.NOTE to 2, Anchor.NOTE to 0, Anchor.BAR to 0, Anchor.NOTE to 1, Anchor.LINE to 1),
             marks.map { it.anchor to it.position },
         )
-        assertEquals(listOf(null, 11 to 560, null, null, 3 to 720, 1 to 600, null, null), marks.map { mark -> mark.reach?.let { it.position to it.distance } })
-        assertEquals(listOf(null, null, LyricMark.Fall(lines = 2, distance = 840)) + List(5) { null }, marks.map { it.fall })
+        assertEquals(listOf(null, 11 to 560, null, null, null, 3 to 720, 1 to 600, null, null), marks.map { mark -> mark.reach?.let { it.position to it.distance } })
+        assertEquals(listOf(null, null, LyricMark.Fall(lines = 2, distance = 840), LyricMark.Fall(lines = 1, distance = 300, position = 3)) + List(5) { null }, marks.map { it.fall })
         assertEquals(listOf(0, -40, 12, -37, 52, -45), marks.first().path)
         assertEquals(LyricMark.Tool.HIGHLIGHTER to LyricMark.Color.YELLOW, marks[1].tool to marks[1].color)
     }
@@ -57,7 +57,7 @@ class DrawingFormatTest {
         assertEquals(LyricMark.Fall(1, 300), markOf("at=\"0\" down=\"1\" drop=\"300\"").fall)
         listOf("down=\"1\"", "drop=\"300\"", "down=\"0\" drop=\"300\"", "down=\"1\" drop=\"-300\"", "down=\"1\" drop=\"0\"").forEach { assertEquals(null, markOf("at=\"0\" $it").fall, it) }
         val both = markOf("at=\"0\" to=\"2\" span=\"90\" down=\"1\" drop=\"300\"")
-        assertEquals(null to LyricMark.Fall(1, 300), both.reach to both.fall)
+        assertEquals(null to LyricMark.Fall(1, 300, position = 2), both.reach to both.fall)
         val note = marksIn("{x_campfire_mark: tool=\"pen\" note=\"0\" down=\"1\" drop=\"300\" path=\"0 0\"}\n{sot}\ne|-0-|\n{eot}").single()
         assertEquals(null, note.fall)
     }

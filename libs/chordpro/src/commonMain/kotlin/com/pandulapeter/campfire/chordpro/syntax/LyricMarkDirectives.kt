@@ -55,7 +55,7 @@ internal object LyricMarkDirectives {
             }
         }
         val reach = mark.reach?.let { "$TO=\"${it.position}\" $SPAN=\"${it.distance}\" " }.orEmpty()
-        val fall = mark.fall?.let { "$DOWN=\"${it.lines}\" $DROP=\"${it.distance}\" " }.orEmpty()
+        val fall = mark.fall?.let { "${it.position?.let { to -> "$TO=\"$to\" " }.orEmpty()}$DOWN=\"${it.lines}\" $DROP=\"${it.distance}\" " }.orEmpty()
         return "{${ChordProVocabulary.MARK}: $TOOL=\"${mark.tool.id}\" $COLOR=\"${mark.color.id}\" ${mark.anchor.id}=\"${mark.position}\" $reach$fall$PATH=\"${steps.joinToString(" ")}\"}"
     }
 
@@ -67,7 +67,7 @@ internal object LyricMarkDirectives {
         val value = ChordProDirectives.matchDirective(line.trim())?.value ?: return lineOf(mark)
         val written = read(value)
         val end = if (written?.reach == null) emptyMap() else mapOf(TO to mark.reach?.position, SPAN to mark.reach?.distance)
-        val fall = if (written?.fall == null) emptyMap() else mapOf(DOWN to mark.fall?.lines, DROP to mark.fall?.distance)
+        val fall = if (written?.fall == null) emptyMap() else mapOf(TO to mark.fall?.position, DOWN to mark.fall?.lines, DROP to mark.fall?.distance)
         val places = mapOf(mark.anchor.id to mark.position) + end + fall
         val start = line.lastIndexOf(value)
         return ChordProKeyValues.wordsOf(value).orEmpty().filter { it.key.lowercase() in places }.asReversed().fold(line) { edited, word ->
@@ -93,6 +93,7 @@ internal object LyricMarkDirectives {
     private fun readFall(attributes: Map<String, String>): LyricMark.Fall? = LyricMark.Fall(
         lines = readNumber(attributes[DOWN])?.roundToInt()?.takeIf { it > 0 }?.coerceAtMost(LyricMark.MAX_FALL_LINES) ?: return null,
         distance = readNumber(attributes[DROP])?.roundToInt()?.takeIf { it > 0 && it <= MAX_DISTANCE } ?: return null,
+        position = attributes[TO]?.let(::readPosition),
     )
 
     /** A place among a line's characters or a run's notes, one past any end being as good as that end, and still a number to count on from. */
