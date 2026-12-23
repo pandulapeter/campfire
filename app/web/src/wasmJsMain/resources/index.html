@@ -2148,7 +2148,14 @@
             showUnsupported(text.unsupportedTitle, text.unsupported, text.unsupportedHint,
                 [['Chrome', '119'], ['Edge', '119'], ['Firefox', '120'], ['Safari', '18.2']]);
         } else if (!canDraw()) {
-            showCannotDraw(isAfterGraphicsLoss());
+            if (window.campfireLaunch.displayLanguage(window.location.search) !== null) {
+                // Nothing an audience should read, nor that anybody at a projector could press: black, and asked again.
+                splash.remove();
+                document.body.style.background = 'black';
+                setTimeout(function () { location.reload(); }, 5000);
+            } else {
+                showCannotDraw(isAfterGraphicsLoss());
+            }
         } else if (window.campfireLaunch.displayLanguage(window.location.search) !== null) {
             // The audience's window (AudienceWindowEffect.kt opens it, CampfireWebAudience.kt draws it). The library, its lock,
             // the storage, and the offline copy are the app's page's, which is running beside it: this one only takes the

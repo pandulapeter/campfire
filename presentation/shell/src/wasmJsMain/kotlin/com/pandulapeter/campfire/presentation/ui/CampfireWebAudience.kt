@@ -70,9 +70,21 @@ fun CampfireWebAudience() {
 /**
  * Starts the page again with the graphics it lost, as the app's own does ([GraphicsLossEffect]), but with nothing to write
  * first, since it asks for its frame anew, and nothing to say: the audience has a black screen until then. One that has
- * only just started waits a little, so that a browser taking them away again and again is not asked without a pause.
+ * only just started waits a little, so that a browser taking them away again and again is not asked without a pause, and a
+ * hidden one until it is shown, since a browser may refuse it new graphics.
  */
-private fun restartDisplay(): Unit = js("{ setTimeout(function () { location.reload(); }, performance.now() < 60000 ? 5000 : 0); }")
+private fun restartDisplay(): Unit = js(
+    """{
+        var restart = function () {
+            if (document.visibilityState === 'hidden') {
+                document.addEventListener('visibilitychange', restart, { once: true });
+            } else {
+                location.reload();
+            }
+        };
+        setTimeout(restart, performance.now() < 60000 ? 5000 : 0);
+    }""",
+)
 
 private fun displayLanguage(): String = js("window.campfireDisplay || ''")
 

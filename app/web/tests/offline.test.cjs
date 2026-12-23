@@ -326,7 +326,7 @@ test('only the audience\'s address makes a page the audience\'s, which then says
 
 test('the audience\'s page starts without asking for the library\'s lock', () => {
     const start = page.slice(page.lastIndexOf('if (!isBrowserSupported())'));
-    const display = start.slice(start.indexOf('displayLanguage('), start.indexOf('} else {'));
+    const display = start.slice(start.indexOf('} else if (window.campfireLaunch.displayLanguage('), start.lastIndexOf('} else {'));
     assert.match(display, /startApp\(\)/);
     assert.doesNotMatch(display, /claimLibrary|launch\(\)/);
 });
