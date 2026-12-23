@@ -156,7 +156,7 @@ class InlineWordsTest {
         listOf(listOf(), listOf(0 to "Am"), listOf(4 to "Am", 4 to "D/F#", 7 to "G")).forEach { chords ->
             val line = lineOf(*chords.toTypedArray()).copy(pictures = pictures)
             val state = VisualLineFieldState(line, caret = 0, areChordsInline = true)
-            fun ChordProLine.Lyrics.drawnWithRooms() = withPictureRooms(em = 12f, paddingWidth = 4f).line.drawn(hasBackgrounds = false)
+            fun ChordProLine.Lyrics.drawnWithRooms() = withPictureRooms(em = 12f, paddingWidth = 4f, columnWidth = 16f).line.drawn(hasBackgrounds = false)
             val field = TextFieldState(state.text.text.toString())
             field.edit { with(InlineWords(line = { state.lyrics }, drawnOf = { { it.drawnWithRooms() } }, wordsStart = 1)) { transformOutput() } }
             assertEquals(line.drawnWithRooms().text.text, field.text.toString())

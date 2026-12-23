@@ -47,7 +47,8 @@ internal fun SongLineWithoutChords(
     val chordColor = LocalSecondAccentColor.current
     val background = MaterialTheme.colorScheme.surface
     val fontSize = with(LocalDensity.current) { lyricsStyle.fontSize.toPx() }
-    val rooms = remember(line, fontSize, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth) }
+    val pictureWidth = LocalLinePictureWidth.current
+    val rooms = remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
     val pictures = rememberLinePictures(rooms, textMeasurements)
     val positionOf = remember(rooms) { { place: SungWordPlace -> rooms.places?.drawnOf(place.position) ?: place.position } }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }

@@ -38,12 +38,15 @@ internal data class InlinePictureBox(
 /**
  * The boxes of the line's pictures, in order, in text set [em] high. A point is a twelfth of that, as ChordPro's text is 12
  * points, so a sign placed over a word stands over it at every text size. A picture is never larger than
- * [MAX_WIDTH_EMS] by [MAX_HEIGHT_EMS], as nothing bounds what a file may ask for and a line cannot scroll; one that asks
- * for more keeps its proportions.
+ * [MAX_WIDTH_EMS] by [MAX_HEIGHT_EMS], nor wider than its column ([widestLinePicture]), as nothing bounds what a file may
+ * ask for and a line cannot scroll; one that asks for more keeps its proportions.
  */
-internal fun ChordProLine.Lyrics.pictureBoxes(em: Float): List<InlinePictureBox> = pictures.map { it.boxIn(em) }
+internal fun ChordProLine.Lyrics.pictureBoxes(em: Float, columnWidth: Float = Float.POSITIVE_INFINITY): List<InlinePictureBox> = widestLinePicture(em, columnWidth).let { widest -> pictures.map { it.boxIn(em, widest) } }
 
-private fun InlinePicture.boxIn(em: Float): InlinePictureBox {
+/** How wide a picture among words set [em] high may be, and its room with it, in a column [columnWidth] wide. */
+internal fun widestLinePicture(em: Float, columnWidth: Float) = columnWidth.coerceIn(0f, MAX_WIDTH_EMS * em)
+
+private fun InlinePicture.boxIn(em: Float, widest: Float): InlinePictureBox {
     val size = size ?: return InlinePictureBox(0f, 0f, 0f, 0f, 0f, 0f)
     val point = em / POINTS_PER_EM
     fun InlineLength.inUnits(max: Float) = when (this) {
@@ -57,12 +60,12 @@ private fun InlinePicture.boxIn(em: Float): InlinePictureBox {
     val askedWidth = (wantedWidth ?: ownWidth) * scaleX.coerceAtMost(MAX_SCALE).toFloat()
     // A width alone keeps the proportions, a height alone stretches: ChordPro's own reading of the two.
     val askedHeight = (height?.inUnits(MAX_ASKED_EMS) ?: if (wantedWidth == null) ownHeight else ownHeight * wantedWidth / ownWidth) * scaleY.coerceAtMost(MAX_SCALE).toFloat()
-    val fit = min(1f, min(MAX_WIDTH_EMS * em / askedWidth, MAX_HEIGHT_EMS * em / askedHeight))
+    val fit = min(1f, min(widest / askedWidth, MAX_HEIGHT_EMS * em / askedHeight))
     val drawnWidth = askedWidth * fit
     val drawnHeight = askedHeight * fit
     val shift = dx?.inUnits(MAX_WIDTH_EMS) ?: 0f
     val foot = dy?.inUnits(MAX_HEIGHT_EMS) ?: 0f
-    val room = (advance?.inUnits(MAX_WIDTH_EMS) ?: (drawnWidth + shift)).coerceAtLeast(0f)
+    val room = (advance?.inUnits(MAX_WIDTH_EMS) ?: (drawnWidth + shift)).coerceIn(0f, widest)
     return InlinePictureBox(
         left = shift + when (alignment) {
             ImageAlignment.LEFT, null -> 0f

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.pictures.ChordProSvgPictures
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songLayout.BREAK_OPPORTUNITY
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -28,7 +29,7 @@ internal class PrintImagesTest {
         imageNotFound = "Image not found: $LABELLED_VALUE",
     )
 
-    private fun measure(text: String, style: PrintStyle) = text.length * style.size * 0.6f
+    private fun measure(text: String, style: PrintStyle) = text.count { it != PADDING_MARK && it != BREAK_OPPORTUNITY } * style.size * 0.6f
 
     private suspend fun layout(text: String, imageSizes: Map<String, SongImageSize>, settings: PrintSettings = PrintSettings()) = layoutPrintDocument(
         source = PrintSource("Pictures", songs = listOf(PrintSong("pictures.cho", "Pictures", "Artist", song = ChordProSvgPictures.placed(ChordProParser.parse(text), notice = "SVG not shown"), text = text))),
@@ -105,6 +106,18 @@ internal class PrintImagesTest {
         listOf("<img src=a.png/>", "[G]<img src=a.png/>").forEach { line ->
             val document = layout("{title: Pictures}\nabove\n$line\nunder", mapOf("a.png" to SongImageSize.Known(24, 24)), PrintSettings(showChords = false))
             assertEquals(1, document.pages.single().images.size, line)
+        }
+    }
+
+    @Test fun `pictures within a line stay in their column side by side or under each other`() = runTest {
+        val settings = PrintSettings(columns = 4, fontSize = 20)
+        listOf("<img src=a.png/><img src=a.png/>two", "[G]one<img src=a.png/>[C]<img src=a.png/>two", "one[G]<img src=a.png/>two<img src=a.png/>").forEach { line ->
+            val document = layout("{title: Pictures}\n$line", mapOf("a.png" to SongImageSize.Known(400, 100)), settings)
+            val margin = settings.marginMm * 72f / 25.4f
+            val images = document.pages.first().images
+            assertEquals(2, images.size)
+            images.forEach { assertTrue(it.x >= margin - 0.01f && it.x + it.width <= margin + (document.width - 2 * margin) / 4, "$it is wider than its column in $line") }
+            assertTrue(images[1].y >= images[0].y + images[0].height, "$images stand on one another in $line")
         }
     }
 

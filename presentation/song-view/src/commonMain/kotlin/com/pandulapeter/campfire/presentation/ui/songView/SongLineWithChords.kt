@@ -82,7 +82,8 @@ internal fun SongLineWithChords(
     val chordLayouts = remember(line, textMeasurements) { line.chords.map(textMeasurements::chordLayout) }
     val paragraphDirection = if (lyricsStyle.textDirection == TextDirection.Rtl) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
     val fontSize = with(density) { lyricsStyle.fontSize.toPx() }
-    val rooms = remember(line, fontSize, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth) }
+    val pictureWidth = LocalLinePictureWidth.current
+    val rooms = remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
     val pictures = rememberLinePictures(rooms, textMeasurements)
     val padOf = rememberPadding(lyricsStyle, textMeasurements, chordPaint.hasBackgrounds, paragraphDirection)
     val paddedLine = remember(line, padOf) { padOf(line) }
@@ -182,9 +183,10 @@ private fun rememberPadding(
     val density = LocalDensity.current
     val fontSize = with(density) { lyricsStyle.fontSize.toPx() }
     val gap = density.chordGapOf(fontSize, hasBackgrounds)
-    return remember(textMeasurements, fontSize, gap, paragraphDirection) {
+    val pictureWidth = LocalLinePictureWidth.current
+    return remember(textMeasurements, fontSize, pictureWidth, gap, paragraphDirection) {
         { written ->
-            val unpadded = written.withPictureRooms(fontSize, textMeasurements.paddingWidth).line
+            val unpadded = written.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth).line
             if (unpadded.chords.isEmpty()) {
                 unpadded
             } else {

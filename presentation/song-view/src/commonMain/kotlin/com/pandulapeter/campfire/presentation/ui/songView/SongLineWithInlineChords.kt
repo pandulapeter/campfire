@@ -60,12 +60,13 @@ internal fun SongLineWithInlineChords(
     val background = MaterialTheme.colorScheme.surface
     val isRightToLeft = lyricsStyle.textDirection == TextDirection.Rtl
     val fontSize = with(LocalDensity.current) { lyricsStyle.fontSize.toPx() }
-    val rooms = remember(line, fontSize, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth) }
+    val pictureWidth = LocalLinePictureWidth.current
+    val rooms = remember(line, fontSize, pictureWidth, textMeasurements) { line.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth) }
     val pictures = rememberLinePictures(rooms, textMeasurements)
     val style = remember(rooms, lyricsStyle, fontSize, textMeasurements) { lyricsStyleWithPictures(rooms, lyricsStyle, fontSize, textMeasurements) }
-    val drawnOf = remember(background, chordPaint, isRightToLeft, fontSize, textMeasurements) {
+    val drawnOf = remember(background, chordPaint, isRightToLeft, fontSize, pictureWidth, textMeasurements) {
         { written: ChordProLine.Lyrics ->
-            written.withPictureRooms(fontSize, textMeasurements.paddingWidth).line.inlineChordText(background = background, isRightToLeft = isRightToLeft, hasBackgrounds = chordPaint.hasBackgrounds, colorOf = chordPaint::colorOf)
+            written.withPictureRooms(fontSize, textMeasurements.paddingWidth, pictureWidth).line.inlineChordText(background = background, isRightToLeft = isRightToLeft, hasBackgrounds = chordPaint.hasBackgrounds, colorOf = chordPaint::colorOf)
         }
     }
     val inline = remember(line, drawnOf) { drawnOf(line) }

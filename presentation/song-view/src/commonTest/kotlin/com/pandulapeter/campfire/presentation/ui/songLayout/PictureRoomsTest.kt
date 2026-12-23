@@ -61,6 +61,29 @@ class PictureRoomsTest {
     }
 
     @Test
+    fun `a picture is no wider than its column and its room no wider either`() {
+        val box = line("a <img src=a scale=3/>").pictureBoxes(EM, columnWidth = 100f).single()
+        assertEquals(listOf(100f, 50f, 100f), listOf(box.width, box.height, box.advance))
+        assertEquals(100f, line("a <img src=a dx=40/>").pictureBoxes(EM, columnWidth = 100f).single().advance)
+        assertEquals("a ________^", line("a <img src=a scale=3/>").withPictureRooms(EM, paddingWidth = 12f, columnWidth = 100f).line.text.shown())
+    }
+
+    @Test
+    fun `a row may end between two pictures side by side`() {
+        assertEquals("a____^~____^b", line("a<img src=a/><img src=a/>b").withPictureRooms(EM, paddingWidth = 12f).line.text.shown())
+        assertEquals("____^a____^", line("<img src=a/>a<img src=a w=0/><img src=a/>").withPictureRooms(EM, paddingWidth = 12f).line.text.shown())
+    }
+
+    @Test
+    fun `a row may end on either side of a picture too wide to share one with its word`() {
+        val rooms = line("One[C]<img src=a/><b>word</b>").withPictureRooms(EM, paddingWidth = 12f, columnWidth = 60f)
+        assertEquals("One~____^~word", rooms.line.text.shown())
+        assertEquals(4 to 4, rooms.line.pictures.single().position to rooms.line.chords.single().position)
+        assertEquals(10, rooms.line.formatting.single().start)
+        assertEquals("One ____^", line("One <img src=a/>").withPictureRooms(EM, paddingWidth = 12f, columnWidth = 60f).line.text.shown())
+    }
+
+    @Test
     fun `the chords’ own padding goes around the room and the picture stays at its start`() {
         listOf("One <img src=a/>[Gmaj7]to [C]b", "One [Gmaj7]<img src=a/>to [C]b", "<img src=a/>[Gmaj7]<img src=a/>to").forEach { text ->
             val rooms = line(text).withPictureRooms(EM, paddingWidth = 12f, marksPadding = true)
@@ -82,14 +105,16 @@ class PictureRoomsTest {
 
     @Test
     fun `the rooms of a line are told from its words`() {
-        listOf("<img src=a/>One <img src=a w=0/>[G]two<img src=a/><img src=a/>", "One", "One<img src=a/>").forEach { text ->
-            val line = line(text)
-            val roomed = line.withPictureRooms(EM, paddingWidth = 12f).line
-            val words = StringBuilder(line.text)
+        listOf("<img src=a/>One <img src=a w=0/>[G]two<img src=a/><img src=a/>", "One", "One<img src=a/>", "One<img src=a/>two[G]<img src=a/>.").forEach { text ->
+            listOf(Float.POSITIVE_INFINITY, 60f).forEach { columnWidth ->
+                val line = line(text)
+                val roomed = line.withPictureRooms(EM, paddingWidth = 12f, columnWidth = columnWidth).line
+                val words = StringBuilder(line.text)
 
-            roomed.roomsAddedTo(line).forEach { (start, room) -> words.insert(start, room) }
+                roomed.roomsAddedTo(line).forEach { (start, room) -> words.insert(start, room) }
 
-            assertEquals(roomed.text, words.toString())
+                assertEquals(roomed.text, words.toString())
+            }
         }
     }
 

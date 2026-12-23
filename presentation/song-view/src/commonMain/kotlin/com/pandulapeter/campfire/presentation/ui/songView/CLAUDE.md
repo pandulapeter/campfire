@@ -60,7 +60,7 @@ it draws, `grid/` places it.
 - **A picture within a line** is room in the drawn text alone (`songLayout/PictureRooms`), as the chords' padding is:
   the line's own positions, which strokes, chords, and edits are kept by, never count it. One that cannot be drawn
   takes no room and says nothing, as a notice would move the words. It is at most 12 em by 8 em, so that no line
-  outgrows a page.
+  outgrows a page, and no wider than its column; a row may end on either side of a wide one.
 
 ### Backing on the page
 

@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -27,6 +28,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalTextToolbar
@@ -46,10 +48,12 @@ import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
+import com.pandulapeter.campfire.presentation.ui.songView.LocalLinePictureWidth
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
 import com.pandulapeter.campfire.presentation.ui.songView.SongLineWithChords
 import com.pandulapeter.campfire.presentation.ui.songView.SongLineWithInlineChords
+import com.pandulapeter.campfire.presentation.ui.songView.linePictureWidthOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 import kotlin.math.roundToInt
@@ -117,6 +121,9 @@ internal fun VisualLyricLine(
     }
     val drawn = fieldState?.lyrics ?: lyrics
     val shown = remember(drawn, notation, imageSizes) { shownIn(drawn, notation, imageSizes) }
+    // Learned as the line is laid out, its text being made for its pictures before that; it changes only where they fill it.
+    var pictureWidth by remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
+    val density = LocalDensity.current
     val hapticFeedback = LocalHapticFeedback.current
     val overlayState = LocalOverlayState.current
     val isPageScrolling = LocalIsPageScrolling.current
@@ -135,7 +142,7 @@ internal fun VisualLyricLine(
     val currentOnMarkMoved by rememberUpdatedState(onMarkMoved)
     val chordAt = { point: Offset -> placement.chordAt(point, slop)?.takeIf { isMovable(currentLyrics, it) } }
     val isOverWords = { point: Offset -> placement.isOverWords(point, slop) == true }
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth().onSizeChanged { pictureWidth = with(density) { linePictureWidthOf(styles.lyrics, it.width.toDp()) } }) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -176,7 +183,7 @@ internal fun VisualLyricLine(
                     },
                 ),
         ) {
-            CompositionLocalProvider(LocalTextToolbar provides if (field != null) rememberCoveredTextToolbar() else LocalTextToolbar.current) {
+            CompositionLocalProvider(LocalTextToolbar provides if (field != null) rememberCoveredTextToolbar() else LocalTextToolbar.current, LocalLinePictureWidth provides pictureWidth) {
                 DrawnLyricLine(line = shown, styles = styles, sung = sung, isInline = isInline, placement = placement, liftedChord = lifted?.index, field = field)
             }
             lifted?.let { chord ->

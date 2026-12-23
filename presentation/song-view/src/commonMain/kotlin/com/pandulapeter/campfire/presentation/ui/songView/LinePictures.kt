@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,8 +24,11 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.isSpecified
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import com.pandulapeter.campfire.chordpro.model.InlinePicture
@@ -33,9 +37,20 @@ import com.pandulapeter.campfire.presentation.ui.pictures.songPictureRequest
 import com.pandulapeter.campfire.presentation.ui.songLayout.InlinePictureBox
 import com.pandulapeter.campfire.presentation.ui.songLayout.LineWithPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songLayout.extraRoom
+import com.pandulapeter.campfire.presentation.ui.songLayout.widestLinePicture
 import com.pandulapeter.campfire.presentation.ui.svg.drawSvg
 import com.pandulapeter.campfire.presentation.ui.svg.svgColorOf
 import kotlin.math.ceil
+
+/**
+ * The width a line of lyrics has in pixels, as far as a picture among its words needs it ([linePictureWidthOf]); infinite
+ * where nobody says.
+ */
+internal val LocalLinePictureWidth = compositionLocalOf { Float.POSITIVE_INFINITY }
+
+/** What [LocalLinePictureWidth] is of lines in [lyricsStyle] in a column [columnWidth] wide: the same in all that no picture can fill, so that no line is laid out again as they change. */
+internal fun Density.linePictureWidthOf(lyricsStyle: TextStyle, columnWidth: Dp) =
+    widestLinePicture(em = lyricsStyle.fontSize.toPx(), columnWidth = if (columnWidth.isSpecified) columnWidth.toPx() else Float.POSITIVE_INFINITY)
 
 /** A picture among the words of a line: the [box] it is drawn in, and what draws it in a size, in the color of the text. */
 internal class LinePicture(val box: InlinePictureBox, val draw: DrawScope.(topLeft: Offset, size: Size, color: Color) -> Unit)

@@ -90,9 +90,37 @@ internal class SongDrawingsTest {
         }
     }
 
+    @Test
+    fun `a picture wider than the page is fitted to it on the page and on the Visual pane`() {
+        val song = SONG.replace(LINE_WITH_SIGN, """<img id="sign" scale=9,3/>still""")
+        runAppTest(window = TestWindow.PHONE, libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray())) {
+            setTextScale(2f)
+            fun assertWhole(place: String) {
+                val sign = onNode(hasText("still", substring = true) or hasContentDescription("still")).captureToImage().toPixelMap().redPixels()
+                assertTrue(sign.isNotEmpty(), "The picture is off the page $place.")
+                val width = sign.maxOf { it.x } - sign.minOf { it.x }
+                val height = sign.maxOf { it.y } - sign.minOf { it.y }
+                assertEquals(3 * 40f / 31f, width / height, 0.1f, "The picture is cut to $width by $height $place")
+            }
+            tap(hasText(TITLE) and hasClickAction())
+            waitForIdle()
+            assertWhole("on the page")
+            // The switch to the pane is found by its name, which larger text leaves no room for.
+            setTextScale(1f)
+            openEditorVisual()
+            setTextScale(2f)
+            waitForIdle()
+            assertWhole("on the Visual pane")
+        }
+    }
+
     private fun AppTestScope.openVisual() {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
+        openEditorVisual()
+    }
+
+    private fun AppTestScope.openEditorVisual() {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
@@ -113,12 +141,13 @@ internal class SongDrawingsTest {
         const val TITLE = "Campfire drawings test"
         const val SONG_PATH = "songs/campfire_tests-drawings.cho"
         const val LINE = "Nine [A]months or [G]better still"
+        const val LINE_WITH_SIGN = """Nine [A]months or [G]better <img id="sign" scale=0.25 w=0 dy=14/>still"""
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
 
             {start_of_verse}
-            Nine [A]months or [G]better <img id="sign" scale=0.25 w=0 dy=14/>still
+            $LINE_WITH_SIGN
             {end_of_verse}
 
             {start_of_svg}
