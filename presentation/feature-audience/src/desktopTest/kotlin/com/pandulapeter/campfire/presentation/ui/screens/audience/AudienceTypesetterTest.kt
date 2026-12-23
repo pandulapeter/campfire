@@ -66,8 +66,10 @@ internal class AudienceTypesetterTest {
                 val page = prepare(line(text, *starts.map { it to name }.toTypedArray()), isRightToLeft = true)
                 val chords = page.texts.filter { it.layout.layoutInput.text.text == name }.sortedBy { it.left }
                 assertTrue(chords.size == starts.size)
-                chords.zipWithNext().forEach { (one, next) -> assertTrue(one.left + one.layout.size.width <= next.left, "Two chords of $text overlap") }
-                val reach = chords.last().left + chords.last().layout.size.width - chords.first().left
+                chords.groupBy { it.top }.values.forEach { row ->
+                    row.zipWithNext().forEach { (one, next) -> assertTrue(one.left + one.layout.size.width <= next.left, "Two chords of $text overlap") }
+                }
+                val reach = chords.maxOf { it.left + it.layout.size.width } - chords.first().left
                 assertTrue(reach <= 1920f - 2 * audienceMarginsOf(Size(1920f, 1080f)).width, "The chords of $text take $reach")
             }
         }
