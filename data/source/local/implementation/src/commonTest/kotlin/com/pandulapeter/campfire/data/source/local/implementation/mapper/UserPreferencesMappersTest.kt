@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.Metronom
 import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.PrintSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocumentFormat
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
@@ -382,6 +383,19 @@ internal class UserPreferencesMappersTest {
         assertEquals(0, UserPreferencesDocumentFormat.decode("{}").document.toModel().lineSpacing)
         val saved = UserPreferencesDocumentFormat.encode(UserPreferencesDocument().toModel().copy(lineSpacing = -1).toDocument())
         assertEquals(-1, UserPreferencesDocumentFormat.decode(saved).document.toModel().lineSpacing)
+    }
+
+    @Test
+    fun `the chord distances read and printed are kept apart and within their range`() {
+        val outside = UserPreferencesDocument(chordDistance = 40, printSettings = PrintSettingsDocument(chordDistance = -40)).toModel()
+        assertEquals(ChordDistance.MAX, outside.chordDistance)
+        assertEquals(ChordDistance.MIN, outside.printSettings.chordDistance)
+        val model = UserPreferencesDocumentFormat.decode("{}").document.toModel()
+        assertEquals(0, model.chordDistance)
+        val saved = UserPreferencesDocumentFormat.encode(model.copy(chordDistance = 1, printSettings = model.printSettings.copy(chordDistance = 3)).toDocument())
+        val read = UserPreferencesDocumentFormat.decode(saved).document.toModel()
+        assertEquals(1, read.chordDistance)
+        assertEquals(3, read.printSettings.chordDistance)
     }
 
     @Test

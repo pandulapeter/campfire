@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.UiMode
@@ -56,6 +57,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     fontScale = fontScale.takeIf { it.isFinite() }?.coerceIn(UserPreferences.MIN_FONT_SCALE, UserPreferences.MAX_FONT_SCALE)
         ?: UserPreferences.DEFAULT_FONT_SCALE,
     lineSpacing = lineSpacing.coerceIn(LineSpacing.MIN, LineSpacing.MAX),
+    chordDistance = chordDistance.coerceIn(ChordDistance.MIN, ChordDistance.MAX),
     sortingMode = SortingMode.entries.firstOrNull { it.id == sortingMode } ?: SortingMode.BY_ARTIST,
     setlistSortingMode = SetlistSortingMode.entries.firstOrNull { it.id == setlistSortingMode } ?: SetlistSortingMode.BY_DATE,
     uiMode = UiMode.entries.firstOrNull { it.id == uiMode } ?: UiMode.SYSTEM_DEFAULT,
@@ -160,6 +162,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isTunerEnabled = isTunerEnabled,
     fontScale = fontScale,
     lineSpacing = lineSpacing,
+    chordDistance = chordDistance,
     sortingMode = sortingMode.id,
     setlistSortingMode = setlistSortingMode.id,
     uiMode = uiMode.id,
@@ -252,6 +255,7 @@ internal fun PrintSettingsDocument.toModel() = PrintSettings(
     isLandscape = isLandscape,
     fontSize = fontSize,
     lineSpacing = lineSpacing,
+    chordDistance = chordDistance,
     marginMm = marginMm,
     columns = columns,
     showChords = showChords,
@@ -282,6 +286,7 @@ internal fun PrintSettings.toDocument() = normalized().let { settings ->
         isLandscape = settings.isLandscape,
         fontSize = settings.fontSize,
         lineSpacing = settings.lineSpacing,
+        chordDistance = settings.chordDistance,
         marginMm = settings.marginMm,
         columns = settings.columns,
         showChords = settings.showChords,

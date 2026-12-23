@@ -575,6 +575,8 @@
     <string name="settings_chords_description">Zusammen mit Tonart, Transposition und Capo. Ist die Option aus, zeigen Songs nur den Text, in einer Setlist auch die Tonart.</string>
     <string name="settings_show_chords_inline">Akkorde im Liedtext anzeigen</string>
     <string name="settings_show_chords_inline_description">Zeigt Akkorde im Liedtext statt über dem Text an. Nützlich auf kleinen Bildschirmen.</string>
+    <string name="settings_chord_distance">Akkordabstand</string>
+    <string name="settings_chord_distance_description">Wie weit die Akkorde eines Songs von den Wörtern darunter entfernt sind.</string>
     <string name="settings_chord_change_lines">Linien bei Akkordwechseln</string>
     <string name="settings_chord_change_lines_description">Eine dünne Linie von jedem Akkord nach unten durch den Text, wo der Akkord wechselt. Am hilfreichsten bei Songs, die von rechts nach links geschrieben sind.</string>
     <string name="settings_chord_diagrams">Akkorddiagramme</string>
@@ -2046,7 +2048,7 @@
     <string name="preference_sync_song_layout">Song-Layout</string>
     <string name="preference_sync_song_layout_description">Seiten oder eine Spalte, Umblättern und Scrollen</string>
     <string name="preference_sync_text">Text</string>
-    <string name="preference_sync_text_description">Zeilenabstand und fetter Liedtext</string>
+    <string name="preference_sync_text_description">Zeilenabstand, Akkordabstand und fetter Liedtext</string>
     <string name="preference_sync_song_contents">Song-Inhalte</string>
     <string name="preference_sync_song_contents_description">Akkorde, Linien bei Akkordwechseln, nummerierte und einklappbare Abschnitte und Links</string>
     <string name="preference_sync_dock_description">Akkorddiagramme, Tonleitern, Metronom und Stimmgerät</string>

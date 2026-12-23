@@ -41,6 +41,8 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 - **Line spacing** (`PrintSettings.lineSpacing`, the export screen's own, never the reader's) scales a lyric row's chord
   and lyric lines alike, never the gaps between sections; the import reads its tightest and widest back
   (`PdfRoundTripTest`).
+- **Chord distance** (`PrintSettings.chordDistance`, the export screen's own) makes a row taller by what it adds, so a
+  chord stays nearer its words than the line above, and the import still reads it back.
 - **Chord change lines** (`PrintSettings.showChordChangeLines`, unticked at first, the export screen's own) are rules
   beside each chord as on screen, so never in the text layer the import reads.
 - A chorus bar is a rule per row, so it continues across columns and pages. Wrapping never breaks inside a grapheme

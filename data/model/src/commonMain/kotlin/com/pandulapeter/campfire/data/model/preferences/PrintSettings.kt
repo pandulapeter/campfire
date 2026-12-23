@@ -22,6 +22,8 @@ data class PrintSettings(
     val fontSize: Int = 12,
     /** How far apart the lines of a song's sheet are set, in [LineSpacing]'s steps, apart from the reader's own. */
     val lineSpacing: Int = 0,
+    /** How much further from their words the chords are printed, in [ChordDistance]'s steps, apart from the reader's own. */
+    val chordDistance: Int = 0,
     val marginMm: Int = 15,
     val columns: Int = 1,
     /** The chords over the lyrics and the chord grids. */
@@ -78,6 +80,7 @@ data class PrintSettings(
     fun normalized() = copy(
         fontSize = fontSize.coerceIn(FONT_SIZE_RANGE),
         lineSpacing = lineSpacing.coerceIn(LineSpacing.MIN, LineSpacing.MAX),
+        chordDistance = chordDistance.coerceIn(ChordDistance.MIN, ChordDistance.MAX),
         marginMm = marginMm.coerceIn(MARGIN_MM_RANGE),
         columns = columns.coerceIn(1, MAX_COLUMNS),
         overviewColumns = overviewColumns.coerceIn(1, MAX_COLUMNS),

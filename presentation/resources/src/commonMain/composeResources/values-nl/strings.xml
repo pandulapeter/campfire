@@ -575,6 +575,8 @@
     <string name="settings_chords_description">Samen met de toonsoort, de transpositie en de capo. Staat dit uit, dan tonen nummers alleen hun songtekst, en in een setlist ook hun toonsoort.</string>
     <string name="settings_show_chords_inline">Akkoorden in de tekst tonen</string>
     <string name="settings_show_chords_inline_description">Toont akkoorden in de songtekst in plaats van erboven. Handig op kleine schermen.</string>
+    <string name="settings_chord_distance">Akkoordafstand</string>
+    <string name="settings_chord_distance_description">Hoe ver de akkoorden van een nummer van de woorden eronder staan.</string>
     <string name="settings_chord_change_lines">Lijnen bij akkoordwissels</string>
     <string name="settings_chord_change_lines_description">Een dunne lijn van elk akkoord omlaag door de tekst, waar het akkoord wisselt. Het nuttigst bij nummers die van rechts naar links worden geschreven.</string>
     <string name="settings_chord_diagrams">Akkoorddiagrammen</string>
@@ -2046,7 +2048,7 @@
     <string name="preference_sync_song_layout">Indeling van nummers</string>
     <string name="preference_sync_song_layout_description">Pagina’s of één kolom, omslaan en scrollen</string>
     <string name="preference_sync_text">Tekst</string>
-    <string name="preference_sync_text_description">Regelafstand en vetgedrukte tekst</string>
+    <string name="preference_sync_text_description">Regelafstand, akkoordafstand en vetgedrukte tekst</string>
     <string name="preference_sync_song_contents">Inhoud van nummers</string>
     <string name="preference_sync_song_contents_description">Akkoorden, lijnen bij akkoordwissels, genummerde en inklapbare secties, en links</string>
     <string name="preference_sync_dock_description">Akkoorddiagrammen, toonladders, metronoom en tuner</string>

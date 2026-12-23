@@ -575,6 +575,8 @@
     <string name="settings_chords_description">Junto con la tonalidad, la transposición y el capo. Si se desactiva, las canciones muestran solo la letra y, en un repertorio, también la tonalidad.</string>
     <string name="settings_show_chords_inline">Mostrar acordes dentro de la letra</string>
     <string name="settings_show_chords_inline_description">Muestra los acordes dentro de la letra en lugar de encima del texto. Útil en pantallas pequeñas.</string>
+    <string name="settings_chord_distance">Distancia de los acordes</string>
+    <string name="settings_chord_distance_description">La distancia entre los acordes de una canción y las palabras que tienen debajo.</string>
     <string name="settings_chord_change_lines">Líneas en los cambios de acorde</string>
     <string name="settings_chord_change_lines_description">Una línea fina desde cada acorde hacia abajo a través de la letra, donde cambia el acorde. Más útil en canciones escritas de derecha a izquierda.</string>
     <string name="settings_chord_diagrams">Diagramas de acordes</string>
@@ -2046,7 +2048,7 @@
     <string name="preference_sync_song_layout">Disposición de las canciones</string>
     <string name="preference_sync_song_layout_description">Páginas o una columna, paso de página y desplazamiento</string>
     <string name="preference_sync_text">Texto</string>
-    <string name="preference_sync_text_description">Interlineado y letra en negrita</string>
+    <string name="preference_sync_text_description">Interlineado, distancia de los acordes y letra en negrita</string>
     <string name="preference_sync_song_contents">Contenido de las canciones</string>
     <string name="preference_sync_song_contents_description">Acordes, líneas en los cambios de acorde, secciones numeradas y contraíbles, y enlaces</string>
     <string name="preference_sync_dock_description">Diagramas de acordes, escalas, metrónomo y afinador</string>

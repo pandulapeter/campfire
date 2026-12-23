@@ -575,6 +575,8 @@
     <string name="settings_chords_description">Insieme alla tonalità, alla trasposizione e al capotasto. Se disattivato, le canzoni mostrano solo il testo e, in una scaletta, anche la tonalità.</string>
     <string name="settings_show_chords_inline">Mostra accordi nel testo</string>
     <string name="settings_show_chords_inline_description">Mostra gli accordi dentro il testo invece che sopra. Utile sugli schermi piccoli.</string>
+    <string name="settings_chord_distance">Distanza degli accordi</string>
+    <string name="settings_chord_distance_description">La distanza tra gli accordi di una canzone e le parole sottostanti.</string>
     <string name="settings_chord_change_lines">Linee ai cambi di accordo</string>
     <string name="settings_chord_change_lines_description">Una linea sottile da ogni accordo giù attraverso il testo, dove l’accordo cambia. Utile soprattutto nelle canzoni scritte da destra a sinistra.</string>
     <string name="settings_chord_diagrams">Diagrammi degli accordi</string>
@@ -2046,7 +2048,7 @@
     <string name="preference_sync_song_layout">Layout delle canzoni</string>
     <string name="preference_sync_song_layout_description">Pagine o una colonna, cambio pagina e scorrimento</string>
     <string name="preference_sync_text">Testo</string>
-    <string name="preference_sync_text_description">Interlinea e testo in grassetto</string>
+    <string name="preference_sync_text_description">Interlinea, distanza degli accordi e testo in grassetto</string>
     <string name="preference_sync_song_contents">Contenuto delle canzoni</string>
     <string name="preference_sync_song_contents_description">Accordi, linee ai cambi di accordo, sezioni numerate e comprimibili e link</string>
     <string name="preference_sync_dock_description">Diagrammi degli accordi, scale, metronomo e accordatore</string>

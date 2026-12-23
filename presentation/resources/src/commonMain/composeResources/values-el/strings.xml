@@ -575,6 +575,8 @@
     <string name="settings_chords_description">Μαζί με τον τόνο, την αλλαγή τόνου και το καπό. Όταν είναι ανενεργή, τα τραγούδια δείχνουν μόνο τους στίχους τους και, σε μια setlist, τον τόνο τους.</string>
     <string name="settings_show_chords_inline">Εμφάνιση συγχορδιών μέσα στους στίχους</string>
     <string name="settings_show_chords_inline_description">Εμφανίζει τις συγχορδίες μέσα στους στίχους αντί για πάνω από το κείμενο. Χρήσιμο σε μικρές οθόνες.</string>
+    <string name="settings_chord_distance">Απόσταση συγχορδιών</string>
+    <string name="settings_chord_distance_description">Πόσο απέχουν οι συγχορδίες ενός τραγουδιού από τις λέξεις κάτω τους.</string>
     <string name="settings_chord_change_lines">Γραμμές στις αλλαγές συγχορδιών</string>
     <string name="settings_chord_change_lines_description">Μια λεπτή γραμμή από κάθε συγχορδία προς τα κάτω μέσα από τους στίχους, εκεί όπου αλλάζει η συγχορδία. Πιο χρήσιμη σε τραγούδια που γράφονται από δεξιά προς τα αριστερά.</string>
     <string name="settings_chord_diagrams">Διαγράμματα συγχορδιών</string>
@@ -2046,7 +2048,7 @@
     <string name="preference_sync_song_layout">Διάταξη τραγουδιών</string>
     <string name="preference_sync_song_layout_description">Σελίδες ή μία στήλη, αλλαγή σελίδας και κύλιση</string>
     <string name="preference_sync_text">Κείμενο</string>
-    <string name="preference_sync_text_description">Διάστιχο και έντονοι στίχοι</string>
+    <string name="preference_sync_text_description">Διάστιχο, απόσταση συγχορδιών και έντονοι στίχοι</string>
     <string name="preference_sync_song_contents">Περιεχόμενο τραγουδιών</string>
     <string name="preference_sync_song_contents_description">Συγχορδίες, γραμμές στις αλλαγές συγχορδιών, αριθμημένα και συμπτυσσόμενα μέρη και σύνδεσμοι</string>
     <string name="preference_sync_dock_description">Διαγράμματα συγχορδιών, κλίμακες, μετρονόμος και κουρδιστήρι</string>

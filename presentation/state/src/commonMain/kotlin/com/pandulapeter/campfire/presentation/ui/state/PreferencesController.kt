@@ -246,6 +246,8 @@ class PreferencesController(
 
     fun setLineSpacing(value: Int) = changeUserPreferences { copy(lineSpacing = value) }
 
+    fun setChordDistance(value: Int) = changeUserPreferences { copy(chordDistance = value) }
+
     fun setAppIconThemed(value: Boolean) = changeUserPreferences { copy(isAppIconThemed = value) }
 
     fun setTooltipsEnabled(value: Boolean) = changeUserPreferences { copy(areTooltipsEnabled = value) }

@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -94,6 +95,10 @@ class PdfRoundTripTest {
         assertRoundTrips(PrintSettings(lineSpacing = LineSpacing.MIN))
         assertRoundTrips(PrintSettings(lineSpacing = LineSpacing.MAX))
     }
+
+    @Test
+    fun `a song printed with its chords furthest from its words and imported back keeps every chord on its word at every line spacing`() =
+        listOf(LineSpacing.MIN, 0, LineSpacing.MAX).forEach { assertRoundTrips(PrintSettings(lineSpacing = it, chordDistance = ChordDistance.MAX)) }
 
     @Test
     fun `a song drawn all over is imported back from its PDF as one with no drawing`() = runBlocking {

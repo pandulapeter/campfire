@@ -116,12 +116,13 @@ internal fun SongLineWithChords(
     // A line being typed into keeps the room of its words even once they are all taken, so the caret has a row to stand in.
     val keepsWords = field != null || line.chords.isEmpty()
     val lyricsLeading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
+    val distance = if (chordLineHeight == 0) 0f else with(density) { lyricsStyle.fontSize.toPx() } * LocalChordDistance.current
     // Words with no chord row over them have nothing to be lifted towards.
     val lift = remember(line.text, lyricsStyle, lyricsLeading, chordLineHeight, density) {
         if (chordLineHeight == 0) 0f else chordedLyricsLift(line.text, fontSize = with(density) { lyricsStyle.fontSize.toPx() }, leading = lyricsLeading.toFloat())
     }
-    val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, lyricsLeading, lift, density, keepsWords) {
-        chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, lyricsLeading, lift, density, keepsWords)
+    val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, distance, lyricsLeading, lift, density, keepsWords) {
+        chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, distance, lyricsLeading, lift, density, keepsWords)
     }
     var lyricsLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // The chords are drawn rather than composed, so a screen reader would read the padded lyrics alone. It is given
@@ -168,7 +169,7 @@ internal fun SongLineWithChords(
         )
     val onTextLayout: (TextLayoutResult) -> Unit = { layout ->
         lyricsLayout = layout
-        placement?.placed(layout, line, paddedLine, chordLineHeight - lift)
+        placement?.placed(layout, line, paddedLine, chordLineHeight + distance - lift)
     }
     if (field == null) {
         Text(modifier = modifier, text = rememberFormattedText(paddedLine), style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
@@ -265,12 +266,13 @@ private fun DrawScope.drawChords(
 /** How far down the capitals of a chord's name start: a line's height also holds the leading over them. */
 private fun TextLayoutResult.capTop() = firstBaseline - with(layoutInput.density) { layoutInput.style.fontSize.toPx() } * TabEngraving.CAP_HEIGHT_PER_EM
 
-/** The lyrics' style on a line with chords: as tall as its chords and words, the words under the chords, [lift] nearer to them. */
+/** The lyrics' style on a line with chords: as tall as its chords and words and the [distance] between them, the words [lift] nearer to the chords. */
 private fun chordedLyricsStyleOf(
     line: ChordProLine.Lyrics,
     lyricsStyle: TextStyle,
     textMeasurements: SongTextMeasurements,
     chordLineHeight: Int,
+    distance: Float,
     lyricsLeading: Int,
     lift: Float,
     density: Density,
@@ -282,12 +284,12 @@ private fun chordedLyricsStyleOf(
     // pixels through sp comes back taller, and the lyrics, which sit at the bottom of the line, drift away from their
     // chords.
     val lineHeight = with(density) {
-        (if (line.text.isBlank() && !keepsWords) chordLineHeight else chordLineHeight + textMeasurements.lyricsLineHeight).toFloat() / lyricsStyle.fontSize.toPx()
+        (if (line.text.isBlank() && !keepsWords) chordLineHeight.toFloat() else chordLineHeight + distance + textMeasurements.lyricsLineHeight) / lyricsStyle.fontSize.toPx()
     }.em
-    // The chords are drawn with the leading of their style above and below them. The lyrics start right under that, less
-    // their lift, so their own leading goes below them instead. Sat on the very bottom of the line, the lyrics would be
-    // closer to the chords of the next line than to their own.
-    val lyricsAlignment = LineHeightStyle.Alignment(topRatio = ((chordLineHeight - lift) / (chordLineHeight + lyricsLeading)).coerceIn(0f, 1f))
+    // The chords are drawn with the leading of their style above and below them. The lyrics start right under that and
+    // the distance the reader set, less their lift, so their own leading goes below them instead. Sat on the very bottom
+    // of the line, the lyrics would be closer to the chords of the next line than to their own.
+    val lyricsAlignment = LineHeightStyle.Alignment(topRatio = ((chordLineHeight + distance - lift) / (chordLineHeight + distance + lyricsLeading)).coerceIn(0f, 1f))
     return lyricsStyle.copy(
         lineHeight = lineHeight,
         lineHeightStyle = LineHeightStyle(

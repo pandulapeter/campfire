@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.Son
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.stepOnTap
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -118,6 +120,7 @@ internal fun SongDetailsPager(
     CompositionLocalProvider(
         LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true),
         LocalChordsInline provides (userPreferences?.areChordsShownInline == true),
+        LocalChordDistance provides ChordDistance.emsOf(userPreferences?.chordDistance ?: 0),
         LocalBoldLyrics provides (userPreferences?.areLyricsBold == true),
     ) {
         SongDrawingSurface(fontScale = { fontScaleController.fontScale }) {

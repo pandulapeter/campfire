@@ -578,6 +578,8 @@
     <string name="settings_chords_description">Avec la tonalité, la transposition et le capo. Désactivé, les chansons n\'affichent que les paroles et, dans une setlist, leur tonalité.</string>
     <string name="settings_show_chords_inline">Afficher les accords dans les paroles</string>
     <string name="settings_show_chords_inline_description">Affiche les accords dans les paroles plutôt qu’au-dessus du texte. Utile sur les petits écrans.</string>
+    <string name="settings_chord_distance">Distance des accords</string>
+    <string name="settings_chord_distance_description">L\'écart entre les accords d\'une chanson et les mots en dessous.</string>
     <string name="settings_chord_change_lines">Lignes aux changements d’accord</string>
     <string name="settings_chord_change_lines_description">Un trait fin qui descend de chaque accord à travers les paroles, là où l’accord change. Surtout utile pour les chansons écrites de droite à gauche.</string>
     <string name="settings_chord_diagrams">Diagrammes d\'accords</string>
@@ -2052,7 +2054,7 @@
     <string name="preference_sync_song_layout">Mise en page des chansons</string>
     <string name="preference_sync_song_layout_description">Pages ou une seule colonne, changement de page et défilement</string>
     <string name="preference_sync_text">Texte</string>
-    <string name="preference_sync_text_description">Interligne et paroles en gras</string>
+    <string name="preference_sync_text_description">Interligne, distance des accords et paroles en gras</string>
     <string name="preference_sync_song_contents">Contenu des chansons</string>
     <string name="preference_sync_song_contents_description">Accords, lignes aux changements d’accord, sections numérotées et repliables, et liens</string>
     <string name="preference_sync_dock_description">Diagrammes d’accords, gammes, métronome et accordeur</string>

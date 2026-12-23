@@ -28,7 +28,7 @@ class FeatureRowsTest {
             assertTrue(areSongCapoRowsShown(preferences))
             assertTrue(isSetlistsSectionShown(preferences))
             assertTrue(areChordRowsShown(preferences))
-            assertTrue(isChordChangeLinesSwitchShown(preferences))
+            assertTrue(areRowsOfChordsOverWordsShown(preferences))
             assertTrue(isDockSectionShown(preferences))
             assertTrue(isChordNamesRowShown(preferences))
         }
@@ -52,7 +52,7 @@ class FeatureRowsTest {
     fun `the chords off hide every row that needs them and keep the rest`() {
         val preferences = testPreferences().copy(areChordsEnabled = false)
         assertFalse(areChordRowsShown(preferences))
-        assertFalse(isChordChangeLinesSwitchShown(preferences))
+        assertFalse(areRowsOfChordsOverWordsShown(preferences))
         assertFalse(isScaleSuggestionsSwitchShown(preferences.copy(isChordLibraryEnabled = false)))
         assertFalse(isDockTunerSwitchShown(preferences))
         assertFalse(areSongCapoRowsShown(preferences))
@@ -66,7 +66,7 @@ class FeatureRowsTest {
     @Test
     fun `the chords written inline hide the chord change lines and keep the rest`() {
         val preferences = testPreferences().copy(areChordsShownInline = true)
-        assertFalse(isChordChangeLinesSwitchShown(preferences))
+        assertFalse(areRowsOfChordsOverWordsShown(preferences))
         assertTrue(areChordRowsShown(preferences))
     }
 

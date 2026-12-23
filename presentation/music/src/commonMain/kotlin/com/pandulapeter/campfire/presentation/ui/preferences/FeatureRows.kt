@@ -39,8 +39,8 @@ internal fun isScaleSuggestionsSwitchShown(userPreferences: UserPreferences?) = 
 /** Whether Show chords inline and Chord diagrams are there: only with the chords shown, which they draw. */
 internal fun areChordRowsShown(userPreferences: UserPreferences?) = userPreferences?.areChordsEnabled != false
 
-/** Whether Chord change lines is there: only with the chords shown over the words, as one written among them already stands where it changes. */
-internal fun isChordChangeLinesSwitchShown(userPreferences: UserPreferences?) =
+/** Whether Chord distance and Chord change lines are there: only with the chords shown over the words, as one written among them has no distance and already stands where it changes. */
+internal fun areRowsOfChordsOverWordsShown(userPreferences: UserPreferences?) =
     areChordRowsShown(userPreferences) && userPreferences?.areChordsShownInline != true
 
 /**

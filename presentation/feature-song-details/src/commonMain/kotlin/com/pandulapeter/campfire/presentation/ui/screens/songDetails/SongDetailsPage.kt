@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTe
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordDistance
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordsInline
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
@@ -61,10 +62,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -301,8 +300,7 @@ internal fun SongDetailsPage(
             // the layout reading the live height where it measures and the rows reading the viewport as they are placed.
             val latestViewport by rememberUpdatedState(viewport)
             val liveViewportHeight by rememberUpdatedState(viewportHeight)
-            val lyricsLineHeight = MaterialTheme.typography.bodyLarge.lineHeight * currentFontScale * lineSpacing
-            val readingWindow = with(density) { readingWindowOf(bottomPadding = bottomPadding, lyricsLineHeight = lyricsLineHeight) }
+            val readingWindow = readingWindowOf(bottomPadding = bottomPadding, fontScale = currentFontScale, lineSpacing = lineSpacing)
             // Read by both the padding and the width the song is handed, so the two can never drift apart. The pages fill
             // the screen, so whatever the screen is still missing this layout is missing too: the width at rest is taken
             // once, rather than a difference added back to a width that changes on every frame of a transition.
@@ -369,14 +367,22 @@ private fun SongFrame.dockContent(inputs: SongLyricsInputs, metronomeTool: SongM
 )
 
 /** Where a step leaves the song's lines on a page that ends [bottomPadding] above the screen's bottom. */
-private fun Density.readingWindowOf(bottomPadding: Dp, lyricsLineHeight: TextUnit) = ReadingWindow(
-    top = EDGE_FADE_SIZE.roundToPx(),
-    bottom = (bottomPadding - PAGE_BOTTOM_PADDING).roundToPx(),
-    end = PAGE_BOTTOM_PADDING.roundToPx(),
-    // A chorded line is a line of chords over a line of lyrics, and it is the last of those that the eye looks for at the
-    // top of the next page.
-    overlap = lyricsLineHeight.roundToPx() * 2,
-)
+@Composable
+private fun readingWindowOf(bottomPadding: Dp, fontScale: Float, lineSpacing: Float): ReadingWindow {
+    val lyricsStyle = MaterialTheme.typography.bodyLarge
+    val lyricsLineHeight = lyricsStyle.lineHeight * fontScale * lineSpacing
+    val chordDistance = lyricsStyle.fontSize * fontScale * LocalChordDistance.current
+    return with(LocalDensity.current) {
+        ReadingWindow(
+            top = EDGE_FADE_SIZE.roundToPx(),
+            bottom = (bottomPadding - PAGE_BOTTOM_PADDING).roundToPx(),
+            end = PAGE_BOTTOM_PADDING.roundToPx(),
+            // A chorded line is a line of chords over a line of lyrics, their distance between them, and it is the last of
+            // those that the eye looks for at the top of the next page.
+            overlap = lyricsLineHeight.roundToPx() * 2 + chordDistance.roundToPx(),
+        )
+    }
+}
 
 /**
  * A song whose file exists and could be read but has nothing in it yet: a newly created song, typically. Drawn without a

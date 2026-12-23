@@ -183,14 +183,14 @@ class PreferenceSyncTest {
 
     @Test
     fun `a value a newer version wrote is kept and does not stop the rest`() = runTest {
-        put("""{"version":1,"songs":{},"settings":{"text":{"lineSpacing":99,"boldLyrics":false,"font":"serif"},"later":{"a":1}}}""")
+        put("""{"version":1,"songs":{},"settings":{"text":{"lineSpacing":99,"chordDistance":0,"boldLyrics":false,"font":"serif"},"later":{"a":1}}}""")
         val device = device()
         device.share(PreferenceCategory.TEXT)
         device.run()
         device.change { copy(areLyricsBold = true) }
         device.run()
 
-        assertEquals(json("""{"text":{"lineSpacing":99,"boldLyrics":true,"font":"serif"},"later":{"a":1}}"""), settings())
+        assertEquals(json("""{"text":{"lineSpacing":99,"chordDistance":0,"boldLyrics":true,"font":"serif"},"later":{"a":1}}"""), settings())
         assertEquals(0, device.current.lineSpacing)
     }
 

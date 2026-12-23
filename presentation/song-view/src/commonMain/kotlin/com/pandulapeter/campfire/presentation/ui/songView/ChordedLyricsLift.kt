@@ -9,7 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.pandulapeter.campfire.presentation.ui.chordProField.isArabic
+
+/**
+ * How much further than [chordedLyricsLift] leaves them the chords stand from their words, as a part of the text's size:
+ * the reader's Chord distance (`UserPreferences.chordDistance`). The line grows by it rather than sharing its own room out
+ * anew, so a chord never comes nearer the line above. Provided by song details and the song editor's Visual pane; the PDF
+ * has a setting of its own.
+ */
+val LocalChordDistance = staticCompositionLocalOf { 0f }
 
 /**
  * How far the words of a chorded line of [text] are drawn above where their line height would put them, towards their

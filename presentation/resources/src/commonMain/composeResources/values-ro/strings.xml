@@ -624,6 +624,8 @@
     <string name="settings_chords_description">Împreună cu tonalitatea, transpunerea și capodastrul. Dezactivat, cântecele arată doar versurile, iar într-o listă și tonalitatea.</string>
     <string name="settings_show_chords_inline">Arată acordurile în versuri</string>
     <string name="settings_show_chords_inline_description">Arată acordurile în interiorul versurilor, în loc de deasupra lor. Util pe ecrane mici.</string>
+    <string name="settings_chord_distance">Distanța acordurilor</string>
+    <string name="settings_chord_distance_description">Cât de departe sunt acordurile unui cântec de cuvintele de sub ele.</string>
     <string name="settings_chord_change_lines">Linii la schimbarea acordurilor</string>
     <string name="settings_chord_change_lines_description">O linie subțire de la fiecare acord în jos prin versuri, unde se schimbă acordul. Cel mai util în cântecele scrise de la dreapta la stânga.</string>
     <string name="settings_chord_diagrams">Diagrame de acorduri</string>
@@ -2120,7 +2122,7 @@
     <string name="preference_sync_song_layout">Dispunerea cântecelor</string>
     <string name="preference_sync_song_layout_description">Pagini sau o coloană, întoarcerea paginilor și derularea</string>
     <string name="preference_sync_text">Text</string>
-    <string name="preference_sync_text_description">Spațierea între rânduri și versurile îngroșate</string>
+    <string name="preference_sync_text_description">Spațierea între rânduri, distanța acordurilor și versurile îngroșate</string>
     <string name="preference_sync_song_contents">Conținutul cântecelor</string>
     <string name="preference_sync_song_contents_description">Acorduri, linii la schimbarea acordurilor, secțiuni numerotate și restrângibile și linkuri</string>
     <string name="preference_sync_dock_description">Diagrame de acorduri, game, metronom și acordor</string>

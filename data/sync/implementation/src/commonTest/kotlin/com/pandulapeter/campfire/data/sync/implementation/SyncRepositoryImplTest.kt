@@ -1005,8 +1005,8 @@ class SyncRepositoryImplTest {
     private companion object {
         val SONG_BYTES = "Song 1".encodeToByteArray()
         const val LINE_SPACING_PATH = "settings.text.lineSpacing"
-        const val UNREADABLE_SETTING = """{"version":1,"songs":{},"settings":{"text":{"lineSpacing":99,"boldLyrics":false}}}"""
-        const val READABLE_SETTING = """{"version":1,"songs":{},"settings":{"text":{"lineSpacing":2,"boldLyrics":false}}}"""
+        const val UNREADABLE_SETTING = """{"version":1,"songs":{},"settings":{"text":{"lineSpacing":99,"chordDistance":0,"boldLyrics":false}}}"""
+        const val READABLE_SETTING = """{"version":1,"songs":{},"settings":{"text":{"lineSpacing":2,"chordDistance":0,"boldLyrics":false}}}"""
         const val UPGRADE_BASE =
             """{"version":1,"songs":{"song_1.cho":{"capo":2,"beatLevels":{"3/4":["accent","normal","muted"]}}},"tags":{"christmas":"red"}}"""
     }

@@ -107,6 +107,9 @@ Song preferences (the Song and Chords pages), each hidden while another preferen
   details and the editor's Visual pane (the PDF has a slider of its own on the export screen,
   `PrintSettings.lineSpacing`); the
   headers, cards, and gaps between sections keep their room.
+- **Chord distance** (`chordDistance`, under Show chords, gone with Chord change lines): only ever further than the
+  default, which is as near as descenders and accents allow, and the line grows by it, so a chord never nears the line
+  above. Apart from Line spacing, which must not be what sets a chord from its words. The PDF has its own, as there.
 - **Bold lyrics** (`areLyricsBold`, off by default, under Line spacing): the words in bold, for reading from a distance;
   the chords, bold already, stand out by their color and row alone. Song details and the editor's Visual pane, as Line
   spacing; not the PDF.

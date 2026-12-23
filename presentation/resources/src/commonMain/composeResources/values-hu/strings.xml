@@ -575,6 +575,8 @@
     <string name="settings_chords_description">A hangnemmel, a transzponálással és a capóval együtt. Kikapcsolva a dalokból csak a szöveg látszik, listában a hangnem is.</string>
     <string name="settings_show_chords_inline">Akkordok mutatása a szövegben</string>
     <string name="settings_show_chords_inline_description">Az akkordokat a dalszövegben mutatja, nem a szöveg fölött. Kis képernyőkön hasznos.</string>
+    <string name="settings_chord_distance">Akkordok távolsága</string>
+    <string name="settings_chord_distance_description">Milyen messze vannak a dal akkordjai az alattuk lévő szavaktól.</string>
     <string name="settings_chord_change_lines">Akkordváltás vonalai</string>
     <string name="settings_chord_change_lines_description">Vékony vonal minden akkordtól le a szövegen át, ahol az akkord vált. Jobbról balra írt dalokban segít a legtöbbet.</string>
     <string name="settings_chord_diagrams">Akkordábrák</string>
@@ -2045,7 +2047,7 @@
     <string name="preference_sync_song_layout">Dalok elrendezése</string>
     <string name="preference_sync_song_layout_description">Oldalak vagy egy hasáb, lapozás és görgetés</string>
     <string name="preference_sync_text">Szöveg</string>
-    <string name="preference_sync_text_description">Sorköz és félkövér dalszöveg</string>
+    <string name="preference_sync_text_description">Sorköz, az akkordok távolsága és félkövér dalszöveg</string>
     <string name="preference_sync_song_contents">Dalok tartalma</string>
     <string name="preference_sync_song_contents_description">Akkordok, akkordváltások vonalai, számozott és összecsukható szakaszok, valamint hivatkozások</string>
     <string name="preference_sync_dock_description">Akkordábrák, skálák, metronóm és hangoló</string>

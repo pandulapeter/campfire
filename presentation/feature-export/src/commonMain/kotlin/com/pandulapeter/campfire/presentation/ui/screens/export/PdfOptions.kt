@@ -69,6 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxLi
 import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
+import com.pandulapeter.campfire.presentation.ui.components.preferences.ChordDistanceSlider
 import com.pandulapeter.campfire.presentation.ui.components.preferences.LineSpacingSlider
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.print.printsChords
@@ -201,7 +202,7 @@ private fun RunningOrderOptions(
 /**
  * The song sheets: for a setlist whether they are printed at all, then, folding out while they are, their columns, and
  * for several songs whether each starts a page, then what each sheet prints, in the order it prints it: the artist under
- * the title, the key and the tempo, the chord diagrams and the scales, then the song's chords (and the lines at their changes),
+ * the title, the key and the tempo, the chord diagrams and the scales, then the song's chords (with the lines at their changes and the distance from their words),
  * tablature, sheet music, comments, and what is drawn over all of it.
  * Like the running order, they cannot be left out while it is.
  */
@@ -282,14 +283,7 @@ private fun SongSheetOptions(
             isChecked = settings.showChords,
             onCheckedChange = { onSettings(settings.copy(showChords = it)) },
         )
-        FoldingOption(modifier = Modifier, isVisible = printsChords) {
-            CheckboxListItem(
-                title = stringResource(Res.string.settings_chord_change_lines),
-                isChecked = settings.showChordChangeLines,
-                isEnabled = settings.showChords,
-                onCheckedChange = { onSettings(settings.copy(showChordChangeLines = it)) },
-            )
-        }
+        ChordsOverWordsOptions(settings = settings, printsChords = printsChords, onSettings = onSettings)
         // Only where a song has tablature to leave out, like the diagrams and the scales.
         FoldingOption(modifier = Modifier, isVisible = printsChords && source.hasTabs()) {
             CheckboxListItem(
@@ -319,6 +313,29 @@ private fun SongSheetOptions(
                 onCheckedChange = { onSettings(settings.copy(showDrawings = it)) },
             )
         }
+    }
+}
+
+/** How the chords stand over their words, folding out while they are printed: the lines at their changes and their distance. */
+@Composable
+private fun ChordsOverWordsOptions(
+    settings: PrintSettings,
+    printsChords: Boolean,
+    onSettings: (PrintSettings) -> Unit,
+) {
+    FoldingOption(modifier = Modifier, isVisible = printsChords) {
+        CheckboxListItem(
+            title = stringResource(Res.string.settings_chord_change_lines),
+            isChecked = settings.showChordChangeLines,
+            isEnabled = settings.showChords,
+            onCheckedChange = { onSettings(settings.copy(showChordChangeLines = it)) },
+        )
+    }
+    FoldingOption(modifier = Modifier, isVisible = printsChords && settings.showChords) {
+        ChordDistanceSlider(
+            chordDistance = settings.chordDistance,
+            onChordDistanceChanged = { onSettings(settings.copy(chordDistance = it)) },
+        )
     }
 }
 

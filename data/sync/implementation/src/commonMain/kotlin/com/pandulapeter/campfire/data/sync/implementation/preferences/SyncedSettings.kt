@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
@@ -91,6 +92,7 @@ internal object SyncedSettings {
         flag(SONG_LAYOUT, "confirmNextSong", { it.shouldConfirmNextSong }) { copy(shouldConfirmNextSong = it) },
         flag(SONG_LAYOUT, "scrollThroughSetlist", { it.shouldAutoScrollThroughSetlist }) { copy(shouldAutoScrollThroughSetlist = it) },
         number(TEXT, "lineSpacing", LineSpacing.MIN..LineSpacing.MAX, { it.lineSpacing }) { copy(lineSpacing = it) },
+        number(TEXT, "chordDistance", ChordDistance.MIN..ChordDistance.MAX, { it.chordDistance }) { copy(chordDistance = it) },
         flag(TEXT, "boldLyrics", { it.areLyricsBold }) { copy(areLyricsBold = it) },
         flag(SONG_CONTENTS, "chords", { it.areChordsEnabled }) { copy(areChordsEnabled = it) },
         flag(SONG_CONTENTS, "chordsInline", { it.areChordsShownInline }) { copy(areChordsShownInline = it) },
@@ -122,6 +124,7 @@ internal object SyncedSettings {
         choice(PDF, "paper", PrintSettings.Paper.entries, { it.id }, { it.printSettings.paper }) { copy(printSettings = printSettings.copy(paper = it)) },
         number(PDF, "fontSize", PrintSettings.FONT_SIZE_RANGE, { it.printSettings.fontSize }) { copy(printSettings = printSettings.copy(fontSize = it)) },
         number(PDF, "lineSpacing", LineSpacing.MIN..LineSpacing.MAX, { it.printSettings.lineSpacing }) { copy(printSettings = printSettings.copy(lineSpacing = it)) },
+        number(PDF, "chordDistance", ChordDistance.MIN..ChordDistance.MAX, { it.printSettings.chordDistance }) { copy(printSettings = printSettings.copy(chordDistance = it)) },
         number(PDF, "marginMm", PrintSettings.MARGIN_MM_RANGE, { it.printSettings.marginMm }) { copy(printSettings = printSettings.copy(marginMm = it)) },
         number(PDF, "columns", 1..PrintSettings.MAX_COLUMNS, { it.printSettings.columns }) { copy(printSettings = printSettings.copy(columns = it)) },
         number(PDF, "overviewColumns", 1..PrintSettings.MAX_COLUMNS, { it.printSettings.overviewColumns }) { copy(printSettings = printSettings.copy(overviewColumns = it)) },

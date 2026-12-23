@@ -575,6 +575,8 @@
     <string name="settings_chords_description">Along with the key, the transposition, and the capo. Off, songs show their lyrics only, and those of a setlist their key.</string>
     <string name="settings_show_chords_inline">Show chords inline</string>
     <string name="settings_show_chords_inline_description">Show chords inside the lyrics instead of above the text. Useful on small screens.</string>
+    <string name="settings_chord_distance">Chord distance</string>
+    <string name="settings_chord_distance_description">How far a song\'s chords are from the words under them.</string>
     <string name="settings_chord_change_lines">Chord change lines</string>
     <string name="settings_chord_change_lines_description">A thin line from each chord down through the words, marking where it changes. Most helpful in songs written from right to left.</string>
     <string name="settings_chord_diagrams">Chord diagrams</string>
@@ -2056,7 +2058,7 @@
     <string name="preference_sync_song_layout">Song layout</string>
     <string name="preference_sync_song_layout_description">Pages or one column, page turning, and scrolling</string>
     <string name="preference_sync_text">Text</string>
-    <string name="preference_sync_text_description">Line spacing and bold lyrics</string>
+    <string name="preference_sync_text_description">Line spacing, chord distance, and bold lyrics</string>
     <string name="preference_sync_song_contents">Song contents</string>
     <string name="preference_sync_song_contents_description">Chords, chord change lines, numbered and collapsible sections, and links</string>
     <string name="preference_sync_dock_description">Chord diagrams, scales, metronome, and tuner</string>

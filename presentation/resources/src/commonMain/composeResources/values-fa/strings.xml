@@ -575,6 +575,8 @@
     <string name="settings_chords_description">همراه با گام، تغییر گام و کاپو. خاموش که باشد، آهنگ‌ها فقط متنشان را نشان می‌دهند و در فهرست اجرا، گامشان را هم.</string>
     <string name="settings_show_chords_inline">نمایش آکوردها درون متن</string>
     <string name="settings_show_chords_inline_description">آکوردها را به‌جای بالای متن، درون متن ترانه نشان می‌دهد. برای صفحه‌های کوچک مفید است.</string>
+    <string name="settings_chord_distance">فاصلهٔ آکوردها</string>
+    <string name="settings_chord_distance_description">فاصلهٔ آکوردهای آهنگ از کلمه‌های زیرشان.</string>
     <string name="settings_chord_change_lines">خط‌های تغییر آکورد</string>
     <string name="settings_chord_change_lines_description">خطی باریک از هر آکورد به پایین، از میان کلمه‌ها، که جای تغییرش را نشان می‌دهد. بیشترین کمک را در آهنگ‌هایی دارد که از راست به چپ نوشته شده‌اند.</string>
     <string name="settings_chord_diagrams">نمودارهای آکورد</string>
@@ -2056,7 +2058,7 @@
     <string name="preference_sync_song_layout">چیدمان آهنگ</string>
     <string name="preference_sync_song_layout_description">صفحه‌ها یا یک ستون، ورق زدن و پیمایش</string>
     <string name="preference_sync_text">متن</string>
-    <string name="preference_sync_text_description">فاصلهٔ خطوط و متن پررنگ</string>
+    <string name="preference_sync_text_description">فاصلهٔ خطوط، فاصلهٔ آکوردها و متن پررنگ</string>
     <string name="preference_sync_song_contents">محتوای آهنگ</string>
     <string name="preference_sync_song_contents_description">آکوردها، خط‌های تغییر آکورد، بخش‌های شماره‌دار و جمع‌شدنی، و پیوندها</string>
     <string name="preference_sync_dock_description">نمودارهای آکورد، گام‌ها، مترونوم و تیونر</string>

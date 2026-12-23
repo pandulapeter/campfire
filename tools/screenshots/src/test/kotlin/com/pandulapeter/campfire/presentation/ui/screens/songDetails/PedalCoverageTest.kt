@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -87,6 +88,10 @@ internal class PedalCoverageTest {
     fun `every line of a long song with tabs and a grid is read with the pedal on a phone at the tightest and the widest line spacing`() =
         walkAtEveryLineSpacing(TestWindow.PHONE, LONG_SONG)
 
+    @Test
+    fun `every line of House of the Rising Sun is read with the pedal on a phone with the chords furthest from their words`() =
+        walkSong(TestWindow.PHONE, RISING_SUN, UserPreferences.MAX_FONT_SCALE, lineSpacing = 0, chordDistance = ChordDistance.MAX)
+
     private fun walkAtEveryTextSize(window: TestWindow, song: TestSong) = listOf(UserPreferences.DEFAULT_FONT_SCALE, UserPreferences.MAX_FONT_SCALE).forEach { fontScale ->
         walkSong(window, song, fontScale, lineSpacing = 0)
     }
@@ -95,15 +100,15 @@ internal class PedalCoverageTest {
         walkSong(window, song, UserPreferences.DEFAULT_FONT_SCALE, lineSpacing)
     }
 
-    private fun walkSong(window: TestWindow, song: TestSong, fontScale: Float, lineSpacing: Int) {
+    private fun walkSong(window: TestWindow, song: TestSong, fontScale: Float, lineSpacing: Int, chordDistance: Int = 0) {
         runAppTest(
             window = window,
             songs = listOfNotNull(song.file),
             fontScale = fontScale,
-            extraPreferences = mapOf("lineSpacing" to JsonPrimitive(lineSpacing)),
+            extraPreferences = mapOf("lineSpacing" to JsonPrimitive(lineSpacing), "chordDistance" to JsonPrimitive(chordDistance)),
         ) {
             openSong(song.title)
-            val case = "${song.title} in a ${window.width.value.toInt()} x ${window.height.value.toInt()} dp window at text size $fontScale, line spacing $lineSpacing"
+            val case = "${song.title} in a ${window.width.value.toInt()} x ${window.height.value.toInt()} dp window at text size $fontScale, line spacing $lineSpacing, chord distance $chordDistance"
             val down = walk(Key.DirectionDown, "$case, going down")
             val up = walk(Key.DirectionUp, "$case, going up")
             // Looking closer scrolls the song, so it waits until both walks are over.

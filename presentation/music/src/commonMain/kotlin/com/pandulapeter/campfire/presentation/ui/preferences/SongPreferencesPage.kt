@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.page_turn_page
 import com.pandulapeter.campfire.presentation.resources.settings_group_song_page
 import com.pandulapeter.campfire.presentation.resources.settings_collapsible_sections
 import com.pandulapeter.campfire.presentation.resources.settings_collapsible_sections_description
+import com.pandulapeter.campfire.presentation.resources.settings_chord_distance_description
 import com.pandulapeter.campfire.presentation.resources.settings_line_spacing_description
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections_description
@@ -62,6 +63,7 @@ import com.pandulapeter.campfire.presentation.resources.song_layout_pages
 import com.pandulapeter.campfire.presentation.resources.tuner
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import com.pandulapeter.campfire.presentation.ui.components.preferences.ChordDistanceSlider
 import com.pandulapeter.campfire.presentation.ui.components.preferences.LineSpacingSlider
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
@@ -101,7 +103,7 @@ fun SongPreferencesPage(
 }
 
 /**
- * How a song is laid out and turned, how far apart its lines are and whether they are bold, whether its chords are shown and their changes marked,
+ * How a song is laid out and turned, how far apart its lines are and whether they are bold, whether its chords are shown, how far from their words, and their changes marked,
  * how its sections are named, whether they can be folded, and whether its links stand beside its title.
  */
 @Composable
@@ -180,8 +182,15 @@ private fun SongPageSection(
             onCheckedChange = preferencesController::setChordsShownInline,
         )
     }
-    // Right under the two switches it is gone with.
-    AnimatedSettingsRow(isVisible = isChordChangeLinesSwitchShown(userPreferences)) {
+    // Right under the two switches they are gone with.
+    AnimatedSettingsRow(isVisible = areRowsOfChordsOverWordsShown(userPreferences)) {
+        ChordDistanceSlider(
+            chordDistance = userPreferences?.chordDistance ?: 0,
+            description = stringResource(Res.string.settings_chord_distance_description),
+            onChordDistanceChanged = preferencesController::setChordDistance,
+        )
+    }
+    AnimatedSettingsRow(isVisible = areRowsOfChordsOverWordsShown(userPreferences)) {
         SwitchListItem(
             title = stringResource(Res.string.settings_chord_change_lines),
             description = stringResource(Res.string.settings_chord_change_lines_description),

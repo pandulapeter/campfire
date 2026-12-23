@@ -18,12 +18,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
 import com.pandulapeter.campfire.presentation.resources.settings_chords
 import com.pandulapeter.campfire.presentation.resources.settings_general
+import com.pandulapeter.campfire.presentation.resources.settings_chord_distance
 import com.pandulapeter.campfire.presentation.resources.settings_line_spacing
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -33,6 +35,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -68,13 +71,20 @@ internal class EditorPreferencesTest {
         assertFalse(marginPixels().contentEquals(unmarked), "No change line was drawn before the first letter.")
 
         openPreferences()
-        setLineSpacing(LineSpacing.MIN)
+        setSlider(Res.string.settings_chord_distance, ChordDistance.MAX)
+        pressBack()
+        waitForIdle()
+        assertTrue(lineHeight() > height, "The chords are no further from the words.")
+        openPreferences()
+        setSlider(Res.string.settings_chord_distance, ChordDistance.MIN)
+
+        setSlider(Res.string.settings_line_spacing, LineSpacing.MIN)
         pressBack()
         waitForIdle()
         assertTrue(lineHeight() < height, "The lines are no closer.")
 
         openPreferences()
-        setLineSpacing(LineSpacing.MAX)
+        setSlider(Res.string.settings_line_spacing, LineSpacing.MAX)
         pressBack()
         waitForIdle()
         assertTrue(lineHeight() > height, "The lines are no further apart.")
@@ -86,8 +96,8 @@ internal class EditorPreferencesTest {
         waitForIdle()
     }
 
-    private fun AppTestScope.setLineSpacing(step: Int) {
-        onNode(hasContentDescription(string(Res.string.settings_line_spacing)) and inSheet).performScrollTo()
+    private fun AppTestScope.setSlider(title: StringResource, step: Int) {
+        onNode(hasContentDescription(string(title)) and inSheet).performScrollTo()
             .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> assertTrue(setProgress(step.toFloat())) }
         waitForIdle()
     }

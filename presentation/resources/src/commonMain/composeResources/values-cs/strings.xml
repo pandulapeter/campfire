@@ -620,6 +620,8 @@
     <string name="settings_chords_description">Spolu s tóninou, transpozicí a kapodastrem. Když je vypnuto, písně ukazují jen text a v setlistu i tóninu.</string>
     <string name="settings_show_chords_inline">Zobrazovat akordy v textu</string>
     <string name="settings_show_chords_inline_description">Zobrazí akordy uvnitř textu písně místo nad ním. Užitečné na malých obrazovkách.</string>
+    <string name="settings_chord_distance">Vzdálenost akordů</string>
+    <string name="settings_chord_distance_description">Jak daleko jsou akordy písně od slov pod nimi.</string>
     <string name="settings_chord_change_lines">Čáry při změně akordu</string>
     <string name="settings_chord_change_lines_description">Tenká čára od každého akordu dolů přes text, kde se akord mění. Nejvíc pomůže v písních psaných zprava doleva.</string>
     <string name="settings_chord_diagrams">Diagramy akordů</string>
@@ -2113,7 +2115,7 @@
     <string name="preference_sync_song_layout">Rozvržení písní</string>
     <string name="preference_sync_song_layout_description">Stránky nebo jeden sloupec, listování a posouvání</string>
     <string name="preference_sync_text">Text</string>
-    <string name="preference_sync_text_description">Řádkování a tučný text</string>
+    <string name="preference_sync_text_description">Řádkování, vzdálenost akordů a tučný text</string>
     <string name="preference_sync_song_contents">Obsah písní</string>
     <string name="preference_sync_song_contents_description">Akordy, čáry při změně akordu, číslované a sbalitelné části a odkazy</string>
     <string name="preference_sync_dock_description">Diagramy akordů, stupnice, metronom a ladička</string>

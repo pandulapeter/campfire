@@ -27,6 +27,7 @@ import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
@@ -53,6 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.print_song_sheets_includ
 import com.pandulapeter.campfire.presentation.resources.select_all
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
+import com.pandulapeter.campfire.presentation.resources.settings_chord_distance
 import com.pandulapeter.campfire.presentation.resources.settings_drawings
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
@@ -147,6 +149,22 @@ internal class PdfExportFlowTest {
             awaitNode(drawings and isOff())
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.preferencesController.userPreferences.value?.printSettings?.showDrawings == false }
         }
+
+    @Test
+    fun `the distance of the chords in a PDF is the export’s own and is offered only while they are printed`() = runAppTest(window = TestWindow.DESKTOP) {
+        tap(hasText(HOUSE_TITLE) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        val distance = hasContentDescription(string(Res.string.settings_chord_distance))
+        awaitNode(distance)
+        onNode(distance).performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> assertTrue(setProgress(3f)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.preferencesController.userPreferences.value?.printSettings?.chordDistance == 3 }
+        assertEquals(0, viewModel.preferencesController.userPreferences.value?.chordDistance, "The reader's own distance moved with the PDF's.")
+        toggle(Res.string.print_chords, isOff())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(distance).fetchSemanticsNodes().isEmpty() }
+    }
 
     @Test
     fun `a setlist saved as its running order alone leaves out the song sheets and the details unticked`() = runAppTest(setlists = listOf(TWO_SONGS)) {

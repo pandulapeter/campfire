@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
@@ -107,6 +108,7 @@ internal class PrintLyricRows(
         // The line spacing moves the chords' lines and the lyrics' alike, as on screen, so a chord keeps its place over its word.
         val spacing = LineSpacing.scaleOf(options.lineSpacing)
         val chordLineHeight = options.fontSize * 1.3f * spacing
+        val distance = options.fontSize * ChordDistance.emsOf(options.chordDistance)
         val lift = chordedLyricsLift(lyrics.text, fontSize = options.fontSize.toFloat(), leading = chordLineHeight - options.fontSize * TEXT_HEIGHT)
         val wrappingStyle = lyrics.formatting.wrappingStyle(lyricStyle)
         val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }
@@ -172,8 +174,8 @@ internal class PrintLyricRows(
                     val lastWidth = if (names.size == 1) chordWidth else measure(names.last(), style)
                     previousChordEdge = if (isRightToLeft) x - measure(" ", lyricStyle) else x + lastWidth + measure(" ", lyricStyle)
                 }
-                val lyricY = if (parts.isEmpty()) 0f else chordY + chordLineHeight - lift
-                val unliftedLyricY = if (isChordsOnly || parts.isEmpty()) chordY else chordY + chordLineHeight
+                val lyricY = if (parts.isEmpty()) 0f else chordY + chordLineHeight + distance - lift
+                val unliftedLyricY = if (isChordsOnly || parts.isEmpty()) chordY else chordY + chordLineHeight + distance
                 // Words of nothing but padding under chords are not printed, and what was drawn there was drawn at the chords.
                 marks.addFragment(fragment, start, formatting, x = lyricX, y = if (isChordsOnly) chordY else lyricY)
                 if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
@@ -189,7 +191,7 @@ internal class PrintLyricRows(
                     val last = byLine.takeLast(2)
                     val top = last.first().key
                     marks.placeFragment(row = size, top = top)
-                    add(Row(last.flatMap { it.value }.map { it.copy(y = it.y - top) }, options.fontSize * 2.75f * spacing))
+                    add(Row(last.flatMap { it.value }.map { it.copy(y = it.y - top) }, options.fontSize * 2.75f * spacing + distance))
                 }
                 start = end
             }

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
+import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
@@ -140,6 +141,7 @@ private val songPreferences: List<Setting<UserPreferences>> = listOf(
     preference(UserPreferences::instrument, Instrument.GUITAR, Instrument.KEYBOARD, Instrument.VIOLIN, Instrument.UKULELE) { copy(instrument = it) },
     preference(UserPreferences::fontScale, UserPreferences.DEFAULT_FONT_SCALE, UserPreferences.MIN_FONT_SCALE, UserPreferences.MAX_FONT_SCALE) { copy(fontScale = it) },
     preference(UserPreferences::lineSpacing, 0, LineSpacing.MIN, LineSpacing.MAX) { copy(lineSpacing = it) },
+    preference(UserPreferences::chordDistance, ChordDistance.MIN, ChordDistance.MAX) { copy(chordDistance = it) },
     setting("chordSpelling", listOf(Notation.STANDARD, Notation.LATIN, Notation.ROMAN), setOf(UserPreferences::chordSpelling.name)) {
         copy(chordSpelling = UserPreferences.ChordSpelling(if (it == Notation.LATIN) Accidentals.FLATS else Accidentals.ORIGINAL, it))
     },

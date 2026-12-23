@@ -70,6 +70,8 @@ data class UserPreferences(
     val fontScale: Float,
     /** How far apart a song's lines are read, in [LineSpacing]'s steps from its own spacing, 0. */
     val lineSpacing: Int = 0,
+    /** How much further from their words a song's chords are read, in [ChordDistance]'s steps. */
+    val chordDistance: Int = 0,
     val sortingMode: SortingMode,
     val setlistSortingMode: SetlistSortingMode,
     val uiMode: UiMode,
