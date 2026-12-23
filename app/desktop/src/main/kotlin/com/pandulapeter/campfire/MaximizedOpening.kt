@@ -40,10 +40,12 @@ private fun ComposeWindow.zoomBeforeShown() {
     try {
         // There is no native window before this, which showing the window would only do itself.
         addNotify()
-        Class.forName("sun.lwawt.macosx.CWrapper\$NSWindow")
-            .getDeclaredMethod("zoom", Long::class.javaPrimitiveType)
+        val nativeWindow = Class.forName("sun.lwawt.macosx.CWrapper\$NSWindow")
+        fun call(name: String) = nativeWindow.getDeclaredMethod(name, Long::class.javaPrimitiveType)
             .apply { isAccessible = true }
             .invoke(null, windowHandle)
+        // Zooming is a toggle, and a window whose own bounds fill the screen counts as zoomed already: it would be made smaller.
+        if (call("isZoomed") == false) call("zoom")
     } catch (exception: Exception) {
         println("The window could not be maximized before it was shown: $exception")
     }
