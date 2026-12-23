@@ -57,7 +57,13 @@ class MessageSink(
      * @param action What the user asked for, in a few words, for the process log (`ui/platform`): every write to the
      *   library passes through here, which makes it the one place they are all recorded, without the songs' content.
      */
-    fun launchLibraryChange(action: String, block: suspend () -> Unit) = scope.launch {
+    fun launchLibraryChange(action: String, block: suspend () -> Unit) = scope.launch { changeLibrary(action, block) }
+
+    /** Runs [block], which answers for its own failure, for as long as the app does. */
+    fun launch(block: suspend () -> Unit) = scope.launch { block() }
+
+    /** [launchLibraryChange] in the caller's own coroutine, for a write [scope] may be gone for: the last one on the way out. */
+    suspend fun changeLibrary(action: String, block: suspend () -> Unit) {
         println("Library: $action")
         try {
             block()

@@ -43,6 +43,7 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.drawing_eraser
@@ -243,6 +244,24 @@ internal class SongDrawingTest {
             restart()
             openSong()
             waitUntil(timeoutMillis = WAIT_MILLIS) { redIn(tab) > 0 && redIn(grid) > 0 }
+        }
+
+    @Test
+    fun `strokes on a tab for one instrument are not on the one for another that takes its place`() =
+        runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to INSTRUMENT_TABS.encodeToByteArray())) {
+            openSong()
+            waitForIdle()
+            fun placeOf(description: String) = onAllNodes(hasContentDescription(description, substring = true)).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+            val guitar = checkNotNull(placeOf("e|---0---|"))
+            startDrawing()
+            drawOver(guitar)
+            tap(hasContentDescription(string(Res.string.save)))
+            waitForLibrary { MARK in songFile().readText() }
+            runOnIdle { viewModel.preferencesController.setInstrument(UserPreferences.Instrument.UKULELE) }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { placeOf("A|---5---|") != null }
+            assertEquals(0, redHeight())
+            runOnIdle { viewModel.preferencesController.setInstrument(UserPreferences.Instrument.GUITAR) }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { placeOf("e|---0---|")?.let { redIn(it) > 0 } == true }
         }
 
     @Test
@@ -523,6 +542,7 @@ internal class SongDrawingTest {
 private const val SONG = "{title: House of the Rising Sun}\n{artist: Traditional American}\n\n{start_of_verse}\n[Am]There is a [C]house\nIn New Orleans\n{end_of_verse}\n"
 private val LONG_SONG = "{title: House of the Rising Sun}\n\n" + List(12) { verse -> "{sov}\n" + (if (verse == 0) "[Am]There is a house\n" else "") + List(4) { "[C]Line ${verse * 4 + it + 100}\n" }.joinToString("") + "{eov}\n" }.joinToString("\n")
 private const val TABS = "{title: House of the Rising Sun}\n\n{sot}\ne|---0---|\nB|---1---|\nG|---1---|\nD|---1---|\nA|---1---|\nE|---1---|\n{eot}\n\n{sog}\n| C | G |\n{eog}\n"
+private const val INSTRUMENT_TABS = "{title: House of the Rising Sun}\n\n{start_of_tab-guitar}\ne|---0---|\nB|---1---|\nG|---1---|\nD|---1---|\nA|---1---|\nE|---1---|\n{end_of_tab-guitar}\n\n{start_of_tab-ukulele}\nA|---5---|\nE|---1---|\nC|---1---|\nG|---1---|\n{end_of_tab-ukulele}\n"
 private val COMMENTS = "{title: House of the Rising Sun}\n\n" + List(60) { "{c: Remark ${it + 1}}\n" }.joinToString("") + "\n[C]Some words\n"
 private const val MARK = "{x_campfire_mark:"
 private const val FIRST_WORDS = "There is a house"

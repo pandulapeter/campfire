@@ -37,7 +37,8 @@ import kotlinx.coroutines.Job
  */
 @Stable
 internal class SongDrawingMode(
-    private val write: (fileName: String, edit: (String) -> String) -> Job,
+    private val write: suspend (fileName: String, edit: (String) -> String) -> Unit,
+    private val launch: (suspend () -> Unit) -> Job,
     private val sayNothingHere: () -> Unit,
     private val askToSave: (onAnswered: (isSaved: Boolean) -> Unit) -> Unit,
 ) {
@@ -47,6 +48,7 @@ internal class SongDrawingMode(
     private var isActive by mutableStateOf(false)
     private var isResumed by mutableStateOf(false)
     private var writing: Job? = null
+    private var readerSelectors: List<String>? = null
 
     /** What the finger draws on, null while the song is only read. */
     val active get() = drawn?.second?.takeIf { isActive }
@@ -80,13 +82,17 @@ internal class SongDrawingMode(
     /** Writes what was drawn so far, drawing on: still the reader's to save or to give up. */
     private fun write() {
         val (fileName, drawing) = drawn?.takeIf { isActive } ?: return
-        if (drawing.isChanged) writing = write(fileName, drawing::applyTo)
+        if (drawing.isChanged) writing = launch { write(fileName, drawing::applyTo) }
     }
 
-    /** [write] for a process that may end right after: returns once what was drawn is in the file. */
+    /**
+     * Writes what was drawn so far for a process that may end right after, returning once it is in the file. In the caller's
+     * own coroutine: the scope the other writes are launched in may be cancelled by now.
+     */
     suspend fun writeBeforeLeaving() {
-        write()
         writing?.join()
+        val (fileName, drawing) = drawn?.takeIf { isActive } ?: return
+        if (drawing.isChanged) write(fileName, drawing::applyTo)
     }
 
     /** Ends drawing, asking first where there is something to save: the bar's close button, a step back, and Escape. */
@@ -123,6 +129,17 @@ internal class SongDrawingMode(
         finish()
         if (fileName == drawnFileName) drawn = null
     }
+
+    /**
+     * Ends drawing once the song is read for another instrument than the one with these [selectors], and leaves the strokes to
+     * its text: the parts drawn on are named by their order on the page, which has others then.
+     */
+    internal fun followReader(selectors: List<String>?) {
+        if (selectors == readerSelectors) return
+        readerSelectors = selectors
+        finish()
+        drawn = null
+    }
 }
 
 /** The screen's [SongDrawingMode], null where a song cannot be drawn on. */
@@ -144,7 +161,7 @@ internal fun rememberSongDrawingMode(
     val mode = remember(holders.songTextStore, holders.messageSink, holders.dialogHost) {
         SongDrawingMode(
             write = { name, edit ->
-                holders.messageSink.launchLibraryChange("write the strokes drawn on a song") {
+                holders.messageSink.changeLibrary("write the strokes drawn on a song") {
                     // The song's new name, where it was renamed elsewhere, is nowhere said: sync sees a file gone and another come.
                     if (!holders.songTextStore.editSongText(name, edit)) {
                         println("Drawing: not kept, the song's file is gone")
@@ -152,6 +169,7 @@ internal fun rememberSongDrawingMode(
                     }
                 }
             },
+            launch = holders.messageSink::launch,
             sayNothingHere = { holders.messageSink.sendMessage(Message.NothingToDrawOn) },
             askToSave = { onAnswered -> holders.dialogHost.showDialog(DialogType.UnsavedDrawing(onAnswered)) },
         )
@@ -165,6 +183,8 @@ internal fun rememberSongDrawingMode(
         }
     }
     LaunchedEffect(mode, fileName, text) { mode.follow(fileName, text) }
+    val selectors = tabs?.player?.selectors
+    LaunchedEffect(mode, selectors) { mode.followReader(selectors) }
     // A synced preference or setlist may take the drawing away in the middle of it.
     LaunchedEffect(mode, isAllowed) { if (!isAllowed) mode.finish() }
     DisposableEffect(mode, holders.pendingWrites) {
