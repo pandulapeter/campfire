@@ -36,11 +36,8 @@ internal class PageStepper(
     /** Whether the pager is being moved by a step rather than by a swipe. */
     val isStepping get() = request != null
 
-    /** The page the next step is counted from: the one last asked for, or where the pager is headed. */
-    val headedPage get() = request?.page ?: pagerState.targetPage
-
     fun step(delta: Int) {
-        val from = headedPage
+        val from = request?.page ?: pagerState.targetPage
         val page = (from + delta).coerceIn(0, pagerState.pageCount - 1)
         if (page == from) return
         val request = Request(page).also { request = it }

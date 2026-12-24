@@ -67,7 +67,8 @@ internal fun Modifier.songPageScroll(
         )
     }.bounceHorizontalScroll(
         state = scrollState,
-        flingBehavior = flingBehavior,
+        // Moved by the scroll all the songs share, which goes on from one strip to the next (songsScroll).
+        enabled = false,
         reverseScrolling = readsLeftwards != isScreenRtl,
     )
 } else {

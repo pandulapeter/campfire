@@ -54,17 +54,14 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   the song moving freely (a fling stopped), a second pointer, a lost or system-cancelled pointer, a long press, a slide
   past the tap limits but within twice them (a real drag or fling is not logged), or a sideways slide that turned the
   page. A press a child took, and a right or middle click, are no lost tap.
-- **A finger's swipe is one step, counted from where it took hold of the song** (`oneSwipeOneStep`), and never leaves a
-  strip it has scrolled; its drag is held to that step too, since in a small window a finger goes the way of several. Not in a column scrolling by itself (`autoScroll/`).
-- **A trackpad's swipe or a wheel's notch is one step too** (`SwipeSteps`, the owner's ruling), in pages down and by
-  column: its momentum is several songs long, so none of it scrolls. It steps as soon as it is known for a flick, never
-  at its end, and is counted from where the last step is headed: waiting for anything makes quick swipes feel lost. Only a
-  swipe slower than that drags the song, to its end at most. The next song takes a swipe of its own. Swipes are told
-  apart by `SwipeReader`, whose figures are from a recording of a real trackpad: `MacTrackpadSwipes` holds every change
-  made for another device to them. In one column only the sideways swipe is
-  taken, for one song; down is Foundation's.
-- **A song is turned to with `turnTo`**, never `animateScrollToPage` or the pager's own fling: those go by the pixels counted
-  as they set off, and the next song's dock can take a panel's width from the pages meanwhile, leaving the pager between two.
+- **A fling goes no further than one step**; a drag goes anywhere. Not in a column scrolling by itself (`autoScroll/`).
+- **Sideways, the songs and their columns are one scroll** (`SongsScroll`), never a strip scrolling inside a pager that
+  scrolls: Foundation hands a swipe that reached the pager to it alone, and the next songs' columns go by unseen. **No
+  column is ever passed without having been on the screen** (`SetlistSwipeTest`); how far a swipe goes is the reader's.
+- **Input is Foundation's** (the owner's ruling): the songs follow the fingers, and a trackpad's momentum, throughout. No
+  gesture is recognized to play an animation in its place, no momentum is filtered, and no wheel event swallowed.
+- **A song is turned to with `turnTo`**, never `animateScrollToPage`: that goes by the pixels counted as it sets off, and the
+  next song's dock can take a panel's width from the pages meanwhile, leaving the pager between two.
 - The buttons take no focus; the screen retakes lost focus while uncovered, or the next arrow is spent on a focus
   search.
 - **A held step key is one step until released** (window focus loss counts as a release): key repeats would chain pages.

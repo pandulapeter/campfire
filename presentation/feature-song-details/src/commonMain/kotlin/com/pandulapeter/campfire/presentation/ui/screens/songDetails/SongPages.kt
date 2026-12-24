@@ -13,10 +13,8 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.oneSwipeOneSong
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.oneSwipeOneStep
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.rememberRowSnapFlingBehavior
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.steppedBySwipes
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.songsScroll
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongMetronomeTool
@@ -24,7 +22,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import com.pandulapeter.campfire.presentation.ui.songView.model.buildsModelInPlace
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
@@ -64,7 +61,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.fontScale.fontScaleGestures
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.playing.isCapoShownFor
 import com.pandulapeter.campfire.presentation.ui.playing.shapeCapoFor
 import com.pandulapeter.campfire.presentation.ui.playing.shapeNamesOf
@@ -137,12 +133,12 @@ internal fun SongPages(
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
-        modifier = Modifier.steppedBySwipes(isPaged = !isContinuous, pagerState, dock.steppers, pageScrollStates).oneSwipeOneSong(pagerState).bounceScrollableContent(pagerState, Orientation.Horizontal)
-            .fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)
-            .fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale),
+        modifier = Modifier.fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)
+            .songGestures(pagerState, dock, pageScrollStates, fontScaleController),
         state = pagerState,
         key = { songs.pageKeyAt(it, pageKey) },
         beyondViewportPageCount = 1,
+        userScrollEnabled = false,
     ) { page ->
         val song = songs.getOrNull(page) ?: return@HorizontalPager
         val scrollState = rememberScrollState()
@@ -168,7 +164,7 @@ internal fun SongPages(
             // Chords and annotations are drawn rather than measured, so this is what keeps anything a line
             // draws past its end off the page of the next song. The page's own padding holds the cards'
             // shadows, the header pills and the fade, so nothing that belongs to it is cut.
-            modifier = Modifier.clipToBounds().oneSwipeOneStep(scrollState, stepper),
+            modifier = Modifier.clipToBounds(),
             song = song,
             scrollState = scrollState,
             flingBehavior = flingBehavior,
@@ -262,6 +258,16 @@ internal fun SongPages(
     }
     SongBackingPageEffect(songs = songs, pagerState = pagerState)
 }
+
+/** What the songs are moved and scaled by: the scroll across all of them, and a pinch, which is asked first. */
+@Composable
+private fun Modifier.songGestures(
+    pagerState: PagerState,
+    dock: SongDockState,
+    pageScrollStates: SnapshotStateMap<Int, ScrollState>,
+    fontScaleController: FontScaleController,
+) = fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale)
+    .songsScroll(pagerState, dock.steppers, pageScrollStates)
 
 /**
  * Settles the text size as a swipe starts: a swipe right after a pinch must not hand the song it leaves the size from

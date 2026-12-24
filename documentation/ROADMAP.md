@@ -11,12 +11,6 @@
 
 What's planned for Campfire, grouped by area.
 
-## Next, on a Windows computer
-
-- **Swipes over a song on Windows**: one swipe is one step on every platform; the touchpad's and the touchscreen's faults
-  seen on Windows are fixed on a Mac, from what they looked like, and have to be tried on the real devices.
-  Plan: [windows-swipes.md](plans/windows-swipes.md)
-
 ## Long-term
 
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
