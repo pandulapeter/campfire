@@ -89,6 +89,8 @@ class AudienceWindowTest {
 
     @Test
     fun `alt and f4 over the audience's window end the presentation and leave the app open`() {
+        // No key of a Mac's, whose Cmd+W is the window's own.
+        if (isMacOs) return
         waitUntil("the app has the focus") { focusedTitle() == APP }
         controller.present(AudienceTarget.NewWindow)
         waitUntil("the audience's window has the focus") { audienceWindow()?.let { focusedTitle() == it.title } == true }
@@ -111,11 +113,13 @@ class AudienceWindowTest {
     @Test
     fun `leaving the full screen says so in the app and the screen can be picked again`() {
         waitUntil("the app has the focus") { focusedTitle() == APP }
-        val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice
+        // Another screen than the app's where there is one: a laptop's own is not filled to its bounds beside its camera.
+        val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().run { screenDevices.firstOrNull { it != defaultScreenDevice } ?: defaultScreenDevice }
         val target = screen.toAudienceTarget()
         repeat(2) {
             controller.present(target)
             waitUntil("the window fills the screen") { focusedTitle() == audienceWindow()?.title && audienceWindow()?.size == screen.defaultConfiguration.bounds.size }
+            waitForMacAnimation()
             val pressedAt = System.currentTimeMillis()
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt)
             waitUntil("the app says it is a window") { controller.target.value == AudienceTarget.NewWindow }
@@ -123,12 +127,18 @@ class AudienceWindowTest {
             // Held down, the key goes on being pressed.
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_PRESSED, pressedAt + 500)
             send(KeyEvent.VK_ESCAPE, KeyEvent.KEY_RELEASED, pressedAt + 550)
+            waitForMacAnimation()
         }
         // The app hears this one, so it has heard every key before it.
         press(KeyEvent.VK_PAGE_DOWN)
         waitUntil("the app hears the key") { KeyEvent.VK_PAGE_DOWN in keysOfApp }
         assertTrue(KeyEvent.VK_ESCAPE !in keysOfApp, "The key that left the full screen went to the app too.")
         assertEquals(1, onEventThread { Frame.getFrames().count { it.isShowing && it.title != APP } })
+    }
+
+    /** macOS ignores a window asked in or out of its full screen while it is still on its way there. */
+    private fun waitForMacAnimation() {
+        if (isMacOs) Thread.sleep(2_000)
     }
 
     /**

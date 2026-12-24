@@ -66,6 +66,8 @@ tasks.register<Test>("audienceWindowTest") {
     classpath = test.classpath
     useJUnitPlatform()
     filter.includeTestsMatching("*AudienceWindowTest")
+    // As the app has it, whose full screen macOS reports through it.
+    if (isMacHost) jvmArgs("--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED")
 }
 
 /** The name the multiplatform modules' tests run by on the desktop, so that whatever runs those runs these with them. */

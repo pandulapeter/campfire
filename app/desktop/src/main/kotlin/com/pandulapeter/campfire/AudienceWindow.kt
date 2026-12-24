@@ -138,7 +138,9 @@ private fun AudienceWindow(
     val state = remember {
         val size = DpSize(960.dp, 540.dp)
         val bounds = pickedScreenId?.let(::screenBounds)
+        // Said here rather than asked of the window once it is composed, which its first update would take back.
         WindowState(
+            placement = if (isSystemFullScreen && pickedScreenId != null) WindowPlacement.Fullscreen else WindowPlacement.Floating,
             position = if (bounds == null) WindowPosition(Alignment.BottomEnd) else WindowPosition(bounds.centerX.dp - size.width / 2, bounds.centerY.dp - size.height / 2),
             size = size,
         )
@@ -163,7 +165,6 @@ private fun AudienceWindow(
         fun fillScreen(isFilled: Boolean) {
             if (isSystemFullScreen) window.placement = if (isFilled) WindowPlacement.Fullscreen else WindowPlacement.Floating else onFilledScreen()
         }
-        LaunchedEffect(window) { if (isSystemFullScreen && pickedScreenId != null) fillScreen(true) }
         if (isSystemFullScreen) {
             val latestIsFilled by rememberUpdatedState(isFilled)
             LaunchedEffect(window) {
