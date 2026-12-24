@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.songTextHash
 import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
@@ -214,14 +215,15 @@ internal class SongRepositoryImpl(
         replaceInCache(fileNames, songs.associateBy { it.fileName }.values)
     }
 
-    override suspend fun copySongToItsName(song: Song): Song? = naming { songLocalSource.copySongToItsName(song) }
+    override suspend fun copySongToItsName(song: Song): SongCopy? = naming { songLocalSource.copySongToItsName(song) }
 
-    override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean) = libraryFileLock.withLock {
+    override suspend fun finishSongRename(fileName: String, copy: SongCopy, shouldKeepOldFile: Boolean) = libraryFileLock.withLock {
         withContext(NonCancellable) {
+            val renamed = copy.song
             // A name differing only in case or Unicode form is the same file on most file systems, moved whole by the copy.
             var isOldFileGone = LibraryFiles.isSameLibraryName(fileName, renamed.fileName)
             try {
-                if (!isOldFileGone && carryLaterEdit(fileName, renamed) && !shouldKeepOldFile) {
+                if (!isOldFileGone && carryLaterEdit(fileName, copy) && !shouldKeepOldFile) {
                     songLocalSource.deleteSong(fileName)
                     isOldFileGone = true
                 }
@@ -236,22 +238,34 @@ internal class SongRepositoryImpl(
     /**
      * Writes what reached the old file of a rename after its text was copied (a sync download, a save) under the new name
      * too, which every reference follows by now, and answers whether the old file holds nothing the new one lacks. It does
-     * where it cannot be read, and where the new file is no longer the one [renamed] was read from, whose own change the
-     * edit would replace.
+     * where it cannot be read, and where the new file is gone or was changed as well, whose own change the edit would replace.
      */
-    private suspend fun carryLaterEdit(fileName: String, renamed: Song): Boolean {
+    private suspend fun carryLaterEdit(fileName: String, copy: SongCopy): Boolean {
         val text = logger.recovering(
             describe = { "Could not read the song \"$fileName\" before deleting it, so it stays: ${it.message}" },
             fallback = { return false },
         ) { songLocalSource.loadSongContent(fileName)?.text }
-        if (text == null || text == songLocalSource.loadSongContent(renamed.fileName)?.text) return true
-        if (songLocalSource.loadSong(renamed.fileName) != renamed) {
-            logger.log("Both files of the renamed song \"$fileName\" were changed meanwhile, so both stay.")
-            return false
+        val newFileName = copy.song.fileName
+        val newText = songLocalSource.loadSongContent(newFileName)?.text
+        return when {
+            text == null || text == newText -> true
+            newText == null -> {
+                logger.log("The renamed song \"$fileName\" is gone under its new name, so the old file stays.")
+                false
+            }
+
+            text == copy.text -> true
+            newText == copy.text -> {
+                songLocalSource.saveSongContent(SongContent(fileName = newFileName, text = text))
+                logger.log("The song \"$fileName\" was changed while it was renamed, and the change follows it.")
+                true
+            }
+
+            else -> {
+                logger.log("Both files of the renamed song \"$fileName\" were changed meanwhile, so both stay.")
+                false
+            }
         }
-        songLocalSource.saveSongContent(SongContent(fileName = renamed.fileName, text = text))
-        logger.log("The song \"$fileName\" was changed while it was renamed, and the change follows it.")
-        return true
     }
 
     override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit) = libraryFileLock.withLock {

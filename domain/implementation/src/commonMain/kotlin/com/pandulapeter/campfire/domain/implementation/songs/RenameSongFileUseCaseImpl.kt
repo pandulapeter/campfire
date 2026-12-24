@@ -51,7 +51,8 @@ internal class RenameSongFileUseCaseImpl(
      * old file during the walk follows the song too, see `SongRepository.finishSongRename`.
      */
     override suspend operator fun invoke(song: Song): SongFileRename? {
-        val renamed = songRepository.copySongToItsName(song) ?: return null
+        val copy = songRepository.copySongToItsName(song) ?: return null
+        val renamed = copy.song
         return withContext(NonCancellable) {
             // A link to the song follows it under its new name, which only this device can tell from a deletion.
             if (renamed.fileName != song.fileName) sharedLinksRepository.followRename(SharedLinkKind.SONG, song.fileName, renamed.fileName)
@@ -64,7 +65,7 @@ internal class RenameSongFileUseCaseImpl(
             )
             // Before the old file goes, so that a kill leaves no deletion naming a song that is not there.
             if (renamed.fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, renamed.fileName)
-            songRepository.finishSongRename(fileName = song.fileName, renamed = renamed, shouldKeepOldFile = !haveReferencesFollowed)
+            songRepository.finishSongRename(fileName = song.fileName, copy = copy, shouldKeepOldFile = !haveReferencesFollowed)
             SongFileRename(fileName = renamed.fileName, haveReferencesFollowed = haveReferencesFollowed)
         }
     }

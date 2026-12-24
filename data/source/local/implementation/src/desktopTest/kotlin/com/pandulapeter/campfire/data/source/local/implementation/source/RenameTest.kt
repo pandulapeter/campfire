@@ -47,7 +47,7 @@ class RenameTest {
         fileStorage.writeText(StorageDirectory.SONGS, "Foo.cho", "{title: Foo}\n")
         val song = songLocalSource.loadSong("Foo.cho")!!
 
-        val renamed = songLocalSource.copySongToItsName(song)
+        val renamed = songLocalSource.copySongToItsName(song)?.song
 
         assertNull(renamed)
         assertEquals(listOf("Foo.cho"), fileStorage.list(StorageDirectory.SONGS).map { it.name })
@@ -60,7 +60,7 @@ class RenameTest {
         fileStorage.writeText(StorageDirectory.SONGS, "Old name.cho", text)
         val original = File(root, "library/songs/Old name.cho").readBytes()
 
-        val renamed = songLocalSource.copySongToItsName(songLocalSource.loadSong("Old name.cho")!!)
+        val renamed = songLocalSource.copySongToItsName(songLocalSource.loadSong("Old name.cho")!!)?.song
 
         assertEquals("tukorfurogep-arviz.cho", renamed?.fileName)
         assertEquals(listOf("Old name.cho", "tukorfurogep-arviz.cho"), fileStorage.list(StorageDirectory.SONGS).map { it.name }.sorted())
@@ -74,8 +74,8 @@ class RenameTest {
         fileStorage.writeText(StorageDirectory.SONGS, "Old name.crd", "{title: Bar}\n")
         fileStorage.writeText(StorageDirectory.SONGS, "Other.chordpro", "{title: Baz}\n")
 
-        val crd = songLocalSource.copySongToItsName(songLocalSource.loadSong("Old name.crd")!!)
-        val chordPro = songLocalSource.copySongToItsName(songLocalSource.loadSong("Other.chordpro")!!)
+        val crd = songLocalSource.copySongToItsName(songLocalSource.loadSong("Old name.crd")!!)?.song
+        val chordPro = songLocalSource.copySongToItsName(songLocalSource.loadSong("Other.chordpro")!!)?.song
 
         assertEquals("bar.crd", crd?.fileName)
         assertEquals("baz.chordpro", chordPro?.fileName)
@@ -99,7 +99,7 @@ class RenameTest {
         fileStorage.writeText(StorageDirectory.SONGS, "bar_live.cho", "{title: Something else}\n")
         val song = songLocalSource.loadSong("Old name.cho")!!
 
-        val renamed = songLocalSource.copySongToItsName(song)
+        val renamed = songLocalSource.copySongToItsName(song)?.song
 
         assertEquals("bar_live_2.cho", renamed?.fileName)
         assertEquals(listOf("Old name.cho", "bar.cho", "bar_live.cho", "bar_live_2.cho"), fileStorage.list(StorageDirectory.SONGS).map { it.name }.sorted())
@@ -129,7 +129,7 @@ class RenameTest {
         fileStorage.writeText(StorageDirectory.SONGS, "Old name.cho", "{title: Bar}\n")
         val song = songLocalSource.loadSong("Old name.cho")!!
 
-        val renamed = SongLocalSourceImpl(storage, Logger.Standard).copySongToItsName(song)
+        val renamed = SongLocalSourceImpl(storage, Logger.Standard).copySongToItsName(song)?.song
 
         assertEquals("bar.cho", renamed?.fileName)
         assertEquals("Bar", renamed?.title)

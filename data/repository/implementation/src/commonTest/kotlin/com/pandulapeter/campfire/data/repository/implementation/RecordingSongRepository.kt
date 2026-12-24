@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.repository.implementation
 import com.pandulapeter.campfire.data.model.song.EditedSongs
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,9 +65,9 @@ internal class RecordingSongRepository(
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song =
         throw UnsupportedOperationException()
 
-    override suspend fun copySongToItsName(song: Song): Song? = throw UnsupportedOperationException()
+    override suspend fun copySongToItsName(song: Song): SongCopy? = throw UnsupportedOperationException()
 
-    override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean): Unit = throw UnsupportedOperationException()
+    override suspend fun finishSongRename(fileName: String, copy: SongCopy, shouldKeepOldFile: Boolean): Unit = throw UnsupportedOperationException()
 
     override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit) = throw UnsupportedOperationException()
     override suspend fun deleteAllSongs(): Unit = throw UnsupportedOperationException()

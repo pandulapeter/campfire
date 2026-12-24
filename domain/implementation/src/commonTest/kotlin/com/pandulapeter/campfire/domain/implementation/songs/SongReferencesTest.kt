@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.songs.SongFileRename
 import kotlinx.coroutines.test.runTest
@@ -286,9 +287,9 @@ class SongReferencesTest {
         /** Every [finishSongRename], as the old name and whether its file was kept. */
         val finished = mutableListOf<Pair<String, Boolean>>()
 
-        override suspend fun copySongToItsName(song: Song) = renamedTo?.let(::testSong)
+        override suspend fun copySongToItsName(song: Song) = renamedTo?.let { SongCopy(testSong(it), text = "") }
 
-        override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean) {
+        override suspend fun finishSongRename(fileName: String, copy: SongCopy, shouldKeepOldFile: Boolean) {
             finished += fileName to shouldKeepOldFile
         }
     }

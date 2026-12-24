@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.source.local.api.SongLocalSource
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toSong
@@ -152,7 +153,7 @@ internal class SongLocalSourceImpl(
         return withContext(Dispatchers.Default) { file.toSong(ChordProParser.summarize(text), text) }
     }
 
-    override suspend fun copySongToItsName(song: Song): Song? {
+    override suspend fun copySongToItsName(song: Song): SongCopy? {
         val extension = song.fileName.knownExtension()
         val desired = songFileName(title = song.title, artist = song.filedArtist, extension = extension)
         if (song.fileName.isNamed(desired)) return null
@@ -174,7 +175,7 @@ internal class SongLocalSourceImpl(
             logger.log("Could not read the song \"$fileName\" back after the rename: ${exception.message}")
             null
         }
-        return moved ?: song.copy(fileName = fileName, canUpdateFileName = false)
+        return SongCopy(song = moved ?: song.copy(fileName = fileName, canUpdateFileName = false), text = text)
     }
 
     override suspend fun copySongAsOtherVersion(fileName: String): String? {

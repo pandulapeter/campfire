@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.repository.api
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.song.EditedSongs
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.SongContent
 import kotlinx.coroutines.flow.Flow
 
@@ -102,25 +103,25 @@ interface SongRepository {
 
     /**
      * The first half of a rename, see `SongLocalSource.copySongToItsName`: writes the song under the name its own
-     * metadata gives it and returns it under that name, or null when nothing was written. The old file is left for
+     * metadata gives it and returns it under that name with its text, or null when nothing was written. The old file is left for
      * [finishSongRename], once the caller has had every reference to the old name follow the new one, and the list
      * goes on showing the song under its old name until then, rather than twice. A write that fails throws.
      */
-    suspend fun copySongToItsName(song: Song): Song?
+    suspend fun copySongToItsName(song: Song): SongCopy?
 
     /**
-     * The second half of a rename begun by [copySongToItsName], which returned [renamed] for the song at [fileName]:
+     * The second half of a rename begun by [copySongToItsName], which returned [copy] for the song at [fileName]:
      * deletes the old file and lists the song under its new name alone. Where [shouldKeepOldFile] (a reference that
      * could not follow, which still names the old file) the old file stays, and both are listed. A new name that
      * differs only in case or Unicode form was the whole move already, and nothing is deleted.
      *
      * The library's file lock is let go between the halves, so the old file may have been changed since it was copied: the
      * change is written under the new name before the old file goes, as every reference is there by now. Where the new
-     * file was changed as well, or the old one cannot be read, both files stay and are listed.
+     * file was changed as well or is gone, or the old one cannot be read, the old one stays and both are listed.
      *
      * A deletion that fails throws, with both files listed, since both are still there.
      */
-    suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean)
+    suspend fun finishSongRename(fileName: String, copy: SongCopy, shouldKeepOldFile: Boolean)
 
     /**
      * Deletes the file. One that cannot be read is deleted all the same. A deletion that fails throws.

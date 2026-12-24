@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.api
 
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.SongContent
 
 interface SongLocalSource {
@@ -88,7 +89,7 @@ interface SongLocalSource {
 
     /**
      * The first half of a rename: writes the song's text, unchanged, under the name its own metadata gives it and returns
-     * the song under that name, or null when nothing was written: the file could not be read, or is already named that
+     * the song under that name with the text, or null when nothing was written: the file could not be read, or is already named that
      * way ([Song.canUpdateFileName] is what asks beforehand). Once the new file is written the answer is never null - a
      * song that cannot be read back is returned as it was, under the new name - since a caller told that nothing was
      * written would leave a copy behind that nothing knows about. A write that fails throws, and leaves no new file.
@@ -100,7 +101,7 @@ interface SongLocalSource {
      * file to the file systems that ignore those, so it is moved whole here, through a temporary name, and the old name
      * is not there to be deleted afterwards - deleting it would remove the song.
      */
-    suspend fun copySongToItsName(song: Song): Song?
+    suspend fun copySongToItsName(song: Song): SongCopy?
 
     /**
      * Copies the file, byte for byte, beside itself under the first free number, as sync numbers the second version of a

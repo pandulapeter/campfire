@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.repository.implementation
 
 import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.source.local.api.SongLocalSource
 import kotlinx.coroutines.CompletableDeferred
@@ -89,10 +90,11 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
 
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?) = throw UnsupportedOperationException()
 
-    override suspend fun copySongToItsName(song: Song): Song? {
+    override suspend fun copySongToItsName(song: Song): SongCopy? {
         val newName = renames[song.fileName] ?: return null
-        files[newName] = files[song.fileName] ?: return null
-        return song(newName)
+        val text = files[song.fileName] ?: return null
+        files[newName] = text
+        return SongCopy(song = song(newName), text = text)
     }
 
     override suspend fun copySongAsOtherVersion(fileName: String): String? {

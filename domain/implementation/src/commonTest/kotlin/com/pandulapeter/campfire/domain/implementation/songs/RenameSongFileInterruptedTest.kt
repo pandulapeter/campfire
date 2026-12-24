@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SharedLinksRepositoryStub
@@ -111,12 +112,12 @@ class RenameSongFileInterruptedTest {
     }
 
     private class DiskSongRepository(private val disk: Disk) : SongRepositoryStub() {
-        override suspend fun copySongToItsName(song: Song): Song {
+        override suspend fun copySongToItsName(song: Song): SongCopy {
             disk.write { disk.songs += "c.cho" }
-            return testSong("c.cho")
+            return SongCopy(testSong("c.cho"), text = "")
         }
 
-        override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean) {
+        override suspend fun finishSongRename(fileName: String, copy: SongCopy, shouldKeepOldFile: Boolean) {
             if (!shouldKeepOldFile) disk.write { disk.songs -= fileName }
         }
     }

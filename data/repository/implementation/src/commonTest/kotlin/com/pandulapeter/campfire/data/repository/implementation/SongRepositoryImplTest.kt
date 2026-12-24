@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.repository.implementation
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.songTextHash
 import com.pandulapeter.campfire.data.repository.implementation.base.RecordingLogger
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
@@ -339,13 +340,13 @@ class SongRepositoryImplTest {
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
         val song = repository.loadSongsIfNeeded()!!.single()
 
-        val renamed = repository.copySongToItsName(song)
+        val copy = repository.copySongToItsName(song)
 
-        assertEquals("new.cho", renamed?.fileName)
+        assertEquals("new.cho", copy?.song?.fileName)
         assertEquals(setOf("old.cho", "new.cho"), localSource.files.keys)
         assertEquals(listOf("old.cho"), repository.songs.first().data?.map { it.fileName })
 
-        repository.finishSongRename(fileName = "old.cho", renamed = renamed!!, shouldKeepOldFile = false)
+        repository.finishSongRename(fileName = "old.cho", copy = copy!!, shouldKeepOldFile = false)
 
         assertEquals(setOf("new.cho"), localSource.files.keys)
         assertEquals(listOf("new.cho"), repository.songs.first().data?.map { it.fileName })
@@ -356,9 +357,9 @@ class SongRepositoryImplTest {
         val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
         localSource.renames["old.cho"] = "new.cho"
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
-        val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        val copy = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
 
-        repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = true)
+        repository.finishSongRename(fileName = "old.cho", copy = copy, shouldKeepOldFile = true)
 
         assertEquals(setOf("old.cho", "new.cho"), localSource.files.keys)
         assertEquals(setOf("old.cho", "new.cho"), repository.songs.first().data?.map { it.fileName }?.toSet())
@@ -370,9 +371,9 @@ class SongRepositoryImplTest {
         localSource.renames["old.cho"] = "new.cho"
         localSource.undeletableFileName = "old.cho"
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
-        val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        val copy = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
 
-        assertFailsWith<IllegalStateException> { repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = false) }
+        assertFailsWith<IllegalStateException> { repository.finishSongRename(fileName = "old.cho", copy = copy, shouldKeepOldFile = false) }
 
         assertEquals(setOf("old.cho", "new.cho"), repository.songs.first().data?.map { it.fileName }?.toSet())
     }
@@ -383,11 +384,11 @@ class SongRepositoryImplTest {
         localSource.renames["old.cho"] = "new.cho"
         val songContentRepository = SongContentRepositoryImpl(localSource, Logger.Standard)
         val repository = SongRepositoryImpl(localSource, songContentRepository, LibraryFileLock(), LibraryChanges(), Logger.Standard)
-        val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        val copy = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
         songContentRepository.loadSongContent("new.cho")
         localSource.files["old.cho"] = "edited on another device"
 
-        repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = false)
+        repository.finishSongRename(fileName = "old.cho", copy = copy, shouldKeepOldFile = false)
 
         assertEquals(mapOf("new.cho" to "edited on another device"), localSource.files.toMap())
         assertEquals("edited on another device", repository.songs.first().data?.single()?.title)
@@ -399,14 +400,41 @@ class SongRepositoryImplTest {
         val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
         localSource.renames["old.cho"] = "new.cho"
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
-        val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        val copy = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
         localSource.files["old.cho"] = "one edit"
         localSource.files["new.cho"] = "another edit"
 
-        repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = false)
+        repository.finishSongRename(fileName = "old.cho", copy = copy, shouldKeepOldFile = false)
 
         assertEquals(mapOf("old.cho" to "one edit", "new.cho" to "another edit"), localSource.files.toMap())
         assertEquals(setOf("old.cho", "new.cho"), repository.songs.first().data?.map { it.fileName }?.toSet())
+    }
+
+    @Test
+    fun `a rename whose new file alone was changed before it finished leaves no copy under the old name`() = runTest {
+        val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
+        localSource.renames["old.cho"] = "new.cho"
+        val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val copy = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        localSource.files["new.cho"] = "edited on another device"
+
+        repository.finishSongRename(fileName = "old.cho", copy = copy, shouldKeepOldFile = false)
+
+        assertEquals(mapOf("new.cho" to "edited on another device"), localSource.files.toMap())
+        assertEquals(listOf("edited on another device"), repository.songs.first().data?.map { it.title })
+    }
+
+    @Test
+    fun `a rename whose new file is gone before it finished keeps the old one`() = runTest {
+        val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
+        localSource.renames["old.cho"] = "new.cho"
+        val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val copy = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        localSource.files.remove("new.cho")
+
+        repository.finishSongRename(fileName = "old.cho", copy = copy, shouldKeepOldFile = false)
+
+        assertEquals(mapOf("old.cho" to "text"), localSource.files.toMap())
     }
 
     @Test
@@ -418,11 +446,11 @@ class SongRepositoryImplTest {
             val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
             localSource.renames["old.cho"] = "new.cho"
             val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
-            val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+            val copy = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
             localSource.files["old.cho"] = "edited"
             breakStorage(localSource)
 
-            val result = runCatching { repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = false) }
+            val result = runCatching { repository.finishSongRename(fileName = "old.cho", copy = copy, shouldKeepOldFile = false) }
 
             assertEquals(isThrown, result.isFailure)
             assertEquals("edited", localSource.files["old.cho"])
@@ -439,7 +467,7 @@ class SongRepositoryImplTest {
         localSource.files["song.cho"] = localSource.files.remove("Song.cho")!!
         localSource.undeletableFileName = "Song.cho"
 
-        repository.finishSongRename(fileName = "Song.cho", renamed = localSource.song("song.cho"), shouldKeepOldFile = false)
+        repository.finishSongRename(fileName = "Song.cho", copy = SongCopy(localSource.song("song.cho"), text = "text"), shouldKeepOldFile = false)
 
         assertEquals(listOf("song.cho"), repository.songs.first().data?.map { it.fileName })
     }
@@ -453,7 +481,7 @@ class SongRepositoryImplTest {
         val song = repository.loadSongsIfNeeded()!!.single()
         songContentRepository.loadSongContent("old.cho")
 
-        repository.finishSongRename(fileName = "old.cho", renamed = repository.copySongToItsName(song)!!, shouldKeepOldFile = false)
+        repository.finishSongRename(fileName = "old.cho", copy = repository.copySongToItsName(song)!!, shouldKeepOldFile = false)
 
         assertEquals(null, songContentRepository.loadSongContent("old.cho"))
     }

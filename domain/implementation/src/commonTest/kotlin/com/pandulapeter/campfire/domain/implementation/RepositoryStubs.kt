@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.song.SongCopy
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
@@ -82,8 +83,8 @@ internal open class SongRepositoryStub : SongRepository {
     override fun importFileName(fallbackTitle: String, text: String): String = unexpected()
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song = unexpected()
     override suspend fun adoptImported(songs: Collection<Song>): Unit = unexpected()
-    override suspend fun copySongToItsName(song: Song): Song? = unexpected()
-    override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean): Unit = unexpected()
+    override suspend fun copySongToItsName(song: Song): SongCopy? = unexpected()
+    override suspend fun finishSongRename(fileName: String, copy: SongCopy, shouldKeepOldFile: Boolean): Unit = unexpected()
     override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit): Unit = unexpected()
     override suspend fun deleteAllSongs(): Unit = unexpected()
 
