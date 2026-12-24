@@ -34,7 +34,7 @@
   draw its header under the status bar for a frame. Content is offered only the room below the inset, at every offset (a
   drag never changes it, so the expanded anchor holds); filling it, the sheet reaches behind the status bar with the
   content placed below. A short window with the keyboard up pads the scrolling column by the inset instead.
-- **A mouse wheel or trackpad scrolling the content never moves the sheet** (`keepSheetFromWheelScrolls`): Material
+- **A mouse wheel or trackpad scrolling the content never moves the sheet** (`keepingWheelScrollsInside`): Material
   drags the sheet by what the content leaves of each step, and a wheel never lets go for it to settle, leaving it part
   of the way down. A finger still drags the sheet by its content.
 - The close button runs `sheetState.hide()` then clears the dialog itself: Material calls `onDismissRequest` only for a
