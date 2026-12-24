@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import platform.CoreHaptics.CHHapticEngine
 import platform.UIKit.UIImpactFeedbackGenerator
 import platform.UIKit.UIImpactFeedbackStyle
 
@@ -21,12 +22,17 @@ actual val areBeatHapticsFeltInBackground = false
 /** UIKit's feedback generators may only be used on the main thread. */
 actual val beatHapticsDispatcher: CoroutineDispatcher = Dispatchers.Main
 
-/** Prepared ahead, so that the first beat is not late by the time the engine takes to wake up. */
+/** Null on an iPad and an iPod touch, where UIKit's generators exist but have nothing to tap with. */
 @Composable
 actual fun rememberBeatHaptics(): BeatHaptics? = remember {
+    if (CHHapticEngine.capabilitiesForHardware().supportsHaptics) impactBeatHaptics() else null
+}
+
+/** Prepared ahead, so that the first beat is not late by the time the engine takes to wake up. */
+private fun impactBeatHaptics(): BeatHaptics {
     val heavy = UIImpactFeedbackGenerator(style = UIImpactFeedbackStyle.UIImpactFeedbackStyleHeavy).apply { prepare() }
     val light = UIImpactFeedbackGenerator(style = UIImpactFeedbackStyle.UIImpactFeedbackStyleLight).apply { prepare() }
-    BeatHaptics { tap ->
+    return BeatHaptics { tap ->
         when (tap) {
             BeatTap.ACCENT -> heavy.impactOccurred()
             BeatTap.BEAT -> light.impactOccurred()
