@@ -21,7 +21,7 @@ připravené ke hraní
 ## song chips (2 max, 44 characters each)
 
 ```
-Otáčení stránek, pedál i autoposouvání
+Listování, pedál i automatické posouvání
 ```
 
 ## backing headline (50 characters max)

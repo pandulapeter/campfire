@@ -71,7 +71,7 @@ Setlisty
 • Po koncertě setlist archivuj, nemusíš ho mazat
 
 Tisk, sdílení a synchronizace
-• Ulož text s akordy nebo setlist jako PDF k tisku, s tvým formátem papíru a sloupci
+• Ulož text s akordy nebo setlist jako PDF k tisku, se svým formátem papíru a sloupci
 • Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, vždy aktuální
 • Volitelná automatická synchronizace přes tvůj Dropbox nebo Disk Google
 

@@ -67,7 +67,7 @@ Setlisty
 • Po koncertě setlist archivuj, nemusíš ho mazat
 
 Tisk, sdílení a synchronizace
-• Ulož text s akordy nebo celý setlist jako PDF připravené k tisku, s tvým formátem papíru a sloupci
+• Ulož text s akordy nebo celý setlist jako PDF připravené k tisku, se svým formátem papíru a sloupci
 • Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, vždy s tvými posledními změnami
 • Zálohuj celou knihovnu do souboru zip
 • Volitelná synchronizace přes tvůj vlastní Dropbox nebo Disk Google, automaticky po každé změně
@@ -104,7 +104,7 @@ Po tvém
 • Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština, řečtina a perština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
-Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Na internet se připojí jen jednou denně k anonymní kontrole aktualizací a kvůli tomu, o co ho požádáš: aby synchronizoval a sdílel přes tvůj vlastní Dropbox nebo Disk Google, bez jakéhokoli serveru mezi tím, aby otevřel sdílený odkaz, aby stáhl obaly, údaje o písních a obrázky, na které písně odkazují, a aby ve tvém zařízení přečetl webovou stránku, jejíž odkaz vložíš. Všechno můžeš kdykoli exportovat.
+Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Na internet se připojí jen jednou denně k anonymní kontrole aktualizací a kvůli tomu, o co ho požádáš: aby synchronizoval a sdílel přes tvůj vlastní Dropbox nebo Disk Google, bez jakéhokoli dalšího serveru, aby otevřel sdílený odkaz, aby stáhl obaly, údaje o písních a obrázky, na které písně odkazují, a aby ve tvém zařízení přečetl webovou stránku, jejíž odkaz vložíš. Všechno můžeš kdykoli exportovat.
 
 Campfire je open source pod licencí Mozilla Public License 2.0.
 ```
@@ -127,7 +127,7 @@ Setlisty s vlastní tóninou, kapodastrem a tempem každé písně, datem koncer
 Doprovodné stopy: syntetizovaná kapela hraje akordy, tabulatury a melodie ABC písně a obrazovka Doprovod je na jamování nad akordovými postupy, třeba dvanáctitaktovým blues
 ```
 ```
-Ukládej texty s akordy a setlisty jako PDF připravená k tisku, s tvým formátem papíru, sloupci a volbami
+Ukládej texty s akordy a setlisty jako PDF připravená k tisku, se svým formátem papíru, sloupci a volbami
 ```
 ```
 Texty a akordy rozložené do tolika sloupců, kolik se jich vejde do okna, takže píseň zabere co nejméně stránek
@@ -163,7 +163,7 @@ Importuj soubory ChordPro, textové soubory, PDF, Word a ABC (vykreslené jako n
 Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire
 ```
 ```
-Volitelná synchronizace přes tvůj vlastní Dropbox nebo Disk Google, bez jakéhokoli dalšího serveru mezi tím
+Volitelná synchronizace přes tvůj vlastní Dropbox nebo Disk Google, bez jakéhokoli dalšího serveru
 ```
 ```
 Světlý a tmavý motiv, pozadí v sépii a deset barevných schémat, kterým se přizpůsobí ikona na hlavním panelu
