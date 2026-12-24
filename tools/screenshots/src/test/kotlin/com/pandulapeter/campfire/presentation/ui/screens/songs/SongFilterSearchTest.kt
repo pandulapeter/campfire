@@ -20,6 +20,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.songs_filter
+import com.pandulapeter.campfire.presentation.resources.songs_tags
+import com.pandulapeter.campfire.presentation.resources.songs_tags_search
 import com.pandulapeter.campfire.presentation.resources.songs_filters_show_all
 import com.pandulapeter.campfire.presentation.resources.songs_filters_show_less
 import com.pandulapeter.campfire.presentation.resources.songs_languages_no_search_results
@@ -28,9 +30,13 @@ import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_an
 import com.pandulapeter.campfire.presentation.resources.songs_tags_no_search_results
 import com.pandulapeter.campfire.presentation.resources.songs_clear
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
+import com.pandulapeter.campfire.screenshots.TestAppearance
+import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /** The search field of the filter sheet's tag group, over the demo songs' tags (Demo, Easy, Singalong, and Fingerpicking). */
 @OptIn(ExperimentalTestApi::class)
@@ -57,6 +63,14 @@ internal class SongFilterSearchTest {
         onNode(inSheet(hasText("Singalong"))).assertDoesNotExist()
         tap(inSheet(hasContentDescription(string(Res.string.songs_clear))))
         onNode(inSheet(hasText("Singalong"))).assertExists()
+    }
+
+    @Test
+    fun `the tag group's title and search are shown whole at the largest text`() = runAppTest(appearance = TestAppearance(textScale = 2f)) {
+        tap(hasContentDescription(string(Res.string.songs_filter)))
+        listOf(Res.string.songs_tags, Res.string.songs_tags_search).map { string(it) }.forEach { text ->
+            assertTrue(textLayout(inSheet(hasText(text))).isWhole, "\"$text\" is cut short.")
+        }
     }
 
     @Test

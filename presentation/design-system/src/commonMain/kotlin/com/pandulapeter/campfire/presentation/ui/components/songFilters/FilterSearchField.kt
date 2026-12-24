@@ -20,9 +20,8 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -70,13 +69,13 @@ internal fun FilterSearchField(
     modifier = modifier
         .fillMaxWidth()
         .padding(start = CONTROLS_PADDING, end = CONTROLS_PADDING, top = FIELD_TOP_PADDING, bottom = FIELD_BOTTOM_PADDING)
-        .height(SECTION_ACTION_HEIGHT),
+        .heightIn(min = SECTION_ACTION_HEIGHT),
     shape = CircleShape,
     color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     Row(
-        modifier = Modifier.fillMaxSize().padding(start = FIELD_START_PADDING),
+        modifier = Modifier.fillMaxWidth().padding(start = FIELD_START_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
