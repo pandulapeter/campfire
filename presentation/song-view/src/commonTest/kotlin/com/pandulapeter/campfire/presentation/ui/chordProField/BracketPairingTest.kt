@@ -91,7 +91,8 @@ class BracketPairingTest {
     fun `a backspace between an empty pair takes both away`() {
         val edit = pairedBracketEdit(text = "x]", start = 1, replaced = "[", inserted = "", caret = 1, wasSelection = false)
         assertEquals(BracketEdit(start = 1, end = 2, replacement = "", selection = TextRange(1)), edit)
-        assertNull(pairedBracketEdit(text = "x]", start = 1, replaced = "[", inserted = "", caret = 1, wasSelection = true))
+        // iOS selects what a backspace takes before taking it.
+        assertEquals(edit, pairedBracketEdit(text = "x]", start = 1, replaced = "[", inserted = "", caret = 1, wasSelection = true))
         assertNull(pairedBracketEdit(text = "x)", start = 1, replaced = "[", inserted = "", caret = 1, wasSelection = false))
     }
 

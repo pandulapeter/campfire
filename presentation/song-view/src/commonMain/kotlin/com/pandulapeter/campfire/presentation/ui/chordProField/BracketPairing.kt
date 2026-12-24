@@ -58,7 +58,8 @@ internal data class BracketEdit(val start: Int, val end: Int, val replacement: S
  *   ending (`[1`) or a bar line (`[|`), and a `]` left behind would be written into the tune.
  * - An opening bracket typed over a selection on one line wraps it, the selection kept inside.
  * - A closer typed right before the same closer steps over it instead, so typing a whole `[Am]` writes it once.
- * - A backspace between an empty pair takes the closer away with the opener.
+ * - A backspace between an empty pair takes the closer away with the opener. So does deleting the opener selected alone:
+ *   iOS selects what a backspace takes before taking it, so the two cannot be told apart there.
  */
 internal fun pairedBracketEdit(
     text: CharSequence,
@@ -97,7 +98,7 @@ internal fun pairedBracketEdit(
         }
     }
     val opener = removed.singleOrNull()
-    if (typed.isEmpty() && !wasSelection && opener != null && CLOSERS[opener] == next) {
+    if (typed.isEmpty() && opener != null && CLOSERS[opener] == next) {
         return BracketEdit(start = at, end = at + 1, replacement = "", selection = TextRange(at))
     }
     return null
