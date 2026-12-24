@@ -284,10 +284,9 @@ internal fun SongSectionsLayout(
         layout(placement.width, arrangement.height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
             // Read while placing, so that a glide only places the sections again on every frame it runs.
             fun glideOf(key: Any) = if (isLookingAhead || sectionGlides == null) IntOffset.Zero else sectionGlides.offsetOf(key)
-            // The cards first, since what is placed later is drawn over what was placed before it.
             cardPlaceables.forEachIndexed { index, placeable ->
                 val (card, bounds) = cards[index]
-                placeable.place(bounds.topLeft + glideOf(cardKeys[card]))
+                placeable.place(bounds.topLeft + glideOf(cardKeys[card]), zIndex = CARD_Z_INDEX)
             }
             placeables.forEachIndexed { index, placeable ->
                 val position = positions[index] + glideOf(unitKeys[index])
@@ -337,3 +336,6 @@ private fun SectionGlides.followPlacement(
 
 /** What the divider over the row after the [index]-th one glides by, among the keys of the sections' glides. */
 private data class DividerKey(val index: Int)
+
+/** Where the cards are drawn: under every chunk, those holding a picture included. */
+internal const val CARD_Z_INDEX = -2f

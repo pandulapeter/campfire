@@ -9,12 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.drawing.LocalSectionStrokes
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
 import com.pandulapeter.campfire.presentation.ui.songView.model.CardKey
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.presentation.ui.songView.model.UnitKey
@@ -29,6 +31,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.zIndex
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
 /**
@@ -95,10 +98,13 @@ internal fun SongSectionChildren(
             // around it. Never on the page's first frame, nor while a change keeps coming, which composes chunks on every step.
             val isArrivingWithChange = remember { change.isUnderWay }
             val isFadingIn = remember { !isArrivingWithChange && !composition.isFirst && sectionMotion == SectionMotion.SPRING && !placesAtOnce }
+            val holdsPicture = remember(section, items) { section.holdsPicture(items) }
             // Each chunk is read as a whole and in the order the song declares, whatever column it was put in: the reading
             // order is otherwise worked out from the geometry, line by line across the page, which with two columns reads
             // the first line of each, then the second line of each.
             val unitModifier = Modifier
+                // Under the chunks before it as well, whose strokes may reach over its picture.
+                .zIndex(if (holdsPicture) PICTURE_Z_INDEX else 0f)
                 .semantics {
                     isTraversalGroup = true
                     traversalIndex = unit.toFloat()
@@ -139,5 +145,15 @@ internal fun SongSectionChildren(
     SectionCards(cardKeys = cardKeys, sectionGlides = sectionGlides)
 }
 
+/** Whether a picture is drawn by the [items] of the section, as the whole of it or among the words of a line. */
+private fun RenderSection.holdsPicture(items: IntRange) = when (this) {
+    is RenderSection.Image -> true
+    is RenderSection.Lines -> items.any { ((sectionItems.getOrNull(it) as? SectionItem.Line)?.line as? ChordProLine.Lyrics)?.pictures?.isNotEmpty() == true }
+    else -> false
+}
+
 /** Whether [SongSectionChildren] is composing for the first time, read when each chunk is first composed. Not a state. */
 private class ChildrenComposition(var isFirst: Boolean = true)
+
+/** Where the chunks holding a picture are drawn: over the cards ([CARD_Z_INDEX]) and under every other chunk. */
+private const val PICTURE_Z_INDEX = -1f

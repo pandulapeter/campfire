@@ -32,12 +32,14 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
@@ -64,6 +66,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_text_size_i
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.resources.song_image
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
@@ -75,7 +78,10 @@ import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
 import java.io.File
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -314,6 +320,39 @@ internal class SongDrawingTest {
         tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { MARK in songFile().readText() }
         waitUntil(timeoutMillis = WAIT_MILLIS) { redIn(far) > 0 }
+    }
+
+    @Test
+    fun `a stroke drawn from a line over the picture under it is seen on the picture - which a long press still opens`() = runAppTest(
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.replace("{end_of_verse}", "{end_of_verse}\n{image: src=$PICTURE}").encodeToByteArray(), "files/$PICTURE" to picture()),
+    ) {
+        openSong()
+        val picture = hasContentDescription(string(Res.string.song_image))
+        val bounds = onNode(picture).fetchSemanticsNode().boundsInRoot
+        val words = firstLine()
+        startDrawing()
+        onRoot().performTouchInput { swipe(start = Offset(words.left + 20f, words.top), end = Offset(words.left + 20f, bounds.center.y), durationMillis = 200) }
+        assertTrue(redRowsOverPicture() > bounds.height / 3, "The stroke is hidden by the picture while drawing.")
+        tap(hasContentDescription(string(Res.string.save)))
+        waitForLibrary { MARK in songFile().readText() }
+        closeDrawing()
+        assertTrue(redRowsOverPicture() > bounds.height / 3, "The stroke is hidden by the picture on the page.")
+        onNode(picture).performTouchInput { longClick() }
+        waitForIdle()
+        onNode(picture and hasAnyAncestor(isDialog())).assertExists()
+    }
+
+    @Test
+    fun `a stroke of one line is seen over a picture among the words of the next, on a chorus’s card too`() = runAppTest(
+        libraryFiles = mapOf(
+            "songs/$HOUSE_OF_THE_RISING_SUN" to SONG.replace("_of_verse", "_of_chorus")
+                .replace("[Am]There", "$MARK tool=\"pen\" color=\"red\" at=\"3\" path=\"0 0 0 200\"}\n[Am]There")
+                .replace("In New", "<img src=\"$PICTURE\" width=\"80\" height=\"80\"/> In New").encodeToByteArray(),
+            "files/$PICTURE" to picture(),
+        ),
+    ) {
+        openSong()
+        waitUntil(timeoutMillis = WAIT_MILLIS) { redRowsOverPicture() > 5 }
     }
 
     @Test
@@ -623,6 +662,25 @@ internal class SongDrawingTest {
         return (0 until map.height).count { y -> (0 until map.width).any { x -> map[x, y].isRed } }
     }
 
+    /** How many rows of the window hold a pixel as red as the pen between two as green as the [picture]. */
+    private fun AppTestScope.redRowsOverPicture(): Int {
+        waitForIdle()
+        val map = captureWindow().toPixelMap()
+        return (0 until map.height).count { y ->
+            val green = (0 until map.width).filter { x -> map[x, y].isPicture }
+            green.isNotEmpty() && (green.first()..green.last()).any { x -> map[x, y].isRed }
+        }
+    }
+
+    /** A picture of nothing but one green, as no other pixel of the app is. */
+    private fun picture(): ByteArray {
+        val image = BufferedImage(PICTURE_PIXELS, PICTURE_PIXELS, BufferedImage.TYPE_INT_RGB)
+        for (y in 0 until PICTURE_PIXELS) for (x in 0 until PICTURE_PIXELS) image.setRGB(x, y, 0x00C800)
+        return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
+    }
+
+    private val Color.isPicture get() = green - maxOf(red, blue) > 0.6f
+
     /** A thin stroke lying between two rows of pixels is paler on each and still counts; the chords' brown never does. */
     private val Color.isRed get() = red - maxOf(green, blue) > 0.42f
 }
@@ -632,6 +690,8 @@ private val LONG_SONG = "{title: House of the Rising Sun}\n\n" + List(12) { vers
 private const val TABS = "{title: House of the Rising Sun}\n\n{sot}\ne|---0---|\nB|---1---|\nG|---1---|\nD|---1---|\nA|---1---|\nE|---1---|\n{eot}\n\n{sog}\n| C | G |\n{eog}\n"
 private const val INSTRUMENT_TABS = "{title: House of the Rising Sun}\n\n{start_of_tab-guitar}\ne|---0---|\nB|---1---|\nG|---1---|\nD|---1---|\nA|---1---|\nE|---1---|\n{end_of_tab-guitar}\n\n{start_of_tab-ukulele}\nA|---5---|\nE|---1---|\nC|---1---|\nG|---1---|\n{end_of_tab-ukulele}\n"
 private val COMMENTS = "{title: House of the Rising Sun}\n\n" + List(60) { "{c: Remark ${it + 1}}\n" }.joinToString("") + "\n[C]Some words\n"
+private const val PICTURE = "0123456789abcdef.png"
+private const val PICTURE_PIXELS = 200
 private const val MARK = "{x_campfire_mark:"
 private const val FIRST_WORDS = "There is a house"
 private val CHORD = Regex("\\[[^]]*]")

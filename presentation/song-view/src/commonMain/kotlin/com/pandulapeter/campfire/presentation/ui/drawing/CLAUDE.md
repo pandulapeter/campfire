@@ -16,7 +16,8 @@ song details'.
 - **A stroke belongs to what its middle is nearest on screen**, never to the page, however far off: a line of lyrics, or the first with words of several, or a
   whole tab, grid, or block of notation as written (not the run they are drawn as). The space between belongs to them
   all, and no stroke is refused or cut for where it is, though another layout may then draw it over something else;
-  comments, headings, and pictures own none of it. Only a page with no owner at all refuses, and says so.
+  comments, headings, and pictures own none of it. A picture is therefore painted under every stroke, those of the lines
+  before it too. Only a page with no owner at all refuses, and says so.
 - **On lyrics it hangs from a character of the words**, since text size, transposing, chords, and columns may all change
   around it. One along the words or around several (`LyricMark.reach`) is stretched and cut with them as they wrap, and one
   over several lines (`LyricMark.fall`) with the lines, of which each draws only the part level with it, computed from how
