@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.audience
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.test.Test
@@ -94,6 +95,18 @@ internal class AudienceControllerTest {
         controller.present(PROJECTOR)
         assertEquals<AudienceTarget?>(PROJECTOR, controller.target.value)
         assertEquals("One", controller.frame.value?.title)
+    }
+
+    @Test
+    fun `a target picked where it is shown already brings it forward and changes nothing else`() {
+        var repeatedPicks = 0
+        scope.backgroundScope.launch { controller.repeatedPicks.collect { repeatedPicks++ } }
+        controller.present(PROJECTOR)
+        controller.toggleBlackout()
+        assertEquals(0, repeatedPicks)
+        controller.present(PROJECTOR)
+        assertEquals(1, repeatedPicks)
+        assertTrue(controller.isBlackedOut.value)
     }
 
     @Test

@@ -181,6 +181,7 @@ private fun AudienceWindow(
                 }
             }
         }
+        SwitchFullScreenWindowsEffect(window = window, appWindow = appWindow)
         PassKeysToApp(window = window, appWindow = appWindow, escape = escape, onEscape = if (isFilled) ({ fillScreen(false) }) else null, onClose = controller::stop)
         AudienceContent(window = window, controller = controller, isFilled = isFilled, onFillScreenChange = ::fillScreen)
     }
@@ -235,13 +236,15 @@ private fun AudienceContent(window: ComposeWindow, controller: AudienceControlle
     // Seen beside the page as the window is resized.
     val background = if (frame?.isLight == true) Color.WHITE else Color.BLACK
     LaunchedEffect(window, background) { window.background = background }
+    LaunchedEffect(window, controller) { controller.repeatedPicks.collect { window.raise() } }
     AudienceWindowContent(frame = frame, isScreenFilled = isFilled, hiddenPointer = NO_POINTER, onFillScreenChange = onFillScreenChange)
 }
 
 /**
  * Hands every key pressed over the audience's [window] to whatever of the app's holds the focus in [appWindow], so that a
  * pedal turns the pages wherever the last click went. The window keeps only what every window answers itself: Escape, where it
- * fills a screen ([onEscape]), and on macOS Cmd+W ([onClose]) and Cmd+`, which AppKit switches windows by.
+ * fills a screen ([onEscape]), and on macOS Cmd+W ([onClose]) and Cmd+`, which switches windows
+ * ([SwitchFullScreenWindowsEffect]).
  */
 @Composable
 private fun PassKeysToApp(window: ComposeWindow, appWindow: ComposeWindow?, escape: HeldEscape, onEscape: (() -> Unit)?, onClose: () -> Unit) {

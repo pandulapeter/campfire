@@ -12,9 +12,13 @@ package com.pandulapeter.campfire.presentation.ui.audience
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -48,6 +52,11 @@ class AudienceController(
 
     /** Where the audience screen is shown, null while it is not. */
     val target: StateFlow<AudienceTarget?> = _target.asStateFlow()
+
+    private val _repeatedPicks = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** The [target] picked again: whoever does that is looking for its window, which may be behind others. */
+    val repeatedPicks: SharedFlow<Unit> = _repeatedPicks.asSharedFlow()
 
     private val _mode = MutableStateFlow(AudienceMode.LYRICS)
     val mode: StateFlow<AudienceMode> = _mode.asStateFlow()
@@ -88,9 +97,16 @@ class AudienceController(
         _isPickerOpen.value = isShown
     }
 
-    /** Shows the audience screen on [target], with the page there at once: a blackout never outlives the screen it was for. */
+    /**
+     * Shows the audience screen on [target], with the page there at once: a blackout never outlives the screen it was for.
+     * Picked where it is already, it only comes forward ([repeatedPicks]).
+     */
     fun present(target: AudienceTarget) {
-        if (_target.value == target) return
+        if (_target.value == target) {
+            println("Audience screen: picked again")
+            _repeatedPicks.tryEmit(Unit)
+            return
+        }
         val size = (target as? AudienceTarget.Screen)?.size?.let { (width, height) -> " of $width x $height" }.orEmpty()
         println("Audience screen: shown ${if (target is AudienceTarget.Screen) "on a screen$size" else "in a new window"}")
         _isBlackedOut.value = false

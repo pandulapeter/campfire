@@ -85,6 +85,17 @@ class AudienceWindowTest {
     }
 
     @Test
+    fun `picking the audience's window again from the app brings it forward`() {
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        controller.present(AudienceTarget.NewWindow)
+        waitUntil("the audience's window has the focus") { audienceWindow()?.let { focusedTitle() == it.title } == true }
+        onEventThread { Frame.getFrames().first { it.title == APP }.let { it.toFront(); it.requestFocus() } }
+        waitUntil("the app has the focus again") { focusedTitle() == APP }
+        controller.present(AudienceTarget.NewWindow)
+        waitUntil("the audience's window has the focus again") { focusedTitle() == audienceWindow()?.title }
+    }
+
+    @Test
     fun `leaving the full screen says so in the app and the screen can be picked again`() {
         waitUntil("the app has the focus") { focusedTitle() == APP }
         val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice

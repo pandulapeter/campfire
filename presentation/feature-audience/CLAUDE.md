@@ -38,6 +38,7 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
 - **It never holds the user, and its window is the system's to manage**: one like any other, listed, focused, and switched
   to (Cmd+`, Alt+Tab), never kept on top nor made unable to take the focus so that the pedal goes on working: the keys
   pressed over it are handed to the app instead. On macOS it fills a screen by the system's full screen, never raised over
-  the menu bar and the Dock.
+  the menu bar and the Dock. macOS switches neither to a window in full screen nor from it, so there Cmd+` is the app's to
+  answer; picking the target it is on already raises it, on every desktop.
 - A platform offers only a route proven on it, and one with none (iOS before 27, a browser on a touch-only device) leaves
   the controller's targets null, which takes the menu entry, the key, and the switch in Settings away.
