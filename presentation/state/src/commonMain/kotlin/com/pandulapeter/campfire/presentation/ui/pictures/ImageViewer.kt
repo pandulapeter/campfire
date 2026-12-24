@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.pictures
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,16 +115,20 @@ fun ImageViewer(
             contentDescription = contentDescription,
             decodeSize = decodeSize,
         )
-        CampfireIconButton(
+        // Placed by a box of its own, since the button's modifier is not one this layout reads.
+        Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(8.dp),
-            icon = painterResource(Res.drawable.ic_clear),
-            label = stringResource(Res.string.close),
-            onClick = onClose,
-            colors = IconButtonDefaults.filledTonalIconButtonColors(),
-        )
+        ) {
+            CampfireIconButton(
+                icon = painterResource(Res.drawable.ic_clear),
+                label = stringResource(Res.string.close),
+                onClick = onClose,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(),
+            )
+        }
     }
 }
 

@@ -83,6 +83,7 @@ internal class SongImagesTest {
             assertEquals(Rect(0f, 0f, TestWindow.PHONE.width.value, TestWindow.PHONE.height.value), viewer)
             val close = onNode(hasContentDescription(string(Res.string.close)) and hasClickAction()).fetchSemanticsNode().unclippedBounds()
             assertTrue(close.top >= SystemChrome.IPhone.statusBar.value, "The close button is at $close, under the status bar.")
+            assertTrue(close.left > TestWindow.PHONE.width.value / 2, "The close button is at $close, not at the window's end.")
         }
     }
 
