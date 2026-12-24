@@ -38,14 +38,14 @@ Nou în 6.2: caută cântece după versuri, pune acompaniamentul pe pauză și r
 ## Description (4,000 characters max)
 
 ```
-Campfire e aplicația ta de cântece, cu versuri și acorduri. Îți ții foile cu acorduri la un loc, le transpui pe vocea ta și le citești cu mâinile pe instrument. Fiecare cântec vine cu metronom, acordor și o trupă care cântă alături.
+Campfire e aplicația ta de cântece, cu versuri și acorduri. Îți ții fișele de acorduri la un loc, le transpui pe vocea ta și le citești cu mâinile pe instrument. Fiecare cântec vine cu metronom, acordor și o trupă care cântă alături.
 
 Cântecul ocupă câte coloane încap pe ecran, ca să întorci cât mai puține pagini.
 
-Cântecele le aduci tu: lipești o foaie cu acorduri, imporți fișiere sau scrii altele noi. Campfire nu are catalog propriu.
+Cântecele le aduci tu: lipești o fișă de acorduri, imporți fișiere sau scrii altele noi. Campfire nu are catalog propriu.
 
 Adu-ți cântecele
-• Lipești, tragi sau partajezi o foaie cu acorduri, o pagină web ori doar linkul ei: restul paginii e lăsat deoparte, iar acordurile se pot transpune
+• Lipești, tragi sau partajezi o fișă de acorduri, o pagină web ori doar linkul ei: restul paginii e lăsat deoparte, iar acordurile se pot transpune
 • Import de fișiere ChordPro, text, PDF, Word și ABC, arhive zip și backupuri din alte aplicații de cântece
 
 Citire cu mâinile pe instrument
@@ -61,7 +61,7 @@ Transpunere, acorduri și game
 • Transpui și pui capodastrul: Campfire îți spune tonalitatea auzită de trupă sau schimbă doar pozițiile și păstrează tonalitatea
 • Diagrame pentru chitară, ukulele, mandolină, banjo sau claviatură, și în acordaje alternative
 • Acordurile uzuale din fiecare tonalitate și orice gamă, desenată și cântată pe instrumentul tău
-• Fiecare cântec își sugerează gamele, iar tabulaturile lui se mută pe instrumentul tău
+• Fiecare cântec sugerează game potrivite, iar tabulaturile lui se mută pe instrumentul tău
 • Notație standard, germană (H), latină (Do Re Mi), Nashville, romană sau Sargam
 
 Liste
@@ -71,7 +71,7 @@ Liste
 • Arhivezi lista după concert în loc s-o ștergi
 
 Tipărire, partajare, sincronizare
-• Salvezi foi cu acorduri și liste ca PDF gata de tipar, cu hârtia și coloanele tale
+• Salvezi fișe de acorduri și liste ca PDF gata de tipar, cu hârtia și coloanele tale
 • Partajezi un cântec sau o listă ca link sau cod QR, deschis de oricine în Campfire și ținut la zi
 • Sincronizare automată opțională prin propriul Dropbox sau Google Drive
 
@@ -92,7 +92,7 @@ Organizare și editare
 • Coperta și detaliile, căutate online doar la cerere
 • Selecție multiplă: liste, etichete, export
 • Editezi cântecul vizual sau ca text ChordPro
-• Atașezi PDF-uri, înregistrări sau video cântecelor
+• Atașezi cântecelor PDF-uri, înregistrări sau video
 
 Pe gustul tău
 • Temă deschisă sau întunecată, glisor sepia și zece scheme de culori
@@ -102,7 +102,7 @@ Pe gustul tău
 • Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză, greacă și persană, de ales din aplicație
 
 Cântecele tale sunt ale tale
-Biblioteca ta e un dosar de fișiere text ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează nimic personal: fără reclame sau urmărire. Iese online doar când ceri, pentru imaginile cântecelor și zilnic, anonim, după actualizări. Poți exporta totul.
+Biblioteca ta e un dosar de fișiere text ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează nimic personal: fără reclame sau urmărire. Intră online doar când ceri, pentru imaginile cântecelor și ca să caute zilnic, anonim, actualizări. Poți exporta totul.
 
 Campfire e open source, sub Mozilla Public License 2.0.
 ```
