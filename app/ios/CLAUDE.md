@@ -75,6 +75,9 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - The extension mirrors `ImportLimits` before copying (`share_too_large_detail` names them in every language). It
   copies rather than loads (about 120 MB of memory), and reads sizes as URL resource values (no file timestamp API).
 - `ShareInbox/` is excluded from device backup. Its strings are its own `Localizable.strings` and `.stringsdict`.
+- Campfire is on the share sheet of its own exports: iOS 27 ignores an extension in `excludedActivityTypes`. An
+  activation rule can refuse a type of the app's own, but each way tried of putting one on an exported file costs the
+  sheet other apps: those that open the file, or whose rule asks for its type or counts every attachment.
 - An extension cannot size or replace the sharing app's sheet, so a saved share closes it by itself after two seconds;
   a refusal waits for Done.
 

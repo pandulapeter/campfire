@@ -28,7 +28,8 @@ import platform.UIKit.popoverPresentationController
 internal fun UIViewController.presentShareSheet(item: Any, onFinished: () -> Unit) {
     val controller = UIActivityViewController(activityItems = listOf(item), applicationActivities = null)
     // Campfire's own share extension takes every file an export makes, and would only queue it for re-import as a batch
-    // of songs that are all already there, or a link to be imported back into the library it came from.
+    // of songs that are all already there, or a link to be imported back into the library it came from. iOS 27 shows an
+    // extension named here all the same.
     NSBundle.mainBundle.bundleIdentifier?.let { controller.excludedActivityTypes = listOf("$it$SHARE_EXTENSION_SUFFIX") }
     // An iPad presents this as a popover, which needs something to point at. The menu the share was chosen from is
     // Compose's and out of reach from here, so the popover stands in the middle of the view with no arrow rather than
