@@ -74,7 +74,7 @@ import kotlin.math.roundToInt
  * has its text's history and Save, and the style's own Save to your styles… is the style sheet's and the side panel's. The chart has no key (the editor's
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
  * only) the page is the chart alone, the song edited as it is drawn: no style or tempo, and nothing of the chart's backing.
- * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section); the Backing screen has none.
+ * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section, the Backing screen's note that its draft is no song's).
  * A song's styles are edited in their style sheet ([SongStylePart]), or in a wide window's side
  * panel ([SongStylePanel]). A song's page is taken to the part [takeStartPart] names as it opens, asked once per opening.
  */

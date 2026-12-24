@@ -2259,6 +2259,7 @@
     <string name="backing_save_as_new">Zapisz jako nowy styl…</string>
     <string name="backing_save_as_song">Zapisz jako piosenkę…</string>
     <string name="backing_start_over">Zacznij od nowa</string>
+    <string name="backing_apart_from_songs">Ten podkład jest niezależny od twoich piosenek. Aby grać razem z piosenką, dodaj jej podkład w jej edytorze.</string>
     <string name="backing_new_style">Nowy styl</string>
     <string name="backing_save_as_new_title">Zapisz jako nowy styl</string>
     <string name="style_save_to_yours">Zapisz w swoich stylach…</string>

@@ -2269,6 +2269,7 @@
     <string name="backing_save_as_new">Uložiť ako nový štýl…</string>
     <string name="backing_save_as_song">Uložiť ako pieseň…</string>
     <string name="backing_start_over">Začať znova</string>
+    <string name="backing_apart_from_songs">Tento sprievod nie je súčasťou tvojich piesní. Ak chceš hrať k piesni, pridaj jej sprievod v jej editore.</string>
     <string name="backing_new_style">Nový štýl</string>
     <string name="backing_save_as_new_title">Uložiť ako nový štýl</string>
     <string name="style_save_to_yours">Uložiť medzi svoje štýly…</string>

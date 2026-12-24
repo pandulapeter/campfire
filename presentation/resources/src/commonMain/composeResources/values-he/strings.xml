@@ -2269,6 +2269,7 @@
     <string name="backing_save_as_new">שמירה כסגנון חדש…</string>
     <string name="backing_save_as_song">שמירה כשיר…</string>
     <string name="backing_start_over">התחלה מחדש</string>
+    <string name="backing_apart_from_songs">הליווי הזה נפרד מהשירים שלכם. כדי לנגן יחד עם שיר, הוסיפו לו ליווי בעורך שלו.</string>
     <string name="backing_new_style">סגנון חדש</string>
     <string name="backing_save_as_new_title">שמירה כסגנון חדש</string>
     <string name="style_save_to_yours">שמירה בסגנונות שלכם…</string>

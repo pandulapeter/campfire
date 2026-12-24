@@ -2198,6 +2198,7 @@
     <string name="backing_save_as_new">Αποθήκευση ως νέου στιλ…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>
+    <string name="backing_apart_from_songs">Αυτή η συνοδεία είναι ξεχωριστή από τα τραγούδια σου. Για να παίξεις μαζί με ένα τραγούδι, πρόσθεσέ του συνοδεία στον επεξεργαστή του.</string>
     <string name="backing_new_style">Νέο στιλ</string>
     <string name="backing_save_as_new_title">Αποθήκευση ως νέου στιλ</string>
     <string name="style_save_to_yours">Αποθήκευση στα στιλ σου…</string>

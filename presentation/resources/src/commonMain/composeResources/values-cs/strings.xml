@@ -2265,6 +2265,7 @@
     <string name="backing_save_as_new">Uložit jako nový styl…</string>
     <string name="backing_save_as_song">Uložit jako píseň…</string>
     <string name="backing_start_over">Začít znovu</string>
+    <string name="backing_apart_from_songs">Tento doprovod není součástí tvých písní. Pokud chceš hrát k písni, přidej jí doprovod v jejím editoru.</string>
     <string name="backing_new_style">Nový styl</string>
     <string name="backing_save_as_new_title">Uložit jako nový styl</string>
     <string name="style_save_to_yours">Uložit mezi své styly…</string>

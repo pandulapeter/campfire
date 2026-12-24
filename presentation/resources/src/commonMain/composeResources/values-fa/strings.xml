@@ -2209,6 +2209,7 @@
     <string name="backing_save_as_new">ذخیره به‌عنوان سبک تازه…</string>
     <string name="backing_save_as_song">ذخیره به‌عنوان آهنگ…</string>
     <string name="backing_start_over">شروع از نو</string>
+    <string name="backing_apart_from_songs">این همراهی جدا از آهنگ‌های شماست. برای نواختن با یک آهنگ، در ویرایشگر همان آهنگ یک همراهی بیفزایید.</string>
     <string name="backing_new_style">سبک تازه</string>
     <string name="backing_save_as_new_title">ذخیره به‌عنوان سبک تازه</string>
     <string name="style_save_to_yours">ذخیره در سبک‌های شما…</string>

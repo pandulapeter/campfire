@@ -59,6 +59,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
+import com.pandulapeter.campfire.presentation.resources.backing_apart_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_chart
@@ -117,6 +118,7 @@ import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
@@ -292,6 +294,21 @@ internal class BackingFlowTest {
         tap(more)
         waitForLibrary { patterns()?.all { it?.size == 2 } == true }
         assertEquals(written, patterns())
+    }
+
+    @Test
+    fun `the Backing screen says that its draft is apart from the songs, whose backing is made in their editor`() = runAppTest {
+        openBacking()
+        onNode(hasText(string(Res.string.backing_apart_from_songs))).assertExists()
+    }
+
+    @Test
+    fun `with the songs off or in read only mode the Backing screen names no song’s editor`() = listOf("areSongsEnabled" to false, "isPerformanceModeEnabled" to true).forEach { (preference, value) ->
+        runAppTest(extraPreferences = mapOf(preference to JsonPrimitive(value))) {
+            openBacking()
+            onNode(hasText(string(Res.string.backing_chart))).assertExists()
+            onNode(hasText(string(Res.string.backing_apart_from_songs))).assertDoesNotExist()
+        }
     }
 
     @Test

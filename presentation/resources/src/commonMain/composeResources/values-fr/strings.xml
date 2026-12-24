@@ -2204,6 +2204,7 @@
     <string name="backing_save_as_new">Enregistrer comme nouveau style…</string>
     <string name="backing_save_as_song">Enregistrer comme chanson…</string>
     <string name="backing_start_over">Recommencer</string>
+    <string name="backing_apart_from_songs">Cet accompagnement est indépendant de tes chansons. Pour jouer sur une chanson, ajoute-lui un accompagnement dans son éditeur.</string>
     <string name="backing_new_style">Nouveau style</string>
     <string name="backing_save_as_new_title">Enregistrer comme nouveau style</string>
     <string name="style_save_to_yours">Enregistrer dans tes styles…</string>

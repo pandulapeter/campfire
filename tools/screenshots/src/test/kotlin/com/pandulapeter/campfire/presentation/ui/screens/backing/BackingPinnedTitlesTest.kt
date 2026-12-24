@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_apart_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace_chart
 import com.pandulapeter.campfire.presentation.resources.backing_style
@@ -108,11 +109,11 @@ internal class BackingPinnedTitlesTest {
     @Test
     fun `a pill reached by Shift+Tab under the pinned Chart title is scrolled clear of it`() = runAppTest(window = SHORT_PHONE, platform = ImpersonatedPlatform.WINDOWS) {
         openBacking()
-        // Where the chart's first row, Replace the chart, rests once a press on its title has brought the chart's start
-        // to the pinned place: clear of the title and the transport's line it stands on.
+        // Where the chart's first row, the note over Replace the chart, rests once a press on its title has brought the
+        // chart's start to the pinned place: clear of the title and the transport's line it stands on.
         onNode(chart).performTouchInput { click() }
         waitForIdle()
-        val restingTop = onNode(replaceChart).fetchSemanticsNode().boundsInRoot.top
+        val restingTop = onNode(hasText(string(Res.string.backing_apart_from_songs))).fetchSemanticsNode().boundsInRoot.top
         onNode(page).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, SCROLLED_TO_THE_END) }
         waitForIdle()
         // The pill after Replace the chart, the key's first button: focused, it is brought into view, and Shift+Tab then
@@ -125,7 +126,7 @@ internal class BackingPinnedTitlesTest {
         waitForIdle()
         val focused = onNode(isFocused()).fetchSemanticsNode()
         assertTrue(replaceChart.matches(focused), "Shift+Tab did not reach Replace the chart.")
-        assertTrue(focused.boundsInRoot.top >= restingTop, "The focused pill, ${focused.boundsInRoot}, is under the pinned Chart title, clear of which it rests at $restingTop.")
+        assertTrue(focused.boundsInRoot.top >= restingTop, "The focused pill, ${focused.boundsInRoot}, is under the pinned Chart title, clear of which the chart rests at $restingTop.")
     }
 
     // Not the pill under the heading, which names the chart too.

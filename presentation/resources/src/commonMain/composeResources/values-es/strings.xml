@@ -2198,6 +2198,7 @@
     <string name="backing_save_as_new">Guardar como estilo nuevo…</string>
     <string name="backing_save_as_song">Guardar como canción…</string>
     <string name="backing_start_over">Empezar de nuevo</string>
+    <string name="backing_apart_from_songs">Esta base es independiente de tus canciones. Para tocar con una canción, añádele una base en su editor.</string>
     <string name="backing_new_style">Estilo nuevo</string>
     <string name="backing_save_as_new_title">Guardar como estilo nuevo</string>
     <string name="style_save_to_yours">Guardar en tus estilos…</string>

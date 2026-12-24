@@ -2198,6 +2198,7 @@
     <string name="backing_save_as_new">Salva come nuovo stile…</string>
     <string name="backing_save_as_song">Salva come canzone…</string>
     <string name="backing_start_over">Ricomincia</string>
+    <string name="backing_apart_from_songs">Questa base è separata dalle tue canzoni. Per suonare su una canzone, aggiungi una base nel suo editor.</string>
     <string name="backing_new_style">Nuovo stile</string>
     <string name="backing_save_as_new_title">Salva come nuovo stile</string>
     <string name="style_save_to_yours">Salva tra i tuoi stili…</string>

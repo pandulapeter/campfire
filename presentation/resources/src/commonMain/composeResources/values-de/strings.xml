@@ -2198,6 +2198,7 @@
     <string name="backing_save_as_new">Als neuen Stil speichern…</string>
     <string name="backing_save_as_song">Als Song speichern…</string>
     <string name="backing_start_over">Neu beginnen</string>
+    <string name="backing_apart_from_songs">Diese Begleitung gehört zu keinem deiner Songs. Um zu einem Song zu spielen, füge ihm in seinem Editor eine Begleitung hinzu.</string>
     <string name="backing_new_style">Neuer Stil</string>
     <string name="backing_save_as_new_title">Als neuen Stil speichern</string>
     <string name="style_save_to_yours">In deinen Stilen speichern…</string>
