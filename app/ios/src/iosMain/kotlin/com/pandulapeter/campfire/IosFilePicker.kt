@@ -26,7 +26,6 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
-import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
@@ -34,8 +33,6 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import platform.CoreGraphics.CGRectMake
-import platform.Foundation.NSBundle
 import platform.Foundation.NSData
 import platform.Foundation.NSDataReadingMappedIfSafe
 import platform.Foundation.NSError
@@ -53,10 +50,8 @@ import platform.MessageUI.MFMailComposeResult
 import platform.MessageUI.MFMailComposeViewController
 import platform.MessageUI.MFMailComposeViewControllerDelegateProtocol
 import platform.PhotosUI.PHPickerViewController
-import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIAdaptivePresentationControllerDelegateProtocol
 import platform.UIKit.UIPresentationController
-import platform.UIKit.popoverPresentationController
 import platform.UIKit.presentationController
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
@@ -447,29 +442,6 @@ private class DocumentPickerDelegate(
     override fun presentationControllerDidDismiss(presentationController: UIPresentationController) = finishWithNothing()
 }
 
-/**
- * Presents the system's share sheet for [item], calling [onFinished] once it is done with it, or never where UIKit
- * tears it down without a word.
- */
-@OptIn(ExperimentalForeignApi::class)
-private fun UIViewController.presentShareSheet(item: Any, onFinished: () -> Unit) {
-    val controller = UIActivityViewController(activityItems = listOf(item), applicationActivities = null)
-    // Campfire's own share extension takes every file an export makes, and would only queue it for re-import as a batch
-    // of songs that are all already there, or a link to be imported back into the library it came from.
-    NSBundle.mainBundle.bundleIdentifier?.let { controller.excludedActivityTypes = listOf("$it$SHARE_EXTENSION_SUFFIX") }
-    // An iPad presents this as a popover, which needs something to point at. The menu the share was chosen from is
-    // Compose's and out of reach from here, so the popover stands in the middle of the view with no arrow rather than
-    // pointing at the view's corner, which is where a source rectangle left at zero is.
-    controller.popoverPresentationController?.let { popover ->
-        val bounds = view.bounds
-        popover.sourceView = view
-        popover.sourceRect = bounds.useContents { CGRectMake(origin.x + size.width / 2, origin.y + size.height / 2, 0.0, 0.0) }
-        popover.permittedArrowDirections = 0uL
-    }
-    controller.completionWithItemsHandler = { _, _, _, _ -> onFinished() }
-    presentViewController(controller, animated = true, completion = null)
-}
-
 @OptIn(ExperimentalForeignApi::class)
 private fun NSData.toByteArray() = ByteArray(length.toInt()).also { bytes ->
     if (bytes.isNotEmpty()) {
@@ -483,12 +455,6 @@ private fun ByteArray.toNSData() = if (isEmpty()) {
 } else {
     usePinned { NSData.create(bytes = it.addressOf(0), length = size.toULong()) }
 }
-
-/**
- * The share extension's bundle id is the app's with this appended (`project.pbxproj`), and an extension's activity type
- * is its bundle id.
- */
-private const val SHARE_EXTENSION_SUFFIX = ".ShareExtension"
 
 /** Takes the compose sheet down whichever way it was finished: sent, saved as a draft, deleted, or failed. */
 private class MailComposeDelegate(private val onFinished: () -> Unit) : NSObject(), MFMailComposeViewControllerDelegateProtocol {

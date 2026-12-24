@@ -32,6 +32,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 
 - A presentation UIKit refuses (something already presented, a dismissing sheet included) counts as nothing picked or
   shared, not done. **The temporary directory is never swept**, since a share target may still be reading.
+- UIKit passes the tap that closes a popover on to the page below, whose Compose gestures do not give way to UIKit's, so
+  `takeTouchesOutside` (`IosShareSheet.kt`) takes it in the popover's own container.
 - Quick Look's data source is held by the opener, since the controller's reference is weak.
 - Photos come through PHPicker, out of process, so no photo library permission or usage description. Each photo's
   temporary file is read inside its completion handler. Photos does not dismiss itself.
