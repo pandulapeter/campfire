@@ -536,11 +536,11 @@ jobs:
       - name: Run the unit tests
         shell: bash
         run: bash .github/scripts/gradlew_retrying.sh desktopTest --continue
-      # The web view helper over WebView2, with MSVC and the pinned WebView2 SDK, as the Microsoft Store build makes it.
       # A hosted runner has a desktop of its own, where the audience's window meets Windows' own handling of keys and focus.
       - name: Run the audience window's test
         shell: bash
         run: bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest
+      # The web view helper over WebView2, with MSVC and the pinned WebView2 SDK, as the Microsoft Store build makes it.
       - name: Compile the Windows web view helper
         shell: bash
         run: bash .github/scripts/gradlew_retrying.sh :app:desktop:compileWebViewHelper
