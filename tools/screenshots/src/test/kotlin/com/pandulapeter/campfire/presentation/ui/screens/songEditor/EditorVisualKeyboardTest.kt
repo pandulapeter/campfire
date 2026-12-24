@@ -20,9 +20,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -103,6 +106,31 @@ internal class EditorVisualKeyboardTest {
     }
 
     @Test
+    fun `flings up a long song leave the line typed into behind once the phone is turned`() = runKeyboardTest(LONG_SONG) {
+        startTypingAtLongSongsEnd()
+        resizeWindow(TestWindow.PHONE.height, TestWindow.PHONE.width)
+        keyboardHeight = TURNED_KEYBOARD_HEIGHT
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isLineWithin(TestWindow.PHONE.width - TURNED_KEYBOARD_HEIGHT) }
+        // Few enough for each to begin on a line: a press beside the lines ends the typing.
+        assertScrolledAwayBy(FLINGS) {
+            onRoot().performTouchInput { swipe(Offset(centerX, height * 0.3f), Offset(centerX, height * 0.5f), durationMillis = 40) }
+        }
+    }
+
+    @Test
+    fun `the wheel leaves the line typed into behind once the window is resized`() = runKeyboardTest(LONG_SONG) {
+        startTypingAtLongSongsEnd(keyboard = 0.dp)
+        resizeWindow(TestWindow.PHONE.height, TestWindow.PHONE.width)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isLineWithin(TestWindow.PHONE.width) }
+        assertScrolledAwayBy(WHEEL_TURNS) {
+            onRoot().performMouseInput {
+                moveTo(center)
+                scroll(-WHEEL_NOTCHES)
+            }
+        }
+    }
+
+    @Test
     fun `the play button leaves while the keyboard is up and comes back once it is down`() = runKeyboardTest {
         val play = hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
@@ -112,12 +140,37 @@ internal class EditorVisualKeyboardTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    private fun AppTestScope.startTypingAtLongSongsEnd(keyboard: Dp = KEYBOARD_HEIGHT) {
+        // A part away from the screen is not composed, so the song's end is reached as a reader reaches it.
+        val last = hasContentDescription(longLineOf(LONG_LINES))
+        repeat(MAX_SCROLLS) {
+            if (onAllNodes(last).fetchSemanticsNodes().isEmpty()) {
+                onRoot().performTouchInput { swipe(Offset(centerX, height * 0.8f), Offset(centerX, height * 0.3f), durationMillis = 60) }
+                waitForIdle()
+            }
+        }
+        startTypingLowLine(::longLineOf, keyboard, LONG_LINES)
+    }
+
+    /** Checks that each [scroll] up the page, [times] in all, takes the line typed into further down, out of the window at last. */
+    private fun AppTestScope.assertScrolledAwayBy(times: Int, scroll: () -> Unit) {
+        fun top() = onNode(typedField).fetchSemanticsNode().positionInRoot.y
+        val tops = mutableListOf(top())
+        repeat(times) {
+            scroll()
+            waitForIdle()
+            tops += top()
+        }
+        assertTrue(tops.zipWithNext().all { (before, after) -> after > before }, "The page went back to the line typed into: $tops.")
+        assertTrue(tops.last() > TestWindow.PHONE.height.value, "The page was not scrolled away from the line typed into: $tops.")
+    }
+
     /** Types into the lowest line drawn whole under where the keyboard will reach, then raises the keyboard. */
-    private fun AppTestScope.startTypingLowLine(lineOf: (Int) -> String = ::lineOf, keyboard: Dp = KEYBOARD_HEIGHT) {
+    private fun AppTestScope.startTypingLowLine(lineOf: (Int) -> String = ::lineOf, keyboard: Dp = KEYBOARD_HEIGHT, lines: Int = LINES) {
         // The style and tempo over the song can reach past the window on a phone: the song's end is brought up to its bottom.
-        onAllNodes(hasContentDescription(lineOf(LINES))).onFirst().performScrollTo()
+        onAllNodes(hasContentDescription(lineOf(lines))).onFirst().performScrollTo()
         waitForIdle()
-        val low = (1..LINES).map { hasContentDescription(lineOf(it)) }.last { matcher ->
+        val low = (1..lines).map { hasContentDescription(lineOf(it)) }.last { matcher ->
             // Bounds are clipped to the window, so a line cut by its bottom edge is shorter than its own size.
             onAllNodes(matcher).fetchSemanticsNodes().firstOrNull()?.let { node ->
                 node.boundsInRoot.bottom in keyboardTop..TestWindow.PHONE.height.value && node.boundsInRoot.height >= node.size.height
@@ -179,18 +232,31 @@ internal class EditorVisualKeyboardTest {
         const val SONG_PATH = "songs/campfire_tests-editor_visual_keyboard.cho"
         const val LINES = 16
 
+        const val LONG_LINES = 160
+        const val LINES_IN_VERSE = 8
+        const val MAX_SCROLLS = 80
+        const val FLINGS = 10
+        const val WHEEL_TURNS = 25
+        const val WHEEL_NOTCHES = 30f
+
         fun lineOf(line: Int) = "[G]${chordlessLineOf(line)}"
 
         fun chordlessLineOf(line: Int) = "Paper boat number $line"
 
+        /** One wrapping onto another row on a phone held upright alone, so that turning the phone changes every verse's height. */
+        fun longLineOf(line: Int) = "${lineOf(line)} drifting slowly down the river"
+
         val SONG = songOf(::lineOf)
         val CHORDLESS_SONG = songOf(::chordlessLineOf)
 
-        private fun songOf(lineOf: (Int) -> String) = """
+        val LONG_SONG = songOf((1..LONG_LINES).chunked(LINES_IN_VERSE), ::longLineOf)
+
+        private fun songOf(lineOf: (Int) -> String) = songOf(listOf((1..LINES).toList()), lineOf)
+
+        private fun songOf(verses: List<List<Int>>, lineOf: (Int) -> String) = """
             {title: $TITLE}
             {artist: Campfire Tests}
 
-            {start_of_verse}
-        """.trimIndent() + "\n" + (1..LINES).joinToString("\n", transform = lineOf) + "\n{end_of_verse}\n"
+        """.trimIndent() + verses.joinToString("") { verse -> "\n{start_of_verse}\n" + verse.joinToString("\n", transform = lineOf) + "\n{end_of_verse}\n" }
     }
 }
