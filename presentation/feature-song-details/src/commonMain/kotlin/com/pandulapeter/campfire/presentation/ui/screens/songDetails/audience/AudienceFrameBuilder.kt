@@ -33,45 +33,39 @@ internal fun audienceSectionsOf(
     shown: List<ShownItems>,
     mode: AudienceMode,
     settings: AudienceSettings,
-): List<PlacedAudienceSection> = shown.flatMap { (index, items) ->
+): List<AudienceFrame.Section> = shown.flatMap { (index, items) ->
     when (val section = sections.getOrNull(index)) {
-        is RenderSection.Lines -> section.toAudienceSections(index, items, mode)
+        is RenderSection.Lines -> section.toAudienceSections(items, mode)
         is RenderSection.Comment -> listOfNotNull(
-            section.toNote(mode)?.let { PlacedAudienceSection(AudienceFrame.Section(lines = listOf(it)), source = index, items = listOf(0)) },
+            section.toNote(mode)?.let { AudienceFrame.Section(lines = listOf(it)) },
         )
         else -> emptyList()
     }
 }.withHeadingsOf(settings)
 
-private fun List<PlacedAudienceSection>.withHeadingsOf(settings: AudienceSettings) = when {
-    !settings.areSectionNamesShown -> filter { it.items.isNotEmpty() }.map { it.copy(section = it.section.copy(heading = null)) }
-    !settings.areWordlessSectionsShown -> filter { it.items.isNotEmpty() }
+private fun List<AudienceFrame.Section>.withHeadingsOf(settings: AudienceSettings) = when {
+    !settings.areSectionNamesShown -> filter { it.lines.isNotEmpty() }.map { it.copy(heading = null) }
+    !settings.areWordlessSectionsShown -> filter { it.lines.isNotEmpty() }
     else -> this
 }
 
 /** The section's [items], cut where the file leaves a line blank, so that the stanzas of one environment stay apart. */
-private fun RenderSection.Lines.toAudienceSections(source: Int, items: IntRange, mode: AudienceMode): List<PlacedAudienceSection> {
-    val stanzas = mutableListOf(mutableListOf<Pair<Int, AudienceFrame.Line>>())
+private fun RenderSection.Lines.toAudienceSections(items: IntRange, mode: AudienceMode): List<AudienceFrame.Section> {
+    val stanzas = mutableListOf(mutableListOf<AudienceFrame.Line>())
     items.forEach { index ->
         val item = sectionItems.getOrNull(index) ?: return@forEach
         if ((item as? SectionItem.Line)?.line == ChordProLine.Blank) {
-            stanzas += mutableListOf<Pair<Int, AudienceFrame.Line>>()
+            stanzas += mutableListOf<AudienceFrame.Line>()
         } else {
-            item.toAudienceLine(mode)?.let { stanzas.last() += index to it }
+            item.toAudienceLine(mode)?.let { stanzas.last() += it }
         }
     }
     val written = stanzas.filter { it.isNotEmpty() }
     val heading = header?.trim()?.takeIf { it.isNotEmpty() }
     return if (written.isEmpty()) {
-        listOfNotNull(heading?.let { PlacedAudienceSection(AudienceFrame.Section(heading = it), source, items = emptyList()) })
+        listOfNotNull(heading?.let { AudienceFrame.Section(heading = it) })
     } else {
-        written.mapIndexed { index, lines ->
-            PlacedAudienceSection(
-                section = AudienceFrame.Section(heading = heading.takeIf { index == 0 }, lines = lines.map { it.second }),
-                source = source,
-                items = lines.map { it.first },
-            )
-        }
+        written.mapIndexed { index, lines -> AudienceFrame.Section(heading = heading.takeIf { index == 0 }, lines = lines) }
     }
 }
 

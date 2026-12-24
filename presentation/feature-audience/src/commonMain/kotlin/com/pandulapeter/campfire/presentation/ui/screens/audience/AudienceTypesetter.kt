@@ -39,7 +39,7 @@ import kotlin.math.max
 internal class AudienceTypesetter(
     private val textMeasurer: TextMeasurer,
     private val fontFamily: FontFamily?,
-    val colors: AudienceColors,
+    private val colors: AudienceColors,
 ) {
 
     /** Measures [text] once, each width as a multiple of the text size of a page. */
@@ -119,21 +119,8 @@ internal class AudienceTypesetter(
     }
 
     /** Sets [text] as [layout] has it. */
-    suspend fun set(text: AudiencePageText, measured: MeasuredPage, layout: AudienceLayout, breathe: suspend () -> Unit) = PreparedAudiencePage(
-        textSize = layout.size,
-        width = layout.width * layout.size,
-        height = layout.height * layout.size,
-        texts = setRows(text, measured, layout, breathe).flatMap { it.second },
-    )
-
-    /** Every row of [layout] with its texts. */
-    suspend fun setRows(
-        text: AudiencePageText,
-        measured: MeasuredPage,
-        layout: AudienceLayout,
-        breathe: suspend () -> Unit,
-    ): List<Pair<AudienceLayout.Row, List<PreparedAudiencePage.PlacedText>>> {
-        val rows = mutableListOf<Pair<AudienceLayout.Row, List<PreparedAudiencePage.PlacedText>>>()
+    suspend fun set(text: AudiencePageText, measured: MeasuredPage, layout: AudienceLayout, breathe: suspend () -> Unit): PreparedAudiencePage {
+        val texts = mutableListOf<PreparedAudiencePage.PlacedText>()
         layout.columns.forEach { column ->
             column.rows.forEach { row ->
                 breathe()
@@ -146,11 +133,11 @@ internal class AudienceTypesetter(
                         text.isRightToLeft -> layout.width - column.left - row.left - row.width
                         else -> column.left + row.left
                     }
-                    rows += row to set(line, measuredLine, row, layout.size, rowLeft * layout.size, text.isRightToLeft)
+                    texts += set(line, measuredLine, row, layout.size, rowLeft * layout.size, text.isRightToLeft)
                 }
             }
         }
-        return rows
+        return PreparedAudiencePage(textSize = layout.size, width = layout.width * layout.size, height = layout.height * layout.size, texts = texts)
     }
 
     private fun set(

@@ -12,18 +12,14 @@ package com.pandulapeter.campfire.presentation.ui.screens.audience
 import androidx.compose.ui.graphics.Color
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 
-/**
- * What a page of the audience screen is written in: the [words] sung, the [dim] rest of them, and the [accent] of the chords and the headings.
- *
- * @param announced How much of a line that is only announced is seen, which stands out from white less than from black.
- */
-internal class AudienceColors(val words: Color, val dim: Color, val accent: Color, val announced: Float)
+/** What a page of the audience screen is written in: the [words] sung, the [dim] rest of them, and the [accent] of the chords and the headings. */
+internal class AudienceColors(val words: Color, val dim: Color, val accent: Color)
 
 /** The colors of [frame]'s page. Its accent was picked for its background by whoever sent it. */
 internal fun audienceColorsOf(frame: AudienceFrame) = Color(0xFF000000 or frame.accentColor.toLong()).let { accent ->
     if (frame.isLight) {
-        AudienceColors(words = Color.Black, dim = Color(0xFF595959), accent = accent, announced = 0.6f)
+        AudienceColors(words = Color.Black, dim = Color(0xFF595959), accent = accent)
     } else {
-        AudienceColors(words = Color.White, dim = Color(0xFFB4B4B4), accent = accent, announced = 0.4f)
+        AudienceColors(words = Color.White, dim = Color(0xFFB4B4B4), accent = accent)
     }
 }

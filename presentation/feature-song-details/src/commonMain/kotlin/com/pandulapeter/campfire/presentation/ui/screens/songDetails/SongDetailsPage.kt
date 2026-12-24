@@ -98,7 +98,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHe
  * @param buildsModelInPlace Whether the first rendering of the text is built while composing rather than in the
  *   background, see [buildsModelInPlace] and [rememberSongLyricsModel].
  * @param modelBuild Where the model is taken from when it was built before, and kept once built, see [SongModelBuild].
- * @param isViewportSettled Whether the dock under or beside the pager, and the audience's preview over it, are at rest, read while
+ * @param isViewportSettled Whether the dock under or beside the pager is at rest, read while
  *   composing: the grid is decided against the height and the width the page has then, see [settledSize].
  * @param followsViewport Whether the page follows the viewport's height frame by frame: the page being read and the one
  *   a swipe is heading to; the others keep the height it last rested at, see [pageViewportHeight].

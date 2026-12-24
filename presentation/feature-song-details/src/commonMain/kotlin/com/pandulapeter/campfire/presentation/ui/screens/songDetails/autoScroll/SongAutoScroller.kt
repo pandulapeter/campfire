@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import kotlin.time.Duration
 
 /**
@@ -78,20 +77,6 @@ internal class SongAutoScroller(
         return (currentTrack.leadInSeconds(readingLineAt(0).toFloat(), secondsPerLine) - secondsAt(played, speedPercent)).coerceAtLeast(0.0)
     }
 
-    /** Whether [stepper] steps the song this one plays, rather than the one beside it in the pager. */
-    fun playsSongOf(stepper: SongStepper) = flingBehavior === stepper.flingBehavior
-
-    /**
-     * Where the line being played is, in the coordinates of the song's rows: at the reading line, or on its way down to it
-     * while the song holds still for its lead-in, which with [hasLeadIn] it is about to at its top before [play] has begun.
-     */
-    fun playedPosition(hasLeadIn: Boolean): Float {
-        val currentTrack = track
-        val played = (leadInPlayed ?: 0.0.takeIf { hasLeadIn && !isPlayed })?.takeIf { scrollState.value == 0 }
-        if (currentTrack == null || played == null) return readingLineAt(scrollState.value).toFloat()
-        return currentTrack.leadInPosition(seconds = played, secondsPerLine = pace.secondsPerLine(currentTrack.lineCount))
-    }
-
     /**
      * How much of the lead-in has been played, in seconds of the song's own pace, while the song holds still at its top
      * ([AutoScrollTrack.leadInSeconds]); null when none is being played. Kept in the song's own time rather than in
@@ -100,9 +85,6 @@ internal class SongAutoScroller(
      * the countdown reads it.
      */
     private var leadInPlayed by mutableStateOf<Double?>(null)
-
-    /** Whether [play] has begun, by when a lead-in that is not being played is over rather than still to come. */
-    private var isPlayed by mutableStateOf(false)
 
     /**
      * Where the nudge being animated is headed, which the next one is counted from: two quick presses of a pedal are two
@@ -163,15 +145,6 @@ internal class SongAutoScroller(
             leadInPlayed = 0.0
             println("Auto scroll: held for the lead-in")
         }
-        isPlayed = true
-        try {
-            playFrames(speedPercent = speedPercent, holdsAtEnd = holdsAtEnd, hasLeadIn = hasLeadIn)
-        } finally {
-            isPlayed = false
-        }
-    }
-
-    private suspend fun playFrames(speedPercent: () -> Int, holdsAtEnd: () -> Boolean, hasLeadIn: () -> Boolean) {
         var lastFrame = withFrameNanos { it }
         while (true) {
             val frame = withFrameNanos { it }

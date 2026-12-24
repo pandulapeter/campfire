@@ -54,16 +54,13 @@ internal class AudienceControllerTest {
     }
 
     @Test
-    fun `picking a mode or a view ends a blackout`() {
+    fun `picking a mode ends a blackout`() {
         controller.present(PROJECTOR)
         controller.publish(owner = this, frame = frame("One"))
-        listOf({ controller.setMode(AudienceMode.LYRICS) }, { controller.setView(AudienceView.SECTION) }).forEach { pick ->
-            controller.toggleBlackout()
-            pick()
-            assertFalse(controller.isBlackedOut.value)
-            assertEquals("One", controller.frame.value?.title)
-        }
-        assertEquals(AudienceView.SECTION, controller.view.value)
+        controller.toggleBlackout()
+        controller.setMode(AudienceMode.LYRICS)
+        assertFalse(controller.isBlackedOut.value)
+        assertEquals("One", controller.frame.value?.title)
     }
 
     @Test

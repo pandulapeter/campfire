@@ -66,22 +66,6 @@ internal class AutoScrollTrack private constructor(
      */
     fun leadInSeconds(readingLine: Float, secondsPerLine: Double) = secondsBetween(from = firstLineTop.toFloat(), to = readingLine, secondsPerLine = secondsPerLine)
 
-    /** Where the line being played is after [seconds] of the lead-in, each line of the song's opening taking [secondsPerLine]. */
-    fun leadInPosition(seconds: Double, secondsPerLine: Double): Float {
-        var position = firstLineTop.toFloat()
-        var left = seconds
-        tops.indices.forEach { index ->
-            val end = tops.getOrNull(index + 1)?.toFloat() ?: Float.POSITIVE_INFINITY
-            if (end <= position) return@forEach
-            val speed = speedOf(index, secondsPerLine)
-            val span = (left * speed).toFloat()
-            if (position + span < end) return position + span
-            left -= (end - position) / speed
-            position = end
-        }
-        return position
-    }
-
     private fun speedOf(index: Int, secondsPerLine: Double): Double {
         val lines = playedLines[index]
         val lineSpan = if (lines > 0) spans[index].toDouble() / lines else averageLineSpan

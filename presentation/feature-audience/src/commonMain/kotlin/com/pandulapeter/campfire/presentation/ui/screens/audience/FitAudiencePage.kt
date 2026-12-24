@@ -91,7 +91,7 @@ internal fun arrange(page: MeasuredPage, size: Float, width: Float, height: Floa
 
 private fun pow(base: Float, exponent: Int) = (1..exponent).fold(1f) { product, _ -> product * base }
 
-internal fun MeasuredPage.units(lineLimit: Float, mayCut: Boolean): List<PageUnit> = sections.flatMapIndexed { index, section ->
+private fun MeasuredPage.units(lineLimit: Float, mayCut: Boolean): List<PageUnit> = sections.flatMapIndexed { index, section ->
     val last = section.lines.lastIndex
     val firsts = if (mayCut && section.lines.size >= 2 * LINES_KEPT_TOGETHER) listOf(0) + (LINES_KEPT_TOGETHER..section.lines.size - LINES_KEPT_TOGETHER) else listOf(0)
     firsts.mapIndexed { position, first ->

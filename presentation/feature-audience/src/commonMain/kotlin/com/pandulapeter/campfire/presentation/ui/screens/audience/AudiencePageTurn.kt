@@ -32,16 +32,14 @@ import kotlinx.coroutines.launch
  * and both are quick, since the singers are already on the next line. Only a page whose words stay where they are, with
  * the chords coming or going over them, fades across.
  *
- * A song shown by the line moves on instead, for as long as the next one follows ([AudienceLinesSheet.leadsTo]).
- *
  * The [background] is no part of a page: it stays under the pages as they turn, and moves only between light and black.
  * Faded with its page, a light one would flash black at every turn.
  */
 @Stable
 internal class AudiencePageTurn {
 
-    private var shown by mutableStateOf<AudienceSheet?>(null)
-    private var leaving by mutableStateOf<AudienceSheet?>(null)
+    private var shown by mutableStateOf<PreparedAudiencePage?>(null)
+    private var leaving by mutableStateOf<PreparedAudiencePage?>(null)
     private val shownAlpha = Animatable(0f)
     private val leavingAlpha = Animatable(0f)
     private var frame: AudienceFrame? = null
@@ -60,22 +58,17 @@ internal class AudiencePageTurn {
      * it, and is to see so.
      */
     fun textSizeFor(frame: AudienceFrame, screen: Size) = lastSet
-        ?.takeIf { (last, _) -> this.screen == screen && last.songKey == frame.songKey && last.mode == frame.mode && last.view == frame.view && !last.hasOtherHeadingsThan(frame) }
+        ?.takeIf { (last, _) -> this.screen == screen && last.songKey == frame.songKey && last.mode == frame.mode && !last.hasOtherHeadingsThan(frame) }
         ?.second
 
     /**
      * Puts [page], made of [frame] for [screen], where the last one is. One for a screen that has just been connected or
      * has another size is there at once: that is a picture to be put right, not a page to be turned.
      */
-    suspend fun show(frame: AudienceFrame?, page: AudienceSheet?, screen: Size) {
+    suspend fun show(frame: AudienceFrame?, page: PreparedAudiencePage?, screen: Size) {
         val isAtOnce = this.screen != screen
         val isSamePage = frame != null && this.frame?.hasWordsOf(frame) == true
         val previous = shown
-        if (!isAtOnce && page != null && previous?.isShowing(page) == true) {
-            this.frame = frame
-            stay(previous, page)
-            return
-        }
         this.frame = frame
         this.screen = screen
         if (frame != null && page != null) lastSet = frame to page.textSize
@@ -108,19 +101,6 @@ internal class AudiencePageTurn {
         leaving = null
     }
 
-    /** Whether [page] is what is on the screen already, or where the lines on it move on to. */
-    private fun AudienceSheet.isShowing(page: AudienceSheet) =
-        this === page || this is AudienceLinesSheet && page is AudienceLinesSheet && song === page.song && leadsTo(page.sung)
-
-    /** Moves [sheet] on to [page], finishing the turn that brought it, which the change of place has cut short. */
-    private suspend fun stay(sheet: AudienceSheet, page: AudienceSheet) = coroutineScope {
-        if (sheet is AudienceLinesSheet && page is AudienceLinesSheet) launch { sheet.moveTo(page.sung) }
-        if (leavingAlpha.value > 0f) leavingAlpha.animateTo(0f, tween(LEAVE_MILLISECONDS, easing = LinearEasing))
-        leaving = null
-        launch { lightness.animateTo(if (frame?.isLight == true) 1f else 0f, tween(CROSSFADE_MILLISECONDS, easing = LinearEasing)) }
-        shownAlpha.animateTo(1f, tween(ARRIVE_MILLISECONDS, easing = FastOutSlowInEasing))
-    }
-
     fun DrawScope.draw() {
         leaving?.let { page -> if (leavingAlpha.value > 0f) with(page) { draw(leavingAlpha.value) } }
         shown?.let { page ->
@@ -143,7 +123,7 @@ internal class AudiencePageTurn {
 private val AudienceFrame.songKey get() = "$title\n$artist"
 
 /** Whether the two are one page, whatever is over its words: nobody singing from it has lost their place. */
-private fun AudienceFrame.hasWordsOf(other: AudienceFrame) = songKey == other.songKey && view == other.view && place == other.place && words == other.words
+private fun AudienceFrame.hasWordsOf(other: AudienceFrame) = songKey == other.songKey && words == other.words
 
 private fun AudienceFrame.hasOtherHeadingsThan(other: AudienceFrame) =
     hasWordsOf(other) && (isFirstPage != other.isFirstPage || sections.map { it.heading } != other.sections.map { it.heading })

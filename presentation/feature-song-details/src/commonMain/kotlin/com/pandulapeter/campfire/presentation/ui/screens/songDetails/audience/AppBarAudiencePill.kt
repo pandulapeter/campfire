@@ -48,9 +48,6 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
 import com.pandulapeter.campfire.presentation.resources.audience_screen_unnamed
 import com.pandulapeter.campfire.presentation.resources.audience_stop
-import com.pandulapeter.campfire.presentation.resources.audience_view_lines
-import com.pandulapeter.campfire.presentation.resources.audience_view_page
-import com.pandulapeter.campfire.presentation.resources.audience_view_section
 import com.pandulapeter.campfire.presentation.resources.ic_audience_screen
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.ic_clear
@@ -58,7 +55,6 @@ import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceView
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
@@ -71,7 +67,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * What the audience sees now, in the app bar for as long as there is an audience screen, and the menu that changes it:
- * the words, or the words and the chords, how much of the song at a time, nothing, or the end of it, with the way to its
+ * the words, or the words and the chords, nothing, or the end of it, with the way to its
  * window. A screen the performer has their back to is only safe to forget about if theirs says what is on it, so it is
  * never left to the menu, however narrow the bar ([isCompact], its icon alone), and a blackout looks unlike either mode.
  */
@@ -89,7 +85,6 @@ internal fun AppBarAudiencePill(
         // Named to the end as the pill leaves with its target gone.
         val shownTarget = remember { mutableStateOf(target) }.apply { if (target != null) value = target }.value
         val mode by controller.mode.collectAsStateWithLifecycle()
-        val view by controller.view.collectAsStateWithLifecycle()
         val isBlackedOut by controller.isBlackedOut.collectAsStateWithLifecycle()
         OverflowMenu(
             modifier = Modifier.padding(start = 4.dp),
@@ -100,14 +95,6 @@ internal fun AppBarAudiencePill(
                         text = { Text(text = entry.title()) },
                         leadingIcon = { MenuIcon(isChosen = entry == mode && !isBlackedOut) },
                         onClick = { select { controller.setMode(entry) } },
-                    )
-                }
-                MenuDivider()
-                AudienceView.entries.forEach { entry ->
-                    CampfireMenuItem(
-                        text = { Text(text = entry.title()) },
-                        leadingIcon = { MenuIcon(isChosen = entry == view && !isBlackedOut) },
-                        onClick = { select { controller.setView(entry) } },
                     )
                 }
                 MenuDivider()
@@ -189,15 +176,6 @@ private fun MenuIcon(isChosen: Boolean) = Box(modifier = Modifier.size(24.dp)) {
 
 @Composable
 private fun MenuDivider() = HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-@Composable
-private fun AudienceView.title() = stringResource(
-    when (this) {
-        AudienceView.PAGE -> Res.string.audience_view_page
-        AudienceView.SECTION -> Res.string.audience_view_section
-        AudienceView.LINES -> Res.string.audience_view_lines
-    },
-)
 
 @Composable
 private fun AudienceMode.title() = stringResource(

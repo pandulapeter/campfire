@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.data.model.follow.FollowedName
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience.AudiencePreviewStrip
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience.AudiencePublisher
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience.rememberAudiencePreview
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongBackStop
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.autoScrollCoverOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.readAfterDock
@@ -181,8 +179,7 @@ fun SongDetailsScreen(
     )
     if (isDrawing) StopPlayingToDraw(steps.autoScrolling, backingControls?.playback, currentSong?.fileName, holders.metronomeController)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
-    val audiencePreview = rememberAudiencePreview(holders.audienceController, isImportPreview)
-    AudiencePublisher(holders.audienceController, audiencePreview, songs, pagerState, dock, steps, holders.songRenderer, userPreferences, isImportPreview)
+    AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences, isImportPreview)
     Column(
         modifier = modifier
             .fillMaxSize().keepScreenOn()
@@ -228,7 +225,6 @@ fun SongDetailsScreen(
             onBack = onBack,
             onDrawClicked = drawingMode.start,
         ) }
-        AudiencePreviewStrip(modifier = Modifier.restsWhileDrawing(isDrawing), preview = audiencePreview, contentPadding = contentPadding)
         // The paging bar, or the dock without one, sits below the pager and covers the bottom inset for it, so the pages
         // only keep the padding that is still theirs to apply.
         val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - if (hasPagerControls) contentPadding.calculateBottomPadding() else 0.dp).coerceAtLeast(0.dp)
@@ -269,7 +265,9 @@ fun SongDetailsScreen(
                             settledWidth = settledWidth - dock.panelTarget,
                             pageContentPadding = pagesPadding(contentPadding, songPadding, bottomPadding),
                             chordDiagrams = chordDiagrams,
-                            isViewportSettled = { dock.isSettled && audiencePreview.isSettled },
+                            // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so
+                            // the pages decide their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
+                            isViewportSettled = { dock.isSettled },
                             steps = steps,
                         )
                     }

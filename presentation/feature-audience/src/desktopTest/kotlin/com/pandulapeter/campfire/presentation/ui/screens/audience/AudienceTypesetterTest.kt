@@ -94,7 +94,7 @@ internal class AudienceTypesetterTest {
         rows.forEach { assertEquals(ResolvedTextDirection.Rtl, it.getParagraphDirection(0), it.layoutInput.text.text) }
     }
 
-    private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow, announced = 0.4f))
+    private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow))
 
     private fun frame(vararg lines: AudienceFrame.Line, isRightToLeft: Boolean = false) =
         AudienceFrame(mode = AudienceMode.LYRICS_AND_CHORDS, title = "Song", isRightToLeft = isRightToLeft, accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))

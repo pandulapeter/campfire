@@ -1619,10 +1619,6 @@
     <string name="audience_screen_unnamed">Verbundener Bildschirm</string>
     <string name="audience_lyrics">Text</string>
     <string name="audience_lyrics_and_chords">Text und Akkorde</string>
-    <string name="audience_view_page">Ganze Seite</string>
-    <string name="audience_view_section">Abschnitt für Abschnitt</string>
-    <string name="audience_view_lines">Zeile für Zeile</string>
-    <string name="audience_preview_show">Auf dem Publikumsbildschirm zeigen</string>
     <string name="audience_blackout">Schwarzbild</string>
     <string name="audience_bring_to_front">In den Vordergrund</string>
     <string name="audience_stop">Beenden</string>

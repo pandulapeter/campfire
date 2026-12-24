@@ -18,21 +18,14 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
   another page than the app's, which has none of them. What the Preferences leave out is left out by the sender.
 - **Black outside a song and in a blackout, on a light page too**: a blackout is there to darken the room. The background
   follows no theme, light or dark, which can change by itself in the middle of a song.
-- **It is never cut short.** A page, or a section shown alone, too long for the audience's screen is set smaller, never
+- **It is never cut short.** A page too long for the audience's screen is set smaller, never
   clipped or paged: the performer has nothing to steer it with.
-- **Where the song is is known, never guessed by a timer**: from what is heard (a backing, a tab, a tune, the song
-  scrolling by itself), else the first section of the page the performer stepped to, else the whole page. The sender
-  decides which it is and the page draws what it is told, so that a receiver needs no rule of its own.
-- **Only the preview over the performer's page moves the audience without it**, never a touch of that page, which turns it.
-- By the section or by the line, the frame holds the whole song and the place in it, and the song is set once: a line is
-  there the moment it is sung. A frame that differs in its place alone must not set the song again.
+- **It shows the performer's whole page and nothing smaller** (the owner's): a section or a line shown alone follows the
+  song only while something plays it, and whoever plays without a backing had to keep telling the screen where they are.
 - The page is laid out on the thread that draws the performer's on most platforms, so it is measured once, fitted by
   arithmetic, and set in pieces of a few milliseconds a frame. A text laid out inside the size search would be felt.
 - One text size per song and mode where it nearly fits (`KEPT_SIZE_RATING`), but for a page whose headings or title were
-  just switched on or off, which would seem to do nothing, and for a section much longer than the rest, which would make
-  all of them small; and no motion on a screen just connected.
-- A line moves up only to one already on the screen, one movement at a time whatever it interrupts; any other place is a
-  page turned, never scrolled to.
+  just switched on or off, which would seem to do nothing; and no motion on a screen just connected.
 - **Strokes drawn on a song are not shown**, whatever the Drawings switch says: they are the player's notes to themselves,
   placed on a page laid out otherwise.
 - **It never holds the user, and its window is the system's to manage**: one like any other, listed, focused, and switched
