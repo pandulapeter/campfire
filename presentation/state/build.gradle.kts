@@ -40,10 +40,6 @@ kotlin {
             // The round-trip tests read the song corpus :libs:chordpro's own round trips run over.
             resources.srcDir(rootProject.file("libs/chordpro/src/desktopTest/resources"))
         }
-        desktopTest.dependencies {
-            // The cover tests decode real images off screen and therefore need Skia's native runtime.
-            implementation(compose.desktop.currentOs)
-        }
         wasmJsMain.dependencies {
             // The address bar the back stack mirrors.
             implementation(libs.kotlin.browser)

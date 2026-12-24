@@ -38,8 +38,6 @@ kotlin {
             resources.srcDir(rootProject.file("libs/chordpro/src/desktopTest/resources"))
         }
         desktopTest.dependencies {
-            // The print renderer tests draw real pages off screen and therefore need Skia's native runtime.
-            implementation(compose.desktop.currentOs)
             // Reads back the QR codes ui/share draws, as a decoder written by somebody else; nothing ships it.
             implementation(libs.zxing.core)
         }

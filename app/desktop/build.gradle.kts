@@ -43,7 +43,8 @@ dependencies {
     implementation(project(":domain:api"))
     implementation(project(":presentation:shell"))
     implementation(libs.compose.components.resources)
-    implementation(compose.desktop.currentOs)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.ui)
     implementation(libs.jbr.api)
     implementation(libs.koin.compose.viewmodel)
     runtimeOnly(libs.kotlin.coroutines.swing) // Provides Dispatchers.Main for viewModelScope.
