@@ -104,9 +104,9 @@ class RecentlyDeletedLocalSourceImplTest {
     @Test
     fun `a record that is damaged or empty or from a later version is told apart from the ones that read`() = runTest {
         val saved = localSource.saveSong(id = "1", deletedAt = 5, song = SONG)
-        storage.writeText(StorageDirectory.DELETED, "damaged.json", "{?}")
-        storage.writeText(StorageDirectory.DELETED, "empty.json", """{"deletedAt":5}""")
-        storage.writeText(StorageDirectory.DELETED, "later.json", """{"version":2,"deletedAt":5,"song":{"fileName":"a.cho","text":""}}""")
+        storage.writeText(StorageDirectory.DELETED, "damaged.json", "{?}\n")
+        storage.writeText(StorageDirectory.DELETED, "empty.json", """{"deletedAt":5}""" + "\n")
+        storage.writeText(StorageDirectory.DELETED, "later.json", """{"version":2,"deletedAt":5,"song":{"fileName":"a.cho","text":""}}""" + "\n")
 
         val records = localSource.loadRecords()
 
@@ -118,9 +118,9 @@ class RecentlyDeletedLocalSourceImplTest {
 
     @Test
     fun `a record whose write was cut off is deleted and is not taken for one that may name any file`() = runTest {
-        localSource.saveSong(id = "1", deletedAt = 5, song = SONG)
+        localSource.saveSong(id = "1", deletedAt = 5, song = SONG.copy(text = "{title: x}\nWords"))
         val whole = storage.readText(StorageDirectory.DELETED, "1.json").orEmpty()
-        listOf("", "\u0000\u0000", whole.take(whole.length / 2)).forEachIndexed { index, text -> storage.writeText(StorageDirectory.DELETED, "cut$index.json", text) }
+        listOf("", "\u0000\u0000", whole.take(whole.length / 2), whole.substringBefore("}") + "}").forEachIndexed { index, text -> storage.writeText(StorageDirectory.DELETED, "cut$index.json", text) }
 
         val records = localSource.loadRecords()
 

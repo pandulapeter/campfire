@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Single
 import kotlin.time.Clock
@@ -52,7 +53,11 @@ internal class RecentlyDeletedLocalSourceImpl(
                 fallback = { unreadable[id] = file.lastModified },
             ) {
                 when (answer) {
-                    is BatchRead.Text -> if (answer.text.isCutOff()) deleteCutOff(id) else readable += recordOf(id = id, text = answer.text, size = file.size)
+                    is BatchRead.Text -> try {
+                        readable += recordOf(id = id, text = answer.text, size = file.size)
+                    } catch (exception: SerializationException) {
+                        if (answer.text.endsWith(END)) throw exception else deleteCutOff(id)
+                    }
                     BatchRead.Missing -> Unit
                     is BatchRead.Failed -> throw answer.cause
                 }
@@ -62,13 +67,10 @@ internal class RecentlyDeletedLocalSourceImpl(
     }
 
     /**
-     * Whether the write of a record was cut off, as by a page reloaded in the middle of its first one: every version writes
-     * one JSON object and nothing after it, so a text not ending as one is not a later version's. Nothing is lost with it,
-     * as the first write comes before the deletion, and a later one replaces the record in one step.
+     * For a record that does not parse and lacks its [END], as a page reloaded in the middle of its first write leaves it.
+     * Nothing is lost with it, as the first write comes before the deletion, and a later one replaces the record in one
+     * step. One that stays is tried again by the next load; it names nothing, so it is not among the unreadable ones.
      */
-    private fun String.isCutOff() = !trimEnd().endsWith('}')
-
-    /** One that stays is tried again by the next load; it names nothing, so it is not among the unreadable ones. */
     private suspend fun deleteCutOff(id: String) =
         logger.recovering(describe = { "Could not delete a record that was cut off: ${it::class.simpleName}" }, fallback = {}) {
             deleteRecord(id)
@@ -106,7 +108,7 @@ internal class RecentlyDeletedLocalSourceImpl(
 
     /** Answers the size of the file, which is the text's: every platform writes it as UTF-8 with nothing before it. */
     private suspend fun write(id: String, document: RecentlyDeletedDocument): Long {
-        val text = json.encodeToString(document)
+        val text = json.encodeToString(document) + END
         fileStorage.writeText(DIRECTORY, id + EXTENSION, text)
         return text.encodeToByteArray().size.toLong()
     }
@@ -116,5 +118,8 @@ internal class RecentlyDeletedLocalSourceImpl(
     private companion object {
         val DIRECTORY = StorageDirectory.DELETED
         const val EXTENSION = ".json"
+
+        /** Ends every record and is nowhere else in one, since JSON escapes it: a text without it may be cut off anywhere. */
+        const val END = "\n"
     }
 }
