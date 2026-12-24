@@ -13,9 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- **Registering Campfire with Google Cast**: the $5 developer account, the application ID, and a TV registered for testing,
-  which the Chromecast item below needs first; done by the owner, with an agent leading through it.
-  Plan: [google-cast-registration.md](plans/google-cast-registration.md)
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 

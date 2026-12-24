@@ -36,9 +36,11 @@ left is Google Cast, the only wireless route from an Android phone without Mirac
 
 ### 1. Spike: how the receiver is drawn
 
-Needs a Chromecast with Google TV (2020) and a Google TV Streamer, or whichever the owner has; a device must be registered by
-serial number in the Cast console for development ([google-cast-registration.md](google-cast-registration.md), which also
-says why the throwaway page gets an application of its own).
+The owner's Google TV Streamer is registered in the [Cast console](https://cast.google.com/publish) for development, so it
+loads unpublished receivers; a factory reset changes its serial number, and it then has to be registered again. The
+throwaway page needs an address of its own (HTTP on the local network will do, but not `localhost`): register a second
+application, "Campfire Debug", for it, since Google documents edits as taking effect only once an application is published,
+and not whether that holds for one never published. The $5 fee was for the account, not per application.
 
 - **Receiver: Kotlin/Wasm or plain JS.** Load a throwaway receiver that starts the Cast Application Framework
   (`cast_receiver_framework.js`, which Google requires the page to load from its own address) and a minimal Compose for
@@ -58,10 +60,9 @@ The spike ends in a note added here: the receiver verdict, versions, sizes, and 
 
 ### 2. Cast
 
-- **Registration:** [google-cast-registration.md](google-cast-registration.md), done with the owner: a Custom Receiver
-  whose URL is the web deployment's `/app/?display=cast` (`display` is the window's language today, which the receiver
+- **Registration:** registered on 2026-12-24, unpublished: a Custom Receiver, ID `E98FBA19`, whose URL is the web deployment's `/app/?display=cast` (`display` is the window's language today, which the receiver
   has to be sent instead). Its ID is `campfire.cast.appId` in `gradle.properties`, empty by default (no Cast route, as the
-  empty Dropbox key leaves Sync unconfigured), set in `local.properties` and CI secrets (`.github/CLAUDE.md`).
+  empty Dropbox key leaves Sync unconfigured), set in `local.properties` (already in the owner's) and CI secrets (`.github/CLAUDE.md`).
 - **Receiver:** the display mode of the web build (or the JS page, if the spike said so), which also loads the Cast
   Application Framework, listens on `urn:x-cast:com.pandulapeter.campfire.audience`, and keeps the TV awake while a
   sender is connected.
