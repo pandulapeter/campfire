@@ -27,7 +27,7 @@ ready to play
 ## song chips (2 max, 44 characters each)
 
 ```
-Page turns, pedals, and auto scroll
+Page turns, pedals, and auto-scroll
 ```
 
 ## backing headline (50 characters max)
