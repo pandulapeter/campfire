@@ -87,7 +87,7 @@ internal class WrittenLineTyping(
         val isBreakLast = edit.words.indexOf('\n') == edit.words.lastIndex && edit.chords.none { it.position == edit.words.length }
         val isBeforeChord = edit.chordsBefore?.let { before -> before < typed.chords.count { !it.isMark } } == true
         when {
-            isBreakLast && edit.end == typed.text.length && !isBeforeChord -> {
+            isBreakLast && typed.isEndedAt(edit.end) && !isBeforeChord -> {
                 val unbroken = edit.copy(words = edit.words.dropLast(1))
                 val left = ChordProLyricWords.lyricsEdited(typed, unbroken)
                 when {
@@ -107,6 +107,10 @@ internal class WrittenLineTyping(
             }
         }
     }
+
+    /** Whether nothing but spaces stands after [position], as a keyboard leaves one after a word it completes: a line of those alone would be a blank one. */
+    private fun ChordProLine.Lyrics.isEndedAt(position: Int) =
+        position == text.length || text.substring(position).isBlank() && pictures.none { it.position >= position }
 
     override fun pasted(text: String) {
         endTyping()

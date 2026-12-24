@@ -138,6 +138,19 @@ class TypedSongTest {
     }
 
     @Test
+    fun `Enter before the spaces at the end of a line starts a new line after it`() {
+        listOf(true, false).forEach { areChordsInline ->
+            val song = TypedSong("[C]One \nTwo\n", line = 0, caret = 3, areChordsInline = areChordsInline)
+            song.type("\n")
+            song.type("And")
+            assertEquals("[C]One \nAnd\nTwo\n", song.text)
+        }
+        val before = TypedSong("One [G]\n", line = 0, caret = 3)
+        before.type("\n")
+        assertEquals("One\n [G]\n", before.text)
+    }
+
+    @Test
     fun `Enter at the end of a line leaves its last chord there where the chords stand over the words`() {
         val song = TypedSong("[D]sister[F]\n", line = 0, caret = 6)
         song.type("\nAnd")
