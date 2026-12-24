@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceScreenListing
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import java.awt.GraphicsDevice
 import java.awt.GraphicsEnvironment
@@ -33,7 +34,10 @@ internal fun AudienceScreensEffect(controller: AudienceController, appWindow: Wi
     LaunchedEffect(controller, appWindow, isPickerOpen, target) {
         do {
             // Asked at once rather than as composed: a window filling the app's own screen meanwhile is on one offered to it alone.
-            controller.onTargetsChanged(targets = audienceTargets(appWindow = appWindow, target = controller.target.value), areScreensKnown = !isWayland)
+            controller.onTargetsChanged(
+                targets = audienceTargets(appWindow = appWindow, target = controller.target.value),
+                screenListing = if (isWayland) AudienceScreenListing.UNSUPPORTED_BY_SYSTEM else AudienceScreenListing.LISTED,
+            )
             delay(1.seconds)
         } while (isPickerOpen || target != null)
     }

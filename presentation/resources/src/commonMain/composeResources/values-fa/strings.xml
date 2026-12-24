@@ -1622,6 +1622,10 @@
     <string name="audience_screen_none_hint">یک پروژکتور، تلویزیون یا نمایشگر را با کابل یا بی‌سیم از تنظیمات سیستم وصل کنید تا اینجا ظاهر شود. اگر سیستم پرسید، این صفحه را روی آن گسترش دهید، نه اینکه تکرارش کنید.</string>
     <string name="audience_screen_none_hint_ios">Control Center را باز کنید، Screen Mirroring را انتخاب کنید و یک Apple TV یا تلویزیون دیگری با AirPlay را برگزینید تا اینجا ظاهر شود. صفحه‌ای که با کابل وصل شود هم اینجا ظاهر می‌شود.</string>
     <string name="audience_screen_none_hint_mac">یک صفحه را با کابل وصل کنید، یا در Control Center گزینهٔ Screen Mirroring و یک تلویزیون با AirPlay را انتخاب کنید. از آن به‌عنوان نمایشگر جداگانه استفاده کنید، نه آینه‌ای، تا اینجا ظاهر شود.</string>
+    <string name="audience_screen_none_hint_android">یک تلویزیون یا پروژکتور را با مبدل USB-C به HDMI، یا اگر هر دو دستگاه از Miracast پشتیبانی می‌کنند بی‌سیم، وصل کنید تا اینجا ظاهر شود. همهٔ گوشی‌ها و تبلت‌ها نمی‌توانند تصویر را با کابل بفرستند.</string>
+    <string name="audience_screen_unlisted_browser">این مرورگر نمی‌تواند فهرست صفحه‌های شما را نشان دهد. در Chrome یا Edge روی رایانه، آن‌ها اینجا ظاهر می‌شوند و Campfire صفحه‌ای را که انتخاب کنید پر می‌کند.</string>
+    <string name="audience_screen_unlisted_permission">برای دیدن صفحه‌های دیگرتان در اینجا، در تنظیمات مرورگر به این سایت اجازه دهید پنجره‌ها را در همهٔ نمایشگرهای شما مدیریت کند.</string>
+    <string name="audience_screen_unlisted_system">سیستم شما اجازه نمی‌دهد برنامه‌ها صفحه را انتخاب کنند، پس خودتان پنجره را به صفحهٔ دیگر ببرید.</string>
     <string name="audience_screen_new_window">پنجرهٔ جدید</string>
     <string name="audience_screen_new_window_description">آن را به نمایشگر دیگر ببرید و آن نمایشگر را با آن پر کنید</string>
     <string name="audience_screen_unnamed">نمایشگر وصل‌شده</string>

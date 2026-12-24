@@ -1612,6 +1612,10 @@
     <string name="audience_screen_none_hint">Verbinde einen Beamer, einen Fernseher oder einen Monitor per Kabel oder drahtlos in den Systemeinstellungen, dann erscheint er hier. Wenn das System fragt, erweitere diesen Bildschirm darauf, statt ihn zu duplizieren.</string>
     <string name="audience_screen_none_hint_ios">Öffne das Kontrollzentrum, wähle „Bildschirmsynchronisierung“ und dann ein Apple TV oder einen anderen Fernseher mit AirPlay, dann erscheint er hier. Auch ein per Kabel verbundener Bildschirm erscheint hier.</string>
     <string name="audience_screen_none_hint_mac">Verbinde einen Bildschirm per Kabel, oder wähle im Kontrollzentrum „Bildschirmsynchronisierung“ und einen Fernseher mit AirPlay. Verwende ihn als separaten Bildschirm, nicht synchronisiert, dann erscheint er hier.</string>
+    <string name="audience_screen_none_hint_android">Verbinde einen Fernseher oder einen Beamer mit einem USB-C-auf-HDMI-Adapter oder drahtlos, wenn beide Geräte Miracast unterstützen, dann erscheint er hier. Nicht jedes Smartphone oder Tablet kann sein Bild per Kabel ausgeben.</string>
+    <string name="audience_screen_unlisted_browser">Dieser Browser kann deine Bildschirme nicht auflisten. In Chrome oder Edge auf einem Computer erscheinen sie hier, und Campfire füllt den ausgewählten aus.</string>
+    <string name="audience_screen_unlisted_permission">Um deine anderen Bildschirme hier zu sehen, erlaube dieser Website in den Browsereinstellungen, Fenster auf allen deinen Bildschirmen zu verwalten.</string>
+    <string name="audience_screen_unlisted_system">Dein System lässt Apps keinen Bildschirm auswählen. Verschiebe das Fenster deshalb selbst auf den anderen.</string>
     <string name="audience_screen_new_window">Neues Fenster</string>
     <string name="audience_screen_new_window_description">Auf den anderen Bildschirm verschieben und ihn damit ausfüllen</string>
     <string name="audience_screen_unnamed">Verbundener Bildschirm</string>

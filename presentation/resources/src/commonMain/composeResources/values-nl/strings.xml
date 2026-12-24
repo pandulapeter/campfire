@@ -1612,6 +1612,10 @@
     <string name="audience_screen_none_hint">Sluit een beamer, een tv of een monitor aan met een kabel, of draadloos in de systeeminstellingen, en hij verschijnt hier. Als het systeem erom vraagt, breid dit scherm dan uit in plaats van het te dupliceren.</string>
     <string name="audience_screen_none_hint_ios">Open het bedieningspaneel, selecteer Synchrone weergave en kies een Apple TV of een andere tv met AirPlay, en hij verschijnt hier. Een scherm dat met een kabel is aangesloten, verschijnt hier ook.</string>
     <string name="audience_screen_none_hint_mac">Sluit een scherm aan met een kabel, of selecteer Synchrone weergave in het bedieningspaneel en kies een tv met AirPlay. Gebruik het als apart scherm, niet synchroon, en het verschijnt hier.</string>
+    <string name="audience_screen_none_hint_android">Sluit een tv of een beamer aan met een adapter van USB-C naar HDMI, of draadloos als beide apparaten Miracast ondersteunen, en hij verschijnt hier. Niet elke telefoon of tablet kan zijn beeld via een kabel versturen.</string>
+    <string name="audience_screen_unlisted_browser">Deze browser kan je schermen niet opsommen. In Chrome of Edge op een computer verschijnen ze hier, en vult Campfire het scherm dat je kiest.</string>
+    <string name="audience_screen_unlisted_permission">Om je andere schermen hier te zien, sta je deze site in de browserinstellingen toe om vensters op al je schermen te beheren.</string>
+    <string name="audience_screen_unlisted_system">Je systeem laat apps geen scherm kiezen, dus verplaats het venster zelf naar het andere.</string>
     <string name="audience_screen_new_window">Nieuw venster</string>
     <string name="audience_screen_new_window_description">Verplaats het naar het andere scherm en vul dat scherm ermee</string>
     <string name="audience_screen_unnamed">Aangesloten scherm</string>

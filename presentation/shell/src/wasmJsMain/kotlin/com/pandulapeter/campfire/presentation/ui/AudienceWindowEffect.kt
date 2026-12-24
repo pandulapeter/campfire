@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrames
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceScreenListing
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
@@ -44,10 +45,11 @@ internal fun AudienceWindowEffect(controller: AudienceController, language: AppL
     val places = remember { mutableMapOf<String, ScreenPlace>() }
     LaunchedEffect(controller) {
         if (!canPlaceWindows()) return@LaunchedEffect
-        controller.onTargetsChanged(targets = listOf(AudienceTarget.NewWindow), areScreensKnown = isKnownToBeOnOnlyScreen())
+        var wasRefused = false
+        controller.onTargetsChanged(targets = listOf(AudienceTarget.NewWindow), screenListing = screenListing(wasRefused))
         controller.isPickerOpen.collectLatest { isPickerOpen ->
             if (isPickerOpen) {
-                if (places.isEmpty()) controller.onTargetsChanged(targets = listOf(AudienceTarget.NewWindow), areScreensKnown = isKnownToBeOnOnlyScreen())
+                if (places.isEmpty()) controller.onTargetsChanged(targets = listOf(AudienceTarget.NewWindow), screenListing = screenListing(wasRefused))
                 startWatchingScreens(
                     onReset = places::clear,
                     onScreen = { label, left, top, width, height, scale ->
@@ -55,7 +57,15 @@ internal fun AudienceWindowEffect(controller: AudienceController, language: AppL
                         places["$label@$left,$top"] = ScreenPlace(label, left, top, width, height, scale)
                     },
                     onDone = {
+                        wasRefused = false
                         controller.onTargetsChanged(places.map { (id, place) -> place.toTarget(id) } + AudienceTarget.NewWindow)
+                    },
+                    onRefused = {
+                        wasRefused = true
+                        controller.onTargetsChanged(
+                            targets = places.map { (id, place) -> place.toTarget(id) } + AudienceTarget.NewWindow,
+                            screenListing = AudienceScreenListing.NOT_PERMITTED,
+                        )
                     },
                 )
             }
@@ -111,6 +121,16 @@ private class ScreenPlace(val label: String, val left: Int, val top: Int, val wi
     fun toTarget(id: String) = AudienceTarget.Screen(id = id, name = label, size = (width * scale).toInt() to (height * scale).toInt())
 }
 
+/** What can be said of the screens before the browser is asked for them, [wasRefused] being its last answer. */
+private fun screenListing(wasRefused: Boolean) = when {
+    isKnownToBeOnOnlyScreen() -> AudienceScreenListing.LISTED
+    !canListScreens() -> AudienceScreenListing.UNSUPPORTED_BY_BROWSER
+    wasRefused -> AudienceScreenListing.NOT_PERMITTED
+    else -> AudienceScreenListing.PENDING
+}
+
+private fun canListScreens(): Boolean = js("!!window.getScreenDetails")
+
 /** Chrome and Edge say this much without asking the user; the others say nothing. */
 private fun isKnownToBeOnOnlyScreen(): Boolean = js("window.screen.isExtended === false")
 
@@ -124,6 +144,7 @@ private fun startWatchingScreens(
     onReset: () -> Unit,
     onScreen: (label: String, left: Int, top: Int, width: Int, height: Int, scale: Double) -> Unit,
     onDone: () -> Unit,
+    onRefused: () -> Unit,
 ): Unit = js(
     """{
         if (!window.getScreenDetails || !window.screen.isExtended) return;
@@ -140,6 +161,7 @@ private fun startWatchingScreens(
             report();
         }, function () {
             console.log('Audience screen: the browser does not say which screens there are');
+            onRefused();
         });
     }"""
 )

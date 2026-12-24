@@ -1673,6 +1673,10 @@
     <string name="audience_screen_none_hint">Conectează un proiector, un televizor sau un monitor prin cablu, sau fără fir din setările sistemului, și va apărea aici. Dacă sistemul te întreabă, extinde acest ecran pe el în loc să îl dublezi.</string>
     <string name="audience_screen_none_hint_ios">Deschide Centrul de control, selectează Oglindire ecran și alege un Apple TV sau un alt televizor cu AirPlay, și va apărea aici. Și un ecran conectat prin cablu apare aici.</string>
     <string name="audience_screen_none_hint_mac">Conectează un ecran prin cablu sau selectează Oglindire ecran în Centrul de control și alege un televizor cu AirPlay. Folosește-l ca ecran separat, nu oglindit, și va apărea aici.</string>
+    <string name="audience_screen_none_hint_android">Conectează un televizor sau un proiector cu un adaptor USB-C la HDMI, sau fără fir dacă ambele dispozitive acceptă Miracast, și va apărea aici. Nu orice telefon sau tabletă poate trimite imaginea prin cablu.</string>
+    <string name="audience_screen_unlisted_browser">Acest browser nu poate enumera ecranele tale. În Chrome sau Edge, pe un computer, ele apar aici, iar Campfire îl umple pe cel ales.</string>
+    <string name="audience_screen_unlisted_permission">Ca să vezi aici celelalte ecrane, permite acestui site, din setările browserului, să gestioneze ferestrele de pe toate ecranele tale.</string>
+    <string name="audience_screen_unlisted_system">Sistemul tău nu lasă aplicațiile să aleagă un ecran, așa că mută tu fereastra pe celălalt.</string>
     <string name="audience_screen_new_window">Fereastră nouă</string>
     <string name="audience_screen_new_window_description">Mut-o pe celălalt ecran și umple cu ea acel ecran</string>
     <string name="audience_screen_unnamed">Ecran conectat</string>

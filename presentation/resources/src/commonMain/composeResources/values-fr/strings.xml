@@ -1616,6 +1616,10 @@
     <string name="audience_screen_none_hint">Connecte un projecteur, un téléviseur ou un moniteur par câble, ou sans fil dans les réglages du système, et il apparaîtra ici. Si le système le demande, étends cet écran au lieu de le dupliquer.</string>
     <string name="audience_screen_none_hint_ios">Ouvre le centre de contrôle, sélectionne Recopie de l’écran, puis choisis une Apple TV ou un autre téléviseur avec AirPlay, qui apparaîtra ici. Un écran connecté par câble apparaît ici aussi.</string>
     <string name="audience_screen_none_hint_mac">Connecte un écran par câble, ou sélectionne Recopie de l’écran dans le centre de contrôle et choisis un téléviseur avec AirPlay. Utilise-le comme écran distinct, et non en recopie, et il apparaîtra ici.</string>
+    <string name="audience_screen_none_hint_android">Connecte un téléviseur ou un projecteur avec un adaptateur USB-C vers HDMI, ou sans fil si les deux appareils prennent en charge Miracast, et il apparaîtra ici. Certains téléphones et tablettes ne peuvent pas envoyer leur image par câble.</string>
+    <string name="audience_screen_unlisted_browser">Ce navigateur ne peut pas énumérer tes écrans. Dans Chrome ou Edge, sur un ordinateur, ils apparaissent ici, et Campfire remplit celui que tu choisis.</string>
+    <string name="audience_screen_unlisted_permission">Pour voir tes autres écrans ici, autorise ce site à gérer les fenêtres sur tous tes écrans dans les réglages du navigateur.</string>
+    <string name="audience_screen_unlisted_system">Ton système ne laisse pas les applications choisir un écran : déplace donc toi-même la fenêtre sur l’autre.</string>
     <string name="audience_screen_new_window">Nouvelle fenêtre</string>
     <string name="audience_screen_new_window_description">Déplace-la sur l’autre écran et remplis-le avec elle</string>
     <string name="audience_screen_unnamed">Écran connecté</string>

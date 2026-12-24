@@ -35,8 +35,12 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint
+import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint_android
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint_ios
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none_hint_mac
+import com.pandulapeter.campfire.presentation.resources.audience_screen_unlisted_browser
+import com.pandulapeter.campfire.presentation.resources.audience_screen_unlisted_permission
+import com.pandulapeter.campfire.presentation.resources.audience_screen_unlisted_system
 import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
@@ -53,6 +57,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceScreenListing
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -230,17 +235,35 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `with no screen connected Apple's devices say where the TV is picked and the others name no menu`() = listOf(
+    fun `with no screen connected each platform says what to do about it there`() = listOf(
         ImpersonatedPlatform.IOS to Res.string.audience_screen_none_hint_ios,
         ImpersonatedPlatform.MACOS to Res.string.audience_screen_none_hint_mac,
         ImpersonatedPlatform.WINDOWS to Res.string.audience_screen_none_hint,
-        ImpersonatedPlatform.ANDROID to Res.string.audience_screen_none_hint,
+        ImpersonatedPlatform.ANDROID to Res.string.audience_screen_none_hint_android,
     ).forEach { (platform, hint) ->
         runAppTest(platform = platform) {
             openSong()
             offerScreens()
             openPicker()
             onNode(hasText(string(hint))).assertExists()
+        }
+    }
+
+    @Test
+    fun `where the screens cannot be told the sheet says why until one is offered`() = runAppTest {
+        openSong()
+        offerScreens()
+        openPicker()
+        listOf(
+            AudienceScreenListing.UNSUPPORTED_BY_BROWSER to Res.string.audience_screen_unlisted_browser,
+            AudienceScreenListing.NOT_PERMITTED to Res.string.audience_screen_unlisted_permission,
+            AudienceScreenListing.UNSUPPORTED_BY_SYSTEM to Res.string.audience_screen_unlisted_system,
+        ).forEach { (listing, hint) ->
+            audienceController.onTargetsChanged(targets = listOf(AudienceTarget.NewWindow), screenListing = listing)
+            waitUntil { onAllNodes(hasText(string(hint))).fetchSemanticsNodes().isNotEmpty() }
+            onNode(hasText(string(Res.string.audience_screen_none))).assertDoesNotExist()
+            audienceController.onTargetsChanged(targets = listOf(PROJECTOR, AudienceTarget.NewWindow), screenListing = listing)
+            waitUntil { onAllNodes(hasText(string(hint))).fetchSemanticsNodes().isEmpty() }
         }
     }
 

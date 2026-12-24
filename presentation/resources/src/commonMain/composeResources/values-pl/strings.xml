@@ -1664,6 +1664,10 @@
     <string name="audience_screen_none_hint">Podłącz projektor, telewizor lub monitor przewodowo albo bezprzewodowo w ustawieniach systemu, a pojawi się tutaj. Jeśli system zapyta, rozszerz na niego ten ekran, zamiast go powielać.</string>
     <string name="audience_screen_none_hint_ios">Otwórz Centrum sterowania, wybierz „Klonowanie ekranu”, a potem Apple TV lub inny telewizor z AirPlay, a pojawi się tutaj. Ekran podłączony przewodem też się tu pojawi.</string>
     <string name="audience_screen_none_hint_mac">Podłącz ekran przewodem albo wybierz „Klonowanie ekranu” w Centrum sterowania i telewizor z AirPlay. Użyj go jako osobnego ekranu, a nie klonowanego, a pojawi się tutaj.</string>
+    <string name="audience_screen_none_hint_android">Podłącz telewizor lub projektor przejściówką z USB-C na HDMI albo bezprzewodowo, jeśli oba urządzenia obsługują Miracast, a pojawi się tutaj. Nie każdy telefon i tablet potrafi przesyłać obraz przewodem.</string>
+    <string name="audience_screen_unlisted_browser">Ta przeglądarka nie potrafi wyświetlić listy ekranów. W Chrome lub Edge na komputerze pojawiają się one tutaj, a Campfire wypełnia ten, który wybierzesz.</string>
+    <string name="audience_screen_unlisted_permission">Aby zobaczyć tutaj pozostałe ekrany, zezwól tej witrynie w ustawieniach przeglądarki na zarządzanie oknami na wszystkich ekranach.</string>
+    <string name="audience_screen_unlisted_system">Twój system nie pozwala aplikacjom wybierać ekranu, więc przenieś okno na drugi ekran samodzielnie.</string>
     <string name="audience_screen_new_window">Nowe okno</string>
     <string name="audience_screen_new_window_description">Przenieś je na drugi ekran i wypełnij nim ten ekran</string>
     <string name="audience_screen_unnamed">Podłączony ekran</string>

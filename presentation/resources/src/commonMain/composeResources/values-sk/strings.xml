@@ -1670,6 +1670,10 @@
     <string name="audience_screen_none_hint">Pripoj projektor, televízor alebo monitor káblom, alebo bezdrôtovo v nastaveniach systému, a objaví sa tu. Ak sa systém opýta, rozšír naň túto obrazovku namiesto jej duplikovania.</string>
     <string name="audience_screen_none_hint_ios">Otvor Ovládacie centrum, vyber Zrkadlenie obrazovky a potom Apple TV alebo iný televízor s AirPlay, a objaví sa tu. Obrazovka pripojená káblom sa tu objaví tiež.</string>
     <string name="audience_screen_none_hint_mac">Pripoj obrazovku káblom, alebo v Ovládacom centre vyber Zrkadlenie obrazovky a televízor s AirPlay. Použi ho ako samostatný displej, nie zrkadlený, a objaví sa tu.</string>
+    <string name="audience_screen_none_hint_android">Pripoj televízor alebo projektor adaptérom z USB-C na HDMI, alebo bezdrôtovo, ak obe zariadenia podporujú Miracast, a objaví sa tu. Nie každý telefón alebo tablet dokáže posielať obraz káblom.</string>
+    <string name="audience_screen_unlisted_browser">Tento prehliadač nedokáže vypísať tvoje obrazovky. V prehliadači Chrome alebo Edge na počítači sa objavia tu a Campfire vyplní tú, ktorú vyberieš.</string>
+    <string name="audience_screen_unlisted_permission">Ak tu chceš vidieť aj ostatné obrazovky, povoľ tejto stránke v nastaveniach prehliadača spravovať okná na všetkých obrazovkách.</string>
+    <string name="audience_screen_unlisted_system">Tvoj systém nedovoľuje aplikáciám vybrať obrazovku, preto okno na tú druhú presuň ručne.</string>
     <string name="audience_screen_new_window">Nové okno</string>
     <string name="audience_screen_new_window_description">Presuň ho na druhú obrazovku a vyplň ju ním</string>
     <string name="audience_screen_unnamed">Pripojená obrazovka</string>

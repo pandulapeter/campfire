@@ -1673,6 +1673,10 @@
     <string name="audience_screen_none_hint">Під’єднай проєктор, телевізор або монітор кабелем чи бездротово в налаштуваннях системи, і він з’явиться тут. Якщо система запитає, розшир на нього цей екран, а не дублюй його.</string>
     <string name="audience_screen_none_hint_ios">Відкрий Центр керування, вибери «Відеодублювання», а потім Apple TV або інший телевізор з AirPlay, і він з’явиться тут. Екран, під’єднаний кабелем, теж з’явиться тут.</string>
     <string name="audience_screen_none_hint_mac">Під’єднай екран кабелем або вибери «Відеодублювання» в Центрі керування, а потім телевізор з AirPlay. Використовуй його як окремий дисплей, а не дубльований, і він з’явиться тут.</string>
+    <string name="audience_screen_none_hint_android">Під’єднай телевізор або проєктор через перехідник з USB-C на HDMI чи бездротово, якщо обидва пристрої підтримують Miracast, і він з’явиться тут. Не кожен телефон або планшет може передавати зображення кабелем.</string>
+    <string name="audience_screen_unlisted_browser">Цей браузер не може показати список твоїх екранів. У Chrome або Edge на комп’ютері вони з’являються тут, і Campfire заповнює той, який ти вибереш.</string>
+    <string name="audience_screen_unlisted_permission">Щоб бачити тут інші екрани, дозволь цьому сайту в налаштуваннях браузера керувати вікнами на всіх твоїх екранах.</string>
+    <string name="audience_screen_unlisted_system">Твоя система не дозволяє застосункам вибирати екран, тому перемісти вікно на інший вручну.</string>
     <string name="audience_screen_new_window">Нове вікно</string>
     <string name="audience_screen_new_window_description">Перемісти його на інший екран і заповни ним той екран</string>
     <string name="audience_screen_unnamed">Під’єднаний екран</string>

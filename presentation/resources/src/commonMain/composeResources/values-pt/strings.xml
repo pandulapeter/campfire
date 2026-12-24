@@ -1613,6 +1613,10 @@
     <string name="audience_screen_none_hint">Conecte um projetor, uma TV ou um monitor por cabo, ou sem fio nos ajustes do sistema, e ele aparecerá aqui. Se o sistema perguntar, estenda esta tela em vez de duplicá-la.</string>
     <string name="audience_screen_none_hint_ios">Abra a Central de Controle, selecione Espelhamento de Tela e escolha uma Apple TV ou outra TV com AirPlay, e ela aparecerá aqui. Uma tela conectada por cabo também aparece aqui.</string>
     <string name="audience_screen_none_hint_mac">Conecte uma tela por cabo, ou selecione Espelhamento de Tela na Central de Controle e escolha uma TV com AirPlay. Use-a como tela separada, não espelhada, e ela aparecerá aqui.</string>
+    <string name="audience_screen_none_hint_android">Conecte uma TV ou um projetor com um adaptador de USB-C para HDMI, ou sem fio se os dois aparelhos forem compatíveis com Miracast, e ele aparecerá aqui. Nem todo celular ou tablet consegue enviar a imagem por cabo.</string>
+    <string name="audience_screen_unlisted_browser">Este navegador não consegue listar suas telas. No Chrome ou no Edge, em um computador, elas aparecem aqui, e o Campfire preenche a que você escolher.</string>
+    <string name="audience_screen_unlisted_permission">Para ver suas outras telas aqui, permita nas configurações do navegador que este site gerencie janelas em todas as suas telas.</string>
+    <string name="audience_screen_unlisted_system">Seu sistema não deixa os aplicativos escolherem uma tela, então mova você a janela para a outra.</string>
     <string name="audience_screen_new_window">Nova janela</string>
     <string name="audience_screen_new_window_description">Mova-a para a outra tela e preencha essa tela com ela</string>
     <string name="audience_screen_unnamed">Tela conectada</string>

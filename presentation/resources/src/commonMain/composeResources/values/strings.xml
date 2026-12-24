@@ -1622,6 +1622,10 @@
     <string name="audience_screen_none_hint">Connect a projector, a TV, or a monitor by cable, or wirelessly in the system\'s settings, and it appears here. If the system asks, extend this screen to it instead of duplicating it.</string>
     <string name="audience_screen_none_hint_ios">Open Control Center, select Screen Mirroring, and pick an Apple TV or another TV with AirPlay, and it appears here. A screen connected by cable appears here too.</string>
     <string name="audience_screen_none_hint_mac">Connect a screen by cable, or select Screen Mirroring in Control Center and pick a TV with AirPlay. Use it as a separate display, not a mirrored one, and it appears here.</string>
+    <string name="audience_screen_none_hint_android">Connect a TV or a projector with a USB-C to HDMI adapter, or wirelessly if both devices support Miracast, and it appears here. Not every phone or tablet can send its picture through a cable.</string>
+    <string name="audience_screen_unlisted_browser">This browser cannot list your screens. In Chrome or Edge on a computer they appear here, and Campfire fills the one you pick.</string>
+    <string name="audience_screen_unlisted_permission">To see your other screens here, allow this site to manage windows on all your displays in the browser\'s settings.</string>
+    <string name="audience_screen_unlisted_system">Your system does not let apps choose a screen, so move the window to the other one yourself.</string>
     <string name="audience_screen_new_window">New window</string>
     <string name="audience_screen_new_window_description">Move it to the other screen and fill that screen with it</string>
     <string name="audience_screen_unnamed">Connected screen</string>
