@@ -88,9 +88,9 @@ fun Modifier.bounceScrollableContent(
         .nestedScroll(connection, dispatcher)
 }
 
-/** iOS's bounce is the app's own ([BounceOverscrollEffect]), so that what follows the content can ask where it is. */
+/** The platform's overscroll effect, null where it has none. iOS's bounce is the app's own ([BounceOverscrollEffect]), so that what follows the content can ask where it is. */
 @Composable
-internal fun rememberContentOverscrollEffect(): OverscrollEffect? = if (overscrollMotion == OverscrollMotion.Bounce) {
+fun rememberContentOverscrollEffect(): OverscrollEffect? = if (overscrollMotion == OverscrollMotion.Bounce) {
     val density = LocalDensity.current.density
     remember(density) { BounceOverscrollEffect(density) }
 } else {

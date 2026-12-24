@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
+import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.overscroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,18 +25,21 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.rememberContentOverscrollEffect
 import kotlin.math.abs
 
 /**
  * Keeps a finger's swipe over a page to one step, as [steppedBySwipes] does a trackpad's: its fling counts from where the
  * finger took hold of the song ([RowSnapFlingBehavior.grab]), and one that has scrolled a strip to its end stops there
- * rather than pulling the next song in with what is left of it, whose turn takes a swipe of its own.
+ * rather than pulling the next song in with what is left of it, whose turn takes a swipe of its own. What is left goes to
+ * the platform's overscroll effect instead, since the strip's own is only handed what no parent has taken.
  */
 @Composable
 internal fun Modifier.oneSwipeOneStep(scrollState: ScrollState, stepper: SongStepper): Modifier {
     val scrolledDistance = with(LocalDensity.current) { SCROLLED_DISTANCE.toPx() }
-    val hold = remember(scrollState, stepper, scrolledDistance) { StripHold(scrollState, stepper, scrolledDistance) }
-    return pointerInput(hold) {
+    val effect = rememberContentOverscrollEffect()
+    val hold = remember(scrollState, stepper, scrolledDistance, effect) { StripHold(scrollState, stepper, scrolledDistance, effect) }
+    return overscroll(effect).pointerInput(hold) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -44,8 +49,16 @@ internal fun Modifier.oneSwipeOneStep(scrollState: ScrollState, stepper: SongSte
     }.nestedScroll(hold)
 }
 
-private class StripHold(private val scrollState: ScrollState, private val stepper: SongStepper, private val scrolledDistance: Float) : NestedScrollConnection {
+internal class StripHold(
+    private val scrollState: ScrollState,
+    private val stepper: SongStepper,
+    private val scrolledDistance: Float,
+    private val effect: OverscrollEffect?,
+) : NestedScrollConnection {
     private var pressedAt = 0
+
+    /** Whether the strip has been pulled past its end and not let go since. */
+    private var isPulled = false
 
     /** Whether the finger has scrolled the strip, rather than wavered on its way to the song beside it. */
     private val hasScrolled get() = stepper.isAcross && abs(scrollState.value - pressedAt) > scrolledDistance
@@ -55,11 +68,34 @@ private class StripHold(private val scrollState: ScrollState, private val steppe
         stepper.flingBehavior.grab = SongGrab(at = pressedAt, headedTo = stepper.headedOffset ?: pressedAt)
     }
 
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) =
-        if (hasScrolled && source == NestedScrollSource.UserInput) Offset(available.x, 0f) else Offset.Zero
+    /** A finger coming back takes up the pull before the strip follows it. */
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (effect == null || !isPulled || source != NestedScrollSource.UserInput) return Offset.Zero
+        val across = Offset(available.x, 0f)
+        var left = across
+        effect.applyToScroll(across, source) { remaining -> remaining.also { left = it } }
+        return across - left
+    }
 
-    override suspend fun onPostFling(consumed: Velocity, available: Velocity) =
-        if (hasScrolled) Velocity(available.x, 0f) else Velocity.Zero
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (!hasScrolled || source != NestedScrollSource.UserInput) return Offset.Zero
+        val across = Offset(available.x, 0f)
+        if (across != Offset.Zero) {
+            isPulled = true
+            effect?.applyToScroll(across, source) { Offset.Zero }
+        }
+        return across
+    }
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+        if (!isPulled && !hasScrolled) return Velocity.Zero
+        val across = Velocity(available.x, 0f)
+        if (isPulled || across != Velocity.Zero) {
+            isPulled = false
+            effect?.applyToFling(across) { Velocity.Zero }
+        }
+        return across
+    }
 }
 
 private val SCROLLED_DISTANCE = 16.dp
