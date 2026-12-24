@@ -53,11 +53,11 @@ Lettura a mani libere
 • La modalità Sola lettura evita che un clic accidentale modifichi una canzone in pieno concerto
 
 Trasposizione, accordi e scale
-• Trasponi una canzone e imposta il capotasto: Campfire ti dice in che tonalità suona, e può anche mantenere la tonalità cambiando solo le posizioni
-• Diagrammi degli accordi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle posizioni che suoni davvero
-• Una scheda Accordi con gli accordi più comuni di ogni tonalità, e qualsiasi accordo trovato per nome; la posizione che scegli vale ovunque
+• Trasponi una canzone e imposta il capotasto: Campfire ti dice in che tonalità suona, e può anche mantenere la tonalità cambiando solo le diteggiature
+• Diagrammi degli accordi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle diteggiature che suoni davvero
+• Una scheda Accordi con gli accordi più comuni di ogni tonalità, e qualsiasi accordo trovato per nome; la diteggiatura che scegli vale ovunque
 • Una scheda Scale che disegna e suona ogni scala e ogni modo sul tuo strumento e nella tua accordatura
-• Ogni canzone suggerisce le scale adatte, e le sue intavolature vengono spostate sul tuo strumento
+• Ogni canzone suggerisce le scale adatte, e le sue intavolature vengono adattate al tuo strumento
 • Leggi gli accordi in notazione standard, tedesca (H) o latina (Do Re Mi), come numeri Nashville, come numeri romani o in Sargam
 
 Scalette
@@ -79,7 +79,7 @@ Accordatore
 
 Metronomo
 • Ogni canzone conserva il suo tempo, la sua indicazione di tempo e i suoi accenti, e segue i cambi di tempo scritti al suo interno
-• Tempo battuto con un clic, accenti, suddivisioni e cinque suoni: clic, woodblock, bip, hi-hat e campanaccio
+• Tap tempo, accenti, suddivisioni e cinque suoni: clic, woodblock, bip, hi-hat e campanaccio
 • Un lampo su ogni movimento, e continua a battere mentre usi altre app
 
 Basi di accompagnamento
@@ -87,7 +87,7 @@ Basi di accompagnamento
 • Una schermata Basi per improvvisare su una progressione come il blues di 12 battute, in stili che modifichi passo dopo passo e salvi
 
 Organizzazione
-• Cerca per titolo, artista, tag o testo, con i risultati più vicini per primi
+• Cerca per titolo, artista, tag o testo, con i risultati più pertinenti per primi
 • Seleziona più canzoni insieme per aggiungerle alle scalette, assegnare loro dei tag, impostarne le lingue o esportarle in un colpo solo
 • Tag e lingue che viaggiano dentro i file delle canzoni, e uno di 14 colori per ogni tag
 • Trova online la copertina e i dettagli di una canzone, solo quando lo chiedi
@@ -133,7 +133,7 @@ Salva canzoni e scalette come PDF pronti per la stampa, con il tuo formato di ca
 Testi e accordi distribuiti su tutte le colonne che la finestra può contenere, così una canzone occupa meno pagine possibile
 ```
 ```
-Diagrammi degli accordi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle posizioni che suoni davvero
+Diagrammi degli accordi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle diteggiature che suoni davvero
 ```
 ```
 Una scheda Accordi con gli accordi più comuni di ogni tonalità, e qualsiasi accordo trovato per nome
@@ -145,7 +145,7 @@ Una scheda Scale che disegna e suona ogni scala e ogni modo sul tuo strumento, e
 Un accordatore per chitarra, basso, ukulele, violino, mandolino o banjo, con note di riferimento e una modalità cromatica
 ```
 ```
-Un metronomo che parte dal tempo, dall'indicazione di tempo e dagli accenti di ogni canzone, con tempo battuto e cinque suoni
+Un metronomo che parte dal tempo, dall'indicazione di tempo e dagli accenti di ogni canzone, con tap tempo e cinque suoni
 ```
 ```
 Seleziona più canzoni insieme per aggiungerle alle scalette, assegnare loro dei tag, impostarne le lingue o esportarle

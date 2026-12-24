@@ -21,7 +21,7 @@ pronti da suonare
 ## song chips (2 max, 44 characters each)
 
 ```
-Cambio pagina, pedale e scorrimento auto
+Pagine, pedale e scorrimento automatico
 ```
 
 ## backing headline (50 characters max)
@@ -90,7 +90,7 @@ in ogni canzone
 ## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-Tempo battuto con un tocco
+Tap tempo
 ```
 
 ```

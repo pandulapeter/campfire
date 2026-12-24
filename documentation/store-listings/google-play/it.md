@@ -32,12 +32,12 @@ Testi e accordi da trasporre, scalette, metronomo e accordatore. Offline.
 ```
 Campfire è un'app canzoniere per testi e accordi. Raccogli le tue canzoni, trasponile in una tonalità adatta alla tua voce e leggile mentre suoni, con metronomo, accordatore e una band che ti accompagna.
 
-La canzone riempie tutte le colonne dello schermo: giri meno pagine possibile.
+La canzone si dispone in tutte le colonne che ci stanno: giri meno pagine possibile.
 
 Le canzoni le porti tu: incolla un testo con accordi, importa i tuoi file o scrivi le tue. Campfire non ha un catalogo di canzoni.
 
 Porta le tue canzoni
-• Incolla, trascina o condividi un testo con accordi, una pagina web o solo il suo link: il resto della pagina resta fuori, con accordi trasponibili
+• Incolla, trascina o condividi un testo con accordi, una pagina web o solo il suo link: resta soltanto la canzone, con accordi trasponibili
 • Importa file ChordPro, testo, PDF, Word e ABC, archivi zip e backup di altre app di canzonieri
 
 Lettura a mani libere
@@ -47,13 +47,13 @@ Lettura a mani libere
 • Immagini sulle pagine di una canzone, come la foto di uno spartito
 • Testo ridimensionabile, sezioni richiudibili, copertine e link alle registrazioni
 • Vista Solo testo per chi canta
-• Sola lettura evita tocchi accidentali sul palco
+• Sola lettura evita modifiche accidentali sul palco
 
 Trasposizione, accordi e scale
-• Trasponi e imposta il capotasto: Campfire indica la tonalità reale, o la mantiene cambiando solo le posizioni
+• Trasponi e imposta il capotasto: Campfire indica la tonalità reale, o la mantiene cambiando solo le diteggiature
 • Diagrammi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative
 • Accordi comuni di ogni tonalità, e ogni scala disegnata e suonata sul tuo strumento
-• Ogni canzone suggerisce le sue scale e sposta le intavolature sul tuo strumento
+• Ogni canzone suggerisce le sue scale, e le intavolature si adattano al tuo strumento
 • Accordi in notazione standard, tedesca (H), latina (Do Re Mi), Nashville, romana o Sargam
 
 Scalette
@@ -67,13 +67,13 @@ Stampa, condividi e sincronizza
 • Sincronizzazione automatica facoltativa col tuo Dropbox o Google Drive
 
 Accordatore
-• Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o ogni strumento in cromatico
+• Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o ogni strumento in modo cromatico
 • Note di riferimento per accordare a orecchio
 • Ascolta solo mentre è sullo schermo e non conserva nulla
 
 Metronomo e basi
 • Ogni canzone ha tempo, indicazione di tempo e accenti propri, cambi di tempo compresi
-• Tempo battuto con un tocco, suddivisioni e cinque suoni
+• Tap tempo, suddivisioni e cinque suoni
 • Un lampo su ogni movimento, e batte anche a schermo bloccato
 • Esercitati con una band che suona accordi e intavolature, o una progressione, in stili modificabili
 
