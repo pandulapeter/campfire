@@ -21,7 +21,7 @@ prontos para tocar
 ## song chips (2 max, 44 characters each)
 
 ```
-Virada de página, pedal e autorrolagem
+Virada de página, pedal e rolagem automática
 ```
 
 ## backing headline (50 characters max)
@@ -34,7 +34,7 @@ os seus acordes
 ## backing chips (2 max, 44 characters each)
 
 ```
-Bateria, baixo, guitarra e mais
+Bateria, baixo, violão e mais
 ```
 
 ## setlists headline (50 characters max)
@@ -51,7 +51,7 @@ Duração total
 ```
 
 ```
-Contagem para o show
+Contagem regressiva para o show
 ```
 
 ## chords-scales headline (50 characters max)

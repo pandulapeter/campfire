@@ -89,7 +89,7 @@ Metrônomo e bases de acompanhamento
 Organização e edição
 • Busque por título, artista, tag ou letra
 • Selecione várias músicas para pô-las em repertórios, marcá-las com tags ou exportá-las
-• Tags e idiomas guardados no próprio arquivo, com 14 cores
+• Tags (em 14 cores) e idiomas guardados no próprio arquivo
 • Capa e detalhes buscados online, só se você pedir
 • Edite a música como ela aparece, ou como texto ChordPro
 • Anexe um PDF, uma gravação ou um vídeo a uma música e abra-o a partir dela
