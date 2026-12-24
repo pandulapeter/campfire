@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
@@ -45,6 +46,8 @@ import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.TestAppearance
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -142,6 +145,21 @@ internal class AppExitTest {
         assertEquals(1, exits)
         assertEquals(0, cancellations)
     }
+
+    @Test
+    fun `the answers about unsaved text break inside no word on the smallest phone at the largest text`() =
+        listOf(AppLanguage.GERMAN, AppLanguage.HUNGARIAN, AppLanguage.GREEK).forEach { language ->
+            runAppTest(appearance = TestAppearance(language = language, textScale = 2f)) {
+                openEditor()
+                typeLine()
+                runOnIdle { viewModel.appExitController.requestExit(onExit = {}, onCancelled = {}) }
+                waitForIdle()
+                listOf(Res.string.cancel, Res.string.song_editor_discard, Res.string.save).map { string(it) }.forEach { label ->
+                    val lines = textLayout(hasText(label) and hasAnyAncestor(hasClickAction()) and hasAnyAncestor(isDialog())).lineCount
+                    assertEquals(1, lines, "${language.id}: \"$label\" is broken onto $lines lines.")
+                }
+            }
+        }
 
     @Test
     fun `an exit with unsaved editor text runs after Save once the file holds the text`() = runAppTest {

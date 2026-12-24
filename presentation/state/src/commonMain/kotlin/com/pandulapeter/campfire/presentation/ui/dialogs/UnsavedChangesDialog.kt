@@ -9,7 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -84,7 +85,8 @@ fun UnsavedChangesDialog(
                 }
             },
             dismissButton = {
-                Row {
+                // Wrapped, never squeezed: beside each other they would break a long word at a large text size.
+                FlowRow(horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
                     TextButton(
                         enabled = !isSaving,
