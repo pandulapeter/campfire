@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.data.formats.zip.ArchiveLimitException
 import com.pandulapeter.campfire.data.formats.zip.WrappedArchiveException
+import com.pandulapeter.campfire.data.model.importing.DamagedDocumentException
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportProgress
@@ -279,6 +280,10 @@ internal class PrepareImportUseCaseImpl(
                 } catch (_: SheetMusicException) {
                     logger.log("Import: a document is sheet music")
                     triage.skip(file.name, SkippedFile.Reason.SHEET_MUSIC)
+                    return emptyList()
+                } catch (_: DamagedDocumentException) {
+                    logger.log("Import: a document is damaged")
+                    triage.skip(file.name, SkippedFile.Reason.UNREADABLE_FILE)
                     return emptyList()
                 }
                 if (extracted == null) {

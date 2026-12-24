@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import com.pandulapeter.campfire.domain.implementation.testSong
+import com.pandulapeter.campfire.data.model.importing.DamagedDocumentException
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
@@ -180,6 +181,18 @@ class ImportFilesUseCaseImplTest {
         val plan = prepare(FakeSongRepository(mutableMapOf()), source)(listOf(ImportedFile("waltz.pdf", byteArrayOf(1))))
 
         assertEquals(listOf("waltz.pdf"), plan.skippedFiles.namesOf(SkippedFile.Reason.SHEET_MUSIC))
+        assertTrue(plan.songs.isEmpty())
+    }
+
+    @Test
+    fun `a damaged document is reported as a file that could not be read`() = runTest {
+        val source = object : DocumentRepository {
+            override suspend fun extract(file: ImportedFile) = throw DamagedDocumentException()
+        }
+
+        val plan = prepare(FakeSongRepository(mutableMapOf()), source)(listOf(ImportedFile("song.docx", byteArrayOf(1))))
+
+        assertEquals(listOf(SkippedFile("song.docx", SkippedFile.Reason.UNREADABLE_FILE)), plan.skippedFiles)
         assertTrue(plan.songs.isEmpty())
     }
 

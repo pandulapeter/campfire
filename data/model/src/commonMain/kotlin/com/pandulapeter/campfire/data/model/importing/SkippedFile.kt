@@ -31,7 +31,7 @@ data class SkippedFile(
         /** A document of engraved notes, see [SheetMusicException]. */
         SHEET_MUSIC,
 
-        /** One that is there but could not be read, see [ImportedFile.UnreadReason.COULD_NOT_READ]. */
+        /** One that is there but could not be read, see [ImportedFile.UnreadReason.COULD_NOT_READ], a [DamagedDocumentException] too. */
         UNREADABLE_FILE,
 
         /** An archive that could not be opened: damaged, cut off as a broken download leaves one, or protected by a password. */

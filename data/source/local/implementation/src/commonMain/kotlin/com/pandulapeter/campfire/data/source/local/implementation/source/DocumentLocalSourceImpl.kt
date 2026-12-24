@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
+import com.pandulapeter.campfire.data.model.importing.DamagedDocumentException
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.SheetMusicException
@@ -17,6 +18,8 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.local.api.DocumentLocalSource
 import com.pandulapeter.campfire.data.formats.document.DocxTextExtractor
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
+import com.pandulapeter.campfire.data.formats.zip.ArchiveLimitException
+import com.pandulapeter.campfire.data.formats.zip.ZipException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,9 +42,18 @@ internal class DocumentLocalSourceImpl(
             throw exception
         } catch (exception: SheetMusicException) {
             throw exception
+        } catch (exception: ArchiveLimitException) {
+            // Whole, but larger inside than a document is read.
+            logFailure(file, exception)
+            null
+        } catch (exception: ZipException) {
+            logFailure(file, exception)
+            throw DamagedDocumentException()
         } catch (exception: Exception) {
-            logger.log("Could not read document \"${file.name}\": ${exception.message}")
+            logFailure(file, exception)
             null
         }
     }
+
+    private fun logFailure(file: ImportedFile, exception: Exception) = logger.log("Could not read document \"${file.name}\": ${exception.message}")
 }

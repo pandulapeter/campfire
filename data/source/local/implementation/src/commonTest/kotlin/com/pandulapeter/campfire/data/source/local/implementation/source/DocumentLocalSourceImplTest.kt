@@ -13,12 +13,14 @@ import com.pandulapeter.campfire.data.formats.document.DocxTextExtractor
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.importing.DamagedDocumentException
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -61,6 +63,14 @@ class DocumentLocalSourceImplTest {
     fun `a document the extractor fails on is none`() = runTest {
         assertNull(localSource.extract(ImportedFile("song.pdf", "not a pdf".encodeToByteArray())))
         assertNull(localSource.extract(ImportedFile("song.docx", "%PDF-1.7".encodeToByteArray())))
+    }
+
+    @Test
+    fun `a Word document cut off on its way is damaged`() = runTest {
+        val whole = docx(paragraph("Readable"))
+        listOf(whole.size / 2, whole.size - 1, 10).forEach { length ->
+            assertFailsWith<DamagedDocumentException>("Cut to $length bytes") { localSource.extract(ImportedFile("song.docx", whole.copyOf(length))) }
+        }
     }
 
     private fun paragraph(text: String) = "<w:p><w:r><w:t xml:space='preserve'>$text</w:t></w:r></w:p>"
