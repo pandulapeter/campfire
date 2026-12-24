@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
+import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
+import com.pandulapeter.campfire.chordpro.grid.TuneNote
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -122,13 +126,45 @@ class BackingSessionTest {
         assertEquals(null, session.editedStyleName.value)
     }
 
+    @Test
+    fun `a playing loop is heard with the tunes as they are read now and not as it started`() = runTest(UnconfinedTestDispatcher()) {
+        val arranged = mutableListOf<BackingSource>()
+        var tunes = mapOf(0 to tune(60, 62))
+        val session = fieldSession(opened = songOf("bass"), tunesOf = { tunes }, arrange = { source, shapes, pitch ->
+            arranged += source
+            backingLoopOf(source, shapes, pitch)
+        })
+        session.toggle()
+        tunes = mapOf(0 to tune(62, 64))
+        session.follow(songOf("bass", "kick"), isHistoryMove = false)
+        assertEquals(tunes, arranged.last().tunes)
+        // Heard only after their text was, with no edit to follow.
+        tunes = mapOf(0 to tune(64, 66))
+        session.heard(session.draft.current.orEmpty())
+        assertEquals(tunes, arranged.last().tunes)
+        assertEquals(songOf("bass", "kick"), arranged.last().text)
+    }
+
     private fun songOf(vararg instruments: String, styleName: String = "Rock") = (
         listOf("{title: Song}", "{x_campfire_style: $styleName}", "{x_campfire_start_of_style: label=\"$styleName\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +
             listOf("{start_of_grid}", "| C . . . |", "{end_of_grid}")
         ).joinToString("\n")
 
-    private fun TestScope.fieldSession(opened: String, storedWrite: (StoredBackingDraft) -> Unit = {}) = BackingSession(
+    private fun tune(vararg midiNotes: Int) = PlayableTune(
+        environment = 0,
+        time = "4/4",
+        tempo = null,
+        bars = listOf(GridPlayedBar(chords = listOf(GridPlayedChord("C", 4.0)), cells = 4, strokes = null, line = 0, bar = 0)),
+        notes = midiNotes.mapIndexed { beat, note -> TuneNote(bar = 0, beat = beat.toDouble(), beats = 1.0, midiNote = note, offset = beat) },
+    )
+
+    private fun TestScope.fieldSession(
+        opened: String,
+        storedWrite: (StoredBackingDraft) -> Unit = {},
+        tunesOf: () -> Map<Int, PlayableTune> = { emptyMap() },
+        arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop? = ::backingLoopOf,
+    ) = BackingSession(
         draft = BackingDraft(
             scope = backgroundScope,
             loadStored = { StoredBackingDraft(text = opened, origin = null) },
@@ -147,8 +183,9 @@ class BackingSessionTest {
             isClickOfItsOwn = { true },
             beatLevelsOf = { it.defaultBeatLevels() },
             arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
-            arrange = ::backingLoopOf,
+            arrange = arrange,
             onNothingToPlay = {},
         ),
+        tunesOf = tunesOf,
     )
 }

@@ -31,9 +31,9 @@ import kotlinx.coroutines.flow.asStateFlow
  *   nothing plays any more.
  * @param isClickHeard Whether a click may sound under its backing (`BackingPlayer.start`): never in the song editor.
  * @param tabsOf The reader a text heard as it is has its tabs read for ([BackingSource.tabs]): the song editor's,
- *   `TabReading.player`, read as each loop starts; null for none (the groovebox).
+ *   `TabReading.player`, read as the text is heard ([heard]); null for none (the groovebox).
  * @param tunesOf The ABC tunes a text heard as it is plays ([BackingSource.tunes]): the song editor's, as
- *   `rememberPlayableTunes` heard them, read as each loop starts; none for the groovebox.
+ *   `rememberPlayableTunes` heard them, read as [tabsOf] is; none for the groovebox.
  */
 class BackingSession(
     val draft: BackingDraft,
@@ -215,14 +215,18 @@ class BackingSession(
         written?.let(::heard)
     }
 
-    /** Hands [text], a text the draft wrote, to the player, heard from the next beat as every edit is. */
-    fun heard(text: String) {
-        val sourceOf = sourceOf ?: return player.update(text, onlyStyle = loopedOf(text))
-        player.update(sourceOf(text, _editedStyleName.value))
-    }
+    /**
+     * Hands [text], a text the draft wrote or holds, to the player, heard from the next beat as every edit is, with the
+     * [tabs] and [tunes] read now: whoever keeps those calls this too as they change, since a tune is heard after its text.
+     */
+    fun heard(text: String) = player.update(sourceOf(text))
 
-    /** What the player hears of [text]: as it is, or only the plays of the style edited ([sourceOf], [isEditedLooped]). */
-    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedStyleName.value) ?: BackingSource(text = text, onlyStyle = loopedOf(text), tabs = tabsOf(), tunes = tunesOf())
+    /**
+     * What the player hears of [text]: as it is, or only the plays of the style edited ([sourceOf], [isEditedLooped]), a
+     * tab looping alone ([playTab]) looping on.
+     */
+    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedStyleName.value)
+        ?: BackingSource(text = text, onlyStyle = loopedOf(text), tabs = tabsOf(), onlyTab = player.source?.onlyTab, tunes = tunesOf())
 
     /** The style edited, by the name the loop knows it by, where the backing plays it alone ([isEditedLooped]). */
     private fun loopedOf(text: String) = OnlyStyle(draft.readingOf(text).styleNamed(_editedStyleName.value)?.name).takeIf { _isEditedLooped.value }

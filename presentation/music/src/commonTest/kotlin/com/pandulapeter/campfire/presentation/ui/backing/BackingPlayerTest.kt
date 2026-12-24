@@ -395,22 +395,11 @@ class BackingPlayerTest {
         val player = player()
         player.start(draft("C . . ."))
         val before = metronome.starts.single().accompaniment
-        player.update(draft("C . . .", "F . . ."))
+        player.update(BackingSource(draft("C . . .", "F . . .")))
         val (pattern, fromNextBar) = metronome.updates.single()
         assertFalse(fromNextBar)
         assertNotEquals(before?.bars, pattern.accompaniment?.bars)
         assertEquals(1, metronome.starts.size)
-    }
-
-    @Test
-    fun `an edit of the text keeps the tempo and the style the playing source was given`() = runTest(UnconfinedTestDispatcher()) {
-        val player = player()
-        player.start(BackingSource(text = draft("C . . ."), tempo = 150, onlyStyle = OnlyStyle("Test")))
-        assertEquals(150, metronome.starts.single().bpm)
-        player.update(draft("C . . .", "F . . ."))
-        val (pattern, _) = metronome.updates.single()
-        assertEquals(150, pattern.bpm)
-        assertEquals(2, pattern.accompaniment?.bars)
     }
 
     @Test
@@ -430,14 +419,14 @@ class BackingPlayerTest {
         val player = player()
         player.start(chart("F . . .", "C . . .", "G . . ."))
         assertEquals(5, metronome.starts.single().accompaniment?.bars)
-        player.update(chart("F . . .", "C . . .", "G . . .", "C . . ."))
+        player.update(BackingSource(chart("F . . .", "C . . .", "G . . .", "C . . .")))
         assertEquals(6, metronome.updates.single().first.accompaniment?.bars)
     }
 
     @Test
     fun `an edit while nothing plays plays nothing`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        player.update(draft("C . . ."))
+        player.update(BackingSource(draft("C . . .")))
         assertTrue(metronome.starts.isEmpty() && metronome.updates.isEmpty())
         assertFalse(player.isPlaying.value)
     }
@@ -449,7 +438,7 @@ class BackingPlayerTest {
         assertTrue(metronome.starts.isEmpty())
         assertFalse(player.isPlaying.value)
         player.start(draft("C . . ."))
-        player.update("{title: Nothing}")
+        player.update(BackingSource("{title: Nothing}"))
         assertEquals(1, metronome.stops)
         assertFalse(player.isPlaying.value)
     }
@@ -466,7 +455,7 @@ class BackingPlayerTest {
     fun `a playing loop whose edit leaves no chord stops without saying so`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.start(draft("C . . ."))
-        player.update("{title: Nothing}")
+        player.update(BackingSource("{title: Nothing}"))
         assertEquals(0, nothingToPlay)
         assertFalse(player.isPlaying.value)
     }
@@ -585,7 +574,7 @@ class BackingPlayerTest {
             assertTrue(fromNextBar)
             assertEquals(2, moved.accompaniment?.startBar)
             assertEquals(0, moved.accompaniment?.countInBars)
-            player.update(draft("C . . .", "G . . .", "E . . ."))
+            player.update(BackingSource(draft("C . . .", "G . . .", "E . . .")))
             assertEquals(2, metronome.updates.last().first.accompaniment?.startBar)
             player.stop()
             player.start(draft("C . . ."))
@@ -606,7 +595,7 @@ class BackingPlayerTest {
     fun `a backing played once stays played once through updates and moves and the next one started loops`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.start(BackingSource(text = draft("C . . .", "G . . .")), isPlayedOnce = true)
-        player.update(draft("C . . .", "D . . ."))
+        player.update(BackingSource(draft("C . . .", "D . . .")))
         player.moveTo(1)
         assertTrue((metronome.starts + metronome.updates.map { it.first }).all { it.accompaniment?.isPlayedOnce == true })
         metronome.endAccompaniment(isClickSounding = false)

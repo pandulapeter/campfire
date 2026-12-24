@@ -73,6 +73,9 @@ class BackingPlayer(
     private val requests = MutableStateFlow<Request?>(null)
     private var requestCount = 0L
 
+    /** What plays, or is being arranged to, or null while nothing does. */
+    val source get() = requests.value?.source
+
     private val _isPlaying = MutableStateFlow(false)
 
     /** Whether a backing plays, from [start] (before its loop is arranged) until it stops, however it stops. */
@@ -205,19 +208,7 @@ class BackingPlayer(
         metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = true)
     }
 
-    /**
-     * Plays [text] instead of what plays, from the next beat, the loop keeping its place and the source what it played
-     * the text at (its pitch, its tempo, the style it is limited to); ignored while nothing plays.
-     */
-    fun update(text: String) {
-        requests.value?.let { update(it.source.copy(text = text)) }
-    }
-
-    /** Plays [text] as [update] does, limited to [onlyStyle] instead (null for every play), the pitch and tempo kept. */
-    fun update(text: String, onlyStyle: OnlyStyle?) {
-        requests.value?.let { update(it.source.copy(text = text, onlyStyle = onlyStyle)) }
-    }
-
+    /** Plays [source] instead of what plays, from the next beat, the loop keeping its place; ignored while nothing plays. */
     fun update(source: BackingSource) {
         if (_isPlaying.value) request(source)
     }

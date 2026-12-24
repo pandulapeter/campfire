@@ -18,18 +18,22 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_organ
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
 import com.pandulapeter.campfire.presentation.resources.metronome_start
@@ -136,6 +140,22 @@ internal class EditorVisualTuneTest {
         val first = pixelsOf(tune)
         metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS + 1)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(tune) != first }
+    }
+
+    @Test
+    fun `a tune edited while the song plays is heard as it is written now`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openVisualPane()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(songStyleChip()).fetchSemanticsNodes().size == 2 }
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        fun melody() = metronome.playback.value.let { (it as? MetronomePlayback.Playing)?.pattern?.accompaniment }?.tracks.orEmpty()
+            .flatMap { it.hits }.filter { it.hit.voice == InstrumentVoice.VIBRAPHONE }.map { it.hit.notes.single() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { melody() == listOf(67, 69, 71, 72, 74, 71) }
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
+        onNode(hasSetTextAction()).performTextReplacement(SONG.replace("GABc", "cBAG"))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { melody() == listOf(72, 71, 69, 67, 74, 71) }
     }
 
     /** The pixels of the tune's first slot and of the staff under it. */

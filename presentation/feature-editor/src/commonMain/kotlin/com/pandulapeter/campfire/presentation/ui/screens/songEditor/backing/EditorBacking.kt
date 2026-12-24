@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import androidx.compose.foundation.ScrollState
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.EditorField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.Stable
@@ -310,6 +311,9 @@ internal fun rememberEditorBacking(
         FollowFieldAndStopWithEditor(backing = backing, text = text, isFieldShown = isFieldShown, isBackingShown = isBackingShown)
         // Heard from the draft as it settles, never per key typed: a tune is performed again only once its text rests.
         val text by backing.session.draft.text.collectAsStateWithLifecycle()
-        tunes.value = rememberPlayableTunes(text.orEmpty()).tunes
+        val heardTunes = rememberPlayableTunes(text.orEmpty()).tunes
+        tunes.value = heardTunes
+        // Heard after the text naming them was handed to the player, so a playing loop is handed the text with them again.
+        LaunchedEffect(backing, tabPlayer, heardTunes) { backing.session.draft.text.value?.let(backing.session::heard) }
     }
 }
