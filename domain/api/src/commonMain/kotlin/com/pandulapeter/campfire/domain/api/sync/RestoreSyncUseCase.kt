@@ -22,7 +22,9 @@ interface RestoreSyncUseCase {
      *   the browser - before the token exchange, which a bad network can stretch past a minute, and whichever way the
      *   service answers. It says the user is coming back from connecting an account, and so should be shown the screen
      *   they started that from rather than the one the app opens on; that screen shows the connection in progress and
-     *   then its outcome.
+     *   then its outcome. It is told whether the account asked again was one that worked, which stays connected if
+     *   the authorization does not go through.
+     * @return Whether the start up ended connected; false too for such an authorization that did not go through.
      */
-    suspend operator fun invoke(onReturnedFromAuthorization: () -> Unit)
+    suspend operator fun invoke(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit): Boolean
 }

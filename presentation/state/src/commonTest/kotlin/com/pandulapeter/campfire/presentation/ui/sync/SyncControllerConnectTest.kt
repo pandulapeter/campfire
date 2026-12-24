@@ -16,6 +16,8 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.domain.api.sync.ConnectSyncProviderUseCase
 import com.pandulapeter.campfire.domain.api.sync.RestoreSyncUseCase
+import com.pandulapeter.campfire.presentation.ui.messages.Message
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
@@ -58,6 +60,17 @@ class SyncControllerConnectTest {
     }
 
     @Test
+    fun `a start up answering the consent page of a working account does not and says where it did not go through`() = runTest {
+        assertEquals(emptyList(), restore(isConsentAnswered = true, state = connected, isReconnect = true))
+        assertEquals(
+            listOf(Message.ReconnectFailed(SyncProviderId.DROPBOX)),
+            restore(isConsentAnswered = true, state = connected, isReconnect = true, isConnected = false),
+        )
+
+        assertEquals(0, offers)
+    }
+
+    @Test
     fun `a start up whose consent failed or that finds the account connected does not`() = runTest {
         restore(isConsentAnswered = true, state = SyncState.Disconnected)
         restore(isConsentAnswered = false, state = connected)
@@ -78,19 +91,29 @@ class SyncControllerConnectTest {
         runCurrent()
     }
 
-    private fun TestScope.restore(isConsentAnswered: Boolean, state: SyncState) {
+    /** Answers the messages the start up left. */
+    private fun TestScope.restore(
+        isConsentAnswered: Boolean,
+        state: SyncState,
+        isReconnect: Boolean = false,
+        isConnected: Boolean = state is SyncState.Connected,
+    ): List<Message> {
+        val messageSink = MessageSink(backgroundScope)
         val controller = syncController(
             syncState = flowOf(state),
             restoreSync = object : RestoreSyncUseCase {
-                override suspend fun invoke(onReturnedFromAuthorization: () -> Unit) {
-                    if (isConsentAnswered) onReturnedFromAuthorization()
+                override suspend fun invoke(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit): Boolean {
+                    if (isConsentAnswered) onReturnedFromAuthorization(isReconnect)
+                    return isConnected
                 }
             },
             userPreferences = flowOf(testPreferences()),
+            messageSink = messageSink,
             offerPreferenceSync = { offers++ },
         )
         controller.startRestoring(isFirstLaunch = CompletableDeferred(false), onConsentAnswered = {})
         runCurrent()
+        return messageSink.messageQueue.value.map { it.value }
     }
 
     private companion object {

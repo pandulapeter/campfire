@@ -46,7 +46,7 @@ internal class ConnectingSyncRepository(
     @Volatile
     var cancelCount = 0
 
-    override suspend fun restore(onReturnedFromAuthorization: () -> Unit) =
+    override suspend fun restore(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit) =
         SyncRepository.RestoreResult(isConnected = isConnected, wasInterrupted = false)
 
     /** The services connecting was asked of, in order. */

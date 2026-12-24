@@ -41,7 +41,7 @@ internal class SyncRepositoryImpl(
     override val syncState = stateHolder.state
     override val availableProviders = syncProviders.all.map { it.id }
 
-    override suspend fun restore(onReturnedFromAuthorization: () -> Unit) =
+    override suspend fun restore(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit) =
         connectionManager.restore(onReturnedFromAuthorization = onReturnedFromAuthorization).let {
             SyncRepository.RestoreResult(isConnected = it.isConnected, wasInterrupted = it.wasInterrupted)
         }

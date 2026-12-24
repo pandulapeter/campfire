@@ -47,8 +47,10 @@ interface SyncRepository {
      *   they pressed the button, at once rather than after an exchange a bad network can stretch past a minute. Called
      *   whatever the service went on to say: an authorization that failed is exactly the case where the user most
      *   needs to see the screen that says so. Called on the caller's coroutine, at most once.
+     *   It is told whether the authorization was started from a connection that worked, which one that connects nothing
+     *   goes back to.
      */
-    suspend fun restore(onReturnedFromAuthorization: () -> Unit): RestoreResult
+    suspend fun restore(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit): RestoreResult
 
     /**
      * What start up found.

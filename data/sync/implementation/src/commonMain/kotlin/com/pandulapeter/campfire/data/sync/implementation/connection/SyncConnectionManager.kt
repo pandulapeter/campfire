@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.data.sync.implementation.connection
 
 import com.pandulapeter.campfire.data.sync.implementation.SyncEnvironment
-import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexStore
 import com.pandulapeter.campfire.data.sync.implementation.SyncStateHolder
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunScheduler
@@ -22,11 +21,10 @@ import com.pandulapeter.campfire.data.model.sync.SyncOutcome
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.model.recovering
-import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.api.SyncIndexLocalSource
+import com.pandulapeter.campfire.data.source.remote.api.sync.PendingAuthorization
 import com.pandulapeter.campfire.data.source.remote.api.sync.PendingAuthorizationStore
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
-import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
@@ -40,7 +38,6 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -114,11 +111,11 @@ internal class SyncConnectionManager(
 
     private val disconnecting = DetachedOperation<Boolean>(scope)
 
-    suspend fun restore(onReturnedFromAuthorization: () -> Unit) = restoreMutex.withLock {
+    suspend fun restore(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit) = restoreMutex.withLock {
         restoreConnection(onReturnedFromAuthorization)
     }
 
-    private suspend fun restoreConnection(onReturnedFromAuthorization: () -> Unit): RestoredConnection {
+    private suspend fun restoreConnection(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit): RestoredConnection {
         // A consent page the app was sent away to, answered while it was not running - the web's ordinary case, and
         // Android's once the process was reclaimed behind the browser. Checked first because it decides what the
         // stored credentials are about to become. A redirect that no authorization is waiting for answers nothing -
@@ -141,7 +138,7 @@ internal class SyncConnectionManager(
                 syncProviders.byId(pending.providerId)?.let { connectionBefore.remember(storedConnection.read().state, it) }
             }
             return RestoredConnection(
-                isConnected = finishAuthorizationAtStartUp(redirectUri, pending.providerId, onReturnedFromAuthorization),
+                isConnected = finishAuthorizationAtStartUp(redirectUri, pending, onReturnedFromAuthorization),
                 wasInterrupted = false,
             )
         }
@@ -192,17 +189,17 @@ internal class SyncConnectionManager(
      */
     private suspend fun finishAuthorizationAtStartUp(
         redirectUri: String,
-        providerId: SyncProviderId,
-        onReturnedFromAuthorization: () -> Unit,
+        pending: PendingAuthorization,
+        onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit,
     ) = coroutineScope {
         // Published before Connecting is shown: a Cancel that sees Connecting must find something to cancel.
         val exchange = async(start = CoroutineStart.LAZY) {
-            revocations.cancel(providerId)
+            revocations.cancel(pending.providerId)
             completePendingAuthorization(redirectUri)
         }
         restoreExchange = exchange
-        stateHolder.update { SyncState.Connecting(providerId) }
-        onReturnedFromAuthorization()
+        stateHolder.update { SyncState.Connecting(pending.providerId) }
+        onReturnedFromAuthorization(pending.isReconnect)
         try {
             exchange.await()
         } catch (exception: CancellationException) {

@@ -898,8 +898,10 @@ class SyncConnectionManagerTest {
                 stateLocalSource = stateLocalSource,
             )
             val listCount = provider.listCount
+            var isReconnect = false
 
-            assertFalse(repository.restore {}.isConnected, name)
+            assertFalse(repository.restore { isReconnect = it }.isConnected, name)
+            assertTrue(isReconnect, name)
 
             val connected = assertIs<SyncState.Connected>(repository.syncState.value, name)
             assertEquals(TEST_ACCOUNT, connected.account, name)

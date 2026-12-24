@@ -38,10 +38,11 @@ internal fun TestScope.syncController(
     disconnectSyncProvider: DisconnectSyncProviderUseCase = UnusedSyncUseCases,
     restoreSync: RestoreSyncUseCase = UnusedSyncUseCases,
     userPreferences: Flow<UserPreferences?> = flowOf(null),
+    messageSink: MessageSink = MessageSink(backgroundScope),
     offerPreferenceSync: () -> Unit = { error("Not expected.") },
 ) = SyncController(
     scope = backgroundScope,
-    messageSink = MessageSink(backgroundScope),
+    messageSink = messageSink,
     getSyncState = object : GetSyncStateUseCase {
         override fun invoke() = syncState
     },
@@ -80,6 +81,6 @@ private object UnusedSyncUseCases :
     override suspend fun invoke(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage): Boolean = error("Not expected.")
     override suspend fun invoke(isMoving: Boolean): Boolean = error("Not expected.")
     override suspend fun invoke(): Unit = error("Not expected.")
-    override suspend fun invoke(onReturnedFromAuthorization: () -> Unit): Unit = error("Not expected.")
+    override suspend fun invoke(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit): Boolean = error("Not expected.")
     override fun invoke(deletionPolicy: SyncDeletionPolicy): Unit = error("Not expected.")
 }

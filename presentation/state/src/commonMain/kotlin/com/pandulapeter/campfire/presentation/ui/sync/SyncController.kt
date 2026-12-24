@@ -98,19 +98,21 @@ class SyncController(
         // Connecting writes the credentials, and a storage that refuses them is reported by the repository as a
         // failed connection. This is for the exception that one day is not: it must cost a message, not the app.
         syncConnectionJob = messageSink.launchLibraryChange("connect sync") {
-            val stateBefore = getSyncState().first()
+            val isReconnect = getSyncState().first() is SyncState.Connected
             val isConnected = connectionUseCases.connectSyncProvider.invoke(providerId, completionPage)
-            // The answer is false for a Cancel too, and a reconnect that failed must not look like one: the screen
-            // would simply show the account again, as if nothing had been tried.
-            if (isFailedReconnect(stateBefore, isConnected, getSyncState().first(), isConnectionCancelled)) {
-                messageSink.sendMessage(Message.ReconnectFailed(providerId))
-            }
-            if (isConnected && stateBefore !is SyncState.Connected) offerPreferenceSyncIfOff()
+            onAuthorizationEnded(isReconnect = isReconnect, isConnected = isConnected)
         }
     }
 
-    private suspend fun offerPreferenceSyncIfOff() {
-        if (!userPreferences.filterNotNull().first().preferenceSync.isEnabled) offerPreferenceSync()
+    /** @param isReconnect Whether the authorization was started from a connection that worked. */
+    private suspend fun onAuthorizationEnded(isReconnect: Boolean, isConnected: Boolean) {
+        val state = getSyncState().first()
+        // The answer is false for a Cancel too, and a reconnect that failed must not look like one: the screen
+        // would simply show the account again, as if nothing had been tried.
+        if (state is SyncState.Connected && isFailedReconnect(isReconnect, isConnected, state, isConnectionCancelled)) {
+            messageSink.sendMessage(Message.ReconnectFailed(state.account.providerId))
+        }
+        if (isConnected && !isReconnect && !userPreferences.filterNotNull().first().preferenceSync.isEnabled) offerPreferenceSync()
     }
 
     /**
@@ -195,14 +197,14 @@ class SyncController(
             // folder. In this coroutine rather than beside it, because it is the one thing that must happen
             // before restore() reads those credentials.
             if (isFirstLaunch.await()) connectionUseCases.forgetSyncConnection()
-            var isConsentAnswered = false
-            connectionUseCases.restoreSync(
-                onReturnedFromAuthorization = {
-                    isConsentAnswered = true
+            var answeredReconnect: Boolean? = null
+            val isConnected = connectionUseCases.restoreSync(
+                onReturnedFromAuthorization = { isReconnect ->
+                    answeredReconnect = isReconnect
                     onConsentAnswered()
                 },
             )
-            if (isConsentAnswered && getSyncState().first() is SyncState.Connected) offerPreferenceSyncIfOff()
+            answeredReconnect?.let { onAuthorizationEnded(isReconnect = it, isConnected = isConnected) }
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
@@ -214,8 +216,8 @@ class SyncController(
 
 /**
  * Whether a connection that answered not connected was a reconnect of a working connection that did not go through:
- * it started from [SyncState.Connected], is back there, and the user did not cancel it. A closed consent page reads the
+ * it [isReconnect], is back at [SyncState.Connected], and the user did not cancel it. A closed consent page reads the
  * same, and it too means the reconnect did not go through.
  */
-internal fun isFailedReconnect(stateBefore: SyncState, isConnected: Boolean, stateAfter: SyncState, isCancelled: Boolean) =
-    !isConnected && !isCancelled && stateBefore is SyncState.Connected && stateAfter is SyncState.Connected
+internal fun isFailedReconnect(isReconnect: Boolean, isConnected: Boolean, stateAfter: SyncState, isCancelled: Boolean) =
+    !isConnected && !isCancelled && isReconnect && stateAfter is SyncState.Connected

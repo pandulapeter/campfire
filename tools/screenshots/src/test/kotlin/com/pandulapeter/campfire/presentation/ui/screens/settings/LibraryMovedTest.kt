@@ -147,7 +147,7 @@ internal class LibraryMovedTest {
         @Volatile
         var disconnectedAsMove: Boolean? = null
 
-        override suspend fun restore(onReturnedFromAuthorization: () -> Unit) =
+        override suspend fun restore(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit) =
             SyncRepository.RestoreResult(isConnected = true, wasInterrupted = false)
 
         override suspend fun connect(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage) = false

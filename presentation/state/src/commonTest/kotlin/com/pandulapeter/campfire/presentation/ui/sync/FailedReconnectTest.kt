@@ -28,23 +28,23 @@ class FailedReconnectTest {
 
     @Test
     fun `a reconnect of a working connection that answers not connected and was not cancelled has failed`() {
-        assertTrue(isFailedReconnect(stateBefore = connected, isConnected = false, stateAfter = connected, isCancelled = false))
+        assertTrue(isFailedReconnect(isReconnect = true, isConnected = false, stateAfter = connected, isCancelled = false))
     }
 
     @Test
     fun `a cancelled reconnect has not failed`() {
-        assertFalse(isFailedReconnect(stateBefore = connected, isConnected = false, stateAfter = connected, isCancelled = true))
+        assertFalse(isFailedReconnect(isReconnect = true, isConnected = false, stateAfter = connected, isCancelled = true))
     }
 
     @Test
     fun `a reconnect that ended connected has not failed`() {
-        assertFalse(isFailedReconnect(stateBefore = connected, isConnected = true, stateAfter = connected, isCancelled = false))
+        assertFalse(isFailedReconnect(isReconnect = true, isConnected = true, stateAfter = connected, isCancelled = false))
     }
 
     @Test
     fun `a first connection that did not go through is no failed reconnect`() {
         assertFalse(
-            isFailedReconnect(stateBefore = SyncState.Disconnected, isConnected = false, stateAfter = SyncState.Disconnected, isCancelled = false),
+            isFailedReconnect(isReconnect = false, isConnected = false, stateAfter = SyncState.Disconnected, isCancelled = false),
         )
     }
 
@@ -52,6 +52,6 @@ class FailedReconnectTest {
     fun `a reconnect that ended in a failed connection is told by the connection itself`() {
         val failed = SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN, isStored = true)
 
-        assertFalse(isFailedReconnect(stateBefore = connected, isConnected = false, stateAfter = failed, isCancelled = false))
+        assertFalse(isFailedReconnect(isReconnect = true, isConnected = false, stateAfter = failed, isCancelled = false))
     }
 }

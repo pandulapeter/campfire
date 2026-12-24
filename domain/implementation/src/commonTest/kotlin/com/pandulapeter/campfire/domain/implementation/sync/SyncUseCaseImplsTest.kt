@@ -79,8 +79,8 @@ class SyncUseCaseImplsTest {
         var isConnecting = true
         val policies = mutableListOf<SyncDeletionPolicy>()
 
-        override suspend fun restore(onReturnedFromAuthorization: () -> Unit): SyncRepository.RestoreResult {
-            if (isReturningFromAuthorization) onReturnedFromAuthorization()
+        override suspend fun restore(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit): SyncRepository.RestoreResult {
+            if (isReturningFromAuthorization) onReturnedFromAuthorization(false)
             return restored
         }
 

@@ -162,7 +162,7 @@ private class DisconnectedSyncRepository(
 
     override val syncState = MutableStateFlow<SyncState>(SyncState.Disconnected)
 
-    override suspend fun restore(onReturnedFromAuthorization: () -> Unit) =
+    override suspend fun restore(onReturnedFromAuthorization: (isReconnect: Boolean) -> Unit) =
         SyncRepository.RestoreResult(isConnected = false, wasInterrupted = false)
 
     override suspend fun connect(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage) = false
