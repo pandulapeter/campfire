@@ -14,7 +14,8 @@
   (`songView/firstSection`'s) and nothing else. The dock's tempo chip (`screens/songDetails/dock`) opens the **Tempo
   sheet**: the tempo stepper ending in Tap, the song's accents, and play and stop. In read only mode neither chip opens
   anything; U opens the tuner over either sheet.
-- Both end in a status (`OverridesNote`, scrolling with them): "As in the song file", or, while the song plays
+- Both end in a status (`OverridesNote`, scrolling with them): "As in the song file" (from a setlist adding that
+  changes are for it only, said before one is made), or, while the song plays
   otherwise, where the change is already kept, in Song defaults' words ("Adjusted for this setlist", "Adjusted in the
   library"), and Move to song file, an outlined tonal pill with a file's icon (`rememberSaveToSong`, `ui/playing`),
   never a filled or header action, never disabled: a state and a move, not a hint and a Save, since doing nothing keeps

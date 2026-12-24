@@ -1598,6 +1598,7 @@
     <string name="song_details_playing_override_setlist">Ajustat pentru această listă</string>
     <string name="song_details_playing_override_library">Ajustat în bibliotecă</string>
     <string name="song_details_overrides_none">Ca în fișierul cântecului</string>
+    <string name="song_details_overrides_none_setlist">Ca în fișierul cântecului. Modificările sunt doar pentru această listă.</string>
     <string name="song_details_playing_override_transposition">Transpunere %1$s</string>
     <string name="song_details_playing_override_reset">Resetează</string>
     <string name="song_details_playing_key_error">Nu este o tonalitate</string>

@@ -1539,6 +1539,7 @@
     <string name="song_details_playing_override_setlist">Ajustado para este repertorio</string>
     <string name="song_details_playing_override_library">Ajustado en la biblioteca</string>
     <string name="song_details_overrides_none">Como en el archivo de la canción</string>
+    <string name="song_details_overrides_none_setlist">Como en el archivo de la canción. Los cambios son solo para este repertorio.</string>
     <string name="song_details_playing_override_transposition">Transposición %1$s</string>
     <string name="song_details_playing_override_reset">Restablecer</string>
     <string name="song_details_playing_key_error">No es una tonalidad</string>

@@ -1549,6 +1549,7 @@
     <string name="song_details_playing_override_setlist">تنظیم‌شده برای این فهرست اجرا</string>
     <string name="song_details_playing_override_library">تنظیم‌شده در کتابخانه</string>
     <string name="song_details_overrides_none">مانند فایل آهنگ</string>
+    <string name="song_details_overrides_none_setlist">مانند فایل آهنگ. تغییرات فقط برای این فهرست اجراست.</string>
     <string name="song_details_playing_override_transposition">تغییر گام %1$s</string>
     <string name="song_details_playing_override_reset">بازنشانی</string>
     <string name="song_details_playing_key_error">گام نیست</string>

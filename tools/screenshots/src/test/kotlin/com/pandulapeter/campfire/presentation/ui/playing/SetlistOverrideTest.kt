@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_none
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_none_setlist
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_override_library
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_override_setlist
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
@@ -53,6 +55,8 @@ internal class SetlistOverrideTest {
         tap(hasText(RISING_SUN_TITLE, substring = true) and hasClickAction())
         openPlayingSheet()
         onNode(hasText(string(Res.string.song_details_playing_override_setlist))).assertDoesNotExist()
+        // Whose change it would be is said before one is made.
+        onNode(hasText(string(Res.string.song_details_overrides_none_setlist))).assertExists()
         tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
         waitForLibrary { setlistEntries().singleOrNull()?.second == 1 }
         // The setlist file can land before the stepper's next frame, since the write and the view model's state both
@@ -67,6 +71,7 @@ internal class SetlistOverrideTest {
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
         openPlayingSheet()
         onNode(hasText(string(Res.string.song_details_playing_override_library))).assertDoesNotExist()
+        onNode(hasText(string(Res.string.song_details_overrides_none))).assertExists()
         assertTrue(transposition().startsWith("0 "), "The library's stepper reads ${transposition()}.")
     }
 

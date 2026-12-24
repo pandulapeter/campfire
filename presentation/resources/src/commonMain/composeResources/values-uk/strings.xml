@@ -1598,6 +1598,7 @@
     <string name="song_details_playing_override_setlist">Змінено для цього сетлиста</string>
     <string name="song_details_playing_override_library">Змінено в бібліотеці</string>
     <string name="song_details_overrides_none">Як у файлі пісні</string>
+    <string name="song_details_overrides_none_setlist">Як у файлі пісні. Зміни стосуються лише цього сетлиста.</string>
     <string name="song_details_playing_override_transposition">Транспонування %1$s</string>
     <string name="song_details_playing_override_reset">Скинути</string>
     <string name="song_details_playing_key_error">Це не тональність</string>

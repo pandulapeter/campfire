@@ -1538,6 +1538,7 @@
     <string name="song_details_playing_override_setlist">Ebben a listában módosítva</string>
     <string name="song_details_playing_override_library">A könyvtárban módosítva</string>
     <string name="song_details_overrides_none">A dal fájlja szerint</string>
+    <string name="song_details_overrides_none_setlist">A dal fájlja szerint. A módosítások csak erre a listára vonatkoznak.</string>
     <string name="song_details_playing_override_transposition">Transzponálás: %1$s</string>
     <string name="song_details_playing_override_reset">Visszaállítás</string>
     <string name="song_details_playing_key_error">Ez nem hangnem</string>

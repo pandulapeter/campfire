@@ -1596,6 +1596,7 @@
     <string name="song_details_playing_override_setlist">מותאם לסט־ליסט הזה</string>
     <string name="song_details_playing_override_library">מותאם בספרייה</string>
     <string name="song_details_overrides_none">כמו בקובץ השיר</string>
+    <string name="song_details_overrides_none_setlist">כמו בקובץ השיר. השינויים הם לסט־ליסט הזה בלבד.</string>
     <string name="song_details_playing_override_transposition">טרנספוזיציה %1$s</string>
     <string name="song_details_playing_override_reset">איפוס</string>
     <string name="song_details_playing_key_error">זו לא טונליות</string>

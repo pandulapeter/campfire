@@ -1539,6 +1539,7 @@
     <string name="song_details_playing_override_setlist">Προσαρμογή για αυτή τη setlist</string>
     <string name="song_details_playing_override_library">Προσαρμογή στη βιβλιοθήκη</string>
     <string name="song_details_overrides_none">Όπως στο αρχείο του τραγουδιού</string>
+    <string name="song_details_overrides_none_setlist">Όπως στο αρχείο του τραγουδιού. Οι αλλαγές ισχύουν μόνο για αυτή τη setlist.</string>
     <string name="song_details_playing_override_transposition">Αλλαγή τόνου %1$s</string>
     <string name="song_details_playing_override_reset">Επαναφορά</string>
     <string name="song_details_playing_key_error">Δεν είναι τόνος</string>

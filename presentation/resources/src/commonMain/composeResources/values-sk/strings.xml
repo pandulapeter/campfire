@@ -1595,6 +1595,7 @@
     <string name="song_details_playing_override_setlist">Upravené pre tento setlist</string>
     <string name="song_details_playing_override_library">Upravené v knižnici</string>
     <string name="song_details_overrides_none">Ako v súbore piesne</string>
+    <string name="song_details_overrides_none_setlist">Ako v súbore piesne. Zmeny platia len pre tento setlist.</string>
     <string name="song_details_playing_override_transposition">Transpozícia %1$s</string>
     <string name="song_details_playing_override_reset">Resetovať</string>
     <string name="song_details_playing_key_error">Toto nie je tónina</string>

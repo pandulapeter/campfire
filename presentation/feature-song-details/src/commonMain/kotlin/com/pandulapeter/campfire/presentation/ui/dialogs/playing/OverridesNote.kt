@@ -35,11 +35,12 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_attachment_document
 import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
 import com.pandulapeter.campfire.presentation.resources.song_details_overrides_none
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_none_setlist
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The end of the Playing and Tempo sheets: a quiet status saying whether the song plays as its file says or, once
- * [isAdjusted], where the change is already kept (the words Song defaults uses: the entry of the setlist
+ * The end of the Playing and Tempo sheets: a quiet status saying whether the song plays as its file says (and in a
+ * setlist, that a change would be the setlist's alone) or, once [isAdjusted], where the change is already kept (the words Song defaults uses: the entry of the setlist
  * [setlistFileName], or the library's preferences for null, which sync), and then Move to song file, a secondary pill with
  * a file's icon, for making it the file's instead ([onMoveToSongFile], null where the file cannot take it). A state and a
  * move rather than a hint and a Save, so that nothing reads as unsaved: doing nothing keeps the change too. It scrolls with
@@ -63,7 +64,10 @@ internal fun OverridesNote(
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     Box(modifier = Modifier.padding(end = 8.dp)) {
-        OverridesStatus(text = stringResource(Res.string.song_details_overrides_none), isShown = !isAdjusted)
+        OverridesStatus(
+            text = stringResource(if (setlistFileName == null) Res.string.song_details_overrides_none else Res.string.song_details_overrides_none_setlist),
+            isShown = !isAdjusted,
+        )
         OverridesStatus(text = overridesStatus(setlistFileName), isShown = isAdjusted)
     }
     FilledTonalButton(

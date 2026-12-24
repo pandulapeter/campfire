@@ -1539,6 +1539,7 @@
     <string name="song_details_playing_override_setlist">Für diese Setlist angepasst</string>
     <string name="song_details_playing_override_library">In der Bibliothek angepasst</string>
     <string name="song_details_overrides_none">Wie in der Song-Datei</string>
+    <string name="song_details_overrides_none_setlist">Wie in der Song-Datei. Änderungen gelten nur für diese Setlist.</string>
     <string name="song_details_playing_override_transposition">Transposition: %1$s</string>
     <string name="song_details_playing_override_reset">Zurücksetzen</string>
     <string name="song_details_playing_key_error">Das ist keine Tonart</string>

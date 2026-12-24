@@ -1549,6 +1549,7 @@
     <string name="song_details_playing_override_setlist">Adjusted for this setlist</string>
     <string name="song_details_playing_override_library">Adjusted in the library</string>
     <string name="song_details_overrides_none">As in the song file</string>
+    <string name="song_details_overrides_none_setlist">As in the song file. Changes are for this setlist only.</string>
     <string name="song_details_playing_override_transposition">Transposition %1$s</string>
     <string name="song_details_playing_override_reset">Reset</string>
     <string name="song_details_playing_key_error">Not a key</string>

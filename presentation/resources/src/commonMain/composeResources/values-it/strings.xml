@@ -1539,6 +1539,7 @@
     <string name="song_details_playing_override_setlist">Regolato per questa scaletta</string>
     <string name="song_details_playing_override_library">Regolato nella libreria</string>
     <string name="song_details_overrides_none">Come nel file della canzone</string>
+    <string name="song_details_overrides_none_setlist">Come nel file della canzone. Le modifiche valgono solo per questa scaletta.</string>
     <string name="song_details_playing_override_transposition">Trasposizione %1$s</string>
     <string name="song_details_playing_override_reset">Ripristina</string>
     <string name="song_details_playing_key_error">Non è una tonalità</string>
