@@ -233,11 +233,14 @@ internal object SongHeader {
 
     /**
      * The name the line at [index] credits ([creditName]), null where its "by" goes on as a lyric's does ("By the rivers of
-     * Babylon") and no metadata line under it says that nothing is sung there.
+     * Babylon") and no metadata line under it says that nothing is sung there. One word need not be capitalized ("by
+     * deadmau5") where the line [startsUnlikeLyrics].
      */
     private fun creditOf(lines: List<Rendered>, kinds: List<LineKind>, index: Int): String? {
         val text = lines.getOrNull(index)?.text?.trim() ?: return null
-        return creditName(text)?.takeIf { name -> ':' in text || kinds.getOrNull(index + 1) == LineKind.METADATA || ChordSheetArtistLine.isCredited(name) }
+        val name = creditName(text) ?: return null
+        val isName = ChordSheetArtistLine.isCredited(name) || name.none(Char::isWhitespace) && startsUnlikeLyrics(lines, kinds, index)
+        return name.takeIf { isName || ':' in text || kinds.getOrNull(index + 1) == LineKind.METADATA }
     }
 
     /**
@@ -255,12 +258,15 @@ internal object SongHeader {
         val isCredit = when (kinds.getOrNull(index + 1)) {
             LineKind.METADATA -> true
             LineKind.LYRIC, LineKind.COMMENT, null -> false
-            else -> {
-                val sung = (index + 1..kinds.lastIndex).filter { kinds[it] == LineKind.LYRIC }.mapNotNull { lines[it].text.firstOrNull(Char::isLetter) }
-                text.first().isLowerCase() && (sung.isEmpty() || sung.count(Char::isLowerCase) * 2 < sung.size)
-            }
+            else -> startsUnlikeLyrics(lines, kinds, index)
         }
         return index.takeIf { isCredit }
+    }
+
+    /** Whether the line at [index] starts lowercase while most of the lyrics under it, if there are any, do not. */
+    private fun startsUnlikeLyrics(lines: List<Rendered>, kinds: List<LineKind>, index: Int): Boolean {
+        val sung = (index + 1..kinds.lastIndex).filter { kinds[it] == LineKind.LYRIC }.mapNotNull { lines[it].text.firstOrNull(Char::isLetter) }
+        return lines[index].text.trim().first().isLowerCase() && (sung.isEmpty() || sung.count(Char::isLowerCase) * 2 < sung.size)
     }
 
     /**

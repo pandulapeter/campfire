@@ -1779,6 +1779,13 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `an artist of one lowercase word is read right under the title`() {
+        assertEquals("Lantern Road" to "deadmau5", headerOf("Lantern Road\nby deadmau5\n\n$VERSE"))
+        val sung = convert("Lantern Road\nby myself\n\nAm     C\nwhere the lanterns burn")
+        assertTrue("{artist" !in sung && "by myself\n" in sung, sung)
+    }
+
+    @Test
     fun `a lyric that begins with by is never the artist and stays in the song`() {
         val sung = listOf("By the rivers of Babylon", "by the rivers of Babylon", "By and by", "By myself", "By Galway Bay", "By The Rivers Of Babylon", "Music by the river")
         for (line in sung) for (under in listOf("\n\n", "\n[Verse 1]\n")) {
