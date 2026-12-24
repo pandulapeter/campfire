@@ -70,7 +70,7 @@ interface SetlistRepository {
      * `SetlistLocalSource.renameSetlist`), so the setlist that comes back may have a different `fileName` than the
      * one that was asked for. Null when there is no such setlist, in which case nothing is written: a setlist that
      * was deleted while its title was being typed stays deleted. [onBeforeDeletion] is the local source's, and runs under
-     * the library's file lock.
+     * the library's file lock, not cancellably.
      */
     suspend fun renameSetlist(
         fileName: String,

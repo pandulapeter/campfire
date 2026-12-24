@@ -34,6 +34,13 @@ class SetlistSharedLinksTest {
     }
 
     @Test
+    fun `a rename cut off before the old file goes is followed by its link already`() = runTest {
+        assertFailsWith<IllegalStateException> { edit(renamedTo = "summer_gig.setlist.json", title = "Summer gig") { error("The process was killed.") } }
+
+        assertEquals(listOf("followRename(setlist, gig.setlist.json, summer_gig.setlist.json)"), sharedLinks.noted)
+    }
+
+    @Test
     fun `an edit that keeps the file name or writes nothing or tells the links nothing`() = runTest {
         edit(renamedTo = "gig.setlist.json", title = "Gig")
         edit(renamedTo = null, title = "Summer gig")
@@ -73,7 +80,7 @@ class SetlistSharedLinksTest {
         assertEquals(emptyList(), sharedLinks.noted)
     }
 
-    private suspend fun edit(renamedTo: String?, title: String) = EditSetlistUseCaseImpl(
+    private suspend fun edit(renamedTo: String?, title: String, onRenameHalfWay: () -> Unit = {}) = EditSetlistUseCaseImpl(
         recentlyDeletedRepository = recentlyDeleted,
         setlistRepository = object : SetlistRepositoryStub() {
             override suspend fun renameSetlist(
@@ -83,8 +90,13 @@ class SetlistSharedLinksTest {
                 date: LocalDate,
                 isCountdownShown: Boolean,
                 onBeforeDeletion: suspend (newFileName: String) -> Unit,
-            ): Setlist? =
-                renamedTo?.let { testSetlist(it, title = title) }
+            ): Setlist? {
+                if (renamedTo != null && renamedTo != fileName) {
+                    onBeforeDeletion(renamedTo)
+                    onRenameHalfWay()
+                }
+                return renamedTo?.let { testSetlist(it, title = title) }
+            }
         },
         sharedLinksRepository = sharedLinks,
     ).invoke(fileName = "gig.setlist.json", title = title, description = "", date = LocalDate(2026, 10, 21), isCountdownShown = false)
