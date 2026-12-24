@@ -133,7 +133,7 @@ internal class SetlistLocalSourceImpl(
         return deduplicated.copy(size = text.encodeToByteArray().size.toLong())
     }
 
-    override suspend fun renameSetlist(setlist: Setlist, title: String): Setlist {
+    override suspend fun renameSetlist(setlist: Setlist, title: String, onBeforeDeletion: suspend (newFileName: String) -> Unit): Setlist {
         val renamed = setlist.copy(title = title)
         val desired = setlistFileName(title)
         // A title that normalizes to the name the file already has (a change of capitals, or of the punctuation the
@@ -148,6 +148,7 @@ internal class SetlistLocalSourceImpl(
         var moved = renamed
         fileStorage.moveFile(StorageDirectory.SETLISTS, currentName = setlist.fileName, newName = fileName) { name ->
             moved = saveSetlist(renamed.copy(fileName = name))
+            onBeforeDeletion(fileName)
         }
         return moved.copy(fileName = fileName)
     }

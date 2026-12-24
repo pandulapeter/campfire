@@ -153,6 +153,16 @@ internal class RecentlyDeletedRepositoryImpl(
         }
     }
 
+    override suspend fun followSetlist(fileName: String, newFileName: String, restoredId: String?) = withContext(NonCancellable) {
+        records.withLock {
+            load()
+            val now = environment.clock.now().toEpochMilliseconds()
+            replace((_entries.value.orEmpty() + unlisted.values).followingSetlist(fileName, newFileName, restoredId, now)) {
+                "Could not make a deletion follow a setlist: ${it::class.simpleName}"
+            }
+        }
+    }
+
     override suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Boolean = withContext(NonCancellable) {
         records.withLock {
             load()

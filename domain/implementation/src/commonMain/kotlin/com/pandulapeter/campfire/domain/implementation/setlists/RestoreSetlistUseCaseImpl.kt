@@ -27,8 +27,15 @@ internal class RestoreSetlistUseCaseImpl(
     /** Not cancellable, so that a written file is never left out of the list. */
     override suspend operator fun invoke(deleted: RecentlyDeleted.Setlist) = withContext(NonCancellable) {
         recentlyDeletedRepository.restoring(deleted) { latest ->
-            if (!isInLibrary(latest.setlist)) setlistRepository.adoptImported(listOf(setlistRepository.importSetlist(latest.setlist, shouldReplace = false)))
+            val fileName = if (isInLibrary(latest.setlist)) latest.setlist.fileName else write(latest.setlist)
+            recentlyDeletedRepository.followSetlist(latest.setlist.fileName, fileName, restoredId = latest.id)
         } ?: Unit
+    }
+
+    private suspend fun write(setlist: Setlist): String {
+        val restored = setlistRepository.importSetlist(setlist, shouldReplace = false)
+        setlistRepository.adoptImported(listOf(restored))
+        return restored.fileName
     }
 
     /** Whether the very setlist is filed under its name, as where the deletion was cut off before its file went. */

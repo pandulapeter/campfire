@@ -38,7 +38,7 @@ class SongDeletionControllerTest {
         title = "Gone",
         artist = "",
         size = 0,
-        song = DeletedSong(fileName = "gone.cho", text = "{title: Gone}", setlists = emptyMap(), overrides = SongOverrides()),
+        song = DeletedSong(fileName = "gone.cho", text = "{title: Gone}", setlists = emptyList(), overrides = SongOverrides()),
         libraryFileNames = emptySet(),
     )
     private var deletion = SongDeletion(haveReferencesBeenRemoved = true, deleted = deleted)

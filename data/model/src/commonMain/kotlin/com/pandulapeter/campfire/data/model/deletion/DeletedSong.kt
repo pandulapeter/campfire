@@ -16,13 +16,26 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
  * A song deleted from the library, with everything bringing it back takes.
  *
  * @param text What its file held.
- * @param setlists The entries of each setlist that held it, by the setlist's file name, as they were with it: what says
- *   where among the others it stood, and how that setlist plays it.
+ * @param setlists Its place in each setlist that held it.
  * @param overrides What the preferences kept for it.
  */
 data class DeletedSong(
     val fileName: String,
     val text: String,
-    val setlists: Map<String, List<Setlist.Entry>>,
+    val setlists: List<Place>,
     val overrides: SongOverrides,
-)
+) {
+
+    /**
+     * @param setlistFileName Two places may name two setlists by one name, one of them having taken it over from the other.
+     * @param entries Those of the setlist as they were with the song: what says where among the others it stood, and how
+     *   that setlist plays it.
+     * @param since When the setlist took [setlistFileName], in milliseconds since the epoch, which tells it apart from one
+     *   deleted under that name before. Null where it had the name when the song was deleted.
+     */
+    data class Place(
+        val setlistFileName: String,
+        val entries: List<Setlist.Entry>,
+        val since: Long? = null,
+    )
+}

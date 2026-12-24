@@ -52,7 +52,7 @@ class GetRecentlyDeletedUseCaseImplTest {
     private fun song(fileName: String, vararg pictures: String) = DeletedSong(
         fileName = fileName,
         text = pictures.joinToString("\n") { "{image: src=$it}" },
-        setlists = emptyMap(),
+        setlists = emptyList(),
         overrides = SongOverrides(),
     )
 

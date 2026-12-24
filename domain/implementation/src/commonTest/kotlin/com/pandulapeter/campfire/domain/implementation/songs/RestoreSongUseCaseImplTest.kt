@@ -20,15 +20,18 @@ import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.domain.implementation.FakeRecentlyDeletedRepository
 import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.setlists.EditSetlistUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.setlists.RestoreSetlistUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import com.pandulapeter.campfire.domain.implementation.testSong
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -47,7 +50,7 @@ class RestoreSongUseCaseImplTest {
     private val deleted = DeletedSong(
         fileName = "a.cho",
         text = "Words",
-        setlists = mapOf("gig.setlist.json" to listOf(Setlist.Entry("a.cho", transposition = 3), Setlist.Entry("b.cho"))),
+        setlists = listOf(DeletedSong.Place("gig.setlist.json", listOf(Setlist.Entry("a.cho", transposition = 3), Setlist.Entry("b.cho")))),
         overrides = SongOverrides(transposition = 2),
     )
 
@@ -157,6 +160,50 @@ class RestoreSongUseCaseImplTest {
         assertEquals(listOf("a_(2).cho", "b.cho"), setlistFiles.getValue("gig.setlist.json").entries.map { it.songFileName })
     }
 
+    @Test
+    fun `a song goes back to its place in a setlist renamed since and not into the new one that took its name`() = runTest {
+        val alone = deleted.copy(setlists = listOf(DeletedSong.Place("gig.setlist.json", listOf(Setlist.Entry("a.cho", transposition = 3)))))
+        listOf(deleted, alone).forEach { deletedSong ->
+            files.clear()
+            setlistFiles.clear()
+            setlistFiles["gig.setlist.json"] = testSetlist("gig.setlist.json", entries = deletedSong.setlists.single().entries.drop(1).map { it.songFileName })
+            val song = recentlyDeleted.addSong(deletedSong)
+            rename("gig.setlist.json", "gala")
+            val another = testSetlist("gig.setlist.json", entries = listOf("c.cho", "d.cho")).also { setlistFiles[it.fileName] = it }
+
+            assertTrue(restore(song))
+            assertEquals(deletedSong.setlists.single().entries, setlistFiles.getValue("gala.setlist.json").entries)
+            assertEquals(another, setlistFiles["gig.setlist.json"])
+        }
+    }
+
+    @Test
+    fun `a song goes back to its place in a setlist restored under a number`() = runTest {
+        val song = recentlyDeleted.addSong(deleted)
+        val gig = recentlyDeleted.addSetlist(setlistFiles.getValue("gig.setlist.json"))
+        val another = testSetlist("gig.setlist.json", entries = listOf("c.cho", "d.cho")).also { setlistFiles[it.fileName] = it }
+        restoreSetlist(gig)
+
+        assertTrue(restore(song))
+        assertEquals(deleted.setlists.single().entries, setlistFiles.getValue("gig_(2).setlist.json").entries)
+        assertEquals(another, setlistFiles["gig.setlist.json"])
+    }
+
+    @Test
+    fun `a setlist’s rename cut off before the old file goes leaves the song a place in the new one`() = runTest {
+        val song = recentlyDeleted.addSong(deleted)
+        onRenameHalfWay = { error("The process was killed.") }
+        assertFailsWith<IllegalStateException> { rename("gig.setlist.json", "gala") }
+
+        assertTrue(restore(song))
+        assertEquals(deleted.setlists.single().entries, setlistFiles.getValue("gala.setlist.json").entries)
+    }
+
+    private var onRenameHalfWay: () -> Unit = {}
+
+    private suspend fun rename(fileName: String, title: String) = EditSetlistUseCaseImpl(recentlyDeleted, setlistRepository, RecordingSharedLinksRepository())
+        .invoke(fileName = fileName, title = title, description = "", date = LocalDate(2026, 12, 24), isCountdownShown = false)
+
     private var entry: RecentlyDeleted.Song? = null
 
     private suspend fun restoreDeleted() = restore(entry ?: recentlyDeleted.addSong(deleted).also { entry = it })
@@ -166,7 +213,23 @@ class RestoreSongUseCaseImplTest {
 
         override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist) = setlistFiles[fileName]?.let(transform)?.also { setlistFiles[fileName] = it }
 
-        override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean) = setlist.also { setlistFiles[it.fileName] = it }
+        override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean) =
+            setlist.copy(fileName = if (setlist.fileName in setlistFiles) setlist.fileName.replace(".setlist", "_(2).setlist") else setlist.fileName).also { setlistFiles[it.fileName] = it }
+
+        override suspend fun renameSetlist(
+            fileName: String,
+            title: String,
+            description: String,
+            date: LocalDate,
+            isCountdownShown: Boolean,
+            onBeforeDeletion: suspend (newFileName: String) -> Unit,
+        ): Setlist {
+            val renamed = setlistFiles.getValue(fileName).copy(fileName = "$title.setlist.json", title = title).also { setlistFiles[it.fileName] = it }
+            onBeforeDeletion(renamed.fileName)
+            onRenameHalfWay()
+            setlistFiles -= fileName
+            return renamed
+        }
 
         override suspend fun adoptImported(setlists: Collection<Setlist>) = Unit
     }

@@ -309,7 +309,14 @@ internal class RecordingSetlistRepository : SetlistRepository {
     override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? =
         throw UnsupportedOperationException()
 
-    override suspend fun renameSetlist(fileName: String, title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist? =
+    override suspend fun renameSetlist(
+        fileName: String,
+        title: String,
+        description: String,
+        date: LocalDate,
+        isCountdownShown: Boolean,
+        onBeforeDeletion: suspend (newFileName: String) -> Unit,
+    ): Setlist? =
         throw UnsupportedOperationException()
 
     override suspend fun parseSetlist(document: String): ParsedSetlist? = throw UnsupportedOperationException()

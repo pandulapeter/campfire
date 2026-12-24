@@ -155,8 +155,10 @@ class SongReferencesTest {
     fun `what is kept of a deleted song says where it stood and what the preferences held for it`() = runTest {
         val song = deleteSong(FakeSongRepository(text = "Words")).invoke("a.cho").deleted?.song
 
-        assertEquals(setOf("first.setlist.json", "second.setlist.json"), song?.setlists?.keys)
-        assertEquals(listOf("b.cho", "a.cho"), song?.setlists?.get("second.setlist.json")?.map { it.songFileName })
+        assertEquals(
+            mapOf("first.setlist.json" to listOf("a.cho", "b.cho"), "second.setlist.json" to listOf("b.cho", "a.cho")),
+            song?.setlists?.associate { place -> place.setlistFileName to place.entries.map { it.songFileName } },
+        )
         assertEquals(SongOverrides(transposition = 2), song?.overrides)
     }
 

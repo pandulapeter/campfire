@@ -30,18 +30,30 @@ internal data class RecentlyDeletedDocument(
     }
 }
 
-/** @param setlists The setlists that held the song, by file name, each a setlist file's text of its entries alone. */
+/**
+ * @param setlists The setlists that held the song, by the file name they had then, each a setlist file's text of its
+ *   entries alone.
+ * @param movedSetlists The ones filed under another name since, or anew, which may be one that [setlists] has too.
+ */
 @Serializable
 internal data class DeletedSongDocument(
     val fileName: String,
     val text: String,
     val setlists: Map<String, String> = emptyMap(),
+    val movedSetlists: List<MovedSetlistDocument> = emptyList(),
     val transposition: Int? = null,
     val tempo: Int? = null,
     val capo: Int? = null,
     val autoScrollSpeed: Int? = null,
     val beatLevels: Map<String, List<String>>? = null,
     val foldedSections: Set<String>? = null,
+)
+
+@Serializable
+internal data class MovedSetlistDocument(
+    val fileName: String,
+    val since: Long,
+    val text: String,
 )
 
 @Serializable

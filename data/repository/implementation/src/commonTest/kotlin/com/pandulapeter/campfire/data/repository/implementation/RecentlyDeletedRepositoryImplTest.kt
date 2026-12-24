@@ -189,13 +189,13 @@ class RecentlyDeletedRepositoryImplTest {
     fun `the deletions naming a renamed song name it by its new name after a restart too`() = runTest {
         val repository = repository()
         val gig = repository.addSetlist(testSetlist("gig.setlist.json", "a.cho", "b.cho"))
-        val neighbour = repository.addSong(DeletedSong("b.cho", "", setlists = mapOf("other.setlist.json" to entries("A.cho", "b.cho")), overrides = SongOverrides()))
+        val neighbour = repository.addSong(DeletedSong("b.cho", "", setlists = listOf(DeletedSong.Place("other.setlist.json", entries("A.cho", "b.cho"))), overrides = SongOverrides()))
 
         repository.followRename("a.cho", "c.cho")
 
         listOf(repository, repository().apply { loadIfNeeded() }).forEach { read ->
             assertEquals(entries("c.cho", "b.cho"), read.setlist(gig.id).entries)
-            assertEquals(entries("c.cho", "b.cho"), read.song(neighbour.id).setlists["other.setlist.json"])
+            assertEquals(entries("c.cho", "b.cho"), read.song(neighbour.id).setlists.single().entries)
         }
         // An Undo holds the deletion as it was.
         assertEquals(entries("c.cho", "b.cho"), repository.restoring(gig) { it.setlist.entries })
@@ -217,7 +217,7 @@ class RecentlyDeletedRepositoryImplTest {
     @Test
     fun `of the songs that had a name one after the other only the setlists of the one that moved follow it`() = runTest {
         local.records["before"] = RecentlyDeleted.Setlist(id = "before", deletedAt = now - 3, size = 1, setlist = testSetlist("before.setlist.json", "a.cho"))
-        local.records["song"] = RecentlyDeleted.Song(id = "song", deletedAt = now - 2, title = "", artist = "", size = 1, song = SONG.copy(setlists = mapOf("x" to entries("a.cho"))), libraryFileNames = emptySet())
+        local.records["song"] = RecentlyDeleted.Song(id = "song", deletedAt = now - 2, title = "", artist = "", size = 1, song = SONG.copy(setlists = listOf(DeletedSong.Place("x", entries("a.cho")))), libraryFileNames = emptySet())
         local.records["after"] = RecentlyDeleted.Setlist(id = "after", deletedAt = now - 1, size = 1, setlist = testSetlist("after.setlist.json", "a.cho"))
         val repository = repository()
 
@@ -226,7 +226,7 @@ class RecentlyDeletedRepositoryImplTest {
 
         assertEquals(entries("restored.cho"), repository.setlist("before").entries)
         assertEquals(entries("library.cho"), repository.setlist("after").entries)
-        assertEquals(entries("a.cho"), repository.song("song").setlists["x"])
+        assertEquals(entries("a.cho"), repository.song("song").setlists.single().entries)
     }
 
     @Test
@@ -260,6 +260,67 @@ class RecentlyDeletedRepositoryImplTest {
         assertEquals(listOf("before", "unrelated", "a.cho", "second"), listOf("before", "unrelated", "first", "second").map { repository.setlist(it).entries.single().songFileName })
     }
 
+    @Test
+    fun `the places of deleted songs follow a setlist renamed twice and back after a restart too`() = runTest {
+        val repository = repository()
+        val song = repository.addSong(SONG.copy(setlists = listOf(DeletedSong.Place("gig.setlist.json", entries("a.cho")), DeletedSong.Place("other.setlist.json", entries("a.cho")))))
+
+        listOf("Gig" to "gala", "gala" to "ball", "ball" to "gig").forEach { (from, to) ->
+            repository.followSetlist("$from.setlist.json", "$to.setlist.json")
+
+            listOf(repository, repository().apply { loadIfNeeded() }).forEach { assertEquals(listOf("$to.setlist.json", "other.setlist.json"), it.placesOf(song.id)) }
+        }
+    }
+
+    @Test
+    fun `of the setlists that had a name one after the other only the places in the one that moved follow it`() = runTest {
+        local.records["song"] = songIn("song", age = 4, DeletedSong.Place("gig.setlist.json", entries("a.cho")))
+        local.records["gig"] = RecentlyDeleted.Setlist(id = "gig", deletedAt = now - 3, size = 1, setlist = testSetlist("gig.setlist.json", "b.cho"))
+        local.records["later song"] = songIn("later song", age = 2, DeletedSong.Place("gig.setlist.json", entries("c.cho")))
+        val repository = repository()
+
+        repository.followSetlist("gig.setlist.json", "library.setlist.json")
+        repository.followSetlist("gig.setlist.json", "gig_(2).setlist.json", restoredId = "gig")
+
+        assertEquals(listOf("gig_(2).setlist.json"), repository.placesOf("song"))
+        assertEquals(listOf("library.setlist.json"), repository.placesOf("later song"))
+    }
+
+    @Test
+    fun `a setlist that took the name of one deleted since is told apart from it`() = runTest {
+        val places = arrayOf(DeletedSong.Place("gig.setlist.json", entries("a.cho")), DeletedSong.Place("gala.setlist.json", entries("a.cho", "b.cho")))
+        local.records["song"] = songIn("song", age = 4, *places)
+        local.records["gala"] = RecentlyDeleted.Setlist(id = "gala", deletedAt = now - 3, size = 1, setlist = testSetlist("gala.setlist.json", "b.cho"))
+        val repository = repository()
+
+        repository.followSetlist("gig.setlist.json", "gala.setlist.json")
+        assertEquals(listOf("gala.setlist.json", "gala.setlist.json"), repository.placesOf("song"))
+        repository.followSetlist("gala.setlist.json", "ball.setlist.json")
+
+        assertEquals(listOf("ball.setlist.json", "gala.setlist.json"), repository.placesOf("song"))
+        assertFalse(repository.updateSetlist("ball.setlist.json", deletedSince = now) { it })
+    }
+
+    @Test
+    fun `a setlist restored under its own name is told apart from one deleted under it since`() = runTest {
+        local.records["song"] = songIn("song", age = 4, DeletedSong.Place("gig.setlist.json", entries("a.cho")))
+        local.records["first"] = RecentlyDeleted.Setlist(id = "first", deletedAt = now - 3, size = 1, setlist = testSetlist("gig.setlist.json"))
+        local.records["second"] = RecentlyDeleted.Setlist(id = "second", deletedAt = now - 2, size = 1, setlist = testSetlist("gig.setlist.json"))
+        val repository = repository()
+
+        repository.restoring(local.records.getValue("first")) {
+            repository.followSetlist("gig.setlist.json", "gig.setlist.json", restoredId = "first")
+        }
+        repository.followSetlist("gig.setlist.json", "gala.setlist.json")
+
+        assertEquals(listOf("gala.setlist.json"), repository.placesOf("song"))
+    }
+
+    private fun songIn(id: String, age: Int, vararg places: DeletedSong.Place) =
+        RecentlyDeleted.Song(id = id, deletedAt = now - age, title = "", artist = "", size = 1, song = SONG.copy(setlists = places.toList()), libraryFileNames = emptySet())
+
+    private fun RecentlyDeletedRepositoryImpl.placesOf(id: String) = song(id).setlists.map { it.setlistFileName }
+
     private fun RecentlyDeletedRepositoryImpl.setlist(id: String) = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Setlist>().first { it.id == id }.setlist
 
     private fun RecentlyDeletedRepositoryImpl.song(id: String) = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Song>().first { it.id == id }.song
@@ -284,6 +345,6 @@ class RecentlyDeletedRepositoryImplTest {
 
     private companion object {
         const val PICTURE = "0123456789abcdef.png"
-        val SONG = DeletedSong(fileName = "a.cho", text = "{image: src=$PICTURE}", setlists = emptyMap(), overrides = SongOverrides())
+        val SONG = DeletedSong(fileName = "a.cho", text = "{image: src=$PICTURE}", setlists = emptyList(), overrides = SongOverrides())
     }
 }

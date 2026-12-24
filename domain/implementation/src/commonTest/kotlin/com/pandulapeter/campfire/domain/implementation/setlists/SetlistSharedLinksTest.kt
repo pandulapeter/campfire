@@ -74,8 +74,16 @@ class SetlistSharedLinksTest {
     }
 
     private suspend fun edit(renamedTo: String?, title: String) = EditSetlistUseCaseImpl(
+        recentlyDeletedRepository = recentlyDeleted,
         setlistRepository = object : SetlistRepositoryStub() {
-            override suspend fun renameSetlist(fileName: String, title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist? =
+            override suspend fun renameSetlist(
+                fileName: String,
+                title: String,
+                description: String,
+                date: LocalDate,
+                isCountdownShown: Boolean,
+                onBeforeDeletion: suspend (newFileName: String) -> Unit,
+            ): Setlist? =
                 renamedTo?.let { testSetlist(it, title = title) }
         },
         sharedLinksRepository = sharedLinks,

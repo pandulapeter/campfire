@@ -130,10 +130,17 @@ internal class SetlistRepositoryImpl(
         latest(fileName)?.let(transform)?.let { write(it) }
     }
 
-    override suspend fun renameSetlist(fileName: String, title: String, description: String, date: LocalDate, isCountdownShown: Boolean) = writing {
+    override suspend fun renameSetlist(
+        fileName: String,
+        title: String,
+        description: String,
+        date: LocalDate,
+        isCountdownShown: Boolean,
+        onBeforeDeletion: suspend (newFileName: String) -> Unit,
+    ) = writing {
         latest(fileName)?.let { setlist ->
             val edited = setlist.copy(description = description, date = date, isCountdownShown = isCountdownShown)
-            setlistLocalSource.renameSetlist(setlist = edited, title = title).also { renamed ->
+            setlistLocalSource.renameSetlist(setlist = edited, title = title, onBeforeDeletion = onBeforeDeletion).also { renamed ->
                 putInCache(renamed, replacing = fileName)
                 libraryChanges.onLibraryChanged()
             }

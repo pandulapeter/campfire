@@ -48,9 +48,10 @@ interface SetlistLocalSource {
      * only the title decides the name. A [title] that gives the name the setlist's stored title gives moves nothing,
      * so a file that is not named by today's rule keeps its name until the title itself changes.
      *
-     * Nothing inside the library points at a setlist by name, so there is nothing to follow the move.
+     * Nothing inside the library points at a setlist by name. What outside it does can follow the move in
+     * [onBeforeDeletion], which runs only for one, while the file is there under both names.
      */
-    suspend fun renameSetlist(setlist: Setlist, title: String): Setlist
+    suspend fun renameSetlist(setlist: Setlist, title: String, onBeforeDeletion: suspend (newFileName: String) -> Unit = {}): Setlist
 
     /**
      * Parses an exported `*.setlist.json` document. The result carries the file name it would like to have, derived

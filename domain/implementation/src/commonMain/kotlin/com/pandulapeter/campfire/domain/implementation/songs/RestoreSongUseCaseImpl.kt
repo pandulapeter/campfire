@@ -51,13 +51,13 @@ internal class RestoreSongUseCaseImpl(
         val fileName = saveWithDraftImages(song.text) { write(song, it) }
         if (fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, fileName, restoredId = deleted.id)
         // Every setlist is attempted, even after one fails.
-        val setlistsRestored = song.setlists.map { (setlistFileName, entries) ->
+        val setlistsRestored = song.setlists.map { place ->
             attempt {
-                fun Setlist.withSong() = this.entries.withSongRestored(before = entries, fileName = song.fileName, restoredFileName = fileName)?.let { copy(entries = it) }
+                fun Setlist.withSong() = this.entries.withSongRestored(before = place.entries, fileName = song.fileName, restoredFileName = fileName)?.let { copy(entries = it) }
                 // Deleted after the song, it may wait to be restored itself, and be in the library too where that was cut off.
-                val isInDeleted = recentlyDeletedRepository.updateSetlist(setlistFileName, deletedSince = deleted.deletedAt) { it.withSong() }
+                val isInDeleted = recentlyDeletedRepository.updateSetlist(place.setlistFileName, deletedSince = place.since ?: deleted.deletedAt) { it.withSong() }
                 var isInLibrary = false
-                setlistRepository.updateSetlist(setlistFileName) { latest ->
+                setlistRepository.updateSetlist(place.setlistFileName) { latest ->
                     val restored = latest.withSong()
                     isInLibrary = restored != null
                     restored ?: latest

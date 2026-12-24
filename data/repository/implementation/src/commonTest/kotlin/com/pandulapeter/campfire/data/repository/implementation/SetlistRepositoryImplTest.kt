@@ -508,9 +508,11 @@ class SetlistRepositoryImplTest {
             return saved
         }
 
-        override suspend fun renameSetlist(setlist: Setlist, title: String): Setlist {
+        override suspend fun renameSetlist(setlist: Setlist, title: String, onBeforeDeletion: suspend (newFileName: String) -> Unit): Setlist {
+            val renamed = setlist.copy(title = title, fileName = "${title.lowercase()}.setlist.json").also { files[it.fileName] = it }
+            onBeforeDeletion(renamed.fileName)
             files.remove(setlist.fileName)
-            return setlist.copy(title = title, fileName = "${title.lowercase()}.setlist.json").also { files[it.fileName] = it }
+            return renamed
         }
 
         override suspend fun parseSetlist(document: String) = throw UnsupportedOperationException()

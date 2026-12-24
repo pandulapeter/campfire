@@ -70,6 +70,12 @@ interface RecentlyDeletedRepository {
     suspend fun followRename(fileName: String, newFileName: String, restoredId: String? = null)
 
     /**
+     * [followRename] of a setlist, for the places deleted songs had in it. One restored is told of under its old name too,
+     * so that it is not taken for another one deleted under that name since.
+     */
+    suspend fun followSetlist(fileName: String, newFileName: String, restoredId: String? = null)
+
+    /**
      * `SetlistRepository.updateSetlist` for a setlist that waits to be restored, from inside the [restoring] of a song it
      * held: the first one deleted under [fileName] at or after [deletedSince] that [transform] answers a setlist for, null
      * leaving one alone. A record that cannot be written is right until the process ends.

@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.implementation.model.DeletedSetlistDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.DeletedSongDocument
+import com.pandulapeter.campfire.data.source.local.implementation.model.MovedSetlistDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
 import com.pandulapeter.campfire.data.source.local.implementation.withoutExtension
@@ -39,7 +40,8 @@ internal fun DeletedSong.toRecentlyDeleted(id: String, deletedAt: Long, size: Lo
 internal fun DeletedSongDocument.toModel() = DeletedSong(
     fileName = fileName,
     text = text,
-    setlists = setlists.mapValues { (_, text) -> SetlistDocumentFormat.decode(text).songs.map { it.toModel() } },
+    setlists = setlists.map { (setlistFileName, text) -> DeletedSong.Place(setlistFileName = setlistFileName, entries = text.toEntries()) } +
+        movedSetlists.map { DeletedSong.Place(setlistFileName = it.fileName, entries = it.text.toEntries(), since = it.since) },
     overrides = SongOverrides(
         transposition = transposition,
         tempo = tempo,
@@ -53,7 +55,10 @@ internal fun DeletedSongDocument.toModel() = DeletedSong(
 internal fun DeletedSong.toDocument() = DeletedSongDocument(
     fileName = fileName,
     text = text,
-    setlists = setlists.mapValues { (_, entries) -> SetlistDocumentFormat.encode(SetlistDocument(songs = entries.map { it.toDocument() })) },
+    setlists = setlists.filter { it.since == null }.associate { it.setlistFileName to it.entries.toText() },
+    movedSetlists = setlists.mapNotNull { place ->
+        place.since?.let { MovedSetlistDocument(fileName = place.setlistFileName, since = it, text = place.entries.toText()) }
+    },
     transposition = overrides.transposition,
     tempo = overrides.tempo,
     capo = overrides.capo,
@@ -61,6 +66,10 @@ internal fun DeletedSong.toDocument() = DeletedSongDocument(
     beatLevels = overrides.beatLevels,
     foldedSections = overrides.foldedSections,
 )
+
+private fun String.toEntries() = SetlistDocumentFormat.decode(this).songs.map { it.toModel() }
+
+private fun List<Setlist.Entry>.toText() = SetlistDocumentFormat.encode(SetlistDocument(songs = map { it.toDocument() }))
 
 /** @param undatedDay The day of a setlist naming none, which only a record edited by hand holds. */
 internal fun DeletedSetlistDocument.toModel(undatedDay: LocalDate) =

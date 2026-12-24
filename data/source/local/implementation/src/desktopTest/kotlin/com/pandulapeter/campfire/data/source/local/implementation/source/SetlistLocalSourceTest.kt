@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.test.fail
 import kotlin.time.Clock
 
 /**
@@ -70,7 +71,7 @@ class SetlistLocalSourceTest {
         val setlist = setlistNamingASongTwice(fileName = "My Set.setlist.json", title = "My Set")
         setlistLocalSource.saveSetlist(setlist)
 
-        val saved = setlistLocalSource.renameSetlist(setlist.copy(description = "For the lake"), "My Set")
+        val saved = setlistLocalSource.renameSetlist(setlist.copy(description = "For the lake"), "My Set") { fail("Nothing moves.") }
 
         assertEquals("My Set.setlist.json", saved.fileName)
         assertEquals(listOf("My Set.setlist.json"), fileStorage.list(StorageDirectory.SETLISTS).map { it.name })
@@ -82,8 +83,13 @@ class SetlistLocalSourceTest {
         val setlist = setlistNamingASongTwice(fileName = "My Set.setlist.json", title = "My Set")
         setlistLocalSource.saveSetlist(setlist)
 
-        val renamed = setlistLocalSource.renameSetlist(setlist, "Other")
+        var filedBeforeDeletion = emptyList<String>()
+        val renamed = setlistLocalSource.renameSetlist(setlist, "Other") { newFileName ->
+            assertEquals("other.setlist.json", newFileName)
+            filedBeforeDeletion = fileStorage.list(StorageDirectory.SETLISTS).map { it.name }.sorted()
+        }
 
+        assertEquals(listOf("My Set.setlist.json", "other.setlist.json"), filedBeforeDeletion)
         assertEquals("other.setlist.json", renamed.fileName)
         assertEquals(listOf("other.setlist.json"), fileStorage.list(StorageDirectory.SETLISTS).map { it.name })
     }

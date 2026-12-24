@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
+import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.SongOverrides
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
@@ -30,11 +31,15 @@ class RecentlyDeletedLocalSourceImplTest {
         val song = DeletedSong(
             fileName = "катюша.cho",
             text = "{title: Катюша}\n{artist: Блантер}\n[Am]100% \"груши\"\r\n\n",
-            setlists = mapOf(
-                "gig.setlist.json" to listOf(
-                    Setlist.Entry("a.cho", transposition = -2, tempo = 90, capo = 0, unknownFields = """{"solo":["Eva",2]}"""),
-                    Setlist.Entry("катюша.cho"),
+            setlists = listOf(
+                DeletedSong.Place(
+                    setlistFileName = "gig.setlist.json",
+                    entries = listOf(
+                        Setlist.Entry("a.cho", transposition = -2, tempo = 90, capo = 0, unknownFields = """{"solo":["Eva",2]}"""),
+                        Setlist.Entry("катюша.cho"),
+                    ),
                 ),
+                DeletedSong.Place(setlistFileName = "gig.setlist.json", entries = listOf(Setlist.Entry("катюша.cho", capo = 1)), since = 9),
             ),
             overrides = SongOverrides(
                 transposition = 3,
@@ -53,6 +58,14 @@ class RecentlyDeletedLocalSourceImplTest {
         assertEquals("Блантер", saved.artist)
         assertEquals(listOf(saved), localSource.loadRecords().readable)
         assertEquals(storage.list(StorageDirectory.DELETED).single().size, saved.size)
+    }
+
+    @Test
+    fun `a record naming no setlist that moved is read`() = runTest {
+        storage.writeText(StorageDirectory.DELETED, "1.json", """{"deletedAt":5,"song":{"fileName":"a.cho","text":"","setlists":{"gig.setlist.json":"{\"songs\":[{\"file\":\"a.cho\"}]}"}}}""")
+
+        val song = localSource.loadRecords().readable.filterIsInstance<RecentlyDeleted.Song>().single().song
+        assertEquals(listOf(DeletedSong.Place("gig.setlist.json", listOf(Setlist.Entry("a.cho")))), song.setlists)
     }
 
     @Test
@@ -117,6 +130,6 @@ class RecentlyDeletedLocalSourceImplTest {
     }
 
     private companion object {
-        val SONG = DeletedSong(fileName = "some_song.cho", text = "Words", setlists = emptyMap(), overrides = SongOverrides())
+        val SONG = DeletedSong(fileName = "some_song.cho", text = "Words", setlists = emptyList(), overrides = SongOverrides())
     }
 }

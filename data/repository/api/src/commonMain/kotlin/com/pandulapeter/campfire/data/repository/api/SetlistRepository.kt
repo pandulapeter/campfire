@@ -69,9 +69,17 @@ interface SetlistRepository {
      * [description], [date] and [isCountdownShown] and nothing else of it changes, and its file moves to the name the title gives it (see
      * `SetlistLocalSource.renameSetlist`), so the setlist that comes back may have a different `fileName` than the
      * one that was asked for. Null when there is no such setlist, in which case nothing is written: a setlist that
-     * was deleted while its title was being typed stays deleted.
+     * was deleted while its title was being typed stays deleted. [onBeforeDeletion] is the local source's, and runs under
+     * the library's file lock.
      */
-    suspend fun renameSetlist(fileName: String, title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist?
+    suspend fun renameSetlist(
+        fileName: String,
+        title: String,
+        description: String,
+        date: LocalDate,
+        isCountdownShown: Boolean,
+        onBeforeDeletion: suspend (newFileName: String) -> Unit = {},
+    ): Setlist?
 
     /** See `SetlistLocalSource.parseSetlist`. */
     suspend fun parseSetlist(document: String): ParsedSetlist?

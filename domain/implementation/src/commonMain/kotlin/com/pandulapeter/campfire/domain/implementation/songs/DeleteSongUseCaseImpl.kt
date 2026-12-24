@@ -51,7 +51,7 @@ internal class DeleteSongUseCaseImpl(
      * with. A full device is tried again once the deletion has made room.
      */
     override suspend operator fun invoke(fileName: String): SongDeletion {
-        val setlists = attempt { setlistRepository.loadSetlistsNaming(fileName) }.orEmpty().associate { it.fileName to it.entries }
+        val setlists = attempt { setlistRepository.loadSetlistsNaming(fileName) }.orEmpty().map { DeletedSong.Place(setlistFileName = it.fileName, entries = it.entries) }
         val overrides = attempt { userPreferencesRepository.loadUserPreferencesIfNeeded() }?.songOverridesOf(fileName) ?: SongOverrides()
         var kept: RecentlyDeleted.Song? = null
         try {

@@ -36,10 +36,10 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
 
 ## Renames and references
 
-- **A file is only renamed by the app when the user asks, or when nothing is lost.** A setlist's file follows its
-  title, since nothing points at a setlist by name. A song's does not: its name may title it, setlists point at it, and
-  the user may have chosen it. **Update file name** is offered where name and metadata drift apart beyond case or
-  Unicode form (`Song.canUpdateFileName`).
+- **A file is only renamed by the app when the user asks, or when nothing is lost.** A setlist's file follows its title,
+  since nothing in the library points at a setlist by name. A song's does not: its name may title it, setlists point at
+  it, and the user may have chosen it. **Update file name** is offered where name and metadata drift apart beyond case
+  or Unicode form (`Song.canUpdateFileName`).
 - **Only the use case that renamed or deleted a file can tell the two apart** (sync sees a deletion plus a new file), so
   it tells `SharedLinksRepository` once the new file is written or the file is gone, not cancellably: a song's rename, a
   setlist's new title, either deletion, and Delete library (before its run starts). A shared item's link then follows it
@@ -48,7 +48,9 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
   Settings alike), never a rollback: a deletion takes effect at once, for sync and the shared link too, and what changed
   since stays. A stopped link is not brought back. Delete library empties what could be restored too. What waits to be
   restored follows a song's new name (`RecentlyDeletedRepository.followRename`), as the setlists in the library do, and a
-  setlist among it takes a restored song back (`updateSetlist`), so the two come back whole in either order.
+  setlist's, by a new title or a restore (`followSetlist`); a setlist among it takes a restored song back
+  (`updateSetlist`), so the two come back whole in either order. A rename a sync run brings is a deletion here, and is
+  not followed.
 - **A deletion keeps its copy before the file goes** (`Delete…UseCaseImpl`), a song's with its setlists and settings: a page
   reloaded right after may find it in both places, never in neither, and a restore leaves what is still there as it is.
 

@@ -29,9 +29,28 @@ internal fun List<RecentlyDeleted>.followingRename(fileName: String, newFileName
             // Its own entries say where it stood, under the name it was deleted with.
             entry.id == restoredId || named?.id != restoredId -> entry
             entry is RecentlyDeleted.Setlist -> entry.copy(setlist = entry.setlist.copy(entries = entry.setlist.entries.renamed()))
-            entry is RecentlyDeleted.Song -> entry.copy(song = entry.song.copy(setlists = entry.song.setlists.mapValues { (_, entries) -> entries.renamed() }))
+            entry is RecentlyDeleted.Song -> entry.copy(song = entry.song.copy(setlists = entry.song.setlists.map { it.copy(entries = it.entries.renamed()) }))
             else -> entry
         }
         renamed.takeIf { it != entry }
+    }
+}
+
+/**
+ * The deleted songs among these with a place in the setlist now filed as [newFileName], naming it by that from [now] on.
+ * A place names the first setlist deleted under its name since that was the setlist's, or the library's own where none was.
+ *
+ * @param restoredId The deletion of the setlist, where it is one coming back, null for the library's own.
+ */
+internal fun List<RecentlyDeleted>.followingSetlist(fileName: String, newFileName: String, restoredId: String?, now: Long): List<RecentlyDeleted> {
+    val namesakes = filterIsInstance<RecentlyDeleted.Setlist>().filter { LibraryFiles.isSameLibraryName(it.setlist.fileName, fileName) }
+    return filterIsInstance<RecentlyDeleted.Song>().mapNotNull { entry ->
+        val places = entry.song.setlists.map { place ->
+            val since = place.since ?: entry.deletedAt
+            val named = namesakes.filter { it.deletedAt >= since }.minByOrNull { it.deletedAt }
+            val isMoved = LibraryFiles.isSameLibraryName(place.setlistFileName, fileName) && named?.id == restoredId
+            if (isMoved) place.copy(setlistFileName = newFileName, since = now) else place
+        }
+        entry.copy(song = entry.song.copy(setlists = places)).takeIf { it != entry }
     }
 }

@@ -113,7 +113,14 @@ internal open class SetlistRepositoryStub : SetlistRepository {
     override suspend fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist = unexpected()
     override suspend fun saveSetlist(setlist: Setlist): Unit = unexpected()
     override suspend fun updateSetlist(fileName: String, transform: (Setlist) -> Setlist): Setlist? = unexpected()
-    override suspend fun renameSetlist(fileName: String, title: String, description: String, date: LocalDate, isCountdownShown: Boolean): Setlist? =
+    override suspend fun renameSetlist(
+        fileName: String,
+        title: String,
+        description: String,
+        date: LocalDate,
+        isCountdownShown: Boolean,
+        onBeforeDeletion: suspend (newFileName: String) -> Unit,
+    ): Setlist? =
         unexpected()
     override suspend fun parseSetlist(document: String): ParsedSetlist? = unexpected()
     override suspend fun importSetlist(setlist: Setlist, shouldReplace: Boolean): Setlist = unexpected()

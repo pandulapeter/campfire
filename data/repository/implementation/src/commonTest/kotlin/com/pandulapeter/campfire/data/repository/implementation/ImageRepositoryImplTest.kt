@@ -783,7 +783,7 @@ class ImageRepositoryImplTest {
     }
 
     private fun deletedSong(name: String) =
-        DeletedSong(fileName = "a.cho", text = "{image: src=$name}", setlists = emptyMap(), overrides = SongOverrides())
+        DeletedSong(fileName = "a.cho", text = "{image: src=$name}", setlists = emptyList(), overrides = SongOverrides())
 
     private fun TestScope.repository(
         draft: EditorDraft? = null,
