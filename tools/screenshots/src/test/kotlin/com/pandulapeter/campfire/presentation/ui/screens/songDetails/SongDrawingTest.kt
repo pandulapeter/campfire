@@ -428,6 +428,8 @@ internal class SongDrawingTest {
         onNode(hasContentDescription(string(Res.string.save))).assertDoesNotExist()
         waitForLibrary { songFile().readText() == saved }
         assertTrue(redIn(line) > 0, "Discard gave up the stroke that was saved.")
+        // Or the first save's message would pass for the second's.
+        waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(string(Res.string.export_song_saved))).fetchSemanticsNodes().isEmpty() }
         startDrawing()
         drawOver(Rect(left = line.left, top = line.top + 60f, right = line.right, bottom = line.bottom + 60f))
         tap(hasContentDescription(string(Res.string.save)))
@@ -623,8 +625,10 @@ internal class SongDrawingTest {
         waitForIdle()
     }
 
-    /** With nothing left to save, which is not asked about. */
+    /** Right after a Save, with nothing left to save, which is not asked about. */
     private fun AppTestScope.closeDrawing() {
+        // The file has the strokes a moment before the app counts them as saved, which its message says.
+        waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(string(Res.string.export_song_saved))).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
         tap(hasContentDescription(string(Res.string.close)))
         waitForIdle()
