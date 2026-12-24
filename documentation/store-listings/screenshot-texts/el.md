@@ -100,14 +100,14 @@ Setlist έτοιμες
 ## import-export headline (50 characters max)
 
 ```
-Εισήγαγε τα πάντα,
-τύπωσε ή μοιράσου
+Φέρε ό,τι έχεις,
+τύπωσέ το ή μοιράσου το
 ```
 
 ## import-export chips (2 max, 44 characters each)
 
 ```
-PDF, Word, ιστοσελίδες και αντίγραφα
+PDF, Word, ιστοσελίδες, αντίγραφα ασφαλείας
 ```
 
 ## library headline (50 characters max)
