@@ -607,7 +607,7 @@
     <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, בלשונית “ספרייה”, תחת “נמחקו לאחרונה”.</string>
     <string name="recently_deleted_not_kept">“%1$s” נמחק, אבל לא היה אפשר לשמור עותק</string>
     <string name="settings_library_delete">מחיקת הספרייה</string>
-    <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והסגנונות במכשיר הזה יימחקו. אי אפשר לבטל את הפעולה.</string>
+    <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והסגנונות במכשיר הזה יימחקו, יחד עם כל מה שנמצא תחת “נמחקו לאחרונה”. אי אפשר לבטל את הפעולה, ולא נשמר דבר שאפשר לשחזר אחר כך.</string>
     <string name="settings_library_delete_confirmation_shared">כל קישורי השיתוף יפסיקו לעבוד.</string>
     <string name="settings_library_delete_confirmation_sync">הסנכרון עם Dropbox יתחיל מיד אחרי המחיקה, וימחק אותם גם מתיקיית ה־Dropbox וגם מכל מכשיר שמסונכרן איתה.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">הסנכרון עם Google Drive יתחיל מיד אחרי המחיקה, וימחק אותם גם מתיקיית ה־Google Drive וגם מכל מכשיר שמסונכרן איתה.</string>

@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">Se conserva una copia durante 30 días en Ajustes, en la pestaña Biblioteca, en «Eliminado recientemente».</string>
     <string name="recently_deleted_not_kept">Se eliminó «%1$s», pero no se pudo conservar una copia</string>
     <string name="settings_library_delete">Eliminar biblioteca</string>
-    <string name="settings_library_delete_confirmation">Se eliminarán todas las canciones, todos los repertorios y todos los estilos de este dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="settings_library_delete_confirmation">Se eliminarán todas las canciones, todos los repertorios y todos los estilos de este dispositivo, junto con todo lo que haya en «Eliminado recientemente». Esta acción no se puede deshacer y no se conserva nada que restaurar más tarde.</string>
     <string name="settings_library_delete_confirmation_shared">Todos los enlaces compartidos dejarán de funcionar.</string>
     <string name="settings_library_delete_confirmation_sync">La sincronización con Dropbox empezará en cuanto se eliminen, y también los eliminará de tu carpeta de Dropbox y de todos los dispositivos sincronizados con ella.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">La sincronización con Google Drive empezará en cuanto se eliminen, y también los eliminará de tu carpeta de Google Drive y de todos los dispositivos sincronizados con ella.</string>

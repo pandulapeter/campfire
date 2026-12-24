@@ -599,7 +599,7 @@
     <string name="recently_deleted_kept">Kopia pozostanie przez 30 dni w Ustawieniach, na karcie Biblioteka, w sekcji „Ostatnio usunięte”.</string>
     <string name="recently_deleted_not_kept">Usunięto „%1$s”, ale nie udało się zachować kopii</string>
     <string name="settings_library_delete">Usuń bibliotekę</string>
-    <string name="settings_library_delete_confirmation">Wszystkie piosenki, setlisty i style na tym urządzeniu zostaną usunięte. Tego nie da się cofnąć.</string>
+    <string name="settings_library_delete_confirmation">Wszystkie piosenki, setlisty i style na tym urządzeniu zostaną usunięte, razem ze wszystkim w sekcji „Ostatnio usunięte”. Tego nie da się cofnąć i nie zostanie nic, co można by później przywrócić.</string>
     <string name="settings_library_delete_confirmation_shared">Wszystkie udostępnione linki przestaną działać.</string>
     <string name="settings_library_delete_confirmation_sync">Synchronizacja z Dropboksem ruszy zaraz po ich usunięciu i usunie je również z twojego folderu Dropbox oraz ze wszystkich zsynchronizowanych z nim urządzeń.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Synchronizacja z Dyskiem Google ruszy zaraz po ich usunięciu i usunie je również z twojego folderu na Dysku Google oraz ze wszystkich zsynchronizowanych z nim urządzeń.</string>

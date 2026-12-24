@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in de Instellingen, op het tabblad Bibliotheek, onder ‘Recent verwijderd’.</string>
     <string name="recently_deleted_not_kept">‘%1$s’ verwijderd, maar er kon geen kopie worden bewaard</string>
     <string name="settings_library_delete">Bibliotheek verwijderen</string>
-    <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd, samen met alles onder ‘Recent verwijderd’. Dit kan niet ongedaan worden gemaakt en er blijft niets bewaard om later te herstellen.</string>
     <string name="settings_library_delete_confirmation_shared">Alle gedeelde links werken dan niet meer.</string>
     <string name="settings_library_delete_confirmation_sync">De Dropbox-synchronisatie start zodra ze zijn verwijderd, en verwijdert ze ook uit je Dropbox-map en van elk apparaat dat ermee synchroniseert.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">De Google Drive-synchronisatie start zodra ze zijn verwijderd, en verwijdert ze ook uit je Google Drive-map en van elk apparaat dat ermee synchroniseert.</string>

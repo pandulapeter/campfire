@@ -608,7 +608,7 @@
     <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у Параметрах, на вкладці «Бібліотека», у розділі «Нещодавно видалені».</string>
     <string name="recently_deleted_not_kept">Видалено «%1$s», але зберегти копію не вдалося</string>
     <string name="settings_library_delete">Видалити бібліотеку</string>
-    <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та стилі на цьому пристрої буде видалено. Цю дію не можна скасувати.</string>
+    <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та стилі на цьому пристрої буде видалено разом з усім, що є в розділі «Нещодавно видалені». Цю дію не можна скасувати, і нічого не залишиться для відновлення пізніше.</string>
     <string name="settings_library_delete_confirmation_shared">Усі спільні посилання перестануть працювати.</string>
     <string name="settings_library_delete_confirmation_sync">Щойно їх буде видалено, почнеться синхронізація з Dropbox, яка видалить їх і з твоєї папки Dropbox, і з усіх синхронізованих з нею пристроїв.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Щойно їх буде видалено, почнеться синхронізація з Google Диском, яка видалить їх і з твоєї папки на Google Диску, і з усіх синхронізованих з нею пристроїв.</string>

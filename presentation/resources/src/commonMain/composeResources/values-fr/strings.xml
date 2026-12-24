@@ -562,7 +562,7 @@
     <string name="recently_deleted_kept">Une copie est conservée pendant 30 jours dans les Réglages, onglet Bibliothèque, sous « Supprimés récemment ».</string>
     <string name="recently_deleted_not_kept">Suppression de « %1$s » effectuée, mais aucune copie n\'a pu être conservée</string>
     <string name="settings_library_delete">Supprimer la bibliothèque</string>
-    <string name="settings_library_delete_confirmation">Toutes les chansons, toutes les setlists et tous les styles de cet appareil seront supprimés. Cette action est irréversible.</string>
+    <string name="settings_library_delete_confirmation">Toutes les chansons, toutes les setlists et tous les styles de cet appareil seront supprimés, ainsi que tout ce qui se trouve sous « Supprimés récemment ». Cette action est irréversible, et rien n’est conservé pour être restauré plus tard.</string>
     <string name="settings_library_delete_confirmation_shared">Tous les liens partagés cesseront de fonctionner.</string>
     <string name="settings_library_delete_confirmation_sync">La synchronisation Dropbox démarre dès leur suppression et les supprime aussi de ton dossier Dropbox et de tous les appareils synchronisés avec lui.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">La synchronisation Google Drive démarre dès leur suppression et les supprime aussi de ton dossier Google Drive et de tous les appareils synchronisés avec lui.</string>

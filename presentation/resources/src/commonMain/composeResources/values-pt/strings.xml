@@ -560,7 +560,7 @@
     <string name="recently_deleted_kept">Uma cópia fica guardada por 30 dias nos Ajustes, na aba Biblioteca, em “Excluídos recentemente”.</string>
     <string name="recently_deleted_not_kept">Exclusão de “%1$s” concluída, mas não foi possível guardar uma cópia</string>
     <string name="settings_library_delete">Excluir biblioteca</string>
-    <string name="settings_library_delete_confirmation">Todas as músicas, repertórios e estilos deste dispositivo serão excluídos. Não é possível desfazer.</string>
+    <string name="settings_library_delete_confirmation">Todas as músicas, repertórios e estilos deste dispositivo serão excluídos, junto com tudo o que estiver em “Excluídos recentemente”. Não é possível desfazer, e nada fica guardado para restaurar depois.</string>
     <string name="settings_library_delete_confirmation_shared">Todos os links compartilhados deixam de funcionar.</string>
     <string name="settings_library_delete_confirmation_sync">A sincronização com o Dropbox começa assim que eles forem excluídos e também os exclui da sua pasta do Dropbox e de todos os dispositivos sincronizados com ela.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">A sincronização com o Google Drive começa assim que eles forem excluídos e também os exclui da sua pasta do Google Drive e de todos os dispositivos sincronizados com ela.</string>

@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">Ένα αντίγραφο μένει για 30 ημέρες στις Ρυθμίσεις, στην καρτέλα «Βιβλιοθήκη», στα «Πρόσφατα διαγραμμένα».</string>
     <string name="recently_deleted_not_kept">Διαγράφηκε: «%1$s», αλλά δεν ήταν δυνατό να κρατηθεί αντίγραφο</string>
     <string name="settings_library_delete">Διαγραφή βιβλιοθήκης</string>
-    <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα στιλ σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
+    <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα στιλ σε αυτή τη συσκευή θα διαγραφούν, μαζί με όσα υπάρχουν στα «Πρόσφατα διαγραμμένα». Η ενέργεια δεν αναιρείται και δεν μένει τίποτα για επαναφορά αργότερα.</string>
     <string name="settings_library_delete_confirmation_shared">Όλοι οι κοινόχρηστοι σύνδεσμοι παύουν να λειτουργούν.</string>
     <string name="settings_library_delete_confirmation_sync">Ο συγχρονισμός με το Dropbox ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Dropbox και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Ο συγχρονισμός με το Google Drive ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Google Drive και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>

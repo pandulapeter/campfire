@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">Egy másolat 30 napig megmarad a Beállítások Könyvtár fülén, a „Nemrég törölt” részben.</string>
     <string name="recently_deleted_not_kept">„%1$s” törölve, de másolatot nem sikerült megőrizni</string>
     <string name="settings_library_delete">Könyvtár törlése</string>
-    <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal, lista és stílus törlődik. Ez nem vonható vissza.</string>
+    <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal, lista és stílus törlődik, a „Nemrég törölt” rész teljes tartalmával együtt. Ez nem vonható vissza, és semmi sem marad meg, amit később vissza lehetne állítani.</string>
     <string name="settings_library_delete_confirmation_shared">Egyik megosztott link sem működik többé.</string>
     <string name="settings_library_delete_confirmation_sync">A Dropbox-szinkronizálás a törlés után azonnal elindul, és a Dropbox-mappádból, valamint minden vele szinkronizált eszközről is törli őket.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">A Google Drive-szinkronizálás a törlés után azonnal elindul, és a Google Drive-mappádból, valamint minden vele szinkronizált eszközről is törli őket.</string>

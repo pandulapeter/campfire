@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">Eine Kopie bleibt 30 Tage in den Einstellungen, im Tab „Bibliothek“ unter „Zuletzt gelöscht“.</string>
     <string name="recently_deleted_not_kept">„%1$s“ gelöscht, aber es konnte keine Kopie aufbewahrt werden</string>
     <string name="settings_library_delete">Bibliothek löschen</string>
-    <string name="settings_library_delete_confirmation">Alle Songs, Setlists und Stile auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="settings_library_delete_confirmation">Alle Songs, Setlists und Stile auf diesem Gerät werden gelöscht, ebenso alles unter „Zuletzt gelöscht“. Das lässt sich nicht rückgängig machen, und es bleibt nichts, was sich später wiederherstellen ließe.</string>
     <string name="settings_library_delete_confirmation_shared">Alle geteilten Links funktionieren dann nicht mehr.</string>
     <string name="settings_library_delete_confirmation_sync">Sobald sie gelöscht sind, startet die Dropbox-Synchronisierung und löscht sie auch aus deinem Dropbox-Ordner und von allen damit synchronisierten Geräten.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Sobald sie gelöscht sind, startet die Google-Drive-Synchronisierung und löscht sie auch aus deinem Google-Drive-Ordner und von allen damit synchronisierten Geräten.</string>

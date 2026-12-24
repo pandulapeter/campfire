@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">یک نسخه ۳۰ روز در تنظیمات، در زبانهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
     <string name="recently_deleted_not_kept">«%1$s» حذف شد، اما نگه‌داشتن نسخه‌ای از آن ممکن نشد</string>
     <string name="settings_library_delete">حذف کتابخانه</string>
-    <string name="settings_library_delete_confirmation">همهٔ آهنگ‌ها، فهرست‌های اجرا و سبک‌های این دستگاه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
+    <string name="settings_library_delete_confirmation">همهٔ آهنگ‌ها، فهرست‌های اجرا و سبک‌های این دستگاه، همراه با هر چه در «حذف‌شده‌های اخیر» است، حذف می‌شوند. این کار برگشت‌پذیر نیست و چیزی برای بازیابی بعدی نمی‌ماند.</string>
     <string name="settings_library_delete_confirmation_shared">همهٔ پیوندهای اشتراکی دیگر کار نمی‌کنند.</string>
     <string name="settings_library_delete_confirmation_sync">همگام‌سازی Dropbox به‌محض حذف آن‌ها شروع می‌شود و آن‌ها را از پوشهٔ Dropbox شما و از همهٔ دستگاه‌های همگام با آن هم حذف می‌کند.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">همگام‌سازی Google Drive به‌محض حذف آن‌ها شروع می‌شود و آن‌ها را از پوشهٔ Google Drive شما و از همهٔ دستگاه‌های همگام با آن هم حذف می‌کند.</string>

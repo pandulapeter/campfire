@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">Una copia resta per 30 giorni nelle Impostazioni, nella scheda Libreria, in «Eliminati di recente».</string>
     <string name="recently_deleted_not_kept">Eliminazione di «%1$s» completata, ma non è stato possibile conservarne una copia</string>
     <string name="settings_library_delete">Elimina libreria</string>
-    <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e gli stili su questo dispositivo verranno eliminati. L\'operazione non può essere annullata.</string>
+    <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e gli stili su questo dispositivo verranno eliminati, insieme a tutto ciò che si trova in «Eliminati di recente». L\'operazione non può essere annullata e non resta nulla da ripristinare in seguito.</string>
     <string name="settings_library_delete_confirmation_shared">Tutti i link condivisi smetteranno di funzionare.</string>
     <string name="settings_library_delete_confirmation_sync">La sincronizzazione con Dropbox parte non appena vengono eliminati, e li elimina anche dalla tua cartella Dropbox e da tutti i dispositivi sincronizzati con essa.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">La sincronizzazione con Google Drive parte non appena vengono eliminati, e li elimina anche dalla tua cartella Google Drive e da tutti i dispositivi sincronizzati con essa.</string>

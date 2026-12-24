@@ -559,7 +559,7 @@
     <string name="recently_deleted_kept">A copy is kept for 30 days in Settings, on the Library tab, under Recently deleted.</string>
     <string name="recently_deleted_not_kept">Deleted \"%1$s\", but no copy could be kept</string>
     <string name="settings_library_delete">Delete library</string>
-    <string name="settings_library_delete_confirmation">Every song, setlist, and style on this device will be deleted. This cannot be undone.</string>
+    <string name="settings_library_delete_confirmation">Every song, setlist, and style on this device will be deleted, along with everything in Recently deleted. This cannot be undone, and nothing is kept to restore later.</string>
     <string name="settings_library_delete_confirmation_shared">Every shared link stops working.</string>
     <string name="settings_library_delete_confirmation_sync">Dropbox sync starts as soon as they are deleted, and deletes them from your Dropbox folder and from every device synced with it as well.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Google Drive sync starts as soon as they are deleted, and deletes them from your Google Drive folder and from every device synced with it as well.</string>

@@ -605,7 +605,7 @@
     <string name="recently_deleted_kept">Kópia zostane 30 dní v Nastaveniach, na karte Knižnica, v časti Nedávno odstránené.</string>
     <string name="recently_deleted_not_kept">„%1$s“: odstránené, ale kópiu sa nepodarilo uchovať</string>
     <string name="settings_library_delete">Odstrániť knižnicu</string>
-    <string name="settings_library_delete_confirmation">Všetky piesne, setlisty a štýly v tomto zariadení sa odstránia. Túto akciu nie je možné vrátiť späť.</string>
+    <string name="settings_library_delete_confirmation">Všetky piesne, setlisty a štýly v tomto zariadení sa odstránia, rovnako ako všetko v časti Nedávno odstránené. Túto akciu nie je možné vrátiť späť a nezostane nič, čo by sa dalo neskôr obnoviť.</string>
     <string name="settings_library_delete_confirmation_shared">Všetky zdieľané odkazy prestanú fungovať.</string>
     <string name="settings_library_delete_confirmation_sync">Synchronizácia s Dropboxom sa spustí hneď po ich odstránení a odstráni ich aj z tvojho priečinka v Dropboxe a zo všetkých zariadení, ktoré sú s ním synchronizované.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Synchronizácia s Diskom Google sa spustí hneď po ich odstránení a odstráni ich aj z tvojho priečinka na Disku Google a zo všetkých zariadení, ktoré sú s ním synchronizované.</string>
