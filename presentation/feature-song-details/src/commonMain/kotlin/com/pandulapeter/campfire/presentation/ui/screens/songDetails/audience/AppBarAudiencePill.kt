@@ -58,7 +58,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuIte
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.menuShortcutHint
-import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
+import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.ControlPillFrame
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockControlPill
 import org.jetbrains.compose.resources.painterResource
@@ -94,8 +94,7 @@ internal fun AppBarAudiencePill(
                     trailingIcon = menuShortcutHint(KeyShortcut.BLACKOUT),
                     onClick = { select { controller.toggleBlackout() } },
                 )
-                // Only a window of the desktop's own can be behind another.
-                if (isDesktopPlatform) {
+                if (canComeForward(target = shownTarget, build = appBuild)) {
                     CampfireMenuItem(
                         text = { Text(text = stringResource(Res.string.audience_bring_to_front)) },
                         leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_audience_screen), contentDescription = null) },

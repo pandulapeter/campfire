@@ -218,7 +218,7 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `the pill's menu brings the window forward on a computer alone and names the key only a Mac has for it`() = listOf(
+    fun `the pill's menu brings a window forward on a computer alone and names the key only a Mac has for it`() = listOf(
         ImpersonatedPlatform.MACOS to (true to true),
         ImpersonatedPlatform.WINDOWS to (true to false),
         ImpersonatedPlatform.ANDROID to (false to false),
@@ -228,7 +228,7 @@ internal class AudienceScreenTest {
             var picks = 0
             openSong()
             offerScreens(PROJECTOR)
-            present(PROJECTOR.name)
+            present(string(Res.string.audience_screen_new_window))
             tap(pill())
             val entry = hasText(string(Res.string.audience_bring_to_front)) and hasAnyAncestor(isPopup())
             assertEquals(isOffered, onAllNodes(entry).fetchSemanticsNodes().isNotEmpty(), platform.name)
@@ -240,6 +240,16 @@ internal class AudienceScreenTest {
                 collecting.cancel()
             }
         }
+    }
+
+    @Test
+    fun `the pill's menu offers no bringing forward of a screen that is filled`() = runAppTest(platform = ImpersonatedPlatform.MACOS) {
+        openSong()
+        offerScreens(PROJECTOR)
+        present(PROJECTOR.name)
+        tap(pill())
+        onNode(hasText(string(Res.string.audience_stop)) and hasAnyAncestor(isPopup())).assertExists()
+        onNode(hasText(string(Res.string.audience_bring_to_front)) and hasAnyAncestor(isPopup())).assertDoesNotExist()
     }
 
     @Test
