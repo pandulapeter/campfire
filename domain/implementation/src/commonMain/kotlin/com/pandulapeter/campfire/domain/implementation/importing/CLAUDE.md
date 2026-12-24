@@ -55,8 +55,9 @@
   written only on Import. One that brings nothing is left out unreported, its directive kept.
 - Plain text (a `.txt`, so every paste and share) is first asked `AbcText.isAbc`: ABC is one song per tune, since the
   converter would read its note groups (`[CEG]`) as chords; ChordPro holding an ABC block is no ABC. ChordPro extensions
-  never go through the converter. A page's text (a paste, a drop, or a one-text share; never a file, nor ChordPro) is
-  cropped first by the page model, by the marked model only where the marks count the text's lines. No song, a crop
+  never go through the converter. A page's text (a paste, a drop, or a one-text share; never a file) is
+  cropped first by the page model, by the marked model only where the marks count the text's lines. ChordPro is cropped
+  only from a page the app read by its address (`pageMarks`), and only before and after its song. No song, a crop
   keeping everything, one the converter finds nothing in, or a failure converts the whole text, and so does one leaving
   out only the lines over the song the whole text's header reads, where it finds no other title. The converter's own
   header reading wins, except where the title it reads, declared by no label, is what the model names the artist beside

@@ -170,7 +170,7 @@ internal object ChordSheetSiteDetails {
      * Whether [value] is the value of [row]'s last label, given the line [after] it: a capo value followed by another
      * one is the first option of a site's capo picker (`Capo:` over `nincs`, `1. bund`, …), not the song's capo.
      */
-    private fun isValueOfLastLabel(row: String, value: String, after: String?): Boolean {
+    fun isValueOfLastLabel(row: String, value: String, after: String?): Boolean {
         val trimmed = folded(row.trim(::isSpaceOrMark))
         val label = emptyLabel.find(trimmed)?.groupValues?.get(1)?.takeIf { rowStart.containsMatchIn(trimmed) } ?: return false
         val candidate = folded(value.trim(::isSpaceOrMark))

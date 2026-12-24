@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.DocumentRepository
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
+import com.pandulapeter.campfire.domain.api.importing.PageSongLines
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
@@ -602,13 +603,37 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `ChordPro from a page is never cropped`() = runTest {
+    fun `pasted ChordPro is never cropped`() = runTest {
         val cropper = FakePageCropper { songLines(0) }
 
         val plan = prepare(pageCropper = cropper)(listOf(page("{title: River}\n[G]Down by the [D]river light\n[C]We sang until morning\n")))
 
         assertTrue(cropper.asked.isEmpty())
         assertTrue("morning" in plan.songs.single().text)
+    }
+
+    @Test
+    fun `a page the app read by its address is cropped around a song written in ChordPro`() = runTest {
+        suspend fun songOf(text: String, crop: PageSongLines) =
+            prepare(pageCropper = FakePageCropper { crop })(listOf(page(text).copy(pageMarks = List(text.split('\n').size) { null }))).songs.single()
+
+        // The chorus’s start is right over the song, and the model took the line between its verses for the page’s.
+        val song = songOf(
+            text = "Home | Chords\nRiverlight Chords by The Invented Band\nSign in\n{start_of_chorus}\n[G]Down by the [D]river light\n(softly)\n[C]We sang until morning\n{end_of_chorus}\nGreat song!",
+            crop = songLines(1, 4, 6, titleLine = 1, headerLines = listOf(1)),
+        )
+        assertEquals("{start_of_chorus}\n[G]Down by the [D]river light\n(softly)\n[C]We sang until morning\n{end_of_chorus}", song.text.trim())
+        assertEquals("Riverlight" to "The Invented Band", song.pageTitle to song.pageArtist)
+        assertTrue("Great song!" in song.wholePageText.orEmpty())
+        // Chords set apart from the words are no ChordPro once the one glued to a word is cut off, and are kept all the same.
+        val spaced = songOf("[G]Menu\nVerse 1\n[G] Down by the river\nlight\n[C] We sang\nuntil morning\nall of us\nGreat song!", songLines(1, 2, 3, 4, 5, 6))
+        assertTrue("[G] Down by the river\nlight\n[C] We sang" in spaced.text, spaced.text)
+        // The song’s own directives stay, a blank line between them and its lines too.
+        val declared = songOf("Home | Chords\n{title: Riverlight}\n{capo: 2}\n\n[G]Down by the [D]river light\n[C]We sang until morning\nGreat song!", songLines(4, 5))
+        assertEquals("{title: Riverlight}\n{capo: 2}\n\n[G]Down by the [D]river light\n[C]We sang until morning", declared.text.trim())
+        // A header in plain lines is still read as the song’s.
+        val headed = songOf("Home | Chords\nRiverlight\nKey: G\n\n[G]Down by the [D]river light\nGreat song!", songLines(1, 2, 4))
+        assertEquals("{title: Riverlight}\n{key: G}\n\n[G]Down by the [D]river light", headed.text.trim())
     }
 
     @Test

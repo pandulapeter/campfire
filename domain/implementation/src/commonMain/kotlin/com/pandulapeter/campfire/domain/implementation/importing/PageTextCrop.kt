@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
@@ -37,7 +38,7 @@ internal object PageTextCrop {
      * ([PageSongLines.clutterLines], [isMenuRow]). [headClutterChance] is the model's chance of the page's first printed line
      * being the page's own where it is left out, 0 where it is kept. [cutAfterLines] is the
      * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
-     * nothing was cut.
+     * nothing was cut. [isChordPro] is a page that read as ChordPro before the crop.
      */
     data class CroppedPage(
         val text: String,
@@ -49,6 +50,7 @@ internal object PageTextCrop {
         val droppedHead: List<String>?,
         val headClutterChance: Float,
         val cutAfterLines: Int?,
+        val isChordPro: Boolean,
     )
 
     /**
@@ -80,8 +82,9 @@ internal object PageTextCrop {
      *
      * [marks] are the structure marks of the page's lines where the app read it itself, read only where they are those
      * of [text]'s lines (`pageTextLinesOf`); [logger] hears whether there were any and how many lines took them.
+     * [isChordPro] is a page whose song is written in ChordPro already, see [croppedLines].
      */
-    suspend fun cropped(text: String, marks: List<PageLineMarks?>?, cropper: PageCropper, logger: Logger): CroppedPage? {
+    suspend fun cropped(text: String, marks: List<PageLineMarks?>?, cropper: PageCropper, logger: Logger, isChordPro: Boolean = false): CroppedPage? {
         val pageLines = pageTextLinesOf(text, marks)
         val lines = pageLines.map { it.text }
         if (marks == null) {
@@ -97,7 +100,7 @@ internal object PageTextCrop {
             logger.log("Could not crop the page: ${exception.message}")
             null
         } ?: return null
-        val cropped = croppedLines(lines, found) ?: return null
+        val cropped = croppedLines(lines, found, isChordPro) ?: return null
         val title = found.titleLine?.takeIf { it in cropped.heading }?.let { PageTitle.of(lines[it]) }
         if (found.isCut) logger.log("Page crop: cut after ${PageSong.MAX_LINES} of ${lines.size} lines")
         return CroppedPage(
@@ -110,6 +113,7 @@ internal object PageTextCrop {
             droppedHead = droppedHeadOf(lines, cropped.withHeader, found.clutterLines),
             headClutterChance = lines.indexOfFirst { it.isNotBlank() }.let { if (it in cropped.withHeader) 0f else found.clutterChances.getOrNull(it) ?: 0f },
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
+            isChordPro = isChordPro,
         )
     }
 
@@ -163,12 +167,14 @@ internal object PageTextCrop {
 
     /**
      * The indices of [lines] that [cropped] keeps of what [found] answers, by the same rules; null where it converts the
-     * page whole.
+     * page whole. Of an [isChordPro] page only what stands before and after its song is left out, and none of the
+     * directives right beside it: the model learned chord sheets, and a directive it misjudged would change the song.
      */
-    fun croppedLines(lines: List<String>, found: PageSongLines): CroppedLines? {
+    fun croppedLines(lines: List<String>, found: PageSongLines, isChordPro: Boolean = false): CroppedLines? {
         val namedLines = listOfNotNull(found.titleLine, found.artistLine).filter { it in lines.indices }
-        val songLines = (found.keptLines.filter { it in lines.indices } + namedLines).toSet()
         val heading = found.headerLines.filter { it in namedLines }.toSet()
+        val keptLines = found.keptLines.filter { it in lines.indices }
+        val songLines = ((if (isChordPro) withDirectives(lines, keptLines - heading) else keptLines) + namedLines).toSet()
         val withHeader = keptText(lines, songLines) ?: return null
         if (withHeader.size == lines.size) return null
         return CroppedLines(
@@ -191,7 +197,7 @@ internal object PageTextCrop {
      * again ([withDroppedCredit]). Null where the crop holds nothing the converter finds a song in.
      */
     fun converted(page: CroppedPage): ConvertedPage? {
-        val songs = convert(page.text, guessesTitle = true) ?: return null
+        val songs = convert(page, page.text, guessesTitle = true) ?: return null
         val asItIs = ConvertedPage(songs = songs, title = null, artist = null)
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
         val metadata = ChordProParser.parseMetadata(song)
@@ -200,8 +206,8 @@ internal object PageTextCrop {
         val title = metadata.title
         if (!title.isNullOrBlank() && title.equals(page.title, ignoreCase = true)) return if (metadata.artist.isNullOrBlank()) withCropperArtist(page, asItIs, metadata) else asItIs
         val isWrongOrder = page.title != null && title.equals(page.artist, ignoreCase = true)
-        if (!title.isNullOrBlank() && !(isWrongOrder && convert(page.text, guessesTitle = false).orEmpty().none(::hasTitle))) return asItIs
-        val bodySongs = convert(body, guessesTitle = false, knownTitle = page.title?.let { PageTitle(it, page.artist) }) ?: return asItIs
+        if (!title.isNullOrBlank() && !(isWrongOrder && convert(page, page.text, guessesTitle = false).orEmpty().none(::hasTitle))) return asItIs
+        val bodySongs = convert(page, body, guessesTitle = false, knownTitle = page.title?.let { PageTitle(it, page.artist) }) ?: return asItIs
         return ConvertedPage(songs = bodySongs, title = page.title, artist = page.artist)
     }
 
@@ -213,7 +219,7 @@ internal object PageTextCrop {
      */
     private fun withCropperArtist(page: CroppedPage, asItIs: ConvertedPage, metadata: ChordProMetadata): ConvertedPage {
         val artist = page.artist?.takeUnless { it.equals(page.title, ignoreCase = true) || it.none(Char::isLetterOrDigit) } ?: return asItIs
-        val songs = convert(page.titledText, guessesTitle = true) ?: return asItIs
+        val songs = convert(page, page.titledText, guessesTitle = true) ?: return asItIs
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
         return if (ChordProParser.parseMetadata(song) == metadata) ConvertedPage(songs = songs, title = null, artist = artist) else asItIs
     }
@@ -225,12 +231,22 @@ internal object PageTextCrop {
     private fun withDroppedCredit(page: CroppedPage, metadata: ChordProMetadata): ConvertedPage? {
         val isArtistMissing = !metadata.title.isNullOrBlank() && metadata.artist.isNullOrBlank() && page.artist == null
         if (!isArtistMissing || page.title != null && !page.title.equals(metadata.title, ignoreCase = true)) return null
-        val songs = convert(page.creditedText ?: return null, guessesTitle = true) ?: return null
+        val songs = convert(page, page.creditedText ?: return null, guessesTitle = true) ?: return null
         val credited = ChordProParser.parseMetadata(songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return null)
         return ConvertedPage(songs = songs, title = null, artist = null).takeIf { !credited.artist.isNullOrBlank() && credited.copy(artists = metadata.artists) == metadata }
     }
 
     private fun hasTitle(song: String) = !ChordProParser.parseMetadata(song).title.isNullOrBlank()
+
+    /** Every one of [lines] from the first [kept] to the last, and the directives before and after them that at most blank lines part from them. */
+    private fun withDirectives(lines: List<String>, kept: List<Int>): List<Int> {
+        if (kept.isEmpty()) return kept
+        fun isDirective(index: Int) = ChordProDirectives.isKnownDirective(lines[index].trim())
+        fun edge(from: Int, beside: IntProgression) = beside.asSequence().takeWhile { lines[it].isBlank() || isDirective(it) }.lastOrNull(::isDirective) ?: from
+        val first = kept.min()
+        val last = kept.max()
+        return (edge(first, first - 1 downTo 0)..edge(last, last + 1..lines.lastIndex)).toList()
+    }
 
     /** The indices of [lines] in [kept], with the blank lines between the first and the last; null for none. */
     private fun keptText(lines: List<String>, kept: Set<Int>): List<Int>? {
@@ -258,7 +274,12 @@ internal object PageTextCrop {
     /** How many of a page's first lines a crop may leave out and still be found to leave out only the header ([CroppedPage.droppedHead]). */
     private const val MAX_DROPPED_HEAD = 2
 
-    private fun convert(text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null) =
-        ChordSheetConverter.convert(ChordSheet.ofPlainText(text), String::normalizedToNfc, guessesTitle = guessesTitle, knownTitle = knownTitle)
-            .takeIf { it.any(String::isNotBlank) }
+    /** The songs of [text], a part of [page], one that is ChordPro already as it is but for the plain lines naming it; null for none. */
+    private fun convert(page: CroppedPage, text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null): List<String>? {
+        // Without the directive or the glued chord the crop left out, brackets set apart from the words would be escaped.
+        val songs = if (page.isChordPro && ChordSheetConverter.holdsInlineChords(text)) listOf(text) else {
+            ChordSheetConverter.convert(ChordSheet.ofPlainText(text), String::normalizedToNfc, guessesTitle = guessesTitle, knownTitle = knownTitle)
+        }
+        return (if (guessesTitle && songs == listOf(text)) listOf(ChordSheetConverter.withPlainHeader(text)) else songs).takeIf { it.any(String::isNotBlank) }
+    }
 }

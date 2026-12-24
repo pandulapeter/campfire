@@ -55,6 +55,7 @@ internal object ChordProPlainHeader {
         val names = namesOf(rendered.take(MAX_NAMES + 1).map { it.text.trim() }.toList()) ?: return null
         val rows = rendered.drop(names.size).take(MAX_LABELS)
             .takeWhile { (isLabelled(it.text) || isRemark(it.text)) && '[' !in it.text && '{' !in it.text && !isSeveralLabels(it.text) }.toList()
+            .let { rows -> if (isOverItsValue(rows.lastOrNull(), lines.getOrNull(start + names.size + rows.size))) rows.dropLast(1) else rows }
         if (rows.none { isLabelled(it.text) }) return null
         val first = start + names.size
         val kept = rows.indices.filter { index -> rows[index].text.let { !isLabelled(it) || !isEmptyLabel(it) && !ChordSheetMetadata.isReadWhole(it) } }
@@ -99,6 +100,10 @@ internal object ChordProPlainHeader {
 
     /** Whether [line] is a label with nothing after it, as a template's are, which a value would make a labelled line. */
     private fun isEmptyLabel(line: String) = line.trimEnd().let { it.indexOf(':') == it.lastIndex && ChordSheetMetadata.metadata("$it 1") != null }
+
+    /** Whether [row] is a label with its value on the line [under] it (`Tempo:` over `96.5 bpm`), which a header would part it from. */
+    private fun isOverItsValue(row: Rendered?, under: String?) =
+        row != null && under != null && isEmptyLabel(row.text) && ChordSheetSiteDetails.isValueOfLastLabel(row.text, under, after = null)
 
     /** Whether [line] names more after a comma (`Capo 2, Key: G`), which would be lost, since a label is read with one value. */
     private fun isSeveralLabels(line: String) = line.split(',', ';').drop(1).any { ChordSheetMetadata.metadata(it) != null }

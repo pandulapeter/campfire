@@ -285,6 +285,16 @@ public object ChordSheetConverter {
      */
     public fun withPlainHeader(text: String): String = if (isChordPro(text)) ChordProPlainHeader.written(text) ?: text else text
 
+    /**
+     * Whether [text], cut from a page that read as ChordPro, still holds a song with its chords in brackets among the
+     * words, two lines of it at least and no fewer than its chord rows.
+     */
+    public fun holdsInlineChords(text: String): Boolean {
+        val lines = text.lines()
+        val inline = lines.count { line -> ChordProDirectives.brackets(line).let { found -> found.any { chord(it.content) } && line.length > found.sumOf { it.range.count() + 1 } } }
+        return inline >= 2 && inline >= lines.count(::isChordLine)
+    }
+
     /** Whether [text] is a row of chords, the notes a songbook prints among them included. */
     internal fun isChordRow(text: String) = chordRow(text) != null
 

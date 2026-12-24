@@ -37,6 +37,13 @@ class ChordProPlainHeaderTest {
     }
 
     @Test
+    fun `a label left empty over its value is kept with it`() {
+        val text = "Riverlight\nTempo:\n96.5 bpm\n\n$BODY"
+        assertEquals(text, ChordSheetConverter.withPlainHeader(text))
+        assertEquals("{title: Riverlight}\n\nDown by the river\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nCapo:\nDown by the river\n$BODY"))
+    }
+
+    @Test
     fun `labelled titles and artists are read in either order`() {
         assertEquals("{artist: The Invented Band}\n{title: Riverlight}\n\n$BODY", ChordSheetConverter.withPlainHeader("Artist: The Invented Band\nTitle: Riverlight\n\n$BODY"))
     }
