@@ -19,7 +19,11 @@ import kotlin.test.assertFalse
 class ImageDataTest {
 
     private val whole = mapOf(
-        "PNG" to TestImages.png(640, 480),
+        "PNG" to TestImages.png(640, 480).let { png ->
+            val end = png.bytes.size - PNG_END_SIZE
+            val data = bytes(0, 0, 0, 8) + ascii("IDAT") + ByteArray(8) + ByteArray(4)
+            TestImage(bytes = png.bytes.copyOf(end) + data + png.bytes.copyOfRange(end, png.bytes.size), headerEnd = png.headerEnd)
+        },
         "WebP" to TestImages.webpLossy(640, 480),
         "JPEG" to TestImages.jpeg(640, 480, segments = TestImages.segment(0xE0, ByteArray(40))),
         "GIF" to TestImage(
@@ -43,14 +47,14 @@ class ImageDataTest {
     @Test
     fun `a PNG or WebP is cut off wherever its data ends`() {
         val png = whole.getValue("PNG").bytes
-        // The last chunk's name is all that is needed of it.
-        for (size in 8 until png.size - 4) assertEquals(true, ImageData.isCutOff(png.copyOf(size)), "PNG of $size bytes")
+        for (size in 8 until png.size - PNG_END_SIZE) assertEquals(true, ImageData.isCutOff(png.copyOf(size)), "PNG of $size bytes")
         val webp = whole.getValue("WebP").bytes
         for (size in 12 until webp.size) assertEquals(true, ImageData.isCutOff(webp.copyOf(size)), "WebP of $size bytes")
     }
 
     @Test
-    fun `a JPEG or GIF missing only its end mark is not cut off`() {
+    fun `a picture missing only its end mark is not cut off`() {
+        assertFalse(ImageData.isCutOff(whole.getValue("PNG").bytes.dropLast(PNG_END_SIZE).toByteArray()))
         assertFalse(ImageData.isCutOff(whole.getValue("JPEG").bytes.dropLast(2).toByteArray()))
         assertFalse(ImageData.isCutOff(whole.getValue("GIF").bytes.dropLast(1).toByteArray()))
     }
@@ -67,5 +71,11 @@ class ImageDataTest {
                 ImageData.isCutOff(changed)
             }
         }
+    }
+
+    private companion object {
+
+        /** The `IEND` chunk's: a length, the name, and a checksum. */
+        const val PNG_END_SIZE = 12
     }
 }

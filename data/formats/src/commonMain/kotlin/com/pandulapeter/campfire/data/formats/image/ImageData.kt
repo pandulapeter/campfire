@@ -29,14 +29,19 @@ object ImageData {
         }
     }
 
-    /** Its chunks (a length, a name, the data, and a checksum) run up to the one called `IEND`. */
+    /**
+     * Its chunks (a length, a name, the data, and a checksum) run up to the one called `IEND`. A file whose chunks are all
+     * whole and which lacks only that one is shown as any other.
+     */
     private fun isPngCutOff(file: HeaderBytes): Boolean {
         var offset = 8L
+        var hasData = false
         while (offset + 8 <= file.size) {
             if (file.startsWith("IEND", offset = offset.toInt() + 4)) return false
+            if (file.startsWith("IDAT", offset = offset.toInt() + 4)) hasData = true
             offset += 12 + file.u32be(offset.toInt())
         }
-        return true
+        return !hasData || offset > file.size
     }
 
     /** The marker segments run up to the start of the first scan (`SOS`), whose data follows its own header. */
