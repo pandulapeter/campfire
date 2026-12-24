@@ -83,6 +83,8 @@ public object ChordSheetConverter {
             .map { normalize(convertSong(expandLabels(withoutInjections(singleSpaced(ChordSheetSiteDetails.withValuesJoined(ChordSheetRomanChords.named(ChordSheetBracketedRows.unbracketed(it)))))), guessesTitle, profile, knownTitle)) }.filter { it.isNotBlank() }
     }
 
+    private fun singleSpaced(lines: List<Rendered>) = ChordSheetLineSpacing.singleSpaced(lines, chordCandidates(lines))
+
     /**
      * Whether [song], one of a document's three or more, is its contents rather than a song: it plays no chord, at least
      * half of its lines (two at least) start or end with another part's title (`1. Red River Valley ....... 2`,
@@ -136,20 +138,6 @@ public object ChordSheetConverter {
                     line.copy(text = line.text.substring(0, end), positions = line.positions.copyOf(end))
                 } ?: line
             }
-        }
-    }
-
-    /**
-     * A page copied with every line as a paragraph of its own has a blank line after each, which would keep every chord
-     * row from the lyric under it. Where no two lines of a song are adjacent, the single blanks are dropped and a run of
-     * them is the one stanza break it stands for.
-     */
-    private fun singleSpaced(lines: List<Rendered>): List<Rendered> {
-        val filled = lines.indices.filter { lines[it].text.isNotBlank() }
-        if (filled.size < 4 || filled.zipWithNext().any { (a, b) -> b == a + 1 }) return lines
-        if (chordCandidates(lines).none { row -> row != null && row.count { rowChord(it.text) } >= 2 }) return lines
-        return lines.filterIndexed { index, line ->
-            line.text.isNotBlank() || index > 0 && lines[index - 1].text.isBlank() && lines.getOrNull(index - 2)?.text?.isBlank() != true
         }
     }
 

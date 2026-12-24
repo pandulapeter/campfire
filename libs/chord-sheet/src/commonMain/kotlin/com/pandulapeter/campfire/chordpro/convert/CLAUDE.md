@@ -25,6 +25,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 - `ChordSheetStructure.hasSongStructure` is the one answer to "is this text a chord sheet at all", stricter than the
   converter (a single-token row, a Markdown link, a lone `(a)` never count): the import's rule for text under an
   unknown name, where a README or a licence must stay skipped rather than become prose.
+- A blank line that only spaces a page's lines out is dropped (`ChordSheetLineSpacing`) only where the page also shows
+  where its stanzas end (larger gaps, headings); every gap alike keeps every one.
 - A heading word that is also sung (`Hook`, `Tag`, `Coro`, `R`) is one only in brackets, with a colon, or with a chord
   row or a blank line after it. A pre-chorus is the editor's `pre-chorus`, never a site's bridge.
 - **Columns are a monospace display's** (`ChordSheetColumns`); a chord pointing into a cluster is set before it.

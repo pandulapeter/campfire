@@ -1,0 +1,84 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.convert
+
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ChordSheetLineSpacingTest {
+
+    private fun convert(text: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText(text)).single()
+
+    @Test
+    fun `lyrics a blank line apart are one stanza where two part the stanzas`() {
+        val song = "[Chorus]\nG     D\nHello world\n\nEm   C\nSing along\n\nG\nall day long\n\n\n" +
+            "[Verse]\nG      D\nSecond verse\n\nEm   C\nof the song\n\nG\nall night long"
+        assertEquals(
+            "{start_of_chorus: Chorus}\n[G]Hello [D]world\n[Em]Sing [C]along\n[G]all day long\n\n{end_of_chorus}\n" +
+                "{start_of_verse: Verse}\n[G]Second [D]verse\n[Em]of th[C]e song\n[G]all night long\n{end_of_verse}\n",
+            convert(song),
+        )
+    }
+
+    @Test
+    fun `lyrics a blank line apart stay so where nothing on the page says where a stanza ends`() {
+        val song = List(6) { "G     D\nHello world" }.joinToString("\n\n")
+        assertEquals(List(6) { "[G]Hello [D]world" }.joinToString("\n\n", postfix = "\n"), convert(song))
+        // One larger gap is as likely the page’s.
+        assertEquals(List(6) { "[G]Hello [D]world" }.joinToString("\n\n", postfix = "\n"), convert(song.replaceFirst("\n\n", "\n\n\n")))
+    }
+
+    @Test
+    fun `a usual gap beside a line sung twice as long is no stanza’s either`() {
+        val pair = "G     D\nHello world"
+        val song = "[Verse]\n" + List(5) { pair }.joinToString("\n\n") + "\n\nEm   C\nSing along\nsing it all day\n\n$pair"
+        assertEquals(
+            "{start_of_verse: Verse}\n" + "[G]Hello [D]world\n".repeat(5) + "[Em]Sing [C]along\nsing it all day\n[G]Hello [D]world\n{end_of_verse}\n",
+            convert(song),
+        )
+    }
+
+    @Test
+    fun `chord rows a blank line apart from their lyrics are set over them though the header’s lines touch`() {
+        val song = "Riverlight\nby The Invented Band\n\nG     D\n\nHello world\n\nEm   C\n\nSing along\n\n\nG      D\n\nSecond verse"
+        assertEquals(
+            "{title: Riverlight}\n{artist: The Invented Band}\n\n[G]Hello [D]world\n[Em]Sing [C]along\n\n[G]Second [D]verse\n",
+            convert(song),
+        )
+    }
+
+    @Test
+    fun `stanzas whose lines touch stay apart in a song whose chord rows do not`() {
+        val song = "G     D\n\nHello world\n\nEm   C\n\nSing along\n\nG      D\n\nSecond verse\n\none two three\nfour five six\n\nseven eight\nnine and ten"
+        assertEquals(
+            "[G]Hello [D]world\n[Em]Sing [C]along\n[G]Second [D]verse\n\none two three\nfour five six\n\nseven eight\nnine and ten\n",
+            convert(song),
+        )
+    }
+
+    @Test
+    fun `an ordinary song keeps the blank lines between its stanzas and around its tab`() {
+        val song = "G     D\nHello world\nEm   C\nSing along\n\nG      D\nSecond verse\nand its end\n\ne|--0--2--|\nB|--1--3--|\n\nG\nThe last line"
+        assertEquals(
+            "[G]Hello [D]world\n[Em]Sing [C]along\n\n[G]Second [D]verse\nand its end\n\n" +
+                "{start_of_tab}\ne|--0--2--|\nB|--1--3--|\n{end_of_tab}\n\n[G]The last line\n",
+            convert(song),
+        )
+    }
+
+    @Test
+    fun `a long song of lyrics a blank line apart is read in proportion to its length`() {
+        assertTakesTimeInProportion(
+            wholeSize = 6_400,
+            inputOf = { size -> List(size) { "G     D\nHello world" + if (it % 4 == 3) "\n" else "" }.joinToString("\n\n") },
+        ) { convert(it) }
+    }
+}

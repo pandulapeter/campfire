@@ -1,0 +1,117 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.convert
+
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+
+/**
+ * The blank lines a page's layout puts between a song's lines, told from the ones that part its stanzas: a page that sets
+ * every line, or every lyric with the chord row over it, as a paragraph of its own copies with a blank line after each,
+ * which would keep chord rows from their lyrics and end a section at its first line.
+ */
+internal object ChordSheetLineSpacing {
+
+    private enum class Kind { ROW, LYRIC, HEADING, STAFF }
+
+    /** The printed lines [from] until [until] with no blank line among them. */
+    private class Paragraph(val from: Int, val until: Int, kinds: List<Kind>) {
+        val first = kinds[from]
+        val last = kinds[until - 1]
+        private val lyrics = (from until until).count { kinds[it] == Kind.LYRIC }
+        val isSung = lyrics > 0 && (from until until).none { kinds[it] == Kind.STAFF }
+        val isOneLyric = isSung && lyrics == 1
+
+        /** One lyric, with or without a chord row over it, and nothing else. */
+        val isUnit = isOneLyric && last == Kind.LYRIC && (until - from == 1 || until - from == 2 && first == Kind.ROW)
+    }
+
+    /**
+     * [lines] without the blank lines that only space them out, [candidates] being the rows that may be chords. A sheet
+     * with no row of several chords keeps every one, and so does the header above the first row or heading, unless no two
+     * lines of the sheet touch. What stays between two lines of a sheet spaced out so is one blank line, a stanza's break.
+     */
+    fun singleSpaced(lines: List<Rendered>, candidates: List<List<Token>?>): List<Rendered> {
+        val printed = lines.indices.filter { lines[it].text.isNotBlank() }
+        if (printed.size < FEWEST_LINES || candidates.none { row -> row != null && row.count { rowChord(it.text) } >= 2 }) return lines
+        val kinds = printed.map { index ->
+            val text = lines[index].text.trim()
+            when {
+                candidates[index] != null -> Kind.ROW
+                STAFF_DASHES in text -> Kind.STAFF
+                ChordSheetHeadings.parse(text) != null || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
+                else -> Kind.LYRIC
+            }
+        }
+        val gaps = IntArray(printed.size - 1) { printed[it + 1] - printed[it] - 1 }
+        val before = gaps.sum()
+        val isApart = gaps.none { it == 0 }
+        val start = if (isApart) 0 else kinds.indexOfFirst { it == Kind.ROW || it == Kind.HEADING }
+        joinLines(kinds, gaps, start, isApart)
+        joinPairs(kinds, gaps, start)
+        if (gaps.sum() == before) return lines
+        for (at in start until gaps.size) gaps[at] = minOf(gaps[at], 1)
+        return lines.subList(0, printed.first()) + printed.flatMapIndexed { at, index ->
+            lines.subList(index, index + 1 + (gaps.getOrNull(at) ?: (lines.lastIndex - index)))
+        }
+    }
+
+    /**
+     * Closes the [gaps] of a sheet whose every line stands alone: no two of its lines touch ([isApart]), or its chord rows
+     * stand apart from the one lyric under each. A gap beside a line that touches another is a stanza's, and a staff's
+     * strings are closed up among themselves alone.
+     */
+    private fun joinLines(kinds: List<Kind>, gaps: IntArray, start: Int, isApart: Boolean) {
+        val rowsOverLyrics = (start until gaps.size).filter { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC }
+        val apart = rowsOverLyrics.filter { gaps[it] > 0 && gaps.getOrNull(it + 1) != 0 }.map { gaps[it] }
+        val isTouching = rowsOverLyrics.count { gaps[it] == 0 } * TOUCHING_SHARE > apart.size
+        if (!isApart && (apart.size < FEWEST_ROWS || isTouching)) return
+        val usual = usualOf(apart) ?: gaps.min()
+        val isAlone = kinds.indices.map { gaps.getOrNull(it - 1) != 0 && gaps.getOrNull(it) != 0 }
+        for (at in start until gaps.size) {
+            if (gaps[at] <= usual && isAlone[at] && isAlone[at + 1] && (kinds[at] == Kind.STAFF) == (kinds[at + 1] == Kind.STAFF)) gaps[at] = 0
+        }
+    }
+
+    /**
+     * Closes the [gaps] of a sheet whose every lyric stands alone with its chord row: four fifths of its sung paragraphs
+     * hold one lyric. Only where larger gaps or headings part the song's stanzas, since otherwise nothing on the page says
+     * where one ends, and never between two paragraphs of several lyrics each.
+     */
+    private fun joinPairs(kinds: List<Kind>, gaps: IntArray, start: Int) {
+        val paragraphs = mutableListOf<Paragraph>()
+        var from = start
+        for (at in start..gaps.size) {
+            if (at < gaps.size && gaps[at] == 0) continue
+            paragraphs += Paragraph(from, at + 1, kinds)
+            from = at + 1
+        }
+        val sung = paragraphs.filter { it.isSung }
+        if (sung.count { it.isOneLyric } * 5 < sung.size * 4) return
+        val usual = usualOf(paragraphs.zipWithNext().filter { (a, b) -> a.isUnit && b.isUnit }.map { (a, _) -> gaps[a.until - 1] }) ?: return
+        val neighbours = paragraphs.zipWithNext().filter { (a, b) -> a.isSung && b.isSung && a.last == Kind.LYRIC && b.first != Kind.HEADING }
+        val spacing = neighbours.filter { (a, b) -> gaps[a.until - 1] <= usual && (a.isOneLyric || b.isOneLyric) }
+        val breaks = neighbours.count { (a, _) -> gaps[a.until - 1] > usual }
+        val hasHeading = (start until kinds.size).any { kinds[it] == Kind.HEADING }
+        if (spacing.size < FEWEST_GAPS || breaks < FEWEST_BREAKS && !hasHeading) return
+        spacing.forEach { (a, _) -> gaps[a.until - 1] = 0 }
+    }
+
+    /** The most common of [gaps], the smaller of two as common; null for none. */
+    private fun usualOf(gaps: List<Int>) = gaps.groupingBy { it }.eachCount().entries.minWithOrNull(compareBy({ -it.value }, { it.key }))?.key
+
+    private const val STAFF_DASHES = "--"
+    private const val FEWEST_LINES = 4
+    private const val FEWEST_ROWS = 3
+    private const val FEWEST_GAPS = 4
+    private const val FEWEST_BREAKS = 2
+
+    /** A sheet with more than one row in this many set right over its lyric does not set its rows apart. */
+    private const val TOUCHING_SHARE = 5
+}
