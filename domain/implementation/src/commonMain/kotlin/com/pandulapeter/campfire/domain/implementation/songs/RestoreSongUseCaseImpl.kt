@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
 import com.pandulapeter.campfire.data.model.preferences.withSongOverrides
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
@@ -40,24 +41,28 @@ internal class RestoreSongUseCaseImpl(
 
     /** Not cancellable, as the deletion's walk is not; the setlists only once the song they name is there. */
     override suspend operator fun invoke(deleted: RecentlyDeleted.Song): Boolean = withContext(NonCancellable) {
-        val isWhole = recentlyDeletedRepository.restoring(deleted) { restore(it.id, it.song) } ?: return@withContext true
+        val isWhole = recentlyDeletedRepository.restoring(deleted) { restore(it) } ?: return@withContext true
         imageRepository.releaseDeletedFiles()
         isWhole
     }
 
-    private suspend fun restore(id: String, song: DeletedSong): Boolean {
+    private suspend fun restore(deleted: RecentlyDeleted.Song): Boolean {
+        val song = deleted.song
         val fileName = saveWithDraftImages(song.text) { write(song, it) }
-        if (fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, fileName, restoredId = id)
+        if (fileName != song.fileName) recentlyDeletedRepository.followRename(song.fileName, fileName, restoredId = deleted.id)
         // Every setlist is attempted, even after one fails.
         val setlistsRestored = song.setlists.map { (setlistFileName, entries) ->
             attempt {
-                var isSameSetlist = true
-                val setlist = setlistRepository.updateSetlist(setlistFileName) { latest ->
-                    val restored = latest.entries.withSongRestored(before = entries, fileName = song.fileName, restoredFileName = fileName)
-                    isSameSetlist = restored != null
-                    latest.copy(entries = restored ?: latest.entries)
+                fun Setlist.withSong() = this.entries.withSongRestored(before = entries, fileName = song.fileName, restoredFileName = fileName)?.let { copy(entries = it) }
+                // Deleted after the song, it may wait to be restored itself, and be in the library too where that was cut off.
+                val isInDeleted = recentlyDeletedRepository.updateSetlist(setlistFileName, deletedSince = deleted.deletedAt) { it.withSong() }
+                var isInLibrary = false
+                setlistRepository.updateSetlist(setlistFileName) { latest ->
+                    val restored = latest.withSong()
+                    isInLibrary = restored != null
+                    restored ?: latest
                 }
-                setlist != null && isSameSetlist
+                isInLibrary || isInDeleted
             }
         }
         val haveOverridesReturned = attempt {

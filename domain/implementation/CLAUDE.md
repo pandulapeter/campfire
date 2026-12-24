@@ -47,7 +47,8 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
 - **A restored song or setlist is a new file to everything else** (`Restore…UseCaseImpl`, for the message's Undo and
   Settings alike), never a rollback: a deletion takes effect at once, for sync and the shared link too, and what changed
   since stays. A stopped link is not brought back. Delete library empties what could be restored too. What waits to be
-  restored follows a song's new name (`RecentlyDeletedRepository.followRename`), as the setlists in the library do.
+  restored follows a song's new name (`RecentlyDeletedRepository.followRename`), as the setlists in the library do, and a
+  setlist among it takes a restored song back (`updateSetlist`), so the two come back whole in either order.
 - **A deletion keeps its copy before the file goes** (`Delete…UseCaseImpl`), a song's with its setlists and settings: a page
   reloaded right after may find it in both places, never in neither, and a restore leaves what is still there as it is.
 

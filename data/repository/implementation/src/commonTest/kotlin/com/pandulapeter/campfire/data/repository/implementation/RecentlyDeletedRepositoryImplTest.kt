@@ -229,6 +229,37 @@ class RecentlyDeletedRepositoryImplTest {
         assertEquals(entries("a.cho"), repository.song("song").setlists["x"])
     }
 
+    @Test
+    fun `a deleted setlist that is changed is so after a restart and without room until the process ends`() = runTest {
+        val repository = repository()
+        val gig = repository.addSetlist(testSetlist("gig.setlist.json", "b.cho"))
+
+        assertTrue(repository.updateSetlist("Gig.setlist.json", deletedSince = now) { it.copy(entries = entries("a.cho", "b.cho")) })
+        assertEquals(entries("a.cho", "b.cho"), repository().apply { loadIfNeeded() }.setlist(gig.id).entries)
+
+        local.isFull = true
+        val unkept = repository.addSetlist(testSetlist("other.setlist.json", "b.cho"))
+        listOf("gig.setlist.json", "other.setlist.json").forEach { name ->
+            assertTrue(repository.updateSetlist(name, deletedSince = now) { it.copy(entries = entries("c.cho")) })
+        }
+        assertEquals(entries("c.cho"), repository.setlist(gig.id).entries)
+        assertEquals(entries("c.cho"), repository.restoring(unkept) { it.setlist.entries })
+    }
+
+    @Test
+    fun `of the setlists deleted under a name the first one since that the change is for is changed`() = runTest {
+        listOf("before" to 4, "unrelated" to 2, "first" to 1, "second" to 0).forEach { (id, age) ->
+            local.records[id] = RecentlyDeleted.Setlist(id = id, deletedAt = now - age, size = 1, setlist = testSetlist("gig.setlist.json", id))
+        }
+        val repository = repository()
+
+        assertTrue(repository.updateSetlist("gig.setlist.json", deletedSince = now - 3) { gig -> gig.copy(entries = entries("a.cho")).takeIf { gig.entries != entries("unrelated") } })
+        assertFalse(repository.updateSetlist("other.setlist.json", deletedSince = now - 3) { it.copy(entries = emptyList()) })
+        assertFalse(repository.updateSetlist("gig.setlist.json", deletedSince = now + 1) { it.copy(entries = emptyList()) })
+
+        assertEquals(listOf("before", "unrelated", "a.cho", "second"), listOf("before", "unrelated", "first", "second").map { repository.setlist(it).entries.single().songFileName })
+    }
+
     private fun RecentlyDeletedRepositoryImpl.setlist(id: String) = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Setlist>().first { it.id == id }.setlist
 
     private fun RecentlyDeletedRepositoryImpl.song(id: String) = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Song>().first { it.id == id }.song

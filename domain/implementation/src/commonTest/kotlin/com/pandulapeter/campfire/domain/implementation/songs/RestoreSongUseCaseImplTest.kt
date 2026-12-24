@@ -123,6 +123,30 @@ class RestoreSongUseCaseImplTest {
     }
 
     @Test
+    fun `a song restored before the setlist deleted after it is in the setlist once that is restored`() = runTest {
+        files["a.cho"] = "Another song"
+        val song = recentlyDeleted.addSong(deleted)
+        val gig = recentlyDeleted.addSetlist(setlistFiles.remove("gig.setlist.json")!!)
+
+        assertTrue(restore(song))
+        assertTrue(setlistFiles.isEmpty())
+        restoreSetlist(gig)
+        assertEquals(listOf(Setlist.Entry("a_(2).cho", transposition = 3), Setlist.Entry("b.cho")), setlistFiles.getValue("gig.setlist.json").entries)
+    }
+
+    @Test
+    fun `a song goes back into the deleted setlist and not into the new one that took its name`() = runTest {
+        val song = recentlyDeleted.addSong(deleted)
+        recentlyDeleted.addSetlist(setlistFiles.getValue("gig.setlist.json"))
+        val another = testSetlist("gig.setlist.json", entries = listOf("c.cho", "d.cho"))
+        setlistFiles["gig.setlist.json"] = another
+
+        assertTrue(restore(song))
+        assertEquals(another, setlistFiles["gig.setlist.json"])
+        assertEquals(listOf("a.cho", "b.cho"), recentlyDeleted.entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Setlist>().single().setlist.entries.map { it.songFileName })
+    }
+
+    @Test
     fun `a setlist deleted before its song and restored after it holds the song under its new name`() = runTest {
         val gig = recentlyDeleted.addSetlist(testSetlist("gig.setlist.json", entries = listOf("a.cho", "b.cho")))
         setlistFiles.clear()

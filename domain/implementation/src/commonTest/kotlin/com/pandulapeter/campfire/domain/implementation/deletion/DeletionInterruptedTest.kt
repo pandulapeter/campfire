@@ -45,13 +45,45 @@ class DeletionInterruptedTest {
 
     @Test
     fun `a song’s deletion killed before any of its writes is undone whole by a restore`() = runTest {
-        everyKill(delete = ::deleteSong) { disk -> disk.deleted.filterIsInstance<RecentlyDeleted.Song>().forEach { restoreSong(disk, it) } }
+        everyKill(delete = ::deleteSong, restore = ::restoreSongs)
     }
 
     @Test
     fun `a setlist’s deletion killed before any of its writes is undone whole by a restore`() = runTest {
-        everyKill(delete = ::deleteSetlist) { disk ->
-            disk.deleted.filterIsInstance<RecentlyDeleted.Setlist>().forEach { RestoreSetlistUseCaseImpl(disk.recentlyDeleted, DiskSetlistRepository(disk)).invoke(it) }
+        everyKill(delete = ::deleteSetlist, restore = ::restoreSetlists)
+    }
+
+    @Test
+    fun `a song and then its setlist deleted are undone whole by restoring them in either order`() = runTest {
+        val restores = listOf<suspend (Disk) -> Unit>(::restoreSongs, ::restoreSetlists)
+        listOf(restores, restores.reversed()).forEach { inOrder ->
+            everyKill(delete = ::deleteSongAndSetlist) { disk -> inOrder.forEach { it(disk) } }
+        }
+    }
+
+    @Test
+    fun `a song’s restore killed before any of its writes is finished by another with its setlist still deleted`() = runTest {
+        val writeCount = Disk(writesLeft = Int.MAX_VALUE).let { disk ->
+            deleteSongAndSetlist(disk)
+            val before = disk.writes
+            restoreSongs(disk)
+            disk.writes - before
+        }
+        assertTrue(writeCount > 1)
+
+        (0..writeCount).forEach { writesLeft ->
+            val disk = Disk(writesLeft = Int.MAX_VALUE)
+            deleteSongAndSetlist(disk)
+            disk.relaunch(writesLeft)
+            try {
+                restoreSongs(disk)
+            } catch (_: ProcessKilled) {
+                // The song is still listed, and restored again below.
+            }
+            disk.relaunch()
+            restoreSongs(disk)
+            restoreSetlists(disk)
+            assertWhole(disk, "Killed before write ${writesLeft + 1} of $writeCount.")
         }
     }
 
@@ -68,15 +100,27 @@ class DeletionInterruptedTest {
             }
             disk.relaunch()
             restore(disk)
-
-            val original = Disk(writesLeft = 0)
-            val killedBefore = "Killed before write ${writesLeft + 1} of $writeCount."
-            assertEquals(original.songs, disk.songs, killedBefore)
-            assertEquals(original.setlists, disk.setlists, killedBefore)
-            assertEquals(original.preferences, disk.preferences, killedBefore)
-            assertEquals(emptyList(), disk.deleted, killedBefore)
+            assertWhole(disk, "Killed before write ${writesLeft + 1} of $writeCount.")
         }
     }
+
+    private fun assertWhole(disk: Disk, killedBefore: String) {
+        val original = Disk(writesLeft = 0)
+        assertEquals(original.songs, disk.songs, killedBefore)
+        assertEquals(original.setlists, disk.setlists, killedBefore)
+        assertEquals(original.preferences, disk.preferences, killedBefore)
+        assertEquals(emptyList(), disk.deleted, killedBefore)
+    }
+
+    private suspend fun deleteSongAndSetlist(disk: Disk) {
+        deleteSong(disk)
+        deleteSetlist(disk)
+    }
+
+    private suspend fun restoreSongs(disk: Disk) = disk.deleted.filterIsInstance<RecentlyDeleted.Song>().forEach { restoreSong(disk, it) }
+
+    private suspend fun restoreSetlists(disk: Disk) = disk.deleted.filterIsInstance<RecentlyDeleted.Setlist>()
+        .forEach { RestoreSetlistUseCaseImpl(disk.recentlyDeleted, DiskSetlistRepository(disk)).invoke(it) }
 
     private suspend fun deleteSong(disk: Disk) {
         DeleteSongUseCaseImpl(
@@ -144,9 +188,9 @@ class DeletionInterruptedTest {
             private set
         private var isDead = false
 
-        fun relaunch() {
+        fun relaunch(writesLeft: Int = Int.MAX_VALUE) {
             isDead = false
-            writesLeft = Int.MAX_VALUE
+            this.writesLeft = writesLeft
         }
 
         fun write(change: () -> Unit) {

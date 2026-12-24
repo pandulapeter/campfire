@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.repository.implementation
 import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.deletion.DeletedSong
 import com.pandulapeter.campfire.data.model.deletion.RecentlyDeleted
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.api.RecentlyDeletedRepository
@@ -146,12 +147,31 @@ internal class RecentlyDeletedRepositoryImpl(
     override suspend fun followRename(fileName: String, newFileName: String, restoredId: String?) = withContext(NonCancellable) {
         records.withLock {
             load()
-            val renamed = (_entries.value.orEmpty() + unlisted.values).followingRename(fileName, newFileName, restoredId)
-                .map { entry -> if (entry.isKept) write(entry) { "Could not make a deletion follow a renamed song: ${it::class.simpleName}" } else entry }
-                .associateBy { it.id }
-            unlisted += renamed.filterKeys { it in unlisted }
-            _entries.update { listed -> listed?.map { renamed[it.id] ?: it } }
+            replace((_entries.value.orEmpty() + unlisted.values).followingRename(fileName, newFileName, restoredId)) {
+                "Could not make a deletion follow a renamed song: ${it::class.simpleName}"
+            }
         }
+    }
+
+    override suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Boolean = withContext(NonCancellable) {
+        records.withLock {
+            load()
+            val updated = (_entries.value.orEmpty() + unlisted.values)
+                .filterIsInstance<RecentlyDeleted.Setlist>()
+                .filter { it.deletedAt >= deletedSince && LibraryFiles.isSameLibraryName(it.setlist.fileName, fileName) }
+                .sortedBy { it.deletedAt }
+                .firstNotNullOfOrNull { entry -> transform(entry.setlist)?.let { entry.copy(setlist = it) } }
+                ?: return@withLock false
+            replace(listOf(updated)) { "Could not put a restored song back into a deleted setlist: ${it::class.simpleName}" }
+            true
+        }
+    }
+
+    /** Puts [changed] in the place of the entries with their ids, in the records there are too. Must be called under [records]. */
+    private suspend fun replace(changed: List<RecentlyDeleted>, describe: (Exception) -> String) {
+        val replaced = changed.map { if (it.isKept) write(it, describe) else it }.associateBy { it.id }
+        unlisted += replaced.filterKeys { it in unlisted }
+        _entries.update { listed -> listed?.map { replaced[it.id] ?: it } }
     }
 
     /** Writes [entry] as its record and answers it as that reads, or [entry] itself where that fails. Must be called under [records]. */

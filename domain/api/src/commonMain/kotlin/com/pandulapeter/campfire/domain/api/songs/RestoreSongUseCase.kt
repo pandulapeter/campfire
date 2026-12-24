@@ -15,7 +15,8 @@ interface RestoreSongUseCase {
 
     /**
      * Undoes a deletion, from the message about it or from Settings' list: the file, with its pictures and attachments,
-     * its place in each setlist that held it, and what the preferences kept for it. The deletion is then forgotten.
+     * its place in each setlist that held it (one that waits to be restored itself too), and what the preferences kept
+     * for it. The deletion is then forgotten.
      * Throws where the file could not be written, with nothing else touched, so that it can be tried again.
      *
      * To the library it is a new file, so nothing that happened since is lost: a setlist changed meanwhile only gains the
@@ -23,8 +24,8 @@ interface RestoreSongUseCase {
      * numbered one; and a sync run that carried the deletion to other devices carries the song to them again. A shared
      * link ended with the deletion and stays ended, since a deleted copy's address never returns.
      *
-     * @return False where a setlist is gone or renamed since, or holds none of the other songs it held (it is left alone then, as a
-     *   new one may have its name), or something could not be put back: the song is there without it.
+     * @return False where a setlist is gone for good or renamed since, or holds none of the other songs it held (it is
+     *   left alone then, as a new one may have its name), or something could not be put back: the song is there without it.
      *   True, with nothing done, where the deletion is no longer kept, another press having restored or deleted it.
      */
     suspend operator fun invoke(deleted: RecentlyDeleted.Song): Boolean

@@ -54,6 +54,14 @@ internal class FakeRecentlyDeletedRepository(private val onWrite: () -> Unit = {
         }
     }
 
+    override suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Boolean {
+        val entry = entries.value.orEmpty().filterIsInstance<RecentlyDeleted.Setlist>().firstOrNull { it.setlist.fileName == fileName && it.deletedAt >= deletedSince }
+        val updated = entry?.copy(setlist = transform(entry.setlist) ?: return false) ?: return false
+        onWrite()
+        entries.value = entries.value.orEmpty().map { if (it.id == updated.id) updated else it }
+        return true
+    }
+
     override suspend fun delete(id: String) {
         entries.value = entries.value.orEmpty().filter { it.id != id }
     }

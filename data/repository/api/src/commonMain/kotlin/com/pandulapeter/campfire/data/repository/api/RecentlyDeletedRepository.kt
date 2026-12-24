@@ -69,6 +69,15 @@ interface RecentlyDeletedRepository {
      */
     suspend fun followRename(fileName: String, newFileName: String, restoredId: String? = null)
 
+    /**
+     * `SetlistRepository.updateSetlist` for a setlist that waits to be restored, from inside the [restoring] of a song it
+     * held: the first one deleted under [fileName] at or after [deletedSince] that [transform] answers a setlist for, null
+     * leaving one alone. A record that cannot be written is right until the process ends.
+     *
+     * @return False where there is no such setlist.
+     */
+    suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Boolean
+
     /** Deletes the entry [id] for good. Throws where its record could not be deleted, with the entry still listed. */
     suspend fun delete(id: String)
 
