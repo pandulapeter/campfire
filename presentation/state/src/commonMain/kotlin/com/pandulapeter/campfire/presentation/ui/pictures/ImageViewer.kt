@@ -35,8 +35,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
@@ -60,10 +58,7 @@ fun ImageViewer(
     size: SongImageSize.Known,
     contentDescription: String,
     onClose: () -> Unit,
-) = Dialog(
-    onDismissRequest = onClose,
-    properties = DialogProperties(usePlatformDefaultWidth = false),
-) {
+) = FullWindowDialog(onDismissRequest = onClose) {
     // The viewer is the song view's own rather than a dialog of the view model's, so it counts itself in as an overlay for
     // as long as it is up: otherwise the app's root and the song details screen take the keyboard's focus back from it, and
     // Escape on the desktop or the browser's back button goes back from the screen behind instead of closing the picture.

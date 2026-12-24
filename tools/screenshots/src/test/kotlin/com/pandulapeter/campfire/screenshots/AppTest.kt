@@ -218,7 +218,7 @@ private fun runApp(
             height = window.height.value.toInt(),
             density = Density(1f, appearance.textScale),
             semanticsOwnerListener = null,
-            windowInsets = KeyboardInsets(keyboardHeight),
+            windowInsets = WindowTestInsets(chrome, keyboardHeight),
             useStandardTestDispatcherForComposition = true,
         ).runTest {
             var isAppReady by mutableStateOf(false)
@@ -301,9 +301,12 @@ private class ResizableWindowInfo(private val source: WindowInfo, private val si
     override val containerDpSize get() = DpSize(size.value.width.dp, size.value.height.dp)
 }
 
-/** A window with no system bars, whose keyboard is [keyboardHeight] tall, read as it is laid out (a dp is a pixel). */
+/** The system bars of [chrome] and a keyboard [keyboardHeight] tall, read as it is laid out (a dp is a pixel). */
 @OptIn(InternalComposeUiApi::class)
-private class KeyboardInsets(private val keyboardHeight: State<Dp>) : PlatformWindowInsets {
+private class WindowTestInsets(chrome: SystemChrome, private val keyboardHeight: State<Dp>) : PlatformWindowInsets {
+    override val statusBars = PlatformInsets(top = chrome.statusBar.value.roundToInt())
+    override val navigationBars = PlatformInsets(bottom = chrome.navigationBar.value.roundToInt())
+    override val systemBars = PlatformInsets(top = statusBars.top, bottom = navigationBars.bottom)
     override val ime get() = PlatformInsets(bottom = keyboardHeight.value.value.roundToInt())
 }
 

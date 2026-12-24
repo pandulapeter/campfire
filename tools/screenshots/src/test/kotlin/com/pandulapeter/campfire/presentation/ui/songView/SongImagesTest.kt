@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.openSong
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songViewport
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.unclippedBounds
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SystemChrome
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -68,6 +69,20 @@ internal class SongImagesTest {
             waitForIdle()
             tap(hasContentDescription(string(Res.string.close)) and hasClickAction())
             assertTrue(onAllNodes(hasContentDescription(string(Res.string.close))).fetchSemanticsNodes().isEmpty(), "The viewer did not close.")
+        }
+    }
+
+    @Test
+    fun `a picture opened fills the window under the system’s bars, its close button clear of them`() {
+        val picture = png(width = 800, height = 600)
+        runAppTest(window = TestWindow.PHONE, chrome = SystemChrome.IPhone, libraryFiles = library(song("Only A Picture", "{image: src=${picture.name}}"), picture)) {
+            openSong("Only A Picture")
+            onNode(hasContentDescription(string(Res.string.song_image)) and hasClickAction()).performTouchInput { longClick() }
+            waitForIdle()
+            val viewer = onNode(hasContentDescription(string(Res.string.song_image)) and hasAnyAncestor(isDialog())).fetchSemanticsNode().unclippedBounds()
+            assertEquals(Rect(0f, 0f, TestWindow.PHONE.width.value, TestWindow.PHONE.height.value), viewer)
+            val close = onNode(hasContentDescription(string(Res.string.close)) and hasClickAction()).fetchSemanticsNode().unclippedBounds()
+            assertTrue(close.top >= SystemChrome.IPhone.statusBar.value, "The close button is at $close, under the status bar.")
         }
     }
 
