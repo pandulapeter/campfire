@@ -45,8 +45,9 @@ Waiting for a fix in Compose Multiplatform.
   worked around: it waits for a Compose release that fixes it.
 - **The iPhone's keyboard dropping on every Enter in the editor's Visual pane**, and coming back, so that what is typed
   meanwhile is lost: Compose closes the keyboard at once when the field that has it leaves the page, instead of after the
-  moment it otherwise leaves the next field to take over (`TextInputHolder.remove()`; CMP-8046 fixed only fields that
-  stay). In 6.2.0 too. No ticket covers it yet: one is to be created. Not to be worked around.
+  moment it otherwise leaves the next field to take over (`TextInputHolder.remove()`; reported as CMP-11331). In 6.2.0
+  too. Compose's native text input does not have it, but is off by default in releases. Not to be worked around: it waits
+  for a Compose release that fixes it.
 - **A tap that closes the share sheet on an iPad also presses what is under it**: Compose does not give way to the tap
   UIKit closes a popover with. Reported for UIKit's menus and fixed in 1.14 (CMP-11116): check on that bump that the share
   sheet is covered too. Not to be worked around.
