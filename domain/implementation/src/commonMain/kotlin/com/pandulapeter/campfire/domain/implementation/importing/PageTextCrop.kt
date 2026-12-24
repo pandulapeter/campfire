@@ -30,7 +30,8 @@ internal object PageTextCrop {
     /**
      * A page's song as the crop found it: [text], the kept lines with the lines naming the title and artist, and [body],
      * the same without the ones heading the song, which name its [title] and [artist]. Null [body] where no line heads it.
-     * [titledText] is [text] without only the line heading the song that names its artist.
+     * [titledText] is [text] without only the line heading the song that names its artist, and [creditedText]
+     * is [text] with the line left out right under its first one, where that may be its artist ([droppedCreditOf]); null for none.
      * [droppedHead] is what the crop leaves out where that is no more than one or both of the page's first two printed
      * lines (trimmed); null where it leaves out anything else, a line that can only be the page's own among them
      * ([PageSongLines.clutterLines], [isMenuRow]). [headClutterChance] is the model's chance of the page's first printed line
@@ -42,6 +43,7 @@ internal object PageTextCrop {
         val text: String,
         val body: String?,
         val titledText: String,
+        val creditedText: String?,
         val title: String?,
         val artist: String?,
         val droppedHead: List<String>?,
@@ -102,6 +104,7 @@ internal object PageTextCrop {
             text = cropped.withHeader.joinToString("\n") { lines[it] },
             body = cropped.body?.joinToString("\n") { lines[it] },
             titledText = cropped.withHeader.filter { it != found.artistLine || it !in cropped.heading }.joinToString("\n") { lines[it] },
+            creditedText = droppedCreditOf(lines, cropped.withHeader, found)?.let { credit -> (cropped.withHeader + credit).sorted().joinToString("\n") { lines[it] } },
             title = title?.title,
             artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
             droppedHead = droppedHeadOf(lines, cropped.withHeader, found.clutterLines),
@@ -120,6 +123,16 @@ internal object PageTextCrop {
         val dropped = printed - kept.toSet()
         return dropped.takeIf { it.isNotEmpty() && it.all { index -> index in head && index !in clutter && !isMenuRow(lines[index]) } }
             ?.map { lines[it].trim() }
+    }
+
+    /**
+     * The line of [lines] standing alone with the first one [kept] under it, which is where a title has its artist, that
+     * [kept] leaves out though the model hardly leans to it being clutter; null for none.
+     */
+    private fun droppedCreditOf(lines: List<String>, kept: List<Int>, found: PageSongLines): Int? {
+        val credit = (kept.firstOrNull { lines[it].isNotBlank() } ?: return null) + 1
+        val clutterChance = found.clutterChances.getOrNull(credit) ?: return null
+        return credit.takeIf { it !in kept && clutterChance < UNSURE_CLUTTER && !isMenuRow(lines[it]) && lines[it].isNotBlank() && lines.getOrNull(it + 1).isNullOrBlank() }
     }
 
     /** A page's links in a row (`Home | Chords | Tabs`): three or more between bars, where a title sets off one part at most. */
@@ -174,14 +187,16 @@ internal object PageTextCrop {
      * guesses no title, which with the header gone could only be the song's first lyric, but a line before the song restating that title and artist is left out by them.
      *
      * A title the two agree on, with no artist read beside it, stays as it is read, and only the artist is suggested
-     * ([withCropperArtist]). Null where the crop holds nothing the converter finds a song in.
+     * ([withCropperArtist]). Where the cropper found none either, the line it left out right under the title is read
+     * again ([withDroppedCredit]). Null where the crop holds nothing the converter finds a song in.
      */
     fun converted(page: CroppedPage): ConvertedPage? {
         val songs = convert(page.text, guessesTitle = true) ?: return null
         val asItIs = ConvertedPage(songs = songs, title = null, artist = null)
-        val body = page.body ?: return asItIs
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
         val metadata = ChordProParser.parseMetadata(song)
+        withDroppedCredit(page, metadata)?.let { return it }
+        val body = page.body ?: return asItIs
         val title = metadata.title
         if (!title.isNullOrBlank() && title.equals(page.title, ignoreCase = true)) return if (metadata.artist.isNullOrBlank()) withCropperArtist(page, asItIs, metadata) else asItIs
         val isWrongOrder = page.title != null && title.equals(page.artist, ignoreCase = true)
@@ -201,6 +216,18 @@ internal object PageTextCrop {
         val songs = convert(page.titledText, guessesTitle = true) ?: return asItIs
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
         return if (ChordProParser.parseMetadata(song) == metadata) ConvertedPage(songs = songs, title = null, artist = artist) else asItIs
+    }
+
+    /**
+     * [page] converted with the line it left out right under its title, where the converter then reads that line as the
+     * artist and everything else of [metadata] as without it; null where it does not, or an artist or another title is known.
+     */
+    private fun withDroppedCredit(page: CroppedPage, metadata: ChordProMetadata): ConvertedPage? {
+        val isArtistMissing = !metadata.title.isNullOrBlank() && metadata.artist.isNullOrBlank() && page.artist == null
+        if (!isArtistMissing || page.title != null && !page.title.equals(metadata.title, ignoreCase = true)) return null
+        val songs = convert(page.creditedText ?: return null, guessesTitle = true) ?: return null
+        val credited = ChordProParser.parseMetadata(songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return null)
+        return ConvertedPage(songs = songs, title = null, artist = null).takeIf { !credited.artist.isNullOrBlank() && credited.copy(artists = metadata.artists) == metadata }
     }
 
     private fun hasTitle(song: String) = !ChordProParser.parseMetadata(song).title.isNullOrBlank()
@@ -223,7 +250,7 @@ internal object PageTextCrop {
     private const val LIKELY_CLUTTER = 0.98f
 
     /**
-     * The same where the model takes the second line for the title. Of the labelled pages' songs set under a menu line and
+     * The same where the model takes the second line for the title, and for a line left out under a title. Of the labelled pages' songs set under a menu line and
      * their title, one in seventy such menu lines was given less than this.
      */
     private const val UNSURE_CLUTTER = 0.6f

@@ -447,6 +447,26 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `the artist left out under the title is read whatever else of the page is left out`() = runTest {
+        suspend fun songOf(above: String, under: String, clutterChance: Float): ImportPlan.SongEntry {
+            val lines = "${above}Quiet Harbour\n$under\n\nAm          F\nBoats are sleeping in the bay\n\nRelated songs\nPrivacy policy  Terms of use".lines()
+            val title = lines.indexOf("Quiet Harbour")
+            val chances = lines.indices.map { if (it == title + 1) clutterChance else if (it < title || it > title + 4) 0.99f else 0f }
+            val crop = songLines(title, title + 3, title + 4, clutterChances = chances)
+            return prepare(pageCropper = FakePageCropper { crop })(listOf(page(lines.joinToString("\n")))).songs.single()
+        }
+
+        for (above in listOf("", "Home\n", "Home\n\n")) {
+            val song = songOf(above, under = "The Wandering Lantern Orchestra", clutterChance = 0.5f)
+            assertEquals("Quiet Harbour" to "The Wandering Lantern Orchestra", song.title to song.artist)
+            assertTrue("Home" !in song.text && "Related" !in song.text && "Privacy" !in song.text, song.text)
+        }
+        for (song in listOf(songOf("", under = "Print Song", clutterChance = 0.9f), songOf("", under = "Carry me over the water", clutterChance = 0.5f))) {
+            assertEquals("Quiet Harbour" to "", song.title to song.artist)
+        }
+    }
+
+    @Test
     fun `a menu line over the title does not make the title the artist`() = runTest {
         val crop = songLines(3, 4, 5, 6, titleLine = 1, headerLines = listOf(1), clutterChances = listOf(0.9f, 0.05f))
         val song = prepare(pageCropper = FakePageCropper { crop })(listOf(page("Home\nLantern Road\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric"))).songs.single()
