@@ -11,6 +11,12 @@
 
 What's planned for Campfire, grouped by area.
 
+## Top priority
+
+- **The real Android and iOS apps driven as deeply as the desktop build**: the serious bugs that reach users now show
+  only there, where four short flows drive the app. More flows, a random walk on the emulator and the simulator, and
+  live sync on both, everything found fixed on the way. Plan: [device-testing.md](plans/device-testing.md)
+
 ## Long-term
 
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
