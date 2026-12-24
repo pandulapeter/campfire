@@ -144,10 +144,12 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
         val old = held
         if (start < 0 && words == old) {
             // Only Backspace from a caret right after it takes that character alone; a forward Delete from before it
-            // (the caret moved there by Home or an arrow) takes it too, but joins nothing.
-            val isBackspace = buffer.originalSelection == TextRange(WORDS_START.length) && buffer.selection == TextRange(0)
+            // (the caret moved there by Home or an arrow) takes it too, but joins nothing. iOS takes it in two edits, first
+            // selecting what its Backspace is to take, so a selection of that character is Backspace's as well.
+            val isBackspace = buffer.originalSelection.max == WORDS_START.length && buffer.selection == TextRange(0)
             buffer.revertAllChanges()
-            if (isBackspace) typing.joined() else buffer.selection = fieldSelectionOf(TextRange(0), old.length)
+            buffer.selection = fieldSelectionOf(TextRange(0), old.length)
+            if (isBackspace) typing.joined()
             return
         }
         val heldOffsetOf = { offset: Int -> if (start in 0 until offset) offset - WORDS_START.length else offset }

@@ -71,6 +71,19 @@ class VisualLineFieldStateTest {
     }
 
     @Test
+    fun `Backspace that selects what it takes before taking it joins the line`() {
+        listOf("Paper boat", "").forEach { words ->
+            val field = fieldOf(words, caret = 0)
+            field.type { selection = TextRange(0, WORDS_START.length) }
+            assertEquals(0, field.joins)
+            field.type { delete(0, WORDS_START.length) }
+            assertEquals(1, field.joins)
+            assertEquals(WORDS_START + words, field.state.text.text.toString())
+            assertEquals(TextRange(WORDS_START.length), field.state.text.selection)
+        }
+    }
+
+    @Test
     fun `Delete before the words joins nothing and leaves the caret in the words`() {
         val field = fieldOf("Paper boat", caret = 0)
         field.state.text.edit { selection = TextRange(0) }
