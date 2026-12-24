@@ -55,7 +55,7 @@ Lecture mains libres
 • Images sur les pages d'une chanson, comme une photo de la partition
 • Taille du texte réglable, sections repliables, pochettes et liens d'écoute
 • Affichage Paroles seules pour les chanteurs
-• Lecture seule protège d'un geste accidentel en plein concert
+• Le mode Lecture seule protège d'un geste accidentel en concert
 
 Transposition, accords et gammes
 • Transpose et place le capo : Campfire nomme la tonalité réelle, ou la garde en ne changeant que les doigtés
@@ -66,7 +66,7 @@ Transposition, accords et gammes
 
 Setlists
 • Enchaîne toute la setlist, le tempo changeant à la mesure ou au temps suivant
-• Chaque setlist a sa tonalité, son capo et son tempo par chanson
+• Chaque setlist garde tonalité, capo et tempo pour chaque chanson
 • Date de concert avec compte à rebours, et durée totale
 • Archive une setlist après le concert au lieu de la supprimer
 
@@ -84,7 +84,7 @@ Métronome et pistes d'accompagnement
 • Chaque chanson a son tempo, sa mesure et ses accents, changements de tempo compris
 • Tap tempo, subdivisions et cinq sons
 • Un flash à chaque temps, et il continue écran verrouillé
-• Entraîne-toi avec un groupe qui joue accords, tablatures ou une progression, dans des styles modifiables
+• Entraîne-toi : un groupe joue tes accords et tablatures, ou une progression, dans des styles modifiables
 
 Organisation et édition
 • Recherche par titre, artiste, étiquette ou paroles
@@ -92,7 +92,7 @@ Organisation et édition
 • Étiquettes et langues dans les fichiers, 14 couleurs
 • Pochette et infos trouvées en ligne, à ta demande seulement
 • Modifie la chanson telle qu'elle s'affiche, ou en ChordPro
-• Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le de là
+• Joins PDF, enregistrements et vidéos à une chanson, à ouvrir depuis sa page
 
 À ton image
 • Thèmes clair et sombre, curseur sépia et dix palettes de couleurs

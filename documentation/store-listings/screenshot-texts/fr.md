@@ -94,7 +94,7 @@ Tap tempo
 ```
 
 ```
-Tout accordage
+Tous les accordages
 ```
 
 ## import-export headline (50 characters max)

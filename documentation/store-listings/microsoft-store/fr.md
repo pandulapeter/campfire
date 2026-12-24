@@ -83,7 +83,7 @@ Métronome
 • Un flash à chaque temps, et il continue de battre pendant que tu utilises d'autres apps
 
 Pistes d'accompagnement
-• Un groupe synthétisé de batterie, de basse, de claviers et plus encore joue les accords, les tablatures et les mélodies ABC d'une chanson depuis sa page, section par section
+• Un groupe synthétisé de batterie, de basse, de claviers et plus encore joue les accords, les tablatures et les airs ABC d'une chanson depuis sa page, section par section
 • Un écran Accompagnement pour jouer sur une progression comme le blues en 12 mesures, dans des styles que tu modifies pas à pas et enregistres
 
 Organisation
@@ -124,7 +124,7 @@ Lecture mains libres : tourne une page ou une colonne avec une pédale tourne-pa
 Des setlists avec leur propre tonalité, capo et tempo pour chaque chanson, une date de concert avec compte à rebours et la durée totale
 ```
 ```
-Pistes d'accompagnement : un groupe synthétisé joue les accords, les tablatures et les mélodies ABC d'une chanson, et un écran Accompagnement pour jouer sur des grilles comme le blues en 12 mesures
+Pistes d'accompagnement : un groupe synthétisé joue les accords, les tablatures et les airs ABC d'une chanson, et un écran Accompagnement pour jouer sur des grilles comme le blues en 12 mesures
 ```
 ```
 Enregistre chansons et setlists en PDF prêts à imprimer, avec ton format de papier, tes colonnes et tes options
