@@ -11,13 +11,10 @@
 
 What's planned for Campfire, grouped by area.
 
-## Short-term
+## Long-term
 
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
-
-## Long-term
-
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into

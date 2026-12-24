@@ -9,7 +9,7 @@
 -->
 # Plan: the audience screen on a Chromecast
 
-**Status:** not started. The audience screen itself is built (`presentation/feature-audience`, `ui/audience`): the
+**Status:** decided and registered, not started; not in the next release. The audience screen itself is built (`presentation/feature-audience`, `ui/audience`): the
 performer's page as an `AudienceFrame`, drawn by `AudienceScreen` on another screen of a computer, in a window of the
 browser's, on a display connected to an Android device, and, from iOS 27 on, on one connected to an iPhone or iPad. What is
 left is Google Cast, the only wireless route from an Android phone without Miracast.
@@ -19,15 +19,23 @@ left is Google Cast, the only wireless route from an Android phone without Mirac
 - **Google Cast is wanted** although it costs a $5 developer registration, the sender SDKs (proprietary, like Play's
   in-app updates already are), and a receiver page served over HTTPS: the web build's deployment, so there is still no
   Campfire server.
-- **Discovery only on request.** Cast devices are searched for (mDNS on the local network) only while the picker is open or
-  a session is live, never in the background. The "Audience screen" switch removes every Cast request with the feature.
-- **Google's terms bind the design** ([terms](https://developers.google.com/cast/docs/terms), read 2026-12-23), and
-  the first is not settled: the Cast button has to be Google's, at the top level and never in a dropdown, on every page
-  whose content can be cast, while the audience screen is opened from song details' overflow menu. Also: protection
-  against burn-in, nothing stored on the TV, casting only when asked, working on every Cast device, and reasonable
-  compliance with the [design checklist](https://developers.google.com/cast/docs/design_checklist).
-- **Open, for the owner to decide when this starts: Android only, or iOS too.** AirPlay already takes the audience screen
-  to an Apple TV from iOS 27 on, and the Cast SDK would raise the app's minimum from iOS 15.3 to 16.
+- **Discovery only on request.** Cast devices are searched for (mDNS on the local network) only once the Cast button is
+  tapped, while its dialog is open or a session is live, never in the background or because a song is open.
+- **The Cast button is Google's, in song details' app bar**, never in the overflow menu, as the
+  [terms](https://developers.google.com/cast/docs/terms) say (5.1.1 to 5.1.3). It is there whenever the device is on Wi-Fi,
+  as the [checklist](https://developers.google.com/cast/docs/design_checklist/cast-button) asks on Android and iOS, and
+  not only once a TV is found: that would need the discovery refused above. The "Audience screen" switch removes the
+  button and every Cast request with the feature.
+- **Cast devices are chosen in Google's own dialog**: the checklist wants them "never under another dialog, menu, or
+  control". The audience sheet keeps the other screens and lists no Cast device. One audience screen at a time still:
+  starting either route ends the other, which also settles a TV that takes both AirPlay and Cast.
+- **The terms also ask for** protection against burn-in, nothing stored on the TV, casting only when asked, working on
+  every Cast device, and reasonable compliance with the
+  [design checklist](https://developers.google.com/cast/docs/design_checklist), which wants an introduction the first time.
+- **Android and iOS, Android first**, on the same receiver. AirPlay takes the audience screen to a TV only from iOS 27 on,
+  so Cast is what brings it to the older ones.
+- **iOS's minimum goes from 15.3 to 16 in the release that adds Cast**, not before: the SDK needs it, and hardly anyone
+  installs Campfire on iOS 15 (App Store Connect, 2026-12-24).
 - **A frame carries a protocol version** (`AudienceFrames`). The deployed receiver is always the latest build and the phone
   may be older or, on a stale cache, newer: the receiver draws every older version it knows and shows "Update Campfire" for
   a newer one, which nothing says yet.
@@ -50,27 +58,30 @@ and not whether that holds for one never published. The $5 fee was for the accou
   frame with the DOM (sections, lines, chords over lyrics); `AudienceScreen`'s fit and style rules are then written down
   for both, and a frame test fixture is shared so both render the same frames. The terms want every Cast device to work,
   so passing on the newest ones alone does not settle it: an old Chromecast without WasmGC would need the JS page.
+- **The button without discovery.** That Google's button can stand in the app bar with nothing searched for until it is
+  tapped, on Android (the media router) and on iOS (`disableDiscoveryAutostart`, after the first launch too).
 - **iOS: the Cast SDK in this Xcode project.** Whether the static or the dynamic product of Google's Swift package
-  (`google-cast-ios-sdk`; CocoaPods gets no updates after 4.8.6) fits beside the Kotlin framework, and its size. It needs
-  iOS 16 while the app runs on 15.3: raise the app's minimum, or find a way to leave Cast out below it. Permissions: Local
-  Network (`NSLocalNetworkUsageDescription`) with `NSBonjourServices` `_googlecast._tcp` and `_<APPID>._googlecast._tcp`,
-  so the ID goes into the `Info.plist` too; Google's page on permissions names no Location.
+  (`google-cast-ios-sdk`; CocoaPods gets no updates after 4.8.6) fits beside the Kotlin framework, and its size.
+  Permissions: Local Network (`NSLocalNetworkUsageDescription`) with `NSBonjourServices` `_googlecast._tcp` and
+  `_<APPID>._googlecast._tcp`, so the ID goes into the `Info.plist` too; Google's page on permissions names no Location.
 
 The spike ends in a note added here: the receiver verdict, versions, sizes, and times.
 
 ### 2. Cast
 
-- **Registration:** registered on 2026-12-24, unpublished: a Custom Receiver, ID `E98FBA19`, whose URL is the web deployment's `/app/?display=cast` (`display` is the window's language today, which the receiver
-  has to be sent instead). Its ID is `campfire.cast.appId` in `gradle.properties`, empty by default (no Cast route, as the
-  empty Dropbox key leaves Sync unconfigured), set in `local.properties` (already in the owner's) and CI secrets (`.github/CLAUDE.md`).
+- **Registration:** done on 2026-12-24, unpublished: a Custom Receiver, ID `E98FBA19`, whose URL is the web deployment's
+  `/app/?display=cast` (`display` is the window's language today, which the receiver has to be sent instead). The ID is
+  `campfire.cast.appId` in `gradle.properties`, empty by default (no Cast button, as the empty Dropbox key leaves Sync
+  unconfigured), set in `local.properties` (the owner's has it already) and CI secrets (`.github/CLAUDE.md`).
 - **Receiver:** the display mode of the web build (or the JS page, if the spike said so), which also loads the Cast
   Application Framework, listens on `urn:x-cast:com.pandulapeter.campfire.audience`, and keeps the TV awake while a
   sender is connected.
 - **Senders** live in `:data:source:remote:implementation`, the module every network call belongs to, behind a
-  `CastSource` in `:data:source:remote:api`: discovery as a `Flow` of devices, connect, send a frame, disconnect.
-  Android uses Play Services `cast-framework` with its own picker (not the SDK's dialog, so the route picker stays one
-  list, if the terms' button and the checklist's dialogs leave room for it); iOS the Google Cast SDK. A frame is sent
-  when it changes, throttled to the frame rate of page changes.
+  `CastSource` in `:data:source:remote:api`: whether casting is possible, the session as a `Flow`, send a frame, and
+  disconnect. Finding and choosing a device is the SDK's button and dialog, which the platform's own code hosts. Android
+  uses Play Services `cast-framework`, iOS the Google Cast SDK. A frame is sent when it changes, throttled to the frame
+  rate of page changes.
+- **iOS 16**: `IPHONEOS_DEPLOYMENT_TARGET` in the Xcode project, and the comments and docs that name 15.3 or iOS 15.
 - **Chrome on the web** (cheap once the receiver exists): the Cast Web Sender SDK from the same `CastSource` on
   wasmJs, offered only where `chrome.cast` loads.
 - Credits: the Cast SDKs' terms under `composeResources/files/licenses` of the shipping source sets,
@@ -79,7 +90,7 @@ The spike ends in a note added here: the receiver verdict, versions, sizes, and 
 ### 3. Docs
 
 - Root `CLAUDE.md` → **Privacy: what reaches the network** gains a bullet: Cast discovery on the local network only
-  while the picker is open or a session is live, frames sent to the chosen device, and the TV loading the receiver from
+  while Google's dialog is open or a session is live, frames sent to the chosen device, and the TV loading the receiver from
   the web deployment and Google's framework; the Features switch removes it.
 - Release-time: **publishing the receiver application** in the Cast console, without which only registered devices can load
   it. It needs the receiver live over HTTPS, the sender details (Android package, App Store and bundle IDs, launch URI,
