@@ -246,7 +246,7 @@ internal object ChordSheetSiteDetails {
             "(?<!\\p{L})(?:capo|kapo|cejilla|capotrast|kapodast|capodast|capotast|קאפו)\\p{L}*.*[0-9]",
     )
     private val romanCapoValue = Regex("^(?:XII|XI|X|IX|IV|V?I{1,3}|V)$")
-    private val tempoValue = Regex("^[0-9]{2,3}(?:\\s*BPM)?$", RegexOption.IGNORE_CASE)
+    private val tempoValue = Regex("^[0-9]{2,3}(?:\\.[0-9]+)?(?:\\s*BPM)?$", RegexOption.IGNORE_CASE)
     private val timeValue = Regex("^[0-9]{1,2}/[0-9]{1,2}$")
     private val labelled = Regex(
         "^(" + (tuningLabels + detailLabels + authorLabels).sortedByDescending { it.length }.joinToString("|") + ")\\s*:\\s*(.+)$",

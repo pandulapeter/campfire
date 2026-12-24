@@ -46,7 +46,7 @@ class ChordSheetSiteDetailsTest {
         ).single()
         assertTrue("{capo: 2}" in cropped, cropped)
         assertFalse("fret" in cropped || "Tuning" in cropped || "Riverlight" in cropped, cropped)
-        for ((label, value) in listOf("Capo:" to "II", "Key:" to "Em", "Tempo:" to "96 BPM", "Time:" to "3/4", "Capo:" to "No capo")) {
+        for ((label, value) in listOf("Capo:" to "II", "Key:" to "Em", "Tempo:" to "96 BPM", "Tempo:" to "96.5 bpm", "Time:" to "3/4", "Capo:" to "No capo")) {
             val result = convert("Riverlight\n$label\n$value$song")
             assertFalse(value in result.substringAfter("}\n\n"), result)
         }
