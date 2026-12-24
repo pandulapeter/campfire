@@ -56,10 +56,11 @@ private val drainLock = Mutex()
 
 /**
  * Called from Swift whenever the app comes to the front, and when the share extension says it has written a share while
- * the app stays on screen (an iPad's Split View). Hands the finished shares in the App Group's inbox to the import one
- * at a time, oldest first, one batch each, and deletes each once the app has taken it (see [InboxShare.taken]), so
- * that a process ended while a review or a New song form is up offers that share and the ones after it again. The
- * inbox's shape is the extension's `ShareInboxWriter`'s.
+ * the app stays active (an iPad's Split View), never while it is not: the shares are read through a file coordinator,
+ * and iOS ends an app it suspends in the middle of that. Hands the finished shares in the App Group's inbox to the
+ * import one at a time, oldest first, one batch each, and deletes each once the app has taken it (see
+ * [InboxShare.taken]), so that a process ended while a review or a New song form is up offers that share and the ones
+ * after it again. The inbox's shape is the extension's `ShareInboxWriter`'s.
  *
  * Read on the same scope as a file opened with the app, under [drainLock], so that a drain asked for twice in a row
  * hands each share over once. An "Open with" that arrives while a share waits for its answer goes ahead of the shares
@@ -69,6 +70,7 @@ private val drainLock = Mutex()
 @OptIn(ExperimentalForeignApi::class)
 fun drainShareInbox() {
     startProcess()
+    removeShareNotifications()
     inboxScope.launch { drainLock.withLock { drain() } }
 }
 
@@ -157,14 +159,11 @@ private fun forgetMovedFile(folderPath: String, path: String) {
 private val manifestLock = NSLock()
 
 /**
- * Called from Swift whenever the app is in front: takes down the notifications the extension posted for its shares
- * (`ShareNotification.swift`), which have served their purpose then, and left in Notification Center would offer shares
- * already imported. Not from every drain: the Darwin notification also reaches an app left a moment ago and not
- * suspended yet, where the notification is the way back to it. By their thread rather than by the folders in the inbox,
- * since a share such a drain took has no folder left to name it.
+ * Takes down the notifications the extension posted for its shares (`ShareNotification.swift`), which have served their
+ * purpose once the app is in front, and left in Notification Center would offer shares already imported. By their thread
+ * rather than by the folders in the inbox, since a share taken has no folder left to name it.
  */
-@Suppress("unused")
-fun removeShareNotifications() = UNUserNotificationCenter.currentNotificationCenter().let { center ->
+private fun removeShareNotifications() = UNUserNotificationCenter.currentNotificationCenter().let { center ->
     center.getDeliveredNotificationsWithCompletionHandler { delivered ->
         val identifiers = delivered.orEmpty().filterIsInstance<UNNotification>()
             .filter { it.request.content.threadIdentifier == SHARE_NOTIFICATION_THREAD }

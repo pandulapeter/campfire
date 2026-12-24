@@ -25,9 +25,9 @@ struct iOSApp: App {
                 CFNotificationCenterGetDarwinNotifyCenter(),
                 nil,
                 { _, _, _, _, _ in
-                    // An app left a moment ago hears it too, before it is suspended; there the share's notification stays.
-                    if UIApplication.shared.applicationState == .active { IosShareInboxKt.removeShareNotifications() }
-                    IosShareInboxKt.drainShareInbox()
+                    // An app left a moment ago hears it too, before it is suspended, and iOS ends one suspended in the middle
+                    // of a coordinated read, as the share's files are read; there the share waits for the app to come back.
+                    if UIApplication.shared.applicationState == .active { IosShareInboxKt.drainShareInbox() }
                 },
                 name as CFString,
                 nil,
@@ -59,7 +59,6 @@ struct iOSApp: App {
             if phase == .background {
                 IosFileImportKt.cleanImportInbox()
             } else if phase == .active {
-                IosShareInboxKt.removeShareNotifications()
                 IosShareInboxKt.drainShareInbox()
             }
         }
