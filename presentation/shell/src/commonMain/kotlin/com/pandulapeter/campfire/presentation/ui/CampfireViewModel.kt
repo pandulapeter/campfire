@@ -75,6 +75,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.requestLibraryPersistence
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncConsentOrigins
+import com.pandulapeter.campfire.presentation.ui.sync.offerPreferenceSync
 import com.pandulapeter.campfire.presentation.ui.sync.showSyncConsentAnswer
 import com.pandulapeter.campfire.presentation.ui.sync.syncConsentOriginOf
 import com.pandulapeter.campfire.presentation.ui.screens.export.ExportController
@@ -306,6 +307,7 @@ class CampfireViewModel(
         watchRemoteChanges = watchRemoteChanges,
         cancelSynchronization = cancelSynchronization,
         userPreferences = preferencesController.userPreferences,
+        offerPreferenceSync = { dialogHost.offerPreferenceSync(navigator.backStack.lastOrNull()) },
     )
     internal val songImages = LibrarySongImages(viewModelScope, songTextUseCases.getImageSize::invoke, songTextUseCases.getImage::invoke, songTextUseCases.getImageChanges(), songTextUseCases.readImageSize::invoke, songTextUseCases.getStagedImage::invoke)
 
@@ -717,10 +719,7 @@ class CampfireViewModel(
 
     fun connectSyncProvider(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage) {
         syncConsentOrigins.keep(
-            syncConsentOriginOf(
-                topDestination = navigator.backStack.lastOrNull(),
-                visibleDialog = dialogHost.visibleDialog.value,
-            ),
+            syncConsentOriginOf(topDestination = navigator.backStack.lastOrNull(), visibleDialog = dialogHost.visibleDialog.value),
         )
         syncController.connectSyncProvider(providerId, completionPage)
     }

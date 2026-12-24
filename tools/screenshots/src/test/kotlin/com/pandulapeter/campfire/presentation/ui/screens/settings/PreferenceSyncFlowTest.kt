@@ -10,11 +10,13 @@
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
 import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
+import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.preference_sync_on
 import com.pandulapeter.campfire.presentation.resources.preference_sync_question
@@ -24,7 +26,9 @@ import com.pandulapeter.campfire.presentation.resources.preference_sync_title
 import com.pandulapeter.campfire.presentation.resources.preference_sync_use_shared
 import com.pandulapeter.campfire.presentation.resources.preference_sync_waiting
 import com.pandulapeter.campfire.presentation.resources.settings_library
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.flipSwitch
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -34,6 +38,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import org.koin.dsl.module
 import kotlin.test.Test
 
 /** Sharing the preferences, from its one row in the Sync section to the sheet it opens; what a run makes of it is `PreferenceSyncTest`'s. */
@@ -68,6 +73,27 @@ internal class PreferenceSyncFlowTest {
 
         waitForLibrary { sync()?.get("answer")?.jsonPrimitive?.contentOrNull == "shared" }
         waitUntil(timeoutMillis = 10_000) { onAllNodes(question).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun `an account just connected brings the sheet up, unless the preferences are shared already`() {
+        listOf(false, true).forEach { isShared ->
+            val repository = ConnectingSyncRepository(isConnected = false)
+            runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
+                viewModel.preferencesController.changeUserPreferences { copy(preferenceSync = preferenceSync.withEnabled(isShared)) }
+                openSettingsTab(string(Res.string.settings_library))
+                val connect = hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()
+                onNode(connect).performScrollTo()
+                tap(connect)
+                repository.consent.complete(Unit)
+
+                val row = hasText(string(Res.string.preference_sync_title)) and hasClickAction()
+                waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+                waitForIdle()
+                val switch = onAllNodes(hasText(string(Res.string.preference_sync_switch)))
+                if (isShared) switch.assertCountEquals(0) else waitUntil(timeoutMillis = 10_000) { switch.fetchSemanticsNodes().isNotEmpty() }
+            }
+        }
     }
 
     private fun AppTestScope.openSheet() {

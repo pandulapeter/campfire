@@ -32,11 +32,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** The connection to a sync provider and the runs it does, see `data/sync/implementation/CLAUDE.md`. */
+/**
+ * The connection to a sync provider and the runs it does, see `data/sync/implementation/CLAUDE.md`.
+ *
+ * @param offerPreferenceSync Called once an account was connected while this device keeps its preferences to itself, which
+ *   nothing but a row in Settings says otherwise. Not after a reconnect of a connection that worked, nor at a start up
+ *   that finds the account connected.
+ */
 class SyncController(
     private val scope: CoroutineScope,
     private val messageSink: MessageSink,
@@ -47,7 +54,8 @@ class SyncController(
     private val synchronizeOnReturn: SynchronizeOnReturnUseCase,
     private val watchRemoteChanges: WatchRemoteChangesUseCase,
     private val cancelSynchronization: CancelSynchronizationUseCase,
-    userPreferences: Flow<UserPreferences?>,
+    private val userPreferences: Flow<UserPreferences?>,
+    private val offerPreferenceSync: () -> Unit,
 ) {
 
     /**
@@ -97,7 +105,12 @@ class SyncController(
             if (isFailedReconnect(stateBefore, isConnected, getSyncState().first(), isConnectionCancelled)) {
                 messageSink.sendMessage(Message.ReconnectFailed(providerId))
             }
+            if (isConnected && stateBefore !is SyncState.Connected) offerPreferenceSyncIfOff()
         }
+    }
+
+    private suspend fun offerPreferenceSyncIfOff() {
+        if (!userPreferences.filterNotNull().first().preferenceSync.isEnabled) offerPreferenceSync()
     }
 
     /**
@@ -182,7 +195,14 @@ class SyncController(
             // folder. In this coroutine rather than beside it, because it is the one thing that must happen
             // before restore() reads those credentials.
             if (isFirstLaunch.await()) connectionUseCases.forgetSyncConnection()
-            connectionUseCases.restoreSync(onReturnedFromAuthorization = onConsentAnswered)
+            var isConsentAnswered = false
+            connectionUseCases.restoreSync(
+                onReturnedFromAuthorization = {
+                    isConsentAnswered = true
+                    onConsentAnswered()
+                },
+            )
+            if (isConsentAnswered && getSyncState().first() is SyncState.Connected) offerPreferenceSyncIfOff()
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {

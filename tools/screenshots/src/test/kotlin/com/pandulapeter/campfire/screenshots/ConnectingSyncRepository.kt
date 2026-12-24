@@ -16,14 +16,14 @@ import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Sync in a build offering [availableProviders], connected to Dropbox or not as [isConnected] says, or in [initialState]
  * where a test gives one, whose disconnect leaves it disconnected and whose connect
- * waits for a consent page that never answers, until it is cancelled. It records the disconnect and the cancels, and
+ * waits for a consent page that answers once [consent] is completed, or until it is cancelled. It records the disconnect and the cancels, and
  * runs nothing.
  */
 internal class ConnectingSyncRepository(
@@ -33,18 +33,11 @@ internal class ConnectingSyncRepository(
 ) : SyncRepository {
 
     override val syncState = MutableStateFlow(
-        initialState ?: if (isConnected) {
-            SyncState.Connected(
-                account = SyncAccount(providerId = SyncProviderId.DROPBOX, id = "test", displayName = "Someone", email = null),
-                progress = null,
-                lastSyncedAt = null,
-                lastOutcome = null,
-                libraryMovedNotice = null,
-            )
-        } else {
-            SyncState.Disconnected
-        },
+        initialState ?: if (isConnected) connectedTo(SyncProviderId.DROPBOX) else SyncState.Disconnected,
     )
+
+    /** The user's yes on the consent page. */
+    val consent = CompletableDeferred<Unit>()
 
     /** Null until a disconnect, then whether it was one to move. */
     @Volatile
@@ -62,8 +55,18 @@ internal class ConnectingSyncRepository(
     override suspend fun connect(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage): Boolean {
         connectedProviders += providerId
         syncState.value = SyncState.Connecting(providerId)
-        awaitCancellation()
+        consent.await()
+        syncState.value = connectedTo(providerId)
+        return true
     }
+
+    private fun connectedTo(providerId: SyncProviderId) = SyncState.Connected(
+        account = SyncAccount(providerId = providerId, id = "test", displayName = "Someone", email = null),
+        progress = null,
+        lastSyncedAt = null,
+        lastOutcome = null,
+        libraryMovedNotice = null,
+    )
 
     override suspend fun cancelConnection() {
         cancelCount++

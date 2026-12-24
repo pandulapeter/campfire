@@ -72,7 +72,9 @@ beside the selected page; the layouts crossfade across the breakpoint.
   connection started meanwhile would be forgotten by it.
 - A build with no key says so instead of offering a button that can't work.
 - **Sharing the preferences is one row here** (the owner's): its switches and the question where devices differ are in the
-  sheet it opens (`PreferenceSyncSheet`), never in the section.
+  sheet it opens (`PreferenceSyncSheet`), never in the section. It stays off by default, but the sheet comes up by itself
+  once an account is connected here or in the onboarding (`offerPreferenceSync`), so that it is found (the owner's); never
+  on the way to a shared link.
 - A finished run shows how long ago, never a count of what moved.
 - "Move to another service" is offered only where the build has a second service; another device's move notice shows in
   every build, since a device that cannot connect the new service must still be told. While anything is shared the
