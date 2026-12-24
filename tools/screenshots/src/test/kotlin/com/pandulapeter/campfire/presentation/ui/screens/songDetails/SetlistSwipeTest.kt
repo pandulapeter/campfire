@@ -80,6 +80,42 @@ internal class SetlistSwipeTest {
     }
 
     @Test
+    fun `a finger that goes on outside a small window turns one song or page at most`() {
+        for (layout in SongLayout.entries) runSetlistTest(first = shortSong("A"), songLayout = layout, window = TestWindow.PHONE) {
+            flick(reach = FAR_REACH)
+            assertInView("One drag did not turn one song of a setlist in $layout.", "Opening B")
+        }
+        for (pageTurn in PageTurn.entries) {
+            val counts = listOf(0.4f, FAR_REACH).map { reach ->
+                var count = 0
+                runSetlistTest(window = TestWindow.PHONE, pageTurn = pageTurn) {
+                    count = swipesTo("Closing A") { flick(reach = reach, isDown = pageTurn == PageTurn.PAGE) }
+                }
+                count
+            }
+            assertEquals(counts.first(), counts.last(), "A long drag took the song further than a short one, turned by $pageTurn.")
+        }
+    }
+
+    @Test
+    fun `a short flick at the end of a strip turns the song too`() = runSetlistTest {
+        swipesTo("Closing A") { flick() }
+        flick(reach = SHORT_REACH)
+        assertInView("A flick over less than half of the window did not turn to the next song.", "Opening B")
+    }
+
+    @Test
+    fun `a song whose chords take a panel from the page as it comes in rests in its place`() {
+        val turns = listOf<Pair<String, AppTestScope.() -> Unit>>("trackpad" to { swipe() }, "finger" to { flick() }, "short flick" to { flick(reach = SHORT_REACH) })
+        for ((name, turn) in turns) runSetlistTest(first = shortSong("A"), pageTurn = PageTurn.PAGE) {
+            turn()
+            val second = startOf("Opening B")
+            turn()
+            assertEquals(startOf("Opening C"), second, "The $name left the pager beside the song.")
+        }
+    }
+
+    @Test
     fun `quick swipes across are each a step`() = runSetlistTest(second = shortSong("B"), first = shortSong("A")) {
         swipe(isSettled = false)
         swipe()
@@ -91,6 +127,8 @@ internal class SetlistSwipeTest {
         runSetlistTest(first = shortSong("A"), appearance = TestAppearance(language = AppLanguage.HEBREW)) {
             swipe(direction = -1)
             assertInView("A swipe did not rest on the next song.", "Opening B")
+            flick(direction = -1, reach = SHORT_REACH)
+            assertInView("A finger’s flick did not rest on the next song.", "Opening C")
         }
 
     @Test
@@ -122,9 +160,10 @@ internal class SetlistSwipeTest {
         appearance: TestAppearance = TestAppearance(),
         pageTurn: PageTurn = PageTurn.COLUMN,
         songLayout: SongLayout = SongLayout.PAGES,
+        window: TestWindow = TestWindow.DESKTOP,
         test: AppTestScope.() -> Unit,
     ) = runAppTest(
-        window = TestWindow.DESKTOP,
+        window = window,
         pageTurn = pageTurn,
         songLayout = songLayout,
         appearance = appearance,
@@ -178,16 +217,20 @@ internal class SetlistSwipeTest {
         waitForIdle()
     }
 
-    /** A finger's quick swipe over [reach] of the window, on to what is at the right where [direction] is positive. */
-    private fun AppTestScope.flick(direction: Int = 1, reach: Float = 0.5f) {
+    /** A finger's quick swipe over [reach] of the window, on to what is at the right, or below, where [direction] is positive. */
+    private fun AppTestScope.flick(direction: Int = 1, reach: Float = 0.5f, isDown: Boolean = false) {
         onRoot().performTouchInput {
-            val start = center + Offset(direction * width / 4f, 0f)
-            swipe(start = start, end = start - Offset(direction * width * reach, 0f), durationMillis = 80)
+            val way = if (isDown) Offset(0f, direction * height.toFloat()) else Offset(direction * width.toFloat(), 0f)
+            // Down from the middle, as a phone's dock is under the song.
+            val start = if (isDown) center else center + way / 4f
+            swipe(start = start, end = start - way * reach, durationMillis = if (reach > 1) 400 else 80)
         }
         waitForIdle()
     }
 
     private fun AppTestScope.assertInView(message: String, line: String) = assertEquals(listOf(line), linesInView(), message)
+
+    private fun AppTestScope.startOf(line: String) = onNode(hasText(line, substring = true) and !hasClickAction(), useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
 
     /** Which songs' first and last lines are wholly in the window: one at a time, each song being longer than it or on its own. */
     private fun AppTestScope.linesInView(): List<String> {
@@ -201,7 +244,9 @@ internal class SetlistSwipeTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val SHORT_REACH = 0.25f
         const val LONG_REACH = 0.7f
+        const val FAR_REACH = 3f
         const val MAX_SWIPES = 20
         const val DRAG_STEP = 10f
         const val STEP_MILLIS = 16L

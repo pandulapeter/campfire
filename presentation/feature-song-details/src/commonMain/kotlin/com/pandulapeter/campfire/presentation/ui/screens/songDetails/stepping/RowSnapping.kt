@@ -97,9 +97,7 @@ internal fun settledScrollTarget(target: Int, rows: SongRows, viewportHeight: In
 /**
  * Where a fling of the song let go at [start] towards [target] may go: no further than a press of a step button would
  * have taken it from where the finger took hold of it ([grab]; [nextStepTarget], [previousStepTarget]), so that one swipe
- * is one step however far of it the finger went itself. A finger that has already dragged the song past that leaves it
- * there, and one that took hold of the song on its way to a stop counts from that stop, or a quick second swipe would be
- * lost. A song not laid out yet has no steps, and one already at the end it is flung towards has none left that way, so
+ * is one step however far of it the finger went itself. A song not laid out yet has no steps, and one already at the end it is flung towards has none left that way, so
  * neither is held back.
  */
 internal fun oneStepCappedTarget(
@@ -113,19 +111,24 @@ internal fun oneStepCappedTarget(
 ): Float {
     val direction = target.compareTo(start)
     if (direction == 0) return target
-    val from = when {
-        (grab.headedTo - grab.at) * direction > 0 -> grab.headedTo
-        // Dragged one way and flung back the other: back to where it was.
-        (grab.at - start) * direction > 0 -> return if (direction > 0) minOf(target, grab.at.toFloat()) else maxOf(target, grab.at.toFloat())
-        else -> grab.at
-    }
-    val step = if (direction > 0) nextStepTarget(from, rows, viewportHeight, window, maxValue) else previousStepTarget(from, rows, viewportHeight, window, maxValue)
-    val limit = step?.toFloat() ?: return target
+    // Dragged one way and flung back the other, it goes back to where it was.
+    val isFlungBack = (grab.at - start) * direction > 0 && (grab.headedTo - grab.at) * direction <= 0
+    val limit = (if (isFlungBack) grab.at else grab.reach(direction, rows, viewportHeight, window, maxValue))?.toFloat() ?: return target
     return if (direction > 0) minOf(target, maxOf(limit, start)) else maxOf(target, minOf(limit, start))
 }
 
 /** Where a song was when a finger took hold of it ([at]), and the stop it was on its way to, which is where it was if to none. */
-internal data class SongGrab(val at: Int, val headedTo: Int = at)
+internal data class SongGrab(val at: Int, val headedTo: Int = at) {
+
+    /**
+     * How far one swipe takes the song in [direction]: a step from where it was, or from the stop it was on its way to, or a
+     * quick second swipe would be lost. Null where there is no step left that way.
+     */
+    fun reach(direction: Int, rows: SongRows, viewportHeight: Int, window: ReadingWindow, maxValue: Int): Int? {
+        val from = if ((headedTo - at) * direction > 0) headedTo else at
+        return if (direction > 0) nextStepTarget(from, rows, viewportHeight, window, maxValue) else previousStepTarget(from, rows, viewportHeight, window, maxValue)
+    }
+}
 
 /**
  * How much of the viewport a step reads the song through: all of it but what the top edge fades out ([top]) and what

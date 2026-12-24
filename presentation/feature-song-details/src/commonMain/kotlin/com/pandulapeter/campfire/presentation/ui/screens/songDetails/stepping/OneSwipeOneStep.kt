@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.overscroll
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,58 +25,102 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.rememberContentOverscrollEffect
 import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sign
 
 /**
- * Keeps a finger's swipe over a page to one step, as [steppedBySwipes] does a trackpad's: its fling counts from where the
- * finger took hold of the song ([RowSnapFlingBehavior.grab]), and one that has scrolled a strip to its end stops there
- * rather than pulling the next song in with what is left of it, whose turn takes a swipe of its own. What is left goes to
- * the platform's overscroll effect instead, since the strip's own is only handed what no parent has taken.
+ * Keeps a finger's swipe over a page to one step, as [steppedBySwipes] does a trackpad's: neither its drag nor its fling
+ * takes the song further than a step from where the finger took hold of it ([RowSnapFlingBehavior.grab]), and one that has
+ * scrolled a strip to its end stops there rather than pulling the next song in with what is left of it, whose turn takes a
+ * swipe of its own ([oneSwipeOneSong]). What is left goes to the platform's overscroll effect instead, since the strip's own
+ * is only handed what no parent has taken.
  */
 @Composable
 internal fun Modifier.oneSwipeOneStep(scrollState: ScrollState, stepper: SongStepper): Modifier {
     val scrolledDistance = with(LocalDensity.current) { SCROLLED_DISTANCE.toPx() }
     val effect = rememberContentOverscrollEffect()
-    val hold = remember(scrollState, stepper, scrolledDistance, effect) { StripHold(scrollState, stepper, scrolledDistance, effect) }
-    return overscroll(effect).pointerInput(hold) {
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.type == PointerEventType.Press && event.changes.count { it.pressed } == 1) hold.onPressed()
-            }
-        }
-    }.nestedScroll(hold)
+    val bounds = remember(scrollState, stepper, scrolledDistance, effect) { SongDragBounds(scrollState, stepper, scrolledDistance, effect) }
+    return overscroll(effect).onTakenHold(bounds, bounds::onTakenHold).nestedScroll(bounds)
 }
 
-internal class StripHold(
+/**
+ * Keeps a finger's swipe over the setlist's pager to one song: Foundation holds its fling to that, but lets the finger itself
+ * drag through as many songs as it goes the width of, which in a small window it does by going on outside of it. It also
+ * drops the speed of a finger that began to turn the song from a strip's end, which would then only turn it from halfway,
+ * so a turn begun by a finger is ended here ([turnTo]).
+ */
+@Composable
+internal fun Modifier.oneSwipeOneSong(pagerState: PagerState): Modifier {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val flingVelocity = with(LocalDensity.current) { FLING_VELOCITY.toPx() }
+    val bounds = remember(pagerState, isRtl, flingVelocity) { PagerDragBounds(pagerState, isRtl, flingVelocity) }
+    return onTakenHold(bounds, bounds::onTakenHold).nestedScroll(bounds)
+}
+
+/**
+ * Calls [onTaken] as the first finger takes hold of the content, before anything it stops has been stopped, or a trackpad
+ * does on Android and iOS, whose swipes are scrolled as a finger's.
+ */
+private fun Modifier.onTakenHold(key: Any, onTaken: () -> Unit) = pointerInput(key) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val isFirstFinger = event.type == PointerEventType.Press && event.changes.count { it.pressed } == 1
+            if (isFirstFinger || event.type == PointerEventType.PanStart) onTaken()
+        }
+    }
+}
+
+internal class SongDragBounds(
     private val scrollState: ScrollState,
     private val stepper: SongStepper,
     private val scrolledDistance: Float,
     private val effect: OverscrollEffect?,
 ) : NestedScrollConnection {
-    private var pressedAt = 0
+    private var heldAt = 0
 
     /** Whether the strip has been pulled past its end and not let go since. */
     private var isPulled = false
 
     /** Whether the finger has scrolled the strip, rather than wavered on its way to the song beside it. */
-    private val hasScrolled get() = stepper.isAcross && abs(scrollState.value - pressedAt) > scrolledDistance
+    private val hasScrolled get() = stepper.isAcross && abs(scrollState.value - heldAt) > scrolledDistance
 
-    fun onPressed() {
-        pressedAt = scrollState.value
-        stepper.flingBehavior.grab = SongGrab(at = pressedAt, headedTo = stepper.headedOffset ?: pressedAt)
+    fun onTakenHold() {
+        heldAt = scrollState.value
+        stepper.flingBehavior.grab = SongGrab(at = heldAt, headedTo = stepper.headedOffset ?: heldAt)
     }
 
-    /** A finger coming back takes up the pull before the strip follows it. */
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (effect == null || !isPulled || source != NestedScrollSource.UserInput) return Offset.Zero
+        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        val released = releasedPull(available)
+        return released + beyondOneStep(available - released)
+    }
+
+    /** What of a drag takes up the pull, which it does before the strip follows the finger back. */
+    private fun releasedPull(available: Offset): Offset {
+        if (effect == null || !isPulled) return Offset.Zero
         val across = Offset(available.x, 0f)
         var left = across
-        effect.applyToScroll(across, source) { remaining -> remaining.also { left = it } }
+        effect.applyToScroll(across, NestedScrollSource.UserInput) { remaining -> remaining.also { left = it } }
         return across - left
+    }
+
+    /** What of a drag would take the song further than a step from where it was. */
+    private fun beyondOneStep(available: Offset): Offset {
+        val along = if (stepper.isAcross) available.x else available.y
+        // The song goes on as the finger goes back, but in a strip read from the right.
+        val scrolled = if (stepper.isAcross && stepper.readsLeftwards) along else -along
+        if (scrolled == 0f) return Offset.Zero
+        val reach = stepper.flingBehavior.dragReach(scrolled.sign.toInt()) ?: return Offset.Zero
+        val allowed = ((reach - scrollState.value) * scrolled.sign).coerceAtLeast(0f)
+        val beyond = (abs(along) - allowed).coerceAtLeast(0f) * along.sign
+        return if (stepper.isAcross) Offset(beyond, 0f) else Offset(0f, beyond)
     }
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -97,5 +143,45 @@ internal class StripHold(
         return across
     }
 }
+
+private class PagerDragBounds(private val pagerState: PagerState, isRtl: Boolean, private val flingVelocity: Float) : NestedScrollConnection {
+    /** Which way the pages go for a finger going right. */
+    private val pagesPerDrag = if (isRtl) 1 else -1
+    private var heldPage = 0
+
+    /** How far the pager is from the page the finger found it on, or on its way to, in pages. */
+    private val turned get() = pagerState.position - heldPage
+
+    fun onTakenHold() {
+        heldPage = pagerState.targetPage
+    }
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        val pageWidth = pagerState.layoutInfo.run { pageSize + pageSpacing }
+        val direction = available.x.sign * pagesPerDrag
+        if (source != NestedScrollSource.UserInput || pageWidth == 0 || direction == 0f) return Offset.Zero
+        val allowed = ((1 - turned * direction) * pageWidth).coerceAtLeast(0f)
+        return Offset((abs(available.x) - allowed).coerceAtLeast(0f) * available.x.sign, 0f)
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        if (abs(turned) < TURNED_TOLERANCE) return Velocity.Zero
+        val velocity = available.x * pagesPerDrag
+        val pages = when {
+            abs(velocity) < flingVelocity -> turned.roundToInt()
+            turned * velocity > 0 -> turned.sign.toInt()
+            else -> 0
+        }
+        pagerState.turnTo((heldPage + pages).coerceIn(0, pagerState.pageCount - 1), velocity, stiffness = Spring.StiffnessMediumLow)
+        return Velocity(available.x, 0f)
+    }
+
+    private companion object {
+        const val TURNED_TOLERANCE = 0.001f
+    }
+}
+
+/** How fast a finger has to leave for its swipe to turn a song from less than halfway, in dp a second: as fast as for Foundation's pager. */
+private val FLING_VELOCITY = 400.dp
 
 private val SCROLLED_DISTANCE = 16.dp

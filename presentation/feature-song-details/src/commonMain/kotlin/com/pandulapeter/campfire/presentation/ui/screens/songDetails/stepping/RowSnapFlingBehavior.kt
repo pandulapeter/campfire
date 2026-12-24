@@ -50,7 +50,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * However hard the song is flung, it goes no further than a press of a step button would have taken it from where the
  * finger took hold of it ([oneStepCappedTarget]): a guitarist reaching for the screen between two strums swipes as
  * often as they tap, and a swipe that skipped a row would have them hunting for their place in the middle of the song.
- * A drag is the finger's own, and still takes the song anywhere.
+ * A drag is held to the same step ([dragReach]), since in a small window a finger goes the way of several.
  */
 internal class RowSnapFlingBehavior(
     private val scrollState: ScrollState,
@@ -86,6 +86,14 @@ internal class RowSnapFlingBehavior(
 
     /** Where the finger dragging the song took hold of it, which its fling counts its one step from ([oneSwipeOneStep]); null for a fling of no finger's. */
     var grab: SongGrab? = null
+
+    /**
+     * Where a drag in [direction] has to stop, one step from where the finger took hold of the song; null where nothing but
+     * the song's own ends stops it.
+     */
+    fun dragReach(direction: Int): Int? = grab?.takeIf { isCapped }
+        ?.reach(direction, rows, scrollState.viewportSize, readingWindow, scrollState.maxValue)
+        ?.takeIf { it > 0 && it < scrollState.maxValue }
 
     /** What of the viewport the song is read through, which the page writes whenever its insets or text size change. */
     var readingWindow by mutableStateOf(ReadingWindow())

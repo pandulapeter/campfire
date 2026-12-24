@@ -55,13 +55,16 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   past the tap limits but within twice them (a real drag or fling is not logged), or a sideways slide that turned the
   page. A press a child took, and a right or middle click, are no lost tap.
 - **A finger's swipe is one step, counted from where it took hold of the song** (`oneSwipeOneStep`), and never leaves a
-  strip it has scrolled; a drag goes anywhere in the song. Not in a column scrolling by itself (`autoScroll/`).
+  strip it has scrolled; its drag is held to that step too, since in a small window a finger goes the way of several. Not in a column scrolling by itself (`autoScroll/`).
 - **A trackpad's swipe or a wheel's notch is one step too** (`SwipeSteps`, the owner's ruling), in pages down and by
   column: its momentum is several songs long, so none of it scrolls. It steps as soon as it is known for a flick, never
   at its end, and is counted from where the last step is headed: waiting for anything makes quick swipes feel lost. Only a
   swipe slower than that drags the song, to its end at most. The next song takes a swipe of its own. Swipes are told
-  apart by `SwipeReader`, whose figures are from a recording of a real trackpad. In one column only the sideways swipe is
+  apart by `SwipeReader`, whose figures are from a recording of a real trackpad: `MacTrackpadSwipes` holds every change
+  made for another device to them. In one column only the sideways swipe is
   taken, for one song; down is Foundation's.
+- **A song is turned to with `turnTo`**, never `animateScrollToPage` or the pager's own fling: those go by the pixels counted
+  as they set off, and the next song's dock can take a panel's width from the pages meanwhile, leaving the pager between two.
 - The buttons take no focus; the screen retakes lost focus while uncovered, or the next arrow is spent on a focus
   search.
 - **A held step key is one step until released** (window focus loss counts as a release): key repeats would chain pages.

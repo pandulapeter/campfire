@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.oneSwipeOneSong
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.oneSwipeOneStep
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.rememberRowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.steppedBySwipes
@@ -136,7 +137,7 @@ internal fun SongPages(
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
-        modifier = Modifier.steppedBySwipes(isPaged = !isContinuous, pagerState, dock.steppers, pageScrollStates).bounceScrollableContent(pagerState, Orientation.Horizontal)
+        modifier = Modifier.steppedBySwipes(isPaged = !isContinuous, pagerState, dock.steppers, pageScrollStates).oneSwipeOneSong(pagerState).bounceScrollableContent(pagerState, Orientation.Horizontal)
             .fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)
             .fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale),
         state = pagerState,

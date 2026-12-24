@@ -46,7 +46,7 @@ internal class PageStepper(
         val request = Request(page).also { request = it }
         coroutineScope.launch {
             try {
-                pagerState.animateScrollToPage(page)
+                pagerState.turnTo(page)
             } finally {
                 // Only the latest request is cleared: an earlier one ends when the next press cancels it.
                 if (this@PageStepper.request === request) this@PageStepper.request = null

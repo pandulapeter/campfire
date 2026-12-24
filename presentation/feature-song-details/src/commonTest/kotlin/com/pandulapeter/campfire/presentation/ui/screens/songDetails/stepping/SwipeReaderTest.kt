@@ -95,6 +95,49 @@ internal class SwipeReaderTest {
         }
     }
 
+    @Test
+    fun `swipes recorded on a Mac are a step each`() {
+        assertEquals(listOf(1, 1, 1, 1, -1), replayed(MacTrackpadSwipes.FIVE))
+        assertEquals(listOf(1, 1, 1, 1, -1, -1, -1, -1, 1, 1), replayed(MacTrackpadSwipes.TEN_QUICK))
+        assertEquals(List(5) { -1 }, replayed(MacTrackpadSwipes.FIVE_BACK))
+    }
+
+    /** The directions of the steps taken by a [recording], all of them sideways. */
+    private fun replayed(recording: String): List<Int> {
+        millis += 5000
+        return recording.trim().split(Regex("\\s+")).mapNotNull { step ->
+            val axis = step.indexOfFirst { it.isLetter() }
+            val distance = step.substring(axis + 1).toFloat()
+            wheel(step.substring(0, axis).toLong(), across = if (step[axis] == 'x') distance else 0f, down = if (step[axis] == 'y') distance else 0f)
+        }.filterIsInstance<Move.Step>().onEach { assertTrue(it.isAcross) }.map { it.direction }
+    }
+
+    @Test
+    fun `a swipe over momentum that never pauses is a step of its own`() {
+        // A Windows touchpad's: no wait and no sudden drop where the fingers come down again.
+        for (reached in listOf(5, 20, 60)) {
+            millis += 5000
+            val steps = List(4) { across(*SWIPE.take(6 + reached).toFloatArray()) }.flatten()
+            assertEquals(List<Move>(4) { step(1) }, steps, "After $reached steps of momentum.")
+        }
+    }
+
+    @Test
+    fun `steps of momentum that a busy app gets late or as one are the same swipe`() {
+        for (merged in 2..12) {
+            millis += 5000
+            val (before, late, after) = Triple(SWIPE.take(12), SWIPE.subList(12, 12 + merged), SWIPE.drop(12 + merged))
+            val steps = across(*before.toFloatArray()) + listOfNotNull(wheel(FRAME * merged, across = late.sum())) + across(*after.toFloatArray(), pause = 27)
+            assertEquals(listOf<Move>(step(1)), steps, "With $merged steps as one.")
+        }
+    }
+
+    @Test
+    fun `a gentle swipe over momentum that never pauses drags`() {
+        across(*SWIPE.toFloatArray(), pause = 500)
+        assertTrue(across(2f, 5f, 9f, 14f, 16f, 17f, 17f, 17f).any { it is Move.Drag })
+    }
+
     private companion object {
         const val FRAME = 17L
 
