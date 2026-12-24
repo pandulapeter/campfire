@@ -19,6 +19,10 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
   that needs longer takes longer, or is reported as not done. This is no licence for more than the goal needs: the
   smallest design that solves it properly is still the best one.
+- **Never work around a Compose bug**, however badly users meet it, a release blocker included: no view, kept field,
+  delay, or platform switch of ours to hide what Compose does wrong. Read its source and prove the bug is Compose's, find
+  the ticket in JetBrains' tracker (YouTrack, project CMP) or prepare one with a standalone reproduction for the owner to
+  post, and add it to the roadmap's Blocked section with the ticket's number, where it waits for the release that fixes it.
 - **Decide design choices yourself**: a UX or layout choice you can argue a recommendation for is built, and the report
   says what was chosen. Ask only for a real product choice: a ruling recorded
   here or in a `CLAUDE.md`, a data format, sync behaviour, or anything destructive or outward-facing.

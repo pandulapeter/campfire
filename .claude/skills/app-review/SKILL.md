@@ -77,8 +77,9 @@ racing, work repeated per song, per line, or per letter.
   find it again.
 - A fix that redesigns something goes to a fresh agent that did not write it, told to break it on the platforms its
   author did not run.
-- A bug of a dependency is searched for in its tracker, worked around here if users meet it, and prepared as a comment
-  or an issue with a standalone reproduction; the owner posts it.
+- A bug of a dependency is searched for in its tracker and prepared as a comment or an issue with a standalone
+  reproduction, which the owner posts. One of Compose's is never worked around: it goes to the roadmap's Blocked section
+  with its ticket (`.claude/working-style.md`, Deciding).
 
 ## 4. Land
 
