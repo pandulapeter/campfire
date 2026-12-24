@@ -1448,6 +1448,7 @@
     <string name="song_editor_save_failed">Δεν ήταν δυνατή η αποθήκευση του τραγουδιού</string>
     <string name="song_editor_draft_lost">Δεν ήταν δυνατή η ανάκτηση των μη αποθηκευμένων αλλαγών</string>
     <string name="song_editor_draft_restored">Οι μη αποθηκευμένες αλλαγές ανακτήθηκαν</string>
+    <string name="song_editor_backing_made">Δημιουργήθηκε συνοδεία από τις συγχορδίες του τραγουδιού. Άκουσέ την και μετά κάνε αποθήκευση για να την κρατήσεις.</string>
     <string name="song_editor_file_gone">Το αρχείο του τραγουδιού δεν υπάρχει πια στη βιβλιοθήκη. Αποθήκευσε για να επανέλθει.</string>
     <string name="song_editor_untitled">Δώσε έναν τίτλο στο τραγούδι για να το αποθηκεύσεις</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

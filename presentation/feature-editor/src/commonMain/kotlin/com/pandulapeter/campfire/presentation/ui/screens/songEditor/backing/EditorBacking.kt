@@ -222,9 +222,12 @@ internal class EditorBacking(
     /**
      * Add backing to every section: every lyric section holding chords that plays nothing given backing, each grid
      * written labelled by [labels] (by the section's place among those that are no recall), one undo step of the field.
+     * Whether any was added.
      */
-    fun addBackingEverywhere(labels: List<String>) {
-        session.draft.update { text -> withBackingAddedEverywhere(text, labels) }?.let(session::heard)
+    fun addBackingEverywhere(labels: List<String>): Boolean {
+        val written = session.draft.update { text -> withBackingAddedEverywhere(text, labels) } ?: return false
+        session.heard(written)
+        return true
     }
 }
 

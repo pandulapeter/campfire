@@ -1503,6 +1503,7 @@
     <string name="song_editor_save_failed">Pieseň sa nepodarilo uložiť</string>
     <string name="song_editor_draft_lost">Neuložené zmeny sa nepodarilo obnoviť</string>
     <string name="song_editor_draft_restored">Neuložené zmeny boli obnovené</string>
+    <string name="song_editor_backing_made">Z akordov piesne vznikol sprievod. Prehraj si ho a potom ho ulož, nech ti zostane.</string>
     <string name="song_editor_file_gone">Súbor tejto piesne už v knižnici nie je. Ulož ju a vráti sa tam.</string>
     <string name="song_editor_untitled">Aby sa pieseň dala uložiť, daj jej názov</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

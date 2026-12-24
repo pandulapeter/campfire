@@ -289,6 +289,9 @@ class BackingStyles(
         }
     }
 
+    /** The song editor made the backing song details offered, which the player keeps only by saving the song. */
+    fun onOfferedBackingMade() = messageSink.sendMessage(Message.BackingMade)
+
     private fun onSaved(libraryStyle: LibraryStyle, name: String) {
         draft.saved(StyleOrigin.Library(fileName = libraryStyle.fileName, text = libraryStyle.text), styleName = name)
         messageSink.sendMessage(Message.StyleSaved)

@@ -1448,6 +1448,7 @@
     <string name="song_editor_save_failed">Kan het nummer niet opslaan</string>
     <string name="song_editor_draft_lost">De niet-opgeslagen wijzigingen konden niet worden hersteld</string>
     <string name="song_editor_draft_restored">De niet-opgeslagen wijzigingen zijn hersteld</string>
+    <string name="song_editor_backing_made">Van de akkoorden van het nummer is een begeleiding gemaakt. Speel die af en sla dan op om die te bewaren.</string>
     <string name="song_editor_file_gone">Het bestand van dit nummer staat niet meer in de bibliotheek. Sla op om het terug te zetten.</string>
     <string name="song_editor_untitled">Geef het nummer een titel om het op te slaan</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

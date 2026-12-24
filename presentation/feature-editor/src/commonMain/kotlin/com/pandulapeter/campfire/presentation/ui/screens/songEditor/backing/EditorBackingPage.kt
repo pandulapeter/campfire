@@ -176,7 +176,7 @@ private fun BackingHosts(
  * ([isAddBackingOfferedFor], read from the draft). It goes once the song has a grid. The editor opened to add
  * backing (song details' offer, the player's own request) does it once the draft has its first text, where that text
  * has a section waiting for one, a grid in the song or not (song details offers the rest of a backing too): the draft
- * is unsaved, and Undo takes it back.
+ * is unsaved, which a message says, since the player wrote nothing yet, and Undo takes it back.
  */
 @Composable
 private fun AddBackingOffer(
@@ -202,7 +202,7 @@ private fun AddBackingOffer(
             println("Visual backing requested from song details")
             // The labels are those of the text drawn, which is the one opened by the time this runs a frame later.
             withFrameNanos { }
-            backing.addBackingEverywhere(currentLabels)
+            if (backing.addBackingEverywhere(currentLabels)) backing.styles.onOfferedBackingMade()
         } else {
             println("Visual backing not added from song details: nothing to back")
         }

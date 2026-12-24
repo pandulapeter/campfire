@@ -1497,6 +1497,7 @@
     <string name="song_editor_save_failed">Nie udało się zapisać piosenki</string>
     <string name="song_editor_draft_lost">Nie udało się przywrócić niezapisanych zmian</string>
     <string name="song_editor_draft_restored">Przywrócono niezapisane zmiany</string>
+    <string name="song_editor_backing_made">Z akordów piosenki powstał podkład. Odtwórz go, a potem zapisz, żeby go zachować.</string>
     <string name="song_editor_file_gone">Pliku tej piosenki nie ma już w bibliotece. Zapisz, aby go przywrócić.</string>
     <string name="song_editor_untitled">Nadaj piosence tytuł, aby ją zapisać</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

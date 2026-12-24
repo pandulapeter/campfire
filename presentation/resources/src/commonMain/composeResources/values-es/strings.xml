@@ -1448,6 +1448,7 @@
     <string name="song_editor_save_failed">No se pudo guardar la canción</string>
     <string name="song_editor_draft_lost">No se pudieron recuperar los cambios sin guardar</string>
     <string name="song_editor_draft_restored">Se recuperaron los cambios sin guardar</string>
+    <string name="song_editor_backing_made">Se creó una base con los acordes de la canción. Reprodúcela y luego guarda para conservarla.</string>
     <string name="song_editor_file_gone">El archivo de esta canción ya no está en la biblioteca. Guárdala para volver a ponerlo.</string>
     <string name="song_editor_untitled">Ponle un título a la canción para guardarla</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

@@ -113,6 +113,7 @@ import com.pandulapeter.campfire.presentation.resources.share_stop_failed
 import com.pandulapeter.campfire.presentation.resources.share_stop_failed_network
 import com.pandulapeter.campfire.presentation.resources.share_stop_failed_network_google_drive
 import com.pandulapeter.campfire.presentation.resources.song_editor_draft_lost
+import com.pandulapeter.campfire.presentation.resources.song_editor_backing_made
 import com.pandulapeter.campfire.presentation.resources.song_editor_draft_restored
 import com.pandulapeter.campfire.presentation.resources.song_editor_file_gone
 import com.pandulapeter.campfire.presentation.resources.song_editor_untitled
@@ -271,6 +272,7 @@ private fun messageText(current: Message?): String? =
         is Message.OtherVersionKept -> pluralTextResource(Res.plurals.both_versions_kept, 1, 1.grouped(), current.fileName)
         Message.EditorDraftLost -> stringResource(Res.string.song_editor_draft_lost)
         Message.EditorDraftRestored -> stringResource(Res.string.song_editor_draft_restored)
+        Message.BackingMade -> stringResource(Res.string.song_editor_backing_made)
         Message.EditedSongFileGone -> stringResource(Res.string.song_editor_file_gone)
         Message.NewSongUntitled -> stringResource(Res.string.song_editor_untitled)
         // Lyrics alone may well come through the conversion unchanged, so the chords are asked about first.

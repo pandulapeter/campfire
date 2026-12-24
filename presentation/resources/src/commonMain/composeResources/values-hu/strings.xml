@@ -1447,6 +1447,7 @@
     <string name="song_editor_save_failed">A dalt nem sikerült menteni</string>
     <string name="song_editor_draft_lost">A nem mentett módosításokat nem sikerült visszaállítani</string>
     <string name="song_editor_draft_restored">A nem mentett módosítások visszaállítva</string>
+    <string name="song_editor_backing_made">A dal akkordjaiból kíséret készült. Játszd le, majd mentsd el, hogy megmaradjon.</string>
     <string name="song_editor_file_gone">A dal fájlja már nincs a könyvtáradban. Mentéssel visszakerül.</string>
     <string name="song_editor_untitled">Mentés előtt adj címet a dalnak</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

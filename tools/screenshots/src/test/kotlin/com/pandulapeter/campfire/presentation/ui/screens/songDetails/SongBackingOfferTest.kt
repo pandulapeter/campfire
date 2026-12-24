@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.import_report_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_dismiss
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_partial
+import com.pandulapeter.campfire.presentation.resources.song_editor_backing_made
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -37,15 +38,15 @@ import kotlin.test.assertTrue
 
 /**
  * A song with chords and no backing opens with a card offering one made from them, however it is read, until the card is
- * put away, which is for good: its Open in the editor opens the editor on Visual with backing added to every section, writing
- * nothing until the editor's Save; with the Backing tracks off there is no card. A song whose backing leaves sections out
+ * put away, which is for good: its Open in the editor opens the editor on Visual with backing added to every section, saying
+ * so and writing nothing until the editor's Save; with the Backing tracks off there is no card. A song whose backing leaves sections out
  * is offered the rest.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingOfferTest {
 
     @Test
-    fun `the card’s button opens the editor with backing added and writes nothing`() = runAppTest(
+    fun `the card’s button opens the editor with backing added - says so - and writes nothing`() = runAppTest(
         window = TestWindow.PHONE,
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = OFFER_OPEN,
@@ -56,6 +57,8 @@ internal class SongBackingOfferTest {
         // The hidden grid made of the verse's chords heads the Visual pane once the editor added it.
         val hiddenGrid = hasText(string(Res.string.backing_hidden_note))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hiddenGrid).fetchSemanticsNodes().isNotEmpty() }
+        // The player wrote nothing yet, so the editor says what it made before asking on the way out whether to keep it.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_editor_backing_made))).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(SONG, File(library, SONG_PATH).readText())
     }
 

@@ -1452,6 +1452,7 @@
     <string name="song_editor_save_failed">Impossible d\'enregistrer la chanson</string>
     <string name="song_editor_draft_lost">Les modifications non enregistrées n\'ont pas pu être restaurées</string>
     <string name="song_editor_draft_restored">Les modifications non enregistrées ont été restaurées</string>
+    <string name="song_editor_backing_made">Un accompagnement a été créé à partir des accords de la chanson. Écoute-le, puis enregistre pour le garder.</string>
     <string name="song_editor_file_gone">Le fichier de cette chanson n\'est plus dans la bibliothèque. Enregistre pour le remettre.</string>
     <string name="song_editor_untitled">Donne un titre à la chanson pour l\'enregistrer</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

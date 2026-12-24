@@ -1506,6 +1506,7 @@
     <string name="song_editor_save_failed">Не вдалося зберегти пісню</string>
     <string name="song_editor_draft_lost">Не вдалося відновити незбережені зміни</string>
     <string name="song_editor_draft_restored">Незбережені зміни відновлено</string>
+    <string name="song_editor_backing_made">З акордів пісні створено акомпанемент. Прослухай його, а тоді збережи, щоб він залишився.</string>
     <string name="song_editor_file_gone">Файлу цієї пісні більше немає в бібліотеці. Збережи, щоб повернути його.</string>
     <string name="song_editor_untitled">Дай пісні назву, щоб зберегти її</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

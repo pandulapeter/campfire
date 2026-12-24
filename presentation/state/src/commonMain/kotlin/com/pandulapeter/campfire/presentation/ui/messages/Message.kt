@@ -99,6 +99,9 @@ sealed interface Message {
     /** The editor was reopened on the unsaved text a previous run left when it ended in the background. */
     data object EditorDraftRestored : Message
 
+    /** The editor was opened from song details' backing offer and made one, which is unsaved: the player wrote nothing yet. */
+    data object BackingMade : Message
+
     /** A song with no file yet was not saved, since it has no title to name its file by. */
     data object NewSongUntitled : Message
 

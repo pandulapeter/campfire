@@ -1449,6 +1449,7 @@
     <string name="song_editor_save_failed">Não foi possível salvar a música</string>
     <string name="song_editor_draft_lost">Não foi possível restaurar as alterações não salvas</string>
     <string name="song_editor_draft_restored">As alterações não salvas foram restauradas</string>
+    <string name="song_editor_backing_made">Uma base foi criada com os acordes da música. Toque-a e depois salve para mantê-la.</string>
     <string name="song_editor_file_gone">O arquivo desta música não está mais na biblioteca. Salve para colocá-lo de volta.</string>
     <string name="song_editor_untitled">Dê um título à música para salvá-la</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

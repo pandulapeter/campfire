@@ -1448,6 +1448,7 @@
     <string name="song_editor_save_failed">Der Song konnte nicht gespeichert werden</string>
     <string name="song_editor_draft_lost">Die ungespeicherten Änderungen konnten nicht wiederhergestellt werden</string>
     <string name="song_editor_draft_restored">Die ungespeicherten Änderungen wurden wiederhergestellt</string>
+    <string name="song_editor_backing_made">Aus den Akkorden des Songs wurde eine Begleitung erstellt. Spiel sie ab und speichere dann, um sie zu behalten.</string>
     <string name="song_editor_file_gone">Die Datei dieses Songs ist nicht mehr in der Bibliothek. Speichere, um sie wiederherzustellen.</string>
     <string name="song_editor_untitled">Gib dem Song einen Titel, um ihn zu speichern</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

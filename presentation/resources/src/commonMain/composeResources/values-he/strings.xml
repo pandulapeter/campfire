@@ -1504,6 +1504,7 @@
     <string name="song_editor_save_failed">לא ניתן היה לשמור את השיר</string>
     <string name="song_editor_draft_lost">לא ניתן היה לשחזר את השינויים שלא נשמרו</string>
     <string name="song_editor_draft_restored">השינויים שלא נשמרו שוחזרו</string>
+    <string name="song_editor_backing_made">נוצר ליווי מהאקורדים של השיר. נגנו אותו, ואז שמרו כדי שיישאר.</string>
     <string name="song_editor_file_gone">הקובץ של השיר הזה כבר לא נמצא בספרייה. שמירה תחזיר אותו.</string>
     <string name="song_editor_untitled">כדי לשמור, יש לתת לשיר כותרת</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

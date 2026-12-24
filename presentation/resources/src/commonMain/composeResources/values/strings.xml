@@ -1458,6 +1458,7 @@
     <string name="song_editor_save_failed">Could not save the song</string>
     <string name="song_editor_draft_lost">The unsaved changes could not be restored</string>
     <string name="song_editor_draft_restored">The unsaved changes were restored</string>
+    <string name="song_editor_backing_made">A backing was made from the song’s chords. Play it, then save to keep it.</string>
     <string name="song_editor_file_gone">This song\'s file is no longer in the library. Save to put it back.</string>
     <string name="song_editor_untitled">Give the song a title to save it</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a

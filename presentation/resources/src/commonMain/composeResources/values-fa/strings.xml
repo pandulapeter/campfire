@@ -1458,6 +1458,7 @@
     <string name="song_editor_save_failed">آهنگ ذخیره نشد</string>
     <string name="song_editor_draft_lost">تغییرات ذخیره‌نشده بازیابی نشدند</string>
     <string name="song_editor_draft_restored">تغییرات ذخیره‌نشده بازیابی شدند</string>
+    <string name="song_editor_backing_made">از آکوردهای آهنگ یک همراهی ساخته شد. آن را پخش کنید، سپس برای نگه داشتنش ذخیره کنید.</string>
     <string name="song_editor_file_gone">فایل این آهنگ دیگر در کتابخانه نیست. برای بازگرداندنش ذخیره کنید.</string>
     <string name="song_editor_untitled">برای ذخیرهٔ آهنگ به آن عنوانی بدهید</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
