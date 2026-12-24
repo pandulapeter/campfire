@@ -53,6 +53,13 @@ class CheckForUpdateUseCaseImplTest {
     }
 
     @Test
+    fun `the oldest operating system the version installs on is handed on`() = runTest {
+        answer = LatestVersionAnswer.Version("5.8.3", minimumOs = "16.0")
+
+        assertEquals(UpdateCheckOutcome.Answered("5.8.3", minimumOs = "16.0"), useCase(UpdatePlatform.IOS, "5.8.2", todayEpochDay = DAY))
+    }
+
+    @Test
     fun `the next UTC day asks again`() = runTest {
         useCase(UpdatePlatform.LINUX, "5.8.2", todayEpochDay = DAY)
         useCase(UpdatePlatform.LINUX, "5.8.2", todayEpochDay = DAY + 1)

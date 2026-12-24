@@ -1915,6 +1915,7 @@
     <string name="app_update_new_version">Campfire %1$s منتشر شد</string>
     <string name="app_update_new_version_hint">نسخهٔ جدیدتری از همان جایی که Campfire را گرفته‌اید آمادهٔ دانلود است.</string>
     <string name="app_update_new_version_hint_microsoft_store">نسخهٔ جدیدتری در Microsoft Store آماده است. پیش از به‌روزرسانی، Campfire را ببندید تا به‌روزرسانی کامل شود.</string>
+    <string name="app_update_requires_os">Campfire %1$s به %2$s یا جدیدتر نیاز دارد</string>
     <string name="app_update_downloaded">به‌روزرسانی دانلود شد</string>
     <string name="app_update_downloaded_hint">Campfire برای پایان نصب باید دوباره راه‌اندازی شود.</string>
     <string name="app_update_restart">راه‌اندازی دوباره</string>

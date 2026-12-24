@@ -1905,6 +1905,7 @@
     <string name="app_update_new_version">Ya está aquí Campfire %1$s</string>
     <string name="app_update_new_version_hint">Puedes descargar la nueva versión desde donde conseguiste Campfire.</string>
     <string name="app_update_new_version_hint_microsoft_store">Hay una versión más reciente en Microsoft Store. Cierra Campfire antes de actualizarla allí, para que la actualización pueda terminar.</string>
+    <string name="app_update_requires_os">Campfire %1$s necesita %2$s o posterior</string>
     <string name="app_update_downloaded">Actualización descargada</string>
     <string name="app_update_downloaded_hint">Campfire tiene que reiniciarse para terminar de instalarla.</string>
     <string name="app_update_restart">Reiniciar</string>

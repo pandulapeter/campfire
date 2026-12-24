@@ -1971,6 +1971,7 @@
     <string name="app_update_new_version">Vyšiel Campfire %1$s</string>
     <string name="app_update_new_version_hint">Novšiu verziu si môžeš stiahnuť tam, odkiaľ máš Campfire.</string>
     <string name="app_update_new_version_hint_microsoft_store">V Microsoft Store čaká novšia verzia. Pred aktualizáciou Campfire zatvor, aby sa mohla dokončiť.</string>
+    <string name="app_update_requires_os">Campfire %1$s vyžaduje %2$s alebo novší</string>
     <string name="app_update_downloaded">Aktualizácia je stiahnutá</string>
     <string name="app_update_downloaded_hint">Campfire sa musí reštartovať, aby dokončil inštaláciu.</string>
     <string name="app_update_restart">Reštartovať</string>

@@ -37,13 +37,13 @@ internal class LatestVersionRemoteSourceImpl(
         val response = httpClientHolder.client().get(latestVersionUrl(platform, versionName)) {
             timeout { requestTimeoutMillis = TIMEOUT_MILLIS }
         }
-        val version = if (response.status.isSuccess()) {
+        val answer = if (response.status.isSuccess()) {
             latestVersionOf(response.bodyAsText()).also { if (it == null) logger.log("Update check: the answer did not parse") }
         } else {
             logger.log("Update check: answered ${response.status.value}")
             null
         }
-        if (version == null) LatestVersionAnswer.NoVersion else LatestVersionAnswer.Version(version)
+        answer ?: LatestVersionAnswer.NoVersion
     } catch (exception: CancellationException) {
         throw exception
     } catch (throwable: Throwable) {

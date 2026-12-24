@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.app_update_later
 import com.pandulapeter.campfire.presentation.resources.app_update_new_version
+import com.pandulapeter.campfire.presentation.resources.app_update_requires_os
 import com.pandulapeter.campfire.presentation.resources.app_update_update
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_about
@@ -57,12 +58,14 @@ internal class UpdatePromptFlowTest {
 
     private val requests = mutableListOf<Pair<UpdatePlatform, String>>()
 
+    private var minimumOs: String? = null
+
     private val answeringRepository = module {
         single<UpdateCheckRepository> {
             object : UpdateCheckRepository {
                 override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): LatestVersionAnswer {
                     requests += platform to versionName
-                    return LatestVersionAnswer.Version(NEWER_VERSION)
+                    return LatestVersionAnswer.Version(NEWER_VERSION, minimumOs)
                 }
             }
         }
@@ -168,6 +171,23 @@ internal class UpdatePromptFlowTest {
         openSettingsTab(string(Res.string.settings_about))
         waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isEmpty() }
         assertEquals(NEWER_VERSION, storedLatestVersion())
+    }
+
+    @Test
+    fun `a version this operating system is too old for is never prompted for and Settings names what it needs`() {
+        minimumOs = "999.0"
+        runAppTest(
+            window = TestWindow.DESKTOP,
+            platform = ImpersonatedPlatform.MACOS,
+            extraFakes = listOf(answeringRepository),
+        ) {
+            waitUntil(timeoutMillis = 10_000) { storedLatestVersion() == NEWER_VERSION }
+            openSettingsTab(string(Res.string.settings_about))
+            val row = hasText(string(Res.string.app_update_update)) and hasText(text(Res.string.app_update_requires_os, NEWER_VERSION, "macOS 999"))
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+            onNode(row and hasClickAction()).assertDoesNotExist()
+            onNode(hasText(string(Res.string.app_update_new_version, NEWER_VERSION))).assertDoesNotExist()
+        }
     }
 
     private fun AppTestScope.storedLatestVersion() =

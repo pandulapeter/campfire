@@ -280,7 +280,6 @@ private fun SettingsTabContent(
                 isPageLoadingSupported = holders.pastedSongController.isPageLoadingSupported,
             )
             SettingsTab.ABOUT -> AboutSections(
-                userPreferences = userPreferences,
                 showDialog = holders.dialogHost::showDialog,
                 onOnboardingClicked = holders.openOnboarding,
                 onShareLink = holders.shareLink,

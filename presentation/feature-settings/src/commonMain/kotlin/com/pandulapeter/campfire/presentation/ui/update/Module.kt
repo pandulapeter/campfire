@@ -43,6 +43,7 @@ object PresentationSettingsModule {
         userPreferences = getUserPreferences().map { it.data },
         platform = { if (isDebugBuild) null else updatePlatformOf(appBuild) },
         versionName = CAMPFIRE_VERSION_NAME,
+        operatingSystemVersion = ::runningOperatingSystemVersion,
         clock = Clock.System,
     )
 }

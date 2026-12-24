@@ -49,7 +49,13 @@ class LatestVersionRemoteSourceTest {
 
     @Test
     fun `keys the answer may gain later are ignored`() {
-        assertEquals("5.9.0", latestVersionOf("""{"version": "5.9.0", "minimum": "5.0.0", "notes": {"en": "…"}}"""))
+        assertEquals(LatestVersionAnswer.Version("5.9.0"), latestVersionOf("""{"version": "5.9.0", "minimum": "5.0.0", "notes": {"en": "…"}}"""))
+    }
+
+    @Test
+    fun `an answer names the oldest operating system its version installs on`() {
+        assertEquals(LatestVersionAnswer.Version("6.4.0", minimumOs = "16.0"), latestVersionOf("""{"version": "6.4.0", "minimumOs": "16.0"}"""))
+        assertEquals(LatestVersionAnswer.Version("6.4.0"), latestVersionOf("""{"version": "6.4.0", "minimumOs": ""}"""))
     }
 
     @Test

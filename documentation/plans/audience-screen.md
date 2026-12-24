@@ -81,7 +81,8 @@ The spike ends in a note added here: the receiver verdict, versions, sizes, and 
   disconnect. Finding and choosing a device is the SDK's button and dialog, which the platform's own code hosts. Android
   uses Play Services `cast-framework`, iOS the Google Cast SDK. A frame is sent when it changes, throttled to the frame
   rate of page changes.
-- **iOS 16**: `IPHONEOS_DEPLOYMENT_TARGET` in the Xcode project, and the comments and docs that name 15.3 or iOS 15.
+- **iOS 16**: `IPHONEOS_DEPLOYMENT_TARGET` in the Xcode project, and the comments and docs that name 15.3 or iOS 15,
+  only once a release with the update check's `minimumOs` (6.3.0) is live on the App Store (`ui/update`).
 - **Chrome on the web** (cheap once the receiver exists): the Cast Web Sender SDK from the same `CastSource` on
   wasmJs, after Android and iOS, offered only where `chrome.cast` loads (never Safari, Firefox, or a browser on iOS). Its
   script comes from Google, which the Privacy section then names.

@@ -50,13 +50,14 @@ class UpdateCheckerTest {
         }
     }
 
-    private fun CoroutineScope.checker(platform: UpdatePlatform? = UpdatePlatform.MACOS) = UpdateChecker(
+    private fun CoroutineScope.checker(platform: UpdatePlatform? = UpdatePlatform.MACOS, runningOs: String? = "15.8") = UpdateChecker(
         scope = this,
         checkForUpdate = checkForUpdate,
         updateUserPreferences = updateUserPreferences,
         userPreferences = preferences,
         platform = { platform },
         versionName = "5.8.2",
+        operatingSystemVersion = { runningOs },
         clock = clock,
     )
 
@@ -68,6 +69,55 @@ class UpdateCheckerTest {
         runCurrent()
 
         assertEquals("5.8.3", checker.offeredVersion.value)
+    }
+
+    @Test
+    fun `a version this operating system is too old for is only named and never offered`() = runTest {
+        val checker = backgroundScope.checker(runningOs = "15.8")
+        checker.check()
+        answer.complete(UpdateCheckOutcome.Answered("5.8.3", minimumOs = "16.0"))
+        runCurrent()
+
+        assertNull(checker.offeredVersion.value)
+        assertEquals(AvailableUpdate(version = "5.8.3", requiredOs = "16.0"), checker.availableUpdate.value)
+    }
+
+    @Test
+    fun `a version is offered once the operating system it needs is installed`() = runTest {
+        val checker = backgroundScope.checker(runningOs = "15.8")
+        checker.check()
+        answer.complete(UpdateCheckOutcome.Answered("5.8.3", minimumOs = "16.0"))
+        runCurrent()
+        val launchOnNewerSystem = backgroundScope.checker(runningOs = "16.0")
+        runCurrent()
+
+        assertEquals("5.8.3", launchOnNewerSystem.offeredVersion.value)
+        assertEquals(AvailableUpdate(version = "5.8.3", requiredOs = null), launchOnNewerSystem.availableUpdate.value)
+    }
+
+    @Test
+    fun `an answer naming no operating system replaces the one stored before it`() = runTest {
+        val checker = backgroundScope.checker(runningOs = "15.8")
+        checker.check()
+        answer.complete(UpdateCheckOutcome.Answered("5.8.4", minimumOs = "16.0"))
+        runCurrent()
+        answer = CompletableDeferred(UpdateCheckOutcome.Answered("5.8.3"))
+        checker.check()
+        runCurrent()
+
+        assertEquals("5.8.3", checker.offeredVersion.value)
+    }
+
+    @Test
+    fun `a version said Later to is still named`() = runTest {
+        val checker = backgroundScope.checker()
+        checker.check()
+        answer.complete(UpdateCheckOutcome.Answered("5.8.3"))
+        runCurrent()
+        checker.dismiss()
+        runCurrent()
+
+        assertEquals(AvailableUpdate(version = "5.8.3", requiredOs = null), checker.availableUpdate.value)
     }
 
     @Test

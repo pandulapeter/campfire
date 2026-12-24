@@ -52,7 +52,11 @@ The web build sends none and has no switch: it updates itself from its own deplo
   About's Update row is there only while a newer version is known, Later or not (the way back to the store while the
   prompt rests); `LocalUpdateChecker`, provided by `AppUpdateGate`, tells it whether this launch checks at all.
 - `GET https://campfire-songbook.com/latest/<platform>/<versionName>.json` (`latestVersionUrl`, the one place the path
-  is built), the client's defaults only; `{"version": "…"}`, other keys ignored.
+  is built), the client's defaults only; `{"version": "…", "minimumOs": "…"}`, other keys ignored.
+- **A version this device's operating system is too old for is never prompted for**: only About's Update row says which
+  system it needs, opening nothing. `minimumOs` is compared on the device and the running system's version never sent;
+  one not known or not readable (Linux names none) counts as supported. Versions before 6.3.0 cannot compare, so the
+  website tells them of the last release for their systems instead (`live_versions.py`).
 - Never from a debug build (`isDebugBuild`), and not while Settings → Features → Update check
   (`isUpdateCheckEnabled`, device-local, absent on the web) is off; off also hides a prompt already found. Android's
   description of the switch adds that Google Play's own offers stay, as they do.

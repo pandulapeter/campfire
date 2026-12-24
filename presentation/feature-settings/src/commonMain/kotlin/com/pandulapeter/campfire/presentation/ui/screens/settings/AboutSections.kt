@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.CAMPFIRE_VERSION_NAME
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -93,7 +92,6 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 internal fun AboutSections(
-    userPreferences: UserPreferences?,
     showDialog: (DialogType) -> Unit,
     onOnboardingClicked: () -> Unit,
     onShareLink: (filePicker: FilePicker, link: String, subject: String) -> Unit,
@@ -101,7 +99,6 @@ internal fun AboutSections(
 ) {
     val filePicker = LocalFilePicker.current
     AppSection(
-        userPreferences = userPreferences,
         urlOpener = urlOpener,
         onShareClicked = if (filePicker.canShare) {
             { onShareLink(filePicker, WEBSITE_URL, "Campfire") }
@@ -121,7 +118,6 @@ internal fun AboutSections(
 
 @Composable
 private fun AppSection(
-    userPreferences: UserPreferences?,
     urlOpener: (String) -> Unit,
     onShareClicked: (() -> Unit)?,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_campfire)) {
@@ -169,7 +165,7 @@ private fun AppSection(
         icon = painterResource(Res.drawable.ic_campfire),
         onClick = { urlOpener("https://pandulapeter.com/") },
     )
-    UpdateListItem(userPreferences = userPreferences, urlOpener = urlOpener)
+    UpdateListItem(urlOpener = urlOpener)
 }
 
 @Composable

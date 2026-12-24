@@ -41,6 +41,6 @@ sealed interface UpdateCheckOutcome {
     /** Asked, and the answer named no version (a refusal, an error, or an unreadable body); the day is stored. */
     data object NoVersion : UpdateCheckOutcome
 
-    /** Asked, and [version] is what the platform's channel serves now. */
-    data class Answered(val version: String) : UpdateCheckOutcome
+    /** Asked, and the answer named [version], which installs on [minimumOs] and later (`LatestVersionAnswer.Version`). */
+    data class Answered(val version: String, val minimumOs: String? = null) : UpdateCheckOutcome
 }

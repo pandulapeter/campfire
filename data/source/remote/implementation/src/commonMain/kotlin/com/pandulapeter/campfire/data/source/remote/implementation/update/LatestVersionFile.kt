@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.update
 
 import com.pandulapeter.campfire.data.model.JsonBounds
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.source.remote.implementation.network.urlEncode
 import kotlinx.serialization.Serializable
@@ -23,21 +24,27 @@ internal fun latestVersionUrl(platform: UpdatePlatform, versionName: String) =
     "$LATEST_VERSIONS_URL/${platform.id}/${versionName.urlEncode()}.json"
 
 /**
- * The version an answer names, or null for one that is not the small object the website writes: the file may gain
+ * The version an answer names and the oldest operating system it installs on, or null for one that is not the small object the website writes: the file may gain
  * other keys later, which are ignored, but an answer without a version, or one too large or nested to be that file
  * (a captive portal's page answering in its place), is no answer.
  */
-internal fun latestVersionOf(body: String): String? {
+internal fun latestVersionOf(body: String): LatestVersionAnswer.Version? {
     if (body.length > MAX_ANSWER_LENGTH || !JsonBounds.isWithin(body, maxTokens = MAX_ANSWER_TOKENS)) return null
     return try {
-        json.decodeFromString<LatestVersionFile>(body).version.trim().takeIf { it.isNotEmpty() }
+        val file = json.decodeFromString<LatestVersionFile>(body)
+        file.version.trim().takeIf { it.isNotEmpty() }?.let { version ->
+            LatestVersionAnswer.Version(version = version, minimumOs = file.minimumOs?.trim()?.takeIf { it.isNotEmpty() })
+        }
     } catch (exception: IllegalArgumentException) {
         null
     }
 }
 
 @Serializable
-private class LatestVersionFile(val version: String)
+private class LatestVersionFile(
+    val version: String,
+    val minimumOs: String? = null,
+)
 
 private val json = Json { ignoreUnknownKeys = true }
 

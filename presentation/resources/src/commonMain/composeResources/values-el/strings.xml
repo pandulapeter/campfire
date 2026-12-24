@@ -1905,6 +1905,7 @@
     <string name="app_update_new_version">Κυκλοφόρησε το Campfire %1$s</string>
     <string name="app_update_new_version_hint">Μπορείς να κατεβάσεις τη νεότερη έκδοση από εκεί όπου πήρες το Campfire.</string>
     <string name="app_update_new_version_hint_microsoft_store">Μια νεότερη έκδοση σε περιμένει στο Microsoft Store. Κλείσε το Campfire πριν από την ενημέρωση, ώστε να μπορέσει να ολοκληρωθεί.</string>
+    <string name="app_update_requires_os">Το Campfire %1$s χρειάζεται %2$s ή νεότερο</string>
     <string name="app_update_downloaded">Η ενημέρωση κατέβηκε</string>
     <string name="app_update_downloaded_hint">Το Campfire πρέπει να επανεκκινηθεί για να ολοκληρωθεί η εγκατάσταση.</string>
     <string name="app_update_restart">Επανεκκίνηση</string>

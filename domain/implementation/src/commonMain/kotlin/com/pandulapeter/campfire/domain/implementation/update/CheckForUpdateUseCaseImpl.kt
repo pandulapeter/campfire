@@ -39,7 +39,7 @@ internal class CheckForUpdateUseCaseImpl(
             userPreferencesRepository.updateUserPreferences { it.copy(updateCheck = it.updateCheck.copy(lastEpochDay = todayEpochDay)) }
         }
         return when (answer) {
-            is LatestVersionAnswer.Version -> UpdateCheckOutcome.Answered(answer.version)
+            is LatestVersionAnswer.Version -> UpdateCheckOutcome.Answered(version = answer.version, minimumOs = answer.minimumOs)
             LatestVersionAnswer.NoVersion, LatestVersionAnswer.Unreachable -> UpdateCheckOutcome.NoVersion
         }
     }

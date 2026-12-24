@@ -1971,6 +1971,7 @@
     <string name="app_update_new_version">Campfire %1$s יצא</string>
     <string name="app_update_new_version_hint">אפשר להוריד את הגרסה החדשה מהמקום שממנו הגיע Campfire.</string>
     <string name="app_update_new_version_hint_microsoft_store">גרסה חדשה יותר מחכה ב־Microsoft Store. יש לסגור את Campfire לפני העדכון, כדי שהעדכון יוכל להסתיים.</string>
+    <string name="app_update_requires_os">Campfire %1$s דורש %2$s ומעלה</string>
     <string name="app_update_downloaded">העדכון הורד</string>
     <string name="app_update_downloaded_hint">Campfire צריך להפעיל את עצמו מחדש כדי להשלים את ההתקנה.</string>
     <string name="app_update_restart">הפעלה מחדש</string>

@@ -21,6 +21,12 @@ sealed interface LatestVersionAnswer {
     /** The website answered, but not with a version: a refusal (no file for the version yet), an error, or a body that does not parse. */
     data object NoVersion : LatestVersionAnswer
 
-    /** The website answered that [version] is what the platform's channel serves now. */
-    data class Version(val version: String) : LatestVersionAnswer
+    /**
+     * The website answered with the [version] to offer: what the platform's channel serves now, or, for a running version
+     * whose operating systems that one has left behind, the last release that still installs on all of them.
+     *
+     * @param minimumOs The oldest operating system [version] installs on, as the platform itself numbers it (iOS `16.0`,
+     *   macOS `12.0`, Windows `10.0.19041.0`, Android's API level `28`), or null where the answer names none, as on Linux.
+     */
+    data class Version(val version: String, val minimumOs: String? = null) : LatestVersionAnswer
 }

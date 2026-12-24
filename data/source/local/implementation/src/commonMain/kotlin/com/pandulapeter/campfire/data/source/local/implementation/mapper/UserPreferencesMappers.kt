@@ -148,6 +148,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     updateCheck = UpdateCheck(
         lastEpochDay = lastUpdateCheckEpochDay,
         latestVersion = latestUpdateVersion?.takeIf { it.isNotBlank() },
+        latestMinimumOs = latestUpdateMinimumOs?.takeIf { it.isNotBlank() },
         dismissedVersion = dismissedUpdateVersion?.takeIf { it.isNotBlank() },
         dismissedAtEpochMillis = updateDismissedAtEpochMillis,
     ),
@@ -256,6 +257,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isBackingOfferDismissed = isBackingOfferDismissed,
     lastUpdateCheckEpochDay = updateCheck.lastEpochDay,
     latestUpdateVersion = updateCheck.latestVersion,
+    latestUpdateMinimumOs = updateCheck.latestMinimumOs,
     dismissedUpdateVersion = updateCheck.dismissedVersion,
     updateDismissedAtEpochMillis = updateCheck.dismissedAtEpochMillis,
     isImportUnfinished = isImportUnfinished,

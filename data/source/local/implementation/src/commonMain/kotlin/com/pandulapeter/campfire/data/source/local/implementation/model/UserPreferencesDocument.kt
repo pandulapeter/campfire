@@ -131,6 +131,7 @@ internal data class UserPreferencesDocument(
     val isBackingOfferDismissed: Boolean = false,
     val lastUpdateCheckEpochDay: Long? = null,
     val latestUpdateVersion: String? = null,
+    val latestUpdateMinimumOs: String? = null,
     val dismissedUpdateVersion: String? = null,
     val updateDismissedAtEpochMillis: Long? = null,
     val isImportUnfinished: Boolean = false,

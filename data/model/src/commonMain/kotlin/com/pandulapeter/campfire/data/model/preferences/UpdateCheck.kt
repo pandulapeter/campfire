@@ -17,6 +17,8 @@ package com.pandulapeter.campfire.data.model.preferences
  *   A failed request does not set it, so the next return to the app asks again.
  * @param latestVersion The version the last answer named, so that a prompt put away without an answer (a tap outside it)
  *   is offered again by the next launch, even one on a day the check sends nothing.
+ * @param latestMinimumOs The oldest operating system [latestVersion] installs on, as the last answer named it
+ *   (`LatestVersionAnswer.Version`), or null where it named none.
  * @param dismissedVersion The newest version the user said Later to: it, and any version not newer, is not offered again
  *   until [dismissedAtEpochMillis] is three days past.
  * @param dismissedAtEpochMillis When [dismissedVersion] was said Later to, in milliseconds since 1970-01-01 UTC.
@@ -24,6 +26,7 @@ package com.pandulapeter.campfire.data.model.preferences
 data class UpdateCheck(
     val lastEpochDay: Long? = null,
     val latestVersion: String? = null,
+    val latestMinimumOs: String? = null,
     val dismissedVersion: String? = null,
     val dismissedAtEpochMillis: Long? = null,
 )
