@@ -36,8 +36,9 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlaySta
  * A line of the Visual pane selected with no caret (a chord row holding marks, whose words are never typed into), for
  * the modifier this returns to be set on it: it takes the focus as the selection starts ([editing]'s session), so the
  * editor hears its keys, and the selection ends as a line's typing does ([rememberLyricLineField]), at a press anywhere
- * outside the line and its actions ([row]), at Escape, and as the focus goes elsewhere. The keys of its actions do what
- * the actions do at the place pressed ([edits]), and Up or Down selects the line above or below where there is one.
+ * outside the line and its actions ([row]), at Escape, and as the focus goes elsewhere. It is kept in view as a line
+ * typed into is ([rememberKeptAboveKeyboard]). The keys of its actions do what the actions do at the place pressed
+ * ([edits]), and Up or Down selects the line above or below where there is one.
  */
 @Composable
 internal fun rememberLineSelection(
@@ -52,6 +53,7 @@ internal fun rememberLineSelection(
     val placed = remember { PlacedLine() }
     val currentEdits by rememberUpdatedState(edits)
     val currentOverlayState by rememberUpdatedState(overlayState)
+    val keptInView = rememberKeptAboveKeyboard(typed = { "" }, below = row::bottomInWindow)
     LaunchedEffect(session) { focusRequester.requestFocus() }
     DisposableEffect(overlayState, session) {
         overlayState.onValueTypingStarted(
@@ -64,10 +66,11 @@ internal fun rememberLineSelection(
         )
         onDispose { overlayState.onValueTypingEnded() }
     }
-    return remember(session) {
+    return remember(session, keptInView) {
         var hasBeenFocused = false
         val leavingKeys = LineLeavingKeys(isMenuOpen = { currentOverlayState.isAnyMenuOpen }, onLineLeft = { currentEdits.onArrow(it, 0) }, onEnded = endTyping)
         Modifier
+            .then(keptInView)
             .onGloballyPositioned { placed.coordinates = it }
             .focusRequester(focusRequester)
             .onFocusChanged { if (it.isFocused) hasBeenFocused = true else if (hasBeenFocused) editing.end(session) }

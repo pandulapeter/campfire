@@ -10,9 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 
 /**
- * Whether the page the Visual pane's song scrolls in is moving (`SectionDragScroll.isScrolling`), read as a lyric line
- * is pressed: a press that only stops a fling starts no typing and opens no sheet.
+ * The page the Visual pane's song scrolls in, asked whether it is moving as a lyric line is pressed (a press that only
+ * stops a fling starts no typing and opens no sheet), and where the line typed into stands on it.
  */
-val LocalIsPageScrolling = staticCompositionLocalOf<() -> Boolean> { { false } }
+internal val LocalVisualPage = staticCompositionLocalOf<SectionDragScroll?> { null }

@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.detectHeldDrag
 import com.pandulapeter.campfire.presentation.ui.songView.pedalStepMillisOf
@@ -72,6 +73,9 @@ class SectionDragScroll(private val scrollState: ScrollState) {
 
     /** How far the page is scrolled, in pixels of its content; a state, read where it decides what is composed. */
     val offset get() = scrollState.value
+
+    /** Where [coordinates], just placed, stand in the page's content, in pixels from its top, however it is scrolled. */
+    fun contentTopOf(coordinates: LayoutCoordinates) = (coordinates.positionInWindow().y - viewport.top).roundToInt() + offset
 
     /** The height of the page's viewport in pixels, 0 before it is laid out; a state. */
     val viewportHeight get() = scrollState.viewportSize

@@ -9,11 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 
 /**
  * Where the actions under a line typed into ([TypedLineActions], placed by [modifier]) were last placed: part of the
@@ -22,10 +27,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
  */
 internal class TypedLineRow {
 
-    private var coordinates: LayoutCoordinates? = null
+    private var coordinates by mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
 
     val modifier = Modifier.onGloballyPositioned { coordinates = it }
 
     /** The row's bounds in the window's root, or null while it is not placed. */
     fun boundsInRoot(): Rect? = coordinates?.takeIf { it.isAttached }?.boundsInRoot()
+
+    /** Where the row ends in the window, also past the window's own bottom, or null while it is not placed. */
+    fun bottomInWindow(): Float? = coordinates?.takeIf { it.isAttached }?.let { it.positionInWindow().y + it.size.height }
 }

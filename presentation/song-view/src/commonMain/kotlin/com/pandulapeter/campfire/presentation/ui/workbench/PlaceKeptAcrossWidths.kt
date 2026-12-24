@@ -31,13 +31,15 @@ import kotlin.math.abs
  * Keeps what stands at the top of the Visual pane there as the pane's width changes (a phone turned, a window resized, the
  * side panel coming or going), for the song scrolled by [scroll] whose [parts] place themselves with [jumps]: lines wrap
  * into fewer or more rows at another width, so the same scroll in pixels would land parts away, at the song's end where it
- * is near. Scrolled above every part, the page has nothing to keep.
+ * is near. Scrolled above every part, the page has nothing to keep, and while a line is typed into ([isTyping]) that line is
+ * what stays in view (`rememberKeptAboveKeyboard`), which the place at the top could push off the page.
  */
 @Composable
-internal fun Modifier.placeKeptAcrossWidths(jumps: PartJumps, scroll: SectionDragScroll, parts: SongChartParts): Modifier {
+internal fun Modifier.placeKeptAcrossWidths(jumps: PartJumps, scroll: SectionDragScroll, parts: SongChartParts, isTyping: () -> Boolean): Modifier {
     val scope = rememberCoroutineScope()
     val currentParts by rememberUpdatedState(parts)
-    val keeper = remember(jumps, scroll, scope) { PlaceKeeper(jumps, scroll, scope) { currentParts.parts.flatMap(::targetsOf) } }
+    val currentIsTyping by rememberUpdatedState(isTyping)
+    val keeper = remember(jumps, scroll, scope) { PlaceKeeper(jumps, scroll, scope, isTyping = { currentIsTyping() }) { currentParts.parts.flatMap(::targetsOf) } }
     return layout { measurable, constraints ->
         // Told before the parts are measured at the new width, while each still answers where it stood at the old one.
         keeper.onWidth(constraints.maxWidth)
@@ -56,6 +58,7 @@ private class PlaceKeeper(
     private val jumps: PartJumps,
     private val scroll: SectionDragScroll,
     private val scope: CoroutineScope,
+    private val isTyping: () -> Boolean,
     private val targets: () -> List<PartJump>,
 ) {
     private var width: Int? = null
@@ -92,7 +95,7 @@ private class PlaceKeeper(
         var since = withFrameNanos { it }
         var now = since
         while (now - since < SETTLED_MILLIS * NANOS_PER_MILLI) {
-            topOf(place)?.let { top -> (top - scroll.viewport.top).let { if (abs(it) >= 1f) scroll.scrollBy(it) } }
+            if (!isTyping()) topOf(place)?.let { top -> (top - scroll.viewport.top).let { if (abs(it) >= 1f) scroll.scrollBy(it) } }
             now = withFrameNanos { it }
             if (seen != changes) {
                 seen = changes

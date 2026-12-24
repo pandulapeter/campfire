@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
@@ -62,20 +63,43 @@ internal class EditorVisualKeyboardTest {
     @Test
     fun `a line typed into keeps its actions above the keyboard as its words wrap onto another row`() = runKeyboardTest {
         startTypingLowLine()
-        val chord = (hasText(string(Res.string.song_editor_insert_chord)) or hasContentDescription(string(Res.string.song_editor_insert_chord))) and
-            hasClickAction() and !inSheet
         val rowHeight = onNode(typedField).fetchSemanticsNode().boundsInRoot.height
         onNode(typedField).performTextInput(" drifting slowly down the river all the way to the open sea")
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(typedField).fetchSemanticsNode().boundsInRoot.height > rowHeight }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chord).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isWithActionsAboveKeyboard() }
     }
 
     @Test
-    fun `a line whose first chord brings in the offer of a backing above it stays above the keyboard`() = runKeyboardTest(CHORDLESS_SONG) {
+    fun `a line whose first chord brings in the offer of a backing above it stays above the keyboard with its actions`() = runKeyboardTest(CHORDLESS_SONG) {
         startTypingLowLine(::chordlessLineOf)
-        "[C]".forEach { onNode(typedField).performTextInput(it.toString()) }
+        mainClock.autoAdvance = false
+        "[Am]".forEach { letter ->
+            onNode(typedField).performTextInput(letter.toString())
+            drawFrames(LETTER_FRAMES)
+        }
+        drawFrames(REST_FRAMES)
+        mainClock.autoAdvance = true
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add))).fetchSemanticsNodes().isNotEmpty() }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
+        waitForIdle()
+        assertTrue(isWithActionsAboveKeyboard(), "The line typed into or its actions are under the keyboard.")
+    }
+
+    @Test
+    fun `a line typed into is above the keyboard again once the phone is turned and back`() = runKeyboardTest {
+        startTypingLowLine()
+        resizeWindow(TestWindow.PHONE.height, TestWindow.PHONE.width)
+        keyboardHeight = TURNED_KEYBOARD_HEIGHT
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isLineWithin(TestWindow.PHONE.width - TURNED_KEYBOARD_HEIGHT) }
+        resizeWindow(TestWindow.PHONE.width, TestWindow.PHONE.height)
+        keyboardHeight = KEYBOARD_HEIGHT
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isWithActionsAboveKeyboard() }
+    }
+
+    @Test
+    fun `a line typed into with a hardware keyboard is in view again once the phone is turned`() = runKeyboardTest {
+        startTypingLowLine(keyboard = 0.dp)
+        resizeWindow(TestWindow.PHONE.height, TestWindow.PHONE.width)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isLineWithin(TestWindow.PHONE.width) }
     }
 
     @Test
@@ -89,7 +113,7 @@ internal class EditorVisualKeyboardTest {
     }
 
     /** Types into the lowest line drawn whole under where the keyboard will reach, then raises the keyboard. */
-    private fun AppTestScope.startTypingLowLine(lineOf: (Int) -> String = ::lineOf) {
+    private fun AppTestScope.startTypingLowLine(lineOf: (Int) -> String = ::lineOf, keyboard: Dp = KEYBOARD_HEIGHT) {
         // The style and tempo over the song can reach past the window on a phone: the song's end is brought up to its bottom.
         onAllNodes(hasContentDescription(lineOf(LINES))).onFirst().performScrollTo()
         waitForIdle()
@@ -101,9 +125,30 @@ internal class EditorVisualKeyboardTest {
         }
         onNode(low).performTouchInput { click(Offset(width / 2f, height - 4f)) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isNotEmpty() }
-        keyboardHeight = KEYBOARD_HEIGHT
+        keyboardHeight = keyboard
         waitForIdle()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isLineWithin(TestWindow.PHONE.height - keyboard) }
+    }
+
+    /**
+     * Draws [count] frames at the pace a phone draws them: the offer is read from the text in the background, so on a clock
+     * running ahead of it the line would be pushed down only once every scroll is over.
+     */
+    private fun AppTestScope.drawFrames(count: Int) = repeat(count) {
+        mainClock.advanceTimeByFrame()
+        Thread.sleep(FRAME_MILLIS)
+    }
+
+    /** Whether the line typed into is seen whole above [bottom]. */
+    private fun AppTestScope.isLineWithin(bottom: Dp) = onAllNodes(typedField).fetchSemanticsNodes().singleOrNull()?.let {
+        // Bounds are clipped to what is seen of a node, its position and size are not.
+        it.boundsInRoot.height >= it.size.height && it.positionInRoot.y + it.size.height <= bottom.value
+    } == true
+
+    private fun AppTestScope.isWithActionsAboveKeyboard(): Boolean {
+        val chord = (hasText(string(Res.string.song_editor_insert_chord)) or hasContentDescription(string(Res.string.song_editor_insert_chord))) and
+            hasClickAction() and !inSheet
+        return isLineWithin(keyboardTop.dp) && onAllNodes(chord).fetchSemanticsNodes().singleOrNull()?.let { it.positionInRoot.y + it.size.height <= keyboardTop } == true
     }
 
     private fun runKeyboardTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
@@ -125,7 +170,11 @@ internal class EditorVisualKeyboardTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val LETTER_FRAMES = 8
+        const val REST_FRAMES = 90
+        const val FRAME_MILLIS = 16L
         val KEYBOARD_HEIGHT = 310.dp
+        val TURNED_KEYBOARD_HEIGHT = 200.dp
         const val TITLE = "Campfire visual keyboard test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_keyboard.cho"
         const val LINES = 16

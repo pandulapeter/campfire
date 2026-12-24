@@ -127,7 +127,7 @@ internal fun VisualLyricLine(
     val density = LocalDensity.current
     val hapticFeedback = LocalHapticFeedback.current
     val overlayState = LocalOverlayState.current
-    val isPageScrolling = LocalIsPageScrolling.current
+    val page = LocalVisualPage.current
     val slop = with(density) { (if (isInline) INLINE_CHORD_SLOP else CHORD_SLOP).toPx() }
     var dragged by remember { mutableStateOf<DraggedChord?>(null) }
     // A drag is of the line it started on: one the line changed under (an undo) is let go, its chord's index now naming
@@ -154,7 +154,7 @@ internal fun VisualLyricLine(
                     if (line != null) {
                         Modifier.lyricLineGestures(
                             placement = placement,
-                            isPageScrolling = isPageScrolling,
+                            isPageScrolling = { page?.isScrolling == true },
                             chordAt = chordAt,
                             isLeftToField = { point -> isTypedInto && isOverWords(point) },
                             onPressed = overlayState::takePress,

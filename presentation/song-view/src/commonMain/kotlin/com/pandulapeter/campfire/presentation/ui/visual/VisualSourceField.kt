@@ -110,7 +110,7 @@ internal fun VisualSourceField(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(rememberKeptAboveKeyboard(typed = { state.text.text }, isBelowShown = false, below = { null }))
+            .then(rememberKeptAboveKeyboard(typed = { state.text.text }, below = { null }))
             .onGloballyPositioned { coordinates = it },
     ) {
         SourceField(modifier = modifier, state = state, focusRequester = focusRequester, isRightToLeft = isRightToLeft, drawing = drawing) {

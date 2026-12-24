@@ -57,7 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalTuneNotesHeard
 import com.pandulapeter.campfire.presentation.ui.songView.TuneBeatHeard
 import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsBarsOffered
-import com.pandulapeter.campfire.presentation.ui.visual.LocalIsPageScrolling
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPage
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.VisualDrawnContents
 import com.pandulapeter.campfire.presentation.ui.visual.lineAcrossOf
@@ -186,7 +186,6 @@ internal fun VisualSongHost(
     )
     val currentBeat by rememberUpdatedState(beat)
     val readBeat = remember(session) { { currentBeat()?.takeIf { session.player.loop.value?.onlyTab == null } } }
-    val isPageScrolling = remember(sectionDragScroll) { { sectionDragScroll.isScrolling } }
     val pageFollow = rememberPageFollow(sectionDragScroll, editing, isFollowing = gridBacking != null)
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
@@ -196,11 +195,11 @@ internal fun VisualSongHost(
         LocalVisualBackingFollow provides pageFollow,
         LocalPartJumps provides jumps,
         LocalPickedChordPlace provides remember(sheets.chord) { sheets.pickedPlace() },
-        LocalIsPageScrolling provides isPageScrolling,
+        LocalVisualPage provides sectionDragScroll,
         LocalIsBarsOffered provides isBackingShown,
     ) {
         VisualSong(
-            modifier = modifier.placeKeptAcrossWidths(jumps, sectionDragScroll, parts).padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
+            modifier = modifier.placeKeptAcrossWidths(jumps, sectionDragScroll, parts, isTyping = { editing.isTyping }).padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,
             parts = parts,
             drawnContents = drawnContents,

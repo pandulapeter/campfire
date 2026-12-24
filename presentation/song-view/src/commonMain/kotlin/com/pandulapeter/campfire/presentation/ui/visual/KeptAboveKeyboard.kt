@@ -16,8 +16,9 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -26,78 +27,100 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 
 /**
- * Keeps the line typed into above the touch keyboard, for the modifier this returns to be set on its field: as the line
- * starts being typed into, whenever the keyboard's height changes, whenever the field's own does (its words wrapping
- * onto another row as they are typed, which pushes its actions down), and whenever its text ([typed]) does, for as long
- * after it as what the text brings in above the line (a first chord's offer of a backing) takes to push it down, a line
- * the keyboard would cover is brought into view with the keyboard's height added below it. The pane runs on under the
- * keyboard to the window's bottom edge, the room the keyboard takes being the editor's content padding under the song,
- * so a request reaching the window's bottom scrolls the line just above the keyboard; one that only brought the line
- * itself into view would leave it under the keyboard, the pane seeing it within its bounds. What stands under the line
- * and goes with it (its actions), whose bottom in the root [below] answers while it is placed, is kept above the
- * keyboard too, also as it appears under a line already typed into ([isBelowShown]: a pending line's first character
- * writes it, and its actions come with that).
+ * Keeps the line typed into in view above the touch keyboard, for the modifier this returns to be set on its field: as the
+ * line starts being typed into, and whenever the keyboard's height, the window's size (the phone turned), its text
+ * ([typed]), or its place on the page changes, what comes in above it (a first chord's offer of a backing) pushing it down
+ * and its words wrapping onto another row pushing its actions. A place on the page is the same however the page is
+ * scrolled, so the page can be scrolled away from the line, and the scroll made here is never taken for a move. With no
+ * touch keyboard the line is followed only from the first time the window is resized.
+ *
+ * What stands under the line and goes with it (its actions), whose bottom in the window [below] answers while it is placed,
+ * is kept above the keyboard too, the line itself going first where there is no room for both.
  */
 @Composable
-internal fun rememberKeptAboveKeyboard(typed: () -> CharSequence, isBelowShown: Boolean, below: () -> Float?): Modifier {
+internal fun rememberKeptAboveKeyboard(typed: () -> CharSequence, below: () -> Float?): Modifier {
     val requester = remember { BringIntoViewRequester() }
-    val placed = remember { PlacedField() }
+    val page = LocalVisualPage.current
+    val placed = remember(page) { PlacedField(page) }
     // Some platforms hand out a new insets object on every composition: read through the latest.
     val ime by rememberUpdatedState(WindowInsets.ime)
     val density = LocalDensity.current
-    val windowHeight = LocalWindowInfo.current.containerSize.height
+    val window by rememberUpdatedState(LocalWindowInfo.current.containerSize)
     val margin = with(density) { KEYBOARD_MARGIN.toPx() }
     val currentBelow by rememberUpdatedState(below)
     val currentTyped by rememberUpdatedState(typed)
-    LaunchedEffect(requester, windowHeight, isBelowShown) {
-        suspend fun keepAbove(keyboard: Int) {
+    LaunchedEffect(requester, placed, density) {
+        var lastWindow = window
+        var isResized = false
+        snapshotFlow {
+            FollowedChange(
+                keyboard = ime.getBottom(density),
+                window = window,
+                topOnPage = placed.topOnPage,
+                height = placed.heightWith(currentBelow()),
+                typed = currentTyped().toString(),
+            )
+        }.collectLatest { change ->
+            if (change.window != lastWindow) isResized = true
+            lastWindow = change.window
+            if (change.keyboard <= 0 && !isResized) return@collectLatest
             // The room the keyboard's height makes under the song is laid out in the next frame, which the scroll would
             // otherwise be clamped short of.
             repeat(2) { withFrameNanos { } }
-            val coordinates = placed.value?.takeIf { it.isAttached } ?: return
-            val keyboardTop = windowHeight - keyboard
-            val top = coordinates.positionInWindow().y
-            val height = maxOf(coordinates.size.height.toFloat(), (currentBelow() ?: 0f) - coordinates.boundsInRoot().top)
-            if (top + height + margin <= keyboardTop) return
-            requester.bringIntoView(Rect(0f, 0f, coordinates.size.width.toFloat(), height + keyboard + margin))
-        }
-        snapshotFlow { Triple(ime.getBottom(density), placed.height, currentTyped().toString()) }.collectLatest { (keyboard, _, _) ->
-            if (keyboard <= 0) return@collectLatest
-            keepAbove(keyboard)
-            withTimeoutOrNull(PUSHED_DOWN_WINDOW_MILLIS) { snapshotFlow { placed.top }.collectLatest { keepAbove(keyboard) } }
-        }
-    }
-    return remember(requester) {
-        Modifier.bringIntoViewRequester(requester).onGloballyPositioned {
-            placed.value = it
-            placed.height = it.size.height
-            placed.top = it.positionInWindow().y
+            val field = placed.coordinates?.takeIf { it.isAttached } ?: return@collectLatest
+            val roomBottom = change.window.height - change.keyboard - margin
+            val width = field.size.width.toFloat()
+            // The pane runs on under the keyboard to the window's bottom edge, the room the keyboard takes being the editor's
+            // content padding under the song, so a request reaching the window's bottom scrolls the line just above the
+            // keyboard; one that only brought the line itself into view would leave it under the keyboard, the pane seeing it
+            // within its bounds.
+            val height = placed.heightWith(currentBelow())
+            if (field.positionInWindow().y + height > roomBottom) requester.bringIntoView(Rect(0f, 0f, width, height + change.keyboard + margin))
+            // A line taller than the room is the field's own to scroll, by its caret.
+            val pageTop = page?.viewport?.top ?: 0f
+            if (field.isAttached && field.positionInWindow().y < pageTop && field.size.height <= roomBottom - pageTop) {
+                requester.bringIntoView(Rect(0f, 0f, width, field.size.height.toFloat()))
+            }
         }
     }
+    return remember(requester, placed) { Modifier.bringIntoViewRequester(requester).onGloballyPositioned(placed::onPlaced) }
 }
 
-/**
- * Where the field was last placed, read only by the effect, so a move recomposes nothing. Its height and its top are
- * states the effect follows, which nothing in the composition reads.
- */
-private class PlacedField {
-    var value: LayoutCoordinates? = null
-    var height by mutableIntStateOf(0)
-    var top by mutableFloatStateOf(0f)
-}
+/** What the line typed into is brought back into view after a change of. */
+private data class FollowedChange(val keyboard: Int, val window: IntSize, val topOnPage: Int, val height: Float, val typed: String)
 
-/** How long after a letter the line is followed down: a card or a chip coming in above it is at its full height by then. */
-private const val PUSHED_DOWN_WINDOW_MILLIS = 600L
+/** Where the field was last placed on the [page], states only the effect reads, so a move recomposes nothing. */
+private class PlacedField(private val page: SectionDragScroll?) {
+
+    var coordinates by mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
+        private set
+
+    // Taken as the field is placed: the page's offset is ahead of its layout in between.
+    var topOnPage by mutableIntStateOf(0)
+        private set
+
+    fun onPlaced(coordinates: LayoutCoordinates) {
+        this.coordinates = coordinates
+        topOnPage = page?.contentTopOf(coordinates) ?: coordinates.positionInWindow().y.roundToInt()
+    }
+
+    /** The field's height in pixels with what stands under it down to [below] in the window. */
+    fun heightWith(below: Float?): Float {
+        val field = coordinates?.takeIf { it.isAttached } ?: return 0f
+        return maxOf(field.size.height.toFloat(), (below ?: 0f) - field.positionInWindow().y)
+    }
+}
 
 /** The room kept between the line typed into and the keyboard's top. */
 private val KEYBOARD_MARGIN = 16.dp

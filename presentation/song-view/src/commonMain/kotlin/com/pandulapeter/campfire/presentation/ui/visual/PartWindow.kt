@@ -13,9 +13,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.positionInWindow
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
-import kotlin.math.roundToInt
 
 /**
  * Which of the Visual pane's parts are composed ([WindowedPart]): only those reaching into the stretch of the page around
@@ -72,7 +70,7 @@ internal class PartWindow(private val scroll: SectionDragScroll, private val def
     }
 
     /** Where [coordinates] stand in the page's content, in pixels from its top, as [composedStretchOf] counts them. */
-    fun contentTopOf(coordinates: LayoutCoordinates) = (coordinates.positionInWindow().y - scroll.viewport.top).roundToInt() + scroll.offset
+    fun contentTopOf(coordinates: LayoutCoordinates) = scroll.contentTopOf(coordinates)
 
     /**
      * Keeps the screen still as what has its top at [top] changes from [before] to [after] pixels high, giving how far the
