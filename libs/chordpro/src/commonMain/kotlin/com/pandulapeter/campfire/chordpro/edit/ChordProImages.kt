@@ -42,7 +42,7 @@ public object ChordProImages {
      * is a path to it, never the `artchart.png` its escapes would make). A part of [referencedSources].
      */
     public fun writtenSources(text: String): Set<String> = linesOf(text)
-        .flatMapTo(mutableSetOf()) { line -> ChordProImageDirectives.sourcesOn(line).map { it.value } }
+        .flatMapTo(mutableSetOf()) { line -> ChordProImageDirectives.sourcesOn(line).ifEmpty { ChordProImageTags.sourcesOn(line) }.map { it.value } }
 
     /**
      * [text] with the file of every image directive and tag [referencedSources] reads replaced by what [rewrite] makes of it,

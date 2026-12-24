@@ -168,7 +168,7 @@ internal class ArchiveImagesTest {
 
     @Test
     fun `an export of a song with its pictures unpacks to the same text and the same pictures`() = runTest {
-        val text = "{title: A}\n{image: src=3f9a0c1d2e3f4a5b.png}\n{image: src=0123456789abcdef.jpg}\n"
+        val text = "{title: A}\n{image: src=3f9a0c1d2e3f4a5b.png}\n[C]La <img src=\"0123456789abcdef.jpg\"> la\n"
         val sink = BufferSink()
         unpacks.archiveLocalSource.pack(
             entries = listOf(

@@ -62,6 +62,13 @@ class ChordProImagesTest {
     }
 
     @Test
+    fun `the pictures an import looks for are those of the tags too`() {
+        val text = "{image: a.png}\n[C]La <img src=\"b.png\"> la <img src=c.png>\n# <img src=\"d.png\">"
+
+        assertEquals(setOf("a.png", "b.png", "c.png", "d.png"), ChordProImages.writtenSources(text))
+    }
+
+    @Test
     fun `an empty file name and lines that are no image directive are not referenced`() {
         val text = "{image: src=}\n{image: src=\"\"}\n{image}\n{comment: {image: src=a.png}}\n[C]{image: src=b.png}\n{title: src=c.png}\n# src=d.png"
 
