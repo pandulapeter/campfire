@@ -572,7 +572,7 @@
     <string name="settings_library_storage_online_only">Non è stato possibile salvare Campfire in questo browser, quindi per aprirlo serve una connessione.</string>
     <string name="settings_import">Importa canzoni, documenti o archivi zip…</string>
     <string name="settings_export_all">Esporta la libreria come zip</string>
-    <string name="settings_export_all_kept_description">Con tutto attivato, il file è una copia completa della tua libreria. Lascia fuori ciò che non serve alle altre app: la libreria stessa non cambia.</string>
+    <string name="settings_export_all_kept_description">Con tutto attivato, il file contiene tutta la tua libreria, tranne le tonalità, i capotasti e i tempi regolati fuori dalle scalette. Lascia fuori ciò che non serve alle altre app: la libreria stessa non cambia.</string>
     <string name="settings_export_all_left_out_description">Ciò che è disattivato manca dal file, che quindi non è una copia completa della tua libreria. La libreria stessa non cambia.</string>
     <string name="settings_preferences">Preferenze</string>
     <string name="settings_features">Funzionalità</string>

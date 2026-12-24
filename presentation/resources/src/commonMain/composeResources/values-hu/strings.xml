@@ -572,7 +572,7 @@
     <string name="settings_library_storage_online_only">A Campfire-t nem sikerült elmenteni ebben a böngészőben, ezért csak internetkapcsolattal nyílik meg.</string>
     <string name="settings_import">Dalok, dokumentumok vagy zip archívumok importálása…</string>
     <string name="settings_export_all">Könyvtár exportálása zipként</string>
-    <string name="settings_export_all_kept_description">Ha minden be van kapcsolva, a fájl a könyvtárad teljes másolata. Hagyd ki, amire más alkalmazásoknak nincs szükségük: maga a könyvtár nem változik.</string>
+    <string name="settings_export_all_kept_description">Ha minden be van kapcsolva, a fájlban a teljes könyvtárad benne van, kivéve a listákon kívül módosított hangnemeket, capókat és tempókat. Hagyd ki, amire más alkalmazásoknak nincs szükségük: maga a könyvtár nem változik.</string>
     <string name="settings_export_all_left_out_description">Ami ki van kapcsolva, az hiányzik a fájlból, így az nem a könyvtárad teljes másolata. Maga a könyvtár nem változik.</string>
     <string name="settings_preferences">Preferenciák</string>
     <string name="settings_features">Funkciók</string>

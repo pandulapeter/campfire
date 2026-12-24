@@ -618,7 +618,7 @@
     <string name="settings_library_storage_online_only">Campfire sa nepodarilo uložiť v tomto prehliadači, takže na jeho otvorenie je potrebné pripojenie na internet.</string>
     <string name="settings_import">Importovať piesne, dokumenty alebo archívy zip…</string>
     <string name="settings_export_all">Exportovať knižnicu ako zip</string>
-    <string name="settings_export_all_kept_description">Keď je zapnuté všetko, súbor je úplnou kópiou tvojej knižnice. Vynechaj, čo iné aplikácie nepotrebujú: samotná knižnica sa nezmení.</string>
+    <string name="settings_export_all_kept_description">Keď je zapnuté všetko, súbor obsahuje celú tvoju knižnicu okrem tónin, kapodastrov a temp upravených mimo setlistov. Vynechaj, čo iné aplikácie nepotrebujú: samotná knižnica sa nezmení.</string>
     <string name="settings_export_all_left_out_description">Čo je vypnuté, v súbore chýba, takže to nie je úplná kópia tvojej knižnice. Samotná knižnica sa nezmení.</string>
     <string name="settings_preferences">Predvoľby</string>
     <string name="settings_features">Funkcie</string>

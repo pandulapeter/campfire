@@ -572,7 +572,7 @@
     <string name="settings_library_storage_online_only">Campfire could not be saved in this browser, so opening it needs a connection.</string>
     <string name="settings_import">Import songs, documents, or zip archives…</string>
     <string name="settings_export_all">Export library as zip</string>
-    <string name="settings_export_all_kept_description">With everything on, the file is a full copy of your library. Leave out what other apps do not need: the library itself does not change.</string>
+    <string name="settings_export_all_kept_description">With everything on, the file holds your whole library, except the keys, capos, and tempos you adjusted outside setlists. Leave out what other apps do not need: the library itself does not change.</string>
     <string name="settings_export_all_left_out_description">What is switched off is missing from the file, so it is not a full copy of your library. The library itself does not change.</string>
     <string name="settings_preferences">Preferences</string>
     <string name="settings_features">Features</string>

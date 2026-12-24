@@ -620,7 +620,7 @@
     <string name="settings_library_storage_online_only">לא ניתן היה לשמור את Campfire בדפדפן הזה, ולכן פתיחתו דורשת חיבור.</string>
     <string name="settings_import">ייבוא שירים, מסמכים או ארכיוני zip…</string>
     <string name="settings_export_all">ייצוא הספרייה כ־zip</string>
-    <string name="settings_export_all_kept_description">כשהכול מופעל, הקובץ הוא עותק מלא של הספרייה שלכם. השמיטו את מה שאפליקציות אחרות לא צריכות: הספרייה עצמה לא משתנה.</string>
+    <string name="settings_export_all_kept_description">כשהכול מופעל, הקובץ מכיל את כל הספרייה שלכם, חוץ מהטונליות, הקאפו והטמפו שהתאמתם מחוץ לסט־ליסטים. השמיטו את מה שאפליקציות אחרות לא צריכות: הספרייה עצמה לא משתנה.</string>
     <string name="settings_export_all_left_out_description">מה שכבוי חסר בקובץ, ולכן הוא אינו עותק מלא של הספרייה שלכם. הספרייה עצמה לא משתנה.</string>
     <string name="settings_preferences">העדפות</string>
     <string name="settings_features">תכונות</string>

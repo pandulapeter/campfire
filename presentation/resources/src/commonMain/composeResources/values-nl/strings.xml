@@ -572,7 +572,7 @@
     <string name="settings_library_storage_online_only">Campfire kon niet in deze browser worden opgeslagen, dus om de app te openen is een verbinding nodig.</string>
     <string name="settings_import">Nummers, documenten of zip-archieven importeren…</string>
     <string name="settings_export_all">Bibliotheek exporteren als zip</string>
-    <string name="settings_export_all_kept_description">Als alles is ingeschakeld, is het bestand een volledige kopie van je bibliotheek. Laat weg wat andere apps niet nodig hebben: de bibliotheek zelf verandert niet.</string>
+    <string name="settings_export_all_kept_description">Als alles is ingeschakeld, bevat het bestand je hele bibliotheek, behalve de toonsoorten, capo’s en tempo’s die je buiten setlists hebt aangepast. Laat weg wat andere apps niet nodig hebben: de bibliotheek zelf verandert niet.</string>
     <string name="settings_export_all_left_out_description">Wat is uitgeschakeld, ontbreekt in het bestand, dus het is geen volledige kopie van je bibliotheek. De bibliotheek zelf verandert niet.</string>
     <string name="settings_preferences">Voorkeuren</string>
     <string name="settings_features">Functies</string>

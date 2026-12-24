@@ -621,7 +621,7 @@
     <string name="settings_library_storage_online_only">Не вдалося зберегти Campfire в цьому браузері, тож для його відкриття потрібне з’єднання.</string>
     <string name="settings_import">Імпортувати пісні, документи чи zip-архіви…</string>
     <string name="settings_export_all">Експортувати бібліотеку в zip</string>
-    <string name="settings_export_all_kept_description">Коли ввімкнено все, файл є повною копією твоєї бібліотеки. Вилучи те, що не потрібне іншим застосункам: сама бібліотека не зміниться.</string>
+    <string name="settings_export_all_kept_description">Коли ввімкнено все, файл містить усю твою бібліотеку, крім тональностей, каподастрів і темпів, змінених поза сетлистами. Вилучи те, що не потрібне іншим застосункам: сама бібліотека не зміниться.</string>
     <string name="settings_export_all_left_out_description">Того, що вимкнено, немає у файлі, тож він не є повною копією твоєї бібліотеки. Сама бібліотека не зміниться.</string>
     <string name="settings_preferences">Налаштування</string>
     <string name="settings_features">Функції</string>

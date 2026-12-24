@@ -34,7 +34,8 @@ import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 
 /**
  * What the whole library's zip is saved with ([ExtrasOptions]), asked each time, since the file is often the only copy kept
- * of the library: it opens with everything in, and says so, and says that the file is no full copy once anything is out.
+ * of the library: it opens with everything in, and says what even that leaves out (the keys, capos, and tempos adjusted in
+ * the library, which are preferences), and says that the file is no full copy once anything is out.
  */
 @Composable
 fun ExportLibrarySheet(

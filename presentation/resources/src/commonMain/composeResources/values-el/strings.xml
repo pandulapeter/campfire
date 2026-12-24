@@ -572,7 +572,7 @@
     <string name="settings_library_storage_online_only">Το Campfire δεν μπόρεσε να αποθηκευτεί σε αυτόν τον browser, οπότε χρειάζεται σύνδεση για να ανοίξει.</string>
     <string name="settings_import">Εισαγωγή τραγουδιών, εγγράφων ή αρχείων zip…</string>
     <string name="settings_export_all">Εξαγωγή βιβλιοθήκης ως zip</string>
-    <string name="settings_export_all_kept_description">Με όλα ενεργά, το αρχείο είναι πλήρες αντίγραφο της βιβλιοθήκης σου. Άφησε έξω όσα δεν χρειάζονται άλλες εφαρμογές: η ίδια η βιβλιοθήκη δεν αλλάζει.</string>
+    <string name="settings_export_all_kept_description">Με όλα ενεργά, το αρχείο περιέχει όλη τη βιβλιοθήκη σου, εκτός από τους τόνους, τα καπό και τα τέμπο που προσάρμοσες εκτός setlist. Άφησε έξω όσα δεν χρειάζονται άλλες εφαρμογές: η ίδια η βιβλιοθήκη δεν αλλάζει.</string>
     <string name="settings_export_all_left_out_description">Ό,τι είναι απενεργοποιημένο λείπει από το αρχείο, άρα δεν είναι πλήρες αντίγραφο της βιβλιοθήκης σου. Η ίδια η βιβλιοθήκη δεν αλλάζει.</string>
     <string name="settings_preferences">Προτιμήσεις</string>
     <string name="settings_features">Λειτουργίες</string>

@@ -612,7 +612,7 @@
     <string name="settings_library_storage_online_only">Nie udało się zapisać Campfire w tej przeglądarce, więc do otwarcia aplikacji potrzebne jest połączenie z internetem.</string>
     <string name="settings_import">Importuj piosenki, dokumenty lub archiwa zip…</string>
     <string name="settings_export_all">Eksportuj bibliotekę jako zip</string>
-    <string name="settings_export_all_kept_description">Gdy wszystko jest włączone, plik jest pełną kopią twojej biblioteki. Pomiń to, czego inne aplikacje nie potrzebują: sama biblioteka się nie zmieni.</string>
+    <string name="settings_export_all_kept_description">Gdy wszystko jest włączone, plik zawiera całą twoją bibliotekę oprócz tonacji, kapodastrów i temp zmienionych poza setlistami. Pomiń to, czego inne aplikacje nie potrzebują: sama biblioteka się nie zmieni.</string>
     <string name="settings_export_all_left_out_description">Tego, co wyłączone, nie ma w pliku, więc nie jest on pełną kopią twojej biblioteki. Sama biblioteka się nie zmieni.</string>
     <string name="settings_preferences">Preferencje</string>
     <string name="settings_features">Funkcje</string>

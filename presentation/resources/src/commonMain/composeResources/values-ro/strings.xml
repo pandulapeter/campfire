@@ -621,7 +621,7 @@
     <string name="settings_library_storage_online_only">Campfire nu a putut fi salvat în acest browser, așa că are nevoie de conexiune pentru a se deschide.</string>
     <string name="settings_import">Importă cântece, documente sau arhive zip…</string>
     <string name="settings_export_all">Exportă biblioteca în format zip</string>
-    <string name="settings_export_all_kept_description">Cu totul activat, fișierul este o copie completă a bibliotecii tale. Lasă deoparte ce nu le trebuie altor aplicații: biblioteca în sine nu se schimbă.</string>
+    <string name="settings_export_all_kept_description">Cu totul activat, fișierul conține toată biblioteca ta, în afară de tonalitățile, capodastrele și tempourile ajustate în afara listelor. Lasă deoparte ce nu le trebuie altor aplicații: biblioteca în sine nu se schimbă.</string>
     <string name="settings_export_all_left_out_description">Ce este dezactivat lipsește din fișier, deci acesta nu este o copie completă a bibliotecii tale. Biblioteca în sine nu se schimbă.</string>
     <string name="settings_preferences">Preferințe</string>
     <string name="settings_features">Funcții</string>

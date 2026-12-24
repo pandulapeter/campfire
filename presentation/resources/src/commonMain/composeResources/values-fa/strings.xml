@@ -572,7 +572,7 @@
     <string name="settings_library_storage_online_only">Campfire در این مرورگر ذخیره نشد، پس باز کردنش به اتصال نیاز دارد.</string>
     <string name="settings_import">وارد کردن آهنگ‌ها، سندها یا فایل‌های zip…</string>
     <string name="settings_export_all">خروجی کتابخانه به‌صورت zip</string>
-    <string name="settings_export_all_kept_description">وقتی همه روشن باشند، فایل رونوشت کامل کتابخانهٔ شماست. آنچه را برنامه‌های دیگر لازم ندارند کنار بگذارید: خود کتابخانه تغییر نمی‌کند.</string>
+    <string name="settings_export_all_kept_description">وقتی همه روشن باشند، فایل همهٔ کتابخانهٔ شما را در بر دارد، جز گام‌ها، کاپوها و تمپوهایی که بیرون از فهرست‌های اجرا تنظیم کرده‌اید. آنچه را برنامه‌های دیگر لازم ندارند کنار بگذارید: خود کتابخانه تغییر نمی‌کند.</string>
     <string name="settings_export_all_left_out_description">آنچه خاموش است در فایل نیست، پس فایل رونوشت کامل کتابخانهٔ شما نیست. خود کتابخانه تغییر نمی‌کند.</string>
     <string name="settings_preferences">ترجیحات</string>
     <string name="settings_features">قابلیت‌ها</string>
