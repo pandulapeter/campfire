@@ -43,6 +43,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -568,7 +569,7 @@ class SyncConnectionManagerTest {
         val store = FakePendingAuthorizationStore()
         val repository = syncRepository(provider = FakeSyncProvider(account = TEST_ACCOUNT), pendingAuthorizationStore = store)
         repository.restore {}
-        val pending = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null)
+        val pending = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null, isReconnect = false)
         store.pending = pending
 
         repository.cancelConnection()
@@ -876,6 +877,56 @@ class SyncConnectionManagerTest {
         assertNull(store.pending)
     }
 
+    @Test
+    fun `a reconnect of a working connection that does not go through at a later start stays connected and syncs`() = runTest {
+        val answers = mapOf(
+            "declined" to "campfire://sync?error=access_denied&state=state",
+            "refused" to "campfire://sync?error=server_error&state=state",
+            "offline" to TEST_REDIRECT,
+        )
+        answers.forEach { (name, redirect) ->
+            val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply {
+                onCompleteAuthorization = { throw SyncNetworkException("offline") }
+            }
+            val store = FakePendingAuthorizationStore()
+            val stateLocalSource = FakeSyncIndexLocalSource(index = indexWithOneSong(accountId = TEST_ACCOUNT.indexKey()).encoded())
+            leaveForConsentPage(provider, store, stateLocalSource)
+            val repository = syncRepository(
+                provider = provider,
+                authenticator = FakeSyncAuthenticator(pendingRedirect = redirect),
+                pendingAuthorizationStore = store,
+                stateLocalSource = stateLocalSource,
+            )
+            val listCount = provider.listCount
+
+            assertFalse(repository.restore {}.isConnected, name)
+
+            val connected = assertIs<SyncState.Connected>(repository.syncState.value, name)
+            assertEquals(TEST_ACCOUNT, connected.account, name)
+            assertEquals(5, connected.lastSyncedAt, name)
+            assertFalse(provider.hasForgottenCredentials, name)
+            assertNull(store.pending, name)
+            advanceTimeBy(AUTOMATIC_RUN_DELAY + MARGIN)
+            assertEquals(listCount + 1, provider.listCount, name)
+        }
+    }
+
+    @Test
+    fun `declining the reconnect of a refused connection at a later start keeps it failed`() = runTest {
+        val provider = FakeSyncProvider(account = null)
+        val store = FakePendingAuthorizationStore()
+        leaveForConsentPage(provider, store, FakeSyncIndexLocalSource())
+        val repository = syncRepository(
+            provider = provider,
+            authenticator = FakeSyncAuthenticator(pendingRedirect = "campfire://sync?error=access_denied&state=state"),
+            pendingAuthorizationStore = store,
+        )
+
+        assertFalse(repository.restore {}.isConnected)
+
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION, isStored = true), repository.syncState.value)
+    }
+
     /** What Android hands over again when a finished task is reopened from the recents. */
     @Test
     fun `a spent redirect with no authorization waiting still restores the connected account`() = runTest {
@@ -960,6 +1011,18 @@ class SyncConnectionManagerTest {
         assertTrue(states.none { it is SyncState.Connecting })
     }
 
+    /** Restores what [provider] holds and connects it again on a platform the consent page replaces, as the web is. */
+    private suspend fun TestScope.leaveForConsentPage(provider: FakeSyncProvider, store: FakePendingAuthorizationStore, stateLocalSource: FakeSyncIndexLocalSource) {
+        val repository = syncRepository(
+            provider = provider,
+            authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Redirected),
+            pendingAuthorizationStore = store,
+            stateLocalSource = stateLocalSource,
+        )
+        repository.restore {}
+        assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
+    }
+
     /** A provider with nothing stored, which [TEST_ACCOUNT]'s credentials are stored in once a code is exchanged. */
     private fun providerThatConnects() = FakeSyncProvider().apply {
         connected = false
@@ -985,7 +1048,7 @@ class SyncConnectionManagerTest {
     private companion object {
 
         /** The authorization [FakeSyncProvider] starts, as it is written down before the consent page opens. */
-        val PENDING = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null)
+        val PENDING = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null, isReconnect = false)
 
         /** A consent page that answers yes at once, for connecting again after a disconnect. */
         val RECONNECTING = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Received(TEST_REDIRECT))

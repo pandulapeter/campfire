@@ -43,7 +43,7 @@ class SyncCredentialsStoreTest {
         val store = SyncCredentialsStore(storage, Logger.Standard)
         assertFailsWith<CancellationException> { store.load() }
 
-        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST)
+        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST, isReconnect = false)
 
         val stored = assertNotNull(storage.document)
         assertEquals("refresh", stored.refreshToken)
@@ -66,7 +66,7 @@ class SyncCredentialsStoreTest {
         val store = SyncCredentialsStore(storage, Logger.Standard)
 
         assertFailsWith<LibraryStorageException> {
-            PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST)
+            PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST, isReconnect = false)
         }
 
         assertEquals(0, storage.writeAttemptCount)
@@ -111,7 +111,7 @@ class SyncCredentialsStoreTest {
         val storage = StoredSyncCredentials(CONNECTED)
         val pendingStore = PendingAuthorizationStoreImpl(SyncCredentialsStore(storage, Logger.Standard))
         storage.shouldRefuseNextWrite = true
-        assertFailsWith<IllegalStateException> { pendingStore.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST) }
+        assertFailsWith<IllegalStateException> { pendingStore.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST, isReconnect = false) }
         storage.shouldRefuseNextWrite = true
 
         pendingStore.clearPendingAuthorization()
@@ -143,7 +143,7 @@ class SyncCredentialsStoreTest {
     @Test
     fun `an authorization that was only started names no provider`() = runTest {
         val store = SyncCredentialsStore(StoredSyncCredentials(), Logger.Standard)
-        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST)
+        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST, isReconnect = false)
 
         assertNull(store.storedProviderId())
     }
@@ -184,7 +184,7 @@ class SyncCredentialsStoreTest {
     fun `backing out of another provider’s authorization keeps the stored tokens`() = runTest {
         val storage = StoredSyncCredentials(CONNECTED)
         val store = SyncCredentialsStore(storage, Logger.Standard)
-        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = OTHER, request = REQUEST)
+        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = OTHER, request = REQUEST, isReconnect = false)
 
         assertNull(store.forget(OTHER))
 
@@ -197,7 +197,7 @@ class SyncCredentialsStoreTest {
     fun `forgetting its own credentials keeps an authorization another provider started`() = runTest {
         val storage = StoredSyncCredentials(CONNECTED)
         val store = SyncCredentialsStore(storage, Logger.Standard)
-        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = OTHER, request = REQUEST)
+        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = OTHER, request = REQUEST, isReconnect = false)
 
         store.forget(SyncProviderId.DROPBOX)
 
@@ -211,7 +211,7 @@ class SyncCredentialsStoreTest {
     fun `forgetting its own authorization before any token arrived leaves no document behind`() = runTest {
         val storage = StoredSyncCredentials()
         val store = SyncCredentialsStore(storage, Logger.Standard)
-        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST)
+        PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = SyncProviderId.DROPBOX, request = REQUEST, isReconnect = false)
 
         store.forget(SyncProviderId.DROPBOX)
 

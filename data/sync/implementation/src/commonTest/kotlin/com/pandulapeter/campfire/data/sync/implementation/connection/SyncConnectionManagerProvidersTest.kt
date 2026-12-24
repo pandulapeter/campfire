@@ -242,7 +242,7 @@ class SyncConnectionManagerProvidersTest {
     fun `an answer for a provider the build does not have is dropped and the connection restored`() = runTest {
         val logger = RecordingLogger()
         val store = FakePendingAuthorizationStore().apply {
-            pending = PendingAuthorization(OTHER, state = "state", verifier = "verifier", redirectUri = null)
+            pending = PendingAuthorization(OTHER, state = "state", verifier = "verifier", redirectUri = null, isReconnect = false)
         }
         val repository = syncRepository(
             provider = dropbox,

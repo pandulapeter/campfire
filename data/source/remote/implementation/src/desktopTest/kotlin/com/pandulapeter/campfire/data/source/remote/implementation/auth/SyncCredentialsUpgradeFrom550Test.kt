@@ -60,6 +60,7 @@ class SyncCredentialsUpgradeFrom550Test {
                 state = "FixtureState550",
                 verifier = "FixtureVerifier550",
                 redirectUri = "https://campfire-songbook.com/app/",
+                isReconnect = false,
             ),
             PendingAuthorizationStoreImpl(store).loadPendingAuthorization(),
         )

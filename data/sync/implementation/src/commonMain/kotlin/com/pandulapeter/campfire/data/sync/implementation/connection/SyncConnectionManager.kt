@@ -87,6 +87,8 @@ internal class SyncConnectionManager(
 
     private val connectionBefore = ConnectionBeforeConnecting(stateHolder, scheduler)
 
+    private val storedConnection = StoredConnection(syncProviders, indexStore, environment.logger)
+
     private val cleanUp = ConnectionCleanUp(pendingAuthorizationStore, environment.logger)
 
     private val completion = AuthorizationCompletion(
@@ -133,6 +135,11 @@ internal class SyncConnectionManager(
             }
         }
         if (redirectUri != null && pending != null) {
+            // What was connected as the user was sent away was held in a memory that is gone: read again, it is what an
+            // answer that connects nothing goes back to, as it is in an app that kept running.
+            if (pending.isReconnect) {
+                syncProviders.byId(pending.providerId)?.let { connectionBefore.remember(storedConnection.read().state, it) }
+            }
             return RestoredConnection(
                 isConnected = finishAuthorizationAtStartUp(redirectUri, pending.providerId, onReturnedFromAuthorization),
                 wasInterrupted = false,
@@ -158,61 +165,19 @@ internal class SyncConnectionManager(
                 wasInterrupted = !connected.isSyncing && connected.lastOutcome == SyncOutcome.Interrupted,
             )
         }
-        var stored: SyncProvider? = null
-        val connected = try {
-            stored = syncProviders.stored()
-            stored?.takeIf { it.isConnected() }
-        } catch (exception: LibraryStorageException) {
-            // The credentials are there and could not be read right now. Shown as not connected, the user would
-            // connect again and the new authorization would be written over tokens that still work; this says
-            // what happened, starts no run, and the next start - or the next attempt - reads them again. Whose they
-            // are is known only when that much could be read; otherwise they go to the first provider, which in a
-            // build with one is right anyway.
-            environment.logger.log("Could not read the stored sync credentials: ${exception.message}")
-            stateHolder.update { SyncState.ConnectionFailed((stored ?: providers.first()).id, SyncFailureReason.STORAGE, isStored = true) }
-            return disconnectedResult
-        }
-        if (connected == null) {
-            stateHolder.update { SyncState.Disconnected }
-            return disconnectedResult
-        }
-        // What this device already knows about the account goes on screen before the service is asked anything: on a
-        // bad network that answer can take over a minute, and until it came the settings screen would offer to connect
-        // an account that is connected. Only a connection nothing was ever stored about has to wait for it.
-        val storedAccount = connected.storedAccount()
-        // Start up must never end in an exception because of a service: the library is what the app is for, and sync
-        // is a thing it does on the side.
-        val account = storedAccount ?: environment.logger.recovering(
-            describe = { "Could not restore the ${connected.id} connection: ${it.message}" },
-            fallback = { null },
-        ) { connected.loadAccount() }
-        if (account == null) {
-            // The credentials are there but the service will not say who they belong to, which only happens once
-            // they have been revoked. Nothing is deleted here: the user is told, and disconnecting is their call.
-            stateHolder.update { SyncState.ConnectionFailed(connected.id, SyncFailureReason.AUTHORIZATION, isStored = true) }
-            return disconnectedResult
-        }
-        val document = indexStore.loadOrNull() ?: SyncIndexDocument()
-        stateHolder.update {
-            SyncState.Connected(
-                account = account,
-                progress = null,
-                lastSyncedAt = document.lastSyncedAt.takeIf { at -> at > 0 },
-                lastOutcome = null,
-            )
-        }
+        val connection = storedConnection.read()
+        stateHolder.update { connection.state }
+        if (connection.state !is SyncState.Connected) return disconnectedResult
         // A run still marked as going is one the process never came back from (a crash, the system, a swipe away):
         // the user's Stop ends a run in the process and clears the marker. Whoever asked for it, it is taken up again
         // by the launch run rather than reported, since a message about it would leave the device syncing nothing until
         // the user asked again - a first upload above all, cut short and then never finished. The launch run asks before
         // deleting most of the library, so one that left the two sides far apart stops at that question.
-        if (document.isRunInProgress) {
+        connection.interruptedRun?.let { document ->
             environment.logger.log("Sync: the last run never finished, taking it up again")
             indexStore.saveQuietly(document.markedAsFinished())
         }
-        if (storedAccount != null) {
-            accountRefresh.start(connected)
-        }
+        connection.refreshable?.let { accountRefresh.start(it) }
         return RestoredConnection(
             isConnected = true,
             wasInterrupted = false,
@@ -273,7 +238,7 @@ internal class SyncConnectionManager(
                 val request = provider.buildAuthorizationRequest(authenticator.prepareRedirectUri(redirect))
                 // Written down before the browser is opened: on the web the app stops existing at the next line, and
                 // the verifier still has to be there when it starts again.
-                pendingAuthorizationStore.savePendingAuthorization(providerId, request)
+                pendingAuthorizationStore.savePendingAuthorization(providerId, request, isReconnect = connectionBefore.isWorking)
                 authenticator.authorize(authorizationUrl = request.authorizationUrl, redirect = redirect, completionPage = completionPage)
             }
             when (outcome) {

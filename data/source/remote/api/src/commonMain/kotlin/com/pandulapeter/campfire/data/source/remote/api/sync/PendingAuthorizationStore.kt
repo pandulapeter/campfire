@@ -21,16 +21,23 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthori
  */
 interface PendingAuthorizationStore {
 
-    suspend fun savePendingAuthorization(providerId: SyncProviderId, request: RemoteAuthorizationRequest)
+    /** @param isReconnect Whether it was started from a connection that works, see [PendingAuthorization.isReconnect]. */
+    suspend fun savePendingAuthorization(providerId: SyncProviderId, request: RemoteAuthorizationRequest, isReconnect: Boolean)
 
     suspend fun loadPendingAuthorization(): PendingAuthorization?
 
     suspend fun clearPendingAuthorization()
 }
 
+/**
+ * @property isReconnect Whether a connection of this provider worked as the authorization was started, which an answer
+ *   that connects nothing goes back to. Not to be told from the stored credentials: they may be a refused connection's, or
+ *   a previous installation's still to be forgotten.
+ */
 data class PendingAuthorization(
     val providerId: SyncProviderId,
     val state: String,
     val verifier: String,
     val redirectUri: String?,
+    val isReconnect: Boolean,
 )

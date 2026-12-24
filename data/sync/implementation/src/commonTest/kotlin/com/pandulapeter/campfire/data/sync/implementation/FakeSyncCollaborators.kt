@@ -194,13 +194,14 @@ internal class FakePendingAuthorizationStore : PendingAuthorizationStore {
     var pending: PendingAuthorization? = null
     var onWrite: () -> Unit = {}
 
-    override suspend fun savePendingAuthorization(providerId: SyncProviderId, request: RemoteAuthorizationRequest) {
+    override suspend fun savePendingAuthorization(providerId: SyncProviderId, request: RemoteAuthorizationRequest, isReconnect: Boolean) {
         onWrite()
         pending = PendingAuthorization(
             providerId = providerId,
             state = request.state,
             verifier = request.verifier,
             redirectUri = request.redirectUri,
+            isReconnect = isReconnect,
         )
     }
 

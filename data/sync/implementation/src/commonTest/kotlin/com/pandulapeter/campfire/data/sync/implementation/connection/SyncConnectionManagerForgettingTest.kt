@@ -68,7 +68,7 @@ class SyncConnectionManagerForgettingTest {
     @Test
     fun `forgetting the connection drops an unfinished authorization`() = runTest {
         val store = FakePendingAuthorizationStore().apply {
-            pending = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null)
+            pending = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null, isReconnect = false)
         }
         val repository = syncRepository(provider = FakeSyncProvider(), pendingAuthorizationStore = store)
 
@@ -80,7 +80,7 @@ class SyncConnectionManagerForgettingTest {
     @Test
     fun `forgetting the connection keeps an authorization the start up brings the answer to`() = runTest {
         val store = FakePendingAuthorizationStore().apply {
-            pending = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null)
+            pending = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = null, isReconnect = false)
         }
         val provider = FakeSyncProvider().apply {
             connected = false
@@ -206,7 +206,7 @@ class SyncConnectionManagerForgettingTest {
     @Test
     fun `an answer for a provider the build does not have keeps nothing from being forgotten`() = runTest {
         val store = FakePendingAuthorizationStore().apply {
-            pending = PendingAuthorization(OTHER, state = "state", verifier = "verifier", redirectUri = null)
+            pending = PendingAuthorization(OTHER, state = "state", verifier = "verifier", redirectUri = null, isReconnect = false)
         }
         val provider = FakeSyncProvider(account = TEST_ACCOUNT)
         val repository = syncRepository(

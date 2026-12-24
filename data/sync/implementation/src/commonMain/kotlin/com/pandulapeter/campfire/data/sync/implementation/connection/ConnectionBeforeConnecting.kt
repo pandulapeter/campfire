@@ -40,6 +40,9 @@ internal class ConnectionBeforeConnecting(
     /** Whether the authorization started from a stored connection, which backing out returns to. */
     val hasStoredConnection get() = state != null
 
+    /** Whether that connection worked, so that the authorization asks an account again rather than connecting one. */
+    val isWorking get() = state is SyncState.Connected
+
     /** Remembers [current] as the connection [provider]'s authorization starts from. */
     suspend fun remember(current: SyncState, provider: SyncProvider) {
         this.provider = provider
@@ -74,7 +77,7 @@ internal class ConnectionBeforeConnecting(
      * a failed connection that kept its old credentials, or of a first one that left none behind.
      */
     suspend fun fail(provider: SyncProvider, reason: SyncFailureReason): Boolean {
-        if (state is SyncState.Connected && provider.hasStoredCredentials()) {
+        if (isWorking && provider.hasStoredCredentials()) {
             backOut()
         } else {
             forget()

@@ -31,11 +31,11 @@ class PendingAuthorizationStoreTest {
     fun `an authorization started while connected keeps the tokens`() = runTest {
         storage.credentials = connectedCredentials()
 
-        store.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST)
+        store.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST, isReconnect = true)
 
         assertEquals("refresh", storage.document?.refreshToken)
         assertEquals(
-            expected = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = "campfire://oauth"),
+            expected = PendingAuthorization(SyncProviderId.DROPBOX, state = "state", verifier = "verifier", redirectUri = "campfire://oauth", isReconnect = true),
             actual = store.loadPendingAuthorization(),
         )
     }
@@ -43,7 +43,7 @@ class PendingAuthorizationStoreTest {
     @Test
     fun `an authorization abandoned while connected keeps the tokens`() = runTest {
         storage.credentials = connectedCredentials()
-        store.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST)
+        store.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST, isReconnect = true)
 
         store.clearPendingAuthorization()
 
@@ -64,7 +64,7 @@ class PendingAuthorizationStoreTest {
 
     @Test
     fun `an authorization abandoned before any token arrived leaves no document behind`() = runTest {
-        store.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST)
+        store.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST, isReconnect = true)
 
         store.clearPendingAuthorization()
 

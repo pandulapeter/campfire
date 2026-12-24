@@ -24,7 +24,7 @@ internal class PendingAuthorizationStoreImpl(
     private val credentialsStore: SyncCredentialsStore,
 ) : PendingAuthorizationStore {
 
-    override suspend fun savePendingAuthorization(providerId: SyncProviderId, request: RemoteAuthorizationRequest) =
+    override suspend fun savePendingAuthorization(providerId: SyncProviderId, request: RemoteAuthorizationRequest, isReconnect: Boolean) =
         credentialsStore.update { credentials ->
             (credentials ?: SyncCredentialsDocument()).copy(
                 pending = SyncCredentialsDocument.Pending(
@@ -32,6 +32,7 @@ internal class PendingAuthorizationStoreImpl(
                     state = request.state,
                     verifier = request.verifier,
                     redirectUri = request.redirectUri.orEmpty(),
+                    isReconnect = isReconnect,
                 )
             ) to Unit
         }
@@ -43,6 +44,7 @@ internal class PendingAuthorizationStoreImpl(
                 state = pending.state,
                 verifier = pending.verifier,
                 redirectUri = pending.redirectUri.takeIf { it.isNotEmpty() },
+                isReconnect = pending.isReconnect,
             )
         }
     }

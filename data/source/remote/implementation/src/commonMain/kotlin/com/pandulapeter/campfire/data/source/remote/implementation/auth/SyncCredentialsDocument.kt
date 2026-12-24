@@ -46,5 +46,6 @@ internal data class SyncCredentialsDocument(
         val state: String = "",
         val verifier: String = "",
         val redirectUri: String = "",
+        val isReconnect: Boolean = false,
     )
 }
