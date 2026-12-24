@@ -651,6 +651,8 @@ try {
         await frames(10);
         await tap(/^Save$/);
         await waitForPage('!window.campfireUnloadWarning');
+        // Drawing goes on after Save, until it is closed.
+        await tap(/^Close$/);
         await waitFor(/^Song actions$/);
         await startApp('?/song/campfire_tests-the_long_road_north');
         await waitFor(/^The Long Road North$/);
