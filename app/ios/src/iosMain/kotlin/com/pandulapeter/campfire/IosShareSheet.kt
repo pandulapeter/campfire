@@ -14,9 +14,6 @@ import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSBundle
 import platform.UIKit.UIActivityViewController
-import platform.UIKit.UIView
-import platform.UIKit.UIViewAutoresizingFlexibleHeight
-import platform.UIKit.UIViewAutoresizingFlexibleWidth
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
 
@@ -34,27 +31,15 @@ internal fun UIViewController.presentShareSheet(item: Any, onFinished: () -> Uni
     // An iPad presents this as a popover, which needs something to point at. The menu the share was chosen from is
     // Compose's and out of reach from here, so the popover stands in the middle of the view with no arrow rather than
     // pointing at the view's corner, which is where a source rectangle left at zero is.
-    val popover = controller.popoverPresentationController
-    popover?.let {
+    controller.popoverPresentationController?.let {
         val bounds = view.bounds
         it.sourceView = view
         it.sourceRect = bounds.useContents { CGRectMake(origin.x + size.width / 2, origin.y + size.height / 2, 0.0, 0.0) }
         it.permittedArrowDirections = 0uL
     }
     controller.completionWithItemsHandler = { _, _, _, _ -> onFinished() }
-    presentViewController(controller, animated = true) { popover?.containerView?.takeTouchesOutside() }
+    presentViewController(controller, animated = true, completion = null)
 }
-
-/**
- * Puts a view behind a popover, in the container it is presented in and goes away with. UIKit passes the tap that closes
- * a popover on to the view below, trusting a gesture recognizer of its own to keep that view's from acting on it, which
- * Compose's does not give way to: the control under the finger would be pressed too.
- */
-@OptIn(ExperimentalForeignApi::class)
-private fun UIView.takeTouchesOutside() = insertSubview(
-    view = UIView(frame = bounds).apply { autoresizingMask = UIViewAutoresizingFlexibleWidth or UIViewAutoresizingFlexibleHeight },
-    atIndex = 0,
-)
 
 /**
  * The share extension's bundle id is the app's with this appended (`project.pbxproj`), and an extension's activity type
