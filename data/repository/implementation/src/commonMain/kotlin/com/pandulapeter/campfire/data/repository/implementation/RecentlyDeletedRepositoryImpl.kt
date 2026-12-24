@@ -163,7 +163,7 @@ internal class RecentlyDeletedRepositoryImpl(
         }
     }
 
-    override suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Boolean = withContext(NonCancellable) {
+    override suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Setlist? = withContext(NonCancellable) {
         records.withLock {
             load()
             val updated = (_entries.value.orEmpty() + unlisted.values)
@@ -171,9 +171,9 @@ internal class RecentlyDeletedRepositoryImpl(
                 .filter { it.deletedAt >= deletedSince && LibraryFiles.isSameLibraryName(it.setlist.fileName, fileName) }
                 .sortedBy { it.deletedAt }
                 .firstNotNullOfOrNull { entry -> transform(entry.setlist)?.let { entry.copy(setlist = it) } }
-                ?: return@withLock false
+                ?: return@withLock null
             replace(listOf(updated)) { "Could not put a restored song back into a deleted setlist: ${it::class.simpleName}" }
-            true
+            updated.setlist
         }
     }
 

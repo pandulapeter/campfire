@@ -80,9 +80,9 @@ interface RecentlyDeletedRepository {
      * held: the first one deleted under [fileName] at or after [deletedSince] that [transform] answers a setlist for, null
      * leaving one alone. A record that cannot be written is right until the process ends.
      *
-     * @return False where there is no such setlist.
+     * @return The setlist as [transform] left it, null where there is no such setlist.
      */
-    suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Boolean
+    suspend fun updateSetlist(fileName: String, deletedSince: Long, transform: (Setlist) -> Setlist?): Setlist?
 
     /** Deletes the entry [id] for good. Throws where its record could not be deleted, with the entry still listed. */
     suspend fun delete(id: String)

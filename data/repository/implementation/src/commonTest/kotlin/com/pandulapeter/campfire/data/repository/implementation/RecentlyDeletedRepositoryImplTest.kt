@@ -25,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -234,13 +235,13 @@ class RecentlyDeletedRepositoryImplTest {
         val repository = repository()
         val gig = repository.addSetlist(testSetlist("gig.setlist.json", "b.cho"))
 
-        assertTrue(repository.updateSetlist("Gig.setlist.json", deletedSince = now) { it.copy(entries = entries("a.cho", "b.cho")) })
+        assertNotNull(repository.updateSetlist("Gig.setlist.json", deletedSince = now) { it.copy(entries = entries("a.cho", "b.cho")) })
         assertEquals(entries("a.cho", "b.cho"), repository().apply { loadIfNeeded() }.setlist(gig.id).entries)
 
         local.isFull = true
         val unkept = repository.addSetlist(testSetlist("other.setlist.json", "b.cho"))
         listOf("gig.setlist.json", "other.setlist.json").forEach { name ->
-            assertTrue(repository.updateSetlist(name, deletedSince = now) { it.copy(entries = entries("c.cho")) })
+            assertNotNull(repository.updateSetlist(name, deletedSince = now) { it.copy(entries = entries("c.cho")) })
         }
         assertEquals(entries("c.cho"), repository.setlist(gig.id).entries)
         assertEquals(entries("c.cho"), repository.restoring(unkept) { it.setlist.entries })
@@ -253,9 +254,9 @@ class RecentlyDeletedRepositoryImplTest {
         }
         val repository = repository()
 
-        assertTrue(repository.updateSetlist("gig.setlist.json", deletedSince = now - 3) { gig -> gig.copy(entries = entries("a.cho")).takeIf { gig.entries != entries("unrelated") } })
-        assertFalse(repository.updateSetlist("other.setlist.json", deletedSince = now - 3) { it.copy(entries = emptyList()) })
-        assertFalse(repository.updateSetlist("gig.setlist.json", deletedSince = now + 1) { it.copy(entries = emptyList()) })
+        assertNotNull(repository.updateSetlist("gig.setlist.json", deletedSince = now - 3) { gig -> gig.copy(entries = entries("a.cho")).takeIf { gig.entries != entries("unrelated") } })
+        assertNull(repository.updateSetlist("other.setlist.json", deletedSince = now - 3) { it.copy(entries = emptyList()) })
+        assertNull(repository.updateSetlist("gig.setlist.json", deletedSince = now + 1) { it.copy(entries = emptyList()) })
 
         assertEquals(listOf("before", "unrelated", "a.cho", "second"), listOf("before", "unrelated", "first", "second").map { repository.setlist(it).entries.single().songFileName })
     }
@@ -298,7 +299,7 @@ class RecentlyDeletedRepositoryImplTest {
         repository.followSetlist("gala.setlist.json", "ball.setlist.json")
 
         assertEquals(listOf("ball.setlist.json", "gala.setlist.json"), repository.placesOf("song"))
-        assertFalse(repository.updateSetlist("ball.setlist.json", deletedSince = now) { it })
+        assertNull(repository.updateSetlist("ball.setlist.json", deletedSince = now) { it })
     }
 
     @Test

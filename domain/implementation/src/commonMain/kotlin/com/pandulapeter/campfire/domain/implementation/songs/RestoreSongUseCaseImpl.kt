@@ -54,15 +54,16 @@ internal class RestoreSongUseCaseImpl(
         val setlistsRestored = song.setlists.map { place ->
             attempt {
                 fun Setlist.withSong() = this.entries.withSongRestored(before = place.entries, fileName = song.fileName, restoredFileName = fileName)?.let { copy(entries = it) }
-                // Deleted after the song, it may wait to be restored itself, and be in the library too where that was cut off.
-                val isInDeleted = recentlyDeletedRepository.updateSetlist(place.setlistFileName, deletedSince = place.since ?: deleted.deletedAt) { it.withSong() }
+                // Deleted after the song, it may wait to be restored itself. What the library has under its name is then another
+                // one, unless the deletion was cut off before the file went: that one is the same still, but for its size.
+                val waiting = recentlyDeletedRepository.updateSetlist(place.setlistFileName, deletedSince = place.since ?: deleted.deletedAt) { it.withSong() }
                 var isInLibrary = false
                 setlistRepository.updateSetlist(place.setlistFileName) { latest ->
-                    val restored = latest.withSong()
+                    val restored = latest.withSong()?.takeIf { waiting == null || it.copy(fileName = waiting.fileName, size = waiting.size) == waiting }
                     isInLibrary = restored != null
                     restored ?: latest
                 }
-                isInLibrary || isInDeleted
+                isInLibrary || waiting != null
             }
         }
         val haveOverridesReturned = attempt {
