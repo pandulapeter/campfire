@@ -16,61 +16,110 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
-/** A trackpad's sideways swipe over a setlist's song turned by column: it ends with the song, and the next one turns the setlist. */
+/**
+ * A trackpad's sideways swipes over a setlist's songs turned by column, each far longer than a song: one stops at the end
+ * of the song it scrolls, and one begun there turns to the next song and rests on it, however much of it is left, so that
+ * no column goes by unread.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class SetlistWheelTest {
 
     @Test
-    fun `a swipe that reaches the end of a song stays there and the next one turns to the next song`() = runAppTest(
+    fun `each swipe scrolls to the end of a song or turns to the next one and never both`() = runSetlistTest {
+        swipe()
+        assertInView("A swipe longer than the song did not rest at its end.", "Closing A")
+        swipe()
+        assertInView("A swipe begun at the end of the first song did not rest at the start of the second.", "Opening B")
+        swipe()
+        assertInView("A swipe did not rest at the end of the second song.", "Closing B")
+        swipe()
+        assertInView("A swipe begun at the end of the second song did not rest at the start of the last.", "Opening C")
+        swipe()
+        assertInView("A swipe did not rest at the end of the last song.", "Closing C")
+    }
+
+    @Test
+    fun `a swipe back turns one song too`() = runSetlistTest(opened = "C") {
+        swipe(direction = -1)
+        assertInView("A swipe back begun at the start of the last song did not rest on the one before.", "Opening B")
+        swipe(direction = -1)
+        assertInView("A swipe back begun at the start of the second song did not rest on the first.", "Opening A")
+    }
+
+    @Test
+    fun `a swipe rests on a song that fits the window`() = runSetlistTest(second = shortSong("B")) {
+        swipe()
+        swipe()
+        assertInView("A swipe went over a song with nothing to scroll.", "Opening B")
+        swipe()
+        assertInView("A swipe over a song with nothing to scroll did not turn to the next one.", "Opening C")
+    }
+
+    @Test
+    fun `a swipe turns one song in a right-to-left interface`() = runSetlistTest(appearance = TestAppearance(language = AppLanguage.HEBREW)) {
+        swipe(direction = -1)
+        assertInView("A swipe did not rest on the next song.", "Opening B")
+    }
+
+    private fun runSetlistTest(
+        opened: String = "A",
+        second: String = longSong("B"),
+        appearance: TestAppearance = TestAppearance(),
+        test: AppTestScope.() -> Unit,
+    ) = runAppTest(
         window = TestWindow.DESKTOP,
         pageTurn = PageTurn.COLUMN,
+        appearance = appearance,
         libraryFiles = mapOf(
-            "songs/$LONG_FILE" to longSong().encodeToByteArray(),
-            "songs/$NEXT_FILE" to "{title: $NEXT}\n{artist: Nobody}\n\nWords [G]alone\n".encodeToByteArray(),
-            "setlists/friday.setlist.json" to """{"title": "Friday", "songs": [{"file": "$LONG_FILE"}, {"file": "$NEXT_FILE"}]}""".encodeToByteArray(),
+            "songs/nobody-a.cho" to longSong("A").encodeToByteArray(),
+            "songs/nobody-b.cho" to second.encodeToByteArray(),
+            "songs/nobody-c.cho" to longSong("C").encodeToByteArray(),
+            "setlists/friday.setlist.json" to
+                """{"title": "Friday", "songs": [{"file": "nobody-a.cho"}, {"file": "nobody-b.cho"}, {"file": "nobody-c.cho"}]}""".encodeToByteArray(),
         ),
     ) {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(LONG, substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(LONG, substring = true) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isInView(FIRST_LINE) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("Swiped $opened", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText("Swiped $opened", substring = true) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { linesInView() == listOf("Opening $opened") }
         waitForIdle()
-        assertTrue(!isInView(LAST_LINE), "The song fits the window, so there is nothing to scroll.")
-
-        swipe()
-        assertTrue(isInView(LAST_LINE), "A swipe longer than the song did not rest at its end.")
-
-        swipe()
-        assertTrue(isInView(NEXT_LINE), "A swipe begun at the song's end did not turn to the next song.")
+        test()
     }
 
-    /** Many steps closer together than the pause that ends a swipe, as a trackpad and its momentum send them. */
-    private fun AppTestScope.swipe() {
+    /** Many steps closer together than the pause that ends a swipe, as a trackpad and its momentum send them, after such a pause. */
+    private fun AppTestScope.swipe(direction: Int = 1) {
         onRoot().performMouseInput {
             advanceEventTime(PAUSE_MILLIS)
             moveTo(center)
             repeat(SWIPE_STEPS) {
-                scroll(SWIPE_STEP, ScrollWheel.Horizontal)
+                scroll(direction * SWIPE_STEP, ScrollWheel.Horizontal)
                 advanceEventTime(STEP_MILLIS)
             }
         }
         waitForIdle()
     }
 
-    private fun AppTestScope.isInView(line: String): Boolean {
+    private fun AppTestScope.assertInView(message: String, line: String) = assertEquals(listOf(line), linesInView(), message)
+
+    /** Which songs' first and last lines are wholly in the window: one at a time, each song being longer than it or on its own. */
+    private fun AppTestScope.linesInView(): List<String> {
         val window = onRoot().fetchSemanticsNode().boundsInRoot
-        return onAllNodes(hasText(line, substring = true), useUnmergedTree = true).fetchSemanticsNodes().any {
-            SemanticsProperties.Text in it.config && !it.boundsInRoot.isEmpty && it.boundsInRoot.left >= window.left && it.boundsInRoot.right <= window.right
+        return listOf("A", "B", "C").flatMap { listOf("Opening $it", "Closing $it") }.filter { line ->
+            onAllNodes(hasText(line, substring = true), useUnmergedTree = true).fetchSemanticsNodes().any {
+                SemanticsProperties.Text in it.config && !it.boundsInRoot.isEmpty && it.boundsInRoot.left >= window.left && it.boundsInRoot.right <= window.right
+            }
         }
     }
 
@@ -83,18 +132,12 @@ internal class SetlistWheelTest {
         /** Between two swipes, the fingers lifted and put down again. */
         const val PAUSE_MILLIS = 100L
 
-        const val LONG = "Campfire long one"
-        const val NEXT = "Campfire next one"
-        const val LONG_FILE = "nobody-campfire_long_one.cho"
-        const val NEXT_FILE = "nobody-campfire_next_one.cho"
-        const val FIRST_LINE = "Opening"
-        const val LAST_LINE = "Closing"
-        const val NEXT_LINE = "alone"
+        fun shortSong(name: String) = "{title: Swiped $name}\n{artist: Nobody}\n\nOpening $name\n"
 
-        fun longSong() = buildString {
-            append("{title: $LONG}\n{artist: Nobody}\n\n$FIRST_LINE\n\n")
+        fun longSong(name: String) = buildString {
+            append(shortSong(name)).append("\n")
             repeat(6) { verse -> append("{start_of_verse}\n").also { repeat(6) { append("Verse $verse has [G]words in line $it\n") } }.append("{end_of_verse}\n\n") }
-            append("$LAST_LINE\n")
+            append("Closing $name\n")
         }
     }
 }

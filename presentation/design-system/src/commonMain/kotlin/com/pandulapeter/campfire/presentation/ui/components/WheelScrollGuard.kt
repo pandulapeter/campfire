@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -31,36 +33,38 @@ import androidx.compose.ui.unit.Velocity
  *
  * Foundation can end the content's scroll between two steps of one swipe, and the steps after that, which content at its
  * end does not take, would go to the container as events of their own. So the rest of a swipe the content took a step of
- * is held here too, until a pause of [SWIPE_PAUSE_MILLIS]. A swipe begun with the content already at its end moves the
+ * is held here too, until the swipe is over ([WheelSwipes]). A swipe begun with the content already at its end moves the
  * container from its first step.
  *
  * Goes before the content's scroll containers in the modifiers: it has to see each wheel event before they do, on the
  * initial pass, and after them on the main one, and be their nested scroll parent.
+ *
+ * @param isHeldByContainer Whether the swipe being made is the container's, whose remaining steps the content is not to
+ * scroll by either.
  */
 @Composable
-fun Modifier.keepingWheelScrollsInside(): Modifier {
-    val connection = remember { WheelScrollConnection() }
+fun Modifier.keepingWheelScrollsInside(
+    swipes: WheelSwipes = remember { WheelSwipes() },
+    isHeldByContainer: () -> Boolean = { false },
+): Modifier {
+    val connection = remember(swipes) { WheelScrollConnection(swipes) }
+    val currentIsHeldByContainer by rememberUpdatedState(isHeldByContainer)
     return pointerInput(connection) {
         awaitPointerEventScope {
-            var isContentSwipe = false
-            var lastStepMillis = 0L
+            var contentSwipe = -1
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.type == PointerEventType.Press) connection.isWheelScrolling = false
-                if (event.type != PointerEventType.Scroll) continue
-                connection.isWheelScrolling = true
-                val stepMillis = event.changes.first().uptimeMillis
-                if (stepMillis - lastStepMillis > SWIPE_PAUSE_MILLIS) isContentSwipe = false
-                lastStepMillis = stepMillis
-                // Taken before it came here: the container is already moving, and the swipe is its own.
-                if (event.changes.any { it.isConsumed }) {
-                    isContentSwipe = false
+                swipes.onPointerEvent(event)
+                // One taken before it came here is moving the container already.
+                if (event.type != PointerEventType.Scroll || event.changes.any { it.isConsumed }) continue
+                if (currentIsHeldByContainer()) {
+                    event.changes.forEach { it.consume() }
                     continue
                 }
                 val offered = awaitPointerEvent(PointerEventPass.Main)
                 if (offered.changes.any { it.isConsumed }) {
-                    isContentSwipe = true
-                } else if (isContentSwipe) {
+                    contentSwipe = swipes.current
+                } else if (contentSwipe == swipes.current) {
                     offered.changes.forEach { it.consume() }
                 }
             }
@@ -68,15 +72,11 @@ fun Modifier.keepingWheelScrollsInside(): Modifier {
     }.nestedScroll(connection)
 }
 
-private class WheelScrollConnection : NestedScrollConnection {
-    var isWheelScrolling = false
+private class WheelScrollConnection(private val swipes: WheelSwipes) : NestedScrollConnection {
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) =
-        if (isWheelScrolling && source == NestedScrollSource.UserInput) available else Offset.Zero
+        if (swipes.isScrolling && source == NestedScrollSource.UserInput) available else Offset.Zero
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity) =
-        if (isWheelScrolling) available else Velocity.Zero
+        if (swipes.isScrolling) available else Velocity.Zero
 }
-
-/** The pause after which Foundation, too, takes a wheel's next step for a new scroll; any longer would hold back a quick second swipe. */
-private const val SWIPE_PAUSE_MILLIS = 50L

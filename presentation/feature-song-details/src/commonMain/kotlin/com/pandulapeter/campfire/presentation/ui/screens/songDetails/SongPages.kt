@@ -133,8 +133,9 @@ internal fun SongPages(
     val scaleSuggestions = rememberScaleSuggestions(dialogHost = dialogHost, userPreferences = userPreferences, isImportPreview = importPreview != null)
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
+    val wheelTurn = rememberSongPageWheelTurn(pagerState)
     HorizontalPager(
-        modifier = Modifier.bounceScrollableContent(pagerState, Orientation.Horizontal)
+        modifier = Modifier.turningOneSongPerSwipe(wheelTurn).bounceScrollableContent(pagerState, Orientation.Horizontal)
             .fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)
             .fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale),
         state = pagerState,
@@ -162,10 +163,9 @@ internal fun SongPages(
         val tempo = playback.tempo
         val timings = rememberSongPageTimings(song, tempo.bpm, songTimings, stepper, autoScroller)
         SongDetailsPage(
-            // Chords and annotations are drawn rather than measured, so this is what keeps anything a line
-            // draws past its end off the page of the next song. The page's own padding holds the cards'
-            // shadows, the header pills and the fade, so nothing that belongs to it is cut.
-            modifier = Modifier.clipToBounds(),
+            // Chords and annotations are drawn rather than measured, so the clip keeps what a line draws past its end off the
+            // next song's page. The page's own padding holds the cards' shadows, the header pills and the fade, so none is cut.
+            modifier = Modifier.clipToBounds().scrollingOnlyOwnSwipes(wheelTurn),
             song = song,
             scrollState = scrollState,
             flingBehavior = flingBehavior,
