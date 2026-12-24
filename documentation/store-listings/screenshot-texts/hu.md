@@ -47,7 +47,7 @@ készen a fellépésre
 ## setlists chips (2 max, 44 characters each)
 
 ```
-Teljes hossz
+Teljes játékidő
 ```
 
 ```
@@ -64,7 +64,7 @@ a te hangszeredre
 ## chords-scales chips (2 max, 44 characters each)
 
 ```
-Gitár, ukulele, bendzsó, zongora és mások
+Gitár, ukulele, bendzsó, zongora és sok más
 ```
 
 ## editor headline (50 characters max)

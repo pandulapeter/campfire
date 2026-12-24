@@ -48,7 +48,7 @@ Hozd a dalaidat
 • Illessz be, húzz be vagy ossz meg egy akkordlapot, egy weboldalt vagy csak a linkjét: a lap sallangjai kimaradnak, az akkordok transzponálhatók lesznek
 • Importálj ChordPro-, szöveg-, PDF-, Word- és ABC-fájlokat, zip archívumokat és más daloskönyv-appok mentéseit
 
-Olvasás szabad kézzel
+Olvasás kéz nélkül
 • Lapozz oldalt vagy hasábot koppintással, billentyűvel vagy Bluetooth-pedállal
 • Vagy automatikus görgetés egy hasábban, dalonként saját sebességgel
 • ABC-dallamok kottaként
@@ -61,11 +61,11 @@ Transzponálás, akkordok és skálák
 • Transzponálj, tegyél fel capót: látod a hangzó hangnemet, vagy a hangnem marad, és csak a fogások változnak
 • Akkordábrák gitárra, ukulelére, mandolinra, bendzsóra vagy billentyűre, alternatív hangolásban is
 • Minden hangnem gyakori akkordjai, és minden skála megrajzolva és lejátszva a hangszereden
-• Minden dalhoz illő skálákat javasol, a tabulatúrákat pedig a hangszeredre írja át
+• Minden dalhoz javasol illő skálákat, a tabulatúrákat pedig a hangszeredre írja át
 • Akkordjelölés: szabványos, német (H), latin (Do Re Mi), Nashville, római vagy Sargam
 
 Listák
-• Játszd végig az egész listát, a tempó a következő ütemre vagy ütésre vált
+• Játszd végig az egész listát, a tempó a következő ütemnél vagy ütésnél vált
 • Minden lista dalonként tárolja a hangnemet, a capót és a tempót
 • A fellépés dátuma visszaszámlálással, és a lista teljes játékideje
 • A fellépés után törlés helyett archiválhatod a listát
@@ -76,7 +76,7 @@ Nyomtatás, megosztás, szinkronizálás
 • Opcionális, automatikus szinkronizálás a Dropboxodon vagy Google Drive-odon át
 
 Hangoló
-• Gitár, basszusgitár, ukulele, hegedű, mandolin vagy bendzsó hangolása húronként, sokféle hangolásban, kromatikusan bármely hangszeré
+• Gitár, basszusgitár, ukulele, hegedű, mandolin vagy bendzsó hangolása húronként, sokféle hangolásban, vagy bármely hangszeré kromatikusan
 • Referenciahangok fül utáni hangoláshoz
 • Csak addig figyel, amíg a képernyőn van, és semmit sem tárol abból, amit hall
 
@@ -84,14 +84,14 @@ Metronóm és kísérősávok
 • Minden dalnak saját tempója, ütemmutatója és hangsúlyai vannak, tempóváltásokkal együtt
 • Tempó koppintással, felosztások és ötféle hang
 • Villanás minden ütésre, és lezárt képernyőnél is kattog
-• Gyakorolj kísérősávokkal: zenekar játssza a dal akkordjait és tabjait vagy egy menetet, szerkeszthető stílusokban
+• Gyakorolj kísérősávokkal: zenekar játssza a dal akkordjait és tabjait vagy egy akkordmenetet, szerkeszthető stílusokban
 
 Rendszerezés és szerkesztés
 • Keresés cím, előadó, címke vagy dalszöveg szerint
 • Több dal kijelölése egyszerre: listához adás, címkézés vagy exportálás
 • Címkék és nyelvek a dalfájlokban tárolva, 14 címkeszínnel
 • Borítókép és daladatok keresése online, csak ha kéred
-• Szerkeszd a dalt megjelenésében vagy ChordPro-szövegként
+• Szerkeszd a dalt magán a lapon vagy ChordPro-szövegként
 • Csatolj PDF-et, felvételt vagy videót egy dalhoz, és nyisd meg a dalból
 
 Szabd magadra
@@ -102,7 +102,7 @@ Szabd magadra
 • Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland, görög és perzsa nyelv, az appban váltható
 
 A dalaid a tieid
-A könyvtárad közönséges ChordPro-szövegfájlok mappája az eszközödön. A Campfire offline működik, fiók nélkül, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak akkor megy online, ha kéred, a dalaid képeiért és névtelen napi frissítéskeresésért. Bármikor mindent exportálhatsz.
+A könyvtárad közönséges ChordPro-szövegfájlok mappája az eszközödön. A Campfire offline működik, fiók nélkül, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak akkor megy online, ha kéred, a dalaid képeiért és névtelen napi frissítéskeresésért. Mindent exportálhatsz.
 
 A Campfire nyílt forráskódú, a Mozilla Public License 2.0 alatt.
 ```

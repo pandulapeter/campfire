@@ -43,7 +43,7 @@ Hozd a dalaidat
 • Illessz be egy teljes weboldalt, vagy csak a linkjét, és a Campfire csak a dalt tartja meg, a lap sallangjai nélkül, ahogy a PDF- és Word-dokumentumoknál is
 • ChordPro-, egyszerű szöveg-, PDF-, Word- és ABC-fájlok, teljes zip archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása; mentés előtt mindent átnézhetsz
 
-Olvasás szabad kézzel
+Olvasás kéz nélkül
 • Lapozz oldalanként vagy hasábonként kattintással, a nyílbillentyűkkel vagy Bluetooth-pedállal; minden sor elérhető csak a fel és le nyíllal
 • Vagy automatikus görgetés: egy hasáb, amely magától gördül, dalonként saját sebességgel
 • ABC-dallamok kottaként, a PDF-ben is
@@ -57,11 +57,11 @@ Transzponálás, akkordok és skálák
 • Akkordábrák gitárra, ukulelére, mandolinra, bendzsóra vagy billentyűre, alternatív hangolásban is, a valóban használt fogásokkal
 • Akkordok fül minden hangnem gyakori akkordjaival, és bármelyik akkord megtalálható a neve alapján; a választott fogás mindenhol érvényes
 • Skálák fül, amely minden skálát és modust megmutat és lejátszik a hangszereden, a hangolásodban
-• Minden dalhoz illő skálákat javasol, a tabulatúrákat pedig a hangszeredre írja át
+• Minden dalhoz javasol illő skálákat, a tabulatúrákat pedig a hangszeredre írja át
 • Olvasd az akkordokat szabványos, német (H) vagy latin (Do Re Mi) jelöléssel, Nashville-számokként, római számokként vagy Sargam jelöléssel
 
 Listák
-• Rendezd sorba a dalokat, és játszd végig az egész listát megállás nélkül, a tempó a következő ütemre vagy ütésre vált
+• Rendezd sorba a dalokat, és játszd végig az egész listát megállás nélkül, a tempó a következő ütemnél vagy ütésnél vált
 • Minden lista dalonként megőrzi a saját hangnemét, capóját és tempóját
 • Adj dátumot a fellépésnek, kövesd a visszaszámlálást, és lásd a lista teljes játékidejét
 • A fellépés után törlés helyett archiválhatod a listát
@@ -118,7 +118,7 @@ Illessz be vagy húzz az ablakra egy akkordlapot vagy egy teljes weboldalt, vagy
 Transzponálás, capo, és akkordjelölés szabványos, német, latin, Nashville-, római számos vagy Sargam formában
 ```
 ```
-Olvasás szabad kézzel: lapozás oldalanként vagy hasábonként Bluetooth-os lapozópedállal vagy a nyílbillentyűkkel, vagy a dal magától gördül
+Olvasás kéz nélkül: lapozás oldalanként vagy hasábonként Bluetooth-os lapozópedállal vagy a nyílbillentyűkkel, vagy a dal magától gördül
 ```
 ```
 Listák dalonként saját hangnemmel, capóval és tempóval, a fellépés dátumával és visszaszámlálással, valamint a teljes játékidővel
