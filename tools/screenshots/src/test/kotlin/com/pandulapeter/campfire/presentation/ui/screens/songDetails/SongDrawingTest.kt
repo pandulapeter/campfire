@@ -332,7 +332,8 @@ internal class SongDrawingTest {
         val words = firstLine()
         startDrawing()
         onRoot().performTouchInput { swipe(start = Offset(words.left + 20f, words.top), end = Offset(words.left + 20f, bounds.center.y), durationMillis = 200) }
-        assertTrue(redRowsOverPicture() > bounds.height / 3, "The stroke is hidden by the picture while drawing.")
+        // The picture has its place before it is loaded, and is drawn only after.
+        waitUntil("The stroke is hidden by the picture while drawing.", timeoutMillis = WAIT_MILLIS) { redRowsOverPicture() > bounds.height / 3 }
         tap(hasContentDescription(string(Res.string.save)))
         waitForLibrary { MARK in songFile().readText() }
         closeDrawing()
