@@ -48,7 +48,10 @@ interface ImageRepository {
      */
     suspend fun loadImage(name: String): ByteArray?
 
-    /** The size [loadImage]'s picture is shown at before scaling, read from its header; null as for [loadImage]. */
+    /**
+     * The size [loadImage]'s picture is shown at before scaling, read from its header; null as for [loadImage], and for one
+     * cut off inside its data, which would draw as an empty box.
+     */
     suspend fun loadImageSize(name: String): ImageSize?
 
     /**

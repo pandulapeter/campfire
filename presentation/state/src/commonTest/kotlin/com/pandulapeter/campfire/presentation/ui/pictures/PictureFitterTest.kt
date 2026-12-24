@@ -60,7 +60,14 @@ class PictureFitterTest {
     @Test
     fun `a picture that could not be read is not called something other than a picture`() = runTest {
         assertEquals(PictureFit.CouldNotBeRead, fitter.fit(ImportedFile.unread("offline.jpg", ImportedFile.UnreadReason.COULD_NOT_READ)))
-        assertEquals(Message.OperationFailed, PictureFit.CouldNotBeRead.message)
+        assertEquals(Message.ImageCouldNotBeRead, PictureFit.CouldNotBeRead.message)
+    }
+
+    @Test
+    fun `a picture cut off inside its data is not added though its header reads`() = runTest {
+        intakes[CUT_PNG.toList()] = ImageIntake.Accepted("cut.png")
+        assertEquals(PictureFit.CouldNotBeRead, fitter.fit(CUT_PNG))
+        assertTrue(reencoded.isEmpty())
     }
 
     @Test
@@ -151,7 +158,10 @@ class PictureFitterTest {
     }
 
     private companion object {
-        val JPEG = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
+        /** The signature and a header chunk of 13 bytes, of which three arrived. */
+        val CUT_PNG = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13) + "IHDR".encodeToByteArray() + byteArrayOf(0, 0, 0)
+
+        val JPEG = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xDA.toByte(), 0, 2, 0)
         val HEIC = byteArrayOf(0, 0, 0, 16) + "ftypheic".encodeToByteArray() + byteArrayOf(0, 0, 0, 0) + ByteArray(16)
         val SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>".encodeToByteArray()
         val COPY = byteArrayOf(1, 2, 3)

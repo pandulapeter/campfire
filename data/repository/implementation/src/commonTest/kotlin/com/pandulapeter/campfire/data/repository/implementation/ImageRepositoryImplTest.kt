@@ -625,6 +625,21 @@ class ImageRepositoryImplTest {
     }
 
     @Test
+    fun `a picture cut off inside its data has no size wherever it is kept or read from`() = runTest {
+        val repository = repository()
+        val cut = PHOTO.copyOf(CUT_PHOTO_SIZE)
+
+        val stored = assertAccepted(repository.withImagesKept { writer ->
+            writer.addImage(cut).also { assertEquals(null, repository.loadImageSize(assertAccepted(it))) }
+        })
+        val draft = assertAccepted(repository.addDraftImage(cut))
+
+        assertEquals(stored, draft)
+        assertEquals(null, repository.loadImageSize(draft))
+        assertEquals(null, repository.readImageSize(cut))
+    }
+
+    @Test
     fun `a staged picture is named from its head as one in memory is and moved into the library`() = runTest {
         val repository = repository()
         val staged = local.stage(PHOTO, ".png")
@@ -807,6 +822,9 @@ class ImageRepositoryImplTest {
     private companion object {
 
         val PHOTO = png(width = 40, height = 30)
+
+        /** Past [PHOTO]'s header, before its last chunk. */
+        const val CUT_PHOTO_SIZE = 33
         const val FILES_IN_ONE_BLOCK = 5
         val OTHER = png(width = 10, height = 10)
         val NAME = Sha256.hashToHex(PHOTO).take(16) + ".png"

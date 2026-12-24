@@ -197,7 +197,7 @@ class EditorSessionTest {
         )
 
         /** Shrinks a picture to its last byte alone, as the platform's re-encoder would to a smaller copy. */
-        private val pictureFitter = PictureFitter(examine = useCases.examineImage::invoke, reencode = { bytes, _, _ -> byteArrayOf(bytes.last()) }, work = PictureWork())
+        private val pictureFitter = PictureFitter(examine = useCases.examineImage::invoke, reencode = { bytes, _, _ -> byteArrayOf(bytes.last { it !in SCAN }) }, work = PictureWork())
 
         val session: EditorSession
         val songTextStore = SongTextStore(
@@ -920,7 +920,7 @@ class EditorSessionTest {
         fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = PHOTO_WITH_PLACE)) }
         fixture.session.images.downloadImage(editorKey, "https://example.com/photo.jpg", EditorImagePlace.Caret)
         runCurrent()
-        // Both are too large for this test's library, and named by their last byte, which is the place's closing quote.
+        // Both are too large for this test's library, and named by the last byte before their scan, which is the place's closing quote.
         assertEquals(listOf(listOf("draft-${' '.code}.png"), listOf("draft-${'"'.code}.png")), insertions.map { it.names })
         val picture = ImportPlan.SongImage(source = "photo.jpg", name = "photo.jpg", content = IncomingContent.Bytes(PHOTO_WITH_PLACE), problem = null)
         assertEquals("{image: src=draft-${' '.code}.png}", fixture.session.images.pictureSongText(listOf(picture)))
@@ -1455,12 +1455,15 @@ class EditorSessionTest {
         val EDITOR = CampfireDestination.SongEditor("a.cho").contentKey
         const val HEIC: Byte = 99
 
-        /** Too large, with a JPEG's signature, and shrunk to its last byte. */
-        val LARGE_PHOTO = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 5)
+        /** The start of a JPEG's data, without which it is cut off. */
+        val SCAN = byteArrayOf(0xFF.toByte(), 0xDA.toByte(), 0, 2, 0)
+
+        /** Too large, a JPEG of nothing but a comment, and shrunk to the last byte before its [SCAN]. */
+        val LARGE_PHOTO = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xFE.toByte(), 0, 3, 5) + SCAN
 
         /** A JPEG of nothing but the metadata saying where it was taken, shrunk as [LARGE_PHOTO] is. */
         val PHOTO_WITH_PLACE = "http://ns.adobe.com/xap/1.0/\u0000<a exif:GPSLatitude=\"47N\"".encodeToByteArray().let { metadata ->
-            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE1.toByte(), 0, (metadata.size + 2).toByte()) + metadata
+            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE1.toByte(), 0, (metadata.size + 2).toByte()) + metadata + SCAN
         }
     }
 }

@@ -64,6 +64,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_stopped_interr
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_refused
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_silent
 import com.pandulapeter.campfire.presentation.resources.import_failed
+import com.pandulapeter.campfire.presentation.resources.import_files_not_read
 import com.pandulapeter.campfire.presentation.resources.import_interrupted
 import com.pandulapeter.campfire.presentation.resources.import_preview_imported
 import com.pandulapeter.campfire.presentation.resources.import_converted
@@ -294,6 +295,7 @@ private fun messageText(current: Message?): String? =
                 ImageRefusal.NOT_AN_IMAGE -> Res.string.song_image_refused_not_image
             }
         )
+        Message.ImageCouldNotBeRead -> pluralTextResource(Res.plurals.import_files_not_read, 1, 1.grouped())
         Message.ImageTooLargeToRead -> stringResource(Res.string.song_image_refused_too_large_to_read)
         is Message.AttachmentNotAdded -> stringResource(
             if (current.reason == ImageRefusal.TOO_LARGE) Res.string.song_attachment_refused_too_large else Res.string.song_attachment_refused_format

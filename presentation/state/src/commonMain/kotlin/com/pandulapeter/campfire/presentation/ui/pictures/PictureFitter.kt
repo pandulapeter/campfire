@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.pictures
 
+import com.pandulapeter.campfire.data.formats.image.ImageData
 import com.pandulapeter.campfire.data.formats.image.ImageFormats
 import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
@@ -44,6 +45,7 @@ class PictureFitter(
     }
 
     private suspend fun fitNow(bytes: ByteArray): PictureFit {
+        if (ImageData.isCutOff(bytes)) return PictureFit.CouldNotBeRead
         val reason = (examine(bytes) as? ImageIntake.Refused)?.reason ?: return PictureFit.Kept(bytes)
         if (!isReencodable(bytes, reason)) return PictureFit.Refused(reason)
         val copy = reencode(bytes, pictureAttemptsFor(ImageFormats.signatureFormatOf(bytes)), ImportLimits.MAX_IMAGE_FILE_SIZE)

@@ -34,7 +34,7 @@ The pictures a song names (`{image: src=…}`), for the song view and the PDF.
   on Android, which reads the type from the bytes, so nothing here turns a picture. The viewer (`ImageViewer`, a
   `Dialog`) decodes at twice the window, which is as far as zooming in stays sharp; zoom and pan are `ImageZoom`
   (tested).
-- **A missing picture** (no file, or one some platform cannot show) is `MissingImage`: the sentence, and Add image and
+- **A missing picture** (no file, or one cut off or some platform cannot show) is `MissingImage`: the sentence, and Add image and
   Remove where `LocalMissingImageActions` is given (never in read only mode or a preview), asking Photos or Files in a
   popup where there is a photo library, taking one picture. Remove takes its lines out of the song, asked first
   (`RemoveSongFile`), since another device may still have the file. The buttons keep their room where hidden, since read
@@ -54,7 +54,7 @@ The pictures a song names (`{image: src=…}`), for the song view and the PDF.
   (`SongAttachmentEditing`), since an editor closing elsewhere empties the shelf.
 - **A picture the user adds** (the editor's Image button, one opened, shared, or dropped alone, Add image) goes through
   `PictureFitter` first, never one an archive or sync brings: kept where the library takes it (never
-  re-encoded); refused as too large (bytes or pixels, the read going up to 40 MB) or as HEIC or AVIF (never SVG, never no
+  re-encoded); not taken where it is cut off inside its data; refused as too large (bytes or pixels, the read going up to 40 MB) or as HEIC or AVIF (never SVG, never no
   picture), it is re-encoded on the device (`reencodePicture`, `ui/platform`) and the copy taken by the ordinary intake,
   named by its own content. PNG first for a PNG, GIF, or WebP, else JPEG at 0.85, then smaller JPEGs, a bounded list
   (`pictureAttemptsFor`), at most 4,096 px a side and 12 MP (`reencodedSizeOf`). A snackbar says a copy was made; among

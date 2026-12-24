@@ -125,6 +125,9 @@ Layout reserves a picture's room before decoding it, so `ImageInfo.of` reads onl
 swaps the sides. A side over 32,768 is refused, so a lying header cannot reserve a huge box, and so is a picture over 25
 megapixels (`MAX_PIXELS`, `isOverPixelLimit` telling it apart): Skia (desktop, iOS, web) decodes a whole picture before
 scaling it, and a megabyte of flat PNG can claim a gigabyte decoded. Every size the app draws by comes from here.
+A header says nothing of a file cut short, and no platform's decoder fails on one (it draws blank, or in part), so
+`ImageData.isCutOff` decides by structure: such a picture has no size (`LibraryImages.shownSizeOf`), so it is shown as
+missing. A JPEG or GIF with some of its data is never refused, since many are written without their end mark.
 
 `ImageLocation` cuts a photo's GPS data by overwriting it in place, never moving a byte: the orientation shares its
 directory, and the offsets of the maker's own notes cannot be rewritten.

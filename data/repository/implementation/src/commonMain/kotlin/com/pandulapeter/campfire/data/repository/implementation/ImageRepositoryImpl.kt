@@ -166,12 +166,12 @@ internal class ImageRepositoryImpl(
     /** Cached by name for good: a name is its content, so what it says about a picture never changes. */
     override suspend fun loadImageSize(name: String): ImageSize? {
         sizesMutex.withLock { sizes[name] }?.let { return it }
-        val size = loadImage(name)?.let { bytes -> withContext(environment.computation) { LibraryImages.examine(bytes) } }?.size ?: return null
+        val size = loadImage(name)?.let { bytes -> withContext(environment.computation) { LibraryImages.shownSizeOf(bytes) } } ?: return null
         sizesMutex.withLock { sizes[name] = size }
         return size
     }
 
-    override suspend fun readImageSize(bytes: ByteArray) = withContext(environment.computation) { LibraryImages.examine(bytes) }.size
+    override suspend fun readImageSize(bytes: ByteArray) = withContext(environment.computation) { LibraryImages.shownSizeOf(bytes) }
 
     override suspend fun loadStagedImage(file: StagedFile): ByteArray? = if (file.size > ImportLimits.MAX_IMAGE_FILE_SIZE) {
         null
@@ -390,7 +390,6 @@ internal class ImageRepositoryImpl(
                 onStored(shelf)
             }
         }
-        examined.size?.let { size -> sizesMutex.withLock { sizes[name] = size } }
         return ImageIntake.Accepted(name)
     }
 

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
+import com.pandulapeter.campfire.data.formats.image.ImageData
 import com.pandulapeter.campfire.data.formats.image.ImageFormats
 import com.pandulapeter.campfire.data.formats.image.ImageInfo
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
@@ -21,8 +22,15 @@ import com.pandulapeter.campfire.data.model.hashing.Sha256
 /** The rules a picture or an attachment is taken into the library by, the same for every way it arrives. */
 internal object LibraryImages {
 
-    /** What [examine] found: why the picture is refused, else the extension it is named with and its size. */
-    class Examined(val refusal: ImageRefusal?, val extension: String, val size: ImageSize?)
+    /** What [examine] found: why the picture is refused, else the extension it is named with. */
+    class Examined(val refusal: ImageRefusal?, val extension: String)
+
+    /**
+     * The size the picture [bytes] holds whole is shown at, or null where it is none to show: refused by [examine], or cut
+     * off inside its data ([ImageData.isCutOff]), which its head does not say, so that a song shows it as missing.
+     */
+    fun shownSizeOf(bytes: ByteArray): ImageSize? =
+        ImageInfo.of(bytes)?.takeUnless { ImageData.isCutOff(bytes) }?.let { ImageSize(width = it.width, height = it.height) }
 
     /** Judged by the bytes alone, never by the name a picture arrived with. */
     fun examine(bytes: ByteArray) = examine(head = bytes, size = bytes.size.toLong())
@@ -33,7 +41,7 @@ internal object LibraryImages {
      * would be in memory.
      */
     fun examine(head: ByteArray, size: Long): Examined {
-        if (size > ImportLimits.MAX_IMAGE_FILE_SIZE) return Examined(ImageRefusal.TOO_LARGE, "", null)
+        if (size > ImportLimits.MAX_IMAGE_FILE_SIZE) return Examined(ImageRefusal.TOO_LARGE, "")
         val info = ImageInfo.of(head) ?: return Examined(
             refusal = when {
                 ImageInfo.isOverPixelLimit(head) -> ImageRefusal.TOO_MANY_PIXELS
@@ -41,9 +49,8 @@ internal object LibraryImages {
                 else -> ImageRefusal.NOT_AN_IMAGE
             },
             extension = "",
-            size = null,
         )
-        return Examined(refusal = null, extension = info.format.extension, size = ImageSize(width = info.width, height = info.height))
+        return Examined(refusal = null, extension = info.format.extension)
     }
 
     /** [examineAttachment] of a file in memory. */
@@ -56,9 +63,9 @@ internal object LibraryImages {
     fun examineAttachment(size: Long, extension: String): Examined {
         val named = extension.lowercase().let { if (it.startsWith('.')) it else ".$it" }
         return when {
-            size > ImportLimits.MAX_ATTACHMENT_FILE_SIZE -> Examined(ImageRefusal.TOO_LARGE, "", null)
-            named !in LibraryFiles.ATTACHMENT_EXTENSIONS -> Examined(ImageRefusal.UNSUPPORTED_FORMAT, "", null)
-            else -> Examined(refusal = null, extension = named, size = null)
+            size > ImportLimits.MAX_ATTACHMENT_FILE_SIZE -> Examined(ImageRefusal.TOO_LARGE, "")
+            named !in LibraryFiles.ATTACHMENT_EXTENSIONS -> Examined(ImageRefusal.UNSUPPORTED_FORMAT, "")
+            else -> Examined(refusal = null, extension = named)
         }
     }
 
