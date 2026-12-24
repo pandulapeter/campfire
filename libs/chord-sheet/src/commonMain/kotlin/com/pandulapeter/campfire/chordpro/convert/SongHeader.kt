@@ -157,13 +157,15 @@ internal object SongHeader {
         val (name, named) = ChordSheetTitles.split(title)
         addTitle(leading, name, named)
         omitted += first..last
-        val artist = last + 1
+        // A "by Someone" a blank line below the title is the credit of a page whose paragraphs stand apart.
+        val artist = (if (named == null) creditApart(lines, kinds, last + 1) else null) ?: (last + 1)
         // Straight under the title, "by Someone" or "Someone (1788)" is the credit it reads as, which it is not as a line of lyrics.
-        val credit = lines.getOrNull(artist)?.let { creditName(it.text.trim()) }
+        val credit = creditOf(lines, kinds, artist)
         // A line between the title and the row of the song's key, tempo, or time, where no lyric ever stands, names the artist,
         // so there a name longer than the title is the artist all the same.
         val isOverMetadata = kinds.getOrNull(artist + 1) == LineKind.METADATA
-        if (named == null && kinds.getOrNull(artist) == LineKind.LYRIC && (credit != null || isOverMetadata || lines[artist].text.length < title.length &&
+        val isSung = credit == null && lines.getOrNull(artist)?.let { creditName(it.text.trim()) } != null
+        if (named == null && kinds.getOrNull(artist) == LineKind.LYRIC && (credit != null || isOverMetadata || !isSung && lines[artist].text.length < title.length &&
                 lines[artist].source.spans.maxOfOrNull { it.size }?.let { it < (lines[first].source.spans.maxOfOrNull { span -> span.size } ?: 1.0) } == true)) {
             trailing += "{artist: ${headerValue(credit ?: lines[artist].text.trim())}}"
             omitted += artist
@@ -185,6 +187,8 @@ internal object SongHeader {
      * unless a metadata line follows it, where no lyric ever stands: any other is as likely the song's first lyrics. A
      * shorter one straight over a section heading counts only where it may be a name ([isNameShaped]): a PDF sets no
      * blank line under a header, and the first two lines of an untagged stanza run into a heading the same way.
+     * A line opening with "by" that says no name after it is a lyric whatever its length, and one a blank line below the
+     * title is its credit only as [creditApart] tells.
      * A line that opens with markup, a summary of the chords used or a chord's shape, a bare "Chords", or a label ending
      * in a colon (an album's name over its songs, `Various Positions:`) is the page's furniture instead.
      */
@@ -200,10 +204,12 @@ internal object SongHeader {
         if (text.startsWith('[') || text.startsWith('{') || text.endsWith(':') || isAboutChords(text) || text.lowercase() in pageWords) return noTitle
         val (name, named) = ChordSheetTitles.split(text)
         val under = lines.getOrNull(first + 1)?.text?.trim().orEmpty()
-        val credit = creditName(under)
+        val apart = if (named == null) creditApart(lines, kinds, first + 1) else null
+        val credit = creditOf(lines, kinds, apart ?: (first + 1))
+        val isSung = credit == null && creditName(under) != null
         val isFurniture = kinds.getOrNull(first + 1) == LineKind.LYRIC && (isAboutChords(under) || ChordSheetArtistLine.isFurniture(under))
-        val creditAt = (first + 1).takeIf {
-            named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isFurniture && (credit != null || when (kinds.getOrNull(it + 1)) {
+        val creditAt = apart ?: (first + 1).takeIf {
+            named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isFurniture && !isSung && (credit != null || when (kinds.getOrNull(it + 1)) {
                 LineKind.METADATA -> true
                 LineKind.BLANK -> under.length < text.length || ChordSheetArtistLine.isName(under)
                 LineKind.SECTION -> under.length < text.length && under.isNameShaped() || ChordSheetArtistLine.isName(under)
@@ -214,7 +220,8 @@ internal object SongHeader {
         var next = (if (isFurniture) first + 1 else creditAt ?: first) + 1
         while (kinds.getOrNull(next) == LineKind.METADATA) next++
         val structure = kinds.indexOfFirst { it.isSongStructure }
-        if (kinds.getOrNull(next) !in listOf(LineKind.BLANK, LineKind.CHORD, LineKind.SECTION) || structure !in (first + 1)..(first + 5)) return noTitle
+        // A credit apart from the title is part of the header, so the song follows closely after the credit.
+        if (kinds.getOrNull(next) !in listOf(LineKind.BLANK, LineKind.CHORD, LineKind.SECTION) || structure !in (first + 1)..((apart ?: first) + 5)) return noTitle
         addTitle(leading, name, named)
         omitted += first
         if (creditAt != null) {
@@ -222,6 +229,38 @@ internal object SongHeader {
             omitted += creditAt
         }
         return TitleLines(leading, trailing, omitted)
+    }
+
+    /**
+     * The name the line at [index] credits ([creditName]), null where its "by" goes on as a lyric's does ("By the rivers of
+     * Babylon") and no metadata line under it says that nothing is sung there.
+     */
+    private fun creditOf(lines: List<Rendered>, kinds: List<LineKind>, index: Int): String? {
+        val text = lines.getOrNull(index)?.text?.trim() ?: return null
+        return creditName(text)?.takeIf { name -> ':' in text || kinds.getOrNull(index + 1) == LineKind.METADATA || ChordSheetArtistLine.isCredited(name) }
+    }
+
+    /**
+     * The index of the credit that stands as a paragraph of its own below the title, the blank lines at [from] between the
+     * two, or null. Such a line is as likely the first one sung, whose capitals may name a place ("By Galway Bay"), so it
+     * is the credit only where metadata follows it or where it starts lowercase ("by John Smith") while the song's lines
+     * do not.
+     */
+    private fun creditApart(lines: List<Rendered>, kinds: List<LineKind>, from: Int): Int? {
+        if (kinds.getOrNull(from) != LineKind.BLANK) return null
+        val index = (from..kinds.lastIndex).firstOrNull { kinds[it] != LineKind.BLANK }?.takeIf { kinds[it] == LineKind.LYRIC } ?: return null
+        val text = lines[index].text.trim()
+        val name = creditName(text) ?: return null
+        if (!ChordSheetArtistLine.isCredited(name) || ChordSheetArtistLine.isFurniture(name)) return null
+        val isCredit = when (kinds.getOrNull(index + 1)) {
+            LineKind.METADATA -> true
+            LineKind.LYRIC, LineKind.COMMENT, null -> false
+            else -> {
+                val sung = (index + 1..kinds.lastIndex).filter { kinds[it] == LineKind.LYRIC }.mapNotNull { lines[it].text.firstOrNull(Char::isLetter) }
+                text.first().isLowerCase() && (sung.isEmpty() || sung.count(Char::isLowerCase) * 2 < sung.size)
+            }
+        }
+        return index.takeIf { isCredit }
     }
 
     /**

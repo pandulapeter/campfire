@@ -121,7 +121,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   lines title first; a title ending in a page word with no credit after it (`Three Chords`) loses that word.
 - Under the title of a plain text, a line longer than it is the artist only where its capitals show a name
   (`ChordSheetArtistLine`): a lyric taken for the artist would leave the song, which is worse than an artist missed, so
-  a line in a script without case, in capitals only, or of one word stays in the song.
+  a line in a script without case, in capitals only, or of one word stays in the song. So does one opening with "by"
+  and no name ("By the rivers of Babylon"), and, a blank line below the title, "By" with a capital unless metadata
+  follows ("By Galway Bay"): there only "by John Smith" over lines that start with capitals is the credit.
 
 ## Entry points
 

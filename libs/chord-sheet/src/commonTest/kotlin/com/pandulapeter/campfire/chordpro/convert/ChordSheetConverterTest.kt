@@ -1760,6 +1760,46 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a credit a blank line below the title is the song’s artist and no line of it`() {
+        assertEquals("{title: Lantern Road}\n{artist: John Smith}\n\n[Am]Hello [C]world\n", convert("Lantern Road\n\nby John Smith\n\n$VERSE"))
+        for (credit in listOf("by John Smith\n\nCapo 2\nKey: C\n\n[Verse 1]\n", "By John Smith\nKey: C\n\n", "\n\nby John Smith\n[Verse 1]\n")) {
+            val result = convert("Lantern Road\n\n$credit$VERSE")
+
+            assertEquals("Lantern Road" to "John Smith", ChordProParser.parseMetadata(result).let { it.title to it.artist }, result)
+            assertFalse("y John Smith" in result, result)
+        }
+        assertEquals("Lantern Road" to "Adele", headerOf("Lantern Road\n\nby Adele\n\n$VERSE"))
+        assertEquals("Lantern Road" to "the Kettles", headerOf("Lantern Road\n\nby the Kettles\n\n$VERSE"))
+        val typed = listOf(ChordSheet.Line(listOf(span("Lantern Road", 0.0, 24.0, size = 2.0, bold = true)))) +
+            ChordSheet.ofPlainText("\nby John Smith\n\n$VERSE").pages.single().lines
+        assertEquals(
+            "{title: Lantern Road}\n{artist: John Smith}\n\n[Am]Hello [C]world\n",
+            ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(typed)))).single(),
+        )
+    }
+
+    @Test
+    fun `a lyric that begins with by is never the artist and stays in the song`() {
+        val sung = listOf("By the rivers of Babylon", "by the rivers of Babylon", "By and by", "By myself", "By Galway Bay", "By The Rivers Of Babylon", "Music by the river")
+        for (line in sung) for (under in listOf("\n\n", "\n[Verse 1]\n")) {
+            val result = convert("Lantern Road\n\n$line$under$VERSE")
+
+            assertFalse("{artist" in result, result)
+            assertTrue("$line\n" in result, result)
+        }
+        for (line in listOf("By the rivers of Babylon", "by the rivers of Babylon", "By and by", "By myself", "Music by the river")) {
+            val result = convert("Down by the Lantern Road\n$line\n\n$VERSE")
+
+            assertFalse("{artist" in result, result)
+            assertTrue("$line\n" in result, result)
+        }
+        val lowercase = convert("Lantern Road\n\nby Galway Bay\n\nAm     C\nwhere the lanterns burn")
+        assertTrue("{artist" !in lowercase && "by Galway Bay\n" in lowercase, lowercase)
+        val stanza = convert("Lantern Road\n\nby John Smith\nI was found\n\n$VERSE")
+        assertTrue("{artist" !in stanza && "by John Smith\n" in stanza, stanza)
+    }
+
+    @Test
     fun `a rule or an address or a tuning or who tabbed the song is no artist but stays under its title`() {
         for (line in listOf("----------------", "www.chordsite.com", "Drop D tuning", "Tabbed by John Smith", "~~~")) {
             val result = convert("Lantern Road by Night\n$line\n\n$VERSE")

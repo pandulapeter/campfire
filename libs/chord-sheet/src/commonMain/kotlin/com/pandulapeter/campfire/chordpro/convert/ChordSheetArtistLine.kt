@@ -29,6 +29,18 @@ internal object ChordSheetArtistLine {
     }
 
     /**
+     * Whether [name], what a line says after its "by", is written as a name, one word being enough of it there: its last
+     * word and half of them at least are capitalized, and no long word is lowercase ("the Beatles", but neither "the
+     * rivers of Babylon" nor "me"). A script without case passes.
+     */
+    fun isCredited(name: String): Boolean {
+        val words = name.split(spaces).filter { word -> word.any(Char::isLetter) }
+        val (lowercase, capitalized) = words.partition { word -> word.first(Char::isLetter).isLowerCase() || englishI.matches(word) }
+        return name.last() !in CLAUSE_ENDS && lowercase.none { word -> word.count(Char::isLetter) >= MIN_LONG_WORD } &&
+            (words.isEmpty() || words.last() in capitalized && capitalized.size >= lowercase.size)
+    }
+
+    /**
      * Whether [line] can be no artist's name, however short: a rule of dashes, an address, or a line naming the tuning or who
      * tabbed the song ([ChordSheetSiteDetails.isTuningOrTranscriber]).
      */
@@ -37,6 +49,7 @@ internal object ChordSheetArtistLine {
     private const val MAX_WORDS = 6
     private const val MIN_LONG_WORD = 4
     private const val PHRASE_ENDS = ",;?!"
+    private const val CLAUSE_ENDS = ",;"
     private val spaces = Regex("[\\s\\u00A0]+")
     private val address = Regex("https?://|\\bwww\\.|\\S@\\S+\\.\\S|\\S\\.(?:com|net|org|info)\\b", RegexOption.IGNORE_CASE)
     private val englishI = Regex("\\W*I(?:['\u2019]\\p{L}+)?\\W*")
