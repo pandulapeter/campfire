@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.MouseInjectionScope
 import androidx.compose.ui.test.ScrollWheel
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -19,17 +20,18 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
-import com.pandulapeter.campfire.presentation.ui.platform.wheelNotchDistance
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -168,16 +170,26 @@ internal class SetlistSwipeTest {
     /** A trackpad's swipe with its momentum. */
     private fun AppTestScope.swipe(direction: Int = 1) = wheel(*SWIPE.map { direction * it }.toFloatArray())
 
+    /** Turns the wheel by each of [distances], in dp. */
     private fun AppTestScope.wheel(vararg distances: Float) {
         onRoot().performMouseInput {
             advanceEventTime(PAUSE_MILLIS)
             moveTo(center)
             distances.forEach { distance ->
-                scroll(distance / wheelNotchDistance.value, ScrollWheel.Horizontal)
+                scroll(distance.dp.toPx() / notchDistance(), ScrollWheel.Horizontal)
                 advanceEventTime(STEP_MILLIS)
             }
         }
         waitForIdle()
+    }
+
+    /** How far, in pixels, Foundation scrolls the songs for a notch of the wheel, by a measure of its own on each system. */
+    private fun MouseInjectionScope.notchDistance() = System.getProperty("os.name").let { system ->
+        when {
+            system.startsWith("Mac") -> 10.dp.toPx()
+            system.startsWith("Linux") -> sqrt(width.toFloat())
+            else -> width / 20f
+        }
     }
 
     /** A finger's quick swipe over [reach] of the window, on to what is at the right where [direction] is positive. */
