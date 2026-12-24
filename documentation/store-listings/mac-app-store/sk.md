@@ -43,7 +43,7 @@ Pridaj svoje piesne
 • Melódie ABC vykreslené ako noty
 • Obrázky na stranách piesne, napríklad fotka nôt
 • Nastaviteľná veľkosť písma, zbaliteľné časti, obaly a odkazy na nahrávky
-• Zobrazenie „Len text“ pre spevákov
+• Zobrazenie bez akordov pre spevákov
 • Režim len na čítanie: náhodné kliknutie nezmení pieseň uprostred vystúpenia
 
 Transpozícia, akordy a stupnice
@@ -73,7 +73,7 @@ Metronóm a sprievodné stopy
 • Každá pieseň má vlastné tempo, takt a prízvuky, vrátane zmien tempa
 • Vyťukanie tempa, delenie doby a päť zvukov
 • Bliknutie na každú dobu a klikanie, aj keď používaš iné aplikácie
-• Cvič so sprievodom: kapela hrá akordy a tabulatúry piesne či akordový postup v štýloch, ktoré upravíš
+• Cvič so sprievodom: kapela hrá akordy a tabulatúry piesne či akordový postup v štýloch, ktoré si upravíš
 
 Organizácia a úpravy
 • Hľadaj podľa názvu, interpreta, štítku alebo textu

@@ -80,7 +80,7 @@ Ladička
 Metronóm
 • Každá pieseň má vlastné tempo, takt a prízvuky a metronóm sa riadi zmenami tempa, ktoré sú v nej zapísané
 • Vyťukanie tempa, prízvuky, delenie doby a päť zvukov: klik, woodblock, pípnutie, hi-hat a cowbell
-• Bliknutie na každú dobu a klikanie pokračuje, aj keď používaš iné aplikácie
+• Bliknutie na každú dobu a klikanie, aj keď používaš iné aplikácie
 
 Sprievodné stopy
 • Syntetizovaná kapela s bicími, basou, klávesmi a ďalšími nástrojmi hrá akordy, tabulatúry a melódie ABC priamo zo stránky piesne, časť po časti
@@ -104,7 +104,7 @@ Po tvojom
 • Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina, gréčtina a perzština, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
-Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Na internet sa pripojí len raz denne na anonymnú kontrolu aktualizácií a kvôli tomu, o čo ho požiadaš: aby synchronizoval a zdieľal cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek servera medzi tým, aby otvoril zdieľaný odkaz, aby stiahol obaly, údaje o piesňach a obrázky, na ktoré piesne odkazujú, a aby v tvojom zariadení prečítal webovú stránku, ktorej odkaz vložíš. Všetko môžeš kedykoľvek exportovať.
+Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Na internet sa pripojí len raz denne na anonymnú kontrolu aktualizácií a kvôli tomu, o čo ho požiadaš: aby synchronizoval a zdieľal cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek ďalšieho servera, aby otvoril zdieľaný odkaz, aby stiahol obaly, údaje o piesňach a obrázky, na ktoré piesne odkazujú, a aby v tvojom zariadení prečítal webovú stránku, ktorej odkaz vložíš. Všetko môžeš kedykoľvek exportovať.
 
 Campfire je open source pod licenciou Mozilla Public License 2.0.
 ```
@@ -163,7 +163,7 @@ Importuj súbory ChordPro, textové súbory, PDF, Word a ABC (vykreslené ako no
 Zdieľaj pieseň alebo setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire
 ```
 ```
-Voliteľná synchronizácia cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek ďalšieho servera medzi tým
+Voliteľná synchronizácia cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek ďalšieho servera
 ```
 ```
 Svetlý a tmavý motív, pozadie v sépii a desať farebných schém, ktorým sa prispôsobí ikona na paneli úloh
