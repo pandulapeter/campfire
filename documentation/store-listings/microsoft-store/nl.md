@@ -46,8 +46,8 @@ Neem je nummers mee
 Handsfree lezen
 • Sla een pagina of kolom om met een klik, de pijltoetsen of een Bluetooth-bladerpedaal, en bereik elke regel met alleen Omhoog en Omlaag
 • Of automatisch scrollen: één kolom die vanzelf doorloopt, per nummer in eigen tempo
-• ABC-melodieën getekend als bladmuziek
-• Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek
+• ABC-melodieën getekend als bladmuziek, ook in de PDF
+• Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, ook in de PDF
 • Instelbare tekstgrootte, vetgedrukte tekst, secties die je kunt inklappen, en bij elk nummer een albumhoes en links naar opnames
 • Zet de akkoorden uit voor iedereen in de zaal die alleen zingt
 • ‘Alleen lezen’ voorkomt dat een verdwaalde klik midden in een set een nummer verandert
@@ -166,7 +166,7 @@ Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent
 Optionele synchronisatie via je eigen Dropbox of Google Drive, zonder andere server ertussen
 ```
 ```
-Lichte en donkere thema's, een sepia-achtergrond en tien kleurenschema's, gevolgd door het icoon op de taakbalk
+Lichte en donkere thema's, een sepia-achtergrond en tien kleurenschema's die ook het icoon op de taakbalk kleuren
 ```
 ```
 Werkt offline, zonder account, zonder advertenties en zonder tracking, en is open source onder de Mozilla Public License 2.0

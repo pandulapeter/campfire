@@ -21,7 +21,7 @@ klaar om te spelen
 ## song chips (2 max, 44 characters each)
 
 ```
-Omslaan, pedaal en auto-scroll
+Omslaan, pedaal en automatisch scrollen
 ```
 
 ## backing headline (50 characters max)

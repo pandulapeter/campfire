@@ -34,7 +34,7 @@ Een nummer vult zoveel kolommen als er passen, zodat je weinig omslaat.
 De nummers breng je zelf mee: plak een akkoordenblad, importeer je bestanden of schrijf ze zelf. Campfire heeft geen songcatalogus.
 
 Neem je nummers mee
-• Plak een akkoordenblad, webpagina of alleen de link, of sleep het naar het venster: de rest blijft weg, de akkoorden worden transponeerbaar
+• Plak een akkoordenblad, webpagina of alleen de link, of sleep het naar het venster: alleen het nummer blijft, met transponeerbare akkoorden
 • Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden, zip-archieven en back-ups van andere songboek-apps
 
 Handsfree lezen
@@ -91,7 +91,7 @@ Helemaal van jou
 • Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens, Nederlands, Grieks en Perzisch, te wisselen in de app
 
 Je nummers zijn van jou
-Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt niets persoonlijks: geen reclame of tracking. Online gaat het alleen op verzoek, voor afbeeldingen van nummers en een anonieme dagelijkse updatecheck. Alles is exporteerbaar.
+Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt niets persoonlijks: geen reclame of tracking. Online gaat het alleen op verzoek, en voor afbeeldingen van nummers en een anonieme dagelijkse updatecheck. Alles is exporteerbaar.
 
 Campfire is open source onder de Mozilla Public License 2.0.
 ```
