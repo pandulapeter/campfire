@@ -43,7 +43,8 @@ Waiting for a fix in Compose Multiplatform.
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
   (`app/web/CLAUDE.md`). Safari on a Mac and on an iPhone (simulator) keeps every letter, line break, and Backspace in
-  order in a song of 2,000 lines.
+  order in a song of 2,000 lines. In Chrome, a letter typed the moment the Visual pane moves to
+  another line can also be lost: the browser's field behind Compose's has no height yet (CMP-11291, reproduced there).
 - **An iPhone's suggestions and autocorrection on the web**: a suggestion tapped above the keyboard, or a word iOS
   corrects on a space, stays as it was typed, and what is typed next can land in the wrong place, inside a chord too.
   A regression of Compose 1.13 (CMP-11034), fixed in 1.14 and not expected in 1.13.1. Not to be worked around: it
