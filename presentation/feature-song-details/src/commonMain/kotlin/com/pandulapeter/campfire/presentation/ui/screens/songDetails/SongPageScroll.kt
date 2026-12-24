@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingOverNavigationBar
+import com.pandulapeter.campfire.presentation.ui.components.keepingWheelScrollsInside
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.COLUMN_GAP
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
@@ -56,7 +57,7 @@ internal fun Modifier.songPageScroll(
     val isScreenRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val readsLeftwards = textDirection == WritingDirection.RIGHT_TO_LEFT
     val backgroundColor = MaterialTheme.colorScheme.background
-    drawWithContent {
+    keepingWheelScrollsInside().drawWithContent {
         drawContent()
         val fade = ((if (readsLeftwards == isScreenRtl) endPadding else startPadding) + COLUMN_GAP).toPx()
         val (from, to) = if (readsLeftwards) fade to 0f else size.width - fade to size.width

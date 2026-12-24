@@ -39,10 +39,8 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   a height change re-lays out the strip. It leaves a column gap at its reading end (the left in a song read from the
   right, whatever the interface's direction) and fades out over it and the page's padding there, so the next column
   slides in out of the fade. The scroll is sideways from the first frame where the preference asks for it, and turns
-  down once the layout says the song is no strip.
-- **A wheel or trackpad swipe does one thing to a setlist** (`SongPageWheelTurn`): it scrolls the song it began on, to its
-  end at most, or turns to the song beside it and rests there, its momentum included. The pager is stopped at that song,
-  never denied its steps, so the next swipe (a pause of 50 ms) works at once.
+  down once the layout says the song is no strip. A wheel or trackpad swipe that scrolled the strip stops at its end:
+  only the next swipe turns a setlist's song (`keepingWheelScrollsInside`).
 - **Turned by column, the buttons and dots are one row along the bottom** (`StepControls`), above the setlist's pager
   bar: previous first, in a strip's reading direction, for every song so turned, a strip or not, so paging a setlist
   never moves them. The song takes the full width; its bottom padding and reading window leave the row's height
