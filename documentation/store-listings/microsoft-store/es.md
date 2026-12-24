@@ -80,7 +80,7 @@ Afinador
 Metrónomo
 • Cada canción guarda su propio tempo, compás y acentos, y sigue los cambios de tempo escritos en ella
 • Tap tempo, acentos, subdivisiones y cinco sonidos: clic, caja china, pitido, hi-hat y cencerro
-• Un destello en cada pulso, y sigue sonando mientras usas otras apps
+• Un destello en cada pulso, y el clic sigue sonando mientras usas otras apps
 
 Bases de acompañamiento
 • Una banda sintetizada de batería, bajo, teclados y más toca los acordes, las tablaturas y las melodías ABC de una canción desde su página, sección por sección

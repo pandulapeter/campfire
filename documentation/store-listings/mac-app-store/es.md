@@ -72,7 +72,7 @@ Afinador
 Metrónomo y bases de acompañamiento
 • Cada canción guarda su tempo, compás y acentos, cambios de tempo incluidos
 • Tap tempo, subdivisiones y cinco sonidos
-• Un destello en cada pulso, y sigue sonando mientras usas otras apps
+• Un destello en cada pulso, y el clic sigue sonando mientras usas otras apps
 • Practica con una banda que toca acordes y tablaturas, o una progresión, en estilos editables
 
 Organización y edición
