@@ -83,7 +83,7 @@ class PrintRenderer(
     private val notationPainter = NotationPainter(
         textMeasurer = measurer,
         density = Density(1f, 1f),
-        textStyle = TextStyle(fontFamily = textFontFamily, fontFeatureSettings = "liga=0"),
+        textStyle = TextStyle(fontFamily = textFontFamily, fontFeatureSettings = "liga=0").withUnroundedAdvances(),
     )
 
     private val svgPainter = SvgPainter(measurer, textFontFamily)
@@ -123,7 +123,7 @@ class PrintRenderer(
             WritingDirection.RIGHT_TO_LEFT -> TextDirection.Rtl
             null -> TextDirection.Unspecified
         },
-    )
+    ).withUnroundedAdvances()
 
     private fun text(value: String, style: PrintStyle, formatting: List<Formatting> = emptyList()) = measurer.measure(
         text = value.withSpans(formatting),
