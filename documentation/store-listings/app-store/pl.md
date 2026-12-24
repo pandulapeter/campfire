@@ -42,7 +42,7 @@ Campfire to aplikacja-śpiewnik na teksty i akordy. Trzymaj piosenki w jednym mi
 
 Piosenka zajmuje tyle kolumn, ile zmieści ekran, więc przewracasz jak najmniej stron.
 
-Piosenki dodajesz ty: wklej tekst z akordami, zaimportuj pliki albo napisz własne. Campfire nie ma własnego katalogu.
+Piosenki dodajesz ty: wklej tekst z akordami, zaimportuj pliki albo napisz własne. Campfire nie ma katalogu piosenek.
 
 Dodaj swoje piosenki
 • Wklej, upuść lub udostępnij tekst z akordami, stronę internetową albo sam link do niej: reszta strony odpada, a akordy da się transponować
@@ -61,7 +61,7 @@ Transpozycja, akordy i skale
 • Transponuj i załóż kapodaster: Campfire poda tonację, którą słyszy zespół, albo zmieni same chwyty i zachowa tonację
 • Diagramy akordów na gitarę, ukulele, mandolinę, banjo i klawisze, także w innych strojach
 • Popularne akordy każdej tonacji i każda skala, narysowana i zagrana na twoim instrumencie
-• Każda piosenka podpowiada pasujące skale, a tabulatury przenosi na twój instrument
+• Każda piosenka podpowiada pasujące skale, a tabulatury trafiają na twój instrument
 • Zapis akordów: standardowy, niemiecki (H), łaciński (Do Re Mi), Nashville, rzymski lub Sargam
 
 Setlisty
@@ -73,7 +73,7 @@ Setlisty
 Druk, udostępnianie i synchronizacja
 • Teksty z akordami i setlisty w PDF gotowym do druku, z twoim formatem papieru i kolumnami
 • Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze aktualny
-• Opcjonalna automatyczna synchronizacja z twoim Dropboxem albo Dyskiem Google
+• Opcjonalna automatyczna synchronizacja z twoim Dropboksem albo Dyskiem Google
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie

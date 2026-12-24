@@ -120,7 +120,7 @@ na wszystkich ekranach
 ## library chips (2 max, 44 characters each)
 
 ```
-Synchronizuj z Dropboxem lub Dyskiem Google
+Synchronizuj z Dropboksem lub Dyskiem Google
 ```
 
 ## search-results headline (60 characters max)
