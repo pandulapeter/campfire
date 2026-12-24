@@ -55,9 +55,11 @@ if [ "$VERDICT" != passed ]; then
   NOTE=""
   if [ "$VERDICT" = unacquired ]; then
     NOTE=" No test failed, but a job never ran, most likely for want of a runner."
-    # finish-release.yml looks after releases alone, whose runs are their tag's.
+    # finish-release.yml looks after releases, whose runs are their tag's, and finish-tests.yml after main.
     if [ "${GITHUB_REF_TYPE:-}" = tag ]; then
       NOTE+=" finish-release.yml runs it again."
+    elif [ "${GITHUB_REF:-}" = refs/heads/main ]; then
+      NOTE+=" finish-tests.yml runs it again, unless a newer commit is tested by then."
     else
       NOTE+=" Nothing runs it again by itself: the next push does, or a run of tests.yml started by hand."
     fi

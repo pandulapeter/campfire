@@ -45,15 +45,20 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   runs from: dispatching from a branch with `release_tag` set is how a script fix reaches an existing tag.
 - **A release carries only what no official channel offers**: the Linux `.deb` and AppImage. The MSI and the DMG still
   build but nothing publishes them.
-- **A macOS job GitHub finds no runner for gets two more tries** (`find-unacquired.yml`, `unacquired_jobs.py`), 10, then
-  30 minutes later, since a retry made at once is cancelled too. A split job's legs are a workflow each
-  (`ios-tests.yml`, `render.yml`), so a leg is tried again as soon as it is cancelled, not after its siblings; a job
-  another one retries has a name unique in the run, which is how it is found.
+- **A macOS job GitHub finds no runner for gets two more tries**, except on `main` (below): `find-unacquired.yml`
+  (`unacquired_jobs.py`), 10, then 30 minutes later, since a retry made at once is cancelled too. A split job's legs are
+  a workflow each (`ios-tests.yml`, `render.yml`), so a leg is tried again as soon as it is cancelled, not after its
+  siblings; a job another one retries has a name unique in the run, which is how it is found.
 - **A release finishes itself**: `finish-release.yml` dispatches what is missing, about every half hour, for a day: the
   tests without a runner from the tag (only those), the screenshots, and each store from `main` with `release_tag`, so
-  a fix on `main` reaches it. Never "Re-run failed jobs" (the tag's workflows, and it repeats legs a later try passed).
-  Every store job must stay safe to run again. It restarts itself by `workflow_dispatch`, since scheduled runs come
-  hours late or never; the runs it dispatches are found by their run names.
+  a fix on `main` reaches it. Never "Re-run failed jobs" of a release (the tag's workflows, and it repeats legs a later
+  try passed). Every store job must stay safe to run again. It restarts itself by `workflow_dispatch`, since scheduled
+  runs come hours late or never; the runs it dispatches are found by their run names.
+- **A commit on `main` is not left red for want of a runner**: any cancelled check is a red X, whatever a later job
+  passed, and only another attempt of the same run replaces it. So a run on `main` tries nothing twice itself, and
+  `finish-tests.yml` runs its failed jobs again as soon as it ends (`finish_tests.py`), for a day, never after a real
+  failure, for an older commit, or while a release runs. A run is run again only once it has ended, so
+  the X can stand until the attempt's other jobs do.
 - **No more than five macOS jobs at once**, GitHub's limit for an account, past which jobs wait and are cancelled. A
   push or a pull request holds its macOS jobs back while a release of another commit runs (`ios-release-inputs`).
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only running them shows) in an

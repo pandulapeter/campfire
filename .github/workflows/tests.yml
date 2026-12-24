@@ -40,7 +40,8 @@
 # The macOS runners
 #   An account gets five macOS jobs at once, and a job that waits for one too long is cancelled. So a push or a pull
 #   request asks for them only once no release of another commit is running (ios-release-inputs), never taking the five
-#   from a release, and every macOS job is tried up to three times (the jobs under "macOS" below say how).
+#   from a release, and every macOS job is tried up to three times (the jobs under "macOS" below say how), or, in a run
+#   on main, for up to a day (finish-tests.yml).
 #
 # The caches
 #   - A push or a pull request takes from Gradle's build cache what an earlier push to main built and tested of code
@@ -621,6 +622,10 @@ jobs:
   #
   # A try that ran and failed is never run again (find-unacquired.yml). The iOS tests' ladders are in
   # ios-tests.yml, one for each leg, so a leg is tried again without waiting for its siblings.
+  #
+  # A run on main (a push, a dispatch from it) asks nothing after its first tries: a try that got no runner stays on the
+  # commit as a cancelled check, a red X whatever a later try does, and only running the run's own failed jobs again
+  # takes it off, which finish-tests.yml does as soon as the run ends.
   # --------------------------------------------------------------------------------------------------------------------
 
   # Every first macOS job waits for this one, which on a push or a pull request first waits, on a Linux runner, while a
@@ -802,7 +807,7 @@ jobs:
   ios-release-unacquired:
     name: Ask whether the first try got a runner
     needs: ios-release
-    if: ${{ !cancelled() && needs.ios-release.result != 'success' && needs.ios-release.result != 'skipped' }}
+    if: ${{ !cancelled() && github.ref != 'refs/heads/main' && needs.ios-release.result != 'success' && needs.ios-release.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
@@ -922,7 +927,7 @@ jobs:
   test-macos-unacquired:
     name: Ask whether the first try got a runner
     needs: test-macos
-    if: ${{ !cancelled() && needs.test-macos.result != 'success' && needs.test-macos.result != 'skipped' }}
+    if: ${{ !cancelled() && github.ref != 'refs/heads/main' && needs.test-macos.result != 'success' && needs.test-macos.result != 'skipped' }}
     permissions:
       actions: read
       contents: read

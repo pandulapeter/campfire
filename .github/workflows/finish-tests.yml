@@ -1,0 +1,59 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Runs the failed jobs of a run of tests.yml on main again, in the same run, where nothing failed but a job got no runner
+# (.github/scripts/finish_tests.py decides): GitHub cancels a macOS job it finds no runner for, and the cancelled check
+# puts a red X on the commit that only another attempt of the run takes off. At once, since the commit is red until then
+# and pending after; the next attempt's jobs wait for a runner a quarter of an hour or more before GitHub gives up on them
+# again, which spaces the tries. A test that failed stays red.
+#
+# Each attempt's end starts this workflow again (GitHub starts a workflow_run for an attempt the workflow's token asked
+# for too), so there is no chain to keep and nothing to stop: a newer commit, a real failure, or a day, and nothing is run
+# again. So does a release's end, since none of this happens while one runs. No concurrency group: a run waiting in one is
+# cancelled by the next, and would be a red X of its own.
+
+name: 'Finish the tests'
+
+on:
+  workflow_run:
+    workflows: [ 'Run all tests', 'Publish all' ]
+    types: [ completed ]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  finish:
+    name: Run what got no runner again
+    if: ${{ github.event.workflow_run.event != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      # Asked again where the API fails or lags. An attempt it started without saying so is a run that has not ended by
+      # the next look, which leaves it alone.
+      - name: Look at the newest tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 10); do
+            if RUN=$(python3 .github/scripts/finish_tests.py); then
+              if [ -z "$RUN" ]; then
+                echo "Nothing to run again."
+                exit 0
+              fi
+              echo "Running the failed jobs of $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN again."
+              gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/rerun-failed-jobs" && exit 0
+            fi
+            sleep 30
+          done
+          exit 1

@@ -9,7 +9,8 @@
 # One leg of the iOS tests (tests.yml calls one per leg): every module's common tests and iOS tests on the simulator,
 # the modules split over the legs (campfire.iosTestShard, gradle/build-logic). A workflow of its own so that a leg that
 # got no runner is tried again as soon as GitHub gives up on it, with its own second and third try
-# (find-unacquired.yml), rather than once every leg of a matrix has ended: in 6.1.0 that wait cost an hour.
+# (find-unacquired.yml), rather than once every leg of a matrix has ended: in 6.1.0 that wait cost an hour. A run on main
+# leaves the later tries to finish-tests.yml (tests.yml says why).
 
 name: 'iOS tests'
 
@@ -90,7 +91,7 @@ jobs:
   test-unacquired:
     name: Ask whether the first try got a runner
     needs: test
-    if: ${{ !cancelled() && needs.test.result != 'success' }}
+    if: ${{ !cancelled() && github.ref != 'refs/heads/main' && needs.test.result != 'success' }}
     permissions:
       actions: read
       contents: read
