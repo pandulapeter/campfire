@@ -451,6 +451,7 @@ private fun PreferenceDialog(
             preferencesController = preferencesController,
             metronomeController = viewModel.metronomeController,
             tunerController = viewModel.tunerController,
+            audienceController = viewModel.audienceController,
             dialogHost = viewModel.dialogHost,
             dialog = dialog,
         )

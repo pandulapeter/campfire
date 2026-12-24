@@ -683,7 +683,6 @@
     <string name="settings_audience_background_description">Світлий підходить для телевізора чи проєктора в освітленій залі. У темній залі він сліпить.</string>
     <string name="settings_audience_background_dark">Темний</string>
     <string name="settings_audience_background_light">Світлий</string>
-    <string name="settings_group_audience_contents">Вміст</string>
     <string name="settings_audience_section_names">Назви частин</string>
     <string name="settings_audience_section_names_description">Підписувати частини пісні, наприклад «Куплет» і «Приспів»</string>
     <string name="settings_audience_wordless_sections">Частини, де не співають</string>
@@ -693,7 +692,6 @@
     <string name="settings_group_song_page">Читання</string>
     <string name="settings_group_sections">Частини</string>
     <string name="preferences_page_song">Пісня</string>
-    <string name="preferences_page_audience">Глядачі</string>
     <string name="settings_group_diagrams">Діаграми</string>
     <string name="settings_group_chord_names">Назви</string>
     <string name="settings_instrument">Інструмент</string>

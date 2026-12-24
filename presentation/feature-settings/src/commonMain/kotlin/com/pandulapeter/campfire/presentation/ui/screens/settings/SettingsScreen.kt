@@ -35,7 +35,6 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.preferences.AudiencePreferencesPage
 import com.pandulapeter.campfire.presentation.ui.screens.withoutTopInset
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
@@ -83,7 +82,7 @@ fun SettingsScreen(
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     // A tab that cannot work is left out, and an address that names it, or a tab whose feature is switched off while it
     // is open, opens the first tab.
-    val tabs = settingsTabs(userPreferences = userPreferences, isAudienceScreenSupported = holders.audienceController.targets.collectAsStateWithLifecycle().value != null)
+    val tabs = settingsTabs(userPreferences)
     LaunchedEffect(tabs) {
         snapshotFlow { holders.navigator.settingsTab }.collect { if (it !in tabs) holders.navigator.settingsTab = SettingsTab.HOME }
     }
@@ -227,7 +226,11 @@ private fun SettingsTabContent(
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
                 showDialog = holders.dialogHost::showDialog,
             )
-            SettingsTab.SONG -> SongPreferencesPage(userPreferences = userPreferences, preferencesController = holders.preferencesController)
+            SettingsTab.SONG -> SongPreferencesPage(
+                userPreferences = userPreferences,
+                preferencesController = holders.preferencesController,
+                isAudienceScreenSupported = holders.audienceController.targets.collectAsStateWithLifecycle().value != null,
+            )
             SettingsTab.CHORDS -> ChordsPreferencesPage(
                 userPreferences = userPreferences,
                 preferencesController = holders.preferencesController,
@@ -241,7 +244,6 @@ private fun SettingsTabContent(
                 // Settings sets up every screen's backing, the songs' tabs and tunes included.
                 areSongPartsShown = true,
             )
-            SettingsTab.AUDIENCE -> AudiencePreferencesPage(userPreferences = userPreferences, preferencesController = holders.preferencesController)
             SettingsTab.LIBRARY -> {
                 SyncSection(
                     syncController = holders.syncController,

@@ -637,7 +637,6 @@
     <string name="settings_audience_background_description">Le clair convient à un téléviseur ou à un projecteur dans une salle éclairée. Dans une salle sombre, il éblouit.</string>
     <string name="settings_audience_background_dark">Sombre</string>
     <string name="settings_audience_background_light">Clair</string>
-    <string name="settings_group_audience_contents">Contenu</string>
     <string name="settings_audience_section_names">Noms des sections</string>
     <string name="settings_audience_section_names_description">Nommer les parties de la chanson, comme Couplet et Refrain</string>
     <string name="settings_audience_wordless_sections">Sections sans rien à chanter</string>
@@ -647,7 +646,6 @@
     <string name="settings_group_song_page">Lecture</string>
     <string name="settings_group_sections">Sections</string>
     <string name="preferences_page_song">Chanson</string>
-    <string name="preferences_page_audience">Public</string>
     <string name="settings_group_diagrams">Diagrammes</string>
     <string name="settings_group_chord_names">Noms</string>
     <string name="settings_instrument">Instrument</string>

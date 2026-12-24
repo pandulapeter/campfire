@@ -634,7 +634,6 @@
     <string name="settings_audience_background_description">Το ανοιχτό ταιριάζει σε τηλεόραση ή προβολέα σε φωτισμένο χώρο. Σε σκοτεινό χώρο θαμπώνει.</string>
     <string name="settings_audience_background_dark">Σκούρο</string>
     <string name="settings_audience_background_light">Ανοιχτό</string>
-    <string name="settings_group_audience_contents">Περιεχόμενα</string>
     <string name="settings_audience_section_names">Ονόματα μερών</string>
     <string name="settings_audience_section_names_description">Εμφάνιση των ονομάτων των μερών του τραγουδιού, όπως Κουπλέ και Ρεφρέν</string>
     <string name="settings_audience_wordless_sections">Μέρη χωρίς στίχους</string>
@@ -644,7 +643,6 @@
     <string name="settings_group_song_page">Ανάγνωση</string>
     <string name="settings_group_sections">Μέρη</string>
     <string name="preferences_page_song">Τραγούδι</string>
-    <string name="preferences_page_audience">Κοινό</string>
     <string name="settings_group_diagrams">Διαγράμματα</string>
     <string name="settings_group_chord_names">Ονόματα</string>
     <string name="settings_instrument">Όργανο</string>

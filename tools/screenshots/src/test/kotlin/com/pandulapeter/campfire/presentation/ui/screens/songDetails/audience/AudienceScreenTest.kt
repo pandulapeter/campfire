@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -45,7 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
-import com.pandulapeter.campfire.presentation.resources.preferences_page_audience
+import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background_light
 import com.pandulapeter.campfire.presentation.resources.settings_audience_section_names
@@ -122,14 +123,15 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `the pill opens the audience's preferences, which change the page behind them at once`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
+    fun `the song's preferences set the audience's screen up, which changes behind them at once`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
         runAppTest(window = window) {
             openSong()
             offerScreens(PROJECTOR)
             present(PROJECTOR.name)
             waitUntil { audienceController.frame.value != null }
             val words = audienceController.frame.value?.sections?.flatMap { it.lines }
-            choose(state = Res.string.audience_lyrics, entry = Res.string.settings_preferences)
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.settings_preferences)) and hasClickAction() and hasAnyAncestor(isPopup()))
             tap(hasText(string(Res.string.settings_audience_background_light)) and hasClickAction())
             waitUntil { audienceController.frame.value?.isLight == true }
             flipSwitch(Res.string.settings_audience_section_names)
@@ -284,13 +286,13 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `Settings has a switch and a tab for it only where the platform can show one`() = runAppTest {
+    fun `Settings has a switch and a section for it only where the platform can show one`() = runAppTest {
         openSettingsTab(string(Res.string.settings_features))
         waitForIdle()
         onNode(hasText(string(Res.string.audience_screen))).assertDoesNotExist()
         offerScreens()
-        onNode(hasText(string(Res.string.audience_screen))).assertExists()
-        openSettingsTab(string(Res.string.preferences_page_audience))
+        onNode(hasText(string(Res.string.audience_screen)) and isToggleable()).assertExists()
+        openSettingsTab(string(Res.string.preferences_page_song))
         onNode(hasText(string(Res.string.settings_audience_background))).assertExists()
     }
 

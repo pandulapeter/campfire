@@ -683,7 +683,6 @@
     <string name="settings_audience_background_description">Fundalul deschis se potrivește unui televizor sau proiector într-o sală luminată. Într-o sală întunecată orbește.</string>
     <string name="settings_audience_background_dark">Întunecat</string>
     <string name="settings_audience_background_light">Deschis</string>
-    <string name="settings_group_audience_contents">Conținut</string>
     <string name="settings_audience_section_names">Numele secțiunilor</string>
     <string name="settings_audience_section_names_description">Numește părțile cântecului, de exemplu Strofă și Refren</string>
     <string name="settings_audience_wordless_sections">Secțiuni fără versuri</string>
@@ -693,7 +692,6 @@
     <string name="settings_group_song_page">Citire</string>
     <string name="settings_group_sections">Secțiuni</string>
     <string name="preferences_page_song">Cântec</string>
-    <string name="preferences_page_audience">Public</string>
     <string name="settings_group_diagrams">Diagrame</string>
     <string name="settings_group_chord_names">Nume</string>
     <string name="settings_instrument">Instrument</string>

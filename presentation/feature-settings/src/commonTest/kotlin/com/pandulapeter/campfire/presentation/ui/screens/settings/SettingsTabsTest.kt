@@ -18,30 +18,23 @@ class SettingsTabsTest {
 
     @Test
     fun `every feature on has every tab - general first`() =
-        assertEquals(SettingsTab.entries, settingsTabs(userPreferences = testPreferences(), isAudienceScreenSupported = true))
+        assertEquals(SettingsTab.entries, settingsTabs(userPreferences = testPreferences()))
 
     @Test
-    fun `the song and the audience tabs go with the songs and the metronome tab with both the metronome and the backing tracks`() = assertEquals(
-        SettingsTab.entries - SettingsTab.SONG - SettingsTab.METRONOME - SettingsTab.BACKING - SettingsTab.AUDIENCE,
-        settingsTabs(userPreferences = testPreferences().copy(areSongsEnabled = false, isMetronomeEnabled = false, areBackingTracksEnabled = false), isAudienceScreenSupported = true),
+    fun `the song tab goes with the songs and the metronome tab with both the metronome and the backing tracks`() = assertEquals(
+        SettingsTab.entries - SettingsTab.SONG - SettingsTab.METRONOME - SettingsTab.BACKING,
+        settingsTabs(userPreferences = testPreferences().copy(areSongsEnabled = false, isMetronomeEnabled = false, areBackingTracksEnabled = false)),
     )
 
     @Test
     fun `the metronome tab stays while the backing tracks are on - their click playing in it`() = assertEquals(
         SettingsTab.entries,
-        settingsTabs(userPreferences = testPreferences().copy(isMetronomeEnabled = false), isAudienceScreenSupported = true),
+        settingsTabs(userPreferences = testPreferences().copy(isMetronomeEnabled = false)),
     )
 
     @Test
     fun `the backing tab goes with the backing tracks - the metronome tab staying with the metronome`() = assertEquals(
         SettingsTab.entries - SettingsTab.BACKING,
-        settingsTabs(userPreferences = testPreferences().copy(areBackingTracksEnabled = false), isAudienceScreenSupported = true),
+        settingsTabs(userPreferences = testPreferences().copy(areBackingTracksEnabled = false)),
     )
-
-    @Test
-    fun `the audience tab goes with the audience screen and is missing where there can be none`() {
-        val expected = SettingsTab.entries - SettingsTab.AUDIENCE
-        assertEquals(expected, settingsTabs(userPreferences = testPreferences().copy(isAudienceScreenEnabled = false), isAudienceScreenSupported = true))
-        assertEquals(expected, settingsTabs(userPreferences = testPreferences(), isAudienceScreenSupported = false))
-    }
 }

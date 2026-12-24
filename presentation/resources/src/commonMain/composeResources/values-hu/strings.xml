@@ -634,7 +634,6 @@
     <string name="settings_audience_background_description">A világos háttér kivilágított teremben, tévén vagy kivetítőn jó. Sötét teremben vakít.</string>
     <string name="settings_audience_background_dark">Sötét</string>
     <string name="settings_audience_background_light">Világos</string>
-    <string name="settings_group_audience_contents">Tartalom</string>
     <string name="settings_audience_section_names">Szakaszok nevei</string>
     <string name="settings_audience_section_names_description">A dal részeinek megnevezése, például Versszak és Refrén</string>
     <string name="settings_audience_wordless_sections">Szakaszok énekelnivaló nélkül</string>
@@ -644,7 +643,6 @@
     <string name="settings_group_song_page">Olvasás</string>
     <string name="settings_group_sections">Szakaszok</string>
     <string name="preferences_page_song">Dal</string>
-    <string name="preferences_page_audience">Közönség</string>
     <string name="settings_group_diagrams">Ábrák</string>
     <string name="settings_group_chord_names">Nevek</string>
     <string name="settings_instrument">Hangszer</string>

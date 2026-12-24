@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.preferences
 
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.audience.isAudienceScreenOffered
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 
 // Which rows of the Preferences are there at all. A row that changes nothing in the current state, because a Feature is
@@ -93,5 +94,12 @@ internal fun areSongCapoRowsShown(userPreferences: UserPreferences?) =
 internal fun isChordNamesRowShown(userPreferences: UserPreferences?) =
     areSongCapoRowsShown(userPreferences) && userPreferences?.instrument != UserPreferences.Instrument.KEYBOARD
 
-/** Whether the Audience page's Sections with nothing to sing is there: only with the sections named, as such a section is nothing but its name. */
+/**
+ * Whether the Song page's Audience screen section is there: only with its feature on, and where an audience screen can be
+ * shown at all ([isAudienceScreenSupported]), which not every platform can.
+ */
+internal fun isAudienceSectionShown(userPreferences: UserPreferences?, isAudienceScreenSupported: Boolean) =
+    isAudienceScreenSupported && userPreferences.isAudienceScreenOffered
+
+/** Whether the Audience screen section's Sections with nothing to sing is there: only with the sections named, as such a section is nothing but its name. */
 internal fun isAudienceWordlessSectionsRowShown(userPreferences: UserPreferences?) = userPreferences?.audienceSettings?.areSectionNamesShown != false

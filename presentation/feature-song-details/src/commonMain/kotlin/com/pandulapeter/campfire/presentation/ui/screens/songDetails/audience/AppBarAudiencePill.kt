@@ -54,9 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.audience_view_section
 import com.pandulapeter.campfire.presentation.resources.ic_audience_screen
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.ic_clear
-import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
@@ -74,14 +72,13 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What the audience sees now, in the app bar for as long as there is an audience screen, and the menu that changes it:
  * the words, or the words and the chords, how much of the song at a time, nothing, or the end of it, with the way to its
- * window and to its Preferences. A screen the performer has their back to is only safe to forget about if theirs says what is on it, so it is never left to the menu, however narrow the bar ([isCompact], its
- * icon alone), and a blackout looks unlike either mode.
+ * window. A screen the performer has their back to is only safe to forget about if theirs says what is on it, so it is
+ * never left to the menu, however narrow the bar ([isCompact], its icon alone), and a blackout looks unlike either mode.
  */
 @Composable
 internal fun AppBarAudiencePill(
     controller: AudienceController,
     isCompact: Boolean,
-    onPreferencesClicked: () -> Unit,
 ) {
     val target by controller.target.collectAsStateWithLifecycle()
     AnimatedVisibility(
@@ -129,11 +126,6 @@ internal fun AppBarAudiencePill(
                         onClick = { select { controller.target.value?.let(controller::present) } },
                     )
                 }
-                CampfireMenuItem(
-                    text = { Text(text = stringResource(Res.string.settings_preferences)) },
-                    leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = null) },
-                    onClick = { select(onPreferencesClicked) },
-                )
                 CampfireMenuItem(
                     text = { Text(text = stringResource(Res.string.audience_stop)) },
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_clear), contentDescription = null) },

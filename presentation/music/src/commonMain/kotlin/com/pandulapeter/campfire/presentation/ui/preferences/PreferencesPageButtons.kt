@@ -47,7 +47,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
-import com.pandulapeter.campfire.presentation.resources.preferences_page_audience
 import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
@@ -171,7 +170,6 @@ private fun PreferencesPage.label() = stringResource(
         PreferencesPage.CHORDS -> Res.string.chords
         PreferencesPage.METRONOME -> Res.string.metronome
         PreferencesPage.BACKING -> Res.string.backing
-        PreferencesPage.AUDIENCE -> Res.string.preferences_page_audience
     },
 )
 

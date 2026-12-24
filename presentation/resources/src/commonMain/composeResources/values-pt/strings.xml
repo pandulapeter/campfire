@@ -635,7 +635,6 @@
     <string name="settings_audience_background_description">O claro combina com uma TV ou um projetor em uma sala iluminada. Em uma sala escura, ele ofusca.</string>
     <string name="settings_audience_background_dark">Escuro</string>
     <string name="settings_audience_background_light">Claro</string>
-    <string name="settings_group_audience_contents">Conteúdo</string>
     <string name="settings_audience_section_names">Nomes das seções</string>
     <string name="settings_audience_section_names_description">Nomear as partes da música, como Estrofe e Refrão</string>
     <string name="settings_audience_wordless_sections">Seções sem nada para cantar</string>
@@ -645,7 +644,6 @@
     <string name="settings_group_song_page">Leitura</string>
     <string name="settings_group_sections">Seções</string>
     <string name="preferences_page_song">Música</string>
-    <string name="preferences_page_audience">Público</string>
     <string name="settings_group_diagrams">Diagramas</string>
     <string name="settings_group_chord_names">Nomes</string>
     <string name="settings_instrument">Instrumento</string>

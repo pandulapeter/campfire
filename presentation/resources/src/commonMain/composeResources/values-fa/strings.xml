@@ -634,7 +634,6 @@
     <string name="settings_audience_background_description">پس‌زمینهٔ روشن برای تلویزیون یا پروژکتور در سالن روشن مناسب است. در سالن تاریک چشم را می‌زند.</string>
     <string name="settings_audience_background_dark">تیره</string>
     <string name="settings_audience_background_light">روشن</string>
-    <string name="settings_group_audience_contents">محتوا</string>
     <string name="settings_audience_section_names">نام بخش‌ها</string>
     <string name="settings_audience_section_names_description">نمایش نام بخش‌های آهنگ، مثل بند و ترجیع‌بند</string>
     <string name="settings_audience_wordless_sections">بخش‌های بدون آواز</string>
@@ -644,7 +643,6 @@
     <string name="settings_group_song_page">خواندن</string>
     <string name="settings_group_sections">بخش‌ها</string>
     <string name="preferences_page_song">آهنگ</string>
-    <string name="preferences_page_audience">تماشاگران</string>
     <string name="settings_group_diagrams">نمودارها</string>
     <string name="settings_group_chord_names">نام‌ها</string>
     <string name="settings_instrument">ساز</string>
