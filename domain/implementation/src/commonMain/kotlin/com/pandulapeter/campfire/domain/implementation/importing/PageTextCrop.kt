@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProSplitter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
+import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
@@ -29,6 +30,7 @@ internal object PageTextCrop {
     /**
      * A page's song as the crop found it: [text], the kept lines with the lines naming the title and artist, and [body],
      * the same without the ones heading the song, which name its [title] and [artist]. Null [body] where no line heads it.
+     * [titledText] is [text] without only the line heading the song that names its artist.
      * [droppedHead] is what the crop leaves out where that is no more than one or both of the page's first two printed
      * lines (trimmed); null where it leaves out anything else, a line that can only be the page's own among them
      * ([PageSongLines.clutterLines], [isMenuRow]). [headClutterChance] is the model's chance of the page's first printed line
@@ -39,6 +41,7 @@ internal object PageTextCrop {
     data class CroppedPage(
         val text: String,
         val body: String?,
+        val titledText: String,
         val title: String?,
         val artist: String?,
         val droppedHead: List<String>?,
@@ -98,6 +101,7 @@ internal object PageTextCrop {
         return CroppedPage(
             text = cropped.withHeader.joinToString("\n") { lines[it] },
             body = cropped.body?.joinToString("\n") { lines[it] },
+            titledText = cropped.withHeader.filter { it != found.artistLine || it !in cropped.heading }.joinToString("\n") { lines[it] },
             title = title?.title,
             artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
             droppedHead = droppedHeadOf(lines, cropped.withHeader, found.clutterLines),
@@ -167,19 +171,36 @@ internal object PageTextCrop {
      * song with no title is converted again without them, its [CroppedPage.title] and [CroppedPage.artist] then suggested
      * in their place; and so is one whose title, declared by no label, is what the cropper found to be the artist beside a
      * title of its own, since of two bare lines the converter can only guess which is which. That second conversion
-     * guesses no title, which with the header gone could only be the song's first lyric, but a line before the song restating that title and artist is left out by them. Null where
-     * the crop holds nothing the converter finds a song in.
+     * guesses no title, which with the header gone could only be the song's first lyric, but a line before the song restating that title and artist is left out by them.
+     *
+     * A title the two agree on, with no artist read beside it, stays as it is read, and only the artist is suggested
+     * ([withCropperArtist]). Null where the crop holds nothing the converter finds a song in.
      */
     fun converted(page: CroppedPage): ConvertedPage? {
         val songs = convert(page.text, guessesTitle = true) ?: return null
         val asItIs = ConvertedPage(songs = songs, title = null, artist = null)
         val body = page.body ?: return asItIs
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
-        val title = ChordProParser.parseMetadata(song).title
-        val isWrongOrder = page.title != null && title.equals(page.artist, ignoreCase = true) && !title.equals(page.title, ignoreCase = true)
+        val metadata = ChordProParser.parseMetadata(song)
+        val title = metadata.title
+        if (!title.isNullOrBlank() && title.equals(page.title, ignoreCase = true)) return if (metadata.artist.isNullOrBlank()) withCropperArtist(page, asItIs, metadata) else asItIs
+        val isWrongOrder = page.title != null && title.equals(page.artist, ignoreCase = true)
         if (!title.isNullOrBlank() && !(isWrongOrder && convert(page.text, guessesTitle = false).orEmpty().none(::hasTitle))) return asItIs
         val bodySongs = convert(body, guessesTitle = false, knownTitle = page.title?.let { PageTitle(it, page.artist) }) ?: return asItIs
         return ConvertedPage(songs = bodySongs, title = page.title, artist = page.artist)
+    }
+
+    /**
+     * [asItIs], titled as the cropper titles it and naming no artist, with the one the cropper found suggested and its
+     * line, which would otherwise stand in the song as a lyric, left out; unless without that line the converter reads
+     * anything of [metadata] otherwise, as it then had a use for it. A page that names no artist often prints its title twice,
+     * and the cropper then takes one of the two for the artist, so the title is no artist here.
+     */
+    private fun withCropperArtist(page: CroppedPage, asItIs: ConvertedPage, metadata: ChordProMetadata): ConvertedPage {
+        val artist = page.artist?.takeUnless { it.equals(page.title, ignoreCase = true) || it.none(Char::isLetterOrDigit) } ?: return asItIs
+        val songs = convert(page.titledText, guessesTitle = true) ?: return asItIs
+        val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
+        return if (ChordProParser.parseMetadata(song) == metadata) ConvertedPage(songs = songs, title = null, artist = artist) else asItIs
     }
 
     private fun hasTitle(song: String) = !ChordProParser.parseMetadata(song).title.isNullOrBlank()

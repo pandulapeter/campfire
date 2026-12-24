@@ -183,6 +183,30 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `an artist only the cropper finds is suggested beside the title both read and overrules nothing the converter read`() = runTest {
+        suspend fun convertedUnder(head: String, headerLines: List<Int> = listOf(1, 3)): PageTextCrop.ConvertedPage? {
+            val lines = "Sign in\n$head\n\n[Verse 1]\nEm7      G\nLanterns swing along the hill\n\nComments".lines()
+            val crop = songLines(*(4..lines.size - 3).toList().toIntArray(), titleLine = 1, artistLine = 3, headerLines = headerLines)
+            return PageTextCrop.cropped(lines.joinToString("\n"), null, FakePageCropper { crop }, Logger { })?.let(PageTextCrop::converted)
+        }
+
+        val apart = convertedUnder("Lantern Road\n\nThe Kettles")
+        val named = convertedUnder("The Millers - Lantern Road\n\nThe Kettles")
+        val repeated = convertedUnder("Lantern Road\n\nLantern Road")
+        val sung = convertedUnder("Lantern Road\n\nCarry me over", headerLines = listOf(1))
+
+        assertEquals("The Kettles", apart?.artist)
+        val song = apart?.songs?.single().orEmpty()
+        assertEquals("Lantern Road" to null, ChordProParser.parseMetadata(song).let { it.title to it.artist })
+        assertTrue("Kettles" !in song && "swing along" in song, song)
+        assertNull(named?.artist)
+        assertTrue("artist: The Millers" in named?.songs?.single().orEmpty())
+        assertNull(repeated?.artist)
+        assertNull(sung?.artist)
+        assertTrue("Carry me over" in sung?.songs?.single().orEmpty())
+    }
+
+    @Test
     fun `the cropped lines keep the blank lines between kept ones and leave the heading out of the body`() {
         val cropped = PageTextCrop.croppedLines(HEADED_PAGE.lines(), songLines(2, 4, 5, 7, 8, titleLine = 1, headerLines = listOf(1)))
 

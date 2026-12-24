@@ -61,7 +61,8 @@
   out only the lines over the song the whole text's header reads, where it finds no other title. The converter's own
   header reading wins, except where the title it reads, declared by no label, is what the model names the artist beside
   a title of its own: of two bare lines the converter only guesses which is which. There, and where it reads no title, the crop is converted
-  again guessing no title (which could then only be a lyric). No readable text is `UNREADABLE_DOCUMENT`, not unsupported.
+  again guessing no title (which could then only be a lyric). Where both name the same title and the converter read no
+  artist, the model's is suggested. No readable text is `UNREADABLE_DOCUMENT`, not unsupported.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
   converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
 - All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in
