@@ -68,7 +68,7 @@ internal class FollowedRepositoryImpl(
     /** Held while a link's record, file, and [bundles] change together, never across a request. */
     private val changes = Mutex()
 
-    /** What each link's copy in place holds, null until they were read. */
+    /** What each link's copy in place holds, null until they were all read. */
     private val bundles = MutableStateFlow<Map<String, FollowedBundle>?>(null)
 
     private val openKeys = MutableStateFlow(emptySet<String>())
@@ -82,25 +82,28 @@ internal class FollowedRepositoryImpl(
     private val refusedVersions = MutableStateFlow(emptyMap<String, String>())
 
     override val followed: Flow<DataState<List<FollowedItem>>> = combine(userPreferencesRepository.userPreferences, bundles) { preferences, bundles ->
-        if (bundles == null) {
+        if (bundles == null && preferences !is DataState.Failure) {
+            // Preferences that could not be read at launch may be by now, with nobody left to ask for the links.
+            if (preferences is DataState.Idle) loadIfNeeded()
             DataState.Loading<List<FollowedItem>>(null)
         } else {
-            DataState.Idle(preferences.data?.followedLinks.orEmpty().map { FollowedItem(link = it, bundle = bundles[it.key]) })
+            DataState.Idle(preferences.data?.followedLinks.orEmpty().map { FollowedItem(link = it, bundle = bundles?.get(it.key)) })
         }
     }.distinctUntilChanged()
 
     override suspend fun loadIfNeeded(): List<FollowedItem> = changes.withLock {
-        val links = userPreferencesRepository.loadUserPreferencesIfNeeded()?.followedLinks
-        val read = bundles.value ?: links.orEmpty().mapNotNull { link ->
+        // Unreadable preferences say nothing of the links, so nothing is taken as read and the next call asks again.
+        val links = userPreferencesRepository.loadUserPreferencesIfNeeded()?.followedLinks ?: return@withLock emptyList()
+        val read = bundles.value ?: links.mapNotNull { link ->
             quietly("read a followed link") {
                 if (link.key !in openKeys.value) followedLocalSource.promote(link.key)
                 followedLocalSource.load(link.key)
             }?.let { link.key to it }
         }.toMap().also { loaded ->
             bundles.value = loaded
-            if (links != null) quietly("remove what no followed link names") { followedLocalSource.deleteAllBut(links.mapTo(mutableSetOf()) { it.key }) }
+            quietly("remove what no followed link names") { followedLocalSource.deleteAllBut(links.mapTo(mutableSetOf()) { it.key }) }
         }
-        links.orEmpty().map { FollowedItem(link = it, bundle = read[it.key]) }
+        links.map { FollowedItem(link = it, bundle = read[it.key]) }
     }
 
     override suspend fun follow(link: SharedLink.CloudCopy, file: StagedFile): Boolean {
@@ -263,7 +266,8 @@ internal class FollowedRepositoryImpl(
         }
     }
 
-    private fun putInPlace(key: String, bundle: FollowedBundle) = bundles.update { it.orEmpty() + (key to bundle) }
+    /** Before the others were read it is left to [loadIfNeeded]: the file is in place, and one alone would pass for them all. */
+    private fun putInPlace(key: String, bundle: FollowedBundle) = bundles.update { it?.plus(key to bundle) }
 
     override suspend fun loadSongText(name: FollowedName): String? {
         loadIfNeeded()

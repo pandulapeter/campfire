@@ -23,7 +23,10 @@ import kotlinx.coroutines.flow.Flow
  */
 interface FollowedRepository {
 
-    /** In the order they were followed; [DataState.Loading] until [loadIfNeeded] has read them. */
+    /**
+     * In the order they were followed; [DataState.Loading] until they were read, which the first collection after the
+     * preferences were starts by itself. Preferences that cannot be read name no link, so that nothing waits for them.
+     */
     val followed: Flow<DataState<List<FollowedItem>>>
 
     /** Reads the followed links once, putting in place what waited for a restart; empty where the preferences cannot be read. */

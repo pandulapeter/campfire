@@ -337,6 +337,22 @@ class FollowedRepositoryImplTest {
         assertEquals(emptySet(), local.kept.keys)
     }
 
+    @Test
+    fun `followed content is read once the preferences can be after a start that could not read them`() = runTest {
+        repository().follow(LINK, web.stagedFile())
+        val restored = repository()
+        val read = preferences.userPreferences.value
+        preferences.isFailing = true
+        preferences.userPreferences.value = DataState.Failure(null)
+        assertEquals(emptyList(), restored.loadIfNeeded())
+        assertEquals(DataState.Idle(emptyList()), restored.followed.first(), "The lists do not wait for them.")
+
+        preferences.isFailing = false
+        preferences.userPreferences.value = read
+        assertEquals("one", restored.followed.first { it is DataState.Idle }.data?.single()?.bundle?.setlist?.title)
+        assertEquals("one", restored.shownTitle())
+    }
+
     private fun TestScope.repository() = FollowedRepositoryImpl(
         followedLocalSource = local,
         importDownloadRepository = web,
