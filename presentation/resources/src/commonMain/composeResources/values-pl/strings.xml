@@ -680,6 +680,8 @@
     <string name="settings_audience_wordless_sections_description">Podpisuj też solówki i przejścia, w których nikt nie śpiewa</string>
     <string name="settings_audience_title">Tytuł piosenki</string>
     <string name="settings_audience_title_description">Pokazuj tytuł i wykonawcę nad pierwszą stroną piosenki. Strona bez słów pokazuje je zawsze.</string>
+    <string name="settings_audience_played_section">Wyróżniaj graną sekcję</string>
+    <string name="settings_audience_played_section_description">Przyciemniaj resztę strony, gdy podkład gra jedną z jej sekcji</string>
     <string name="settings_group_song_page">Czytanie</string>
     <string name="settings_group_sections">Sekcje</string>
     <string name="preferences_page_song">Piosenka</string>

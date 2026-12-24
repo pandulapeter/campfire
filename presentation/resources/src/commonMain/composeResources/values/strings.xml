@@ -640,6 +640,8 @@
     <string name="settings_audience_wordless_sections_description">Name solos and interludes too, where nobody sings</string>
     <string name="settings_audience_title">Song title</string>
     <string name="settings_audience_title_description">Show the title and the artist over the first page of a song. A page with no words always shows them.</string>
+    <string name="settings_audience_played_section">Highlight what is played</string>
+    <string name="settings_audience_played_section_description">Dim the rest of the page while a backing track plays a section of it</string>
     <string name="settings_group_song_page">Reading</string>
     <string name="settings_group_sections">Sections</string>
     <string name="preferences_page_song">Song</string>

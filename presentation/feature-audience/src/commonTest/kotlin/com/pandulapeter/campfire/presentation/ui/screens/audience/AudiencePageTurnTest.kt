@@ -58,7 +58,7 @@ internal class AudiencePageTurnTest {
     private companion object {
         const val SIZE = 40f
         val SCREEN = Size(1920f, 1080f)
-        val PAGE = PreparedAudiencePage(textSize = SIZE, width = 100f, height = 100f, texts = emptyList())
+        val PAGE = PreparedAudiencePage(textSize = SIZE, width = 100f, height = 100f, texts = emptyList(), highlight = AudienceHighlight(sectionCount = 0, resting = 0.5f))
         val FRAME = AudienceFrame(mode = AudienceMode.LYRICS, title = "Song", isFirstPage = true, accentColor = 0, sections = listOf(section("Verse", "Words")))
 
         fun section(heading: String?, text: String) = AudienceFrame.Section(heading = heading, lines = listOf(AudienceFrame.Line(text = text)))

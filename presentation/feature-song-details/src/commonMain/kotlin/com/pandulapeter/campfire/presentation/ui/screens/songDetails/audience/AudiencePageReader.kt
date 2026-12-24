@@ -16,6 +16,8 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
+import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.placeOf
 
 /**
  * Reads the page the performer is on, for as long as the audience screen is shown. Everything it reads is snapshot state
@@ -24,6 +26,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 internal class AudiencePageReader(
     private val pagerState: PagerState,
 ) {
+    /** The last page read, with the song it is of. */
+    private var lastShown: Pair<String, List<SongPiece>>? = null
+
     /** The page a self-scrolling song's audience is on ([scrolledAudiencePage]), with the song it is of. */
     private var held: Pair<String, List<SongPiece>>? = null
 
@@ -32,8 +37,12 @@ internal class AudiencePageReader(
      * song or turning to another, which may yet be let go of, or a song is still being read or laid out. A step is
      * followed as it starts, since it says at once where it ends. A song laid out anew, its window or its text of another
      * size, is not where its scroll says until it has been brought back to the place it was read at.
+     *
+     * The section played is told of whatever a finger does to the performer's page, over the page before while it does.
+     *
+     * @param isPlayedSectionRead Whether the section a backing plays is to stand out, without which the beats are not read.
      */
-    fun read(dock: SongDockState, steps: SongDetailsSteps, songs: List<Song>): AudienceSource? {
+    fun read(dock: SongDockState, steps: SongDetailsSteps, songs: List<Song>, isPlayedSectionRead: Boolean): AudienceSource? {
         if (pagerState.isScrollInProgress && !steps.pageStepper.isStepping) return null
         val page = pagerState.targetPage
         val song = songs.getOrNull(page) ?: return null
@@ -41,7 +50,11 @@ internal class AudiencePageReader(
         if (stepper.flingBehavior.isFollowingLayout) return null
         val rows = stepper.flingBehavior.rows
         val content = dock.contents[page]
-        val shown = readShown(song.fileName, dock, page, stepper, steps) ?: return null
+        val playedSection = if (isPlayedSectionRead) playedSectionOf(song.fileName, dock, rows) else null
+        val shown = readShown(song.fileName, dock, page, stepper, steps)
+            ?: lastShown?.takeIf { playedSection != null && it.first == song.fileName }?.second
+            ?: return null
+        lastShown = song.fileName to shown
         return AudienceSource(
             title = song.title,
             artist = song.artist,
@@ -50,8 +63,13 @@ internal class AudiencePageReader(
             shown = shown.toShownItems(),
             isRightToLeft = content?.model?.textDirection == WritingDirection.RIGHT_TO_LEFT,
             isFirstPage = shown.isEmpty() || shown.first() == rows.pieces.firstOrNull(),
+            playedSection = playedSection,
         )
     }
+
+    /** The section holding the line the song's backing plays, or is paused at. */
+    private fun playedSectionOf(fileName: String, dock: SongDockState, rows: SongRows): Int? =
+        dock.backing?.heardLines?.get(fileName)?.invoke()?.let(rows::placeOf)?.section
 
     private fun readShown(fileName: String, dock: SongDockState, page: Int, stepper: SongStepper, steps: SongDetailsSteps): List<SongPiece>? {
         val rows = stepper.flingBehavior.rows

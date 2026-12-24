@@ -133,11 +133,17 @@ internal class AudienceTypesetter(
                         text.isRightToLeft -> layout.width - column.left - row.left - row.width
                         else -> column.left + row.left
                     }
-                    texts += set(line, measuredLine, row, layout.size, rowLeft * layout.size, text.isRightToLeft)
+                    texts += set(line, measuredLine, row, layout.size, rowLeft * layout.size, text.isRightToLeft, section.source)
                 }
             }
         }
-        return PreparedAudiencePage(textSize = layout.size, width = layout.width * layout.size, height = layout.height * layout.size, texts = texts)
+        return PreparedAudiencePage(
+            textSize = layout.size,
+            width = layout.width * layout.size,
+            height = layout.height * layout.size,
+            texts = texts,
+            highlight = AudienceHighlight(sectionCount = text.sections.maxOf { (it.source ?: -1) + 1 }, resting = colors.resting),
+        )
     }
 
     private fun set(
@@ -147,6 +153,7 @@ internal class AudienceTypesetter(
         size: Float,
         left: Float,
         isRightToLeft: Boolean,
+        section: Int?,
     ): List<PreparedAudiencePage.PlacedText> {
         val words = row.words.map { measured.words[it] }
         val start = words.first().start
@@ -185,10 +192,10 @@ internal class AudienceTypesetter(
                 val chordLeft = chords.besideOthers(natural, width, gap, movesLeft = runsLeft)
                     .takeIf { runsLeft == isRowReadLeft || it >= textLeft && it + width <= textLeft + layout.size.width }
                     ?: chords.besideOthers(natural, width, gap, movesLeft = isRowReadLeft)
-                chords += PreparedAudiencePage.PlacedText(chordLayout, chordLeft, rowTop + (chordHeight - chordLayout.size.height) / 2 + CHORD_DROP * size)
+                chords += PreparedAudiencePage.PlacedText(chordLayout, chordLeft, rowTop + (chordHeight - chordLayout.size.height) / 2 + CHORD_DROP * size, section)
             }
         }
-        val texts = chords + PreparedAudiencePage.PlacedText(layout, textLeft, rowTop + chordHeight + (line.style.height * size - layout.size.height) / 2)
+        val texts = chords + PreparedAudiencePage.PlacedText(layout, textLeft, rowTop + chordHeight + (line.style.height * size - layout.size.height) / 2, section)
         // Words read against the page's direction have their chords reach past the edge the row stands at, where there is no
         // room for them: it is on the row's other side, so the row moves there with its chords.
         val shift = if (isRightToLeft) {
@@ -196,7 +203,7 @@ internal class AudienceTypesetter(
         } else {
             (left - texts.minOf { it.left }).coerceAtLeast(0f)
         }
-        return if (shift == 0f) texts else texts.map { PreparedAudiencePage.PlacedText(it.layout, it.left + shift, it.top) }
+        return if (shift == 0f) texts else texts.map { PreparedAudiencePage.PlacedText(it.layout, it.left + shift, it.top, it.section) }
     }
 
     /** The nearest place to [left] for a chord [width] wide, a [gap] clear of these, moved past every one of them in its way. */

@@ -18,7 +18,8 @@ internal class AudiencePageText(
     val isTitleCard: Boolean,
 ) {
 
-    class Section(val heading: Line?, val lines: List<Line>)
+    /** @param source The index of the frame's section it is of, null for the title of a page with none. */
+    class Section(val source: Int?, val heading: Line?, val lines: List<Line>)
 
     class Line(
         val style: AudienceRowStyle,
@@ -38,6 +39,7 @@ internal fun audiencePageTextOf(frame: AudienceFrame): AudiencePageText? {
     val sections = if (isTitleCard) {
         listOf(
             AudiencePageText.Section(
+                source = null,
                 heading = null,
                 lines = listOf(
                     AudiencePageText.Line(style = AudienceRowStyle.TITLE, text = frame.title),
@@ -46,8 +48,9 @@ internal fun audiencePageTextOf(frame: AudienceFrame): AudiencePageText? {
             ),
         )
     } else {
-        frame.sections.map { section ->
+        frame.sections.mapIndexed { index, section ->
             AudiencePageText.Section(
+                source = index,
                 heading = section.heading?.takeIf { it.isNotBlank() }?.let { AudiencePageText.Line(style = AudienceRowStyle.HEADING, text = it) },
                 lines = section.lines.filter { it.text.isNotBlank() }.map { line ->
                     AudiencePageText.Line(style = line.kind.rowStyle, text = line.text, chords = line.chords, formatting = line.formatting)

@@ -34,6 +34,7 @@ class FeatureRowsTest {
             assertTrue(isChordNamesRowShown(preferences))
             assertTrue(isAudienceSectionShown(preferences, isAudienceScreenSupported = true))
             assertTrue(isAudienceWordlessSectionsRowShown(preferences))
+            assertTrue(isAudiencePlayedSectionRowShown(preferences))
         }
     }
 
@@ -47,6 +48,10 @@ class FeatureRowsTest {
     @Test
     fun `the audience’s sections with nothing to sing are asked about only while sections are named`() =
         assertFalse(isAudienceWordlessSectionsRowShown(testPreferences().copy(audienceSettings = AudienceSettings(areSectionNamesShown = false))))
+
+    @Test
+    fun `the audience’s highlight of what is played is asked about only while there are backing tracks to play it`() =
+        assertFalse(isAudiencePlayedSectionRowShown(testPreferences().copy(areBackingTracksEnabled = false)))
 
     @Test
     fun `the setlists section goes with the setlists and with the songs they need`() {

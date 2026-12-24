@@ -689,6 +689,8 @@
     <string name="settings_audience_wordless_sections_description">Numește și solourile și interludiile, unde nu cântă nimeni din voce</string>
     <string name="settings_audience_title">Titlul cântecului</string>
     <string name="settings_audience_title_description">Afișează titlul și artistul deasupra primei pagini a unui cântec. O pagină fără versuri le afișează întotdeauna.</string>
+    <string name="settings_audience_played_section">Evidențiază secțiunea cântată</string>
+    <string name="settings_audience_played_section_description">Estompează restul paginii cât timp acompaniamentul cântă una dintre secțiunile ei</string>
     <string name="settings_group_song_page">Citire</string>
     <string name="settings_group_sections">Secțiuni</string>
     <string name="preferences_page_song">Cântec</string>

@@ -18,6 +18,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_audience_backgr
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background_dark
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background_description
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background_light
+import com.pandulapeter.campfire.presentation.resources.settings_audience_played_section
+import com.pandulapeter.campfire.presentation.resources.settings_audience_played_section_description
 import com.pandulapeter.campfire.presentation.resources.settings_audience_section_names
 import com.pandulapeter.campfire.presentation.resources.settings_audience_section_names_description
 import com.pandulapeter.campfire.presentation.resources.settings_audience_title
@@ -73,4 +75,12 @@ internal fun AudienceSection(
         isChecked = userPreferences?.audienceSettings?.isTitleShown != false,
         onCheckedChange = { preferencesController.updateAudienceSettings { copy(isTitleShown = it) } },
     )
+    AnimatedSettingsRow(isVisible = isAudiencePlayedSectionRowShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_audience_played_section),
+            description = stringResource(Res.string.settings_audience_played_section_description),
+            isChecked = userPreferences?.audienceSettings?.isPlayedSectionHighlighted != false,
+            onCheckedChange = { preferencesController.updateAudienceSettings { copy(isPlayedSectionHighlighted = it) } },
+        )
+    }
 }

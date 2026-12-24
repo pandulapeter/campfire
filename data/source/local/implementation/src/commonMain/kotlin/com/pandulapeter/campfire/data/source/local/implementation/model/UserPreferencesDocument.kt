@@ -60,6 +60,7 @@ internal data class UserPreferencesDocument(
     val areAudienceSectionNamesShown: Boolean = true,
     val areAudienceWordlessSectionsShown: Boolean = true,
     val isAudienceTitleShown: Boolean = true,
+    val isAudiencePlayedSectionHighlighted: Boolean = true,
     val shouldNumberSections: Boolean = true,
     val areFoldButtonsShown: Boolean = true,
     val areTitleLinksShown: Boolean = true,

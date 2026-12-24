@@ -688,6 +688,8 @@
     <string name="settings_audience_wordless_sections_description">הצגת שמות גם לסולואים ולקטעי מעבר, שבהם אף אחד לא שר</string>
     <string name="settings_audience_title">שם השיר</string>
     <string name="settings_audience_title_description">הצגת שם השיר והאמן מעל העמוד הראשון של שיר. בעמוד בלי מילים הם מוצגים תמיד.</string>
+    <string name="settings_audience_played_section">הדגשת הקטע המתנגן</string>
+    <string name="settings_audience_played_section_description">עמעום שאר העמוד כשהליווי מנגן אחד מהקטעים שבו</string>
     <string name="settings_group_song_page">קריאה</string>
     <string name="settings_group_sections">קטעים</string>
     <string name="preferences_page_song">שיר</string>

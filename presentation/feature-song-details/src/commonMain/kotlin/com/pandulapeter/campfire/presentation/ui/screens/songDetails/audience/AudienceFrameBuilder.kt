@@ -33,19 +33,19 @@ internal fun audienceSectionsOf(
     shown: List<ShownItems>,
     mode: AudienceMode,
     settings: AudienceSettings,
-): List<AudienceFrame.Section> = shown.flatMap { (index, items) ->
+): List<PlacedAudienceSection> = shown.flatMap { (index, items) ->
     when (val section = sections.getOrNull(index)) {
         is RenderSection.Lines -> section.toAudienceSections(items, mode)
         is RenderSection.Comment -> listOfNotNull(
             section.toNote(mode)?.let { AudienceFrame.Section(lines = listOf(it)) },
         )
         else -> emptyList()
-    }
+    }.map { PlacedAudienceSection(section = it, source = index) }
 }.withHeadingsOf(settings)
 
-private fun List<AudienceFrame.Section>.withHeadingsOf(settings: AudienceSettings) = when {
-    !settings.areSectionNamesShown -> filter { it.lines.isNotEmpty() }.map { it.copy(heading = null) }
-    !settings.areWordlessSectionsShown -> filter { it.lines.isNotEmpty() }
+private fun List<PlacedAudienceSection>.withHeadingsOf(settings: AudienceSettings) = when {
+    !settings.areSectionNamesShown -> filter { it.section.lines.isNotEmpty() }.map { it.copy(section = it.section.copy(heading = null)) }
+    !settings.areWordlessSectionsShown -> filter { it.section.lines.isNotEmpty() }
     else -> this
 }
 

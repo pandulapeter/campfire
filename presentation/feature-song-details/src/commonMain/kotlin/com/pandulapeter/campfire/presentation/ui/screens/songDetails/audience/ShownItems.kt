@@ -56,6 +56,12 @@ internal fun shownWithChords(bare: List<RenderSection>, chorded: List<RenderSect
     }
 }
 
+/** The index in [chorded] of the section that is the one of index [section] in [bare], null where it has none ([shownWithChords]). */
+internal fun sectionWithChords(bare: List<RenderSection>, chorded: List<RenderSection>, section: Int): Int? {
+    val foldKey = (bare.getOrNull(section) as? RenderSection.Lines)?.foldKey ?: return null
+    return chorded.indexOfFirst { (it as? RenderSection.Lines)?.foldKey == foldKey }.takeIf { it >= 0 }
+}
+
 /** The items of [chorded] that go with [items] of [bare], the same section without its chords. */
 private fun itemsWithChords(bare: RenderSection.Lines, chorded: RenderSection.Lines, items: IntRange): IntRange {
     val sung = chorded.sectionItems.indices.filter { chorded.sectionItems[it].isSung }

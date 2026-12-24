@@ -640,6 +640,8 @@
     <string name="settings_audience_wordless_sections_description">Indica anche gli assoli e gli interludi, dove nessuno canta</string>
     <string name="settings_audience_title">Titolo del brano</string>
     <string name="settings_audience_title_description">Mostra il titolo e l’artista sopra la prima pagina di un brano. Una pagina senza testo li mostra sempre.</string>
+    <string name="settings_audience_played_section">Evidenzia la sezione suonata</string>
+    <string name="settings_audience_played_section_description">Attenua il resto della pagina mentre una base ne suona una sezione</string>
     <string name="settings_group_song_page">Lettura</string>
     <string name="settings_group_sections">Sezioni</string>
     <string name="preferences_page_song">Canzone</string>

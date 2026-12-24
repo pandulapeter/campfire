@@ -113,6 +113,9 @@ internal object SyncedSettings {
         flag(SONG_CONTENTS, "audienceTitle", { it.audienceSettings.isTitleShown }) {
             copy(audienceSettings = audienceSettings.copy(isTitleShown = it))
         },
+        flag(SONG_CONTENTS, "audiencePlayedSection", { it.audienceSettings.isPlayedSectionHighlighted }) {
+            copy(audienceSettings = audienceSettings.copy(isPlayedSectionHighlighted = it))
+        },
         flag(DOCK, "chordDiagrams", { it.areChordDiagramsEnabled }) { copy(areChordDiagramsEnabled = it) },
         flag(DOCK, "scaleSuggestions", { it.areScaleSuggestionsEnabled }) { copy(areScaleSuggestionsEnabled = it) },
         flag(DOCK, "metronome", { it.isDockMetronomeEnabled }) { copy(isDockMetronomeEnabled = it) },

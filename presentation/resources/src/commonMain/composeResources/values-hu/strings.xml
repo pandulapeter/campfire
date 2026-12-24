@@ -640,6 +640,8 @@
     <string name="settings_audience_wordless_sections_description">A szólók és közjátékok megnevezése is, ahol senki sem énekel</string>
     <string name="settings_audience_title">A dal címe</string>
     <string name="settings_audience_title_description">A cím és az előadó megjelenítése a dal első oldala fölött. A szöveg nélküli oldalakon mindig látszanak.</string>
+    <string name="settings_audience_played_section">A játszott szakasz kiemelése</string>
+    <string name="settings_audience_played_section_description">Az oldal többi részének halványítása, amíg a kíséret az egyik szakaszát játssza</string>
     <string name="settings_group_song_page">Olvasás</string>
     <string name="settings_group_sections">Szakaszok</string>
     <string name="preferences_page_song">Dal</string>

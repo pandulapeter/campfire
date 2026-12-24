@@ -59,6 +59,7 @@ internal class AudienceFramesTest {
             isFirstPage = true,
             isRightToLeft = true,
             isLight = true,
+            playedSections = listOf(0),
             accentColor = 0xFFB86C,
             sections = listOf(
                 AudienceFrame.Section(

@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -36,6 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
 import com.pandulapeter.campfire.presentation.ui.theme.AudienceFonts
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /**
  * The page an audience reads: [frame] as large as it fits, on black or on white as it asks, whatever the app's theme is.
@@ -65,14 +69,17 @@ private fun AudiencePage(turn: AudiencePageTurn, frame: AudienceFrame?) = BoxWit
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val localeList = LocalLocaleList.current
     val textMeasurer = remember(fontFamilyResolver, localeList) { TextMeasurer(fontFamilyResolver, localeList, Density(1f, 1f), LayoutDirection.Ltr, cacheSize = 0) }
+    // Without what is played of it, which moves on while the page is being set and must not start that over.
+    val pageFrame = remember(frame) { frame?.copy(playedSections = emptyList()) }
+    val playedSections by rememberUpdatedState(frame?.playedSections.orEmpty())
     AudienceFonts { fontFamily: FontFamily? ->
-        LaunchedEffect(frame, screen, textMeasurer, fontFamily) {
+        LaunchedEffect(pageFrame, screen, textMeasurer, fontFamily) {
             var pause = TimeSource.Monotonic.markNow()
-            val page = frame?.let {
-                AudienceTypesetter(textMeasurer = textMeasurer, fontFamily = fontFamily, colors = audienceColorsOf(frame)).prepare(
-                    frame = frame,
+            val page = pageFrame?.let {
+                AudienceTypesetter(textMeasurer = textMeasurer, fontFamily = fontFamily, colors = audienceColorsOf(pageFrame)).prepare(
+                    frame = pageFrame,
                     screen = screen,
-                    previousSize = turn.textSizeFor(frame, screen),
+                    previousSize = turn.textSizeFor(pageFrame, screen),
                     breathe = {
                         if (pause.elapsedNow() > WORK_PER_FRAME) {
                             withFrameNanos { }
@@ -81,7 +88,9 @@ private fun AudiencePage(turn: AudiencePageTurn, frame: AudienceFrame?) = BoxWit
                     },
                 )
             }
-            turn.show(frame = frame, page = page, screen = screen)
+            page?.highlight?.set(playedSections)
+            launch { turn.show(frame = pageFrame, page = page, screen = screen) }
+            if (page != null) snapshotFlow { playedSections }.collectLatest(page.highlight::moveTo)
         }
     }
     // Drawn rather than composed, so what it says has to be said.

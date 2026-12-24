@@ -22,6 +22,9 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
   clipped or paged: the performer has nothing to steer it with.
 - **It shows the performer's whole page and nothing smaller** (the owner's): a section or a line shown alone follows the
   song only while something plays it, and whoever plays without a backing had to keep telling the screen where they are.
+- **The section played stands out only while a backing plays it, never by a guess**: the others dim, nothing moves or
+  changes its size, and with nothing of the page played the whole of it is bright. A frame that differs in its played
+  sections alone must not set the page again.
 - The page is laid out on the thread that draws the performer's on most platforms, so it is measured once, fitted by
   arithmetic, and set in pieces of a few milliseconds a frame. A text laid out inside the size search would be felt.
 - One text size per song and mode where it nearly fits (`KEPT_SIZE_RATING`), but for a page whose headings or title were

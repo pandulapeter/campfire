@@ -181,6 +181,33 @@ internal class AudienceFrameSourceTest {
     )
 
     @Test
+    fun `the section played stands out with every stanza of it whichever of the two has the chords`() {
+        val text = "{start_of_intro}\n{start_of_grid}\n| G . | Am . |\n{end_of_grid}\n{end_of_intro}\n\n[G] [C]\n\n{start_of_verse}\n[G]One\n\nTwo\n{end_of_verse}\n\n{start_of_chorus}\n[C]Three\n{end_of_chorus}"
+        listOf(true, false).forEach { performerHasChords ->
+            AudienceMode.entries.forEach { mode ->
+                mapOf("Intro" to listOf("Intro"), "Verse" to listOf("One", "Two"), "Chorus" to listOf("Three")).forEach { (header, expected) ->
+                    val frame = frameOf(inputsOf(text, performerHasChords), mode, playedSectionOf = { it.indexOfSection(header) })
+                    val shown = frame.playedSections.map(frame.sections::get)
+                    if (header == "Intro") {
+                        assertEquals(expected, shown.map { it.heading })
+                    } else {
+                        assertEquals(expected, shown.flatMap { section -> section.lines.map { it.text } })
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `nothing stands out while nothing is played or what is played is not on the page`() {
+        assertEquals(emptyList(), frameOf(SONG, performerHasChords = true, mode = AudienceMode.LYRICS).playedSections)
+        val onFirstPage = frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, playedSectionOf = { it.indexOfSection("Chorus") }) { shownOf(it, "Verse", 0..0) }
+        assertEquals(emptyList(), onFirstPage.playedSections)
+        val leftOut = AudienceLook(settings = AudienceSettings(areWordlessSectionsShown = false))
+        assertEquals(emptyList(), frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, leftOut, playedSectionOf = { it.indexOfSection("Solo") }).playedSections)
+    }
+
+    @Test
     fun `tablature and sheet music are left to the player who reads them`() = assertEquals(
         listOf(section("Verse", "Words")),
         frameOf("{start_of_verse}\nWords\n{start_of_tab}\ne|--1--|\nB|--1--|\n{end_of_tab}\n{end_of_verse}", true, AudienceMode.LYRICS_AND_CHORDS).sections,
@@ -204,11 +231,21 @@ internal class AudienceFrameSourceTest {
         mode: AudienceMode,
         look: AudienceLook = AudienceLook(),
         isFirstPage: Boolean = false,
+        playedSectionOf: (List<RenderSection>) -> Int? = { null },
         shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything,
     ): AudienceFrame {
         val sections = buildSongLyrics(songRenderer, inputs, searchesShapes = false).sections
         return frames.frameOf(
-            source = AudienceSource(title = "Song", artist = "", inputs = inputs, sections = sections, shown = shownOf(sections), isRightToLeft = false, isFirstPage = isFirstPage),
+            source = AudienceSource(
+                title = "Song",
+                artist = "",
+                inputs = inputs,
+                sections = sections,
+                shown = shownOf(sections),
+                isRightToLeft = false,
+                isFirstPage = isFirstPage,
+                playedSection = playedSectionOf(sections),
+            ),
             mode = mode,
             look = look,
         )
@@ -219,7 +256,9 @@ internal class AudienceFrameSourceTest {
         fun everything(sections: List<RenderSection>) = sections.mapIndexed { index, section -> ShownItems(index, 0 until ((section as? RenderSection.Lines)?.itemCount ?: 1)) }
 
         fun shownOf(sections: List<RenderSection>, header: String, items: IntRange) =
-            listOf(ShownItems(sections.indexOfFirst { (it as? RenderSection.Lines)?.header == header }, items))
+            listOf(ShownItems(sections.indexOfSection(header), items))
+
+        fun List<RenderSection>.indexOfSection(header: String) = indexOfFirst { (it as? RenderSection.Lines)?.header == header }
 
         val SONG = """
             {start_of_grid: Intro}

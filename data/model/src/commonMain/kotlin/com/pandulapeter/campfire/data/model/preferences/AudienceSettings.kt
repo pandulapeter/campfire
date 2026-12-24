@@ -18,10 +18,13 @@ package com.pandulapeter.campfire.data.model.preferences
  * @param areWordlessSectionsShown Whether a section with nothing to sing in it, such as a solo, is named. Only while
  * [areSectionNamesShown].
  * @param isTitleShown Whether the song's title is over its first page. A page with no words shows it alone either way.
+ * @param isPlayedSectionHighlighted Whether the section a backing plays stands out from the rest of the page. Only while
+ * [UserPreferences.areBackingTracksEnabled].
  */
 data class AudienceSettings(
     val isLight: Boolean = false,
     val areSectionNamesShown: Boolean = true,
     val areWordlessSectionsShown: Boolean = true,
     val isTitleShown: Boolean = true,
+    val isPlayedSectionHighlighted: Boolean = true,
 )

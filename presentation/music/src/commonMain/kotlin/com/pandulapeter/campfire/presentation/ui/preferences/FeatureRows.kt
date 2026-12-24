@@ -103,3 +103,6 @@ internal fun isAudienceSectionShown(userPreferences: UserPreferences?, isAudienc
 
 /** Whether the Audience screen section's Sections with nothing to sing is there: only with the sections named, as such a section is nothing but its name. */
 internal fun isAudienceWordlessSectionsRowShown(userPreferences: UserPreferences?) = userPreferences?.audienceSettings?.areSectionNamesShown != false
+
+/** Whether the Audience screen section's Highlight what is played is there: only with the Backing tracks feature on, which play it. */
+internal fun isAudiencePlayedSectionRowShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).areBackingTracksEnabled

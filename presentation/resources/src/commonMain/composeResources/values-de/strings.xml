@@ -640,6 +640,8 @@
     <string name="settings_audience_wordless_sections_description">Auch Soli und Zwischenspiele benennen, in denen niemand singt</string>
     <string name="settings_audience_title">Songtitel</string>
     <string name="settings_audience_title_description">Titel und Interpret über der ersten Seite eines Songs zeigen. Eine Seite ohne Text zeigt sie immer.</string>
+    <string name="settings_audience_played_section">Gespielten Abschnitt hervorheben</string>
+    <string name="settings_audience_played_section_description">Den Rest der Seite abdunkeln, während eine Begleitung einen ihrer Abschnitte spielt</string>
     <string name="settings_group_song_page">Lesen</string>
     <string name="settings_group_sections">Abschnitte</string>
     <string name="preferences_page_song">Song</string>

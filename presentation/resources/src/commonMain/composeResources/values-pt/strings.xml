@@ -641,6 +641,8 @@
     <string name="settings_audience_wordless_sections_description">Nomear também os solos e interlúdios, em que ninguém canta</string>
     <string name="settings_audience_title">Título da música</string>
     <string name="settings_audience_title_description">Mostrar o título e o artista acima da primeira página de uma música. Uma página sem letra sempre os mostra.</string>
+    <string name="settings_audience_played_section">Destacar a seção tocada</string>
+    <string name="settings_audience_played_section_description">Esmaecer o resto da página enquanto um acompanhamento toca uma de suas seções</string>
     <string name="settings_group_song_page">Leitura</string>
     <string name="settings_group_sections">Seções</string>
     <string name="preferences_page_song">Música</string>

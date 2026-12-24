@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
  * from, and the [inputs] that song was built with, for the chords a performer reading without them does not have.
  *
  * @param inputs Null for a song whose text could not be read, of which there is only the title.
+ * @param playedSection The index in [sections] of the one a backing plays, null while none is heard or none is to stand out.
  * @param isFirstPage Whether the song's first line is on the page, which the title is then shown over.
  */
 internal data class AudienceSource(
@@ -27,4 +28,5 @@ internal data class AudienceSource(
     val shown: List<ShownItems>,
     val isRightToLeft: Boolean,
     val isFirstPage: Boolean,
+    val playedSection: Int? = null,
 )

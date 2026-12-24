@@ -640,6 +640,8 @@
     <string name="settings_audience_wordless_sections_description">نمایش نام تک‌نوازی‌ها و میان‌نوازی‌ها هم، که کسی در آن‌ها نمی‌خواند</string>
     <string name="settings_audience_title">عنوان آهنگ</string>
     <string name="settings_audience_title_description">نمایش عنوان و هنرمند بالای نخستین صفحهٔ هر آهنگ. صفحهٔ بدون متن همیشه آن‌ها را نشان می‌دهد.</string>
+    <string name="settings_audience_played_section">برجسته کردن بخش در حال پخش</string>
+    <string name="settings_audience_played_section_description">کم‌رنگ کردن بقیهٔ صفحه وقتی همراهی یکی از بخش‌های آن را می‌نوازد</string>
     <string name="settings_group_song_page">خواندن</string>
     <string name="settings_group_sections">بخش‌ها</string>
     <string name="preferences_page_song">آهنگ</string>

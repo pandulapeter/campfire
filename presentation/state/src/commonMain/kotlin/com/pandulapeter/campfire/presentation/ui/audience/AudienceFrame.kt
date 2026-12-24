@@ -21,6 +21,9 @@ import kotlinx.serialization.Serializable
  * @param isFirstPage Whether [title] goes over the page, as it does over the song's first where whoever plays wants it there.
  * @param isRightToLeft The one direction the whole page is laid out in, the song's rather than the interface's.
  * @param accentColor What the headings and the chords are drawn in, as `0xRRGGBB`, legible on the page's background.
+ * @param playedSections The indexes of the [sections] a backing plays, which stand out from the rest: every stanza of one
+ *   section of the song. Empty while nothing plays, or nothing on this page, which is then all as bright. The rest of the
+ *   frame stays as it is while only this changes, so whoever draws it need not lay the page out again.
  * @param isLight Whether the page is dark words on white. A receiver that does not know it draws light ones on black.
  */
 @Serializable
@@ -33,6 +36,7 @@ data class AudienceFrame(
     val accentColor: Int,
     val isLight: Boolean = false,
     val sections: List<Section> = emptyList(),
+    val playedSections: List<Int> = emptyList(),
 ) {
 
     /** A run of the song's lines under its [heading], which a section cut by the page keeps on each of its pages. */

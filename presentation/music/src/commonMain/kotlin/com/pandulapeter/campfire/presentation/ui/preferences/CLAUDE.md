@@ -67,8 +67,8 @@ Backing page `ui/backing`'s `BackingSection`).
   change lines with the chords off or inline; Show chords inline, Background behind chords, and Chord diagrams with the chords off; the Dock's
   Metronome (Metronome off), Tuner (Tuner off or chords
   off), and Scale suggestions (Scales off, or the chords and the Chords tab), the Dock section once none is left; the
-  Audience screen section where none can be shown or its feature is off, and its Sections with nothing to sing (Section
-  names off); the degrees where no diagram
+  Audience screen section where none can be shown or its feature is off, its Sections with nothing to sing (Section
+  names off), and its Highlight what is played (Backing tracks off); the degrees where no diagram
   they label is drawn; the Names section once nothing shown names a chord; Chord names with a capo with the songs or
   their chords off or on the keyboard; Capo keeps the key with the songs or their chords off. No row of the Preferences
   is ever disabled.

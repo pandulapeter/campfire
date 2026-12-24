@@ -23,7 +23,11 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
 
     fun frameOf(source: AudienceSource, mode: AudienceMode, look: AudienceLook): AudienceFrame {
         val withChords = if (mode == AudienceMode.LYRICS) null else source.inputs?.let { chordedSectionsOf(it.forTheBand()) }.orEmpty()
-        val shown = if (withChords == null || source.sections.isLaidOutAs(withChords)) source.shown else shownWithChords(source.sections, withChords, source.shown)
+        val sections = withChords ?: source.sections
+        val isSameLayout = withChords == null || source.sections.isLaidOutAs(withChords)
+        val shown = if (isSameLayout) source.shown else shownWithChords(source.sections, sections, source.shown)
+        val placed = audienceSectionsOf(sections, shown, mode, look.settings)
+        val played = source.playedSection?.let { if (isSameLayout) it else sectionWithChords(source.sections, sections, it) }
         return AudienceFrame(
             mode = mode,
             title = source.title,
@@ -32,7 +36,8 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
             isRightToLeft = source.isRightToLeft,
             accentColor = look.accentColor,
             isLight = look.settings.isLight,
-            sections = audienceSectionsOf(withChords ?: source.sections, shown, mode, look.settings),
+            sections = placed.map { it.section },
+            playedSections = if (played == null) emptyList() else placed.indices.filter { placed[it].source == played },
         )
     }
 

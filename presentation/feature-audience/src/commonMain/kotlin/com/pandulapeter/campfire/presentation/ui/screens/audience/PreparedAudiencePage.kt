@@ -21,12 +21,14 @@ internal class PreparedAudiencePage(
     private val width: Float,
     private val height: Float,
     val texts: List<PlacedText>,
+    val highlight: AudienceHighlight,
     private val title: TextLayoutResult? = null,
 ) {
 
-    class PlacedText(val layout: TextLayoutResult, val left: Float, val top: Float)
+    /** @param section The index of the frame's section it is of, null for the title of a page with none. */
+    class PlacedText(val layout: TextLayoutResult, val left: Float, val top: Float, val section: Int?)
 
-    fun withTitle(title: TextLayoutResult) = PreparedAudiencePage(textSize = textSize, width = width, height = height, texts = texts, title = title)
+    fun withTitle(title: TextLayoutResult) = PreparedAudiencePage(textSize = textSize, width = width, height = height, texts = texts, highlight = highlight, title = title)
 
     /**
      * Drawn in the middle of the screen, the lines in it still beginning at one edge, which is where the eye looks for the
@@ -37,7 +39,7 @@ internal class PreparedAudiencePage(
         val titleHeight = title?.let { titleRoomOf(size) } ?: 0f
         val left = (size.width - width) / 2
         val top = titleHeight + (size.height - titleHeight - height) / 2
-        texts.forEach { drawText(it.layout, topLeft = Offset(left + it.left, top + it.top), alpha = alpha) }
+        texts.forEach { drawText(it.layout, topLeft = Offset(left + it.left, top + it.top), alpha = alpha * highlight.alphaOf(it.section)) }
         title?.let { drawText(it, topLeft = Offset((size.width - it.size.width) / 2, margin.height * TITLE_TOP), alpha = alpha) }
     }
 }

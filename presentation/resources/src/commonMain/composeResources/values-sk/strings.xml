@@ -686,6 +686,8 @@
     <string name="settings_audience_wordless_sections_description">Pomenovať aj sóla a medzihry, kde nikto nespieva</string>
     <string name="settings_audience_title">Názov piesne</string>
     <string name="settings_audience_title_description">Zobraziť názov a interpreta nad prvou stranou piesne. Strana bez textu ich zobrazuje vždy.</string>
+    <string name="settings_audience_played_section">Zvýrazniť hranú časť</string>
+    <string name="settings_audience_played_section_description">Stlmiť zvyšok strany, kým sprievod hrá niektorú jej časť</string>
     <string name="settings_group_song_page">Čítanie</string>
     <string name="settings_group_sections">Časti</string>
     <string name="preferences_page_song">Pieseň</string>
