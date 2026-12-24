@@ -39,8 +39,7 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   a height change re-lays out the strip. It leaves a column gap at its reading end (the left in a song read from the
   right, whatever the interface's direction) and fades out over it and the page's padding there, so the next column
   slides in out of the fade. The scroll is sideways from the first frame where the preference asks for it, and turns
-  down once the layout says the song is no strip. A wheel or trackpad swipe that scrolled the strip stops at its end:
-  only the next swipe turns a setlist's song (`keepingWheelScrollsInside`).
+  down once the layout says the song is no strip.
 - **Turned by column, the buttons and dots are one row along the bottom** (`StepControls`), above the setlist's pager
   bar: previous first, in a strip's reading direction, for every song so turned, a strip or not, so paging a setlist
   never moves them. The song takes the full width; its bottom padding and reading window leave the row's height
@@ -55,7 +54,14 @@ Pedal stepping and snapping, over the `SongRows` the layout reports (`ui/songVie
   the song moving freely (a fling stopped), a second pointer, a lost or system-cancelled pointer, a long press, a slide
   past the tap limits but within twice them (a real drag or fling is not logged), or a sideways slide that turned the
   page. A press a child took, and a right or middle click, are no lost tap.
-- **A fling goes no further than one step**; a drag goes anywhere. Not in a column scrolling by itself (`autoScroll/`).
+- **A finger's swipe is one step, counted from where it took hold of the song** (`oneSwipeOneStep`), and never leaves a
+  strip it has scrolled; a drag goes anywhere in the song. Not in a column scrolling by itself (`autoScroll/`).
+- **A trackpad's swipe or a wheel's notch is one step too** (`SwipeSteps`, the owner's ruling), in pages down and by
+  column: its momentum is several songs long, so none of it scrolls. It steps as soon as it is known for a flick, never
+  at its end, and is counted from where the last step is headed: waiting for anything makes quick swipes feel lost. Only a
+  swipe slower than that drags the song, to its end at most. The next song takes a swipe of its own. Swipes are told
+  apart by `SwipeReader`, whose figures are from a recording of a real trackpad. In one column only the sideways swipe is
+  taken, for one song; down is Foundation's.
 - The buttons take no focus; the screen retakes lost focus while uncovered, or the next arrow is spent on a focus
   search.
 - **A held step key is one step until released** (window focus loss counts as a release): key repeats would chain pages.

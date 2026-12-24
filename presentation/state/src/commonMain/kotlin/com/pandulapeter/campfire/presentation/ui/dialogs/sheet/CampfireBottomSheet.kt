@@ -71,7 +71,6 @@ import com.pandulapeter.campfire.presentation.ui.components.swallowCharacterPale
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.keepingWheelScrollsInside
 import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -229,7 +228,7 @@ fun CampfireBottomSheet(
         SheetMessages(isClosing = isClosing, isOverHeader = areMessagesOverHeader) { headerMessages ->
             Column(
                 modifier = Modifier.fillMaxWidth()
-                    .keepingWheelScrollsInside().endingValueTypingOnPress().swallowCharacterPaletteKey()
+                    .keepSheetFromWheelScrolls().endingValueTypingOnPress().swallowCharacterPaletteKey()
                     .onGloballyPositioned { onTopMoved?.invoke(it.positionOnScreen().y) }
                     .saveShortcut { saveShortcut.action?.invoke() }.closeShortcut(closeShortcut, onClose = cancel).keyShortcut(keyShortcut)
                     .then(sheetFocusTarget)

@@ -46,7 +46,8 @@ the details of an area are in the `CLAUDE.md` or skill it names.
   lists, ratchets, `--update` steps, or hard word-count gates (`check_sizes.py` is the model).
 - **Work with the platform's input**: never swallow wheel or trackpad events to make a pager snap harder (it blocks
   later swipes and vertical scrolling); Foundation's `MouseWheelScrollingLogic` snaps 50 ms after the
-  last event, so look for a `flingBehavior` or snap settings, or say no clean option exists.
+  last event, so look for a `flingBehavior` or snap settings, or say no clean option exists. The one exception is a
+  song's pages, one step per swipe (`ui/screens/songDetails/stepping`), which the owner tried and asked for.
 - **No temporary tooling in the repo**: review aids, QA dumps, env-gated contact-sheet tests, and generators are
   scratchpad scripts or temporary tests, deleted before committing, and never named in docs.
 

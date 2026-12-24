@@ -47,8 +47,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * is the ordinary one. They are state, since the buttons that step through the song are
  * shown from them; the layout writes them only when they change.
  *
- * However hard the song is flung, it goes no further than a press of a step button would take it from where the finger
- * let go ([nextStepTarget], [previousStepTarget]): a guitarist reaching for the screen between two strums swipes as
+ * However hard the song is flung, it goes no further than a press of a step button would have taken it from where the
+ * finger took hold of it ([oneStepCappedTarget]): a guitarist reaching for the screen between two strums swipes as
  * often as they tap, and a swipe that skipped a row would have them hunting for their place in the middle of the song.
  * A drag is the finger's own, and still takes the song anywhere.
  */
@@ -83,6 +83,9 @@ internal class RowSnapFlingBehavior(
      * reader is not stepped through it and has no stop to be held at.
      */
     var isCapped = true
+
+    /** Where the finger dragging the song took hold of it, which its fling counts its one step from ([oneSwipeOneStep]); null for a fling of no finger's. */
+    var grab: SongGrab? = null
 
     /** What of the viewport the song is read through, which the page writes whenever its insets or text size change. */
     var readingWindow by mutableStateOf(ReadingWindow())
@@ -152,7 +155,9 @@ internal class RowSnapFlingBehavior(
             viewportHeight = scrollState.viewportSize,
             window = readingWindow,
             maxValue = scrollState.maxValue,
+            grab = grab ?: SongGrab(at = start.roundToInt()),
         )
+        grab = null
         val target = if (currentRows.restingOffsets.isEmpty()) cappedTarget else snappedScrollTarget(
             start = start,
             target = cappedTarget,

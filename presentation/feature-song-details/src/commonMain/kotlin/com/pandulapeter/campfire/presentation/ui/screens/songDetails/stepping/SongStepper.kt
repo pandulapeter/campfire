@@ -18,6 +18,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlin.math.abs
 
 /**
  * Steps the song scrolled by [scrollState] from one stop to the next or the previous one, through the [SongRows.stepOffsets]
@@ -35,6 +36,9 @@ internal class SongStepper(
     private val next = derivedStateOf {
         nextStepTarget(scrollState.value, flingBehavior.rows, scrollState.viewportSize, flingBehavior.readingWindow, scrollState.maxValue)
     }
+
+    /** Whether the song has been laid out in anything to step between. */
+    val hasStops get() = flingBehavior.rows.stepOffsets.isNotEmpty()
 
     val isSteppedByRow get() = flingBehavior.rows.isSteppedByRow
 
@@ -124,6 +128,18 @@ internal class SongStepper(
         } finally {
             if (stepTarget == target) stepTarget = null
         }
+    }
+
+    /**
+     * Rests a song let go between two stops while it was moving in [direction]: on the one ahead once a third of the way
+     * there, else back on the one behind.
+     */
+    suspend fun settle(direction: Int) {
+        val from = scrollState.value
+        if (direction == 0 || isStepStop(from, flingBehavior.rows, scrollState.maxValue)) return
+        val ahead = stepTargetFrom(from, direction) ?: return
+        val behind = stepTargetFrom(from, -direction) ?: return
+        step(if (abs(from - behind) * 3 >= abs(ahead - behind)) direction else -direction, from)
     }
 
     private fun stepTargetFrom(from: Int, direction: Int): Int? {

@@ -13,7 +13,9 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.oneSwipeOneStep
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.rememberRowSnapFlingBehavior
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.steppedBySwipes
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongMetronomeTool
@@ -134,7 +136,7 @@ internal fun SongPages(
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
-        modifier = Modifier.bounceScrollableContent(pagerState, Orientation.Horizontal)
+        modifier = Modifier.steppedBySwipes(isPaged = !isContinuous, pagerState, dock.steppers, pageScrollStates).bounceScrollableContent(pagerState, Orientation.Horizontal)
             .fillMaxSize().songDividers(pagerState, isShown = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN)
             .fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale),
         state = pagerState,
@@ -165,7 +167,7 @@ internal fun SongPages(
             // Chords and annotations are drawn rather than measured, so this is what keeps anything a line
             // draws past its end off the page of the next song. The page's own padding holds the cards'
             // shadows, the header pills and the fade, so nothing that belongs to it is cut.
-            modifier = Modifier.clipToBounds(),
+            modifier = Modifier.clipToBounds().oneSwipeOneStep(scrollState, stepper),
             song = song,
             scrollState = scrollState,
             flingBehavior = flingBehavior,

@@ -245,14 +245,33 @@ class RowSnappingTest {
     private fun previous(scroll: Int, rows: SongRows = rowsWithATallOne, maxValue: Int = 3300) =
         previousStepTarget(scroll = scroll, rows = rows, viewportHeight = 1000, window = window, maxValue = maxValue)
 
-    private fun capped(start: Float, target: Float) = oneStepCappedTarget(
+    private fun capped(start: Float, target: Float, grab: SongGrab = SongGrab(at = start.toInt())) = oneStepCappedTarget(
         start = start,
         target = target,
         rows = rowsWithATallOne,
         viewportHeight = 1000,
         window = window,
         maxValue = 3300,
+        grab = grab,
     )
+
+    @Test
+    fun `a swipe is one step however far the finger dragged the song itself`() {
+        assertEquals(1300f, capped(start = 900f, target = 3300f, grab = SongGrab(at = 300)))
+        assertEquals(300f, capped(start = 600f, target = -900f, grab = SongGrab(at = 1300)))
+    }
+
+    @Test
+    fun `a song dragged past the next stop is flung no further`() =
+        assertEquals(1400f, capped(start = 1400f, target = 3300f, grab = SongGrab(at = 300)))
+
+    @Test
+    fun `a swipe that takes hold of a song on its way to a stop counts from there`() =
+        assertEquals(2000f, capped(start = 900f, target = 3300f, grab = SongGrab(at = 700, headedTo = 1300)))
+
+    @Test
+    fun `a song dragged on and flung back returns to where it was`() =
+        assertEquals(300f, capped(start = 900f, target = -900f, grab = SongGrab(at = 300)))
 
     @Test
     fun `a fling goes no further than one step`() {
