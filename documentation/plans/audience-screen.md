@@ -83,7 +83,8 @@ The spike ends in a note added here: the receiver verdict, versions, sizes, and 
   rate of page changes.
 - **iOS 16**: `IPHONEOS_DEPLOYMENT_TARGET` in the Xcode project, and the comments and docs that name 15.3 or iOS 15.
 - **Chrome on the web** (cheap once the receiver exists): the Cast Web Sender SDK from the same `CastSource` on
-  wasmJs, offered only where `chrome.cast` loads.
+  wasmJs, after Android and iOS, offered only where `chrome.cast` loads (never Safari, Firefox, or a browser on iOS). Its
+  script comes from Google, which the Privacy section then names.
 - Credits: the Cast SDKs' terms under `composeResources/files/licenses` of the shipping source sets,
   `OpenSourceComponents.kt`, and `THIRD_PARTY_SOFTWARE.md`.
 
@@ -105,5 +106,11 @@ role comes unasked. The older way needs a simulator or a device on iOS 26 or ear
 ## Not in v1
 
 - A title card between songs, per-section slides chosen by tapping, a "next" preview, backgrounds and logos.
-- Casting from the desktop JVM app (no Cast SDK; the open CASTV2 protocol would need TLS and mDNS of our own).
 - More than one audience screen at a time.
+
+## Never: casting from the desktop app
+
+There is no Cast SDK for it, and speaking the CASTV2 protocol ourselves goes against the
+[terms](https://developers.google.com/cast/docs/terms) the registration was made under: no functionality equivalent to the
+SDK's APIs (3.2), and no means of casting without the SDK (3.4.2). A desktop user has the web build in Chrome, a connected
+screen, or AirPlay from a Mac.
