@@ -70,7 +70,7 @@ class PrintPictures(
     }
 
     private suspend fun decode(key: PictureKey): Painter? {
-        val request = songPictureRequest(context, loader, key.name, IntSize(key.width, key.height))
+        val request = songPictureRequest(context, loader, key.name, IntSize(key.width, key.height), isDrawnInMemory = true)
         return (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.asPainter(context)
     }
 

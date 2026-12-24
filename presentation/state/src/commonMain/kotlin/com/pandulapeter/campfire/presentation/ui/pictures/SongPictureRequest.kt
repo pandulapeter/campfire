@@ -25,14 +25,16 @@ import okio.Buffer
  * What the picture called [name] is asked of Coil by, read through [loader] and decoded at [decodeSize] where one is
  * given (else at the size it is laid out at). Its decoded copies are kept in Coil's memory cache under the loader's
  * [SongImageLoader.cacheKey] and the name, with a fetcher of their own on the request rather than on the app's image
- * loader, so a screen that brings its own loader needs nothing registered.
+ * loader, so a screen that brings its own loader needs nothing registered. One [isDrawnInMemory] goes onto a canvas over a
+ * bitmap rather than onto the screen.
  */
-fun songPictureRequest(context: PlatformContext, loader: SongImageLoader, name: String, decodeSize: IntSize? = null) =
+fun songPictureRequest(context: PlatformContext, loader: SongImageLoader, name: String, decodeSize: IntSize? = null, isDrawnInMemory: Boolean = false) =
     ImageRequest.Builder(context)
         .data(SongPictureData(name))
         .fetcherFactory(SongPictureFetcher.Factory(loader))
         .memoryCacheKey("${loader.cacheKey}/$name")
         .apply { decodeSize?.let { size(it.width, it.height) } }
+        .apply { if (isDrawnInMemory) decodedForMemoryCanvas() }
         .build()
 
 /** What a song's picture is asked of Coil by. */
