@@ -26,7 +26,10 @@ import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
 import java.awt.KeyboardFocusManager
+import java.awt.Point
+import java.awt.Robot
 import java.awt.Toolkit
+import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.awt.event.WindowEvent
 import java.util.Collections
@@ -85,11 +88,21 @@ class AudienceWindowTest {
     }
 
     @Test
+    fun `alt and f4 over the audience's window end the presentation and leave the app open`() {
+        waitUntil("the app has the focus") { focusedTitle() == APP }
+        controller.present(AudienceTarget.NewWindow)
+        waitUntil("the audience's window has the focus") { audienceWindow()?.let { focusedTitle() == it.title } == true }
+        press(KeyEvent.VK_F4, modifiers = KeyEvent.ALT_DOWN_MASK)
+        waitUntil("the presentation has ended") { controller.target.value == null && audienceWindow() == null }
+        assertTrue(onEventThread { Frame.getFrames().any { it.isShowing && it.title == APP } }, "The app's window closed too.")
+    }
+
+    @Test
     fun `picking the audience's window again from the app brings it forward`() {
         waitUntil("the app has the focus") { focusedTitle() == APP }
         controller.present(AudienceTarget.NewWindow)
         waitUntil("the audience's window has the focus") { audienceWindow()?.let { focusedTitle() == it.title } == true }
-        onEventThread { Frame.getFrames().first { it.title == APP }.let { it.toFront(); it.requestFocus() } }
+        clickAppWindow()
         waitUntil("the app has the focus again") { focusedTitle() == APP }
         controller.present(AudienceTarget.NewWindow)
         waitUntil("the audience's window has the focus again") { focusedTitle() == audienceWindow()?.title }
@@ -118,12 +131,32 @@ class AudienceWindowTest {
         assertEquals(1, onEventThread { Frame.getFrames().count { it.isShowing && it.title != APP } })
     }
 
-    private fun press(code: Int) = listOf(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED).forEach { send(code, it) }
+    /**
+     * As a person brings the app's window back, by input of the system's own: Windows gives the foreground to a window a
+     * program asks for only while that program is starting or has just been given input, which a posted event is not. Asked
+     * for too, for an X server with no window manager to focus a window clicked.
+     */
+    private fun clickAppWindow() {
+        val app = onEventThread { Frame.getFrames().first { it.title == APP } }
+        val point = onEventThread { Point(app.x + app.width / 2, app.y + app.insets.top + 8) }
+        Robot().run {
+            mouseMove(point.x, point.y)
+            mousePress(InputEvent.BUTTON1_DOWN_MASK)
+            mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
+            waitForIdle()
+        }
+        onEventThread {
+            app.toFront()
+            app.requestFocus()
+        }
+    }
+
+    private fun press(code: Int, modifiers: Int = 0) = listOf(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED).forEach { send(code, it, modifiers = modifiers) }
 
     /** Sent as the system sends it: to whichever window has the focus. */
-    private fun send(code: Int, id: Int, at: Long = System.currentTimeMillis()) {
+    private fun send(code: Int, id: Int, at: Long = System.currentTimeMillis(), modifiers: Int = 0) {
         val focused = checkNotNull(onEventThread { KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner })
-        Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, at, 0, code, KeyEvent.CHAR_UNDEFINED))
+        Toolkit.getDefaultToolkit().systemEventQueue.postEvent(KeyEvent(focused, id, at, modifiers, code, KeyEvent.CHAR_UNDEFINED))
     }
 
     private fun audienceWindow() = Frame.getFrames().firstOrNull { it.isShowing && it.title != APP }

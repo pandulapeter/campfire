@@ -537,6 +537,10 @@ jobs:
         shell: bash
         run: bash .github/scripts/gradlew_retrying.sh desktopTest --continue
       # The web view helper over WebView2, with MSVC and the pinned WebView2 SDK, as the Microsoft Store build makes it.
+      # A hosted runner has a desktop of its own, where the audience's window meets Windows' own handling of keys and focus.
+      - name: Run the audience window's test
+        shell: bash
+        run: bash .github/scripts/gradlew_retrying.sh :app:desktop:audienceWindowTest
       - name: Compile the Windows web view helper
         shell: bash
         run: bash .github/scripts/gradlew_retrying.sh :app:desktop:compileWebViewHelper
@@ -552,6 +556,8 @@ jobs:
             **/build/test-results/desktopTest/*.xml
             app/desktop/build/reports/tests/test/**
             app/desktop/build/test-results/test/*.xml
+            app/desktop/build/reports/tests/audienceWindowTest/**
+            app/desktop/build/test-results/audienceWindowTest/*.xml
           retention-days: 7
 
   # The Microsoft Store build, started as publish-windows.yml starts it before it submits one: ProGuard breaks things

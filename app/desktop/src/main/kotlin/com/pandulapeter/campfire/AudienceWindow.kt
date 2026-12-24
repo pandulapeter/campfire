@@ -263,6 +263,8 @@ private fun PassKeysToApp(window: ComposeWindow, appWindow: ComposeWindow?, esca
                     leave()
                 }
                 isMacOs && event.isMetaDown && event.keyCode == KeyEvent.VK_W -> if (isPressed) latestOnClose()
+                // Handed to the app's window, Alt+F4 would close nothing: the system closes only the window it was pressed over.
+                !isMacOs && event.isAltDown && event.keyCode == KeyEvent.VK_F4 -> if (isPressed) latestOnClose()
                 isMacOs && event.isMetaDown && event.keyCode == KeyEvent.VK_BACK_QUOTE -> return@KeyEventDispatcher false
                 else -> (appWindow?.mostRecentFocusOwner ?: appWindow)?.let { target ->
                     event.source = target

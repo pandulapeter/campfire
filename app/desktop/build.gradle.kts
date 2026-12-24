@@ -58,7 +58,7 @@ tasks.test {
     filter.excludeTestsMatching("*AudienceWindowTest")
 }
 
-/** The test that opens windows, which takes a display and the focus of it: run by CI under Xvfb, never beside the others. */
+/** The test that opens windows, which takes a display and the focus of it: run by CI under Xvfb and on Windows, never beside the others. */
 tasks.register<Test>("audienceWindowTest") {
     val test = tasks.test.get()
     testClassesDirs = test.testClassesDirs
