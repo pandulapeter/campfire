@@ -48,7 +48,7 @@ Freihändig lesen
 • Oder Auto-Scroll: eine einzige Spalte, die von selbst scrollt, mit eigener Geschwindigkeit für jeden Song
 • ABC-Melodien als Noten gezeichnet, auch im PDF
 • Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, auch im PDF
-• Einstellbare Textgröße, fetter Liedtext, einklappbare Abschnitte, und zu jedem Song Cover und Links zu Aufnahmen
+• Einstellbare Textgröße, fetter Liedtext, einklappbare Abschnitte sowie zu jedem Song Cover und Links zu Aufnahmen
 • Schalte die Akkorde ab für alle im Raum, die nur singen
 • Der Modus „Nur lesen“ verhindert, dass ein versehentlicher Klick mitten im Set einen Song ändert
 
@@ -63,7 +63,7 @@ Transponieren, Akkorde und Tonleitern
 Setlists
 • Bring Songs in eine Reihenfolge und spiel das ganze Set ohne Pause durch, das Tempo wechselt mit dem nächsten Takt oder Schlag
 • Jede Setlist merkt sich für jeden Song ihre eigene Tonart, ihren Capo und ihr Tempo
-• Gib dem Auftritt ein Datum, sieh den Countdown dorthin und die Gesamtdauer des Sets
+• Gib dem Auftritt ein Datum und sieh den Countdown bis dahin sowie die Gesamtdauer des Sets
 • Archiviere eine Setlist nach dem Auftritt, statt sie zu löschen
 
 Drucken, teilen und synchronisieren
@@ -74,7 +74,7 @@ Drucken, teilen und synchronisieren
 
 Stimmgerät
 • Stimme Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo Saite für Saite, in vielen Stimmungen, oder jedes Instrument chromatisch
-• Spiel Referenztöne zum Stimmen nach Gehör, und öffne es direkt über dem Song, den du gleich spielst
+• Spiel Referenztöne zum Stimmen nach Gehör ab, und öffne das Stimmgerät direkt über dem Song, den du gleich spielst
 • Es hört nur zu, solange es auf dem Bildschirm ist, und behält nichts von dem, was es hört
 
 Metronom
@@ -91,10 +91,10 @@ Organisieren
 • Wähle mehrere Songs auf einmal aus, um sie in einem Rutsch zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
 • Tags und Sprachen, die in den Song-Dateien mitreisen, und eine von 14 Farben für jeden Tag
 • Cover und Song-Details online finden, nur wenn du danach fragst
-• Rechtsklick auf einen Song oder eine Setlist öffnet ihr Menü
+• Rechtsklick auf einen Song oder eine Setlist öffnet das Menü
 
 Schreiben und Bearbeiten
-• Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung, Fehlermarkierungen sowie fett, kursiv, unterstrichen und farbig
+• Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung, Fehlermarkierungen sowie fettem, kursivem, unterstrichenem und farbigem Text
 • Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und aus dem Song öffnen
 
 Ganz nach deinem Geschmack

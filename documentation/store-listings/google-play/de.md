@@ -32,7 +32,7 @@ Akkorde transponieren, Setlists, Metronom und Stimmgerät. Funktioniert offline.
 ```
 Campfire ist eine Songbook-App für Songtexte und Akkorde. Sammle deine Akkordblätter, transponiere sie in eine Tonart, die dir liegt, und lies sie, während deine Hände am Instrument sind, mit Metronom, Stimmgerät und einer Band, die mitspielt.
 
-Ein Song füllt so viele Spalten, wie Platz ist, damit du selten umblätterst.
+Ein Song füllt so viele Spalten, wie passen, damit du selten umblätterst.
 
 Die Songs bringst du mit: Füge ein Akkordblatt ein, importiere deine Dateien oder schreib eigene. Campfire hat keinen Songkatalog.
 
@@ -54,10 +54,10 @@ Transponieren, Akkorde und Tonleitern
 • Akkorddiagramme für Gitarre, Ukulele, Mandoline, Banjo oder Keyboard, auch in anderen Stimmungen
 • Gängige Akkorde jeder Tonart, jede Tonleiter auf deinem Instrument gezeichnet und gespielt
 • Jeder Song schlägt passende Tonleitern vor, und seine Tabs wandern auf dein Instrument
-• Akkordschreibweise: Standard, Deutsch (H), Lateinisch (Do Re Mi), Nashville, römisch oder Sargam
+• Akkordschreibweise: Standard, Deutsch (H), Lateinisch (Do Re Mi), Nashville, Römisch oder Sargam
 
 Setlists
-• Das ganze Set durchspielen, das Tempo wechselt zum nächsten Takt oder Schlag
+• Das ganze Set durchspielen, das Tempo wechselt beim nächsten Takt oder Schlag
 • Jede Setlist hat pro Song eigene Tonart, Capo und Tempo
 • Auftrittsdatum mit Countdown und Gesamtdauer des Sets
 

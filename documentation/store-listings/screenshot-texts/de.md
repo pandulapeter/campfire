@@ -47,7 +47,7 @@ bereit für den Auftritt
 ## setlists chips (2 max, 44 characters each)
 
 ```
-Gesamtdauer
+Spielzeit
 ```
 
 ```
