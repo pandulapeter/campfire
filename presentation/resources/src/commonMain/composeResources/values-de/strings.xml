@@ -1622,6 +1622,7 @@
     <string name="audience_view_lines">Zeile für Zeile</string>
     <string name="audience_preview_show">Auf dem Publikumsbildschirm zeigen</string>
     <string name="audience_blackout">Schwarzbild</string>
+    <string name="audience_bring_to_front">In den Vordergrund</string>
     <string name="audience_stop">Beenden</string>
     <string name="audience_fill_screen">Bildschirm ausfüllen</string>
     <string name="audience_window_blocked">Der Browser hat das neue Fenster blockiert. Erlaube Pop-ups für diese Website und versuche es erneut.</string>
@@ -2159,6 +2160,7 @@
     <string name="shortcut_tap_tempo">Tempo eintappen</string>
     <string name="shortcut_tuner">Stimmgerät öffnen</string>
     <string name="shortcut_blackout">Publikumsbildschirm schwarz schalten oder wieder zeigen</string>
+    <string name="shortcut_audience_window">Zwischen Campfire und dem Publikumsbildschirm wechseln</string>
     <string name="shortcut_find_step">Nächster oder vorheriger Treffer</string>
     <string name="shortcut_find_step_from_query">Nächster oder vorheriger Treffer, aus dem Suchtext</string>
     <string name="shortcut_preview_turn">Vorherige oder nächste Seite</string>

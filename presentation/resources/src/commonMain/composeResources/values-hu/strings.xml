@@ -1621,6 +1621,7 @@
     <string name="audience_view_lines">Soronként</string>
     <string name="audience_preview_show">Megjelenítés a közönségképernyőn</string>
     <string name="audience_blackout">Elsötétítés</string>
+    <string name="audience_bring_to_front">Előtérbe hozás</string>
     <string name="audience_stop">Leállítás</string>
     <string name="audience_fill_screen">Képernyő kitöltése</string>
     <string name="audience_window_blocked">A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat ezen az oldalon, majd próbáld újra.</string>
@@ -2158,6 +2159,7 @@
     <string name="shortcut_tap_tempo">Tempó megadása koppintással</string>
     <string name="shortcut_tuner">A hangoló megnyitása</string>
     <string name="shortcut_blackout">A közönségképernyő elsötétítése vagy újbóli megjelenítése</string>
+    <string name="shortcut_audience_window">Váltás a Campfire és a közönségképernyő között</string>
     <string name="shortcut_find_step">Következő vagy előző találat</string>
     <string name="shortcut_find_step_from_query">Következő vagy előző találat a keresett szövegből</string>
     <string name="shortcut_preview_turn">Előző vagy következő oldal</string>

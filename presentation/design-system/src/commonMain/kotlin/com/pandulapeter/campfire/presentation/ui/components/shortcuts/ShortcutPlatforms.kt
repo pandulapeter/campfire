@@ -26,11 +26,15 @@ enum class ShortcutPlatforms {
      * opens a new window on Ctrl / Cmd + N whatever the page does.
      */
     NOT_WEB,
+
+    /** The Mac application, for a key that is the system's own there and nowhere else. */
+    MACOS,
     ;
 
     fun includes(build: AppBuild) = when (this) {
         EVERYWHERE -> true
         DESKTOP_AND_WEB -> build != AppBuild.ANDROID && build != AppBuild.IOS
         NOT_WEB -> build != AppBuild.WEB
+        MACOS -> build == AppBuild.MACOS
     }
 }

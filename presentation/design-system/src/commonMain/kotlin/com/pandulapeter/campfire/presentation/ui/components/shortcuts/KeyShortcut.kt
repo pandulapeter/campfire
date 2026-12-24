@@ -179,6 +179,13 @@ enum class KeyShortcut(
     /** Blacks out the audience screen while there is one, and shows it again: B, as in presentation software. */
     BLACKOUT(KeyChord.plain(Key.B, "B"), ShortcutScope.SONG),
 
+    /**
+     * Switches between the app's window and the audience's, the key macOS switches any app's windows by: here to be named,
+     * and matched by no handler of this table, since the system or the desktop app's window hears it first. Windows and
+     * Linux list both windows on Alt + Tab.
+     */
+    AUDIENCE_WINDOW(KeyChord.command(Key.Grave, "`"), ShortcutScope.SONG, ShortcutPlatforms.MACOS),
+
     /** The print preview's pages: the previous and the next, the first and the last, and the one lying either way. */
     PREVIEW_PAGE_UP(KeyChord.plain(Key.PageUp, label = null), ShortcutScope.PRINT_PREVIEW),
     PREVIEW_PAGE_DOWN(KeyChord.plain(Key.PageDown, label = null), ShortcutScope.PRINT_PREVIEW),

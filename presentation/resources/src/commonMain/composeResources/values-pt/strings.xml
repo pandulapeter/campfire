@@ -1623,6 +1623,7 @@
     <string name="audience_view_lines">Linha por linha</string>
     <string name="audience_preview_show">Mostrar na tela do público</string>
     <string name="audience_blackout">Tela preta</string>
+    <string name="audience_bring_to_front">Trazer para a frente</string>
     <string name="audience_stop">Parar</string>
     <string name="audience_fill_screen">Preencher a tela</string>
     <string name="audience_window_blocked">O navegador bloqueou a nova janela. Permita pop-ups para este site e tente novamente.</string>
@@ -2160,6 +2161,7 @@
     <string name="shortcut_tap_tempo">Marcar o andamento com toques</string>
     <string name="shortcut_tuner">Abrir o afinador</string>
     <string name="shortcut_blackout">Escurecer a tela do público, ou mostrá-la de novo</string>
+    <string name="shortcut_audience_window">Alternar entre o Campfire e a tela do público</string>
     <string name="shortcut_find_step">Resultado seguinte ou anterior</string>
     <string name="shortcut_find_step_from_query">Resultado seguinte ou anterior, a partir do texto buscado</string>
     <string name="shortcut_preview_turn">Página anterior ou próxima</string>

@@ -1683,6 +1683,7 @@
     <string name="audience_view_lines">Рядок за рядком</string>
     <string name="audience_preview_show">Показати на екрані для глядачів</string>
     <string name="audience_blackout">Затемнення</string>
+    <string name="audience_bring_to_front">На передній план</string>
     <string name="audience_stop">Зупинити</string>
     <string name="audience_fill_screen">Заповнити екран</string>
     <string name="audience_window_blocked">Браузер заблокував нове вікно. Дозволь спливні вікна для цього сайту й спробуй ще раз.</string>
@@ -2233,6 +2234,7 @@
     <string name="shortcut_tap_tempo">Відстукати темп</string>
     <string name="shortcut_tuner">Відкрити тюнер</string>
     <string name="shortcut_blackout">Затемнити екран для глядачів або показати його знову</string>
+    <string name="shortcut_audience_window">Перемкнутися між Campfire та екраном для глядачів</string>
     <string name="shortcut_find_step">Наступний або попередній збіг</string>
     <string name="shortcut_find_step_from_query">Наступний або попередній збіг (з поля пошуку)</string>
     <string name="shortcut_preview_turn">Попередня або наступна сторінка</string>

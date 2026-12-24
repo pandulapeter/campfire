@@ -1622,6 +1622,7 @@
     <string name="audience_view_lines">Riga per riga</string>
     <string name="audience_preview_show">Mostra sullo schermo per il pubblico</string>
     <string name="audience_blackout">Schermo nero</string>
+    <string name="audience_bring_to_front">Porta in primo piano</string>
     <string name="audience_stop">Interrompi</string>
     <string name="audience_fill_screen">Riempi lo schermo</string>
     <string name="audience_window_blocked">Il browser ha bloccato la nuova finestra. Consenti i popup per questo sito, poi riprova.</string>
@@ -2159,6 +2160,7 @@
     <string name="shortcut_tap_tempo">Batti il tempo</string>
     <string name="shortcut_tuner">Apri l\'accordatore</string>
     <string name="shortcut_blackout">Oscurare lo schermo per il pubblico, o mostrarlo di nuovo</string>
+    <string name="shortcut_audience_window">Passare da Campfire allo schermo per il pubblico e viceversa</string>
     <string name="shortcut_find_step">Risultato successivo o precedente</string>
     <string name="shortcut_find_step_from_query">Risultato successivo o precedente, dal testo da trovare</string>
     <string name="shortcut_preview_turn">Pagina precedente o successiva</string>

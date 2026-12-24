@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
+import com.pandulapeter.campfire.presentation.resources.audience_bring_to_front
 import com.pandulapeter.campfire.presentation.resources.audience_lyrics
 import com.pandulapeter.campfire.presentation.resources.audience_lyrics_and_chords
 import com.pandulapeter.campfire.presentation.resources.audience_screen
@@ -62,6 +63,9 @@ import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -188,6 +192,31 @@ internal class AudienceScreenTest {
         assertEquals(listOf<AudienceFrame?>(null), framesUntilSettled())
         tap(hasText(string(Res.string.import_preview_import)))
         waitUntil { audienceController.frame.value?.title == "A Stranger" }
+    }
+
+    @Test
+    fun `the pill's menu brings the window forward on a computer alone and names the key only a Mac has for it`() = listOf(
+        ImpersonatedPlatform.MACOS to (true to true),
+        ImpersonatedPlatform.WINDOWS to (true to false),
+        ImpersonatedPlatform.ANDROID to (false to false),
+    ).forEach { (platform, expected) ->
+        val (isOffered, isKeyNamed) = expected
+        runAppTest(platform = platform) {
+            var picks = 0
+            openSong()
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            tap(pill(Res.string.audience_lyrics))
+            val entry = hasText(string(Res.string.audience_bring_to_front)) and hasAnyAncestor(isPopup())
+            assertEquals(isOffered, onAllNodes(entry).fetchSemanticsNodes().isNotEmpty(), platform.name)
+            assertEquals(isKeyNamed, onAllNodes(hasText("⌘`", substring = true)).fetchSemanticsNodes().isNotEmpty(), platform.name)
+            if (isOffered) {
+                val collecting = CoroutineScope(Dispatchers.Unconfined).launch { audienceController.repeatedPicks.collect { picks++ } }
+                tap(entry)
+                waitUntil { picks == 1 }
+                collecting.cancel()
+            }
+        }
     }
 
     @Test

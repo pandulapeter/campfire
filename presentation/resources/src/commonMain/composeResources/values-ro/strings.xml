@@ -1683,6 +1683,7 @@
     <string name="audience_view_lines">Vers cu vers</string>
     <string name="audience_preview_show">Afișează pe ecranul publicului</string>
     <string name="audience_blackout">Ecran negru</string>
+    <string name="audience_bring_to_front">Adu în față</string>
     <string name="audience_stop">Oprește</string>
     <string name="audience_fill_screen">Umple ecranul</string>
     <string name="audience_window_blocked">Browserul a blocat fereastra nouă. Permite ferestrele pop-up pentru acest site, apoi încearcă din nou.</string>
@@ -2233,6 +2234,7 @@
     <string name="shortcut_tap_tempo">Bate tempoul</string>
     <string name="shortcut_tuner">Deschide acordorul</string>
     <string name="shortcut_blackout">Înnegrește ecranul publicului sau afișează-l din nou</string>
+    <string name="shortcut_audience_window">Comută între Campfire și ecranul publicului</string>
     <string name="shortcut_find_step">Rezultatul următor sau anterior</string>
     <string name="shortcut_find_step_from_query">Rezultatul următor sau anterior, din textul căutat</string>
     <string name="shortcut_preview_turn">Pagina anterioară sau următoare</string>

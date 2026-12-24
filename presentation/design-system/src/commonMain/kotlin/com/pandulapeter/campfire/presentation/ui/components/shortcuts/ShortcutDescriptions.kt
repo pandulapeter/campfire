@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.shortcut_back
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_save
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_save_as_new
+import com.pandulapeter.campfire.presentation.resources.shortcut_audience_window
 import com.pandulapeter.campfire.presentation.resources.shortcut_blackout
 import com.pandulapeter.campfire.presentation.resources.shortcut_context_menu
 import com.pandulapeter.campfire.presentation.resources.shortcut_edit
@@ -123,6 +124,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.TAP_TEMPO -> Res.string.shortcut_tap_tempo
     KeyShortcut.TUNER -> Res.string.shortcut_tuner
     KeyShortcut.BLACKOUT -> Res.string.shortcut_blackout
+    KeyShortcut.AUDIENCE_WINDOW -> Res.string.shortcut_audience_window
     KeyShortcut.PREVIEW_PAGE_UP -> Res.string.shortcut_preview_turn
     KeyShortcut.PREVIEW_HOME -> Res.string.shortcut_preview_ends
     KeyShortcut.SCREEN_1,

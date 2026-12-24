@@ -1622,6 +1622,7 @@
     <string name="audience_view_lines">Regel voor regel</string>
     <string name="audience_preview_show">Tonen op het publieksscherm</string>
     <string name="audience_blackout">Zwart scherm</string>
+    <string name="audience_bring_to_front">Naar voorgrond</string>
     <string name="audience_stop">Stoppen</string>
     <string name="audience_fill_screen">Scherm vullen</string>
     <string name="audience_window_blocked">De browser heeft het nieuwe venster geblokkeerd. Sta pop-ups toe voor deze site en probeer het opnieuw.</string>
@@ -2159,6 +2160,7 @@
     <string name="shortcut_tap_tempo">Tempo tikken</string>
     <string name="shortcut_tuner">Tuner openen</string>
     <string name="shortcut_blackout">Het publieksscherm zwart maken, of weer tonen</string>
+    <string name="shortcut_audience_window">Wisselen tussen Campfire en het publieksscherm</string>
     <string name="shortcut_find_step">Volgend of vorig resultaat</string>
     <string name="shortcut_find_step_from_query">Volgend of vorig resultaat, vanuit de zoektekst</string>
     <string name="shortcut_preview_turn">Vorige of volgende pagina</string>

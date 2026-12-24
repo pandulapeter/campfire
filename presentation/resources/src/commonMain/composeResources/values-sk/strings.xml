@@ -1680,6 +1680,7 @@
     <string name="audience_view_lines">Riadok po riadku</string>
     <string name="audience_preview_show">Zobraziť na obrazovke pre publikum</string>
     <string name="audience_blackout">Zatemnenie</string>
+    <string name="audience_bring_to_front">Preniesť do popredia</string>
     <string name="audience_stop">Ukončiť</string>
     <string name="audience_fill_screen">Vyplniť obrazovku</string>
     <string name="audience_window_blocked">Prehliadač zablokoval nové okno. Povoľ pre túto stránku vyskakovacie okná a skús to znova.</string>
@@ -2230,6 +2231,7 @@
     <string name="shortcut_tap_tempo">Vyťukať tempo</string>
     <string name="shortcut_tuner">Otvoriť ladičku</string>
     <string name="shortcut_blackout">Zatemniť obrazovku pre publikum, alebo ju znova zobraziť</string>
+    <string name="shortcut_audience_window">Prepnúť medzi Campfire a obrazovkou pre publikum</string>
     <string name="shortcut_find_step">Ďalšia alebo predchádzajúca zhoda</string>
     <string name="shortcut_find_step_from_query">Ďalšia alebo predchádzajúca zhoda, z poľa hľadania</string>
     <string name="shortcut_preview_turn">Predchádzajúca alebo ďalšia strana</string>

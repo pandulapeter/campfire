@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.window.WindowPlacement
+import java.awt.Frame
 import java.awt.KeyEventDispatcher
 import java.awt.KeyboardFocusManager
 import java.awt.event.KeyEvent
@@ -46,7 +47,9 @@ internal fun SwitchFullScreenWindowsEffect(window: ComposeWindow, appWindow: Com
     }
 }
 
+/** Brings the window in front of the others, out of the Dock or the taskbar too, where [Frame.toFront] alone leaves it. */
 internal fun ComposeWindow.raise() {
+    if (extendedState and Frame.ICONIFIED != 0) extendedState = extendedState and Frame.ICONIFIED.inv()
     toFront()
     requestFocus()
 }

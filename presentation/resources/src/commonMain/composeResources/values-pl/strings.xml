@@ -1674,6 +1674,7 @@
     <string name="audience_view_lines">Wers po wersie</string>
     <string name="audience_preview_show">Pokaż na ekranie dla publiczności</string>
     <string name="audience_blackout">Zaciemnienie</string>
+    <string name="audience_bring_to_front">Przenieś na wierzch</string>
     <string name="audience_stop">Zatrzymaj</string>
     <string name="audience_fill_screen">Wypełnij ekran</string>
     <string name="audience_window_blocked">Przeglądarka zablokowała nowe okno. Zezwól na wyskakujące okna w tej witrynie i spróbuj ponownie.</string>
@@ -2220,6 +2221,7 @@
     <string name="shortcut_tap_tempo">Wystukaj tempo</string>
     <string name="shortcut_tuner">Otwórz tuner</string>
     <string name="shortcut_blackout">Zaciemnij ekran dla publiczności lub pokaż go ponownie</string>
+    <string name="shortcut_audience_window">Przełącz między Campfire a ekranem dla publiczności</string>
     <string name="shortcut_find_step">Następny lub poprzedni wynik</string>
     <string name="shortcut_find_step_from_query">Następny lub poprzedni wynik, z pola wyszukiwania</string>
     <string name="shortcut_preview_turn">Poprzednia lub następna strona</string>

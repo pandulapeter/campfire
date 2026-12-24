@@ -39,11 +39,11 @@ class ShortcutListingTest {
         shortcutGroups(build = build, features = features, isApple = isApple)
 
     @Test
-    fun `the desktop lists every shortcut once in each of its groups - in the scopes’ order - each row led by a described one`() {
+    fun `a computer lists every shortcut of its own once in each of its groups - in the scopes’ order - each row led by a described one`() {
         val groups = listed(AppBuild.WINDOWS)
         assertEquals(ShortcutScope.entries, groups.map { it.scope })
         val shortcuts = groups.flatMap { group -> group.rows.flatMap { it.shortcuts } }
-        assertEquals(KeyShortcut.entries.flatMap { shortcut -> shortcut.scopes.map { shortcut } }.sorted(), shortcuts.sorted())
+        assertEquals(KeyShortcut.entries.filter { it.platforms.includes(AppBuild.WINDOWS) }.flatMap { shortcut -> shortcut.scopes.map { shortcut } }.sorted(), shortcuts.sorted())
         groups.forEach { group ->
             group.rows.forEach { row ->
                 assertNotNull(row.lead.descriptionIn(group.scope, everything), row.lead.name)
@@ -117,6 +117,10 @@ class ShortcutListingTest {
         assertTrue(KeyShortcut.BLACKOUT in tunerOff)
         val audienceScreenOff = listed(AppBuild.WINDOWS, everything.copy(isAudienceScreenEnabled = false)).flatMap { group -> group.rows.flatMap { it.shortcuts } }
         assertFalse(KeyShortcut.BLACKOUT in audienceScreenOff)
+        fun isAudienceWindowListed(build: AppBuild, features: ShortcutFeatures = everything) = listed(build, features).any { group -> group.rows.any { KeyShortcut.AUDIENCE_WINDOW in it.shortcuts } }
+        assertEquals(listOf(AppBuild.MACOS), AppBuild.entries.filter { isAudienceWindowListed(it) })
+        assertNotNull(KeyShortcut.AUDIENCE_WINDOW.descriptionIn(ShortcutScope.SONG, everything))
+        assertFalse(isAudienceWindowListed(AppBuild.MACOS, everything.copy(isAudienceScreenEnabled = false)))
         assertTrue(KeyShortcut.TUNER in listed(AppBuild.WINDOWS).single { it.scope == ShortcutScope.SONG }.rows.flatMap { it.shortcuts })
         val readOnly = listed(AppBuild.WINDOWS, everything.copy(isReadOnly = true))
         assertFalse(ShortcutScope.EDITOR in readOnly.map { it.scope })

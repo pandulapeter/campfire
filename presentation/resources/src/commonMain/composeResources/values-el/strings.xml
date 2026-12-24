@@ -1622,6 +1622,7 @@
     <string name="audience_view_lines">Στίχος προς στίχο</string>
     <string name="audience_preview_show">Εμφάνιση στην οθόνη κοινού</string>
     <string name="audience_blackout">Μαύρη οθόνη</string>
+    <string name="audience_bring_to_front">Μεταφορά στο προσκήνιο</string>
     <string name="audience_stop">Διακοπή</string>
     <string name="audience_fill_screen">Γέμισμα της οθόνης</string>
     <string name="audience_window_blocked">Το πρόγραμμα περιήγησης απέκλεισε το νέο παράθυρο. Επίτρεψε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκίμασε ξανά.</string>
@@ -2159,6 +2160,7 @@
     <string name="shortcut_tap_tempo">Ορισμός του τέμπο με χτυπήματα</string>
     <string name="shortcut_tuner">Άνοιγμα του κουρδιστηριού</string>
     <string name="shortcut_blackout">Μαύρισμα της οθόνης κοινού ή επανεμφάνισή της</string>
+    <string name="shortcut_audience_window">Εναλλαγή μεταξύ του Campfire και της οθόνης κοινού</string>
     <string name="shortcut_find_step">Επόμενο ή προηγούμενο αποτέλεσμα</string>
     <string name="shortcut_find_step_from_query">Επόμενο ή προηγούμενο αποτέλεσμα, από το πεδίο αναζήτησης</string>
     <string name="shortcut_preview_turn">Προηγούμενη ή επόμενη σελίδα</string>

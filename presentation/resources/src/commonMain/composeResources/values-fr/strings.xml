@@ -1626,6 +1626,7 @@
     <string name="audience_view_lines">Ligne par ligne</string>
     <string name="audience_preview_show">Afficher sur l\'écran du public</string>
     <string name="audience_blackout">Écran noir</string>
+    <string name="audience_bring_to_front">Mettre au premier plan</string>
     <string name="audience_stop">Arrêter</string>
     <string name="audience_fill_screen">Remplir l’écran</string>
     <string name="audience_window_blocked">Le navigateur a bloqué la nouvelle fenêtre. Autorise les fenêtres pop-up pour ce site, puis réessaie.</string>
@@ -2165,6 +2166,7 @@
     <string name="shortcut_tap_tempo">Taper le tempo</string>
     <string name="shortcut_tuner">Ouvrir l\'accordeur</string>
     <string name="shortcut_blackout">Passer l’écran du public au noir, ou l’afficher à nouveau</string>
+    <string name="shortcut_audience_window">Basculer entre Campfire et l’écran du public</string>
     <string name="shortcut_find_step">Résultat suivant ou précédent</string>
     <string name="shortcut_find_step_from_query">Résultat suivant ou précédent, depuis le texte à rechercher</string>
     <string name="shortcut_preview_turn">Page précédente ou suivante</string>

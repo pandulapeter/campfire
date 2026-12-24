@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
+import com.pandulapeter.campfire.presentation.resources.audience_bring_to_front
 import com.pandulapeter.campfire.presentation.resources.audience_lyrics
 import com.pandulapeter.campfire.presentation.resources.audience_lyrics_and_chords
 import com.pandulapeter.campfire.presentation.resources.audience_screen
@@ -65,6 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuIte
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.menuShortcutHint
+import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.ControlPillFrame
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockControlPill
 import org.jetbrains.compose.resources.painterResource
@@ -72,7 +74,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What the audience sees now, in the app bar for as long as there is an audience screen, and the menu that changes it:
  * the words, or the words and the chords, how much of the song at a time, nothing, or the end of it, with the way to its
- * Preferences. A screen the performer has their back to is only safe to forget about if theirs says what is on it, so it is never left to the menu, however narrow the bar ([isCompact], its
+ * window and to its Preferences. A screen the performer has their back to is only safe to forget about if theirs says what is on it, so it is never left to the menu, however narrow the bar ([isCompact], its
  * icon alone), and a blackout looks unlike either mode.
  */
 @Composable
@@ -118,6 +120,15 @@ internal fun AppBarAudiencePill(
                     trailingIcon = menuShortcutHint(KeyShortcut.BLACKOUT),
                     onClick = { select { controller.toggleBlackout() } },
                 )
+                // Only a window of the desktop's own can be behind another.
+                if (isDesktopPlatform) {
+                    CampfireMenuItem(
+                        text = { Text(text = stringResource(Res.string.audience_bring_to_front)) },
+                        leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_audience_screen), contentDescription = null) },
+                        trailingIcon = menuShortcutHint(KeyShortcut.AUDIENCE_WINDOW),
+                        onClick = { select { controller.target.value?.let(controller::present) } },
+                    )
+                }
                 CampfireMenuItem(
                     text = { Text(text = stringResource(Res.string.settings_preferences)) },
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = null) },
