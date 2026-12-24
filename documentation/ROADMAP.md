@@ -11,6 +11,12 @@
 
 What's planned for Campfire, grouped by area.
 
+## Desktop
+
+- **The audience's window on Windows, checked and made as good as on the Mac**: switching to it and back, leaving it,
+  minimizing it, and moving it between screens have only been read in the code there, never tried. For a session on a
+  Windows machine. Plan: [audience-window-windows.md](plans/audience-window-windows.md)
+
 ## Long-term
 
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
