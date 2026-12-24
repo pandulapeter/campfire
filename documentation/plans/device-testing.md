@@ -48,11 +48,7 @@ Each lands on its own, in this order, so that a session cut short leaves somethi
    Then drawing on a song, saving, and starting again, on both. What Maestro cannot do (a selection handle, a stroke, a
    system sheet) is driven by `adb` or the simulator helpers `ios.md` describes, or left out and named in the report;
    no hook for tests goes into the app.
-2. **A random walk on the devices.** Actions picked from a logged seed out of what the accessibility tree offers, never
-   leaving the app, connecting an account, or following a link out. It fails on a crash, an ANR, a hang, or a screen with
-   nothing to press, and samples memory, so that growth over a long run shows. A script of the session's own, in the
-   scratchpad: it is committed only if it proves worth keeping, as a short run in CI.
-3. **Live sync on Android and iOS**, which no review has reached: connecting, a first run, edits crossing between the
+2. **Live sync on Android and iOS**, which no review has reached: connecting, a first run, edits crossing between the
    two and a desktop home, a conflict, a deletion, the app sent to the background during a run, and reconnecting, with
    Dropbox and Google Drive. On the dedicated test accounts only (`sync.md`); if a consent page needs the owner, go on
    with the rest and say so.
@@ -72,4 +68,4 @@ Each lands on its own, in this order, so that a session cut short leaves somethi
 - **Not here**: sound, haptics, pens, and performance figures, which need real devices; more desktop tests; refactoring
   beyond what a fix needs.
 
-Finished when the three steps have landed: the roadmap entry and this file then go in the last commit.
+Finished when both steps have landed: the roadmap entry and this file then go in the last commit.
