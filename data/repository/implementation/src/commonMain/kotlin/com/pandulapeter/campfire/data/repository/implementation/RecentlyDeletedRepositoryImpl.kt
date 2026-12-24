@@ -156,10 +156,15 @@ internal class RecentlyDeletedRepositoryImpl(
     override suspend fun followSetlist(fileName: String, newFileName: String, restoredId: String?) = withContext(NonCancellable) {
         records.withLock {
             load()
-            val now = environment.clock.now().toEpochMilliseconds()
-            replace((_entries.value.orEmpty() + unlisted.values).followingSetlist(fileName, newFileName, restoredId, now)) {
-                "Could not make a deletion follow a setlist: ${it::class.simpleName}"
-            }
+            moveSetlist(fileName, newFileName, deletionId = restoredId)
+        }
+    }
+
+    /** Has the places of the deleted songs follow a setlist, see [followingSetlist]. Must be called under [records]. */
+    private suspend fun moveSetlist(fileName: String, newFileName: String?, deletionId: String?) {
+        val now = environment.clock.now().toEpochMilliseconds()
+        replace((_entries.value.orEmpty() + unlisted.values).followingSetlist(fileName, newFileName, deletionId, now)) {
+            "Could not make a deletion follow a setlist: ${it::class.simpleName}"
         }
     }
 
@@ -195,7 +200,10 @@ internal class RecentlyDeletedRepositoryImpl(
         }
 
     override suspend fun delete(id: String) = deleting {
+        val deleted = find(id)
         localSource.deleteRecord(id)
+        // While it is still among the entries, which tell the places in it from those in others that had its name.
+        if (deleted is RecentlyDeleted.Setlist) moveSetlist(deleted.setlist.fileName, newFileName = null, deletionId = id)
         drop(setOf(id))
     }
 

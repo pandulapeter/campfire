@@ -317,6 +317,35 @@ class RecentlyDeletedRepositoryImplTest {
         assertEquals(listOf("gala.setlist.json"), repository.placesOf("song"))
     }
 
+    @Test
+    fun `a setlist deleted for good takes the places songs deleted before it had in it and no others`() = runTest {
+        val inGig = DeletedSong.Place("gig.setlist.json", entries("a.cho"))
+        val inOther = DeletedSong.Place("other.setlist.json", entries("a.cho"))
+        local.records["song"] = songIn("song", age = 4, inGig, inOther)
+        local.records["gig"] = RecentlyDeleted.Setlist(id = "gig", deletedAt = now - 3, size = 1, setlist = testSetlist("gig.setlist.json"))
+        local.records["later song"] = songIn("later song", age = 2, inGig)
+        val repository = repository()
+
+        repository.delete("gig")
+
+        listOf(repository, repository().apply { loadIfNeeded() }).forEach {
+            assertEquals(listOf("other.setlist.json"), it.placesOf("song"))
+            assertEquals(listOf("gig.setlist.json"), it.placesOf("later song"))
+        }
+    }
+
+    @Test
+    fun `a setlist that cannot be deleted for good keeps the places songs had in it`() = runTest {
+        local.records["song"] = songIn("song", age = 4, DeletedSong.Place("gig.setlist.json", entries("a.cho")))
+        local.records["gig"] = RecentlyDeleted.Setlist(id = "gig", deletedAt = now - 3, size = 1, setlist = testSetlist("gig.setlist.json"))
+        local.isUndeletable = true
+        val repository = repository()
+
+        assertFailsWith<LibraryStorageException> { repository.delete("gig") }
+
+        assertEquals(listOf("gig.setlist.json"), repository.placesOf("song"))
+    }
+
     private fun songIn(id: String, age: Int, vararg places: DeletedSong.Place) =
         RecentlyDeleted.Song(id = id, deletedAt = now - age, title = "", artist = "", size = 1, song = SONG.copy(setlists = places.toList()), libraryFileNames = emptySet())
 
