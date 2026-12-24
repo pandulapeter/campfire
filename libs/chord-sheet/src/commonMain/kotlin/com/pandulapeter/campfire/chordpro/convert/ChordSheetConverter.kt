@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
