@@ -59,15 +59,15 @@ internal class EditorStyleWrites(
             when (val place = pick.place) {
                 is BackingPlace.Grids -> place.environments.fold(text) { written, environment -> SongBackingText.withSectionStyle(written, environment, styleName) }
                 is BackingPlace.Sung -> SongBackingText.withSungStyle(text, place.ordinal, styleName)
-                is BackingPlace.Tab -> ChordProTabBacking.withTabStyle(text, place.environment, styleName)
+                is BackingPlace.Tabs -> place.environments.fold(text) { written, environment -> ChordProTabBacking.withTabStyle(written, environment, styleName) }
                 is BackingPlace.Tune -> pick.tune?.let { ChordProTunes.withTuneStyle(text, it, styleName) } ?: text
             }
         }
     }
 
-    override fun playTab(fileName: String, environment: Int, isPlayed: Boolean) {
+    override fun playTabs(fileName: String, environments: List<Int>, isPlayed: Boolean) {
         println(if (isPlayed) "Editor tab played in the song" else "Editor tab no longer played in the song")
-        write { text -> ChordProTabBacking.withTabPlayed(text, environment, isPlayed) }
+        write { text -> environments.fold(text) { written, environment -> ChordProTabBacking.withTabPlayed(written, environment, isPlayed) } }
     }
 
     override fun playTuneOn(fileName: String, tune: Int, instrument: BackingInstrument) {

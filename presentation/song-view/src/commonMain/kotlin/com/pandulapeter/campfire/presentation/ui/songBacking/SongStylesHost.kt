@@ -65,7 +65,7 @@ import org.jetbrains.compose.resources.painterResource
  * All wait, disabled, for the built-ins, which the style sheet reads the song with. The title names the part
  * by its label in the text ([sectionLabelOf]: "Style for Verse 1"). A tab's lists the song's style first, as a grid's does,
  * and its header says whether the song plays it at its place ([TabPlayedChoice],
- * [SongStyleWrites.playTab]); a tune's names what plays its melody ([TuneInstrumentChoice], [SongStyleWrites.playTuneOn]).
+ * [SongStyleWrites.playTabs]); a tune's names what plays its melody ([TuneInstrumentChoice], [SongStyleWrites.playTuneOn]).
  */
 @Composable
 fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
@@ -79,7 +79,7 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
     LaunchedEffect(pick) {
         val kind = when (pick.place) {
             is BackingPlace.Sung -> "lyric section"
-            is BackingPlace.Tab -> "tab"
+            is BackingPlace.Tabs -> "tab"
             is BackingPlace.Grids -> "grid"
             is BackingPlace.Tune -> "tune"
         }
@@ -89,11 +89,11 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
     CampfireBottomSheet(
         title = title,
         actions = when (val place = pick.place) {
-            is BackingPlace.Tab -> { close ->
+            is BackingPlace.Tabs -> { close ->
                 TabPlayedChoice(
                     isPlayed = pick.isTabPlayed,
                     onPicked = { isPlayed ->
-                        writes.playTab(pick.fileName, place.environment, isPlayed)
+                        writes.playTabs(pick.fileName, place.environments, isPlayed)
                         close()
                     },
                 )
@@ -132,7 +132,7 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
                 title = stringResource(
                     when (pick.place) {
                         is BackingPlace.Sung -> Res.string.backing_bars_style
-                        is BackingPlace.Grids, is BackingPlace.Tab, is BackingPlace.Tune -> Res.string.style_default
+                        is BackingPlace.Grids, is BackingPlace.Tabs, is BackingPlace.Tune -> Res.string.style_default
                     },
                 ),
                 description = rows.unfitDefault?.let { textResource(Res.string.style_default_automatic_instead, it, pick.timeSignature.toString()) } ?: rows.defaultDescription,

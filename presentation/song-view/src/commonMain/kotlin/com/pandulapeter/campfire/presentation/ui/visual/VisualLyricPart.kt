@@ -209,7 +209,7 @@ private fun rememberOnlyItemHead(block: SongBlock): OnlyItemHead? {
     val drawnContents = LocalVisualDrawnContents.current ?: return null
     val item = remember(block) { onlyItemOf(block) } ?: return null
     val tune = drawnContents.tuneOf(item)
-    return OnlyItemHead(place = drawnContents.tabEnvironmentOf(item)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune), tuneName = tune?.name)
+    return OnlyItemHead(place = drawnContents.tabEnvironmentsOf(item)?.let(BackingPlace::Tabs) ?: tune?.text?.let(BackingPlace::Tune), tuneName = tune?.name)
 }
 
 /** What [rememberOnlyItemHead] finds. */

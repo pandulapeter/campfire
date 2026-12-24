@@ -76,7 +76,7 @@ internal fun visualGridBackingOf(
                 environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
                 sung = (place as? BackingPlace.Sung)?.ordinal,
                 barFraction = barFraction,
-                tab = (place as? BackingPlace.Tab)?.environment,
+                tabs = (place as? BackingPlace.Tabs)?.environments.orEmpty(),
                 tune = tuneOf(place),
             )
         },
@@ -90,11 +90,12 @@ internal fun visualGridBackingOf(
                     // A hidden grid plays at no place of its own: from the first bar it is heard under a part played over it.
                     is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.firstBarHeardOf(place.environments)
                     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
-                    is BackingPlace.Tab -> grids.firstBarOfTab(place.environment)
+                    is BackingPlace.Tabs -> grids.firstBarOfTabs(place.environments)
                     is BackingPlace.Tune -> grids.firstBarOfTune(place.text)
                 },
                 state = playStateOf(place),
                 tune = tuneOf(place),
+                loneTab = (place as? BackingPlace.Tabs)?.let { grids.firstPlayableTabOf(it.environments) },
             )
         },
         onStyleSelected = opener?.let { { place -> it.openStyles(place) } },

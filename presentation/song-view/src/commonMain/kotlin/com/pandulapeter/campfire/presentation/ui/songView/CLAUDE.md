@@ -89,7 +89,8 @@ it draws, `grid/` places it.
 - **Sung over a grid**, the words sung to the chord heard are drawn in its colour over the bar's light, which reads on
   any theme where the colour alone may not; none where the section's chords do not match its grid's.
 - **A tab's backing**: its chip plays the song from it unless its file leaves it out (`play="false"`), else loops it
-  alone. Every fret, as every note of a tune, is lit in its turn by the beat heard and the tempo, and never past the
+  alone. A section of tabs alone plays, lights, and is styled as one part, a page writing each system as a tab of its own.
+  Every fret, as every note of a tune, is lit in its turn by the beat heard and the tempo, and never past the
   beat heard; a fret is lit whole at once, as it is struck, only the one before it fading out (a digit crossfading
   into its colour reads as late), a tune's note crossfades, one shorter than the crossfade cutting it short; a moment
   the move to the reader's strings dropped is not lit. A section sung over a tab lights its own chords, never the tab.

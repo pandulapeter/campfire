@@ -52,6 +52,17 @@ class VisualPlayOrderTest {
     }
 
     @Test
+    fun `a section of several tabs is dimmed only once the loop is past the last of them`() {
+        val text = "{start_of_intro: Intro}\n{start_of_tab}\ne|-0-|\n{end_of_tab}\n\n{start_of_tab}\ne|-1-|\n{end_of_tab}\n{end_of_intro}\n\n" +
+            "{start_of_grid: Verse}\n| Am | C |\n{end_of_grid}"
+        val heard = List(2) { SongHeardBar(environment = it, line = 0, bar = 0, isTab = true) } + List(2) { SongHeardBar(environment = 0, line = 0, bar = it) }
+        val (order, parts) = orderOf(text, heard)
+        val intro = parts.single { it !is SongPart.Grids }.block
+        assertFalse(order.isSectionPlayed(intro, at = 1, sung = null), "The intro was dimmed while its second tab was heard.")
+        assertTrue(order.isSectionPlayed(intro, at = 2, sung = null))
+    }
+
+    @Test
     fun `a tune the backing plays at its place is lit while its bars are heard`() {
         val text = listOf(
             "{start_of_abc}", "X:1", "T:Theme", "M:4/4", "K:C", "C4|D4|]", "{end_of_abc}", "",

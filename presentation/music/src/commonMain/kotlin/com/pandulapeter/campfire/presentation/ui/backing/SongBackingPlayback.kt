@@ -101,7 +101,7 @@ class SongBackingPlayback(
     /**
      * Plays the backing of the song [fileName] from [section]'s first bar, the song's text and playback being [text] and
      * [playback]: from silence where it does not play (another song's stopped first), else by moving the playing loop.
-     * [tab] is the tab the section is, which the breadcrumbs count the bars of. Where [holdsPause], an interruption pauses
+     * [tab] is the first tab the section is, which the breadcrumbs count the bars of. Where [holdsPause], an interruption pauses
      * the song rather than ending it.
      */
     fun play(
@@ -387,7 +387,7 @@ class SongBackingPlayback(
     }
 
     private fun SongBackingSection.named() = when {
-        tab != null -> "tab $tab"
+        tabs.isNotEmpty() -> "tab ${tabs.first()}"
         sung != null -> "sung section $sung"
         else -> "grid ${environments.firstOrNull()}"
     }

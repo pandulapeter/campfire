@@ -311,7 +311,7 @@ private fun SectionRun(
     val (run, kind, _, slotCount, runFoldKey, tune) = item
     val runPlace = when (kind) {
         FoldableKind.GRID -> run.backedGridEnvironment()?.let { BackingPlace.Grids(listOf(it)) }
-        FoldableKind.TAB -> run.backedTabEnvironment()?.let(BackingPlace::Tab)
+        FoldableKind.TAB -> run.backedTabEnvironment()?.let { BackingPlace.Tabs(listOf(it)) }
         else -> null
     }?.takeIf { hasToggle }
     val runModifier = if (!hasToggle || (foldedRuns == null && runPlace == null)) {

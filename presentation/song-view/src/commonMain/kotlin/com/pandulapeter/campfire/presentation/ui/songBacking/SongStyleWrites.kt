@@ -24,8 +24,8 @@ interface SongStyleWrites : SongStyleWriter {
     /** Names [styleName] (null for the song's, or a lyric section's grid's) as the style of the section [pick] names. */
     fun pick(pick: SongStylePick, styleName: String?)
 
-    /** Plays the tab [environment] of the song [fileName] at its place in the song, or not ([isPlayed]). */
-    fun playTab(fileName: String, environment: Int, isPlayed: Boolean)
+    /** Plays the tabs [environments] of the song [fileName] at their places in the song, or not ([isPlayed]). */
+    fun playTabs(fileName: String, environments: List<Int>, isPlayed: Boolean)
 
     /** Plays the melody of the ABC tune [tune] (`PlayableTune.environment`) of the song [fileName] on [instrument]. */
     fun playTuneOn(fileName: String, tune: Int, instrument: BackingInstrument)

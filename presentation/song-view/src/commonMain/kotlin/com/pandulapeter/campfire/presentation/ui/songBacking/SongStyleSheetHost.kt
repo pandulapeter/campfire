@@ -117,7 +117,7 @@ internal fun songStyleTargetOf(pick: SongStylePick) = SongStyleTarget(
     timeSignature = pick.timeSignature,
     isAutomatic = !pick.style.isOwn && pick.style.name == null,
     tune = pick.tune,
-    tab = (pick.place as? BackingPlace.Tab)?.environment,
+    tabs = (pick.place as? BackingPlace.Tabs)?.environments.orEmpty(),
 )
 
 /**
@@ -130,10 +130,10 @@ internal fun sectionLabelOf(pick: SongStylePick): String? = sectionLabelOf(pick.
 internal fun sectionLabelOf(text: String, place: BackingPlace): String? = when (place) {
     is BackingPlace.Grids -> ChordProGridSections.sectionsOf(text).firstOrNull { it.environment == place.environments.firstOrNull() }?.label
     is BackingPlace.Sung -> ChordProSungSections.sectionsOf(text).firstOrNull { it.sungOver?.ordinal == place.ordinal }?.let { it.sungOver?.name ?: it.label }
-    is BackingPlace.Tab -> ChordProParser.parse(text).blocks.asSequence()
+    is BackingPlace.Tabs -> ChordProParser.parse(text).blocks.asSequence()
         .filterIsInstance<ChordProBlock.Section>()
         .flatMap { it.lines }
-        .firstNotNullOfOrNull { line -> (line as? ChordProLine.Tab)?.takeIf { it.environment == place.environment }?.label }
+        .firstNotNullOfOrNull { line -> (line as? ChordProLine.Tab)?.takeIf { it.environment in place.environments }?.label }
     // A tune is named by its section's label, else its first title, as a lyric section sung over it names it.
     is BackingPlace.Tune -> ChordProParser.parse(text).let { song ->
         val pieces = ChordProTunes.piecesOf(song)

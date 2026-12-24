@@ -81,7 +81,7 @@ class SongStyleRowsTest {
 
     @Test
     fun `a tab naming no style describes and edits the song’s as a grid does`() {
-        val rows = songStyleRowsOf(pick(SongGridStyle(name = "Kick", isOwn = false, style = null, origin = null), place = BackingPlace.Tab(0)), builtIns, AUTOMATIC)
+        val rows = songStyleRowsOf(pick(SongGridStyle(name = "Kick", isOwn = false, style = null, origin = null), place = BackingPlace.Tabs(listOf(0))), builtIns, AUTOMATIC)
         assertEquals(true, rows.isDefaultPlayed)
         assertEquals("Kick", rows.defaultDescription)
         assertEquals("Kick", rows.defaultEdited)

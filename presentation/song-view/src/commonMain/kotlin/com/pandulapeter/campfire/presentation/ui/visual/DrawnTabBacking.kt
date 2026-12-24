@@ -14,17 +14,17 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingHearingOf
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 
 /**
- * The backing a tab drawn under its row ([VisualDrawnContent]) is lit by: the page's [backing] heard in the tab
- * [environment] alone, renamed to the drawing's own (the only tab of the small song it draws, environment 0), and
- * nothing else of it: no chip (no style named), no bar of a grid, no line sung, no dimming. Its systems are the tab's own
- * from the first, since only a run starting the tab is drawn so (`VisualDrawnContents`).
+ * The backing the tabs drawn under one row ([VisualDrawnContent]) are lit by: the page's [backing] heard in the tabs
+ * [environments] alone, each renamed to the drawing's own (its place among the tabs of the small song it draws), and
+ * nothing else of it: no chip (no style named), no bar of a grid, no line sung, no dimming. Their systems are the tabs' own
+ * from the first, since only a run starting a tab is drawn so (`VisualDrawnContents`).
  */
-internal fun drawnTabBackingOf(backing: GridBacking, environment: Int) = GridBacking(
+internal fun drawnTabBackingOf(backing: GridBacking, environments: List<Int>) = GridBacking(
     playStateOf = { BackingPlayState.Stopped },
     heardBars = emptyList(),
     hearing = BackingHearingOf(
         beat = backing::heardBeat,
-        tab = { backing.heardTab()?.takeIf { it.environment == environment }?.copy(environment = 0) },
+        tab = { backing.heardTab()?.takeIf { it.environment in environments }?.let { it.copy(environment = environments.indexOf(it.environment)) } },
     ),
     progressOf = { _, _ -> null },
     styleOf = { null },

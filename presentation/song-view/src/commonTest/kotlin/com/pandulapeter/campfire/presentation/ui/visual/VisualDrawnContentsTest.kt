@@ -72,6 +72,15 @@ class VisualDrawnContentsTest {
     }
 
     @Test
+    fun `tabs one after the other are one item standing for every one of them`() {
+        val tab = "{start_of_tab}\ne|--0--|\n{end_of_tab}\n"
+        val text = "$tab\nWords\n\n{start_of_intro}\n$tab\n$tab{end_of_intro}\n"
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val drawn = visualDrawnContentsOf(text, blocks, title = null, selectors = null)
+        assertEquals(listOf(1, 2), drawn.tabEnvironmentsOf(checkNotNull(onlyItemOf(blocks.last()))))
+    }
+
+    @Test
     fun `a tab written for another instrument is not drawn - wherever it stands`() {
         val text = "{start_of_tab-guitar}\ne|--0--|\n{end_of_tab}\n\nSome words\n\n{start_of_tab-ukulele}\nA|--0--|\n{end_of_tab}\n"
         assertEquals(1, textsOf(text, selectors = listOf("ukulele"), title = null).size)

@@ -191,14 +191,14 @@ class BackingSession(
     }
 
     /**
-     * Gives the tab [environment] a copy of [choice]'s style (its own style line), or none where that is null: a tab naming
+     * Gives the tabs [environments] a copy of [choice]'s style (their own style lines), or none where that is null: a tab naming
      * no style plays nothing under it. Only a song's session, which keeps every style, has tabs.
      */
-    fun pickForTab(environment: Int, choice: StyleChoice?, tab: StylePickerTab?, merge: Any? = null) {
+    fun pickForTabs(environments: List<Int>, choice: StyleChoice?, tab: StylePickerTab?, merge: Any? = null) {
         println(if (choice == null) "Backing tab's style cleared" else "Backing tab's style picked: ${tab?.name?.lowercase() ?: "blank"}")
         pickFor(choice, merge) { text ->
             val style = choice?.style?.normalized()
-            ChordProTabBacking.withTabStyle(style?.let { ChordProBacking.withStyle(text, it) } ?: text, environment, style?.name)
+            environments.fold(style?.let { ChordProBacking.withStyle(text, it) } ?: text) { written, environment -> ChordProTabBacking.withTabStyle(written, environment, style?.name) }
         }
     }
 

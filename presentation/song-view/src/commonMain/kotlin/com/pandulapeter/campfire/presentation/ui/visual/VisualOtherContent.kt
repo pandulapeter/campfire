@@ -77,7 +77,7 @@ internal fun VisualOtherContent(
     val shown = rememberRested(drawn, isTyping = source != null)
     if (shown != null && drawing != null) {
         CompositionLocalProvider(LocalOpensSongImages provides (onType == null)) {
-            VisualDrawnContent(drawing = drawing, text = shown, tab = (backingPlace as? BackingPlace.Tab)?.environment)
+            VisualDrawnContent(drawing = drawing, text = shown, tabs = (backingPlace as? BackingPlace.Tabs)?.environments.orEmpty())
         }
     }
 }

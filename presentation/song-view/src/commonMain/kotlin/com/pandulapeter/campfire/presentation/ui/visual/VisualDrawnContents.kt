@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 /**
  * The text each tab, tune, and picture of the draft is drawn from on the Visual pane ([VisualDrawnContent]), by the written
  * line its run starts at; a run the pane has no drawing for is shown as written ([writtenOf]), one hidden from the reader
- * stays a quiet row named for what it is. A tab drawn is named by its environment too
+ * stays a quiet row named for what it is. The tabs drawn are named by their environments too
  * ([tabEnvironments]), which its row's backing chips stand for and its drawing lights the backing heard in, and an ABC
  * tune by its text and name ([tunes]), which its row's style chip stands for. Each item is typed as written over the
  * draft's [lines] ([sourceOf]), in the song's direction ([isRightToLeft]). A part is handed its own of them alone
@@ -37,7 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 @Immutable
 internal data class VisualDrawnContents(
     private val texts: Map<Int, String>,
-    private val tabEnvironments: Map<Int, Int> = emptyMap(),
+    private val tabEnvironments: Map<Int, List<Int>> = emptyMap(),
     private val tunes: Map<Int, VisualTune> = emptyMap(),
     private val written: Map<Int, List<String>> = emptyMap(),
     private val lines: List<String> = emptyList(),
@@ -55,8 +55,11 @@ internal data class VisualDrawnContents(
      */
     fun writtenOf(content: SongBlockContent.Other): List<String>? = written[content.line]
 
-    /** The tab environment (`ChordProLine.Tab.environment`) [content] is drawn from, or null for no tab drawn. */
-    fun tabEnvironmentOf(content: SongBlockContent.Other): Int? = tabEnvironments[content.line]
+    /**
+     * The tab environments (`ChordProLine.Tab.environment`) [content] is drawn from, in order, or null for no tab drawn:
+     * several where tabs stand one after another with nothing but blank lines between, which are one item.
+     */
+    fun tabEnvironmentsOf(content: SongBlockContent.Other): List<Int>? = tabEnvironments[content.line]
 
     /** The ABC tune [content] is drawn from, or null for no tune drawn. */
     fun tuneOf(content: SongBlockContent.Other): VisualTune? = tunes[content.line]
@@ -67,7 +70,7 @@ internal data class VisualDrawnContents(
         val tunes = mutableMapOf<VisualTune, Int>()
         parts.forEach { part ->
             part.songBlock.contents.filterIsInstance<SongBlockContent.Other>().forEach { content ->
-                tabEnvironmentOf(content)?.let { if (it !in tabs) tabs[it] = part.block }
+                tabEnvironmentsOf(content)?.forEach { if (it !in tabs) tabs[it] = part.block }
                 tuneOf(content)?.let { if (it !in tunes) tunes[it] = part.block }
             }
         }
@@ -145,7 +148,7 @@ internal fun visualDrawnContentsOf(
     val tabs = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>()
         .filter { it.kind == SongBlockContent.Kind.TAB && it.line in texts && lines.getOrNull(it.line)?.isTabStart() == true }
     val tabsByLine = if (tabs.isEmpty()) emptyMap() else ChordProTabBacking.environmentsIn(text)
-    val tabEnvironments = tabs.mapNotNull { content -> tabsByLine[content.line]?.let { content.line to it } }.toMap()
+    val tabEnvironments = tabs.associate { content -> content.line to (content.line..content.lastLine).mapNotNull(tabsByLine::get).distinct() }.filterValues { it.isNotEmpty() }
     val written = blocks.flatMap { block -> block.contents.filterIsInstance<SongBlockContent.Other>().map { block to it } }
         .filter { (block, content) ->
             content.line !in texts && content.line !in hidden && content.lastLine < lines.size &&

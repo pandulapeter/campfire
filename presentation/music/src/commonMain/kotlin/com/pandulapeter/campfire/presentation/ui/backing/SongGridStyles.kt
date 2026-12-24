@@ -127,8 +127,11 @@ data class SongGridBacking(
     /** The meter the tab [environment] plays in: the `{time}` in force at its first line, 4/4 where none is. */
     fun timeSignatureOfTab(environment: Int): TimeSignature = timeSignatureOf(tabs[environment]?.time) ?: TimeSignature.COMMON_TIME
 
-    /** The loop's bar the tab [environment] starts at where the song plays it at its place, or null where it does not. */
-    fun firstBarOfTab(environment: Int): Int? = heard.indexOfFirst { it.isTab && it.sung == null && it.environment == environment }.takeIf { it >= 0 }
+    /** The loop's bar the first of the tabs [environments] starts at where the song plays it at its place, or null where it plays none. */
+    fun firstBarOfTabs(environments: List<Int>): Int? = heard.indexOfFirst { it.isTab && it.sung == null && it.environment in environments }.takeIf { it >= 0 }
+
+    /** The first of the tabs [environments] a bar of sounds, the one looped alone where the song plays none of them; null for none. */
+    fun firstPlayableTabOf(environments: List<Int>): Int? = environments.firstOrNull { tabs[it]?.hasReadableBar == true }
 
     /** The bars of the tab [environment] looping alone (`SongBackingPlayback.playTab`), named as the song's are. */
     fun heardOfTab(environment: Int): List<SongHeardBar> = heardOfTabs[environment].orEmpty()

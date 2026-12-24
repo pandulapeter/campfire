@@ -213,7 +213,7 @@ class SongStyleEditingTest {
             styleName = null,
             text = plain,
             start = StyleStart.Blank,
-            target = SongStyleTarget(environments = emptyList(), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = true, tab = 0),
+            target = SongStyleTarget(environments = emptyList(), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = true, tabs = listOf(0)),
             sectionStyleName = "Riff style",
         )
         val written = editing.session.draft.current!!

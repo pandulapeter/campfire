@@ -50,7 +50,7 @@ internal class VisualSectionPlay(
      * tune's place is named by its text, so the caller names its environment ([tune]).
      */
     fun stateOf(place: BackingPlace, beat: MetronomeBeat?, heard: SongHeardBar?, tabAlone: Int?, tune: Int?): BackingPlayState {
-        if (place is BackingPlace.Tab && tabAlone == place.environment) return backingPlayStateOf(isPlaying = isPlaying.value, heardBeat = beat)
+        if (place is BackingPlace.Tabs && tabAlone in place.environments) return backingPlayStateOf(isPlaying = isPlaying.value, heardBeat = beat)
         return songSectionPlayStateOf(
             environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
             isThisSong = true,
@@ -59,27 +59,27 @@ internal class VisualSectionPlay(
             heard = heard,
             pending = pending,
             sung = (place as? BackingPlace.Sung)?.ordinal,
-            tab = (place as? BackingPlace.Tab)?.environment,
+            tabs = (place as? BackingPlace.Tabs)?.environments.orEmpty(),
             tune = tune,
         )
     }
 
     /**
      * Plays the song from [place], from the loop's bar [firstBar], or stops it where the button shows stop ([state]); a
-     * tab the song does not play at its place (no [firstBar]) loops alone ([BackingSession.playTab]), anything else with
-     * none plays nothing. A tune's environment is [tune], as for [stateOf].
+     * tab the song does not play at its place (no [firstBar]) loops alone ([BackingSession.playTab]), the first of several
+     * that sounds ([loneTab]), anything else with none plays nothing. A tune's environment is [tune], as for [stateOf].
      */
-    fun toggle(place: BackingPlace, firstBar: Int?, state: BackingPlayState, tune: Int?) {
+    fun toggle(place: BackingPlace, firstBar: Int?, state: BackingPlayState, tune: Int?, loneTab: Int?) {
         if (state.isStoppable) {
             println("Visual part's backing stopped")
             session.player.stop()
             return
         }
         if (firstBar == null) {
-            if (place is BackingPlace.Tab) {
+            if (loneTab != null) {
                 println("Visual tab's backing played alone")
                 pending = null
-                session.playTab(place.environment)
+                session.playTab(loneTab)
             }
             return
         }
@@ -93,7 +93,7 @@ internal class VisualSectionPlay(
             environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
             firstBar = firstBar,
             sung = (place as? BackingPlace.Sung)?.ordinal,
-            tab = (place as? BackingPlace.Tab)?.environment,
+            tabs = (place as? BackingPlace.Tabs)?.environments.orEmpty(),
             tune = tune,
         )
         session.playFrom(firstBar)

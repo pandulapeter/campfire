@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 
 /**
  * What one play chip of a song plays from: the grids its heading stands for ([environments], one grid or a section's
- * lone rows), the lyric section sung over a grid whose directive's ordinal is [sung], the tab [tab] the song plays at
- * its place, or the ABC tune [tune] (its [environments] empty but for grids), and the loop's bar it starts at
+ * lone rows), the lyric section sung over a grid whose directive's ordinal is [sung], the tabs [tabs] the song plays at
+ * their places, or the ABC tune [tune] (its [environments] empty but for grids), and the loop's bar it starts at
  * ([firstBar], `SongGridBacking.firstBarOf`, `firstBarOfSung`, `firstBarOfTab`, or `firstBarOfTune`).
  */
 @Immutable
@@ -23,12 +23,12 @@ data class SongBackingSection(
     val environments: List<Int>,
     val firstBar: Int,
     val sung: Int? = null,
-    val tab: Int? = null,
+    val tabs: List<Int> = emptyList(),
     val tune: Int? = null,
 )
 
 /**
- * What the play chip of the grids [environments], of the section sung over a grid [sung], of the tab [tab], or of the
+ * What the play chip of the grids [environments], of the section sung over a grid [sung], of the tabs [tabs], or of the
  * tune [tune], shows while
  * the song it is in plays ([isThisSong]) or not: stop on the section being heard ([heard], the loop's bar heard: a grid's at its own
  * place, a sung section's where it is sung), and on the section a press asked for ([pending]) the wait for its first
@@ -45,19 +45,19 @@ fun songSectionPlayStateOf(
     heard: SongHeardBar?,
     pending: SongBackingSection?,
     sung: Int? = null,
-    tab: Int? = null,
+    tabs: List<Int> = emptyList(),
     tune: Int? = null,
     occurrence: Int? = null,
 ): BackingPlayState = when {
     !isThisSong || !isPlaying -> BackingPlayState.Stopped
-    pending != null && pending.environments == environments && pending.sung == sung && pending.tab == tab && pending.tune == tune -> when (val state = backingPlayStateOf(isPlaying = true, heardBeat = heardBeat)) {
+    pending != null && pending.environments == environments && pending.sung == sung && pending.tabs == tabs && pending.tune == tune -> when (val state = backingPlayStateOf(isPlaying = true, heardBeat = heardBeat)) {
         BackingPlayState.Playing -> BackingPlayState.Starting
         else -> state
     }
     // A move waits for its bar line, and the section still heard until then goes on showing stop.
     heard == null -> BackingPlayState.Stopped
     sung != null -> if (heard.sung == sung && (occurrence == null || heard.occurrence == occurrence)) BackingPlayState.Playing else BackingPlayState.Stopped
-    tab != null -> if (heard.isTab && heard.sung == null && heard.environment == tab) BackingPlayState.Playing else BackingPlayState.Stopped
+    tabs.isNotEmpty() -> if (heard.isTab && heard.sung == null && heard.environment in tabs) BackingPlayState.Playing else BackingPlayState.Stopped
     tune != null -> if (heard.isTune && heard.sung == null && heard.environment == tune) BackingPlayState.Playing else BackingPlayState.Stopped
     heard.isGridAtPlace && heard.environment in environments -> BackingPlayState.Playing
     else -> BackingPlayState.Stopped

@@ -86,7 +86,7 @@ internal fun List<ChordProLine>.backedGridEnvironment(): Int? {
 @Composable
 internal fun List<ChordProLine>.backedTabEnvironment(): Int? {
     val environment = (firstOrNull() as? ChordProLine.Tab)?.environment ?: return null
-    return environment.takeIf { LocalGridBacking.current?.styleOf(BackingPlace.Tab(it)) != null }
+    return environment.takeIf { LocalGridBacking.current?.styleOf(BackingPlace.Tabs(listOf(it))) != null }
 }
 
 /**
@@ -95,7 +95,7 @@ internal fun List<ChordProLine>.backedTabEnvironment(): Int? {
  * false), which has no heading of its own and would otherwise have no play button, else the grid the section is sung
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over
  * each of its lines plays and styles as one verse. A run of a grid with a heading of its own is not the section's: its
- * heading plays it. A section of one tab alone (a paragraph headed "Tab", an intro holding a riff) plays that tab, and an
+ * heading plays it. A section of tabs alone (a paragraph headed "Tab", an intro holding a riff) plays them all as one, and an
  * ABC tune's the tune ([BackingPlace.Tune]), also while the song's tunes are still to be heard ([LocalTunesPending]),
  * with or without a backing of anything else.
  */
@@ -113,8 +113,8 @@ internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
         }
         if (backing == null) return@remember null
         if (wholeFoldableKind == FoldableKind.TAB) {
-            val tab = lines.firstNotNullOfOrNull { (it as? ChordProLine.Tab)?.environment }
-            return@remember tab?.let(BackingPlace::Tab)?.takeIf { backing.styleOf(it) != null }
+            val tabs = lines.mapNotNull { (it as? ChordProLine.Tab)?.environment }.distinct()
+            return@remember BackingPlace.Tabs(tabs).takeIf { backing.styleOf(it) != null }
         }
         val environments = when (wholeFoldableKind) {
             FoldableKind.GRID -> lines.mapNotNull { (it as? ChordProLine.Grid)?.environment }.distinct()

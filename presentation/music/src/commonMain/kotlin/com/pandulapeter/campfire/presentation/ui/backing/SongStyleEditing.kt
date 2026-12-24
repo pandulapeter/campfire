@@ -158,14 +158,14 @@ class SongStyleEditing(
 /**
  * The section a song's style sheet was opened for, which a style created there is given: its grids' [environments], or
  * the lyric section sung over a grid whose directive is [sung], the ABC tune [tune] (`PlayableTune.environment`), or the
- * tab [tab] (`ChordProLine.Tab.environment`); it plays in [timeSignature], and the automatic style where [isAutomatic]. A
+ * tabs [tabs] (`ChordProLine.Tab.environment`); it plays in [timeSignature], and the automatic style where [isAutomatic]. A
  * target naming none of them is the song itself ([isSong]): the song editor's style pill opens the sheet on the song's
  * style.
  */
-data class SongStyleTarget(val environments: List<Int>, val sung: Int?, val timeSignature: TimeSignature, val isAutomatic: Boolean, val tune: Int? = null, val tab: Int? = null) {
+data class SongStyleTarget(val environments: List<Int>, val sung: Int?, val timeSignature: TimeSignature, val isAutomatic: Boolean, val tune: Int? = null, val tabs: List<Int> = emptyList()) {
 
     /** Whether the sheet was opened for the song rather than a section, so that a style made there names no section. */
-    val isSong get() = environments.isEmpty() && sung == null && tune == null && tab == null
+    val isSong get() = environments.isEmpty() && sung == null && tune == null && tabs.isEmpty()
 
     /** The plays of the section, which a style no section plays is heard over ([OnlyStyle.over]). */
     val over get() = StyleOver(environments = environments, sung = sung)

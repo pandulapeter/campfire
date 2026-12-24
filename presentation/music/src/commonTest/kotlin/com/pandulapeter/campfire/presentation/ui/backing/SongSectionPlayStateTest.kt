@@ -93,6 +93,25 @@ class SongSectionPlayStateTest {
     }
 
     @Test
+    fun `a section of several tabs stops the backing while any of them is heard and waits as one`() {
+        fun stateOf(tabs: List<Int>, heard: Int?, pending: SongBackingSection? = null) = songSectionPlayStateOf(
+            environments = emptyList(),
+            isThisSong = true,
+            isPlaying = true,
+            heardBeat = beat(bar = heard),
+            heard = heard?.let { SongHeardBar(environment = it, line = 0, bar = 0, isTab = true) },
+            pending = pending,
+            tabs = tabs,
+        )
+        assertEquals(BackingPlayState.Playing, stateOf(listOf(0, 1), heard = 0))
+        assertEquals(BackingPlayState.Playing, stateOf(listOf(0, 1), heard = 1))
+        assertEquals(BackingPlayState.Stopped, stateOf(listOf(0, 1), heard = 2))
+        val pending = SongBackingSection(environments = emptyList(), firstBar = 0, tabs = listOf(0, 1))
+        assertEquals(BackingPlayState.Starting, stateOf(listOf(0, 1), heard = 2, pending = pending))
+        assertEquals(BackingPlayState.Playing, stateOf(listOf(2), heard = 2, pending = pending))
+    }
+
+    @Test
     fun `a tune’s chip stops only its own tune and never a grid counted alike`() {
         val heardTune = SongHeardBar(environment = 0, line = 0, bar = 0, isTune = true)
         fun stateOf(environments: List<Int>, tune: Int?) = songSectionPlayStateOf(

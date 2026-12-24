@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.runtime.Immutable
 
 /**
- * What a heading's backing chips play and pick the style of ([GridBacking]): grids, a lyric section sung over one, or a
- * tab.
+ * What a heading's backing chips play and pick the style of ([GridBacking]): grids, a lyric section sung over one, or
+ * tabs.
  */
 @Immutable
 sealed interface BackingPlace {
@@ -31,12 +31,13 @@ sealed interface BackingPlace {
     data class Sung(val ordinal: Int, val occurrence: Int? = null) : BackingPlace
 
     /**
-     * The tab [environment] (`PlayableTab.environment`, counted apart from the grids): its label's fold row, or the heading
-     * of a section holding it alone. Played at its place in the song (by default), its chip plays the song from
-     * there; else it loops the tab alone.
+     * The tabs [environments] (`PlayableTab.environment`, counted apart from the grids), in the song's order: one tab's
+     * fold row, or the heading of a section holding nothing but tabs (a page writes each system of an intro as a tab of
+     * its own), which plays as one part. Its chip plays the song from the first of them played at its place (as a tab is
+     * by default); where none is, it loops the first alone.
      */
     @Immutable
-    data class Tab(val environment: Int) : BackingPlace
+    data class Tabs(val environments: List<Int>) : BackingPlace
 
     /**
      * The ABC tune written as [text] (`SongGridBacking.tuneWritten`): its section's heading plays the song from it. Named

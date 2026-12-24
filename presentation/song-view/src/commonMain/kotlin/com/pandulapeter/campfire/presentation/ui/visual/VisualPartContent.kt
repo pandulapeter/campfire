@@ -51,7 +51,7 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
                 drawn = drawn,
                 // Under a head naming it, what is not drawn shows its lines as written, so that nothing names it twice.
                 written = drawnContents?.writtenOf(content) ?: drawnContents?.sourceOf(lines)?.takeIf { isNamedByHead && drawn == null }?.lines(),
-                backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune),
+                backingPlace = drawnContents?.tabEnvironmentsOf(content)?.let(BackingPlace::Tabs) ?: tune?.text?.let(BackingPlace::Tune),
                 isNamedByHead = isNamedByHead,
                 onType = drawnContents?.let {
                     if (isPicture) {

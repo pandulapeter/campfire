@@ -40,17 +40,17 @@ import kotlinx.coroutines.delay
  * it is a few lines, and again only when they change, which typing on the pane never does; a tune is engraved off the
  * main thread by the song view, its text drawn until it arrives. What the pane's part provides for its own lines (the
  * backing heard, the part's dimming) is taken away, since the song view would read it as its own sections'; only the
- * tab [tab] drawn keeps the light of its bar and moment heard ([drawnTabBackingOf]).
+ * tabs [tabs] drawn keep the light of the bar and moment heard ([drawnTabBackingOf]).
  */
 @Composable
 internal fun VisualDrawnContent(
     modifier: Modifier = Modifier,
     drawing: VisualContentDrawing,
     text: String,
-    tab: Int? = null,
+    tabs: List<Int> = emptyList(),
 ) {
     val pageBacking = LocalGridBacking.current
-    val tabBacking = remember(pageBacking, tab) { pageBacking?.let { backing -> tab?.let { drawnTabBackingOf(backing, it) } } }
+    val tabBacking = remember(pageBacking, tabs) { pageBacking?.takeIf { tabs.isNotEmpty() }?.let { drawnTabBackingOf(it, tabs) } }
     val imageLoader = LocalSongImageLoader.current
     val imageSizes by imageLoader.sizes.collectAsStateWithLifecycle()
     val inputs = drawing.inputsOf(text, imageSizesOf(text, imageSizes))

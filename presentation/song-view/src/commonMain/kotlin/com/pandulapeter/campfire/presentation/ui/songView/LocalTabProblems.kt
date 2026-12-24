@@ -19,5 +19,5 @@ import com.pandulapeter.campfire.chordpro.edit.TabProblem
  */
 internal val LocalTabProblems = compositionLocalOf<Map<Int, List<TabProblem>>> { emptyMap() }
 
-/** The [LocalTabProblems] of the tab [place] stands for, none for anything else. */
-internal fun Map<Int, List<TabProblem>>.at(place: BackingPlace?): List<TabProblem> = (place as? BackingPlace.Tab)?.let { get(it.environment) }.orEmpty()
+/** The [LocalTabProblems] of the tabs [place] stands for, none for anything else. */
+internal fun Map<Int, List<TabProblem>>.at(place: BackingPlace?): List<TabProblem> = (place as? BackingPlace.Tabs)?.environments.orEmpty().flatMap { get(it).orEmpty() }
