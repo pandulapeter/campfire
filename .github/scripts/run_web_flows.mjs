@@ -619,9 +619,9 @@ try {
         await waitForRestart();
         await waitFor(AUDIENCE_LINES, START_TIMEOUT);
         sessionId = app;
-        await tap(/^Audience screen: Lyrics$/);
+        await tap(/^Audience screen$/);
         await tap(/^Stop$/);
-        await waitForGone(/^Audience screen: Lyrics$/);
+        await waitForGone(/^Audience screen$/);
         await waitForPage('!window.campfireAudienceWindow');
         await startApp();
     });
