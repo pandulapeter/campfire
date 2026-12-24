@@ -219,18 +219,39 @@ internal class SongRepositoryImpl(
     override suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean) = libraryFileLock.withLock {
         withContext(NonCancellable) {
             // A name differing only in case or Unicode form is the same file on most file systems, moved whole by the copy.
-            val isOldFileGone = LibraryFiles.isSameLibraryName(fileName, renamed.fileName)
+            var isOldFileGone = LibraryFiles.isSameLibraryName(fileName, renamed.fileName)
             try {
-                if (!isOldFileGone && !shouldKeepOldFile) songLocalSource.deleteSong(fileName)
-                songContentRepository.invalidate(fileName)
-                putInCache(renamed, replacing = fileName.takeIf { isOldFileGone || !shouldKeepOldFile })
-            } catch (exception: Exception) {
-                putInCache(renamed)
-                throw exception
+                if (!isOldFileGone && carryLaterEdit(fileName, renamed) && !shouldKeepOldFile) {
+                    songLocalSource.deleteSong(fileName)
+                    isOldFileGone = true
+                }
             } finally {
+                songContentRepository.invalidate(setOf(fileName, renamed.fileName))
+                putInCache(loadSongOrNull(renamed.fileName) ?: renamed, replacing = fileName.takeIf { isOldFileGone })
                 libraryChanges.onLibraryChanged()
             }
         }
+    }
+
+    /**
+     * Writes what reached the old file of a rename after its text was copied (a sync download, a save) under the new name
+     * too, which every reference follows by now, and answers whether the old file holds nothing the new one lacks. It does
+     * where it cannot be read, and where the new file is no longer the one [renamed] was read from, whose own change the
+     * edit would replace.
+     */
+    private suspend fun carryLaterEdit(fileName: String, renamed: Song): Boolean {
+        val text = logger.recovering(
+            describe = { "Could not read the song \"$fileName\" before deleting it, so it stays: ${it.message}" },
+            fallback = { return false },
+        ) { songLocalSource.loadSongContent(fileName)?.text }
+        if (text == null || text == songLocalSource.loadSongContent(renamed.fileName)?.text) return true
+        if (songLocalSource.loadSong(renamed.fileName) != renamed) {
+            logger.log("Both files of the renamed song \"$fileName\" were changed meanwhile, so both stay.")
+            return false
+        }
+        songLocalSource.saveSongContent(SongContent(fileName = renamed.fileName, text = text))
+        logger.log("The song \"$fileName\" was changed while it was renamed, and the change follows it.")
+        return true
     }
 
     override suspend fun deleteSong(fileName: String, onBeforeDeletion: suspend (text: String) -> Unit) = libraryFileLock.withLock {

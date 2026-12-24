@@ -378,6 +378,59 @@ class SongRepositoryImplTest {
     }
 
     @Test
+    fun `an edit reaching the old file before the rename finishes follows it under the new name`() = runTest {
+        val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
+        localSource.renames["old.cho"] = "new.cho"
+        val songContentRepository = SongContentRepositoryImpl(localSource, Logger.Standard)
+        val repository = SongRepositoryImpl(localSource, songContentRepository, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        songContentRepository.loadSongContent("new.cho")
+        localSource.files["old.cho"] = "edited on another device"
+
+        repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = false)
+
+        assertEquals(mapOf("new.cho" to "edited on another device"), localSource.files.toMap())
+        assertEquals("edited on another device", repository.songs.first().data?.single()?.title)
+        assertEquals("edited on another device", songContentRepository.loadSongContent("new.cho")?.text)
+    }
+
+    @Test
+    fun `a rename keeps both files where each was changed before it finished`() = runTest {
+        val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
+        localSource.renames["old.cho"] = "new.cho"
+        val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+        localSource.files["old.cho"] = "one edit"
+        localSource.files["new.cho"] = "another edit"
+
+        repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = false)
+
+        assertEquals(mapOf("old.cho" to "one edit", "new.cho" to "another edit"), localSource.files.toMap())
+        assertEquals(setOf("old.cho", "new.cho"), repository.songs.first().data?.map { it.fileName }?.toSet())
+    }
+
+    @Test
+    fun `a rename keeps an old file it cannot read or whose edit it cannot write`() = runTest {
+        listOf<Pair<Boolean, (FakeSongLocalSource) -> Unit>>(
+            false to { it.unreadableFileName = "old.cho" },
+            true to { it.unwritableFileNames += "new.cho" },
+        ).forEach { (isThrown, breakStorage) ->
+            val localSource = FakeSongLocalSource(mapOf("old.cho" to "text"))
+            localSource.renames["old.cho"] = "new.cho"
+            val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+            val renamed = repository.copySongToItsName(repository.loadSongsIfNeeded()!!.single())!!
+            localSource.files["old.cho"] = "edited"
+            breakStorage(localSource)
+
+            val result = runCatching { repository.finishSongRename(fileName = "old.cho", renamed = renamed, shouldKeepOldFile = false) }
+
+            assertEquals(isThrown, result.isFailure)
+            assertEquals("edited", localSource.files["old.cho"])
+            assertEquals(setOf("old.cho", "new.cho"), repository.songs.first().data?.map { it.fileName }?.toSet())
+        }
+    }
+
+    @Test
     fun `a rename that changes only the case deletes nothing and lists the new spelling alone`() = runTest {
         val localSource = FakeSongLocalSource(mapOf("Song.cho" to "text"))
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)

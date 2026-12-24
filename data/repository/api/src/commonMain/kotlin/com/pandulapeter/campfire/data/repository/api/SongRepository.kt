@@ -114,6 +114,10 @@ interface SongRepository {
      * could not follow, which still names the old file) the old file stays, and both are listed. A new name that
      * differs only in case or Unicode form was the whole move already, and nothing is deleted.
      *
+     * The library's file lock is let go between the halves, so the old file may have been changed since it was copied: the
+     * change is written under the new name before the old file goes, as every reference is there by now. Where the new
+     * file was changed as well, or the old one cannot be read, both files stay and are listed.
+     *
      * A deletion that fails throws, with both files listed, since both are still there.
      */
     suspend fun finishSongRename(fileName: String, renamed: Song, shouldKeepOldFile: Boolean)

@@ -47,7 +47,8 @@ internal class RenameSongFileUseCaseImpl(
      * kill would leave it. For the same reason the walk is not cancellable once the new file is there: a screen going
      * away half way through would leave the rest of the references on the old name just the same. Which setlists hold
      * the song is asked of the files rather than the cache (see `followSongReferences`). A deletion of the old file that
-     * fails is thrown, after every reference has followed the new one; both files are then listed.
+     * fails is thrown, after every reference has followed the new one; both files are then listed. An edit that reaches the
+     * old file during the walk follows the song too, see `SongRepository.finishSongRename`.
      */
     override suspend operator fun invoke(song: Song): SongFileRename? {
         val renamed = songRepository.copySongToItsName(song) ?: return null
