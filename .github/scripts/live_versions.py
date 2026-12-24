@@ -12,17 +12,23 @@ The version every distribution channel serves right now, written into the websit
 - versions.json, {"android": {"version": "5.8.1"}, "ios": {...}, "macos": {...}, "windows": {...}, "linux": {...},
   "web": {...}}, which only the website's download buttons request;
 - <platform>/<versionName>.json for every platform but the web (whose own build.json check is its update check) and
-  every released version since FIRST_ANSWERED (the
-  repository's tags), each holding the platform's entry, which only the apps' update check requests: an app asks under
-  its own version, so the stats dashboard counts launches by platform and version from the paths alone.
+  every released version since FIRST_ANSWERED (the repository's tags), {"version": "6.4.0", "minimumOs": "16.0"}, which
+  only the apps' update check requests: an app asks under its own version, so the stats dashboard counts launches by
+  platform and version from the paths alone. minimumOs is the oldest operating system the version installs on, which an
+  app compares with its own (since 6.3.0) before offering the version. Apps before that offer whatever version they are
+  given, so a version whose operating systems the live one has left behind is given the last release that still installs
+  on all of them instead (`offered_version`): the store installs that one on an old system, and the live one on a newer.
 
     live_versions.py ask <answers.json> <versions.json> <bundle identifier> <package name> <package identity name>
         <repository>
-    live_versions.py apply <answers.json> <latest folder> <file of tags, one a line>
+    live_versions.py minimums <minimums.json> <file of tags, one a line> <git repository with the tags>
+    live_versions.py apply <answers.json> <latest folder> <file of tags, one a line> <minimums.json>
 
 `ask` asks each channel what it serves (only GitHub while versions.json, which may be missing, already names the latest
 release everywhere) and writes the answers, a version or null where the channel could not be read, with an error for
-each null; it exits 1 when any is null, after writing them all. `apply` writes the answers into the
+each null; it exits 1 when any is null, after writing them all. `minimums` reads the oldest operating system every
+released version installs on out of its own tag's build files, {"6.3.0": {"android": "28", "ios": "15.3", ...}}, where one
+that cannot be read is left out with a warning, which puts no limit on the version. `apply` writes the answers into the
 folder, keeping the entry of every channel that was not read (never removed, never guessed), and touches no file whose
 content stays the same.
 
@@ -42,6 +48,7 @@ content stays the same.
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -62,6 +69,18 @@ ANSWERED = [platform for platform in PLATFORMS if platform != "web"]
 VERSION = re.compile(r"\d+(?:\.\d+)+")
 # The oldest release whose version gets an answer file.
 FIRST_ANSWERED = (5, 0, 0)
+# The build file that names each platform's oldest operating system, and where in it. Linux's packages name none. The
+# Xcode project names one for every target, of which only the app's own decides (the widgets' is newer): the one whose
+# bundle identifier is the bare $(BUNDLE_ID), in the same build configuration.
+MINIMUM_OS = {
+    "android": ("gradle/libs.versions.toml", re.compile(r'^android-minSdk\s*=\s*"(\d+)"', re.MULTILINE)),
+    "ios": (
+        "app/ios/iosApp/iosApp.xcodeproj/project.pbxproj",
+        re.compile(r'IPHONEOS_DEPLOYMENT_TARGET = ([\d.]+);(?:(?!isa = ).)*?PRODUCT_BUNDLE_IDENTIFIER = "\$\(BUNDLE_ID\)";', re.DOTALL),
+    ),
+    "macos": ("app/desktop/build.gradle.kts", re.compile(r'minimumSystemVersion\s*=\s*"([\d.]+)"')),
+    "windows": ("app/desktop/AppxManifest.xml", re.compile(r'<TargetDeviceFamily [^>]*MinVersion="([\d.]+)"')),
+}
 
 
 def version_key(version):
@@ -144,13 +163,71 @@ def released_versions(tags):
     )
 
 
-def answer_files(content, released):
-    """Each per-version answer file's path under latest/ and its text: every asked platform's entry under every version."""
-    return {
-        f"{platform}/{version}.json": json.dumps(entry, ensure_ascii=False) + "\n"
-        for platform, entry in content.items() if platform in ANSWERED
-        for version in released
-    }
+def minimum_os(platform, text):
+    """The oldest operating system a platform's build file names, or None where it names none or more than one."""
+    found = set(MINIMUM_OS[platform][1].findall(text))
+    return found.pop() if len(found) == 1 else None
+
+
+def read_minimums(tags, read):
+    """
+    Every released version's oldest operating systems by platform, from its own tag: read(tag, path) is the text of a file
+    there, or None. One that cannot be read is left out, with a warning.
+    """
+    tag_of = {tag.strip().removeprefix("v"): tag.strip() for tag in tags}
+    result = {}
+    for version in released_versions(tags):
+        result[version] = {}
+        for platform, (path, _) in MINIMUM_OS.items():
+            text = read(tag_of[version], path)
+            minimum = None if text is None else minimum_os(platform, text)
+            if minimum is None:
+                print(f"::warning::No oldest operating system of {version} for {platform} in {path}.", file=sys.stderr)
+            else:
+                result[version][platform] = minimum
+    return result
+
+
+def os_key(minimum):
+    """An operating system's version for comparing, 16 and 16.0 being the same."""
+    parts = [int(part) for part in minimum.split(".")]
+    while parts and parts[-1] == 0:
+        parts.pop()
+    return parts
+
+
+def offered_version(platform, running, live, released, minimums):
+    """
+    The version an app running `running` is told of: the live one, unless that needs a newer operating system than
+    `running` does. Then it is the newest release from `running` on that does not, or the live one again where that is
+    `running` itself, whose app is the last one for its system and compares the live one's minimum with it.
+    """
+    def minimum(version):
+        return minimums.get(version, {}).get(platform)
+
+    own, needed = minimum(running), minimum(live)
+    if own is None or needed is None or os_key(needed) <= os_key(own):
+        return live
+    last = max(
+        (version for version in released if version_key(running) <= version_key(version) <= version_key(live)
+         and minimum(version) is not None and os_key(minimum(version)) <= os_key(own)),
+        key=version_key, default=running,
+    )
+    return live if version_key(last) == version_key(running) else last
+
+
+def answer_files(content, released, minimums):
+    """Each per-version answer file's path under latest/ and its text, for every asked platform under every version."""
+    files = {}
+    for platform, entry in content.items():
+        if platform not in ANSWERED:
+            continue
+        for running in released:
+            version = offered_version(platform, running, entry["version"], released, minimums)
+            minimum = minimums.get(version, {}).get(platform)
+            answer = {**entry, "version": version, **({"minimumOs": minimum} if minimum else {})}
+            files[f"{platform}/{running}.json"] = json.dumps(answer, ensure_ascii=False) + "\n"
+    return files
 
 
 def write_text_if_changed(path, text):
@@ -161,19 +238,27 @@ def write_text_if_changed(path, text):
     return True
 
 
-def write_if_changed(folder, answers, released=()):
+def write_if_changed(folder, answers, released=(), minimums=None):
     """
     Writes the answers into versions.json in folder (a missing file counts as empty) and, for the released versions, the
     answer files; returns the paths it changed, relative to folder.
     """
     path = Path(folder) / "versions.json"
     content = merged(json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}, answers)
-    files = {"versions.json": serialized(content), **answer_files(content, released)}
+    files = {"versions.json": serialized(content), **answer_files(content, released, minimums or {})}
     return [name for name, text in files.items() if write_text_if_changed(Path(folder) / name, text)]
 
 
 def report(changed):
     print(f"Wrote {', '.join(changed)}." if changed else "Every file is already up to date.")
+
+
+def read_at_tag(repository):
+    """Reads files as they were at a tag of the git repository in the folder; None for one the tag does not have."""
+    def read(tag, path):
+        shown = subprocess.run(["git", "-C", repository, "show", f"refs/tags/{tag}:{path}"], capture_output=True, check=False)
+        return shown.stdout.decode("utf-8") if shown.returncode == 0 else None
+    return read
 
 
 def ask_app_store(bundle_identifier):
@@ -297,9 +382,15 @@ def main(arguments):
         answers = ask(previous, *rest[2:])
         Path(rest[0]).write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
         return 1 if any(platform in answers and answers[platform] is None for platform in ASKED) else 0
-    if command == "apply" and len(rest) == 3:
+    if command == "minimums" and len(rest) == 3:
+        minimums = read_minimums(Path(rest[1]).read_text(encoding="utf-8").split(), read_at_tag(rest[2]))
+        Path(rest[0]).write_text(json.dumps(minimums, indent=2) + "\n", encoding="utf-8")
+        return 0
+    if command == "apply" and len(rest) == 4:
         answers = json.loads(Path(rest[0]).read_text(encoding="utf-8"))
-        report(write_if_changed(rest[1], answers, released_versions(Path(rest[2]).read_text(encoding="utf-8").split())))
+        released = released_versions(Path(rest[2]).read_text(encoding="utf-8").split())
+        minimums = json.loads(Path(rest[3]).read_text(encoding="utf-8"))
+        report(write_if_changed(rest[1], answers, released, minimums))
         return 0
     sys.exit(__doc__.strip().split("\n\n")[1].strip())
 

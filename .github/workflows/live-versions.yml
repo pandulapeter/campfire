@@ -71,6 +71,11 @@ jobs:
       # Every released version gets an answer file, under which a build of it asks.
       - name: List the released versions
         run: git ls-remote --tags --refs origin | sed 's#.*refs/tags/##' > "$RUNNER_TEMP/tags.txt"
+      # From the build files at each version's tag, which are downloaded as they are read, the rest of the tags' content not.
+      - name: Read the oldest operating system each released version installs on
+        run: |
+          git fetch --quiet --depth=1 --filter=blob:none origin 'refs/tags/*:refs/tags/*'
+          python3 .github/scripts/live_versions.py minimums "$RUNNER_TEMP/minimums.json" "$RUNNER_TEMP/tags.txt" .
       # Each round asks (only GitHub while every entry of the website's versions.json already names its latest release)
       # and writes only latest/: the website's pages read versions.json themselves, so stamp.py has nothing to do.
       # Written again onto the website's newest commit when a push is refused (publish-web.yml or a release's
@@ -96,7 +101,7 @@ jobs:
           git -C website config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           write() {
             for attempt in 1 2 3; do
-              (cd website && python3 ../.github/scripts/live_versions.py apply "$ANSWERS" latest "$RUNNER_TEMP/tags.txt")
+              (cd website && python3 ../.github/scripts/live_versions.py apply "$ANSWERS" latest "$RUNNER_TEMP/tags.txt" "$RUNNER_TEMP/minimums.json")
               git -C website add --all latest
               if git -C website diff --cached --quiet; then
                 echo "The live versions are already up to date, nothing to push."

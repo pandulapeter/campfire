@@ -123,6 +123,64 @@ class LiveVersionsTest(unittest.TestCase):
             changed = live_versions.write_if_changed(latest, {"ios": "5.8.2"}, ["5.8.0", "5.8.1", "5.8.2"])
             self.assertEqual(["versions.json", "ios/5.8.0.json", "ios/5.8.1.json", "ios/5.8.2.json"], changed)
 
+    MINIMUMS = {
+        "6.1.0": {"ios": "15.3", "android": "28"},
+        "6.3.0": {"ios": "15.3", "android": "28"},
+        "6.4.0": {"ios": "16.0", "android": "28"},
+        "6.5.0": {"ios": "16", "android": "28"},
+    }
+
+    def offered(self, running, live, platform="ios", minimums=None):
+        return live_versions.offered_version(
+            platform, running, live, list(self.MINIMUMS), self.MINIMUMS if minimums is None else minimums)
+
+    def test_a_version_left_behind_is_told_of_the_last_release_for_its_operating_system(self):
+        self.assertEqual("6.3.0", self.offered("6.1.0", "6.5.0"))
+
+    def test_the_last_release_for_an_operating_system_is_told_of_the_live_one(self):
+        self.assertEqual("6.5.0", self.offered("6.3.0", "6.5.0"))
+
+    def test_a_version_the_live_one_leaves_no_system_of_behind_is_told_of_the_live_one(self):
+        self.assertEqual("6.5.0", self.offered("6.4.0", "6.5.0"))
+        self.assertEqual("6.5.0", self.offered("6.1.0", "6.5.0", platform="android"))
+        self.assertEqual("6.3.0", self.offered("6.1.0", "6.3.0"))
+
+    def test_a_release_the_channel_does_not_serve_yet_is_never_offered(self):
+        minimums = {**self.MINIMUMS, "6.4.0": {"ios": "16.0"}, "6.5.0": {"ios": "15.3"}}
+        self.assertEqual("6.3.0", self.offered("6.1.0", "6.4.0", minimums=minimums))
+        self.assertEqual("6.4.0", self.offered("6.5.0", "6.4.0", minimums=minimums))
+
+    def test_an_unknown_minimum_puts_no_limit_on_the_live_version(self):
+        self.assertEqual("6.5.0", self.offered("6.1.0", "6.5.0", minimums={}))
+
+    def test_an_answer_names_the_oldest_operating_system_its_version_installs_on(self):
+        content = {"ios": {"version": "6.5.0"}, "linux": {"version": "6.5.0"}, "web": {"version": "6.5.0"}}
+        files = live_versions.answer_files(content, list(self.MINIMUMS), self.MINIMUMS)
+        self.assertEqual({"version": "6.3.0", "minimumOs": "15.3"}, json.loads(files["ios/6.1.0.json"]))
+        self.assertEqual({"version": "6.5.0", "minimumOs": "16"}, json.loads(files["ios/6.3.0.json"]))
+        self.assertEqual({"version": "6.5.0"}, json.loads(files["linux/6.1.0.json"]))
+
+    def test_every_platforms_oldest_operating_system_is_found_in_this_checkouts_build_files(self):
+        root = Path(__file__).resolve().parents[2]
+        for platform, (path, _) in live_versions.MINIMUM_OS.items():
+            with self.subTest(platform):
+                self.assertIsNotNone(live_versions.minimum_os(platform, (root / path).read_text(encoding="utf-8")))
+
+    def test_the_apps_own_target_decides_the_oldest_ios(self):
+        def configuration(target, identifier):
+            return (f'isa = XCBuildConfiguration;\nbuildSettings = {{\nIPHONEOS_DEPLOYMENT_TARGET = {target};\n'
+                    f'PRODUCT_BUNDLE_IDENTIFIER = "{identifier}";\n}};\n')
+        project = configuration("17.0", "$(BUNDLE_ID).widgets") + configuration("15.3", "$(BUNDLE_ID)")
+        self.assertEqual("15.3", live_versions.minimum_os("ios", project))
+        self.assertIsNone(live_versions.minimum_os("ios", project + configuration("16.0", "$(BUNDLE_ID)")))
+
+    def test_the_oldest_operating_systems_are_read_from_each_releases_own_tag(self):
+        def read(tag, path):
+            return {"v5.9.0": 'android-minSdk = "26"', "6.0.0": 'android-minSdk = "28"'}[tag] if path.endswith(".toml") else None
+        with mock.patch("builtins.print"):
+            minimums = live_versions.read_minimums(["4.0.0", "v5.9.0", "6.0.0"], read)
+        self.assertEqual({"5.9.0": {"android": "26"}, "6.0.0": {"android": "28"}}, minimums)
+
     def test_one_channel_failing_ends_red_after_the_others_were_asked(self):
         def fail():
             raise SystemExit(1)

@@ -151,7 +151,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   scheduled runs come rarely and Apple's review takes days. **Requests stay apart**: the website only ever requests
   `versions.json`, the apps only their own `<platform>/<versionName>.json`, so the stats dashboard counts daily active
   devices from those paths alone. A Play edit is deleted, never committed, and not read while a job publishes to Play,
-  which keeps one edit open. A channel that cannot be read keeps its entry and the run ends red after writing the rest;
+  which keeps one edit open. **Before a release raises a platform's oldest operating system, the release before it has to
+  be live in that platform's store**: every older version is told of that one from then on. A channel that cannot be read keeps its entry and the run ends red after writing the rest;
   while every entry already names GitHub's latest release, only GitHub is asked, so a store's outage between releases
   cannot turn a run red. Its concurrency group is its own (in `campfire-website` a waiting scheduled run would cancel a
   release's waiting job), so every job pushing to the website takes a refused push again.
