@@ -35,7 +35,7 @@ internal class SongDragBoundsTest {
     private val bounds = SongDragBounds(scrollState, SongStepper(scrollState, flingBehavior), scrolledDistance = 16f, effect = effect)
 
     private fun dragPastTheEnd() {
-        bounds.onTakenHold()
+        bounds.takeHold()
         scrollState.dispatchRawDelta(1000f)
         assertEquals(Offset(-50f, 0f), bounds.onPostScroll(Offset.Zero, Offset(-50f, 0f), NestedScrollSource.UserInput))
     }
@@ -63,7 +63,7 @@ internal class SongDragBoundsTest {
 
     @Test
     fun `a swipe begun at the end of the strip is left to the next song`() {
-        bounds.onTakenHold()
+        bounds.takeHold()
         assertEquals(Offset.Zero, bounds.onPostScroll(Offset.Zero, Offset(-50f, 0f), NestedScrollSource.UserInput))
         assertEquals(0f, effect.pulled)
     }
@@ -72,12 +72,21 @@ internal class SongDragBoundsTest {
     fun `a drag goes no further than a step from where the finger took hold`() {
         scrollState.dispatchRawDelta(-1000f)
         flingBehavior.isCapped = true
-        bounds.onTakenHold()
+        bounds.takeHold()
         val reach = assertNotNull(flingBehavior.dragReach(1))
         assertEquals(Offset(reach - 300f, 0f), bounds.onPreScroll(Offset(-300f, 0f), NestedScrollSource.UserInput))
         assertEquals(Offset.Zero, bounds.onPreScroll(Offset(300f, 0f), NestedScrollSource.UserInput))
         flingBehavior.isCapped = false
         assertEquals(Offset.Zero, bounds.onPreScroll(Offset(-300f, 0f), NestedScrollSource.UserInput))
+    }
+
+    @Test
+    fun `a screen reader scrolls as far as it likes once the finger has let go`() {
+        scrollState.dispatchRawDelta(-1000f)
+        flingBehavior.isCapped = true
+        bounds.takeHold()
+        bounds.letGo()
+        assertEquals(Offset.Zero, bounds.onPreScroll(Offset(-900f, 0f), NestedScrollSource.UserInput))
     }
 
     /** Pulled by what the content leaves, and let back first by a drag the other way, as the platforms' effects are. */

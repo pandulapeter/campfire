@@ -46,7 +46,7 @@ internal fun Modifier.oneSwipeOneStep(scrollState: ScrollState, stepper: SongSte
     val scrolledDistance = with(LocalDensity.current) { SCROLLED_DISTANCE.toPx() }
     val effect = rememberContentOverscrollEffect()
     val bounds = remember(scrollState, stepper, scrolledDistance, effect) { SongDragBounds(scrollState, stepper, scrolledDistance, effect) }
-    return overscroll(effect).onTakenHold(bounds, bounds::onTakenHold).nestedScroll(bounds)
+    return overscroll(effect).boundedBy(bounds)
 }
 
 /**
@@ -60,29 +60,50 @@ internal fun Modifier.oneSwipeOneSong(pagerState: PagerState): Modifier {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val flingVelocity = with(LocalDensity.current) { FLING_VELOCITY.toPx() }
     val bounds = remember(pagerState, isRtl, flingVelocity) { PagerDragBounds(pagerState, isRtl, flingVelocity) }
-    return onTakenHold(bounds, bounds::onTakenHold).nestedScroll(bounds)
+    return boundedBy(bounds)
 }
 
 /**
- * Calls [onTaken] as the first finger takes hold of the content, before anything it stops has been stopped, or a trackpad
- * does on Android and iOS, whose swipes are scrolled as a finger's.
+ * What a finger may do to the content it holds. Only while it does: a screen reader scrolls as a finger as far as nested
+ * scrolling tells, from wherever the last one let go, and goes as far as it likes.
  */
-private fun Modifier.onTakenHold(key: Any, onTaken: () -> Unit) = pointerInput(key) {
+internal abstract class DragBounds : NestedScrollConnection {
+    var isHeld = false
+        private set
+
+    fun takeHold() {
+        isHeld = true
+        onTakenHold()
+    }
+
+    fun letGo() {
+        isHeld = false
+    }
+
+    /** Notes where the content is, before anything the finger stops has been stopped. */
+    protected abstract fun onTakenHold()
+}
+
+/** Holds a finger to [bounds], and a trackpad on Android and iOS, whose swipes are scrolled as a finger's. */
+private fun Modifier.boundedBy(bounds: DragBounds) = pointerInput(bounds) {
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
-            val isFirstFinger = event.type == PointerEventType.Press && event.changes.count { it.pressed } == 1
-            if (isFirstFinger || event.type == PointerEventType.PanStart) onTaken()
+            val pressed = event.changes.count { it.pressed }
+            when {
+                event.type == PointerEventType.PanStart || event.type == PointerEventType.Press && pressed == 1 -> bounds.takeHold()
+                event.type != PointerEventType.PanMove && pressed == 0 -> bounds.letGo()
+            }
         }
     }
-}
+}.nestedScroll(bounds)
 
 internal class SongDragBounds(
     private val scrollState: ScrollState,
     private val stepper: SongStepper,
     private val scrolledDistance: Float,
     private val effect: OverscrollEffect?,
-) : NestedScrollConnection {
+) : DragBounds() {
     private var heldAt = 0
 
     /** Whether the strip has been pulled past its end and not let go since. */
@@ -91,13 +112,13 @@ internal class SongDragBounds(
     /** Whether the finger has scrolled the strip, rather than wavered on its way to the song beside it. */
     private val hasScrolled get() = stepper.isAcross && abs(scrollState.value - heldAt) > scrolledDistance
 
-    fun onTakenHold() {
+    override fun onTakenHold() {
         heldAt = scrollState.value
         stepper.flingBehavior.grab = SongGrab(at = heldAt, headedTo = stepper.headedOffset ?: heldAt)
     }
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        if (!isHeld || source != NestedScrollSource.UserInput) return Offset.Zero
         val released = releasedPull(available)
         return released + beyondOneStep(available - released)
     }
@@ -124,7 +145,7 @@ internal class SongDragBounds(
     }
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        if (!hasScrolled || source != NestedScrollSource.UserInput) return Offset.Zero
+        if (!isHeld || !hasScrolled || source != NestedScrollSource.UserInput) return Offset.Zero
         val across = Offset(available.x, 0f)
         if (across != Offset.Zero) {
             isPulled = true
@@ -144,7 +165,7 @@ internal class SongDragBounds(
     }
 }
 
-private class PagerDragBounds(private val pagerState: PagerState, isRtl: Boolean, private val flingVelocity: Float) : NestedScrollConnection {
+private class PagerDragBounds(private val pagerState: PagerState, isRtl: Boolean, private val flingVelocity: Float) : DragBounds() {
     /** Which way the pages go for a finger going right. */
     private val pagesPerDrag = if (isRtl) 1 else -1
     private var heldPage = 0
@@ -152,14 +173,14 @@ private class PagerDragBounds(private val pagerState: PagerState, isRtl: Boolean
     /** How far the pager is from the page the finger found it on, or on its way to, in pages. */
     private val turned get() = pagerState.position - heldPage
 
-    fun onTakenHold() {
+    override fun onTakenHold() {
         heldPage = pagerState.targetPage
     }
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         val pageWidth = pagerState.layoutInfo.run { pageSize + pageSpacing }
         val direction = available.x.sign * pagesPerDrag
-        if (source != NestedScrollSource.UserInput || pageWidth == 0 || direction == 0f) return Offset.Zero
+        if (!isHeld || source != NestedScrollSource.UserInput || pageWidth == 0 || direction == 0f) return Offset.Zero
         val allowed = ((1 - turned * direction) * pageWidth).coerceAtLeast(0f)
         return Offset((abs(available.x) - allowed).coerceAtLeast(0f) * available.x.sign, 0f)
     }
