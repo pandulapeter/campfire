@@ -78,8 +78,9 @@ class UpdateChecker(
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
-     * The version the prompt offers, or null: never one that would not install on this operating system. Gone at once when the switch is turned off, which hides the prompt as
-     * every switch only hides; the version found is kept in memory and comes back with the switch.
+     * The version the prompt offers, or null: never one that would not install on this operating system. Gone at once
+     * when the switch is turned off, which hides the prompt as every switch only hides; the version found is kept in
+     * memory and comes back with the switch.
      */
     val offeredVersion: StateFlow<String?> = combine(hiddenVersion, userPreferences) { hidden, preferences ->
         val available = availableUpdateOf(preferences)
@@ -90,7 +91,6 @@ class UpdateChecker(
             // as expired by the next day's answer at the latest, which stores the day.
             offeredUpdateVersion(
                 latest = available.version,
-                current = versionName,
                 dismissed = preferences.updateCheck.dismissedVersion,
                 dismissedAtEpochMillis = preferences.updateCheck.dismissedAtEpochMillis,
                 nowEpochMillis = clock.now().toEpochMilliseconds(),

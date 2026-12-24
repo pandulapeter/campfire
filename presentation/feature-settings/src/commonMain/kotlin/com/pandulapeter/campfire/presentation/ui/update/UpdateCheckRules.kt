@@ -34,22 +34,21 @@ private fun versionParts(version: String): List<Int>? = version.trim().split('.'
 }
 
 /**
- * The version the update prompt offers, or null: [latest] when it is newer than the running [current], and than the
- * version the user last said Later to unless that was [DISMISSAL_LIFETIME] ago, so that a dismissed version rests for
- * three days and a newer one is offered at once. A dismissal with no time stored (one from before it was kept) has
- * expired.
+ * The version the update prompt offers, or null: [latest], a version newer than the running one, when it is also newer
+ * than the version the user last said Later to unless that was [DISMISSAL_LIFETIME] ago, so that a dismissed version
+ * rests for three days and a newer one is offered at once. A dismissal with no time stored (one from before it was
+ * kept) has expired.
  */
 internal fun offeredUpdateVersion(
-    latest: String?,
-    current: String,
+    latest: String,
     dismissed: String?,
     dismissedAtEpochMillis: Long?,
     nowEpochMillis: Long,
-) = latest?.takeIf { version ->
+) = latest.takeIf { version ->
     val isDismissalInForce = dismissed != null &&
         dismissedAtEpochMillis != null &&
         nowEpochMillis - dismissedAtEpochMillis < DISMISSAL_LIFETIME.inWholeMilliseconds
-    isNewerVersion(version, current) && (!isDismissalInForce || isNewerVersion(version, dismissed))
+    !isDismissalInForce || isNewerVersion(version, dismissed)
 }
 
 /** How long Later keeps a version from being offered again. */

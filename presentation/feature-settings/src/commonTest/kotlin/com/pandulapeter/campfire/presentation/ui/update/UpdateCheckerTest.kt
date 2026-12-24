@@ -72,6 +72,17 @@ class UpdateCheckerTest {
     }
 
     @Test
+    fun `an answer no newer than the running version is neither offered nor named`() = runTest {
+        val checker = backgroundScope.checker()
+        checker.check()
+        answer.complete(UpdateCheckOutcome.Answered("5.8.2"))
+        runCurrent()
+
+        assertNull(checker.offeredVersion.value)
+        assertNull(checker.availableUpdate.value)
+    }
+
+    @Test
     fun `a version this operating system is too old for is only named and never offered`() = runTest {
         val checker = backgroundScope.checker(runningOs = "15.8")
         checker.check()
