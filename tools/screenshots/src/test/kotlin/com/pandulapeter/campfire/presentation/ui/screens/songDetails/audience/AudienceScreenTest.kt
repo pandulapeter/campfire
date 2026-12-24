@@ -321,6 +321,23 @@ internal class AudienceScreenTest {
     }
 
     @Test
+    fun `an intro of nothing but a grid is named over the first words whether or not the performer reads the chords`() = listOf(true, false).forEach { hasChords ->
+        runAppTest(
+            window = TestWindow.DESKTOP,
+            extraPreferences = mapOf("isLyricsOnlyModeEnabled" to JsonPrimitive(!hasChords)),
+            libraryFiles = mapOf(
+                "songs/intro.cho" to "{title: With an intro}\n{start_of_intro}\n{start_of_grid}\n| A . | Bm . |\n{end_of_grid}\n{end_of_intro}\n\n{start_of_verse}\n[A]Some words\n{end_of_verse}".encodeToByteArray(),
+            ),
+        ) {
+            tap(hasText("With an intro") and hasClickAction())
+            offerScreens(PROJECTOR)
+            present(PROJECTOR.name)
+            waitUntil { audienceController.frame.value?.sections.orEmpty().any { it.lines.isNotEmpty() } }
+            assertEquals(listOf("Intro", "Verse"), audienceController.frame.value?.sections?.map { it.heading })
+        }
+    }
+
+    @Test
     fun `a window resized turns the audience's page once at the most and never through the places in between`() =
         runAppTest(window = TestWindow.DESKTOP, songs = listOf("campfire_tests-the_long_road_north.cho")) {
             tap(hasText("The Long Road North") and hasClickAction())

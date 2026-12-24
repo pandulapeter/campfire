@@ -73,7 +73,7 @@ internal class AudienceSongFrameTest {
             frame.parts.map { part -> frame.sections.slice(part).flatMap { section -> listOfNotNull(section.heading) + section.lines.map { it.text } } }
         }
         assertEquals(
-            listOf(listOf("Verse", "First line", "Second line", "After a gap"), listOf("Chorus", "Sing along"), listOf("Solo", "Verse", "Third line")),
+            listOf(listOf("Intro", "Verse", "First line", "Second line", "After a gap"), listOf("Chorus", "Sing along"), listOf("Solo", "Verse", "Third line", "Outro")),
             parts,
         )
     }

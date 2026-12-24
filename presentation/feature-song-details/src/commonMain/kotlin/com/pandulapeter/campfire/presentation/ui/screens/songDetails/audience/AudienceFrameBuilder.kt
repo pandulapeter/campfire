@@ -22,8 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * The sections of an [AudienceFrame] that show [shown] of a song's [sections] in [mode].
  *
  * [AudienceMode.LYRICS] keeps the words that are sung and the headings, a section of nothing but chords or tablature
- * leaving its heading alone: a room waits through a solo better for knowing it is one. On a page with words such a
- * heading stays only between them, those before the first and after the last taking the room the words are read by.
+ * leaving its heading alone, wherever on the page it is: a room waits through an intro or a solo better for knowing it is one.
  * [AudienceMode.LYRICS_AND_CHORDS] adds the chords, the lines and the grids of nothing else, and the comments, which are
  * the band's. Neither shows tablature, staff notation, or pictures: they are read by one player from
  * an arm's length, and would shrink the words everybody else came for. Of the headings, [settings] may leave out all, or those
@@ -42,16 +41,13 @@ internal fun audienceSectionsOf(
         )
         else -> emptyList()
     }
-}.withHeadingsOf(settings).withoutOuterHeadings()
+}.withHeadingsOf(settings)
 
 private fun List<PlacedAudienceSection>.withHeadingsOf(settings: AudienceSettings) = when {
     !settings.areSectionNamesShown -> filter { it.items.isNotEmpty() }.map { it.copy(section = it.section.copy(heading = null)) }
     !settings.areWordlessSectionsShown -> filter { it.items.isNotEmpty() }
     else -> this
 }
-
-private fun List<PlacedAudienceSection>.withoutOuterHeadings() =
-    if (any { it.items.isNotEmpty() }) dropWhile { it.items.isEmpty() }.dropLastWhile { it.items.isEmpty() } else this
 
 /** The section's [items], cut where the file leaves a line blank, so that the stanzas of one environment stay apart. */
 private fun RenderSection.Lines.toAudienceSections(source: Int, items: IntRange, mode: AudienceMode): List<PlacedAudienceSection> {

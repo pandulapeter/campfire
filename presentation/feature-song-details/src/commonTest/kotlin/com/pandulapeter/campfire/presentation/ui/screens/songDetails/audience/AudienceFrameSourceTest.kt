@@ -36,12 +36,24 @@ internal class AudienceFrameSourceTest {
         listOf(true, false).forEach { performerHasChords ->
             assertEquals(
                 listOf(
+                    AudienceFrame.Section(heading = "Intro"),
                     section("Verse", "First line", "Second line"),
                     section("Chorus", "Sing along"),
                     AudienceFrame.Section(heading = "Solo"),
                     section("Verse", "Third line"),
                 ),
                 frameOf(SONG, performerHasChords, AudienceMode.LYRICS).sections,
+            )
+        }
+    }
+
+    @Test
+    fun `an intro and an outro with nothing to sing are named on the page of the words beside them`() {
+        val text = "{start_of_intro}\n{start_of_grid}\n| G . | Am . |\n{end_of_grid}\n{end_of_intro}\n\n{start_of_verse}\n[G]Some words\n{end_of_verse}\n\n{start_of_outro}\n[G] [Am]\n{end_of_outro}"
+        listOf(true, false).forEach { performerHasChords ->
+            assertEquals(
+                listOf(AudienceFrame.Section(heading = "Intro"), section("Verse", "Some words"), AudienceFrame.Section(heading = "Outro")),
+                frameOf(text, performerHasChords, AudienceMode.LYRICS).sections,
             )
         }
     }
