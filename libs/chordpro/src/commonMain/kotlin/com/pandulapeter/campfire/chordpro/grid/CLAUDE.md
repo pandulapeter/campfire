@@ -112,7 +112,8 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 - **A section's tempo and meter are the `{tempo}` and `{time}` lines directly before its start line**, which Move,
   Duplicate, and Remove carry with it; every edit keeps each other section in the tempo and meter it played in. The
   section opening the body has none of its own (a line there is the header's). A value the section would play anyway
-  takes its line away.
+  takes its line away. A value the parser cannot read (`{tempo: Moderato}`), in the header or the body, is none: no
+  section edit copies, restores, or removes it.
 - **A new section never lands inside a song's section** (`GridSectionPlaces`).
 
 ## Writing: where lines break

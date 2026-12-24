@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
-import com.pandulapeter.campfire.chordpro.ChordProTempo
-import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.Field
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.InForce
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -37,7 +35,7 @@ public object ChordProBlockTimings {
         val inForce = inForceOf(reading)
         return reading.blocks.mapIndexed { index, target ->
             val isOpening = reading.bodyStart >= target.firstLine
-            val own = if (isOpening) emptyList() else ownLinesOf(lines, target).map { ChordProSectionTimings.kindOf(lines[it]) }
+            val own = if (isOpening) emptyList() else ownLinesOf(lines, target).map { ChordProSectionTimings.readableKindOf(lines[it]) }
             GridSectionTiming(inForce[index].tempo, inForce[index].time, Field.TEMPO in own, Field.TIME in own, isOpening)
         }
     }
@@ -47,24 +45,27 @@ public object ChordProBlockTimings {
      * sets a grid's: a line of its own before it, or the song's where it opens the body; a null one takes its line away.
      */
     public fun withTempo(text: String, block: Int, tempo: String?, songTempo: String): String =
-        withValue(text, block, Field.TEMPO, tempo?.trim()?.takeIf { ChordProTempo.parse(it) != null }, songTempo)
+        withValue(text, block, Field.TEMPO, tempo?.trim()?.takeIf(Field.TEMPO::isReadable), songTempo)
 
     /** [text] with the block [block] played in [time], as [withTempo] sets a tempo. */
     public fun withTime(text: String, block: Int, time: String?, songTime: String): String =
-        withValue(text, block, Field.TIME, time?.trim()?.takeIf { ChordProTime.parse(it) != null }, songTime)
+        withValue(text, block, Field.TIME, time?.trim()?.takeIf(Field.TIME::isReadable), songTime)
 
     private fun withValue(text: String, block: Int, field: Field, value: String?, songValue: String): String {
         val reading = ChordProTextReading(text)
         val target = reading.blocks.getOrNull(block) ?: return text
         val others = List(reading.blocks.size) { it.takeUnless { it == block } }
         if (reading.bodyStart >= target.firstLine) {
-            if (value == null || field.isSame(inForceOf(reading)[block].of(field), value)) return text
-            return withTimingsKept(text, ChordProSectionTimings.withHeaderValue(text, field, value), others)
+            val current = inForceOf(reading)[block].of(field)
+            if (value == null || field.isSame(current, value)) return text
+            val set = ChordProSectionTimings.withHeaderValue(text, field, value)
+            // A song naming none is given its own: every part with no value before it plays in the song's, as it did.
+            return if (current == null) set else withTimingsKept(text, set, others)
         }
         // A song naming no value of [field] is given [songValue] first, which the blocks after this one then play on in.
         val before = if (value == null) text else ChordProSectionTimings.withSongValue(text, field, songValue)
         val written = ChordProLines.splitLines(before)
-        val existing = ownLinesOf(written, ChordProSongBlocks.blocksOf(before)[block]).lastOrNull { ChordProSectionTimings.kindOf(written[it]) == field }
+        val existing = ownLinesOf(written, ChordProSongBlocks.blocksOf(before)[block]).lastOrNull { ChordProSectionTimings.readableKindOf(written[it]) == field }
         val without = if (existing == null) before else ChordProLines.joinLines(written.filterIndexed { index, _ -> index != existing }, before)
         val edited = when {
             value == null || field.isSame(inForceOf(without).getOrNull(block)?.of(field), value) -> without
@@ -83,10 +84,10 @@ public object ChordProBlockTimings {
     private fun withRestoringLineDropped(text: String, block: Int, field: Field): String {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block) ?: return text
         val lines = ChordProLines.splitLines(text)
-        val own = ownLinesOf(lines, target).lastOrNull { ChordProSectionTimings.kindOf(lines[it]) == field } ?: return text
+        val own = ownLinesOf(lines, target).lastOrNull { ChordProSectionTimings.readableKindOf(lines[it]) == field } ?: return text
         val value = ChordProSectionTimings.valueOf(lines[own]) ?: return text
         val without = ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != own }, text)
-        return if (field.isSame(inForceOf(without).getOrNull(block)?.of(field), value)) without else text
+        return if (field.isSame(inForceOf(without).getOrNull(block)?.of(field) ?: field.unnamedValue, value)) without else text
     }
 
     /** The `{tempo}` and `{time}` lines of [block]'s lead (what stands between it and the block before), which move with it. */
@@ -107,9 +108,10 @@ public object ChordProBlockTimings {
         reading.blocks.indices.forEach { index ->
             val want = origins.getOrNull(index)?.let(wanted::getOrNull) ?: return@forEach
             Field.entries.forEach { field ->
-                val value = want.of(field) ?: return@forEach
+                val current = inForce.getOrNull(index)?.of(field)
+                val value = field.keptValueOf(want, current) ?: return@forEach
                 val block = reading.blocks[index]
-                if (field.isSame(inForce.getOrNull(index)?.of(field), value)) return@forEach
+                if (field.isSame(current, value)) return@forEach
                 // The block opening the body has no line of its own: a line before it is the header's, so the song's value is set.
                 text = if (reading.bodyStart >= block.firstLine) ChordProSectionTimings.withHeaderValue(text, field, value) else withOwnLine(text, block, field, value)
                 reading = ChordProTextReading(text)
@@ -123,7 +125,7 @@ public object ChordProBlockTimings {
     private fun withOwnLine(text: String, block: SongBlock, field: Field, value: String): String {
         val lines = ChordProLines.splitLines(text).toMutableList()
         val line = "{${field.directiveName}: $value}"
-        val existing = ownLinesOf(lines, block).lastOrNull { ChordProSectionTimings.kindOf(lines[it]) == field }
+        val existing = ownLinesOf(lines, block).lastOrNull { ChordProSectionTimings.readableKindOf(lines[it]) == field }
         if (existing == null) lines.add(block.firstLine, line) else lines[existing] = line
         return ChordProLines.joinLines(lines, text)
     }
@@ -138,10 +140,10 @@ public object ChordProBlockTimings {
         var read = reading.bodyStart
         return reading.blocks.map { block ->
             while (read < block.firstLine && read < lines.size) {
-                when (ChordProSectionTimings.kindOf(lines[read])) {
-                    // A value the parser cannot read changes nothing, so it is never carried before a moved block.
-                    Field.TEMPO -> ChordProSectionTimings.valueOf(lines[read])?.takeIf { ChordProTempo.parse(it) != null }?.let { tempo = it }
-                    Field.TIME -> ChordProSectionTimings.valueOf(lines[read])?.takeIf { ChordProTime.parse(it) != null }?.let { time = it }
+                // A value the parser cannot read changes nothing: the one before it stays in force.
+                when (ChordProSectionTimings.readableKindOf(lines[read])) {
+                    Field.TEMPO -> tempo = ChordProSectionTimings.valueOf(lines[read])
+                    Field.TIME -> time = ChordProSectionTimings.valueOf(lines[read])
                     null -> Unit
                 }
                 read++

@@ -55,10 +55,10 @@ public object ChordProBackingLength {
         val plays = ChordProPlays.playsOf(song, player = null) + tabPlaysOf(song, selectors)
         if (plays.none { it.soundsAnything() } || !ChordProPlays.isEverySectionPlayed(song, plays, selectors)) return null
         val bars = plays.flatMap { play -> play.bars.map { it to play } }
-        val beats = bars.map { (_, play) -> (ChordProTime.parse(play.time) ?: COMMON_TIME).first }
+        val beats = bars.map { (_, play) -> (ChordProTime.parse(play.time) ?: ChordProTime.UNNAMED).first }
         val shortBars = GridShortBars.of(bars.map { it.first }, beats)
         val millis = bars.indices.sumOf { index ->
-            val bpm = (ChordProTempo.parse(bars[index].second.tempo) ?: DEFAULT_BPM).coerceIn(BPM_RANGE)
+            val bpm = (ChordProTempo.parse(bars[index].second.tempo) ?: ChordProTempo.UNNAMED).coerceIn(BPM_RANGE)
             (shortBars[index] ?: beats[index]) * MILLIS_PER_MINUTE / bpm
         }
         return millis.milliseconds
@@ -134,10 +134,7 @@ public object ChordProBackingLength {
     /** Whether anything but drums sounds in this play: a chord anywhere, or a tab, taken as heard. */
     private fun SongPlay.soundsAnything() = source is PlayedTab || bars.any { bar -> bar.chords.any { it.name != null } }
 
-    private val COMMON_TIME = 4 to 4
-
-    /** The metronome's own (`MetronomePattern.DEFAULT_BPM` and `BPM_RANGE`), which this module cannot depend on. */
-    private const val DEFAULT_BPM = 120
+    /** The metronome's own (`MetronomePattern.BPM_RANGE`), which this module cannot depend on. */
     private val BPM_RANGE = 30..300
     private const val MILLIS_PER_MINUTE = 60_000L
 }

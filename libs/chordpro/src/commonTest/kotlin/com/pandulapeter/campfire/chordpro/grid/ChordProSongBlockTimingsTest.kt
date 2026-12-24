@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -152,5 +155,42 @@ class ChordProSongBlockTimingsTest {
         val chorus = ChordProSongBlocks.blocksOf(text).lastIndex
         val set = ChordProBlockTimings.withTime(text, block = chorus, time = "3/4", songTime = "4/4")
         assertEquals("3/4", ChordProPlays.playsOf(ChordProParser.parse(set), player = null).single { it.sung != null }.time)
+    }
+
+    private val worded = "{title: Song}\n{tempo: Moderato}\n{time: free}\n\n" +
+        listOf("A", "B", "C").joinToString("\n") { "{start_of_verse: $it}\nWords\n{end_of_verse}\n" }
+
+    /** The tempo and the meter each block is heard in as the parser reads [text], 120 and 4/4 where none is in force. */
+    private fun heard(text: String): List<String> {
+        var timing = ChordProParser.parse(text).metadata.let { ChordProBlock.Timing(it.tempo, it.time) }
+        return ChordProParser.parse(text).blocks.mapNotNull { block ->
+            if (block is ChordProBlock.Timing) timing = block
+            (block as? ChordProBlock.Section)?.let {
+                "${it.label} ${ChordProTempo.parse(timing.tempo) ?: 120} ${(ChordProTime.parse(timing.time) ?: (4 to 4)).let { (beats, unit) -> "$beats/$unit" }}"
+            }
+        }
+    }
+
+    @Test
+    fun `a block moved under a header the parser cannot read is given no line of it`() {
+        val moved = ChordProSongBlocks.withBlockMoved(worded, block = 2, offset = -1)
+        assertEquals(worded.lines().sorted(), moved.lines().sorted())
+        assertEquals(listOf("A 120 4/4", "C 120 4/4", "B 120 4/4"), heard(moved))
+    }
+
+    @Test
+    fun `a block set under a header the parser cannot read leaves the others as they were heard`() {
+        val tempo = ChordProBlockTimings.withTempo(worded, block = 1, tempo = "100", songTempo = "120")
+        val set = ChordProBlockTimings.withTime(tempo, block = 1, time = "3/4", songTime = "4/4")
+        assertEquals(listOf("A 120 4/4", "B 100 3/4", "C 120 4/4"), heard(set))
+        val cleared = ChordProBlockTimings.withTime(ChordProBlockTimings.withTempo(set, 1, null, songTempo = "120"), 1, null, songTime = "4/4")
+        assertEquals(worded, cleared)
+    }
+
+    @Test
+    fun `the opening block set gives the song its tempo beside the header’s own words`() {
+        val set = ChordProBlockTimings.withTempo(worded, block = 0, tempo = "100", songTempo = "120")
+        assertEquals(listOf("A 100 4/4", "B 100 4/4", "C 100 4/4"), heard(set))
+        assertEquals(1, set.lines().count { it == "{tempo: Moderato}" })
     }
 }

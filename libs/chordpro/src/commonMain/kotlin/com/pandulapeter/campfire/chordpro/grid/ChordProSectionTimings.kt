@@ -45,7 +45,7 @@ public object ChordProSectionTimings {
         val singerTimings = if (singers.isEmpty()) emptyList() else ChordProBlockTimings.timingsOf(reading)
         return reading.gridSpans.map { span ->
             val isOpening = isOpening(lines, span)
-            val own = if (isOpening) emptyList() else ownLinesOf(lines, span).map { kindOf(lines[it]) }
+            val own = if (isOpening) emptyList() else ownLinesOf(lines, span).map { readableKindOf(lines[it]) }
             val singer = singers[span.environment]?.let(singerTimings::getOrNull)
             GridSectionTiming(
                 tempo = inForce[span.environment]?.tempo,
@@ -79,7 +79,7 @@ public object ChordProSectionTimings {
      * since the body's first line would otherwise be read as the whole song's.
      */
     public fun withTempo(text: String, environment: Int, tempo: String?, songTempo: String): String =
-        withValue(text, environment, Field.TEMPO, tempo?.trim()?.takeIf { ChordProTempo.parse(it) != null }, songTempo)
+        withValue(text, environment, Field.TEMPO, tempo?.trim()?.takeIf(Field.TEMPO::isReadable), songTempo)
 
     /**
      * [text] with the grid [environment] played in [time] (as `{time}` writes one), as [withTempo] sets a tempo; a hidden
@@ -88,7 +88,7 @@ public object ChordProSectionTimings {
     public fun withTime(text: String, environment: Int, time: String?, songTime: String): String {
         val singer = firstSingersOf(ChordProTextReading(text))[environment]
         if (singer != null) return ChordProBlockTimings.withTime(text, singer, time, songTime)
-        return withValue(text, environment, Field.TIME, time?.trim()?.takeIf { ChordProTime.parse(it) != null }, songTime)
+        return withValue(text, environment, Field.TIME, time?.trim()?.takeIf(Field.TIME::isReadable), songTime)
     }
 
     private fun withValue(text: String, environment: Int, field: Field, value: String?, songValue: String): String {
@@ -96,10 +96,13 @@ public object ChordProSectionTimings {
         val lines = ChordProLines.splitLines(text)
         val others = List(GridEnvironmentSpan.spansOf(text).size) { it.takeUnless { it == environment } }
         if (isOpening(lines, span)) {
-            if (value == null || field.isSame(inForceOf(text)[environment]?.of(field), value)) return text
-            return withTimingsKept(text, withHeaderValue(text, field, value), others)
+            val current = inForceOf(text)[environment]?.of(field)
+            if (value == null || field.isSame(current, value)) return text
+            val set = withHeaderValue(text, field, value)
+            // A song naming none is given its own: every part with no value before it plays in the song's, as it did.
+            return if (current == null) set else withTimingsKept(text, set, others)
         }
-        val existing = ownLinesOf(lines, span).firstOrNull { kindOf(lines[it]) == field }
+        val existing = ownLinesOf(lines, span).firstOrNull { readableKindOf(lines[it]) == field }
         val without = if (existing == null) text else ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != existing }, text)
         val edited = when {
             value == null || field.isSame(inForceOf(without)[environment]?.of(field), value) -> without
@@ -117,10 +120,10 @@ public object ChordProSectionTimings {
     private fun withRestoringLineDropped(text: String, environment: Int, field: Field): String {
         val span = GridEnvironmentSpan.spansOf(text).getOrNull(environment) ?: return text
         val lines = ChordProLines.splitLines(text)
-        val own = ownLinesOf(lines, span).lastOrNull { kindOf(lines[it]) == field } ?: return text
+        val own = ownLinesOf(lines, span).lastOrNull { readableKindOf(lines[it]) == field } ?: return text
         val value = valueOf(lines[own]) ?: return text
         val without = ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != own }, text)
-        return if (field.isSame(inForceOf(without)[environment]?.of(field), value)) without else text
+        return if (field.isSame(inForceOf(without)[environment]?.of(field) ?: field.unnamedValue, value)) without else text
     }
 
     /**
@@ -139,9 +142,10 @@ public object ChordProSectionTimings {
         spans.indices.forEach { environment ->
             val want = origins.getOrNull(environment)?.let(wanted::get) ?: return@forEach
             Field.entries.forEach { field ->
-                val value = want.of(field) ?: return@forEach
+                val current = inForce[environment]?.of(field)
+                val value = field.keptValueOf(want, current) ?: return@forEach
                 val span = spans[environment]
-                if (field.isSame(inForce[environment]?.of(field), value)) return@forEach
+                if (field.isSame(current, value)) return@forEach
                 text = if (isOpening(lines, span)) withHeaderValue(text, field, value) else withOwnLine(text, environment, field, value)
                 spans = GridEnvironmentSpan.spansOf(text)
                 lines = ChordProLines.splitLines(text)
@@ -173,7 +177,7 @@ public object ChordProSectionTimings {
         val span = GridEnvironmentSpan.spansOf(text)[environment]
         val lines = ChordProLines.splitLines(text).toMutableList()
         val line = "{${field.directiveName}: $value}"
-        val existing = ownLinesOf(lines, span).firstOrNull { kindOf(lines[it]) == field }
+        val existing = ownLinesOf(lines, span).firstOrNull { readableKindOf(lines[it]) == field }
         if (existing == null) lines.add(span.drawnFrom(lines), line) else lines[existing] = line
         return ChordProLines.joinLines(lines, text)
     }
@@ -188,19 +192,28 @@ public object ChordProSectionTimings {
         return if (named == null) ChordProMetadataFields.declare(text, mapOf(field.metadataField to songValue)) else text
     }
 
-    /** [text] with its header's [field] reading [value], a line added there where the header has none. */
+    /**
+     * [text] with its header's [field] reading [value]: its readable line rewritten, or an empty one filled in, else a
+     * line added there. One the parser cannot read (`{tempo: Moderato}`) stays, since it reads the added line past it.
+     */
     internal fun withHeaderValue(text: String, field: Field, value: String): String {
-        val lines = ChordProLines.splitLines(text)
-        val header = lines.subList(0, ChordProHeaderLayout.bodyStartIndex(lines))
-        if (header.any { kindOf(it) == field }) return ChordProMetadataFields.set(text, mapOf(field.metadataField to value))
-        val added = lines.toMutableList().apply { add(ChordProHeaderLayout.metadataInsertionIndex(lines, field.directiveName), "{${field.directiveName}: $value}") }
-        return ChordProLines.joinLines(added, text)
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        val header = (0 until ChordProHeaderLayout.bodyStartIndex(lines)).filter { kindOf(lines[it]) == field }
+        val written = header.firstOrNull { readableKindOf(lines[it]) == field } ?: header.firstOrNull { valueOf(lines[it]) == null }
+        if (written == null) {
+            lines.add(ChordProHeaderLayout.metadataInsertionIndex(lines, field.directiveName), "{${field.directiveName}: $value}")
+        } else {
+            // The line set as a text of its own, which keeps its spelling and every other line of the field.
+            lines[written] = ChordProMetadataFields.set(lines[written], mapOf(field.metadataField to value))
+        }
+        return ChordProLines.joinLines(lines, text)
     }
 
     /**
      * [text] with the lines a section moved to the song's opening brought with it (a header's second line of a field,
-     * standing directly before that section, which the parser would pass over) made the header's own value. The section
-     * is the one starting at the line [firstStartOf] finds in a text, where one is there.
+     * standing directly before that section, which the parser would pass over) made the header's own value; one the
+     * parser takes already, or cannot read, stays where it is. The section is the one starting at the line [firstStartOf]
+     * finds in a text, where one is there.
      */
     internal fun withOpeningLinesInHeader(text: String, firstStartOf: (String) -> Int?): String {
         var result = text
@@ -209,11 +222,12 @@ public object ChordProSectionTimings {
             val start = firstStartOf(result)?.takeIf { ChordProHeaderLayout.bodyStartIndex(lines) >= it } ?: return result
             var first = start
             while (first > 0 && kindOf(lines[first - 1]) != null) first--
-            val header = (0 until start).filter { kindOf(lines[it]) == field }
-            val brought = header.lastOrNull()?.takeIf { header.size > 1 && it >= first } ?: return@forEach
+            // A line the parser cannot read takes no part: it is nobody's value, and is kept as the words it is.
+            val header = (0 until start).filter { kindOf(lines[it]) == field && (readableKindOf(lines[it]) == field || valueOf(lines[it]) == null) }
+            val brought = header.lastOrNull { readableKindOf(lines[it]) == field }?.takeIf { it >= first && it != header.first() } ?: return@forEach
             val value = valueOf(lines[brought]) ?: return@forEach
-            val without = ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != brought }, result)
-            result = ChordProMetadataFields.set(without, mapOf(field.metadataField to value))
+            val passedOver = header.drop(1).toSet()
+            result = withHeaderValue(ChordProLines.joinLines(lines.filterIndexed { index, _ -> index !in passedOver }, result), field, value)
         }
         return result
     }
@@ -224,7 +238,14 @@ public object ChordProSectionTimings {
     private fun inForceOf(song: ChordProSong): Map<Int, InForce> =
         ChordProGrids.gridsOf(song).associate { it.environment to InForce(it.tempo, it.time) }
 
-    internal class InForce(val tempo: String?, val time: String?) {
+    /**
+     * The tempo and time signature in force at one place, as the file writes them; null where the song names none the
+     * parser can read, the header's own included: it is played in no such value, so none is ever written to keep it.
+     */
+    internal class InForce(tempo: String?, time: String?) {
+        val tempo = tempo?.takeIf(Field.TEMPO::isReadable)
+        val time = time?.takeIf(Field.TIME::isReadable)
+
         fun of(field: Field) = if (field == Field.TEMPO) tempo else time
     }
 
@@ -237,13 +258,26 @@ public object ChordProSectionTimings {
         }
     }
 
+    /** [kindOf], null too for a line whose value the parser cannot read, which sets nothing: an edit leaves it as the words it is. */
+    internal fun readableKindOf(line: String): Field? = kindOf(line)?.takeIf { it.isReadable(valueOf(line)) }
+
     internal fun valueOf(line: String) = ChordProDirectives.matchDirective(line.trim())
         ?.let { ChordProMetaItems.standardMeta(it) ?: it }?.value?.trim()?.takeIf { it.isNotEmpty() }
 
-    internal enum class Field(val directiveName: String, val metadataField: ChordProMetadataFields.Field) {
-        TEMPO(ChordProVocabulary.TEMPO, ChordProMetadataFields.Field.TEMPO),
-        TIME(ChordProVocabulary.TIME, ChordProMetadataFields.Field.TIME),
+    /** @param unnamedValue What is played where the song names no value of the field. */
+    internal enum class Field(val directiveName: String, val metadataField: ChordProMetadataFields.Field, val unnamedValue: String) {
+        TEMPO(ChordProVocabulary.TEMPO, ChordProMetadataFields.Field.TEMPO, unnamedValue = ChordProTempo.UNNAMED.toString()),
+        TIME(ChordProVocabulary.TIME, ChordProMetadataFields.Field.TIME, unnamedValue = ChordProTime.UNNAMED.let { (beats, unit) -> "$beats/$unit" }),
         ;
+
+        /** Whether the parser reads [value], as it decides for every line of the field, the header's or the body's. */
+        fun isReadable(value: String?) = value != null && metadataField.kind.isReadable(value)
+
+        /**
+         * The value a section that played in [wanted] is to be given where [current] is in force: what is played with none
+         * named where it had none and now would have one, null where there is none either way.
+         */
+        fun keptValueOf(wanted: InForce, current: String?) = wanted.of(this) ?: unnamedValue.takeIf { current != null }
 
         /** Whether [written] plays as [value]: `{time: C}` is `4/4`, and a value missing plays as no other. */
         fun isSame(written: String?, value: String) = when (this) {

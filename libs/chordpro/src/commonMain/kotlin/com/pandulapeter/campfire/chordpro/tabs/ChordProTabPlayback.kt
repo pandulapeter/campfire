@@ -104,7 +104,7 @@ public object ChordProTabPlayback {
         fun build(player: TabPlayer): PlayableTab? {
             val isStaffLine = lines.map(ChordProTokens::isStaffLine)
             if (isStaffLine.none { it }) return null
-            val (beats, unit) = ChordProTime.parse(time) ?: COMMON_TIME
+            val (beats, unit) = ChordProTime.parse(time) ?: ChordProTime.UNNAMED
             val resolutions = BackingStyle.resolutionsOf(beats, unit)
             val systems = ChordProTabRetuner.systemsOf(lines, isStaffLine, first.selector, player).filter { it.staff.isNotEmpty() }
             var held: String? = null
@@ -164,6 +164,4 @@ public object ChordProTabPlayback {
         repeatStart?.let { plainRepeats += bars[it].repeatOpening!! }
         return heard
     }
-
-    private val COMMON_TIME = 4 to 4
 }

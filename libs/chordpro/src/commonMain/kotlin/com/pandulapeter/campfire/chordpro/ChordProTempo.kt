@@ -19,6 +19,9 @@ import kotlin.math.roundToInt
  */
 public object ChordProTempo {
 
+    /** What a song naming no tempo is played at: the metronome's own (`MetronomePattern.DEFAULT_BPM`), which this module cannot depend on. */
+    internal const val UNNAMED = 120
+
     private val NUMBER = Regex("""\d+(?:[.,]\d+)?""")
 
     public fun parse(text: String?): Int? {

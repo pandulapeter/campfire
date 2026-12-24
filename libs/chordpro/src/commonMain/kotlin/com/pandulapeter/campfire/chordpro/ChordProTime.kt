@@ -17,6 +17,9 @@ package com.pandulapeter.campfire.chordpro
  */
 public object ChordProTime {
 
+    /** What a song naming no time signature is played in, as [parse] reads one: 4/4. */
+    internal val UNNAMED = 4 to 4
+
     private val FRACTION = Regex("""(\d{1,2})\s*/\s*(\d{1,2})""")
     private val UNITS = setOf(1, 2, 4, 8, 16)
 

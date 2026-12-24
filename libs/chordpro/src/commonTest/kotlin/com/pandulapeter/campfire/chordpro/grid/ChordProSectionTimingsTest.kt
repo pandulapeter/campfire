@@ -169,4 +169,51 @@ class ChordProSectionTimingsTest {
         val cleared = ChordProSectionTimings.withTime(set, environment = 0, time = null, songTime = "4/4")
         assertEquals(ChordProPlaysTest.WALTZ_CHORUS, cleared)
     }
+
+    /** Three sections under a header whose tempo and time signature are words the parser reads past. */
+    private val worded = text(
+        "{title: Song}", "{tempo: Moderato}", "{time: free}", "",
+        "{sog: A}", "| G |", "{eog}", "", "{sog: B}", "| C |", "{eog}", "", "{sog: C}", "| D |", "{eog}",
+    )
+
+    /** Each grid's label with the tempo and the meter it is heard in, 120 and 4/4 where none is in force. */
+    private fun heard(text: String) = ChordProGrids.gridsOf(ChordProParser.parse(text)).map { grid ->
+        "${grid.label} ${ChordProTempo.parse(grid.tempo) ?: 120} ${(ChordProTime.parse(grid.time) ?: (4 to 4)).let { "${it.first}/${it.second}" }}"
+    }
+
+    @Test
+    fun `a section moved under a header the parser cannot read is given no line of it`() {
+        val moved = ChordProGridSections.withSectionMoved(worded, 2, -1)
+        assertEquals(worded.lines().sorted(), moved.lines().sorted())
+        assertEquals(listOf("A 120 4/4", "C 120 4/4", "B 120 4/4"), heard(moved))
+    }
+
+    @Test
+    fun `a section set under a header the parser cannot read leaves the others as they were heard`() {
+        val set = ChordProSectionTimings.withTime(ChordProSectionTimings.withTempo(worded, 1, "100", songTempo = "120"), 1, "3/4", songTime = "4/4")
+        assertEquals(listOf("A 120 4/4", "B 100 3/4", "C 120 4/4"), heard(set))
+        assertEquals(1, set.lines().count { it == "{tempo: Moderato}" })
+        assertEquals(1, set.lines().count { it == "{time: free}" })
+        val cleared = ChordProSectionTimings.withTime(ChordProSectionTimings.withTempo(set, 1, null, songTempo = "120"), 1, null, songTime = "4/4")
+        assertEquals(worded, cleared)
+    }
+
+    @Test
+    fun `a section brought to the opening keeps the header’s own words beside its tempo`() {
+        val set = ChordProSectionTimings.withTempo(worded, 1, "100", songTempo = "120")
+        val moved = ChordProGridSections.withSectionMoved(set, 1, -1)
+        assertEquals(listOf("B 100 4/4", "A 120 4/4", "C 120 4/4"), heard(moved))
+        assertEquals(1, moved.lines().count { it == "{tempo: Moderato}" })
+        val back = ChordProGridSections.withSectionMoved(moved, 0, 1)
+        assertEquals(listOf("A 120 4/4", "B 100 4/4", "C 120 4/4"), heard(back))
+        assertEquals(1, back.lines().count { it == "{tempo: Moderato}" })
+    }
+
+    @Test
+    fun `a tempo in words before a section stays when the section before it is given its own`() {
+        val text = text("{tempo: 120}", "", "{sog: A}", "| G |", "{eog}", "", "{sog: B}", "| C |", "{eog}", "", "{tempo: slower}", "{sog: C}", "| D |", "{eog}")
+        val set = ChordProSectionTimings.withTempo(text, 1, "90", songTempo = "120")
+        assertEquals(listOf("A 120 4/4", "B 90 4/4", "C 120 4/4"), heard(set))
+        assertEquals(1, set.lines().count { it == "{tempo: slower}" })
+    }
 }
