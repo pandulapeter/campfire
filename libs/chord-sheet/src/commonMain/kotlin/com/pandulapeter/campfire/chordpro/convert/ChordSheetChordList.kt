@@ -67,7 +67,10 @@ internal object ChordSheetChordList {
     }
 
     /** The word for chords in each language of the app, as its strings name the Chords screen. */
-    private val chordWords = setOf("chords", "akordy", "akkorde", "acordes", "accords", "\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd", "akkordok", "accordi", "acorduri")
+    private val chordWords = setOf(
+        "chords", "akordy", "akkorde", "acordes", "accords", "\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd", "akkordok", "accordi", "acorduri",
+        "akkoorden", "акорди", "συγχορδίες", "\u0622\u06a9\u0648\u0631\u062f", "\u0622\u06a9\u0648\u0631\u062f\u0647\u0627", "\u0622\u06a9\u0648\u0631\u062f\u0647\u0627\u06cc",
+    )
 
     private const val MAX_LABEL_WORDS = 5
     private const val MIN_CHORDS = 3

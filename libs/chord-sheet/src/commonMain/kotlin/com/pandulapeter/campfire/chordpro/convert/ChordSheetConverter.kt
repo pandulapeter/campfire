@@ -362,7 +362,8 @@ public object ChordSheetConverter {
     /**
      * The rows that may be chords. A row of bare note words is as likely a sung "La la la" as a row of major chords, so
      * it counts as chords only in a sheet whose other rows show it is written in Latin, or where its words stand apart
-     * the way chords are set over the syllables they fall on, which a sung line never is.
+     * the way chords are set over the syllables they fall on, which a sung line never is. Names parted by commas right
+     * under a label that is no heading (`Key:` over `C, Am`) are its value.
      */
     private fun chordCandidates(lines: List<Rendered>): List<List<Token>?> {
         val hasLatinChords = lines.any { line -> tokens(line.text).any { isLatinChordBeyondNote(it.text) } }
@@ -378,8 +379,11 @@ public object ChordSheetConverter {
                     !hasRicherChords && !hasHeading && it.size >= 2 && isCharacterColumns(lines[index]) && !isPositioned(it) &&
                         it.all { word -> isBareLetter(word.text) }
                 }
+                ?.takeUnless { it.any { word -> word.end > word.index + word.text.length } && index > 0 && isLabelOnly(lines[index - 1].text) }
         }
     }
+
+    private fun isLabelOnly(text: String) = text.trimEnd().endsWith(':') && ChordSheetHeadings.parse(text) == null
 
     /** The value of the first of [header]'s entries naming [name]. */
     private fun headerEntry(header: List<String>, name: String) = header.firstOrNull { it.startsWith("{$name: ") }?.removePrefix("{$name: ")?.removeSuffix("}")

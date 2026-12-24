@@ -43,6 +43,7 @@ internal object LineKinds {
         val candidates: List<List<Token>?>,
         val isStaff: List<Boolean>,
         val hasStructure: Boolean,
+        val hasRowOfSeveral: Boolean,
         val hasUnambiguousChords: Boolean,
         val isItalicComment: List<Boolean>,
     ) {
@@ -81,6 +82,8 @@ internal object LineKinds {
             }
             above
         }
+
+        val isLoneChord: BooleanArray by lazy { if (hasUnambiguousChords) ChordSheetLoneChords.of(lines, features, candidates, singleChordRuns) else BooleanArray(lines.size) }
     }
 
     /**
@@ -107,6 +110,7 @@ internal object LineKinds {
         },
         Rule(::singleChordsAfterRow) { it.next == null || it.next == LineKind.BLANK || it.next == LineKind.SECTION || it.next == LineKind.CHORD },
         Rule(::chordOverLyric) { it.next == LineKind.LYRIC && it.nextAtFirst != LineKind.CHORD },
+        Rule(::loneChord),
     )
 
     fun of(lines: List<Rendered>, features: List<LineFeatures>, candidates: List<List<Token>?>): List<LineKind> {
@@ -115,7 +119,7 @@ internal object LineKinds {
         val isStaff = lines.indices.map { index ->
             (isString(index) || tabMarks.matches(lines[index].text.trim())) && (isString(index - 1) || isString(index + 1))
         }
-        val context = Context(lines, features, candidates, isStaff, hasStructure(lines, candidates), hasUnambiguousChords(candidates), italicComments(lines, features, candidates))
+        val context = Context(lines, features, candidates, isStaff, hasStructure(lines, candidates), candidates.any(::isRowOfSeveral), hasUnambiguousChords(lines, candidates), italicComments(lines, features, candidates))
         val firstPass = lines.indices.map { index -> rules.firstNotNullOfOrNull { rule -> rule.give(context, index) }?.kind ?: LineKind.LYRIC }
         val kinds = firstPass.toMutableList()
         for (index in lines.indices.reversed()) {
@@ -127,11 +131,14 @@ internal object LineKinds {
         return kinds
     }
 
-    internal fun hasUnambiguousChords(candidates: List<List<Token>?>) = candidates.any { it != null && it.count { word -> rowChord(word.text) } > 1 }
+    private fun isRowOfSeveral(candidate: List<Token>?) = candidate != null && candidate.count { rowChord(it.text) } > 1
 
-    /** Whether a sheet reads as a song rather than prose: a row of two chords or more, or a heading. */
+    private fun hasUnambiguousChords(lines: List<Rendered>, candidates: List<List<Token>?>) =
+        candidates.any(::isRowOfSeveral) || ChordSheetLoneChords.areUnambiguous(lines, candidates)
+
+    /** Whether a sheet reads as a song rather than prose: rows that can only be chords, or a heading. */
     internal fun hasStructure(lines: List<Rendered>, candidates: List<List<Token>?>) =
-        hasUnambiguousChords(candidates) || lines.any { ChordSheetHeadings.parse(it.text) != null }
+        hasUnambiguousChords(lines, candidates) || lines.any { ChordSheetHeadings.parse(it.text) != null }
 
     private fun Boolean.gives(kind: LineKind) = if (this) Evidence(kind, isStrong = true) else null
 
@@ -290,9 +297,11 @@ internal object LineKinds {
      */
     private fun chordOverLyric(context: Context, index: Int): Evidence? {
         val candidate = context.candidates[index] ?: return null
-        val isChordRow = context.hasUnambiguousChords || isStyledChordLine(context.lines[index], candidate, context.lines.getOrNull(index + 1))
+        val isChordRow = context.hasUnambiguousChords && (context.hasRowOfSeveral || candidate.any { rowChord(it.text) && it.text.first().isUpperCase() }) || isStyledChordLine(context.lines[index], candidate, context.lines.getOrNull(index + 1))
         return if (isChordRow) Evidence(LineKind.CHORD, isStrong = false) else null
     }
+
+    private fun loneChord(context: Context, index: Int) = context.isLoneChord[index].gives(LineKind.CHORD)
 
     /**
      * A line in brackets is a heading of a name no list holds (`[Riff]`, `[Primeira Parte]`), where the sheet has

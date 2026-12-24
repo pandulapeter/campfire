@@ -25,7 +25,8 @@ internal data class Rendered(
     val bidi: ChordSheetBidiAnchors? = null,
 )
 
-internal data class Token(val text: String, val index: Int)
+/** A word of a row and where it starts; [end] is where it does, past any comma or slash [text] is without. */
+internal data class Token(val text: String, val index: Int, val end: Int = index + text.length)
 
 /**
  * A row of chords, and the playing note it may end in, `G   D   (let ring)`. The note is kept apart from the

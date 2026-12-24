@@ -26,11 +26,28 @@ internal object ChordSheetChordWords {
      * padded with runs of dots instead of spaces (`B....A.....C#m`), as a poster lines chords up in a proportional font
      * that collapses spaces, is read the same way, each chord where it stands; a single dot (`Am.`) is no run.
      */
-    internal fun rowTokens(text: String): List<Token> = tokens(text).flatMap(::dotted).flatMap { word ->
+    internal fun rowTokens(text: String): List<Token> = unpunctuated(tokens(text).flatMap(::dotted).flatMap { word ->
         if ('-' !in word.text || rowChord(word.text)) return@flatMap listOf(word)
         val pieces = if ("--" in word.text) held.findAllInOnePass(word.text).map { Token(it.value.trimEnd('-'), word.index + it.range.first) }.toList() else listOf(word)
         val chords = pieces.flatMap(::joinedChords)
         if (chords.isNotEmpty() && chords.all { rowChord(it.text) }) chords else listOf(word)
+    })
+
+    /**
+     * [words] without the comma or slash after a chord and the dash before one (`Emi, B`, `C/ G`, `C -G`), where every word
+     * is then a chord or stands among them; [words] themselves where one is not. A dash after a chord is its minor, and a
+     * slash with no other set apart in the row may lead to its bass (`Fmaj/ A`). Notes named in Latin are sung with commas (`La, La`).
+     */
+    private fun unpunctuated(words: List<Token>): List<Token> {
+        if (words.size < 2 || words.none { it.text.last() in ",/" || it.text.first() == '-' }) return words
+        val areSlashesBars = words.any { it.text == "/" }
+        val bare = words.map { word ->
+            if (furniture(word.text) || rowChord(word.text)) return@map word
+            val start = if (word.text.first() == '-') 1 else 0
+            val name = word.text.drop(start).removeSuffix(",").let { if (areSlashesBars) it.removeSuffix("/") else it }
+            if (rowChord(name) && (!word.text.endsWith(',') || name.first().isUpperCase() && !isBareLatinNote(name))) Token(name, word.index + start, word.end) else word
+        }
+        return if (bare.all { rowChord(it.text) || furniture(it.text) }) bare else words
     }
 
     /** The chords [word] holds between runs of dots, each where it stands; [word] itself where any piece is no chord. */
@@ -75,8 +92,8 @@ internal object ChordSheetChordWords {
     internal fun isChordOrLatinName(name: String) = ChordProChordNames.isChordName(name) || ChordProChordNames.latinExpanded(name) != null
     internal fun isBareLatinNote(value: String) = ascii(value).removeSurrounding("(", ")").let { ChordProChordNames.latinNoteLength(it) == it.length }
     internal fun isLatinChordBeyondNote(value: String) = ascii(value).removeSurrounding("(", ")").let { ChordProChordNames.latinExpanded(it) != null && !isBareLatinNote(it) }
-    internal fun isPositioned(row: List<Token>) = row.zipWithNext().any { (a, b) -> b.index - (a.index + a.text.length) >= 2 }
-    internal fun furniture(value: String) = value in listOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "-", "/", "%", "(", ")", "...", "\u2026", ".", STRUM_MARK) ||
+    internal fun isPositioned(row: List<Token>) = row.zipWithNext().any { (a, b) -> b.index - a.end >= 2 }
+    internal fun furniture(value: String) = value in listOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "-", "/", "//", "%", "(", ")", "...", "\u2026", ".", STRUM_MARK) ||
         value in noChord || ChordProRowMarks.repeatCount.matches(value)
 
     /**
@@ -122,10 +139,7 @@ internal object ChordSheetChordWords {
         val words = rowTokens(text)
         val start = words.indexOfLast { it.text.startsWith('(') }.takeIf { start ->
             start > 0 && words.size - start <= 4 && words.last().text.endsWith(')') && words.drop(start).none { rowChord(it.text) || furniture(it.text) }
-        } ?: (words.size - 1).takeIf { last ->
-            // A note in brackets ends a row, never sits among its chords: a repeat count, `Am7 D7 G7 C [2x]`.
-            last > 0 && words[last].text.let { it.length > 2 && it.startsWith('[') && it.endsWith(']') && !rowChord(it) && !furniture(it) }
-        } ?: words.size
+        } ?: endNote(words) ?: words.size
         val row = mutableListOf<Token>()
         val notes = mutableListOf<Token>()
         var index = 0
@@ -147,6 +161,25 @@ internal object ChordSheetChordWords {
         if (row.none { rowChord(it.text) } || !row.all { rowChord(it.text) || furniture(it.text) }) return null
         return ChordRow(row, text.substring(words.getOrNull(start)?.index ?: text.length).trim().ifEmpty { null }, notes)
     }
+
+    /**
+     * Where the note ending a row of [words] starts, one that never sits among its chords: something in brackets, a repeat
+     * count (`Am7 D7 G7 C [2x]`, `C G x 3`, `C G x [2]`, or digits of a script chords are not written in), or a
+     * footnote's stars; null for none.
+     */
+    private fun endNote(words: List<Token>): Int? {
+        val last = words.lastIndex.takeIf { it > 0 } ?: return null
+        val text = words[last].text
+        val isBracketed = text.length > 2 && text.startsWith('[') && text.endsWith(']') && !rowChord(text) && !furniture(text)
+        val isCount = text.removeSurrounding("[", "]").let { it.isNotEmpty() && it.all(Char::isDigit) }
+        return when {
+            isCount && last > 1 && words[last - 1].text.lowercase() in timesSigns -> last - 1
+            isBracketed || text.all { it == '*' } || isCount && text.none { it in '0'..'9' } -> last
+            else -> null
+        }
+    }
+
+    private val timesSigns = setOf("x", "\u00d7")
 
     /** A note printed among a row's chords, written as the annotation ChordPro sets over a lyric the way it sets a chord. */
     internal fun note(value: String) = "[$ANNOTATION_MARKER${value.removePrefix("(").removeSuffix(")").replace('[', '(').replace(']', ')').trim()}]"
