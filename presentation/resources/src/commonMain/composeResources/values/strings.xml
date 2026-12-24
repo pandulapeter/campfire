@@ -349,6 +349,7 @@
     <string name="new_song_placeholder_artist">Unknown artist</string>
     <string name="paste_clipboard_empty">There is no text on the clipboard to paste.</string>
     <string name="paste_only_links">A link is not a song, and Campfire does not open pages. Copy the chords and the lyrics themselves.</string>
+    <string name="page_links_switched_off">Reading pages from links is switched off. Switch on “%1$s” in %2$s → %3$s, then try again.</string>
     <string name="page_link_title">Copy from your browser</string>
     <string name="page_link_intro">Campfire cannot read this page itself, but your browser can. Bring the song over from there:</string>
     <string name="page_link_step_open">Open the page in your browser.</string>

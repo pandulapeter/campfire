@@ -350,6 +350,7 @@
     <string name="new_song_placeholder_artist">Artista desconhecido</string>
     <string name="paste_clipboard_empty">Não há texto na área de transferência para colar.</string>
     <string name="paste_only_links">Um link não é uma música, e o Campfire não abre páginas. Copie diretamente a letra e os acordes.</string>
+    <string name="page_links_switched_off">A leitura de páginas a partir de links está desativada. Ative “%1$s” em %2$s → %3$s e tente novamente.</string>
     <string name="page_link_title">Copiar do navegador</string>
     <string name="page_link_intro">O Campfire não consegue ler esta página sozinho, mas o seu navegador consegue. Traga a música de lá:</string>
     <string name="page_link_step_open">Abra a página no navegador.</string>

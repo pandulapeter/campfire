@@ -97,7 +97,7 @@ class PastedSongController(
     fun newSongFromText(text: String, subject: String? = null) = newSongFromText(text = text, subject = subject, onlyLinks = Message.PastedOnlyLinks, marks = null, isHeldBySender = false)
 
     /**
-     * [newSongFromText], [onlyLinks] saying why a text of addresses alone is no song where its page is not read, and
+     * [newSongFromText], [onlyLinks] saying why a text of addresses alone is no song where it is not one page, and
      * [marks] the structure marks of its lines where it is a page the system's browser read (`SharedTextPayload.marks`).
      */
     private fun newSongFromText(text: String, subject: String?, onlyLinks: Message, marks: List<PageLineMarks?>?, isHeldBySender: Boolean): Deferred<Unit> {
@@ -110,7 +110,10 @@ class PastedSongController(
                 CompletableDeferred(Unit)
             }
             pageAddress != null && isPageLoadingEnabled() -> newSongImport(ImportSource.Page(pageAddress), subject, isHeldBySender)
-            text.isOnlyLinks() || text.isLinkWithTitle() -> answered(onlyLinks)
+            text.isOnlyLinks() || text.isLinkWithTitle() -> {
+                if (pageAddress != null) println("Page not read: Pages from links is off")
+                answered(if (pageAddress != null) Message.PageLinksSwitchedOff else onlyLinks)
+            }
             !text.fitsImport() -> answered(Message.PastedTextTooLarge)
             else -> pageTextImport(text = text, subject = subject, marks = marks, isHeldBySender = isHeldBySender)
         }
@@ -134,8 +137,8 @@ class PastedSongController(
     /**
      * Texts shared to Campfire from another app. One text is a song to make, as a paste is, or the link's import where it
      * is one Campfire link, or the page's where it is another page's address; several are an import, each a file of its
-     * own. A share of nothing but other addresses that is not read as a page - several, or with Pages from links off - is
-     * answered with a sentence. A share with nothing in it at all still goes to the import, which reports it as skipped: the user picked
+     * own. A share of nothing but other addresses that is not read as a page - several, or with Pages from links off, which
+     * is then named - is answered with a sentence. A share with nothing in it at all still goes to the import, which reports it as skipped: the user picked
      * Campfire in a share sheet and is owed an answer.
      *
      * @param isHeldBySender See [ImportRequest.isHeldBySender].

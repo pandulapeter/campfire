@@ -387,6 +387,7 @@
     <string name="new_song_placeholder_artist">Nieznany wykonawca</string>
     <string name="paste_clipboard_empty">W schowku nie ma tekstu do wklejenia.</string>
     <string name="paste_only_links">Link to nie piosenka, a Campfire nie otwiera stron. Skopiuj same akordy i tekst.</string>
+    <string name="page_links_switched_off">Odczytywanie stron z linków jest wyłączone. Włącz „%1$s” w menu %2$s → %3$s i spróbuj ponownie.</string>
     <string name="page_link_title">Skopiuj z przeglądarki</string>
     <string name="page_link_intro">Campfire nie może sam odczytać tej strony, ale twoja przeglądarka tak. Przenieś stamtąd piosenkę:</string>
     <string name="page_link_step_open">Otwórz stronę w przeglądarce.</string>

@@ -351,6 +351,7 @@
     <string name="new_song_placeholder_artist">Artiste inconnu</string>
     <string name="paste_clipboard_empty">Le presse-papiers ne contient aucun texte à coller.</string>
     <string name="paste_only_links">Un lien n\'est pas une chanson, et Campfire n\'ouvre pas de pages. Copie directement les accords et les paroles.</string>
+    <string name="page_links_switched_off">La lecture des pages depuis des liens est désactivée. Active « %1$s » dans %2$s → %3$s, puis réessaie.</string>
     <string name="page_link_title">Copier depuis le navigateur</string>
     <string name="page_link_intro">Campfire ne peut pas lire cette page lui-même, mais ton navigateur le peut. Récupère la chanson en passant par lui :</string>
     <string name="page_link_step_open">Ouvre la page dans ton navigateur.</string>

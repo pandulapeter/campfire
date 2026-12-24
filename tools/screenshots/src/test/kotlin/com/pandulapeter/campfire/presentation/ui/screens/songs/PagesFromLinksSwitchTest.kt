@@ -16,8 +16,10 @@ import com.pandulapeter.campfire.data.repository.api.PageRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.add_songs_tip_paste_hint
 import com.pandulapeter.campfire.presentation.resources.add_songs_tip_paste_hint_with_links
+import com.pandulapeter.campfire.presentation.resources.page_links_switched_off
 import com.pandulapeter.campfire.presentation.resources.page_not_read
-import com.pandulapeter.campfire.presentation.resources.paste_only_links
+import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_page_links
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.flipFeature
@@ -52,7 +54,14 @@ internal class PagesFromLinksSwitchTest {
         flipFeature(Res.string.settings_page_links)
         awaitText(string(Res.string.add_songs_tip_paste_hint))
         paste()
-        awaitText(string(Res.string.paste_only_links))
+        awaitText(
+            text(
+                Res.string.page_links_switched_off,
+                string(Res.string.settings_page_links),
+                string(Res.string.settings),
+                string(Res.string.settings_features),
+            )
+        )
         assertEquals(emptyList(), loadedAddresses)
 
         flipFeature(Res.string.settings_page_links)

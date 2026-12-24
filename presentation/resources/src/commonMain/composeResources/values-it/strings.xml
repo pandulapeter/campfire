@@ -349,6 +349,7 @@
     <string name="new_song_placeholder_artist">Artista sconosciuto</string>
     <string name="paste_clipboard_empty">Negli appunti non c\'è testo da incollare.</string>
     <string name="paste_only_links">Un link non è una canzone, e Campfire non apre pagine web. Copia direttamente gli accordi e il testo.</string>
+    <string name="page_links_switched_off">La lettura delle pagine dai link è disattivata. Attiva “%1$s” in %2$s → %3$s, poi riprova.</string>
     <string name="page_link_title">Copia dal browser</string>
     <string name="page_link_intro">Campfire non può leggere questa pagina da solo, ma il tuo browser sì. Porta qui la canzone da lì:</string>
     <string name="page_link_step_open">Apri la pagina nel browser.</string>

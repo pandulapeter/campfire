@@ -349,6 +349,7 @@
     <string name="new_song_placeholder_artist">هنرمند ناشناس</string>
     <string name="paste_clipboard_empty">متنی در کلیپ‌بورد برای چسباندن نیست.</string>
     <string name="paste_only_links">پیوند آهنگ نیست و Campfire صفحه‌ها را باز نمی‌کند. خود آکوردها و متن را کپی کنید.</string>
+    <string name="page_links_switched_off">خواندن صفحه‌ها از پیوند خاموش است. «%1$s» را در %2$s ← %3$s روشن کنید و دوباره امتحان کنید.</string>
     <string name="page_link_title">از مرورگرتان کپی کنید</string>
     <string name="page_link_intro">Campfire خودش نمی‌تواند این صفحه را بخواند، اما مرورگرتان می‌تواند. آهنگ را از آنجا بیاورید:</string>
     <string name="page_link_step_open">صفحه را در مرورگرتان باز کنید.</string>

@@ -349,6 +349,7 @@
     <string name="new_song_placeholder_artist">Άγνωστος καλλιτέχνης</string>
     <string name="paste_clipboard_empty">Δεν υπάρχει κείμενο στο πρόχειρο για επικόλληση.</string>
     <string name="paste_only_links">Ένας σύνδεσμος δεν είναι τραγούδι και το Campfire δεν ανοίγει σελίδες. Αντίγραψε τις ίδιες τις συγχορδίες και τους στίχους.</string>
+    <string name="page_links_switched_off">Η ανάγνωση σελίδων από συνδέσμους είναι απενεργοποιημένη. Ενεργοποίησε το «%1$s» στο μενού %2$s → %3$s και δοκίμασε ξανά.</string>
     <string name="page_link_title">Αντιγραφή από τον browser</string>
     <string name="page_link_intro">Το Campfire δεν μπορεί να διαβάσει μόνο του αυτή τη σελίδα, αλλά ο browser σου μπορεί. Φέρε το τραγούδι από εκεί:</string>
     <string name="page_link_step_open">Άνοιξε τη σελίδα στον browser σου.</string>

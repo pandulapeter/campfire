@@ -349,6 +349,7 @@
     <string name="new_song_placeholder_artist">Unbekannter Interpret</string>
     <string name="paste_clipboard_empty">In der Zwischenablage ist kein Text zum Einfügen.</string>
     <string name="paste_only_links">Ein Link ist kein Song, und Campfire öffnet keine Seiten. Kopiere stattdessen die Akkorde und den Text.</string>
+    <string name="page_links_switched_off">Das Lesen von Seiten aus Links ist ausgeschaltet. Schalte „%1$s“ unter %2$s → %3$s ein und versuche es dann erneut.</string>
     <string name="page_link_title">Aus dem Browser kopieren</string>
     <string name="page_link_intro">Campfire kann diese Seite nicht selbst lesen, dein Browser aber schon. Hol den Song von dort:</string>
     <string name="page_link_step_open">Öffne die Seite in deinem Browser.</string>

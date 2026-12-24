@@ -393,6 +393,7 @@
     <string name="new_song_placeholder_artist">Невідомий виконавець</string>
     <string name="paste_clipboard_empty">У буфері обміну немає тексту для вставлення.</string>
     <string name="paste_only_links">Посилання – це не пісня, а Campfire не відкриває сторінки. Скопіюй самі акорди й текст.</string>
+    <string name="page_links_switched_off">Читання сторінок за посиланнями вимкнено. Увімкни «%1$s» у розділі %2$s → %3$s і спробуй ще раз.</string>
     <string name="page_link_title">Скопіюй із браузера</string>
     <string name="page_link_intro">Campfire не може прочитати цю сторінку сам, а твій браузер може. Перенеси пісню звідти:</string>
     <string name="page_link_step_open">Відкрий сторінку в браузері.</string>

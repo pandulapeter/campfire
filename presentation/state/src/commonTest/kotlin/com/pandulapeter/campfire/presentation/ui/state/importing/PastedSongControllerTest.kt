@@ -110,7 +110,7 @@ class PastedSongControllerTest {
     fun `blank text - links alone and an oversized text are answered without an import`() = runTest {
         val controller = controller()
         controller.newSongFromText("  \n ")
-        controller.newSongFromText("https://example.com/song")
+        controller.newSongFromText("https://example.com/a\nhttps://example.com/b")
         controller.newSongFromText("a".repeat(ImportLimits.MAX_TEXT_FILE_SIZE.toInt() + 1))
         assertEquals(listOf(Message.ClipboardEmpty, Message.PastedOnlyLinks, Message.PastedTextTooLarge), messages)
         assertTrue(queued.isEmpty())
@@ -150,20 +150,20 @@ class PastedSongControllerTest {
     }
 
     @Test
-    fun `a shared page address is answered with a sentence rather than imported`() = runTest {
+    fun `a shared page address names the switch that is off and several addresses are answered as links`() = runTest {
         val controller = controller()
         controller.importSharedText(SharedTextPayload(texts = listOf("https://example.com/song"), subject = "A page"))
         controller.importSharedText(SharedTextPayload(texts = listOf("https://example.com/a", "\nhttps://example.com/b"), subject = null))
-        assertEquals(listOf(Message.SharedLinkNotImported, Message.SharedLinkNotImported), messages)
+        assertEquals(listOf(Message.PageLinksSwitchedOff, Message.SharedLinkNotImported), messages)
         assertTrue(queued.isEmpty())
     }
 
     @Test
-    fun `a shared page title beside its address is answered as a link as is the same text pasted`() = runTest {
+    fun `a page title beside its address names the switch that is off - shared or pasted`() = runTest {
         val controller = controller()
         controller.importSharedText(SharedTextPayload(texts = listOf("Wonderwall – Oasis\nhttps://example.com/w"), subject = null))
         controller.newSongFromText("Wonderwall – Oasis\nhttps://example.com/w")
-        assertEquals(listOf(Message.SharedLinkNotImported, Message.PastedOnlyLinks), messages)
+        assertEquals(listOf(Message.PageLinksSwitchedOff, Message.PageLinksSwitchedOff), messages)
         assertTrue(queued.isEmpty())
     }
 

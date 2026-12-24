@@ -390,6 +390,7 @@
     <string name="new_song_placeholder_artist">Neznámý interpret</string>
     <string name="paste_clipboard_empty">Ve schránce není žádný text k vložení.</string>
     <string name="paste_only_links">Odkaz není píseň a Campfire neotevírá stránky. Zkopíruj přímo akordy a text.</string>
+    <string name="page_links_switched_off">Čtení stránek z odkazů je vypnuté. Zapni „%1$s“ v nabídce %2$s → %3$s a zkus to znovu.</string>
     <string name="page_link_title">Zkopírovat z prohlížeče</string>
     <string name="page_link_intro">Campfire tuto stránku sám přečíst nemůže, ale tvůj prohlížeč ano. Přenes píseň odtamtud:</string>
     <string name="page_link_step_open">Otevři stránku v prohlížeči.</string>

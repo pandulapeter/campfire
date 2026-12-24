@@ -349,6 +349,7 @@
     <string name="new_song_placeholder_artist">Onbekende artiest</string>
     <string name="paste_clipboard_empty">Er staat geen tekst op het klembord om te plakken.</string>
     <string name="paste_only_links">Een link is geen nummer, en Campfire opent geen pagina\'s. Kopieer in plaats daarvan de akkoorden en de songtekst.</string>
+    <string name="page_links_switched_off">Pagina\'s lezen uit links staat uit. Zet ‘%1$s’ aan bij %2$s → %3$s en probeer het opnieuw.</string>
     <string name="page_link_title">Kopiëren vanuit je browser</string>
     <string name="page_link_intro">Campfire kan deze pagina niet zelf lezen, maar je browser wel. Haal het nummer daarvandaan:</string>
     <string name="page_link_step_open">Open de pagina in je browser.</string>

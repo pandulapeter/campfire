@@ -392,6 +392,7 @@
     <string name="new_song_placeholder_artist">אמן לא ידוע</string>
     <string name="paste_clipboard_empty">אין בלוח טקסט להדבקה.</string>
     <string name="paste_only_links">קישור הוא לא שיר, ו־Campfire לא פותח דפים. העתיקו את האקורדים ואת המילים עצמם.</string>
+    <string name="page_links_switched_off">קריאת דפים מקישורים כבויה. הפעילו את ”%1$s“ תחת %2$s ← %3$s ונסו שוב.</string>
     <string name="page_link_title">העתקה מהדפדפן</string>
     <string name="page_link_intro">Campfire לא יכול לקרוא את הדף הזה בעצמו, אבל הדפדפן יכול. הביאו את השיר משם:</string>
     <string name="page_link_step_open">פתחו את הדף בדפדפן.</string>

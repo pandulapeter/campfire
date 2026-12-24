@@ -118,6 +118,9 @@ sealed interface Message {
     /** A pasted or dropped text that is nothing but addresses, which is no song and is never fetched. */
     data object PastedOnlyLinks : Message
 
+    /** A page's address, pasted, dropped, or shared, that is not read only because the user switched Pages from links off. */
+    data object PageLinksSwitchedOff : Message
+
     /** A share from another app that was nothing but a web page's address (and its title), which is never fetched. */
     data object SharedLinkNotImported : Message
 

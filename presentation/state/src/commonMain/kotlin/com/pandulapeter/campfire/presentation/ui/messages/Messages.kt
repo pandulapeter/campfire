@@ -83,6 +83,7 @@ import com.pandulapeter.campfire.presentation.resources.import_result_songs
 import com.pandulapeter.campfire.presentation.resources.onboarding_clipboard_link_open
 import com.pandulapeter.campfire.presentation.resources.onboarding_clipboard_link_question
 import com.pandulapeter.campfire.presentation.resources.paste_clipboard_empty
+import com.pandulapeter.campfire.presentation.resources.page_links_switched_off
 import com.pandulapeter.campfire.presentation.resources.page_not_copied_yet
 import com.pandulapeter.campfire.presentation.resources.paste_only_links
 import com.pandulapeter.campfire.presentation.resources.paste_too_large
@@ -140,6 +141,9 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song_partly
 import com.pandulapeter.campfire.presentation.resources.songs_selection_failed
 import com.pandulapeter.campfire.presentation.resources.songs_update_file_name_partly
+import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.settings_page_links
 import com.pandulapeter.campfire.presentation.resources.settings_sync_move_note_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_failed_google_drive
@@ -201,7 +205,11 @@ fun Messages(
             val result = places.showSnackbar(
                 message = text,
                 actionLabel = actionLabel,
-                duration = if (actionLabel != null || '\n' in text || head.value is Message.ClipboardRefused) SnackbarDuration.Long else SnackbarDuration.Short,
+                duration = if (actionLabel != null || '\n' in text || head.value is Message.ClipboardRefused || head.value == Message.PageLinksSwitchedOff) {
+                    SnackbarDuration.Long
+                } else {
+                    SnackbarDuration.Short
+                },
             )
             if (result == SnackbarResult.ActionPerformed) {
                 when {
@@ -319,6 +327,7 @@ private fun messageText(current: Message?): String? =
         Message.ClipboardEmpty -> stringResource(Res.string.paste_clipboard_empty)
         is Message.ClipboardRefused -> stringResource(current.text)
         Message.PastedOnlyLinks -> stringResource(Res.string.paste_only_links)
+        Message.PageLinksSwitchedOff -> pageLinksSwitchedOffText()
         Message.PastedTextTooLarge -> stringResource(Res.string.paste_too_large)
         Message.SharedLinkNotImported -> stringResource(Res.string.shared_link_not_imported)
         Message.PageNotCopiedYet -> stringResource(Res.string.page_not_copied_yet)
@@ -385,3 +394,12 @@ private fun importCounts(result: ImportResult) = listOf(
     .map { (resource, count) -> pluralTextResource(resource, count, count.grouped()) }
     .ifEmpty { listOf(stringResource(Res.string.import_result_nothing)) }
     .joinIsolated(" · ")
+
+/** Names the switch and where it is by their own labels, so the sentence cannot drift from what Settings shows. */
+@Composable
+private fun pageLinksSwitchedOffText() = textResource(
+    Res.string.page_links_switched_off,
+    stringResource(Res.string.settings_page_links),
+    stringResource(Res.string.settings),
+    stringResource(Res.string.settings_features),
+)

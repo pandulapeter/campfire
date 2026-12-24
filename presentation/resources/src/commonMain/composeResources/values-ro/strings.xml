@@ -393,6 +393,7 @@
     <string name="new_song_placeholder_artist">Artist necunoscut</string>
     <string name="paste_clipboard_empty">Nu există text în clipboard de lipit.</string>
     <string name="paste_only_links">Un link nu este un cântec, iar Campfire nu deschide pagini. Copiază chiar acordurile și versurile.</string>
+    <string name="page_links_switched_off">Citirea paginilor din linkuri este dezactivată. Activează „%1$s” în %2$s → %3$s, apoi încearcă din nou.</string>
     <string name="page_link_title">Copiază din browser</string>
     <string name="page_link_intro">Campfire nu poate citi singur această pagină, dar browserul tău poate. Adu cântecul de acolo:</string>
     <string name="page_link_step_open">Deschide pagina în browser.</string>

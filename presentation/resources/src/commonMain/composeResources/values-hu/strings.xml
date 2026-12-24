@@ -349,6 +349,7 @@
     <string name="new_song_placeholder_artist">Ismeretlen előadó</string>
     <string name="paste_clipboard_empty">A vágólapon nincs beilleszthető szöveg.</string>
     <string name="paste_only_links">Egy link nem dal, és a Campfire nem nyit meg weboldalakat. Magukat az akkordokat és a dalszöveget másold ki.</string>
+    <string name="page_links_switched_off">Az oldalak beolvasása linkekből ki van kapcsolva. Kapcsold be itt: %2$s → %3$s → „%1$s”, majd próbáld újra.</string>
     <string name="page_link_title">Másolás a böngészőből</string>
     <string name="page_link_intro">A Campfire nem tudja maga beolvasni ezt az oldalt, de a böngésződ igen. Hozd át onnan a dalt:</string>
     <string name="page_link_step_open">Nyisd meg az oldalt a böngésződben.</string>
