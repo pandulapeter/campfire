@@ -634,6 +634,8 @@
     <string name="settings_audience_background_description">Light suits a TV or a projector in a lit room. In a dark room it glares.</string>
     <string name="settings_audience_background_dark">Dark</string>
     <string name="settings_audience_background_light">Light</string>
+    <string name="settings_group_audience_contents">Contents</string>
+    <string name="settings_audience_chords_description">Show the chords as they sound, and the song\'s comments, for a band that reads along</string>
     <string name="settings_audience_section_names">Section names</string>
     <string name="settings_audience_section_names_description">Name the parts of the song, such as Verse and Chorus</string>
     <string name="settings_audience_wordless_sections">Sections with nothing to sing</string>
@@ -645,6 +647,7 @@
     <string name="settings_group_song_page">Reading</string>
     <string name="settings_group_sections">Sections</string>
     <string name="preferences_page_song">Song</string>
+    <string name="preferences_page_audience">Audience</string>
     <string name="settings_group_diagrams">Diagrams</string>
     <string name="settings_group_chord_names">Names</string>
     <string name="settings_instrument">Instrument</string>
@@ -1629,8 +1632,6 @@
     <string name="audience_screen_new_window">New window</string>
     <string name="audience_screen_new_window_description">Move it to the other screen and fill that screen with it</string>
     <string name="audience_screen_unnamed">Connected screen</string>
-    <string name="audience_lyrics">Lyrics</string>
-    <string name="audience_lyrics_and_chords">Lyrics and chords</string>
     <string name="audience_blackout">Blackout</string>
     <string name="audience_bring_to_front">Bring to front</string>
     <string name="audience_stop">Stop</string>

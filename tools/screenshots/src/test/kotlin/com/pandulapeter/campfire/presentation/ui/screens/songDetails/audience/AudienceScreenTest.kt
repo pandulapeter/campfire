@@ -17,7 +17,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -30,8 +29,6 @@ import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
 import com.pandulapeter.campfire.presentation.resources.audience_bring_to_front
-import com.pandulapeter.campfire.presentation.resources.audience_lyrics
-import com.pandulapeter.campfire.presentation.resources.audience_lyrics_and_chords
 import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none
@@ -43,10 +40,11 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen_unlisted
 import com.pandulapeter.campfire.presentation.resources.audience_screen_unlisted_permission
 import com.pandulapeter.campfire.presentation.resources.audience_screen_unlisted_system
 import com.pandulapeter.campfire.presentation.resources.audience_stop
+import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
-import com.pandulapeter.campfire.presentation.resources.preferences_page_song
+import com.pandulapeter.campfire.presentation.resources.preferences_page_audience
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background
 import com.pandulapeter.campfire.presentation.resources.settings_audience_background_light
 import com.pandulapeter.campfire.presentation.resources.settings_audience_section_names
@@ -57,7 +55,6 @@ import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceScreenListing
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -76,11 +73,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** The audience screen driven from song details: chosen in the menu's sheet, changed from the bar's pill, and by B. */
+/** The audience screen driven from song details: chosen in the menu's sheet, changed from the bar's pill, its Preferences, and B. */
 @OptIn(ExperimentalTestApi::class)
 internal class AudienceScreenTest {
 
@@ -92,7 +90,7 @@ internal class AudienceScreenTest {
         waitUntil { audienceController.frame.value?.isFirstPage == true }
         val first = assertNotNull(audienceController.frame.value)
         assertEquals(RISING_SUN_TITLE, first.title)
-        assertEquals(AudienceMode.LYRICS, first.mode)
+        assertFalse(first.areChordsShown)
         assertTrue(first.sections.flatMap { it.lines }.all { it.chords.isEmpty() })
         repeat(MOST_PAGES) {
             onRoot().performKeyInput { pressKey(Key.PageDown) }
@@ -105,40 +103,58 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `the pill changes what is shown, blacks it out, and ends it, on a phone too`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
+    fun `the pill blacks the screen out and ends it, on a phone too`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
         runAppTest(window = window) {
             openSong()
             offerScreens(PROJECTOR)
             present(PROJECTOR.name)
             waitUntil { audienceController.frame.value != null }
-            choose(state = Res.string.audience_lyrics, entry = Res.string.audience_lyrics_and_chords)
-            waitUntil { audienceController.frame.value?.mode == AudienceMode.LYRICS_AND_CHORDS }
-            choose(state = Res.string.audience_lyrics_and_chords, entry = Res.string.audience_blackout)
+            choose(entry = Res.string.audience_blackout)
             waitUntil { audienceController.frame.value == null }
-            choose(state = Res.string.audience_blackout, entry = Res.string.audience_stop)
+            choose(entry = Res.string.audience_stop, state = Res.string.audience_blackout)
             waitUntil { audienceController.target.value == null }
             waitForIdle()
-            onNode(pill(Res.string.audience_lyrics_and_chords)).assertDoesNotExist()
+            onNode(pill()).assertDoesNotExist()
         }
     }
 
     @Test
-    fun `the song's preferences set the audience's screen up, which changes behind them at once`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
+    fun `the pill opens the audience's preferences, which change the page behind them at once`() = listOf(TestWindow.PHONE, TestWindow.DESKTOP).forEach { window ->
         runAppTest(window = window) {
             openSong()
             offerScreens(PROJECTOR)
             present(PROJECTOR.name)
             waitUntil { audienceController.frame.value != null }
             val words = audienceController.frame.value?.sections?.flatMap { it.lines }
-            tap(hasContentDescription(string(Res.string.songs_actions)))
-            tap(hasText(string(Res.string.settings_preferences)) and hasClickAction() and hasAnyAncestor(isPopup()))
+            choose(entry = Res.string.settings_preferences)
             tap(hasText(string(Res.string.settings_audience_background_light)) and hasClickAction())
             waitUntil { audienceController.frame.value?.isLight == true }
             flipSwitch(Res.string.settings_audience_section_names)
             waitUntil { audienceController.frame.value?.sections?.all { it.heading == null } == true }
             assertEquals(words, audienceController.frame.value?.sections?.flatMap { it.lines })
+            flipSwitch(Res.string.chords)
+            waitUntil { audienceController.frame.value?.areChordsShown == true }
             waitForIdle()
             onNode(hasText(string(Res.string.settings_audience_wordless_sections))).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `the song's preferences have the audience's page only where the platform can show one`() = listOf(true, false).forEach { isSupported ->
+        runAppTest(window = TestWindow.PHONE) {
+            openSong()
+            if (isSupported) offerScreens()
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.settings_preferences)) and hasClickAction() and hasAnyAncestor(isPopup()))
+            waitForIdle()
+            val page = hasContentDescription(string(Res.string.preferences_page_audience)) and hasClickAction()
+            if (isSupported) {
+                tap(page)
+                waitForIdle()
+                onNode(hasText(string(Res.string.settings_audience_background))).assertExists()
+            } else {
+                onNode(page).assertDoesNotExist()
+            }
         }
     }
 
@@ -213,7 +229,7 @@ internal class AudienceScreenTest {
             openSong()
             offerScreens(PROJECTOR)
             present(PROJECTOR.name)
-            tap(pill(Res.string.audience_lyrics))
+            tap(pill())
             val entry = hasText(string(Res.string.audience_bring_to_front)) and hasAnyAncestor(isPopup())
             assertEquals(isOffered, onAllNodes(entry).fetchSemanticsNodes().isNotEmpty(), platform.name)
             assertEquals(isKeyNamed, onAllNodes(hasText("⌘`", substring = true)).fetchSemanticsNodes().isNotEmpty(), platform.name)
@@ -286,13 +302,13 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `Settings has a switch and a section for it only where the platform can show one`() = runAppTest {
+    fun `Settings has a switch and a tab for it only where the platform can show one`() = runAppTest {
         openSettingsTab(string(Res.string.settings_features))
         waitForIdle()
         onNode(hasText(string(Res.string.audience_screen))).assertDoesNotExist()
         offerScreens()
-        onNode(hasText(string(Res.string.audience_screen)) and isToggleable()).assertExists()
-        openSettingsTab(string(Res.string.preferences_page_song))
+        onNode(hasText(string(Res.string.audience_screen))).assertExists()
+        openSettingsTab(string(Res.string.preferences_page_audience))
         onNode(hasText(string(Res.string.settings_audience_background))).assertExists()
     }
 
@@ -316,7 +332,8 @@ internal class AudienceScreenTest {
             waitForIdle()
         }
         waitUntil { audienceController.frame.value?.title == "Riff" }
-        choose(state = Res.string.audience_lyrics, entry = Res.string.audience_lyrics_and_chords)
+        choose(entry = Res.string.settings_preferences)
+        flipSwitch(Res.string.chords)
         waitUntil { audienceController.frame.value?.sections?.flatMap { it.lines }?.map { it.text } == listOf("Am   G") }
     }
 
@@ -405,9 +422,10 @@ internal class AudienceScreenTest {
         waitForIdle()
     }
 
-    private fun AppTestScope.pill(state: StringResource) = hasContentDescription("${string(Res.string.audience_screen)}: ${string(state)}")
+    private fun AppTestScope.pill(state: StringResource? = null) =
+        hasContentDescription(string(Res.string.audience_screen) + state?.let { ": ${string(it)}" }.orEmpty())
 
-    private fun AppTestScope.choose(state: StringResource, entry: StringResource) {
+    private fun AppTestScope.choose(entry: StringResource, state: StringResource? = null) {
         tap(pill(state))
         tap(hasText(string(entry)) and hasAnyAncestor(isPopup()))
         waitForIdle()

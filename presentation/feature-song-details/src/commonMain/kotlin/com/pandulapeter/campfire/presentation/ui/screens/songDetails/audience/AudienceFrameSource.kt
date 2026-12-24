@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.buildSongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -21,18 +20,18 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
 
     private var chorded: Pair<SongLyricsInputs, List<RenderSection>>? = null
 
-    fun frameOf(source: AudienceSource, mode: AudienceMode, look: AudienceLook): AudienceFrame {
-        val withChords = if (mode == AudienceMode.LYRICS) null else source.inputs?.let { chordedSectionsOf(it.forTheBand()) }.orEmpty()
+    fun frameOf(source: AudienceSource, look: AudienceLook): AudienceFrame {
+        val withChords = if (look.settings.areChordsShown) source.inputs?.let { chordedSectionsOf(it.forTheBand()) }.orEmpty() else null
         val sections = withChords ?: source.sections
         val isSameLayout = withChords == null || source.sections.isLaidOutAs(withChords)
         val shown = if (isSameLayout) source.shown else shownWithChords(source.sections, sections, source.shown)
-        val placed = audienceSectionsOf(sections, shown, mode, look.settings)
+        val placed = audienceSectionsOf(sections, shown, look.settings)
         val played = source.playedSection?.let { if (isSameLayout) it else sectionWithChords(source.sections, sections, it) }
         return AudienceFrame(
-            mode = mode,
             title = source.title,
             artist = source.artist,
             isFirstPage = source.isFirstPage && look.settings.isTitleShown,
+            areChordsShown = look.settings.areChordsShown,
             isRightToLeft = source.isRightToLeft,
             accentColor = look.accentColor,
             isLight = look.settings.isLight,

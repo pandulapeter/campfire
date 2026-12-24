@@ -378,14 +378,14 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the audience screen is dark and leaves nothing out by default - and what is changed is kept`() {
+    fun `the audience screen is dark and shows all but the chords by default - and what is changed is kept`() {
         val default = UserPreferencesDocumentFormat.decode("{}").document.toModel()
         assertEquals(
-            AudienceSettings(isLight = false, areSectionNamesShown = true, areWordlessSectionsShown = true, isTitleShown = true, isPlayedSectionHighlighted = true),
+            AudienceSettings(isLight = false, areChordsShown = false, areSectionNamesShown = true, areWordlessSectionsShown = true, isTitleShown = true, isPlayedSectionHighlighted = true),
             default.audienceSettings,
         )
         val changed = default.copy(
-            audienceSettings = AudienceSettings(isLight = true, areSectionNamesShown = false, areWordlessSectionsShown = false, isTitleShown = false, isPlayedSectionHighlighted = false),
+            audienceSettings = AudienceSettings(isLight = true, areChordsShown = true, areSectionNamesShown = false, areWordlessSectionsShown = false, isTitleShown = false, isPlayedSectionHighlighted = false),
         )
         assertEquals(changed, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(changed.toDocument())).document.toModel())
     }

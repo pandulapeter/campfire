@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.data.model.preferences.ChordDistance
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
 import com.pandulapeter.campfire.presentation.resources.settings_chords
@@ -62,11 +61,9 @@ internal class EditorPreferencesTest {
         val height = lineHeight()
         val unmarked = marginPixels()
 
-        runOnIdle { viewModel.audienceController.onTargetsChanged(emptyList()) }
         openPreferences()
         assertTrue(onAllNodes(hasContentDescription(string(Res.string.settings_general)) and inSheet).fetchSemanticsNodes().isNotEmpty())
         assertFalse(onAllNodes(hasContentDescription(string(Res.string.settings_chords)) and inSheet).fetchSemanticsNodes().isNotEmpty(), "The notation can be changed under the editor.")
-        assertTrue(onAllNodes(hasText(string(Res.string.audience_screen)) and inSheet).fetchSemanticsNodes().isEmpty(), "The editor sets up a screen it never shows its song on.")
         tap(hasText(string(Res.string.settings_chord_change_lines)) and inSheet)
         pressBack()
         waitForIdle()

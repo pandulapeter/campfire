@@ -32,17 +32,9 @@ class FeatureRowsTest {
             assertTrue(areRowsOfChordsOverWordsShown(preferences))
             assertTrue(isDockSectionShown(preferences))
             assertTrue(isChordNamesRowShown(preferences))
-            assertTrue(isAudienceSectionShown(preferences, isAudienceScreenSupported = true))
             assertTrue(isAudienceWordlessSectionsRowShown(preferences))
             assertTrue(isAudiencePlayedSectionRowShown(preferences))
         }
-    }
-
-    @Test
-    fun `the audience section goes with the audience screen and with the songs - and is missing where there can be none`() {
-        assertFalse(isAudienceSectionShown(testPreferences().copy(isAudienceScreenEnabled = false), isAudienceScreenSupported = true))
-        assertFalse(isAudienceSectionShown(testPreferences().copy(areSongsEnabled = false), isAudienceScreenSupported = true))
-        assertFalse(isAudienceSectionShown(testPreferences(), isAudienceScreenSupported = false))
     }
 
     @Test

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.audience.isAudienceScreenOffered
 
 /**
  * One page of the Preferences, grouped by what it is about rather than by the screen it changes, so that one page serves
@@ -21,6 +22,7 @@ enum class PreferencesPage {
     CHORDS,
     METRONOME,
     BACKING,
+    AUDIENCE,
 }
 
 /**
@@ -33,20 +35,18 @@ enum class PreferencesPage {
  * while an editor is open (see `EditorNotation`), and a choice made there would seem to do nothing.
  * The Metronome tab opens no sheet, the Metronome page being on the tab itself; the Backing screen sounds the click too,
  * so it has the Metronome page, and opens its sheet on the Backing page, as its count-in and mix are there and nowhere on
- * the screen.
+ * the screen. The Audience page is song details' alone, the only screen whose song an audience is shown; the pill of the
+ * audience screen opens the same sheet on it.
  *
  * @param playsSongParts Whether what plays there can hold a part a song writes out note for note (a tab, a tune's
  *   melody), whose rows of the Backing page's mix are otherwise left out: the Backing screen's draft holds neither.
- * @param showsAudience Whether what is open there can be shown to an audience, whose section of the Song page is otherwise
- *   left out: the song editor shows its song to nobody.
  */
 enum class PreferencesContext(
     val pages: List<PreferencesPage>,
     val playsSongParts: Boolean = true,
-    val showsAudience: Boolean = true,
 ) {
-    SONG_DETAILS(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
-    SONG_EDITOR(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.METRONOME, PreferencesPage.BACKING), showsAudience = false),
+    SONG_DETAILS(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME, PreferencesPage.BACKING, PreferencesPage.AUDIENCE)),
+    SONG_EDITOR(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
     CHORD_TOOLS(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS)),
     BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME, PreferencesPage.BACKING), playsSongParts = false),
 }
@@ -56,12 +56,14 @@ enum class PreferencesContext(
  * with the songs; the Metronome page, in song details, with the metronome, and with the song's own click taken out of its
  * toolbar, as song details then plays no click to set up, but stays on the Backing screen, whose backing plays its click
  * and count-in with the Metronome feature off too, and in the song editor as long as it plays a backing, the one thing
- * heard there; the Backing page goes with the backing tracks. General always stays, and so does the Chords page, since the
- * Chords and the Scales tabs name chords too.
+ * heard there; the Backing page goes with the backing tracks, and the Audience page with the audience screen, which not
+ * every platform can show ([isAudienceScreenSupported]). General always stays, and so does the Chords page, since the Chords
+ * and the Scales tabs name chords too.
  */
 fun preferencesPages(
     context: PreferencesContext,
     userPreferences: UserPreferences?,
+    isAudienceScreenSupported: Boolean,
 ) = context.pages.filter { page ->
     when (page) {
         PreferencesPage.GENERAL, PreferencesPage.CHORDS -> true
@@ -72,5 +74,6 @@ fun preferencesPages(
             else -> userPreferences?.isMetronomeEnabled != false && userPreferences?.isDockMetronomeEnabled != false
         }
         PreferencesPage.BACKING -> userPreferences?.areBackingTracksEnabled != false
+        PreferencesPage.AUDIENCE -> isAudienceScreenSupported && userPreferences.isAudienceScreenOffered
     }
 }

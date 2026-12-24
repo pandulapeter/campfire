@@ -26,7 +26,6 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.withContext
@@ -61,8 +60,8 @@ internal fun AudiencePublisher(
     val builder = remember(songRenderer) { AudienceFrameSource(songRenderer) }
     LaunchedEffect(controller, reader, builder) {
         val sources = snapshotFlow { reader.read(dock = latestDock, steps = latestSteps, songs = latestSongs, isPlayedSectionRead = look.settings.isPlayedSectionHighlighted)?.let { it to look } }.filterNotNull().distinctUntilChanged()
-        combine(sources, controller.mode) { (source, look), mode -> Triple(source, look, mode) }.collectLatest { (source, look, mode) ->
-            controller.publish(owner = reader, frame = withContext(Dispatchers.Default) { builder.frameOf(source, mode, look) })
+        sources.collectLatest { (source, look) ->
+            controller.publish(owner = reader, frame = withContext(Dispatchers.Default) { builder.frameOf(source, look) })
         }
     }
     DisposableEffect(controller, reader) {

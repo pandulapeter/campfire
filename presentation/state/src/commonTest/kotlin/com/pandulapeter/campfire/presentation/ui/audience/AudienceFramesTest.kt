@@ -25,11 +25,10 @@ internal class AudienceFramesTest {
     @Test
     fun `a frame that says less or more than this version knows is still drawn - on black where it does not say`() {
         val received = AudienceFrames.decode(
-            """{"version":1,"frame":{"mode":"LYRICS","title":"Song","accentColor":255,"mood":"calm","sections":[{"lines":[{"text":"Words","font":"serif"}]}]}}""",
+            """{"version":1,"frame":{"title":"Song","accentColor":255,"mood":"calm","sections":[{"lines":[{"text":"Words","font":"serif"}]}]}}""",
         )
         assertEquals(
             AudienceFrame(
-                mode = AudienceMode.LYRICS,
                 title = "Song",
                 accentColor = 255,
                 sections = listOf(AudienceFrame.Section(lines = listOf(AudienceFrame.Line(text = "Words")))),
@@ -41,20 +40,20 @@ internal class AudienceFramesTest {
 
     @Test
     fun `a frame of a newer protocol changes nothing on the screen`() {
-        assertNull(AudienceFrames.decode("""{"version":2,"frame":{"mode":"KARAOKE"}}"""))
+        assertNull(AudienceFrames.decode("""{"version":2,"frame":{"words":"Song"}}"""))
     }
 
     @Test
     fun `a message that is no frame changes nothing on the screen`() {
         assertNull(AudienceFrames.decode("hello"))
         assertNull(AudienceFrames.decode("""{"frame":null}"""))
-        assertNull(AudienceFrames.decode("""{"version":1,"frame":{"mode":"KARAOKE","title":"","accentColor":0}}"""))
+        assertNull(AudienceFrames.decode("""{"version":1,"frame":{"title":"","accentColor":"red"}}"""))
     }
 
     private companion object {
         val FRAME = AudienceFrame(
-            mode = AudienceMode.LYRICS_AND_CHORDS,
             title = "Song",
+            areChordsShown = true,
             artist = "Artist",
             isFirstPage = true,
             isRightToLeft = true,

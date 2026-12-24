@@ -634,6 +634,8 @@
     <string name="settings_audience_background_description">Licht past bij een tv of een beamer in een verlichte zaal. In een donkere zaal verblindt het.</string>
     <string name="settings_audience_background_dark">Donker</string>
     <string name="settings_audience_background_light">Licht</string>
+    <string name="settings_group_audience_contents">Inhoud</string>
+    <string name="settings_audience_chords_description">Toon de akkoorden zoals ze klinken en de opmerkingen van het nummer, voor een band die meeleest</string>
     <string name="settings_audience_section_names">Namen van secties</string>
     <string name="settings_audience_section_names_description">Benoem de delen van het nummer, zoals Couplet en Refrein</string>
     <string name="settings_audience_wordless_sections">Secties zonder zang</string>
@@ -645,6 +647,7 @@
     <string name="settings_group_song_page">Lezen</string>
     <string name="settings_group_sections">Secties</string>
     <string name="preferences_page_song">Nummer</string>
+    <string name="preferences_page_audience">Publiek</string>
     <string name="settings_group_diagrams">Diagrammen</string>
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
@@ -1619,8 +1622,6 @@
     <string name="audience_screen_new_window">Nieuw venster</string>
     <string name="audience_screen_new_window_description">Verplaats het naar het andere scherm en vul dat scherm ermee</string>
     <string name="audience_screen_unnamed">Aangesloten scherm</string>
-    <string name="audience_lyrics">Tekst</string>
-    <string name="audience_lyrics_and_chords">Tekst en akkoorden</string>
     <string name="audience_blackout">Zwart scherm</string>
     <string name="audience_bring_to_front">Naar voorgrond</string>
     <string name="audience_stop">Stoppen</string>

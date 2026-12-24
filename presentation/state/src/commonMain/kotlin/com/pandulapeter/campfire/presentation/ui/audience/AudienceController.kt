@@ -28,8 +28,7 @@ import kotlinx.coroutines.launch
  * and keeps the [frame] on the one chosen ([target]). None of them waits for another: with nothing presented the song
  * writes nothing, and a screen that goes away ([onTargetGone]) changes nothing of the song.
  *
- * All of it lasts as long as the app runs and no longer, the mode too: the next evening begins with the words
- * alone, on no screen, rather than with whatever a rehearsal ended in. Called from the main thread only.
+ * All of it lasts as long as the app runs and no longer: the next evening begins on no screen. Called from the main thread only.
  *
  * @param isEnabled Whether the feature is switched on, which stops the presentation as it turns false.
  */
@@ -57,9 +56,6 @@ class AudienceController(
 
     /** The [target] picked again: whoever does that is looking for its window, which may be behind others. */
     val repeatedPicks: SharedFlow<Unit> = _repeatedPicks.asSharedFlow()
-
-    private val _mode = MutableStateFlow(AudienceMode.LYRICS)
-    val mode: StateFlow<AudienceMode> = _mode.asStateFlow()
 
     private val _isBlackedOut = MutableStateFlow(false)
     val isBlackedOut: StateFlow<Boolean> = _isBlackedOut.asStateFlow()
@@ -141,14 +137,6 @@ class AudienceController(
         println("Audience screen: the browser blocked its window")
         end()
         messageSink.sendMessage(Message.AudienceWindowBlocked)
-    }
-
-    /** Picks what is shown, which ends a blackout: whoever picks a mode wants to see it. */
-    fun setMode(mode: AudienceMode) {
-        println("Audience screen: ${mode.name}")
-        _mode.value = mode
-        _isBlackedOut.value = false
-        refresh()
     }
 
     /** Blackout on and off. Answers whether there was a screen to do it to, which is when a key asking for it is taken. */

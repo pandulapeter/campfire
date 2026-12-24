@@ -637,6 +637,8 @@
     <string name="settings_audience_background_description">Le clair convient à un téléviseur ou à un projecteur dans une salle éclairée. Dans une salle sombre, il éblouit.</string>
     <string name="settings_audience_background_dark">Sombre</string>
     <string name="settings_audience_background_light">Clair</string>
+    <string name="settings_group_audience_contents">Contenu</string>
+    <string name="settings_audience_chords_description">Afficher les accords tels qu\'ils sonnent et les commentaires de la chanson, pour un groupe qui lit avec toi</string>
     <string name="settings_audience_section_names">Noms des sections</string>
     <string name="settings_audience_section_names_description">Nommer les parties de la chanson, comme Couplet et Refrain</string>
     <string name="settings_audience_wordless_sections">Sections sans rien à chanter</string>
@@ -648,6 +650,7 @@
     <string name="settings_group_song_page">Lecture</string>
     <string name="settings_group_sections">Sections</string>
     <string name="preferences_page_song">Chanson</string>
+    <string name="preferences_page_audience">Public</string>
     <string name="settings_group_diagrams">Diagrammes</string>
     <string name="settings_group_chord_names">Noms</string>
     <string name="settings_instrument">Instrument</string>
@@ -1623,8 +1626,6 @@
     <string name="audience_screen_new_window">Nouvelle fenêtre</string>
     <string name="audience_screen_new_window_description">Déplace-la sur l’autre écran et remplis-le avec elle</string>
     <string name="audience_screen_unnamed">Écran connecté</string>
-    <string name="audience_lyrics">Paroles</string>
-    <string name="audience_lyrics_and_chords">Paroles et accords</string>
     <string name="audience_blackout">Écran noir</string>
     <string name="audience_bring_to_front">Mettre au premier plan</string>
     <string name="audience_stop">Arrêter</string>

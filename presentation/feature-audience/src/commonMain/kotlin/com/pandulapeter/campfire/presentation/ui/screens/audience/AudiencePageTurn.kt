@@ -58,7 +58,7 @@ internal class AudiencePageTurn {
      * it, and is to see so.
      */
     fun textSizeFor(frame: AudienceFrame, screen: Size) = lastSet
-        ?.takeIf { (last, _) -> this.screen == screen && last.songKey == frame.songKey && last.mode == frame.mode && !last.hasOtherHeadingsThan(frame) }
+        ?.takeIf { (last, _) -> this.screen == screen && last.songKey == frame.songKey && last.areChordsShown == frame.areChordsShown && !last.hasOtherHeadingsThan(frame) }
         ?.second
 
     /**

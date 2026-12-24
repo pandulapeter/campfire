@@ -634,6 +634,8 @@
     <string name="settings_audience_background_description">Το ανοιχτό ταιριάζει σε τηλεόραση ή προβολέα σε φωτισμένο χώρο. Σε σκοτεινό χώρο θαμπώνει.</string>
     <string name="settings_audience_background_dark">Σκούρο</string>
     <string name="settings_audience_background_light">Ανοιχτό</string>
+    <string name="settings_group_audience_contents">Περιεχόμενα</string>
+    <string name="settings_audience_chords_description">Εμφάνιση των συγχορδιών όπως ακούγονται, μαζί με τα σχόλια του τραγουδιού, για μια μπάντα που διαβάζει μαζί σου</string>
     <string name="settings_audience_section_names">Ονόματα μερών</string>
     <string name="settings_audience_section_names_description">Εμφάνιση των ονομάτων των μερών του τραγουδιού, όπως Κουπλέ και Ρεφρέν</string>
     <string name="settings_audience_wordless_sections">Μέρη χωρίς στίχους</string>
@@ -645,6 +647,7 @@
     <string name="settings_group_song_page">Ανάγνωση</string>
     <string name="settings_group_sections">Μέρη</string>
     <string name="preferences_page_song">Τραγούδι</string>
+    <string name="preferences_page_audience">Κοινό</string>
     <string name="settings_group_diagrams">Διαγράμματα</string>
     <string name="settings_group_chord_names">Ονόματα</string>
     <string name="settings_instrument">Όργανο</string>
@@ -1619,8 +1622,6 @@
     <string name="audience_screen_new_window">Νέο παράθυρο</string>
     <string name="audience_screen_new_window_description">Μετακίνησέ το στην άλλη οθόνη και γέμισέ την με αυτό</string>
     <string name="audience_screen_unnamed">Συνδεδεμένη οθόνη</string>
-    <string name="audience_lyrics">Στίχοι</string>
-    <string name="audience_lyrics_and_chords">Στίχοι και συγχορδίες</string>
     <string name="audience_blackout">Μαύρη οθόνη</string>
     <string name="audience_bring_to_front">Μεταφορά στο προσκήνιο</string>
     <string name="audience_stop">Διακοπή</string>

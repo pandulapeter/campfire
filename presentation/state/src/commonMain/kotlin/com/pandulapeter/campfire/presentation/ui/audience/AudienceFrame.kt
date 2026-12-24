@@ -19,6 +19,7 @@ import kotlinx.serialization.Serializable
  * @param title The song's title, shown over its first page ([isFirstPage]), and alone on the screen where the page holds
  *   no words at all. With [artist] it also tells one song from the next: pages of one keep to one text size.
  * @param isFirstPage Whether [title] goes over the page, as it does over the song's first where whoever plays wants it there.
+ * @param areChordsShown Whether this is the band's page, with the chords, rather than the words alone.
  * @param isRightToLeft The one direction the whole page is laid out in, the song's rather than the interface's.
  * @param accentColor What the headings and the chords are drawn in, as `0xRRGGBB`, legible on the page's background.
  * @param playedSections The indexes of the [sections] a backing plays, which stand out from the rest: every stanza of one
@@ -28,10 +29,10 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class AudienceFrame(
-    val mode: AudienceMode,
     val title: String,
     val artist: String = "",
     val isFirstPage: Boolean = false,
+    val areChordsShown: Boolean = false,
     val isRightToLeft: Boolean = false,
     val accentColor: Int,
     val isLight: Boolean = false,

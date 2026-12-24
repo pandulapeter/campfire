@@ -27,7 +27,7 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
   sections alone must not set the page again.
 - The page is laid out on the thread that draws the performer's on most platforms, so it is measured once, fitted by
   arithmetic, and set in pieces of a few milliseconds a frame. A text laid out inside the size search would be felt.
-- One text size per song and mode where it nearly fits (`KEPT_SIZE_RATING`), but for a page whose headings or title were
+- One text size per song, with its chords or without, where it nearly fits (`KEPT_SIZE_RATING`), but for a page whose headings or title were
   just switched on or off, which would seem to do nothing; and no motion on a screen just connected.
 - **Strokes drawn on a song are not shown**, whatever the Drawings switch says: they are the player's notes to themselves,
   placed on a page laid out otherwise.

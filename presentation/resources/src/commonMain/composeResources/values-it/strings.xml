@@ -634,6 +634,8 @@
     <string name="settings_audience_background_description">Quello chiaro è adatto a un televisore o a un proiettore in una sala illuminata. In una sala buia abbaglia.</string>
     <string name="settings_audience_background_dark">Scuro</string>
     <string name="settings_audience_background_light">Chiaro</string>
+    <string name="settings_group_audience_contents">Contenuto</string>
+    <string name="settings_audience_chords_description">Mostra gli accordi come suonano e i commenti del brano, per una band che legge con te</string>
     <string name="settings_audience_section_names">Nomi delle sezioni</string>
     <string name="settings_audience_section_names_description">Indica le parti del brano, come Strofa e Ritornello</string>
     <string name="settings_audience_wordless_sections">Sezioni senza niente da cantare</string>
@@ -645,6 +647,7 @@
     <string name="settings_group_song_page">Lettura</string>
     <string name="settings_group_sections">Sezioni</string>
     <string name="preferences_page_song">Canzone</string>
+    <string name="preferences_page_audience">Pubblico</string>
     <string name="settings_group_diagrams">Diagrammi</string>
     <string name="settings_group_chord_names">Nomi</string>
     <string name="settings_instrument">Strumento</string>
@@ -1619,8 +1622,6 @@
     <string name="audience_screen_new_window">Nuova finestra</string>
     <string name="audience_screen_new_window_description">Spostala sull’altro schermo e riempilo con essa</string>
     <string name="audience_screen_unnamed">Schermo collegato</string>
-    <string name="audience_lyrics">Testo</string>
-    <string name="audience_lyrics_and_chords">Testo e accordi</string>
     <string name="audience_blackout">Schermo nero</string>
     <string name="audience_bring_to_front">Porta in primo piano</string>
     <string name="audience_stop">Interrompi</string>

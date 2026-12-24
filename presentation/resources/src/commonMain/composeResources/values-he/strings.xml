@@ -682,6 +682,8 @@
     <string name="settings_audience_background_description">רקע בהיר מתאים לטלוויזיה או למקרן בחדר מואר. בחדר חשוך הוא מסנוור.</string>
     <string name="settings_audience_background_dark">כהה</string>
     <string name="settings_audience_background_light">בהיר</string>
+    <string name="settings_group_audience_contents">תוכן</string>
+    <string name="settings_audience_chords_description">הצגת האקורדים כפי שהם נשמעים, וגם ההערות של השיר, ללהקה שקוראת יחד איתך</string>
     <string name="settings_audience_section_names">שמות הקטעים</string>
     <string name="settings_audience_section_names_description">הצגת שמות חלקי השיר, כמו בית ופזמון</string>
     <string name="settings_audience_wordless_sections">קטעים שאין בהם מה לשיר</string>
@@ -693,6 +695,7 @@
     <string name="settings_group_song_page">קריאה</string>
     <string name="settings_group_sections">קטעים</string>
     <string name="preferences_page_song">שיר</string>
+    <string name="preferences_page_audience">קהל</string>
     <string name="settings_group_diagrams">דיאגרמות</string>
     <string name="settings_group_chord_names">שמות</string>
     <string name="settings_instrument">כלי נגינה</string>
@@ -1677,8 +1680,6 @@
     <string name="audience_screen_new_window">חלון חדש</string>
     <string name="audience_screen_new_window_description">להעביר אותו אל המסך השני ולמלא בו את המסך</string>
     <string name="audience_screen_unnamed">מסך מחובר</string>
-    <string name="audience_lyrics">מילים</string>
-    <string name="audience_lyrics_and_chords">מילים ואקורדים</string>
     <string name="audience_blackout">החשכה</string>
     <string name="audience_bring_to_front">הבאה לחזית</string>
     <string name="audience_stop">עצירה</string>

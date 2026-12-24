@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.data.model.preferences.AudienceSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.playing.ShapeNames
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.buildSongLyrics
@@ -42,7 +41,7 @@ internal class AudienceFrameSourceTest {
                     AudienceFrame.Section(heading = "Solo"),
                     section("Verse", "Third line"),
                 ),
-                frameOf(SONG, performerHasChords, AudienceMode.LYRICS).sections,
+                frameOf(SONG, performerHasChords, areChordsShown = false).sections,
             )
         }
     }
@@ -53,7 +52,7 @@ internal class AudienceFrameSourceTest {
         listOf(true, false).forEach { performerHasChords ->
             assertEquals(
                 listOf(AudienceFrame.Section(heading = "Intro"), section("Verse", "Some words"), AudienceFrame.Section(heading = "Outro")),
-                frameOf(text, performerHasChords, AudienceMode.LYRICS).sections,
+                frameOf(text, performerHasChords, areChordsShown = false).sections,
             )
         }
     }
@@ -61,15 +60,15 @@ internal class AudienceFrameSourceTest {
     @Test
     fun `what the performer drew on a line is not shown to the audience`() {
         val mark = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"3\" path=\"0 -40 12 3 -2 42\"}"
-        AudienceMode.entries.forEach { mode ->
-            val plain = frameOf("{start_of_verse}\n[G]Some words\n{end_of_verse}", performerHasChords = true, mode = mode)
-            assertEquals(plain, frameOf("{start_of_verse}\n$mark\n[G]Some words\n{end_of_verse}", performerHasChords = true, mode = mode))
+        listOf(false, true).forEach { areChordsShown ->
+            val plain = frameOf("{start_of_verse}\n[G]Some words\n{end_of_verse}", performerHasChords = true, areChordsShown = areChordsShown)
+            assertEquals(plain, frameOf("{start_of_verse}\n$mark\n[G]Some words\n{end_of_verse}", performerHasChords = true, areChordsShown = areChordsShown))
         }
     }
 
     @Test
     fun `a page without words names what is played on it`() {
-        val sections = frameOf("{start_of_verse: Intro}\n[Am] [G]\n{end_of_verse}\n{start_of_verse: Solo}\n[C] [D]\n{end_of_verse}", true, AudienceMode.LYRICS).sections
+        val sections = frameOf("{start_of_verse: Intro}\n[Am] [G]\n{end_of_verse}\n{start_of_verse: Solo}\n[C] [D]\n{end_of_verse}", true, areChordsShown = false).sections
         assertEquals(listOf(AudienceFrame.Section(heading = "Intro"), AudienceFrame.Section(heading = "Solo")), sections)
     }
 
@@ -78,10 +77,10 @@ internal class AudienceFrameSourceTest {
         val look = AudienceLook(settings = AudienceSettings(areSectionNamesShown = false))
         assertEquals(
             listOf(section(null, "First line", "Second line"), section(null, "Sing along"), section(null, "Third line")),
-            frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, look).sections,
+            frameOf(inputsOf(SONG, true), areChordsShown = false, look).sections,
         )
-        val named = frameOf(inputsOf(SONG, true), AudienceMode.LYRICS_AND_CHORDS).sections
-        assertEquals(named.map { it.copy(heading = null) }, frameOf(inputsOf(SONG, true), AudienceMode.LYRICS_AND_CHORDS, look).sections)
+        val named = frameOf(inputsOf(SONG, true), areChordsShown = true).sections
+        assertEquals(named.map { it.copy(heading = null) }, frameOf(inputsOf(SONG, true), areChordsShown = true, look).sections)
     }
 
     @Test
@@ -89,26 +88,25 @@ internal class AudienceFrameSourceTest {
         val look = AudienceLook(settings = AudienceSettings(areWordlessSectionsShown = false))
         assertEquals(
             listOf(section("Verse", "First line", "Second line"), section("Chorus", "Sing along"), section("Verse", "Third line")),
-            frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, look).sections,
+            frameOf(inputsOf(SONG, true), areChordsShown = false, look).sections,
         )
-        val band = AudienceMode.LYRICS_AND_CHORDS
-        assertEquals(frameOf(inputsOf(SONG, true), band).sections, frameOf(inputsOf(SONG, true), band, look).sections)
+        assertEquals(frameOf(inputsOf(SONG, true), areChordsShown = true).sections, frameOf(inputsOf(SONG, true), areChordsShown = true, look).sections)
     }
 
     @Test
     fun `a page left with nothing to sing has no section and still says which song it is`() {
         val solo = inputsOf("{start_of_verse: Solo}\n[C] [D]\n{end_of_verse}", true)
         listOf(AudienceLook(settings = AudienceSettings(areSectionNamesShown = false)), AudienceLook(settings = AudienceSettings(areWordlessSectionsShown = false)), AudienceLook(settings = AudienceSettings(areSectionNamesShown = false, isTitleShown = false))).forEach { look ->
-            val frame = frameOf(solo, AudienceMode.LYRICS, look)
+            val frame = frameOf(solo, areChordsShown = false, look)
             assertEquals(emptyList(), frame.sections)
             assertEquals("Song", frame.title)
         }
     }
 
     @Test
-    fun `the title is over the first page unless it is left out`() = AudienceMode.entries.forEach { mode ->
-        assertTrue(frameOf(inputsOf(SONG, true), mode, isFirstPage = true).isFirstPage)
-        assertFalse(frameOf(inputsOf(SONG, true), mode, AudienceLook(settings = AudienceSettings(isTitleShown = false)), isFirstPage = true).isFirstPage)
+    fun `the title is over the first page unless it is left out`() = listOf(false, true).forEach { areChordsShown ->
+        assertTrue(frameOf(inputsOf(SONG, true), areChordsShown, isFirstPage = true).isFirstPage)
+        assertFalse(frameOf(inputsOf(SONG, true), areChordsShown, AudienceLook(settings = AudienceSettings(isTitleShown = false)), isFirstPage = true).isFirstPage)
     }
 
     @Test
@@ -122,22 +120,22 @@ internal class AudienceFrameSourceTest {
             listOf("E   E7"),
         )
         listOf(true, false).forEach { performerHasChords ->
-            assertEquals(expected, frameOf(SONG, performerHasChords, AudienceMode.LYRICS_AND_CHORDS).sections.map { section -> section.lines.map { it.text } })
+            assertEquals(expected, frameOf(SONG, performerHasChords, areChordsShown = true).sections.map { section -> section.lines.map { it.text } })
         }
     }
 
     @Test
     fun `a page that ends in the middle of a section has its lines there under its heading on both`() {
-        val first = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS) { shownOf(it, "Verse", 0..0) }
-        val second = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS) { shownOf(it, "Verse", 1..1) }
+        val first = frameOf(SONG, performerHasChords = false, areChordsShown = false) { shownOf(it, "Verse", 0..0) }
+        val second = frameOf(SONG, performerHasChords = false, areChordsShown = false) { shownOf(it, "Verse", 1..1) }
         assertEquals(listOf(section("Verse", "First line")), first.sections)
         assertEquals(listOf(section("Verse", "Second line")), second.sections)
     }
 
     @Test
     fun `a line of chords is on the page of the line it leads into`() {
-        val first = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS_AND_CHORDS) { shownOf(it, "Verse", 0..0) }
-        val second = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS_AND_CHORDS) { shownOf(it, "Verse", 1..1) }
+        val first = frameOf(SONG, performerHasChords = false, areChordsShown = true) { shownOf(it, "Verse", 0..0) }
+        val second = frameOf(SONG, performerHasChords = false, areChordsShown = true) { shownOf(it, "Verse", 1..1) }
         assertEquals(listOf("First line"), first.sections.last().lines.map { it.text })
         assertEquals(listOf("Am   G", "Second line"), second.sections.single().lines.map { it.text })
     }
@@ -147,12 +145,12 @@ internal class AudienceFrameSourceTest {
         val text = "{start_of_verse}\n[G]Line one\n{chord: G}\n[C]Line two\n{end_of_verse}"
         listOf(true to ChordTuning.GUITAR, true to null, false to ChordTuning.GUITAR).forEach { (performerHasChords, tuning) ->
             val inputs = inputsOf(text, performerHasChords).copy(chordTuning = tuning)
-            AudienceMode.entries.forEach { mode ->
-                assertEquals(listOf("Line one", "Line two"), frameOf(inputs, mode).sections.flatMap { section -> section.lines.map { it.text } })
+            listOf(false, true).forEach { areChordsShown ->
+                assertEquals(listOf("Line one", "Line two"), frameOf(inputs, areChordsShown).sections.flatMap { section -> section.lines.map { it.text } })
             }
         }
         val inputs = inputsOf(text, performerHasChords = true).copy(chordTuning = ChordTuning.GUITAR)
-        val afterDiagram = frameOf(inputs, AudienceMode.LYRICS_AND_CHORDS) { sections -> listOf(ShownItems(sections.lastIndex, 0..0)) }
+        val afterDiagram = frameOf(inputs, areChordsShown = true) { sections -> listOf(ShownItems(sections.lastIndex, 0..0)) }
         assertEquals(listOf("Line two"), afterDiagram.sections.flatMap { section -> section.lines.map { it.text } })
     }
 
@@ -160,33 +158,33 @@ internal class AudienceFrameSourceTest {
     fun `the band’s chords are transposed and named by what sounds above the performer’s capo`() {
         val inputs = inputsOf("{key: G}\n{capo: 2}\n{start_of_verse}\n[G]Some [C]words\n{end_of_verse}", performerHasChords = true)
             .copy(transposition = 2, shapeNames = ShapeNames(capo = 2, shapesKey = "G", soundingKey = "A", inferredChordsKey = null))
-        assertEquals(listOf(AudienceFrame.Chord(0, "A"), AudienceFrame.Chord(5, "D")), frameOf(inputs, AudienceMode.LYRICS_AND_CHORDS).sections.single().lines.single().chords)
+        assertEquals(listOf(AudienceFrame.Chord(0, "A"), AudienceFrame.Chord(5, "D")), frameOf(inputs, areChordsShown = true).sections.single().lines.single().chords)
     }
 
     @Test
     fun `the blanks a file spaces its chords by are closed up under them`() {
-        val line = frameOf("{start_of_verse}\n  A[Am]maz    ing   [F]<b>grace   now</b>  [G]\n{end_of_verse}", true, AudienceMode.LYRICS_AND_CHORDS).sections.single().lines.single()
+        val line = frameOf("{start_of_verse}\n  A[Am]maz    ing   [F]<b>grace   now</b>  [G]\n{end_of_verse}", true, areChordsShown = true).sections.single().lines.single()
         assertEquals("Amaz ing grace now", line.text)
         assertEquals(listOf(1 to "Am", 9 to "F", 18 to "G"), line.chords.map { it.position to it.name })
         assertEquals(listOf(AudienceFrame.Formatting(start = 9, end = 18, style = AudienceFrame.Formatting.Style.BOLD)), line.formatting)
     }
 
     @Test
-    fun `a section no heading names has none`() = assertNull(frameOf("Just words", true, AudienceMode.LYRICS).sections.single().heading)
+    fun `a section no heading names has none`() = assertNull(frameOf("Just words", true, areChordsShown = false).sections.single().heading)
 
     @Test
     fun `stanzas parted by a blank line in one section stay apart under one heading`() = assertEquals(
         listOf(section("Verse", "One", "Two"), section(null, "Three")),
-        frameOf("{start_of_verse}\nOne\nTwo\n\nThree\n{end_of_verse}", true, AudienceMode.LYRICS).sections,
+        frameOf("{start_of_verse}\nOne\nTwo\n\nThree\n{end_of_verse}", true, areChordsShown = false).sections,
     )
 
     @Test
     fun `the section played stands out with every stanza of it whichever of the two has the chords`() {
         val text = "{start_of_intro}\n{start_of_grid}\n| G . | Am . |\n{end_of_grid}\n{end_of_intro}\n\n[G] [C]\n\n{start_of_verse}\n[G]One\n\nTwo\n{end_of_verse}\n\n{start_of_chorus}\n[C]Three\n{end_of_chorus}"
         listOf(true, false).forEach { performerHasChords ->
-            AudienceMode.entries.forEach { mode ->
+            listOf(false, true).forEach { areChordsShown ->
                 mapOf("Intro" to listOf("Intro"), "Verse" to listOf("One", "Two"), "Chorus" to listOf("Three")).forEach { (header, expected) ->
-                    val frame = frameOf(inputsOf(text, performerHasChords), mode, playedSectionOf = { it.indexOfSection(header) })
+                    val frame = frameOf(inputsOf(text, performerHasChords), areChordsShown, playedSectionOf = { it.indexOfSection(header) })
                     val shown = frame.playedSections.map(frame.sections::get)
                     if (header == "Intro") {
                         assertEquals(expected, shown.map { it.heading })
@@ -200,17 +198,17 @@ internal class AudienceFrameSourceTest {
 
     @Test
     fun `nothing stands out while nothing is played or what is played is not on the page`() {
-        assertEquals(emptyList(), frameOf(SONG, performerHasChords = true, mode = AudienceMode.LYRICS).playedSections)
-        val onFirstPage = frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, playedSectionOf = { it.indexOfSection("Chorus") }) { shownOf(it, "Verse", 0..0) }
+        assertEquals(emptyList(), frameOf(SONG, performerHasChords = true, areChordsShown = false).playedSections)
+        val onFirstPage = frameOf(inputsOf(SONG, true), areChordsShown = false, playedSectionOf = { it.indexOfSection("Chorus") }) { shownOf(it, "Verse", 0..0) }
         assertEquals(emptyList(), onFirstPage.playedSections)
         val leftOut = AudienceLook(settings = AudienceSettings(areWordlessSectionsShown = false))
-        assertEquals(emptyList(), frameOf(inputsOf(SONG, true), AudienceMode.LYRICS, leftOut, playedSectionOf = { it.indexOfSection("Solo") }).playedSections)
+        assertEquals(emptyList(), frameOf(inputsOf(SONG, true), areChordsShown = false, leftOut, playedSectionOf = { it.indexOfSection("Solo") }).playedSections)
     }
 
     @Test
     fun `tablature and sheet music are left to the player who reads them`() = assertEquals(
         listOf(section("Verse", "Words")),
-        frameOf("{start_of_verse}\nWords\n{start_of_tab}\ne|--1--|\nB|--1--|\n{end_of_tab}\n{end_of_verse}", true, AudienceMode.LYRICS_AND_CHORDS).sections,
+        frameOf("{start_of_verse}\nWords\n{start_of_tab}\ne|--1--|\nB|--1--|\n{end_of_tab}\n{end_of_verse}", true, areChordsShown = true).sections,
     )
 
     private fun section(heading: String?, vararg lines: String) = AudienceFrame.Section(heading = heading, lines = lines.map { AudienceFrame.Line(text = it) })
@@ -223,12 +221,12 @@ internal class AudienceFrameSourceTest {
         labels = LABELS,
     )
 
-    private fun frameOf(text: String, performerHasChords: Boolean, mode: AudienceMode, shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything) =
-        frameOf(inputsOf(text, performerHasChords), mode, shownOf = shownOf)
+    private fun frameOf(text: String, performerHasChords: Boolean, areChordsShown: Boolean, shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything) =
+        frameOf(inputsOf(text, performerHasChords), areChordsShown, shownOf = shownOf)
 
     private fun frameOf(
         inputs: SongLyricsInputs,
-        mode: AudienceMode,
+        areChordsShown: Boolean,
         look: AudienceLook = AudienceLook(),
         isFirstPage: Boolean = false,
         playedSectionOf: (List<RenderSection>) -> Int? = { null },
@@ -246,8 +244,7 @@ internal class AudienceFrameSourceTest {
                 isFirstPage = isFirstPage,
                 playedSection = playedSectionOf(sections),
             ),
-            mode = mode,
-            look = look,
+            look = look.copy(settings = look.settings.copy(areChordsShown = areChordsShown)),
         )
     }
 

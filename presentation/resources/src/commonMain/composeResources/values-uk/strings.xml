@@ -683,6 +683,8 @@
     <string name="settings_audience_background_description">Світлий підходить для телевізора чи проєктора в освітленій залі. У темній залі він сліпить.</string>
     <string name="settings_audience_background_dark">Темний</string>
     <string name="settings_audience_background_light">Світлий</string>
+    <string name="settings_group_audience_contents">Вміст</string>
+    <string name="settings_audience_chords_description">Показувати акорди так, як вони звучать, і коментарі до пісні, для гурту, який читає разом із тобою</string>
     <string name="settings_audience_section_names">Назви частин</string>
     <string name="settings_audience_section_names_description">Підписувати частини пісні, наприклад «Куплет» і «Приспів»</string>
     <string name="settings_audience_wordless_sections">Частини, де не співають</string>
@@ -694,6 +696,7 @@
     <string name="settings_group_song_page">Читання</string>
     <string name="settings_group_sections">Частини</string>
     <string name="preferences_page_song">Пісня</string>
+    <string name="preferences_page_audience">Глядачі</string>
     <string name="settings_group_diagrams">Діаграми</string>
     <string name="settings_group_chord_names">Назви</string>
     <string name="settings_instrument">Інструмент</string>
@@ -1680,8 +1683,6 @@
     <string name="audience_screen_new_window">Нове вікно</string>
     <string name="audience_screen_new_window_description">Перемісти його на інший екран і заповни ним той екран</string>
     <string name="audience_screen_unnamed">Під’єднаний екран</string>
-    <string name="audience_lyrics">Текст</string>
-    <string name="audience_lyrics_and_chords">Текст і акорди</string>
     <string name="audience_blackout">Затемнення</string>
     <string name="audience_bring_to_front">На передній план</string>
     <string name="audience_stop">Зупинити</string>

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,8 +41,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_blackout
 import com.pandulapeter.campfire.presentation.resources.audience_bring_to_front
-import com.pandulapeter.campfire.presentation.resources.audience_lyrics
-import com.pandulapeter.campfire.presentation.resources.audience_lyrics_and_chords
 import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
 import com.pandulapeter.campfire.presentation.resources.audience_screen_unnamed
@@ -51,9 +48,10 @@ import com.pandulapeter.campfire.presentation.resources.audience_stop
 import com.pandulapeter.campfire.presentation.resources.ic_audience_screen
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.ic_clear
+import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
@@ -66,15 +64,16 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockCo
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What the audience sees now, in the app bar for as long as there is an audience screen, and the menu that changes it:
- * the words, or the words and the chords, nothing, or the end of it, with the way to its
- * window. A screen the performer has their back to is only safe to forget about if theirs says what is on it, so it is
- * never left to the menu, however narrow the bar ([isCompact], its icon alone), and a blackout looks unlike either mode.
+ * Where the audience screen is, in the app bar for as long as there is one, and the menu of what is done about it during a
+ * song: a blackout, its window, its Preferences, which hold everything else about what it shows, and the end of it. A
+ * screen the performer has their back to is only safe to forget about if theirs says it is there, so it is never left to
+ * the menu, however narrow the bar ([isCompact], its icon alone), and a blackout looks unlike the page.
  */
 @Composable
 internal fun AppBarAudiencePill(
     controller: AudienceController,
     isCompact: Boolean,
+    onPreferencesClicked: () -> Unit,
 ) {
     val target by controller.target.collectAsStateWithLifecycle()
     AnimatedVisibility(
@@ -84,20 +83,11 @@ internal fun AppBarAudiencePill(
     ) {
         // Named to the end as the pill leaves with its target gone.
         val shownTarget = remember { mutableStateOf(target) }.apply { if (target != null) value = target }.value
-        val mode by controller.mode.collectAsStateWithLifecycle()
         val isBlackedOut by controller.isBlackedOut.collectAsStateWithLifecycle()
         OverflowMenu(
             modifier = Modifier.padding(start = 4.dp),
-            button = { open -> Pill(target = shownTarget, mode = mode, isBlackedOut = isBlackedOut, isCompact = isCompact, onClick = open) },
+            button = { open -> Pill(target = shownTarget, isBlackedOut = isBlackedOut, isCompact = isCompact, onClick = open) },
             content = { select ->
-                AudienceMode.entries.forEach { entry ->
-                    CampfireMenuItem(
-                        text = { Text(text = entry.title()) },
-                        leadingIcon = { MenuIcon(isChosen = entry == mode && !isBlackedOut) },
-                        onClick = { select { controller.setMode(entry) } },
-                    )
-                }
-                MenuDivider()
                 CampfireMenuItem(
                     text = { Text(text = stringResource(Res.string.audience_blackout)) },
                     leadingIcon = { MenuIcon(isChosen = isBlackedOut) },
@@ -114,6 +104,11 @@ internal fun AppBarAudiencePill(
                     )
                 }
                 CampfireMenuItem(
+                    text = { Text(text = stringResource(Res.string.settings_preferences)) },
+                    leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = null) },
+                    onClick = { select(onPreferencesClicked) },
+                )
+                CampfireMenuItem(
                     text = { Text(text = stringResource(Res.string.audience_stop)) },
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_clear), contentDescription = null) },
                     onClick = { select(controller::stop) },
@@ -126,19 +121,19 @@ internal fun AppBarAudiencePill(
 @Composable
 private fun Pill(
     target: AudienceTarget?,
-    mode: AudienceMode,
     isBlackedOut: Boolean,
     isCompact: Boolean,
     onClick: () -> Unit,
 ) {
-    val state = if (isBlackedOut) stringResource(Res.string.audience_blackout) else mode.title()
-    val label = "${stringResource(Res.string.audience_screen)}: $state"
+    val name = stringResource(Res.string.audience_screen)
+    val blackout = stringResource(Res.string.audience_blackout)
+    val label = if (isBlackedOut) "$name: $blackout" else name
     CampfireTooltip(label = label, isEnabled = isCompact) {
         DockControlPill(
             modifier = Modifier.heightIn(min = PILL_HEIGHT),
             shape = RoundedCornerShape(12.dp),
             frame = if (isBlackedOut) ControlPillFrame.OUTLINED else ControlPillFrame.TONAL,
-            onClickLabel = stringResource(Res.string.audience_screen),
+            onClickLabel = name,
             onClick = onClick,
         ) {
             Row(
@@ -153,7 +148,7 @@ private fun Pill(
                 )
                 if (!isCompact) {
                     Column(modifier = Modifier.widthIn(max = LABEL_WIDTH)) {
-                        Text(text = state, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(text = if (isBlackedOut) blackout else name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             text = target?.title().orEmpty(),
                             style = MaterialTheme.typography.labelSmall,
@@ -168,22 +163,11 @@ private fun Pill(
     }
 }
 
-/** The mark of the entry in force, whose room the others keep. */
+/** The mark of a blackout in force, whose room it keeps without one. */
 @Composable
 private fun MenuIcon(isChosen: Boolean) = Box(modifier = Modifier.size(24.dp)) {
     if (isChosen) Icon(painter = painterResource(Res.drawable.ic_check), contentDescription = null)
 }
-
-@Composable
-private fun MenuDivider() = HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-@Composable
-private fun AudienceMode.title() = stringResource(
-    when (this) {
-        AudienceMode.LYRICS -> Res.string.audience_lyrics
-        AudienceMode.LYRICS_AND_CHORDS -> Res.string.audience_lyrics_and_chords
-    },
-)
 
 @Composable
 private fun AudienceTarget.title() = when (this) {

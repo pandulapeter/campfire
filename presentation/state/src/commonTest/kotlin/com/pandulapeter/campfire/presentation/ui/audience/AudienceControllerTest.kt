@@ -40,9 +40,8 @@ internal class AudienceControllerTest {
     }
 
     @Test
-    fun `a blackout ends in the page the performer has reached and in the mode it began in`() {
+    fun `a blackout ends in the page the performer has reached`() {
         controller.present(PROJECTOR)
-        controller.setMode(AudienceMode.LYRICS_AND_CHORDS)
         controller.publish(owner = this, frame = frame("One"))
         assertTrue(controller.toggleBlackout())
         assertNull(controller.frame.value)
@@ -50,17 +49,6 @@ internal class AudienceControllerTest {
         assertNull(controller.frame.value)
         controller.toggleBlackout()
         assertEquals("Two", controller.frame.value?.title)
-        assertEquals(AudienceMode.LYRICS_AND_CHORDS, controller.mode.value)
-    }
-
-    @Test
-    fun `picking a mode ends a blackout`() {
-        controller.present(PROJECTOR)
-        controller.publish(owner = this, frame = frame("One"))
-        controller.toggleBlackout()
-        controller.setMode(AudienceMode.LYRICS)
-        assertFalse(controller.isBlackedOut.value)
-        assertEquals("One", controller.frame.value?.title)
     }
 
     @Test
@@ -161,6 +149,6 @@ internal class AudienceControllerTest {
     private companion object {
         val PROJECTOR = AudienceTarget.Screen(id = "1", name = "Projector", size = 1920 to 1080)
 
-        fun frame(title: String) = AudienceFrame(mode = AudienceMode.LYRICS, title = title, accentColor = 0)
+        fun frame(title: String) = AudienceFrame(title = title, accentColor = 0)
     }
 }

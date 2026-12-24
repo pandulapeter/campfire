@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.audience
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,7 +39,7 @@ internal class AudiencePageTurnTest {
     fun `another song and another mode and another screen have sizes of their own`() = runTest {
         turn.show(frame = FRAME, page = PAGE, screen = SCREEN)
         assertNull(turn.textSizeFor(FRAME.copy(title = "Another"), SCREEN))
-        assertNull(turn.textSizeFor(FRAME.copy(mode = AudienceMode.LYRICS_AND_CHORDS), SCREEN))
+        assertNull(turn.textSizeFor(FRAME.copy(areChordsShown = true), SCREEN))
         assertNull(turn.textSizeFor(FRAME, Size(800f, 600f)))
     }
 
@@ -59,7 +58,7 @@ internal class AudiencePageTurnTest {
         const val SIZE = 40f
         val SCREEN = Size(1920f, 1080f)
         val PAGE = PreparedAudiencePage(textSize = SIZE, width = 100f, height = 100f, texts = emptyList(), highlight = AudienceHighlight(sectionCount = 0, resting = 0.5f))
-        val FRAME = AudienceFrame(mode = AudienceMode.LYRICS, title = "Song", isFirstPage = true, accentColor = 0, sections = listOf(section("Verse", "Words")))
+        val FRAME = AudienceFrame(title = "Song", isFirstPage = true, accentColor = 0, sections = listOf(section("Verse", "Words")))
 
         fun section(heading: String?, text: String) = AudienceFrame.Section(heading = heading, lines = listOf(AudienceFrame.Line(text = text)))
     }

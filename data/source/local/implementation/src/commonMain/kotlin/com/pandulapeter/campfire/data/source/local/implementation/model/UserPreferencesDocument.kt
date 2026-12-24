@@ -57,6 +57,7 @@ internal data class UserPreferencesDocument(
     val areDrawingsEnabled: Boolean = true,
     val isAudienceScreenEnabled: Boolean = true,
     val isAudienceScreenLight: Boolean = false,
+    val areAudienceChordsShown: Boolean = false,
     val areAudienceSectionNamesShown: Boolean = true,
     val areAudienceWordlessSectionsShown: Boolean = true,
     val isAudienceTitleShown: Boolean = true,

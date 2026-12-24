@@ -41,12 +41,15 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
+import com.pandulapeter.campfire.presentation.resources.preferences_page_audience
 import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
@@ -59,7 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
  * The Preferences' pages as a connected button group, the way the tools behind the Tools item are switched: it reads as
  * switching what is shown under it, where a row of tabs under Settings' own nested tabs in tabs, and a row of chips
  * looked like one more setting. As in the tools' group each button carries an icon, and only the picked one also shows
- * its name, widening as it does, since four names side by side would cut "Metronome" short on a 360dp phone; the others
+ * its name, widening as it does, since six names side by side would cut "Metronome" short on a 360dp phone; the others
  * are named for accessibility services and by a tooltip.
  *
  * A page whose feature is switched off with the sheet open (the toolbar's Metronome, on the Song page) stays composed
@@ -85,6 +88,12 @@ internal fun PreferencesPageButtons(
         )
     }
     val shownPages = PreferencesPage.entries.filter { presences.getValue(it).value > 0f }
+    // Of the presences rather than of the pages, so that the buttons close up as the sixth widens in.
+    val crowding = (presences.values.map { it.value }.sum() - MOST_ROOMY_PAGES).coerceIn(0f, 1f)
+    val contentPadding = PaddingValues(
+        horizontal = lerp(BUTTON_PADDING, CROWDED_BUTTON_PADDING, crowding),
+        vertical = ButtonDefaults.ContentPadding.calculateTopPadding(),
+    )
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -95,13 +104,13 @@ internal fun PreferencesPageButtons(
         shownPages.forEachIndexed { index, page ->
             val presence = presences.getValue(page).value
             val isSelected = page == selectedPage
-            val selectionWeight by animateFloatAsState(
-                targetValue = if (isSelected) SELECTED_BUTTON_WEIGHT else 1f,
+            val selection by animateFloatAsState(
+                targetValue = if (isSelected) 1f else 0f,
                 animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             )
             PreferencesPageButton(
                 modifier = Modifier
-                    .weight(selectionWeight * presence)
+                    .weight(lerp(1f, lerp(SELECTED_BUTTON_WEIGHT, CROWDED_SELECTED_BUTTON_WEIGHT, crowding), selection) * presence)
                     .padding(start = if (index == 0) 0.dp else ButtonGroupDefaults.ConnectedSpaceBetween * presence)
                     .graphicsLayer { alpha = presence }
                     .clipToBounds(),
@@ -109,6 +118,7 @@ internal fun PreferencesPageButtons(
                 isSelected = isSelected,
                 isKeyboard = isKeyboard,
                 shapes = connectedButtonShapes(index = index, count = shownPages.size, isSelected = isSelected),
+                contentPadding = contentPadding,
                 onPageSelected = onPageSelected,
             )
         }
@@ -123,6 +133,7 @@ private fun PreferencesPageButton(
     isSelected: Boolean,
     isKeyboard: Boolean,
     shapes: ToggleButtonShapes,
+    contentPadding: PaddingValues,
     onPageSelected: (PreferencesPage) -> Unit,
 ) {
     val label = page.label()
@@ -139,7 +150,7 @@ private fun PreferencesPageButton(
             checked = isSelected,
             onCheckedChange = { onPageSelected(page) },
             shapes = shapes,
-            contentPadding = BUTTON_CONTENT_PADDING,
+            contentPadding = contentPadding,
         ) {
             PreferencesPageIcon(page = page, isKeyboard = isKeyboard)
             AnimatedVisibility(
@@ -170,11 +181,21 @@ private fun PreferencesPage.label() = stringResource(
         PreferencesPage.CHORDS -> Res.string.chords
         PreferencesPage.METRONOME -> Res.string.metronome
         PreferencesPage.BACKING -> Res.string.backing
+        PreferencesPage.AUDIENCE -> Res.string.preferences_page_audience
     },
 )
 
 /** How much wider than each of the others the picked button is: at 360dp as wide as leaves the others their icon and padding. */
 private const val SELECTED_BUTTON_WEIGHT = 3.6f
 
+/** The same with a page more than [MOST_ROOMY_PAGES], whose picked button would otherwise lose its name's room to it. */
+private const val CROWDED_SELECTED_BUTTON_WEIGHT = 4.3f
+
+/** How many pages a 360dp phone has the ordinary buttons' room for. */
+private const val MOST_ROOMY_PAGES = 5
+
 /** Material's 16dp at each side of a small button's content left the picked one's name too little room. */
-private val BUTTON_CONTENT_PADDING = PaddingValues(horizontal = 11.dp, vertical = ButtonDefaults.ContentPadding.calculateTopPadding())
+private val BUTTON_PADDING = 11.dp
+
+/** As little as leaves six buttons' icons the size five have theirs at. */
+private val CROWDED_BUTTON_PADDING = 7.dp

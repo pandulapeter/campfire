@@ -679,6 +679,8 @@
     <string name="settings_audience_background_description">Světlé se hodí k televizi nebo projektoru v osvětlené místnosti. V tmavé místnosti oslňuje.</string>
     <string name="settings_audience_background_dark">Tmavé</string>
     <string name="settings_audience_background_light">Světlé</string>
+    <string name="settings_group_audience_contents">Obsah</string>
+    <string name="settings_audience_chords_description">Zobrazovat akordy tak, jak znějí, i komentáře k písni, pro kapelu, která čte s tebou</string>
     <string name="settings_audience_section_names">Názvy částí</string>
     <string name="settings_audience_section_names_description">Pojmenovat části písně, například Sloka a Refrén</string>
     <string name="settings_audience_wordless_sections">Části, kde se nezpívá</string>
@@ -690,6 +692,7 @@
     <string name="settings_group_song_page">Čtení</string>
     <string name="settings_group_sections">Části</string>
     <string name="preferences_page_song">Píseň</string>
+    <string name="preferences_page_audience">Publikum</string>
     <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Názvy</string>
     <string name="settings_instrument">Nástroj</string>
@@ -1676,8 +1679,6 @@
     <string name="audience_screen_new_window">Nové okno</string>
     <string name="audience_screen_new_window_description">Přesuň ho na druhou obrazovku a vyplň ji jím</string>
     <string name="audience_screen_unnamed">Připojená obrazovka</string>
-    <string name="audience_lyrics">Text</string>
-    <string name="audience_lyrics_and_chords">Text a akordy</string>
     <string name="audience_blackout">Zatemnění</string>
     <string name="audience_bring_to_front">Přenést do popředí</string>
     <string name="audience_stop">Ukončit</string>

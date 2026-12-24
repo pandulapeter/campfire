@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.audience
 
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -33,7 +32,7 @@ internal class AudiencePageTextTest {
     }
 
     @Test
-    fun `a page with nothing on it at all is a black screen`() = assertNull(audiencePageTextOf(AudienceFrame(mode = AudienceMode.LYRICS, title = "", accentColor = 0)))
+    fun `a page with nothing on it at all is a black screen`() = assertNull(audiencePageTextOf(AudienceFrame(title = "", accentColor = 0)))
 
     @Test
     fun `an empty heading takes no room`() = assertTrue(audiencePageTextOf(frame(verse("Words").copy(heading = "")))?.sections?.single()?.heading == null)
@@ -41,5 +40,5 @@ internal class AudiencePageTextTest {
     private fun verse(line: String) = AudienceFrame.Section(heading = "Verse", lines = listOf(AudienceFrame.Line(text = line)))
 
     private fun frame(vararg sections: AudienceFrame.Section) =
-        AudienceFrame(mode = AudienceMode.LYRICS, title = "Song", artist = "Artist", accentColor = 0, sections = sections.toList())
+        AudienceFrame(title = "Song", artist = "Artist", accentColor = 0, sections = sections.toList())
 }

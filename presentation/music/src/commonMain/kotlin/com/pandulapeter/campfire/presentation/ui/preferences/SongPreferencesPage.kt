@@ -81,17 +81,14 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * are turned under it while they are picked, or the lead-in before one column scrolls while that is; then whether a
  * reader sees the chords at all, and how they are drawn ([ChordsSection]; how they are named is the Chords page's);
  * then what the dock beside the song holds ([DockSection]), its diagrams right under the chords they are of; then how
- * the song's sections are named and whether they fold ([SectionsSection]); then how a setlist moves on to its next song
- * ([SetlistsSection]); last what of the song an audience sees, on a screen of its own ([AudienceSection]).
+ * the song's sections are named and whether they fold ([SectionsSection]); last how a setlist moves on to its next song
+ * ([SetlistsSection]).
  * Each only hides; a row another preference or a Feature makes irrelevant is hidden, its value kept (`FeatureRows.kt`).
- *
- * @param isAudienceScreenSupported Whether an audience screen can be shown from where the page is open.
  */
 @Composable
 fun SongPreferencesPage(
     userPreferences: UserPreferences?,
     preferencesController: PreferencesController,
-    isAudienceScreenSupported: Boolean,
 ) {
     ReadingSection(userPreferences = userPreferences, preferencesController = preferencesController)
     ChordsSection(userPreferences = userPreferences, preferencesController = preferencesController)
@@ -110,13 +107,6 @@ fun SongPreferencesPage(
         exit = fadeOut() + shrinkVertically(),
     ) {
         SetlistsSection(userPreferences = userPreferences, preferencesController = preferencesController)
-    }
-    AnimatedVisibility(
-        visible = isAudienceSectionShown(userPreferences, isAudienceScreenSupported),
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
-        AudienceSection(userPreferences = userPreferences, preferencesController = preferencesController)
     }
 }
 

@@ -18,7 +18,6 @@ import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
@@ -97,7 +96,7 @@ internal class AudienceTypesetterTest {
     private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, colors = AudienceColors(words = Color.White, dim = Color.Gray, accent = Color.Yellow, resting = 0.5f))
 
     private fun frame(vararg lines: AudienceFrame.Line, isRightToLeft: Boolean = false) =
-        AudienceFrame(mode = AudienceMode.LYRICS_AND_CHORDS, title = "Song", isRightToLeft = isRightToLeft, accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))
+        AudienceFrame(title = "Song", areChordsShown = true, isRightToLeft = isRightToLeft, accentColor = 0, sections = listOf(AudienceFrame.Section(lines = lines.toList())))
 
     private fun prepare(vararg lines: AudienceFrame.Line, isRightToLeft: Boolean = false) = runBlocking {
         assertNotNull(typesetter().prepare(frame(*lines, isRightToLeft = isRightToLeft), screen = Size(1920f, 1080f), previousSize = null, breathe = {}))

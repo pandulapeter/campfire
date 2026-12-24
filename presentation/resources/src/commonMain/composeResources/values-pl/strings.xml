@@ -674,6 +674,8 @@
     <string name="settings_audience_background_description">Jasne pasuje do telewizora lub projektora w oświetlonej sali. W ciemnej sali razi.</string>
     <string name="settings_audience_background_dark">Ciemne</string>
     <string name="settings_audience_background_light">Jasne</string>
+    <string name="settings_group_audience_contents">Zawartość</string>
+    <string name="settings_audience_chords_description">Pokazuj akordy tak, jak brzmią, oraz komentarze do piosenki, dla zespołu, który czyta razem z tobą</string>
     <string name="settings_audience_section_names">Nazwy sekcji</string>
     <string name="settings_audience_section_names_description">Podpisuj części piosenki, np. Zwrotka i Refren</string>
     <string name="settings_audience_wordless_sections">Sekcje bez śpiewu</string>
@@ -685,6 +687,7 @@
     <string name="settings_group_song_page">Czytanie</string>
     <string name="settings_group_sections">Sekcje</string>
     <string name="preferences_page_song">Piosenka</string>
+    <string name="preferences_page_audience">Publiczność</string>
     <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Nazwy</string>
     <string name="settings_instrument">Instrument</string>
@@ -1671,8 +1674,6 @@
     <string name="audience_screen_new_window">Nowe okno</string>
     <string name="audience_screen_new_window_description">Przenieś je na drugi ekran i wypełnij nim ten ekran</string>
     <string name="audience_screen_unnamed">Podłączony ekran</string>
-    <string name="audience_lyrics">Tekst</string>
-    <string name="audience_lyrics_and_chords">Tekst i akordy</string>
     <string name="audience_blackout">Zaciemnienie</string>
     <string name="audience_bring_to_front">Przenieś na wierzch</string>
     <string name="audience_stop">Zatrzymaj</string>

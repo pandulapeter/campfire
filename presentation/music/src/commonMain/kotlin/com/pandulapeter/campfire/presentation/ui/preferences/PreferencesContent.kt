@@ -50,7 +50,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
  * @param selectedPage Shown only while it is one of [pages]; a page whose feature has just been switched off gives way
  *   to the first one (see [shownPreferencesPage]).
  * @param areSongPartsShown Whether the Backing page mixes the parts a song writes out (`PreferencesContext.playsSongParts`).
- * @param isAudienceScreenSupported Whether the Song page may set up the audience screen (`PreferencesContext.showsAudience`).
  */
 @Composable
 fun PreferencesContent(
@@ -65,7 +64,6 @@ fun PreferencesContent(
     pages: List<PreferencesPage>,
     selectedPage: PreferencesPage,
     areSongPartsShown: Boolean,
-    isAudienceScreenSupported: Boolean,
     showDialog: (DialogType) -> Unit,
 ) {
     val shownPage = shownPreferencesPage(pages, selectedPage)
@@ -101,11 +99,7 @@ fun PreferencesContent(
                         isPerformanceModeEnabled = isPerformanceModeEnabled,
                         showDialog = showDialog,
                     )
-                    PreferencesPage.SONG -> SongPreferencesPage(
-                        userPreferences = userPreferences,
-                        preferencesController = preferencesController,
-                        isAudienceScreenSupported = isAudienceScreenSupported,
-                    )
+                    PreferencesPage.SONG -> SongPreferencesPage(userPreferences = userPreferences, preferencesController = preferencesController)
                     PreferencesPage.CHORDS -> ChordsPreferencesPage(
                         userPreferences = userPreferences,
                         preferencesController = preferencesController,
@@ -118,6 +112,7 @@ fun PreferencesContent(
                         userPreferences = userPreferences,
                         areSongPartsShown = areSongPartsShown,
                     )
+                    PreferencesPage.AUDIENCE -> AudiencePreferencesPage(userPreferences = userPreferences, preferencesController = preferencesController)
                 }
             }
         }

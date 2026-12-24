@@ -17,13 +17,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.audience.isAudienceScreenOffered
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsHolders
 
 /**
  * What the audience screen adds to song details' app bar: the room of its pill, none without one, and the menu's way to
  * the picker, null where the feature is off or the platform has no screen to offer.
  */
-internal class AppBarAudience(val pillRoom: Dp, val isCompact: Boolean, val onPickerClicked: (() -> Unit)?)
+internal class AppBarAudience(val pillRoom: Dp, val isCompact: Boolean, val onPickerClicked: (() -> Unit)?, val onPreferencesClicked: () -> Unit)
 
 @Composable
 internal fun rememberAppBarAudience(
@@ -43,5 +45,6 @@ internal fun rememberAppBarAudience(
         } else {
             null
         },
+        onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, PreferencesPage.AUDIENCE)) },
     )
 }

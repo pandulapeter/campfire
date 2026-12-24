@@ -635,6 +635,8 @@
     <string name="settings_audience_background_description">O claro combina com uma TV ou um projetor em uma sala iluminada. Em uma sala escura, ele ofusca.</string>
     <string name="settings_audience_background_dark">Escuro</string>
     <string name="settings_audience_background_light">Claro</string>
+    <string name="settings_group_audience_contents">Conteúdo</string>
+    <string name="settings_audience_chords_description">Mostrar os acordes como soam e os comentários da música, para uma banda que lê com você</string>
     <string name="settings_audience_section_names">Nomes das seções</string>
     <string name="settings_audience_section_names_description">Nomear as partes da música, como Estrofe e Refrão</string>
     <string name="settings_audience_wordless_sections">Seções sem nada para cantar</string>
@@ -646,6 +648,7 @@
     <string name="settings_group_song_page">Leitura</string>
     <string name="settings_group_sections">Seções</string>
     <string name="preferences_page_song">Música</string>
+    <string name="preferences_page_audience">Público</string>
     <string name="settings_group_diagrams">Diagramas</string>
     <string name="settings_group_chord_names">Nomes</string>
     <string name="settings_instrument">Instrumento</string>
@@ -1620,8 +1623,6 @@
     <string name="audience_screen_new_window">Nova janela</string>
     <string name="audience_screen_new_window_description">Mova-a para a outra tela e preencha essa tela com ela</string>
     <string name="audience_screen_unnamed">Tela conectada</string>
-    <string name="audience_lyrics">Letra</string>
-    <string name="audience_lyrics_and_chords">Letra e acordes</string>
     <string name="audience_blackout">Tela preta</string>
     <string name="audience_bring_to_front">Trazer para a frente</string>
     <string name="audience_stop">Parar</string>

@@ -20,7 +20,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
-import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.screens.audience.AudienceScreen
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +33,6 @@ internal class AudienceHighlightScreenTest {
     fun `the section played is as bright as before while the rest dims and nothing of the page moves`() = listOf(false, true).forEach { isLight ->
         runSkikoComposeUiTest(size = Size(1920f, 1080f)) {
             val page = AudienceFrame(
-                mode = AudienceMode.LYRICS,
                 title = "Song",
                 accentColor = 0xFF0000,
                 isLight = isLight,
@@ -98,7 +96,7 @@ internal class AudienceHighlightScreenTest {
         const val FRAMES_PER_SECTION = 8
         const val FRAMES_BETWEEN_LOOKS = 5
         val SONG = AudienceFrame(
-            mode = AudienceMode.LYRICS_AND_CHORDS,
+            areChordsShown = true,
             title = "Song",
             accentColor = 0xFFB86C,
             sections = List(SECTIONS) { section ->

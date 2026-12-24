@@ -10,7 +10,7 @@
 
 # :presentation — ui/preferences
 
-How the app looks and a song is read, played, clicked, backed, and shown to an audience: five pages, each drawn
+How the app looks and a song is read, played, clicked, backed, and shown to an audience: six pages, each drawn
 identically as a Settings tab of its own name and as a page of the Preferences sheet
 (`dialogs/songDisplay/PreferencesSheet.kt`, `PreferencesContent`). **Never a second UI for the same setting**: a page is one component wherever it appears (the
 Metronome page is `ui/metronome`'s `MetronomePlaybackSection`, also the Metronome screen's second section, and the
@@ -19,16 +19,16 @@ Backing page `ui/backing`'s `BackingSection`).
 ## Layout
 
 - The pages are picked by a connected button group (`PreferencesPageButtons`), as the tools are switched: an icon each,
-  the picked one named and wider. Never a second tab row (tabs nested in Settings') nor chips (read as a setting). A
-  page switched off or on with the sheet open (the toolbar's Metronome) narrows away or widens in, never snaps; a
-  picked page leaving hands the pick to the first.
+  the picked one named and wider (six of them, song details' most, are set tighter, to fit a 360 dp phone). Never a second
+  tab row (tabs nested in Settings') nor chips (read as a setting). A page switched off or on with the sheet open (the
+  toolbar's Metronome) narrows away or widens in, never snaps; a picked page leaving hands the pick to the first.
 - **The sheet's buttons are pinned at its bottom** (`PreferencesFrame`, over `ui/dialogs/sheet`'s `SheetFooterFrame`):
   the page scrolls above them and fades out at its bottom edge, so another page is picked from anywhere down this one,
   within the thumb's reach. The sheet takes each page's height, its top edge moving; the buttons stay on its bottom edge
   meanwhile (`SheetFooterFrame` places them itself, in the pass the page changes the lag in), and the page snaps to its
   size so the sheet's own height animation is the only one. Settings has no buttons: its own tab row picks the page, as
   nested navigation (tabs over buttons) read as two.
-- Pages: General, Song, Chords, Metronome, Backing, in the same order everywhere. Every switch that adds to song
+- Pages: General, Song, Chords, Metronome, Backing, Audience, in the same order everywhere. Every switch that adds to song
   details' dock is in the Song page's Dock section. The Metronome page stays with the metronome off while the backing
   tracks are on, since a backing's click and count-in play in it.
 - Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
@@ -43,10 +43,11 @@ Backing page `ui/backing`'s `BackingSection`).
   screen General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page
   whose feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's
   toolbar metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with
-  the metronome off too, and in the song editor only with the backing tracks; Backing with the backing tracks);
-  General and Chords always stay.
-- **The audience screen has no page, sheet, or tab of its own** (the owner's): it is the Song page's last section, and its
-  pill has no way to it. The song editor, which shows its song to nobody, leaves the section out (`showsAudience`).
+  the metronome off too, and in the song editor only with the backing tracks; Backing with the backing tracks; Audience
+  with the audience screen); General and Chords always stay.
+- **The Audience page is one of song details' own**, beside the song's others and never a sheet apart: the audience screen's
+  pill opens that same sheet on it. It is there with no screen connected too, to be set up before the show, but not where the
+  platform can show none (`isAudienceScreenSupported`).
 - **The song editor never gets the Chords page**: its field is in the reader's notation and Save reads it back in it, so
   a notation changed under an open editor would write other chords into the file (`ui/screens/songEditor`).
 - The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' and the song
@@ -67,9 +68,8 @@ Backing page `ui/backing`'s `BackingSection`).
   change lines with the chords off or inline; Show chords inline, Background behind chords, and Chord diagrams with the chords off; the Dock's
   Metronome (Metronome off), Tuner (Tuner off or chords
   off), and Scale suggestions (Scales off, or the chords and the Chords tab), the Dock section once none is left; the
-  Audience screen section where none can be shown or its feature is off, its Sections with nothing to sing (Section
-  names off), and its Highlight what is played (Backing tracks off); the degrees where no diagram
-  they label is drawn; the Names section once nothing shown names a chord; Chord names with a capo with the songs or
+  Audience page's Sections with nothing to sing (Section names off) and Highlight what is played (Backing tracks off); the
+  degrees where no diagram they label is drawn; the Names section once nothing shown names a chord; Chord names with a capo with the songs or
   their chords off or on the keyboard; Capo keeps the key with the songs or their chords off. No row of the Preferences
   is ever disabled.
 - Accidentals are shown under a numbering (they still spell its key). Examples are written in the picked notation,
@@ -78,12 +78,12 @@ Backing page `ui/backing`'s `BackingSection`).
   kept on with the diagrams off, the card staying one line for it; hidden with the chords off, the menu then holding
   the tuner whatever it says.
 
-## The Audience screen section
+## The audience's page
 
 - **No text size, bold, spacing, or alignment**: the page is fitted to the screen, so a scale could only make its words
   smaller, and each of the others trades their size away. Nor an accent of its own: it follows the theme.
-- The chords, the notes to the band, and the blackout are the pill's, live tonight: the mode starts at the words alone on
-  every launch, so that a rehearsal's chords are never shown to a room by surprise.
+- **What the screen shows is set here alone** (the owner's), the chords and the comments too (off by default): the pill's menu
+  holds only what is done during a song (the blackout, its window, the way here, and Stop).
 
 ## What each song preference takes
 
@@ -94,7 +94,7 @@ Song preferences (the Song and Chords pages), each hidden while another preferen
   details and the editor's Visual pane; the PDF is laid out with them over the words.
 - **Background behind chords** (`areChordBackgroundsShown`, off by default): hidden while chords are off, there for
   inline ones too, and for every chord of the page (grids, tabs, and sheet music). Song details and the editor's Visual
-  pane; not the PDF, which prints every chord black, nor the audience screen, which follows only its own section.
+  pane; not the PDF, which prints every chord black, nor the audience screen, which follows only the Audience page.
 - **Chord change lines** (`areChordChangeLinesShown`, off by default): hidden while chords are off or inline; a line at
   the starting edge of each chord sung over words, from the top of its capitals (neither above them nor halfway down) down
   through the words (annotations and marks none), in a softer tint of the chord's color (a neutral gray looked like the

@@ -634,6 +634,8 @@
     <string name="settings_audience_background_description">Hell passt zu einem Fernseher oder Beamer in einem beleuchteten Raum. In einem dunklen Raum blendet es.</string>
     <string name="settings_audience_background_dark">Dunkel</string>
     <string name="settings_audience_background_light">Hell</string>
+    <string name="settings_group_audience_contents">Inhalt</string>
+    <string name="settings_audience_chords_description">Die Akkorde so zeigen, wie sie klingen, dazu die Kommentare des Songs, für eine Band, die mitliest</string>
     <string name="settings_audience_section_names">Namen der Abschnitte</string>
     <string name="settings_audience_section_names_description">Die Teile des Songs benennen, etwa Strophe und Refrain</string>
     <string name="settings_audience_wordless_sections">Abschnitte ohne Gesang</string>
@@ -645,6 +647,7 @@
     <string name="settings_group_song_page">Lesen</string>
     <string name="settings_group_sections">Abschnitte</string>
     <string name="preferences_page_song">Song</string>
+    <string name="preferences_page_audience">Publikum</string>
     <string name="settings_group_diagrams">Diagramme</string>
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
@@ -1619,8 +1622,6 @@
     <string name="audience_screen_new_window">Neues Fenster</string>
     <string name="audience_screen_new_window_description">Auf den anderen Bildschirm verschieben und ihn damit ausfüllen</string>
     <string name="audience_screen_unnamed">Verbundener Bildschirm</string>
-    <string name="audience_lyrics">Text</string>
-    <string name="audience_lyrics_and_chords">Text und Akkorde</string>
     <string name="audience_blackout">Schwarzbild</string>
     <string name="audience_bring_to_front">In den Vordergrund</string>
     <string name="audience_stop">Beenden</string>
