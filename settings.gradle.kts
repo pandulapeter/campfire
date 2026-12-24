@@ -104,6 +104,7 @@ include(
     ":domain:implementation",
     ":libs:abc:api",
     ":libs:abc:implementation",
+    ":libs:audio-session",
     ":libs:chordpro",
     ":libs:chord-sheet",
     ":libs:metronome:api",

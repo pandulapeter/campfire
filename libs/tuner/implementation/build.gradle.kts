@@ -18,5 +18,8 @@ kotlin {
             api(project(":libs:tuner:api"))
             implementation(libs.kotlin.coroutines)
         }
+        iosMain.dependencies {
+            implementation(project(":libs:audio-session"))
+        }
     }
 }

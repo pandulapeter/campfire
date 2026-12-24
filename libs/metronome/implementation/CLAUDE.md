@@ -169,9 +169,9 @@ heard at start and stop); a stop flushes only once its fade has been heard.
 - **iOS**: `AVAudioEngine` + `AVAudioPlayerNode` fed from a Kotlin `NSThread`; the completion handler only signals a
   semaphore. Never an `AVAudioSourceNode` (Kotlin/Native on the real-time thread). The player starts once five buffers
   are queued, in `start`, never from the feed thread (`play()` on a stopped engine throws). `heardFrame` excludes frames
-  played with nothing queued. Owns the session (playback category, so the silent switch does not mute; deactivated with
-  `notifyOthersOnDeactivation`) and stops on interruption, `OldDeviceUnavailable`, engine configuration change, or media
-  services reset.
+  played with nothing queued. Holds the session (playback category, so the silent switch does not mute) through
+  `IosAudioSession` (`:libs:audio-session`), never deactivating it itself: the tuner may have it by then.
+  Stops on interruption, `OldDeviceUnavailable`, engine configuration change, or media services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
 - **Web**: every sound plays through the session's master gain node, which a stop ramps to zero before the sources are
   stopped and the context suspended; a hit rings out by the ramps its own end would have scheduled. An accompaniment's sounds are copied once as its loop arrives, the first before the

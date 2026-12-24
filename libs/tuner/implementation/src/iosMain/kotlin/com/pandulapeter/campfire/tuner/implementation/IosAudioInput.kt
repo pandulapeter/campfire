@@ -11,6 +11,9 @@
 
 package com.pandulapeter.campfire.tuner.implementation
 
+import com.pandulapeter.campfire.audioSession.AudioSessionHold
+import com.pandulapeter.campfire.audioSession.AudioSessionUse
+import com.pandulapeter.campfire.audioSession.IosAudioSession
 import com.pandulapeter.campfire.tuner.api.model.TunerStopReason
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
@@ -21,10 +24,12 @@ import kotlinx.cinterop.ptr
 import org.koin.core.annotation.Single
 import platform.AVFAudio.AVAudioEngine
 import platform.AVFAudio.AVAudioEngineConfigurationChangeNotification
+import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionInterruptionNotification
 import platform.AVFAudio.AVAudioSessionInterruptionTypeBegan
 import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
 import platform.AVFAudio.AVAudioSessionMediaServicesWereResetNotification
+import platform.AVFAudio.AVAudioSessionRecordPermissionGranted
 import platform.Foundation.NSError
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSNumber
@@ -37,14 +42,15 @@ import kotlin.time.TimeSource
  * real-time thread, so Kotlin may run in it; it copies the frames into a [SampleRing]. Started only when the record
  * permission is granted, since touching the input otherwise makes the system ask on its own. An interruption (a call)
  * stops it as busy, a new route as disconnected (which the engine opens again once), the media services being reset as
- * failed. A tap that stops arriving for [STALL_REOPEN] is reported as disconnected too: another user of the shared
- * session (the metronome's stop) deactivating it stops the input with no notice at all.
+ * failed. A tap that stops arriving for [STALL_REOPEN], or never does, is reported as disconnected too, since an input can
+ * go quiet with no notice at all.
  */
 @Single
-internal class IosAudioInput(private val session: IosTunerSession) : AudioInput {
+internal class IosAudioInput(private val session: IosAudioSession) : AudioInput {
 
     private val ring = SampleRing(SampleRing.CAPACITY)
     private var engine: AVAudioEngine? = null
+    private var hold: AudioSessionHold? = null
     private var observers = emptyList<NSObjectProtocol>()
     private var listener: AudioInputListener? = null
     private var lastPosition = AudioInput.NO_WINDOW
@@ -53,14 +59,14 @@ internal class IosAudioInput(private val session: IosTunerSession) : AudioInput 
 
     override suspend fun start(listener: AudioInputListener): AudioInputStart {
         stop()
-        if (!session.isRecordingAllowed) return AudioInputStart.Refused(TunerStopReason.PERMISSION_DENIED)
-        if (!session.acquireForInput()) return AudioInputStart.Refused(TunerStopReason.MICROPHONE_BUSY)
+        if (AVAudioSession.sharedInstance().recordPermission != AVAudioSessionRecordPermissionGranted) return AudioInputStart.Refused(TunerStopReason.PERMISSION_DENIED)
+        val hold = session.acquire(AudioSessionUse.RECORDING) ?: return AudioInputStart.Refused(TunerStopReason.MICROPHONE_BUSY)
         val engine = AVAudioEngine()
         val input = engine.inputNode
         val format = input.outputFormatForBus(0u)
         val sampleRate = format.sampleRate.toInt()
         if (sampleRate <= 0 || format.channelCount.toInt() == 0) {
-            session.release()
+            session.release(hold)
             return AudioInputStart.Refused(TunerStopReason.NO_MICROPHONE)
         }
         ring.clear()
@@ -78,10 +84,11 @@ internal class IosAudioInput(private val session: IosTunerSession) : AudioInput 
         }
         if (!isStarted) {
             input.removeTapOnBus(0u)
-            session.release()
+            session.release(hold)
             return AudioInputStart.Refused(TunerStopReason.FAILED)
         }
         this.engine = engine
+        this.hold = hold
         this.listener = listener
         lastPosition = AudioInput.NO_WINDOW
         lastMoved = TimeSource.Monotonic.markNow()
@@ -115,7 +122,8 @@ internal class IosAudioInput(private val session: IosTunerSession) : AudioInput 
         observers = emptyList()
         engine.inputNode.removeTapOnBus(0u)
         engine.stop()
-        session.release()
+        hold?.let(session::release)
+        hold = null
     }
 
     private fun observe(engine: AVAudioEngine, listener: AudioInputListener): List<NSObjectProtocol> {

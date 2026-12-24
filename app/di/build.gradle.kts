@@ -23,6 +23,7 @@ kotlin {
             implementation(project(":data:source:remote:implementation"))
             implementation(project(":data:sync:implementation"))
             implementation(project(":domain:implementation"))
+            implementation(project(":libs:audio-session"))
             implementation(project(":libs:metronome:implementation"))
             implementation(project(":libs:tuner:implementation"))
             implementation(project(":presentation:shell"))

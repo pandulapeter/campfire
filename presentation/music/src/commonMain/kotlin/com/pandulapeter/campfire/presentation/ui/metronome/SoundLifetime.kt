@@ -47,7 +47,7 @@ class SoundLifetime(
     fun onBeforeDialogChange(previousDialog: DialogType?, dialogType: DialogType?) {
         // The export screen covers the song the click is played from as a screen of its own would, and leaves no way
         // to stop it, so it stops a click the way pushing a destination does (see navigator.updateBackStack). The tuner sheet
-        // listens to the room through the audio session the click plays in, and the two never hold the audio together.
+        // listens to the room, where a click would be heard over the string.
         val isCovering = dialogType is DialogType.Export || dialogType is DialogType.Tuner
         if (isCovering) stopSound()
         if (isCovering != (previousDialog is DialogType.Export || previousDialog is DialogType.Tuner)) coverSound(isCovering)

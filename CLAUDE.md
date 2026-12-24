@@ -87,6 +87,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
       chord-sheet                     chord sheets (text, PDF, Word lines) converted into ChordPro
     page-song                         the page model: which lines of a page or document are the song
     testing                           what tests in every layer share: timing a run against another run in the same test
+    audio-session                     iOS's one audio session, counted: shared by the metronome and the tuner
     abc:api / :implementation         ABC tunes engraved by abc2svg in an embedded engine
     metronome:api / :implementation   the click engine
     tuner:api / :implementation       pitch detection, tones, mic input

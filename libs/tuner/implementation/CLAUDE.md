@@ -53,14 +53,15 @@ metronome engine.
   headphones), held while one tone
   replaces another, since giving focus back between notes resumes and pauses another app's music; stopped only once
   the fade-out shaper reads silence (≤ 1 s), since the mixer applies fades late and an early stop pops.
-- **iOS**: `IosTunerSession`, shared by input and tone: `playAndRecord` / `measurement` / defaultToSpeaker, no
-  Bluetooth option, while the input holds it; a tone alone takes `playback`, louder on the speaker and never a
-  recording category without permission (which makes the system prompt); an input joining a tone switches the
-  category, which ends the tone. Input starts only when granted; interruption = busy, configuration change =
-  disconnected, media services reset = failed, and no tap for 1 s = disconnected (reopened once), since another audio
-  user's deactivation stops it with no notice. Tone: a `ToneStream` fed to a player node on its own engine; the
+- **iOS**: the session is only ever taken and given back through `IosAudioSession` (`:libs:audio-session`), shared with
+  the metronome, whose sound still rings out as the tuner opens: deactivating it stops every engine in the app.
+  `playAndRecord` / `measurement` / defaultToSpeaker, no Bluetooth option, while the input holds it; a tone alone takes
+  `playback`, louder on the speaker and never a recording category without permission (which makes the system prompt);
+  an input joining a tone switches the category, which ends the tone. Input starts only when granted;
+  interruption = busy, configuration change = disconnected, media services reset = failed, and no tap for
+  1 s = disconnected (reopened once), since an input can go quiet with no notice. Tone: a `ToneStream` fed to a player node on its own engine; the
   player's volume is never the fade (applied once per render cycle). A stop fades the stream and the feed thread tears
-  the engine down after the silence and the output latency have played, so `IosTunerSession` counts under a lock.
+  the engine down after the silence and the output latency have played.
 - **Desktop**: the JVM cannot ask for permission and a refusal arrives as silence, so a line hearing only zeros for 3 s
   is reopened (swapped in only if listening has not stopped or restarted meanwhile; each capture thread closes the line
   it ends with; macOS answers its prompt after the line opens). Tone: one `SourceDataLine`, a replacement crossfading

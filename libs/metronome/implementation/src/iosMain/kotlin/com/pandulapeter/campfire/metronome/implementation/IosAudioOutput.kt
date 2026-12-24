@@ -11,6 +11,9 @@
 
 package com.pandulapeter.campfire.metronome.implementation
 
+import com.pandulapeter.campfire.audioSession.AudioSessionHold
+import com.pandulapeter.campfire.audioSession.AudioSessionUse
+import com.pandulapeter.campfire.audioSession.IosAudioSession
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -28,20 +31,15 @@ import platform.AVFAudio.AVAudioFormat
 import platform.AVFAudio.AVAudioPCMBuffer
 import platform.AVFAudio.AVAudioPlayerNode
 import platform.AVFAudio.AVAudioSession
-import platform.AVFAudio.AVAudioSessionCategoryOptionMixWithOthers
-import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVAudioSessionInterruptionNotification
 import platform.AVFAudio.AVAudioSessionInterruptionTypeBegan
 import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
 import platform.AVFAudio.AVAudioSessionMediaServicesWereResetNotification
-import platform.AVFAudio.AVAudioSessionModeDefault
 import platform.AVFAudio.AVAudioSessionRouteChangeNotification
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonKey
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonOldDeviceUnavailable
-import platform.AVFAudio.AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
 import platform.AVFAudio.outputLatency
 import platform.AVFAudio.sampleRate
-import platform.AVFAudio.setActive
 import platform.Foundation.NSError
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSNumber
@@ -67,9 +65,10 @@ import platform.darwin.dispatch_semaphore_wait
  * observers are here rather than in the Now Playing shell, so that the click stops whether or not any UI is around.
  */
 @Single
-internal class IosAudioOutput : AudioOutput {
+internal class IosAudioOutput(private val session: IosAudioSession) : AudioOutput {
 
     private var engine: AVAudioEngine? = null
+    private var hold: AudioSessionHold? = null
 
     @Volatile
     private var player: AVAudioPlayerNode? = null
@@ -82,26 +81,16 @@ internal class IosAudioOutput : AudioOutput {
 
     override fun start(isPreview: Boolean, createStream: (sampleRate: Int) -> ClickStream, listener: AudioOutputListener): AudioOutputStart {
         stop()
-        val session = AVAudioSession.sharedInstance()
-        val isActive = memScoped {
-            val error = alloc<ObjCObjectVar<NSError?>>()
-            session.setCategory(
-                AVAudioSessionCategoryPlayback,
-                AVAudioSessionModeDefault,
-                if (isPreview) AVAudioSessionCategoryOptionMixWithOthers else 0u,
-                error.ptr,
-            ) &&
-                session.setActive(true, error.ptr)
-        }
-        if (!isActive) return AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
-        sampleRate = session.sampleRate.toInt().takeIf { it > 0 } ?: AudioOutput.DEFAULT_SAMPLE_RATE
+        val hold = session.acquire(if (isPreview) AudioSessionUse.MIXED_PLAYBACK else AudioSessionUse.PLAYBACK)
+            ?: return AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
+        sampleRate = AVAudioSession.sharedInstance().sampleRate.toInt().takeIf { it > 0 } ?: AudioOutput.DEFAULT_SAMPLE_RATE
         // Built as soon as the rate is known, the active session's (activating may change the route, and with it the
         // rate), and before the engine: rendering its first loop may throw, and stop() leaves a session it finds no
-        // player for active, other apps ducked or silenced.
+        // player for held, other apps ducked or silenced.
         val stream = try {
             createStream(sampleRate)
         } catch (throwable: Throwable) {
-            deactivateSession()
+            session.release(hold)
             throw throwable
         }
         val format = AVAudioFormat(standardFormatWithSampleRate = sampleRate.toDouble(), channels = 1u)
@@ -115,11 +104,12 @@ internal class IosAudioOutput : AudioOutput {
             engine.startAndReturnError(error.ptr)
         }
         if (!isStarted) {
-            deactivateSession()
+            session.release(hold)
             return AudioOutputStart.Unavailable
         }
         val gapTracker = PlaybackGapTracker()
         this.engine = engine
+        this.hold = hold
         this.gapTracker = gapTracker
         this.player = player
         observers = observe(engine, listener)
@@ -217,7 +207,8 @@ internal class IosAudioOutput : AudioOutput {
         player.stop()
         engine?.stop()
         engine = null
-        deactivateSession()
+        hold?.let(session::release)
+        hold = null
     }
 
     private fun observe(engine: AVAudioEngine, listener: AudioOutputListener): List<NSObjectProtocol> {
@@ -241,13 +232,6 @@ internal class IosAudioOutput : AudioOutput {
                 listener.onLost(MetronomeStopReason.OUTPUT_FAILED)
             },
         )
-    }
-
-    private fun deactivateSession() {
-        memScoped {
-            val error = alloc<ObjCObjectVar<NSError?>>()
-            AVAudioSession.sharedInstance().setActive(false, AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation, error.ptr)
-        }
     }
 
     private companion object {

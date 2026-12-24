@@ -11,6 +11,9 @@
 
 package com.pandulapeter.campfire.tuner.implementation
 
+import com.pandulapeter.campfire.audioSession.AudioSessionHold
+import com.pandulapeter.campfire.audioSession.AudioSessionUse
+import com.pandulapeter.campfire.audioSession.IosAudioSession
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
 import kotlinx.cinterop.alloc
@@ -55,9 +58,12 @@ import kotlin.math.ceil
  * it in the same stream, on the same engine. A stop only fades the stream out: the thread keeps feeding silence until
  * all of the tone has been played and the output's latency has passed, and only then stops the engine and gives the
  * session back, so that nothing audible is ever cut off. A new tone arriving meanwhile goes into the same stream.
+ *
+ * The input joining a tone switches the session's category, which reconfigures the route and so ends that tone; the screens
+ * start listening before any tone can be played, so that is accepted rather than given a second path.
  */
 @Single
-internal class IosToneOutput(private val session: IosTunerSession) : ToneOutput {
+internal class IosToneOutput(private val session: IosAudioSession) : ToneOutput {
 
     /** Guards [playback] and its stream, shared by the tuner's coroutine, the feed thread and the system's notifications. */
     private val lock = NSLock()
@@ -67,6 +73,7 @@ internal class IosToneOutput(private val session: IosTunerSession) : ToneOutput 
         val engine: AVAudioEngine,
         val player: AVAudioPlayerNode,
         val stream: ToneStream,
+        val hold: AudioSessionHold,
         val sampleRate: Int,
         var onLost: () -> Unit,
     ) {
@@ -90,7 +97,7 @@ internal class IosToneOutput(private val session: IosTunerSession) : ToneOutput 
     }
 
     private fun start(render: (sampleRate: Int) -> ShortArray, onLost: () -> Unit): Boolean {
-        if (!session.acquireForTone()) return false
+        val hold = session.acquire(AudioSessionUse.PLAYBACK) ?: return false
         val sampleRate = AVAudioSession.sharedInstance().sampleRate.toInt().takeIf { it > 0 } ?: ToneOutput.DEFAULT_SAMPLE_RATE
         val format = AVAudioFormat(standardFormatWithSampleRate = sampleRate.toDouble(), channels = 1u)
         val engine = AVAudioEngine()
@@ -103,12 +110,12 @@ internal class IosToneOutput(private val session: IosTunerSession) : ToneOutput 
             engine.startAndReturnError(error.ptr)
         }
         if (!isStarted) {
-            session.release()
+            session.release(hold)
             return false
         }
         val stream = ToneStream((ToneOutput.FADE_SECONDS * sampleRate).toInt())
         stream.play(render(sampleRate))
-        val playback = Playback(engine, player, stream, sampleRate, onLost)
+        val playback = Playback(engine, player, stream, hold, sampleRate, onLost)
         val frames = (sampleRate * CHUNK_SECONDS).toInt()
         val buffers = List(BUFFER_COUNT) { AVAudioPCMBuffer(pCMFormat = format, frameCapacity = frames.toUInt()) }
         val samples = ShortArray(frames)
@@ -218,7 +225,7 @@ internal class IosToneOutput(private val session: IosTunerSession) : ToneOutput 
         playback.observers = emptyList()
         playback.player.stop()
         playback.engine.stop()
-        session.release()
+        session.release(playback.hold)
     }
 
     private inline fun <T> locked(action: () -> T): T {
