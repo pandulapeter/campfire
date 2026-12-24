@@ -44,12 +44,12 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
+import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.style_default_for_song
 import com.pandulapeter.campfire.presentation.resources.style_default_other_meter
 import com.pandulapeter.campfire.presentation.resources.style_default_unfit
 import com.pandulapeter.campfire.presentation.resources.style_main_name
 import com.pandulapeter.campfire.presentation.resources.style_replace_title
-import com.pandulapeter.campfire.presentation.resources.style_start_from
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
@@ -61,7 +61,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
 
 /**
- * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Replace… (Start from… on
+ * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Replace… (New style, as everywhere else one is started, on
  * the automatic style, which holds nothing a pick would replace), opening the starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
  * name kept), offered in the style's meter (else [timeSignature]), the swing where the style can swing, the
  * [actions] where given (the side panel's Rename and Remove), then Default style for the song on every style, greyed out where
@@ -101,7 +101,7 @@ internal fun StyleStartControls(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            val label = stringResource(if (style == null) Res.string.style_start_from else Res.string.backing_chart_replace)
+            val label = stringResource(if (style == null) Res.string.backing_new_style else Res.string.backing_chart_replace)
             // A plain pill, not a StylePill: it acts on the style already open here rather than picking one, so the style
             // mark would only repeat what the panel around it says.
             PickerChip(

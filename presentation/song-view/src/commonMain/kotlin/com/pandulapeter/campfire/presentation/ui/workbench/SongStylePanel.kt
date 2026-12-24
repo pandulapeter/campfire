@@ -165,7 +165,7 @@ internal fun SongStylePanel(
                 session = session,
             )
         }
-        val note = stylePlaysNoteOf(reading, style?.name, builtIns, session)
+        val note = stylePlaysNoteOf(reading, style, builtIns, session)
         // A song on the automatic style has no style to edit there: it is offered one instead.
         AnimatedContent(targetState = style == null, transitionSpec = { fadeIn() togetherWith fadeOut() }) { isAutomatic ->
             if (isAutomatic) {

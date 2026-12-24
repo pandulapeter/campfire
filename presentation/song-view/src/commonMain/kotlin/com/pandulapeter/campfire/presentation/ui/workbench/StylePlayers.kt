@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.style_plays_in
 import com.pandulapeter.campfire.presentation.resources.style_plays_nowhere
+import com.pandulapeter.campfire.presentation.resources.style_same_as
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
@@ -96,13 +97,24 @@ internal fun stylePlayersOf(
 }
 
 /**
- * The line under the style controls of the side panel and the style sheet saying where the style named [styleName] plays ([stylePlayersOf]), each
- * part's name a link to it, or that no part plays it (the head's Default style says whether it is the song's).
+ * The name of the built-in [style] is the same as but for its own name, or null where it is none's or named as that one is.
+ * Read off the styles themselves, since a song's file writes a style in full and never says what it was started from; so it
+ * is no longer named once a step of the style is edited.
+ */
+internal fun builtInSameAs(style: BackingStyle?, builtIns: List<Pair<String, BackingStyle>>?): String? {
+    val edited = style?.normalized() ?: return null
+    return builtIns?.firstOrNull { (_, builtIn) -> builtIn.copy(name = edited.name).normalized() == edited }?.second?.normalized()?.name?.takeIf { it != edited.name }
+}
+
+/**
+ * The line under the style controls of the side panel and the style sheet saying where the [style] plays ([stylePlayersOf]), each
+ * part's name a link to it, or that no part plays it (the head's Default style says whether it is the song's), and which
+ * built-in it is the same as ([builtInSameAs]), so that one just picked for the song's "Main style" is seen to be taken.
  */
 @Composable
 internal fun stylePlaysNoteOf(
     reading: BackingDraftReading,
-    styleName: String?,
+    style: BackingStyle?,
     builtIns: List<Pair<String, BackingStyle>>?,
     session: BackingSession,
 ): HeadNote {
@@ -113,14 +125,14 @@ internal fun stylePlaysNoteOf(
     }
     val tabs = session.tabs
     val tunes = session.tunes
+    val styleName = style?.name
+    val sameAs = remember(style, builtIns) { builtInSameAs(style, builtIns) }?.let { textResource(Res.string.style_same_as, it) }
     val players = remember(reading, styleName, builtIns, parts, tabs, tunes) { stylePlayersOf(reading, styleName, builtIns, parts, tabs, tunes) }
     val named = players.map { (it.name ?: stringResource(Res.string.backing_section_untitled, it.number)) to it.target }
     val names = named.map { it.first }.joinIsolated(", ")
-    return when {
-        players.isEmpty() -> HeadNote(stringResource(Res.string.style_plays_nowhere))
-        else -> headNoteOf(
-            text = textResource(Res.string.style_plays_in, names),
-            named = named.mapNotNull { (name, target) -> target?.let { name to it } },
-        )
-    }
+    val plays = if (players.isEmpty()) stringResource(Res.string.style_plays_nowhere) else textResource(Res.string.style_plays_in, names)
+    return headNoteOf(
+        text = if (sameAs == null) plays else listOf(plays, sameAs).joinIsolated(" · "),
+        named = named.mapNotNull { (name, target) -> target?.let { name to it } },
+    )
 }

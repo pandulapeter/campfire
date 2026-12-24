@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choose_label
 import com.pandulapeter.campfire.presentation.resources.style_default_for_song
@@ -42,6 +43,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_sty
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.style_main_name
+import com.pandulapeter.campfire.presentation.resources.style_same_as
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -68,6 +70,16 @@ internal class EditorStyleSheetsTest {
         // A style made from a starting point is the song's own, its main style, written in full rather than by the built-in's id.
         val main = string(Res.string.style_main_name)
         assertText { "{x_campfire_style: $main}" in it && ChordProBacking.styleIn(it, main) != null && ChordProGridSections.stylesOf(it) == listOf(null) }
+    }
+
+    @Test
+    fun `the automatic style’s sheet starts a new style and goes on naming the built-in it is the same as`() = runStyleSheetsTest(SONG) {
+        // The song's row of the page, whose sheet offers New style in words as the side panel does.
+        tap(hasClickLabel(string(Res.string.edit_style)))
+        tap(hasText(string(Res.string.backing_new_style)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        tap(hasText(FOLK) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.style_main_name)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(text(Res.string.style_same_as, FOLK), substring = true) and hasAnyAncestor(isDialog())).assertExists()
     }
 
     @Test

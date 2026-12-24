@@ -1052,6 +1052,7 @@
     <string name="backing_go_to_part">Přejít na: %1$s</string>
     <string name="style_plays_in">Zní v částech: %1$s</string>
     <string name="style_plays_nowhere">Žádná část ho nehraje</string>
+    <string name="style_same_as">Stejný jako %1$s</string>
     <string name="backing_show_in_song">Zobrazit v písni</string>
     <string name="backing_show_in_song_off">Skrytá: zní jen pod částmi, které se na ni hrají.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2278,7 +2279,6 @@
     <string name="backing_style_saved">Styl uložen</string>
     <string name="edit_style">Upravit styl</string>
     <string name="style_starting_point">Výchozí bod</string>
-    <string name="style_start_from">Začít od…</string>
     <string name="style_replace_title">Nahradit styl</string>
     <string name="style_from_scratch">Od nuly</string>
     <string name="style_of_section">Styl – %1$s</string>

@@ -1009,6 +1009,7 @@
     <string name="backing_go_to_part">رفتن به %1$s</string>
     <string name="style_plays_in">در %1$s نواخته می‌شود</string>
     <string name="style_plays_nowhere">هیچ بخشی آن را نمی‌نوازد</string>
+    <string name="style_same_as">همانند %1$s</string>
     <string name="backing_show_in_song">نمایش در آهنگ</string>
     <string name="backing_show_in_song_off">پنهان: فقط زیر بخش‌هایی شنیده می‌شود که رویشان نواخته می‌شوند.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2222,7 +2223,6 @@
     <string name="backing_style_saved">سبک ذخیره شد</string>
     <string name="edit_style">ویرایش سبک</string>
     <string name="style_starting_point">نقطهٔ شروع</string>
-    <string name="style_start_from">شروع از…</string>
     <string name="style_replace_title">جایگزینی سبک</string>
     <string name="style_from_scratch">از صفر</string>
     <string name="style_of_section">سبک %1$s</string>

@@ -1056,6 +1056,7 @@
     <string name="backing_go_to_part">Mergi la %1$s</string>
     <string name="style_plays_in">Se aude în %1$s</string>
     <string name="style_plays_nowhere">Nicio secțiune nu îl cântă</string>
+    <string name="style_same_as">Același ca %1$s</string>
     <string name="backing_show_in_song">Afișează în cântec</string>
     <string name="backing_show_in_song_off">Ascunse: se aud doar sub secțiunile acompaniate de ele.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2285,7 +2286,6 @@
     <string name="backing_style_saved">Stil salvat</string>
     <string name="edit_style">Editează stilul</string>
     <string name="style_starting_point">Punct de pornire</string>
-    <string name="style_start_from">Pornește de la…</string>
     <string name="style_replace_title">Înlocuiește stilul</string>
     <string name="style_from_scratch">De la zero</string>
     <string name="style_of_section">Stil – %1$s</string>

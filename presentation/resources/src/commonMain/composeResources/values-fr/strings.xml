@@ -1007,6 +1007,7 @@
     <string name="backing_go_to_part">Aller à %1$s</string>
     <string name="style_plays_in">Joué dans %1$s</string>
     <string name="style_plays_nowhere">Aucune section ne le joue</string>
+    <string name="style_same_as">Identique à %1$s</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
     <string name="backing_show_in_song_off">Masquées : ne s’entendent que sous les sections jouées dessus.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2217,7 +2218,6 @@
     <string name="backing_style_saved">Style enregistré</string>
     <string name="edit_style">Modifier le style</string>
     <string name="style_starting_point">Point de départ</string>
-    <string name="style_start_from">Partir de…</string>
     <string name="style_replace_title">Remplacer le style</string>
     <string name="style_from_scratch">À partir de zéro</string>
     <string name="style_of_section">Style – %1$s</string>

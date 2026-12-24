@@ -1004,6 +1004,7 @@
     <string name="backing_go_to_part">Μετάβαση σε: %1$s</string>
     <string name="style_plays_in">Παίζει σε: %1$s</string>
     <string name="style_plays_nowhere">Κανένα μέρος δεν το παίζει</string>
+    <string name="style_same_as">Ίδιο με: %1$s</string>
     <string name="backing_show_in_song">Εμφάνιση στο τραγούδι</string>
     <string name="backing_show_in_song_off">Κρυφά: ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2211,7 +2212,6 @@
     <string name="backing_style_saved">Το στιλ αποθηκεύτηκε</string>
     <string name="edit_style">Επεξεργασία στιλ</string>
     <string name="style_starting_point">Σημείο εκκίνησης</string>
-    <string name="style_start_from">Έναρξη από…</string>
     <string name="style_replace_title">Αντικατάσταση στιλ</string>
     <string name="style_from_scratch">Από το μηδέν</string>
     <string name="style_of_section">Στιλ – %1$s</string>

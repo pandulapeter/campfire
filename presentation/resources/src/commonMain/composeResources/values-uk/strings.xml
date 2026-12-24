@@ -1056,6 +1056,7 @@
     <string name="backing_go_to_part">Перейти до: %1$s</string>
     <string name="style_plays_in">Звучить у частинах: %1$s</string>
     <string name="style_plays_nowhere">Жодна частина його не грає</string>
+    <string name="style_same_as">Такий самий, як %1$s</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
     <string name="backing_show_in_song_off">Прихована: звучить лише під частинами, які виконуються під неї.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2285,7 +2286,6 @@
     <string name="backing_style_saved">Стиль збережено</string>
     <string name="edit_style">Редагувати стиль</string>
     <string name="style_starting_point">Початкова точка</string>
-    <string name="style_start_from">Почати з…</string>
     <string name="style_replace_title">Замінити стиль</string>
     <string name="style_from_scratch">З нуля</string>
     <string name="style_of_section">Стиль – %1$s</string>

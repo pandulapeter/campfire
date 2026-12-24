@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
@@ -116,6 +117,22 @@ class StylePlayersTest {
         assertEquals(PartJump.Grid(1), players.first().target)
         assertEquals(true, players.drop(1).all { it.target is PartJump.Lyrics })
     }
+
+    @Test
+    fun `a style that is a built-in but for its name says which until a step of it is edited`() {
+        assertEquals("Rock", builtInSameAs(styleOf(name = "Main style", bass = "R . 5 ."), builtIns))
+        assertEquals(null, builtInSameAs(styleOf(name = "Main style", bass = "R . 5 R"), builtIns))
+    }
+
+    @Test
+    fun `a style named as the built-in it is does not say so twice`() {
+        assertEquals(null, builtInSameAs(styleOf(name = "Rock", bass = "R . 5 ."), builtIns))
+    }
+
+    private val builtIns = listOf("folk" to styleOf(name = "Folk", bass = "R . . ."), "rock" to styleOf(name = "Rock", bass = "R . 5 ."))
+
+    private fun styleOf(name: String, bass: String) =
+        ChordProBacking.stylesIn("{x_campfire_start_of_style: label=\"$name\"}\n{x_campfire_track: bass: $bass}\n{x_campfire_end_of_style}\n").single()
 
     private fun playersOf(text: String, styleName: String?, tabs: TabPlayer? = null): List<StylePlayer> {
         val reading = BackingDraftReading(text)

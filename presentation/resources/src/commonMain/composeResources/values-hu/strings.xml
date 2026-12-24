@@ -1004,6 +1004,7 @@
     <string name="backing_go_to_part">Ugrás ide: %1$s</string>
     <string name="style_plays_in">Ezekben szól: %1$s</string>
     <string name="style_plays_nowhere">Egyik rész sem játssza</string>
+    <string name="style_same_as">Ugyanaz, mint: %1$s</string>
     <string name="backing_show_in_song">Látszik a dalban</string>
     <string name="backing_show_in_song_off">Rejtve: csak az általuk kísért részek alatt szólnak.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2210,7 +2211,6 @@
     <string name="backing_style_saved">Stílus mentve</string>
     <string name="edit_style">Stílus szerkesztése</string>
     <string name="style_starting_point">Kiindulópont</string>
-    <string name="style_start_from">Kiindulás ebből…</string>
     <string name="style_replace_title">Stílus cseréje</string>
     <string name="style_from_scratch">Nulláról</string>
     <string name="style_of_section">%1$s stílusa</string>

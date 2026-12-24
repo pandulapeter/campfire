@@ -1055,6 +1055,7 @@
     <string name="backing_go_to_part">מעבר אל %1$s</string>
     <string name="style_plays_in">נשמע בקטעים: %1$s</string>
     <string name="style_plays_nowhere">אף קטע לא מנגן אותו</string>
+    <string name="style_same_as">זהה ל: %1$s</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
     <string name="backing_show_in_song_off">מוסתרות: נשמעות רק מתחת לקטעים המנוגנים עליהן.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -2282,7 +2283,6 @@
     <string name="backing_style_saved">הסגנון נשמר</string>
     <string name="edit_style">עריכת סגנון</string>
     <string name="style_starting_point">נקודת התחלה</string>
-    <string name="style_start_from">התחלה מ…</string>
     <string name="style_replace_title">החלפת הסגנון</string>
     <string name="style_from_scratch">מאפס</string>
     <string name="style_of_section">סגנון – %1$s</string>
