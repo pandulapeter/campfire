@@ -21,7 +21,8 @@ All three are to be done in the coming days, in this order, each in a session of
 - **The translations read on the screens they are drawn on**, in all 15 languages, after the correction of 2026-12-22
   read them as text. Plan: [translations-in-context.md](plans/translations-in-context.md)
 - **The real Android and iOS apps driven further**: the most serious bugs of the last reviews showed only there, where
-  four short flows drive the app. More flows, and live sync on both. Plan: [device-testing.md](plans/device-testing.md)
+  four short flows drive the app. More flows, a random walk on the emulator and the simulator, and live sync on both.
+  Plan: [device-testing.md](plans/device-testing.md)
 
 ## Long-term
 
