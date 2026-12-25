@@ -1092,8 +1092,8 @@
     <string name="backing_step_seventh">Séptima</string>
     <string name="backing_step_octave">Octava</string>
     <string name="backing_step_chord">Acorde completo</string>
-    <string name="backing_step_held_chord">Acorde sostenido</string>
-    <string name="backing_step_hold">Sostener</string>
+    <string name="backing_step_held_chord">Acorde mantenido</string>
+    <string name="backing_step_hold">Mantener</string>
     <string name="backing_step_downstroke">Rasgueo hacia abajo</string>
     <string name="backing_step_upstroke">Rasgueo hacia arriba</string>
     <string name="backing_step_muted_stroke">Rasgueo apagado</string>
@@ -1616,12 +1616,12 @@
     <string name="audience_screen">Pantalla para el público</string>
     <string name="audience_screen_hint">El público ve las líneas de tu página, tan grandes como quepan. Su página pasa junto con la tuya.</string>
     <string name="audience_screen_none">No hay otra pantalla conectada</string>
-    <string name="audience_screen_none_hint">Conecta un proyector, un televisor o un monitor por cable, o de forma inalámbrica en los ajustes del sistema, y aparecerá aquí. Si el sistema te pregunta, extiende esta pantalla en lugar de duplicarla.</string>
+    <string name="audience_screen_none_hint">Conecta un proyector, un televisor o un monitor por cable, o de forma inalámbrica en la configuración del sistema, y aparecerá aquí. Si el sistema te pregunta, extiende esta pantalla en lugar de duplicarla.</string>
     <string name="audience_screen_none_hint_ios">Abre el Centro de control, selecciona Duplicar pantalla y elige un Apple TV u otro televisor con AirPlay, y aparecerá aquí. Una pantalla conectada por cable también aparece aquí.</string>
     <string name="audience_screen_none_hint_mac">Conecta una pantalla por cable, o selecciona Duplicar pantalla en el Centro de control y elige un televisor con AirPlay. Úsalo como pantalla independiente, no duplicada, y aparecerá aquí.</string>
     <string name="audience_screen_none_hint_android">Conecta un televisor o un proyector con un adaptador de USB-C a HDMI, o de forma inalámbrica si ambos dispositivos son compatibles con Miracast, y aparecerá aquí. No todos los teléfonos y tabletas pueden enviar su imagen por cable.</string>
     <string name="audience_screen_unlisted_browser">Este navegador no puede mostrar la lista de tus pantallas. En Chrome o Edge, en una computadora, aparecen aquí, y Campfire ocupa por completo la que elijas.</string>
-    <string name="audience_screen_unlisted_permission">Para ver aquí tus otras pantallas, permite en los ajustes del navegador que este sitio administre ventanas en todas tus pantallas.</string>
+    <string name="audience_screen_unlisted_permission">Para ver aquí tus otras pantallas, permite en la configuración del navegador que este sitio administre ventanas en todas tus pantallas.</string>
     <string name="audience_screen_unlisted_system">Tu sistema no permite que las apps elijan una pantalla, así que mueve tú la ventana a la otra.</string>
     <string name="audience_screen_new_window">Ventana nueva</string>
     <string name="audience_screen_new_window_description">Muévela a la otra pantalla y llena con ella esa pantalla</string>
@@ -1862,7 +1862,7 @@
     <string name="spread_the_word_message">¡Hola! Soy el que está detrás de Campfire, que es y seguirá siendo totalmente gratis, sin anuncios y sin cuenta. Campfire llega a nuevos músicos casi solo cuando alguien que lo usa habla de él.\n\nSi Campfire te ha sido útil, contárselo a un amigo músico, o dejar una valoración, lo ayudaría más que cualquier cosa que yo pudiera hacer. ¡Gracias por usarlo!</string>
     <string name="spread_the_word_message_without_rating">¡Hola! Soy el que está detrás de Campfire, que es y seguirá siendo totalmente gratis, sin anuncios y sin cuenta. Campfire llega a nuevos músicos casi solo cuando alguien que lo usa habla de él.\n\nSi Campfire te ha sido útil, contárselo a un amigo músico lo ayudaría más que cualquier cosa que yo pudiera hacer. ¡Gracias por usarlo!</string>
     <string name="spread_the_word_rate">Valorar %1$s</string>
-    <string name="spread_the_word_share_text">Campfire es una app gratuita de cancionero para letras y acordes, sin anuncios y sin cuenta: %1$s</string>
+    <string name="spread_the_word_share_text">Campfire es una app gratuita de cancioneros para letras y acordes, sin anuncios y sin cuenta: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->
     <string name="onboarding_skip">Omitir</string>
