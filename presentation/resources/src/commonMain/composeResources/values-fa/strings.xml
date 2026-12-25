@@ -556,7 +556,7 @@
     <string name="recently_deleted_restore">بازگرداندن</string>
     <string name="recently_deleted_delete_all">حذف همه</string>
     <string name="recently_deleted_delete_confirmation">«%1$s» برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</string>
-    <string name="recently_deleted_delete_all_confirmation">همهٔ موارد این فهرست برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
+    <string name="recently_deleted_delete_all_confirmation">همهٔ حذف‌شده‌های اخیر برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
     <string name="recently_deleted_kept">یک نسخه 30 روز در تنظیمات، در زبانهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
     <string name="recently_deleted_not_kept">«%1$s» حذف شد، اما نگه‌داشتن نسخه‌ای از آن ممکن نشد</string>
     <string name="settings_library_delete">حذف کتابخانه</string>
