@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_next
@@ -233,7 +234,7 @@ private fun SetlistPosition(
                 val separator = listSeparator()
                 Text(
                     modifier = Modifier.semantics { if (setlistTitle != null && isNameLeftOut()) contentDescription = setlistTitle + separator + text },
-                    text = text,
+                    text = text.isolatedLeftToRight(),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

@@ -119,7 +119,7 @@ private fun ChartSectionRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val bars = pluralTextResource(Res.plurals.backing_pattern_bars, section.bars.size, section.bars.size.toString())
-    val passes = section.passes?.takeIf { it > 1 }?.let { stringResource(Res.string.backing_section_passes, it) }
+    val passes = section.passes?.takeIf { it > 1 }?.let { stringResource(Res.string.backing_section_passes, it).isolatedLeftToRight() }
     val leading = remember(section) { leadingChordsOf(section) }
     val chords = leading.names.takeIf { it.isNotEmpty() }?.let { names ->
         (names.joinToString(" ") { laneChordNameOf(it, notation) } + if (leading.isCut) " …" else "").isolatedLeftToRight()

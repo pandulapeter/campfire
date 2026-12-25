@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.tuner
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.tuner_tuning_baritone
 import com.pandulapeter.campfire.presentation.resources.tuner_tuning_double
@@ -39,7 +40,7 @@ internal fun tuningLabel(tuning: InstrumentTuning, notation: ChordNotation) = wh
     TuningName.Plain.HALF_STEP_DOWN -> stringResource(Res.string.tuner_tuning_half_step_down)
     TuningName.Plain.FULL_STEP_DOWN -> stringResource(Res.string.tuner_tuning_full_step_down)
     TuningName.Plain.BARITONE -> stringResource(Res.string.tuner_tuning_baritone)
-    is TuningName.Noted -> stringResource(
+    is TuningName.Noted -> textResource(
         when (name.kind) {
             TuningName.Noted.Kind.DROP -> Res.string.tuner_tuning_drop
             TuningName.Noted.Kind.DOUBLE_DROP -> Res.string.tuner_tuning_double_drop

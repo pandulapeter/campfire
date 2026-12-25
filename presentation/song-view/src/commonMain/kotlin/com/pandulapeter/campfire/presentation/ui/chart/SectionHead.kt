@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -302,7 +303,7 @@ private fun RowScope.SectionPillContent(
                 stringResource(Res.string.backing_section_pass, litPass, passes)
             } else {
                 stringResource(Res.string.backing_section_passes, passes)
-            },
+            }.isolatedLeftToRight(),
             style = MaterialTheme.typography.labelLarge,
             color = color,
         )

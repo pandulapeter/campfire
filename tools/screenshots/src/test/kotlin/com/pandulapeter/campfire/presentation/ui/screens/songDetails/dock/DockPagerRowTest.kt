@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
@@ -55,7 +56,7 @@ internal class DockPagerRowTest {
         onRoot().performKeyInput { pressKey(Key.DirectionDown) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(text(Res.string.song_details_up_next, RISING_SUN_TITLE)), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() &&
-                onAllNodes(hasText(string(Res.string.song_details_song_position, 2, 2)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                onAllNodes(hasText(string(Res.string.song_details_song_position, 2, 2).isolatedLeftToRight()), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         onAllNodes(stepAgain, useUnmergedTree = true).assertCountEquals(0)
     }
