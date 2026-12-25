@@ -586,7 +586,7 @@
     <string name="settings_everything_off">È tutto disattivato, quindi ora Campfire è un\'app per cambiare le impostazioni di Campfire. Riattiva qualcosa per renderla di nuovo utile.</string>
     <string name="settings_chords">Accordi</string>
     <string name="settings_show_chords">Mostra accordi</string>
-    <string name="settings_chords_description">Insieme alla tonalità, alla trasposizione e al capotasto. Se disattivato, le canzoni mostrano solo il testo e, in una scaletta, anche la tonalità.</string>
+    <string name="settings_chords_description">Insieme alla tonalità, alla trasposizione e al capotasto. Se l\'opzione è disattivata, le canzoni mostrano solo il testo e, in una scaletta, anche la tonalità.</string>
     <string name="settings_show_chords_inline">Mostra accordi nel testo</string>
     <string name="settings_show_chords_inline_description">Mostra gli accordi dentro il testo invece che sopra. Utile sugli schermi piccoli.</string>
     <string name="settings_chord_backgrounds">Sfondo dietro gli accordi</string>
@@ -2016,7 +2016,7 @@
     <string name="share_status_open_settings">Apri le impostazioni</string>
     <string name="share_plays_differently">Il link contiene la canzone com\'è nel suo file, senza la tonalità, il tempo o il capotasto che hai impostato.</string>
     <string name="share_drawings">Includi i disegni</string>
-    <string name="share_drawings_description">Il link contiene ciò che è disegnato sulle canzoni. Se disattivato, i disegni restano solo nella tua libreria.</string>
+    <string name="share_drawings_description">Il link contiene ciò che è disegnato sulle canzoni. Se l\'opzione è disattivata, i disegni restano solo nella tua libreria.</string>
     <string name="share_drawings_failed">Impossibile modificare i disegni del link. Riprova tra un momento.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d allegato è escluso dal link: troppo grande da condividere</item>

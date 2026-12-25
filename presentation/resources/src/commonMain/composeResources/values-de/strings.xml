@@ -2016,7 +2016,7 @@
     <string name="share_status_open_settings">Einstellungen öffnen</string>
     <string name="share_plays_differently">Der Link enthält den Song, wie er in seiner Datei steht, ohne die Tonart, das Tempo oder den Capo, die du eingestellt hast.</string>
     <string name="share_drawings">Zeichnungen einschließen</string>
-    <string name="share_drawings_description">Der Link enthält, was auf die Songs gezeichnet ist. Ausgeschaltet bleiben die Zeichnungen nur in deiner eigenen Bibliothek.</string>
+    <string name="share_drawings_description">Der Link enthält, was auf die Songs gezeichnet ist. Ist die Option aus, bleiben die Zeichnungen nur in deiner eigenen Bibliothek.</string>
     <string name="share_drawings_failed">Die Zeichnungen des Links konnten nicht geändert werden. Versuche es gleich noch einmal.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d Anhang fehlt im Link: zu groß zum Teilen</item>

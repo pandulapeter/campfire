@@ -635,7 +635,7 @@
     <string name="settings_everything_off">Totul este dezactivat, așa că Campfire e acum o aplicație pentru schimbarea setărilor lui Campfire. Activează ceva la loc ca să fie din nou util.</string>
     <string name="settings_chords">Acorduri</string>
     <string name="settings_show_chords">Arată acordurile</string>
-    <string name="settings_chords_description">Împreună cu tonalitatea, transpunerea și capodastrul. Dezactivat, cântecele arată doar versurile, iar într-o listă și tonalitatea.</string>
+    <string name="settings_chords_description">Împreună cu tonalitatea, transpunerea și capodastrul. Cu opțiunea dezactivată, cântecele arată doar versurile, iar într-o listă și tonalitatea.</string>
     <string name="settings_show_chords_inline">Arată acordurile în versuri</string>
     <string name="settings_show_chords_inline_description">Arată acordurile în interiorul versurilor, în loc de deasupra lor. Util pe ecrane mici.</string>
     <string name="settings_chord_backgrounds">Fundal în spatele acordurilor</string>
@@ -2088,7 +2088,7 @@
     <string name="share_status_open_settings">Deschide setările</string>
     <string name="share_plays_differently">Linkul conține cântecul așa cum este în fișierul lui, fără tonalitatea, tempoul sau capodastrul setate de tine.</string>
     <string name="share_drawings">Include desenele</string>
-    <string name="share_drawings_description">Linkul conține ce este desenat pe cântece. Dezactivat, desenele rămân doar în biblioteca ta.</string>
+    <string name="share_drawings_description">Linkul conține ce este desenat pe cântece. Cu opțiunea dezactivată, desenele rămân doar în biblioteca ta.</string>
     <string name="share_drawings_failed">Desenele linkului nu au putut fi schimbate. Încearcă din nou peste puțin timp.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi partajat</item>
