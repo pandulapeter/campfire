@@ -142,4 +142,11 @@ class ChordSheetHeadingsTest {
         assertEquals("chorus", ChordSheetHeadings.parse("[Повтор приспіву]")?.type)
         assertEquals(false, ChordSheetHeadings.parse("Chorus (same as the first chorus)")?.isAmbiguous)
     }
+
+    @Test
+    fun `the other Ukrainian words for a verse and a chorus head one and a tag is a part named after it`() {
+        assertEquals(listOf("verse", "chorus"), types("Заспів", "Припів:"))
+        assertEquals("tag", ChordSheetHeadings.playedType("Тег"))
+        assertEquals(true, ChordSheetHeadings.parse("Тег")?.isAmbiguous)
+    }
 }

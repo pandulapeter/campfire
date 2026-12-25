@@ -29,12 +29,14 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   where its stanzas end (larger gaps, headings); every gap alike keeps every one.
 - A heading is made of heading words (`ChordSheetHeadingWords`, one table for every app language), numbers, and counts,
   and of a remark only where brackets, a colon, or a number mark the line. One of words also sung (`Hook`, `Coro`, `R`,
-  "Final chorus") is a heading only in brackets, with a colon, or with a chord row or a blank line after it and no row
-  over it whose chords it could sing. A pre-chorus is the editor's `pre-chorus`, never a site's bridge.
-- **A song that heads or numbers any verse heads every part**, so a section runs to the next heading; one that heads none
-  names only the paragraph under each heading (going on over a staff, or a lyric keeping the section's own look). A
+  "Final chorus") is a heading only in brackets, with a colon, with a chord row or a blank line after it and no row over
+  it whose chords it could sing, or standing and cased as two sure headings of the song do (`ChordSheetSungHeadings`). A
+  pre-chorus is the editor's `pre-chorus`, never a site's bridge.
+- **A song that heads or numbers any verse heads every part**, so a section runs to the next heading; one that heads
+  none names only the paragraph under each heading (going on over a staff, or a lyric keeping the section's own look). A
   numbered verse ends at its blank line unless choruses are headed. Rows of chords alone after a section's last words are
-  outside it.
+  outside it. A section naming its stanza alone, but for a numbered verse and one of a single line, goes on over a blank
+  line where the next stanza opens with one of its lines again.
 - A chorus heading is a recall where nothing is under it, where it asks for a repeat, or where, apart from what follows,
   that is no line of the first chorus.
 - A line drawn with marks alone (`----`, never a staff's string) parts like a blank line, and is kept only where it stands

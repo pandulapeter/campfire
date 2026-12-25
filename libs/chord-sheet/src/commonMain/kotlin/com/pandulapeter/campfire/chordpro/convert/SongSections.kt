@@ -90,8 +90,13 @@ internal class SongSections {
         }
     }
 
-    /** Whether a lyric of [look] is set as the open section is, apart from the verses before it. */
-    fun goesOnIn(look: ChordSheetLook): Boolean {
+    /**
+     * Whether a stanza opening with [text] set in [look] goes on the open section: it sings one of its lines again (a section
+     * of one line alone may as well be taken up by the verse after it), or is set as it is, apart from the verses before it.
+     */
+    fun goesOnIn(look: ChordSheetLook?, text: String): Boolean {
+        if (sectionWords.size > 1 && words(text).let { it.isNotEmpty() && it in sectionWords }) return true
+        if (look == null) return false
         val verse = sectionVerses.lastOrNull() ?: return false
         val first = sectionLooks.firstOrNull() ?: return false
         if (look.differsInType(first)) return false

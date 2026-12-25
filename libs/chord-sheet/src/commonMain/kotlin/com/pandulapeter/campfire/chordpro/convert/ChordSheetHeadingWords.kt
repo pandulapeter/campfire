@@ -21,6 +21,7 @@ internal object ChordSheetHeadingWords {
         "\u041a\u0443\u043f\u043b\u0435\u0442", "\u039a\u03bf\u03c5\u03c0\u03bb\u03ad",
         "\u039a\u03bf\u03c5\u03c0\u03bb\u03b5", "\u03a3\u03c4\u03c1\u03bf\u03c6\u03ae",
         "\u03a3\u03c4\u03c1\u03bf\u03c6\u03b7", "\u0628\u0646\u062f", "Antra", "Ver",
+        "\u0417\u0430\u0441\u043f\u0456\u0432",
     )
 
     private val chorus = listOf(
@@ -32,7 +33,7 @@ internal object ChordSheetHeadingWords {
         "\u03a1\u03b5\u03c6\u03c1\u03b1\u03af\u03bd", "\u03a1\u03b5\u03c6\u03c1\u03b1\u03b9\u03bd",
         "\u062a\u0631\u062c\u06cc\u0639\u200c\u0628\u0646\u062f",
         "\u062a\u0631\u062c\u06cc\u0639 \u0628\u0646\u062f", "\u06a9\u0648\u0631\u0633", "\u06a9\u0631",
-        "\u06a9\u064f\u0631", "Curf\u00e1", "Chorous", "Chourus",
+        "\u06a9\u064f\u0631", "Curf\u00e1", "Chorous", "Chourus", "\u041f\u0440\u0438\u043f\u0456\u0432",
     )
 
     private val bridge = listOf(
@@ -106,7 +107,7 @@ internal object ChordSheetHeadingWords {
             "Coda",
         ),
         "tag" to listOf(
-            "Tag",
+            "Tag", "\u0422\u0435\u0433",
         ),
         "ending" to listOf(
             "Ending",
@@ -151,7 +152,7 @@ internal object ChordSheetHeadingWords {
         "\u03c6\u03b9\u03bd\u03b1\u03bb\u03b5", "\u043c\u0456\u0441\u0442",
         "\u043f\u0435\u0440\u0435\u0445\u0456\u0434", "\u05d1\u05d9\u05ea", "\u05d2\u05e9\u05e8",
         "stacco", "\u05de\u05e2\u05d1\u05e8", "\u0628\u0646\u062f", "\u067e\u0627\u06cc\u0627\u0646", "\u067e\u0644",
-        "\u06a9\u0631", "\u06a9\u064f\u0631",
+        "\u06a9\u0631", "\u06a9\u064f\u0631", "\u0442\u0435\u0433",
     )
 
     /** Abbreviations that head a section only with a number, brackets, or a colon (`V1`, `[Ch]`). */

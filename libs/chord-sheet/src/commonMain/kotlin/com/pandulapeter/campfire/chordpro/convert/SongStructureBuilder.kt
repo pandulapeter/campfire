@@ -28,7 +28,18 @@ internal class SongStructureBuilder {
     val pendingChanges = mutableListOf<String>()
     val sections = SongSections()
 
-    private class OpenSection(val type: String, val label: String?, val lines: MutableList<Line> = mutableListOf())
+    private class OpenSection(val type: String, val label: String?, val ends: End, val isNumbered: Boolean) {
+        val lines = mutableListOf<Line>()
+
+        /** Whether it holds lyrics or chords, rather than only blank lines, comments, and runs. */
+        var hasText = false
+    }
+
+    /**
+     * What ends an open section before the next heading does: nothing, the blank line after the one stanza it names, or
+     * the first lyric after what is only played in it, unless its look does ([SongSections.endsAt]).
+     */
+    private enum class End { AT_HEADING, AT_BLANK, AT_LYRIC }
 
     private class OpenRun(val isTab: Boolean, val label: String?, val lines: MutableList<Line> = mutableListOf()) {
         fun closed(): Line = if (isTab) Line.TabRun(label, lines.toList()) else Line.GridRun(label, lines.toList())
@@ -42,7 +53,7 @@ internal class SongStructureBuilder {
     private val container get() = run?.lines ?: section?.lines ?: loose
 
     fun add(line: Line) {
-        if (run == null && section != null && (line is Line.Lyric || line is Line.Chords)) sectionHasText = true
+        if (run == null && (line is Line.Lyric || line is Line.Chords)) section?.hasText = true
         container += line
     }
 
@@ -104,55 +115,41 @@ internal class SongStructureBuilder {
         add(closed)
     }
 
-    /** Whether the open section is a verse its number opened, and whether that names its stanza alone. */
-    private var isNumbered = false
-    private var isStanza = false
+    /** A verse its [number] opened, which names its stanza alone where [isStanza]. */
+    fun openNumbered(number: String, isStanza: Boolean) = open("verse", number, if (isStanza) End.AT_BLANK else End.AT_HEADING, isNumbered = true)
 
-    fun openNumbered(number: String, isStanza: Boolean) {
-        open("verse", number)
-        isNumbered = true
-        this.isStanza = isStanza
-    }
+    /** Ends a numbered verse where a chorus starts, which its number does not name. */
+    fun closeNumbered() { if (section?.let { it.isNumbered && it.hasText } == true) closeSection() }
 
-    fun closeNumbered(isForced: Boolean) { if (isNumbered && (isStanza || isForced) && sectionHasText) closeSection() }
+    fun open(type: String, label: String) =
+        open(type, label, if (namesParagraphs) End.AT_BLANK else End.AT_HEADING, isNumbered = false)
 
-    fun open(type: String, label: String) {
-        openSection(type, label)
+    /** A section over what is only played, which no heading of the lyrics' own ends. */
+    fun openInstrumental(type: String, label: String) = open(type, label, End.AT_LYRIC, isNumbered = false)
+
+    private fun open(type: String, label: String, ends: End, isNumbered: Boolean) {
+        openSection(OpenSection(type, label, ends, isNumbered))
         sections.opened()
-        isParagraph = namesParagraphs
-        isPassage = ChordSheetHeadings.isPassage(label)
     }
 
-    /** Whether the open section is one a heading opened that names the paragraph under it alone. */
-    private var isParagraph = false
-
-    /** Whether the open section is a passage, which names its paragraph alone where it is only played. */
-    private var isPassage = false
-
-    /** Whether the open section holds lyrics or chords, rather than only blank lines, comments, and runs. */
-    private var sectionHasText = false
-
-    /**
-     * Ends a section that names its paragraph alone at the blank line ending that paragraph, unless the lyric after it,
-     * set in [next], keeps to the look that sets the section apart.
-     */
-    fun closeParagraph(next: ChordSheetLook?) {
-        if ((isParagraph || isPassage && section?.lines?.none { it is Line.Lyric } == true) && !isInstrumental && run == null && sectionHasText && !(next != null && sections.goesOnIn(next))) closeSection()
+    /** Ends a section that names its stanza alone at the blank line under it, unless a headed one [goesOn] after it. */
+    fun closeStanza(goesOn: () -> Boolean) {
+        val open = section ?: return
+        if (open.ends == End.AT_BLANK && open.hasText && (open.isNumbered || !goesOn())) closeSection()
     }
 
     /** A chorus no heading names, set apart by its type alone, which a return to plain type ends. */
     fun openChorus() {
         if (section != null || run != null) return
         if (endsInText()) add(Line.Blank)
-        openSection("chorus", label = null)
+        openSection(OpenSection("chorus", label = null, End.AT_HEADING, isNumbered = false))
         sections.openedUnlabelled()
     }
 
-    private fun openSection(type: String, label: String?) {
+    private fun openSection(opened: OpenSection) {
         if (loose.isNotEmpty()) parts += Part.Loose(loose.toList())
         loose.clear()
-        section = OpenSection(type, label)
-        sectionHasText = false
+        section = opened
     }
 
     /**
@@ -173,19 +170,11 @@ internal class SongStructureBuilder {
         repeat(blanks) { add(Line.Blank) }
     }
 
-    /** Whether the open section is one a heading over a tab opened, which holds what is played, not what is sung. */
-    private var isInstrumental = false
-
-    fun openInstrumental(type: String, label: String) {
-        open(type, label)
-        isInstrumental = true
-    }
-
     /** Ends the open section at a rule drawn under it: a sheet draws one to part a legend or notes from the song. */
     fun closeAtDivider() { if (section != null) closeBeforeBlanks(isReturn = false) }
 
     /** Ends an instrumental section where the lyrics start, which no heading of their own opened. */
-    fun closeInstrumental() { if (isInstrumental) closeBeforeBlanks(isReturn = false) }
+    fun closeInstrumental() { if (section?.ends == End.AT_LYRIC) closeBeforeBlanks(isReturn = false) }
 
     fun closeSection(isReturn: Boolean = false) {
         val open = section ?: return
@@ -196,10 +185,6 @@ internal class SongStructureBuilder {
         val after = if (interlude == null) emptyList() else open.lines.drop(interlude).also { repeat(it.size) { open.lines.removeAt(open.lines.lastIndex) } }
         sections.closed(open.type, isReturn)
         section = null
-        isNumbered = false
-        isInstrumental = false
-        isParagraph = false
-        isPassage = false
         parts += Part.Section(open.type, open.label, open.lines.toList())
         loose += after
     }

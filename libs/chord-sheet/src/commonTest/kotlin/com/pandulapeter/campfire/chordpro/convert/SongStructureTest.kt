@@ -436,6 +436,48 @@ class SongStructureTest {
     }
 
     @Test
+    fun `a passage opening with rows of chords alone holds every one of them up to the first lyric`() {
+        val song = converted("בית 1:\nC   G\nשלום לך\n\nמעבר:\nC G\n\nAm F\n\nC G\n\nC   G\nשלום לך")
+        assertTrue("{start_of_bridge: מעבר}\n[C] [G]\n\n[Am] [F]\n\n[C] [G]\n{end_of_bridge}\n\n" in song, song)
+    }
+
+    @Test
+    fun `a passage only played goes on past a sign between its rows of chords`() {
+        val song = converted("בית 1:\nC   G\nשלום לך\n\nמעבר:\nC G\nAm\n→\nF G\n\nC   G\nשלום לך")
+        assertTrue("[F] [G]" in song.substringAfter("{start_of_bridge").substringBefore("{end_of_bridge}"), song)
+    }
+
+    @Test
+    fun `a passage only played ends before a line of single letters sung under chords`() {
+        val song = converted("בית 1:\nC   G\nשלום לך\n\nמעבר:\nC G\n\nC   G\nO, o, o, o")
+        assertTrue('O' in song && 'O' !in song.substringAfter("{start_of_bridge").substringBefore("{end_of_bridge}"), song)
+    }
+
+    @Test
+    fun `a passage only played ends before one word sung under chords`() {
+        val song = converted("בית 1:\nC   G\nשלום לך\n\nמעבר:\nC G\n\nC   G\nHallelujah")
+        assertTrue('H' in song && 'H' !in song.substringAfter("{start_of_bridge").substringBefore("{end_of_bridge}"), song)
+    }
+
+    @Test
+    fun `a passage that is sung goes on past its blank line in a song that heads its verses`() {
+        val song = converted("בית 1:\nC   G\nשלום לך\n\nמעבר:\nC   G\nשלום לי\n\nC   G\nשלום לך\n\nבית 2:\nC   G\nשלום לנו")
+        // The heading's own words, and the two stanzas under it.
+        assertEquals(3, song.substringAfter("{start_of_bridge").substringBefore("{end_of_bridge}").lines().count { line -> line.any { it in 'א'..'ת' } }, song)
+    }
+
+    @Test
+    fun `a chorus goes on over a blank line where the next stanza sings one of its lines again`() {
+        val start = "C  G\nWalking down the road\n\nChorus:\nC  G\nSing it out\nAnd sing it loud\n\nC  G\n"
+        val result = converted(start + "Sing it out\nUntil the day\n\nC  G\nWalking up the hill")
+        assertTrue("Until the day\n{end_of_chorus}\n\n" in result, result)
+        val other = converted(start + "Walking up the hill")
+        assertTrue("And sing it loud\n{end_of_chorus}\n\n" in other, other)
+        val answered = converted("C  G\nWalking down the road\n\nChorus:\nC  G\nSing it out\n\nC  G\nSing it out\nUntil the day")
+        assertTrue(" out\n{end_of_chorus}\n\n" in answered, answered)
+    }
+
+    @Test
     fun `verses under a bare number each are verse sections and any other bare number is a line of its own`() {
         val first = "C                G\nWalking down the road\nAll day"
         val second = "C              G\nWalking up the hill\nAll night"
@@ -444,5 +486,14 @@ class SongStructureTest {
         assertTrue("[Am] [C] [G]" in song.substringBefore("{start_of_verse: 2}") && "{start_of_verse: 2}\n[C]Walking up" in song, song)
         val counted = converted("Road\n\n1\n$first\n\n3\n$second")
         assertTrue("start_of_verse" !in counted, counted)
+    }
+
+    @Test
+    fun `a chorus after a verse headed later still ends where the lyrics return to the edge of the first verse`() {
+        val result = converted(
+            "Road\n\nC       G\nThe river runs\nThe wheel goes round\n\nChorus:\n    Sing it out\n    And sing it loud\n\nVerse 2:\nThe mill is old\nThe boat is gone\n\n" +
+                "Chorus:\n    Sing it out\n    And sing it loud\n\nThe ferry waits below\nAnd nobody will come",
+        )
+        assertTrue("And sing it loud\n{end_of_chorus}\n\nThe ferry waits below" in result, result)
     }
 }

@@ -88,6 +88,8 @@ internal object LineKinds {
             above
         }
 
+        val sungHeadings = ChordSheetSungHeadings(lines, features)
+
         val isLoneChord: BooleanArray by lazy { if (hasUnambiguousChords) ChordSheetLoneChords.of(lines, features, candidates, singleChordRuns) else BooleanArray(lines.size) }
     }
 
@@ -190,13 +192,15 @@ internal object LineKinds {
 
     /**
      * A heading, a margin label, or a bracketed name. A word that is as likely sung is weak evidence, kept where a chord
-     * row, a staff, a blank line, or the song's end follows it, as one does a heading, and it is not sung under a row ([isSungUnderRow]).
+     * row, a staff, a blank line, or the song's end follows it, as one does a heading, and it is not sung under a row
+     * ([isSungUnderRow]), but where the song's other lines settle it ([ChordSheetSungHeadings]).
      */
     private fun heading(context: Context, index: Int): Evidence? {
         val heading = context.features[index].heading
         return when {
             context.lines[index].isMarginLabel -> Evidence(LineKind.SECTION, isStrong = true)
             heading?.isAmbiguous == true && isSungUnderRow(context, index) -> null
+            heading?.isAmbiguous == true && context.sungHeadings.isHeading(index) -> Evidence(LineKind.SECTION, isStrong = true)
             heading != null -> Evidence(LineKind.SECTION, isStrong = !heading.isAmbiguous)
             else -> (context.hasStructure && isBracketedHeading(context.lines[index].text)).gives(LineKind.SECTION)
         }
