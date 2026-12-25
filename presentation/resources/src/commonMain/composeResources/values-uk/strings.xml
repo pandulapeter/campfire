@@ -234,7 +234,7 @@
     <string name="import_failed_no_space_unknown">На цьому пристрої недостатньо вільного місця для цього імпорту; звільни трохи місця і спробуй ще раз.</string>
     <string name="import_failed_no_space_import_again">Для цього імпорту потрібно %1$s вільного місця, більше, ніж є на цьому пристрої; звільни трохи місця й імпортуй файли ще раз.</string>
     <string name="import_failed_no_space_unknown_import_again">На цьому пристрої недостатньо вільного місця для цього імпорту; звільни трохи місця й імпортуй файли ще раз.</string>
-    <string name="import_failed_wrapped_archive">Цей архів більший за 4 ГБ і створений інструментом, який пошкоджує такі великі архіви; запакуй файли ще раз меншими частинами або іншим інструментом.</string>
+    <string name="import_failed_wrapped_archive">Цей архів більший за 4 ГБ і створений програмою, яка пошкоджує такі великі архіви; запакуй файли ще раз меншими частинами або іншою програмою.</string>
     <string name="import_failed_interrupted">Імпорт зупинився, бо Campfire не зміг працювати у фоні. Нічого не імпортовано; спробуй ще раз, щоб почати спочатку.</string>
     <string name="import_notification_channel">Імпорт</string>
     <string name="import_review_title">Перегляд імпорту</string>
