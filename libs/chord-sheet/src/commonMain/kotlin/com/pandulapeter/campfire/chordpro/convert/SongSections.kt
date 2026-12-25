@@ -13,7 +13,7 @@ import kotlin.math.abs
 
 /**
  * The looks a song's lyrics were set in so far, read in order: what sets a section apart from the verses, where the
- * lyrics return from it, and which section a later heading recalls. It writes nothing; [SongStructure] tells it where
+ * lyrics return from it, and whether a later heading recalls the chorus. It writes nothing; [SongStructure] tells it where
  * sections open and close.
  */
 internal class SongSections {
@@ -26,36 +26,24 @@ internal class SongSections {
     private val sectionLooks = mutableListOf<ChordSheetLook>()
     private var sectionVerses: List<ChordSheetLook> = emptyList()
 
-    /** The look each kind of section was first set apart from the verses in, and the words of its lines. */
-    private val setApart = mutableMapOf<String, Pair<ChordSheetLook, Set<String>>>()
+    /** The look the chorus was first set apart from the verses in, and the words of its lines. */
+    private var setApart: Pair<ChordSheetLook, Set<String>>? = null
     private val sectionWords = mutableSetOf<String>()
 
     /**
-     * Whether a heading of [type] whose first lyric is [text] set in [look] recalls the section: the song set that
-     * section apart before, and the lyric is neither set that way nor one of its lines written out again.
+     * Whether a chorus heading whose first lyric is [text] set in [look] recalls the chorus: the song set it apart before,
+     * and the lyric is neither set that way nor one of its lines written out again.
      */
-    fun isRecall(type: String, look: ChordSheetLook?, text: String) = setApart[type]?.let { (setLook, words) ->
+    fun isRecall(look: ChordSheetLook?, text: String) = setApart?.let { (setLook, words) ->
         look != null && setLook.isSetApartFrom(look) && words(text) !in words
     } == true
 
-    /** The words of the song's first chorus, line by line, where they stood right under its heading. */
+    /** The words of the song's first chorus, line by line. */
     private var chorus: Set<String>? = null
 
     /** Whether the song wrote a chorus out before, for a heading to ask for again. */
     var hasChorus = false
         private set
-
-    /** Whether the song's first chorus was headed straight under a line, for a later heading there to say nothing more. */
-    var isChorusUnderText: Boolean? = null
-
-    /** Whether a blank line parts the last chorus's heading from what is under it. */
-    var isChorusApart = false
-
-    /**
-     * Whether a chorus heading apart from the lyric [text] after it, or closing the verse above it, stands for the chorus alone: the song wrote one right
-     * under its heading, and [text] is none of its lines, so it is the next verse's.
-     */
-    fun isChorusOver(text: String) = chorus?.let { words(text) !in it } == true
 
     /** Whether [text] is a line of the song's first chorus, for one written out again. */
     fun isOfChorus(text: String) = chorus?.let { words(text) in it } == true
@@ -171,9 +159,9 @@ internal class SongSections {
      */
     fun closed(type: String, isReturn: Boolean) {
         if (type == "chorus") hasChorus = true
-        if (type == "chorus" && chorus == null && !isChorusApart && sectionWords.isNotEmpty()) chorus = sectionWords.toSet()
-        if (type !in setApart && sectionLooks.isNotEmpty() && (isReturn || sectionVerses.isNotEmpty() && isSetApart(sectionVerses, sectionLooks))) {
-            setApart[type] = sectionLooks.first() to sectionWords.toSet()
+        if (type == "chorus" && chorus == null && sectionWords.isNotEmpty()) chorus = sectionWords.toSet()
+        if (type == "chorus" && setApart == null && sectionLooks.isNotEmpty() && (isReturn || sectionVerses.isNotEmpty() && isSetApart(sectionVerses, sectionLooks))) {
+            setApart = sectionLooks.first() to sectionWords.toSet()
         }
         sectionLooks.clear()
     }

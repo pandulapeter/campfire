@@ -33,10 +33,10 @@ internal object ChordSheetHeadings {
     fun parse(line: String): Heading? {
         // Dots before a word carry on the line before it.
         if (line.trimStart().let { it.startsWith("..") || it.startsWith('\u2026') }) return null
-        val edges = trimmed(folded(line), 0 until line.length) ?: return null
+        val edges = trimmed(foldedLabel(line), 0 until line.length) ?: return null
         if (edges.range.last - edges.range.first >= MAX_LENGTH) return null
         // Read folded, and cut from the line itself, so that a label keeps its own digits.
-        val text = folded(line).replace('\u00a0', ' ')
+        val text = foldedLabel(line).replace('\u00a0', ' ')
         val wrapping = wrapping(text, edges) ?: return null
         val inner = trimmed(text, wrapping.inner) ?: return null
         val isWrapped = wrapping.isWrapped
@@ -55,6 +55,9 @@ internal object ChordSheetHeadings {
             trailsOff = text.substring(edges.range.last + 1).count { it == '.' } > 1 || text.trimEnd().endsWith('\u2026'),
         )
     }
+
+    /** [line] with its digits and letters [folded], and the sign some sheets mark a chorus with (`\u00ae:`) as the letter in it. */
+    fun foldedLabel(line: String): String = folded(line).replace('\u00ae', 'R')
 
     /** Whether [text] is a repeat count and nothing else (`x4`, `(2x)`, `3 times`). */
     fun isCount(text: String) = count.matches(text)
@@ -283,14 +286,10 @@ internal object ChordSheetHeadings {
     }
 
     /** Whether a [label] known to be one is a section's name and nothing more (`Chorus`, `Ref.`, `Ch`): no number, count, or note. */
-    fun isBareName(label: String): Boolean = folded(label.trim()).lowercase().trimEnd('.').let { it in types || it in abbreviations }
+    fun isBareName(label: String): Boolean = foldedLabel(label.trim()).lowercase().trimEnd('.').let { it in types || it in abbreviations }
 
-    /** Whether [line] opens with a chorus's label and a stop or a colon and goes on with its words (`R. Sing it out`). */
-    fun isLabelledChorusLine(line: String): Boolean {
-        val text = folded(line.trim())
-        val end = text.indexOfFirst { it == '.' || it == ':' }
-        return end in 1..MAX_CHORUS_LABEL && text.drop(end + 1).any(Char::isLetter) && text.substring(0, end).trimEnd { it.isDigit() }.lowercase().let { types[it] ?: abbreviations[it] } == "chorus"
-    }
+    /** The name in lowercase of a [label] that is a section's name and at most a repeat count (`Chorus x2`), null for any other. */
+    fun bareName(label: String): String? = foldedLabel(label).lowercase().replace(count, "").trim().trimEnd('.', ' ').takeIf(::isBareName)
 
     /** Whether a [label] names a passage, which is sung or only played ([ChordSheetHeadingWords.passages]). */
     fun isPassage(label: String): Boolean = words(label).any { it in ChordSheetHeadingWords.passages }
@@ -310,7 +309,6 @@ internal object ChordSheetHeadings {
 
     /** The longest line read for a heading; a longer one is text, whatever word it opens with. */
     private const val MAX_LENGTH = 100
-    private const val MAX_CHORUS_LABEL = 12
     private const val MAX_LIKENING_WORDS = 6
     private const val HEBREW_THE = "\u05d4"
     private const val EMOJI_STYLE = '\ufe0f'

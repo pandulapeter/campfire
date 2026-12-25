@@ -372,8 +372,8 @@ internal object SongHeader {
     private fun isNameApart(line: Rendered, profile: ChordSheetProfile) = ChordSheetArtistLine.isName(line.text.trim()) &&
         line.source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.none { ChordSheetProfile.isSameSize(it.size, profile.bodySize) } }
 
-    /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, a rule, a rhythm drawn in signs, which has no letter or digit, or a numbered verse. */
-    private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text) || nameOf(text).none(Char::isLetterOrDigit) || numbered.matchesAt(text, 0) || isChordRow(text)
+    /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, a rule, a rhythm drawn in signs, which has no letter or digit, a numbered verse, or a labelled chorus. */
+    private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text) || nameOf(text).none(Char::isLetterOrDigit) || numbered.matchesAt(text, 0) || ChordSheetChorusLabels.isLabelled(text) || isChordRow(text)
 
     /** Whether [text] is a row of chords with a player's count among them (`G D C 3 G`). */
     private fun isChordRow(text: String) = tokens(text).let { words -> words.size >= 4 && words.count { chord(it.text) } * 4 >= words.size * 3 }

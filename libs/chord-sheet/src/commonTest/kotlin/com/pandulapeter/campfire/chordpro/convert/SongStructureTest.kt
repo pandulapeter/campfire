@@ -363,7 +363,8 @@ class SongStructureTest {
     @Test
     fun `a chorus labelled on its own first line ends the numbered verse before it`() {
         val result = converted("Road\n\nC   G   Am\n\n1. Walking down the road\nAll day\n\nR: Sing it out\nSing it loud\n\n2. Walking up the hill\nAll night\n\nR:")
-        assertEquals(true, "All day\n{end_of_verse}\n\nR: Sing" in result, result)
+        assertEquals(true, "All day\n{end_of_verse}\n\n{start_of_chorus: R}\nSing it out\nSing it loud\n{end_of_chorus}\n\n{start_of_verse: 2}" in result, result)
+        assertEquals(true, result.trimEnd().endsWith("{chorus}"), result)
     }
 
     @Test

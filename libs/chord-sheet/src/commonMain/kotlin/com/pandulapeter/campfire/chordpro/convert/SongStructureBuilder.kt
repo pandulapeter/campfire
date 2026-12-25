@@ -37,15 +37,17 @@ internal class SongStructureBuilder {
 
     /**
      * What ends an open section before the next heading does: nothing, the blank line after the one stanza it names, or
-     * the first lyric after what is only played in it, unless its look does ([SongSections.endsAt]).
+     * the first lyric after what is only played in it, unless its look does ([SongSections.endsAt]); or the line its label
+     * tells ([ChordSheetChorusLabels.Label.until]) and nothing else.
      */
-    private enum class End { AT_HEADING, AT_BLANK, AT_LYRIC }
+    private enum class End { AT_HEADING, AT_BLANK, AT_LYRIC, AT_LINE }
 
     private class OpenRun(val isTab: Boolean, val label: String?, val lines: MutableList<Line> = mutableListOf()) {
         fun closed(): Line = if (isTab) Line.TabRun(label, lines.toList()) else Line.GridRun(label, lines.toList())
     }
 
     val isInSection get() = section != null
+    val isChorusUnsung get() = section?.let { it.type == "chorus" && !it.hasText } == true
     val isInTab get() = run?.isTab == true
     val isInGrid get() = run?.isTab == false
 
@@ -118,6 +120,9 @@ internal class SongStructureBuilder {
     /** A verse its [number] opened, which names its stanza alone where [isStanza]. */
     fun openNumbered(number: String, isStanza: Boolean) = open("verse", number, if (isStanza) End.AT_BLANK else End.AT_HEADING, isNumbered = true)
 
+    /** A chorus its [label] opened on its own first line. */
+    fun openLabelled(label: String) = open("chorus", label, End.AT_LINE, isNumbered = false)
+
     /** Ends a numbered verse where a chorus starts, which its number does not name. */
     fun closeNumbered() { if (section?.let { it.isNumbered && it.hasText } == true) closeSection() }
 
@@ -157,7 +162,7 @@ internal class SongStructureBuilder {
      * ([SongSections.endsAt]).
      */
     fun follow(look: ChordSheetLook, text: String) {
-        if (sections.endsAt(look)) closeBeforeBlanks(isReturn = true)
+        if (section?.ends != End.AT_LINE && sections.endsAt(look)) closeBeforeBlanks(isReturn = true)
         sections.record(look, text, isInSection = section != null)
     }
 
