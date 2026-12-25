@@ -148,6 +148,20 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `two songs of one title are two where a song stands between them on the page`() {
+        val pages = names.map { listOf(line(it, 14.0, 0.0, bold = true)) + song(it) + if (it == "Fir") listOf(line(it, 14.0, 0.0, bold = true)) + song("another") else emptyList() }
+
+        assertEquals(names.flatMap { if (it == "Fir") listOf(it, it) else listOf(it) }, titles(pages))
+    }
+
+    @Test
+    fun `a refrain in bold singing its song’s title opens no other`() {
+        val pages = names.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) + if (it == "Fir") listOf(line(it, 10.0, 0.0, bold = true)) + song("more of $it") else emptyList() }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
     fun `a bold section’s name before its chords opens no song`() {
         val pages = names.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) + line("Interlude: G D", 10.0, 0.0, bold = true) + song(it) }
 

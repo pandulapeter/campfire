@@ -84,7 +84,7 @@ internal object ChordSheetSongSplit {
                 val opening = lead(pages, place)
                 // The page's running title stands over its song's own.
                 if (lead.place !in openings && printedAbove(pages, place, count = 2).singleOrNull() == lead.place && words(lead.line.text) == words(opening.line.text)) dropped += lead.place
-                if (title?.let { repeatsTitle(opening, it) } != true) {
+                if (title?.let { repeatsTitle(opening, it) && !(place in types?.titles.orEmpty() && isAnotherSong(pages, opening, it, profile)) } != true) {
                     opens += place
                     title = opening
                 }
@@ -193,6 +193,16 @@ internal object ChordSheetSongSplit {
             words.drop(titleWords.size).all { it in continuationWords || it.all(Char::isDigit) }
     }
 
+    /**
+     * Whether [lead], a title in its book's type, names a song of its own though it repeats [title]'s name word for word: a
+     * song's worth of lines stands above it on its page, and more than its weight sets it apart, which a refrain singing the
+     * title has as well. One nearer the top is as likely the running title of a song going on.
+     */
+    private fun isAnotherSong(pages: List<List<Line>>, lead: Lead, title: Lead, profile: ChordSheetProfile): Boolean {
+        val above = pages[lead.place.page].subList(if (title.place.page == lead.place.page) title.place.line + 1 else 0, lead.place.line)
+        return (lead.line.line.isHeading || profile.isLarger(size(lead.line.line))) && words(lead.line.text) == words(title.line.text) && above.asSequence().filter { it.text.isNotBlank() }.take(FEWEST_LINES_BETWEEN).count() == FEWEST_LINES_BETWEEN
+    }
+
     /** Whether [text] only says that the song goes on over the page (`(cont.)`). */
     private fun isContinuation(text: String) = text.startsWith('(') && text.endsWith(')') && words(text).let { words -> words.isNotEmpty() && words.all { it in continuationWords } }
 
@@ -224,6 +234,9 @@ internal object ChordSheetSongSplit {
 
     /** How many pages contents name the first line of at least, for them to tell a book by themselves. */
     private const val FEWEST_ATOP = 5
+
+    /** How many printed lines stand between two songs of one title, for the second to be another. */
+    private const val FEWEST_LINES_BETWEEN = 4
 
     private val continuationWords = setOf(
         "cont", "contd", "continued", "continuation", "continua", "page", "p", "pg",
