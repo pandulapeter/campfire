@@ -1402,7 +1402,7 @@
     <string name="song_editor_section_strum_pattern">Strum pattern</string>
     <string name="song_editor_insert_bar_line">Bar line</string>
     <string name="song_editor_section_abc">Sheet music</string>
-    <string name="song_editor_insert_image">Image</string>
+    <string name="song_editor_insert_image">Picture</string>
     <string name="picture_source_photos">Photos</string>
     <string name="picture_source_files">Files</string>
     <string name="picture_source_link">From a link</string>
@@ -1765,8 +1765,8 @@
     <string name="song_image">Picture</string>
     <string name="song_image_titled">Picture: %1$s</string>
     <string name="song_image_view">Show full screen</string>
-    <string name="song_image_not_found">Image not found: %1$s</string>
-    <string name="song_image_add">Add image</string>
+    <string name="song_image_not_found">Picture not found: %1$s</string>
+    <string name="song_image_add">Add picture</string>
     <string name="song_file_remove">Remove</string>
     <string name="song_file_remove_confirmation">Remove \"%1$s\" from the song? If another of your devices still has this file, it will be deleted there too.</string>
     <string name="song_image_download">Download</string>
