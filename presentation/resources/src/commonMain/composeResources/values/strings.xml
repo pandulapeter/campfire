@@ -1171,7 +1171,7 @@
     <string name="tuner_strings_description">Select a string to hear its note, and again to stop it.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">String %1$d, %2$s</string>
-    <string name="tuner_string_pair">Pair of string %1$d, %2$s</string>
+    <string name="tuner_string_pair">Partner of string %1$d, %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$s sharp</string>

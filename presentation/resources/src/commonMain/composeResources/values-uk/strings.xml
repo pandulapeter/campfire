@@ -1218,7 +1218,7 @@
     <string name="tuner_strings_description">Вибери струну, щоб почути її ноту, і ще раз, щоб зупинити.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">Струна %1$d, %2$s</string>
-    <string name="tuner_string_pair">Пара струн %1$d, %2$s</string>
+    <string name="tuner_string_pair">Друга струна з пари %1$d, %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$s дієз</string>

@@ -1162,7 +1162,7 @@
     <string name="tuner_strings_description">Selecione uma corda para ouvir a nota dela e selecione de novo para parar.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">Corda %1$d, %2$s</string>
-    <string name="tuner_string_pair">Par da corda %1$d, %2$s</string>
+    <string name="tuner_string_pair">Segunda corda do par %1$d, %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$s sustenido</string>

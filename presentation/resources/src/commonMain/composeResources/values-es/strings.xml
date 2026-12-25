@@ -1161,7 +1161,7 @@
     <string name="tuner_strings_description">Selecciona una cuerda para oír su nota, y otra vez para detenerla.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">Cuerda %1$d, %2$s</string>
-    <string name="tuner_string_pair">Par de la cuerda %1$d, %2$s</string>
+    <string name="tuner_string_pair">Pareja de la cuerda %1$d, %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$s sostenido</string>

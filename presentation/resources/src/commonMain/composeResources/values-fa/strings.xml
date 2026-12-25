@@ -1171,7 +1171,7 @@
     <string name="tuner_strings_description">سیمی را انتخاب کنید تا نتش را بشنوید، و دوباره برای قطع آن.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">سیم %1$d، %2$s</string>
-    <string name="tuner_string_pair">جفت سیم %1$d، %2$s</string>
+    <string name="tuner_string_pair">سیم دوم جفت %1$d، %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$s دیز</string>
