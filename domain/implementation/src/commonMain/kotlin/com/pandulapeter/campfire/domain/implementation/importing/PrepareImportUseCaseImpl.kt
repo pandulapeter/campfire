@@ -304,7 +304,7 @@ internal class PrepareImportUseCaseImpl(
                 // song somebody wrote; a page the app read by its address has the site around it all the same. A crop the
                 // converter finds nothing in is no crop, so the whole page stands, as it does for one that leaves out
                 // only the header the converter reads.
-                val cropped = if (file.isPageText && (!isChordPro || file.pageMarks != null)) PageTextCrop.cropped(original, file.pageMarks, pageCropper, logger, isChordPro) else null
+                val cropped = if (file.isPageText && (!isChordPro || file.pageMarks != null)) PageTextCrop.cropped(original, file.pageMarks, pageCropper, logger, isChordPro, file.pageTitle) else null
                 cropped?.let(PageTextCrop::converted)
                     ?.takeUnless { converted ->
                         PageTextCrop.isOnlyTheHeaderDropped(whole, cropped, converted).also { if (it) logger.log("Page crop: only the header left out, converted whole") }

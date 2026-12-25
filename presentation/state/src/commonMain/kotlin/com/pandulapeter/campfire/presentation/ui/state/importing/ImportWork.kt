@@ -374,7 +374,7 @@ class ImportWork(
         }
         if (!holdsSong) return null
         if (request.suggestion == null) request.suggestion = PageTitle.of(page.title)
-        return sharedTextsToImportedFiles(listOf(page.text), page.title).map { it.copy(isPageText = true, pageMarks = page.marks) }
+        return sharedTextsToImportedFiles(listOf(page.text), page.title).map { it.copy(isPageText = true, pageMarks = page.marks, pageTitle = page.title) }
     }
 
     /**

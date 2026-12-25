@@ -19,6 +19,18 @@ public data class PageTitle(
     val artist: String?,
 ) {
 
+    /**
+     * This title and artist checked against the rest of their page: its own title [pageTitle], as the browser shows it, and
+     * the [names] its other lines hold. See [PageTitleWitness] for what the page settles.
+     */
+    public fun witnessed(pageTitle: String?, names: List<String>): PageTitle = PageTitleWitness(pageTitle, names).settled(this)
+
+    /**
+     * This title and artist, read artist first from a heading of two names, the other way round where the page's own title
+     * [pageTitle] or the converted [song] shows which of them is sung ([PageTitleOrder]). [text] is the page's kept text.
+     */
+    public fun ordered(text: String, pageTitle: String?, song: String): PageTitle = PageTitleOrder.settled(this, text, pageTitle, song)
+
     public companion object {
 
         /**
@@ -39,7 +51,7 @@ public data class PageTitle(
         /**
          * What [line], the one a page heads its song with, names; the artist first of two names a dash or a colon joins,
          * as a chord sheet's title is read ([ChordSheetTitles]), unless [isArtistKnown], as another line then says which of
-         * the two is the artist's.
+         * the two is the artist's ([witnessed]).
          */
         public fun ofHeading(line: String, isArtistKnown: Boolean): PageTitle? {
             if (line.isBlank()) return null

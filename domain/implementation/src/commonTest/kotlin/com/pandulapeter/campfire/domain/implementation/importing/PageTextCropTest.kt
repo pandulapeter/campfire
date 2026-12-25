@@ -227,6 +227,28 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `the page’s own title and its other lines settle the title and artist its heading runs together`() = runTest {
+        suspend fun songOf(heading: String, pageTitle: String?) = PageTextCrop.cropped(
+            "Dana Levi\n$heading\n\nEm7      G\nLanterns swing along the hill\n\nComments",
+            null,
+            FakePageCropper { songLines(3, 4, titleLine = 1, headerLines = listOf(1)) },
+            Logger { },
+            pageTitle = pageTitle,
+        )?.let(PageTextCrop::converted)
+
+        // The converter names no title here, so the header's is suggested, and it is settled either way.
+        fun named(converted: PageTextCrop.ConvertedPage?) = ChordProParser.parseMetadata(converted?.songs?.single().orEmpty()).let {
+            (it.title?.ifBlank { null } ?: converted?.title) to (it.artist?.ifBlank { null } ?: converted?.artist)
+        }
+        assertEquals("Lantern Hill" to "The Millers", named(songOf("LANTERN HILL THE MILLERS", "Lantern Hill - The Millers")))
+        assertEquals("Lantern Hill" to "Dana Levi", named(songOf("Lantern Hill (Dana Levi)", null)))
+        assertEquals("Lantern Hill" to null, named(songOf("Lantern Hill", "Lantern Hill - Songs")))
+
+        val chordPro = PageTextCrop.cropped("Lantern HillEdit\n\n[Em7]Lanterns swing [G]along the hill\n\nMenu", null, FakePageCropper { songLines(2, titleLine = 0, headerLines = listOf(0)) }, Logger { }, isChordPro = true, pageTitle = "Songbook/ Lantern Hill – Example")
+        assertEquals("Lantern Hill" to null, named(chordPro?.let(PageTextCrop::converted)))
+    }
+
+    @Test
     fun `the lines the model takes for details are read as the song’s header or kept as a comment`() = runTest {
         val page = "Menu\nLantern Hill\nOriginal key\n\nG major\nFrom the album Shorelines\n\nEm7      G\nLanterns swing along the hill\n\nMenu"
         val converted = PageTextCrop.cropped(page, null, FakePageCropper { songLines(1, 2, 4, 5, 7, 8, titleLine = 1, detailLines = setOf(2, 4, 5)) }, Logger { })?.let(PageTextCrop::converted)

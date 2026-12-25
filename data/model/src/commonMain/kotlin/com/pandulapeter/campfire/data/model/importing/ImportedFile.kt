@@ -40,7 +40,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  * [isPageText] marks a text that came from a web page or another app as one new song (a paste, a drop, a share), whose
  * page clutter the import crops before it converts the text (`PageCropper`); a text file picked or opened is read whole.
  * [pageMarks] are the structure marks of such a text's lines where the app read the page itself (see
- * [LoadedPage.Read.marks]), null for a paste or a drop.
+ * [LoadedPage.Read.marks]), null for a paste or a drop. [pageTitle] is that page's own title, or the subject a share came
+ * under, null where neither is known: only read beside the text, for what its heading leaves open.
  *
  * [isCompanion] marks a file staged (or being received) only for a song that names it, which is never unpacked.
  *
@@ -61,6 +62,7 @@ data class ImportedFile(
     val setlistSongTitles: Map<String, String> = emptyMap(),
     val isPageText: Boolean = false,
     val pageMarks: List<PageLineMarks?>? = null,
+    val pageTitle: String? = null,
     val isCompanion: Boolean = false,
     val folder: String? = null,
     val leftOutPartCount: Int = 0,
@@ -108,7 +110,7 @@ data class ImportedFile(
         other is ImportedFile && name == other.name && unreadReason == other.unreadReason &&
             isPlainTextByContent == other.isPlainTextByContent && bytes.contentEquals(other.bytes) && images == other.images &&
             staged == other.staged && receiving == other.receiving && setlistSongTitles == other.setlistSongTitles &&
-            isPageText == other.isPageText && pageMarks == other.pageMarks && isCompanion == other.isCompanion &&
+            isPageText == other.isPageText && pageMarks == other.pageMarks && pageTitle == other.pageTitle && isCompanion == other.isCompanion &&
             folder == other.folder && leftOutPartCount == other.leftOutPartCount
         )
 
@@ -116,6 +118,7 @@ data class ImportedFile(
         31 * (31 * (31 * (31 * (31 * name.hashCode() + unreadReason.hashCode()) + isPlainTextByContent.hashCode()) +
             bytes.contentHashCode()) + images.hashCode()) +
             31 * (31 * staged.hashCode() + receiving.hashCode()) + 31 * setlistSongTitles.hashCode() + 31 * isPageText.hashCode() + 31 * pageMarks.hashCode() +
+            31 * pageTitle.hashCode() +
             folder.hashCode() + leftOutPartCount
 
     companion object {

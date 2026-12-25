@@ -121,7 +121,7 @@ class PastedSongController(
 
     /** From a web page or another app, so its page clutter is cropped (`ImportedFile.isPageText`). */
     private fun pageTextImport(text: String, subject: String?, marks: List<PageLineMarks?>?, isHeldBySender: Boolean) = newSongImport(
-        ImportSource.Files(sharedTextsToImportedFiles(listOf(text), subject).map { it.copy(isPageText = true, pageMarks = marks) }),
+        ImportSource.Files(sharedTextsToImportedFiles(listOf(text), subject).map { it.copy(isPageText = true, pageMarks = marks, pageTitle = subject) }),
         subject,
         isHeldBySender,
     )

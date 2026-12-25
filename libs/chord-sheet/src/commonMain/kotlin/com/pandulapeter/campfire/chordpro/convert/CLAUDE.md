@@ -121,7 +121,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 - **One reader of a line heading a page** (`PageHeading`) serves the converter, the crop, and the browser's title. A
   word that is an ordinary one too (`text`, `letra`) names the page's kind only beside another or before "the song";
   `by` names the artist only after the kind or a quoted title; `de` and its like never do. A Persian heading opening
-  with "chords" needs no "song" after it.
+  with "chords" needs no "song" after it. What only the rest of the page settles is `PageTitleWitness`'s and
+  `PageTitleOrder`'s (of `A - B` the side that is sung, or that the browser's title names alone, is the title; a side of
+  one word needs both signs), never a guess here.
 - A page's lines the model calls details (`Rendered.isDetail`) are read wherever they stand, by labels and sentences too
   ordinary for any other line, and a comment where nothing reads them, never sung nor lost. A row of values with no
   labels gives no key: it is the recording's, and disagreed with the chords on half of the pages read. A document or a
