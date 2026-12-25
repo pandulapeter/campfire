@@ -56,6 +56,12 @@ internal object ChordSheetHeadings {
         )
     }
 
+    /** Whether [text] is a repeat count and nothing else (`x4`, `(2x)`, `3 times`). */
+    fun isCount(text: String) = count.matches(text)
+
+    /** Whether [text] opens with a repeat count, no word going on from it (`2 malinky`). */
+    fun opensWithCount(text: String) = count.matchAt(text, 0)?.let { text.getOrNull(it.range.last + 1)?.isLetter() != true } == true
+
     /** The [last] character of a label, or the stop that ends an abbreviation (`Ref.`) after it. */
     private fun withStop(text: String, last: Int) = if (text.getOrNull(last + 1) == '.' && text.getOrNull(last + 2) != '.' && text[last].isLetter()) last + 1 else last
 

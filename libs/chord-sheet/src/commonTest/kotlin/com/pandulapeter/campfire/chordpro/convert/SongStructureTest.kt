@@ -16,6 +16,8 @@ import kotlin.test.assertTrue
 
 class SongStructureTest {
 
+    private fun convertText(text: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText(text)).single()
+
     @Test
     fun `a grid’s shape printed over it is the grid’s not a section’s label`() {
         fun line(text: String, bold: Boolean = false, size: Double = 12.0) =
@@ -381,6 +383,22 @@ class SongStructureTest {
     fun `a heading of one word under a chord keeps its own row`() {
         val result = converted("Intro\nAm\nCoro\nAm      G\nla la la")
         assertEquals(true, "{start_of_chorus: Coro}" in result, result)
+    }
+
+    @Test
+    fun `a row over a direction or a verse’s number or a count stands above it`() {
+        for (under in listOf("N.C.", "4/4", "x4", "(4 times)", "(x3, very short)")) {
+            val song = convertText("Am      C\nThe river runs\n\nAm      C\n$under\n\nAm      C\nBeside the mill")
+            assertTrue("[Am] [C]\n$under" in song, song)
+        }
+        val numbered = convertText("Am    C    G\n1.\nAm      C\nThe river runs\nBeside the mill\n\n2.\nAm      C\nThe wheel goes round\nAnd nobody is home")
+        assertTrue("[Am] [C] [G]" in numbered.substringBefore("{start_of_verse: 1}") && "[Am]The rive[C]r" in numbered.substringAfter("{start_of_verse: 1}"), numbered)
+    }
+
+    @Test
+    fun `an echo sung in parentheses keeps its chords`() {
+        val song = convertText("Am      C\nThe river runs\nAm      C\n(oh, the river)\nG       Am\n1 2 3 4 5 6 7 8\nC       G\n(2x) la la la (hey)")
+        assertTrue("[Am](oh, the [C]river)" in song && "[G]1 2 3 4" in song && "[C](2x) la [G]la la (hey)" in song, song)
     }
 
     @Test

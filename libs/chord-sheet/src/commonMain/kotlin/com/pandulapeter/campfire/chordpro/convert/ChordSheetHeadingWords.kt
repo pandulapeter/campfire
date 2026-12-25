@@ -36,7 +36,7 @@ internal object ChordSheetHeadingWords {
     )
 
     private val bridge = listOf(
-        "Bridge", "Puente", "Ponte", "Pont", "Brug", "\u00c1tk\u00f6t\u00e9s", "\u00c1tvezet\u00e9s",
+        "Bridge", "Puente", "Ponte", "Pont", "Brug", "\u00c1tk\u00f6t\u00e9s", "\u00c1tvezet\u00e9s", "\u00c1tvezet\u0151",
         "\u05d2\u05e9\u05e8", "Brid\u017e", "\u0411\u0440\u0438\u0434\u0436", "\u0411\u0440\u0456\u0434\u0436",
         "\u041c\u0456\u0441\u0442", "\u0393\u03ad\u03c6\u03c5\u03c1\u03b1", "\u0393\u03b5\u03c6\u03c5\u03c1\u03b1",
         "\u067e\u0644", "Middle 8", "Middle Eight", "\u05de\u05e2\u05d1\u05e8", "Post-Chorus", "Post Chorus",
@@ -112,7 +112,7 @@ internal object ChordSheetHeadingWords {
             "Ending",
         ),
         "break" to listOf(
-            "Break", "Breakdown",
+            "Break", "Breakdown", "Stacco",
         ),
     )
 
@@ -150,7 +150,7 @@ internal object ChordSheetHeadingWords {
         "\u03c3\u03c4\u03c1\u03bf\u03c6\u03b7", "\u03c6\u03b9\u03bd\u03ac\u03bb\u03b5",
         "\u03c6\u03b9\u03bd\u03b1\u03bb\u03b5", "\u043c\u0456\u0441\u0442",
         "\u043f\u0435\u0440\u0435\u0445\u0456\u0434", "\u05d1\u05d9\u05ea", "\u05d2\u05e9\u05e8",
-        "\u05de\u05e2\u05d1\u05e8", "\u0628\u0646\u062f", "\u067e\u0627\u06cc\u0627\u0646", "\u067e\u0644",
+        "stacco", "\u05de\u05e2\u05d1\u05e8", "\u0628\u0646\u062f", "\u067e\u0627\u06cc\u0627\u0646", "\u067e\u0644",
         "\u06a9\u0631", "\u06a9\u064f\u0631",
     )
 
