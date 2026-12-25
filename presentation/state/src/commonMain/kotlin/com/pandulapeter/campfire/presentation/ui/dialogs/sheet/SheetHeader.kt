@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.sheet
 
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import com.pandulapeter.campfire.presentation.ui.components.breaksWordIn
+import com.pandulapeter.campfire.presentation.ui.components.canEndLineAfter
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
@@ -51,6 +56,10 @@ import org.jetbrains.compose.resources.painterResource
  * itself, and one that named what its boxes are about only some of the time would read as two different sheets. A sheet
  * that cannot be dismissed ([onClose] null) has no close button, only its actions. Icon buttons side by side among the
  * [actions] reach into each other as a screen's bar's do (`Modifier.overlappingAction`, the later into the one before).
+ *
+ * Where the title does not fit between the buttons even at its smallest size, it goes under them with the subtitle, at the
+ * sheet's whole width: cut to a few letters it would not say what the sheet does. That comes from the text size, the
+ * language, and the window alone, so nothing done in the sheet may change the width of its [actions].
  */
 @Composable
 internal fun SheetHeader(
@@ -61,86 +70,128 @@ internal fun SheetHeader(
     actions: (@Composable RowScope.(close: () -> Unit) -> Unit)?,
     onClose: (() -> Unit)?,
     onActionDone: () -> Unit,
-) = Row(
-    // An action at the end sits as far from the edge as the close button does from the start.
-    modifier = Modifier.fillMaxWidth().padding(start = if (onClose == null) 16.dp else 4.dp, end = if (actions == null) 16.dp else 4.dp, top = 12.dp),
-    verticalAlignment = Alignment.CenterVertically,
 ) {
-    if (onClose != null) {
-        CampfireIconButton(
-            icon = painterResource(Res.drawable.ic_clear),
-            label = stringResource(Res.string.close),
-            onClick = onClose,
-        )
-    }
-    Column(
-        modifier = Modifier.weight(1f),
-    ) {
-        if (titleEdit == null) {
-            SheetTitle(title = title, titleMaxLines = titleMaxLines)
-        } else {
-            CampfireTooltip(label = titleEdit.label) {
-                Row(
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(onClickLabel = titleEdit.label, role = Role.Button, onClick = titleEdit.onClick)
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SheetTitle(modifier = Modifier.weight(1f, fill = false), title = title, titleMaxLines = titleMaxLines)
-                    Icon(
-                        modifier = Modifier.padding(start = 6.dp).size(18.dp),
-                        painter = painterResource(Res.drawable.ic_edit),
-                        contentDescription = titleEdit.label,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    val typography = MaterialTheme.typography
+    val measurer = rememberTextMeasurer()
+    val smallestTitleStyle = nameStyle(title, typography.titleMedium).copy(fontSize = MIN_TITLE_FONT_SIZE)
+    val titleLines = titleLinesOf(title, titleMaxLines)
+    Layout(
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        contents = listOf<@Composable () -> Unit>(
+            {
+                if (onClose != null) {
+                    CampfireIconButton(
+                        icon = painterResource(Res.drawable.ic_clear),
+                        label = stringResource(Res.string.close),
+                        onClick = onClose,
                     )
                 }
-            }
+            },
+            { SheetNames(title = title, subtitle = subtitle, titleLines = titleLines, wrapsFirst = titleMaxLines > 1, titleEdit = titleEdit) },
+            {
+                if (actions != null) {
+                    // Header actions need the same readable size as the title while retaining button label weight and spacing.
+                    val actionTypography = remember(typography) {
+                        typography.copy(labelLarge = typography.labelLarge.copy(fontSize = 16.sp, lineHeight = 24.sp))
+                    }
+                    MaterialTheme(typography = actionTypography) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { actions(onActionDone) }
+                    }
+                }
+            },
+        ),
+    ) { (closeMeasurables, namesMeasurables, actionsMeasurables), constraints ->
+        // An action at the end sits as far from the edge as the close button does from the start.
+        val edge = 4.dp.roundToPx()
+        val textEdge = 16.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val close = closeMeasurables.firstOrNull()?.measure(loose)
+        val start = if (close == null) textEdge else edge + close.width
+        val action = actionsMeasurables.firstOrNull()?.measure(loose.copy(maxWidth = (constraints.maxWidth - start - edge).coerceAtLeast(0)))
+        val end = if (action == null) textEdge else edge + action.width
+        val roomBeside = (constraints.maxWidth - start - end).coerceAtLeast(0)
+        val isBeside = action == null || run {
+            val titleConstraints = Constraints(maxWidth = (roomBeside - if (titleEdit == null) 0 else TITLE_EDIT_ROOM.roundToPx()).coerceAtLeast(0))
+            val layout = measurer.measure(text = title, style = smallestTitleStyle, maxLines = titleLines, constraints = titleConstraints)
+            !layout.didOverflowWidth && !layout.multiParagraph.didExceedMaxLines && !layout.breaksWordIn(titleConstraints)
         }
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                style = nameStyle(subtitle, MaterialTheme.typography.bodyMedium),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        val namesWidth = if (isBeside) roomBeside else (constraints.maxWidth - textEdge * 2).coerceAtLeast(0)
+        val names = namesMeasurables.first().measure(loose.copy(minWidth = namesWidth, maxWidth = namesWidth))
+        val buttonsHeight = maxOf(close?.height ?: 0, action?.height ?: 0)
+        val rowHeight = if (isBeside) maxOf(buttonsHeight, names.height) else buttonsHeight
+        layout(constraints.maxWidth, if (isBeside) rowHeight else rowHeight + names.height) {
+            close?.placeRelative(edge, Alignment.CenterVertically.align(close.height, rowHeight))
+            names.placeRelative(if (isBeside) start else textEdge, if (isBeside) Alignment.CenterVertically.align(names.height, rowHeight) else rowHeight)
+            action?.placeRelative(constraints.maxWidth - edge - action.width, Alignment.CenterVertically.align(action.height, rowHeight))
         }
     }
-    if (actions != null) {
-        // Header actions need the same readable size as the title while retaining button label weight and spacing.
-        val typography = MaterialTheme.typography
-        val actionTypography = remember(typography) {
-            typography.copy(labelLarge = typography.labelLarge.copy(fontSize = 16.sp, lineHeight = 24.sp))
+}
+
+/** The title and under it the subtitle, the title a button where it can be edited. */
+@Composable
+private fun SheetNames(
+    title: String,
+    subtitle: String,
+    titleLines: Int,
+    wrapsFirst: Boolean,
+    titleEdit: TitleEdit?,
+) = Column {
+    if (titleEdit == null) {
+        SheetTitle(title = title, lines = titleLines, wrapsFirst = wrapsFirst)
+    } else {
+        CampfireTooltip(label = titleEdit.label) {
+            Row(
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(onClickLabel = titleEdit.label, role = Role.Button, onClick = titleEdit.onClick)
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SheetTitle(modifier = Modifier.weight(1f, fill = false), title = title, lines = titleLines, wrapsFirst = wrapsFirst)
+                Icon(
+                    modifier = Modifier.padding(start = TITLE_EDIT_ROOM - TITLE_EDIT_ICON_SIZE).size(TITLE_EDIT_ICON_SIZE),
+                    painter = painterResource(Res.drawable.ic_edit),
+                    contentDescription = titleEdit.label,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        MaterialTheme(typography = actionTypography) { actions(onActionDone) }
+    }
+    if (subtitle.isNotBlank()) {
+        Text(
+            text = subtitle,
+            style = nameStyle(subtitle, MaterialTheme.typography.bodyMedium),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 @Composable
-private fun SheetTitle(modifier: Modifier = Modifier, title: String, titleMaxLines: Int) = Text(
+private fun SheetTitle(modifier: Modifier = Modifier, title: String, lines: Int, wrapsFirst: Boolean) = Text(
     modifier = modifier.semantics { heading() },
     text = title,
     style = nameStyle(title, MaterialTheme.typography.titleMedium),
-    maxLines = if (canWrap(title)) maxOf(titleMaxLines, 2) else 1,
+    maxLines = lines,
     overflow = TextOverflow.Ellipsis,
     // Many languages name a sheet at greater length than a phone has room for between its buttons, and a large text size
     // does it in every language.
-    autoSize = ShrinkToFit(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, wrapsFirst = titleMaxLines > 1),
+    autoSize = ShrinkToFit(minFontSize = MIN_TITLE_FONT_SIZE, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, wrapsFirst = wrapsFirst),
 )
+
+/** How many lines [title] may take: [titleMaxLines], or two where that is one and the title can wrap at all ([canWrap]). */
+private fun titleLinesOf(title: String, titleMaxLines: Int) = if (canWrap(title)) maxOf(titleMaxLines, 2) else 1
 
 /**
  * Whether a line of [title] can end anywhere but between two letters of a word: at a blank or a dash, or in a script written
  * without blanks. A title that is one word, wider than its room at the smallest size, would otherwise be broken inside it,
  * which reads worse than an ellipsis at its end.
  */
-internal fun canWrap(title: String) = title.trim().any { character ->
-    character.isWhitespace() || character.category == CharCategory.DASH_PUNCTUATION || character == SOFT_HYPHEN || character == ZERO_WIDTH_SPACE ||
-        SCRIPTS_WITHOUT_BLANKS.any { character in it }
-}
+internal fun canWrap(title: String) = title.trim().any(::canEndLineAfter)
 
-private const val SOFT_HYPHEN = '\u00AD'
-private const val ZERO_WIDTH_SPACE = '\u200B'
+private val MIN_TITLE_FONT_SIZE = 12.sp
 
-/** Thai, kana and the ideographs, Korean (which has blanks, but may be broken at any syllable), and the compatibility ideographs. */
-private val SCRIPTS_WITHOUT_BLANKS = listOf('\u0E00'..'\u0E7F', '\u3040'..'\u9FFF', '\uAC00'..'\uD7AF', '\uF900'..'\uFAFF')
+/** What the mark after a title that can be edited takes, its gap included. */
+private val TITLE_EDIT_ROOM = 24.dp
+private val TITLE_EDIT_ICON_SIZE = 18.dp
