@@ -27,8 +27,10 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   unknown name, where a README or a licence must stay skipped rather than become prose.
 - A blank line that only spaces a page's lines out is dropped (`ChordSheetLineSpacing`) only where the page also shows
   where its stanzas end (larger gaps, headings); every gap alike keeps every one.
-- A heading word that is also sung (`Hook`, `Tag`, `Coro`, `R`) is one only in brackets, with a colon, or with a chord
-  row or a blank line after it. A pre-chorus is the editor's `pre-chorus`, never a site's bridge.
+- A heading is made of heading words (`ChordSheetHeadingWords`, one table for every app language), numbers, and counts,
+  and of a remark only where brackets, a colon, or a number mark the line. One of words also sung (`Hook`, `Coro`, `R`,
+  "Final chorus") is a heading only in brackets, with a colon, or with a chord row or a blank line after it and no row
+  over it whose chords it could sing. A pre-chorus is the editor's `pre-chorus`, never a site's bridge.
 - **Columns are a monospace display's** (`ChordSheetColumns`); a chord pointing into a cluster is set before it.
   `clean` keeps a joiner only after a character of a script that uses one (emoji sequences,
   half forms, Persian), never after a European letter or a space; a right-to-left span's characters are judged with the

@@ -40,12 +40,12 @@ internal object ChordSheetLineSpacing {
     fun singleSpaced(lines: List<Rendered>, candidates: List<List<Token>?>): List<Rendered> {
         val printed = lines.indices.filter { lines[it].text.isNotBlank() }
         if (printed.size < FEWEST_LINES || candidates.none { row -> row != null && row.count { rowChord(it.text) } >= 2 }) return lines
-        val kinds = printed.map { index ->
+        val kinds = printed.mapIndexed { at, index ->
             val text = lines[index].text.trim()
             when {
                 candidates[index] != null -> Kind.ROW
                 STAFF_DASHES in text -> Kind.STAFF
-                ChordSheetHeadings.parse(text) != null || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
+                isHeading(text, isUnderRow = at > 0 && printed[at - 1].let { LineKinds.isSungUnder(lines[it], candidates[it], text) }) || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
                 else -> Kind.LYRIC
             }
         }
@@ -61,6 +61,9 @@ internal object ChordSheetLineSpacing {
             lines.subList(index, index + 1 + (gaps.getOrNull(at) ?: (lines.lastIndex - index)))
         }
     }
+
+    /** A word as likely sung is a heading here unless it stands [isUnderRow], as [LineKinds] reads it. */
+    private fun isHeading(text: String, isUnderRow: Boolean) = ChordSheetHeadings.parse(text)?.let { !it.isAmbiguous || !isUnderRow } == true
 
     /**
      * Closes the [gaps] of a sheet whose every line stands alone: no two of its lines touch ([isApart]), or its chord rows

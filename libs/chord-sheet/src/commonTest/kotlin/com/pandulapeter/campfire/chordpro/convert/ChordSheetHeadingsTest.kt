@@ -82,4 +82,64 @@ class ChordSheetHeadingsTest {
         assertEquals(ChordSheetHeadings.Heading("פזמון", "chorus", isAmbiguous = false), ChordSheetHeadings.parse("פזמון"))
         assertEquals(ChordSheetHeadings.Heading("פזמון", "chorus", isAmbiguous = false), ChordSheetHeadings.parse("פזמון:\u200f"))
     }
+
+    private fun types(vararg lines: String) = lines.map { line -> ChordSheetHeadings.parse(line)?.takeUnless { it.isAmbiguous }?.type }
+
+    @Test
+    fun `a heading is read whatever a sheet draws around it`() {
+        assertEquals(
+            List(8) { "chorus" },
+            types("*** Chorus ***", "- - CHORUS - -", "# Chorus", "\ud83c\udfb8 CHORUS:", "\u266b Chorus", "|Chorus|", "{chorus]", "Refren:.."),
+        )
+        assertEquals("Verse 2", ChordSheetHeadings.parse("=== Verse 2 ===")?.label)
+        assertEquals("Verse 1", ChordSheetHeadings.parse("Verse 1]")?.label)
+    }
+
+    @Test
+    fun `a heading says which part it is before its word or after it`() {
+        assertEquals(
+            List(10) { "verse" },
+            types("2nd Verse", "1er couplet:", "First verse:", "Verse II", "Verse #3", "[Verse A]", "V1", "Zwr. 2", "Primeira Parte 1", "[Second Part]"),
+        )
+        assertEquals(List(4) { "chorus" }, types("Final chorus:", "[Refr\u00e3o Final]", "[End-Chorus]", "Ref. 1."))
+        assertEquals(List(3) { "bridge" }, types("BRIDGE/OUTRO", "[Pre-Chorus B]", "Przed refrenem:"))
+        assertEquals("verse", types("Verse/Pre-chorus:").single())
+    }
+
+    @Test
+    fun `a heading of what is played alone opens no verse or chorus`() {
+        listOf("Verse riff", "[Chorus riff]", "Guitar solo:", "Main riff 2", "[Intro and solo]", "Part 1 of 2").forEach { line ->
+            assertEquals(ChordSheetHeadings.Heading(line.trim('[', ']', ':'), null, isAmbiguous = false), ChordSheetHeadings.parse(line), line)
+        }
+    }
+
+    @Test
+    fun `a remark after a heading stays in its label`() {
+        assertEquals(ChordSheetHeadings.Heading("Verse (play softly)", "verse", isAmbiguous = false), ChordSheetHeadings.parse("[Verse] (play softly)"))
+        assertEquals(ChordSheetHeadings.Heading("Verse 2 (same as verse 1)", "verse", isAmbiguous = false), ChordSheetHeadings.parse("Verse 2 (same as verse 1)"))
+        assertEquals(true, ChordSheetHeadings.parse("Chorus (softly)")?.isAmbiguous)
+        assertEquals(true, ChordSheetHeadings.parse("Repeat chorus")?.isRepeat)
+    }
+
+    @Test
+    fun `a line that sings a heading’s word is none`() {
+        listOf(
+            "Chorus of angels sing", "Turn turn turn", "Final final", "A ver", "y solo t\u00fa", "I solo", "Low bridge", "Verse 1: I went away", "Chords:", "[Chords]",
+            "(chorus) (verse) (chorus)", "Verses  D  G  D  A", "D C G riff", "V7", "Chorus and end on Bm", "Intro: G D Em",
+        ).forEach { line -> assertEquals(null, ChordSheetHeadings.parse(line), line) }
+        listOf("Finale", "Last break", "Part", "Fade out", "Parte final").forEach { line -> assertEquals(true, ChordSheetHeadings.parse(line)?.isAmbiguous, line) }
+    }
+
+    @Test
+    fun `counts before the word and numbers against it and dots after it are read`() {
+        assertEquals("chorus", ChordSheetHeadings.parse("2x Chorus:")?.type)
+        assertEquals("verse", ChordSheetHeadings.parse("2.Verse")?.type)
+        assertEquals("verse", ChordSheetHeadings.parse("2.Strophe")?.type)
+        assertEquals(listOf("verse", "verse", "verse"), types("[V1]", "V1:", "[2ND VERSE]"))
+        assertEquals("Chorus 4×", ChordSheetHeadings.parse("Chorus 4×")?.label)
+        assertEquals(true, ChordSheetHeadings.parse("Chorus. . .")?.trailsOff)
+        assertEquals(false, ChordSheetHeadings.parse("Ref.")?.trailsOff)
+        assertEquals("chorus", ChordSheetHeadings.parse("[Повтор приспіву]")?.type)
+        assertEquals(false, ChordSheetHeadings.parse("Chorus (same as the first chorus)")?.isAmbiguous)
+    }
 }

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
 
 /** What a line of a song is to the converter, decided for each line before the song is written. */
 internal enum class LineKind {
@@ -100,7 +101,7 @@ internal object LineKinds {
         Rule(::label),
         Rule(::staff),
         Rule(::grid) { it.next != LineKind.LYRIC },
-        Rule(::heading) { it.next == null || it.next == LineKind.CHORD || it.next == LineKind.BLANK },
+        Rule(::heading) { it.next == null || it.next in afterHeading },
         Rule(::metadata),
         Rule(::noteOverStaff),
         Rule(::italicComment),
@@ -136,9 +137,9 @@ internal object LineKinds {
     private fun hasUnambiguousChords(lines: List<Rendered>, candidates: List<List<Token>?>) =
         candidates.any(::isRowOfSeveral) || ChordSheetLoneChords.areUnambiguous(lines, candidates)
 
-    /** Whether a sheet reads as a song rather than prose: rows that can only be chords, or a heading. */
+    /** Whether a sheet reads as a song rather than prose: rows that can only be chords, or a heading that is one on its own. */
     internal fun hasStructure(lines: List<Rendered>, candidates: List<List<Token>?>) =
-        hasUnambiguousChords(lines, candidates) || lines.any { ChordSheetHeadings.parse(it.text) != null }
+        hasUnambiguousChords(lines, candidates) || lines.any { isHeading(it.text) }
 
     private fun Boolean.gives(kind: LineKind) = if (this) Evidence(kind, isStrong = true) else null
 
@@ -186,15 +187,27 @@ internal object LineKinds {
 
     /**
      * A heading, a margin label, or a bracketed name. A word that is as likely sung is weak evidence, kept where a chord
-     * row, a blank line, or the song's end follows it, as one does a heading.
+     * row, a staff, a blank line, or the song's end follows it, as one does a heading, and it is not sung under a row ([isSungUnderRow]).
      */
     private fun heading(context: Context, index: Int): Evidence? {
         val heading = context.features[index].heading
         return when {
             context.lines[index].isMarginLabel -> Evidence(LineKind.SECTION, isStrong = true)
+            heading?.isAmbiguous == true && isSungUnderRow(context, index) -> null
             heading != null -> Evidence(LineKind.SECTION, isStrong = !heading.isAmbiguous)
             else -> (context.hasStructure && isBracketedHeading(context.lines[index].text)).gives(LineKind.SECTION)
         }
+    }
+
+    private fun isSungUnderRow(context: Context, index: Int) = isSungUnder(context.lines.getOrNull(index - 1), context.candidates.getOrNull(index - 1), context.lines[index].text)
+
+    /**
+     * Whether the [chords] on the line [above] are those of the line [text] under it: any but a row of several over a single
+     * word, which has no place for them, and a row cut from its label, which no lyric is set under.
+     */
+    internal fun isSungUnder(above: Rendered?, chords: List<Token>?, text: String): Boolean {
+        val row = if (above?.isFromLabel == true) 0 else chords?.count { rowChord(it.text) } ?: 0
+        return row > 0 && (row == 1 || ' ' in text.trim())
     }
 
     /**
@@ -307,7 +320,7 @@ internal object LineKinds {
      * A line in brackets is a heading of a name no list holds (`[Riff]`, `[Primeira Parte]`), where the sheet has
      * structure to say it is a song: in prose brackets as likely hold a note, and a chord in them is the chord.
      */
-    private fun isBracketedHeading(text: String): Boolean {
+    internal fun isBracketedHeading(text: String): Boolean {
         val content = bracketedLine.matchEntire(text.trim())?.groupValues?.get(1)?.trim() ?: return false
         return content.isNotEmpty() && !chord(content) && !isChordLine(content) && content.split(' ').count { it.isNotEmpty() } <= 6
     }
@@ -327,6 +340,8 @@ internal object LineKinds {
             tokens.all { furniture(it.text) || it.text.first().isUpperCase() } &&
             spans.all { span -> lyrics.all { ChordSheetProfile.isSameSize(it.size, span.size) || it.size > span.size } }
     }
+
+    private val afterHeading = setOf(LineKind.CHORD, LineKind.BLANK, LineKind.TAB, LineKind.GRID)
 
     private val gridBars = setOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "|.")
     private val gridBeats = setOf(".", "/", "%", "%%")

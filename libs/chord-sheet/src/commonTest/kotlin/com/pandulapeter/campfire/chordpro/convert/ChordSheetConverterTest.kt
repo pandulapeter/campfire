@@ -1638,7 +1638,7 @@ class ChordSheetConverterTest {
             val result = convert("[Verse 1]\nC     G\nHello world\n\n[$heading]\nG   D")
             assertTrue(result.endsWith("{comment: $heading}\n[G] [D]\n"), result)
         }
-        assertEquals("(Riff)\nsome words here\n", convert("[Riff]\nsome words here"))
+        assertEquals("(Sunset)\nsome words here\n", convert("[Sunset]\nsome words here"))
     }
 
     @Test

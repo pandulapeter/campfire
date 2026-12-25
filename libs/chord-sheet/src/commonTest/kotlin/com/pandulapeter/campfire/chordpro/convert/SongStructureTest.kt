@@ -16,6 +16,8 @@ import kotlin.test.assertTrue
 
 class SongStructureTest {
 
+    private fun converted(sheet: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet.trimMargin())).single()
+
     @Test
     fun `a grid’s shape printed over it is the grid’s not a section’s label`() {
         fun line(text: String, bold: Boolean = false, size: Double = 12.0) =
@@ -121,5 +123,13 @@ class SongStructureTest {
         val sheet = "Verse 1:\nG     C\nFirst verse here\n\nG     C\nStill the verse\n\nChorus:\nD     G\nSing the chorus"
         val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
         assertTrue("{start_of_verse: Verse 1}\n[G]First [C]verse here\n\n[G]Still [C]the verse\n" in result, result)
+    }
+
+    @Test
+    fun `a known heading or a bracketed label before a chord row is cut from it`() {
+        assertEquals(
+            "{comment: Intro}\n[Em] [D] [G]\n\n{comment: Wamp}\n[G]\n\n[C]Walking down the [G]road\n",
+            converted("Intro Em D G\n\n[Wamp] G\n\nC                G\nWalking down the road"),
+        )
     }
 }
