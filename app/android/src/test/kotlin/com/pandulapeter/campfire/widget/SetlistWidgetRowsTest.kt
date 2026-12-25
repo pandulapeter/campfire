@@ -13,7 +13,8 @@ import com.pandulapeter.campfire.presentation.ui.widget.SetlistWidgetContent
 import com.pandulapeter.campfire.presentation.ui.widget.SetlistWidgetSong
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SetlistWidgetRowsTest {
 
@@ -21,14 +22,14 @@ class SetlistWidgetRowsTest {
     fun `a setlist as long as a widget can list is listed whole`() {
         val content = setlist(MAX_LISTED_SONGS)
         assertEquals(content.songs, content.listedSongs)
-        assertNull(content.firstUnlistedSong)
+        assertFalse(content.leavesSongsOut)
     }
 
     @Test
-    fun `a longer setlist is listed up to the limit and goes on at the song after it`() {
+    fun `a longer setlist is listed up to the limit and leaves the rest out`() {
         val content = setlist(300)
         assertEquals((1..MAX_LISTED_SONGS).toList(), content.listedSongs.map { it.number })
-        assertEquals("campfire://setlist/gig/${MAX_LISTED_SONGS + 1}", content.firstUnlistedSong?.link)
+        assertTrue(content.leavesSongsOut)
     }
 
     private fun setlist(size: Int) = SetlistWidgetContent.Shown(

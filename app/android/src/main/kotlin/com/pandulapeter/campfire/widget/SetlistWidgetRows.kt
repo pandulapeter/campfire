@@ -19,5 +19,5 @@ internal const val MAX_LISTED_SONGS = 50
 
 internal val SetlistWidgetContent.Shown.listedSongs get() = songs.take(MAX_LISTED_SONGS)
 
-/** The song after the last one listed, or null where the widget lists the whole setlist. */
-internal val SetlistWidgetContent.Shown.firstUnlistedSong get() = songs.getOrNull(MAX_LISTED_SONGS)
+/** Whether the widget lists only the first of the setlist's songs. */
+internal val SetlistWidgetContent.Shown.leavesSongsOut get() = songs.size > MAX_LISTED_SONGS

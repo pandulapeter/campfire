@@ -95,14 +95,14 @@ private fun ColumnScope.Setlist(
                     numberDigits = numberDigits,
                 )
             }
-            content.firstUnlistedSong?.takeIf { showAllText.isNotEmpty() }?.let { song ->
-                item { ShowAllRow(text = showAllText.replace("%1\$d", content.songs.size.toString()), link = song.link) }
+            if (content.leavesSongsOut && showAllText.isNotEmpty()) {
+                item { ShowAllRow(text = showAllText.replace("%1\$d", content.songs.size.toString()), link = content.link) }
             }
         }
     }
 }
 
-/** The last row of a list that leaves songs out, opening the setlist at the first of them ([link]). */
+/** The last row of a list that leaves songs out, opening the whole setlist ([link]), as the widget outside its songs does. */
 @Composable
 private fun ShowAllRow(
     text: String,
