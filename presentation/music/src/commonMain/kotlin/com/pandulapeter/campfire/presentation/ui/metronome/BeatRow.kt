@@ -58,8 +58,6 @@ import com.pandulapeter.campfire.presentation.resources.metronome_level_muted
 import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filter
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -95,15 +93,13 @@ fun BeatRow(
     // Not gated on isPlaying: the engine only emits beats while it plays, and a click started on an output with little
     // latency is heard before the composition has caught up with it playing, which would leave its first beat dark.
     val shouldFlash by rememberUpdatedState(isFlashEnabled)
-    LaunchedEffect(beats) {
-        // The latest beat cuts the fade of the one before it short, so that a fade longer than a beat of a fast tempo
-        // never leaves the row behind the click.
-        beats.filter { !it.isSubdivision }.collectLatest { beat ->
-            if (shouldFlash) {
-                litBeat = beat.beatIndex
-                flash.snapTo(1f)
-                flash.animateTo(0f)
-            }
+    // The latest beat cuts the fade of the one before it short, so that a fade longer than a beat of a fast tempo never
+    // leaves the row behind the click.
+    ShownBeatEffect(beats) { beat ->
+        if (shouldFlash) {
+            litBeat = beat.beatIndex
+            flash.snapTo(1f)
+            flash.animateTo(0f)
         }
     }
     LaunchedEffect(isPlaying) {

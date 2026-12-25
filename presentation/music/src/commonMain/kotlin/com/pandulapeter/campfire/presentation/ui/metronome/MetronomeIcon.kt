@@ -46,8 +46,6 @@ import com.pandulapeter.campfire.presentation.resources.ic_metronome_pendulum
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.PI
@@ -165,20 +163,18 @@ fun rememberMetronomeIconBeat(
         derivedStateOf { playbackState.value.let { it is MetronomePlayback.Playing && currentIsFollowed(it) } }
     }
     val shouldMove by rememberUpdatedState(isEnabled)
-    LaunchedEffect(playback, beats) {
-        beats.filter { !it.isSubdivision && currentIsFollowed(playback.value) }.collectLatest { beat ->
-            val bpm = (playback.value as? MetronomePlayback.Playing)?.pattern?.bpm
-            if (shouldMove) coroutineScope {
-                launch {
-                    pulse.snapTo(if (beat.level == BeatLevel.ACCENT) 1f else 0.6f)
-                    pulse.animateTo(0f)
-                }
-                if (bpm != null) {
-                    swing.animateTo(
-                        targetValue = if (swing.targetValue == 1f) 0f else 1f,
-                        animationSpec = tween(durationMillis = MILLIS_PER_MINUTE / bpm, easing = PendulumEasing),
-                    )
-                }
+    ShownBeatEffect(beats) { beat ->
+        val bpm = (playback.value as? MetronomePlayback.Playing)?.pattern?.bpm
+        if (shouldMove && currentIsFollowed(playback.value)) coroutineScope {
+            launch {
+                pulse.snapTo(if (beat.level == BeatLevel.ACCENT) 1f else 0.6f)
+                pulse.animateTo(0f)
+            }
+            if (bpm != null) {
+                swing.animateTo(
+                    targetValue = if (swing.targetValue == 1f) 0f else 1f,
+                    animationSpec = tween(durationMillis = MILLIS_PER_MINUTE / bpm, easing = PendulumEasing),
+                )
             }
         }
     }
