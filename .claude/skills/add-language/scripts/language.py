@@ -256,6 +256,7 @@ def check_strings(code):
             other = SPECIFIER.findall(english.get(key[:-len("one")] + "other", ""))
             if sorted(set(shown) | {s for s in other if s.endswith("$d")}) == sorted(set(SPECIFIER.findall(text))):
                 shown = sorted(SPECIFIER.findall(text))
+        is_count_spelled = False
         if shown != sorted(SPECIFIER.findall(text)):
             message = f"{key}: placeholders {SPECIFIER.findall(source)} became {SPECIFIER.findall(text)}"
             # A `one` item may spell its count out ("one song"), dropping the number but nothing else.
@@ -265,7 +266,8 @@ def check_strings(code):
                     dropped.remove(kept)
             is_count_spelled = key.endswith(":one") and len(SPECIFIER.findall(text)) + len(dropped) == len(SPECIFIER.findall(source)) and all(d.endswith("$d") for d in dropped)
             (warnings if is_count_spelled else errors).append(message)
-        if source.count("\u00a0") > text.count("\u00a0"):
+        # A count spelled out has no number to keep on its word's line.
+        if source.count("\u00a0") > text.count("\u00a0") + is_count_spelled:
             errors.append(f"{key}: the English keeps a count on its word's line with a no-break space (U+00A0); keep each.")
         if text == source and len(source) > 12:
             warnings.append(f"{key}: identical to English ({source[:50]!r}); fine only for names and symbols.")
