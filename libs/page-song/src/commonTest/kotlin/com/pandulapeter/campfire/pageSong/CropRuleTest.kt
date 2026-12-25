@@ -199,4 +199,14 @@ class CropRuleTest {
         assertEquals(listOf(2, 3, 4, 5, 6, 7, 8), crop.keptLines)
         assertEquals(listOf(0, 1, 2), PageCrop.of(listOf(junk, junk, song), blankLines = emptySet(), texts = texts.take(3)).keptLines)
     }
+
+    @Test
+    fun `a tab staff far under the song is a reader’s own`() {
+        fun kept(comments: Int): List<Int> {
+            val texts = List(4) { "words" } + List(comments) { "comment" } + "e|---0---0---|---------|"
+            return PageCrop.of(List(4) { song } + List(comments + 1) { junk }, blankLines = emptySet(), texts = texts).keptLines
+        }
+        assertEquals(listOf(0, 1, 2, 3, 12), kept(comments = 8))
+        assertEquals(listOf(0, 1, 2, 3), kept(comments = 9))
+    }
 }

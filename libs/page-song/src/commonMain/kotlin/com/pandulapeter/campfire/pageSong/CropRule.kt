@@ -36,7 +36,8 @@ internal const val MIN_SONG_LINES = 4
  * The [staffLines] (a tab's strings, `e|--0--|`) after the song's first line are kept whatever the model says, and so are
  * the few printed lines between two of them ([STAFF_GAP] at most: a part's name, `(Guitar 1)`, a player's note): a page
  * that prints a long tab between players' notes (Ultimate Guitar's) loses the model's sense of where the song goes on,
- * and a staff, or what is printed between two, is next to never a page's clutter.
+ * and a staff, or what is printed between two, is next to never a page's clutter. A staff more than [STAFF_GAP] left out
+ * lines after the last kept one is another's: a reader's comment, or another version of the song.
  *
  * [isUnreadPrinted] says whether any line past the scored ones prints something (only [PageSong.crop] has their text): a
  * crop holding a song then left it out, and says so ([PageCrop.isCut]).
@@ -58,7 +59,7 @@ internal fun cropOf(
     }
     val holdsSong = kept.count { labels[it] == PageLineLabel.SONG } >= MIN_SONG_LINES
     val firstSongLine = kept.firstOrNull { labels[it] == PageLineLabel.SONG }
-    val staves = if (!holdsSong || firstSongLine == null) emptyList() else staffLines.filter { it > firstSongLine && it in scores.indices }.sorted()
+    val staves = if (!holdsSong || firstSongLine == null) emptyList() else stavesOf(firstSongLine, scores.size, kept.toSet(), staffLines, blankLines)
     val betweenStaves = staves.zipWithNext().filter { (a, b) -> b - a - 1 <= STAFF_GAP }.flatMap { (a, b) -> (a + 1) until b }
     val tab = (staves + betweenStaves).filter { it !in blankLines }
     val titleLine = bestLineOf(scores, labels, PageLineLabel.TITLE, blankLines)
@@ -72,6 +73,16 @@ internal fun cropOf(
         scores = scores,
         isCut = holdsSong && isUnreadPrinted,
     )
+}
+
+/** The [staffLines] after [firstSongLine] that go on the song, each within [STAFF_GAP] printed lines of the last line kept. */
+private fun stavesOf(firstSongLine: Int, lineCount: Int, kept: Set<Int>, staffLines: Set<Int>, blankLines: Set<Int>): List<Int> {
+    var leftOut = 0
+    return (firstSongLine + 1 until lineCount).filter { index ->
+        val isStaff = index in staffLines && (leftOut <= STAFF_GAP || index in kept)
+        if (isStaff || index in kept) leftOut = 0 else if (index !in blankLines) leftOut++
+        isStaff
+    }
 }
 
 private fun bestLineOf(scores: List<PageLineScores>, labels: List<PageLineLabel>, label: PageLineLabel, blankLines: Set<Int>) =
@@ -89,7 +100,7 @@ private fun headerLinesOf(named: List<Int>, kept: List<Int>, firstSongLine: Int)
     return before.filter { it !in kept }.sorted()
 }
 
-/** How many lines between two tab staves the crop keeps with them: a part's name and a player's note or two. */
+/** How many lines before a tab staff the crop still takes it for the song's after, and keeps between two of them: a part's name and a player's note or two. */
 internal const val STAFF_GAP = 8
 
 /**

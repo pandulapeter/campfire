@@ -190,12 +190,21 @@ def is_staff(text):
     return bool(STAFF_START.match(text)) and sum(text.count(mark) for mark in "-~") >= 8 and text.count("|") >= 2
 
 
-def tab_lines(lines, printed, first_song_line):
+def tab_lines(lines, printed, first_song_line, found):
     """
     What the `unsure` crop keeps of a tab whatever the model says (`CropRule.kt`): every staff string after the song's
-    first line, and the printed lines between two of them, `STAFF_GAP` at most (a part's name, a player's note).
+    first line with at most `STAFF_GAP` printed lines left out since the last kept one (one farther on is a reader's), and
+    the printed lines between two of them, as many at most (a part's name, a player's note). `found` are the lines kept already.
     """
-    staves = sorted(index for index, line in enumerate(lines) if index > first_song_line and is_staff(line["text"]))
+    staves, left_out = [], 0
+    for index in range(first_song_line + 1, len(lines)):
+        staff = is_staff(lines[index]["text"]) and (left_out <= STAFF_GAP or index in found)
+        if staff:
+            staves.append(index)
+        if staff or index in found:
+            left_out = 0
+        elif lines[index]["text"].strip():
+            left_out += 1
     between = {index for a, b in zip(staves, staves[1:]) if b - a - 1 <= STAFF_GAP for index in range(a + 1, b)}
     return (set(staves) | between) & printed
 
@@ -211,7 +220,9 @@ def score(example, prediction, rule="line"):
     # Where the model does not see a song, nothing is cropped and the converter has the whole page, as today.
     kept = found if is_song else set(printed)
     if is_song and rule == "unsure":
-        kept |= tab_lines(example["lines"], set(printed), min(index for index in found if predicted[index] == "SONG"))
+        # Counted over every line with text, as the app counts them, the ones the teacher disagreed on included.
+        text = [index for index, line in enumerate(example["lines"]) if line["text"].strip()]
+        kept |= tab_lines(example["lines"], set(printed), min(index for index in found if predicted[index] == "SONG"), cropped(prediction, text, rule))
 
     def f1(chosen):
         if not truth:
