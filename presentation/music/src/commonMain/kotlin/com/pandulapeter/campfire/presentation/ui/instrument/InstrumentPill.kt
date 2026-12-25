@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -64,8 +65,10 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_choose
 import com.pandulapeter.campfire.presentation.resources.instrument_tuning_choose
 import com.pandulapeter.campfire.presentation.resources.instrument_tuning_standard
+import com.pandulapeter.campfire.presentation.ui.components.MIN_LABEL_SCALE
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
 import com.pandulapeter.campfire.presentation.ui.components.controls.StepperDivider
+import com.pandulapeter.campfire.presentation.ui.components.smallestShrunkSize
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TOOL_LINE_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeElement
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.drawnContainerColor
@@ -79,6 +82,7 @@ import com.pandulapeter.campfire.presentation.ui.tuner.tuningNameOf
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
+import kotlin.math.ceil
 
 /**
  * The instrument in the player's hands and its tuning as one tonal pill of two halves split by a stepper's divider, each
@@ -211,7 +215,10 @@ private fun InstrumentPillHalves(
     val density = LocalDensity.current
     val startInsetPx = with(density) { startInset.roundToPx() }
     val endInsetPx = with(density) { endInset.roundToPx() }
-    Layout(measurePolicy = remember(startInsetPx, endInsetPx) { instrumentPillMeasurePolicy(startInsetPx, endInsetPx) }, content = {
+    val measurePolicy = remember(startInsetPx, endInsetPx, halfPadding, minFontSize, style, density) {
+        instrumentPillMeasurePolicy(startInsetPx, endInsetPx, halfPadding, if (minFontSize.isSpecified) minFontSize else style.fontSize * MIN_LABEL_SCALE, style.fontSize)
+    }
+    Layout(measurePolicy = measurePolicy, content = {
         val shownTuning = shownTuning(instrument, tuning)
         // Kept while it fades out, so that it leaves as it was rather than as nothing. Not a state: nothing is redrawn
         // because of it.
@@ -268,7 +275,8 @@ private fun InstrumentPillHalves(
 /**
  * Lays out the halves of an [InstrumentPill] side by side, giving the tuning half its room first: whatever the instrument's
  * name leaves, but never less than its share of the pill (`tuningHalfMaxWidth`), so that the tuning's name is cut short
- * before the instrument's and is never left no room at all. The tuning half is measured at its animated width, so while
+ * before the instrument's and is never left no room at all. Where that would leave the tuning's name less than its
+ * [minFontSize], both names are made smaller alike instead (`sharedNameScale`). The tuning half is measured at its animated width, so while
  * it expands the instrument gives up only what it actually takes. Both halves are measured from no minimum width, since
  * the `Surface` hands its own minimums on to its content, and at their natural widths where the width is unbounded,
  * which is also how a parent's intrinsic queries are answered (the sum of the halves', as a `Row` gives). A pill made
@@ -276,7 +284,13 @@ private fun InstrumentPillHalves(
  * control stands over ([startInset] pixels inside the instrument half, or [endInset] inside the tuning half) is no
  * name's, so the shares are taken of the rest.
  */
-private fun instrumentPillMeasurePolicy(startInset: Int, endInset: Int) = MeasurePolicy { measurables, constraints ->
+private fun instrumentPillMeasurePolicy(
+    startInset: Int,
+    endInset: Int,
+    halfPadding: Dp,
+    minFontSize: TextUnit,
+    fontSize: TextUnit,
+) = MeasurePolicy { measurables, constraints ->
     val halfConstraints = constraints.copy(minWidth = 0)
     val instrument = measurables[0]
     // A tuning half that has fully left emits nothing.
@@ -291,7 +305,21 @@ private fun instrumentPillMeasurePolicy(startInset: Int, endInset: Int) = Measur
         instrumentPlaceable = instrument.measure(halfConstraints.copy(minWidth = instrumentMinWidth))
     } else {
         val instrumentWidth = instrument.maxIntrinsicWidth(constraints.maxHeight)
-        val tuningMaxWidth = tuningHalfMaxWidth(constraints.maxWidth - startInset - endInset, instrumentWidth - startInset) + endInset
+        val available = constraints.maxWidth - startInset - endInset
+        // What each half has around its name, a control's inset taking the place of the rounded end's room.
+        val instrumentPadding = (halfPadding * 2 + if (startInset > 0) 0.dp else INSTRUMENT_PILL_EDGE_PADDING).roundToPx()
+        val tuningPadding = (halfPadding * 2 + DividerDefaults.Thickness + if (endInset > 0) 0.dp else INSTRUMENT_PILL_EDGE_PADDING).roundToPx()
+        val tuningName = tuning.maxIntrinsicWidth(constraints.maxHeight) - endInset - tuningPadding
+        val tuningHalf = tuningHalfMaxWidth(available, instrumentWidth - startInset)
+        val sharedScale = sharedNameScale(
+            room = available - instrumentPadding - tuningPadding,
+            instrumentName = instrumentWidth - startInset - instrumentPadding,
+            tuningName = tuningName,
+            tuningRoom = tuningHalf - tuningPadding,
+            minScale = minFontSize.value / fontSize.value,
+            smallestScale = smallestShrunkSize(minFontSize).value / fontSize.value,
+        )
+        val tuningMaxWidth = (sharedScale?.let { ceil(tuningName * it).toInt() + tuningPadding } ?: tuningHalf) + endInset
         tuningPlaceable = tuning.measure(halfConstraints.copy(maxWidth = tuningMaxWidth.coerceAtMost(constraints.maxWidth)))
         val instrumentMaxWidth = constraints.maxWidth - tuningPlaceable.width
         val instrumentMinWidth = (constraints.minWidth - tuningPlaceable.width).coerceIn(0, instrumentMaxWidth)

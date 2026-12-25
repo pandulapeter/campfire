@@ -57,6 +57,15 @@ fun instrumentPillLineWidth(
 internal fun tuningHalfMaxWidth(available: Int, instrumentWidth: Int) =
     maxOf(available - instrumentWidth, (available * TUNING_SHARE).roundToInt()).coerceIn(0, maxOf(available, 0))
 
+/**
+ * How much both names of a pill are made smaller where its tuning half, left [tuningRoom] for its name by
+ * [tuningHalfMaxWidth], would shrink [tuningName] below [minScale] beside an instrument's name at its full size: the two
+ * then share the [room] for both alike. Null where the tuning's name does well enough as it is, or where not even
+ * [smallestScale] would keep both whole. All widths are the names' own, the padding around them left out.
+ */
+internal fun sharedNameScale(room: Int, instrumentName: Int, tuningName: Int, tuningRoom: Int, minScale: Float, smallestScale: Float) =
+    if (tuningRoom >= tuningName * minScale || instrumentName + tuningName <= 0) null else (room.toFloat() / (instrumentName + tuningName)).takeIf { it >= smallestScale }
+
 /** The least share of a narrow [InstrumentPill] its tuning half keeps (see [tuningHalfMaxWidth]). */
 internal const val TUNING_SHARE = 0.4f
 

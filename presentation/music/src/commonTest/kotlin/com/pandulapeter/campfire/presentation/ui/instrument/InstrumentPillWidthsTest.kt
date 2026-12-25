@@ -39,4 +39,19 @@ class InstrumentPillWidthsTest {
             }
         }
     }
+
+    @Test
+    fun `a tuning whose name fits when made a little smaller leaves the instrument its size`() {
+        assertEquals(null, sharedNameScale(room = 180, instrumentName = 100, tuningName = 100, tuningRoom = 80, minScale = 0.75f, smallestScale = 0.4f))
+    }
+
+    @Test
+    fun `a tuning left too little room shares it with the instrument`() {
+        assertEquals(0.6f, sharedNameScale(room = 120, instrumentName = 100, tuningName = 100, tuningRoom = 20, minScale = 0.75f, smallestScale = 0.4f))
+    }
+
+    @Test
+    fun `names no size keeps whole are not shared the room`() {
+        assertEquals(null, sharedNameScale(room = 60, instrumentName = 100, tuningName = 100, tuningRoom = 20, minScale = 0.75f, smallestScale = 0.4f))
+    }
 }
