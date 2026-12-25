@@ -967,6 +967,11 @@ internal class PrintLayoutTest {
         listOf("Key: Am${METADATA_SEPARATOR}Time: 6/8", "Over E7: B♭", "Image not found: chart.png").forEach { assertTrue("\u2066$it\u2069" in texts, texts.toString()) }
     }
 
+    @Test fun `a right-to-left title keeps its own direction after its number in the running order`() = runTest {
+        val texts = layout(PrintSource("Evening", kind = PrintSource.Kind.SETLIST, songs = listOf(song(lyrics(1)).copy(index = 1, title = "שלום!"), song(lyrics(1)).copy(index = 2)))).pages.first().texts.map { it.text }
+        assertTrue(texts.any { it.startsWith("1. \u2068שלום!\u2069") } && texts.any { it.startsWith("2. A song") }, texts.toString())
+    }
+
     @Test fun `suggested scales are printed under the diagrams only when asked for and with or without the chords and are not selectable`() = runTest {
         val scales = listOf(PrintScaleRow(title = null, text = "D major · B minor"), PrintScaleRow(title = "Over E7", text = "E Mixolydian"))
         val entry = song(lyrics(1)).copy(chords = listOf(guitarChord("D")), scales = scales)

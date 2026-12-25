@@ -221,8 +221,8 @@ private class PrintLayouter(
         columnTop = y
         source.songs.forEach { entry ->
             val detail = entry.song?.metadata?.key?.takeIf { options.showKey }?.let { " (${labels.labelled(labels.key, it)})" }.orEmpty()
-            val missing = if (entry.song == null) " [${labels.missing}]" else ""
-            val title = printRows.wrapped("${entry.index}. ${entry.title}$detail$missing", printRows.chordStyle, columnWidth)
+            val missing = if (entry.song == null) " [${labels.inAppDirection(labels.missing)}]" else ""
+            val title = printRows.wrapped("${entry.index}. ${entry.title.setApart()}$detail$missing", printRows.chordStyle, columnWidth)
             val artist = if (options.showOverviewDetails && !entry.artist.isNullOrBlank()) {
                 printRows.wrapped(entry.artist, printRows.overviewArtistStyle, columnWidth)
             } else {

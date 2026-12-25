@@ -111,26 +111,26 @@ class PrintRenderer(
         }
     }
 
-    private fun PrintStyle.toTextStyle() = TextStyle(
+    private fun PrintStyle.toTextStyle(text: String) = TextStyle(
         color = Color(gray, gray, gray),
         fontFamily = if (monospace) monospaceFontFamily else textFontFamily,
         fontSize = size.sp,
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
         fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
         fontFeatureSettings = if (tabular) "liga=0, tnum" else "liga=0",
-        textDirection = when (direction) {
+        // A text of no direction of its own (the running order's) is read by its first letter, else left to right. Found here
+        // rather than left to the platform, so that a line's pieces, which `readAsCut` marks by the same rule, read alike.
+        textDirection = when (direction ?: text.directionFrom(0)) {
             WritingDirection.LEFT_TO_RIGHT -> TextDirection.Ltr
             WritingDirection.RIGHT_TO_LEFT -> TextDirection.Rtl
-            null -> TextDirection.Unspecified
         },
     ).withUnroundedAdvances()
 
     private fun text(value: String, style: PrintStyle, formatting: List<Formatting> = emptyList()) = measurer.measure(
         text = value.withSpans(formatting),
-        style = style.toTextStyle(),
+        style = style.toTextStyle(value),
         softWrap = false,
         density = Density(1f, 1f),
-        // A text of no direction of its own (the running order's) is read by its first strong letter, else left to right.
         layoutDirection = if (style.isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
     )
 

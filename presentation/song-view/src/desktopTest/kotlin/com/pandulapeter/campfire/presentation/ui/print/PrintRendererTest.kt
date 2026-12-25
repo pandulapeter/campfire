@@ -53,6 +53,14 @@ internal class PrintRendererTest {
         registerComposeUiRuntime()
     }
 
+    @Test fun `a text of no direction is read by its first letter`() = runBlocking {
+        val renderer = PrintRenderer(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr))
+        suspend fun leftmost(text: String) = renderer.selectableText(PrintPage(listOf(PrintText(text, 0f, 0f, PrintStyle(14f))))).minBy { it.x }.text
+        assertEquals("!", leftmost("שלום!"))
+        assertEquals("H", leftmost("Hello!"))
+        assertEquals("1", leftmost("1. \u2068שלום!\u2069"))
+    }
+
     @Test fun `selectable rectangles come from the same shaping as the page image`() = runBlocking {
         val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr)
         val renderer = PrintRenderer(measurer)

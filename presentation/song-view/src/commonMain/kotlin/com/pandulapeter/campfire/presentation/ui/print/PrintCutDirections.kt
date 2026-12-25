@@ -60,6 +60,9 @@ internal fun List<String>.readAsCut(direction: WritingDirection?): List<String> 
     }
 }
 
+/** [this], a text somebody else wrote, set apart in its own direction where it holds letters read from the right, for a line around it. */
+internal fun String.setApart() = if (any { isStrongRtl(it.code) }) "$FIRST_STRONG_ISOLATE$this$POP_ISOLATE" else this
+
 /**
  * The mark that keeps the punctuation or the number at the cut between [before] and [after] in the run it stands in, null where the two
  * sides of the cut are not one run or [direction] is the run's own. A number after the cut reads with the word before it.
