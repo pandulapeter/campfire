@@ -165,7 +165,7 @@
         <item quantity="other">%1$d דולגו</item>
     </plurals>
     <string name="import_result_nothing">שום דבר לא יובא</string>
-    <string name="import_converted">הומרו: %1$d — כדאי להציץ בהם בעורך.</string>
+    <string name="import_converted">הומרו: %1$d — כדאי להציץ בתוצאה בעורך.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">במסמך אחד אין טקסט ש־Campfire יכול לקרוא (סריקה, PDF מוגן או פורמט Word ישן).</item>
         <item quantity="two">בשני מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות, קובצי PDF מוגנים או פורמט Word ישן).</item>
@@ -393,7 +393,7 @@
     <string name="new_song_placeholder_artist">אמן לא ידוע</string>
     <string name="paste_clipboard_empty">אין בלוח טקסט להדבקה.</string>
     <string name="paste_only_links">קישור הוא לא שיר, ו־Campfire לא פותח דפים. העתיקו את האקורדים ואת המילים עצמם.</string>
-    <string name="page_links_switched_off">קריאת דפים מקישורים כבויה. הפעילו את ”%1$s“ תחת %2$s ← %3$s ונסו שוב.</string>
+    <string name="page_links_switched_off">קריאת דפים מקישורים כבויה. הפעילו את “%1$s” תחת %2$s ← %3$s ונסו שוב.</string>
     <string name="page_link_title">העתקה מהדפדפן</string>
     <string name="page_link_intro">Campfire לא יכול לקרוא את הדף הזה בעצמו, אבל הדפדפן יכול. הביאו את השיר משם:</string>
     <string name="page_link_step_open">פתחו את הדף בדפדפן.</string>
@@ -486,7 +486,7 @@
     <string name="followed_follow">מעקב</string>
     <string name="followed_follow_explanation">מעקב מציג את השינויים של השולח ככל שהם נעשים, לקריאה בלבד. ייבוא מוסיף עותק משלכם, שנשאר כמו שהוא.</string>
     <string name="followed_follow_held_title">לעקוב אחרי הקישור הזה?</string>
-    <string name="followed_follow_held">כל מה שיש בו כבר בספרייה, והעותק שלכם נשאר כמו שהוא. אם תעקבו גם אחרי הקישור, הגרסה של השולח תופיע לצד שלכם, לקריאה בלבד, ותציג את השינויים ככל שהם נעשים.</string>
+    <string name="followed_follow_held">כל מה שיש בו כבר בספרייה, והעותק שלכם נשאר כמו שהוא. אם תעקבו גם אחרי הקישור, הגרסה של השולח תופיע לצד העותק שלכם, לקריאה בלבד, ותציג את השינויים ככל שהם נעשים.</string>
     <string name="followed_keep_copy_only">רק העותק שלי</string>
     <string name="followed_follow_failed">לא ניתן היה לעקוב אחרי הקישור.</string>
     <string name="songs_filters_show_all">הצגת כל ה־%1$d</string>
@@ -527,8 +527,8 @@
     <string name="setlists_actions">פעולות על הסט־ליסט</string>
     <string name="setlists_edit_details">עריכת פרטי הסט־ליסט</string>
     <string name="setlists_choose_songs">בחירת שירים</string>
-    <string name="checklist_selected">%1$d נבחרו</string>
-    <string name="checklist_hidden">%1$d הוסתרו</string>
+    <string name="checklist_selected">נבחרו: %1$d</string>
+    <string name="checklist_hidden">הוסתרו: %1$d</string>
     <string name="setlists_description">תיאור (לא חובה)</string>
     <string name="setlists_date">תאריך</string>
     <string name="setlists_date_value">%3$s.%2$s.%1$s</string>
@@ -658,7 +658,7 @@
     <string name="settings_scales_description">הלשונית “סולמות”: כל הסולמות והמודוסים שהאפליקציה מכירה, מוצגים על הכלי שלכם</string>
     <string name="settings_chord_library_description">הלשונית “אקורדים”: כל האקורדים שהאפליקציה מכירה, מוצגים על הכלי שלכם</string>
     <string name="settings_scale_suggestions">הצעות לסולמות</string>
-    <string name="settings_scale_suggestions_description">מציג את הסולמות שמתאימים לכל קטע של שיר, ובגיליון של אקורד, את הסולמות שמתאימים לו.</string>
+    <string name="settings_scale_suggestions_description">מציג את הסולמות שמתאימים לכל קטע של שיר, וכשפותחים אקורד, את הסולמות שמתאימים לו.</string>
     <string name="settings_group_dock">מעגן</string>
     <string name="settings_dock_metronome_description">מציג את הטמפו של השיר ומשמיע את הקליק שלו מתוך השיר. לשונית המטרונום לא מושפעת.</string>
     <string name="settings_dock_tuner_description">מציג את הטיונר ליד הכלי במעגן. כשכבוי, הטיונר נמצא בתפריט של השיר.</string>
@@ -684,7 +684,7 @@
     <string name="settings_audience_background_dark">כהה</string>
     <string name="settings_audience_background_light">בהיר</string>
     <string name="settings_group_audience_contents">תוכן</string>
-    <string name="settings_audience_chords_description">הצגת האקורדים כפי שהם נשמעים, וגם ההערות של השיר, ללהקה שקוראת יחד איתך</string>
+    <string name="settings_audience_chords_description">הצגת האקורדים כפי שהם נשמעים, וגם ההערות של השיר, ללהקה שקוראת יחד איתכם</string>
     <string name="settings_audience_section_names">שמות הקטעים</string>
     <string name="settings_audience_section_names_description">הצגת שמות חלקי השיר, כמו בית ופזמון</string>
     <string name="settings_audience_wordless_sections">קטעים שאין בהם מה לשיר</string>
@@ -1037,7 +1037,7 @@
     <string name="backing_grids_style">סגנון הגריד</string>
     <string name="backing_bars_style">כמו התיבות שלו</string>
     <string name="backing_add">הוספת ליווי</string>
-    <string name="backing_add_to">הוספת ליווי ל־%1$s</string>
+    <string name="backing_add_to">הוספת ליווי לקטע %1$s</string>
     <string name="backing_offer_matching">תיבות עם האקורדים של הקטע הזה</string>
     <string name="backing_offer_similar">תיבות עם אקורדים דומים</string>
     <string name="backing_new_bars">תיבות חדשות מהאקורדים של קטע זה</string>
@@ -1086,7 +1086,7 @@
     <string name="visual_part_text_block">גוש טקסט</string>
     <string name="visual_content_grid">גריד אקורדים</string>
     <string name="visual_content_tab_for">טאב · %1$s</string>
-    <string name="visual_content_tune_for">לחן · %1$s</string>
+    <string name="visual_content_tune_for">מנגינה · %1$s</string>
     <string name="visual_content_other">שורות אחרות</string>
     <plurals name="visual_written_more">
         <item quantity="one">עוד שורה אחת</item>
@@ -1132,7 +1132,7 @@
     <string name="backing_add_everywhere_suggestion">צרו תיבות ליווי מהאקורדים של השיר.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">ערך צעד עבור %1$s</string>
-    <string name="backing_step_set">הגדרה ל־%1$s</string>
+    <string name="backing_step_set">הגדרה לערך %1$s</string>
     <string name="backing_step_rest">הפסקה</string>
     <string name="backing_step_hit">מכה</string>
     <string name="backing_step_accent">הדגשה</string>
@@ -1264,7 +1264,7 @@
 
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">סולמות</string>
-    <string name="scales_instrument_other">מוצג על מקלדת. בחרו כלי כדי לראות את הסולמות על המיתרים שלו.</string>
+    <string name="scales_instrument_other">הסולמות מוצגים על קלידים. בחרו כלי כדי לראות אותם על המיתרים שלו.</string>
     <string name="scales_search">חיפוש סולם</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">סולמות שתואמים ל“%1$s” בטונליות %2$s</string>
@@ -1417,7 +1417,7 @@
     <string name="song_editor_quick_buttons">כפתורים מהירים</string>
     <string name="song_editor_show_quick_buttons">הצגת הכפתורים המהירים</string>
     <string name="song_editor_hide_quick_buttons">הסתרת הכפתורים המהירים</string>
-    <string name="song_editor_page_cropped">עומס הדף הוסר</string>
+    <string name="song_editor_page_cropped">התוכן המיותר הוסר</string>
     <plurals name="song_editor_page_cut">
         <item quantity="one">נחתך אחרי השורה הראשונה</item>
         <item quantity="two">נחתך אחרי שתי שורות</item>
@@ -1502,7 +1502,7 @@
     <string name="song_editor_revert_confirmation">לחזור לגרסה השמורה האחרונה של השיר? כל מה שנכתב מאז יאבד.</string>
     <string name="song_editor_unsaved_changes">שינויים שלא נשמרו</string>
     <string name="song_editor_unsaved_changes_confirmation">לשמור את מה שנכתב לפני היציאה מהעורך?</string>
-    <string name="song_editor_discard">התעלמות</string>
+    <string name="song_editor_discard">לא לשמור</string>
     <string name="song_editor_save_failed">לא ניתן היה לשמור את השיר</string>
     <string name="song_editor_draft_lost">לא ניתן היה לשחזר את השינויים שלא נשמרו</string>
     <string name="song_editor_draft_restored">השינויים שלא נשמרו שוחזרו</string>
@@ -1588,8 +1588,8 @@
     <string name="song_details_tempo_decrease">לאט יותר</string>
     <string name="song_details_tempo_increase">מהר יותר</string>
     <string name="song_details_tempo_reset">איפוס הטמפו</string>
-    <string name="song_details_capo_decrease">הורדת הקאפו</string>
-    <string name="song_details_capo_increase">העלאת הקאפו</string>
+    <string name="song_details_capo_decrease">קאפו נמוך יותר</string>
+    <string name="song_details_capo_increase">קאפו גבוה יותר</string>
     <string name="song_details_capo_reset">איפוס הקאפו</string>
     <string name="song_details_playing_edit">עריכת ברירות המחדל של השיר</string>
     <string name="song_details_playing_description_setlist">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם לסט־ליסט הזה בלבד.</string>
@@ -1661,7 +1661,7 @@
     <string name="song_details_song_info">על השיר</string>
     <string name="song_details_draw">ציור על השיר</string>
     <string name="drawing_nothing_here">אין כאן שום דבר שאפשר לצייר עליו.</string>
-    <string name="drawing_not_kept">הציור שלך לא נשמר: השיר נמחק או ששמו שונה במקום אחר</string>
+    <string name="drawing_not_kept">הציור שלכם לא נשמר: השיר נמחק או ששמו שונה במקום אחר</string>
     <string name="drawing_pen">עט</string>
     <string name="drawing_highlighter">מדגיש</string>
     <string name="drawing_eraser">מחק</string>
@@ -1672,13 +1672,13 @@
     <string name="drawing_color_green">צבע: ירוק</string>
     <string name="drawing_color_blue">צבע: כחול</string>
     <string name="audience_screen">מסך לקהל</string>
-    <string name="audience_screen_hint">הקהל רואה את השורות שבעמוד שלך, גדולות ככל האפשר. העמוד שלו מתחלף יחד עם שלך.</string>
+    <string name="audience_screen_hint">הקהל רואה את השורות שבעמוד שלכם, גדולות ככל האפשר. העמוד שלו מתחלף יחד עם העמוד שלכם.</string>
     <string name="audience_screen_none">אין מסך נוסף מחובר</string>
     <string name="audience_screen_none_hint">אפשר לחבר מקרן, טלוויזיה או צג בכבל, או באופן אלחוטי בהגדרות המערכת, והוא יופיע כאן. אם המערכת שואלת, יש להרחיב אליו את המסך הזה במקום לשכפל אותו.</string>
-    <string name="audience_screen_none_hint_ios">יש לפתוח את מרכז הבקרה, לבחור ב„שיקוף מסך” ואז ב־Apple TV או בטלוויזיה אחרת עם AirPlay, והיא תופיע כאן. גם מסך שמחובר בכבל יופיע כאן.</string>
-    <string name="audience_screen_none_hint_mac">אפשר לחבר מסך בכבל, או לבחור ב„שיקוף מסך” במרכז הבקרה ואז בטלוויזיה עם AirPlay. יש להשתמש בו כצג נפרד ולא משוקף, והוא יופיע כאן.</string>
-    <string name="audience_screen_none_hint_android">אפשר לחבר טלוויזיה או מקרן במתאם מ‑USB-C ל‑HDMI, או באופן אלחוטי אם שני המכשירים תומכים ב‑Miracast, והם יופיעו כאן. לא כל טלפון או טאבלט יכול לשלוח תמונה בכבל.</string>
-    <string name="audience_screen_unlisted_browser">הדפדפן הזה לא יכול להציג את רשימת המסכים. ב‑Chrome או ב‑Edge במחשב הם מופיעים כאן, ו‑Campfire ממלאת את המסך שנבחר.</string>
+    <string name="audience_screen_none_hint_ios">יש לפתוח את מרכז הבקרה, לבחור ב“שיקוף מסך” ואז ב־Apple TV או בטלוויזיה אחרת עם AirPlay, והיא תופיע כאן. גם מסך שמחובר בכבל יופיע כאן.</string>
+    <string name="audience_screen_none_hint_mac">אפשר לחבר מסך בכבל, או לבחור ב“שיקוף מסך” במרכז הבקרה ואז בטלוויזיה עם AirPlay. יש להשתמש בו כצג נפרד ולא משוקף, והוא יופיע כאן.</string>
+    <string name="audience_screen_none_hint_android">אפשר לחבר טלוויזיה או מקרן במתאם מ־USB-C ל־HDMI, או באופן אלחוטי אם שני המכשירים תומכים ב־Miracast, והם יופיעו כאן. לא כל טלפון או טאבלט יכול לשלוח תמונה בכבל.</string>
+    <string name="audience_screen_unlisted_browser">הדפדפן הזה לא יכול להציג את רשימת המסכים. ב־Chrome או ב־Edge במחשב הם מופיעים כאן, ו־Campfire ממלא את המסך שנבחר.</string>
     <string name="audience_screen_unlisted_permission">כדי לראות כאן את המסכים האחרים, יש לאפשר לאתר הזה בהגדרות הדפדפן לנהל חלונות בכל המסכים.</string>
     <string name="audience_screen_unlisted_system">המערכת לא מאפשרת לאפליקציות לבחור מסך, ולכן יש להעביר את החלון למסך האחר באופן ידני.</string>
     <string name="audience_screen_new_window">חלון חדש</string>
@@ -1702,7 +1702,7 @@
     <string name="song_details_link_duplicate">הכתובת הזו כבר ברשימה</string>
     <string name="song_details_languages_edit">ניהול שפות</string>
     <string name="song_details_languages_add">הוספת שפות</string>
-    <string name="song_details_remove_cover_art_confirmation">להסיר את תמונת העטיפה מ־“%1$s”?</string>
+    <string name="song_details_remove_cover_art_confirmation">להסיר את תמונת העטיפה של “%1$s”?</string>
     <string name="song_details_link_add">הוספת קישור</string>
     <string name="song_details_attachment_add">הוספת קובץ</string>
     <string name="song_details_attachment_remove">הסרת %1$s</string>
@@ -1753,11 +1753,11 @@
     <string name="song_details_key_change">טונליות: %1$s</string>
     <string name="tab_notice_octave_up">הועבר אוקטבה למעלה כדי להישאר על הצוואר</string>
     <string name="tab_notice_octave_down">הועבר אוקטבה למטה כדי להישאר על הצוואר</string>
-    <string name="tab_notice_other_instrument">טאב ל־%1$s, הועבר לכלי שלכם</string>
+    <string name="tab_notice_other_instrument">טאב ל%1$s, הועבר לכלי שלכם</string>
     <string name="tab_notice_not_moved">מוצג כפי שנכתב: אי אפשר להעביר אותו לכיוון שלכם</string>
-    <string name="tab_notice_not_moved_instrument">טאב ל־%1$s, מוצג כפי שנכתב: אי אפשר להעביר אותו לכלי שלכם</string>
+    <string name="tab_notice_not_moved_instrument">טאב ל%1$s, מוצג כפי שנכתב: אי אפשר להעביר אותו לכלי שלכם</string>
     <string name="tab_notice_hidden">הטאב מוסתר</string>
-    <string name="tab_notice_hidden_instrument">טאב ל־%1$s מוסתר</string>
+    <string name="tab_notice_hidden_instrument">טאב ל%1$s מוסתר</string>
     <string name="song_details_svg_not_shown">תמונת SVG לא מוצגת</string>
     <string name="song_details_dock_playing">נגינה</string>
     <string name="song_details_dock_tempo">טמפו</string>
@@ -1920,7 +1920,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">מה חדש ב־Campfire %1$s</string>
-    <string name="whats_new_message">• **החיפוש מוצא מילים של שירים** כתבו כמה מילים מתוך שיר כדי למצוא אותו לפי המילים; הרשימה מציגה את השורה המתאימה ומדגישה את מה שחיפשתם.\n• **שירים קריאים יותר** המתג החדש \"מילים מודגשות\" עוזר לקרוא ממרחק, שורות ארוכות מקבלות טורים רחבים יותר במסכים רחבים, וכל התיבות בגריד באותו רוחב.\n• **שיפורים בליווי** הליווי של שיר מושהה וממשיך מאותה תיבה, התיבות שכבר נוגנו מעומעמות, והליווי עבר מ\"כלים\" ללשונית משלו.\n• **שיפורים בעורך השירים** בחלונית החזותית, כתבו אקורד בסוגריים מרובעים כדי למקם אותו והזיזו אקורדים אות אחר אות; הקלדה מהירה כבר לא מאבדת אותיות.\n• **העברת שינויים לקובץ השיר** טמפו, טרנספוזיציה או קאפו ששיניתם תוך כדי נגינה אפשר עכשיו לכתוב לקובץ השיר, ולבטל מיד אחר כך.\n• **שיפורים בייבוא** יותר טאבים מודבקים נקראים, כותרת כמו \"פזמון x2\" שומרת על המספר שלה, וטאבים כבר לא גורמים לשיר להיקרא בכתיב גרמני.</string>
+    <string name="whats_new_message">• **החיפוש מוצא מילים של שירים** כתבו כמה מילים מתוך שיר כדי למצוא אותו לפי המילים; הרשימה מציגה את השורה המתאימה ומדגישה את מה שחיפשתם.\n• **שירים קריאים יותר** המתג החדש “מילים מודגשות” עוזר לקרוא ממרחק, שורות ארוכות מקבלות טורים רחבים יותר במסכים רחבים, וכל התיבות בגריד באותו רוחב.\n• **שיפורים בליווי** הליווי של שיר מושהה וממשיך מאותה תיבה, התיבות שכבר נוגנו מעומעמות, והליווי עבר מ“כלים” ללשונית משלו.\n• **שיפורים בעורך השירים** בחלונית החזותית, כתבו אקורד בסוגריים מרובעים כדי למקם אותו והזיזו אקורדים אות אחר אות; הקלדה מהירה כבר לא מאבדת אותיות.\n• **העברת שינויים לקובץ השיר** טמפו, טרנספוזיציה או קאפו ששיניתם תוך כדי נגינה אפשר עכשיו לכתוב לקובץ השיר, ולבטל מיד אחר כך.\n• **שיפורים בייבוא** יותר טאבים מודבקים נקראים, כותרת כמו “פזמון x2” שומרת על המספר שלה, וטאבים כבר לא גורמים לשיר להיקרא בכתיב גרמני.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">שמונה שירי חג מולד קלאסיים באנגלית עם מילים, אקורדים וליווי, להורדה בחינם.</string>
     <string name="whats_new_card_button">לקבלת הסט־ליסט</string>
@@ -2004,7 +2004,7 @@
     <string name="print_as_written_left_out_description">כל קובץ כפי שהוא בספרייה שלכם, בלי מה שכבוי</string>
     <string name="print_extras">מה לכלול</string>
     <string name="print_extras_images">תמונות ותמונת עטיפה</string>
-    <string name="print_extras_backing_description">סגנונות, אופן הנגינה של חלקים, טאבים ומנגינות, והגרידים המוסתרים מהדף</string>
+    <string name="print_extras_backing_description">סגנונות, אופן הנגינה של קטעים, טאבים ומנגינות, והגרידים המוסתרים מהעמוד</string>
     <string name="print_extras_kept_description">השמיטו את מה שאפליקציות אחרות לא צריכות, כדי שהקבצים יהיו נקיים יותר. השירים בספרייה שלכם לא משתנים.</string>
     <string name="print_extras_left_out_description">מה שכבוי חסר בקובץ. השירים בספרייה שלכם לא משתנים.</string>
     <plurals name="print_files_setlist_description">
@@ -2075,17 +2075,17 @@
     <string name="share_not_shared_setlist">כל מי שיש לו את הקישור יכול לפתוח את הסט־ליסט ואת השירים שבו ישירות ב־Campfire, או בדפדפן בלי להתקין כלום. השינויים שלכם מגיעים לכל מי שעוקב אחרי הקישור, ועותקים שכבר יובאו נשארים כמו שהם.</string>
     <string name="share_shared_on">שותף בתאריך %1$s</string>
     <string name="share_followed_link">זה הקישור של השולח: מי שפותח אותו מקבל את הגרסה העדכנית של השולח.</string>
-    <string name="share_too_large_to_update">הגרסה העדכנית גדולה מדי לשיתוף; הקישור מביא את הגרסה האחרונה שנכנסה במגבלה.</string>
+    <string name="share_too_large_to_update">הגרסה העדכנית גדולה מדי לשיתוף; הקישור פותח את הגרסה האחרונה שנכנסה במגבלה.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">הקישור מעודכן</string>
     <string name="share_status_updating">הקישור מתעדכן…</string>
     <string name="share_status_waiting">ממתין לחיבור כדי לעדכן את הקישור</string>
-    <string name="share_status_orphaned">כבר לא בספרייה שלכם; הקישור מביא את הגרסה האחרונה.</string>
+    <string name="share_status_orphaned">כבר לא בספרייה שלכם; הקישור פותח את הגרסה האחרונה.</string>
     <string name="share_status_attention">הסנכרון דורש את תשומת לבכם, ולכן ייתכן שהשינויים האחרונים שלכם אינם בקישור.</string>
     <string name="share_status_open_settings">פתיחת ההגדרות</string>
-    <string name="share_plays_differently">הקישור מביא את השיר כפי שהוא בקובץ שלו, בלי הטונליות, הטמפו או הקאפו שקבעתם לו.</string>
+    <string name="share_plays_differently">הקישור כולל את השיר כפי שהוא בקובץ שלו, בלי הטונליות, הטמפו או הקאפו שקבעתם לו.</string>
     <string name="share_drawings">הכללת הציורים</string>
-    <string name="share_drawings_description">הקישור מביא את מה שצויר על השירים. כשהאפשרות כבויה הציורים נשארים רק בספרייה שלכם.</string>
+    <string name="share_drawings_description">הקישור כולל את מה שצויר על השירים. כשהאפשרות כבויה הציורים נשארים רק בספרייה שלכם.</string>
     <string name="share_drawings_failed">לא ניתן היה לשנות את הציורים של הקישור. נסו שוב בעוד רגע.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">קובץ מצורף אחד לא נכלל בקישור: גדול מדי לשיתוף</item>
@@ -2243,8 +2243,8 @@
     <string name="shortcut_preview_ends">העמוד הראשון או האחרון</string>
     <string name="shortcut_preview_zoom">הגדלת העמוד</string>
     <!-- A list in a sentence: two items, and the last of three or more. -->
-    <string name="list_of_two">%1$s ו־%2$s</string>
-    <string name="list_with_last">%1$s ו־%2$s</string>
+    <string name="list_of_two">%1$s ו%2$s</string>
+    <string name="list_with_last">%1$s ו%2$s</string>
     <!-- Backing styles: the picker and saving -->
     <string name="backing_style_built_in">מובנים</string>
     <string name="backing_style_yours">שלכם</string>
@@ -2299,8 +2299,8 @@
     <string name="delete_style_confirmation">למחוק את “%1$s”? הוא יוסר מהספרייה שלכם; שירים שמנגנים אותו שומרים עותק משלהם.</string>
     <string name="backing_nothing_to_play">עדיין אין מה לנגן. הוסיפו קודם תיבה עם אקורד.</string>
     <string name="backing_style_name_edited">%1$s *</string>
-    <string name="backing_discard_changes_title">להתעלם מהשינויים?</string>
-    <string name="backing_discard_changes_text">השינויים שביצעתם ב־“%1$s” יאבדו.</string>
+    <string name="backing_discard_changes_title">לוותר על השינויים?</string>
+    <string name="backing_discard_changes_text">השינויים שביצעתם בסגנון “%1$s” יאבדו.</string>
     <string name="backing_style_automatic">אוטומטי</string>
     <string name="backing_tab_played">לנגן בשיר</string>
     <string name="backing_tab_not_played">לא מנוגן בשיר</string>
@@ -2337,7 +2337,7 @@
     <string name="song_details_backing_style_choose">בחירת סגנון הליווי של הקטע הזה</string>
     <string name="backing_style_heard">מתנגן</string>
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
-    <string name="style_play">לנגן את הסגנון הזה בלולאה</string>
+    <string name="style_play">לנגן את הסגנון הזה בלופ</string>
     <string name="style_loop_status">רק “%1$s” מתנגן</string>
     <string name="style_loop_end">לנגן את כל השיר</string>
     <string name="shortcut_backing_save">שמירת הסגנון</string>
