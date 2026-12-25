@@ -107,7 +107,7 @@ private fun decodedMarks(marks: JsonArray): List<PageLineMarks?>? = try {
     null
 }
 
-/** One line's marks as [PAGE_SNAPSHOT_SCRIPT] writes them: numbers, each flag 0 or 1. */
+/** One line's marks as [PAGE_SNAPSHOT_SCRIPT] writes them: numbers, each flag 0 or 1, and no `rtl` where the page does not say. */
 @Serializable
 private data class SnapshotLineMarks(
     val size: Double? = null,
@@ -119,6 +119,7 @@ private data class SnapshotLineMarks(
     val italic: Int = 0,
     val monospace: Int = 0,
     val heading: Int = 0,
+    val rtl: Int? = null,
 ) {
     fun toPageLineMarks() = if (size == null || unaligned != 0) {
         null
@@ -132,6 +133,7 @@ private data class SnapshotLineMarks(
             isLink = link != 0,
             isNewBlock = newBlock != 0,
             isLandmark = landmark != 0,
+            isRightToLeft = rtl?.let { it != 0 },
         )
     }
 }

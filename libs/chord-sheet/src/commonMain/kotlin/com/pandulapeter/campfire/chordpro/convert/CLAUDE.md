@@ -91,10 +91,13 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 ## Other producers
 
 - **A plain text whose letters mostly read from the right is laid out as a right-to-left display shows it**
-  (`ChordSheetPlainText`): every line flush right, its chord rows aligned visually, not logically, so read by index
-  their chords would land in the opposite order. A chord row exactly as long as the lyric under it was padded by a page
-  that sets its rows left to right, so its spaces stay where they were typed; so do every chord row's where two or
-  more end in spaces and none starts with one (laminor.org, copied).
+  (`ChordSheetPlainText`), unless the page it was read from says which side its columns are counted from
+  (`ChordSheet.ofPlainText`'s `direction`): every line flush right, its chord rows aligned visually, not logically, so
+  read by index their chords would land in the opposite order. A chord row exactly as long as the lyric under it was
+  padded by a page that sets its rows left to right, so its spaces stay where they were typed; so do every chord row's
+  where two or more end in spaces and none starts with one (laminor.org, copied). A staff and the chords over it are
+  read from the left there too, as they were typed. On a page said to count from the left, a line mostly of
+  right-to-left words under a chord row is laid out as that display draws it, in any other text by its letters' order.
 - A book of five pages or more is cut by the types that open songs all through it (`ChordSheetTitleTypes`) and by the
   numbers it counts them by, five of its songs at least playing chords, or forty titles: a web page's own headings do as
   much. Between a number and the next one no other title of that type opens a song. Where nothing else tells its songs,

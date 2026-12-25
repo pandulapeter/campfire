@@ -43,7 +43,9 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  *
  * A region holding right-to-left letters is written as a right-to-left display would draw it the same: its characters
  * from the right, each left-to-right run (a chord's name, a number) turned back to its own order, and a bracket
- * mirrored where one display draws it mirrored and the other not. Any other region is written from the left.
+ * mirrored where one display draws it mirrored and the other not. Any other region is written from the left. `directions`
+ * takes which of the two each is, one left to `innerText` for reading the same included, since the import has to lay its
+ * lines out in the same display (a flush right `pre`'s own direction says the other).
  */
 internal const val PAGE_DRAWN_LINES_SCRIPT = """
     function isRightToLeftLetter(character) {
@@ -125,7 +127,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         return line;
     }
 
-    function drawnRegions(body) {
+    function drawnRegions(body, directions) {
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const blockOf = (element) => { while (element.parentElement && isInline(element)) element = element.parentElement; return element; };
         const characters = (text) => text.match(/\p{Cf}*[^\p{Cf}][\p{M}\p{Cf}]*|\p{Cf}+/gu) || [];
@@ -173,6 +175,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         const written = [];
         for (const region of regions) {
             const text = region.rows ? region.rows.map((row) => row.text).join('\n') : region.text;
+            if (region.rtl !== undefined || text !== null) directions.set(region.element, region.rtl ? 1 : 0);
             if (text !== null && !(region.rows && text === trimmedInnerText(region.element))) written.push({element: region.element, text: text});
         }
         return written;
@@ -328,6 +331,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             return null;
         }
         if (!lines.some((line) => line.length > 1)) return null;
+        region.rtl = rtl;
         const text = written.filter((line) => line.trim()).join('\n');
         return text === trimmedInnerText(region.element) ? null : text;
     }

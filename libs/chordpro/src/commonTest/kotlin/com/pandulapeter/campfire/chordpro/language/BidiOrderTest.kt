@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.language
 
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -60,6 +61,13 @@ class BidiOrderTest {
         )
         for (line in lines) for (direction in WritingDirection.entries) {
             assertEquals(line, read(drawn(line, direction), direction), "$line, $direction")
+        }
+    }
+
+    @Test
+    fun `a long run of signs or numbers between two letters is read in linear time`() {
+        for (filling in listOf(".", "1")) for (direction in WritingDirection.entries) {
+            assertTakesTimeInProportion(wholeSize = 128_000, inputOf = { size -> units("ש" + filling.repeat(size) + "ל") }) { BidiOrder.levels(it, direction) }
         }
     }
 

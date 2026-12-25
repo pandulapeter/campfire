@@ -20,6 +20,9 @@ package com.pandulapeter.campfire.data.model.importing
  * @param isNewBlock whether the line's nearest card differs from the previous printed line's.
  * @param isLandmark whether the line is inside a `nav`, `header`, `footer`, `aside`, or `form`.
  * @param isHeading whether the line is inside an `h1`–`h6`.
+ * @param isRightToLeft whether the line's columns are counted from the right, as the page draws it or as the read wrote it;
+ *   null where neither says (an older share extension's page, a centered line), and the text's own letters are all there is
+ *   to go by. The page model is never told it: that would be another input, which takes a retrain.
  */
 data class PageLineMarks(
     val size: Float,
@@ -30,4 +33,5 @@ data class PageLineMarks(
     val isLink: Boolean,
     val isNewBlock: Boolean,
     val isLandmark: Boolean,
+    val isRightToLeft: Boolean? = null,
 )

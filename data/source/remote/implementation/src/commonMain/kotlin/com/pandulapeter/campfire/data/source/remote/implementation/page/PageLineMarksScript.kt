@@ -27,9 +27,19 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * order than its nodes, so it is not aligned: every line of it takes the marks of its last text. A chord a run sets
  * before the character drawn under it, which the page has after its chunk (`\uE005`…`\uE001`), counts as nothing, and a
  * word it was set inside of is found around it.
+ *
+ * `rtl` says which side the import is to count the line's columns from, 1 for the right and 0 for the left. The page model
+ * reads no direction, so it is no feature of `lines.py`'s. It is the way the script itself wrote the line, where it did:
+ * `writtenDirections`' for a part read from its drawing, the right for a stacked run read from there (`\uE004`), and the
+ * left for a line whose raised chords are written over words read from the left. Over words read from the right those
+ * chords' columns are counted along the words from the row's left end, which neither display shows, so such a line has
+ * no `rtl`. Any other line has the computed direction of its block, the closest one around all of its texts (a row of
+ * chords each in an inline block of its own is the row's), and no `rtl` where its lines do not line up on the edge that
+ * direction starts from: set against the other edge, centered, or in a direction taken from its own letters
+ * (`dir="auto"`).
  */
 internal const val PAGE_LINE_MARKS_SCRIPT = """
-    function marksOf(body, text, skipped, regions) {
+    function marksOf(body, text, skipped, regions, writtenDirections) {
         const CARD_TAGS = new Set(['ARTICLE', 'SECTION', 'ASIDE', 'NAV', 'HEADER', 'FOOTER', 'FORM', 'LI', 'MAIN', 'TABLE', 'DIALOG']);
         const LANDMARK = 'nav,header,footer,aside,form,[role=navigation],[role=banner],[role=contentinfo],[role=complementary],[role=search]';
         const LINK = 'a[href],button,[role=button],[role=link],summary,label';
@@ -105,6 +115,7 @@ internal const val PAGE_LINE_MARKS_SCRIPT = """
         const runOf = (element, control) => {
             const s = style(element);
             runs.push({
+                element: element,
                 link: control || element.closest(LINK) ? 1 : 0,
                 landmark: element.closest(LANDMARK) ? 1 : 0,
                 card: cardOf(element),
@@ -115,6 +126,25 @@ internal const val PAGE_LINE_MARKS_SCRIPT = """
                 heading: element.closest('h1,h2,h3,h4,h5,h6,[role=heading]') ? 1 : 0,
             });
             return runs.length - 1;
+        };
+        // The side a line's columns are counted from, 1 for the right, or null where the page does not say. The element is
+        // the closest one around all of the line's texts.
+        const directionOf = (element, line) => {
+            if (line.includes('\uE004')) return 1;
+            // A raised chord's column is counted along the words as they are read, whatever paragraph draws them: from the
+            // left where they are read from there, and in neither display's columns where they are not.
+            const letter = /[\uE000\uE005]/.test(line) && /\p{L}/u.exec(line.replace(/[\uE000\uE005][^\uE001]*\uE001/g, ''));
+            if (letter) return isRightToLeftLetter(letter[0]) ? null : 0;
+            for (let at = element; at; at = at.parentElement) if (writtenDirections.has(at)) return writtenDirections.get(at);
+            let block = element;
+            while (block !== body && /^(inline|contents)$/.test(style(block).display)) block = block.parentElement;
+            const s = style(block);
+            const rtl = s.direction === 'rtl';
+            const named = block.closest('[dir]');
+            // Lines set against the other edge or centered, or each in a direction of its own, line up on no edge the
+            // direction names.
+            if (/center|end/.test(s.textAlign) || s.textAlign.includes(rtl ? 'left' : 'right') || s.unicodeBidi === 'plaintext' || (named && named.getAttribute('dir').trim().toLowerCase() === 'auto')) return null;
+            return rtl ? 1 : 0;
         };
         const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
         let cursor = 0;
@@ -167,6 +197,8 @@ internal const val PAGE_LINE_MARKS_SCRIPT = """
             const end = start + line.length;
             let visible = 0, covered = 0, link = 0, landmark = 0, bold = 0, italic = 0, monospace = 0, heading = 0, size = 0;
             let card = -1;
+            let around = null;
+            let lastRun = -1;
             for (let i = start; i < end; i++) {
                 if (isGap(text[i]) || late[i]) continue;
                 visible++;
@@ -175,12 +207,17 @@ internal const val PAGE_LINE_MARKS_SCRIPT = """
                 const r = runs[run];
                 covered++;
                 if (card < 0) card = r.card;
+                if (run !== lastRun) {
+                    lastRun = run;
+                    if (!around) around = r.element;
+                    while (around !== body && !around.contains(r.element)) around = around.parentElement || body;
+                }
                 link += r.link; landmark += r.landmark; bold += r.bold; italic += r.italic;
                 monospace += r.monospace; heading += r.heading; size += r.size;
             }
             const most = (count) => (covered && count * 2 > covered ? 1 : 0);
             const aligned = visible > 0 && covered * 10 >= visible * 9;
-            marks.push(visible === 0 ? {} : aligned ? {
+            const mark = visible === 0 ? {} : aligned ? {
                 link: covered === visible && link === covered ? 1 : 0,
                 newBlock: card !== previousCard ? 1 : 0,
                 landmark: most(landmark),
@@ -189,8 +226,13 @@ internal const val PAGE_LINE_MARKS_SCRIPT = """
                 italic: most(italic),
                 monospace: most(monospace),
                 heading: most(heading),
-            } : {unaligned: 1, covered: Math.round((covered / visible) * 100) / 100});
-            if (aligned) previousCard = card;
+            } : {unaligned: 1, covered: Math.round((covered / visible) * 100) / 100};
+            if (aligned) {
+                previousCard = card;
+                const rtl = directionOf(around, line);
+                if (rtl !== null) mark.rtl = rtl;
+            }
+            marks.push(mark);
             start = end + 1;
         }
         return marks;

@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.data.model.Logger
@@ -22,6 +23,7 @@ import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
+import com.pandulapeter.campfire.domain.api.importing.pageLineDirectionsOf
 import com.pandulapeter.campfire.domain.api.importing.pageTextLinesOf
 import com.pandulapeter.campfire.pageSong.PageSong
 import kotlinx.coroutines.CancellationException
@@ -43,7 +45,8 @@ internal object PageTextCrop {
      * structure marks with it, [tempo] the one the page draws the song's strumming at ([PageStrumming]), if any, and [names]
      * the page's lines that may name the song's title or artist: those left out, and those kept under a label.
      * [details] are, by each of the texts above, which of its lines are about the song rather than in it
-     * ([PageSongLines.detailLines]), and [pageTitle] is the page's own title, where it came with one.
+     * ([PageSongLines.detailLines]), [direction] is the side the page counts the song's columns from, where its marks say
+     * ([PageDirection]), and [pageTitle] is the page's own title, where it came with one.
      */
     data class CroppedPage(
         val text: String,
@@ -60,6 +63,7 @@ internal object PageTextCrop {
         val tempo: Int?,
         val names: List<String>,
         val details: Map<String, Set<Int>>,
+        val direction: WritingDirection?,
         val pageTitle: String?,
     )
 
@@ -140,6 +144,7 @@ internal object PageTextCrop {
             tempo = if (isChordPro) null else PageStrumming.of(lines).tempo,
             names = lines.filterIndexed { index, line -> line.isNotBlank() && (index !in kept || ':' in line) },
             details = details,
+            direction = pageLineDirectionsOf(text, marks).let { directions -> PageDirection.of(withHeader.map { lines[it] }, withHeader.map { directions[it] }) },
             pageTitle = pageTitle,
         )
     }
@@ -331,7 +336,7 @@ internal object PageTextCrop {
 
     /** The songs of [text], a part of [page], one that is ChordPro already as it is but for the plain lines naming it; null for none. */
     private fun convert(page: CroppedPage, text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null): List<String>? {
-        val sheet = ChordSheet.ofPlainText(text)
+        val sheet = ChordSheet.ofPlainText(text, page.direction)
         // A sheet whose lines were joined as it was read (chords spoken out in the lyric) no longer counts them as the page does.
         val details = page.details[text].orEmpty().takeIf { sheet.pages.sumOf { it.lines.size } == text.lines().size }.orEmpty()
         // The title repeated is no artist, though the cropper may take it for one.

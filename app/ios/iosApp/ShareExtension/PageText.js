@@ -16,7 +16,7 @@
 // chunk of its own) written as a chord row over its line instead of glued into the word or left a chunk a line, a
 // right-to-left sheet innerText reads out of its drawn order read again from where its characters are drawn
 // (PageDrawnLinesScript.kt), its title and address, and per line of it the structure marks the page model reads
-// (PageLineMarksScript.kt; a field the extension does not pass on yet), all on the browser's own builtins whatever library
+// and the side its columns are counted from (PageLineMarksScript.kt), all on the browser's own builtins whatever library
 // the page loads (PageBuiltinsScript.kt). The constants those files hold are written in here as one.
 // .github/scripts/check_page_scripts.py holds the two equal but for this wrapper, the returned object, and document.location.
 function readPage() {
@@ -245,7 +245,9 @@ function readPage() {
         // such chunks it stands in is written again from what is drawn: the chunks of one visual line joined in their order,
         // a space where a gap is drawn between two, each chord before the chunk under it. A part of the page read again from
         // where its characters are drawn (PAGE_DRAWN_LINES_SCRIPT) comes first and is always written so.
-        const rows = document.body ? drawnRegions(document.body) : [];
+        // Which way the parts read from their drawing are written, those innerText already gives as they are drawn included.
+        const drawn = new Map();
+        const rows = document.body ? drawnRegions(document.body, drawn) : [];
         const drawnCount = rows.length;
         stacked.forEach((height, element) => {
             const row = rowOf(element, height);
@@ -331,7 +333,7 @@ function readPage() {
         read += decodeReferences(inner.slice(last));
         for (const sentinel of sentinels) if (sentinel.data[0] === '\uE002' || sentinel.data === '\uE003') sentinel.remove();
         const lines = read.split('\n');
-        const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans) : [{}];
+        const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans, drawn) : [{}];
         if (!sentinels.length) return {text: read, title: document.title || '', address: document.location.href, marks: lineMarks};
         const chordRows = chordRowsOf(lines, lineMarks);
         return {text: chordRows.text, title: document.title || '', address: document.location.href, marks: chordRows.marks};
@@ -658,7 +660,7 @@ function readPage() {
         return letters || (/^\p{M}/u.test(cluster) ? 1 : 0);
     }
 
-    function marksOf(body, text, skipped, regions) {
+    function marksOf(body, text, skipped, regions, writtenDirections) {
         const CARD_TAGS = new Set(['ARTICLE', 'SECTION', 'ASIDE', 'NAV', 'HEADER', 'FOOTER', 'FORM', 'LI', 'MAIN', 'TABLE', 'DIALOG']);
         const LANDMARK = 'nav,header,footer,aside,form,[role=navigation],[role=banner],[role=contentinfo],[role=complementary],[role=search]';
         const LINK = 'a[href],button,[role=button],[role=link],summary,label';
@@ -734,6 +736,7 @@ function readPage() {
         const runOf = (element, control) => {
             const s = style(element);
             runs.push({
+                element: element,
                 link: control || element.closest(LINK) ? 1 : 0,
                 landmark: element.closest(LANDMARK) ? 1 : 0,
                 card: cardOf(element),
@@ -744,6 +747,25 @@ function readPage() {
                 heading: element.closest('h1,h2,h3,h4,h5,h6,[role=heading]') ? 1 : 0,
             });
             return runs.length - 1;
+        };
+        // The side a line's columns are counted from, 1 for the right, or null where the page does not say. The element is
+        // the closest one around all of the line's texts.
+        const directionOf = (element, line) => {
+            if (line.includes('\uE004')) return 1;
+            // A raised chord's column is counted along the words as they are read, whatever paragraph draws them: from the
+            // left where they are read from there, and in neither display's columns where they are not.
+            const letter = /[\uE000\uE005]/.test(line) && /\p{L}/u.exec(line.replace(/[\uE000\uE005][^\uE001]*\uE001/g, ''));
+            if (letter) return isRightToLeftLetter(letter[0]) ? null : 0;
+            for (let at = element; at; at = at.parentElement) if (writtenDirections.has(at)) return writtenDirections.get(at);
+            let block = element;
+            while (block !== body && /^(inline|contents)$/.test(style(block).display)) block = block.parentElement;
+            const s = style(block);
+            const rtl = s.direction === 'rtl';
+            const named = block.closest('[dir]');
+            // Lines set against the other edge or centered, or each in a direction of its own, line up on no edge the
+            // direction names.
+            if (/center|end/.test(s.textAlign) || s.textAlign.includes(rtl ? 'left' : 'right') || s.unicodeBidi === 'plaintext' || (named && named.getAttribute('dir').trim().toLowerCase() === 'auto')) return null;
+            return rtl ? 1 : 0;
         };
         const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
         let cursor = 0;
@@ -796,6 +818,8 @@ function readPage() {
             const end = start + line.length;
             let visible = 0, covered = 0, link = 0, landmark = 0, bold = 0, italic = 0, monospace = 0, heading = 0, size = 0;
             let card = -1;
+            let around = null;
+            let lastRun = -1;
             for (let i = start; i < end; i++) {
                 if (isGap(text[i]) || late[i]) continue;
                 visible++;
@@ -804,12 +828,17 @@ function readPage() {
                 const r = runs[run];
                 covered++;
                 if (card < 0) card = r.card;
+                if (run !== lastRun) {
+                    lastRun = run;
+                    if (!around) around = r.element;
+                    while (around !== body && !around.contains(r.element)) around = around.parentElement || body;
+                }
                 link += r.link; landmark += r.landmark; bold += r.bold; italic += r.italic;
                 monospace += r.monospace; heading += r.heading; size += r.size;
             }
             const most = (count) => (covered && count * 2 > covered ? 1 : 0);
             const aligned = visible > 0 && covered * 10 >= visible * 9;
-            marks.push(visible === 0 ? {} : aligned ? {
+            const mark = visible === 0 ? {} : aligned ? {
                 link: covered === visible && link === covered ? 1 : 0,
                 newBlock: card !== previousCard ? 1 : 0,
                 landmark: most(landmark),
@@ -818,8 +847,13 @@ function readPage() {
                 italic: most(italic),
                 monospace: most(monospace),
                 heading: most(heading),
-            } : {unaligned: 1, covered: Math.round((covered / visible) * 100) / 100});
-            if (aligned) previousCard = card;
+            } : {unaligned: 1, covered: Math.round((covered / visible) * 100) / 100};
+            if (aligned) {
+                previousCard = card;
+                const rtl = directionOf(around, line);
+                if (rtl !== null) mark.rtl = rtl;
+            }
+            marks.push(mark);
             start = end + 1;
         }
         return marks;
@@ -904,7 +938,7 @@ function readPage() {
         return line;
     }
 
-    function drawnRegions(body) {
+    function drawnRegions(body, directions) {
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const blockOf = (element) => { while (element.parentElement && isInline(element)) element = element.parentElement; return element; };
         const characters = (text) => text.match(/\p{Cf}*[^\p{Cf}][\p{M}\p{Cf}]*|\p{Cf}+/gu) || [];
@@ -952,6 +986,7 @@ function readPage() {
         const written = [];
         for (const region of regions) {
             const text = region.rows ? region.rows.map((row) => row.text).join('\n') : region.text;
+            if (region.rtl !== undefined || text !== null) directions.set(region.element, region.rtl ? 1 : 0);
             if (text !== null && !(region.rows && text === trimmedInnerText(region.element))) written.push({element: region.element, text: text});
         }
         return written;
@@ -1107,6 +1142,7 @@ function readPage() {
             return null;
         }
         if (!lines.some((line) => line.length > 1)) return null;
+        region.rtl = rtl;
         const text = written.filter((line) => line.trim()).join('\n');
         return text === trimmedInnerText(region.element) ? null : text;
     }

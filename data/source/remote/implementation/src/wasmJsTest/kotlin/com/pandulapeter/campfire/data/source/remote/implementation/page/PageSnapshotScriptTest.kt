@@ -378,6 +378,49 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a line is marked with the direction of its block whatever its letters and however its chords are boxed`() {
+        val page = "<style>.box { display: inline-block; direction: ltr; }</style>"
+
+        assertEquals("0 0 0", directionsOf("<pre>Lantern song\nAm      C\nשלום עולם יפה</pre>"))
+        assertEquals("1 1", directionsOf("<div dir=\"rtl\"><pre>Am      C\nשלום עולם יפה</pre></div>"))
+        assertEquals("1 1", directionsOf("<div dir=\"rtl\"><pre>Am      C\nLanterns on the hill</pre></div>"))
+        // A left-to-right word inside the line is no line, nor are the boxes a row's chords are set in.
+        assertEquals("1 1", directionsOf("$page<div dir=\"rtl\"><div><i class=\"box\">Am</i> <i class=\"box\">C</i></div><div>שלום <span dir=\"ltr\">Hello</span></div></div>"))
+        // A whole sheet in such a box is laid out in it.
+        assertEquals("0 0", directionsOf("$page<div dir=\"rtl\"><div class=\"box\">Am C<br>Lanterns on the hill</div></div>"))
+    }
+
+    @Test
+    fun `a line that does not line up on the edge its direction starts from is marked with none`() {
+        assertEquals("-", directionsOf("<div style=\"text-align: right\">שלום עולם יפה</div>"))
+        assertEquals("-", directionsOf("<div align=\"right\">שלום עולם יפה</div>"))
+        assertEquals("-", directionsOf("<div dir=\"rtl\" style=\"text-align: left\">Lanterns on the hill</div>"))
+        assertEquals("- -", directionsOf("<div align=\"center\">Am   C<br>Lanterns on the hill</div>"))
+        assertEquals("- -", directionsOf("<pre dir=\"auto\">Am   C\nשלום עולם יפה</pre>"))
+        assertEquals("- -", directionsOf("<p dir=\"auto\">Am C</p><p dir=\"auto\">שלום <b>עולם</b> יפה</p>"))
+        assertEquals("0 1", directionsOf("<div style=\"text-align: left\">Lanterns on the hill</div><div dir=\"rtl\" style=\"text-align: right\">שלום עולם יפה</div>"))
+    }
+
+    @Test
+    fun `a sheet set flush right from the left is marked as read from the right whether or not its text changes`() {
+        val changed = "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\" style=\"font-family: monospace\">C      Am  \nשלום עולם יפה</pre></div>"
+        val unchanged = "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\" style=\"font-family: monospace\">C      Am\nשלום עולם יפה</pre></div>"
+
+        assertTrue("  C      Am\nשלום עולם יפה" in snapshotTextOf(changed), snapshotTextOf(changed))
+        assertEquals("1 1", directionsOf(changed))
+        assertTrue("\nC      Am\nשלום עולם יפה" in "\n" + snapshotTextOf(unchanged).trim(), snapshotTextOf(unchanged))
+        assertEquals("1 1", directionsOf(unchanged))
+    }
+
+    @Test
+    fun `a line whose raised chords the script writes over its words is marked only where they are read from the left`() {
+        fun page(words: String) = "$RAISED_STYLE<div dir=\"rtl\"><span class=\"line\"><span class=\"up\">C</span>$words <span class=\"up\">G</span>$words</span></div>"
+
+        assertEquals("0 0", directionsOf(page("lantern")))
+        assertEquals("- -", directionsOf(page("שלום")))
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"
@@ -428,6 +471,9 @@ private const val PROPORTIONAL_STYLE = "<style>.row { white-space: pre; text-ali
 
 private fun snapshotTextOf(html: String): String = snapshotTextOf(html, PAGE_SNAPSHOT_SCRIPT)
 
+/** The `rtl` mark of each printed line of [html], a `-` for one with none, whatever else the page around it prints. */
+private fun directionsOf(html: String): String = directionsOf(html, PAGE_SNAPSHOT_SCRIPT)
+
 private fun readWithReplacedBuiltinsOf(html: String): String = readWithReplacedBuiltinsOf(html, PAGE_SNAPSHOT_SCRIPT)
 
 private fun snapshotTextOf(html: String, script: String): String = js(
@@ -437,6 +483,24 @@ private fun snapshotTextOf(html: String, script: String): String = js(
         document.body.appendChild(holder);
         try {
             return JSON.parse(eval(script)).text;
+        } finally {
+            holder.remove();
+        }
+    })()"""
+)
+
+private fun directionsOf(html: String, script: String): String = js(
+    """(() => {
+        const holder = document.createElement('div');
+        holder.innerHTML = '<div>first of it</div>' + html + '<div>last of it</div>';
+        document.body.appendChild(holder);
+        try {
+            const snapshot = JSON.parse(eval(script));
+            const lines = snapshot.text.split('\n').map((line) => line.trim());
+            const first = lines.indexOf('first of it');
+            const last = lines.indexOf('last of it');
+            if (first < 0 || last < first) return 'not read: ' + snapshot.text;
+            return snapshot.marks.filter((mark, index) => index > first && index < last && lines[index]).map((mark) => (mark.rtl === undefined ? '-' : mark.rtl)).join(' ');
         } finally {
             holder.remove();
         }

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,6 +81,28 @@ class ChordSheetChordPlacementTest {
     }
 
     @Test
+    fun `a sharp in front of a right-to-left row is its last name’s where that can take one`() {
+        fun converted(row: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("$row\nسلام ای دوست من"), guessesTitle = false).single().trim()
+
+        assertEquals("[F#]سلام ای [G]دوست من", converted("G      F#"))
+        assertEquals(converted("G      F#"), converted("#G      F"))
+        assertEquals(converted("Abm    C#"), converted("#Abm    C"))
+        assertEquals(converted("Fm     C#m"), converted("#Fm     Cm"))
+        assertEquals(converted("  Bm   A/C#  "), converted("  #Bm   A/C  "))
+        assertEquals(converted("F#m    C#"), converted("#Fm    C#"))
+        assertEquals(converted("F#m    Em"), converted("#Fm    Em"))
+        assertEquals(converted("F#m    A/C#"), converted("#Fm    A/C#"))
+        assertEquals(converted("G      F# |"), converted("#G      F |"))
+    }
+
+    @Test
+    fun `a sharp in front of a row read from the left stays with its first name`() {
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText("#G      F\nThe river runs along"), guessesTitle = false).single()
+
+        assertTrue("[G#]" in result && "[F]" in result, result)
+    }
+
+    @Test
     fun `a sharp typed in front of its letter is read in parentheses too`() {
         val sheet = "#Fm       (#C)\nسلام ای دوست من"
         val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
@@ -93,6 +116,50 @@ class ChordSheetChordPlacementTest {
         val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
 
         assertEquals("[F#m]سلام [Em]ای دوست من", result.trim())
+    }
+
+    @Test
+    fun `a right-to-left line under a chord row of a page drawn from the left has its chords over the words drawn under them`() {
+        val verse = "Dm             Am\nLanterns are swinging along the quiet road\nAnd nobody is awake to see them go"
+        fun converted(pair: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("$verse\n\n$pair", WritingDirection.LEFT_TO_RIGHT), guessesTitle = false).single().trim().lines().last()
+
+        assertEquals("[Am]הנה מה טוב ומה [Dm]נעים", converted("  Dm             Am\nהנה מה טוב ומה נעים"))
+        assertEquals("הנה מה טוב ומה נעים", converted("הנה מה טוב ומה נעים"))
+        assertEquals("[C]Sing [G]שלום to the world", converted("C    G\nSing שלום to the world"))
+        assertEquals("[C]Sing [Gmaj7]שלום to the world", converted("C    Gmaj7\nSing שלום to the world"))
+    }
+
+    @Test
+    fun `a text known to be drawn from one side is read from it whatever its letters are`() {
+        fun converted(text: String, direction: WritingDirection?) = ChordSheetConverter.convert(ChordSheet.ofPlainText(text, direction), guessesTitle = false).single().trim().lines().last()
+        val hebrew = "  Dm             Am\nהנה מה טוב ומה נעים"
+        val english = "  C          G\nLanterns swing along"
+
+        assertEquals("[Am]הנה מה טוב ומה [Dm]נעים", converted(hebrew, WritingDirection.LEFT_TO_RIGHT))
+        assertEquals("הנ[Am]ה מה טוב ומה נע[Dm]ים", converted(hebrew, WritingDirection.RIGHT_TO_LEFT))
+        assertEquals("Lanter[C]ns swing al[G]ong", converted(english, WritingDirection.RIGHT_TO_LEFT))
+        assertEquals(converted(english, WritingDirection.LEFT_TO_RIGHT), converted(english, direction = null))
+        // One English sentence over a Hebrew song is not most of its letters.
+        assertEquals(converted(hebrew, WritingDirection.RIGHT_TO_LEFT), converted("Sing it softly\n\n$hebrew", direction = null))
+    }
+
+    @Test
+    fun `the chords over a staff in a right-to-left song stand where they were typed and those over a lyric beside it as any others`() {
+        val pair = "   F#m     Bm\nسلام ای دوست من"
+        val staff = "   Am       C\ne|-----0-----1---|\nB|-----1-----1---|\nG|-----2-----0---|"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText("$pair\n\n$staff"), guessesTitle = false).single()
+        fun pairUnder(text: String) = ChordSheet.ofPlainText("$text\n$pair").pages.single().lines.takeLast(2)
+
+        assertTrue("   Am       C\ne|-----0-----1---|" in result, result)
+        assertEquals(pairUnder("$staff\n"), pairUnder(staff))
+    }
+
+    @Test
+    fun `a chord row over a staff in a right-to-left song that would open before the staff’s notes is set from the right`() {
+        val sheet = "   F#m     Bm\nسلام ای دوست من\n\n G     C\ne|---------0-----3|\nB|---------0-----1|\nG|---------0-----0|"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+
+        assertTrue("           G     C\ne|---------0-----3|" in result, result)
     }
 
     @Test

@@ -310,7 +310,9 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
         // such chunks it stands in is written again from what is drawn: the chunks of one visual line joined in their order,
         // a space where a gap is drawn between two, each chord before the chunk under it. A part of the page read again from
         // where its characters are drawn (PAGE_DRAWN_LINES_SCRIPT) comes first and is always written so.
-        const rows = document.body ? drawnRegions(document.body) : [];
+        // Which way the parts read from their drawing are written, those innerText already gives as they are drawn included.
+        const drawn = new Map();
+        const rows = document.body ? drawnRegions(document.body, drawn) : [];
         const drawnCount = rows.length;
         stacked.forEach((height, element) => {
             const row = rowOf(element, height);
@@ -396,7 +398,7 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
         read += decodeReferences(inner.slice(last));
         for (const sentinel of sentinels) if (sentinel.data[0] === '\uE002' || sentinel.data === '\uE003') sentinel.remove();
         const lines = read.split('\n');
-        const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans) : [{}];
+        const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans, drawn) : [{}];
         if (!sentinels.length) return JSON.stringify({text: read, title: document.title || '', address: location.href, marks: lineMarks});
         const chordRows = chordRowsOf(lines, lineMarks);
         return JSON.stringify({text: chordRows.text, title: document.title || '', address: location.href, marks: chordRows.marks});

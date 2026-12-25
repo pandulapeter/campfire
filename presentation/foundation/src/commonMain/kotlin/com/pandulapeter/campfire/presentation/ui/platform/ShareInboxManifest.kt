@@ -79,7 +79,7 @@ fun encodeShareInboxManifest(manifest: ShareInboxManifest): String = manifestJso
 /** A field a newer extension adds is not a reason to refuse the share; [ShareInboxManifest.version] is. */
 private val manifestJson = Json { ignoreUnknownKeys = true }
 
-/** One line's marks as `PageText.js` writes them: numbers, each flag 0 or 1. */
+/** One line's marks as `PageText.js` writes them: numbers, each flag 0 or 1, and no `rtl` where the page does not say. */
 @Serializable
 private data class SharedLineMarks(
     val size: Double? = null,
@@ -91,6 +91,7 @@ private data class SharedLineMarks(
     val italic: Int = 0,
     val monospace: Int = 0,
     val heading: Int = 0,
+    val rtl: Int? = null,
 ) {
     fun toPageLineMarks() = if (size == null || unaligned != 0) {
         null
@@ -104,6 +105,7 @@ private data class SharedLineMarks(
             isLink = link != 0,
             isNewBlock = newBlock != 0,
             isLandmark = landmark != 0,
+            isRightToLeft = rtl?.let { it != 0 },
         )
     }
 }

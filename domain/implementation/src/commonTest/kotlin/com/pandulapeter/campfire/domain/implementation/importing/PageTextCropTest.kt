@@ -294,13 +294,30 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `a song is read from the side its page marks its rows with and from its letters’ own without marks`() = runTest {
+        suspend fun songOf(pair: String, isRightToLeft: Boolean?): String {
+            val text = "Menu\nSign in\n\n$pair\n\nComments"
+            val marks = text.split('\n').mapIndexed { index, line -> if (line.isBlank()) null else marks(isLink = false, isRightToLeft = if (index in 3..4) isRightToLeft else isRightToLeft?.not()) }
+            return PageTextCrop.cropped(text, marks, FakePageCropper { songLines(3, 4) }, Logger { })?.let(PageTextCrop::converted)?.songs?.single().orEmpty()
+        }
+        val hebrew = "  Dm             Am\nהנה מה טוב ומה נעים"
+        val english = "  C          G\nLanterns swing along"
+
+        assertTrue("[Am]הנה מה טוב ומה [Dm]נעים" in songOf(hebrew, isRightToLeft = false))
+        assertTrue("הנ[Am]ה מה טוב ומה נע[Dm]ים" in songOf(hebrew, isRightToLeft = true))
+        assertEquals(songOf(hebrew, isRightToLeft = true), songOf(hebrew, isRightToLeft = null))
+        assertTrue("Lanter[C]ns swing al[G]ong" in songOf(english, isRightToLeft = true))
+        assertEquals(songOf(english, isRightToLeft = false), songOf(english, isRightToLeft = null))
+    }
+
+    @Test
     fun `the cropped lines keep the blank lines between kept ones and leave the heading out of the body`() {
         val cropped = PageTextCrop.croppedLines(HEADED_PAGE.lines(), songLines(2, 4, 5, 7, 8, titleLine = 1, headerLines = listOf(1)))
 
         assertEquals(PageTextCrop.CroppedLines(withHeader = (1..8).toList(), body = (2..8).toList(), heading = setOf(1)), cropped)
     }
 
-    private fun marks(isLink: Boolean, isNewBlock: Boolean = false) = PageLineMarks(
+    private fun marks(isLink: Boolean, isNewBlock: Boolean = false, isRightToLeft: Boolean? = null) = PageLineMarks(
         size = 1f,
         isBold = false,
         isItalic = false,
@@ -309,6 +326,7 @@ class PageTextCropTest {
         isLink = isLink,
         isNewBlock = isNewBlock,
         isLandmark = false,
+        isRightToLeft = isRightToLeft,
     )
 
     private companion object {

@@ -184,6 +184,7 @@ class PageCorpusTest {
             isLink = flag("link"),
             isNewBlock = flag("newBlock"),
             isLandmark = flag("landmark"),
+            isRightToLeft = marks["rtl"]?.jsonPrimitive?.intOrNull?.let { it != 0 },
         )
     }
 

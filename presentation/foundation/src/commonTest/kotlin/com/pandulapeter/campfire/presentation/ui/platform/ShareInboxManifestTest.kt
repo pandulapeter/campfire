@@ -80,6 +80,15 @@ class ShareInboxManifestTest {
     }
 
     @Test
+    fun `a shared line says which side it is read from only where the extension wrote one`() {
+        val manifest = assertNotNull(
+            decodeShareInboxManifest("""{"version": 1, "texts": ["texts/0.txt"], "marks": [{"size": 1, "rtl": 1}, {"size": 1, "rtl": 0}, {"size": 1}]}"""),
+        )
+
+        assertEquals(listOf(true, false, null), manifest.pageMarks()?.map { it?.isRightToLeft })
+    }
+
+    @Test
     fun `marks the page broke leave the share read without them`() {
         val manifest = assertNotNull(decodeShareInboxManifest("""{"version": 1, "texts": ["texts/0.txt"], "marks": [{"size": "big"}]}"""))
 

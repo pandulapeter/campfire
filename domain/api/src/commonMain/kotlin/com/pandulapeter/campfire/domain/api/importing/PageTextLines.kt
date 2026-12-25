@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.api.importing
 
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.pageSong.PageLine
 import com.pandulapeter.campfire.pageSong.textLinesOf
@@ -25,9 +26,8 @@ import com.pandulapeter.campfire.pageSong.PageLineMarks as PageModelLineMarks
 fun pageTextLinesOf(text: String, marks: List<PageLineMarks?>?): List<PageLine> {
     val readLines = text.split('\n')
     if (marks == null || marks.size != readLines.size) return textLinesOf(text).map { PageLine(text = it) }
-    return readLines.flatMapIndexed { index, readLine ->
-        // The \r of a \r\n ends its line with the \n rather than parting it.
-        val parts = textLinesOf(if (index < readLines.lastIndex) readLine.removeSuffix("\r") else readLine)
+    return readLines.flatMapIndexed { index, _ ->
+        val parts = partsOf(readLines, index)
         val lineMarks = marks[index]?.toPageModelLineMarks()
         val firstPrinted = parts.indexOfFirst { it.isNotBlank() }
         parts.mapIndexed { part, line ->
@@ -39,6 +39,29 @@ fun pageTextLinesOf(text: String, marks: List<PageLineMarks?>?): List<PageLine> 
             PageLine(text = line, marks = partMarks)
         }
     }
+}
+
+/**
+ * The side each line of [pageTextLinesOf] counts its columns from, index for index, as the page read marked it
+ * ([PageLineMarks.isRightToLeft]): the display its chord rows stand over their words in. Null for a line the read says
+ * nothing of (a blank or unaligned one, a centered one), and for every line of a text without [marks] of its own (a paste,
+ * an older share extension's page), whose direction only its letters tell. A single line is no answer for its song: a
+ * lone chord in a box of its own may be marked against its sheet, so ask most of the lines that say.
+ */
+fun pageLineDirectionsOf(text: String, marks: List<PageLineMarks?>?): List<WritingDirection?> {
+    val readLines = text.split('\n')
+    if (marks == null || marks.size != readLines.size) return textLinesOf(text).map { null }
+    return readLines.indices.flatMap { index ->
+        val direction = marks[index]?.isRightToLeft?.let { if (it) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT }
+        partsOf(readLines, index).map { line -> direction.takeIf { line.isNotBlank() } }
+    }
+}
+
+/** The lines the converter reads the line at [index] of [readLines] as. */
+private fun partsOf(readLines: List<String>, index: Int): List<String> {
+    val readLine = readLines[index]
+    // The \r of a \r\n ends its line with the \n rather than parting it.
+    return textLinesOf(if (index < readLines.lastIndex) readLine.removeSuffix("\r") else readLine)
 }
 
 private fun PageLineMarks.toPageModelLineMarks() = PageModelLineMarks(

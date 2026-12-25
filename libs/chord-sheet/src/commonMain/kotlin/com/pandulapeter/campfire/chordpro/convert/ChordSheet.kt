@@ -9,8 +9,15 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-/** Positioned text in arbitrary, consistent units. No document format crosses this boundary. */
-public data class ChordSheet(val pages: List<Page>, val originalText: String? = null) {
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
+
+/**
+ * Positioned text in arbitrary, consistent units. No document format crosses this boundary.
+ *
+ * @property direction The side a plain text's columns were said to be counted from ([ofPlainText]); null where only its
+ *   letters tell, and for any other sheet.
+ */
+public data class ChordSheet(val pages: List<Page>, val originalText: String? = null, val direction: WritingDirection? = null) {
     public data class Page(val lines: List<Line>)
 
     /**
@@ -43,11 +50,13 @@ public data class ChordSheet(val pages: List<Page>, val originalText: String? = 
     public companion object {
         /**
          * [text] laid out in character columns, as a monospace display shows it; one whose letters mostly read from the
-         * right as a right-to-left display shows it ([ChordSheetPlainText]).
+         * right as a right-to-left display shows it ([ChordSheetPlainText]). [direction] is the side the display it was
+         * read from counts its columns from, where that is known, whatever its letters say.
          */
-        public fun ofPlainText(text: String): ChordSheet = ChordSheet(
-            pages = listOf(Page(ChordSheetPlainText.lines(text))),
+        public fun ofPlainText(text: String, direction: WritingDirection? = null): ChordSheet = ChordSheet(
+            pages = listOf(Page(ChordSheetPlainText.lines(text, direction))),
             originalText = text,
+            direction = direction,
         )
     }
 }

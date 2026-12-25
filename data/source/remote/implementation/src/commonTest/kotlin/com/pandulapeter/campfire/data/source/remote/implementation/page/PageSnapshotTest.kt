@@ -97,6 +97,15 @@ class PageSnapshotTest {
     }
 
     @Test
+    fun `a line says which side it is read from only where the script wrote one`() {
+        val snapshot = PageSnapshot.decode(
+            """{"text":"Em7\nToday\nSong","title":"t","address":"https://x.example.com/","marks":[{"size":1,"rtl":1},{"size":1,"rtl":0},{"size":1}]}""",
+        )
+
+        assertEquals(listOf(true, false, null), (snapshot?.toLoadedPage() as LoadedPage.Read).marks?.map { it?.isRightToLeft })
+    }
+
+    @Test
     fun `marks a page broke leave its text read without them`() {
         val snapshot = PageSnapshot.decode("""{"text":"Em7\nToday","title":"t","address":"https://x.example.com/","marks":[1,"two"]}""")
 

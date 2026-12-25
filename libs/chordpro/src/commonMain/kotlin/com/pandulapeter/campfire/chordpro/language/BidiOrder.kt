@@ -26,20 +26,25 @@ public object BidiOrder {
         val isRtl = direction == WritingDirection.RIGHT_TO_LEFT
         val classes = IntArray(units.size) { classOf(units[it]) }
         // A number among left-to-right words reads with them; only one with right-to-left text on both sides is part of it.
-        if (!isRtl) classes.indices.filter { classes[it] == NUMBER }.forEach { index ->
-            val before = (index - 1 downTo 0).firstOrNull { classes[it] == LEFT || classes[it] == RIGHT }?.let { classes[it] } ?: LEFT
-            val after = (index + 1 until classes.size).firstOrNull { classes[it] == LEFT || classes[it] == RIGHT }?.let { classes[it] } ?: LEFT
-            classes[index] = if (before == RIGHT && after == RIGHT) EMBEDDED_NUMBER else LEFT
+        if (!isRtl) {
+            val after = lastMet(classes, classes.indices.reversed(), none = LEFT) { it == LEFT || it == RIGHT }
+            var before = LEFT
+            for (index in classes.indices) {
+                if (classes[index] == NUMBER) classes[index] = if (before == RIGHT && after[index] == RIGHT) EMBEDDED_NUMBER else LEFT
+                if (classes[index] == LEFT || classes[index] == RIGHT) before = classes[index]
+            }
         }
         val base = if (isRtl) RIGHT else LEFT
+        val classBefore = lastMet(classes, classes.indices, none = base) { it != NEUTRAL }
+        val classAfter = lastMet(classes, classes.indices.reversed(), none = base) { it != NEUTRAL }
         return IntArray(units.size) { index ->
             when (classes[index]) {
                 RIGHT -> 1
                 LEFT, NUMBER -> if (isRtl) 2 else 0
                 EMBEDDED_NUMBER -> 2
                 else -> {
-                    val before = (index - 1 downTo 0).firstOrNull { classes[it] != NEUTRAL }?.let { classes[it] } ?: base
-                    val after = (index + 1 until classes.size).firstOrNull { classes[it] != NEUTRAL }?.let { classes[it] } ?: base
+                    val before = classBefore[index]
+                    val after = classAfter[index]
                     if (isRtl) {
                         // Numbers act as right-to-left text on what is between them, so "1 2" stays apart, while "12:30"
                         // and "Psalm 133" are one left-to-right run.
@@ -51,6 +56,20 @@ public object BidiOrder {
                 }
             }
         }
+    }
+
+    /**
+     * The last class [counts] takes met before each index on the way through [classes] in [order], [none] before the first:
+     * found in one pass, since a line may hold a page's worth of signs with no letter among them.
+     */
+    private inline fun lastMet(classes: IntArray, order: IntProgression, none: Int, counts: (Int) -> Boolean): IntArray {
+        val met = IntArray(classes.size)
+        var last = none
+        for (index in order) {
+            met[index] = last
+            if (counts(classes[index])) last = classes[index]
+        }
+        return met
     }
 
     /** The units of a line in reading order whose [levels] are given, as the indices of the order they are drawn in. */
