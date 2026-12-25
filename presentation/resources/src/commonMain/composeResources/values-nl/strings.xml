@@ -212,8 +212,8 @@
     <string name="import_review_title">Import controleren</string>
     <string name="import_review_title_empty">Niets te importeren</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Uit %1$d bestand</item>
-        <item quantity="other">Uit %1$d bestanden</item>
+        <item quantity="one">Uit %1$d bestand</item>
+        <item quantity="other">Uit %1$d bestanden</item>
     </plurals>
     <string name="import_review_from">Uit %1$s</string>
     <string name="import_warning_songs_off">Nummers staan uit in Instellingen, dus niets wat je hier importeert is zichtbaar tot je ze weer aanzet.</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Doorscrollen door de setlist</string>
     <string name="settings_auto_scroll_through_setlist_description">In één kolom blijft een nummer dat vanzelf scrolt doorscrollen wanneer de setlist naar het volgende gaat. De setlist gaat nooit vanzelf verder</string>
     <string name="settings_number_sections">Secties nummeren</string>
-    <string name="settings_number_sections_description">Onderscheid herhaalde secties zonder eigen naam, zoals Couplet 1 en Couplet 2</string>
+    <string name="settings_number_sections_description">Onderscheid herhaalde secties zonder eigen naam, zoals Couplet 1 en Couplet 2</string>
     <string name="settings_collapsible_sections">Inklapbare secties</string>
     <string name="settings_collapsible_sections_description">Klap secties die je niet hoeft te zien in tot alleen hun naam. Staat dit uit, dan wordt elke sectie helemaal getoond en wordt onthouden welke je had ingeklapt.</string>
     <string name="settings_title_links">Links en bijlagen naast de titel</string>

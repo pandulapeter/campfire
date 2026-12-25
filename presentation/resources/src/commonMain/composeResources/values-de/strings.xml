@@ -212,8 +212,8 @@
     <string name="import_review_title">Import prüfen</string>
     <string name="import_review_title_empty">Nichts zu importieren</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Aus %1$d Datei</item>
-        <item quantity="other">Aus %1$d Dateien</item>
+        <item quantity="one">Aus %1$d Datei</item>
+        <item quantity="other">Aus %1$d Dateien</item>
     </plurals>
     <string name="import_review_from">Aus %1$s</string>
     <string name="import_warning_songs_off">Songs sind in den Einstellungen ausgeschaltet. Was du hier importierst, erscheint erst, wenn du sie wieder einschaltest.</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Durch die ganze Setlist scrollen</string>
     <string name="settings_auto_scroll_through_setlist_description">In einer Spalte scrollt ein Song, der von selbst scrollt, weiter, wenn die Setlist zum nächsten wechselt. Sie wechselt nie von selbst</string>
     <string name="settings_number_sections">Abschnitte nummerieren</string>
-    <string name="settings_number_sections_description">Unterscheidet wiederholte Abschnitte ohne eigenen Namen, etwa Strophe 1 und Strophe 2</string>
+    <string name="settings_number_sections_description">Unterscheidet wiederholte Abschnitte ohne eigenen Namen, etwa Strophe 1 und Strophe 2</string>
     <string name="settings_collapsible_sections">Einklappbare Abschnitte</string>
     <string name="settings_collapsible_sections_description">Abschnitte, die du nicht sehen musst, lassen sich bis auf ihren Namen einklappen. Ist die Option aus, wird jeder Abschnitt ganz gezeigt, und die eingeklappten bleiben gemerkt.</string>
     <string name="settings_title_links">Links und Anhänge beim Titel</string>

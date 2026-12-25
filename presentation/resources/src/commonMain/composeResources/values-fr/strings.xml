@@ -212,8 +212,8 @@
     <string name="import_review_title">Vérifier l\'importation</string>
     <string name="import_review_title_empty">Rien à importer</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Depuis %1$d fichier</item>
-        <item quantity="other">Depuis %1$d fichiers</item>
+        <item quantity="one">Depuis %1$d fichier</item>
+        <item quantity="other">Depuis %1$d fichiers</item>
     </plurals>
     <string name="import_review_from">Depuis %1$s</string>
     <string name="import_warning_songs_off">Les chansons sont désactivées dans les Réglages : rien de ce qui est importé ici ne s\'affichera tant que tu ne les réactives pas.</string>
@@ -672,7 +672,7 @@
     <string name="settings_auto_scroll_through_setlist">Continuer à défiler dans la setlist</string>
     <string name="settings_auto_scroll_through_setlist_description">Sur une colonne, une chanson qui défile toute seule continue de défiler quand la setlist passe à la suivante. Elle ne passe jamais à la suivante d’elle-même</string>
     <string name="settings_number_sections">Numéroter les sections</string>
-    <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas leur propre nom, comme Couplet 1 et Couplet 2</string>
+    <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas leur propre nom, comme Couplet 1 et Couplet 2</string>
     <string name="settings_collapsible_sections">Sections repliables</string>
     <string name="settings_collapsible_sections_description">Replie les sections que tu n’as pas besoin de voir pour n’en garder que le nom. Si l’option est désactivée, chaque section s’affiche en entier, et celles que tu as repliées sont gardées en mémoire.</string>
     <string name="settings_title_links">Liens à côté du titre</string>

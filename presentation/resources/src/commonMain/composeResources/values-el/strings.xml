@@ -212,8 +212,8 @@
     <string name="import_review_title">Έλεγχος εισαγωγής</string>
     <string name="import_review_title_empty">Τίποτα για εισαγωγή</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Από %1$d αρχείο</item>
-        <item quantity="other">Από %1$d αρχεία</item>
+        <item quantity="one">Από %1$d αρχείο</item>
+        <item quantity="other">Από %1$d αρχεία</item>
     </plurals>
     <string name="import_review_from">Από: %1$s</string>
     <string name="import_warning_songs_off">Τα τραγούδια είναι απενεργοποιημένα στις Ρυθμίσεις, οπότε τίποτα από όσα εισαγάγεις εδώ δεν θα εμφανίζεται μέχρι να τα ενεργοποιήσεις ξανά.</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Κύλιση σε όλη τη setlist</string>
     <string name="settings_auto_scroll_through_setlist_description">Σε μία στήλη, ένα τραγούδι που κυλά μόνο του συνεχίζει να κυλά όταν η setlist περνά στο επόμενο. Ποτέ δεν προχωρά μόνη της</string>
     <string name="settings_number_sections">Αρίθμηση μερών</string>
-    <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
+    <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
     <string name="settings_collapsible_sections">Συμπτυσσόμενα μέρη</string>
     <string name="settings_collapsible_sections_description">Σύμπτυξε τα μέρη που δεν χρειάζεται να βλέπεις, ώστε να φαίνεται μόνο το όνομά τους. Όταν είναι ανενεργό, κάθε μέρος εμφανίζεται ολόκληρο και η εφαρμογή θυμάται όσα είχες συμπτύξει.</string>
     <string name="settings_title_links">Σύνδεσμοι δίπλα στον τίτλο</string>

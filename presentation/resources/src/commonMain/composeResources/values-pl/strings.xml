@@ -236,8 +236,8 @@
     <string name="import_review_title">Przejrzyj import</string>
     <string name="import_review_title_empty">Nic do zaimportowania</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Z %1$d pliku</item>
-        <item quantity="other">Z %1$d plików</item>
+        <item quantity="one">Z %1$d pliku</item>
+        <item quantity="other">Z %1$d plików</item>
     </plurals>
     <string name="import_review_from">Źródło: %1$s</string>
     <string name="import_warning_songs_off">Piosenki są wyłączone w Ustawieniach, więc nic, co tu zaimportujesz, nie pojawi się, dopóki ich nie włączysz.</string>
@@ -709,7 +709,7 @@
     <string name="settings_auto_scroll_through_setlist">Przewijanie przez całą setlistę</string>
     <string name="settings_auto_scroll_through_setlist_description">W jednej kolumnie piosenka przewijająca się sama przewija się dalej, gdy setlista przechodzi do następnej. Setlista nigdy nie przechodzi dalej sama</string>
     <string name="settings_number_sections">Numeruj sekcje</string>
-    <string name="settings_number_sections_description">Rozróżniaj powtarzające się sekcje bez własnej nazwy, np. Zwrotka 1 i Zwrotka 2</string>
+    <string name="settings_number_sections_description">Rozróżniaj powtarzające się sekcje bez własnej nazwy, np. Zwrotka 1 i Zwrotka 2</string>
     <string name="settings_collapsible_sections">Zwijane sekcje</string>
     <string name="settings_collapsible_sections_description">Sekcje, których nie musisz widzieć, możesz zwinąć do samej nazwy. Gdy opcja jest wyłączona, każda sekcja jest widoczna w całości, a aplikacja pamięta, które były zwinięte.</string>
     <string name="settings_title_links">Linki obok tytułu</string>

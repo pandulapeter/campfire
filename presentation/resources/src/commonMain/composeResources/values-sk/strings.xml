@@ -238,9 +238,9 @@
     <string name="import_review_title">Kontrola importu</string>
     <string name="import_review_title_empty">Nič na import</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Zdroj: %1$d súbor</item>
-        <item quantity="few">Zdroj: %1$d súbory</item>
-        <item quantity="other">Zdroj: %1$d súborov</item>
+        <item quantity="one">Zdroj: %1$d súbor</item>
+        <item quantity="few">Zdroj: %1$d súbory</item>
+        <item quantity="other">Zdroj: %1$d súborov</item>
     </plurals>
     <string name="import_review_from">Zdroj: %1$s</string>
     <string name="import_warning_songs_off">Piesne sú v Nastaveniach vypnuté, takže nič z tohto importu sa nezobrazí, kým ich znova nezapneš.</string>
@@ -715,7 +715,7 @@
     <string name="settings_auto_scroll_through_setlist">Posúvať ďalej aj v setliste</string>
     <string name="settings_auto_scroll_through_setlist_description">V jednom stĺpci pokračuje automatické posúvanie aj po prechode na ďalšiu pieseň setlistu. Samo na ňu nikdy neprejde</string>
     <string name="settings_number_sections">Číslovať časti</string>
-    <string name="settings_number_sections_description">Rozlišuje opakované časti bez vlastného názvu, napríklad Sloha 1 a Sloha 2</string>
+    <string name="settings_number_sections_description">Rozlišuje opakované časti bez vlastného názvu, napríklad Sloha 1 a Sloha 2</string>
     <string name="settings_collapsible_sections">Zbaliteľné časti</string>
     <string name="settings_collapsible_sections_description">Časti, ktoré netreba vidieť, možno zbaliť len na ich názov. Keď je voľba vypnutá, všetky časti sa zobrazujú celé a aplikácia si pamätá, ktoré boli zbalené.</string>
     <string name="settings_title_links">Odkazy vedľa názvu</string>

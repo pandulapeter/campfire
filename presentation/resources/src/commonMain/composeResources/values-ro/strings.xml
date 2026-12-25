@@ -240,9 +240,9 @@
     <string name="import_review_title">Verifică importul</string>
     <string name="import_review_title_empty">Nimic de importat</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Din %1$d fișier</item>
-        <item quantity="few">Din %1$d fișiere</item>
-        <item quantity="other">Din %1$d de fișiere</item>
+        <item quantity="one">Din %1$d fișier</item>
+        <item quantity="few">Din %1$d fișiere</item>
+        <item quantity="other">Din %1$d de fișiere</item>
     </plurals>
     <string name="import_review_from">Din %1$s</string>
     <string name="import_warning_songs_off">Cântecele sunt dezactivate în Setări, așa că nimic din ce imporți aici nu va apărea până nu le reactivezi.</string>
@@ -718,7 +718,7 @@
     <string name="settings_auto_scroll_through_setlist">Derulare prin toată lista</string>
     <string name="settings_auto_scroll_through_setlist_description">Pe o coloană, un cântec care se derulează singur continuă să se deruleze când lista trece la următorul. Nu trece niciodată mai departe singur</string>
     <string name="settings_number_sections">Numerotează secțiunile</string>
-    <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume al lor, de exemplu Strofă 1 și Strofă 2</string>
+    <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume al lor, de exemplu Strofă 1 și Strofă 2</string>
     <string name="settings_collapsible_sections">Secțiuni restrângibile</string>
     <string name="settings_collapsible_sections_description">Restrânge secțiunile pe care nu ai nevoie să le vezi, păstrând doar numele lor. Când opțiunea este dezactivată, fiecare secțiune apare întreagă, iar cele restrânse sunt ținute minte.</string>
     <string name="settings_title_links">Linkuri lângă titlu</string>

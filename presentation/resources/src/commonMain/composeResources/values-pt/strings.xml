@@ -212,8 +212,8 @@
     <string name="import_review_title">Revisar a importação</string>
     <string name="import_review_title_empty">Nada para importar</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">De %1$d arquivo</item>
-        <item quantity="other">De %1$d arquivos</item>
+        <item quantity="one">De %1$d arquivo</item>
+        <item quantity="other">De %1$d arquivos</item>
     </plurals>
     <string name="import_review_from">De %1$s</string>
     <string name="import_warning_songs_off">As músicas estão desativadas nos Ajustes, então nada importado aqui aparecerá até você reativá-las.</string>
@@ -670,7 +670,7 @@
     <string name="settings_auto_scroll_through_setlist">Continuar rolando pelo repertório</string>
     <string name="settings_auto_scroll_through_setlist_description">Numa coluna, uma música que rola sozinha continua rolando quando o repertório passa para a seguinte. Nunca avança sozinho</string>
     <string name="settings_number_sections">Numerar seções</string>
-    <string name="settings_number_sections_description">Diferencia seções repetidas que não têm seu próprio nome, como Estrofe 1 e Estrofe 2</string>
+    <string name="settings_number_sections_description">Diferencia seções repetidas que não têm seu próprio nome, como Estrofe 1 e Estrofe 2</string>
     <string name="settings_collapsible_sections">Seções recolhíveis</string>
     <string name="settings_collapsible_sections_description">Recolha as seções que você não precisa ver, deixando só o nome delas. Com a opção desativada, todas as seções aparecem inteiras, e as que você recolheu ficam memorizadas.</string>
     <string name="settings_title_links">Links ao lado do título</string>

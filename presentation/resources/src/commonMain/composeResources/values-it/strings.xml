@@ -212,8 +212,8 @@
     <string name="import_review_title">Rivedi importazione</string>
     <string name="import_review_title_empty">Niente da importare</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Da %1$d file</item>
-        <item quantity="other">Da %1$d file</item>
+        <item quantity="one">Da %1$d file</item>
+        <item quantity="other">Da %1$d file</item>
     </plurals>
     <string name="import_review_from">Da %1$s</string>
     <string name="import_warning_songs_off">Le canzoni sono disattivate nelle Impostazioni, quindi ciò che importi qui non sarà visibile finché non le riattivi.</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Continua a scorrere nella scaletta</string>
     <string name="settings_auto_scroll_through_setlist_description">In una colonna, una canzone che scorre da sola continua a scorrere quando la scaletta passa alla successiva. Non passa mai avanti da sola</string>
     <string name="settings_number_sections">Numera le sezioni</string>
-    <string name="settings_number_sections_description">Distingue con un numero le sezioni ripetute che non hanno un loro nome, come Strofa 1 e Strofa 2</string>
+    <string name="settings_number_sections_description">Distingue con un numero le sezioni ripetute che non hanno un loro nome, come Strofa 1 e Strofa 2</string>
     <string name="settings_collapsible_sections">Sezioni comprimibili</string>
     <string name="settings_collapsible_sections_description">Comprimi le sezioni che non ti serve vedere, lasciandone solo il nome. Se l’opzione è disattivata, ogni sezione è mostrata per intero e quelle che hai compresso vengono ricordate.</string>
     <string name="settings_title_links">Link accanto al titolo</string>

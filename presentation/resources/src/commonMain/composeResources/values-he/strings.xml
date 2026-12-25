@@ -241,7 +241,7 @@
     <plurals name="import_review_from_files">
         <item quantity="one">מקובץ אחד</item>
         <item quantity="two">משני קבצים</item>
-        <item quantity="other">מ־%1$d קבצים</item>
+        <item quantity="other">מ־%1$d קבצים</item>
     </plurals>
     <string name="import_review_from">מתוך %1$s</string>
     <string name="import_warning_songs_off">השירים כבויים בהגדרות, ולכן שום דבר שמיובא כאן לא יוצג עד שיופעלו מחדש.</string>
@@ -717,7 +717,7 @@
     <string name="settings_auto_scroll_through_setlist">המשך גלילה לאורך הסט־ליסט</string>
     <string name="settings_auto_scroll_through_setlist_description">בטור אחד, שיר שנגלל מעצמו ממשיך להיגלל כשהסט־ליסט עובר לשיר הבא. הוא אף פעם לא עובר הלאה מעצמו</string>
     <string name="settings_number_sections">מספור קטעים</string>
-    <string name="settings_number_sections_description">הבחנה בין קטעים חוזרים שאין להם שם משלהם, כמו בית 1 ובית 2</string>
+    <string name="settings_number_sections_description">הבחנה בין קטעים חוזרים שאין להם שם משלהם, כמו בית 1 ובית 2</string>
     <string name="settings_collapsible_sections">קטעים מתכווצים</string>
     <string name="settings_collapsible_sections_description">כיווץ קטעים שאין צורך לראות, כך שרק השם שלהם מוצג. כשהאפשרות כבויה כל קטע מוצג במלואו, והקטעים שכיווצתם נשמרים בזיכרון.</string>
     <string name="settings_title_links">קישורים ליד הכותרת</string>

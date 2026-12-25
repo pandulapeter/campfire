@@ -240,9 +240,9 @@
     <string name="import_review_title">Перегляд імпорту</string>
     <string name="import_review_title_empty">Нічого імпортувати</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Із %1$d файлу</item>
-        <item quantity="few">Із %1$d файлів</item>
-        <item quantity="other">Із %1$d файлів</item>
+        <item quantity="one">Із %1$d файлу</item>
+        <item quantity="few">Із %1$d файлів</item>
+        <item quantity="other">Із %1$d файлів</item>
     </plurals>
     <string name="import_review_from">Із %1$s</string>
     <string name="import_warning_songs_off">Пісні вимкнено в параметрах, тож нічого з імпортованого тут не з’явиться, доки ти їх знову не увімкнеш.</string>
@@ -718,7 +718,7 @@
     <string name="settings_auto_scroll_through_setlist">Прокручувати весь сетлист</string>
     <string name="settings_auto_scroll_through_setlist_description">В одній колонці пісня, що прокручується сама, прокручується й далі, коли сетлист переходить до наступної. Сам він ніколи не переходить далі</string>
     <string name="settings_number_sections">Нумерувати частини</string>
-    <string name="settings_number_sections_description">Розрізняти повторювані частини без власної назви, наприклад «Куплет 1» і «Куплет 2»</string>
+    <string name="settings_number_sections_description">Розрізняти повторювані частини без власної назви, наприклад «Куплет 1» і «Куплет 2»</string>
     <string name="settings_collapsible_sections">Згортання частин</string>
     <string name="settings_collapsible_sections_description">Частини, які тобі не потрібно бачити, можна згорнути до самої назви. Коли вимкнено, кожну частину показано повністю, а застосунок пам’ятає, які з них було згорнуто.</string>
     <string name="settings_title_links">Посилання поруч із назвою</string>

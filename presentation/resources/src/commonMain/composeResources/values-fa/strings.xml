@@ -212,8 +212,8 @@
     <string name="import_review_title">بازبینی پیش از وارد کردن</string>
     <string name="import_review_title_empty">چیزی برای وارد کردن نیست</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">از %1$d فایل</item>
-        <item quantity="other">از %1$d فایل</item>
+        <item quantity="one">از %1$d فایل</item>
+        <item quantity="other">از %1$d فایل</item>
     </plurals>
     <string name="import_review_from">از %1$s</string>
     <string name="import_warning_songs_off">آهنگ‌ها در تنظیمات خاموش هستند، پس تا دوباره روشنشان نکنید چیزی از آنچه اینجا وارد می‌شود نمایش داده نمی‌شود.</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">ادامهٔ پیمایش در فهرست اجرا</string>
     <string name="settings_auto_scroll_through_setlist_description">در حالت یک‌ستونی، آهنگی که خودش پیمایش می‌کند وقتی فهرست اجرا به آهنگ بعدی می‌رود به پیمایش ادامه می‌دهد. هرگز خودش به آهنگ بعدی نمی‌رود</string>
     <string name="settings_number_sections">شماره‌گذاری بخش‌ها</string>
-    <string name="settings_number_sections_description">تشخیص بخش‌های تکراری که نام خودشان را ندارند، مثل بند 1 و بند 2</string>
+    <string name="settings_number_sections_description">تشخیص بخش‌های تکراری که نام خودشان را ندارند، مثل بند 1 و بند 2</string>
     <string name="settings_collapsible_sections">بخش‌های جمع‌شدنی</string>
     <string name="settings_collapsible_sections_description">بخش‌هایی را که لازم نیست ببینید تا حد نامشان جمع کنید. تا وقتی این خاموش است، همهٔ بخش‌ها کامل نشان داده می‌شوند و آن‌هایی که جمع کرده‌اید به خاطر سپرده می‌شوند.</string>
     <string name="settings_title_links">پیوندها کنار عنوان</string>

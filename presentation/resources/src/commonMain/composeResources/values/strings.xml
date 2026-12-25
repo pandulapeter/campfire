@@ -212,8 +212,8 @@
     <string name="import_review_title">Review the import</string>
     <string name="import_review_title_empty">Nothing to import</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">From %1$d file</item>
-        <item quantity="other">From %1$d files</item>
+        <item quantity="one">From %1$d file</item>
+        <item quantity="other">From %1$d files</item>
     </plurals>
     <string name="import_review_from">From %1$s</string>
     <string name="import_warning_songs_off">Songs are switched off in Settings, so nothing imported here will show until you switch them back on.</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Keep scrolling through the setlist</string>
     <string name="settings_auto_scroll_through_setlist_description">In one column, a song scrolling by itself keeps scrolling as the setlist moves on to the next one. It never moves on by itself</string>
     <string name="settings_number_sections">Number sections</string>
-    <string name="settings_number_sections_description">Tell apart repeated sections that have no name of their own, such as Verse 1 and Verse 2</string>
+    <string name="settings_number_sections_description">Tell apart repeated sections that have no name of their own, such as Verse 1 and Verse 2</string>
     <string name="settings_collapsible_sections">Collapsible sections</string>
     <string name="settings_collapsible_sections_description">Collapse the sections you don\'t need to see to just their names. While this is off, every section is shown in full, and the ones you collapsed are remembered.</string>
     <string name="settings_title_links">Links beside the title</string>

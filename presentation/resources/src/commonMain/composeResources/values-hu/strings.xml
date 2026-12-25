@@ -212,8 +212,8 @@
     <string name="import_review_title">Import áttekintése</string>
     <string name="import_review_title_empty">Nincs mit importálni</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">Forrás: %1$d fájl</item>
-        <item quantity="other">Forrás: %1$d fájl</item>
+        <item quantity="one">Forrás: %1$d fájl</item>
+        <item quantity="other">Forrás: %1$d fájl</item>
     </plurals>
     <string name="import_review_from">Forrás: %1$s</string>
     <string name="import_warning_songs_off">A dalok ki vannak kapcsolva a Beállításokban, így semmi, amit itt importálsz, nem jelenik meg, amíg vissza nem kapcsolod őket.</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Görgetés a lista egészén át</string>
     <string name="settings_auto_scroll_through_setlist_description">Egy hasábban a magától gördülő dal után a következő is tovább gördül, amikor a lista továbblép rá. Magától sosem lép tovább</string>
     <string name="settings_number_sections">Részek számozása</string>
-    <string name="settings_number_sections_description">A saját név nélküli, ismétlődő részek sorszámot kapnak, például Versszak 1 és Versszak 2</string>
+    <string name="settings_number_sections_description">A saját név nélküli, ismétlődő részek sorszámot kapnak, például Versszak 1 és Versszak 2</string>
     <string name="settings_collapsible_sections">Összecsukható részek</string>
     <string name="settings_collapsible_sections_description">Azok a részek, amelyeket nem kell látnod, összecsukhatók, így csak a nevük marad látható. Kikapcsolva minden rész teljes egészében látszik, de az alkalmazás megjegyzi, melyikeket csuktad össze.</string>
     <string name="settings_title_links">Hivatkozások a cím mellett</string>
