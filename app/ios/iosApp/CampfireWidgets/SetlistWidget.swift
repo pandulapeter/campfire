@@ -40,7 +40,8 @@ struct SetlistEntry: TimelineEntry {
 }
 
 /// An entry now and one at each of the week's next midnights: "In 3 days" becomes "In 2 days", and a next gig whose day
-/// has passed gives way to the one after it.
+/// has passed gives way to the one after it. Asked for again at the first of them, since they are the midnights of the time
+/// zone it was built in, and nothing tells the widget of another; the later ones stand in where the system is late to ask.
 struct SetlistProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> SetlistEntry {
         SetlistEntry(date: Date(), snapshot: nil, pinnedFileName: nil, identity: SetlistEntity.nextGigId, storedPage: nil)
@@ -57,7 +58,7 @@ struct SetlistProvider: AppIntentTimelineProvider {
         let today = calendar.startOfDay(for: now)
         let midnights = (1...7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
         let entries = ([now] + midnights).map { entry(at: $0, configuration: configuration, family: context.family, snapshot: snapshot) }
-        return Timeline(entries: entries, policy: snapshot == nil ? WidgetSnapshot.retryPolicy : .atEnd)
+        return Timeline(entries: entries, policy: snapshot == nil ? WidgetSnapshot.retryPolicy : midnights.first.map(TimelineReloadPolicy.after) ?? .atEnd)
     }
 
     private func entry(at date: Date, configuration: SetlistConfigurationIntent, family: WidgetFamily, snapshot: WidgetSnapshot?) -> SetlistEntry {
