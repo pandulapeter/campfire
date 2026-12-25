@@ -291,7 +291,7 @@
         <item quantity="few">%1$d styly</item>
         <item quantity="other">%1$d stylů</item>
     </plurals>
-    <string name="import_review_will_be_numbered">Dostane číslo vedle toho, co už máš</string>
+    <string name="import_review_will_be_numbered">Dostane číslo a uloží se vedle toho, co už máš</string>
     <string name="import_review_will_replace">Nahradí to, co už máš: %1$s</string>
     <string name="import_review_show_library_song">Zobrazit tu, kterou máš</string>
     <plurals name="import_review_setlist_songs">

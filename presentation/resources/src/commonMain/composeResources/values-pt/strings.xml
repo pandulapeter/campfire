@@ -256,7 +256,7 @@
         <item quantity="one">%1$d estilo</item>
         <item quantity="other">%1$d estilos</item>
     </plurals>
-    <string name="import_review_will_be_numbered">Recebe um número, ao lado do que você já tem</string>
+    <string name="import_review_will_be_numbered">Recebe um número e fica ao lado do arquivo de mesmo nome</string>
     <string name="import_review_will_replace">Substituirá o que você já tem: %1$s</string>
     <string name="import_review_show_library_song">Mostrar a que você já tem</string>
     <plurals name="import_review_setlist_songs">
