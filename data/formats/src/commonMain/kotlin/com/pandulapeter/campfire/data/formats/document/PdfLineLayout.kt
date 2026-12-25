@@ -22,7 +22,9 @@ import kotlin.math.roundToInt
 
 /** Glyphs positioned on a page, set into lines, with the columns of a page read one after another. */
 internal object PdfLineLayout {
-    data class Positioned(val span: ChordSheet.Span, val y: Double)
+    /** A glyph on the baseline [y], seen as far as its [clip] shows it. */
+    data class Positioned(val span: ChordSheet.Span, val y: Double, val clip: PdfClip? = null)
+
     /** A line at [y], set in [column]: null for a line crossing the gutter between two, which belongs to neither. */
     data class Line(val spans: List<ChordSheet.Span>, val y: Double, val column: PdfBidi.Column? = null) {
         val text get() = spans.joinToString("") { it.text }

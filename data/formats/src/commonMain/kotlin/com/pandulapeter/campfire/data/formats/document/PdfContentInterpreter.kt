@@ -99,7 +99,7 @@ internal class PdfContentInterpreter(
         val pieces = if (readable.joinToString("") { it.span.text } == text) readable.map { it.span } else emptyList()
         val span = first.span.copy(text = text, start = replaced.minOf { it.span.start }, end = replaced.maxOf { it.span.end }, pieces = pieces)
         replaced.clear()
-        glyphs += Positioned(span, first.y)
+        glyphs += Positioned(span, first.y, first.clip)
     }
 
     /** The text [actual] stands for over [replaced], or null where it may not replace them. */
@@ -125,6 +125,7 @@ internal class PdfContentInterpreter(
         val operands = mutableListOf<PdfValue>()
         // Where each marked-content sequence open in this content began, and the text that stands for it, if any.
         val marked = mutableListOf<Pair<Int, PdfString?>>()
+        val outline = PdfClip.Outline()
         fun n(index: Int, fallback: Double = 0.0) = operands.getOrNull(index).number(fallback)
         fun matrix(values: List<PdfValue>): Matrix {
             require(values.all { it.number().isFinite() && abs(it.number()) <= 1_000_000 })
@@ -134,6 +135,7 @@ internal class PdfContentInterpreter(
             val corners = listOf(0.0 to 0.0, 1.0 to 0.0, 0.0 to 1.0, 1.0 to 1.0).map { (x, y) -> point(state.ctm.point(x, y)).y }
             pictures += PdfPictureRows.Picture(corners.min(), corners.max())
         }
+        fun outlined(x: Double, y: Double) = outline.add(point(state.ctm.point(x, y)))
         fun nextLine() { state.line = state.line.translated(0.0, -state.leading); state.text = state.line }
         suspend fun show(value: PdfValue?) {
             val string = value as? PdfString ?: return
@@ -159,7 +161,7 @@ internal class PdfContentInterpreter(
                     budget.textBytes += text.length * 3
                     requireWithinLimit(budget.textBytes <= ImportLimits.MAX_TEXT_FILE_SIZE && ++budget.glyphCount <= PdfTextExtractor.MAX_GLYPHS) { "PDF text too large" }
                     require(start.x.isFinite() && start.y.isFinite() && end.x.isFinite() && abs(start.x) < 10_000_000 && abs(start.y) < 10_000_000)
-                    glyphs += Positioned(ChordSheet.Span(text, start.x, end.x, size, font.bold, font.monospace, abs(state.rise) > state.size * 0.15, font.italic), start.y)
+                    glyphs += Positioned(ChordSheet.Span(text, start.x, end.x, size, font.bold, font.monospace, abs(state.rise) > state.size * 0.15, font.italic), start.y, state.clip)
                 }
                 val advance = (glyph.width * state.size / 1000 + state.charSpace + if (glyph.code == 32) state.wordSpace else 0.0) * state.scale
                 state.text = state.text.translated(advance, 0.0)
@@ -181,6 +183,10 @@ internal class PdfContentInterpreter(
                     state = saved.removeAt(saved.lastIndex).copy(text = text, line = line, inText = inText)
                 }
                 "cm" -> state.ctm = state.ctm * matrix(operands)
+                "m", "l", "c", "v", "y" -> for (index in 1..operands.lastIndex step 2) outlined(n(index - 1), n(index))
+                "re" -> for (x in listOf(n(0), n(0) + n(2))) for (y in listOf(n(1), n(1) + n(3))) outlined(x, y)
+                "W", "W*" -> outline.isClip = true
+                "n", "f", "F", "f*", "S", "s", "B", "B*", "b", "b*" -> state.clip = outline.paintedIn(state.clip)
                 "BT" -> { state.text = Matrix(); state.line = Matrix(); state.inText = true }
                 "ET" -> state.inText = false
                 "BMC" -> marked += glyphs.size to null
@@ -237,7 +243,7 @@ internal class PdfContentInterpreter(
                             val transform = if (form.dictionary["Matrix"] != null) matrix(file.array(form.dictionary["Matrix"])) else Matrix()
                             val formData = file.decode(form)
                             budget.chargeWork(formData.size.toLong())
-                            interpret(formData, file.dictionary(form.dictionary["Resources"]) ?: resource, state.copy(ctm = state.ctm * transform), depth + 1)
+                            interpret(formData, file.dictionary(form.dictionary["Resources"]) ?: resource, inForm(form, state.copy(ctm = state.ctm * transform)), depth + 1)
                         } catch (exception: CancellationException) {
                             throw exception
                         } catch (exception: PdfLimitException) {
@@ -270,6 +276,12 @@ internal class PdfContentInterpreter(
         marked.firstOrNull { it.second != null }?.let { (from, _) -> endActualTexts(from, openActualTexts - marked.count { it.second != null }) }
     }
 
+    /** [state] with nothing seen past the box [form] is set in, which one that is no box is ignored for. */
+    private fun inForm(form: PdfStream, state: State): State {
+        val box = PdfClip.of(file.array(form.dictionary["BBox"]).map { file.number(it) }) { (x, y) -> point(state.ctm.point(x, y)) } ?: return state
+        return state.copy(clip = state.clip.within(box))
+    }
+
     /**
      * Ends the `ActualText` sequences a content or a form left open since glyph [from], so that [openActualTexts] is back
      * to [open], and drops the placeholders no sequence still open will replace.
@@ -290,6 +302,7 @@ internal class PdfContentInterpreter(
         fun translated(x: Double, y: Double) = this * Matrix(e = x, f = y)
     }
     data class State(
+        var clip: PdfClip,
         var ctm: Matrix = Matrix(), var text: Matrix = Matrix(), var line: Matrix = Matrix(),
         var font: PdfFont? = null, var size: Double = 12.0, var charSpace: Double = 0.0,
         var wordSpace: Double = 0.0, var scale: Double = 1.0, var leading: Double = 0.0, var rise: Double = 0.0,

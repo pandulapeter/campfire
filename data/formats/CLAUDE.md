@@ -46,8 +46,9 @@ kept.
   are the chords printed right of their words, level with them or not: read as a column, they land under the page's last
   song. A line of the page's margins never hides a gutter. A page whose letters mostly read from the right is read from
   its right column.
-- Text drawn wholly outside the page's crop box is not on the page, and is left out before anything is read from it; text
-  its edge only cuts into is kept whole.
+- Text drawn wholly outside its clip (the page's crop box to start with, then the box around each `W` outline and a
+  form's `/BBox`) is not on the page, and is left out before anything is read from it: a page set into another draws all of
+  itself again there. Text the edge only cuts into is kept whole, by the glyphs drawn one after another in one clip.
 - Running lines are judged on margins laid out across the whole width, never by the columns: a short last page can read
   as columns and cut its header apart. One runs on half of the pages, or over a stretch of them, which keeps the first
   of a line naming it (a chapter, a song over its pages). A number in a running line is the same on every page or counts

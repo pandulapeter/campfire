@@ -73,6 +73,46 @@ class PdfTextExtractorTest {
     }
 
     @Test
+    fun `text outside the clip it is drawn in is left out`() = runTest {
+        fun text(x: Int, y: Int, text: String, size: Int = 10) = "BT /F1 $size Tf 1 0 0 1 $x $y Tm ($text) Tj ET "
+        suspend fun texts(content: String) = PdfTextExtractor.extract(pageOf(content, "/MediaBox [0 0 612 792]")).pages.single().lines
+            .map { line -> line.spans.joinToString("") { it.text }.trim() }.filter { it.isNotEmpty() }
+        // A page of an earlier edition set twice, each time cut to one of its columns, the other column drawn over the first.
+        val page = text(50, 700, "A Title", size = 20) + text(50, 650, "The left column") + text(250, 650, "The right column")
+        assertEquals(
+            listOf("A Title", "The left column", "The right column"),
+            texts("q 40 600 150 150 re W n $page Q q 200 600 0 150 re 200 600 200 150 re W* n $page Q"),
+        )
+        // The outline may be drawn line by line, painted as well, and turned with the text.
+        assertEquals(listOf("Seen"), texts("q 40 600 m 240 600 l 240 750 l 40 750 l h W f " + text(50, 700, "Seen") + text(300, 700, "Hidden") + "Q"))
+        assertEquals(listOf("Seen"), texts("q 0 1 -1 0 612 0 cm 0 0 300 612 re W n 0 -1 1 0 0 612 cm " + text(50, 200, "Seen") + text(50, 500, "Hidden") + "Q"))
+        // A clip narrows the one around it, and ends with the state it was set in. What was only painted is none.
+        assertEquals(listOf("Seen", "After"), texts("q 40 600 200 150 re W n 0 0 612 792 re W n " + text(50, 700, "Seen") + text(300, 700, "Hidden") + "Q " + text(300, 650, "After")))
+        assertEquals(listOf("Seen"), texts("0 0 10 10 re f 40 600 200 150 re W n " + text(50, 700, "Seen")))
+        // A line's own clip may end on its baseline, and a word is seen as a whole.
+        assertEquals(listOf("On its edge"), texts("q 40 700 200 12 re W n " + text(50, 700, "On its edge") + "Q"))
+        assertEquals(listOf("Cut through"), texts("q 40 690 40 30 re W n " + text(50, 700, "Cut through") + "Q"))
+    }
+
+    @Test
+    fun `text outside the box of the form it is drawn in is left out`() = runTest {
+        suspend fun texts(form: String): List<String> {
+            val writer = PdfTestWriter()
+            writer.add("<< /Type /Catalog /Pages 2 0 R >>")
+            writer.add("<< /Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> /XObject << /X 6 0 R >> >> >>")
+            writer.add("<< /Type /Page /Parent 2 0 R /Contents 5 0 R >>")
+            writer.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>")
+            writer.stream("/X Do BT /F1 10 Tf 1 0 0 1 300 500 Tm (After) Tj ET")
+            writer.stream("BT /F1 10 Tf 1 0 0 1 50 200 Tm (Seen) Tj 1 0 0 1 250 200 Tm (Hidden) Tj ET", "/Type /XObject /Subtype /Form $form")
+            return PdfTextExtractor.extract(writer.write()).pages.single().lines.map { line -> line.spans.joinToString("") { it.text }.trim() }.filter { it.isNotEmpty() }
+        }
+
+        assertEquals(listOf("Seen", "After"), texts("/BBox [0 0 200 400] /Matrix [1 0 0 1 0 400]"))
+        // A box that is none hides nothing.
+        assertEquals(setOf("Seen", "Hidden", "After"), texts("/BBox [0 0 0 0] /Matrix [1 0 0 1 0 400]").flatMap { it.split(Regex(" +")) }.toSet())
+    }
+
+    @Test
     fun `many font selections of a large font are fast`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         fun document(widths: Int) = PdfTestWriter.song(
             "BT 50 700 Td " + "/F1 10 Tf ".repeat(100_000) + "(hi) Tj ET",
