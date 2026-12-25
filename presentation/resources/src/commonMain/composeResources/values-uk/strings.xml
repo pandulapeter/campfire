@@ -482,7 +482,7 @@
     <string name="followed_already">Ти вже стежиш за цим посиланням. Щоб вносити власні зміни, збережи копію.</string>
     <string name="followed_unfollow">Припинити стежити</string>
     <string name="followed_unfollow_setlist">Припинити стежити за сетлистом</string>
-    <string name="followed_unfollow_confirmation">Припинити стежити за «%1$s»? Його буде прибрано з Campfire разом із тим, що налаштовано під час гри. Поки посилання працює, за ним можна стежити знову.</string>
+    <string name="followed_unfollow_confirmation">Припинити стежити за «%1$s»? Пісню буде прибрано з Campfire разом із тим, що налаштовано під час гри. Поки посилання працює, за ним можна стежити знову.</string>
     <string name="followed_unfollow_setlist_confirmation">Припинити стежити за «%1$s»? Сетлист, за яким ти стежиш, можна прибрати лише цілком: його пісні зникнуть із Campfire разом із ним і з тим, що налаштовано під час гри. Поки посилання працює, за ним можна стежити знову.</string>
     <string name="followed_follow">Стежити</string>
     <string name="followed_follow_explanation">Стеження показує зміни відправника, щойно він їх робить, лише для читання. Імпорт додає твою власну копію, яка залишається без змін.</string>
@@ -606,7 +606,7 @@
     <string name="recently_deleted_delete_all">Видалити все</string>
     <string name="recently_deleted_delete_confirmation">Видалити «%1$s» назавжди? Цю дію не можна скасувати.</string>
     <string name="recently_deleted_delete_all_confirmation">Усе в цьому списку буде видалено назавжди. Цю дію не можна скасувати.</string>
-    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у Параметрах, на вкладці «Бібліотека», у розділі «Нещодавно видалені».</string>
+    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у параметрах, на вкладці «Бібліотека», у розділі «Нещодавно видалені».</string>
     <string name="recently_deleted_not_kept">Видалено «%1$s», але зберегти копію не вдалося</string>
     <string name="settings_library_delete">Видалити бібліотеку</string>
     <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та стилі на цьому пристрої буде видалено разом з усім, що є в розділі «Нещодавно видалені». Цю дію не можна скасувати, і нічого не залишиться для відновлення пізніше.</string>
@@ -678,12 +678,12 @@
     <string name="settings_update_check_description_android">Щодня питати campfire-songbook.com про новішу версію, надсилаючи лише платформу й версію; Google Play і далі пропонує власні оновлення</string>
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
     <string name="settings_drawings">Малюнки</string>
-    <string name="settings_drawings_description">Обводьте й виділяйте рядки пісні та показуйте намальоване на них. Якщо вимкнено, малюнки лише приховані: вони залишаються у файлах пісень.</string>
-    <string name="settings_audience_screen_description">Показувати слова пісні великими літерами на проєкторі, телевізорі або іншому екрані, поки її грають із цього</string>
-    <string name="settings_audience_background">Фон</string>
-    <string name="settings_audience_background_description">Світлий підходить для телевізора чи проєктора в освітленій залі. У темній залі він сліпить.</string>
-    <string name="settings_audience_background_dark">Темний</string>
-    <string name="settings_audience_background_light">Світлий</string>
+    <string name="settings_drawings_description">Обводити й виділяти рядки пісні та показувати намальоване на них. Якщо вимкнено, малюнки лише приховано: вони залишаються у файлах пісень.</string>
+    <string name="settings_audience_screen_description">Показувати слова пісні великим шрифтом на проєкторі, телевізорі або іншому екрані, поки її грають із цього</string>
+    <string name="settings_audience_background">Тло</string>
+    <string name="settings_audience_background_description">Світле підходить для телевізора чи проєктора в освітленій залі. У темній залі воно сліпить.</string>
+    <string name="settings_audience_background_dark">Темне</string>
+    <string name="settings_audience_background_light">Світле</string>
     <string name="settings_group_audience_contents">Вміст</string>
     <string name="settings_audience_chords_description">Показувати акорди так, як вони звучать, і коментарі до пісні, для гурту, який читає разом із тобою</string>
     <string name="settings_audience_section_names">Назви частин</string>
@@ -693,7 +693,7 @@
     <string name="settings_audience_title">Назва пісні</string>
     <string name="settings_audience_title_description">Показувати назву й виконавця над першою сторінкою пісні. Сторінка без слів показує їх завжди.</string>
     <string name="settings_audience_played_section">Виділяти частину, що грає</string>
-    <string name="settings_audience_played_section_description">Приглушувати решту сторінки, поки супровід грає одну з її частин</string>
+    <string name="settings_audience_played_section_description">Приглушувати решту сторінки, поки акомпанемент грає одну з її частин</string>
     <string name="settings_group_song_page">Читання</string>
     <string name="settings_group_sections">Частини</string>
     <string name="preferences_page_song">Пісня</string>
@@ -756,7 +756,7 @@
     <string name="settings_accidentals_sharps">Дієзи (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Вибрати інструмент</string>
-    <string name="instrument_tuning_standard">Стандарт</string>
+    <string name="instrument_tuning_standard">Стандартний</string>
     <string name="instrument_tuning_choose">Вибрати стрій</string>
     <string name="instrument_guitar">Гітара</string>
     <string name="instrument_guitar_strings">%1$d-струнна гітара</string>
@@ -882,7 +882,7 @@
     <string name="metronome_group_rhythm">Ритм</string>
     <string name="metronome_group_click">Клік</string>
     <string name="metronome_time_signature">Розмір</string>
-    <string name="metronome_accent_hint">Вибери долю в такті вгорі, щоб наголосити або приглушити її.</string>
+    <string name="metronome_accent_hint">Вибери долю в такті вгорі, щоб наголосити її або залишити без звуку.</string>
     <string name="metronome_beats_decrease">Менше долей</string>
     <string name="metronome_beats_increase">Більше долей</string>
     <string name="metronome_beat_unit_decrease">Довша нота</string>
@@ -893,7 +893,7 @@
     <string name="metronome_beat_change">Змінити наголос</string>
     <string name="metronome_level_accent">наголошена</string>
     <string name="metronome_level_normal">звичайна</string>
-    <string name="metronome_level_muted">приглушена</string>
+    <string name="metronome_level_muted">без звуку</string>
     <string name="metronome_subdivision">Поділ долі</string>
     <string name="metronome_subdivision_description">Кліків на долю</string>
     <string name="metronome_change_timing">Зміна темпу</string>
@@ -915,7 +915,7 @@
     <string name="metronome_stopped_interrupted">Метроном зупинився через дзвінок або інший застосунок.</string>
     <string name="metronome_stopped_disconnected">Метроном зупинився, бо аудіопристрій від’єднано.</string>
     <string name="metronome_stopped_failed">Метроном зупинився через збій аудіовиходу.</string>
-    <string name="metronome_stopped_silent">Метроном зупинився, коли Campfire зник з екрана: за нульової гучності або з усіма приглушеними долями не було чого чути.</string>
+    <string name="metronome_stopped_silent">Метроном зупинився, коли Campfire зник з екрана: за нульової гучності або з усіма долями без звуку не було чого чути.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Метроном і акомпанемент</string>
     <string name="backing_notification_title">Акомпанемент</string>
@@ -1051,15 +1051,15 @@
     <string name="backing_add_everywhere">Додати акомпанемент до кожної частини</string>
     <string name="backing_hidden">Приховати в пісні</string>
     <string name="backing_toggle_hidden">Показати або приховати в пісні</string>
-    <string name="backing_hidden_note">Приховані в пісні</string>
-    <string name="backing_hidden_unsung">Поки не звучать під жодною частиною</string>
-    <string name="backing_played_under">Звучать під: %1$s</string>
+    <string name="backing_hidden_note">Приховано в пісні</string>
+    <string name="backing_hidden_unsung">Поки не звучить під жодною частиною</string>
+    <string name="backing_played_under">Звучить під: %1$s</string>
     <string name="backing_go_to_part">Перейти до: %1$s</string>
     <string name="style_plays_in">Звучить у частинах: %1$s</string>
     <string name="style_plays_nowhere">Жодна частина його не грає</string>
     <string name="style_same_as">Такий самий, як %1$s</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
-    <string name="backing_show_in_song_off">Прихована: звучить лише під частинами, які виконуються під неї.</string>
+    <string name="backing_show_in_song_off">Приховано: ці такти звучать лише під частинами, які під них виконуються.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Повторити</string>
@@ -1513,7 +1513,7 @@
     <string name="song_editor_untitled">Дай пісні назву, щоб зберегти її</string>
     <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
-    <string name="field_problem_notation">Нотація: %1$s</string>
+    <string name="field_problem_notation">Ноти: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire не знає цього інструмента, тож ця доріжка мовчить.</string>
     <string name="field_problem_unknown_tune_instrument">Campfire не грає мелодій на цьому інструменті, тож її грає вібрафон.</string>
     <string name="field_problem_unreadable_step">Цей крок не вдається прочитати, тож він звучить як пауза.</string>
@@ -1638,7 +1638,7 @@
     <string name="song_details_grid_stroke_accented">з акцентом</string>
     <string name="song_details_sheet_music_parts">Партії</string>
     <string name="song_details_sheet_music_part_unnamed">Голос %1$s</string>
-    <string name="song_details_sheet_music_part_choose">Вибрати показану партію</string>
+    <string name="song_details_sheet_music_part_choose">Вибрати, яку партію показувати</string>
     <string name="song_details_section_lilypond">LilyPond</string>
     <string name="song_details_section_svg">SVG</string>
     <string name="song_details_tab_expand">Показати табулатуру</string>
@@ -1697,9 +1697,9 @@
     <string name="song_details_info_languages">Мови</string>
     <string name="song_details_info_links">Посилання</string>
     <string name="song_details_info_attachments">Вкладення</string>
-    <string name="song_details_links_edit">Змінити посилання</string>
+    <string name="song_details_links_edit">Керувати посиланнями</string>
     <string name="song_details_links_add">Додати посилання</string>
-    <string name="song_details_attachments_edit">Змінити вкладення</string>
+    <string name="song_details_attachments_edit">Керувати вкладеннями</string>
     <string name="song_details_attachments_add">Прикріпити файли</string>
     <string name="song_details_link_name">Назва (необов’язково)</string>
     <string name="song_details_link_duplicate">Ця адреса вже є в списку</string>
@@ -1757,7 +1757,7 @@
     <string name="tab_notice_octave_up">Перенесено на октаву вище, щоб лишитися на грифі</string>
     <string name="tab_notice_octave_down">Перенесено на октаву нижче, щоб лишитися на грифі</string>
     <string name="tab_notice_other_instrument">Табулатуру (%1$s) перенесено на твій інструмент</string>
-    <string name="tab_notice_not_moved">Показано як записано: її не можна перенести на твій стрій</string>
+    <string name="tab_notice_not_moved">Показано як записано: табулатуру не можна перенести на твій стрій</string>
     <string name="tab_notice_not_moved_instrument">Табулатуру (%1$s) показано як записано: її не можна перенести на твій інструмент</string>
     <string name="tab_notice_hidden">Табулатуру приховано</string>
     <string name="tab_notice_hidden_instrument">Табулатуру (%1$s) приховано</string>
@@ -1845,7 +1845,7 @@
     <string name="settings_sync_connect_google_drive">Підключити Google Диск</string>
     <string name="settings_sync_connecting">Підключення…</string>
     <string name="settings_sync_disconnecting">Відключення…</string>
-    <string name="settings_sync_connection_failed_network">Не вдалося зв’язатися із сервісом. Перевір підключення до інтернету і спробуй ще раз.</string>
+    <string name="settings_sync_connection_failed_network">Не вдалося зв’язатися із сервісом. Перевір з’єднання з інтернетом і спробуй ще раз.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox відхилив підключення.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Google Диск відхилив підключення.</string>
     <string name="settings_sync_connection_failed_unknown">Підключення не вдалося.</string>
@@ -1980,12 +1980,12 @@
     <string name="app_update_new_version">Вийшов Campfire %1$s</string>
     <string name="app_update_new_version_hint">Новішу версію можна завантажити там, звідки встановлено Campfire.</string>
     <string name="app_update_new_version_hint_microsoft_store">У Microsoft Store чекає новіша версія. Перед оновленням слід закрити Campfire, щоб оновлення могло завершитися.</string>
-    <string name="app_update_requires_os">Для Campfire %1$s потрібна %2$s або новіша версія</string>
+    <string name="app_update_requires_os">Campfire %1$s потребує %2$s або новішої версії</string>
     <string name="app_update_downloaded">Оновлення завантажено</string>
     <string name="app_update_downloaded_hint">Щоб завершити встановлення, Campfire потрібно перезапустити.</string>
     <string name="app_update_restart">Перезапустити</string>
     <string name="app_update_required">Потрібне оновлення</string>
-    <string name="app_update_required_hint">Цією версією Campfire більше не можна користуватися. Твоя бібліотека залишається там, де й була. Для оновлення потрібне підключення до інтернету.</string>
+    <string name="app_update_required_hint">Цією версією Campfire більше не можна користуватися. Твоя бібліотека залишається там, де й була. Для оновлення потрібне з’єднання з інтернетом.</string>
 
     <!-- Export -->
     <string name="print_save">Зберегти</string>
@@ -2011,9 +2011,9 @@
     <string name="print_extras_kept_description">Вилучи те, що не потрібне іншим застосункам, щоб файли були чистіші. Пісні у твоїй бібліотеці не зміняться.</string>
     <string name="print_extras_left_out_description">Того, що вимкнено, немає у файлі. Пісні у твоїй бібліотеці не зміняться.</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">%1$d пісня сетлиста як файл ChordPro для будь-якого застосунку-пісенника, з порядком, який Campfire зчитує назад як сетлист.</item>
-        <item quantity="few">%1$d пісні сетлиста як файли ChordPro для будь-якого застосунку-пісенника, з порядком, який Campfire зчитує назад як сетлист.</item>
-        <item quantity="other">%1$d пісень сетлиста як файли ChordPro для будь-якого застосунку-пісенника, з порядком, який Campfire зчитує назад як сетлист.</item>
+        <item quantity="one">%1$d пісня сетлиста як файл ChordPro для будь-якого застосунку-пісенника, з порядком пісень, за яким Campfire відновить сетлист.</item>
+        <item quantity="few">%1$d пісні сетлиста як файли ChordPro для будь-якого застосунку-пісенника, з порядком пісень, за яким Campfire відновить сетлист.</item>
+        <item quantity="other">%1$d пісень сетлиста як файли ChordPro для будь-якого застосунку-пісенника, з порядком пісень, за яким Campfire відновить сетлист.</item>
     </plurals>
     <plurals name="print_files_songs_description">
         <item quantity="one">%1$d пісня як файл ChordPro для будь-якого застосунку, що читає ChordPro, зокрема Campfire.</item>
@@ -2102,8 +2102,8 @@
     <string name="share_too_large">Завелике, щоб поділитися посиланням (понад %1$d МБ).</string>
     <string name="share_not_public">Твій обліковий запис Dropbox не дозволяє публічних посилань.</string>
     <string name="share_not_public_google_drive">Твій обліковий запис Google Диска не дозволяє публічних посилань.</string>
-    <string name="share_network">Не вдалося зв’язатися з Dropbox. Перевір підключення і спробуй ще раз.</string>
-    <string name="share_network_google_drive">Не вдалося зв’язатися з Google Диском. Перевір підключення і спробуй ще раз.</string>
+    <string name="share_network">Не вдалося зв’язатися з Dropbox. Перевір з’єднання і спробуй ще раз.</string>
+    <string name="share_network_google_drive">Не вдалося зв’язатися з Google Диском. Перевір з’єднання і спробуй ще раз.</string>
     <string name="share_remote_full">Твій Dropbox заповнений.</string>
     <string name="share_remote_full_google_drive">Твій Google Диск заповнений.</string>
     <string name="share_newer_version">Посилання цього облікового запису Dropbox востаннє змінювала новіша версія Campfire. Онови Campfire, щоб ділитися звідси.</string>
@@ -2120,8 +2120,8 @@
     <string name="share_link_not_copied">Не вдалося скопіювати посилання. Спробуй ще раз.</string>
     <string name="share_qr_code_saved">QR-код збережено</string>
     <string name="share_stop_failed">Не вдалося припинити поширення. Посилання досі працює.</string>
-    <string name="share_stop_failed_network">Щоб припинити поширення, потрібне підключення до Dropbox. Посилання досі працює.</string>
-    <string name="share_stop_failed_network_google_drive">Щоб припинити поширення, потрібне підключення до Google Диска. Посилання досі працює.</string>
+    <string name="share_stop_failed_network">Щоб припинити поширення, потрібне з’єднання з Dropbox. Посилання досі працює.</string>
+    <string name="share_stop_failed_network_google_drive">Щоб припинити поширення, потрібне з’єднання з Google Диском. Посилання досі працює.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Створення посилання…</string>
@@ -2144,14 +2144,14 @@
         <item quantity="other">Припинити поширення всіх %1$d елементів? Їхні посилання перестануть працювати для всіх, як і посилання, що лишилися від невдалих поширень. Копії, які вже імпортували інші, залишаться в них, а хто стежить, збереже останню версію.</item>
     </plurals>
     <string name="share_stop_all_failed">Не вдалося припинити всі поширення. Посилання, що досі є в списку, досі працюють.</string>
-    <string name="share_stop_all_failed_network">Щоб припинити поширення, потрібне підключення до Dropbox. Посилання, що досі є в списку, досі працюють.</string>
-    <string name="share_stop_all_failed_network_google_drive">Щоб припинити поширення, потрібне підключення до Google Диска. Посилання, що досі є в списку, досі працюють.</string>
+    <string name="share_stop_all_failed_network">Щоб припинити поширення, потрібне з’єднання з Dropbox. Посилання, що досі є в списку, досі працюють.</string>
+    <string name="share_stop_all_failed_network_google_drive">Щоб припинити поширення, потрібне з’єднання з Google Диском. Посилання, що досі є в списку, досі працюють.</string>
     <string name="settings_sync_disconnect_shared_links">Спільні посилання й далі працюватимуть, але перестануть оновлюватися. Підключи той самий обліковий запис знову, щоб оновлювати їх і керувати ними.</string>
     <string name="settings_sync_disconnect_pending_stops">Деякі пісні чи сетлисти, видалені на цьому пристрої, ще не синхронізовано. Якщо якимось із них поділилися, синхронізуй бібліотеку перед відключенням, інакше його посилання працюватиме й далі.</string>
     <string name="settings_sync_disconnect_stop_sharing">Спершу припинити всі поширення</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
-    <string name="settings_sync_reconnect_failed">Не вдалося знову підключити Dropbox. Наявне з’єднання досі працює.</string>
-    <string name="settings_sync_reconnect_failed_google_drive">Не вдалося знову підключити Google Диск. Наявне з’єднання досі працює.</string>
+    <string name="settings_sync_reconnect_failed">Не вдалося знову підключити Dropbox. Наявне підключення досі працює.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Не вдалося знову підключити Google Диск. Наявне підключення досі працює.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Перенести до іншого сервісу</string>
     <string name="settings_sync_disconnect_move_hint">Якщо переносиш цю бібліотеку до іншого сервісу, вибери «Перенести до іншого сервісу»: інші твої пристрої, які ще синхронізуються тут, отримають повідомлення теж перейти.</string>
@@ -2170,7 +2170,7 @@
     <string name="preference_sync_colors">Кольори</string>
     <string name="preference_sync_colors_description">Колір теми, колір акценту, сепія та значок застосунку</string>
     <string name="preference_sync_light_or_dark">Світлий чи темний вигляд</string>
-    <string name="preference_sync_light_or_dark_description">Чи застосунок світлий, темний або як у системі, а також фон екрана для глядачів</string>
+    <string name="preference_sync_light_or_dark_description">Чи застосунок світлий, темний або як у системі, а також тло екрана для глядачів</string>
     <string name="preference_sync_features_description">Екрани, додаткові можливості, онлайн-функції та підказки</string>
     <string name="preference_sync_sorting">Сортування</string>
     <string name="preference_sync_sorting_description">Порядок пісень, сетлистів, тегів і мов</string>
