@@ -57,13 +57,8 @@ abstract class WidgetConfigurationActivity : ComponentActivity() {
             finish()
             return
         }
-        // As the main activity does: the automatic styles would ask for a scrim under a three-button navigation bar.
-        val barStyle = if (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) {
-            SystemBarStyle.dark(Color.TRANSPARENT)
-        } else {
-            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        }
-        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        val isSystemDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        goEdgeToEdge(isDark = isSystemDark)
         lifecycleScope.launch {
             // Throws for an id no widget of the app has: one removed while this was open, or a stranger's, since the
             // launcher has to be able to start this.
@@ -81,8 +76,15 @@ abstract class WidgetConfigurationActivity : ComponentActivity() {
                 apply(logDescription = "as it was") {}
                 return@launch
             }
+            goEdgeToEdge(isDark = snapshot.theme?.isDark ?: isSystemDark)
             showSetup(snapshot = snapshot, state = widget.getAppWidgetState<Preferences>(this@WidgetConfigurationActivity, id))
         }
+    }
+
+    /** As the main activity does: the automatic styles would ask for a scrim under a three-button navigation bar. */
+    private fun goEdgeToEdge(isDark: Boolean) {
+        val barStyle = if (isDark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
     }
 
     /** Shows the setup screen over [snapshot], its choices starting from the widget's [state]. */

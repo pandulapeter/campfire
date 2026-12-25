@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.widget
 
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -140,12 +141,16 @@ data class WidgetSnapshot(
      * @property isDark The app's dark half (true) or its light half (false), or null for whichever the system is in.
      * @property light The light half of the app's palette, its sepia included; null, with [dark], where the app takes the
      *   system's own colors (Android's from the wallpaper), which the widgets then take from the system too.
+     * @property color The app's theme color ([UserPreferences.ThemeColor.id]), and [warmth] its background warmth, for
+     *   Android's setup screens, which are drawn in the whole of the app's theme rather than in a widget's few colors.
      */
     @Serializable
     data class Theme(
         val isDark: Boolean?,
         val light: Palette?,
         val dark: Palette?,
+        val color: String? = null,
+        val warmth: Int = 0,
     )
 
     /** The few colors a widget is drawn in, each as `0xAARRGGBB`. */

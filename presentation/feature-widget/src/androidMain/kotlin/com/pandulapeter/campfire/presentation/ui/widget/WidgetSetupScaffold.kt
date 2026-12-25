@@ -36,11 +36,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_check
-import com.pandulapeter.campfire.presentation.ui.theme.CampfireColorScheme
-import com.pandulapeter.campfire.presentation.ui.theme.dynamicColorSchemePair
+import com.pandulapeter.campfire.presentation.ui.theme.ColorSchemePair
+import com.pandulapeter.campfire.presentation.ui.theme.colorSchemePair
 import com.pandulapeter.campfire.presentation.ui.theme.interfaceTypography
+import com.pandulapeter.campfire.presentation.ui.theme.withBackgroundWarmth
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -48,9 +50,8 @@ import org.jetbrains.compose.resources.painterResource
  * reconfigured: the snapshot's Set up the widget over the widget's own choices ([content]), and Done, which applies them
  * ([onDone]). Nothing is applied before Done: leaving the screen any other way leaves the widget as it was.
  *
- * Drawn in the colors the widget itself takes (the wallpaper's where the system has them, the app's own otherwise) and
- * in the system's dark mode, since the app's preferences are not read here, but in the app's typeface and in the
- * snapshot's language and direction, as the widget is.
+ * Drawn as the widget is, in the theme, the language, and the direction the snapshot names, since the app's preferences
+ * are not read here, but in the whole of the theme's palette and the app's typeface.
  */
 @Composable
 internal fun WidgetSetupScaffold(
@@ -58,9 +59,9 @@ internal fun WidgetSetupScaffold(
     onDone: () -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
-    val colorSchemePair = dynamicColorSchemePair() ?: CampfireColorScheme
+    val colorSchemePair = setupColorSchemePair(snapshot.theme)
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) colorSchemePair.dark else colorSchemePair.light,
+        colorScheme = if (snapshot.theme?.isDark ?: isSystemInDarkTheme()) colorSchemePair.dark else colorSchemePair.light,
         typography = interfaceTypography() ?: MaterialTheme.typography,
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides if (snapshot.strings.isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
@@ -88,6 +89,19 @@ internal fun WidgetSetupScaffold(
             }
         }
     }
+}
+
+/**
+ * The app's palette as [theme] names it, warmed as the app's is unless it is the system's own, which
+ * the widgets leave as it is; the wallpaper's, or the
+ * app's purple and orange where there is none, for a snapshot from before it named the color.
+ */
+@Composable
+private fun setupColorSchemePair(theme: WidgetSnapshot.Theme?): ColorSchemePair {
+    val themeColor = UserPreferences.ThemeColor.entries.firstOrNull { it.id == theme?.color } ?: UserPreferences.ThemeColor.SYSTEM
+    val colorSchemePair = colorSchemePair(themeColor)
+    // A theme in the system's own colors has no palette of its own.
+    return if (theme?.light == null) colorSchemePair else colorSchemePair.withBackgroundWarmth(theme.warmth)
 }
 
 /** The system bars' and the keyboard's space around the list, and room under its end for Done to leave it uncovered. */

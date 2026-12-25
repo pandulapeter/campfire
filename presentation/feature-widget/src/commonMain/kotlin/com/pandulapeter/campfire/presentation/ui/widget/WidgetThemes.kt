@@ -30,11 +30,11 @@ import com.pandulapeter.campfire.presentation.ui.theme.withBackgroundWarmth
 internal fun rememberWidgetTheme(preferences: UserPreferences): WidgetSnapshot.Theme {
     val isSystemColors = preferences.themeColor == UserPreferences.ThemeColor.SYSTEM && dynamicColorSchemePair() != null
     val colors = colorSchemePair(preferences.themeColor)
-    return remember(preferences.uiMode, isSystemColors, colors, preferences.backgroundWarmth) {
+    return remember(preferences.uiMode, preferences.themeColor, isSystemColors, colors, preferences.backgroundWarmth) {
         widgetTheme(
             uiMode = preferences.uiMode,
             colors = colors.takeUnless { isSystemColors }?.withBackgroundWarmth(preferences.backgroundWarmth),
-        )
+        ).copy(color = preferences.themeColor.id, warmth = preferences.backgroundWarmth)
     }
 }
 
