@@ -166,9 +166,14 @@
     <string name="import_result_nothing">Nič sa neimportovalo</string>
     <string name="import_converted">Prevedené: %1$d – oplatí sa skontrolovať v editore.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">Jeden dokument neobsahuje text, ktorý Campfire dokáže prečítať (sken, chránené PDF alebo starý formát Wordu).</item>
-        <item quantity="few">%1$d dokumenty neobsahujú text, ktorý Campfire dokáže prečítať (skeny, chránené PDF alebo starý formát Wordu).</item>
-        <item quantity="other">%1$d dokumentov neobsahuje text, ktorý Campfire dokáže prečítať (skeny, chránené PDF alebo starý formát Wordu).</item>
+        <item quantity="one">Jeden dokument neobsahuje text, ktorý Campfire dokáže prečítať (sken alebo starý formát Wordu).</item>
+        <item quantity="few">%1$d dokumenty neobsahujú text, ktorý Campfire dokáže prečítať (skeny alebo starý formát Wordu).</item>
+        <item quantity="other">%1$d dokumentov neobsahuje text, ktorý Campfire dokáže prečítať (skeny alebo starý formát Wordu).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">Jeden dokument PDF chráni jeho autor, takže z neho Campfire nedokáže prečítať text. Importuj nechránenú kópiu alebo text vlož, ak ho PDF dovolí skopírovať.</item>
+        <item quantity="few">%1$d dokumenty PDF chránia ich autori, takže z nich Campfire nedokáže prečítať text. Importuj nechránené kópie alebo text vlož, ak ho PDF dovolia skopírovať.</item>
+        <item quantity="other">%1$d dokumentov PDF chránia ich autori, takže z nich Campfire nedokáže prečítať text. Importuj nechránené kópie alebo text vlož, ak ho PDF dovolia skopírovať.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">Jeden dokument obsahuje notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ho ako MusicXML z aplikácie, v ktorej vznikol, a importuj ten súbor.</item>

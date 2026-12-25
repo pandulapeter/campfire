@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.formats.document
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.data.model.importing.ProtectedDocumentException
 import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.formats.document.PdfContentInterpreter.Point
 import com.pandulapeter.campfire.data.formats.document.PdfContentInterpreter.State
@@ -67,7 +68,10 @@ object PdfTextExtractor {
         fun isMargin(y: Double) = isEdge(y, height) || headEnd != null && y <= headEnd || footStart != null && y >= footStart
     }
 
-    /** Throws a [SheetMusicException] for engraved music, whose letters are fewer than its notes: a song's words outnumber them. */
+    /**
+     * Throws a [SheetMusicException] for engraved music, whose letters are fewer than its notes: a song's words outnumber
+     * them, and a [ProtectedDocumentException] for an encrypted document.
+     */
     suspend fun extract(bytes: ByteArray): ChordSheet {
         val file = PdfFile(bytes)
         val pages = mutableListOf<Page>()

@@ -147,8 +147,12 @@
     <string name="import_result_nothing">چیزی وارد نشد</string>
     <string name="import_converted">تبدیل‌شده: %1$d — بهتر است در ویرایشگر بررسی شود.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">%1$d سند متنی ندارد که Campfire بتواند بخواند (یک اسکن، یک PDF محافظت‌شده یا قالب قدیمی Word).</item>
-        <item quantity="other">%1$d سند متنی ندارد که Campfire بتواند بخواند (اسکن‌ها، PDFهای محافظت‌شده یا قالب قدیمی Word).</item>
+        <item quantity="one">%1$d سند متنی ندارد که Campfire بتواند بخواند (یک اسکن یا قالب قدیمی Word).</item>
+        <item quantity="other">%1$d سند متنی ندارد که Campfire بتواند بخواند (اسکن‌ها یا قالب قدیمی Word).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">%1$d PDF توسط سازنده‌اش محافظت شده است، بنابراین Campfire نمی‌تواند متن آن را بخواند. نسخه‌ای بدون محافظت وارد کنید، یا اگر PDF اجازهٔ کپی می‌دهد، متن را بچسبانید.</item>
+        <item quantity="other">%1$d PDF توسط سازندگانشان محافظت شده‌اند، بنابراین Campfire نمی‌تواند متن آن‌ها را بخواند. نسخه‌هایی بدون محافظت وارد کنید، یا اگر PDFها اجازهٔ کپی می‌دهند، متن را بچسبانید.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">%1$d سند نت موسیقی است و Campfire نمی‌تواند نت‌ها را از PDF بخواند. آن را از برنامه‌ای که با آن ساخته شده به‌صورت MusicXML خروجی بگیرید و همان را وارد کنید.</item>

@@ -28,6 +28,9 @@ data class SkippedFile(
         /** A document of a format the import reads in which no readable text was found. */
         UNREADABLE_DOCUMENT,
 
+        /** A document its author has encrypted, see [ProtectedDocumentException]. */
+        PROTECTED_DOCUMENT,
+
         /** A document of engraved notes, see [SheetMusicException]. */
         SHEET_MUSIC,
 

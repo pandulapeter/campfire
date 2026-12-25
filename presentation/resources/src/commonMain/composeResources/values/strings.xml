@@ -147,8 +147,12 @@
     <string name="import_result_nothing">Nothing was imported</string>
     <string name="import_converted">Converted: %1$d — worth a look in the editor.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">One document has no text Campfire can read (a scan, a protected PDF, or an old Word format).</item>
-        <item quantity="other">%1$d documents have no text Campfire can read (scans, protected PDFs, or an old Word format).</item>
+        <item quantity="one">One document has no text Campfire can read (a scan or an old Word format).</item>
+        <item quantity="other">%1$d documents have no text Campfire can read (scans or an old Word format).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">One PDF is protected by its author, so Campfire can\'t read its text. Import an unprotected copy, or paste the text if the PDF lets you copy it.</item>
+        <item quantity="other">%1$d PDFs are protected by their authors, so Campfire can\'t read their text. Import unprotected copies, or paste the text if the PDFs let you copy it.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">One document is sheet music, whose notes Campfire can\'t read from a PDF. Export it as MusicXML from the app that made it, and import that.</item>

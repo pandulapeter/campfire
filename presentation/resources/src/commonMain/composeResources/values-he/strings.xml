@@ -167,9 +167,14 @@
     <string name="import_result_nothing">שום דבר לא יובא</string>
     <string name="import_converted">הומרו: %1$d – כדאי להציץ בתוצאה בעורך.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">במסמך אחד אין טקסט ש־Campfire יכול לקרוא (סריקה, PDF מוגן או פורמט Word ישן).</item>
-        <item quantity="two">בשני מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות, קובצי PDF מוגנים או פורמט Word ישן).</item>
-        <item quantity="other">ב־%1$d מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות, קובצי PDF מוגנים או פורמט Word ישן).</item>
+        <item quantity="one">במסמך אחד אין טקסט ש־Campfire יכול לקרוא (סריקה או פורמט Word ישן).</item>
+        <item quantity="two">בשני מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות או פורמט Word ישן).</item>
+        <item quantity="other">ב־%1$d מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות או פורמט Word ישן).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">קובץ PDF אחד מוגן על ידי היוצר שלו, ולכן Campfire לא יכול לקרוא את הטקסט שבו. אפשר לייבא עותק לא מוגן, או להדביק את הטקסט אם הקובץ מאפשר להעתיק אותו.</item>
+        <item quantity="two">שני קובצי PDF מוגנים על ידי היוצרים שלהם, ולכן Campfire לא יכול לקרוא את הטקסט שבהם. אפשר לייבא עותקים לא מוגנים, או להדביק את הטקסט אם הקבצים מאפשרים להעתיק אותו.</item>
+        <item quantity="other">%1$d קובצי PDF מוגנים על ידי היוצרים שלהם, ולכן Campfire לא יכול לקרוא את הטקסט שבהם. אפשר לייבא עותקים לא מוגנים, או להדביק את הטקסט אם הקבצים מאפשרים להעתיק אותו.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">מסמך אחד הוא דף תווים, ו־Campfire לא יכול לקרוא תווים מקובץ PDF. אפשר לייצא אותו כ־MusicXML מהאפליקציה שבה נוצר, ולייבא את הקובץ הזה.</item>

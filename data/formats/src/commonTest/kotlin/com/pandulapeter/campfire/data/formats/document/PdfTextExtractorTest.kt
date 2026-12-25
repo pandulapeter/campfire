@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.formats.document
 import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.testing.assertTakesTimeCapped
 import com.pandulapeter.campfire.testing.assertTakesTimeLikeItsTwin
+import com.pandulapeter.campfire.data.model.importing.ProtectedDocumentException
 import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancel
@@ -635,15 +636,29 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `protected scanned malformed and unmapped documents are unreadable`() = runTest {
+    fun `scanned malformed and unmapped documents are unreadable`() = runTest {
         assertFails { PdfTextExtractor.extract(PdfTestWriter.song("q Q")) }
         assertFails { PdfTextExtractor.extract("not a pdf".encodeToByteArray()) }
         assertFails { PdfTextExtractor.extract(PdfTestWriter.song("BT /F1 10 Tf (abc) Tj ET", "/Type /Font /Subtype /Type1 /BaseFont /Unknown")) }
+        assertEquals("text", PdfTextExtractor.extract(PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (text) Tj ET")).pages.single().lines.single().spans.joinToString("") { it.text })
+    }
+
+    @Test
+    fun `an encrypted document is told apart from an unreadable one`() = runTest {
         val writer = PdfTestWriter()
         writer.add("<< /Type /Catalog /Pages 2 0 R >>")
-        writer.add("<< /Type /Pages /Kids [] >>")
-        assertFails { PdfTextExtractor.extract(writer.write("/Root 1 0 R /Encrypt 8 0 R")) }
-        assertEquals("text", PdfTextExtractor.extract(PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (text) Tj ET")).pages.single().lines.single().spans.joinToString("") { it.text })
+        writer.add("<< /Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792] >>")
+        writer.add("<< /Type /Page /Contents 4 0 R >>")
+        writer.stream("\u0001\u0002 not what was written \u0003")
+        writer.add("<< /Filter /Standard /V 2 /R 3 /Length 128 /P -1340 >>")
+        val trailer = "/Root 1 0 R /Encrypt 5 0 R"
+        assertFailsWith<ProtectedDocumentException> { PdfTextExtractor.extract(writer.write(trailer)) }
+        // The recovery scan finds it as well, where the cross-reference table is broken.
+        assertFailsWith<ProtectedDocumentException> { PdfTextExtractor.extract(writer.write(trailer, brokenXref = true)) }
+        // So does the one a page brings about by naming an object the table does not list.
+        val page = PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (text) Tj ET")
+        val missing = page.decodeToString().replace("/F1 4 0 R", "/F1 9 0 R").encodeToByteArray()
+        assertFailsWith<ProtectedDocumentException> { PdfTextExtractor.extract(missing + "trailer\n<< /Encrypt 5 0 R >>\n".encodeToByteArray()) }
     }
 
     @Test

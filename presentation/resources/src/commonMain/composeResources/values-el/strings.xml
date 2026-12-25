@@ -147,8 +147,12 @@
     <string name="import_result_nothing">Δεν προστέθηκε τίποτα</string>
     <string name="import_converted">Έγινε μετατροπή: %1$d – ρίξε μια ματιά στον επεξεργαστή.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">Ένα έγγραφο δεν έχει κείμενο που μπορεί να διαβάσει το Campfire (σάρωση, προστατευμένο PDF ή παλιά μορφή Word).</item>
-        <item quantity="other">%1$d έγγραφα δεν έχουν κείμενο που μπορεί να διαβάσει το Campfire (σαρώσεις, προστατευμένα PDF ή παλιά μορφή Word).</item>
+        <item quantity="one">Ένα έγγραφο δεν έχει κείμενο που μπορεί να διαβάσει το Campfire (σάρωση ή παλιά μορφή Word).</item>
+        <item quantity="other">%1$d έγγραφα δεν έχουν κείμενο που μπορεί να διαβάσει το Campfire (σαρώσεις ή παλιά μορφή Word).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">Ένα PDF είναι προστατευμένο από τον δημιουργό του, οπότε το Campfire δεν μπορεί να διαβάσει το κείμενό του. Κάνε εισαγωγή ενός αντιγράφου χωρίς προστασία ή επικόλλησε το κείμενο, αν το PDF επιτρέπει την αντιγραφή.</item>
+        <item quantity="other">%1$d PDF είναι προστατευμένα από τους δημιουργούς τους, οπότε το Campfire δεν μπορεί να διαβάσει το κείμενό τους. Κάνε εισαγωγή αντιγράφων χωρίς προστασία ή επικόλλησε το κείμενο, αν τα PDF επιτρέπουν την αντιγραφή.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">Ένα έγγραφο είναι παρτιτούρα, και το Campfire δεν μπορεί να διαβάσει νότες από PDF. Κάνε εξαγωγή του ως MusicXML από την εφαρμογή που το δημιούργησε και εισαγωγή εκείνου του αρχείου.</item>

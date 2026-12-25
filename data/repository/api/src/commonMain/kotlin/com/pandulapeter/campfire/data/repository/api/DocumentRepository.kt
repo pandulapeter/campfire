@@ -12,13 +12,15 @@ package com.pandulapeter.campfire.data.repository.api
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.model.importing.DamagedDocumentException
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.ProtectedDocumentException
 import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 
 /** Stateless offline extraction. No document bytes or source format are retained after importing its text. */
 interface DocumentRepository {
     /**
-     * Null for a malformed, unsupported, protected or textless document; cancellation propagates, engraved music is a
-     * [SheetMusicException], and a Word document whose archive is damaged or cut off a [DamagedDocumentException].
+     * Null for a malformed, unsupported, or textless document; cancellation propagates, an encrypted PDF is a
+     * [ProtectedDocumentException], engraved music a [SheetMusicException], and a Word document whose archive is damaged or
+     * cut off a [DamagedDocumentException].
      */
     suspend fun extract(file: ImportedFile): ChordSheet?
 }

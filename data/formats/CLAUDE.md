@@ -32,8 +32,10 @@ kept.
   Bridging spaces are charged to the text budget, so a tiny monospace font cannot pad a page to hundreds of megabytes. A
   budget running out is `PdfLimitException`, not a malformed object.
 - Damage is local: a malformed page, font, or form costs only itself; the document fails only when more than half its
-  glyphs or pages do. Budgets, encryption, a broken page tree, and over 2,000 pages fail it whole (a songbook silently
+  glyphs or pages do. Budgets, a broken page tree, and over 2,000 pages fail it whole (a songbook silently
   losing its tail is worse than one reported unreadable).
+- An encrypted PDF is a `ProtectedDocumentException`, one that opens without a password included (its permissions are not
+  read): never decrypted, so that the import can advise an unprotected copy.
 - Engraved music (more glyphs in a notation program's font than others) is a `SheetMusicException`, so that the import can
   advise exporting MusicXML instead: every program draws its notes differently, so they are not read from a PDF.
 - A song drawn as pictures under a header of text (a site's export) is unreadable too: where images are placed, never

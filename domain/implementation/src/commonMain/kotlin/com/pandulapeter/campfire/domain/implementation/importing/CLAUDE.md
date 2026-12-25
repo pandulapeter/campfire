@@ -67,7 +67,8 @@
   converter reads it so and the model hardly takes it for clutter, whatever else the crop leaves out. The page's own
   title and its lines left out settle what the heading runs together or puts the other way round (`PageTitle.witnessed`,
   `ordered`). A tempo beside the song is its own only over a strumming pattern's beats (`PageStrumming`): elsewhere it
-  is a player's default. No readable text is `UNREADABLE_DOCUMENT`, not unsupported.
+  is a player's default. No readable text is `UNREADABLE_DOCUMENT`, not unsupported, and an encrypted PDF
+  `PROTECTED_DOCUMENT`.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
   converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
 - All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in

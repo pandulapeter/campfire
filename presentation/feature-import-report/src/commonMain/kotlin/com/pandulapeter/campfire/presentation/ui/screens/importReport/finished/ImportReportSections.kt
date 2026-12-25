@@ -97,7 +97,9 @@ internal fun importReportSections(
         ImportReportSection(ImportReportSection.Kind.OVERSIZED, result.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED).toRows()),
         ImportReportSection(
             ImportReportSection.Kind.UNREADABLE,
-            (result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT) + result.skippedFiles.namesOf(SkippedFile.Reason.SHEET_MUSIC)).toRows(),
+            listOf(SkippedFile.Reason.UNREADABLE_DOCUMENT, SkippedFile.Reason.PROTECTED_DOCUMENT, SkippedFile.Reason.SHEET_MUSIC)
+                .flatMap(result.skippedFiles::namesOf)
+                .toRows(),
         ),
         ImportReportSection(ImportReportSection.Kind.UNOPENED, result.skippedFiles.namesOf(SkippedFile.Reason.UNOPENED_ARCHIVE).toRows()),
         ImportReportSection(ImportReportSection.Kind.NOT_READ, result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_FILE).toRows()),

@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.importing.ProtectedDocumentException
 import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.isOutOfSpace
@@ -277,6 +278,10 @@ internal class PrepareImportUseCaseImpl(
             isDocument -> {
                 val extracted = try {
                     documentRepository.extract(file)
+                } catch (_: ProtectedDocumentException) {
+                    logger.log("Import: a document is protected")
+                    triage.skip(file.name, SkippedFile.Reason.PROTECTED_DOCUMENT)
+                    return emptyList()
                 } catch (_: SheetMusicException) {
                     logger.log("Import: a document is sheet music")
                     triage.skip(file.name, SkippedFile.Reason.SHEET_MUSIC)

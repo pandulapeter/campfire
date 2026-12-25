@@ -157,6 +157,7 @@ class ImportReviewSectionsTest {
                 skippedCount = 1,
                 oversizedCount = 0,
                 unreadableCount = 0,
+                protectedCount = 0,
                 sheetMusicCount = 0,
                 unopenedCount = 0,
                 notReadCount = 0,
@@ -167,6 +168,22 @@ class ImportReviewSectionsTest {
             importReviewSummary(PLAN, ImportChoices()),
         )
         assertEquals(4, importReviewSummary(PLAN, ImportChoices()).importCount)
+    }
+
+    @Test
+    fun `a protected document is counted apart from an unreadable one and listed with it`() {
+        val plan = ImportPlan(
+            skippedFiles = SkippedFile.all(listOf("locked.pdf"), SkippedFile.Reason.PROTECTED_DOCUMENT) +
+                SkippedFile.all(listOf("scan.pdf"), SkippedFile.Reason.UNREADABLE_DOCUMENT),
+        )
+
+        val summary = importReviewSummary(plan, ImportChoices())
+        val section = importReviewSections(plan, emptyList(), emptyList(), fold).single()
+
+        assertEquals(1, summary.protectedCount)
+        assertEquals(1, summary.unreadableCount)
+        assertEquals(Kind.UNREADABLE, section.kind)
+        assertEquals(listOf("locked.pdf", "scan.pdf"), section.rows.map { it.fileName })
     }
 
     @Test

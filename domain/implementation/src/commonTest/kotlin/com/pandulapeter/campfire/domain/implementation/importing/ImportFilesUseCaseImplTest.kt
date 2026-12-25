@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.importing.ImportIntake
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.data.model.importing.ProtectedDocumentException
 import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
@@ -170,6 +171,18 @@ class ImportFilesUseCaseImplTest {
         assertEquals(listOf("title.cho"), result.convertedSongFileNames)
         assertEquals(plan.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT), result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT))
         assertEquals(listOf("oversized.pdf"), prepare(songs, source)(listOf(ImportedFile.unread("oversized.pdf", ImportedFile.UnreadReason.TOO_LARGE))).skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
+    }
+
+    @Test
+    fun `a protected document is reported as such`() = runTest {
+        val source = object : DocumentRepository {
+            override suspend fun extract(file: ImportedFile) = throw ProtectedDocumentException()
+        }
+
+        val plan = prepare(FakeSongRepository(mutableMapOf()), source)(listOf(ImportedFile("locked.pdf", byteArrayOf(1))))
+
+        assertEquals(listOf("locked.pdf"), plan.skippedFiles.namesOf(SkippedFile.Reason.PROTECTED_DOCUMENT))
+        assertTrue(plan.songs.isEmpty())
     }
 
     @Test

@@ -147,8 +147,12 @@
     <string name="import_result_nothing">Rien n\'a été importé</string>
     <string name="import_converted">Converties : %1$d. À vérifier dans l\'éditeur.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">Un document ne contient aucun texte que Campfire peut lire (un scan, un PDF protégé ou un ancien format Word).</item>
-        <item quantity="other">%1$d documents ne contiennent aucun texte que Campfire peut lire (des scans, des PDF protégés ou un ancien format Word).</item>
+        <item quantity="one">Un document ne contient aucun texte que Campfire peut lire (un scan ou un ancien format Word).</item>
+        <item quantity="other">%1$d documents ne contiennent aucun texte que Campfire peut lire (des scans ou un ancien format Word).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">Un PDF est protégé par son auteur, et Campfire ne peut donc pas lire son texte. Importe une copie non protégée, ou colle le texte si le PDF permet de le copier.</item>
+        <item quantity="other">%1$d PDF sont protégés par leurs auteurs, et Campfire ne peut donc pas lire leur texte. Importe des copies non protégées, ou colle le texte si les PDF permettent de le copier.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">Un document est une partition, et Campfire ne peut pas lire les notes d\'un PDF. Exporte-le en MusicXML depuis l\'app qui l\'a créé, puis importe ce fichier.</item>

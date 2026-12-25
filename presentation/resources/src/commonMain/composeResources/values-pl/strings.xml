@@ -165,9 +165,14 @@
     <string name="import_result_nothing">Niczego nie zaimportowano</string>
     <string name="import_converted">Przekonwertowane: %1$d – warto przejrzeć w edytorze.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">Jeden dokument nie zawiera tekstu, który Campfire potrafi odczytać (skan, chroniony PDF lub stary format Word).</item>
-        <item quantity="few">%1$d dokumenty nie zawierają tekstu, który Campfire potrafi odczytać (skany, chronione PDF-y lub stary format Word).</item>
-        <item quantity="other">%1$d dokumentów nie zawiera tekstu, który Campfire potrafi odczytać (skany, chronione PDF-y lub stary format Word).</item>
+        <item quantity="one">Jeden dokument nie zawiera tekstu, który Campfire potrafi odczytać (skan lub stary format Word).</item>
+        <item quantity="few">%1$d dokumenty nie zawierają tekstu, który Campfire potrafi odczytać (skany lub stary format Word).</item>
+        <item quantity="other">%1$d dokumentów nie zawiera tekstu, który Campfire potrafi odczytać (skany lub stary format Word).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">Jeden plik PDF jest chroniony przez autora, więc Campfire nie potrafi odczytać jego tekstu. Zaimportuj niechronioną kopię albo wklej tekst, jeśli PDF pozwala go skopiować.</item>
+        <item quantity="few">%1$d pliki PDF są chronione przez autorów, więc Campfire nie potrafi odczytać ich tekstu. Zaimportuj niechronione kopie albo wklej tekst, jeśli PDF-y pozwalają go skopiować.</item>
+        <item quantity="other">%1$d plików PDF jest chronionych przez autorów, więc Campfire nie potrafi odczytać ich tekstu. Zaimportuj niechronione kopie albo wklej tekst, jeśli PDF-y pozwalają go skopiować.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">Jeden dokument to zapis nutowy, którego Campfire nie potrafi odczytać z PDF-a. Wyeksportuj go jako MusicXML z aplikacji, w której powstał, i zaimportuj ten plik.</item>

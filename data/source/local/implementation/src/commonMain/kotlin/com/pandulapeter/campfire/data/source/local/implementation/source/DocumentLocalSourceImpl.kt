@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.model.importing.DamagedDocumentException
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.ProtectedDocumentException
 import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.local.api.DocumentLocalSource
@@ -39,6 +40,8 @@ internal class DocumentLocalSourceImpl(
             }
             document.takeIf { it.pages.any { page -> page.lines.any { line -> line.spans.any { span -> span.text.isNotBlank() } } } }
         } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: ProtectedDocumentException) {
             throw exception
         } catch (exception: SheetMusicException) {
             throw exception

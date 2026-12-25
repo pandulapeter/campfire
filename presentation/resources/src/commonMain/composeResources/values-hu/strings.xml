@@ -147,8 +147,12 @@
     <string name="import_result_nothing">Semmi sem lett importálva</string>
     <string name="import_converted">Átalakítva: %1$d – érdemes átnézni a szerkesztőben.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">Egy dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldal, védett PDF vagy régi Word-formátum).</item>
-        <item quantity="other">%1$d dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldalak, védett PDF-ek vagy régi Word-formátum).</item>
+        <item quantity="one">Egy dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldal vagy régi Word-formátum).</item>
+        <item quantity="other">%1$d dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldalak vagy régi Word-formátum).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">Egy PDF-et levédett a szerzője, ezért a Campfire nem tudja kiolvasni a szövegét. Importálj egy védelem nélküli másolatot, vagy illeszd be a szöveget, ha a PDF engedi kimásolni.</item>
+        <item quantity="other">%1$d PDF-et levédett a szerzője, ezért a Campfire nem tudja kiolvasni a szövegüket. Importálj védelem nélküli másolatokat, vagy illeszd be a szöveget, ha a PDF-ek engedik kimásolni.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">Egy dokumentum kotta, amelynek hangjait a Campfire nem tudja PDF-ből kiolvasni. Exportáld MusicXML-ként abból az alkalmazásból, amelyikkel készült, és azt importáld.</item>

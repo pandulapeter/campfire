@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.formats.document
 
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.data.model.importing.ProtectedDocumentException
 import com.pandulapeter.campfire.data.formats.zip.ZipException
 
 /** Lazy indirect objects, with classic/stream cross references and a sequential recovery scan. */
@@ -61,13 +62,13 @@ internal class PdfFile(input: ByteArray) {
         catch (_: IllegalArgumentException) { scan() }
         catch (_: IllegalStateException) { scan() }
         catch (_: ZipException) { scan() }
-        require(!encrypted) { "Encrypted PDF" }
+        requireUnprotected()
     }
 
     fun catalog(): PdfDictionary {
         (resolve(root) as? PdfDictionary)?.let { return it }
         scan()
-        require(!encrypted)
+        requireUnprotected()
         return objects.values.filterIsInstance<PdfDictionary>().lastOrNull { it["Type"].name() == "Catalog" }
             ?: error("PDF has no catalog")
     }
@@ -133,6 +134,10 @@ internal class PdfFile(input: ByteArray) {
     private fun trailer(dictionary: PdfDictionary) {
         if (root == null) root = dictionary["Root"]
         if (dictionary["Encrypt"]?.let { it !is PdfKeyword || it.value != "null" } == true) encrypted = true
+    }
+
+    private fun requireUnprotected() {
+        if (encrypted) throw ProtectedDocumentException()
     }
 
     private fun locate(reference: PdfReference, location: Location) {
@@ -267,7 +272,7 @@ internal class PdfFile(input: ByteArray) {
             catch (_: IllegalArgumentException) { at = after }
             catch (_: IllegalStateException) { at = after }
         }
-        require(!encrypted) { "Encrypted PDF" }
+        requireUnprotected()
         // Recovery also discovers compressed objects; unreferenced image streams are never decoded. The streams are read in
         // the order they appear, and a definition replaces whatever was found before it, as the plain objects do, since an
         // incremental update appends its objects after the ones it supersedes. An object resolved through the xref before

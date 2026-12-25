@@ -147,8 +147,12 @@
     <string name="import_result_nothing">Er is niets geïmporteerd</string>
     <string name="import_converted">Omgezet: %1$d – even nakijken in de editor.</string>
     <plurals name="import_unreadable_documents">
-        <item quantity="one">Eén document bevat geen tekst die Campfire kan lezen (een scan, een beveiligde PDF of een oud Word-formaat).</item>
-        <item quantity="other">%1$d documenten bevatten geen tekst die Campfire kan lezen (scans, beveiligde PDF\'s of een oud Word-formaat).</item>
+        <item quantity="one">Eén document bevat geen tekst die Campfire kan lezen (een scan of een oud Word-formaat).</item>
+        <item quantity="other">%1$d documenten bevatten geen tekst die Campfire kan lezen (scans of een oud Word-formaat).</item>
+    </plurals>
+    <plurals name="import_protected_documents">
+        <item quantity="one">Eén PDF is door de maker beveiligd, dus Campfire kan de tekst niet lezen. Importeer een onbeveiligde kopie, of plak de tekst als de PDF kopiëren toestaat.</item>
+        <item quantity="other">%1$d PDF\'s zijn door de makers beveiligd, dus Campfire kan de tekst niet lezen. Importeer onbeveiligde kopieën, of plak de tekst als de PDF\'s kopiëren toestaan.</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
         <item quantity="one">Eén document is bladmuziek, en Campfire kan geen noten uit een PDF lezen. Exporteer het als MusicXML vanuit de app waarmee het is gemaakt en importeer dat bestand.</item>
