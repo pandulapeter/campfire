@@ -104,9 +104,12 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   the first title. **No song is left out silently**: whatever else stands there, words without chords or a preface,
   stays a part of its own to untick.
 - **A song short of evidence is read as its book is** (`ChordSheetWriting`): Latin or spelled-out names, a small name
-  for a minor, a minus for one, a `B` for the flat note beside an `H` (only where the song's other chords lean to flats
-  too), chords printed behind the words of each line (`ChordSheetChordsBehind`), the width of a column its lines wrap
-  at. What the song shows itself comes first, and one line of one syllable stays sung.
+  for a minor, a minus for one, chords printed behind the words of each line (`ChordSheetChordsBehind`), the width of a
+  column its lines wrap at. What the song shows itself comes first, and one line of one syllable stays sung.
+- **A `B` is the German B flat only where the song's chords lean to flats** and its book calls the natural note `H`, or
+  its own key is out of tune with a natural one (`ChordSheetFlatB`), or where it spells flats out (`Es`, `As`). The lean
+  alone is mostly wrong in songs without an `H`, and neither a language nor the way minors are written says it. A bass on
+  `B` is flat only under a chord holding that note (`Gm7/B`, never `C/B`).
 - **Then each song is cropped**, but for a book's (cut by its titles' type, its numbers, or five page tops its contents
   name, which the model, trained on one song a page, reads mostly as clutter, scored song by song too), by the page
   model's scores of the whole document's lines (`pageScores`, read through `ChordSheetPageLines`, the one mapping the

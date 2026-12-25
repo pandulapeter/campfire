@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isLatinChordBeyondNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 
 /**
  * How a book writes its songs, read from all of them at once: a short song often shows too little to say it (a row of
@@ -19,7 +18,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
  *
  * @property spelling The names it spells its own way ([ChordSheetSpellings]).
  * @property isBareMinor Whether a bare Latin name in small letters is its minor chord.
- * @property hasFlatB Whether it calls the natural B `H`, so that a `B` of its songs may be flat.
+ * @property isOfH Whether it calls the natural B `H`, so that a `B` of its songs may be flat ([ChordSheetFlatB]).
  * @property isMinusMinor Whether a minus behind a name is its minor.
  * @property isLatin Whether it names its chords in Latin.
  * @property isBehindWords Whether it prints them behind the words of each line ([ChordSheetChordsBehind]).
@@ -29,7 +28,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 internal class ChordSheetWriting(
     private val spelling: ChordSheetSpelling?,
     private val isBareMinor: Boolean,
-    private val hasFlatB: Boolean,
+    val isOfH: Boolean,
     val isMinusMinor: Boolean,
     val isLatin: Boolean,
     val isBehindWords: Boolean,
@@ -37,21 +36,7 @@ internal class ChordSheetWriting(
     val columnWidth: Double?,
 ) {
     /** The spelling of the song of [lines]: the one it shows, its book's deciding what it leaves open. */
-    fun spellingOf(lines: List<Rendered>): ChordSheetSpelling? {
-        val own = ChordSheetSpellings.of(lines, isBareMinor) ?: spelling
-        return if (hasFlatB && isFlatIn(lines)) ChordSheetSpellings.withFlatB(own) else own
-    }
-
-    /**
-     * Whether a `B` of the song of [lines] is flat, as its book's may be, by the chords of keys with flats outnumbering those
-     * of keys with sharps beside it: the song may have come with the English names of where it was copied from, and one
-     * writing `Bb` or `H` tells its two apart itself.
-     */
-    private fun isFlatIn(lines: List<Rendered>): Boolean {
-        val names = lines.filter { ChordSheetSpellings.isRow(it.text) }.flatMap { line -> tokens(line.text).map { it.text } }
-            .filter { rowChord(it) || ChordSheetSpellings.any.nameOf(it) != null }
-        return names.none(ownB::containsMatchIn) && names.count(sharpSide::containsMatchIn) < names.count(flatSide::containsMatchIn)
-    }
+    fun spellingOf(lines: List<Rendered>): ChordSheetSpelling? = ChordSheetSpellings.of(lines, isBareMinor) ?: spelling
 
     companion object {
         fun of(songs: List<List<Rendered>>): ChordSheetWriting {
@@ -72,7 +57,7 @@ internal class ChordSheetWriting(
                 spelling = spelling,
                 isBareMinor = songSpellings.count { it.nameOf("mi") == "Mim" }.let { minors -> minors >= FEWEST_ROWS && minors > songSpellings.count { it.nameOf("mi") == "Mi" } * 3 },
                 // A book of songs from everywhere holds a few written with an `H` among many that call that note B.
-                hasFlatB = german >= FEWEST_ROWS && german > roots.count { 'B' in it && 'H' !in it },
+                isOfH = german >= FEWEST_ROWS && german > roots.count { 'B' in it && 'H' !in it },
                 isMinusMinor = ChordSheetLooseRows.isMinusMinor(read),
                 isLatin = latin >= FEWEST_ROWS && latin * 2 > rows.count { row -> row.any { !ChordSheetChordWords.isBareLatinNote(it) } },
                 isBehindWords = behind.isNotEmpty(),
@@ -82,8 +67,5 @@ internal class ChordSheetWriting(
         }
 
         private const val FEWEST_ROWS = 3
-        private val ownB = Regex("^[Hh]|\\bB[b\u266d]")
-        private val sharpSide = Regex("^(?:[Ee](?!s(?!us)|b)|[FfCcGg](?:#|is))")
-        private val flatSide = Regex("^(?:[Ff](?!#|is)|(?:[DGC]m(?!a)|[dgc])(?!#|is)|[Ee](?:s(?!us)|b))")
     }
 }

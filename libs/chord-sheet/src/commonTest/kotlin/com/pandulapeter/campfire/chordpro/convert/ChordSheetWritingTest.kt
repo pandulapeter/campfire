@@ -73,6 +73,14 @@ class ChordSheetWritingTest {
     }
 
     @Test
+    fun `a B is flat by its song’s own key in a book that never writes an H`() {
+        val rows = listOf("Dm     Gm", "Under the willow", "C      F", "down by the river", "B      F", "Over the hill")
+        val song = lastOf(listOf("C      G", "D      Em"), rows + rows)
+
+        assertTrue("[Bb]Over th[F]e hill" in song && "[B]" !in song, song)
+    }
+
+    @Test
     fun `a B beside the chords of a key with sharps stays natural in a book of flat ones`() {
         val song = lastOf(listOf("C      G", "H7     Em"), listOf("Em     Bm     C", "Under the willow tree", "G      F#     B", "down by the river bank"))
 
@@ -91,6 +99,13 @@ class ChordSheetWritingTest {
         val song = lastOf(listOf("C      G", "H7     Em"), listOf("F    C/B    B", "Under the willow tree"))
 
         assertTrue("[C/B]" in song && "[Bb]" in song, song)
+    }
+
+    @Test
+    fun `a bass on B is flat under a chord that holds the flat note`() {
+        val song = lastOf(listOf("C      G", "H7     Em"), listOf("Gm7/B   B", "Beneath the willow tree", "g/B    F", "down by the river"))
+
+        assertTrue("[Gm7/Bb]Beneath [Bb]the" in song && "[g/Bb]down" in song, song)
     }
 
     @Test

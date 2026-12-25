@@ -59,9 +59,9 @@ internal object ChordSheetSpellings {
         }
     }
 
-    /** [name] with the `B` it is built on, or has for its bass, a B flat; a small one is a minor chord. */
+    /** [name] with the `B` it is built on a B flat, and so its bass ([ChordSheetFlatB.isFlatBass]); a small one is a minor chord. */
     private fun withFlatB(name: String): String {
-        val flat = if (name.endsWith("/B")) name + "b" else name
+        val flat = if (ChordSheetFlatB.isFlatBass(name)) name + "b" else name
         return when {
             flat.startsWith("Bb") || flat.first() !in "Bb" -> flat
             flat.first() == 'B' -> "Bb" + flat.drop(1)
@@ -170,12 +170,12 @@ internal object ChordSheetSpellings {
     fun isRowOfSeveral(text: String) = ChordSheetLooseRows.read(text, spelling = any)?.words?.filter { rowChord(it.text) }?.distinctBy { it.text }.orEmpty().size > 1
 
     /**
-     * [spelling] with every `B` a B flat, as a book writes it that calls B natural `H`. A bass stays as written: a song
-     * leading down to one (`C  C/B  Am`) means the natural note, whatever its book calls that.
+     * [spelling] with every `B` a B flat, as a song writes it whose B natural is an `H` ([ChordSheetFlatB]). A bass stays as
+     * written but under a chord holding the flat note: a song leading down to one (`C  C/B  Am`) means the natural one.
      */
     fun withFlatB(spelling: ChordSheetSpelling?): ChordSheetSpelling = ChordSheetSpelling { word ->
         val name = spelling?.nameOf(word) ?: word
-        (if (rowChord(name) && !name.endsWith("/B")) withFlatB(name) else name).takeIf { it != word }
+        (if (rowChord(name)) withFlatB(name) else name).takeIf { it != word }
     }
 
     fun isWordLike(name: String) = name.lowercase() in wordLike

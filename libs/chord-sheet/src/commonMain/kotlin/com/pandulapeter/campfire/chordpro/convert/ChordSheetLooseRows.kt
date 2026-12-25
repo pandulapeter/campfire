@@ -45,7 +45,8 @@ internal object ChordSheetLooseRows {
 
     /** [lines], a song's, with its rows written plainly; [writing] is what its book says of them where the song does not. */
     fun tidied(lines: List<Rendered>, writing: ChordSheetWriting? = null): List<Rendered> {
-        val spelling = if (writing == null) ChordSheetSpellings.of(lines) else writing.spellingOf(lines)
+        val shown = if (writing == null) ChordSheetSpellings.of(lines) else writing.spellingOf(lines)
+        val spelling = if (ChordSheetFlatB.isFlatIn(lines, isBookOfH = writing?.isOfH == true)) ChordSheetSpellings.withFlatB(shown) else shown
         val texts = lines.map { line -> line.text.takeIf { isReadable(line) } }
         val spellings = lines.map { spelling ?: if (it.isBehindWords) ChordSheetSpellings.any else null }
         val firstRead = texts.mapIndexed { index, text -> text?.let { read(it, spelling = spellings[index]) } }

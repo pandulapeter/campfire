@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ChordSheetSpellingsTest {
@@ -100,4 +101,30 @@ class ChordSheetSpellingsTest {
     @Test
     fun `a Latin name’s raised seventh is a major seventh`() =
         assertEquals(listOf("DOmaj7", "LAm", "FAmaj7/LA", "SOL"), chords("The Mill\n\nDO7+     LAm\nThe river runs along\nFA7+/LA  SOL\nAnd nobody is home"))
+
+    @Test
+    fun `a song spelling its flats out keeps the bass of a C over B natural`() {
+        val song = convert("The Mill\n\nEs       C\nThe river runs\nB        C/B\nBeside the mill\nAs       Es\nAnd nobody is home")
+
+        assertTrue("[C/B]" in song && "[Bb]Beside" in song, song)
+    }
+
+    @Test
+    fun `a B among the chords of a flat key is the German B flat`() {
+        val song = convert("The Mill\n\nF         B\nThe river runs\nC7       F\nBeside the mill\nGm   Dm   B   C\nAnd nobody is home\nF        C\nAnd the wheel goes round")
+
+        assertTrue("The river [Bb]runs" in song, song)
+        assertFalse("[B]" in song, song)
+    }
+
+    @Test
+    fun `a B in a sharp key or beside an E major or an H or among a few chords stays as it is written`() {
+        fun song(first: String, second: String, times: Int) = convert("The Mill\n\n" + "$first\nThe river runs\n$second\nBeside the mill\n".repeat(times))
+        for ((first, second) in listOf("Em       B" to "Am       G", "F        B" to "E        C", "G        B" to "C        Cm")) {
+            val song = song(first, second, times = 4)
+            assertTrue("[B]" in song && "[Bb]" !in song, song)
+        }
+        assertFalse("[Bb]" in song("F        B", "C        H", times = 4))
+        assertFalse("[Bb]" in song("F        B", "C        Dm", times = 1))
+    }
 }
