@@ -64,7 +64,7 @@ internal class MetronomeBackTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
         assertEquals(CampfireDestination.Metronome, viewModel.navigator.backStack.last(), "The step back that stopped the click left the tab too.")
         pressBack()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.navigator.backStack.last() != CampfireDestination.Metronome }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.navigator.backStack.lastOrNull().let { it != null && it != CampfireDestination.Metronome } }
     }
 }
 

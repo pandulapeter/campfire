@@ -474,7 +474,7 @@ internal class BackingFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
         assertEquals(CampfireDestination.Backing, viewModel.navigator.backStack.last(), "The step back that stopped the backing left the screen too.")
         pressBack()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.navigator.backStack.last() != CampfireDestination.Backing }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.navigator.backStack.lastOrNull().let { it != null && it != CampfireDestination.Backing } }
     }
 
     @Test

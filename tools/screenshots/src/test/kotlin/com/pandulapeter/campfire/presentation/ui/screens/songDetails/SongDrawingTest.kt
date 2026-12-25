@@ -124,7 +124,7 @@ internal class SongDrawingTest {
         drawOver(line)
         runOnIdle { viewModel.openAppLink(link = "campfire://songs", clipboard = { error("No link here pastes.") }) }
         waitForLibrary { MARK in songFile().readText() }
-        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.backStack.last() == CampfireDestination.Songs }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.backStack.lastOrNull() == CampfireDestination.Songs }
         assertNull(viewModel.dialogHost.visibleDialog.value)
     }
 

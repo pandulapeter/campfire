@@ -246,7 +246,7 @@ internal class AppLinkFlowTest {
     }
 
     private fun AppTestScope.awaitTop(isExpected: (CampfireDestination) -> Boolean) {
-        waitUntil(timeoutMillis = WAIT_MILLIS) { isExpected(viewModel.navigator.backStack.last()) }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.backStack.lastOrNull()?.let(isExpected) == true }
         waitForIdle()
     }
 
