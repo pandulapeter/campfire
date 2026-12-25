@@ -172,7 +172,7 @@
     <string name="export_library_saved">Bibliothèque exportée</string>
     <string name="export_library_too_large">Cette bibliothèque est trop volumineuse pour être exportée dans une seule archive.</string>
     <string name="export_log_saved">Journal enregistré</string>
-    <string name="export_too_large_to_import">Cette archive contient plus que ce que Campfire peut importer en une fois : 24 Mo de chansons et 16 Go d\'images et de pièces jointes, dans une archive de 16 Go et 200 000 fichiers au plus. C\'est une copie complète de ta bibliothèque ; pour la récupérer, décompresse-la et importe quelques milliers de chansons à la fois, zippées avec les images et les pièces jointes auxquelles elles renvoient.</string>
+    <string name="export_too_large_to_import">Cette archive contient plus que ce que Campfire peut importer en une fois : 24 Mo de chansons et 16 Go d\'images et de pièces jointes, dans une archive de 16 Go et 200 000 fichiers au plus. C\'est une copie complète de ta bibliothèque ; pour la récupérer, décompresse-la et importe quelques milliers de chansons à la fois, zippées avec les images et les pièces jointes auxquelles elles renvoient.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Un fichier n\'a pas pu être lu et ne figure pas dans l\'archive : %2$s</item>
         <item quantity="other">%1$d fichiers n\'ont pas pu être lus et ne figurent pas dans l\'archive : %2$s</item>
@@ -387,7 +387,7 @@
     <string name="widget_no_matching_songs">Aucune chanson ne correspond au filtre de ce widget</string>
     <string name="widget_random_picks_filter_description">La sélection vient des chansons ayant l\'une des étiquettes sélectionnées, dans l\'une des langues sélectionnées. Un groupe où rien n\'est sélectionné garde toutes les chansons.</string>
     <string name="widget_random_picks_count">Nombre de chansons</string>
-    <string name="optional_field_label">%1$s (facultatif)</string>
+    <string name="optional_field_label">%1$s (non obligatoire)</string>
     <string name="songs_new_song_title">Titre</string>
     <string name="songs_new_song_artist">Artiste</string>
     <string name="songs_artist_and_title">%1$s - %2$s</string>
@@ -444,7 +444,7 @@
     <string name="followed_follow_explanation">« Suivre » montre les modifications de l\'expéditeur au fur et à mesure, en lecture seule. « Importer » ajoute ta propre copie, qui reste telle quelle.</string>
     <string name="followed_follow_held_title">Suivre ce lien ?</string>
     <string name="followed_follow_held">Tout ce qu\'il apporte est déjà dans ta bibliothèque, et ta copie reste telle quelle. Si tu suis aussi le lien, la version de l\'expéditeur apparaît à côté de la tienne, en lecture seule, et montre ses modifications au fur et à mesure.</string>
-    <string name="followed_keep_copy_only">Garder ma copie seule</string>
+    <string name="followed_keep_copy_only">Garder seulement ma copie</string>
     <string name="followed_follow_failed">Impossible de suivre le lien.</string>
     <string name="songs_filters_show_all">Tout afficher (%1$d)</string>
     <string name="songs_filters_show_less">Afficher moins</string>
@@ -486,7 +486,7 @@
     <string name="setlists_choose_songs">Choisir les chansons</string>
     <string name="checklist_selected">Sélection : %1$d</string>
     <string name="checklist_hidden">Non visibles : %1$d</string>
-    <string name="setlists_description">Description (facultative)</string>
+    <string name="setlists_description">Description (non obligatoire)</string>
     <string name="setlists_date">Date</string>
     <string name="setlists_date_value">%3$s/%2$s/%1$s</string>
     <string name="setlists_pick_date">Choisir une date</string>
@@ -672,7 +672,7 @@
     <string name="settings_auto_scroll_through_setlist">Continuer à défiler dans la setlist</string>
     <string name="settings_auto_scroll_through_setlist_description">Sur une colonne, une chanson qui défile toute seule continue de défiler quand la setlist passe à la suivante. Elle ne passe jamais à la suivante d’elle-même</string>
     <string name="settings_number_sections">Numéroter les sections</string>
-    <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas de nom propre, comme Couplet 1 et Couplet 2</string>
+    <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas leur propre nom, comme Couplet 1 et Couplet 2</string>
     <string name="settings_collapsible_sections">Sections repliables</string>
     <string name="settings_collapsible_sections_description">Replie les sections que tu n’as pas besoin de voir pour n’en garder que le nom. Si l’option est désactivée, chaque section s’affiche en entier, et celles que tu as repliées sont gardées en mémoire.</string>
     <string name="settings_title_links">Liens à côté du titre</string>
@@ -1434,7 +1434,7 @@
     <string name="song_editor_transpose_text_up">Transposer le texte vers le haut</string>
     <string name="song_editor_transpose_text_down">Transposer le texte vers le bas</string>
     <string name="song_editor_prettify">Mettre en forme le ChordPro</string>
-    <string name="song_editor_revert">Annuler toutes les modifications</string>
+    <string name="song_editor_revert">Abandonner toutes les modifications</string>
     <string name="song_editor_chordpro_reference">Référence ChordPro</string>
     <string name="song_editor_find">Rechercher</string>
     <string name="song_editor_find_and_replace">Rechercher et remplacer</string>
@@ -1644,7 +1644,7 @@
     <string name="song_details_links_add">Ajouter des liens</string>
     <string name="song_details_attachments_edit">Pièces jointes</string>
     <string name="song_details_attachments_add">Joindre des fichiers</string>
-    <string name="song_details_link_name">Nom (facultatif)</string>
+    <string name="song_details_link_name">Nom (non obligatoire)</string>
     <string name="song_details_link_duplicate">Cette adresse est déjà dans la liste</string>
     <string name="song_details_languages_edit">Gérer les langues</string>
     <string name="song_details_languages_add">Ajouter des langues</string>
@@ -1682,7 +1682,7 @@
     <string name="cover_art_address">Adresse de l\'image</string>
     <string name="cover_art_address_hint">Colle l\'adresse d\'une image sur le web</string>
     <string name="cover_art_address_failed">Aucune image n\'a pu être chargée depuis cette adresse</string>
-    <string name="song_details_lookup">Chercher en ligne</string>
+    <string name="song_details_lookup">Rechercher en ligne</string>
     <string name="song_details_lookup_fill_in">Remplir</string>
     <string name="song_details_lookup_hint">Indique la chanson, et son artiste si tu le connais, pour trouver les enregistrements correspondants</string>
     <string name="song_details_lookup_no_results">Aucun enregistrement de cette chanson trouvé. Essaie moins de mots, ou retire l\'album.</string>
@@ -1858,7 +1858,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Nouveautés de Campfire %1$s</string>
-    <string name="whats_new_message">• **La recherche trouve les paroles** Tape quelques mots d\'une chanson pour la trouver par ses paroles ; la liste montre la ligne trouvée et surligne ce que tu cherches.\n• **Chansons plus lisibles** Le nouveau réglage Paroles en gras aide à lire de loin, les longues lignes ont des colonnes plus larges sur grand écran et les mesures d\'une grille ont toutes la même largeur.\n• **Accompagnement amélioré** L\'accompagnement d\'une chanson se met en pause et reprend à la même mesure, les mesures jouées étant estompées, et Accompagnement a quitté Outils pour son propre onglet.\n• **Éditeur de chansons amélioré** Dans le volet Visuel, tape un accord entre crochets pour le placer et déplace les accords lettre par lettre ; la frappe rapide ne perd plus de lettres.\n• **Changements déplacés dans le fichier** Le tempo, la transposition ou le capo changés en jouant peuvent maintenant être écrits dans le fichier de la chanson, puis annulés aussitôt.\n• **Import amélioré** Plus de tablatures collées sont lues, un titre comme Refrain x2 garde son nombre et une chanson avec tablatures n\'est plus prise pour de la notation allemande.</string>
+    <string name="whats_new_message">• **La recherche trouve les paroles** Tape quelques mots d\'une chanson pour la trouver par ses paroles ; la liste montre la ligne trouvée et surligne ce que tu cherches.\n• **Chansons plus lisibles** Le nouveau réglage Paroles en gras aide à lire de loin, les longues lignes ont des colonnes plus larges sur grand écran et les mesures d\'une grille ont toutes la même largeur.\n• **Accompagnement amélioré** L\'accompagnement d\'une chanson se met en pause et reprend à la même mesure, les mesures jouées étant estompées, et Accompagnement a quitté Outils pour son propre onglet.\n• **Éditeur de chansons amélioré** Dans le volet Visuel, tape un accord entre crochets pour le placer et déplace les accords lettre par lettre ; la frappe rapide ne perd plus de lettres.\n• **Changements déplacés dans le fichier** Le tempo, la transposition ou le capo changés en jouant peuvent maintenant être écrits dans le fichier de la chanson, avec la possibilité d\'annuler juste après.\n• **Import amélioré** Plus de tablatures collées sont lues, un titre comme Refrain x2 garde son nombre et une chanson avec tablatures n\'est plus prise pour de la notation allemande.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Huit chants de Noël classiques en anglais avec paroles, accords et accompagnement, à télécharger gratuitement.</string>
     <string name="whats_new_card_button">Obtenir la setlist</string>
@@ -2048,7 +2048,7 @@
     <string name="share_qr_code">Code QR du lien</string>
     <string name="share_save_qr_code">Enregistrer le code QR</string>
     <string name="share_stop">Arrêter le partage</string>
-    <string name="share_stop_confirmation">Arrêter le partage de « %1$s » ? Le lien cessera de fonctionner pour tout le monde. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent gardent la dernière version.</string>
+    <string name="share_stop_confirmation">Arrêter le partage de « %1$s » ? Le lien cessera de fonctionner pour tout le monde. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent le lien gardent la dernière version.</string>
     <string name="share_link_copied">Lien copié</string>
     <string name="share_link_not_copied">Impossible de copier le lien. Réessaie.</string>
     <string name="share_qr_code_saved">Code QR enregistré</string>
@@ -2072,8 +2072,8 @@
     <string name="settings_sharing_show_qr_code">Afficher le code QR</string>
     <string name="settings_sharing_stop_all">Arrêter tous les partages</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Arrêter le partage de %1$d élément ? Son lien cessera de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent gardent la dernière version.</item>
-        <item quantity="other">Arrêter le partage des %1$d éléments ? Leurs liens cesseront de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent gardent la dernière version.</item>
+        <item quantity="one">Arrêter le partage de %1$d élément ? Son lien cessera de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent le lien gardent la dernière version.</item>
+        <item quantity="other">Arrêter le partage des %1$d éléments ? Leurs liens cesseront de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent l\'un de ces liens gardent la dernière version.</item>
     </plurals>
     <string name="share_stop_all_failed">Impossible d\'arrêter tous les partages. Les liens encore listés fonctionnent toujours.</string>
     <string name="share_stop_all_failed_network">Arrêter des partages nécessite une connexion à Dropbox. Les liens encore listés fonctionnent toujours.</string>
@@ -2087,7 +2087,7 @@
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Passer à un autre service</string>
     <string name="settings_sync_disconnect_move_hint">Si tu fais passer cette bibliothèque à un autre service, choisis « Passer à un autre service » : tes autres appareils encore synchronisés ici seront invités à changer aussi.</string>
-    <string name="settings_sync_library_moved">Un autre appareil a déplacé cette bibliothèque vers un autre service de synchronisation le %1$s. Pour continuer à te synchroniser avec lui, déconnecte-toi ici et connecte ce service.</string>
+    <string name="settings_sync_library_moved">Un autre appareil a déplacé cette bibliothèque vers un autre service de synchronisation le %1$s. Pour continuer à synchroniser avec lui, déconnecte-toi ici et connecte ce service.</string>
     <string name="settings_sync_library_moved_keep">Continuer à synchroniser ici</string>
     <string name="preference_sync_title">Synchroniser les préférences</string>
     <string name="preference_sync_off">Chaque appareil garde les siennes</string>
