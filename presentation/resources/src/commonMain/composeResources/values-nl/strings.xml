@@ -573,7 +573,7 @@
     <string name="settings_library_storage_online_only">Campfire kon niet in deze browser worden opgeslagen, dus om de app te openen is een verbinding nodig.</string>
     <string name="settings_import">Nummers, documenten of zip-archieven importeren…</string>
     <string name="settings_export_all">Bibliotheek exporteren als zip</string>
-    <string name="settings_export_all_kept_description">Als alles is ingeschakeld, bevat het bestand je hele bibliotheek, behalve de toonsoorten, capo’s en tempo’s die je buiten setlists hebt aangepast. Laat weg wat andere apps niet nodig hebben: de bibliotheek zelf verandert niet.</string>
+    <string name="settings_export_all_kept_description">Als alles is ingeschakeld, bevat het bestand je hele bibliotheek, behalve de toonsoorten, capo\'s en tempo\'s die je buiten setlists hebt aangepast. Laat weg wat andere apps niet nodig hebben: de bibliotheek zelf verandert niet.</string>
     <string name="settings_export_all_left_out_description">Wat is uitgeschakeld, ontbreekt in het bestand, dus het is geen volledige kopie van je bibliotheek. De bibliotheek zelf verandert niet.</string>
     <string name="settings_preferences">Voorkeuren</string>
     <string name="settings_features">Functies</string>
@@ -630,7 +630,7 @@
     <string name="settings_attachments_description">Voeg bestanden toe aan nummers, zoals een PDF van de bladmuziek of een opname, en open ze vanuit het nummer</string>
     <string name="settings_drawings">Tekeningen</string>
     <string name="settings_drawings_description">Regels van een nummer omcirkelen en markeren, en tonen wat erop getekend is. Uitgeschakeld zijn tekeningen alleen verborgen: ze blijven in de nummerbestanden.</string>
-    <string name="settings_audience_screen_description">De tekst van een nummer in grote letters tonen op een beamer, een tv of een ander scherm, terwijl het vanaf dit scherm wordt gespeeld</string>
+    <string name="settings_audience_screen_description">De tekst van een nummer in grote letters tonen op een beamer, een tv of een ander scherm, terwijl je vanaf dit apparaat speelt</string>
     <string name="settings_audience_background">Achtergrond</string>
     <string name="settings_audience_background_description">Licht past bij een tv of een beamer in een verlichte zaal. In een donkere zaal verblindt het.</string>
     <string name="settings_audience_background_dark">Donker</string>
@@ -1306,8 +1306,8 @@
     <string name="scale_chinese">Chinees</string>
     <string name="scale_blues">blues</string>
     <string name="scale_major_blues">majeur-blues</string>
-    <string name="scale_major_hexatonic">hexatonisch majeur</string>
-    <string name="scale_minor_hexatonic">hexatonisch mineur</string>
+    <string name="scale_major_hexatonic">majeur hexatonisch</string>
+    <string name="scale_minor_hexatonic">mineur hexatonisch</string>
     <string name="scale_prometheus">Prometheus</string>
     <string name="scale_tritone">tritonus</string>
     <string name="scale_whole_tone">heletoons</string>
@@ -2097,11 +2097,11 @@
     <string name="preference_sync_colors_description">Themakleur, accentkleur, sepia en appicoon</string>
     <string name="preference_sync_light_or_dark">Licht of donker</string>
     <string name="preference_sync_light_or_dark_description">Of de app licht of donker is of het systeem volgt, en de achtergrond van het publieksscherm</string>
-    <string name="preference_sync_features_description">Schermen, extra’s, onlinefuncties en tooltips</string>
+    <string name="preference_sync_features_description">Schermen, extra\'s, onlinefuncties en tooltips</string>
     <string name="preference_sync_sorting">Sortering</string>
     <string name="preference_sync_sorting_description">De volgorde van nummers, setlists, tags en talen</string>
     <string name="preference_sync_song_layout">Indeling van nummers</string>
-    <string name="preference_sync_song_layout_description">Pagina’s of één kolom, omslaan en scrollen</string>
+    <string name="preference_sync_song_layout_description">Pagina\'s of één kolom, omslaan en scrollen</string>
     <string name="preference_sync_text">Tekst</string>
     <string name="preference_sync_text_description">Regelafstand, akkoordafstand en vetgedrukte tekst</string>
     <string name="preference_sync_song_contents">Inhoud van nummers</string>
