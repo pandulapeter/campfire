@@ -183,7 +183,8 @@ internal fun TooltipBubble(label: String?, hint: String?, shape: Shape = CircleS
                 withStyle(SpanStyle(color = hintColor)) { append(hint.isolatedLeftToRight()) }
             }
         },
-        style = MaterialTheme.typography.labelLarge,
+        // Shown over a song's text too, whose direction is the song's.
+        style = MaterialTheme.typography.labelLarge.inAppDirection(),
     )
 }
 

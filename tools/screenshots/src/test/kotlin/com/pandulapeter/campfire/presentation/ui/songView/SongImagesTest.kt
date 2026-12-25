@@ -18,7 +18,9 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.picture_source_photos
@@ -33,9 +35,11 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songViewpor
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.unclippedBounds
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SystemChrome
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -139,6 +143,16 @@ internal class SongImagesTest {
             assertTrue(library.resolve("files/${picked.name}").readBytes().contentEquals(picked.bytes), "The picked file was not stored by its content.")
             waitUntil(timeoutMillis = SHOW_TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_image)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         }
+    }
+
+    @Test
+    fun `a missing picture is named in the interface’s direction in an English song`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.HEBREW),
+        libraryFiles = library(song("A Missing Photo", "{image: src=photo.jpg}")),
+    ) {
+        openSong("A Missing Photo")
+        val layout = textLayout(hasText(text(Res.string.song_image_not_found, "photo.jpg")))
+        assertEquals(TextDirection.Rtl, layout.layoutInput.style.textDirection)
     }
 
     @Test

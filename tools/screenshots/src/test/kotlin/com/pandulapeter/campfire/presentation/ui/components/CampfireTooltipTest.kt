@@ -26,9 +26,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.AppLocale
+import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.ui.theme.CampfireTheme
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 internal class CampfireTooltipTest {
@@ -51,6 +56,22 @@ internal class CampfireTooltipTest {
         assertTooltips(0)
         moveMouseTo(Offset(24f, 20f))
         assertTooltips(1)
+    }
+
+    @Test
+    fun `a tooltip is written in the direction of the app’s language whatever lies under it`() {
+        val language = currentLanguage.value
+        currentLanguage.value = AppLocale.HE
+        try {
+            runTooltipTest {
+                moveMouseTo(Offset(20f, 210f))
+                moveMouseTo(Offset(20f, 220f))
+                assertTooltips(1)
+                assertEquals(ResolvedTextDirection.Rtl, onNode(hasText(LABEL)).fetchSemanticsNode().textLayout.getParagraphDirection(0))
+            }
+        } finally {
+            currentLanguage.value = language
+        }
     }
 
     private fun runTooltipTest(test: suspend ComposeUiTest.() -> Unit) = runComposeUiTest {

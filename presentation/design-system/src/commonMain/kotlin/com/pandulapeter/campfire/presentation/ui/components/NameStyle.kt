@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
+import com.pandulapeter.campfire.presentation.localization.currentLanguage
+import com.pandulapeter.campfire.presentation.localization.layoutDirection
 
 /**
  * [style] for a [name] drawn by itself (a song's title, its artist, a setlist, a tag, a key, a chord), which is written in
@@ -33,6 +35,13 @@ fun nameStyle(
     name: String,
     style: TextStyle = LocalTextStyle.current,
 ): TextStyle = style.inDirectionOf(name = name, layoutDirection = LocalLayoutDirection.current)
+
+/**
+ * This style for a sentence of the interface's shown where the layout follows a song: in the direction of the app's
+ * language, which the song's would otherwise order it by, its closing period at the wrong end.
+ */
+fun TextStyle.inAppDirection() =
+    copy(textDirection = if (currentLanguage.value.layoutDirection == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr)
 
 internal fun TextStyle.inDirectionOf(name: String, layoutDirection: LayoutDirection): TextStyle {
     val isInterfaceRightToLeft = layoutDirection == LayoutDirection.Rtl
