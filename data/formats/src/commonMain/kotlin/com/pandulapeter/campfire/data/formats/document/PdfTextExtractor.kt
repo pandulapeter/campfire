@@ -111,7 +111,7 @@ object PdfTextExtractor {
             val glyphs = PdfChordDiagrams.withoutDiagrams(PdfAccents.composed(interpreter.glyphs))
             val edges = rows(glyphs.filter { isEdge(it.y, height) }, budget::chargeText)
             val pictureRows = PdfPictureRows.textlessRows(interpreter.pictures, interpreter.glyphs.map { it.y }, height)
-            return Page(buildLines(glyphs, budget::chargeText), height, edges, pictureRows)
+            return Page(buildLines(glyphs, height, budget::chargeText), height, edges, pictureRows)
         }
 
         // A malformed page costs only itself: its slot stays, empty, so that page numbers and the running lines still

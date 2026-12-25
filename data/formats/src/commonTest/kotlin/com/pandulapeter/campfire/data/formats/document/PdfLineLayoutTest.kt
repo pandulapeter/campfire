@@ -22,7 +22,7 @@ class PdfLineLayoutTest {
     fun `chords set in monospace behind the words of each line stay on their lines`() {
         val page = (0 until 4).flatMap { glyphs("Few words here", 50.0, 100.0 + it * 12, isMonospace = false) + glyphs("C G", 300.0, 100.0 + it * 12, isMonospace = true) }
 
-        assertEquals(List(4) { "Few words here C G" }, texts(PdfLineLayout.buildLines(page) {}))
+        assertEquals(List(4) { "Few words here C G" }, texts(PdfLineLayout.buildLines(page, height = 792.0) {}))
     }
 
     @Test
@@ -420,6 +420,31 @@ class PdfLineLayoutTest {
     @Test
     fun `a small chord-only outro over a page number between dashes is kept`() = runTest {
         assertContains(lines(outroOver(Placed(280, 60, "- 3 -", size = 8))).map { it.replace(Regex(" +"), " ").trim() }, "G C D G")
+    }
+
+    @Test
+    fun `a column that ends early is found under a header over its gutter`() = runTest {
+        val header = Placed(50, 760, "Songs of the river and of the hills and of the sea and of all the nights between")
+        val left = (1..12).map { Placed(50, 700 - it * 14, "Paper boat upon the river $it") }
+        val right = (1..3).map { Placed(330, 700 - it * 14, "Down to the sea we go $it") }
+
+        assertEquals((listOf(header) + left + right).map { it.text }, lines(listOf(header) + left + right).map { it.trim() })
+    }
+
+    @Test
+    fun `a line filling its column up to the gutter is no line over it`() = runTest {
+        val left = (1..10).map { Placed(50, 700 - it * 14, if (it == 4) "Lanterns in every window of the old town wall" else if (it == 6) "Paper boats are going down the river to the" else "Paper boat upon the river $it") }
+        val right = (1..10).filter { it != 6 }.map { Placed(327, 700 - it * 14, "Down to the sea we go $it") }
+
+        assertEquals((left + right).map { it.text }, lines(left + right).map { it.trim() })
+    }
+
+    @Test
+    fun `the credits at the right margin of a page’s songs are no column`() = runTest {
+        val words = (0..6).map { Placed(50, 700 - it * 14, "Paper boat $it") } + (0..6).map { Placed(50, 560 - it * 14, "Down to the sea $it") }
+        val credits = listOf(Placed(400, 693, "A Songwriter"), Placed(400, 553, "Another One"))
+
+        assertEquals((words + credits).sortedByDescending { it.y }.map { it.text }, lines(words + credits).map { it.trim() })
     }
 
     @Test

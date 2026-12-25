@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.formats.document.PdfGutter.countAtMost
 import com.pandulapeter.campfire.data.formats.document.PdfGutter.countBelow
+import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.isEdge
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -26,20 +27,20 @@ internal object PdfLineLayout {
         val text get() = spans.joinToString("") { it.text }
     }
 
-    fun buildLines(glyphs: List<Positioned>, charge: (Int) -> Unit): List<Line> =
-        buildLines(if (isChordsBehindInMonospace(glyphs)) glyphs.map { it.copy(span = it.span.copy(isMonospace = false)) } else glyphs, isPage = true, charge)
+    /** The lines of a page as [height] as its margins are told by. */
+    fun buildLines(glyphs: List<Positioned>, height: Double, charge: (Int) -> Unit): List<Line> =
+        buildLines(if (isChordsBehindInMonospace(glyphs)) glyphs.map { it.copy(span = it.span.copy(isMonospace = false)) } else glyphs, height, isPage = true, charge)
 
     /** [isPage] is false for one side of a gutter already found, whose last line is a lyric rather than the page's footer. */
-    private fun buildLines(glyphs: List<Positioned>, isPage: Boolean, charge: (Int) -> Unit): List<Line> {
+    private fun buildLines(glyphs: List<Positioned>, height: Double, isPage: Boolean, charge: (Int) -> Unit): List<Line> {
         if (glyphs.isEmpty()) return emptyList()
         val size = glyphs.map { it.span.size }.sorted().let { it[it.size / 2] }
         val band = size * GUTTER_WIDTH
         // A chord row padded with spaces past its column's edge draws nothing there, so only ink fills or crosses a gutter,
         // and the spaces typed between the words of one row, which hold it together.
         val ink = withoutPadding(glyphs)
-        val gutter = (if (ink.none { it.span.text.isNotBlank() }) null else PdfGutter.find(ink, padding = glyphs.minus(ink.toSet()), band, isPage))?.takeUnless { isChordsBeside(ink, it) } ?: return rows(glyphs, charge)
-        val spanning = ink.filter { it.span.end > gutter - band && it.span.start < gutter }
-            .map { it.y }.distinct().sorted()
+        val gutter = gutter(ink, padding = glyphs.minus(ink.toSet()), height, band, isPage)?.takeUnless { isChordsBeside(ink, it) } ?: return rows(glyphs, charge)
+        val spanning = spanning(ink, gutter, band, size)
         val result = mutableListOf<Line>()
         // Each side is searched for a gutter of its own, since a page of three or four columns is split at one of
         // its gutters first and still holds the others on either side of it.
@@ -49,8 +50,8 @@ internal object PdfLineLayout {
             // A page of right-to-left text is read from its right column, as Campfire's export fills a Hebrew song's.
             val isRightToLeft = writingDirectionOf(items.joinToString("") { it.span.text }) == WritingDirection.RIGHT_TO_LEFT
             val (first, second) = if (isRightToLeft) right to left else left to right
-            val firstLines = buildLines(first, isPage = false, charge)
-            val secondLines = buildLines(second, isPage = false, charge)
+            val firstLines = buildLines(first, height, isPage = false, charge)
+            val secondLines = buildLines(second, height, isPage = false, charge)
             val over = overGutter(secondLines, firstLines, isRightOfGutter = !isRightToLeft, band = band)
             return over.sortedBy { it.y } + firstLines + secondLines.filterNot { it in over }
         }
@@ -70,6 +71,35 @@ internal object PdfLineLayout {
         }
         result += columns(sorted.subList(from, sorted.size))
         return result
+    }
+
+    /**
+     * Where the columns of [ink] part. A header or a footer over the gutter, or a page number under it, may hide it or have
+     * a line cut in its place, so where no gutter is found that no line crosses, the page's body is searched alone.
+     */
+    private fun gutter(ink: List<Positioned>, padding: List<Positioned>, height: Double, band: Double, isPage: Boolean): Double? {
+        fun find(ink: List<Positioned>, padding: List<Positioned>) = if (ink.none { it.span.text.isNotBlank() }) null else PdfGutter.find(ink, padding, band, isPage)
+        val gutter = find(ink, padding)
+        if (!isPage || gutter?.isCrossed == false) return gutter?.x
+        val inBody = find(ink.filterNot { isEdge(it.y, height) }, padding.filterNot { isEdge(it.y, height) })
+        return (inBody?.takeUnless { it.isCrossed } ?: gutter)?.x
+    }
+
+    /**
+     * The baselines of the lines of [ink] that cross the [gutter]: their ink runs over it, or ends in the [band] before it
+     * and goes on behind it anywhere but where the lines of the column there start. One that only fills its column up to
+     * the gutter, or has the other column's line beside it, crosses nothing.
+     */
+    private fun spanning(ink: List<Positioned>, gutter: Double, band: Double, size: Double): List<Double> {
+        val (left, right) = ink.partition { it.span.start < gutter }
+        val ends = left.groupBy { it.y }.mapValues { (_, row) -> row.maxOf { it.span.end } }
+        val starts = right.filter { it.span.text.isNotBlank() }.groupBy { it.y }.mapValues { (_, row) -> row.minOf { it.span.start } }
+        val sorted = starts.values.sorted()
+        val edge = sorted.maxByOrNull { sorted.countAtMost(it + 1.0) - sorted.countBelow(it) }
+        return ends.filter { (y, end) ->
+            val next = starts[y]
+            end > gutter || end > gutter - band && next != null && edge != null && (abs(next - edge) > 1.0 || next - end < size / 2)
+        }.keys.sorted()
     }
 
     /** [glyphs] without the blanks that do not lead from one printed glyph of their baseline right to the next. */

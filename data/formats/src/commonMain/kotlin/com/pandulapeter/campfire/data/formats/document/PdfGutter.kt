@@ -17,6 +17,9 @@ import kotlin.math.roundToInt
 
 /** Where a page's columns part. */
 internal object PdfGutter {
+    /** The left edge of the column right of a gutter, [x], and whether a line runs across the gutter ([isCrossed]). */
+    class Gutter(val x: Double, val isCrossed: Boolean)
+
     /**
      * The right edge of the whitespace band between two columns, if [glyphs] have one: a band [band] wide in the middle
      * half of their width that hardly any line crosses — a title over both columns may — with a fair share of the text
@@ -24,14 +27,15 @@ internal object PdfGutter {
      * much text as its letters, and only from ink clear of the band: a line crossing it belongs to neither column, and
      * its two halves would let a narrow column's lyric and capo note, both wider than the gap in the chord row between
      * them, pass for a second column beside that gap. A band no line crosses at all is a gutter with less than that on
-     * one side, as long as the text right of it reads like a column, most of its lines starting at one edge: it is the
-     * last column of a page that ends early. Such a band wins over one a few lines cross, which a heading wider than the first column's lyrics leaves
+     * one side, as long as the text right of it reads like a column, most of its lines starting at one edge and
+     * following each other: it is the last column of a page that ends early, not the credits at the right margin of its
+     * songs. Such a band wins over one a few lines cross, which a heading wider than the first column's lyrics leaves
      * inside that column when the second one is too short for a fair share. Every position is tried, not a sample of
      * them, since a column filled to its edge leaves a gap barely wider than the band; a line blocks the positions its
      * ink, merged across gaps too narrow to hold the band, would put in the band. The blanks typed around the text,
      * [padding], block none, but are part of what their column holds: a short one of chord rows has little else.
      */
-    fun find(glyphs: List<Positioned>, padding: List<Positioned>, band: Double, isPage: Boolean): Double? {
+    fun find(glyphs: List<Positioned>, padding: List<Positioned>, band: Double, isPage: Boolean): Gutter? {
         val left = glyphs.minOf { it.span.start }
         val right = glyphs.maxOf { it.span.end }
         val size = glyphs.map { it.span.size }.sorted().let { it[it.size / 2] }
@@ -97,7 +101,11 @@ internal object PdfGutter {
         // The gap left of the band, which picks the widest of several bands that are crossed as rarely.
         fun gap(x: Double) = x - (normalEnds.getOrNull(normalEnds.countAtMost(x) - 1) ?: left)
         fun isColumn(x: Double): Boolean {
-            val firsts = rows.mapNotNull { row -> row.firstOrNull { it.span.start >= x }?.span?.start }
+            val firstGlyphs = rows.mapNotNull { row -> row.firstOrNull { it.span.start >= x } }
+            // In ems of the lines' own type where that is larger, as a facing page's title beside the text of a spread is.
+            val steps = firstGlyphs.sortedBy { it.y }.zipWithNext { above, below -> (below.y - above.y) / maxOf(size, above.span.size, below.span.size) }
+            if (steps.count { it <= LARGEST_STEP } * 2 < steps.size) return false
+            val firsts = firstGlyphs.map { it.span.start }
             // The most common start rather than the leftmost, since a page number centred under the columns starts left of them.
             return firsts.maxOfOrNull { edge -> firsts.count { abs(it - edge) < 1.0 } }?.let { it * 2 >= firsts.size } ?: false
         }
@@ -131,7 +139,8 @@ internal object PdfGutter {
                 if (fallback == null || gap(x) > gap(fallback)) fallback = x
             }
         }
-        return (best?.takeIf { bestRank.lines == 0 } ?: fallback?.takeIf(::isColumn) ?: best)?.let { pastLineEnds(segments, it, band) }
+        val open = best?.takeIf { bestRank.lines == 0 } ?: fallback?.takeIf(::isColumn)
+        return (open ?: best)?.let { Gutter(pastLineEnds(segments, it, band), isCrossed = open == null) }
     }
 
     /** How many [characters] stand between [start] and [end]. */
@@ -201,4 +210,7 @@ internal object PdfGutter {
 
     /** How many positions a gutter is looked for at, every half point up to this, which bounds the work on a wide page. */
     private const val MAX_GUTTER_POSITIONS = 4096.0
+
+    /** How far apart, in ems, two lines following each other in a column are at most, a blank line between them. */
+    private const val LARGEST_STEP = 3.0
 }
