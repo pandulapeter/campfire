@@ -26,12 +26,13 @@ import kotlin.math.ceil
  * 1. one line, from [maxFontSize] down to [minFontSize] in [stepSize] steps;
  * 2. as many lines as the text may take (its `maxLines`, or [linesFirst] where that is fewer), over the same sizes, with
  *    every word on one line, a word with a dash in it too;
- * 3. all of the text's lines, over the same sizes, a line ending after a dash as well but never between two letters;
+ * 3. the same lines, and then all of the text's, over the same sizes, a line ending after a dash as well but never between
+ *    two letters;
  * 4. the same down to [minFontSize] with the system's text size taken off, so that a label whole at the ordinary text
  *    size is never cut at a larger one, however little of the larger size is left to it.
  *
  * With [wrapsFirst], for text that wraps as it is, the first two are left out: it is made smaller only for a word wider than
- * its room, or for lines past its maximum. A word no size can keep whole (an address, a file's name) leaves it at
+ * its room, or for lines past [linesFirst] and then past its maximum. A word no size can keep whole (an address, a file's name) leaves it at
  * the largest size its lines allow, as it is broken either way.
  *
  * Compose's own [TextAutoSize.StepBased] judges an ellipsized line by `isLineEllipsized`, which Skiko (desktop, iOS,
@@ -54,10 +55,12 @@ data class ShrinkToFit(
             measured = size
             performLayout(constraints, text, size.toSp())
         }
-        val isWhole = { size: Float -> layoutAt(size).let { layout -> !layout.isCut && !layout.breaksWordIn(constraints) } }
+        val isWholeIn = { lines: Int -> { size: Float -> layoutAt(size).let { layout -> !layout.isCut && layout.lineCount <= lines && !layout.breaksWordIn(constraints) } } }
+        val isWhole = isWholeIn(Int.MAX_VALUE)
         val isWholeInLines = { lines: Int -> { size: Float -> layoutAt(size).let { layout -> !layout.isCut && layout.lineCount <= lines && !layout.hasWordWiderThan(constraints) } } }
         val chosen = (if (wrapsFirst) null else largestFittingSizeOrNull(smallest, largest, step, isWholeInLines(1)))
             ?: (if (wrapsFirst) null else largestFittingSizeOrNull(smallest, largest, step, isWholeInLines(linesFirst)))
+            ?: (if (linesFirst == Int.MAX_VALUE) null else largestFittingSizeOrNull(smallest, largest, step, isWholeIn(linesFirst)))
             ?: largestFittingSizeOrNull(smallest, largest, step, isWhole)
             ?: largestFittingSizeOrNull(smallestShrunkSize(minFontSize).toPx(), smallest, step, isWhole)
             ?: (if (wrapsFirst) largestFittingSizeOrNull(smallest, largest, step) { !layoutAt(it).isCut } else null)

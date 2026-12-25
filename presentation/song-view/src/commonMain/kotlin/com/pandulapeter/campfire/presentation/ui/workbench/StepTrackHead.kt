@@ -53,14 +53,14 @@ import com.pandulapeter.campfire.presentation.ui.components.smallestShrunkSize
 
 /**
  * A track's pinned head, filled and bold while the value strip serves its track ([isSelected]), [width] wide
- * ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only between words, made a little smaller
- * where a word or the second line has no room, then cut short (on one line, where a word is still too wide), a row
- * growing taller rather than cutting the first at a large text size. A tap selects the track where it [selects] (an
- * editable track the strip does not serve yet), else opens the track's sheet (its mute, solo, volume, and instrument),
- * so that selecting is never a cell edited; a screen reader has the other of the two as an action, and hears the head
- * selected. A track the mix silences, muted or left out of a solo, has its name faded with its row ([contentAlpha]),
- * and a screen reader hears it muted, soloed, or not heard. Always on the left of its row, its steps running
- * rightwards in every language, so its gap before the steps is on its right.
+ * ([trackHeadWidthOf]): its name ([trackNameOf]) in two lines broken only between words, made a little smaller
+ * where a word or the second line has no room, on a third where that is not enough, then cut short (on one line, where
+ * a word is still too wide), a row growing taller rather than cutting the first at a large text size. A tap selects the
+ * track where it [selects] (an editable track the strip does not serve yet), else opens the track's sheet (its mute,
+ * solo, volume, and instrument), so that selecting is never a cell edited; a screen reader has the other of the two as
+ * an action, and hears the head selected. A track the mix silences, muted or left out of a solo, has its name faded
+ * with its row ([contentAlpha]), and a screen reader hears it muted, soloed, or not heard. Always on the left of its
+ * row, its steps running rightwards in every language, so its gap before the steps is on its right.
  */
 @Composable
 internal fun StepTrackHead(
@@ -98,6 +98,10 @@ internal fun StepTrackHead(
         name.split(' ').all { measurer.measure(it, style.copy(fontSize = size), maxLines = 1, softWrap = false).size.width <= room }
     }
     val wrapsAtFullSize = remember(name, style, room, density, measurer) { wordsFitAt(style.fontSize) }
+    // Only a name that fits one line hardly made smaller stays on it: any smaller, two lines read better.
+    val fitsOneLine = remember(name, style, room, density, measurer) {
+        measurer.measure(name, style.copy(fontSize = style.fontSize * MIN_ONE_LINE_SCALE), maxLines = 1, softWrap = false).size.width <= room
+    }
     val wraps = remember(name, style, room, density, measurer) { wrapsAtFullSize || wordsFitAt(density.smallestShrunkSize(smallestSize)) }
     val state = when {
         level.isMuted -> Res.string.backing_track_muted
@@ -139,13 +143,20 @@ internal fun StepTrackHead(
             text = name,
             style = style,
             color = textColor,
-            maxLines = if (wraps) 2 else 1,
+            maxLines = if (wraps) MAX_NAME_LINES else 1,
             overflow = TextOverflow.Ellipsis,
-            // A name that is whole on one line once shrunk stays on it, unless it wraps between its words as it is.
-            autoSize = ShrinkToFit(minFontSize = smallestSize, maxFontSize = style.fontSize, wrapsFirst = wrapsAtFullSize),
+            // A name that is whole on one line once shrunk stays on it, unless it wraps between its words
+            // as it is.
+            autoSize = ShrinkToFit(minFontSize = smallestSize, maxFontSize = style.fontSize, wrapsFirst = wrapsAtFullSize || !fitsOneLine, linesFirst = 2),
         )
     }
 }
 
 /** How far a name shrinks at most before it is cut. */
-private const val MIN_NAME_SCALE = 0.8f
+private const val MIN_NAME_SCALE = 0.675f
+
+/** How far a name of several words shrinks at most to stay on one line. */
+private const val MIN_ONE_LINE_SCALE = 0.8f
+
+/** The third is for a fill's name of three words ("Fill : Grosse caisse"), which two lines have no room for. */
+private const val MAX_NAME_LINES = 3
