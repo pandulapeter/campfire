@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.scales.ScaleGroup
 import com.pandulapeter.campfire.chordpro.scales.Scales
 import com.pandulapeter.campfire.chordpro.scales.SongScaleGroups
 import com.pandulapeter.campfire.chordpro.scales.SongScaleSuggestions
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
@@ -139,7 +140,7 @@ internal fun songScaleGroupsOf(
         // claim the parts a home titled "Chorus and the parts without a heading" covers.
         val isMissing = blocks === missing
         return SongScaleGroup(
-            label = names.joinToString(", ").ifEmpty { null },
+            label = names.joinToString(listSeparator()).ifEmpty { null },
             rootName = rootName,
             scales = scales,
             exceptions = exceptions,
@@ -210,7 +211,7 @@ private fun ChordProBlock.headingOf(labels: DefaultSectionLabels) = when (this) 
 private fun String.numberedAmong(played: List<Pair<ChordProBlock, String>>, blocks: List<ChordProBlock>): String {
     val occurrences = played.filter { it.second == this }.map { (block, _) -> blocks.any { it === block } }
     if (occurrences.all { it }) return this
-    return "$this (${occurrences.withIndex().filter { it.value }.joinToString(", ") { (it.index + 1).toString() }})"
+    return "$this (${occurrences.withIndex().filter { it.value }.joinToString(listSeparator()) { (it.index + 1).toString() }})"
 }
 
 /** The first words [this] sings, cut at a word to [OPENING_LENGTH] characters, or null where it sings none. */

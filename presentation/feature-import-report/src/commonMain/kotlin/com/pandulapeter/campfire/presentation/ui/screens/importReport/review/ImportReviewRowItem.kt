@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.review
 
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.foundation.indication
@@ -103,7 +104,7 @@ internal fun ImportReviewRowItem(
     }
     val isChosen by remember(key) { derivedStateOf { choices().isChosen(key) } }
     val resolution by remember(key) { derivedStateOf { choices().resolutionOf(key) } }
-    val libraryName = listOfNotNull(row.libraryTitle ?: row.libraryFileName, rememberSetlistDateText(row.librarySetlistDate)).joinIsolated(", ")
+    val libraryName = listOfNotNull(row.libraryTitle ?: row.libraryFileName, rememberSetlistDateText(row.librarySetlistDate)).joinIsolated(listSeparator())
     val description = listOfNotNull(
         when {
             !isConflict -> null

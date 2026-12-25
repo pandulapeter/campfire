@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.notation
 
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.withTexts
 
 /**
@@ -36,8 +37,8 @@ internal fun notationReadingOf(tune: String, songTitle: String?, chordNames: Lis
 
 /** [this] as one sentence per part, the [heading] standing in for a tune that names itself nothing. */
 fun NotationReading.describedAs(heading: String, chordsTemplate: String, wordsTemplate: String): String = listOfNotNull(
-    titles.joinToString(", ").ifEmpty { heading },
-    chords.takeIf { it.isNotEmpty() }?.let { chordsTemplate.withTexts(it.joinToString(", ")) },
+    titles.joinToString(listSeparator()).ifEmpty { heading },
+    chords.takeIf { it.isNotEmpty() }?.let { chordsTemplate.withTexts(it.joinToString(listSeparator())) },
     words?.let { wordsTemplate.withTexts(it) },
 ).joinToString(". ")
 

@@ -20,6 +20,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -184,7 +185,7 @@ private fun notesOf(lyrics: VisualPartKind.Lyrics, gridTitle: String?): List<Hea
         val heard = lyrics.heardUnder.map { sungPartTitleOf(it) to it.block?.let(PartJump::Lyrics) }
         return listOf(
             headNoteOf(
-                text = textResource(Res.string.backing_played_under, heard.map { it.first }.joinIsolated(", ")),
+                text = textResource(Res.string.backing_played_under, heard.map { it.first }.joinIsolated(listSeparator())),
                 named = heard.mapNotNull { (name, target) -> target?.let { name to it } },
             ),
         )

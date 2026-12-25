@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -275,7 +276,7 @@ private fun SongTitleBlock(
                     listOfNotNull(
                         textResource(Res.string.songs_key, key),
                         headerTransposition?.let { stringResource(Res.string.song_details_dock_transposition, it) },
-                    ).joinToString(", ")
+                    ).joinToString(listSeparator())
                 },
                 hasPrecedingContent = song?.artist?.isNotBlank() == true,
             )

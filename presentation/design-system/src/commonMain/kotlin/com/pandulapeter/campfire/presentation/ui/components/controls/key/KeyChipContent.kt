@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -113,7 +114,7 @@ fun keyChipDescription(text: KeyChipText): String {
             ?: stringResource(Res.string.song_details_dock_key).takeIf { text.keyLine == KeyChipLine.LABEL_ALONE },
         text.transpositionOnChip?.let { stringResource(Res.string.song_details_dock_transposition, it) },
         capo.takeUnless { text.namesShapes },
-    ).joinToString(", ")
+    ).joinToString(listSeparator())
 }
 
 /**

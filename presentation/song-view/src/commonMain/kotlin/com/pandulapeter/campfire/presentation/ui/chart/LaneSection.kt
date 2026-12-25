@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
@@ -137,7 +138,7 @@ private fun sectionNotesOf(isHidden: Boolean, playedUnder: List<Pair<String, Par
         playedUnder == null -> null
         playedUnder.isEmpty() -> HeadNote(stringResource(Res.string.backing_hidden_unsung)).takeIf { isHidden }
         else -> headNoteOf(
-            text = textResource(Res.string.backing_played_under, playedUnder.map { it.first }.joinIsolated(", ")),
+            text = textResource(Res.string.backing_played_under, playedUnder.map { it.first }.joinIsolated(listSeparator())),
             named = playedUnder.mapNotNull { (name, target) -> target?.let { name to it } },
         )
     },

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.PreferenceCategory
 import com.pandulapeter.campfire.data.model.preferences.PreferenceSync
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -99,7 +100,7 @@ private fun PreferenceSyncQuestion(
     onAnswered: (PreferenceSync.Answer) -> Unit,
 ) = Column {
     val names = PreferenceCategory.entries.filter { it in undecided }.map { stringResource(it.label) }
-    SettingsMessage(text = textResource(Res.string.preference_sync_question, names.joinToString()), isAnnounced = true)
+    SettingsMessage(text = textResource(Res.string.preference_sync_question, names.joinToString(listSeparator())), isAnnounced = true)
     ActionListItem(
         title = stringResource(Res.string.preference_sync_use_shared),
         icon = painterResource(Res.drawable.ic_cloud),

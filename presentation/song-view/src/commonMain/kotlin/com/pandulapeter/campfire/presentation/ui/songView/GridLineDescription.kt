@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.GridStroke
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.pluralTemplate
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.withTexts
@@ -80,12 +81,13 @@ internal fun rememberGridLineWords(): GridLineWords {
  * with the margin label first and the trailing text last.
  */
 internal fun gridLineDescription(line: GridBarLine, words: GridLineWords) = buildList {
+    val separator = listSeparator()
     line.margin?.let(::add)
     line.bars.forEach { bar ->
-        val segments = bar.segments.joinToString(", ") { segment ->
+        val segments = bar.segments.joinToString(separator) { segment ->
             when (segment) {
-                is GridSegment.Chord -> "${segment.strokes?.let { strokesDescription(it, words) } ?: segment.names.joinToString(" ")}, ${words.beats(segment.beats)}"
-                is GridSegment.Hold -> "${words.held}, ${words.beats(segment.beats)}"
+                is GridSegment.Chord -> "${segment.strokes?.let { strokesDescription(it, words) } ?: segment.names.joinToString(" ")}$separator${words.beats(segment.beats)}"
+                is GridSegment.Hold -> "${words.held}$separator${words.beats(segment.beats)}"
                 is GridSegment.Repeat -> if (segment.bars > 1) words.repeatTwoBars else words.repeatBar
             }
         }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.scales.Scale
 import com.pandulapeter.campfire.chordpro.scales.Scales
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -46,7 +47,7 @@ private fun scaleTitleName(scale: Scale) = scaleNameResource(scale.id)?.let { st
  */
 @Composable
 fun scaleAliases(scale: Scale): String? =
-    scaleAliasesResource(scale.id)?.let { stringResource(it) } ?: scale.aliases.joinToString(", ").ifEmpty { null }
+    scaleAliasesResource(scale.id)?.let { stringResource(it) } ?: scale.aliases.joinToString(listSeparator()).ifEmpty { null }
 
 /** [scale] in the key of [rootName], a note in the standard notation, named in [notation]: "C Dorian", "C-dúr". */
 @Composable

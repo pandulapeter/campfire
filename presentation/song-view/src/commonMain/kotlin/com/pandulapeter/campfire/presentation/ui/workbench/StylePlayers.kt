@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -129,7 +130,7 @@ internal fun stylePlaysNoteOf(
     val sameAs = remember(style, builtIns) { builtInSameAs(style, builtIns) }?.let { textResource(Res.string.style_same_as, it) }
     val players = remember(reading, styleName, builtIns, parts, tabs, tunes) { stylePlayersOf(reading, styleName, builtIns, parts, tabs, tunes) }
     val named = players.map { (it.name ?: stringResource(Res.string.backing_section_untitled, it.number)) to it.target }
-    val names = named.map { it.first }.joinIsolated(", ")
+    val names = named.map { it.first }.joinIsolated(listSeparator())
     val plays = if (players.isEmpty()) stringResource(Res.string.style_plays_nowhere) else textResource(Res.string.style_plays_in, names)
     return headNoteOf(
         text = if (sameAs == null) plays else listOf(plays, sameAs).joinIsolated(" · "),

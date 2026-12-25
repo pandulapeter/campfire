@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.TabProblem
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -129,7 +130,8 @@ private fun placeOf(problem: TabProblem): String? = when {
 internal fun List<Int>.asRanges(): String {
     val runs = mutableListOf<IntRange>()
     forEach { number -> if (runs.lastOrNull()?.last == number - 1) runs[runs.lastIndex] = runs.last().first..number else runs += number..number }
-    return runs.joinToString(", ") { run -> if (run.last - run.first < 2) run.joinToString(", ") else "${run.first}–${run.last}" }
+    val separator = listSeparator()
+    return runs.joinToString(separator) { run -> if (run.last - run.first < 2) run.joinToString(separator) else "${run.first}–${run.last}" }
 }
 
 private val CHIP_GAP = 8.dp
