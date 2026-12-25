@@ -58,7 +58,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   (`ChordSheetStaves`), never by one more pattern for how a site names a string.
 - **Signs round chords and a song's own spelling of them are rewritten before anything else reads the song**
   (`ChordSheetLooseRows`, `ChordSheetSpellings`, `ChordSheetRomanChords`), never read by a rule of their own further on.
-  Every word of such a row has to be accounted for; names run together (`DMCA`) prove nothing. A chord in brackets
+  Every word of such a row has to be accounted for; names run together (`DMCA`) prove nothing, and in small or spelled
+  names are read only by the spelling the song or its book shows, where only Latin ones no word is typed as (`sim7LA`)
+  count. A chord in brackets
   behind each chord (`C(G)`) is dropped where it is the song in a second key, one distance away throughout; any other
   stays in its brackets (`[(G)]`). `Bm7(5-)` is written `Bm7(b5)` here, the shared grammar staying as it is, since a `/`
   or a sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <-

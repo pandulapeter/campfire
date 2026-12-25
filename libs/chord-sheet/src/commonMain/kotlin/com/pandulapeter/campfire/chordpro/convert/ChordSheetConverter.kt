@@ -96,7 +96,7 @@ public object ChordSheetConverter {
         if (sheet.originalText == null && ChordSheetWritten.isPrinted(all)) return listOf(all.joinToString("\n") { it.text })
         val isWrittenInline = sheet.originalText == null && ChordSheetInlineBrackets.areWrittenIn(all)
         val profile = ChordSheetProfile.of(all.map { it.source })
-        val spelling = ChordSheetSpellings.of(all)
+        val spelling = ChordSheetWriting.spellingOfPages(pages)
         val cuts = ChordSheetSongSplit.cuts(pages.map { splitLines(it, profile, spelling) }, profile)
         val groups = mutableListOf<MutableList<Rendered>>()
         pages.forEachIndexed { pageIndex, page ->

@@ -27,13 +27,14 @@ import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 /**
  * Rows of chords typed with more than chords on them: signs round or between the names (`(Dm F C)`, `Am · G`, `C=F`,
  * `G. D`, `Am > C`), a count stuck to a brace (`}x2`), a remark stuck to a chord (`G(strum)`), names run together
- * (`AmAmG`), another chord in brackets behind one (`C(G)`), or the song's number in front. Each is rewritten as the
+ * (`AmAmG`, or `sim7LA` in a song spelled so), another chord in brackets behind one (`C(G)`), or the song's number in front. Each is rewritten as the
  * plain row it stands for before anything else reads the song, so that no later rule meets the signs; the names a song
  * spells its own way ([ChordSheetSpellings]) are written the usual one in the same pass.
  *
  * Every word of the row has to be accounted for, and two of them have to be chords, since one word that is not leaves the
- * line as likely sung. Names run together are not counted, being as likely a word in capitals (`DMCA`), and neither is a
- * row of bare letters or notes in a sheet that never shows a fuller name.
+ * line as likely sung. Names run together are not counted, being as likely a word in capitals (`DMCA`), but for Latin ones
+ * typed as no word is (`sim7LA`) in a song spelled so, and neither is a row of bare letters or notes in a sheet that never
+ * shows a fuller name.
  */
 internal object ChordSheetLooseRows {
 
@@ -150,7 +151,7 @@ internal object ChordSheetLooseRows {
         // Chords joined by arrows pointing left are played from the right, which their order alone would no longer say.
         if (leftArrow.findAllInOnePass(source).any { chordsIn(Token(it.groupValues[1], 0), spelling) != null }) return null
         val typed = tokens(source)
-        val words = joined(typed, spelling, isMinusMinor).toMutableList()
+        val words = joined(if (isMinusMinor && spelling != null) typed.flatMap { minusParted(it, spelling) } else typed, spelling, isMinusMinor).toMutableList()
         val isBarred = words.any { it.text.startsWith('|') || it.text.endsWith('|') }
         val row = mutableListOf<Token>()
         val others = mutableListOf<Pair<Token, Token>>()
@@ -270,6 +271,8 @@ internal object ChordSheetLooseRows {
 
     private fun chordsIn(word: Token, spelling: ChordSheetSpelling?): Names? {
         if (spelling != null && '-' in word.text) pairedNames(word, spelling)?.let { return Names(it) }
+        // A small `mi` after a name in capitals is the next name (`DOmi la`), no song marking its minor chords so.
+        if (spelling?.isShown == true && nameAndMi.containsMatchIn(word.text) && ChordSheetSpellings.isSmallLatin(spelling)) bare(word)?.let { spelledRun(it, spelling) }?.let { return Names(it) }
         nameOf(word.text, spelling)?.let { return Names(listOf(word.copy(text = it))) }
         val bare = bare(word) ?: return null
         capitalNameOf(bare.text, spelling)?.let { return Names(listOf(bare.copy(text = it))) }
@@ -281,7 +284,16 @@ internal object ChordSheetLooseRows {
             var start = bare.index
             return Names(steps.map { step -> Token(capitalNameOf(step, spelling)!!, start, start + step.length).also { start += step.length + 1 } })
         }
-        return glued(bare)?.let { Names(it, counted = 0) }
+        // The song's own names come first, since a letter's may start one of them too (`DO7FA`).
+        val run = spelling?.takeIf { it.isShown }?.let { spelledRun(bare, it) } ?: return glued(bare)?.let { Names(it, counted = 0) }
+        val isNoWord = bare.text.any { it.isDigit() || it == '#' } || bare.text.any(Char::isLowerCase) && bare.text.drop(1).any(Char::isUpperCase)
+        return Names(run, counted = if (isNoWord && ChordSheetSpellings.isSmallLatin(spelling)) run.size else 0)
+    }
+
+    /** The two names of [word] in a song whose minus marks a minor chord (`Si-Sol`, a B minor and a G), or [word] alone: between more (`do-fa-sol`) it is a dash. */
+    private fun minusParted(word: Token, spelling: ChordSheetSpelling): List<Token> {
+        val parts = minusPart.findAllInOnePass(word.text).map { Token(it.value, word.index + it.range.first) }.toList()
+        return parts.takeIf { it.size == 2 && it.all { part -> nameOf(part.text, spelling) != null } } ?: listOf(word)
     }
 
     /** The names [word] joins with dashes (`la-mi`), which a small one's own reading would take for one chord, or null where a part is none. */
@@ -333,6 +345,27 @@ internal object ChordSheetLooseRows {
             start = next
         }
         return names.takeIf { it.size > 1 && it.any { name -> !isBare(name.text) } }
+    }
+
+    /**
+     * The chords run together in [word] in the names the song or its book is known to write (`sim7LA`, `DAfis`), each other
+     * than the one before it, or null where it is no such run. One all in small letters is as likely a word (`fare`).
+     */
+    private fun spelledRun(word: Token, spelling: ChordSheetSpelling): List<Token>? {
+        val text = word.text
+        if (text.length > LONGEST_RUN || text.all(Char::isLowerCase)) return null
+        val forms = listOfNotNull(latinName.takeIf { ChordSheetSpellings.isSmallLatin(spelling) }, letterName.takeIf { ChordSheetSpellings.isGerman(spelling) })
+        return forms.firstNotNullOfOrNull { form ->
+            val names = mutableListOf<Token>()
+            var start = 0
+            while (start < text.length) {
+                val piece = form.matchAt(text, start)?.value ?: return@firstNotNullOfOrNull null
+                val name = nameOf(piece, spelling)?.takeIf { it != names.lastOrNull()?.text } ?: return@firstNotNullOfOrNull null
+                names += Token(name, word.index + start, word.index + start + piece.length)
+                start += piece.length
+            }
+            names.takeIf { it.size > 1 }
+        }
     }
 
     private fun nextCapital(text: String, from: Int): Int {
@@ -387,9 +420,18 @@ internal object ChordSheetLooseRows {
 
     /** No chords stuck together are longer; a tab string is, and parting it bracket by bracket would copy it each time. */
     private const val LONGEST_WORD = 200
+
+    /** No few chords run together are longer, in names a song spells its own way. */
+    private const val LONGEST_RUN = 24
     private const val SIGNS = "=~<>.,;\u2026\u2013\u2014\u00b7_'\"`\u00b4\\"
     private const val OPENING = "([{"
     private const val CLOSING = ")]}"
+    private val latinName = Regex("(?:sol|do|re|mi|fa|la|si)[#b]?(?:m(?!i)|dim|sus|aug|add)?(?:aj)?[0-9+]*(?:/(?:sol|do|re|mi|fa|la|si)[#b]?)?", RegexOption.IGNORE_CASE)
+
+    /** A small `b` is no name here: after a letter it is that one's flat. */
+    private val letterName = Regex("[A-Hac-h](?:(?!sus)(?:${ChordSheetSpellings.SPELLED_SIGNS}))?[#b]?(?:maj|m|dim|sus|add|aug)?[0-9+]*(?:/[A-Ha-h](?:${ChordSheetSpellings.SPELLED_SIGNS})?[#b]?)?")
+    private val nameAndMi = Regex("(?:SOL|DO|RE|MI|FA|LA|SI)[#b]?mi(?!n)")
+    private val minusPart = Regex("[^-]*-|[^-]+")
     private val part = Regex("[^=~<>,;\u2026\u2013\u2014\u00b7_\\\\]+")
     private val leftArrow = Regex("(?:<[-=]+|[\u2190\u21d0\u27f5])\\s*(\\S+)")
     private val songNumber = Regex("[0-9]{1,3}[.)]?")

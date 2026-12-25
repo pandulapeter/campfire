@@ -14,12 +14,23 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordToke
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
 
 /** A song's own way of writing chord names. */
 internal fun interface ChordSheetSpelling {
 
     /** [word] written the usual way, or null where it is no name of this spelling, or is one already written so. */
     fun nameOf(word: String): String?
+
+    /** Whether a song or its book is known to write its names so, rather than being asked whether it does: only then are names run together read. */
+    val isShown: Boolean get() = false
+}
+
+/** A spelling its song or book shows, which gives a word its name by [name]. */
+private class ShownSpelling(private val name: (String) -> String?) : ChordSheetSpelling {
+    override val isShown = true
+
+    override fun nameOf(word: String) = name(word)
 }
 
 /**
@@ -53,7 +64,7 @@ internal object ChordSheetSpellings {
         if (!isProven) return null
         val roots = names.flatten()
         val isFlatB = roots.none { (written, name) -> written != null && name.getOrNull(1) == '#' || name.first() in "Hh" || name.startsWith("Bb") }
-        return ChordSheetSpelling { word ->
+        return ShownSpelling { word ->
             val name = spelledOut(word) ?: majorSeventh(word) ?: word
             (if (isFlatB && rowChord(name)) withFlatB(name) else name).takeIf { it != word }
         }
@@ -76,7 +87,12 @@ internal object ChordSheetSpellings {
         val name = if (bass == null) word else word.substring(0, slash)
         val root = noteOf(name)
         if (root == null && bass == null) return null
-        val chord = if (root == null) name else if (word.first().isUpperCase()) root.first + root.second else minor(root.first, root.second)
+        val chord = when {
+            root == null && name.first() in 'a'..'h' -> (if (name.getOrNull(1)?.let { it in "#b" } == true) 2 else 1).let { note -> minor(name.take(note).replaceFirstChar(Char::uppercaseChar), name.drop(note)) }
+            root == null -> name
+            word.first().isUpperCase() -> root.first + root.second
+            else -> minor(root.first, root.second)
+        }
         return (chord + if (bass == null) "" else "/$bass").let { majorSeventh(it) ?: it }.takeIf(::isChordOrLatinName)
     }
 
@@ -103,15 +119,12 @@ internal object ChordSheetSpellings {
      * Latin names in small letters, shown by two rows of two different names or more, holding more than bare notes or set
      * apart the way chords are, in a song with no row of chords named by letters: beside one, a line of note names is the
      * melody. A bare name in small letters is a minor chord where the song writes its major ones in capitals and never
-     * marks a minor any other way on those, else a major one.
+     * marks a minor any other way on those, else a major one. A flat in a name in capitals may be one too (`SIB`).
      */
     private fun latinOf(lines: List<Rendered>, isBareMinorInBook: Boolean): ChordSheetSpelling? {
-        val hasLetterRows = lines.any { line ->
-            chordTokens(line).orEmpty().count { rowChord(it.text) && ChordProChordNames.latinExpanded(it.text) == null } > 1
-        }
-        if (hasLetterRows) return null
+        if (hasLetterRows(lines)) return null
         val rows = lines.mapNotNull { line ->
-            ChordSheetLooseRows.read(line.text) { word -> smallLatin(word, isBareMinor = false) }?.takeIf { it.chords > 1 }
+            ChordSheetLooseRows.read(line.text) { word -> smallLatin(word, isBareMinor = false) ?: flatInCapitals(word) }?.takeIf { it.chords > 1 }
                 ?.let { row -> row.words.filter { rowChord(it.text) }.map { it.copy(text = line.text.substring(it.index, it.end)) } }
         }
         val names = rows.flatten().map { it.text }
@@ -129,12 +142,30 @@ internal object ChordSheetSpellings {
         val hasMeantCapital = capitals.any { it.getOrNull(1)?.isUpperCase() == true } || rows.any { row -> row.drop(1).any { it.text.first().isUpperCase() } }
         val isBareMinor = areCapitalsMeant && capitals.none { markedMinor.containsMatchIn(it) } ||
             isBareMinorInBook && names.none { markedMinor.containsMatchIn(capitalized(it)) } && (hasMeantCapital || names.none(rarelyMinor::matches))
-        if (!isSmall && names.none { majorSeventh(it) != null && ChordProChordNames.latinExpanded(it) != null }) return null
-        return ChordSheetSpelling { word ->
-            val signed = withSignMoved(word)
-            val name = if (isSmall) smallLatin(signed, isBareMinor) else null
-            majorSeventh(name ?: signed)?.takeIf { ChordProChordNames.latinExpanded(it) != null } ?: name ?: signed.takeIf { it != word }
-        }
+        // Beside a name nothing is odd about, since a line of `LAB` alone is a word.
+        val hasFlatInCapitals = rows.any { row -> row.any { flatInCapitals(it.text) != null } && row.any { ChordProChordNames.latinExpanded(it.text) != null } }
+        if (!isSmall && !hasFlatInCapitals && names.none { majorSeventh(it) != null && ChordProChordNames.latinExpanded(it) != null }) return null
+        return latin(isSmall, isBareMinor)
+    }
+
+    private fun latin(isSmall: Boolean, isBareMinor: Boolean): ChordSheetSpelling = ShownSpelling { word ->
+        val signed = withSignMoved(word)
+        val name = if (isSmall) smallLatin(signed, isBareMinor) else null
+        majorSeventh(name ?: signed)?.takeIf { ChordProChordNames.latinExpanded(it) != null } ?: name ?: flatInCapitals(signed) ?: signed.takeIf { it != word }
+    }
+
+    /** Latin names in small letters as a book whose songs show them writes them, a bare one a minor chord where [isBareMinor]. */
+    fun smallLatin(isBareMinor: Boolean): ChordSheetSpelling = latin(isSmall = true, isBareMinor)
+
+    /** Whether [spelling] reads Latin names in small letters. */
+    fun isSmallLatin(spelling: ChordSheetSpelling?) = spelling?.nameOf("lam") != null
+
+    /** Whether [spelling] reads accidentals spelled out. */
+    fun isGerman(spelling: ChordSheetSpelling?) = spelling?.nameOf("cis") != null
+
+    /** Whether any of [lines] is a row of chords named by letters. */
+    fun hasLetterRows(lines: List<Rendered>) = lines.any { line ->
+        chordTokens(line).orEmpty().count { rowChord(it.text) && ChordProChordNames.latinExpanded(rowChordName(it.text)) == null } > 1
     }
 
     /** [word] with the sharp or flat some type at a Latin name's end (`fam#`, `SOL7#`) put behind its root, where it belongs. */
@@ -147,13 +178,20 @@ internal object ChordSheetSpellings {
         return if (isBareMinor && name.getOrNull(length)?.let { it.isDigit() || it == '/' } != false) name.substring(0, length) + "m" + name.substring(length) else name
     }
 
+    /** [word] with the flat of its Latin root in the capital the rest of it is typed in (`SIB`, `MIB7`) written as a sign, or null where it has none. */
+    private fun flatInCapitals(word: String): String? =
+        capitalFlat.matchEntire(word)?.destructured?.let { (root, rest) -> root + "b" + rest }?.takeIf { ChordProChordNames.latinExpanded(it) != null }
+
     private fun capitalized(word: String) = word.replaceFirstChar { it.uppercaseChar() }
 
     /** [name] with the `7+` its songbooks write for a major seventh (`DO7+`, `A7+/E`) spelled as one, or null where it has none. */
     private fun majorSeventh(name: String): String? = name.replace(raisedSeventh, "maj7").takeIf { it != name && isChordOrLatinName(it) }
 
-    private val spelledNote = Regex("^([A-Ha-h])(isz|is|esz|es|sz|s)")
+    /** What an accidental is spelled out as behind its note, in German and in Hungarian, the longer of two first. */
+    const val SPELLED_SIGNS = "isz|is|esz|es|sz|s"
+    private val spelledNote = Regex("^([A-Ha-h])($SPELLED_SIGNS)")
     private val raisedSeventh = Regex("7\\+(?=/|$)")
+    private val capitalFlat = Regex("(SOL|DO|RE|MI|FA|LA|SI)B(.*)")
     private val trailingSign = Regex("(sol|do|re|mi|fa|la|si)(m7?|7)([#b])(/.*)?", RegexOption.IGNORE_CASE)
     private val markedMinor = Regex("^(?:SOL|DO|RE|MI|FA|LA|SI|[SDRMFL][oeiaóéá]l?)[#b]?(?:-|m(?!a))")
 
@@ -161,7 +199,7 @@ internal object ChordSheetSpellings {
     private val rarelyMinor = Regex("(?:do|fa|sol)\\d*")
 
     /** Every way a song may write its names at once, for a row that something other than its names shows to be one. */
-    val any = ChordSheetSpelling { word -> spelledOut(word) ?: majorSeventh(word) ?: smallLatin(word, isBareMinor = false) }
+    val any = ChordSheetSpelling { word -> spelledOut(word) ?: majorSeventh(word) ?: smallLatin(word, isBareMinor = false) ?: flatInCapitals(word) }
 
     /** Whether [text] is a row of chords in any spelling. */
     fun isRow(text: String) = ChordSheetConverter.isChordRow(text) || ChordSheetLooseRows.read(text, spelling = any)?.let { it.chords > 0 } == true
@@ -173,9 +211,12 @@ internal object ChordSheetSpellings {
      * [spelling] with every `B` a B flat, as a song writes it whose B natural is an `H` ([ChordSheetFlatB]). A bass stays as
      * written but under a chord holding the flat note: a song leading down to one (`C  C/B  Am`) means the natural one.
      */
-    fun withFlatB(spelling: ChordSheetSpelling?): ChordSheetSpelling = ChordSheetSpelling { word ->
-        val name = spelling?.nameOf(word) ?: word
-        (if (rowChord(name)) withFlatB(name) else name).takeIf { it != word }
+    fun withFlatB(spelling: ChordSheetSpelling?): ChordSheetSpelling {
+        val nameOf = { word: String ->
+            val name = spelling?.nameOf(word) ?: word
+            (if (rowChord(name)) withFlatB(name) else name).takeIf { it != word }
+        }
+        return if (spelling?.isShown == true) ShownSpelling(nameOf) else ChordSheetSpelling(nameOf)
     }
 
     fun isWordLike(name: String) = name.lowercase() in wordLike

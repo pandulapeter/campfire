@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -258,5 +259,32 @@ class ChordSheetLooseRowsTest {
     @Test
     fun `a long line of signs and brackets is read in time proportional to it`() {
         assertTakesTimeInProportion(wholeSize = 40_000, inputOf = { size -> "(".repeat(size / 2) + "Am=".repeat(size / 6) }) { sheetOf(it) }
+    }
+
+    @Test
+    fun `a minus between two names marks the first a minor where the song marks its minors so`() {
+        fun chordsOf(row: String) = convert("The Mill\n\nla-      re\nThe river runs along\nmi-      sol\nAnd nobody is home\n$row\nBeside the old mill wheel")
+            .lines().first { "wheel" in it }.let { line -> Regex("\\[([^\\]]+)]").findAll(line).map { it.groupValues[1] }.toList() }
+
+        assertEquals(listOf("Re", "La-", "Sol", "Mi-"), chordsOf("re    la-sol    mi-"))
+        assertEquals(listOf("Re", "Do", "Fa", "Sol"), chordsOf("re    do-fa-sol"))
+    }
+
+    @Test
+    fun `names run together are parted in the spelling the song shows`() {
+        fun latin(row: String) = convert("The Mill\n\nlam      re\nThe river runs along\nre       sol\nAnd nobody is home\n$row\nBeside the old mill wheel")
+        fun german(row: String) = convert("The Mill\n\nfis      A\nThe river runs along\n$row\nBeside the old mill wheel")
+
+        fun chordsOf(song: String) = Regex("\\[([^\\]]+)]").findAll(song.lines().first { "wheel" in it }).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("Sim7", "LA", "Re", "Sol"), chordsOf(latin("sim7LA    re     sol")))
+        assertEquals(listOf("Re", "Fa#", "SOL", "Lam", "Re"), chordsOf(latin("reFa#SOL    lam    re")))
+        assertEquals(listOf("DO7", "FA", "DO", "FA", "Re"), chordsOf(latin("DO7FADOFA    re")))
+        assertEquals(listOf("DO", "Mi", "La", "SOL", "Mi"), chordsOf(latin("DOmi  la    SOLmi")))
+        assertEquals(listOf("E", "A", "D", "A"), chordsOf(german("E    A    DA")))
+        assertEquals(listOf("E", "D", "F#", "A"), chordsOf(german("E    DFisz    A")))
+        // One in small letters alone is a word, and in a song that spells nothing so is one of bare letters.
+        assertTrue("\nre    sol   fare\n" in latin("re    sol   fare"))
+        assertTrue("\nE    A    DA\n" in convert("The Mill\n\nAm       C\nThe river runs along\nE    A    DA\nBeside the old mill wheel"))
+        assertTrue("\nC    G    Cmad9\n" in convert("The Mill\n\nAm       C\nThe river runs along\nC    G    Cmad9\nBeside the old mill wheel"))
     }
 }

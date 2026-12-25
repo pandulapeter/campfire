@@ -17,6 +17,8 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
  * bare notes is as likely sung, a bare name in small letters is a major or a minor chord), and is read as the others are.
  *
  * @property spelling The names it spells its own way ([ChordSheetSpellings]).
+ * @property smallLatin The spelling of its songs that show none and name no row by letters, where enough of the others write
+ *   Latin names in small letters: a row or two in letters, which hides that from [spelling], says nothing of those.
  * @property isBareMinor Whether a bare Latin name in small letters is its minor chord.
  * @property isOfH Whether it calls the natural B `H`, so that a `B` of its songs may be flat ([ChordSheetFlatB]).
  * @property isMinusMinor Whether a minus behind a name is its minor.
@@ -28,6 +30,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
  */
 internal class ChordSheetWriting(
     private val spelling: ChordSheetSpelling?,
+    private val smallLatin: ChordSheetSpelling?,
     private val isBareMinor: Boolean,
     val isOfH: Boolean,
     val isMinusMinor: Boolean,
@@ -38,16 +41,26 @@ internal class ChordSheetWriting(
     val wrapping: ChordSheetWrappedLines.Habits,
 ) {
     /** The spelling of the song of [lines]: the one it shows, its book's deciding what it leaves open. */
-    fun spellingOf(lines: List<Rendered>): ChordSheetSpelling? = ChordSheetSpellings.of(lines, isBareMinor) ?: spelling
+    fun spellingOf(lines: List<Rendered>): ChordSheetSpelling? =
+        ChordSheetSpellings.of(lines, isBareMinor) ?: smallLatin?.takeUnless { ChordSheetSpellings.hasLetterRows(lines) } ?: spelling
 
     companion object {
+        /**
+         * The spelling a document of [pages] is cut into its songs by: the one all of it shows, or small Latin names where
+         * enough of its pages do, whatever row in letters another one has.
+         */
+        fun spellingOfPages(pages: List<List<Rendered>>): ChordSheetSpelling? = ChordSheetSpellings.of(pages.flatten())
+            ?: ChordSheetSpellings.smallLatin(isBareMinor = false).takeIf { pages.count { ChordSheetSpellings.isSmallLatin(ChordSheetSpellings.of(it)) } >= FEWEST_ROWS }
+
         fun of(songs: List<List<Rendered>>): ChordSheetWriting {
             val written = songs.flatten()
             val behind = ChordSheetChordsBehind.rowsOf(written)
             val lines = written + behind
             val spelling = ChordSheetSpellings.of(lines)
             val songSpellings = songs.mapNotNull { ChordSheetSpellings.of(it + ChordSheetChordsBehind.rowsOf(it)) }
-            fun read(lines: List<Rendered>) = lines.filter(ChordSheetLooseRows::isReadable).map { ChordSheetLooseRows.read(it.text, spelling = spelling) }
+            val isBareMinor = songSpellings.count { it.nameOf("mi") == "Mim" }.let { minors -> minors >= FEWEST_ROWS && minors > songSpellings.count { it.nameOf("mi") == "Mi" } * 3 }
+            val smallLatin = if (ChordSheetSpellings.isSmallLatin(spelling) || songSpellings.count(ChordSheetSpellings::isSmallLatin) < FEWEST_ROWS) null else ChordSheetSpellings.smallLatin(isBareMinor)
+            fun read(lines: List<Rendered>) = lines.filter(ChordSheetLooseRows::isReadable).map { ChordSheetLooseRows.read(it.text, spelling = smallLatin ?: spelling) }
             fun namesOf(rows: List<ChordSheetLooseRows.Row?>) = rows.mapNotNull { row -> row?.words?.map { it.text }?.filter(::rowChord)?.takeIf { it.size > 1 } }
             val read = read(lines)
             val rows = namesOf(read)
@@ -57,7 +70,8 @@ internal class ChordSheetWriting(
             val german = roots.count { 'H' in it }
             return ChordSheetWriting(
                 spelling = spelling,
-                isBareMinor = songSpellings.count { it.nameOf("mi") == "Mim" }.let { minors -> minors >= FEWEST_ROWS && minors > songSpellings.count { it.nameOf("mi") == "Mi" } * 3 },
+                smallLatin = smallLatin,
+                isBareMinor = isBareMinor,
                 // A book of songs from everywhere holds a few written with an `H` among many that call that note B.
                 isOfH = german >= FEWEST_ROWS && german > roots.count { 'B' in it && 'H' !in it },
                 isMinusMinor = ChordSheetLooseRows.isMinusMinor(read),

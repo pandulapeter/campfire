@@ -20,10 +20,10 @@ class ChordSheetWritingTest {
 
     private val names = listOf("Alder", "Birch", "Cedar", "Dogwood", "Elm", "Fir", "Ginkgo", "Hazel", "Juniper", "Larch", "Maple", "Oak")
 
-    /** A book whose songs have [rows] over their lyrics, its last one being [last]. */
-    private fun lastOf(rows: List<String>, last: List<String>): String {
+    /** A book whose songs have [rows] over their lyrics, its first one [more] too, its last one being [last]. */
+    private fun lastOf(rows: List<String>, last: List<String>, more: List<String> = emptyList()): String {
         fun song(name: String, lines: List<String>) = ChordSheet.Page(listOf(line(name, bold = true)) + lines.map { line(it) })
-        val pages = names.map { name -> song(name, rows.flatMap { listOf(it, "Words of $name sung in time") }) }
+        val pages = names.mapIndexed { index, name -> song(name, (if (index == 0) rows + more else rows).flatMap { listOf(it, "Words of $name sung in time") }) }
         return ChordSheetConverter.convert(ChordSheet(pages + song("Willow", last))).last()
     }
 
@@ -169,5 +169,23 @@ class ChordSheetWritingTest {
         val song = lastOf(listOf("[C] Down the [G] road"), listOf("[E7] La la la [Am] La la la [A7] la la la", "[Dm] Under the willow", "La la la [E7] la la la"))
 
         assertTrue("[E7] La la la [Am] La la la [A7] la la la" in song, song)
+    }
+
+    @Test
+    fun `a row or two in letters leave a book the small Latin names of its other songs`() {
+        val rows = listOf("do     sim", "lam    sol7")
+
+        assertTrue("[Lam]Under [Mim]the willow" in lastOf(rows, listOf("lam    mim", "Under the willow"), more = listOf("Em     Am")))
+        assertTrue("[Do]Under [Fa#]the willow" in lastOf(rows, listOf("do     fa#", "Under the willow"), more = listOf("Do*    Do#*")))
+        // The song's own letters come first.
+        val lettered = lastOf(rows, listOf("Em     Am", "Under the willow", "lam    mim", "down by the river"), more = listOf("Em     Am"))
+        assertTrue("[Lam]" !in lettered, lettered)
+    }
+
+    @Test
+    fun `a book’s small names are minors in a song that takes its spelling where the others show them so`() {
+        val song = lastOf(listOf("DO     la", "FA     mi", "SOL    re"), listOf("la     mi", "Under the willow"), more = listOf("Em     Am"))
+
+        assertTrue("[Lam]Under [Mim]the willow" in song, song)
     }
 }

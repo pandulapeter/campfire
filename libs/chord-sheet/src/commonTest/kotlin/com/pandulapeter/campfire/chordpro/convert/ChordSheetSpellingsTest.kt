@@ -129,6 +129,17 @@ class ChordSheetSpellingsTest {
     }
 
     @Test
+    fun `a small letter over a spelled bass is a minor chord`() =
+        assertEquals(listOf("Eb", "Fm/Eb", "Ab", "Fm/Eb"), chords("The Mill\n\nEs       f/Es\nThe river runs along\nAs       f/Es\nAnd nobody is home"))
+
+    @Test
+    fun `a flat typed as a capital in a Latin name is one beside other names`() {
+        assertEquals(listOf("FA", "SIb", "MIb7", "FA"), chords("The Mill\n\nFA       SIB\nThe river runs along\nMIB7     FA\nAnd nobody is home"))
+        val words = convert("The Mill\n\nLAm      FA\nThe river runs along\nLAB      LAB\nAnd nobody is home")
+        assertTrue("LAB      LAB" in words, words)
+    }
+
+    @Test
     fun `a B is flat on a page whose own scale names an H beside it`() {
         val scale = listOf("Transpose", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "B", "H")
         assertTrue(ChordSheetConverter.namesH(scale) && ChordSheetConverter.namesH(listOf("Tuning: E A D G H e")))
