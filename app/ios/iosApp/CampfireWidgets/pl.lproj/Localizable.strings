@@ -9,7 +9,7 @@
  */
 
 "Random picks" = "Losowy wybór";
-"A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones." = "Kilka losowych piosenek z twojej biblioteki lub z wybranych tagów i języków, co godzinę nowe albo kiedy poprosisz o nowe.";
+"A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones." = "Kilka piosenek losowanych z twojej biblioteki lub z wybranych tagów i języków, na nowo co godzinę lub na życzenie.";
 "Setlist" = "Setlista";
 "Your next gig, or any setlist you choose, with its date, the days left, and its songs, ready to open." = "Twój następny koncert lub dowolna wybrana setlista, z datą, liczbą pozostałych dni i piosenkami gotowymi do otwarcia.";
 "Next gig" = "Następny koncert";
@@ -20,4 +20,4 @@
 "Languages" = "Języki";
 "Tag" = "Tag";
 "Language" = "Język";
-"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Wybierz tagi i języki, z których pochodzi wybór. Grupa bez zaznaczeń zostawia wszystkie piosenki.";
+"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Wybierz tagi i języki, z których losowane są piosenki. Grupa bez zaznaczeń nie wyklucza żadnej piosenki.";

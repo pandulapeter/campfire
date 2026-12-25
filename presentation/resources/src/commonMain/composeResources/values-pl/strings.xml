@@ -360,7 +360,7 @@
     <string name="songs_random_picks">Losowy wybór</string>
     <string name="songs_random_picks_refresh">Wylosuj nowe</string>
     <string name="random_picks_question_title">Zachować losowy wybór?</string>
-    <string name="random_picks_question_text">Pięć piosenek z twojej biblioteki, losowanych na nowo co godzinę lub kiedy poprosisz o nowe. Możesz je w każdej chwili włączyć lub wyłączyć w Ustawieniach, w sekcji Funkcje.</string>
+    <string name="random_picks_question_text">Pięć piosenek z twojej biblioteki, losowanych na nowo co godzinę lub kiedy poprosisz o nowe. Możesz je w każdej chwili włączyć lub wyłączyć w Ustawieniach, na karcie Funkcje.</string>
     <string name="random_picks_question_keep">Zachowaj</string>
     <string name="random_picks_question_turn_off">Wyłącz</string>
     <string name="songs_sorting_mode_by_artist">Wykonawca</string>
@@ -421,7 +421,7 @@
     <string name="widget_choose_setlist">Wybierz setlistę</string>
     <string name="widget_set_up">Skonfiguruj widżet</string>
     <string name="widget_no_matching_songs">Żadna piosenka nie pasuje do filtra tego widżetu</string>
-    <string name="widget_random_picks_filter_description">Wybór pochodzi z piosenek z dowolnym z zaznaczonych tagów, w dowolnym z zaznaczonych języków. Grupa bez zaznaczeń zostawia wszystkie piosenki.</string>
+    <string name="widget_random_picks_filter_description">Losowane są piosenki mające dowolny z zaznaczonych tagów i napisane w dowolnym z zaznaczonych języków. Grupa bez zaznaczeń nie wyklucza żadnej piosenki.</string>
     <string name="widget_random_picks_count">Liczba piosenek</string>
     <string name="optional_field_label">%1$s (opcjonalnie)</string>
     <string name="songs_new_song_title">Tytuł</string>
@@ -586,7 +586,7 @@
     <string name="settings_library_size_pictures">Obrazy %1$s</string>
     <string name="settings_library_size_attachments">Załączniki %1$s</string>
     <string name="settings_library_cover_art_cache">Pamięć podręczna okładek</string>
-    <string name="settings_library_cover_art_cache_clear">Wyczyść pamięć okładek</string>
+    <string name="settings_library_cover_art_cache_clear">Wyczyść pamięć podręczną okładek</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Okładki zapisane na tym urządzeniu zostaną usunięte. Każda zostanie pobrana ponownie, gdy będzie znów wyświetlana.</string>
     <string name="settings_library_cover_art_cache_clear_action">Wyczyść</string>
     <string name="recently_deleted">Ostatnio usunięte</string>
@@ -650,12 +650,12 @@
     <string name="settings_scales_description">Karta Skale: każda skala i modus znane aplikacji, rozrysowane na twoim instrumencie</string>
     <string name="settings_chord_library_description">Karta Akordy: każdy akord znany aplikacji, rozrysowany na twoim instrumencie</string>
     <string name="settings_scale_suggestions">Podpowiedzi skal</string>
-    <string name="settings_scale_suggestions_description">Pokazuj skale pasujące do każdej sekcji piosenki, a na karcie akordu skale pasujące do tego akordu.</string>
+    <string name="settings_scale_suggestions_description">Pokazuj skale pasujące do każdej sekcji piosenki, a po wybraniu akordu także skale pasujące do niego.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Pokazuj tempo piosenki i włączaj klik metronomu na jej ekranie. Karta Metronom pozostaje bez zmian.</string>
     <string name="settings_dock_tuner_description">Pokazuj tuner obok instrumentu w docku. Po wyłączeniu tuner jest w menu piosenki.</string>
     <string name="settings_setlists_description">Karta Setlisty i dodawanie piosenek do setlist. Po wyłączeniu są tylko ukryte: żadna setlista nie zostanie usunięta.</string>
-    <string name="settings_random_picks_description">Pięć losowych piosenek na początku listy liczącej ponad 20, nowe co godzinę</string>
+    <string name="settings_random_picks_description">Pięć losowych piosenek, co godzinę innych, na początku listy liczącej ponad 20</string>
     <string name="settings_song_details_lookup">Szczegóły piosenki z sieci</string>
     <string name="settings_song_details_lookup_description">Proponuj wyszukanie wykonawcy, albumu, roku i autorów piosenki w MusicBrainz i iTunes podczas edycji jej szczegółów</string>
     <string name="settings_cover_art">Okładki</string>
@@ -886,7 +886,7 @@
     <string name="metronome_level_normal">zwykła</string>
     <string name="metronome_level_muted">wyciszona</string>
     <string name="metronome_subdivision">Podział</string>
-    <string name="metronome_subdivision_description">Kliki na miarę</string>
+    <string name="metronome_subdivision_description">Kliki w mierze</string>
     <string name="metronome_change_timing">Zmiana tempa</string>
     <string name="metronome_change_timing_description">Kiedy zaczyna obowiązywać nowe tempo: przy innej piosence lub przy zmianie tempa w jej trakcie</string>
     <string name="metronome_change_next_bar">Następny takt</string>
@@ -898,8 +898,8 @@
     <string name="metronome_sound_hi_hat">Hi-hat</string>
     <string name="metronome_sound_cowbell">Cowbell</string>
     <string name="metronome_volume">Głośność</string>
-    <string name="metronome_animate">Animacja w rytm</string>
-    <string name="metronome_vibrate">Wibracja w rytm</string>
+    <string name="metronome_animate">Animacja w rytmie</string>
+    <string name="metronome_vibrate">Wibracja w rytmie</string>
     <string name="metronome_audio_unavailable">Brak wyjścia dźwięku, więc rytm jest tylko pokazywany.</string>
     <string name="metronome_audio_waiting">Wybierz cokolwiek na stronie lub naciśnij klawisz, aby przeglądarka mogła odtworzyć dźwięk.</string>
     <string name="metronome_stopped_refused">Metronom nie może teraz odtworzyć dźwięku, być może z powodu rozmowy telefonicznej.</string>
@@ -981,7 +981,7 @@
         <item quantity="few">%1$s takty</item>
         <item quantity="other">%1$s taktów</item>
     </plurals>
-    <string name="backing_steps_per_beat">Kroki na miarę</string>
+    <string name="backing_steps_per_beat">Kroki w mierze</string>
     <string name="backing_steps_quarters">Ćwierćnuty</string>
     <string name="backing_steps_eighths">Ósemki</string>
     <string name="backing_steps_triplets">Triole</string>
@@ -1021,13 +1021,13 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Grana na: %1$s</string>
-    <string name="backing_sung_over_bars">Grana na taktach „%1$s”</string>
+    <string name="backing_sung_over">Grana na tle: %1$s</string>
+    <string name="backing_sung_over_bars">Grana na tle taktów „%1$s”</string>
     <string name="backing_no_backing">Bez podkładu</string>
-    <string name="backing_sung_over_title">Grana na</string>
+    <string name="backing_sung_over_title">Grana na tle</string>
     <string name="backing_sung_matching">Ma akordy tej sekcji</string>
     <string name="backing_grids_style">Styl siatki</string>
-    <string name="backing_bars_style">Taki sam jak jej takty</string>
+    <string name="backing_bars_style">Taki sam jak w jej taktach</string>
     <string name="backing_add">Dodaj podkład</string>
     <string name="backing_add_to">Dodaj podkład: %1$s</string>
     <string name="backing_offer_matching">Takty z akordami tej sekcji</string>
@@ -1044,13 +1044,13 @@
     <string name="backing_toggle_hidden">Pokaż lub ukryj w piosence</string>
     <string name="backing_hidden_note">Ukryte w piosence</string>
     <string name="backing_hidden_unsung">Na razie nie słychać ich pod żadną sekcją</string>
-    <string name="backing_played_under">Słychać je pod: %1$s</string>
+    <string name="backing_played_under">Słychać pod: %1$s</string>
     <string name="backing_go_to_part">Przejdź do: %1$s</string>
     <string name="style_plays_in">Grany w sekcjach: %1$s</string>
     <string name="style_plays_nowhere">Żadna sekcja go nie gra</string>
     <string name="style_same_as">Taki sam jak %1$s</string>
     <string name="backing_show_in_song">Pokaż w piosence</string>
-    <string name="backing_show_in_song_off">Ukryta: słychać ją tylko pod sekcjami granymi na niej.</string>
+    <string name="backing_show_in_song_off">Ukryta: słychać ją tylko pod sekcjami granymi na jej tle.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Powtórz</string>
@@ -1117,7 +1117,7 @@
         <item quantity="few">%1$d sekcje mają te same akordy co %2$s</item>
         <item quantity="other">%1$d sekcji ma te same akordy co %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Zagraj na: %1$s</string>
+    <string name="backing_sung_suggestion_action">Zagraj na tle: %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Siatka z akordów</string>
@@ -1227,7 +1227,7 @@
     <string name="tuner_notice_refused_no_strings">Mikrofon jest wyłączony dla Campfire.</string>
     <string name="tuner_notice_refused_web_no_strings">Mikrofon jest wyłączony dla Campfire. Można go włączyć w ustawieniach witryny w przeglądarce, obok adresu.</string>
     <string name="tuner_notice_no_microphone">Nie znaleziono mikrofonu.</string>
-    <string name="tuner_notice_busy">Mikrofon jest używany przez rozmowę telefoniczną lub inną aplikację.</string>
+    <string name="tuner_notice_busy">Mikrofon jest zajęty przez rozmowę telefoniczną lub inną aplikację.</string>
     <string name="tuner_notice_not_supported">Ta przeglądarka nie pozwala stronom używać mikrofonu.</string>
     <string name="tuner_notice_failed">Nie udało się otworzyć mikrofonu.</string>
     <string name="tuner_notice_silent">Na razie nic nie słychać. Jeśli struna brzmi, sprawdź, czy mikrofon nie jest wyciszony ani całkiem ściszony i czy Campfire może go używać.</string>
@@ -1334,7 +1334,7 @@
     <string name="scale_locrian_natural_2">lokrycka ♮2</string>
     <string name="scale_altered">alterowana</string>
     <string name="scale_harmonic_major">dur harmoniczny</string>
-    <string name="scale_double_harmonic">podwójna harmoniczna</string>
+    <string name="scale_double_harmonic">podwójnie harmoniczna</string>
     <string name="scale_hungarian_minor">węgierska molowa</string>
     <string name="scale_hungarian_major">węgierska durowa</string>
     <string name="scale_neapolitan_major">neapolitańska durowa</string>
@@ -1509,24 +1509,24 @@
     <string name="field_problem_unknown_tune_instrument">Campfire nie gra melodii na tym instrumencie, więc gra ją wibrafon.</string>
     <string name="field_problem_unreadable_step">Tego kroku nie da się odczytać, więc brzmi jak pauza.</string>
     <string name="field_problem_needs_newer_version">Ten styl wymaga nowszej wersji Campfire, więc zamiast niego gra automatyczny.</string>
-    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do liczby kroków na miarę, więc brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
+    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do liczby kroków w mierze, więc brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
     <string name="field_problem_meter_not_filled">Takty żadnej ścieżki nie pasują do tego metrum.</string>
     <string name="field_problem_unreadable_meter">To nie jest metrum, więc styl brzmi tak, jak zapisano go dla 4/4.</string>
     <string name="field_problem_unreadable_track">Ten wiersz nie podaje instrumentu przed dwukropkiem, więc nic z niego nie jest grane.</string>
     <string name="field_problem_line_outside_style">Ten wiersz jest poza stylem, więc nic z niego nie jest grane.</string>
     <string name="field_problem_unreadable_cell">To nie jest ani akord, ani uderzenie, więc jest tu cisza.</string>
     <string name="field_problem_repeat_left_open">Tego |: nigdy nie zamyka :|, więc takty po nim są grane raz.</string>
-    <string name="field_problem_repeat_without_start">Przed tym :| nie ma |:, więc powtarza od początku siatki albo od poprzedniego powtórzenia.</string>
+    <string name="field_problem_repeat_without_start">Przed tym :| nie ma |:, więc powtórzenie zaczyna się od początku siatki albo od poprzedniego powtórzenia.</string>
     <string name="field_problem_count_with_text">Liczba powtórzeń wśród innych słów nie jest odczytywana, więc ten wiersz jest grany raz.</string>
     <string name="field_problem_stray_attribute">Przez to inne aplikacje ChordPro pomijają nazwę sekcji; usuń to, aby nazwa została wszędzie.</string>
     <string name="field_problem_unclosed_quote">Ten cudzysłów nigdy nie jest zamknięty, więc inne aplikacje ChordPro pomijają cały wiersz. Dodaj cudzysłów zamykający.</string>
     <string name="field_problem_grid_shape_without_cells">Siatka nie może mieć 0 pól, więc inne aplikacje ChordPro pomijają ten wiersz i jego nazwę. Usuń kształt.</string>
     <string name="field_problem_uneven_bar">Pola tego taktu nie dzielą jego miar równo, w przeciwieństwie do reszty siatki, więc jego akordy nie wypadają na miarach.</string>
-    <string name="field_problem_sung_chords_unmatched">Akordy tej sekcji nie są akordami taktów, na których jest grana, więc żaden z nich nie podświetla się podczas grania.</string>
-    <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna sekcja nie może być grana na siatce o tej nazwie. Zmień jej nazwę.</string>
+    <string name="field_problem_sung_chords_unmatched">Akordy tej sekcji nie są akordami taktów, na tle których jest grana, więc żaden z nich nie podświetla się podczas grania.</string>
+    <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna sekcja nie może być grana na tle siatki o tej nazwie. Zmień jej nazwę.</string>
     <string name="field_problem_reserved_style_label">„none” oznacza brak stylu, więc żaden styl nie gra pod tą nazwą. Zmień jego nazwę.</string>
     <string name="field_problem_unknown_grid">Żadna siatka nie ma tej nazwy, więc podkład pomija tę sekcję.</string>
-    <string name="field_problem_shadowed_grid">Siatka powyżej ma już tę nazwę, więc sekcje grane na niej dostają tamtą. Zmień nazwę jednej z nich.</string>
+    <string name="field_problem_shadowed_grid">Siatka powyżej ma już tę nazwę, więc sekcje, które ją podają, są grane na tle tamtej. Zmień nazwę jednej z siatek.</string>
     <string name="field_problem_unknown_style">Żaden styl nie ma tej nazwy, więc zamiast niego gra automatyczny.</string>
     <string name="field_problem_shadowed_style">Styl powyżej ma już tę nazwę, więc ten nigdy nie gra. Zmień jego nazwę.</string>
     <string name="field_problem_unreadable_tab_bar">Nuty nie są tu rozmieszczone równo, więc nic nie mówi, kiedy je zagrać. Daj każdej mierze taktu tyle samo myślników.</string>
@@ -1562,7 +1562,7 @@
     <string name="song_layout_pages">Strony</string>
     <string name="song_layout_pages_description">Jak najwięcej piosenki naraz na ekranie, w kolumnach przewracanych stronami</string>
     <string name="song_layout_continuous">Ciągły</string>
-    <string name="song_layout_continuous_description">Jedna kolumna przewijająca się sama w rytmie piosenki, z szybkością ustawianą osobno dla każdej piosenki</string>
+    <string name="song_layout_continuous_description">Jedna kolumna przewijająca się sama w tempie piosenki, z szybkością ustawianą osobno dla każdej piosenki</string>
     <string name="page_turn_page">Strona</string>
     <string name="page_turn_column">Kolumna</string>
     <string name="chord_names_title">Jak czytasz akordy z kapodastrem?</string>
@@ -1666,7 +1666,7 @@
     <string name="drawing_color_green">Kolor: zielony</string>
     <string name="drawing_color_blue">Kolor: niebieski</string>
     <string name="audience_screen">Ekran dla publiczności</string>
-    <string name="audience_screen_hint">Publiczność widzi wersy z twojej strony, tak duże, jak się zmieszczą. Jej strona zmienia się razem z twoją.</string>
+    <string name="audience_screen_hint">Publiczność widzi wersy z twojej strony, tak duże, jak to możliwe. Jej strona zmienia się razem z twoją.</string>
     <string name="audience_screen_none">Nie podłączono innego ekranu</string>
     <string name="audience_screen_none_hint">Podłącz projektor, telewizor lub monitor przewodowo albo bezprzewodowo w ustawieniach systemu, a pojawi się tutaj. Jeśli system zapyta, rozszerz na niego ten ekran, zamiast go powielać.</string>
     <string name="audience_screen_none_hint_ios">Otwórz Centrum sterowania, wybierz „Klonowanie ekranu”, a potem Apple TV lub inny telewizor z AirPlay, a pojawi się tutaj. Ekran podłączony przewodem też się tu pojawi.</string>
@@ -1968,7 +1968,7 @@
     <string name="app_update_new_version">Wyszedł Campfire %1$s</string>
     <string name="app_update_new_version_hint">Nowszą wersję pobierzesz tam, skąd masz Campfire.</string>
     <string name="app_update_new_version_hint_microsoft_store">Nowsza wersja czeka w Microsoft Store. Zamknij Campfire przed aktualizacją, aby mogła się zakończyć.</string>
-    <string name="app_update_requires_os">Campfire %1$s wymaga %2$s lub nowszego</string>
+    <string name="app_update_requires_os">Campfire %1$s wymaga systemu %2$s lub nowszego</string>
     <string name="app_update_downloaded">Aktualizacja pobrana</string>
     <string name="app_update_downloaded_hint">Campfire musi się uruchomić ponownie, aby dokończyć instalację.</string>
     <string name="app_update_restart">Uruchom ponownie</string>
@@ -1995,7 +1995,7 @@
     <string name="print_as_written_left_out_description">Każdy plik taki, jak w twojej bibliotece, bez tego, co wyłączone</string>
     <string name="print_extras">Dołącz</string>
     <string name="print_extras_images">Obrazy i okładka</string>
-    <string name="print_extras_backing_description">Style, sposób grania części, tabulatur i melodii oraz siatki ukryte na stronie</string>
+    <string name="print_extras_backing_description">Style, sposób grania sekcji, tabulatur i melodii oraz siatki ukryte na stronie</string>
     <string name="print_extras_kept_description">Pomiń to, czego inne aplikacje nie potrzebują, aby pliki były czystsze. Piosenki w twojej bibliotece się nie zmienią.</string>
     <string name="print_extras_left_out_description">Tego, co wyłączone, nie ma w pliku. Piosenki w twojej bibliotece się nie zmienią.</string>
     <plurals name="print_files_setlist_description">
@@ -2028,7 +2028,7 @@
     <string name="print_columns_increase">Więcej kolumn</string>
     <string name="print_chords">Akordy i siatki</string>
     <string name="print_tabs">Tabulatura</string>
-    <string name="print_sheet_music">Zapis nutowy</string>
+    <string name="print_sheet_music">Nuty</string>
     <string name="print_comments">Komentarze</string>
     <string name="print_key">Tonacja, transpozycja i kapodaster</string>
     <string name="print_tempo">Tempo i metrum</string>
