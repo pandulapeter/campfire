@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
@@ -34,7 +36,12 @@ import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, notation: ChordNotation, editing: PartLineEditing, actions: VisualSongActions) {
     when (content) {
         is SongBlockContent.Line -> Unit
-        is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onItemClicked(content) })
+        is SongBlockContent.Comment -> VisualComment(
+            comment = content,
+            isSongRightToLeft = LocalVisualDrawnContents.current?.isRightToLeft ?: (LocalLayoutDirection.current == LayoutDirection.Rtl),
+            notation = notation,
+            onClick = { actions.onItemClicked(content) },
+        )
         is SongBlockContent.Change -> VisualChange(change = content, notation = notation, onClick = { actions.onItemClicked(content) })
         is SongBlockContent.Other -> {
             val drawnContents = LocalVisualDrawnContents.current

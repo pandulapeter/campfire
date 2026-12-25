@@ -27,6 +27,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -34,6 +35,7 @@ import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -96,6 +98,22 @@ internal class EditorDirectionTest {
         assertEquals(0f, fieldLayout().second.getLineLeft(0))
     }
 
+    @Test
+    fun `an English song's comment is laid out from the left on the Visual pane in a right-to-left interface`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.HEBREW),
+        libraryFiles = mapOf("songs/campfire_tests-comment.cho" to "{title: $COMMENT_TITLE}\n\n{comment: $COMMENT}\n[G]Paper boat".encodeToByteArray()),
+    ) {
+        tap(hasText(COMMENT_TITLE) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(COMMENT), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(ResolvedTextDirection.Ltr, textLayout(hasText(COMMENT)).getParagraphDirection(0))
+        val comment = onNode(hasText(COMMENT), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val line = onNode(hasContentDescription("[G]Paper boat"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals(line.left, comment.left, "The comment does not start where the song's lines do.")
+    }
+
     private fun AppTestScope.openHebrewEditor() {
         tap(hasText(SONG_TITLE) and hasClickAction())
         tap(hasContentDescription(string(Res.string.songs_actions)))
@@ -120,6 +138,8 @@ internal class EditorDirectionTest {
     }
 }
 
+private const val COMMENT = "Softly now."
+private const val COMMENT_TITLE = "Campfire comment test"
 private const val SONG_FILE = "campfire_tests-shir_laderech.cho"
 private const val SONG_TITLE = "Shir Laderech"
 private const val ENGLISH_SONG = "{title: Shir Laderech}\n\n[G]Hey, the road is long and the [C]night is young\n"
