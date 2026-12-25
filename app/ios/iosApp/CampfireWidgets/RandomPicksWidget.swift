@@ -112,9 +112,6 @@ struct RandomPicksView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetContentMargins) private var margins
 
-    /// Its own, since the theme is put in the environment of the view it draws rather than its own.
-    private var colors: WidgetColors { WidgetColors(theme: entry.snapshot?.theme) }
-
     var body: some View {
         if let snapshot = entry.snapshot {
             content(snapshot)
@@ -132,7 +129,7 @@ struct RandomPicksView: View {
         VStack(alignment: .leading, spacing: 4) {
             // Only where there are more to draw from than it draws, so it never only reorders the same songs, and not on
             // small, whose width the title needs (the title shortened to make room would no longer say what it is).
-            header(snapshot.strings, canDrawAgain: family != .systemSmall && snapshot.areSongsEnabled && songs.count > capacity)
+            RandomPicksHeader(strings: snapshot.strings, canDrawAgain: family != .systemSmall && snapshot.areSongsEnabled && songs.count > capacity)
                 .padding(.leading, margins.leading)
                 .padding(.trailing, margins.trailing)
             if !snapshot.areSongsEnabled {
@@ -165,8 +162,15 @@ struct RandomPicksView: View {
         let hash = fileName.utf8.reduce(UInt64(0xCBF2_9CE4_8422_2325)) { ($0 ^ UInt64($1)) &* 0x0000_0100_0000_01B3 }
         return SplitMix.mix(hash ^ seed)
     }
+}
 
-    private func header(_ strings: WidgetSnapshot.Strings, canDrawAgain: Bool) -> some View {
+/// The title, and the button that draws again where it can change the picks.
+private struct RandomPicksHeader: View {
+    let strings: WidgetSnapshot.Strings
+    let canDrawAgain: Bool
+    @Environment(\.widgetColors) private var colors
+
+    var body: some View {
         HStack {
             Text(verbatim: strings.randomPicks)
                 .font(InterFont.bold(15))

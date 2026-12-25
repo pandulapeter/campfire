@@ -42,6 +42,13 @@ struct WidgetColors {
 
     init() {}
 
+    /// The system's colors alone, the accent too, for a widget the system colors itself.
+    static let system: WidgetColors = {
+        var colors = WidgetColors()
+        colors.accent = .primary
+        return colors
+    }()
+
     /// [theme]'s palette, in its fixed half, or in whichever half the system is in.
     init(theme: WidgetSnapshot.Theme?) {
         guard let light = theme?.light, let dark = theme?.dark else { return }
@@ -88,19 +95,43 @@ extension Color {
 }
 
 extension View {
-    /// The app's theme ([WidgetColors], and its light or dark half where it is set to one), and the layout direction of
-    /// the app's language rather than the system's. The text grows with the reader's size only up to the largest a
-    /// widget's fixed height has room for: its rows are counted by its family, not by its text.
     func campfireWidget(strings: WidgetSnapshot.Strings, theme: WidgetSnapshot.Theme?) -> some View {
-        let colors = WidgetColors(theme: theme)
-        return environment(\.layoutDirection, strings.isRightToLeft ? .rightToLeft : .leftToRight)
+        modifier(CampfireWidgetStyle(strings: strings, theme: theme))
+    }
+}
+
+/// The app's theme ([WidgetColors], and its light or dark half where it is set to one), and the layout direction of
+/// the app's language rather than the system's. The text grows with the reader's size only up to the largest a
+/// widget's fixed height has room for: its rows are counted by its family, not by its text.
+///
+/// The theme is for a widget in full color alone. The Lock Screen makes a view as visible as it is bright, so the light
+/// half's dark text would all but vanish there, and a tinted or clear Home Screen keeps only each color's opacity: both
+/// take the system's own colors, whose secondary text is the fainter one there too.
+private struct CampfireWidgetStyle: ViewModifier {
+    let strings: WidgetSnapshot.Strings
+    let theme: WidgetSnapshot.Theme?
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    func body(content: Content) -> some View {
+        let isFullColor = renderingMode == .fullColor
+        let colors = isFullColor ? WidgetColors(theme: theme) : .system
+        return content
+            .environment(\.layoutDirection, strings.isRightToLeft ? .rightToLeft : .leftToRight)
             .environment(\.widgetColors, colors)
             .foregroundStyle(colors.text)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .containerBackground(colors.background.map(AnyShapeStyle.init) ?? AnyShapeStyle(.background), for: .widget)
             .transformEnvironment(\.colorScheme) { scheme in
-                if let isDark = theme?.isDark { scheme = isDark ? .dark : .light }
+                if isFullColor, let isDark = theme?.isDark { scheme = isDark ? .dark : .light }
             }
+    }
+}
+
+private extension Image {
+    /// A cover in shades of gray on a tinted or clear Home Screen, which would otherwise fill its shape with one color.
+    @ViewBuilder
+    func coverRendering() -> some View {
+        if #available(iOS 18.0, *) { widgetAccentedRenderingMode(.desaturated) } else { self }
     }
 }
 
@@ -130,6 +161,7 @@ struct WidgetSongRow: View {
                 if let image = WidgetCover.image(named: cover) {
                     Image(uiImage: image)
                         .resizable()
+                        .coverRendering()
                         .scaledToFill()
                         .frame(width: 28, height: 28)
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))

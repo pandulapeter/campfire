@@ -93,6 +93,9 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   needs the width).
 - Setlist: widgets cannot scroll, so a long setlist pages; the page is kept by the choice and the widget's rows (a page
   of another size is other songs), with the setlist it was turned in, so Next gig moving on starts on the first page.
+- The app's palette is for a widget in full color alone (`CampfireWidgetStyle`): the Lock Screen and tinted or clear Home
+  Screens color it themselves, by brightness or opacity, which leaves the light half's dark text unreadable on the first
+  and flattens covers on the second.
 - What a widget shows comes from the snapshot, in the app's language and direction; the extension's own strings are
   keyed by their English text, in every app language. Inter is named by PostScript name (`Inter Medium` is a family of
   its own).
