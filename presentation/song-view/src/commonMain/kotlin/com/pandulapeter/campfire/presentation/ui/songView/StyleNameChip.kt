@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_heard
 import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -92,6 +93,7 @@ internal fun StyleNameChip(
                 style = style,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = style.fontSize.shrinkToFit(),
             )
         }
     }

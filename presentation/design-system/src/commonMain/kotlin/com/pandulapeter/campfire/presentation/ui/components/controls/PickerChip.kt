@@ -39,6 +39,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 
 /**
  * A choice made in a sheet, named by what is chosen now and opening the sheet that changes it: a tonal pill like the
@@ -99,6 +100,8 @@ fun PickerChip(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                // A mark hanging past the name is placed by the name's full size.
+                autoSize = if (hanging == 0) style.fontSize.shrinkToFit() else null,
             )
         }
     }

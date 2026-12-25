@@ -32,7 +32,8 @@ tuning's strings directly (every stringed instrument, not only the five with sha
   the pill and the capo share what it leaves and the button stays on the pill's line.
 - Other is what the tuner reads every note for, so the Tuner leaves its Strings / Chromatic toggle out for it.
 - **The twelve-string is the guitar to everything but the tuner**, which hears each course's second string. So a
-  tuning names no instrument: `withTuning` tunes the picked instrument, and the pill asks `isStandard`.
+  tuning names no instrument: `withTuning` tunes the picked instrument, and the pill says what the sheet does, the banjo's
+  own "Open G" included.
 
 ### The tools' capo
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.only
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -200,8 +202,11 @@ private fun SongStyleRow(
 ) = CampfireListItem(
     modifier = Modifier.padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { Text(text = title, style = nameStyle(title)) },
-    supportingContent = description?.let { { Text(text = it, style = nameStyle(it)) } },
+    headlineContent = {
+        // Smaller, as the line under it, where [choice] leaves a word too little room, never broken between two letters.
+        Text(text = title, style = nameStyle(title), autoSize = LocalTextStyle.current.fontSize.shrinkToFit(wrapsFirst = true))
+    },
+    supportingContent = description?.let { { Text(text = it, style = nameStyle(it), autoSize = LocalTextStyle.current.fontSize.shrinkToFit(wrapsFirst = true)) } },
     leadingContent = { RadioButton(selected = isSelected, onClick = null) },
     trailingContent = if (onEdit == null && choice == null) {
         null

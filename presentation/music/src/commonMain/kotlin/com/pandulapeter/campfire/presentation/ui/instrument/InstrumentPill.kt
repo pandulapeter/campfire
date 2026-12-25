@@ -72,9 +72,11 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.drawnConta
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.rememberSharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.controls.songControlHeight
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.tuner.tuningLabel
+import com.pandulapeter.campfire.presentation.ui.tuner.TuningName
+import com.pandulapeter.campfire.presentation.ui.tuner.tuningNameOf
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
-import com.pandulapeter.campfire.presentation.ui.instrument.model.isStandard
 import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 
@@ -341,7 +343,7 @@ private fun InstrumentPillHalf(
             autoSize = if (minFontSize.isSpecified && minFontSize < style.fontSize) {
                 ShrinkToFit(minFontSize = minFontSize, maxFontSize = style.fontSize)
             } else {
-                null
+                style.fontSize.shrinkToFit()
             },
         )
     }
@@ -411,13 +413,13 @@ private fun InstrumentPillStackedHalves(
 }
 
 /**
- * What the tuning half of an [InstrumentPill] says for [tuning]: named in full where it is the standard one, which
- * "Standard" alone does not say out of the sheet's context. Asked of the tuning rather than of the instrument, since a
+ * What the tuning half of an [InstrumentPill] says for [tuning]: the sheet's name for it, but in words of its own where
+ * that is "Standard", which the sheet's do not say out of its context. The banjo's own is "Open G" in both. Asked of the tuning rather than of the instrument, since a
  * half fading out is still drawing the tuning of the instrument picked before, and the one picked now may have no
  * tunings at all (the keyboard, Other).
  */
 @Composable
-internal fun tuningName(tuning: InstrumentTuning, notation: ChordNotation) = if (tuning.isStandard) {
+internal fun tuningName(tuning: InstrumentTuning, notation: ChordNotation) = if (tuningNameOf(tuning) == TuningName.Plain.STANDARD) {
     stringResource(Res.string.instrument_tuning_standard)
 } else {
     tuningLabel(tuning, notation)
