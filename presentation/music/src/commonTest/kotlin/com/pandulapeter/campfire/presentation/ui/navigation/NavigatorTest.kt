@@ -195,7 +195,7 @@ class NavigatorTest {
         hasUnsavedText = true
         var stops = 0
         val stop: () -> Unit = { stops++ }
-        navigator.playback.register(stop = stop, isStopDragged = { false })
+        navigator.playback.register(stop = stop, stopProgress = { null })
         navigator.navigateBack()
         assertEquals(1, stops)
         assertEquals(null, dialogHost.visibleDialog.value)
@@ -210,7 +210,7 @@ class NavigatorTest {
         val navigator = navigator(backgroundScope)
         navigator.updateBackStack { add(CampfireDestination.SongEditor(fileName = "a.cho")) }
         var isPlaying = true
-        navigator.playback.register(stop = { isPlaying = false }, isStopDragged = { false })
+        navigator.playback.register(stop = { isPlaying = false }, stopProgress = { null })
         navigator.navigateBack(isClosing = true)
         assertFalse(isPlaying)
         assertEquals(1, navigator.backStack.size)

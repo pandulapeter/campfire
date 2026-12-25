@@ -46,8 +46,11 @@ its stop alone would let it start over whatever is shown by then.
 (its backing, before the question about unsaved changes, `FollowFieldAndStopWithEditor`): the back gesture,
 claimed by the screen so a predictive one never previews it leaving, the desktop's Escape, and the web's Back
 (`ui/navigation`'s `ScreenPlayback`). It stops the engine whole, a click a backing joined included. While the gesture is
-dragged the play buttons already show stopped, and playing again if it is cancelled. Not from the app bar's arrow or a
-tab, which leave at once.
+dragged the play buttons already show stopped, their marks turned as far as it has come (`ScreenPlayback.stopProgress`),
+and playing again if it is cancelled. Not from the app bar's arrow or a tab, which leave at once.
+
+**Every play button's mark is `PlayStopMark`**, play and pause included: it turns a quarter clockwise both to playing and
+to stopped, never back; only a cancelled back gesture winds it back, having changed nothing.
 
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of
 sight (the grace covers an Android activity recreation), and says so, so no background playback runs for silence; except

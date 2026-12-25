@@ -41,12 +41,6 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
     var isPlaying by mutableStateOf(false)
         private set
 
-    /**
-     * Whether a back gesture that would stop playing is being dragged, written by [rememberSongAutoScrolling]: the play
-     * button already shows what letting go does, and shows playing again if the gesture is cancelled.
-     */
-    internal var isStopPreviewed: () -> Boolean = { false }
-
     /** The current page's scroller, null before it has handed one up. */
     var scroller by mutableStateOf<SongAutoScroller?>(null)
 
@@ -245,7 +239,7 @@ internal fun rememberSongAutoScrolling(
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { autoScrolling.pause() }
     LaunchedEffect(songFileName, storedSpeed) { autoScrolling.settleDraggedSpeed() }
-    autoScrolling.isStopPreviewed = StopPlaybackOnBack(
+    StopPlaybackOnBack(
         playback = backStop.playback,
         isPlaying = autoScrolling.isPlaying || backStop.isSoundPlaying,
         stop = {

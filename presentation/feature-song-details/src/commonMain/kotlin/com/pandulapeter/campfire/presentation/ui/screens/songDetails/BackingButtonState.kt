@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_res
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
@@ -41,11 +42,14 @@ internal class BackingButtonState(
  * The [BackingButtonState] of a button playing the backing of the song [fileName] from where it was paused, else from the
  * loop's first bar, as Space does, and pausing it while it plays ([rememberSongBackingStop]; a tab looping alone, which
  * has no place to come back to, stops), a press that plays leaving a breadcrumb. Its play names the start or the
- * resume, so that a screen reader tells it from a section's chip, which plays from its section.
+ * resume, so that a screen reader tells it from a section's chip, which plays from its section. While a back gesture that
+ * would stop the backing is dragged it already shows it stopped, as every play button does.
  */
 @Composable
 internal fun rememberBackingButtonState(backing: SongBackingControls, fileName: String): BackingButtonState {
-    val stop = rememberSongBackingStop(backing)
+    val playing = rememberSongBackingStop(backing)
+    // What the button shows; a press still answers what plays.
+    val stop = playing.takeUnless { LocalScreenPlayback.current.isStopPreviewed }
     val isPaused = backing.playback.paused.collectAsStateWithLifecycle().value?.fileName == fileName
     val isTabAlone = backing.playback.tab.collectAsStateWithLifecycle().value != null
     val isPausing = stop == null || !isTabAlone
@@ -64,7 +68,7 @@ internal fun rememberBackingButtonState(backing: SongBackingControls, fileName: 
         shortcut = KeyShortcut.PLAY.takeIf { stop != null || isPaused || !backing.isAutoScrollTaking() },
         state = stop?.state ?: BackingPlayState.Stopped,
         isPausing = isPausing,
-        onClick = stop?.let { if (isPausing) it.pause else it.stop } ?: play,
+        onClick = playing?.let { if (isTabAlone) it.stop else it.pause } ?: play,
         stateSemantics = stop?.let { songBackingStopSemantics(it) } ?: {},
     )
 }

@@ -68,6 +68,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_taken_by_backing
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
 import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
+import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.seconds
 
@@ -145,7 +146,7 @@ internal fun BoxScope.AutoScrollControls(
             isVisible = isVisible,
             isEnabled = !autoScrolling.isTakenByBacking && (isPlaying || scroller?.canPlay == true),
             isTakenByBacking = autoScrolling.isTakenByBacking,
-            isPlaying = isPlaying && !autoScrolling.isStopPreviewed(),
+            isPlaying = isPlaying && !LocalScreenPlayback.current.isStopPreviewed,
             onClick = autoScrolling::togglePlaying,
         )
     }

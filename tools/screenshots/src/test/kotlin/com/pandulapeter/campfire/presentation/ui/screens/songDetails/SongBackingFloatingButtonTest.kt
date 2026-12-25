@@ -69,6 +69,32 @@ internal class SongBackingFloatingButtonTest {
     }
 
     @Test
+    fun `a back gesture dragged shows the backing stopped and stops it only once let go of`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() }
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        onNode(playButton()).performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pauseButton()).fetchSemanticsNodes().isNotEmpty() }
+
+        startBackGesture()
+        dragBackGesture(0.5f)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "The backing stopped while the gesture was still dragged.")
+        cancelBackGesture()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pauseButton()).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "A gesture called off stopped the backing.")
+
+        swipeBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
+        // Stopped rather than paused, on the song it was played on.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
     fun `a song with no backing has no backing button`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n\n{start_of_verse}\nWords with no chords\n{end_of_verse}\n".encodeToByteArray()),
     ) {

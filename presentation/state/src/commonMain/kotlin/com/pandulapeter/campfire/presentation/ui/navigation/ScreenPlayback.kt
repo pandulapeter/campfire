@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.navigation
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,26 +25,33 @@ import androidx.compose.runtime.staticCompositionLocalOf
 class ScreenPlayback {
 
     private var stopPlaying by mutableStateOf<(() -> Unit)?>(null)
-    private var isStopDragged by mutableStateOf<(() -> Boolean)?>(null)
+    private var readStopProgress by mutableStateOf<(() -> Float?)?>(null)
 
     val isPlaying get() = stopPlaying != null
 
     /**
-     * Whether a back gesture that would stop what plays is being dragged: its play buttons already show what letting go
-     * does, and show playing again if the gesture is cancelled ([LocalScreenPlayback]).
+     * How far a back gesture that would stop what plays has been dragged, from 0 to 1, for its play buttons' marks to be
+     * dragged along; 1 from the step back that stops it until it has stopped; null while neither. It changes with every
+     * frame of the gesture, so it is read in a `snapshotFlow` or while drawing, never while composing.
      */
-    val isStopPreviewed get() = isStopDragged?.invoke() == true
+    val stopProgress get() = readStopProgress?.invoke()
 
-    fun register(stop: () -> Unit, isStopDragged: () -> Boolean) {
+    /**
+     * Whether a back gesture that would stop what plays is being dragged, or a step back just did: its play buttons already
+     * show what letting go does, and show playing again if the gesture is cancelled ([LocalScreenPlayback]).
+     */
+    val isStopPreviewed by derivedStateOf { stopProgress != null }
+
+    fun register(stop: () -> Unit, stopProgress: () -> Float?) {
         stopPlaying = stop
-        this.isStopDragged = isStopDragged
+        readStopProgress = stopProgress
     }
 
     /** Takes back [stop], unless another screen has registered its own since. */
     fun unregister(stop: () -> Unit) {
         if (stopPlaying !== stop) return
         stopPlaying = null
-        isStopDragged = null
+        readStopProgress = null
     }
 
     fun stop() {

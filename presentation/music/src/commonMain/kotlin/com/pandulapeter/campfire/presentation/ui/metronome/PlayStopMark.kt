@@ -9,21 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.metronome
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -31,12 +27,16 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.floor
+import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
+import kotlinx.coroutines.flow.collectLatest
 
 /**
- * The play and stop mark of both metronomes' buttons, morphing from one into the other: the triangle's three corners
- * (one of them doubled) travel to the square's four, so the change reads as one shape becoming another rather than as
- * two icons swapping.
+ * The play and stop mark of every play button, or play and pause where [isPausing] (a backing that resumes where it was
+ * paused): the triangle, cut along its axis, is two halves whose corners travel to the square's or to the two bars', while
+ * the whole turns a quarter clockwise whichever way it is going ([PlayStopTurn]), so the change reads as one shape becoming
+ * another rather than as two icons swapping. The bars lie on their side in the mark's own frame, the quarter turn standing
+ * them up. A back gesture that would stop what plays drags the mark along ([PlayStopMotion]). One first shown while
+ * something plays stands at rest, unless [isTurningIn]: it then turns from the triangle as it comes in.
  */
 @Composable
 fun PlayStopMark(
@@ -44,62 +44,53 @@ fun PlayStopMark(
     isPlaying: Boolean,
     size: Dp = 24.dp,
     color: Color = LocalContentColor.current,
+    isPausing: Boolean = false,
+    isTurningIn: Boolean = false,
 ) {
-    // The mark turns the way the setlist assignments star does, a quarter turn clockwise whichever way it is going, but
-    // easing in rather than leaning back and overshooting: a press that starts or stops the click is answered at once
-    // and ends on the beat, where a bounce would blur when it took effect. The morph runs over the same turn. A square looks the same a quarter turn back and the triangle a whole turn back, so a turn that starts
-    // from rest is first snapped to the angle it would have to start from to end upright, which is what lets stop turn
-    // into play clockwise too. A change that arrives mid-turn carries on clockwise from wherever the mark is, to the next
-    // angle the new shape rests upright at.
-    val progress by animateFloatAsState(if (isPlaying) 1f else 0f, playStopMorphSpec())
-    val turn = remember { Animatable(0f) }
-    var turnTarget by remember { mutableFloatStateOf(0f) }
-    var turnedFor by remember { mutableStateOf(isPlaying) }
-    LaunchedEffect(isPlaying) {
-        if (turnedFor != isPlaying) {
-            turnedFor = isPlaying
-            if (turn.value == turnTarget) {
-                turnTarget = if (isPlaying) 0f else -PLAY_STOP_TURN
-                turn.snapTo(turnTarget)
-            }
-            turnTarget = if (isPlaying) turnTarget + PLAY_STOP_TURN else (floor(turnTarget / FULL_TURN) + 1) * FULL_TURN
-            turn.animateTo(
-                targetValue = turnTarget,
-                animationSpec = tween(
-                    durationMillis = PLAY_STOP_TURN_DURATION,
-                    easing = FastOutLinearInEasing,
-                ),
-            )
-        }
+    val motion = remember { PlayStopMotion(isPlaying = isPlaying && !isTurningIn) }
+    val playback = LocalScreenPlayback.current
+    val currentIsPlaying by rememberUpdatedState(isPlaying)
+    LaunchedEffect(motion, playback) {
+        snapshotFlow { currentIsPlaying to playback.stopProgress }.collectLatest { (isPlaying, stopProgress) -> motion.show(isPlaying, stopProgress) }
     }
-    Canvas(modifier = modifier.size(size).graphicsLayer { rotationZ = turn.value }) {
+    // Followed only while playing: a mark on its way back to the triangle leaves from the shape it had, whatever a press
+    // would do next.
+    var hasBars by remember { mutableStateOf(isPausing) }
+    if (isPlaying) hasBars = isPausing
+    Canvas(modifier = modifier.size(size).graphicsLayer { rotationZ = motion.pose.turn }) {
         val unit = this.size.minDimension / 24f
+        val morph = motion.pose.morph
+        // One path, so that the halves meet with no seam between them.
         val path = Path()
-        PLAY_CORNERS.indices.forEach { index ->
-            val point = lerp(PLAY_CORNERS[index], STOP_CORNERS[index], progress) * unit
-            if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+        PLAY_HALVES.zip(if (hasBars) PAUSE_BARS else STOP_HALVES).forEach { (play, playing) ->
+            play.indices.forEach { index ->
+                val point = lerp(play[index], playing[index], morph) * unit
+                if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+            }
+            path.close()
         }
-        path.close()
         drawPath(path, color)
     }
 }
-
-/**
- * The timing of [PlayStopMark]'s morph: the length of the turn, on an ordinary easing, since easing in as well would leave
- * the shape unchanged until the turn is nearly over.
- */
-private fun <T> playStopMorphSpec(): FiniteAnimationSpec<T> = tween(durationMillis = PLAY_STOP_TURN_DURATION)
-
-/** How far [PlayStopMark] turns between its two states, in degrees, and how long that takes in milliseconds. */
-private const val PLAY_STOP_TURN = 90f
-private const val PLAY_STOP_TURN_DURATION = 250
-private const val FULL_TURN = 360f
 
 private fun lerp(start: Offset, stop: Offset, fraction: Float) = Offset(
     x = start.x + (stop.x - start.x) * fraction,
     y = start.y + (stop.y - start.y) * fraction,
 )
 
-/** Material's play triangle on its 24-unit grid, the tip doubled so that it can become two corners of the square. */
-private val PLAY_CORNERS = listOf(Offset(8f, 5f), Offset(19f, 12f), Offset(19f, 12f), Offset(8f, 19f))
-private val STOP_CORNERS = listOf(Offset(6f, 6f), Offset(18f, 6f), Offset(18f, 18f), Offset(6f, 18f))
+/** Material's play triangle on its 24-unit grid, cut along its axis, the tip doubled so that each half has four corners. */
+private val PLAY_HALVES = listOf(
+    listOf(Offset(8f, 5f), Offset(19f, 12f), Offset(19f, 12f), Offset(8f, 12f)),
+    listOf(Offset(8f, 12f), Offset(19f, 12f), Offset(19f, 12f), Offset(8f, 19f)),
+)
+
+private val STOP_HALVES = listOf(
+    listOf(Offset(6f, 6f), Offset(18f, 6f), Offset(18f, 12f), Offset(6f, 12f)),
+    listOf(Offset(6f, 12f), Offset(18f, 12f), Offset(18f, 18f), Offset(6f, 18f)),
+)
+
+/** Material's pause bars on the same grid, a quarter turn back from upright. */
+private val PAUSE_BARS = listOf(
+    listOf(Offset(5f, 6f), Offset(19f, 6f), Offset(19f, 10f), Offset(5f, 10f)),
+    listOf(Offset(5f, 14f), Offset(19f, 14f), Offset(19f, 18f), Offset(5f, 18f)),
+)

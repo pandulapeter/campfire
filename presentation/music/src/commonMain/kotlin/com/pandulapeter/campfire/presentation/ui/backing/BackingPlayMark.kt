@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -36,7 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
  * spinner between the press and the first beat heard ([BackingPlayState.Starting]); and the count-in's beat as a number,
  * each crossfading into the next. On the web the loop's sounds are rendered on the page's thread, so the spinner may
  * stand still for that moment; it still says the press was taken. Where [isPausing] (a backing that resumes where it was
- * paused), play and pause morph as [PlayPauseMark] does in place of play and stop.
+ * paused), the mark is play and pause in place of play and stop.
  */
 @Composable
 fun BackingPlayMark(
@@ -77,11 +78,13 @@ fun BackingPlayMark(
                 maxLines = 1,
             )
 
-            else -> if (isPausing) {
-                PlayPauseMark(isPlaying = shown == BackingPlayState.Playing, size = size)
-            } else {
-                PlayStopMark(isPlaying = shown == BackingPlayState.Playing, size = size)
-            }
+            else -> PlayStopMark(
+                isPlaying = shown == BackingPlayState.Playing,
+                size = size,
+                isPausing = isPausing,
+                // The wait and the count-in take the triangle's place before it could turn, so it turns as it takes theirs.
+                isTurningIn = transition.currentState == EnterExitState.PreEnter,
+            )
         }
     }
 }

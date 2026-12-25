@@ -236,7 +236,7 @@ internal fun rememberSongDrawingMode(
         // The desktop's Escape, which is no back event, would leave the song.
         DisposableEffect(mode, holders.navigator.playback) {
             val leave = mode::leave
-            holders.navigator.playback.register(stop = leave, isStopDragged = { false })
+            holders.navigator.playback.register(stop = leave, stopProgress = { null })
             onDispose { holders.navigator.playback.unregister(leave) }
         }
     }
