@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
@@ -20,19 +21,19 @@ import com.pandulapeter.campfire.chordpro.model.Chord
  * Whether the `B` of a song is the German B flat. Read the wrong way it is a wrong chord in a right song, so the chords
  * beside it have to lean to flats, and something has to say that the song's names are German: its book, calling the natural
  * note `H`, or its own key, which its chords are out of with a natural B and in with a flat one. Where its page
- * names both in its own scale or tunes a string to `H` ([namesH]), nothing else has to, and the chords need only not lean to
- * sharps: a transposer lists every note, whichever the song means. A song writing `Bb` or `H` tells
- * its two apart itself.
+ * names both in its own scale or tunes a string to `H` ([namesH]), nothing else has to, and the chords need only not speak
+ * for the natural one, by leaning to sharps or by a key that holds it: a transposer lists every note, whichever the song
+ * means. A song writing `Bb` or `H` tells its two apart itself.
  */
 internal object ChordSheetFlatB {
 
     /** Whether each `B` of the song of [lines] is flat; [isBookOfH] is whether its book calls the natural one `H`, [isPageOfH] whether its page does. */
     fun isFlatIn(lines: List<Rendered>, isBookOfH: Boolean, isPageOfH: Boolean = false): Boolean {
-        val names = lines.filter { ChordSheetLooseRows.isReadable(it) && ChordSheetSpellings.isRow(it.text) }.flatMap { line -> tokens(line.text.replace('|', ' ')).map { it.text } }
+        val names = lines.filter { ChordSheetLooseRows.isReadable(it) && ChordSheetSpellings.isRow(it.text) }.flatMap { line -> tokens(line.text.replace('|', ' ')).map { ascii(it.text) } }
             .filter { rowChord(it) || ChordSheetSpellings.any.nameOf(it) != null }
         if (names.any(ownB::containsMatchIn)) return false
         val lean = names.count(flatSide::containsMatchIn) - names.count(sharpSide::containsMatchIn)
-        if (isPageOfH) return lean >= 0
+        if (isPageOfH) return lean >= 0 && !isKeyWithNaturalB(names)
         if (lean <= 0) return false
         return isBookOfH || isKeyWithFlatB(names)
     }
@@ -63,11 +64,22 @@ internal object ChordSheetFlatB {
      */
     private fun isKeyWithFlatB(names: List<String>): Boolean {
         if (names.size < FEWEST_CHORDS || names.any { "A#" in it }) return false
-        val chords = names.mapNotNull(::chordOf).map { it.root to (MINOR_THIRD in it.intervals) }
+        val chords = triadsOf(names)
         if (chords.any { (root, isMinor) -> root == F_SHARP || root == C_SHARP || root == E && !isMinor }) return false
-        val flat = chords.map { (root, isMinor) -> (if (root == B) B - 1 else root) to isMinor }
-        return (fit(flat) - fit(chords)) * 2 > chords.count { it.first == B }
+        return (fit(withFlatB(chords)) - fit(chords)) * 2 > chords.count { it.first == B }
     }
+
+    /**
+     * Whether a major key holds more of the [names] with each B natural than any does with each flat, as D major holds
+     * `D  G  A  Bm`. A minor key's fifth counts for the flat one alone (the `A7` of `Dm  A7  B  A7`): any song of C and G
+     * would hold a natural B by it.
+     */
+    private fun isKeyWithNaturalB(names: List<String>) = triadsOf(names).let { chords -> fit(chords, fifth = null) > fit(withFlatB(chords)) }
+
+    /** The [names] by their roots, each with whether it is a minor chord. */
+    private fun triadsOf(names: List<String>) = names.mapNotNull(::chordOf).map { it.root to (MINOR_THIRD in it.intervals) }
+
+    private fun withFlatB(chords: List<Pair<Int, Boolean>>) = chords.map { (root, isMinor) -> (if (root == B) B - 1 else root) to isMinor }
 
     /**
      * Whether the `B` under [name], a slash chord of a song whose `B` is flat, is so too: where the chord itself holds the note
@@ -87,16 +99,16 @@ internal object ChordSheetFlatB {
         return if (usual.first().isLowerCase()) chord.copy(intervals = chord.intervals.map { if (it == MAJOR_THIRD) MINOR_THIRD else it }) else chord
     }
 
-    /** How many of [chords] the key they fit best holds, a minor one with its major fifth. */
-    private fun fit(chords: List<Pair<Int, Boolean>>) = (0 until OCTAVE).maxOf { tonic ->
+    /** How many of [chords] the key they fit best holds, a minor one with its major [fifth] unless that is null. */
+    private fun fit(chords: List<Pair<Int, Boolean>>, fifth: Pair<Int, Boolean>? = minorFifth) = (0 until OCTAVE).maxOf { tonic ->
         val steps = chords.map { (root, isMinor) -> (root - tonic).mod(OCTAVE) to isMinor }
-        steps.count { it in scale } + steps.count { it == minorFifth }
+        steps.count { it in scale } + steps.count { it == fifth }
     }
 
     private val note = Regex("[A-H][#b\u266f\u266d]?")
     private val noteGap = Regex("[\\s,|/\u00b7-]+")
     private val stringsOfH = Regex("(?:^|[^\\p{L}])E[ ,-]{0,2}A[ ,-]{0,2}D[ ,-]{0,2}G[ ,-]{0,2}H[ ,-]{0,2}[Ee](?!\\p{L})")
-    private val ownB = Regex("^[Hh]|\\bB[b\u266d]")
+    private val ownB = Regex("^[Hh]|\\bBb")
     private val sharpSide = Regex("^(?:[Ee](?!s(?!us)|b)|[FfCcGg](?:#|is))")
     private val flatSide = Regex("^(?:[Ff](?!#|is)|(?:[DGC]m(?!a)|[dgc])(?!#|is)|[Ee](?:s(?!us)|b))")
 

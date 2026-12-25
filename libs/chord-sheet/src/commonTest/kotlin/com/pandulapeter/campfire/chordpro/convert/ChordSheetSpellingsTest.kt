@@ -152,6 +152,35 @@ class ChordSheetSpellingsTest {
     }
 
     @Test
+    fun `a B beside sharps typed as signs is natural on a page and in a book of H`() {
+        val rows = "The Mill\n\nA        E\nThe river runs along\nB        F♯\nAnd nobody is home"
+        val onPage = ChordSheetConverter.convert(ChordSheet.ofPlainText(rows), isPageOfH = true).single()
+        assertTrue("[B]And" in onPage && "[Bb]" !in onPage, onPage)
+
+        fun lines(text: String) = text.lines().map { Rendered(it, DoubleArray(it.length) { at -> at.toDouble() }, ChordSheet.Line(emptyList())) }
+        assertFalse(ChordSheetFlatB.isFlatIn(lines("A   F♯   B\nC♯m   F♯"), isBookOfH = true))
+        assertTrue(ChordSheetFlatB.isFlatIn(lines("A   F   B\nC   F"), isBookOfH = true))
+    }
+
+    @Test
+    fun `a B minor among the chords of a sharp key is natural on a page of H and flat among those of a flat one`() {
+        fun song(first: String, second: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("The Mill\n\n$first\nThe river runs along\n$second\nAnd nobody is home"), isPageOfH = true).single()
+
+        val sharp = song("D        A", "Bm       G")
+        assertTrue("[Bm]And" in sharp, sharp)
+        val flat = song("Fm       C", "Bm       Fm")
+        assertTrue("[Bbm]And" in flat, flat)
+    }
+
+    @Test
+    fun `a B beside the A of a minor key is flat on a page of H`() {
+        for ((first, second) in listOf("Dm       A7" to "B        A7", "A        B" to "C        A")) {
+            val song = ChordSheetConverter.convert(ChordSheet.ofPlainText("The Mill\n\n$first\nThe river runs along\n$second\nAnd nobody is home"), isPageOfH = true).single()
+            assertTrue("[Bb]" in song && "[B]" !in song, song)
+        }
+    }
+
+    @Test
     fun `a list of the chords goes where it names a B the song plays flat`() {
         val sheet = ChordSheet.ofPlainText("The Mill\n\nF        C\nThe river runs along\nB        C\nAnd nobody is home\n\nAkordy: F, C, B")
         val song = ChordSheetConverter.convert(sheet, isPageOfH = true).single()
