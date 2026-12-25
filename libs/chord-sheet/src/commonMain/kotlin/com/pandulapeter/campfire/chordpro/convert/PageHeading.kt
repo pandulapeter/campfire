@@ -74,6 +74,15 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
             }
         }
 
+        /** What follows the page's kind [text] opens with, null where it opens with none; a title may open with such a word too (`Text for a Lantern`). */
+        fun behindKind(text: String): String? = openingKind.matchEntire(text)?.groupValues?.get(1)
+
+        /** What stands before the page's kind inside [text], or at its end; null for none. */
+        fun beforeKind(text: String): String? = innerKind.matchEntire(text)?.groupValues?.get(1)?.let(::cut)
+
+        /** The title a [line] labels as one (`Title: Riverlight`), null for any other. */
+        fun labelledTitle(line: String): String? = label.matchEntire(spaced(line))?.groupValues?.get(1)?.withoutMarks()
+
         /** The two names of a [title] joined by a dash or a colon, in the line's order; null for a title that is one. */
         fun sides(title: String): Pair<String, String>? {
             if (title.firstOrNull()?.let { it in QUOTES } == true) return null
@@ -94,6 +103,9 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
             return rest?.let(::cut)?.takeIf { it.any(Char::isLetter) } ?: title
         }
 
+        /** Whether [first] and [second] name the same artist, who is called with a "the" on one line and without it on another. */
+        fun isSameName(first: String, second: String) = comparable(first).removePrefix("the ").let { it.isNotEmpty() && it == comparable(second).removePrefix("the ") }
+
         /** The words of [text] alone, for telling whether two lines name the same. */
         fun comparable(text: String) = text.filterNot { it in APOSTROPHES }.lowercase().split(wordGap).filter { it.isNotEmpty() }.joinToString(" ")
 
@@ -104,6 +116,13 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
 
         /** [name] without a bracket whose other half was left with the page's kind. */
         private fun closed(name: String) = if (name.none { it in "([" }) name.trim().trimEnd(')', ']') else name.trim()
+
+        /**
+         * [title] without the brackets at its end about the page or the record rather than the song (a year, an instrument,
+         * `Official Video`), for the title of a web page only: in a sheet of the user's own they tell `Riverlight (Bass)`
+         * from `Riverlight (Guitar)`.
+         */
+        fun withoutAside(title: String) = aside.matchEntire(title)?.groupValues?.get(1)?.takeIf { it.any(Char::isLetter) } ?: title
 
         /** [this] without the quotation marks around all of it, a songbook's number before it, and a comma or a site's ornaments at its end. */
         private fun String.withoutMarks(): String {
@@ -144,7 +163,9 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
         private const val HEBREW_FOR_THE_SONG = "לשיר"
         private const val FOR_THE_SONG = "for the song|for|de la chanson|de la canción|da música|della canzone|do piosenki|k písni|" +
             "k piesni|$HEBREW_FOR_THE_SONG:?|آهنگ:?"
-        private const val BY = "by|por|par|von|של|از"
+
+        /** The words between a title and its artist, one of which may open a line naming the artist alone. */
+        const val BY = "by|por|par|von|של|از"
 
         private val onlyKind = Regex("^(?:$KIND|$INSTRUMENT_BEFORE|$INSTRUMENT_BEHIND)$", RegexOption.IGNORE_CASE)
         private val pageWord = Regex("(?:^|[^\\p{L}])(?:$PAGE_WORDS)(?!\\p{L})", RegexOption.IGNORE_CASE)
@@ -155,6 +176,8 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
         /** A Persian page heads its song with "chords" and nothing between the two, which a title of its own hardly opens with. */
         private val persianKindInFront = Regex("^((?:آ[کك]ورد|تبلچر)(?: $INSTRUMENT_BEHIND)?)( )(.+)$")
         private val kindBehind = Regex("^(.+?)(?:$SEPARATOR| ?[\\[(]| )($KIND)(?: ?[\\])]| ?\\([^()]*\\))?$", RegexOption.IGNORE_CASE)
+        private val openingKind = Regex("^$KIND (.+)$", RegexOption.IGNORE_CASE)
+        private val innerKind = Regex("^(.+?) $KIND(?!\\p{L}).*$", RegexOption.IGNORE_CASE)
         private val lastBy = Regex("^(.+) (?:$BY) (.+)$", RegexOption.IGNORE_CASE)
         private val label = Regex(
             "^(?:title|song(?: name| title)?|(?:a )?dal címe|cím|titlul?|titel|liedtitel|título(?: da música)?|titre|titolo|canzone|" +
@@ -162,6 +185,11 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
             RegexOption.IGNORE_CASE,
         )
         private val quoted = Regex("^[$QUOTES]([^“\"„«”»]+)[”\"“»]$")
+        private val aside = Regex(
+            "^(.+?) ?[\\[(] ?(?:(?:1[5-9]|20)[0-9]{2}(?: ?[-–] ?(?:1[5-9]|20)[0-9]{2})?|official [^()\\[\\]]*(?:video|audio|version)|lyrics? video|" +
+                "$INSTRUMENT_BEFORE|$INSTRUMENT_BEHIND) ?[\\])]$",
+            RegexOption.IGNORE_CASE,
+        )
         private val quotedBy = Regex("^[$QUOTES]([^“\"„«”»]+)[”\"“»] by (.+)$", RegexOption.IGNORE_CASE)
 
         /** With a dash only where a second one follows, since before the last one a number is a title (`1979 - The Invented Band`). */

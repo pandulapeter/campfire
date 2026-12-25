@@ -93,6 +93,15 @@ class PageHeadingTest {
     }
 
     @Test
+    fun `brackets about the record or the instrument are told from any others and left to the caller`() {
+        listOf("Riverlight (1984)", "Riverlight (1940-1945)", "Riverlight [OFFICIAL MUSIC VIDEO]", "Riverlight (Lyric Video)", "Riverlight (Guitar)").forEach {
+            assertEquals("Riverlight", PageHeading.withoutAside(it), it)
+            assertNames(it, null, it)
+        }
+        listOf("Riverlight (Live)", "Riverlight (Summer 1984)", "Riverlight (Take Me Down)", "1979 (1995)", "(1984) Riverlight", "Lantern 1984").forEach { assertEquals(it, PageHeading.withoutAside(it), it) }
+    }
+
+    @Test
     fun `a known artist is cut from a title only where something joins the two`() {
         listOf("The Invented Band - Riverlight", "Riverlight – The Invented Band", "Riverlight (The Invented Band)", "Riverlight by The Invented Band", "The Invented Band: Riverlight").forEach {
             assertEquals("Riverlight", PageHeading.without(it, "The Invented Band"), it)

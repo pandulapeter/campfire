@@ -41,10 +41,12 @@ internal object ChordSheetArtistLine {
     }
 
     /**
-     * Whether [line] can be no artist's name, however short: a rule of dashes, an address, or a line naming the tuning or who
-     * tabbed the song ([ChordSheetSiteDetails.isTuningOrTranscriber]).
+     * Whether [line] can be no artist's name, however short: a rule of dashes, one small letter (a syllable or a chord of
+     * engraved music), an address, or a line naming the tuning or who tabbed the song
+     * ([ChordSheetSiteDetails.isTuningOrTranscriber]).
      */
-    fun isFurniture(line: String) = line.isNotEmpty() && line.none(Char::isLetterOrDigit) || address.containsMatchIn(line) || ChordSheetSiteDetails.isTuningOrTranscriber(line)
+    fun isFurniture(line: String) = line.isNotEmpty() && line.none(Char::isLetterOrDigit) || line.singleOrNull()?.isLowerCase() == true ||
+        address.containsMatchIn(line) || ChordSheetSiteDetails.isTuningOrTranscriber(line)
 
     private const val MAX_WORDS = 6
     private const val MIN_LONG_WORD = 4

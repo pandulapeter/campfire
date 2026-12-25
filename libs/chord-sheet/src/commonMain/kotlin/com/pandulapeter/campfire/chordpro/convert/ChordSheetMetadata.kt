@@ -270,7 +270,7 @@ internal object ChordSheetMetadata {
 
     /** The labels of a song's performer in the app's languages; Czech and Slovak pages credit one who wrote it too in one label. */
     private val artistLabels = setOf(
-        "el\u0151ad\u00f3", "performer", "performed by", "recorded by", "singer", "artista", "artiste", "artiest", "interpret", "interpr\u00e8te", "int\u00e9rprete",
+        "el\u0151ad\u00f3", "artists", "artist(s)", "singers", "singer(s)", "performer", "performed by", "recorded by", "sung by", "singer", "artista", "artiste", "artiest", "interpret", "interpr\u00e8te", "int\u00e9rprete",
         "interprete", "wykonawca", "wykonanie", "zesp\u00f3\u0142", "\u0432\u0438\u043a\u043e\u043d\u0430\u0432\u0435\u0446\u044c", "\u03ba\u03b1\u03bb\u03bb\u03b9\u03c4\u03ad\u03c7\u03bd\u03b7\u03c2", "\u062e\u0648\u0627\u0646\u0646\u062f\u0647", "\u05de\u05d1\u05e6\u05e2", "\u05d6\u05de\u05e8",
         "interpret a autor hudby i textu", "interpret a autor hudby a textu", "interpret a autor hudby",
     )

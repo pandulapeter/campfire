@@ -249,6 +249,25 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `a heading of an artist and a title joined by a colon is told apart by the page’s own title`() = runTest {
+        suspend fun converted(pageTitle: String?) = PageTextCrop.cropped("Menu\nDana Levi: Lantern Hill\n\nEm7      G\nLanterns swing along the hill\n\nMenu", null, FakePageCropper { songLines(3, 4, titleLine = 1, headerLines = listOf(1)) }, Logger { }, pageTitle = pageTitle)
+            ?.let(PageTextCrop::converted)
+
+        val split = converted("Dana Levi: Lantern Hill chords - Example")
+        assertEquals("{title: Lantern Hill}\n\n[Em7]Lanterns [G]swing along the hill" to "Dana Levi", split?.let { it.songs.single().trimEnd() to it.artist })
+        assertEquals("Dana Levi: Lantern Hill", ChordProParser.parseMetadata(converted(null)?.songs?.single().orEmpty()).title)
+    }
+
+    @Test
+    fun `a page no line of which heads the song is named by its own title where the lines over the song say the same`() = runTest {
+        suspend fun converted(pageTitle: String?) = PageTextCrop.cropped("Menu\nDana Levi\nLantern Hill\nby night\n\nEm7      G\nLanterns swing on Lantern Hill\n\nMenu", null, FakePageCropper { songLines(1, 2, 3, 5, 6) }, Logger { }, pageTitle = pageTitle)
+            ?.let(PageTextCrop::converted)
+
+        assertEquals("Lantern Hill" to "Dana Levi", converted("Dana Levi - Lantern Hill - Songbook")?.let { it.title to it.artist })
+        assertEquals(null to null, converted("Songbook: Lantern Hill")?.let { it.title to it.artist })
+    }
+
+    @Test
     fun `the lines the model takes for details are read as the song’s header or kept as a comment`() = runTest {
         val page = "Menu\nLantern Hill\nOriginal key\n\nG major\nFrom the album Shorelines\n\nEm7      G\nLanterns swing along the hill\n\nMenu"
         val converted = PageTextCrop.cropped(page, null, FakePageCropper { songLines(1, 2, 4, 5, 7, 8, titleLine = 1, detailLines = setOf(2, 4, 5)) }, Logger { })?.let(PageTextCrop::converted)
@@ -291,6 +310,14 @@ class PageTextCropTest {
 
         val glued = PageTextCrop.cropped("Lantern Hill Chords by The Millers\nThe Millers\t\tParole,Musique:D Levi\n\nEm7      G\nLanterns swing along the hill\n\nMenu", null, FakePageCropper { songLines(3, 4, titleLine = 0, artistLine = 1, headerLines = listOf(0, 1)) }, Logger { })
         assertEquals("The Millers", glued?.artist)
+    }
+
+    @Test
+    fun `a shelf of songs the model takes for the artist is left out of the song`() = runTest {
+        val converted = PageTextCrop.cropped("Lantern Hill Chords\nChristmas Carols\n\nEm7      G\nLanterns swing along the hill\n\nMenu", null, FakePageCropper { songLines(3, 4, titleLine = 0, artistLine = 1, headerLines = listOf(0, 1)) }, Logger { })
+            ?.let(PageTextCrop::converted)
+
+        assertEquals(false, converted?.songs?.single()?.contains("Carols"))
     }
 
     @Test

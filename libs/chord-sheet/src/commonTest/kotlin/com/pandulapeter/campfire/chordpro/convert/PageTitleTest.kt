@@ -25,6 +25,7 @@ class PageTitleTest {
         assertEquals(PageTitle(title = "WONDERWALL", artist = "Oasis"), PageTitle.of("WONDERWALL CHORDS (ver 2) by Oasis @ Ultimate-Guitar.Com"))
         assertEquals(PageTitle(title = "Stand by Me", artist = null), PageTitle.of("Stand by Me Lyrics"))
         assertEquals(PageTitle(title = "Oasis - Wonderwall", artist = null), PageTitle.of("Oasis - Wonderwall Chords | Ultimate Guitar"))
+        assertEquals(PageTitle(title = "Riverlight", artist = null), PageTitle.of("Riverlight (Official Video)"))
         assertNull(PageTitle.of(null))
         assertNull(PageTitle.of("  "))
     }
@@ -82,6 +83,46 @@ class PageTitleTest {
         assertEquals("Words and music: Someone", PageTitle.artistOf("Words and music: Someone"))
         assertEquals("Kispál és a Borz", PageTitle.artistOf("Kispál és a Borz Chords & Tabs"))
         assertNull(PageTitle.artistOf(" - "))
+    }
+
+    @Test
+    fun `a heading of two names joined by a colon is the artist and the title where the page’s own title holds both`() {
+        fun named(heading: String, pageTitle: String?) = PageTitle.ofHeading(heading, isArtistKnown = false, pageTitle = pageTitle)?.let { it.title to it.artist }
+        assertEquals("Riverlight" to "The Invented Band", named("The Invented Band: Riverlight chords", "The Invented Band: Riverlight tabs - example.com"))
+        assertEquals("The Invented Band: Riverlight" to null, named("The Invented Band: Riverlight", null))
+        assertEquals("The Invented Band: Riverlight" to null, named("The Invented Band: Riverlight", "Riverlight chords"))
+        listOf("Re: Riverlight", "Hymn 23: Riverlight", "Text: Dana Levi", "Music by: Dana Levi", "Christmas Carols: Riverlight", "Riverlight lyrics: what they mean", "Dana Levi: Riverlight (Sam Ray)").forEach {
+            assertEquals(it to null, named(it, it), it)
+        }
+        assertEquals("Riverlight" to null, named("Title: Riverlight", "Title: Riverlight"))
+        assertEquals("Dana Levi: Riverlight", PageTitle.ofHeading("Dana Levi: Riverlight", isArtistKnown = true, pageTitle = "Dana Levi: Riverlight")?.title)
+    }
+
+    @Test
+    fun `a page’s own title names the song by the parts that stand alone over it`() {
+        fun named(pageTitle: String, opening: String, artist: String? = null, song: String = "[G]Swing along") =
+            PageTitle.ofParts(pageTitle, artist, "$opening\nG      C\nSwing along", song)?.let { it.title to it.artist }
+        assertEquals("Riverlight" to "Dana Levi", named("Songbook - Riverlight - Dana Levi", "Riverlight\nDana Levi"))
+        assertEquals("Riverlight" to "Dana Levi", named("Dana Levi - Riverlight chords for guitar. Songbook", "Chords Dana Levi\nRiverlight", song = "[G]Riverlight on the [C]shore"))
+        assertEquals("Riverlight" to "Dana Levi", named("Riverlight - Dana Levi - Songbook", "Riverlight", artist = "Dana Levi"))
+        assertEquals("Riverlight" to "Dana Levi", named("Riverlight (Official Video) - Dana Levi", "Riverlight\nDana Levi"))
+        assertNull(named("Riverlight (Live) - Dana Levi", "Riverlight\nDana Levi"))
+        assertNull(named("Songbook: Riverlight chords", "Riverlight"))
+        assertNull(named("Songbook - Riverlight - Dana Levi", "Riverlight"))
+        assertNull(named("Songbook - Riverlight - Dana Levi", "Songbook\nRiverlight\nDana Levi"))
+        assertNull(named("Riverlight - Songbook", "Riverlight", artist = "Dana Levi"))
+    }
+
+    @Test
+    fun `an artist line is read under a label for several names and after another language’s by`() {
+        assertEquals("Dana Levi", PageTitle.artistOf("Singer(s) :- Dana Levi"))
+        assertEquals("Dana Levi and Sam Ray", PageTitle.artistOf("Singers; Dana Levi and Sam Ray"))
+        assertEquals("Dana Levi", PageTitle.artistOf("Artists\tDana Levi"))
+        assertEquals("دانا امیری", PageTitle.artistOf("از دانا امیری"))
+        assertEquals("דנה לוי", PageTitle.artistOf("של דנה לוי"))
+        // A longer name that opens with the letters of the word, and a title that opens with the word.
+        listOf("ازاده امیری", "שלמה לוי", "Vonda Levi").forEach { assertEquals(it, PageTitle.artistOf(it)) }
+        listOf("از باران و فانوس", "של מי הפנס").forEach { assertEquals(PageTitle(it, artist = null), PageTitle.ofHeading(it, isArtistKnown = false)) }
     }
 
     @Test

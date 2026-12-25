@@ -21,6 +21,10 @@ class PageTitleWitnessTest {
     fun `a heading running the artist into the title is cut where the page’s own title sets the two apart`() {
         assertEquals("Riverlight" to "The Invented Band", settled("Riverlight The Invented Band", pageTitle = "Riverlight - The Invented Band - chords"))
         assertEquals("Riverlight" to "The Invented Band", settled("Riverlight by The Invented Band", pageTitle = "Riverlight Chords by The Invented Band"))
+        listOf("Riverlight (Official Video) - The Invented Band", "The Invented Band - Riverlight (1984)").forEach {
+            assertEquals("Riverlight" to "The Invented Band", settled("RIVERLIGHT THE INVENTED BAND", pageTitle = it), it)
+        }
+        assertEquals("Riverlight The Invented Band" to null, settled("Riverlight The Invented Band", pageTitle = "Riverlight (Live) - The Invented Band"))
         assertEquals("Riverlight The Invented Band" to null, settled("Riverlight The Invented Band", pageTitle = "Riverlight The Invented Band | Songs"))
         assertEquals("Hey Bo Riverman" to "Bo Riverman", settled("Hey Bo Riverman", artist = "Bo Riverman", pageTitle = "Hey Bo Riverman Chords by Bo Riverman"))
     }
@@ -36,6 +40,60 @@ class PageTitleWitnessTest {
         assertEquals("Riverlight (Capo 2)" to null, settled("Riverlight (Capo 2)", names = listOf("Capo: 2", "Capo 2")))
         assertEquals("Riverlight" to "Riverman", settled("Riverlight (Riverman)", names = listOf("Riverman")))
         assertEquals("Riverlight (Live)" to null, settled("Riverlight (Live)", names = listOf("Live")))
+    }
+
+    @Test
+    fun `two names with a comma between them are told apart where the page credits the one to the other`() {
+        assertEquals("Riverlight" to "Dana Levi", settled("Riverlight, Dana Levi", names = listOf("Ecco gli accordi di Riverlight di Dana Levi.")))
+        assertEquals("Riverlight" to "Dana Levi", settled("Dana Levi, Riverlight", names = listOf("The chords of Riverlight by Dana Levi")))
+        assertEquals("Lantern, little lantern" to null, settled("Lantern, little lantern", names = listOf("Lantern", "Little lantern")))
+        assertEquals("Casa Lucia" to null, settled("Casa Lucia", names = listOf("Casa de Lucia")))
+    }
+
+    @Test
+    fun `a known artist behind a title is cut from it where the page shows the title alone`() {
+        assertEquals("Riverlight" to "Dana Levi", settled("Riverlight Dana Levi", artist = "Dana Levi", names = listOf("Riverlight")))
+        assertEquals("Riverlight Dana Levi" to "Dana Levi", settled("Riverlight Dana Levi", artist = "Dana Levi", names = listOf("Dana Levi")))
+        assertEquals("Hello Dana" to "Dana", settled("Hello Dana", artist = "Dana", names = listOf("Dana")))
+    }
+
+    @Test
+    fun `the page’s words and a version are cut from a title the page also shows without them`() {
+        assertEquals("Riverlight" to "Dana Levi", settled("Riverlight Intermediate", artist = "Dana Levi", pageTitle = "Riverlight - Dana Levi"))
+        assertEquals("Riverlight Live" to "Dana Levi", settled("Riverlight Live", artist = "Dana Levi", pageTitle = "Riverlight Live - Dana Levi"))
+        assertEquals("Riverlight (Live)" to "Dana Levi", settled("Riverlight (Live)", artist = "Dana Levi", pageTitle = "Riverlight - Dana Levi"))
+        assertEquals("Riverlight - Live" to "Dana Levi", settled("Riverlight - Live", artist = "Dana Levi", pageTitle = "Riverlight - Dana Levi"))
+        assertEquals("Riverlight" to null, settled("tekst Riverlight", names = listOf("Riverlight")))
+        assertEquals("Text for a Lantern" to null, settled("Text for a Lantern", names = listOf("Home")))
+    }
+
+    @Test
+    fun `a film before a title goes where the page names the title without it`() {
+        assertEquals("Riverlight" to "Dana Levi", settled("Shorelines 2 - Riverlight", artist = "Dana Levi", names = listOf("Song: Riverlight")))
+        assertEquals("Shorelines 2 - Riverlight" to null, settled("Shorelines 2 - Riverlight", names = listOf("Song: Riverlight")))
+    }
+
+    @Test
+    fun `what a page runs on behind an artist is cut where the page names the artist without it`() {
+        listOf("Dana Levi · 1973 country song", "Dana Levi (album “Shorelines”)", "Dana Levi + listen online", "Dana Levi MoreSongs", "Dana Levi - Shorelines").forEach {
+            assertEquals("Riverlight" to "Dana Levi", settled("Riverlight", artist = it, names = listOf("Dana Levi")), it)
+            assertEquals("Riverlight" to it, settled("Riverlight", artist = it), it)
+        }
+        assertEquals("Riverlight" to "Dana + The Millers", settled("Riverlight", artist = "Dana + The Millers", names = listOf("Dana", "Dana + The Millers")))
+    }
+
+    @Test
+    fun `the side of a heading that opens with the page’s kind is the title`() {
+        assertEquals("Riverlight" to "Dana Levi", settled("Dana Levi", artist = "Versuri Riverlight", names = listOf("Riverlight")))
+        assertEquals("Calling Home" to "Lyrics Borne", settled("Calling Home", artist = "Lyrics Borne", names = listOf("Calling Home")))
+    }
+
+    @Test
+    fun `an instrument or a year in brackets goes from the title of a web page and stays in a sheet of the user’s own`() {
+        listOf("Riverlight (Bass)", "Riverlight (1984)").forEach {
+            assertEquals("Riverlight" to "Dana Levi", settled(it, artist = "Dana Levi", pageTitle = "Songbook"), it)
+            assertEquals(it to "Dana Levi", settled(it, artist = "Dana Levi"), it)
+        }
     }
 
     @Test

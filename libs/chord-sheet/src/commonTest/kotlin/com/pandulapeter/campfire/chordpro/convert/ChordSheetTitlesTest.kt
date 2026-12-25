@@ -85,6 +85,46 @@ class ChordSheetTitlesTest {
     }
 
     @Test
+    fun `the lines a page restates its header with are left out and a line sung after the title is not`() {
+        fun convert(opening: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("$opening\n\nG      C\nLanterns on the hill"), guessesTitle = false, knownTitle = PageTitle("Riverlight", "Dana Levi")).single()
+        val song = "[G]Lantern[C]s on the hill\n"
+        listOf(
+            "Riverlight Chords",
+            "Riverlight by Dana Levi",
+            "Riverlight Chords by Dana Levi\nDana Levi",
+            "Riverlight\nby Dana Levi",
+            "Dana Levi\n\nRiverlight Chords & Tabs",
+            "Riverlight Chords\n\nRiverlight\nDana Levi",
+            "Chords Dana Levi\nRiverlight",
+        ).forEach { assertEquals(song, convert(it), it) }
+        listOf("Riverlight Chords by Sam Ray", "Riverlight, riverlight", "Riverlight\nand rain", "Swing along\n\nRiverlight Chords", "Dana Levi\nand rain", "Text: Dana Levi", "Music: Dana Levi").forEach {
+            assertEquals("$it\n\n$song", convert(it), it)
+        }
+        val named = ChordSheetConverter.convert(ChordSheet.ofPlainText("Riverlight\nRiverlight\nand rain\n\nG      C\nLanterns on the hill"), guessesTitle = false, knownTitle = PageTitle("Riverlight", "Riverlight")).single()
+        assertEquals("Riverlight\nRiverlight\nand rain\n\n$song", named)
+    }
+
+    @Test
+    fun `one small letter under a title is no artist and a capital is`() {
+        fun convert(under: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("Riverlight\n$under\n\nG      C\nLanterns on the hill")).single()
+        // A score printed as text sets a syllable on a line of its own.
+        val song = convert("m")
+        assertEquals(true, song.startsWith("{title: Riverlight}\n") && "{artist" !in song && "\nm\n" in song, song)
+        assertEquals("{title: Riverlight}\n{artist: M}\n\n[G]Lantern[C]s on the hill\n", convert("M"))
+    }
+
+    @Test
+    fun `sheets of one song for two instruments keep their titles apart`() {
+        listOf("Riverlight (Bass)", "Riverlight (Guitar)", "Riverlight (1984)").forEach { assertEquals(it to null, ChordSheetTitles.split(it)) }
+    }
+
+    @Test
+    fun `a credit naming the artist again stays under the header`() {
+        val song = ChordSheetConverter.convert(ChordSheet.ofPlainText("Riverlight\nDana Levi\n\nText: Dana Levi\n\nG      C\nLanterns on the hill")).single()
+        assertEquals("{title: Riverlight}\n{artist: Dana Levi}\n\nText: Dana Levi\n\n[G]Lantern[C]s on the hill\n", song)
+    }
+
+    @Test
     fun `a heading naming the page’s kind is a page’s heading and a plain title is not`() {
         assertEquals(true, ChordSheetTitles.isPageHeading("Riverlight Chords by The Invented Band"))
         assertEquals(true, ChordSheetTitles.isPageHeading("\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd \u05dc\u05e9\u05d9\u05e8 \u05d2\u05e9\u05dd \u05e7\u05dc"))

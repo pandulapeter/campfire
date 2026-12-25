@@ -176,10 +176,11 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 - **Verse is never joined for filling its column**: its longest line leaves no room behind it either, so a row is the
   rest of the one above only where something else says so (`ChordSheetWrappedLines`). Verse opening its lines small in a
   book that does stays as printed, wrapped lines among it.
-- **Documented limits**: `Artist - Title` and `Artist: Title` are read artist first, since both orders are common on the
-  web (a category, `PageCategory`, is on neither side the artist), and two bare lines title first; a title ending in a
-  page word with no credit after it (`Three Chords`) loses that word, and a title alone once more between blank lines
-  right under the header is left out, sung or not.
+- **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web, and so is
+  `Artist: Title`, but only on a page's heading whose own browser title holds both, a label being as likely (a category,
+  `PageCategory`, is on neither side the artist), and two bare lines title first; a title ending in a page word with no
+  credit after it (`Three Chords`) loses that word, and a title alone once more between blank lines right under the
+  header is left out, sung or not.
 - Under the title of a plain text, a line longer than it is the artist only where its capitals show a name
   (`ChordSheetArtistLine`): a lyric taken for the artist would leave the song, which is worse than an artist missed, so
   a line in a script without case, in capitals only, or of one word stays in the song. So does one opening with "by"
