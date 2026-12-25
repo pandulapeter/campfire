@@ -205,11 +205,11 @@ internal object ChordSheetDetailValues {
     private val notedTempo = Regex("^(?:\\p{L}+(?: \\p{L}+)?\\s+)?(?:[Qq♩♪]\\.?|BPM|Tempo)\\s*=\\s*([0-9]{2,3}(?:[.,][0-9]+)?)$", RegexOption.IGNORE_CASE)
     private val bareCount = Regex("^=\\s*([0-9]{2,3}(?:[.,][0-9]+)?)$")
     private val number = Regex("[0-9]+")
-    private val fretAfterCapo = Regex("^((?:[^0-9#♯♭]*[^0-9\\p{L}#♯♭])?)([0-9]{1,2})(?![0-9])")
-    private val otherFret = Regex("^\\p{L}{0,3}[^0-9\\p{L}]*(?:\\p{L}{1,4}[^0-9\\p{L}]+)?[0-9]")
+    private val fretAfterCapo = Regex("^((?:[^0-9#♯♭]*(?!\\p{L})[^0-9#♯♭])?)([0-9]{1,2})(?![0-9])")
+    private val otherFret = Regex("^\\p{L}{0,3}[^\\p{Nd}\\p{L}]*(?:\\p{L}{1,4}[^\\p{Nd}\\p{L}]+)?[0-9]")
     private val saidMeter = Regex("(?<![0-9/.,])(?:[2-9]|1[0-9])/(?:16|2|4|8)(?![0-9/])")
     private val meterApart = Regex("(?:^|[,;:·|(]|(?<!\\p{L})(?:timing|meter|rhythm|in))\\s*${saidMeter.pattern}", RegexOption.IGNORE_CASE)
-    private val saidTempo = Regex("(?<![0-9])([0-9]{2,3})\\s*bpm|(?<!\\p{L})tempo[^0-9\\p{L}]{1,4}([0-9]{2,3})(?![0-9])", RegexOption.IGNORE_CASE)
+    private val saidTempo = Regex("(?<![0-9])([0-9]{2,3})\\s*bpm|(?<!\\p{L})tempo[^\\p{Nd}\\p{L}]{1,4}([0-9]{2,3})(?![0-9])", RegexOption.IGNORE_CASE)
 
     /** A capo's name inside a line, its ending a case's or a compound's (`capóval`, `kapodastr`). */
     private val capoWord = Regex(

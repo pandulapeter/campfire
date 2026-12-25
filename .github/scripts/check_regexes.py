@@ -23,6 +23,10 @@ It fails too on a `findAll` call in code that runs on Android (main source sets 
 `findAll` starts a new `Matcher` for every match, which Android's copies the whole input into ICU for, so a long input
 of many matches takes time growing with the square of its length; `findAllInOnePass` walks it once.
 
+And it fails on a negated class that holds a property and anything else (`[^0-9\\p{L}]`): Kotlin/Native and Kotlin/Wasm
+read it as a class of nearly every character, so the expression matches elsewhere on iOS and on the web. Properties alone
+(`[^\\p{Nd}\\p{L}]`) and a lookahead before the class (`(?!\\p{L})[^0-9#]`) are read alike everywhere.
+
 With paths it checks those files, without them every tracked Kotlin file; exits 1 on any finding.
 """
 
@@ -34,6 +38,8 @@ import sys
 COUNT = re.compile(r"\{\d+(?:,\d*)?\}")
 CALL = re.compile(r"\b(?:Regex|Pattern\.compile)\(")
 AFTER = re.compile(r"\s*(?:\.\w+\(\)\s*)*\.(?:toRegex|toPattern)\(")
+NEGATED = re.compile(r"(?<!\\)\[\^((?:[^\]\\]|\\.)*)\]")
+PROPERTY = re.compile(r"\\[pP]\{\w+\}")
 PLACEHOLDER = "X"
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "\\": "\\", '"': '"', "'": "'", "$": "$"}
 
@@ -194,9 +200,24 @@ def bare_braces(pattern):
     return found
 
 
+def mixes_property(pattern):
+    """Whether a negated class of a regular expression holds a property beside anything that is none."""
+    return any("p{" in members.lower() and PROPERTY.sub("", members) for members in NEGATED.findall(pattern))
+
+
+def lines_of(text, is_refused):
+    """(line, pattern) of every regular expression in Kotlin source that `is_refused`."""
+    return [(text.count("\n", 0, offset) + 1, pattern) for offset, pattern in patterns(text) if is_refused(pattern)]
+
+
 def findings(text):
     """(line, pattern) of every regular expression in Kotlin source with a brace ICU refuses."""
-    return [(text.count("\n", 0, offset) + 1, pattern) for offset, pattern in patterns(text) if bare_braces(pattern)]
+    return lines_of(text, bare_braces)
+
+
+def mixed_classes(text):
+    """(line, pattern) of every regular expression in Kotlin source with a negated class iOS and the web misread."""
+    return lines_of(text, mixes_property)
 
 
 FIND_ALL = re.compile(r"\.findAll\(")
@@ -219,23 +240,28 @@ def main(arguments):
     paths = arguments or [path for path in subprocess.run(
         ["git", "ls-files", "*.kt", "*.kts"], check=True, capture_output=True, text=True,
     ).stdout.splitlines()]
-    report, slow = [], []
+    report, mixed, slow = [], [], []
     # A tracked file deleted in the working tree (a partial commit beside a pending deletion) has nothing to check.
     for path in filter(os.path.isfile, paths):
         with open(path, encoding="utf-8") as file:
             text = file.read()
         report += [f"{path}:{line}: {pattern}" for line, pattern in findings(text)]
+        mixed += [f"{path}:{line}: {pattern}" for line, pattern in mixed_classes(text)]
         if ON_ANDROID.search(path):
             slow += [f"{path}:{line}: .findAll(" for line in find_all_calls(text)]
     if report:
         print("\n".join(report))
         print("Escape the braces above (\\{, \\}) that are not a {n,m} count: Android's ICU refuses them.",
               file=sys.stderr)
+    if mixed:
+        print("\n".join(mixed))
+        print("Take the property out of the negated class above, or everything else ([^\\p{Nd}\\p{L}], (?!\\p{L})[^0-9#]): "
+              "iOS and the web read the mix as nearly every character.", file=sys.stderr)
     if slow:
         print("\n".join(slow))
         print("Call findAllInOnePass (:libs:chordpro's text package) instead of findAll above: on Android each match "
               "copies the whole input.", file=sys.stderr)
-    return 1 if report or slow else 0
+    return 1 if report or mixed or slow else 0
 
 
 if __name__ == "__main__":

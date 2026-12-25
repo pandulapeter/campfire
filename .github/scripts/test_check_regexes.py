@@ -8,7 +8,7 @@
 
 import unittest
 
-from check_regexes import find_all_calls, findings, main
+from check_regexes import find_all_calls, findings, main, mixed_classes
 
 
 def lines(source):
@@ -44,6 +44,12 @@ class FindingsTest(unittest.TestCase):
 
     def test_a_find_all_call_is_reported_but_not_one_in_a_comment_or_a_string(self):
         self.assertEqual([2], find_all_calls('// regex.findAll(text)\nval words = WORD.findAll(text)\nval s = ".findAll("'))
+
+    def test_a_negated_class_mixing_a_property_with_characters_is_reported(self):
+        self.assertEqual([1], [line for line, _ in mixed_classes('val a = Regex("[^0-9\\\\p{L}]+")')])
+        self.assertEqual([1], [line for line, _ in mixed_classes('val b = Regex("""x[^\\p{L}#]""")')])
+        accepted = 'val c = Regex("[^\\\\p{Nd}\\\\p{L}][^0-9][0-9\\\\p{L}](?!\\\\p{L})[^#]")'
+        self.assertEqual([], mixed_classes(accepted))
 
     def test_a_path_missing_from_the_working_tree_is_skipped(self):
         self.assertEqual(0, main(["does/not/exist.kt"]))
