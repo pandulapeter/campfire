@@ -130,38 +130,38 @@
     </plurals>
     <string name="import_files">Importovat soubory</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d píseň importována</item>
-        <item quantity="few">%1$d písně importovány</item>
-        <item quantity="other">%1$d písní importováno</item>
+        <item quantity="one">%1$d píseň importována</item>
+        <item quantity="few">%1$d písně importovány</item>
+        <item quantity="other">%1$d písní importováno</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d setlist importován</item>
-        <item quantity="few">%1$d setlisty importovány</item>
-        <item quantity="other">%1$d setlistů importováno</item>
+        <item quantity="one">%1$d setlist importován</item>
+        <item quantity="few">%1$d setlisty importovány</item>
+        <item quantity="other">%1$d setlistů importováno</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d styl importován</item>
-        <item quantity="few">%1$d styly importovány</item>
-        <item quantity="other">%1$d stylů importováno</item>
+        <item quantity="one">%1$d styl importován</item>
+        <item quantity="few">%1$d styly importovány</item>
+        <item quantity="other">%1$d stylů importováno</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">Doplněn %1$d chybějící soubor</item>
-        <item quantity="few">Doplněny %1$d chybějící soubory</item>
-        <item quantity="other">Doplněno %1$d chybějících souborů</item>
+        <item quantity="one">Doplněn %1$d chybějící soubor</item>
+        <item quantity="few">Doplněny %1$d chybějící soubory</item>
+        <item quantity="other">Doplněno %1$d chybějících souborů</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d píseň už je v knihovně</item>
-        <item quantity="few">%1$d písně už jsou v knihovně</item>
-        <item quantity="other">%1$d písní už je v knihovně</item>
+        <item quantity="one">%1$d píseň už je v knihovně</item>
+        <item quantity="few">%1$d písně už jsou v knihovně</item>
+        <item quantity="other">%1$d písní už je v knihovně</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d setlist už je v knihovně</item>
-        <item quantity="few">%1$d setlisty už jsou v knihovně</item>
-        <item quantity="other">%1$d setlistů už je v knihovně</item>
+        <item quantity="one">%1$d setlist už je v knihovně</item>
+        <item quantity="few">%1$d setlisty už jsou v knihovně</item>
+        <item quantity="other">%1$d setlistů už je v knihovně</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">Přeskočeno: %1$d</item>
-        <item quantity="other">Přeskočeno: %1$d</item>
+        <item quantity="one">Přeskočeno: %1$d</item>
+        <item quantity="other">Přeskočeno: %1$d</item>
     </plurals>
     <string name="import_result_nothing">Nic nebylo importováno</string>
     <string name="import_converted">Převedeno: %1$d — stojí za kontrolu v editoru.</string>
@@ -302,7 +302,7 @@
     <string name="import_review_setlist_songs_in_import">Z toho v tomto importu: %1$d</string>
     <plurals name="import_review_repeated">
         <item quantity="one">V souborech se objevuje jednou</item>
-        <item quantity="other">V souborech se objevuje %1$dkrát</item>
+        <item quantity="other">V souborech se objevuje %1$dkrát</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">S %1$d obrázkem</item>
@@ -595,14 +595,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Obaly uložené v tomto zařízení budou smazány. Každý se znovu stáhne, až bude příště zobrazen.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vymazat</string>
     <string name="recently_deleted">Nedávno smazané</string>
-    <string name="recently_deleted_note">Písně a setlisty, které v tomto zařízení smažeš, zde zůstanou 30 dní.</string>
+    <string name="recently_deleted_note">Písně a setlisty, které v tomto zařízení smažeš, zde zůstanou 30 dní.</string>
     <string name="recently_deleted_song">Píseň</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Obnovit</string>
     <string name="recently_deleted_delete_all">Smazat vše</string>
     <string name="recently_deleted_delete_confirmation">Smazat „%1$s“ natrvalo? Tuto akci nelze vrátit zpět.</string>
     <string name="recently_deleted_delete_all_confirmation">Vše v tomto seznamu bude natrvalo smazáno. Tuto akci nelze vrátit zpět.</string>
-    <string name="recently_deleted_kept">Kopie zůstane 30 dní v Nastavení, na kartě Knihovna, v části Nedávno smazané.</string>
+    <string name="recently_deleted_kept">Kopie zůstane 30 dní v Nastavení, na kartě Knihovna, v části Nedávno smazané.</string>
     <string name="recently_deleted_not_kept">„%1$s“: smazáno, ale kopii se nepodařilo uchovat</string>
     <string name="settings_library_delete">Smazat knihovnu</string>
     <string name="settings_library_delete_confirmation">Všechny písně, setlisty a styly v tomto zařízení budou smazány, stejně jako vše v části Nedávno smazané. Tuto akci nelze vrátit zpět a nezůstane nic, co by šlo později obnovit.</string>
@@ -1858,16 +1858,16 @@
     <string name="settings_sync_last_synced_moments_ago">Naposledy úspěšně synchronizováno před chvílí</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Naposledy úspěšně synchronizováno před minutou</item>
-        <item quantity="other">Naposledy úspěšně synchronizováno před %1$d minutami</item>
+        <item quantity="other">Naposledy úspěšně synchronizováno před %1$d minutami</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Naposledy úspěšně synchronizováno před hodinou</item>
-        <item quantity="other">Naposledy úspěšně synchronizováno před %1$d hodinami</item>
+        <item quantity="other">Naposledy úspěšně synchronizováno před %1$d hodinami</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Naposledy úspěšně synchronizováno včera</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Naposledy úspěšně synchronizováno před %1$d dnem</item>
-        <item quantity="other">Naposledy úspěšně synchronizováno před %1$d dny</item>
+        <item quantity="one">Naposledy úspěšně synchronizováno před %1$d dnem</item>
+        <item quantity="other">Naposledy úspěšně synchronizováno před %1$d dny</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Ke službě se nepodařilo připojit. Campfire to zkusí znovu příště.</string>

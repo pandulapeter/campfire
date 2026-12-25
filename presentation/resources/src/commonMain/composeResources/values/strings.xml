@@ -117,32 +117,32 @@
     </plurals>
     <string name="import_files">Import files</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d song imported</item>
-        <item quantity="other">%1$d songs imported</item>
+        <item quantity="one">%1$d song imported</item>
+        <item quantity="other">%1$d songs imported</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d setlist imported</item>
-        <item quantity="other">%1$d setlists imported</item>
+        <item quantity="one">%1$d setlist imported</item>
+        <item quantity="other">%1$d setlists imported</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d style imported</item>
-        <item quantity="other">%1$d styles imported</item>
+        <item quantity="one">%1$d style imported</item>
+        <item quantity="other">%1$d styles imported</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d missing file added</item>
-        <item quantity="other">%1$d missing files added</item>
+        <item quantity="one">%1$d missing file added</item>
+        <item quantity="other">%1$d missing files added</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d song already in your library</item>
-        <item quantity="other">%1$d songs already in your library</item>
+        <item quantity="one">%1$d song already in your library</item>
+        <item quantity="other">%1$d songs already in your library</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d setlist already in your library</item>
-        <item quantity="other">%1$d setlists already in your library</item>
+        <item quantity="one">%1$d setlist already in your library</item>
+        <item quantity="other">%1$d setlists already in your library</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">%1$d skipped</item>
-        <item quantity="other">%1$d skipped</item>
+        <item quantity="one">%1$d skipped</item>
+        <item quantity="other">%1$d skipped</item>
     </plurals>
     <string name="import_result_nothing">Nothing was imported</string>
     <string name="import_converted">Converted: %1$d — worth a look in the editor.</string>
@@ -266,7 +266,7 @@
     <string name="import_review_setlist_songs_in_import">%1$d of them in this import</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Appears once in the files</item>
-        <item quantity="other">Appears %1$d times in the files</item>
+        <item quantity="other">Appears %1$d times in the files</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">With %1$d picture</item>
@@ -550,14 +550,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">The cover images kept on this device will be deleted. Each one is downloaded again the next time it is shown.</string>
     <string name="settings_library_cover_art_cache_clear_action">Clear</string>
     <string name="recently_deleted">Recently deleted</string>
-    <string name="recently_deleted_note">Songs and setlists you delete on this device are kept here for 30 days.</string>
+    <string name="recently_deleted_note">Songs and setlists you delete on this device are kept here for 30 days.</string>
     <string name="recently_deleted_song">Song</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Restore</string>
     <string name="recently_deleted_delete_all">Delete all</string>
     <string name="recently_deleted_delete_confirmation">Delete \"%1$s\" for good? This cannot be undone.</string>
     <string name="recently_deleted_delete_all_confirmation">Everything in this list will be deleted for good. This cannot be undone.</string>
-    <string name="recently_deleted_kept">A copy is kept for 30 days in Settings, on the Library tab, under Recently deleted.</string>
+    <string name="recently_deleted_kept">A copy is kept for 30 days in Settings, on the Library tab, under Recently deleted.</string>
     <string name="recently_deleted_not_kept">Deleted \"%1$s\", but no copy could be kept</string>
     <string name="settings_library_delete">Delete library</string>
     <string name="settings_library_delete_confirmation">Every song, setlist, and style on this device will be deleted, along with everything in Recently deleted. This cannot be undone, and nothing is kept to restore later.</string>
@@ -1810,16 +1810,16 @@
     <string name="settings_sync_last_synced_moments_ago">Last synced successfully moments ago</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Last synced successfully a minute ago</item>
-        <item quantity="other">Last synced successfully %1$d minutes ago</item>
+        <item quantity="other">Last synced successfully %1$d minutes ago</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Last synced successfully an hour ago</item>
-        <item quantity="other">Last synced successfully %1$d hours ago</item>
+        <item quantity="other">Last synced successfully %1$d hours ago</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Last synced successfully yesterday</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Last synced successfully %1$d day ago</item>
-        <item quantity="other">Last synced successfully %1$d days ago</item>
+        <item quantity="one">Last synced successfully %1$d day ago</item>
+        <item quantity="other">Last synced successfully %1$d days ago</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Could not reach the service. Campfire will try again next time.</string>

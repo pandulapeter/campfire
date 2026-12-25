@@ -117,32 +117,32 @@
     </plurals>
     <string name="import_files">Εισαγωγή αρχείων</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d τραγούδι προστέθηκε</item>
-        <item quantity="other">%1$d τραγούδια προστέθηκαν</item>
+        <item quantity="one">%1$d τραγούδι προστέθηκε</item>
+        <item quantity="other">%1$d τραγούδια προστέθηκαν</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d setlist προστέθηκε</item>
-        <item quantity="other">%1$d setlist προστέθηκαν</item>
+        <item quantity="one">%1$d setlist προστέθηκε</item>
+        <item quantity="other">%1$d setlist προστέθηκαν</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d στιλ προστέθηκε</item>
-        <item quantity="other">%1$d στιλ προστέθηκαν</item>
+        <item quantity="one">%1$d στιλ προστέθηκε</item>
+        <item quantity="other">%1$d στιλ προστέθηκαν</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d αρχείο που έλειπε προστέθηκε</item>
-        <item quantity="other">%1$d αρχεία που έλειπαν προστέθηκαν</item>
+        <item quantity="one">%1$d αρχείο που έλειπε προστέθηκε</item>
+        <item quantity="other">%1$d αρχεία που έλειπαν προστέθηκαν</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d τραγούδι υπάρχει ήδη στη βιβλιοθήκη σου</item>
-        <item quantity="other">%1$d τραγούδια υπάρχουν ήδη στη βιβλιοθήκη σου</item>
+        <item quantity="one">%1$d τραγούδι υπάρχει ήδη στη βιβλιοθήκη σου</item>
+        <item quantity="other">%1$d τραγούδια υπάρχουν ήδη στη βιβλιοθήκη σου</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d setlist υπάρχει ήδη στη βιβλιοθήκη σου</item>
-        <item quantity="other">%1$d setlist υπάρχουν ήδη στη βιβλιοθήκη σου</item>
+        <item quantity="one">%1$d setlist υπάρχει ήδη στη βιβλιοθήκη σου</item>
+        <item quantity="other">%1$d setlist υπάρχουν ήδη στη βιβλιοθήκη σου</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">%1$d παραλείφθηκε</item>
-        <item quantity="other">%1$d παραλείφθηκαν</item>
+        <item quantity="one">%1$d παραλείφθηκε</item>
+        <item quantity="other">%1$d παραλείφθηκαν</item>
     </plurals>
     <string name="import_result_nothing">Δεν προστέθηκε τίποτα</string>
     <string name="import_converted">Έγινε μετατροπή: %1$d — ρίξε μια ματιά στον επεξεργαστή.</string>
@@ -266,7 +266,7 @@
     <string name="import_review_setlist_songs_in_import">%1$d από αυτά σε αυτή την εισαγωγή</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Εμφανίζεται μία φορά στα αρχεία</item>
-        <item quantity="other">Εμφανίζεται %1$d φορές στα αρχεία</item>
+        <item quantity="other">Εμφανίζεται %1$d φορές στα αρχεία</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">Με %1$d εικόνα</item>
@@ -550,14 +550,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Τα εξώφυλλα που είναι αποθηκευμένα σε αυτή τη συσκευή θα διαγραφούν. Καθένα κατεβαίνει ξανά την επόμενη φορά που θα εμφανιστεί.</string>
     <string name="settings_library_cover_art_cache_clear_action">Εκκαθάριση</string>
     <string name="recently_deleted">Πρόσφατα διαγραμμένα</string>
-    <string name="recently_deleted_note">Τα τραγούδια και οι setlist που διαγράφεις σε αυτή τη συσκευή μένουν εδώ για 30 ημέρες.</string>
+    <string name="recently_deleted_note">Τα τραγούδια και οι setlist που διαγράφεις σε αυτή τη συσκευή μένουν εδώ για 30 ημέρες.</string>
     <string name="recently_deleted_song">Τραγούδι</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Επαναφορά</string>
     <string name="recently_deleted_delete_all">Διαγραφή όλων</string>
     <string name="recently_deleted_delete_confirmation">Να διαγραφεί οριστικά το «%1$s»; Η ενέργεια δεν αναιρείται.</string>
     <string name="recently_deleted_delete_all_confirmation">Όλα όσα υπάρχουν σε αυτή τη λίστα θα διαγραφούν οριστικά. Η ενέργεια δεν αναιρείται.</string>
-    <string name="recently_deleted_kept">Ένα αντίγραφο μένει για 30 ημέρες στις Ρυθμίσεις, στην καρτέλα «Βιβλιοθήκη», στα «Πρόσφατα διαγραμμένα».</string>
+    <string name="recently_deleted_kept">Ένα αντίγραφο μένει για 30 ημέρες στις Ρυθμίσεις, στην καρτέλα «Βιβλιοθήκη», στα «Πρόσφατα διαγραμμένα».</string>
     <string name="recently_deleted_not_kept">Διαγράφηκε: «%1$s», αλλά δεν ήταν δυνατό να κρατηθεί αντίγραφο</string>
     <string name="settings_library_delete">Διαγραφή βιβλιοθήκης</string>
     <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα στιλ σε αυτή τη συσκευή θα διαγραφούν, μαζί με όσα υπάρχουν στα «Πρόσφατα διαγραμμένα». Η ενέργεια δεν αναιρείται και δεν μένει τίποτα για επαναφορά αργότερα.</string>
@@ -1800,16 +1800,16 @@
     <string name="settings_sync_last_synced_moments_ago">Τελευταίος επιτυχής συγχρονισμός: μόλις τώρα</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από ένα λεπτό</item>
-        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d λεπτά</item>
+        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d λεπτά</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από μία ώρα</item>
-        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ώρες</item>
+        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ώρες</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Τελευταίος επιτυχής συγχρονισμός: χθες</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ημέρα</item>
-        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ημέρες</item>
+        <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ημέρα</item>
+        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ημέρες</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Δεν ήταν δυνατή η επικοινωνία με την υπηρεσία. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>

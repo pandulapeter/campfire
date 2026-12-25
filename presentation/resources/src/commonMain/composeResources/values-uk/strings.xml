@@ -131,39 +131,39 @@
     </plurals>
     <string name="import_files">Імпортувати файли</string>
     <plurals name="import_result_songs">
-        <item quantity="one">Імпортовано %1$d пісню</item>
-        <item quantity="few">Імпортовано %1$d пісні</item>
-        <item quantity="other">Імпортовано %1$d пісень</item>
+        <item quantity="one">Імпортовано %1$d пісню</item>
+        <item quantity="few">Імпортовано %1$d пісні</item>
+        <item quantity="other">Імпортовано %1$d пісень</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">Імпортовано %1$d сетлист</item>
-        <item quantity="few">Імпортовано %1$d сетлисти</item>
-        <item quantity="other">Імпортовано %1$d сетлистів</item>
+        <item quantity="one">Імпортовано %1$d сетлист</item>
+        <item quantity="few">Імпортовано %1$d сетлисти</item>
+        <item quantity="other">Імпортовано %1$d сетлистів</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">Імпортовано %1$d стиль</item>
-        <item quantity="few">Імпортовано %1$d стилі</item>
-        <item quantity="other">Імпортовано %1$d стилів</item>
+        <item quantity="one">Імпортовано %1$d стиль</item>
+        <item quantity="few">Імпортовано %1$d стилі</item>
+        <item quantity="other">Імпортовано %1$d стилів</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">Додано %1$d відсутній файл</item>
-        <item quantity="few">Додано %1$d відсутні файли</item>
-        <item quantity="other">Додано %1$d відсутніх файлів</item>
+        <item quantity="one">Додано %1$d відсутній файл</item>
+        <item quantity="few">Додано %1$d відсутні файли</item>
+        <item quantity="other">Додано %1$d відсутніх файлів</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d пісня вже є в бібліотеці</item>
-        <item quantity="few">%1$d пісні вже є в бібліотеці</item>
-        <item quantity="other">%1$d пісень уже є в бібліотеці</item>
+        <item quantity="one">%1$d пісня вже є в бібліотеці</item>
+        <item quantity="few">%1$d пісні вже є в бібліотеці</item>
+        <item quantity="other">%1$d пісень уже є в бібліотеці</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d сетлист уже є в бібліотеці</item>
-        <item quantity="few">%1$d сетлисти вже є в бібліотеці</item>
-        <item quantity="other">%1$d сетлистів уже є в бібліотеці</item>
+        <item quantity="one">%1$d сетлист уже є в бібліотеці</item>
+        <item quantity="few">%1$d сетлисти вже є в бібліотеці</item>
+        <item quantity="other">%1$d сетлистів уже є в бібліотеці</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">Пропущено: %1$d</item>
-        <item quantity="few">Пропущено: %1$d</item>
-        <item quantity="other">Пропущено: %1$d</item>
+        <item quantity="one">Пропущено: %1$d</item>
+        <item quantity="few">Пропущено: %1$d</item>
+        <item quantity="other">Пропущено: %1$d</item>
     </plurals>
     <string name="import_result_nothing">Нічого не імпортовано</string>
     <string name="import_converted">Перетворено: %1$d – варто переглянути в редакторі.</string>
@@ -303,9 +303,9 @@
     </plurals>
     <string name="import_review_setlist_songs_in_import">З них у цьому імпорті: %1$d</string>
     <plurals name="import_review_repeated">
-        <item quantity="one">Трапляється у файлах %1$d раз</item>
-        <item quantity="few">Трапляється у файлах %1$d рази</item>
-        <item quantity="other">Трапляється у файлах %1$d разів</item>
+        <item quantity="one">Трапляється у файлах %1$d раз</item>
+        <item quantity="few">Трапляється у файлах %1$d рази</item>
+        <item quantity="other">Трапляється у файлах %1$d разів</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">З %1$d зображенням</item>
@@ -599,14 +599,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Обкладинки, збережені на цьому пристрої, буде видалено. Кожну з них буде завантажено знову, коли її наступного разу буде показано.</string>
     <string name="settings_library_cover_art_cache_clear_action">Очистити</string>
     <string name="recently_deleted">Нещодавно видалені</string>
-    <string name="recently_deleted_note">Пісні та сетлисти, які ти видаляєш на цьому пристрої, зберігаються тут 30 днів.</string>
+    <string name="recently_deleted_note">Пісні та сетлисти, які ти видаляєш на цьому пристрої, зберігаються тут 30 днів.</string>
     <string name="recently_deleted_song">Пісня</string>
     <string name="recently_deleted_setlist">Сетлист</string>
     <string name="recently_deleted_restore">Відновити</string>
     <string name="recently_deleted_delete_all">Видалити все</string>
     <string name="recently_deleted_delete_confirmation">Видалити «%1$s» назавжди? Цю дію не можна скасувати.</string>
     <string name="recently_deleted_delete_all_confirmation">Усе в цьому списку буде видалено назавжди. Цю дію не можна скасувати.</string>
-    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у параметрах, на вкладці «Бібліотека», у розділі «Нещодавно видалені».</string>
+    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у параметрах, на вкладці «Бібліотека», у розділі «Нещодавно видалені».</string>
     <string name="recently_deleted_not_kept">Видалено «%1$s», але зберегти копію не вдалося</string>
     <string name="settings_library_delete">Видалити бібліотеку</string>
     <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та стилі на цьому пристрої буде видалено разом з усім, що є в розділі «Нещодавно видалені». Цю дію не можна скасувати, і нічого не залишиться для відновлення пізніше.</string>
@@ -1861,20 +1861,20 @@
     <string name="settings_sync_never">Ще не синхронізовано</string>
     <string name="settings_sync_last_synced_moments_ago">Останню синхронізацію виконано щойно</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
-        <item quantity="one">Останню синхронізацію виконано %1$d хвилину тому</item>
-        <item quantity="few">Останню синхронізацію виконано %1$d хвилини тому</item>
-        <item quantity="other">Останню синхронізацію виконано %1$d хвилин тому</item>
+        <item quantity="one">Останню синхронізацію виконано %1$d хвилину тому</item>
+        <item quantity="few">Останню синхронізацію виконано %1$d хвилини тому</item>
+        <item quantity="other">Останню синхронізацію виконано %1$d хвилин тому</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
-        <item quantity="one">Останню синхронізацію виконано %1$d годину тому</item>
-        <item quantity="few">Останню синхронізацію виконано %1$d години тому</item>
-        <item quantity="other">Останню синхронізацію виконано %1$d годин тому</item>
+        <item quantity="one">Останню синхронізацію виконано %1$d годину тому</item>
+        <item quantity="few">Останню синхронізацію виконано %1$d години тому</item>
+        <item quantity="other">Останню синхронізацію виконано %1$d годин тому</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Останню синхронізацію виконано вчора</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Останню синхронізацію виконано %1$d день тому</item>
-        <item quantity="few">Останню синхронізацію виконано %1$d дні тому</item>
-        <item quantity="other">Останню синхронізацію виконано %1$d днів тому</item>
+        <item quantity="one">Останню синхронізацію виконано %1$d день тому</item>
+        <item quantity="few">Останню синхронізацію виконано %1$d дні тому</item>
+        <item quantity="other">Останню синхронізацію виконано %1$d днів тому</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Не вдалося зв’язатися із сервісом. Campfire спробує ще раз під час наступної синхронізації.</string>

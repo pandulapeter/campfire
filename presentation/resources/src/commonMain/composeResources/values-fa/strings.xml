@@ -117,32 +117,32 @@
     </plurals>
     <string name="import_files">وارد کردن فایل‌ها</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d آهنگ وارد شد</item>
-        <item quantity="other">%1$d آهنگ وارد شد</item>
+        <item quantity="one">%1$d آهنگ وارد شد</item>
+        <item quantity="other">%1$d آهنگ وارد شد</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d فهرست اجرا وارد شد</item>
-        <item quantity="other">%1$d فهرست اجرا وارد شد</item>
+        <item quantity="one">%1$d فهرست اجرا وارد شد</item>
+        <item quantity="other">%1$d فهرست اجرا وارد شد</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d سبک وارد شد</item>
-        <item quantity="other">%1$d سبک وارد شد</item>
+        <item quantity="one">%1$d سبک وارد شد</item>
+        <item quantity="other">%1$d سبک وارد شد</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d فایل گم‌شده افزوده شد</item>
-        <item quantity="other">%1$d فایل گم‌شده افزوده شد</item>
+        <item quantity="one">%1$d فایل گم‌شده افزوده شد</item>
+        <item quantity="other">%1$d فایل گم‌شده افزوده شد</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d آهنگ از قبل در کتابخانهٔ شما است</item>
-        <item quantity="other">%1$d آهنگ از قبل در کتابخانهٔ شما است</item>
+        <item quantity="one">%1$d آهنگ از قبل در کتابخانهٔ شما است</item>
+        <item quantity="other">%1$d آهنگ از قبل در کتابخانهٔ شما است</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d فهرست اجرا از قبل در کتابخانهٔ شما است</item>
-        <item quantity="other">%1$d فهرست اجرا از قبل در کتابخانهٔ شما است</item>
+        <item quantity="one">%1$d فهرست اجرا از قبل در کتابخانهٔ شما است</item>
+        <item quantity="other">%1$d فهرست اجرا از قبل در کتابخانهٔ شما است</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">%1$d مورد رد شد</item>
-        <item quantity="other">%1$d مورد رد شد</item>
+        <item quantity="one">%1$d مورد رد شد</item>
+        <item quantity="other">%1$d مورد رد شد</item>
     </plurals>
     <string name="import_result_nothing">چیزی وارد نشد</string>
     <string name="import_converted">تبدیل‌شده: %1$d — بهتر است در ویرایشگر بررسی شود.</string>
@@ -550,14 +550,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">تصویرهای جلدی که روی این دستگاه نگه داشته شده‌اند حذف می‌شوند. هر کدام دفعهٔ بعد که نمایش داده شود دوباره دانلود می‌شود.</string>
     <string name="settings_library_cover_art_cache_clear_action">پاک کردن</string>
     <string name="recently_deleted">حذف‌شده‌های اخیر</string>
-    <string name="recently_deleted_note">آهنگ‌ها و فهرست‌های اجرایی که روی این دستگاه حذف کنید، 30 روز اینجا می‌مانند.</string>
+    <string name="recently_deleted_note">آهنگ‌ها و فهرست‌های اجرایی که روی این دستگاه حذف کنید، 30 روز اینجا می‌مانند.</string>
     <string name="recently_deleted_song">آهنگ</string>
     <string name="recently_deleted_setlist">فهرست اجرا</string>
     <string name="recently_deleted_restore">بازگرداندن</string>
     <string name="recently_deleted_delete_all">حذف همه</string>
     <string name="recently_deleted_delete_confirmation">«%1$s» برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</string>
     <string name="recently_deleted_delete_all_confirmation">همهٔ حذف‌شده‌های اخیر برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
-    <string name="recently_deleted_kept">یک نسخه 30 روز در تنظیمات، در زبانهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
+    <string name="recently_deleted_kept">یک نسخه 30 روز در تنظیمات، در زبانهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
     <string name="recently_deleted_not_kept">«%1$s» حذف شد، اما نگه‌داشتن نسخه‌ای از آن ممکن نشد</string>
     <string name="settings_library_delete">حذف کتابخانه</string>
     <string name="settings_library_delete_confirmation">همهٔ آهنگ‌ها، فهرست‌های اجرا و سبک‌های این دستگاه، همراه با هر چه در «حذف‌شده‌های اخیر» است، حذف می‌شوند. این کار برگشت‌پذیر نیست و چیزی برای بازیابی بعدی نمی‌ماند.</string>
@@ -1809,17 +1809,17 @@
     <string name="settings_sync_never">هنوز همگام‌سازی نشده</string>
     <string name="settings_sync_last_synced_moments_ago">آخرین همگام‌سازی موفق لحظاتی پیش</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
-        <item quantity="one">آخرین همگام‌سازی موفق %1$d دقیقه پیش</item>
-        <item quantity="other">آخرین همگام‌سازی موفق %1$d دقیقه پیش</item>
+        <item quantity="one">آخرین همگام‌سازی موفق %1$d دقیقه پیش</item>
+        <item quantity="other">آخرین همگام‌سازی موفق %1$d دقیقه پیش</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
-        <item quantity="one">آخرین همگام‌سازی موفق %1$d ساعت پیش</item>
-        <item quantity="other">آخرین همگام‌سازی موفق %1$d ساعت پیش</item>
+        <item quantity="one">آخرین همگام‌سازی موفق %1$d ساعت پیش</item>
+        <item quantity="other">آخرین همگام‌سازی موفق %1$d ساعت پیش</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">آخرین همگام‌سازی موفق دیروز</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">آخرین همگام‌سازی موفق %1$d روز پیش</item>
-        <item quantity="other">آخرین همگام‌سازی موفق %1$d روز پیش</item>
+        <item quantity="one">آخرین همگام‌سازی موفق %1$d روز پیش</item>
+        <item quantity="other">آخرین همگام‌سازی موفق %1$d روز پیش</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">دسترسی به سرویس ممکن نشد. Campfire دفعهٔ بعد دوباره امتحان می‌کند.</string>

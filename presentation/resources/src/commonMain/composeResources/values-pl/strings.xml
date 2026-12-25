@@ -129,38 +129,38 @@
     </plurals>
     <string name="import_files">Importuj pliki</string>
     <plurals name="import_result_songs">
-        <item quantity="one">Zaimportowano %1$d piosenkę</item>
-        <item quantity="few">Zaimportowano %1$d piosenki</item>
-        <item quantity="other">Zaimportowano %1$d piosenek</item>
+        <item quantity="one">Zaimportowano %1$d piosenkę</item>
+        <item quantity="few">Zaimportowano %1$d piosenki</item>
+        <item quantity="other">Zaimportowano %1$d piosenek</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">Zaimportowano %1$d setlistę</item>
-        <item quantity="few">Zaimportowano %1$d setlisty</item>
-        <item quantity="other">Zaimportowano %1$d setlist</item>
+        <item quantity="one">Zaimportowano %1$d setlistę</item>
+        <item quantity="few">Zaimportowano %1$d setlisty</item>
+        <item quantity="other">Zaimportowano %1$d setlist</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">Zaimportowano %1$d styl</item>
-        <item quantity="few">Zaimportowano %1$d style</item>
-        <item quantity="other">Zaimportowano %1$d stylów</item>
+        <item quantity="one">Zaimportowano %1$d styl</item>
+        <item quantity="few">Zaimportowano %1$d style</item>
+        <item quantity="other">Zaimportowano %1$d stylów</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">Dodano %1$d brakujący plik</item>
-        <item quantity="few">Dodano %1$d brakujące pliki</item>
-        <item quantity="other">Dodano %1$d brakujących plików</item>
+        <item quantity="one">Dodano %1$d brakujący plik</item>
+        <item quantity="few">Dodano %1$d brakujące pliki</item>
+        <item quantity="other">Dodano %1$d brakujących plików</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d piosenka jest już w bibliotece</item>
-        <item quantity="few">%1$d piosenki są już w bibliotece</item>
-        <item quantity="other">%1$d piosenek jest już w bibliotece</item>
+        <item quantity="one">%1$d piosenka jest już w bibliotece</item>
+        <item quantity="few">%1$d piosenki są już w bibliotece</item>
+        <item quantity="other">%1$d piosenek jest już w bibliotece</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d setlista jest już w bibliotece</item>
-        <item quantity="few">%1$d setlisty są już w bibliotece</item>
-        <item quantity="other">%1$d setlist jest już w bibliotece</item>
+        <item quantity="one">%1$d setlista jest już w bibliotece</item>
+        <item quantity="few">%1$d setlisty są już w bibliotece</item>
+        <item quantity="other">%1$d setlist jest już w bibliotece</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">Pominięto %1$d</item>
-        <item quantity="other">Pominięto %1$d</item>
+        <item quantity="one">Pominięto %1$d</item>
+        <item quantity="other">Pominięto %1$d</item>
     </plurals>
     <string name="import_result_nothing">Niczego nie zaimportowano</string>
     <string name="import_converted">Przekonwertowane: %1$d — warto przejrzeć w edytorze.</string>
@@ -299,7 +299,7 @@
     <string name="import_review_setlist_songs_in_import">W tym imporcie: %1$d</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Występuje w plikach raz</item>
-        <item quantity="other">Występuje w plikach %1$d razy</item>
+        <item quantity="other">Występuje w plikach %1$d razy</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">Z %1$d obrazem</item>
@@ -590,14 +590,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Okładki zapisane na tym urządzeniu zostaną usunięte. Każda zostanie pobrana ponownie, gdy będzie znów wyświetlana.</string>
     <string name="settings_library_cover_art_cache_clear_action">Wyczyść</string>
     <string name="recently_deleted">Ostatnio usunięte</string>
-    <string name="recently_deleted_note">Piosenki i setlisty, które usuniesz na tym urządzeniu, zostają tu przez 30 dni.</string>
+    <string name="recently_deleted_note">Piosenki i setlisty, które usuniesz na tym urządzeniu, zostają tu przez 30 dni.</string>
     <string name="recently_deleted_song">Piosenka</string>
     <string name="recently_deleted_setlist">Setlista</string>
     <string name="recently_deleted_restore">Przywróć</string>
     <string name="recently_deleted_delete_all">Usuń wszystko</string>
     <string name="recently_deleted_delete_confirmation">Usunąć trwale „%1$s”? Tego nie da się cofnąć.</string>
     <string name="recently_deleted_delete_all_confirmation">Wszystko z tej listy zostanie trwale usunięte. Tego nie da się cofnąć.</string>
-    <string name="recently_deleted_kept">Kopia pozostanie przez 30 dni w Ustawieniach, na karcie Biblioteka, w sekcji „Ostatnio usunięte”.</string>
+    <string name="recently_deleted_kept">Kopia pozostanie przez 30 dni w Ustawieniach, na karcie Biblioteka, w sekcji „Ostatnio usunięte”.</string>
     <string name="recently_deleted_not_kept">Usunięto „%1$s”, ale nie udało się zachować kopii</string>
     <string name="settings_library_delete">Usuń bibliotekę</string>
     <string name="settings_library_delete_confirmation">Wszystkie piosenki, setlisty i style na tym urządzeniu zostaną usunięte, razem ze wszystkim w sekcji „Ostatnio usunięte”. Tego nie da się cofnąć i nie zostanie nic, co można by później przywrócić.</string>
@@ -1853,18 +1853,18 @@
     <string name="settings_sync_last_synced_moments_ago">Ostatnia udana synchronizacja: przed chwilą</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Ostatnia udana synchronizacja: minutę temu</item>
-        <item quantity="few">Ostatnia udana synchronizacja: %1$d minuty temu</item>
-        <item quantity="other">Ostatnia udana synchronizacja: %1$d minut temu</item>
+        <item quantity="few">Ostatnia udana synchronizacja: %1$d minuty temu</item>
+        <item quantity="other">Ostatnia udana synchronizacja: %1$d minut temu</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Ostatnia udana synchronizacja: godzinę temu</item>
-        <item quantity="few">Ostatnia udana synchronizacja: %1$d godziny temu</item>
-        <item quantity="other">Ostatnia udana synchronizacja: %1$d godzin temu</item>
+        <item quantity="few">Ostatnia udana synchronizacja: %1$d godziny temu</item>
+        <item quantity="other">Ostatnia udana synchronizacja: %1$d godzin temu</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Ostatnia udana synchronizacja: wczoraj</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Ostatnia udana synchronizacja: %1$d dzień temu</item>
-        <item quantity="other">Ostatnia udana synchronizacja: %1$d dni temu</item>
+        <item quantity="one">Ostatnia udana synchronizacja: %1$d dzień temu</item>
+        <item quantity="other">Ostatnia udana synchronizacja: %1$d dni temu</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Nie można połączyć się z usługą. Campfire spróbuje ponownie następnym razem.</string>

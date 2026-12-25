@@ -117,32 +117,32 @@
     </plurals>
     <string name="import_files">Bestanden importeren</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d nummer geïmporteerd</item>
-        <item quantity="other">%1$d nummers geïmporteerd</item>
+        <item quantity="one">%1$d nummer geïmporteerd</item>
+        <item quantity="other">%1$d nummers geïmporteerd</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d setlist geïmporteerd</item>
-        <item quantity="other">%1$d setlists geïmporteerd</item>
+        <item quantity="one">%1$d setlist geïmporteerd</item>
+        <item quantity="other">%1$d setlists geïmporteerd</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d stijl geïmporteerd</item>
-        <item quantity="other">%1$d stijlen geïmporteerd</item>
+        <item quantity="one">%1$d stijl geïmporteerd</item>
+        <item quantity="other">%1$d stijlen geïmporteerd</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d ontbrekend bestand toegevoegd</item>
-        <item quantity="other">%1$d ontbrekende bestanden toegevoegd</item>
+        <item quantity="one">%1$d ontbrekend bestand toegevoegd</item>
+        <item quantity="other">%1$d ontbrekende bestanden toegevoegd</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d nummer al in je bibliotheek</item>
-        <item quantity="other">%1$d nummers al in je bibliotheek</item>
+        <item quantity="one">%1$d nummer al in je bibliotheek</item>
+        <item quantity="other">%1$d nummers al in je bibliotheek</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d setlist al in je bibliotheek</item>
-        <item quantity="other">%1$d setlists al in je bibliotheek</item>
+        <item quantity="one">%1$d setlist al in je bibliotheek</item>
+        <item quantity="other">%1$d setlists al in je bibliotheek</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">%1$d overgeslagen</item>
-        <item quantity="other">%1$d overgeslagen</item>
+        <item quantity="one">%1$d overgeslagen</item>
+        <item quantity="other">%1$d overgeslagen</item>
     </plurals>
     <string name="import_result_nothing">Er is niets geïmporteerd</string>
     <string name="import_converted">Omgezet: %1$d — even nakijken in de editor.</string>
@@ -266,7 +266,7 @@
     <string name="import_review_setlist_songs_in_import">%1$d daarvan in deze import</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Komt één keer voor in de bestanden</item>
-        <item quantity="other">Komt %1$d keer voor in de bestanden</item>
+        <item quantity="other">Komt %1$d keer voor in de bestanden</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">Met %1$d afbeelding</item>
@@ -550,14 +550,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">De albumhoezen die op dit apparaat zijn bewaard, worden verwijderd. Elke hoes wordt opnieuw gedownload zodra hij weer wordt getoond.</string>
     <string name="settings_library_cover_art_cache_clear_action">Wissen</string>
     <string name="recently_deleted">Recent verwijderd</string>
-    <string name="recently_deleted_note">Nummers en setlists die je op dit apparaat verwijdert, blijven hier 30 dagen bewaard.</string>
+    <string name="recently_deleted_note">Nummers en setlists die je op dit apparaat verwijdert, blijven hier 30 dagen bewaard.</string>
     <string name="recently_deleted_song">Nummer</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Herstellen</string>
     <string name="recently_deleted_delete_all">Alles verwijderen</string>
     <string name="recently_deleted_delete_confirmation">‘%1$s’ definitief verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="recently_deleted_delete_all_confirmation">Alles in deze lijst wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in de Instellingen, op het tabblad Bibliotheek, onder ‘Recent verwijderd’.</string>
+    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in de Instellingen, op het tabblad Bibliotheek, onder ‘Recent verwijderd’.</string>
     <string name="recently_deleted_not_kept">‘%1$s’ verwijderd, maar er kon geen kopie worden bewaard</string>
     <string name="settings_library_delete">Bibliotheek verwijderen</string>
     <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd, samen met alles onder ‘Recent verwijderd’. Dit kan niet ongedaan worden gemaakt en er blijft niets bewaard om later te herstellen.</string>
@@ -1800,16 +1800,16 @@
     <string name="settings_sync_last_synced_moments_ago">Zojuist voor het laatst gesynchroniseerd</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Een minuut geleden voor het laatst gesynchroniseerd</item>
-        <item quantity="other">%1$d minuten geleden voor het laatst gesynchroniseerd</item>
+        <item quantity="other">%1$d minuten geleden voor het laatst gesynchroniseerd</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Een uur geleden voor het laatst gesynchroniseerd</item>
-        <item quantity="other">%1$d uur geleden voor het laatst gesynchroniseerd</item>
+        <item quantity="other">%1$d uur geleden voor het laatst gesynchroniseerd</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Gisteren voor het laatst gesynchroniseerd</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">%1$d dag geleden voor het laatst gesynchroniseerd</item>
-        <item quantity="other">%1$d dagen geleden voor het laatst gesynchroniseerd</item>
+        <item quantity="one">%1$d dag geleden voor het laatst gesynchroniseerd</item>
+        <item quantity="other">%1$d dagen geleden voor het laatst gesynchroniseerd</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">De dienst is niet bereikbaar. Campfire probeert het de volgende keer opnieuw.</string>

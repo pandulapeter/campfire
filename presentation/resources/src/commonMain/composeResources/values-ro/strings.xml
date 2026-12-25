@@ -131,39 +131,39 @@
     </plurals>
     <string name="import_files">Importă fișiere</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d cântec importat</item>
-        <item quantity="few">%1$d cântece importate</item>
-        <item quantity="other">%1$d de cântece importate</item>
+        <item quantity="one">%1$d cântec importat</item>
+        <item quantity="few">%1$d cântece importate</item>
+        <item quantity="other">%1$d de cântece importate</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d listă importată</item>
-        <item quantity="few">%1$d liste importate</item>
-        <item quantity="other">%1$d de liste importate</item>
+        <item quantity="one">%1$d listă importată</item>
+        <item quantity="few">%1$d liste importate</item>
+        <item quantity="other">%1$d de liste importate</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d stil importat</item>
-        <item quantity="few">%1$d stiluri importate</item>
-        <item quantity="other">%1$d de stiluri importate</item>
+        <item quantity="one">%1$d stil importat</item>
+        <item quantity="few">%1$d stiluri importate</item>
+        <item quantity="other">%1$d de stiluri importate</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d fișier lipsă adăugat</item>
-        <item quantity="few">%1$d fișiere lipsă adăugate</item>
-        <item quantity="other">%1$d de fișiere lipsă adăugate</item>
+        <item quantity="one">%1$d fișier lipsă adăugat</item>
+        <item quantity="few">%1$d fișiere lipsă adăugate</item>
+        <item quantity="other">%1$d de fișiere lipsă adăugate</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d cântec deja în bibliotecă</item>
-        <item quantity="few">%1$d cântece deja în bibliotecă</item>
-        <item quantity="other">%1$d de cântece deja în bibliotecă</item>
+        <item quantity="one">%1$d cântec deja în bibliotecă</item>
+        <item quantity="few">%1$d cântece deja în bibliotecă</item>
+        <item quantity="other">%1$d de cântece deja în bibliotecă</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d listă deja în bibliotecă</item>
-        <item quantity="few">%1$d liste deja în bibliotecă</item>
-        <item quantity="other">%1$d de liste deja în bibliotecă</item>
+        <item quantity="one">%1$d listă deja în bibliotecă</item>
+        <item quantity="few">%1$d liste deja în bibliotecă</item>
+        <item quantity="other">%1$d de liste deja în bibliotecă</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">%1$d omis</item>
-        <item quantity="few">%1$d omise</item>
-        <item quantity="other">%1$d omise</item>
+        <item quantity="one">%1$d omis</item>
+        <item quantity="few">%1$d omise</item>
+        <item quantity="other">%1$d omise</item>
     </plurals>
     <string name="import_result_nothing">Nu s-a importat nimic</string>
     <string name="import_converted">Convertite: %1$d — merită o privire în editor.</string>
@@ -304,8 +304,8 @@
     <string name="import_review_setlist_songs_in_import">%1$d dintre ele în acest import</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Apare o dată în fișiere</item>
-        <item quantity="few">Apare de %1$d ori în fișiere</item>
-        <item quantity="other">Apare de %1$d de ori în fișiere</item>
+        <item quantity="few">Apare de %1$d ori în fișiere</item>
+        <item quantity="other">Apare de %1$d de ori în fișiere</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">Cu %1$d imagine</item>
@@ -599,14 +599,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Copertele păstrate pe acest dispozitiv vor fi șterse. Fiecare se descarcă din nou data viitoare când este afișată.</string>
     <string name="settings_library_cover_art_cache_clear_action">Golește</string>
     <string name="recently_deleted">Șterse recent</string>
-    <string name="recently_deleted_note">Cântecele și listele pe care le ștergi pe acest dispozitiv se păstrează aici 30 de zile.</string>
+    <string name="recently_deleted_note">Cântecele și listele pe care le ștergi pe acest dispozitiv se păstrează aici 30 de zile.</string>
     <string name="recently_deleted_song">Cântec</string>
     <string name="recently_deleted_setlist">Listă</string>
     <string name="recently_deleted_restore">Restaurează</string>
     <string name="recently_deleted_delete_all">Șterge tot</string>
     <string name="recently_deleted_delete_confirmation">Ștergi definitiv „%1$s”? Acțiunea nu poate fi anulată.</string>
     <string name="recently_deleted_delete_all_confirmation">Tot ce se află la „Șterse recent” va fi șters definitiv. Acțiunea nu poate fi anulată.</string>
-    <string name="recently_deleted_kept">O copie se păstrează 30 de zile în Setări, în fila Bibliotecă, la „Șterse recent”.</string>
+    <string name="recently_deleted_kept">O copie se păstrează 30 de zile în Setări, în fila Bibliotecă, la „Șterse recent”.</string>
     <string name="recently_deleted_not_kept">S-a șters „%1$s”, dar nu s-a putut păstra o copie</string>
     <string name="settings_library_delete">Șterge biblioteca</string>
     <string name="settings_library_delete_confirmation">Toate cântecele, listele și stilurile de pe acest dispozitiv vor fi șterse, împreună cu tot ce se află la „Șterse recent”. Acțiunea nu poate fi anulată și nu se păstrează nimic de restaurat mai târziu.</string>
@@ -1862,19 +1862,19 @@
     <string name="settings_sync_last_synced_moments_ago">Ultima sincronizare reușită: acum câteva clipe</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Ultima sincronizare reușită: acum un minut</item>
-        <item quantity="few">Ultima sincronizare reușită: acum %1$d minute</item>
-        <item quantity="other">Ultima sincronizare reușită: acum %1$d de minute</item>
+        <item quantity="few">Ultima sincronizare reușită: acum %1$d minute</item>
+        <item quantity="other">Ultima sincronizare reușită: acum %1$d de minute</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Ultima sincronizare reușită: acum o oră</item>
-        <item quantity="few">Ultima sincronizare reușită: acum %1$d ore</item>
-        <item quantity="other">Ultima sincronizare reușită: acum %1$d de ore</item>
+        <item quantity="few">Ultima sincronizare reușită: acum %1$d ore</item>
+        <item quantity="other">Ultima sincronizare reușită: acum %1$d de ore</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Ultima sincronizare reușită: ieri</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Ultima sincronizare reușită: acum %1$d zi</item>
-        <item quantity="few">Ultima sincronizare reușită: acum %1$d zile</item>
-        <item quantity="other">Ultima sincronizare reușită: acum %1$d de zile</item>
+        <item quantity="one">Ultima sincronizare reușită: acum %1$d zi</item>
+        <item quantity="few">Ultima sincronizare reușită: acum %1$d zile</item>
+        <item quantity="other">Ultima sincronizare reușită: acum %1$d de zile</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Serviciul nu poate fi accesat. Campfire va încerca din nou data viitoare.</string>

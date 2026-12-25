@@ -117,32 +117,32 @@
     </plurals>
     <string name="import_files">Importar arquivos</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d música importada</item>
-        <item quantity="other">%1$d músicas importadas</item>
+        <item quantity="one">%1$d música importada</item>
+        <item quantity="other">%1$d músicas importadas</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d repertório importado</item>
-        <item quantity="other">%1$d repertórios importados</item>
+        <item quantity="one">%1$d repertório importado</item>
+        <item quantity="other">%1$d repertórios importados</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d estilo importado</item>
-        <item quantity="other">%1$d estilos importados</item>
+        <item quantity="one">%1$d estilo importado</item>
+        <item quantity="other">%1$d estilos importados</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d arquivo que faltava adicionado</item>
-        <item quantity="other">%1$d arquivos que faltavam adicionados</item>
+        <item quantity="one">%1$d arquivo que faltava adicionado</item>
+        <item quantity="other">%1$d arquivos que faltavam adicionados</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d música já está na sua biblioteca</item>
-        <item quantity="other">%1$d músicas já estão na sua biblioteca</item>
+        <item quantity="one">%1$d música já está na sua biblioteca</item>
+        <item quantity="other">%1$d músicas já estão na sua biblioteca</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d repertório já está na sua biblioteca</item>
-        <item quantity="other">%1$d repertórios já estão na sua biblioteca</item>
+        <item quantity="one">%1$d repertório já está na sua biblioteca</item>
+        <item quantity="other">%1$d repertórios já estão na sua biblioteca</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">%1$d ignorado</item>
-        <item quantity="other">%1$d ignorados</item>
+        <item quantity="one">%1$d ignorado</item>
+        <item quantity="other">%1$d ignorados</item>
     </plurals>
     <string name="import_result_nothing">Nada foi importado</string>
     <string name="import_converted">Convertidas: %1$d — vale revisar no editor.</string>
@@ -267,7 +267,7 @@
     <string name="import_review_setlist_songs_in_import">%1$d delas nesta importação</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Aparece uma vez nos arquivos</item>
-        <item quantity="other">Aparece %1$d vezes nos arquivos</item>
+        <item quantity="other">Aparece %1$d vezes nos arquivos</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">Com %1$d imagem</item>
@@ -551,14 +551,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">As imagens de capa guardadas neste dispositivo serão excluídas. Cada uma é baixada de novo na próxima vez que for exibida.</string>
     <string name="settings_library_cover_art_cache_clear_action">Limpar</string>
     <string name="recently_deleted">Excluídos recentemente</string>
-    <string name="recently_deleted_note">As músicas e os repertórios que você exclui neste dispositivo ficam guardados aqui por 30 dias.</string>
+    <string name="recently_deleted_note">As músicas e os repertórios que você exclui neste dispositivo ficam guardados aqui por 30 dias.</string>
     <string name="recently_deleted_song">Música</string>
     <string name="recently_deleted_setlist">Repertório</string>
     <string name="recently_deleted_restore">Restaurar</string>
     <string name="recently_deleted_delete_all">Excluir tudo</string>
     <string name="recently_deleted_delete_confirmation">Excluir “%1$s” para sempre? Não é possível desfazer.</string>
     <string name="recently_deleted_delete_all_confirmation">Tudo nesta lista será excluído para sempre. Não é possível desfazer.</string>
-    <string name="recently_deleted_kept">Uma cópia fica guardada por 30 dias nos Ajustes, na aba Biblioteca, em “Excluídos recentemente”.</string>
+    <string name="recently_deleted_kept">Uma cópia fica guardada por 30 dias nos Ajustes, na aba Biblioteca, em “Excluídos recentemente”.</string>
     <string name="recently_deleted_not_kept">Exclusão de “%1$s” concluída, mas não foi possível guardar uma cópia</string>
     <string name="settings_library_delete">Excluir biblioteca</string>
     <string name="settings_library_delete_confirmation">Todas as músicas, repertórios e estilos deste dispositivo serão excluídos, junto com tudo o que estiver em “Excluídos recentemente”. Não é possível desfazer, e nada fica guardado para restaurar depois.</string>
@@ -1801,16 +1801,16 @@
     <string name="settings_sync_last_synced_moments_ago">Última sincronização bem-sucedida há instantes</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Última sincronização bem-sucedida há um minuto</item>
-        <item quantity="other">Última sincronização bem-sucedida há %1$d minutos</item>
+        <item quantity="other">Última sincronização bem-sucedida há %1$d minutos</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Última sincronização bem-sucedida há uma hora</item>
-        <item quantity="other">Última sincronização bem-sucedida há %1$d horas</item>
+        <item quantity="other">Última sincronização bem-sucedida há %1$d horas</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Última sincronização bem-sucedida ontem</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Última sincronização bem-sucedida há %1$d dia</item>
-        <item quantity="other">Última sincronização bem-sucedida há %1$d dias</item>
+        <item quantity="one">Última sincronização bem-sucedida há %1$d dia</item>
+        <item quantity="other">Última sincronização bem-sucedida há %1$d dias</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Não foi possível acessar o serviço. O Campfire vai tentar de novo na próxima vez.</string>

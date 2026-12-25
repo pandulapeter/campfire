@@ -117,32 +117,32 @@
     </plurals>
     <string name="import_files">Importer des fichiers</string>
     <plurals name="import_result_songs">
-        <item quantity="one">%1$d chanson importée</item>
-        <item quantity="other">%1$d chansons importées</item>
+        <item quantity="one">%1$d chanson importée</item>
+        <item quantity="other">%1$d chansons importées</item>
     </plurals>
     <plurals name="import_result_setlists">
-        <item quantity="one">%1$d setlist importée</item>
-        <item quantity="other">%1$d setlists importées</item>
+        <item quantity="one">%1$d setlist importée</item>
+        <item quantity="other">%1$d setlists importées</item>
     </plurals>
     <plurals name="import_result_styles">
-        <item quantity="one">%1$d style importé</item>
-        <item quantity="other">%1$d styles importés</item>
+        <item quantity="one">%1$d style importé</item>
+        <item quantity="other">%1$d styles importés</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d fichier manquant ajouté</item>
-        <item quantity="other">%1$d fichiers manquants ajoutés</item>
+        <item quantity="one">%1$d fichier manquant ajouté</item>
+        <item quantity="other">%1$d fichiers manquants ajoutés</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
-        <item quantity="one">%1$d chanson déjà dans ta bibliothèque</item>
-        <item quantity="other">%1$d chansons déjà dans ta bibliothèque</item>
+        <item quantity="one">%1$d chanson déjà dans ta bibliothèque</item>
+        <item quantity="other">%1$d chansons déjà dans ta bibliothèque</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
-        <item quantity="one">%1$d setlist déjà dans ta bibliothèque</item>
-        <item quantity="other">%1$d setlists déjà dans ta bibliothèque</item>
+        <item quantity="one">%1$d setlist déjà dans ta bibliothèque</item>
+        <item quantity="other">%1$d setlists déjà dans ta bibliothèque</item>
     </plurals>
     <plurals name="import_result_skipped">
-        <item quantity="one">%1$d ignoré</item>
-        <item quantity="other">%1$d ignorés</item>
+        <item quantity="one">%1$d ignoré</item>
+        <item quantity="other">%1$d ignorés</item>
     </plurals>
     <string name="import_result_nothing">Rien n\'a été importé</string>
     <string name="import_converted">Converties : %1$d. À vérifier dans l\'éditeur.</string>
@@ -268,7 +268,7 @@
     <string name="import_review_setlist_songs_in_import">Dont %1$d dans cette importation</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Apparaît une fois dans les fichiers</item>
-        <item quantity="other">Apparaît %1$d fois dans les fichiers</item>
+        <item quantity="other">Apparaît %1$d fois dans les fichiers</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">Avec %1$d image</item>
@@ -553,14 +553,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Les pochettes conservées sur cet appareil seront supprimées. Chacune sera de nouveau téléchargée la prochaine fois qu\'elle s\'affichera.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vider</string>
     <string name="recently_deleted">Supprimés récemment</string>
-    <string name="recently_deleted_note">Les chansons et les setlists que tu supprimes sur cet appareil sont conservées ici pendant 30 jours.</string>
+    <string name="recently_deleted_note">Les chansons et les setlists que tu supprimes sur cet appareil sont conservées ici pendant 30 jours.</string>
     <string name="recently_deleted_song">Chanson</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Restaurer</string>
     <string name="recently_deleted_delete_all">Tout supprimer</string>
     <string name="recently_deleted_delete_confirmation">Supprimer définitivement « %1$s » ? Cette action est irréversible.</string>
     <string name="recently_deleted_delete_all_confirmation">Tout le contenu de cette liste sera supprimé définitivement. Cette action est irréversible.</string>
-    <string name="recently_deleted_kept">Une copie est conservée pendant 30 jours dans les Réglages, onglet Bibliothèque, sous « Supprimés récemment ».</string>
+    <string name="recently_deleted_kept">Une copie est conservée pendant 30 jours dans les Réglages, onglet Bibliothèque, sous « Supprimés récemment ».</string>
     <string name="recently_deleted_not_kept">Suppression de « %1$s » effectuée, mais aucune copie n\'a pu être conservée</string>
     <string name="settings_library_delete">Supprimer la bibliothèque</string>
     <string name="settings_library_delete_confirmation">Toutes les chansons, toutes les setlists et tous les styles de cet appareil seront supprimés, ainsi que tout ce qui se trouve sous « Supprimés récemment ». Cette action est irréversible, et rien n’est conservé pour être restauré plus tard.</string>
@@ -1804,16 +1804,16 @@
     <string name="settings_sync_last_synced_moments_ago">Dernière synchronisation réussie à l\'instant</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Dernière synchronisation réussie il y a une minute</item>
-        <item quantity="other">Dernière synchronisation réussie il y a %1$d minutes</item>
+        <item quantity="other">Dernière synchronisation réussie il y a %1$d minutes</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">Dernière synchronisation réussie il y a une heure</item>
-        <item quantity="other">Dernière synchronisation réussie il y a %1$d heures</item>
+        <item quantity="other">Dernière synchronisation réussie il y a %1$d heures</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">Dernière synchronisation réussie hier</string>
     <plurals name="settings_sync_last_synced_days_ago">
-        <item quantity="one">Dernière synchronisation réussie il y a %1$d jour</item>
-        <item quantity="other">Dernière synchronisation réussie il y a %1$d jours</item>
+        <item quantity="one">Dernière synchronisation réussie il y a %1$d jour</item>
+        <item quantity="other">Dernière synchronisation réussie il y a %1$d jours</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">Impossible de joindre le service. Campfire réessaiera la prochaine fois.</string>

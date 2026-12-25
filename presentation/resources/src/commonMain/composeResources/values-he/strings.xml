@@ -132,37 +132,37 @@
     <plurals name="import_result_songs">
         <item quantity="one">שיר אחד יובא</item>
         <item quantity="two">שני שירים יובאו</item>
-        <item quantity="other">%1$d שירים יובאו</item>
+        <item quantity="other">%1$d שירים יובאו</item>
     </plurals>
     <plurals name="import_result_setlists">
         <item quantity="one">סט־ליסט אחד יובא</item>
         <item quantity="two">שני סט־ליסטים יובאו</item>
-        <item quantity="other">%1$d סט־ליסטים יובאו</item>
+        <item quantity="other">%1$d סט־ליסטים יובאו</item>
     </plurals>
     <plurals name="import_result_styles">
         <item quantity="one">סגנון אחד יובא</item>
         <item quantity="two">שני סגנונות יובאו</item>
-        <item quantity="other">%1$d סגנונות יובאו</item>
+        <item quantity="other">%1$d סגנונות יובאו</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">קובץ חסר אחד נוסף</item>
         <item quantity="two">שני קבצים חסרים נוספו</item>
-        <item quantity="other">%1$d קבצים חסרים נוספו</item>
+        <item quantity="other">%1$d קבצים חסרים נוספו</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">שיר אחד כבר נמצא בספרייה</item>
         <item quantity="two">שני שירים כבר נמצאים בספרייה</item>
-        <item quantity="other">%1$d שירים כבר נמצאים בספרייה</item>
+        <item quantity="other">%1$d שירים כבר נמצאים בספרייה</item>
     </plurals>
     <plurals name="import_result_setlists_already_there">
         <item quantity="one">סט־ליסט אחד כבר נמצא בספרייה</item>
         <item quantity="two">שני סט־ליסטים כבר נמצאים בספרייה</item>
-        <item quantity="other">%1$d סט־ליסטים כבר נמצאים בספרייה</item>
+        <item quantity="other">%1$d סט־ליסטים כבר נמצאים בספרייה</item>
     </plurals>
     <plurals name="import_result_skipped">
         <item quantity="one">אחד דולג</item>
         <item quantity="two">שניים דולגו</item>
-        <item quantity="other">%1$d דולגו</item>
+        <item quantity="other">%1$d דולגו</item>
     </plurals>
     <string name="import_result_nothing">שום דבר לא יובא</string>
     <string name="import_converted">הומרו: %1$d — כדאי להציץ בתוצאה בעורך.</string>
@@ -304,7 +304,7 @@
     <plurals name="import_review_repeated">
         <item quantity="one">מופיע פעם אחת בקבצים</item>
         <item quantity="two">מופיע פעמיים בקבצים</item>
-        <item quantity="other">מופיע %1$d פעמים בקבצים</item>
+        <item quantity="other">מופיע %1$d פעמים בקבצים</item>
     </plurals>
     <plurals name="import_review_images">
         <item quantity="one">עם תמונה אחת</item>
@@ -598,14 +598,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">תמונות העטיפה שנשמרו במכשיר הזה יימחקו. כל אחת תורד מחדש בפעם הבאה שהיא מוצגת.</string>
     <string name="settings_library_cover_art_cache_clear_action">ניקוי</string>
     <string name="recently_deleted">נמחקו לאחרונה</string>
-    <string name="recently_deleted_note">שירים וסט־ליסטים שמוחקים במכשיר הזה נשמרים כאן למשך 30 יום.</string>
+    <string name="recently_deleted_note">שירים וסט־ליסטים שמוחקים במכשיר הזה נשמרים כאן למשך 30 יום.</string>
     <string name="recently_deleted_song">שיר</string>
     <string name="recently_deleted_setlist">סט־ליסט</string>
     <string name="recently_deleted_restore">שחזור</string>
     <string name="recently_deleted_delete_all">מחיקת הכול</string>
     <string name="recently_deleted_delete_confirmation">למחוק את “%1$s” לצמיתות? אי אפשר לבטל את הפעולה.</string>
     <string name="recently_deleted_delete_all_confirmation">כל מה שברשימה הזאת יימחק לצמיתות. אי אפשר לבטל את הפעולה.</string>
-    <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, בלשונית “ספרייה”, תחת “נמחקו לאחרונה”.</string>
+    <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, בלשונית “ספרייה”, תחת “נמחקו לאחרונה”.</string>
     <string name="recently_deleted_not_kept">“%1$s” נמחק, אבל לא היה אפשר לשמור עותק</string>
     <string name="settings_library_delete">מחיקת הספרייה</string>
     <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והסגנונות במכשיר הזה יימחקו, יחד עם כל מה שנמצא תחת “נמחקו לאחרונה”. אי אפשר לבטל את הפעולה, ולא נשמר דבר שאפשר לשחזר אחר כך.</string>
@@ -1860,18 +1860,18 @@
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">הסנכרון האחרון הצליח לפני דקה</item>
         <item quantity="two">הסנכרון האחרון הצליח לפני שתי דקות</item>
-        <item quantity="other">הסנכרון האחרון הצליח לפני %1$d דקות</item>
+        <item quantity="other">הסנכרון האחרון הצליח לפני %1$d דקות</item>
     </plurals>
     <plurals name="settings_sync_last_synced_hours_ago">
         <item quantity="one">הסנכרון האחרון הצליח לפני שעה</item>
         <item quantity="two">הסנכרון האחרון הצליח לפני שעתיים</item>
-        <item quantity="other">הסנכרון האחרון הצליח לפני %1$d שעות</item>
+        <item quantity="other">הסנכרון האחרון הצליח לפני %1$d שעות</item>
     </plurals>
     <string name="settings_sync_last_synced_yesterday">הסנכרון האחרון הצליח אתמול</string>
     <plurals name="settings_sync_last_synced_days_ago">
         <item quantity="one">הסנכרון האחרון הצליח לפני יום</item>
         <item quantity="two">הסנכרון האחרון הצליח לפני יומיים</item>
-        <item quantity="other">הסנכרון האחרון הצליח לפני %1$d ימים</item>
+        <item quantity="other">הסנכרון האחרון הצליח לפני %1$d ימים</item>
     </plurals>
     <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
     <string name="settings_sync_failed_network">אין גישה לשירות. Campfire ינסה שוב בפעם הבאה.</string>
