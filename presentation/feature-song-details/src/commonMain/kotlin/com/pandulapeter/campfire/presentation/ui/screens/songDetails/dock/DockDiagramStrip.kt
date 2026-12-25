@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -87,7 +87,7 @@ internal fun DockDiagramStrip(
         if (keyName != null && (index == 0 || cells[index - 1].keyName != keyName)) {
             key("key $keyName") {
                 Text(
-                    modifier = placement.widthIn(max = KEY_LABEL_WIDTH),
+                    modifier = placement.keyLabelWidth(),
                     text = textResource(Res.string.song_details_key_change, keyName),
                     style = typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -107,6 +107,16 @@ internal fun DockDiagramStrip(
             )
         }
     }
+}
+
+/**
+ * No wider than a chord's cell, so that a longer label of a key goes on to a second line, but never narrower than its
+ * longest word: it is broken between its words alone, in every language and at every text size.
+ */
+private fun Modifier.keyLabelWidth() = layout { measurable, constraints ->
+    val maxWidth = maxOf(KEY_LABEL_WIDTH.roundToPx(), measurable.minIntrinsicWidth(constraints.maxHeight)).coerceIn(constraints.minWidth, constraints.maxWidth)
+    val placeable = measurable.measure(constraints.copy(maxWidth = maxWidth))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /** One chord of [DockDiagramStrip], faded back where it [isDimmed] as not played on the screen, pressed to open its sheet. */

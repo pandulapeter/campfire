@@ -14,18 +14,28 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.text.TextLayoutResult
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_key_change
+import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The text over the dock's diagrams, at the system's large text sizes. */
+/** The text over and beside the dock's diagrams, at the system's large text sizes and in the languages of long words. */
 @OptIn(ExperimentalTestApi::class)
 internal class DockDiagramTextTest {
 
@@ -39,8 +49,22 @@ internal class DockDiagramTextTest {
         assertTrue(heights.getValue(2f) >= heights.getValue(1f), "The diagrams are $heights dp tall by the text's scale.")
     }
 
-    private fun runTwoKeysTest(appearance: TestAppearance, test: suspend AppTestScope.() -> Unit) = runAppTest(
-        window = TestWindow.PHONE,
+    @Test
+    fun `the label of a key is broken between its words alone in every language`() = APP_LANGUAGES.forEach { language ->
+        runTwoKeysTest(TestAppearance(language = language)) { assertLabelsWhole(language) }
+    }
+
+    @Test
+    fun `a label of a key no wider than a chord’s cell stays on one line`() = runTwoKeysTest(TestAppearance()) {
+        assertEquals(listOf(1, 1), listOf("G", "A♭").map { keyLabel(it).lineCount })
+    }
+
+    @Test
+    fun `the side panel breaks the longest label of a key between its words at twice the text size`() =
+        runTwoKeysTest(TestAppearance(language = AppLanguage.UKRAINIAN, textScale = 2f), TestWindow.DESKTOP) { assertLabelsWhole(AppLanguage.UKRAINIAN) }
+
+    private fun runTwoKeysTest(appearance: TestAppearance, window: TestWindow = TestWindow.PHONE, test: suspend AppTestScope.() -> Unit) = runAppTest(
+        window = window,
         appearance = appearance,
         libraryFiles = mapOf("songs/campfire_tests-two_keys.cho" to SONG.encodeToByteArray()),
         extraPreferences = mapOf("areChordDegreesEnabled" to JsonPrimitive(true)),
@@ -48,6 +72,24 @@ internal class DockDiagramTextTest {
         tap(hasText(SONG_TITLE) and hasClickAction())
         waitForIdle()
         test()
+    }
+
+    private suspend fun AppTestScope.assertLabelsWhole(language: AppLanguage) = listOf("G", "A♭").forEach { key ->
+        val layout = keyLabel(key)
+        val text = layout.layoutInput.text.text
+        val lines = List(layout.lineCount) { text.substring(layout.getLineStart(it), layout.getLineEnd(it)) }
+        assertTrue(lines.dropLast(1).all { it.withoutIsolates().endsWith(' ') }, "${language.id}: a label is broken inside a word into $lines.")
+        assertTrue(layout.isWhole, "${language.id}: a label is cut short, $lines.")
+    }
+
+    /** How the label of [key] is laid out beside the dock's diagrams, not the one between the song's own lines. */
+    private suspend fun AppTestScope.keyLabel(key: String): TextLayoutResult {
+        val label = string(Res.string.song_details_key_change, key).withoutIsolates()
+        return textLayout(
+            SemanticsMatcher("reads $label") { node ->
+                node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text.withoutIsolates() == label }
+            } and hasAnySibling(IS_DIAGRAM or hasAnyDescendant(IS_DIAGRAM)),
+        )
     }
 
     /** Where the first chord's diagram itself is drawn, without the lines over it. */
