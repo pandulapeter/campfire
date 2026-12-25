@@ -96,7 +96,7 @@ class DocumentGoldenTest {
     }
 
     @Test
-    fun `independent generator fixtures match their ChordPro golden files`() = runBlocking {
+    fun `independent generator fixtures match their ChordPro golden files`() = runBlocking<Unit> {
         for (name in listOf("python-docx.docx", "libreoffice.docx", "reportlab.pdf", "libreoffice.pdf", "chrome.pdf", "reportlab-unicode.pdf", "two-column.pdf", "songbook.pdf", "songbook-numbered.pdf", "songbook-styled.pdf")) {
             val document = assertNotNull(DocumentLocalSourceImpl(Logger.Standard).extract(ImportedFile(name, resource(name))), name)
             val result = ChordSheetConverter.convert(document, String::normalizedToNfc)
