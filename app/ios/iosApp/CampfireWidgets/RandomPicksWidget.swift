@@ -131,7 +131,7 @@ struct RandomPicksView: View {
         VStack(alignment: .leading, spacing: 4) {
             // Only where there are more to draw from than it draws, so it never only reorders the same songs, and not on
             // small, whose width the title needs (the title shortened to make room would no longer say what it is).
-            RandomPicksHeader(strings: snapshot.strings, canDrawAgain: family != .systemSmall && snapshot.areSongsEnabled && songs.count > capacity)
+            RandomPicksHeader(strings: snapshot.strings, link: snapshot.homeLink, canDrawAgain: family != .systemSmall && snapshot.areSongsEnabled && songs.count > capacity)
                 .padding(.leading, margins.leading)
                 .padding(.trailing, margins.trailing)
             if !snapshot.areSongsEnabled {
@@ -169,19 +169,21 @@ struct RandomPicksView: View {
 /// The title, and the button that draws again where it can change the picks.
 private struct RandomPicksHeader: View {
     let strings: WidgetSnapshot.Strings
+    let link: String
     let canDrawAgain: Bool
     @Environment(\.widgetColors) private var colors
 
     var body: some View {
         HStack {
-            Text(verbatim: strings.randomPicks)
-                .font(InterFont.bold(15))
-                .foregroundStyle(colors.accent)
-                .widgetAccentable()
-                .lineLimit(1)
-                // Small has no room for the longer languages' at full size.
-                .minimumScaleFactor(0.7)
-            Spacer()
+            WidgetHeaderLink(link: link) {
+                Text(verbatim: strings.randomPicks)
+                    .font(InterFont.bold(15))
+                    .foregroundStyle(colors.accent)
+                    .widgetAccentable()
+                    .lineLimit(1)
+                    // Small has no room for the longer languages' at full size.
+                    .minimumScaleFactor(0.7)
+            }
             if canDrawAgain {
                 Button(intent: ShuffleIntent()) {
                     // The app's dice (`ic_widget_shuffle.xml`'s path), whose 24-unit box keeps a margin around the glyph,

@@ -206,6 +206,21 @@ struct WidgetSongRow: View {
     }
 }
 
+/// A header's text, opening what the widget opens outside its songs. It is a link of its own because iOS widens the touch
+/// area of a small link into empty space around it: the first song would otherwise answer a tap on the header's lower half.
+struct WidgetHeaderLink<Label: View>: View {
+    let link: String
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Link(destination: appLink(link)) {
+            HStack { label }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+    }
+}
+
 extension WidgetFamily {
     /// How many songs a widget of this size lists at most: the room its height has for rows of one height, so medium and
     /// large pack them alike (small has medium's height).

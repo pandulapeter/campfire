@@ -187,7 +187,7 @@ struct SetlistWidgetView: View {
             } else {
                 WidgetMessage(text: text)
             }
-        case .shown(let fileName, let title, let relativeDay, let songs, _):
+        case .shown(let fileName, let title, let relativeDay, let songs, let link):
             switch family {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 0) {
@@ -207,6 +207,7 @@ struct SetlistWidgetView: View {
                     SetlistHeader(
                         title: title,
                         relativeDay: relativeDay,
+                        link: link,
                         pages: pageCount > 1
                             ? SetlistPageButtons(
                                 identity: entry.identity, setlistFileName: fileName, page: page, pageCount: pageCount, strings: entry.snapshot?.strings
@@ -245,21 +246,24 @@ struct SetlistWidgetView: View {
 private struct SetlistHeader: View {
     let title: String
     let relativeDay: String
+    let link: String
     let pages: SetlistPageButtons?
     @Environment(\.widgetColors) private var colors
 
     var body: some View {
         HStack {
-            Text(verbatim: title)
-                .font(InterFont.bold(15))
-                .foregroundStyle(colors.accent)
-                .widgetAccentable()
-                .lineLimit(1)
-            Spacer(minLength: 8)
-            Text(verbatim: relativeDay)
-                .font(InterFont.medium(13, relativeTo: .caption))
-                .foregroundStyle(colors.secondaryText)
-                .lineLimit(1)
+            WidgetHeaderLink(link: link) {
+                Text(verbatim: title)
+                    .font(InterFont.bold(15))
+                    .foregroundStyle(colors.accent)
+                    .widgetAccentable()
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text(verbatim: relativeDay)
+                    .font(InterFont.medium(13, relativeTo: .caption))
+                    .foregroundStyle(colors.secondaryText)
+                    .lineLimit(1)
+            }
             if let pages {
                 pages.padding(.leading, 4)
             }
