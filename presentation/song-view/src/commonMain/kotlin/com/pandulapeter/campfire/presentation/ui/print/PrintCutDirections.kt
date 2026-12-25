@@ -26,7 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.bidiMarkFor
  * - In a text of no [direction] of its own ([directionFrom]), a later piece opens with a mark of the whole line's where its
  *   own first letter says otherwise.
  *
- * Only for a line whose offsets nothing points into, since the marks are characters.
+ * Only for a line whose offsets nothing points into, since the marks are characters; any other takes [readAsCutInPlace].
  */
 internal fun List<String>.readAsCut(direction: WritingDirection?): List<String> {
     if (size < 2) return this
@@ -58,6 +58,32 @@ internal fun List<String>.readAsCut(direction: WritingDirection?): List<String> 
             repeat(open.size) { append(POP_ISOLATE) }
         }
     }
+}
+
+/**
+ * [readAsCut] for a line chords, pictures, or spans point into, whose every character has to keep its offset: the mark takes
+ * the place of the space (or the zero-width one) the line is cut at, which the end of a line does not show, and that place
+ * goes over to the next piece where that is the one to open with the mark. One place holds one mark, so where a piece
+ * ends in punctuation, a quote or a dash opening the next has none. The isolates are left alone, a song's own texts having none.
+ */
+internal fun List<String>.readAsCutInPlace(direction: WritingDirection?): List<String> {
+    if (size < 2) return this
+    val lineDirection = direction ?: joinToString("").directionFrom(0)
+    val pieces = toMutableList()
+    for (index in 0 until lastIndex) {
+        val before = pieces[index]
+        val after = pieces[index + 1]
+        val words = before.trimEnd(' ', '\u200B')
+        if (words.isEmpty() || words.length == before.length) continue
+        val mark = markBetween(before, after, lineDirection) ?: continue
+        if (!words.last().isLetter()) {
+            pieces[index] = words + mark + before.substring(words.length + 1)
+        } else if (after.firstOrNull()?.isLetter() == false) {
+            pieces[index] = before.dropLast(1)
+            pieces[index + 1] = mark + after
+        }
+    }
+    return pieces
 }
 
 /** [this], a text somebody else wrote, set apart in its own direction where it holds letters read from the right, for a line around it. */

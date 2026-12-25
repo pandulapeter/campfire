@@ -59,6 +59,16 @@ internal class PrintLayoutRightToLeftTest {
         assertTrue(lyric.style.isRightToLeft)
     }
 
+    @Test fun `a lyric cut after a comma in its Latin words keeps the comma in them and its chords over their letters`() = runTest {
+        val words = List(30) { "hello," }.joinToString(" ")
+        val last = words.lastIndexOf("hello")
+        val texts = layout(listOf(verse(ChordProLine.Lyrics("שלום $words", listOf(chord(5 + last, "Am")))))).pages.flatMap { it.texts }
+        val lines = texts.filter { "hello" in it.text }
+        assertTrue(lines.size > 1 && lines.dropLast(1).all { it.text.trimEnd().endsWith(",\u200E") }, lines.toString())
+        assertEquals("שלום $words".length, lines.sumOf { it.text.length })
+        assertEquals(1, texts.count { it.text == "Am" })
+    }
+
     @Test fun `a right-to-left song’s heading and details end at the right edge`() = runTest {
         val document = layout(listOf(verse(ChordProLine.Lyrics("שלום", emptyList()))))
         val right = document.width - margin

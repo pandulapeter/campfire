@@ -115,7 +115,7 @@ internal class PrintLyricRows(
         val distance = options.fontSize * ChordDistance.emsOf(options.chordDistance)
         val lift = chordedLyricsLift(lyrics.text, fontSize = options.fontSize.toFloat(), leading = chordLineHeight - options.fontSize * TEXT_HEIGHT)
         val wrappingStyle = lyrics.formatting.wrappingStyle(lyricStyle)
-        val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }
+        val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }.readAsCutInPlace(lyricStyle.direction)
         var start = 0
         // One on a chord's name goes with it, whatever comments are printed beside it.
         val shownMarks = original.marks.filter { mark -> areMarksShown() && (!mark.isOnChord || options.showChords || original.chords.any { it.position == mark.position }) }

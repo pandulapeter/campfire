@@ -49,6 +49,18 @@ internal class PrintCutDirectionsTest {
         assertEquals(listOf("hello, ", "world"), listOf("hello, ", "world").readAsCut(WritingDirection.LEFT_TO_RIGHT))
     }
 
+    @Test fun `a line pointed into takes its marks in the place of the space it is cut at`() {
+        val rightToLeft = WritingDirection.RIGHT_TO_LEFT
+        assertEquals(listOf("hello,\u200E", "world"), listOf("hello, ", "world").readAsCutInPlace(rightToLeft))
+        assertEquals(listOf("hello,\u200E ", "world"), listOf("hello,  ", "world").readAsCutInPlace(rightToLeft))
+        assertEquals(listOf("hello,\u200E", "world"), listOf("hello,\u200B", "world").readAsCutInPlace(rightToLeft))
+        assertEquals(listOf("hello", "\u200E(world)"), listOf("hello ", "(world)").readAsCutInPlace(rightToLeft))
+        assertEquals(listOf("hello", "\u200E12 world"), listOf("hello ", "12 world").readAsCutInPlace(rightToLeft))
+        listOf(listOf("hello ", "world"), listOf("hello, ", "עולם"), listOf("שלום, ", "עולם"), listOf("hello,", "world"), listOf("hello,\u00A0", "world")).forEach {
+            assertEquals(it, it.readAsCutInPlace(rightToLeft))
+        }
+    }
+
     @Test fun `a later piece of a text of no direction reads as its first letter says`() {
         assertEquals(listOf("שלום ", "\u200FParis שלום"), listOf("שלום ", "Paris שלום").readAsCut(null))
         assertEquals(listOf("hello ", "\u200Eשלום"), listOf("hello ", "שלום").readAsCut(null))

@@ -188,6 +188,14 @@ class PdfRoundTripTest {
         }
     }
 
+    @Test
+    fun `a line cut among words read against its song is imported back with its words apart and in order`() = runBlocking {
+        val line = "שלום [Am]" + (1..12).joinToString(" ") { "hello, [G]river $it" }
+        val song = songRenderer.transposedSong("{title: River song}\n{meta: language he}\n\n{start_of_verse}\n$line\n{end_of_verse}\n", transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+        val (expected, actual) = listOf(song, roundTrip(song, PrintSettings())).map { lyricsOf(it).joinToString(" ") }
+        assertEquals(expected, actual)
+    }
+
     /** The labels the export screen resolves in [language], from the strings themselves. */
     private fun labelsIn(language: AppLanguage): PrintLabels {
         val locale = AppLocale.findByCode(language.id)

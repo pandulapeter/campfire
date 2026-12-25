@@ -90,7 +90,8 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
   line of the app's other words (a missing picture's sentence, a scale, a tuning, a setlist's date).
   In any other app language a right-to-left song's row of them is wrapped whole: values set apart one by one would swap.
 - **A wrapped text is cut before it is laid out**, a paragraph a row, so `readAsCut` marks each piece to read as it does in
-  the whole line. A lyric and a comment with markup go without: chords, pictures, and spans point into their offsets.
+  the whole line. In a lyric and a comment with markup, whose offsets chords, pictures, and spans point into, the mark
+  takes the place of the space at the cut (`readAsCutInPlace`), never a place of its own.
 
 ### Renderer
 
