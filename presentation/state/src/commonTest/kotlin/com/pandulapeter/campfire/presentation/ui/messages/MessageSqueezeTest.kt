@@ -17,16 +17,21 @@ class MessageSqueezeTest {
 
     @Test
     fun `a message with half the bar to itself keeps its action beside it`() {
-        assertFalse(isMessageSqueezed(width = 336f, longestWordWidth = 90f, actionWidth = 168f))
+        assertFalse(isMessageSqueezed(width = 336f, longestWordWidth = 90f, minMessageWidth = 140f, actionWidth = 168f))
     }
 
     @Test
     fun `an action that leaves the message under a third of the bar goes under it`() {
-        assertTrue(isMessageSqueezed(width = 336f, longestWordWidth = 60f, actionWidth = 240f))
+        assertTrue(isMessageSqueezed(width = 336f, longestWordWidth = 60f, minMessageWidth = 140f, actionWidth = 240f))
     }
 
     @Test
     fun `an action that leaves less than the longest word goes under the message`() {
-        assertTrue(isMessageSqueezed(width = 336f, longestWordWidth = 180f, actionWidth = 168f))
+        assertTrue(isMessageSqueezed(width = 336f, longestWordWidth = 180f, minMessageWidth = 140f, actionWidth = 168f))
+    }
+
+    @Test
+    fun `an action that leaves less than the least width of a message goes under it`() {
+        assertTrue(isMessageSqueezed(width = 336f, longestWordWidth = 90f, minMessageWidth = 280f, actionWidth = 168f))
     }
 }

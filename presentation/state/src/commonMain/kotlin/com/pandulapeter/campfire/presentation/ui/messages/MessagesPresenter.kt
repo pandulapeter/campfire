@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.sp
 
 /**
  * Draws the messages [Messages] shows when [place] is where they are drawn now ([MessagePlaces.isPresentedIn]). Only one
@@ -55,6 +56,7 @@ private fun MessageSnackbar(data: SnackbarData) = BoxWithConstraints {
             isMessageSqueezed(
                 width = minOf(maxWidth - SNACKBAR_MARGIN * 2, SNACKBAR_MAX_WIDTH).toPx(),
                 longestWordWidth = textMeasurer.measure(text = message, style = messageStyle).multiParagraph.intrinsics.minIntrinsicWidth,
+                minMessageWidth = MIN_MESSAGE_WIDTH.toPx(),
                 actionWidth = textMeasurer.measure(text = action, style = actionStyle, maxLines = 1).size.width + SNACKBAR_PADDING.toPx(),
             )
         }
@@ -62,9 +64,15 @@ private fun MessageSnackbar(data: SnackbarData) = BoxWithConstraints {
     Snackbar(snackbarData = data, actionOnNewLine = isActionOnNewLine)
 }
 
-/** Whether an action [actionWidth] wide leaves its message, in a bar [width] wide, under a third of it or less than its longest word. */
-internal fun isMessageSqueezed(width: Float, longestWordWidth: Float, actionWidth: Float) =
-    width - actionWidth < maxOf(longestWordWidth, width / 3)
+/**
+ * Whether an action [actionWidth] wide leaves its message, in a bar [width] wide, under a third of it, less than its longest
+ * word, or less than [minMessageWidth], where a sentence would run on one or two words a line.
+ */
+internal fun isMessageSqueezed(width: Float, longestWordWidth: Float, minMessageWidth: Float, actionWidth: Float) =
+    width - actionWidth < maxOf(longestWordWidth, minMessageWidth, width / 3)
+
+/** About twenty letters of a message, in its own unit, so that a large text size asks for as many. */
+private val MIN_MESSAGE_WIDTH = 140.sp
 
 /** What Material lays a bar out with: the room around it, the widest it gets, and the room beside and between its two texts. */
 private val SNACKBAR_MARGIN = 12.dp
