@@ -2022,10 +2022,10 @@
         <item quantity="one">%1$d anexo ficou fora do link: grande demais para compartilhar</item>
         <item quantity="other">%1$d anexos ficaram fora do link: grandes demais para compartilhar</item>
     </plurals>
-    <string name="share_scope_missing">Conecte o Dropbox de novo para permitir que o Campfire crie links.</string>
-    <string name="share_scope_missing_google_drive">Conecte o Google Drive de novo para permitir que o Campfire crie links.</string>
-    <string name="share_authorization">O Dropbox não aceita mais a conexão. Conecte de novo para criar links.</string>
-    <string name="share_authorization_google_drive">O Google Drive não aceita mais a conexão. Conecte de novo para criar links.</string>
+    <string name="share_scope_missing">Conecte o Dropbox de novo para permitir que o Campfire gerencie seus links compartilhados.</string>
+    <string name="share_scope_missing_google_drive">Conecte o Google Drive de novo para permitir que o Campfire gerencie seus links compartilhados.</string>
+    <string name="share_authorization">O Dropbox não aceita mais a conexão. Conecte de novo para gerenciar seus links compartilhados.</string>
+    <string name="share_authorization_google_drive">O Google Drive não aceita mais a conexão. Conecte de novo para gerenciar seus links compartilhados.</string>
     <string name="share_too_large">Grande demais para compartilhar como link (mais de %1$d MB).</string>
     <string name="share_not_public">Sua conta do Dropbox não permite links públicos.</string>
     <string name="share_not_public_google_drive">Sua conta do Google Drive não permite links públicos.</string>

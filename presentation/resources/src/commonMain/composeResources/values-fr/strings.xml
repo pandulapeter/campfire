@@ -2027,10 +2027,10 @@
         <item quantity="one">%1$d pièce jointe est absente du lien : trop volumineuse pour être partagée</item>
         <item quantity="other">%1$d pièces jointes sont absentes du lien : trop volumineuses pour être partagées</item>
     </plurals>
-    <string name="share_scope_missing">Reconnecte Dropbox pour autoriser Campfire à créer des liens.</string>
-    <string name="share_scope_missing_google_drive">Reconnecte Google Drive pour autoriser Campfire à créer des liens.</string>
-    <string name="share_authorization">Dropbox n\'accepte plus la connexion. Reconnecte-le pour créer des liens.</string>
-    <string name="share_authorization_google_drive">Google Drive n\'accepte plus la connexion. Reconnecte-le pour créer des liens.</string>
+    <string name="share_scope_missing">Reconnecte Dropbox pour autoriser Campfire à gérer tes liens partagés.</string>
+    <string name="share_scope_missing_google_drive">Reconnecte Google Drive pour autoriser Campfire à gérer tes liens partagés.</string>
+    <string name="share_authorization">Dropbox n\'accepte plus la connexion. Reconnecte-le pour gérer tes liens partagés.</string>
+    <string name="share_authorization_google_drive">Google Drive n\'accepte plus la connexion. Reconnecte-le pour gérer tes liens partagés.</string>
     <string name="share_too_large">Trop volumineux pour être partagé par lien (plus de %1$d Mo).</string>
     <string name="share_not_public">Ton compte Dropbox n\'autorise pas les liens publics.</string>
     <string name="share_not_public_google_drive">Ton compte Google Drive n\'autorise pas les liens publics.</string>

@@ -2031,10 +2031,10 @@
         <item quantity="one">%1$d attachment is left out of the link: too large to share</item>
         <item quantity="other">%1$d attachments are left out of the link: too large to share</item>
     </plurals>
-    <string name="share_scope_missing">Connect Dropbox again to allow Campfire to make links.</string>
-    <string name="share_scope_missing_google_drive">Connect Google Drive again to allow Campfire to make links.</string>
-    <string name="share_authorization">Dropbox no longer accepts the connection. Connect again to make links.</string>
-    <string name="share_authorization_google_drive">Google Drive no longer accepts the connection. Connect again to make links.</string>
+    <string name="share_scope_missing">Connect Dropbox again to let Campfire manage your shared links.</string>
+    <string name="share_scope_missing_google_drive">Connect Google Drive again to let Campfire manage your shared links.</string>
+    <string name="share_authorization">Dropbox no longer accepts the connection. Connect again to manage your shared links.</string>
+    <string name="share_authorization_google_drive">Google Drive no longer accepts the connection. Connect again to manage your shared links.</string>
     <string name="share_too_large">Too large to share as a link (over %1$d MB).</string>
     <string name="share_not_public">Your Dropbox account doesn't allow public links.</string>
     <string name="share_not_public_google_drive">Your Google Drive account doesn't allow public links.</string>

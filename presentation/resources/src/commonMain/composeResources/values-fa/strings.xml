@@ -2031,10 +2031,10 @@
         <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای اشتراک‌گذاری بیش از حد بزرگ است</item>
         <item quantity="other">%1$d پیوست از پیوند کنار گذاشته شدند: برای اشتراک‌گذاری بیش از حد بزرگ‌اند</item>
     </plurals>
-    <string name="share_scope_missing">Dropbox را دوباره متصل کنید تا Campfire اجازهٔ ساختن پیوند داشته باشد.</string>
-    <string name="share_scope_missing_google_drive">Google Drive را دوباره متصل کنید تا Campfire اجازهٔ ساختن پیوند داشته باشد.</string>
-    <string name="share_authorization">Dropbox دیگر اتصال را نمی‌پذیرد. برای ساختن پیوند دوباره متصل شوید.</string>
-    <string name="share_authorization_google_drive">Google Drive دیگر اتصال را نمی‌پذیرد. برای ساختن پیوند دوباره متصل شوید.</string>
+    <string name="share_scope_missing">Dropbox را دوباره متصل کنید تا Campfire بتواند پیوندهای اشتراکی شما را مدیریت کند.</string>
+    <string name="share_scope_missing_google_drive">Google Drive را دوباره متصل کنید تا Campfire بتواند پیوندهای اشتراکی شما را مدیریت کند.</string>
+    <string name="share_authorization">Dropbox دیگر اتصال را نمی‌پذیرد. برای مدیریت پیوندهای اشتراکی‌تان دوباره متصل شوید.</string>
+    <string name="share_authorization_google_drive">Google Drive دیگر اتصال را نمی‌پذیرد. برای مدیریت پیوندهای اشتراکی‌تان دوباره متصل شوید.</string>
     <string name="share_too_large">برای اشتراک‌گذاری به‌صورت پیوند بیش از حد بزرگ است (بیش از %1$d مگابایت).</string>
     <string name="share_not_public">حساب Dropbox شما اجازهٔ پیوند عمومی نمی‌دهد.</string>
     <string name="share_not_public_google_drive">حساب Google Drive شما اجازهٔ پیوند عمومی نمی‌دهد.</string>

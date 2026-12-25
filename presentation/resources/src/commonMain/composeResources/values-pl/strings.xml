@@ -2082,10 +2082,10 @@
         <item quantity="few">%1$d załączniki pominięto w linku: za duże, by je udostępnić</item>
         <item quantity="other">%1$d załączników pominięto w linku: za duże, by je udostępnić</item>
     </plurals>
-    <string name="share_scope_missing">Połącz się ponownie z Dropboksem, aby Campfire mógł tworzyć linki.</string>
-    <string name="share_scope_missing_google_drive">Połącz się ponownie z Dyskiem Google, aby Campfire mógł tworzyć linki.</string>
-    <string name="share_authorization">Dropbox nie akceptuje już połączenia. Połącz się ponownie, aby tworzyć linki.</string>
-    <string name="share_authorization_google_drive">Dysk Google nie akceptuje już połączenia. Połącz się ponownie, aby tworzyć linki.</string>
+    <string name="share_scope_missing">Połącz się ponownie z Dropboksem, aby Campfire mógł zarządzać twoimi udostępnionymi linkami.</string>
+    <string name="share_scope_missing_google_drive">Połącz się ponownie z Dyskiem Google, aby Campfire mógł zarządzać twoimi udostępnionymi linkami.</string>
+    <string name="share_authorization">Dropbox nie akceptuje już połączenia. Połącz się ponownie, aby zarządzać udostępnionymi linkami.</string>
+    <string name="share_authorization_google_drive">Dysk Google nie akceptuje już połączenia. Połącz się ponownie, aby zarządzać udostępnionymi linkami.</string>
     <string name="share_too_large">Za duże, by udostępnić jako link (ponad %1$d MB).</string>
     <string name="share_not_public">Twoje konto Dropbox nie pozwala na publiczne linki.</string>
     <string name="share_not_public_google_drive">Twoje konto Dysku Google nie pozwala na publiczne linki.</string>

@@ -2091,10 +2091,10 @@
         <item quantity="few">%1$d prílohy sú z odkazu vynechané: sú príliš veľké na zdieľanie</item>
         <item quantity="other">%1$d príloh je z odkazu vynechaných: sú príliš veľké na zdieľanie</item>
     </plurals>
-    <string name="share_scope_missing">Pripoj Dropbox znova, aby mohol Campfire vytvárať odkazy.</string>
-    <string name="share_scope_missing_google_drive">Pripoj Disk Google znova, aby mohol Campfire vytvárať odkazy.</string>
-    <string name="share_authorization">Dropbox už pripojenie neprijíma. Ak chceš vytvárať odkazy, pripoj sa znova.</string>
-    <string name="share_authorization_google_drive">Disk Google už pripojenie neprijíma. Ak chceš vytvárať odkazy, pripoj sa znova.</string>
+    <string name="share_scope_missing">Pripoj Dropbox znova, aby mohol Campfire spravovať tvoje zdieľané odkazy.</string>
+    <string name="share_scope_missing_google_drive">Pripoj Disk Google znova, aby mohol Campfire spravovať tvoje zdieľané odkazy.</string>
+    <string name="share_authorization">Dropbox už pripojenie neprijíma. Ak chceš spravovať zdieľané odkazy, pripoj sa znova.</string>
+    <string name="share_authorization_google_drive">Disk Google už pripojenie neprijíma. Ak chceš spravovať zdieľané odkazy, pripoj sa znova.</string>
     <string name="share_too_large">Príliš veľké na zdieľanie odkazom (viac ako %1$d MB).</string>
     <string name="share_not_public">Tvoj účet Dropbox nepovoľuje verejné odkazy.</string>
     <string name="share_not_public_google_drive">Tvoj účet Disku Google nepovoľuje verejné odkazy.</string>

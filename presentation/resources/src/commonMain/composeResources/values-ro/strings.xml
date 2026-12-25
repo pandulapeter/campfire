@@ -2094,10 +2094,10 @@
         <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi partajate</item>
         <item quantity="other">%1$d de atașamente lipsesc din link: prea mari pentru a fi partajate</item>
     </plurals>
-    <string name="share_scope_missing">Conectează din nou Dropbox ca să-i permiți lui Campfire să creeze linkuri.</string>
-    <string name="share_scope_missing_google_drive">Conectează din nou Google Drive ca să-i permiți lui Campfire să creeze linkuri.</string>
-    <string name="share_authorization">Dropbox nu mai acceptă conexiunea. Conectează-te din nou pentru a crea linkuri.</string>
-    <string name="share_authorization_google_drive">Google Drive nu mai acceptă conexiunea. Conectează-te din nou pentru a crea linkuri.</string>
+    <string name="share_scope_missing">Conectează din nou Dropbox ca să-i permiți lui Campfire să-ți gestioneze linkurile partajate.</string>
+    <string name="share_scope_missing_google_drive">Conectează din nou Google Drive ca să-i permiți lui Campfire să-ți gestioneze linkurile partajate.</string>
+    <string name="share_authorization">Dropbox nu mai acceptă conexiunea. Conectează-te din nou pentru a-ți gestiona linkurile partajate.</string>
+    <string name="share_authorization_google_drive">Google Drive nu mai acceptă conexiunea. Conectează-te din nou pentru a-ți gestiona linkurile partajate.</string>
     <string name="share_too_large">Prea mare pentru a fi partajat ca link (peste %1$d MB).</string>
     <string name="share_not_public">Contul tău Dropbox nu permite linkuri publice.</string>
     <string name="share_not_public_google_drive">Contul tău Google Drive nu permite linkuri publice.</string>

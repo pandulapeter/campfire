@@ -2021,10 +2021,10 @@
         <item quantity="one">%1$d adjunto queda fuera del enlace: demasiado grande para compartir</item>
         <item quantity="other">%1$d adjuntos quedan fuera del enlace: demasiado grandes para compartir</item>
     </plurals>
-    <string name="share_scope_missing">Vuelve a conectar Dropbox para permitir que Campfire cree enlaces.</string>
-    <string name="share_scope_missing_google_drive">Vuelve a conectar Google Drive para permitir que Campfire cree enlaces.</string>
-    <string name="share_authorization">Dropbox ya no acepta la conexión. Vuelve a conectarlo para crear enlaces.</string>
-    <string name="share_authorization_google_drive">Google Drive ya no acepta la conexión. Vuelve a conectarlo para crear enlaces.</string>
+    <string name="share_scope_missing">Vuelve a conectar Dropbox para permitir que Campfire gestione tus enlaces compartidos.</string>
+    <string name="share_scope_missing_google_drive">Vuelve a conectar Google Drive para permitir que Campfire gestione tus enlaces compartidos.</string>
+    <string name="share_authorization">Dropbox ya no acepta la conexión. Vuelve a conectarlo para gestionar tus enlaces compartidos.</string>
+    <string name="share_authorization_google_drive">Google Drive ya no acepta la conexión. Vuelve a conectarlo para gestionar tus enlaces compartidos.</string>
     <string name="share_too_large">Demasiado grande para compartirlo como enlace (más de %1$d MB).</string>
     <string name="share_not_public">Tu cuenta de Dropbox no permite enlaces públicos.</string>
     <string name="share_not_public_google_drive">Tu cuenta de Google Drive no permite enlaces públicos.</string>

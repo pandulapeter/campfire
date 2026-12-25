@@ -2091,10 +2091,10 @@
         <item quantity="two">שני קבצים מצורפים לא נכללו בקישור: גדולים מדי לשיתוף</item>
         <item quantity="other">%1$d קבצים מצורפים לא נכללו בקישור: גדולים מדי לשיתוף</item>
     </plurals>
-    <string name="share_scope_missing">חברו את Dropbox מחדש כדי לאפשר ל־Campfire ליצור קישורים.</string>
-    <string name="share_scope_missing_google_drive">חברו את Google Drive מחדש כדי לאפשר ל־Campfire ליצור קישורים.</string>
-    <string name="share_authorization">Dropbox כבר לא מקבל את החיבור. חברו מחדש כדי ליצור קישורים.</string>
-    <string name="share_authorization_google_drive">Google Drive כבר לא מקבל את החיבור. חברו מחדש כדי ליצור קישורים.</string>
+    <string name="share_scope_missing">חברו את Dropbox מחדש כדי לאפשר ל־Campfire לנהל את קישורי השיתוף שלכם.</string>
+    <string name="share_scope_missing_google_drive">חברו את Google Drive מחדש כדי לאפשר ל־Campfire לנהל את קישורי השיתוף שלכם.</string>
+    <string name="share_authorization">Dropbox כבר לא מקבל את החיבור. חברו מחדש כדי לנהל את קישורי השיתוף שלכם.</string>
+    <string name="share_authorization_google_drive">Google Drive כבר לא מקבל את החיבור. חברו מחדש כדי לנהל את קישורי השיתוף שלכם.</string>
     <string name="share_too_large">גדול מדי לשיתוף כקישור (יותר מ־&#x2066;%1$d MB&#x2069;).</string>
     <string name="share_not_public">חשבון ה־Dropbox שלכם לא מאפשר קישורים ציבוריים.</string>
     <string name="share_not_public_google_drive">חשבון ה־Google Drive שלכם לא מאפשר קישורים ציבוריים.</string>

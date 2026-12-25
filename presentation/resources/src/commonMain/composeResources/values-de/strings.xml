@@ -2021,10 +2021,10 @@
         <item quantity="one">%1$d Anhang fehlt im Link: zu groß zum Teilen</item>
         <item quantity="other">%1$d Anhänge fehlen im Link: zu groß zum Teilen</item>
     </plurals>
-    <string name="share_scope_missing">Verbinde Dropbox erneut, damit Campfire Links erstellen kann.</string>
-    <string name="share_scope_missing_google_drive">Verbinde Google Drive erneut, damit Campfire Links erstellen kann.</string>
-    <string name="share_authorization">Dropbox akzeptiert die Verbindung nicht mehr. Verbinde dich erneut, um Links zu erstellen.</string>
-    <string name="share_authorization_google_drive">Google Drive akzeptiert die Verbindung nicht mehr. Verbinde dich erneut, um Links zu erstellen.</string>
+    <string name="share_scope_missing">Verbinde Dropbox erneut, damit Campfire deine geteilten Links verwalten kann.</string>
+    <string name="share_scope_missing_google_drive">Verbinde Google Drive erneut, damit Campfire deine geteilten Links verwalten kann.</string>
+    <string name="share_authorization">Dropbox akzeptiert die Verbindung nicht mehr. Verbinde dich erneut, um deine geteilten Links zu verwalten.</string>
+    <string name="share_authorization_google_drive">Google Drive akzeptiert die Verbindung nicht mehr. Verbinde dich erneut, um deine geteilten Links zu verwalten.</string>
     <string name="share_too_large">Zu groß, um es als Link zu teilen (über %1$d MB).</string>
     <string name="share_not_public">Dein Dropbox-Konto erlaubt keine öffentlichen Links.</string>
     <string name="share_not_public_google_drive">Dein Google-Drive-Konto erlaubt keine öffentlichen Links.</string>

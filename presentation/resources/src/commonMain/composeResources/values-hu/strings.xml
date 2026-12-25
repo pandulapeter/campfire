@@ -2020,10 +2020,10 @@
         <item quantity="one">%1$d csatolmány kimarad a linkből: túl nagy a megosztáshoz</item>
         <item quantity="other">%1$d csatolmány kimarad a linkből: túl nagyok a megosztáshoz</item>
     </plurals>
-    <string name="share_scope_missing">Csatlakoztasd újra a Dropboxot, hogy a Campfire linkeket készíthessen.</string>
-    <string name="share_scope_missing_google_drive">Csatlakoztasd újra a Google Drive-ot, hogy a Campfire linkeket készíthessen.</string>
-    <string name="share_authorization">A Dropbox már nem fogadja el a kapcsolatot. Csatlakoztasd újra a linkek készítéséhez.</string>
-    <string name="share_authorization_google_drive">A Google Drive már nem fogadja el a kapcsolatot. Csatlakoztasd újra a linkek készítéséhez.</string>
+    <string name="share_scope_missing">Csatlakoztasd újra a Dropboxot, hogy a Campfire kezelhesse a megosztott linkjeidet.</string>
+    <string name="share_scope_missing_google_drive">Csatlakoztasd újra a Google Drive-ot, hogy a Campfire kezelhesse a megosztott linkjeidet.</string>
+    <string name="share_authorization">A Dropbox már nem fogadja el a kapcsolatot. Csatlakoztasd újra a megosztott linkjeid kezeléséhez.</string>
+    <string name="share_authorization_google_drive">A Google Drive már nem fogadja el a kapcsolatot. Csatlakoztasd újra a megosztott linkjeid kezeléséhez.</string>
     <string name="share_too_large">Túl nagy ahhoz, hogy linkként oszd meg (több mint %1$d MB).</string>
     <string name="share_not_public">A Dropbox-fiókod nem engedélyezi a nyilvános linkeket.</string>
     <string name="share_not_public_google_drive">A Google Drive-fiókod nem engedélyezi a nyilvános linkeket.</string>

@@ -2021,10 +2021,10 @@
         <item quantity="one">%1$d allegato è escluso dal link: troppo grande da condividere</item>
         <item quantity="other">%1$d allegati sono esclusi dal link: troppo grandi da condividere</item>
     </plurals>
-    <string name="share_scope_missing">Connetti di nuovo Dropbox per permettere a Campfire di creare link.</string>
-    <string name="share_scope_missing_google_drive">Connetti di nuovo Google Drive per permettere a Campfire di creare link.</string>
-    <string name="share_authorization">Dropbox non accetta più la connessione. Connettilo di nuovo per creare link.</string>
-    <string name="share_authorization_google_drive">Google Drive non accetta più la connessione. Connettilo di nuovo per creare link.</string>
+    <string name="share_scope_missing">Connetti di nuovo Dropbox per permettere a Campfire di gestire i tuoi link condivisi.</string>
+    <string name="share_scope_missing_google_drive">Connetti di nuovo Google Drive per permettere a Campfire di gestire i tuoi link condivisi.</string>
+    <string name="share_authorization">Dropbox non accetta più la connessione. Connettilo di nuovo per gestire i tuoi link condivisi.</string>
+    <string name="share_authorization_google_drive">Google Drive non accetta più la connessione. Connettilo di nuovo per gestire i tuoi link condivisi.</string>
     <string name="share_too_large">Troppo grande da condividere come link (oltre %1$d MB).</string>
     <string name="share_not_public">Il tuo account Dropbox non permette i link pubblici.</string>
     <string name="share_not_public_google_drive">Il tuo account Google Drive non permette i link pubblici.</string>

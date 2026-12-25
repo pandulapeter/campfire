@@ -2094,10 +2094,10 @@
         <item quantity="few">%1$d вкладення не ввійшли до посилання: завеликі, щоб ними поділитися</item>
         <item quantity="other">%1$d вкладень не ввійшли до посилання: завеликі, щоб ними поділитися</item>
     </plurals>
-    <string name="share_scope_missing">Підключи Dropbox знову, щоб дозволити Campfire створювати посилання.</string>
-    <string name="share_scope_missing_google_drive">Підключи Google Диск знову, щоб дозволити Campfire створювати посилання.</string>
-    <string name="share_authorization">Dropbox більше не приймає підключення. Підключи його знову, щоб створювати посилання.</string>
-    <string name="share_authorization_google_drive">Google Диск більше не приймає підключення. Підключи його знову, щоб створювати посилання.</string>
+    <string name="share_scope_missing">Підключи Dropbox знову, щоб дозволити Campfire керувати твоїми спільними посиланнями.</string>
+    <string name="share_scope_missing_google_drive">Підключи Google Диск знову, щоб дозволити Campfire керувати твоїми спільними посиланнями.</string>
+    <string name="share_authorization">Dropbox більше не приймає підключення. Підключи його знову, щоб керувати своїми спільними посиланнями.</string>
+    <string name="share_authorization_google_drive">Google Диск більше не приймає підключення. Підключи його знову, щоб керувати своїми спільними посиланнями.</string>
     <string name="share_too_large">Завелике, щоб поділитися посиланням (понад %1$d МБ).</string>
     <string name="share_not_public">Твій обліковий запис Dropbox не дозволяє публічних посилань.</string>
     <string name="share_not_public_google_drive">Твій обліковий запис Google Диска не дозволяє публічних посилань.</string>

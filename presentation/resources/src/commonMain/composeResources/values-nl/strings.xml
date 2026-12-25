@@ -2021,10 +2021,10 @@
         <item quantity="one">%1$d bijlage is weggelaten uit de link: te groot om te delen</item>
         <item quantity="other">%1$d bijlagen zijn weggelaten uit de link: te groot om te delen</item>
     </plurals>
-    <string name="share_scope_missing">Verbind Dropbox opnieuw zodat Campfire links kan maken.</string>
-    <string name="share_scope_missing_google_drive">Verbind Google Drive opnieuw zodat Campfire links kan maken.</string>
-    <string name="share_authorization">Dropbox accepteert de verbinding niet meer. Verbind opnieuw om links te maken.</string>
-    <string name="share_authorization_google_drive">Google Drive accepteert de verbinding niet meer. Verbind opnieuw om links te maken.</string>
+    <string name="share_scope_missing">Verbind Dropbox opnieuw zodat Campfire je gedeelde links kan beheren.</string>
+    <string name="share_scope_missing_google_drive">Verbind Google Drive opnieuw zodat Campfire je gedeelde links kan beheren.</string>
+    <string name="share_authorization">Dropbox accepteert de verbinding niet meer. Verbind opnieuw om je gedeelde links te beheren.</string>
+    <string name="share_authorization_google_drive">Google Drive accepteert de verbinding niet meer. Verbind opnieuw om je gedeelde links te beheren.</string>
     <string name="share_too_large">Te groot om als link te delen (meer dan %1$d MB).</string>
     <string name="share_not_public">Je Dropbox-account staat geen openbare links toe.</string>
     <string name="share_not_public_google_drive">Je Google Drive-account staat geen openbare links toe.</string>

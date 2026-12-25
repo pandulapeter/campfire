@@ -2021,10 +2021,10 @@
         <item quantity="one">%1$d συνημμένο δεν περιλαμβάνεται στον σύνδεσμο: είναι πολύ μεγάλο για κοινοποίηση</item>
         <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>
     </plurals>
-    <string name="share_scope_missing">Σύνδεσε ξανά το Dropbox για να επιτρέψεις στο Campfire να δημιουργεί συνδέσμους.</string>
-    <string name="share_scope_missing_google_drive">Σύνδεσε ξανά το Google Drive για να επιτρέψεις στο Campfire να δημιουργεί συνδέσμους.</string>
-    <string name="share_authorization">Το Dropbox δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να δημιουργήσεις συνδέσμους.</string>
-    <string name="share_authorization_google_drive">Το Google Drive δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να δημιουργήσεις συνδέσμους.</string>
+    <string name="share_scope_missing">Σύνδεσε ξανά το Dropbox για να επιτρέψεις στο Campfire να διαχειρίζεται τους κοινόχρηστους συνδέσμους σου.</string>
+    <string name="share_scope_missing_google_drive">Σύνδεσε ξανά το Google Drive για να επιτρέψεις στο Campfire να διαχειρίζεται τους κοινόχρηστους συνδέσμους σου.</string>
+    <string name="share_authorization">Το Dropbox δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να διαχειριστείς τους κοινόχρηστους συνδέσμους σου.</string>
+    <string name="share_authorization_google_drive">Το Google Drive δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να διαχειριστείς τους κοινόχρηστους συνδέσμους σου.</string>
     <string name="share_too_large">Πολύ μεγάλο για κοινοποίηση ως σύνδεσμος (πάνω από %1$d MB).</string>
     <string name="share_not_public">Ο λογαριασμός σου στο Dropbox δεν επιτρέπει δημόσιους συνδέσμους.</string>
     <string name="share_not_public_google_drive">Ο λογαριασμός σου στο Google Drive δεν επιτρέπει δημόσιους συνδέσμους.</string>
