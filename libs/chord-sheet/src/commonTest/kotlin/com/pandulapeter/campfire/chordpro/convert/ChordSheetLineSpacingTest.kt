@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ChordSheetLineSpacingTest {
 
@@ -65,6 +66,20 @@ class ChordSheetLineSpacingTest {
     }
 
     @Test
+    fun `stanzas whose chord rows stand under their lyrics stay apart`() {
+        for (stanza in listOf("one two three\nG  D", "one two three\nG  D\nfour five six\nC  D")) {
+            assertEquals(4, Regex("\n\n").findAll(convert(List(4) { stanza }.joinToString("\n\n"))).count())
+        }
+    }
+
+    @Test
+    fun `chord rows under their lyrics are not set over the next ones where the song ends in a lyric`() {
+        val song = convert("Riverlight\n\n" + "one two three\nG  D\n\n".repeat(4) + "four five six")
+
+        assertTrue("one two three\n[G] [D]\n\none two three" in song, song)
+    }
+
+    @Test
     fun `an ordinary song keeps the blank lines between its stanzas and around its tab`() {
         val song = "G     D\nHello world\nEm   C\nSing along\n\nG      D\nSecond verse\nand its end\n\ne|--0--2--|\nB|--1--3--|\n\nG\nThe last line"
         assertEquals(
@@ -80,5 +95,15 @@ class ChordSheetLineSpacingTest {
             wholeSize = 6_400,
             inputOf = { size -> List(size) { "G     D\nHello world" + if (it % 4 == 3) "\n" else "" }.joinToString("\n\n") },
         ) { convert(it) }
+    }
+
+    @Test
+    fun `a blank line between each chord row and its lyric with none after the lyric is left out`() {
+        val text = "C      G\n\nPaper boat upon the river\nAm     F\n\nLantern in the window\nC      G\n\nDown to the sea\n\nC      G\n\nHome again by morning"
+
+        assertEquals(
+            "[C]Paper [G]boat upon the river\n[Am]Lantern [F]in the window\n[C]Down to [G]the sea\n\n[C]Home ag[G]ain by morning\n",
+            ChordSheetConverter.convert(ChordSheet.ofPlainText(text), guessesTitle = false).single(),
+        )
     }
 }

@@ -53,6 +53,7 @@ internal object ChordSheetLineSpacing {
         val before = gaps.sum()
         val isApart = gaps.none { it == 0 }
         val start = if (isApart) 0 else kinds.indexOfFirst { it == Kind.ROW || it == Kind.HEADING }
+        joinRows(kinds, gaps, start)
         joinLines(kinds, gaps, start, isApart)
         joinPairs(kinds, gaps, start)
         if (gaps.sum() == before) return lines
@@ -64,6 +65,18 @@ internal object ChordSheetLineSpacing {
 
     /** A word as likely sung is a heading here unless it stands [isUnderRow], as [LineKinds] reads it. */
     private fun isHeading(text: String, isUnderRow: Boolean) = ChordSheetHeadings.parse(text)?.let { !it.isAmbiguous || !isUnderRow } == true
+
+    /**
+     * Closes the [gaps] between the chord rows and their lyrics where a sheet sets a blank line there and none after the
+     * lyric: a stanza never breaks between a row and its lyric while the next row touches it. A sheet ending in a row, or whose
+     * first row touches the lyric over it, has its chords under the lyrics as likely, and breaks its stanzas there.
+     */
+    private fun joinRows(kinds: List<Kind>, gaps: IntArray, start: Int) {
+        val parted = (start until gaps.lastIndex).filter { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC && gaps[it] == 1 && gaps[it + 1] == 0 && kinds[it + 2] == Kind.ROW }
+        val touching = (start until gaps.size).count { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC && gaps[it] == 0 }
+        if (parted.size < 2 || parted.size <= touching || kinds.last() == Kind.ROW || start > 0 && gaps[start - 1] == 0 && kinds[start - 1] == Kind.LYRIC) return
+        for (at in start until gaps.size) if (gaps[at] == 1 && kinds[at] == Kind.ROW && kinds[at + 1] == Kind.LYRIC) gaps[at] = 0
+    }
 
     /**
      * Closes the [gaps] of a sheet whose every line stands alone: no two of its lines touch ([isApart]), or its chord rows
