@@ -346,6 +346,22 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a number in the margin beside the first line of each song of a book opens it where no title does`() {
+        val songs = (1..24).map { "${names[it % 12]} ${names[it / 2 % 12]}" }
+        // Every third song has its title printed beside its number, which is set as the first lines of the others are, and every fifth its number in the line itself.
+        val pages = songs.mapIndexed { index, name ->
+            val lines = listOf(line(name, 10.0, 0.0)).filter { index % 3 == 0 } + song(name)
+            val number = "${index + 1}"
+            if (index % 5 == 4) listOf(line("$number  ${lines.first().spans.joinToString("") { it.text }}", 10.0, 40.0)) + lines.drop(1).shiftedFrom(52.0) else listOf(line(number, 10.0, 40.0)) + lines.shiftedFrom(40.0)
+        }.chunked(3).map { it.flatten() }
+        val text = songs(pages)
+
+        assertEquals(24, text.size)
+        assertEquals(songs.map { "Words of $it sung in line 1" }, text.map { song -> song.lines().first { "[G]" in it }.replace(Regex("\\[[GD]]"), "") })
+        assertEquals(emptyList(), text.flatMap { it.lines() }.filter { it.trim().toIntOrNull() != null })
+    }
+
+    @Test
     fun `a long text whose stanzas are numbered is one song`() {
         val pages = (1..24).chunked(4).map { part -> part.flatMap { listOf(line("$it. The first line of a stanza", 10.0, 0.0), line("And its second line", 10.0, 0.0), line("And its third", 10.0, 0.0), line("", 10.0, 0.0)) } }
         assertEquals(1, titles(pages).size)
@@ -472,6 +488,20 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `the small print of a song ending on the page of the next one stays with its song`() {
+        val pages = names.mapIndexed { index, name -> listOf(line("Printed by the friends of the camp", 8.0, 0.0)).filter { index == 4 } + line(name, 14.0, 0.0, bold = true) + song(name) }
+
+        assertTrue("Printed by the friends" in songs(pages)[3])
+    }
+
+    @Test
+    fun `verses numbered in the margin of a long text open no songs`() {
+        val pages = (1..30).map { listOf(line("$it", 10.0, 0.0)) + (1..4).map { index -> line("Words of verse $it sung in line $index", 10.0, (index - 1) * 12.0) } }.chunked(5).map { it.flatten() }
+
+        assertEquals(1, songs(pages).size)
+    }
+
+    @Test
     fun `a chapter’s name set as the numbered titles of a book are is no line of the song before it`() {
         val titles = names + names.map { "$it again" }
         val pages = titles.mapIndexed { index, name -> listOf(line("Songs of the sea", 13.0, 0.0, bold = true), line("", 10.0, 0.0)).filter { index % 4 == 2 } + line("${index + 1}. $name", 13.0, 0.0, bold = true) + song(name) }
@@ -551,6 +581,9 @@ class ChordSheetSongSplitTest {
     ) { pages -> ChordSheetSongSplit.cuts(pages, ChordSheetProfile(10.0)) }
 
     /** [title] with [rest] printed a little behind it on its line. */
+    /** The lines set one under the other from [baseline] on. */
+    private fun List<ChordSheet.Line>.shiftedFrom(baseline: Double) = mapIndexed { index, line -> line.copy(baseline = baseline + index * 12.0) }
+
     private fun behind(title: ChordSheet.Line, rest: ChordSheet.Line) = title.copy(spans = title.spans + rest.shifted(title.spans.last().end - 10.0))
 
     private fun ChordSheet.Line.shifted(x: Double) = spans.map { it.copy(start = it.start + x, end = it.end + x) }

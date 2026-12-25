@@ -70,7 +70,7 @@ internal object ChordSheetSongSplit {
         val atop = index?.titles.orEmpty().filter { it == leads[it.page]?.place }.toSet()
         val told = atop.takeIf { it.size >= FEWEST_ATOP && it.size > (types?.titles ?: typed).size * 2 }.orEmpty()
         val titles = types?.titles.orEmpty() + told + if (told.isEmpty()) listed.filter(::isUnnamed) else listed
-        val openings = titles + (if (byType) typed.map { it.place } else emptyList()) + listed
+        val openings = titles + types?.numbered.orEmpty().keys + (if (byType) typed.map { it.place } else emptyList()) + listed
         val opens = mutableSetOf(Place(0, 0))
         val dropped = mutableSetOf<Place>()
         var title = leads.firstOrNull()?.takeIf { it.line.isTitle || it.place in openings }
@@ -105,7 +105,7 @@ internal object ChordSheetSongSplit {
         if (opens.size > 1) pages.forEachIndexed { pageIndex, page -> page.forEachIndexed { lineIndex, line -> if (isContinuation(line.text)) dropped += Place(pageIndex, lineIndex) } }
         // A number alone on the line over a book's title counts the songs or the pages, and is no part of the song before it.
         if (types != null) dropped += opens.mapNotNull { place -> lineAbove(pages, place) }.filter { it !in opens && pages[it.page][it.line].text.trim().matches(bareNumber) }
-        return Cuts(opens, dropped + types?.headings.orEmpty(), ChordSheetSongNumbers.leading(songs), titles)
+        return Cuts(opens, dropped + types?.headings.orEmpty(), ChordSheetSongNumbers.leading(songs) + types?.numbered.orEmpty(), titles)
     }
 
     /** Whether [lead] is set apart from the text around it by its look, whatever the type of the book's other titles. */

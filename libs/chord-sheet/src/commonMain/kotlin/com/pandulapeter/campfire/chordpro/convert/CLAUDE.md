@@ -97,13 +97,15 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   more end in spaces and none starts with one (laminor.org, copied).
 - A book of five pages or more is cut by the types that open songs all through it (`ChordSheetTitleTypes`) and by the
   numbers it counts them by, five of its songs at least playing chords, or forty titles: a web page's own headings do as
-  much. Between a number and the next one no other title of that type opens a song. Contents naming the first line of
-  five pages or more, twice as many as that type opens, name its songs too. Any other document is cut by a title type
-  that stands out, else by a contents page. A type that stands out only from small print around the song (a consent box)
-  opens no song past a page's first line. A page half of whose lines name other
-  songs' titles is a list of them (`ChordSheetContents`), no song, nor is a cover on the first page or an imprint before
-  the first title. **No song is left out silently**: whatever else stands there, words without chords or a preface,
-  stays a part of its own to untick.
+  much. Between a number and the next one no other title of that type opens a song. Where nothing else tells its songs,
+  numbers alone in the margin beside each one's first line do. Contents naming the first line of five pages or more,
+  twice as many as that type opens, name its songs too. Any other document is cut by a title type that stands out, else
+  by a contents page. A type that stands out only from small print around the song (a consent box) opens no song past a
+  page's first line. A page half of whose lines name other songs' titles is a list of them (`ChordSheetContents`), no
+  song, nor is a cover on the first page or an imprint before the first title. A chapter's name (over the columns,
+  larger than the titles and over one, or on a page of its own) and a header over a page's first title are no song and
+  no lyric of the one before. **No song is left out silently**: whatever else stands there, words without chords or a
+  preface, stays a part of its own to untick.
 - **A song short of evidence is read as its book is** (`ChordSheetWriting`): Latin or spelled-out names, a small name
   for a minor, a minus for one, chords printed behind the words of each line (`ChordSheetChordsBehind`), the width of a
   column its lines wrap at and whether they open with a capital (`ChordSheetWrappedLines`). What the song shows itself

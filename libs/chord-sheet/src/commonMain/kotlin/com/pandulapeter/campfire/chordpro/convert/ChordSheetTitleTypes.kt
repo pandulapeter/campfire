@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetSongSplit.Line
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetSongSplit.Place
+import kotlin.math.abs
 
 /**
  * The titles of a book, by the type (size, weight, and heading style) that opens songs all through it, wherever on a page
@@ -33,6 +34,8 @@ internal class ChordSheetTitleTypes private constructor(
     val titles: Set<Place>,
     /** The lines of a title's type with no song of their own, only the next title under them: a chapter's name, and the page number and the part's name printed with it. */
     val headings: Set<Place>,
+    /** The lines opening a song by a number they start with, titles or not, and how many characters of each, from its first that is not blank, are that number. */
+    val numbered: Map<Place, Int> = emptyMap(),
 ) {
     private data class Type(val size: Double, val isBold: Boolean, val isHeading: Boolean)
 
@@ -71,6 +74,7 @@ internal class ChordSheetTitleTypes private constructor(
             val typedByLead = entries.filter { opensByLead(it, entries.getOrNull(it.index - 1), used) }
             // A text without pages is as likely one a page's list was copied into, which has no types to tell it by.
             val counted = if (pages.size == 1) emptyList() else counted(entries, typed + typedByLead)
+            if (typed.isEmpty() && counted.isEmpty()) return ofMarginNumbers(entries)
             val all = (typed + typedByLead + counted).distinctBy { it.index }.sortedBy { it.index }
             val headings = if (main == null) emptySet() else headings(all, entries, main.type)
             val openings = withoutBetween(all - headings, counted)
@@ -228,7 +232,35 @@ internal class ChordSheetTitleTypes private constructor(
             return chain.takeIf { isOfTitles && it.size >= FEWEST_COUNTED && lengths[lengths.size / 2] >= LINES_OF_A_SONG && it.distinctBy { entry -> entry.sheet }.size >= FEWEST_PAGES }.orEmpty()
         }
 
+        /**
+         * The songs of a book that prints no more over them than a number in the margin beside the first line, whether a title or a
+         * chord row: most stand there alone, a few are set in the line itself (`32  C      G7`). They count the book through, and
+         * not its pages.
+         */
+        private fun ofMarginNumbers(entries: List<Entry>): ChordSheetTitleTypes? {
+            val alone = entries.zipWithNext().mapNotNull { (entry, next) ->
+                val (baseline, nextBaseline) = (entry.line.line.baseline ?: return@mapNotNull null) to (next.line.line.baseline ?: return@mapNotNull null)
+                val isBeside = entry.sheet == next.sheet && abs(baseline - nextBaseline) < next.type.size * SAME_BASELINE
+                if (isBeside) entry.line.text.trim().takeIf { text -> text.length <= 4 && text.all { it in '0'..'9' } }?.let { entry to it.toInt() } else null
+            }.toMap()
+            if (alone.size < FEWEST_COUNTED) return null
+            val numbered = entries.mapNotNull { entry -> (alone[entry] ?: entry.number?.takeIf { numberInLine.containsMatchIn(entry.line.text) })?.let { entry to it } }
+            val numbers = numbered.map { (entry, number) -> ChordSheetSongNumbers.Numbered(entry.index, number, isStartedOver = entry in alone) }
+            val chain = ChordSheetSongNumbers.longestChain(numbers, FEWEST_LINES).map(numbered::get)
+            val (bare, inLine) = chain.partition { it.first in alone }
+            val countingPages = chain.groupingBy { (entry, number) -> number - entry.sheet }.eachCount().values.maxOrNull() ?: 0
+            val lengths = chain.zipWithNext { (opening), (next) -> next.index - opening.index }.sorted()
+            // Numbered verses stand so too, but are shorter.
+            if (bare.size < FEWEST_COUNTED || bare.size < inLine.size || bare.size * 2 < alone.size || lengths[lengths.size / 2] < LINES_OF_A_SONG || countingPages * 2 > chain.size || chain.distinctBy { it.first.sheet }.size < FEWEST_PAGES) return null
+            val places = bare.mapTo(mutableSetOf()) { it.first.place }
+            return ChordSheetTitleTypes(titles = places, headings = places, numbered = inLine.associate { (entry) -> entry.place to numberInLine.find(entry.line.text)!!.value.trimStart().length })
+        }
+
         private val blanks = Regex("\\s+")
+        private val numberInLine = Regex("^\\s*[0-9]{1,4}\\s{2,}")
+
+        /** How far apart, in ems, the baselines of what one line prints are at most. */
+        private const val SAME_BASELINE = 0.2
 
         /** How many pages a book's small headers stand atop at least: a single line may be the small print of the song before. */
         private const val FEWEST_HEADERS = 3
