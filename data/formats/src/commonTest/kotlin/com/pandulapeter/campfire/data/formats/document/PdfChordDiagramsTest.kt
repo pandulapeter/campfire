@@ -99,9 +99,9 @@ class PdfChordDiagramsTest {
     fun `a page of nothing but signs takes time in proportion to them`() {
         assertTakesTimeInProportion(
             wholeSize = 128_000,
-            inputOf = { size -> List(size) { Positioned(ChordSheet.Span("\u2022", it * 6.0, it * 6.0 + 6.0, 10.0), 0.0) } },
+            inputOf = { size -> List(size) { Positioned(ChordSheet.Span("\u2022", it * 6.0, it * 6.0 + 6.0, 10.0), it % 2 * 5.0) } },
         ) { signs ->
-            assertEquals(signs.size, PdfChordDiagrams.withoutDiagrams(signs).size)
+            assertEquals(0, PdfChordDiagrams.withoutDiagrams(signs).size)
         }
     }
 

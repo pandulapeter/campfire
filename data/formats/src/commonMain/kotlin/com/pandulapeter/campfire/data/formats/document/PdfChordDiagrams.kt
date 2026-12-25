@@ -22,14 +22,16 @@ import kotlin.math.abs
  * stays: a chord row in small type over its lyric is the song's own, and the lyric under it ends the run. A lone mark (a
  * barre's position) joins a run without making one, so a page number under a chord-only outro does not take it along;
  * a row of bare digits under a chord row (`1 2 3 4`) still reads as a diagram, which nothing in the glyphs tells apart.
+ * The dots, circles, and crosses of a grid go by their own closeness too, whatever stands beside them.
  */
 internal object PdfChordDiagrams {
     fun withoutDiagrams(glyphs: List<Positioned>): List<Positioned> = withoutGridSigns(withoutDiagramRows(withoutDiagramColumn(glyphs)))
 
     /**
      * [glyphs] without the signs left of diagrams whose names are set as large as the song's, or whose rows share a baseline
-     * with its text. Two rows of them stand nearer each other than the lines of a list its bullets begin, as a grid's frets
-     * do, and a sign beside one of those on its row is of the same grid or the next, whose dots may be further down.
+     * with its text. Two rows of them, one roughly under the other, stand nearer each other than the lines of a list its
+     * bullets begin, as a grid's frets do, and a sign beside one of those on its row is of the same grid or the next, whose
+     * dots may be further down.
      */
     private fun withoutGridSigns(glyphs: List<Positioned>): List<Positioned> {
         val signs = glyphs.indices.filter { isSign(glyphs[it]) }
