@@ -39,9 +39,11 @@ internal object PageTextCrop {
      * ([PageSongLines.clutterLines], [isMenuRow]). [headClutterChance] is the model's chance of the page's first printed line
      * being the page's own where it is left out, 0 where it is kept. [cutAfterLines] is the
      * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
-     * nothing was cut. [isChordPro] is a page that read as ChordPro before the crop, [tempo] the one the page draws the song's strumming at ([PageStrumming]), if any, and [names] the
-     * page's lines that may name the song's title or artist: those left out, and those kept under a label.
-     * [details] are, by each of the texts above, which of its lines are about the song rather than in it ([PageSongLines.detailLines]), and [pageTitle] is the page's own title, where it came with one.
+     * nothing was cut. [isChordPro] is a page that read as ChordPro before the crop, [isPage] one the app read itself, its
+     * structure marks with it, [tempo] the one the page draws the song's strumming at ([PageStrumming]), if any, and [names]
+     * the page's lines that may name the song's title or artist: those left out, and those kept under a label.
+     * [details] are, by each of the texts above, which of its lines are about the song rather than in it
+     * ([PageSongLines.detailLines]), and [pageTitle] is the page's own title, where it came with one.
      */
     data class CroppedPage(
         val text: String,
@@ -54,6 +56,7 @@ internal object PageTextCrop {
         val headClutterChance: Float,
         val cutAfterLines: Int?,
         val isChordPro: Boolean,
+        val isPage: Boolean,
         val tempo: Int?,
         val names: List<String>,
         val details: Map<String, Set<Int>>,
@@ -133,6 +136,7 @@ internal object PageTextCrop {
             headClutterChance = lines.indexOfFirst { it.isNotBlank() }.let { if (it in cropped.withHeader) 0f else found.clutterChances.getOrNull(it) ?: 0f },
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
             isChordPro = isChordPro,
+            isPage = marks != null,
             tempo = if (isChordPro) null else PageStrumming.of(lines).tempo,
             names = lines.filterIndexed { index, line -> line.isNotBlank() && (index !in kept || ':' in line) },
             details = details,
@@ -219,8 +223,8 @@ internal object PageTextCrop {
         val named = PageTitle(title = (if (isNamed) metadata.title else converted.title).orEmpty(), artist = metadata.artist?.ifBlank { null } ?: converted.artist)
         // The converter leaves two names joined by a colon as they are, which the line the cropper is sure of tells apart.
         val isColonSplit = named.artist == null && page.title != null && named.title.split(':', limit = 2).map(String::trim) == listOf(page.artist, page.title)
-        // ChordPro that names its song does so as its author wrote it.
-        val settled = if (page.isChordPro && isNamed) named else (if (isColonSplit) PageTitle(page.title, page.artist) else named).ordered(page.text, page.pageTitle, song).witnessed(page.pageTitle, page.names)
+        // ChordPro that names its song in a directive does so as its author wrote it.
+        val settled = if (page.isChordPro && !ChordProParser.parseMetadata(page.text).title.isNullOrBlank()) named else (if (isColonSplit) PageTitle(page.title, page.artist) else named).ordered(page.text, page.pageTitle, song).witnessed(page.pageTitle, page.names)
         val fields = buildMap {
             if (page.tempo != null && metadata.tempo.isNullOrBlank()) put(ChordProMetadataFields.Field.TEMPO, page.tempo.toString())
             if (isNamed && settled.title != named.title) put(ChordProMetadataFields.Field.TITLE, settled.title)
@@ -327,17 +331,22 @@ internal object PageTextCrop {
 
     /** The songs of [text], a part of [page], one that is ChordPro already as it is but for the plain lines naming it; null for none. */
     private fun convert(page: CroppedPage, text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null): List<String>? {
-        // Without the directive or the glued chord the crop left out, brackets set apart from the words would be escaped.
-        val songs = if (page.isChordPro && ChordSheetConverter.holdsInlineChords(text)) listOf(text) else {
-            val sheet = ChordSheet.ofPlainText(text)
-            // A sheet whose lines were joined as it was read (chords spoken out in the lyric) no longer counts them as the page does.
-            val details = page.details[text].orEmpty().takeIf { sheet.pages.sumOf { it.lines.size } == text.lines().size }.orEmpty()
-            // The title repeated is no artist, though the cropper may take it for one.
-            val named = page.artist?.takeUnless { it.equals(page.title, ignoreCase = true) }
-            // Known from nothing but the credit itself (`Autor: Dana Levi`), the name says no more than that line does.
-            val knownArtist = named?.takeUnless { name -> page.text.lines().filter { name in it }.let { it.isNotEmpty() && it.all(PageTitle::isWritersCredit) } } ?: PageTitle.of(page.pageTitle)?.artist
-            ChordSheetConverter.convert(sheet, String::normalizedToNfc, guessesTitle = guessesTitle, knownTitle = knownTitle, detailLines = details, knownArtist = knownArtist)
-        }
+        val sheet = ChordSheet.ofPlainText(text)
+        // A sheet whose lines were joined as it was read (chords spoken out in the lyric) no longer counts them as the page does.
+        val details = page.details[text].orEmpty().takeIf { sheet.pages.sumOf { it.lines.size } == text.lines().size }.orEmpty()
+        // The title repeated is no artist, though the cropper may take it for one.
+        val named = page.artist?.takeUnless { it.equals(page.title, ignoreCase = true) }
+        // Known from nothing but the credit itself (`Autor: Dana Levi`), the name says no more than that line does.
+        val knownArtist = named?.takeUnless { name -> page.text.lines().filter { name in it }.let { it.isNotEmpty() && it.all(PageTitle::isWritersCredit) } } ?: PageTitle.of(page.pageTitle)?.artist
+        val songs = ChordSheetConverter.convert(
+            sheet = sheet,
+            normalize = String::normalizedToNfc,
+            guessesTitle = guessesTitle,
+            knownTitle = knownTitle,
+            detailLines = details,
+            knownArtist = knownArtist,
+            isPage = page.isPage,
+        )
         return (if (guessesTitle && songs == listOf(text)) listOf(ChordSheetConverter.withPlainHeader(text)) else songs).takeIf { it.any(String::isNotBlank) }
     }
 }

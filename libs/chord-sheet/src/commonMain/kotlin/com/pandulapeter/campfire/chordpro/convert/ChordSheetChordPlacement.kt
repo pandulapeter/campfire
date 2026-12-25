@@ -62,6 +62,24 @@ internal object ChordSheetChordPlacement {
     internal fun isUnaligned(row: Rendered, tokens: List<Token>, lyric: Rendered) = isCharacterColumns(row) && !isPositioned(tokens) &&
         tokens.count { rowChord(it.text) } >= 3 && Graphemes.width(lyric.text.trim()) > row.text.trim().length * 2
 
+    /**
+     * [text] with what would read as ChordPro made plain ([ChordProLiteralText]), but where it [hasInlineChords] the
+     * brackets that hold one, or a sign a site writes for one (`[']`, `[7]`, `[(G]`).
+     */
+    private fun escaped(text: String, hasInlineChords: Boolean): String {
+        val plain = ChordProLiteralText.escape(text)
+        if (!hasInlineChords) return plain
+        val restored = StringBuilder(plain)
+        for (bracket in ChordProDirectives.brackets(text)) {
+            val name = bracket.content.trim('(', ')', ',', ' ', '\'', '*')
+            if (bracket.content.startsWith(ANNOTATION_MARKER) || name.none(Char::isLetter) || name.length == 1 || name in noChord || chord(name)) {
+                restored[bracket.range.first] = '['
+                restored[bracket.range.last] = ']'
+            }
+        }
+        return restored.toString()
+    }
+
     internal fun inline(line: Rendered, convertParentheses: Boolean): String {
         // Escape prose first, then insert only the chord tokens the classifier accepted.
         val replacements = mutableListOf<Triple<Int, Int, String>>()
@@ -98,7 +116,7 @@ internal object ChordSheetChordPlacement {
             } else line.positions.indexOfFirst { abs(it - span.start) < 0.01 }
             if (start >= 0) replacements += Triple(start, start + clean(span.text).length, chordName(span.text.trim()))
         }
-        val text = ChordProLiteralText.escape(line.text)
+        val text = escaped(line.text, line.hasInlineChords)
         return buildString {
             var cursor = 0
             for ((start, end, value) in replacements.sortedBy { it.first }) {
@@ -240,7 +258,7 @@ internal object ChordSheetChordPlacement {
         }
         val unpadded = withoutBidiPadding(lyrics, insertions, chordLefts)
         snapToClusters(unpadded, insertions)
-        var escaped = ChordProLiteralText.escape(unpadded)
+        var escaped = escaped(unpadded, lyrics.hasInlineChords)
         // A lyric printed a few columns in from the chord over it starts where that chord does, which is all its indent
         // says; written as it is, it would be sung after a pause of spaces. Two chords or more in the indent are played
         // before the words, so it is kept where they would otherwise run together.

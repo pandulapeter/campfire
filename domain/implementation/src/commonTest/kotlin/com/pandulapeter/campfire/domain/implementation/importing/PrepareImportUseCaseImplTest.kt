@@ -637,6 +637,26 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a page’s labels tabs and chord rows are read beside its chords in brackets and a pasted file’s are left`() = runTest {
+        val text = "Riverlight\nCapo: 2\n\nVerse 1:\n[G]Down by the [D]river light\n[C]We sang ['] until morning [Am,]\n\nChorus:\nG        D\nRiver of light\n" +
+            "\nSolo:\ne|--3--5--|\nB|--3--7--|\nG|--0--7--|"
+        val read = prepare()(listOf(page(text).copy(pageMarks = List(text.split('\n').size) { null }))).songs.single().text
+
+        assertTrue("{start_of_verse: Verse 1}\n[G]Down by the [D]river light\n[C]We sang ['] until morning [Am,]\n{end_of_verse}" in read, read)
+        assertTrue("[G]River of [D]light" in read && "{start_of_tab" in read, read)
+        val pasted = prepare()(listOf(page(text))).songs.single().text
+        assertTrue("Chorus:\nG        D\nRiver of light" in pasted, pasted)
+    }
+
+    @Test
+    fun `a page’s chorus headed alone among verses with chords in brackets ends before the next verse`() = runTest {
+        val text = "Riverlight\n\n[G]Down by the [D]mill\nI [C]sang\n\nChorus\n[G]River of [D]light\n\n[G]Up on the [D]hill\nI [C]rang"
+        val read = prepare()(listOf(page(text).copy(pageMarks = List(text.split('\n').size) { null }))).songs.single().text
+
+        assertTrue("{start_of_chorus: Chorus}\n[G]River of [D]light\n{end_of_chorus}" in read, read)
+    }
+
+    @Test
     fun `a soft line break in a text file’s plain header takes no other file of the batch with it`() = runTest {
         val plan = prepare()(listOf(ImportedFile("scan.txt", "Riverlight\nKey: G\u2028Capo: 2\n\n[G]Down by the [D]river".encodeToByteArray()), song("other.cho")))
 

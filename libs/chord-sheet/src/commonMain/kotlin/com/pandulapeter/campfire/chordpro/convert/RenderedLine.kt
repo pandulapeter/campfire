@@ -23,6 +23,8 @@ internal data class Rendered(
     val isHeaderPart: Boolean = false,
     val origin: Int? = null,
     val isDetail: Boolean = false,
+    /** Whether its chords in brackets among the words are the page's own notation, and no text to be escaped. */
+    val hasInlineChords: Boolean = false,
     /** Where the chords over a row holding right-to-left text in reading order hang from. */
     val bidi: ChordSheetBidiAnchors? = null,
 )

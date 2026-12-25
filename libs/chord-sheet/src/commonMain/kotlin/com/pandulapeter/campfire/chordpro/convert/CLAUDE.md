@@ -62,6 +62,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   in its brackets (`[(G)]`). `Bm7(5-)` is written `Bm7(b5)` here, the shared grammar staying as it is, since a `/` or a
   sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <- C`)
   stay text: their order alone would say the opposite.
+- **A web page with chords in brackets among its words is converted only where it is mixed** (`isMixed`): a chord row, a
+  tab, or a heading beside them, and no directive. Its bracketed chords stay as they are. A pasted
+  or opened file of the same text stays byte for byte.
 - Over a tab, a heading naming no section (`Intro`, `Solo`) opens one of its kind, until the next heading or lyric; a
   label naming none (`Part 1 of 2`) is the tab's own. A note in parentheses on a line of its own right over a staff
   (`(let ring)`) is a comment there, not a lyric ending that section; one over a lyric is a backing vocal.

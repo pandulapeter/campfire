@@ -402,7 +402,7 @@ internal object LineKinds {
      * sites print theirs (`|--0--2--|`): four lines or more in a row, as few as an instrument has, each opening with a
      * bar line and holding nothing but a staff's marks, which no table and no chord grid is written as.
      */
-    private fun tabStrings(texts: List<String>): List<Boolean> {
+    internal fun tabStrings(texts: List<String>): List<Boolean> {
         val strings = texts.map(::isTabString).toMutableList()
         var runStart = 0
         for (index in 0..texts.size) {

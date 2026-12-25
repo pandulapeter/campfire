@@ -238,13 +238,13 @@ internal object SongHeader {
         val trailing = mutableListOf<String>()
         val omitted = mutableSetOf<Int>()
         val text = lines[first].text.trim()
-        if (text.startsWith('[') || text.startsWith('{') || text.endsWith(':') || isAboutChords(text) || text.lowercase() in pageWords) return noTitle
+        if (ChordSheetConverter.showsInlineChords(lines[first]) || text.startsWith('[') || text.startsWith('{') || text.endsWith(':') || isAboutChords(text) || text.lowercase() in pageWords) return noTitle
         val (name, named) = ChordSheetTitles.split(text)
         val under = lines.getOrNull(first + 1)?.text?.trim().orEmpty()
         val apart = if (named == null) creditApart(lines, kinds, first + 1) else null
         val credit = creditOf(lines, kinds, apart ?: (first + 1))
         val isSung = credit == null && creditName(under) != null
-        val isFurniture = kinds.getOrNull(first + 1) == LineKind.LYRIC && (isAboutChords(under) || ChordSheetArtistLine.isFurniture(under))
+        val isFurniture = kinds.getOrNull(first + 1) == LineKind.LYRIC && (ChordSheetConverter.showsInlineChords(lines[first + 1]) || isAboutChords(under) || ChordSheetArtistLine.isFurniture(under))
         val creditAt = apart ?: (first + 1).takeIf {
             named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isFurniture && !isSung && (credit != null || when (kinds.getOrNull(it + 1)) {
                 LineKind.METADATA -> true

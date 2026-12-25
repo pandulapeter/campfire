@@ -50,6 +50,9 @@ public object ChordSheetConverter {
      * restating them is left out by, as one restating the title the sheet's own first lines name is.
      * @param knownArtist who performs the song where the caller knows it, so that a credit of anyone else for writing it is only that.
      * @param detailLines the lines, by their index among all the sheet's, a caller knows to be about the song ([ChordSheetDetailLines]).
+     * @param isPage the text is a web page's, read by the app: a site printing chords in brackets among the words may
+     * write its labels, tabs, and chord rows as any other does ([isMixed]). Those are converted then, and the chords in
+     * brackets stay where they are ([Rendered.hasInlineChords]).
      */
     public fun convert(
         sheet: ChordSheet,
@@ -59,18 +62,21 @@ public object ChordSheetConverter {
         knownTitle: PageTitle? = null,
         detailLines: Set<Int> = emptySet(),
         knownArtist: String? = null,
+        isPage: Boolean = false,
     ): List<String> {
-        sheet.originalText?.takeIf(::isWritten)?.let { return listOf(it) }
+        fun isKept(text: String) = isWritten(text) && !(isPage && isMixed(text.lines()))
+        sheet.originalText?.takeIf(::isKept)?.let { return listOf(it) }
+        val hasInlineChords = isPage && sheet.originalText?.let { isWritten(it) || holdsInlineChords(it) } == true
         val firstLines = sheet.pages.runningFold(0) { count, page -> count + page.lines.size }
         val pages = sheet.pages.mapIndexed { pageIndex, page ->
             ChordSheetMarginLabels.split(ChordSheetHeaderParts.split(page.lines)).map { placed ->
                 val origin = firstLines[pageIndex] + placed.origin
-                render(placed.line, normalize).copy(isMarginLabel = placed.isMarginLabel, isHeaderPart = placed.isHeaderPart, origin = origin, isDetail = origin in detailLines)
+                render(placed.line, normalize).copy(isMarginLabel = placed.isMarginLabel, isHeaderPart = placed.isHeaderPart, origin = origin, isDetail = origin in detailLines, hasInlineChords = hasInlineChords)
             }
         }
         val all = pages.flatten()
         val original = sheet.originalText ?: all.joinToString("\n") { it.text }
-        if (isWritten(original)) return listOf(original)
+        if (isKept(original)) return listOf(original)
         val profile = ChordSheetProfile.of(all.map { it.source })
         val cuts = ChordSheetSongSplit.cuts(pages.map { splitLines(it, profile) }, profile)
         val groups = mutableListOf<MutableList<Rendered>>()
@@ -269,8 +275,8 @@ public object ChordSheetConverter {
      */
     public fun isChordPro(text: String): Boolean = isChordPro(text, countOverLyrics = { 0 })
 
-    /** Whether [text] is ChordPro [convert] hands back as it is: [isChordPro], and no sheet of bracketed chord rows. */
-    private fun isWritten(text: String) = isChordPro(text, ChordSheetBracketedRows::countOverLyrics)
+    /** Whether [text] is ChordPro [convert] hands back as it is, a web page aside: [isChordPro], and no sheet of bracketed chord rows. */
+    public fun isWritten(text: String): Boolean = isChordPro(text, ChordSheetBracketedRows::countOverLyrics)
 
     private fun isChordPro(text: String, countOverLyrics: (List<String>) -> Int): Boolean {
         if (ChordProTextExport.isExport(text)) return false
@@ -295,14 +301,23 @@ public object ChordSheetConverter {
     public fun withPlainHeader(text: String): String = if (isChordPro(text)) ChordProPlainHeader.written(text) ?: text else text
 
     /**
-     * Whether [text], cut from a page that read as ChordPro, still holds a song with its chords in brackets among the
-     * words, two lines of it at least and no fewer than its chord rows.
+     * Whether [text], a page's or cut from one, holds a song with its chords in brackets among the words, two lines of it
+     * at least and no fewer than its chord rows.
      */
-    public fun holdsInlineChords(text: String): Boolean {
+    private fun holdsInlineChords(text: String): Boolean {
         val lines = text.lines()
         val inline = lines.count { line -> ChordProDirectives.brackets(line).let { found -> found.any { chord(it.content) } && line.length > found.sumOf { it.range.count() + 1 } } }
         return inline >= 2 && inline >= lines.count(::isChordLine)
     }
+
+    /**
+     * Whether [lines], a page's with chords in brackets among its words, hold parts of a chord sheet beside them: a chord
+     * row, a tab, or a heading no sung line would be. One with a directive is somebody's ChordPro all the same.
+     */
+    private fun isMixed(lines: List<String>) = lines.none { ChordProDirectives.isKnownDirective(it.trim()) } &&
+        (lines.any { it.isNotBlank() && (isChordLine(it) || ChordSheetHeadings.parse(it)?.isAmbiguous == false) } || LineKinds.tabStrings(lines).any { it })
+
+    internal fun showsInlineChords(line: Rendered) = line.hasInlineChords && ChordProDirectives.brackets(line.text).any { chord(it.content) }
 
     /** Whether [text] is a row of chords, the notes a songbook prints among them included. */
     internal fun isChordRow(text: String) = chordRow(text) != null
@@ -366,7 +381,7 @@ public object ChordSheetConverter {
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates)
         val styled = lines.any { line -> !isChordLine(line.text) && line.source.spans.any { (it.isBold || it.isRaised) && chord(it.text.trim()) } }
-        if (kinds.none { it.isSongStructure } && !convertParentheses && !styled) {
+        if (kinds.none { it.isSongStructure } && !convertParentheses && !styled && lines.none(::showsInlineChords)) {
             // With no chord or heading to tell the song by, a line is read as a detail only where the caller says it is one.
             val details = SongHeader.fields(lines, features, kinds.mapIndexed { index, kind -> if (lines[index].isDetail) kind else LineKind.LYRIC })
             val text = lines.filterIndexed { index, _ -> index !in details.omitted }.map { ChordProLiteralText.escape(it.text) }

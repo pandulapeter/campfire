@@ -263,8 +263,8 @@ internal object SongStructure {
             '|' in text && text.all { it.isWhitespace() || it in "-|" || it in '0'..'9' })
     }
 
-    /** Whether a row of chords is set over [line]: not over a rule or a chart drawn in signs (`||1|2| |||1||`). */
-    private fun holdsChordsOver(line: Rendered) = !isDrawing(line.text)
+    /** Whether a row of chords is set over [line]: not over a rule or a chart drawn in signs (`||1|2| |||1||`), nor over words with chords among them already. */
+    private fun holdsChordsOver(line: Rendered) = !isDrawing(line.text) && !ChordSheetConverter.showsInlineChords(line)
 
     /**
      * Whether a sheet heads any of its verses by a word, with a line of the song under it. One that does

@@ -297,9 +297,9 @@ internal class PrepareImportUseCaseImpl(
                 // and the rest as prose, where each tune is a song with a chord grid and the tune kept whole.
                 AbcTunes.split(original).map { tune -> AbcToChordPro.convert(tune).text }
             } else {
-                val read = ChordSheetConverter.convert(ChordSheet.ofPlainText(original), String::normalizedToNfc)
-                val isChordPro = read == listOf(original)
-                val whole = if (isChordPro) listOf(ChordSheetConverter.withPlainHeader(original)) else read
+                val read = ChordSheetConverter.convert(ChordSheet.ofPlainText(original), String::normalizedToNfc, isPage = file.pageMarks != null)
+                val isChordPro = read == listOf(original) || ChordSheetConverter.isWritten(original)
+                val whole = if (read == listOf(original)) listOf(ChordSheetConverter.withPlainHeader(original)) else read
                 // A page's clutter is cropped before the converter reads it, but never from pasted ChordPro, which is a
                 // song somebody wrote; a page the app read by its address has the site around it all the same. A crop the
                 // converter finds nothing in is no crop, so the whole page stands, as it does for one that leaves out
