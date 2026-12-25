@@ -435,7 +435,7 @@
     <string name="followed_already">Du folgst diesem Link bereits. Für eigene Änderungen speichere eine Kopie.</string>
     <string name="followed_unfollow">Nicht mehr folgen</string>
     <string name="followed_unfollow_setlist">Setlist nicht mehr folgen</string>
-    <string name="followed_unfollow_confirmation">„%1$s“ nicht mehr folgen? Es verschwindet aus Campfire, samt allem, was du beim Spielen eingestellt hast. Solange der Link funktioniert, kannst du ihm wieder folgen.</string>
+    <string name="followed_unfollow_confirmation">„%1$s“ nicht mehr folgen? Der Song verschwindet aus Campfire, samt allem, was du beim Spielen eingestellt hast. Solange der Link funktioniert, kannst du ihm wieder folgen.</string>
     <string name="followed_unfollow_setlist_confirmation">„%1$s“ nicht mehr folgen? Eine Setlist, der du folgst, lässt sich nur als Ganzes entfernen: Ihre Songs verschwinden mit ihr aus Campfire, samt allem, was du beim Spielen eingestellt hast. Solange der Link funktioniert, kannst du ihm wieder folgen.</string>
     <string name="followed_follow">Folgen</string>
     <string name="followed_follow_explanation">Folgen zeigt die Änderungen des Absenders, sobald sie da sind, schreibgeschützt. Importieren fügt eine eigene Kopie hinzu, die so bleibt, wie sie ist.</string>
@@ -629,7 +629,7 @@
     <string name="settings_update_check_description_android">Fragt täglich bei campfire-songbook.com nach einer neueren Version und sendet nur die Plattform und die Version; Google Play bietet seine Updates weiterhin an</string>
     <string name="settings_attachments_description">Lässt dich Dateien an Songs anhängen, etwa ein PDF der Noten oder eine Aufnahme, und sie aus dem Song öffnen</string>
     <string name="settings_drawings">Zeichnungen</string>
-    <string name="settings_drawings_description">Zeilen eines Songs einkreisen und markieren und anzeigen, was darauf gezeichnet ist. Ausgeschaltet sind Zeichnungen nur ausgeblendet: Sie bleiben in den Songdateien.</string>
+    <string name="settings_drawings_description">Zeilen eines Songs einkreisen und markieren und anzeigen, was darauf gezeichnet ist. Ausgeschaltet sind Zeichnungen nur ausgeblendet: Sie bleiben in den Song-Dateien.</string>
     <string name="settings_audience_screen_description">Den Text eines Songs in großer Schrift auf einem Beamer, einem Fernseher oder einem anderen Bildschirm zeigen, während er von diesem gespielt wird</string>
     <string name="settings_audience_background">Hintergrund</string>
     <string name="settings_audience_background_description">Hell passt zu einem Fernseher oder Beamer in einem beleuchteten Raum. In einem dunklen Raum blendet es.</string>
@@ -672,7 +672,7 @@
     <string name="settings_number_sections_description">Unterscheidet wiederholte Abschnitte ohne eigenen Namen, etwa Strophe 1 und Strophe 2</string>
     <string name="settings_collapsible_sections">Einklappbare Abschnitte</string>
     <string name="settings_collapsible_sections_description">Abschnitte, die du nicht sehen musst, lassen sich bis auf ihren Namen einklappen. Ist die Option aus, wird jeder Abschnitt ganz gezeigt, und die eingeklappten bleiben gemerkt.</string>
-    <string name="settings_title_links">Links neben dem Titel</string>
+    <string name="settings_title_links">Links und Anhänge beim Titel</string>
     <string name="settings_title_links_description">Zeigt die Links und Anhänge eines Songs neben seinem Titel, wo Platz ist. Unter „Über den Song“ sind sie immer zu finden.</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">„Seiten“ zeigt so viel vom Song wie möglich auf einmal. „Fortlaufend“ ist eine Spalte, die im Tempo des Songs von selbst scrollen kann.</string>
@@ -701,7 +701,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, gezählt von der Tonart des Songs, Sa ist ihr Grundton: Komal-Swaras (erniedrigt) in Kleinbuchstaben (re, ga, dha, ni), Tivra Ma als Ma♯. Ein Song ohne Tonartangabe wird von der Tonart aus gezählt, die seine Akkorde nahelegen, und der Editor zeigt immer Buchstaben.</string>
     <string name="settings_accidentals">Vorzeichen</string>
-    <string name="settings_accidentals_description">Ob ein Akkord auf einer schwarzen Taste mit Be (%1$s) oder mit Kreuz (%2$s) geschrieben wird. Bei „Original“ bleiben Akkorde so geschrieben wie in der Songdatei, und transponierte richten sich nach der Tonart.</string>
+    <string name="settings_accidentals_description">Ob ein Akkord auf einer schwarzen Taste mit Be (%1$s) oder mit Kreuz (%2$s) geschrieben wird. Bei „Original“ bleiben Akkorde so geschrieben wie in der Song-Datei, und transponierte richten sich nach der Tonart.</string>
     <string name="settings_accidentals_original">Original</string>
     <string name="settings_accidentals_flats">Be (♭)</string>
     <string name="settings_accidentals_sharps">Kreuz (♯)</string>
@@ -848,7 +848,7 @@
     <string name="metronome_subdivision">Unterteilung</string>
     <string name="metronome_subdivision_description">Klicks pro Schlag</string>
     <string name="metronome_change_timing">Tempowechsel</string>
-    <string name="metronome_change_timing_description">Wann ein neues Tempo gilt: bei einem anderen Song oder bei einem Tempowechsel darin</string>
+    <string name="metronome_change_timing_description">Wann ein neues Tempo gilt: beim Songwechsel oder bei einem Tempowechsel im Song</string>
     <string name="metronome_change_next_bar">Nächster Takt</string>
     <string name="metronome_change_next_beat">Nächster Schlag</string>
     <string name="metronome_sound">Klang</string>
@@ -1079,9 +1079,9 @@
     <string name="backing_add_everywhere_suggestion">Mach aus den Akkorden dieses Songs Takte für die Begleitung.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Schrittwert für %1$s</string>
-    <string name="backing_step_set">Auf %1$s setzen</string>
+    <string name="backing_step_set">Auf „%1$s“ setzen</string>
     <string name="backing_step_rest">Pause</string>
-    <string name="backing_step_hit">Schlag</string>
+    <string name="backing_step_hit">Anschlag</string>
     <string name="backing_step_accent">Akzent</string>
     <string name="backing_step_root">Grundton</string>
     <string name="backing_step_second">Sekunde</string>
@@ -1096,7 +1096,7 @@
     <string name="backing_step_hold">Halten</string>
     <string name="backing_step_downstroke">Abschlag</string>
     <string name="backing_step_upstroke">Aufschlag</string>
-    <string name="backing_step_muted_stroke">Gedämpfter Schlag</string>
+    <string name="backing_step_muted_stroke">Gedämpfter Anschlag</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
     <string name="backing_track_fill">Fill: %1$s</string>
     <string name="backing_track_fill_switch">Fill im letzten Takt eines Abschnitts</string>
@@ -1695,11 +1695,11 @@
     <string name="song_details_key_change">Tonart: %1$s</string>
     <string name="tab_notice_octave_up">Eine Oktave höher verschoben, um auf dem Griffbrett zu bleiben</string>
     <string name="tab_notice_octave_down">Eine Oktave tiefer verschoben, um auf dem Griffbrett zu bleiben</string>
-    <string name="tab_notice_other_instrument">Tab für %1$s, auf dein Instrument übertragen</string>
+    <string name="tab_notice_other_instrument">Tab (%1$s), auf dein Instrument übertragen</string>
     <string name="tab_notice_not_moved">Wie notiert angezeigt, da nicht auf deine Stimmung übertragbar</string>
-    <string name="tab_notice_not_moved_instrument">Tab für %1$s, wie notiert angezeigt, da nicht auf dein Instrument übertragbar</string>
+    <string name="tab_notice_not_moved_instrument">Tab (%1$s), wie notiert angezeigt, da nicht auf dein Instrument übertragbar</string>
     <string name="tab_notice_hidden">Tab ausgeblendet</string>
-    <string name="tab_notice_hidden_instrument">Tab für %1$s ausgeblendet</string>
+    <string name="tab_notice_hidden_instrument">Tab (%1$s) ausgeblendet</string>
     <string name="song_details_svg_not_shown">SVG-Bild wird nicht angezeigt</string>
     <string name="song_details_dock_playing">Spielweise</string>
     <string name="song_details_dock_tempo">Tempo</string>
@@ -1934,7 +1934,7 @@
     <string name="print_as_played">Wie hier gespielt</string>
     <string name="print_as_played_songs_description">Jeder Song mit der Transposition, dem Capo und dem Tempo, mit denen du ihn hier spielst, so wie ihn das PDF druckt</string>
     <string name="print_as_written">Wie notiert</string>
-    <string name="print_as_written_description">Jede Datei genau so, wie sie in deiner Bibliothek steht, wie ein Link sie teilt</string>
+    <string name="print_as_written_description">Jede Datei genau so, wie sie in deiner Bibliothek steht und wie ein Link sie teilt</string>
     <string name="print_as_written_left_out_description">Jede Datei so, wie sie in deiner Bibliothek steht, ohne das, was ausgeschaltet ist</string>
     <string name="print_extras">Enthalten</string>
     <string name="print_extras_images">Bilder und Cover</string>
@@ -2062,7 +2062,7 @@
     <string name="settings_sharing_orphaned">Nicht mehr in deiner Bibliothek</string>
     <string name="settings_sharing_copy_missing">Link funktioniert nicht mehr</string>
     <string name="settings_sharing_too_large">Zu groß zum Aktualisieren</string>
-    <string name="settings_sharing_actions">Aktionen zum Teilen</string>
+    <string name="settings_sharing_actions">Link-Aktionen</string>
     <string name="settings_sharing_show_qr_code">QR-Code anzeigen</string>
     <string name="settings_sharing_stop_all">Alle Freigaben beenden</string>
     <plurals name="settings_sharing_stop_all_confirmation">
@@ -2167,7 +2167,7 @@
     <string name="shortcut_blackout">Publikumsbildschirm schwarz schalten oder wieder zeigen</string>
     <string name="shortcut_audience_window">Zwischen Campfire und dem Publikumsbildschirm wechseln</string>
     <string name="shortcut_find_step">Nächster oder vorheriger Treffer</string>
-    <string name="shortcut_find_step_from_query">Nächster oder vorheriger Treffer, aus dem Suchtext</string>
+    <string name="shortcut_find_step_from_query">Nächster oder vorheriger Treffer, vom Suchfeld aus</string>
     <string name="shortcut_preview_turn">Vorherige oder nächste Seite</string>
     <string name="shortcut_preview_ends">Erste oder letzte Seite</string>
     <string name="shortcut_preview_zoom">Seite zoomen</string>
