@@ -40,10 +40,11 @@ class SongDetailsDecisionsTest {
     }
 
     @Test
-    fun `a song is uncovered only with no dialog over it`() {
-        assertTrue(isSongDetailsUncovered(visibleDialog = null, top = destination))
-        assertFalse(isSongDetailsUncovered(visibleDialog = DialogType.NewSong, top = destination))
-        assertFalse(isSongDetailsUncovered(visibleDialog = null, top = CampfireDestination.Songs))
+    fun `a song is uncovered only with no dialog over it and its own screen on top`() {
+        assertTrue(isSongDetailsUncovered(visibleDialog = null, top = destination, destination = destination))
+        assertFalse(isSongDetailsUncovered(visibleDialog = DialogType.NewSong, top = destination, destination = destination))
+        assertFalse(isSongDetailsUncovered(visibleDialog = null, top = CampfireDestination.Songs, destination = destination))
+        assertFalse(isSongDetailsUncovered(visibleDialog = null, top = destination.copy(id = "other"), destination = destination))
     }
 
     private fun song(fileName: String) = Song(

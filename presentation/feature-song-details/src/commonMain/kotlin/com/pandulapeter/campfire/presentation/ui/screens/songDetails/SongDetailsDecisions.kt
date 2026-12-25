@@ -28,6 +28,10 @@ internal fun shouldCloseSongDetails(
     destination: CampfireDestination.SongDetails,
 ) = !isImportPreview && resolvedSongs?.isEmpty() == true && top == destination
 
-/** Whether the song being read is what the keys and the scroll are for: no dialog over it, and a song on top. */
-internal fun isSongDetailsUncovered(visibleDialog: DialogType?, top: CampfireDestination?) =
-    visibleDialog == null && top is CampfireDestination.SongDetails
+/**
+ * Whether the song details screen [destination] is what the keys and the scroll are for: no dialog over it, and itself on
+ * [top]. Not another song's screen: one replaced by another goes on being composed for as long as the transition runs, and
+ * the two would take the focus from each other on every frame of it.
+ */
+internal fun isSongDetailsUncovered(visibleDialog: DialogType?, top: CampfireDestination?, destination: CampfireDestination.SongDetails) =
+    visibleDialog == null && (top as? CampfireDestination.SongDetails)?.id == destination.id

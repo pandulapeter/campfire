@@ -162,7 +162,7 @@ fun SongDetailsScreen(
     val dock = rememberSongDock(userPreferences, chordDiagrams, hasPagerBar = hasPagerControls, isImportPreview = isImportPreview, backing = backingControls, contentPadding = contentPadding, targetPage = pagerState.targetPage, songKeyOf = { page -> songs.getOrNull(page)?.fileName }, songText = songs.getOrNull(pagerState.targetPage)?.let { songTexts[it.fileName] }, dockFacts = holders.songTextStore.dockFacts, tuner = remember(holders.openTunerSheet) { DockTuner(onClick = holders.openTunerSheet, isOpen = { visibleDialog is DialogType.Tuner }) }.takeIf { tools.isTunerInCard })
     // The side panel covers the end inset for what stands beside it, which keeps only what of it is still its own.
     val songPadding = remember(contentPadding, dock) { PaddingBesidePanel(contentPadding) { dock.panelWidth } }
-    val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull())
+    val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull(), destination)
     val drawingMode = rememberSongDrawingMode(holders, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly))
     val isDrawing = drawingMode.active != null
     val steps = rememberSongDetailsSteps(
