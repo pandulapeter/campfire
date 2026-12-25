@@ -161,6 +161,18 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a song the index names opens under the label of a box printed beside its title over a credit as bold`() {
+        val songs = names + "Willow"
+        // The bold chorus of each song keeps the titles' type from opening one anywhere but atop a page.
+        val pages = songs.map { name ->
+            val title = listOf(line(name, 10.0, 0.0, bold = true), line("The Invented Band", 10.0, 0.0, bold = true)) + song(name) + (1..4).map { line("Bold words of $name in line $it", 10.0, 0.0, bold = true) }
+            if (name == "Willow") listOf(line("Picking pattern:", 8.0, 0.0, bold = true)) + title else title
+        }
+
+        assertEquals(songs, titles(listOf(songs.mapIndexed { index, name -> line("$name ........ ${index + 2}", 10.0, 0.0) }) + pages).map { it?.trim() })
+    }
+
+    @Test
     fun `the name in small type under a shorter title is its artist`() {
         val pages = names.map { listOf(line(it, 18.0, 0.0, bold = true), line("The Invented Band", 12.0, 0.0)) + song(it) }
         val songs = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))

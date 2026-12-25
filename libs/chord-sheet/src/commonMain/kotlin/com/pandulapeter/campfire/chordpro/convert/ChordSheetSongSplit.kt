@@ -54,20 +54,22 @@ internal object ChordSheetSongSplit {
         val reference = if (types != null) null else reference(leads.filterNotNull().filter { it.line.isTitle }, profile, index?.titles.orEmpty())
         val typed = reference?.let { typedOpenings(pages, leads, it, profile) }.orEmpty()
         val byType = typed.distinctBy { words(it.line.text) }.size >= 2
-        val named = types?.titles.orEmpty().mapTo(mutableSetOf()) { key(pages[it.page][it.line].text) }
+        val typeTitles = types?.titles.orEmpty().map { pages[it.page][it.line] }
+        val named = typeTitles.mapTo(mutableSetOf()) { key(it.text) }
+        val looks = typeTitles.map { it.line }.distinctBy { Triple(size(it), isBold(it), it.isHeading) }
+        // A title's credit may be as bold as it is. That is one where the book has no other of the name, atop its page in a size of its own or in the others' look under a box printed beside it.
+        fun isUnnamed(place: Place) = pages[place.page][place.line].let { line -> types != null && isBold(line.line) && key(line.text) !in named && (place == leads[place.page]?.place || looks.any { isSameType(it, line.line) }) }
         // An index of artists names the credit under each title too, which is never in the titles' type, and an entry
         // wrapped by its column names the rest of a title wrapped by its own.
         val listed = index?.titles.orEmpty().filter { place ->
             // An index of first lines names one inside a song too, set as every other line of it, and the one under each title.
-            // Its credit may be as bold as a title of a size of its own, which atop its page is one where the book has no other of that name.
-            fun isUnnamedLead() = place == leads[place.page]?.place && isBold(pages[place.page][place.line].line) && key(pages[place.page][place.line].text) !in named
-            if (types != null) return@filter (standsOut(lead(pages, place), profile) || isCounted(pages, place) || isUnnamedLead()) && printedAbove(pages, place, count = 3).none { it in types.titles }
+            if (types != null) return@filter (standsOut(lead(pages, place), profile) || isCounted(pages, place) || isUnnamed(place)) && printedAbove(pages, place, count = 3).none { it in types.titles }
             reference == null || !byType || isSameType(pages[place.page][place.line].line, reference.line.line) && !isWrapped(pages, place, reference)
         }
         // A type that a few of a book's titles happen to stand out by does not outweigh contents naming a song atop page after page.
         val atop = index?.titles.orEmpty().filter { it == leads[it.page]?.place }.toSet()
         val told = atop.takeIf { it.size >= FEWEST_ATOP && it.size > (types?.titles ?: typed).size * 2 }.orEmpty()
-        val titles = types?.titles.orEmpty() + told + if (told.isEmpty()) emptyList() else listed
+        val titles = types?.titles.orEmpty() + told + if (told.isEmpty()) listed.filter(::isUnnamed) else listed
         val openings = titles + (if (byType) typed.map { it.place } else emptyList()) + listed
         val opens = mutableSetOf(Place(0, 0))
         val dropped = mutableSetOf<Place>()
