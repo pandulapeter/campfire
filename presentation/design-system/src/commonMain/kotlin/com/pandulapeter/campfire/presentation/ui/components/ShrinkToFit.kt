@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,7 +53,7 @@ data class ShrinkToFit(
         val isWhole = { size: Float -> layoutAt(size).let { layout -> !layout.isCut && !layout.hasWordWiderThan(constraints) } }
         val chosen = (if (wrapsFirst) null else largestFittingSizeOrNull(smallest, largest, step) { layoutAt(it).let { layout -> !layout.isCut && layout.lineCount <= 1 } })
             ?: largestFittingSizeOrNull(smallest, largest, step, isWhole)
-            ?: largestFittingSizeOrNull(minOf(minFontSize.value.dp.toPx(), smallest), smallest, step, isWhole)
+            ?: largestFittingSizeOrNull(smallestShrunkSize(minFontSize).toPx(), smallest, step, isWhole)
             ?: smallest
         // Compose keeps the layout made last where it is of the size returned, and otherwise makes that size the text's
         // own, which every later intrinsic size is then answered at: the text would ask for another width once laid out.
@@ -66,6 +67,9 @@ data class ShrinkToFit(
 /** [ShrinkToFit] for a text of [this] size, down to [minScale] of it. */
 fun TextUnit.shrinkToFit(minScale: Float = MIN_LABEL_SCALE, wrapsFirst: Boolean = false) =
     ShrinkToFit(minFontSize = this * minScale, maxFontSize = this, wrapsFirst = wrapsFirst)
+
+/** The smallest size [ShrinkToFit] tries for a text of at least [minFontSize]: that size with the system's text size taken off. */
+fun Density.smallestShrunkSize(minFontSize: TextUnit): TextUnit = minOf(minFontSize.value.dp.toPx(), minFontSize.toPx()).toSp()
 
 /** Whether a layout leaves text out: lines past its maximum, or a line wider or taller than its room. */
 private val TextLayoutResult.isCut get() = multiParagraph.didExceedMaxLines || didOverflowWidth || didOverflowHeight

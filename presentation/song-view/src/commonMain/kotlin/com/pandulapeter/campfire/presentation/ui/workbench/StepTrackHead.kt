@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -48,17 +49,18 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.smallestShrunkSize
 
 /**
  * A track's pinned head, filled and bold while the value strip serves its track ([isSelected]), [width] wide
- * ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only between words, cut short after the
- * second (or on one line, where a word is wider than the head), a row growing taller rather than cutting the first at
- * a large text size. A tap selects the track where it [selects] (an editable track the strip does not serve yet), else
- * opens the track's sheet (its mute, solo, volume, and instrument), so that selecting is never a cell edited; a screen
- * reader has the other of the two as an action, and hears the head selected. A track the mix silences, muted or left
- * out of a solo, has its name faded with its row ([contentAlpha]), and a screen reader hears it muted, soloed, or not
- * heard. Always on the left of its row, its steps running rightwards in every language, so its gap
- * before the steps is on its right.
+ * ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only between words, made a little smaller
+ * where a word or the second line has no room, then cut short (on one line, where a word is still too wide), a row
+ * growing taller rather than cutting the first at a large text size. A tap selects the track where it [selects] (an
+ * editable track the strip does not serve yet), else opens the track's sheet (its mute, solo, volume, and instrument),
+ * so that selecting is never a cell edited; a screen reader has the other of the two as an action, and hears the head
+ * selected. A track the mix silences, muted or left out of a solo, has its name faded with its row ([contentAlpha]),
+ * and a screen reader hears it muted, soloed, or not heard. Always on the left of its row, its steps running
+ * rightwards in every language, so its gap before the steps is on its right.
  */
 @Composable
 internal fun StepTrackHead(
@@ -85,13 +87,18 @@ internal fun StepTrackHead(
     val name = trackNameOf(track)
     // Bold is measured too, so that a name whose longest word fits only in the regular weight is not broken inside it.
     val style = MaterialTheme.typography.labelMedium.let { if (isSelected) it.copy(fontWeight = FontWeight.Bold) else it }
-    // A line break inside a word ("Gitar/re") reads worse than a name cut short, so a name whose longest word is wider
-    // than the head's room for text is drawn on one line, cut short at its end.
+    // A line break inside a word ("Gitar/re") reads worse than a name cut short, so a name with a word wider than the
+    // head's room for text even at the smallest size is drawn on one line, cut short at its end.
     val measurer = rememberTextMeasurer()
-    val room = with(LocalDensity.current) { (width - HEAD_TEXT_INSETS).roundToPx() }
-    val isOneLine = remember(name, style, room, measurer) {
-        name.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }.let { (it ?: 0) > room }
+    val density = LocalDensity.current
+    // Each inset is rounded by itself, as the paddings are: a pixel more here would let a word be broken after all.
+    val room = with(density) { width.roundToPx() - 4.dp.roundToPx() * 3 }
+    val smallestSize = style.fontSize * MIN_NAME_SCALE
+    val wordsFitAt = { size: TextUnit ->
+        name.split(' ').all { measurer.measure(it, style.copy(fontSize = size), maxLines = 1, softWrap = false).size.width <= room }
     }
+    val wrapsAtFullSize = remember(name, style, room, density, measurer) { wordsFitAt(style.fontSize) }
+    val wraps = remember(name, style, room, density, measurer) { wrapsAtFullSize || wordsFitAt(density.smallestShrunkSize(smallestSize)) }
     val state = when {
         level.isMuted -> Res.string.backing_track_muted
         level.isSoloed -> Res.string.backing_track_soloed
@@ -132,16 +139,13 @@ internal fun StepTrackHead(
             text = name,
             style = style,
             color = textColor,
-            maxLines = if (isOneLine) 1 else 2,
+            maxLines = if (wraps) 2 else 1,
             overflow = TextOverflow.Ellipsis,
-            // A name of one word cannot wrap, and a few languages' are a letter or two wider than the head.
-            autoSize = if (isOneLine) ShrinkToFit(minFontSize = style.fontSize * MIN_NAME_SCALE, maxFontSize = style.fontSize) else null,
+            // A name that is whole on one line once shrunk stays on it, unless it wraps between its words as it is.
+            autoSize = ShrinkToFit(minFontSize = smallestSize, maxFontSize = style.fontSize, wrapsFirst = wrapsAtFullSize),
         )
     }
 }
 
-/** What the head's text has less than the head: its gap before the steps and its padding on either side. */
-private val HEAD_TEXT_INSETS = 12.dp
-
-/** How far a one-word name shrinks at most before it is cut. */
+/** How far a name shrinks at most before it is cut. */
 private const val MIN_NAME_SCALE = 0.8f

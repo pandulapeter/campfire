@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -28,6 +30,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.backing_bass
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choose_label
@@ -36,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bars_style
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
+import com.pandulapeter.campfire.presentation.resources.backing_track_fill
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -53,10 +57,14 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.breaksAWord
 import com.pandulapeter.campfire.screenshots.hasClickLabel
+import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -221,6 +229,20 @@ internal class EditorVisualStylePanelTest {
         val last = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.backing_bass), "32")) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(last).fetchSemanticsNodes().isNotEmpty() }
         onNode(last).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a fill’s name a letter wider than its head in Hungarian is drawn whole on two lines in the side panel`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to LONG_STYLE_SONG.encodeToByteArray()),
+        appearance = TestAppearance(language = AppLanguage.HUNGARIAN),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openVisualPane()
+        val head = hasText(text(Res.string.backing_track_fill, string(Res.string.backing_bass))) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(head, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val layout = textLayout(head)
+        assertTrue(layout.isWhole && !layout.breaksAWord, "The fill's name is cut short or broken inside a word.")
     }
 
     @Test
