@@ -13,6 +13,8 @@ import com.pandulapeter.campfire.testing.assertTakesTimeLikeItsTwin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class PdfFontTest {
     @Test
@@ -61,5 +63,23 @@ class PdfFontTest {
             PdfSyntax("<< /Subtype /Type0 /DescendantFonts [<< /Subtype /CIDFontType2 /W [0 [500 600] 10 20 700] >>] >>".encodeToByteArray()).next() as PdfDictionary,
         )
         assertEquals(listOf(500.0, 600.0, 700.0), font.decode(byteArrayOf(0, 0, 0, 1, 0, 15)).map { it.width }.toList())
+    }
+
+    @Test
+    fun `a font flagged as fixed pitch is set in columns only where its letters are as wide as each other`() {
+        val file = PdfFile(PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (text) Tj ET"))
+        fun isMonospace(widths: String, name: String = "Sample") = PdfFont(
+            file,
+            PdfSyntax("<< /Subtype /TrueType /BaseFont /$name /FirstChar 65 /Widths [$widths] /FontDescriptor << /Flags 33 >> >>".encodeToByteArray()).next() as PdfDictionary,
+        ).monospace
+
+        assertTrue(isMonospace("600 600 0 601 600"))
+        assertTrue(isMonospace("500 500 1000 1000"))
+        assertFalse(isMonospace("667 722 722 667 611 278"))
+        // One width, a font of a space alone, agrees with nothing.
+        assertFalse(isMonospace("250"))
+        // A name is believed whatever the widths, and so is the flag of a font that lists none.
+        assertTrue(isMonospace("667 722", name = "CourierNew"))
+        assertTrue(isMonospace(""))
     }
 }

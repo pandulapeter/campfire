@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.formats.document
 
 import com.pandulapeter.campfire.data.model.library.withoutAccent
+import kotlin.math.abs
 
 internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
     data class Glyph(val code: Int, val text: String?, val width: Double)
@@ -20,7 +21,8 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
     private val baseName = dictionary["BaseFont"].name().orEmpty().substringAfter('+')
     val bold = baseName.contains("bold", true) || baseName.contains("black", true) || file.number(descriptor?.get("FontWeight")) >= 600
     val italic = listOf("italic", "oblique").any { baseName.contains(it, true) } || file.number(descriptor?.get("Flags")).toInt() and 64 != 0
-    val monospace = file.number(descriptor?.get("Flags")).toInt() and 1 != 0 || listOf("courier", "mono", "consolas").any { baseName.contains(it, true) }
+    private val isNamedMonospace = listOf("courier", "mono", "consolas").any { baseName.contains(it, true) }
+    private val isDeclaredMonospace = isNamedMonospace || file.number(descriptor?.get("Flags")).toInt() and 1 != 0
 
     /** Whether its glyphs are the signs of a notation program: noteheads, clefs, and rests, whatever letters they claim to be. */
     val isMusic = MUSIC_FONTS.any { baseName.startsWith(it, ignoreCase = true) } &&
@@ -38,7 +40,7 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
     } else 1.0
     /** Only a width the font gives is scaled: the fallback is a guess in thousandths of an em already. */
     private val defaultWidth = if (cid) file.number(descendant["DW"], 1000.0)
-    else (file.resolve(descriptor?.get("MissingWidth")) as? PdfNumber)?.value?.times(widthScale) ?: if (monospace) 600.0 else 500.0
+    else (file.resolve(descriptor?.get("MissingWidth")) as? PdfNumber)?.value?.times(widthScale) ?: if (isDeclaredMonospace) 600.0 else 500.0
     private var encodedLength = if (cid) 2 else 1
     private var hasStandardMetrics = false
 
@@ -71,6 +73,19 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
         }
     }
 
+    /**
+     * Whether it is set in columns. A name says so; the descriptor's flag alone, which some producers set on every font they
+     * embed, only where the widths the font lists, more than one, agree with it: one width, or twice it for the wide characters of
+     * a font that holds both. A few others are let through, a glyph borrowed from another font among them.
+     */
+    val monospace by lazy(LazyThreadSafetyMode.NONE) {
+        isNamedMonospace || isDeclaredMonospace && widths.values.filter { it > 0 }.let { listed ->
+            val usual = listed.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: return@let true
+            val even = listed.count { width -> listOf(0.5, 1.0, 2.0).any { abs(width - usual * it) <= usual * WIDTH_ROUNDING } }
+            listed.size > 1 && even * 20 >= listed.size * 19
+        }
+    }
+
     fun decode(bytes: ByteArray): Sequence<Glyph> = sequence {
         var index = 0
         val choices = lengths.sortedDescending()
@@ -97,7 +112,7 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
             values.forEachIndexed { index, value -> widths[first + index] = (file.number(value) * widthScale).coerceIn(0.0, 10_000.0) }
         } else if (isStandardFont()) {
             val metrics = if (baseName.startsWith("Times-")) timesWidths else helveticaWidths
-            for (code in 32..126) widths[code] = if (monospace) 600.0 else metrics[code - 32].toDouble()
+            for (code in 32..126) widths[code] = if (isDeclaredMonospace) 600.0 else metrics[code - 32].toDouble()
             hasStandardMetrics = true
         }
     }
@@ -211,6 +226,10 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
          * only a font that writes the same codes over and over is refused.
          */
         private const val MAX_EXPANDED_WIDTHS = 131_072
+
+        /** How far apart, as a share of the width, two widths of a font set in columns may be rounded. */
+        private const val WIDTH_ROUNDING = 0.02
+
         internal fun utf16(bytes: ByteArray): String {
             require(bytes.size % 2 == 0)
             return buildString {
