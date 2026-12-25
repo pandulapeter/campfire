@@ -1074,7 +1074,7 @@
         <item quantity="one">%1$d section a les accords de %2$s</item>
         <item quantity="other">%1$d sections ont les accords de %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Les jouer sur %1$s</string>
+    <string name="backing_sung_suggestion_action">Jouer sur %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Grille à partir des accords</string>

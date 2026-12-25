@@ -1080,7 +1080,7 @@
         <item quantity="one">%1$d بخش آکوردهای %2$s را دارد</item>
         <item quantity="other">%1$d بخش آکوردهای %2$s را دارند</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">نواختنشان روی %1$s</string>
+    <string name="backing_sung_suggestion_action">نواختن روی %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">جدول از آکوردها</string>
@@ -1848,13 +1848,13 @@
         <item quantity="one">%1$d فایل از %2$d فایل همگام‌شدهٔ شما از پوشهٔ ابری رفته است. اینجا هم حذف شود، یا نگه داشته و دوباره بارگذاری شود؟</item>
         <item quantity="other">%1$d فایل از %2$d فایل همگام‌شدهٔ شما از پوشهٔ ابری رفته‌اند. اینجا هم حذف شوند، یا نگه داشته و دوباره بارگذاری شوند؟</item>
     </plurals>
-    <string name="settings_sync_delete_locally">اینجا هم حذف شوند</string>
+    <string name="settings_sync_delete_locally">حذف از اینجا هم</string>
     <string name="settings_sync_keep_and_upload">نگه داشتن و بارگذاری</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">%1$d فایل از %2$d فایل همگام‌شدهٔ شما از این دستگاه رفته است. از پوشهٔ ابری هم حذف شود، یا نگه داشته و دوباره دانلود شود؟</item>
         <item quantity="other">%1$d فایل از %2$d فایل همگام‌شدهٔ شما از این دستگاه رفته‌اند. از پوشهٔ ابری هم حذف شوند، یا نگه داشته و دوباره دانلود شوند؟</item>
     </plurals>
-    <string name="settings_sync_delete_remotely">از فضای ابری هم حذف شوند</string>
+    <string name="settings_sync_delete_remotely">حذف از فضای ابری هم</string>
     <string name="settings_sync_keep_and_download">نگه داشتن و دانلود</string>
     <string name="settings_sync_notification_channel">همگام‌سازی</string>
     <string name="settings_sync_notification_title">در حال همگام‌سازی کتابخانه</string>

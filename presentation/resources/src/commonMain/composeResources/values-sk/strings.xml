@@ -1122,7 +1122,7 @@
         <item quantity="few">%1$d časti majú akordy mriežky %2$s</item>
         <item quantity="other">%1$d častí má akordy mriežky %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Zahrať ich na %1$s</string>
+    <string name="backing_sung_suggestion_action">Zahrať na %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Mriežka z akordov</string>
@@ -1903,14 +1903,14 @@
         <item quantity="few">%1$d z tvojich %2$d synchronizovaných súborov zmizli z priečinka v cloude. Odstrániť ich aj tu, alebo ich ponechať a znova nahrať?</item>
         <item quantity="other">%1$d z tvojich %2$d synchronizovaných súborov zmizlo z priečinka v cloude. Odstrániť ich aj tu, alebo ich ponechať a znova nahrať?</item>
     </plurals>
-    <string name="settings_sync_delete_locally">Odstrániť ich aj tu</string>
+    <string name="settings_sync_delete_locally">Odstrániť aj tu</string>
     <string name="settings_sync_keep_and_upload">Ponechať a nahrať</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">Synchronizovaný súbor zmizol z tohto zariadenia. Odstrániť ho aj z priečinka v cloude, alebo ho ponechať a znova stiahnuť?</item>
         <item quantity="few">%1$d z tvojich %2$d synchronizovaných súborov zmizli z tohto zariadenia. Odstrániť ich aj z priečinka v cloude, alebo ich ponechať a znova stiahnuť?</item>
         <item quantity="other">%1$d z tvojich %2$d synchronizovaných súborov zmizlo z tohto zariadenia. Odstrániť ich aj z priečinka v cloude, alebo ich ponechať a znova stiahnuť?</item>
     </plurals>
-    <string name="settings_sync_delete_remotely">Odstrániť ich aj z cloudu</string>
+    <string name="settings_sync_delete_remotely">Odstrániť aj z cloudu</string>
     <string name="settings_sync_keep_and_download">Ponechať a stiahnuť</string>
     <string name="settings_sync_notification_channel">Synchronizácia</string>
     <string name="settings_sync_notification_title">Synchronizuje sa knižnica</string>

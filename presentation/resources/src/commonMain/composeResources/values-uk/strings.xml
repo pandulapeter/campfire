@@ -1125,7 +1125,7 @@
         <item quantity="few">%1$d частини мають ті самі акорди, що й %2$s</item>
         <item quantity="other">%1$d частин мають ті самі акорди, що й %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Виконувати їх під: %1$s</string>
+    <string name="backing_sung_suggestion_action">Виконувати під: %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Сітка з акордів</string>

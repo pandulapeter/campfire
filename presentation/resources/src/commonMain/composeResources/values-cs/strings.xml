@@ -1121,7 +1121,7 @@
         <item quantity="few">%1$d části mají akordy mřížky %2$s</item>
         <item quantity="other">%1$d částí má akordy mřížky %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Zahrát je na %1$s</string>
+    <string name="backing_sung_suggestion_action">Zahrát na %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Mřížka z akordů</string>
@@ -1899,14 +1899,14 @@
         <item quantity="few">%1$d z tvých %2$d synchronizovaných souborů zmizely ze složky v cloudu. Smazat je i tady, nebo je zachovat a znovu nahrát?</item>
         <item quantity="other">%1$d z tvých %2$d synchronizovaných souborů zmizelo ze složky v cloudu. Smazat je i tady, nebo je zachovat a znovu nahrát?</item>
     </plurals>
-    <string name="settings_sync_delete_locally">Smazat je i tady</string>
+    <string name="settings_sync_delete_locally">Smazat i tady</string>
     <string name="settings_sync_keep_and_upload">Zachovat a nahrát</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">Synchronizovaný soubor zmizel z tohoto zařízení. Smazat ho i ze složky v cloudu, nebo ho zachovat a znovu stáhnout?</item>
         <item quantity="few">%1$d z tvých %2$d synchronizovaných souborů zmizely z tohoto zařízení. Smazat je i ze složky v cloudu, nebo je zachovat a znovu stáhnout?</item>
         <item quantity="other">%1$d z tvých %2$d synchronizovaných souborů zmizelo z tohoto zařízení. Smazat je i ze složky v cloudu, nebo je zachovat a znovu stáhnout?</item>
     </plurals>
-    <string name="settings_sync_delete_remotely">Smazat je i z cloudu</string>
+    <string name="settings_sync_delete_remotely">Smazat i z cloudu</string>
     <string name="settings_sync_keep_and_download">Zachovat a stáhnout</string>
     <string name="settings_sync_notification_channel">Synchronizace</string>
     <string name="settings_sync_notification_title">Synchronizace knihovny</string>

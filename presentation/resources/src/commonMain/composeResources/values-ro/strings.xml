@@ -1125,7 +1125,7 @@
         <item quantity="few">%1$d secțiuni au acordurile din %2$s</item>
         <item quantity="other">%1$d de secțiuni au acordurile din %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Cântă-le peste %1$s</string>
+    <string name="backing_sung_suggestion_action">Cântă peste %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Grilă din acorduri</string>
@@ -1906,14 +1906,14 @@
         <item quantity="few">Din fișierele sincronizate (%2$d), %1$d au dispărut din dosarul din cloud. Le ștergi și de aici sau le păstrezi și le încarci din nou?</item>
         <item quantity="other">Din fișierele sincronizate (%2$d), %1$d au dispărut din dosarul din cloud. Le ștergi și de aici sau le păstrezi și le încarci din nou?</item>
     </plurals>
-    <string name="settings_sync_delete_locally">Șterge-le și de aici</string>
+    <string name="settings_sync_delete_locally">Șterge și de aici</string>
     <string name="settings_sync_keep_and_upload">Păstrează și încarcă</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">Fișierul sincronizat a dispărut de pe acest dispozitiv. Îl ștergi și din dosarul din cloud sau îl păstrezi și îl descarci din nou?</item>
         <item quantity="few">Din fișierele sincronizate (%2$d), %1$d au dispărut de pe acest dispozitiv. Le ștergi și din dosarul din cloud sau le păstrezi și le descarci din nou?</item>
         <item quantity="other">Din fișierele sincronizate (%2$d), %1$d au dispărut de pe acest dispozitiv. Le ștergi și din dosarul din cloud sau le păstrezi și le descarci din nou?</item>
     </plurals>
-    <string name="settings_sync_delete_remotely">Șterge-le și din cloud</string>
+    <string name="settings_sync_delete_remotely">Șterge și din cloud</string>
     <string name="settings_sync_keep_and_download">Păstrează și descarcă</string>
     <string name="settings_sync_notification_channel">Sincronizare</string>
     <string name="settings_sync_notification_title">Se sincronizează biblioteca</string>

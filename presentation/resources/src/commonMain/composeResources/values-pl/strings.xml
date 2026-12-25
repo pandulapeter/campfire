@@ -1116,7 +1116,7 @@
         <item quantity="few">%1$d sekcje mają te same akordy co %2$s</item>
         <item quantity="other">%1$d sekcji ma te same akordy co %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Zagraj je na: %1$s</string>
+    <string name="backing_sung_suggestion_action">Zagraj na: %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Siatka z akordów</string>
@@ -1894,14 +1894,14 @@
         <item quantity="few">%1$d z %2$d zsynchronizowanych plików zniknęły z folderu w chmurze. Usunąć je także tutaj czy zachować i wysłać ponownie?</item>
         <item quantity="other">%1$d z %2$d zsynchronizowanych plików zniknęło z folderu w chmurze. Usunąć je także tutaj czy zachować i wysłać ponownie?</item>
     </plurals>
-    <string name="settings_sync_delete_locally">Usuń je także tutaj</string>
+    <string name="settings_sync_delete_locally">Usuń także tutaj</string>
     <string name="settings_sync_keep_and_upload">Zachowaj i wyślij</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">Zsynchronizowany plik zniknął z tego urządzenia. Usunąć go także z folderu w chmurze czy zachować i pobrać ponownie?</item>
         <item quantity="few">%1$d z %2$d zsynchronizowanych plików zniknęły z tego urządzenia. Usunąć je także z folderu w chmurze czy zachować i pobrać ponownie?</item>
         <item quantity="other">%1$d z %2$d zsynchronizowanych plików zniknęło z tego urządzenia. Usunąć je także z folderu w chmurze czy zachować i pobrać ponownie?</item>
     </plurals>
-    <string name="settings_sync_delete_remotely">Usuń je także z chmury</string>
+    <string name="settings_sync_delete_remotely">Usuń także z chmury</string>
     <string name="settings_sync_keep_and_download">Zachowaj i pobierz</string>
     <string name="settings_sync_notification_channel">Synchronizacja</string>
     <string name="settings_sync_notification_title">Synchronizacja biblioteki</string>

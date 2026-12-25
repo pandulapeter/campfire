@@ -1071,7 +1071,7 @@
         <item quantity="one">%1$d μέρος έχει τις ίδιες συγχορδίες με: %2$s</item>
         <item quantity="other">%1$d μέρη έχουν τις ίδιες συγχορδίες με: %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Παίξε τα πάνω σε %1$s</string>
+    <string name="backing_sung_suggestion_action">Παίξε πάνω σε %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Πλέγμα από συγχορδίες</string>
