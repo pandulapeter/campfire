@@ -299,9 +299,9 @@ internal object LineKinds {
 
     /**
      * A row of one chord in a run of them right under a row of several chords or a heading (or under runs of them each a
-     * blank line apart that start so), and ending at a blank line, a heading, or the song's end: a progression whose last
-     * bars, or every bar, stand on lines of their own (`Am Dm` over `Dm`), with no lyric among them for a chord to be set
-     * over. Weak evidence, kept where the run goes on below.
+     * blank line apart that start so), and ending at a blank line, a heading, or the song's end: a
+     * progression whose last bars, or every bar, stand on lines of their own (`Am Dm` over `Dm`), with no lyric among them
+     * for a chord to be set over. Weak evidence, kept where the run goes on below.
      */
     private fun singleChordsAfterRow(context: Context, index: Int): Evidence? {
         val run = context.singleChordRuns[index] ?: return null

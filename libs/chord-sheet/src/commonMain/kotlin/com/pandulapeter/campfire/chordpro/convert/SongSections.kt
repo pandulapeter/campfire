@@ -60,7 +60,7 @@ internal class SongSections {
     /** Whether [text] is a line of the song's first chorus, for one written out again. */
     fun isOfChorus(text: String) = chorus?.let { words(text) in it } == true
 
-    private fun words(text: String) = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.joinToString(" ")
+    private fun words(text: String) = text.lowercase().split(wordGap).filter { it.isNotEmpty() }.joinToString(" ")
 
     fun opened() {
         sectionLooks.clear()
@@ -171,5 +171,9 @@ internal class SongSections {
             setApart[type] = sectionLooks.first() to sectionWords.toSet()
         }
         sectionLooks.clear()
+    }
+
+    private companion object {
+        val wordGap = Regex("[^\\p{L}\\p{N}]+")
     }
 }

@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLetter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isCharacterColumns
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isLatinChordBeyondNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.parentheses
@@ -37,6 +36,7 @@ public object ChordSheetConverter {
     public fun isChordLine(text: String): Boolean = ChordSheetChordWords.rowTokens(text).let { words ->
         words.any { chord(it.text) } && words.all { chord(it.text) || furniture(it.text) }
     }
+
     /**
      * Returns one text per conservatively detected song. Existing ChordPro is returned untouched, including
      * [ChordSheet.originalText] where supplied. Other prose is escaped so it cannot become ChordPro markup.
@@ -51,8 +51,8 @@ public object ChordSheetConverter {
      * @param knownArtist who performs the song where the caller knows it, so that a credit of anyone else for writing it is only that.
      * @param detailLines the lines, by their index among all the sheet's, a caller knows to be about the song ([ChordSheetDetailLines]).
      * @param isPage the text is a web page's, read by the app: a site printing chords in brackets among the words may
-     * write its labels, tabs, and chord rows as any other does ([isMixed]). Those are converted then, and the chords in
-     * brackets stay where they are ([Rendered.hasInlineChords]).
+     * write its labels, tabs, and chord rows as any other does ([ChordSheetWritten.isMixed]). Those are converted then, and
+     * the chords in brackets stay where they are ([Rendered.hasInlineChords]).
      */
     public fun convert(
         sheet: ChordSheet,
@@ -64,9 +64,9 @@ public object ChordSheetConverter {
         knownArtist: String? = null,
         isPage: Boolean = false,
     ): List<String> {
-        fun isKept(text: String) = isWritten(text) && !(isPage && isMixed(text.lines()))
+        fun isKept(text: String) = isWritten(text) && !(isPage && ChordSheetWritten.isMixed(text.lines()))
         sheet.originalText?.takeIf(::isKept)?.let { return listOf(it) }
-        val hasInlineChords = isPage && sheet.originalText?.let { isWritten(it) || holdsInlineChords(it) } == true
+        val hasInlineChords = isPage && sheet.originalText?.let { isWritten(it) || ChordSheetWritten.holdsInlineChords(it) } == true
         val firstLines = sheet.pages.runningFold(0) { count, page -> count + page.lines.size }
         val pages = sheet.pages.mapIndexed { pageIndex, page ->
             ChordSheetMarginLabels.split(ChordSheetHeaderParts.split(page.lines)).map { placed ->
@@ -75,7 +75,7 @@ public object ChordSheetConverter {
             }
         }
         val all = pages.flatten()
-        if (sheet.originalText == null && isPrintedChordPro(all)) return listOf(all.joinToString("\n") { it.text })
+        if (sheet.originalText == null && ChordSheetWritten.isPrinted(all)) return listOf(all.joinToString("\n") { it.text })
         val isWrittenInline = sheet.originalText == null && ChordSheetInlineBrackets.areWrittenIn(all)
         val profile = ChordSheetProfile.of(all.map { it.source })
         val spelling = ChordSheetSpellings.of(all)
@@ -251,61 +251,16 @@ public object ChordSheetConverter {
      * Rows of bracketed chords spaced over the lyrics are ChordPro here, since the editor asks before it moves them
      * into the lyrics; [convert], which nobody is asked by, reads a text of them as the chord sheet it is.
      */
-    public fun isChordPro(text: String): Boolean = isChordPro(text, countOverLyrics = { 0 })
+    public fun isChordPro(text: String): Boolean = ChordSheetWritten.isChordPro(text, countOverLyrics = { 0 })
 
     /** Whether [text] is ChordPro [convert] hands back as it is, a web page aside: [isChordPro], and no sheet of bracketed chord rows. */
-    public fun isWritten(text: String): Boolean = isChordPro(text, ChordSheetBracketedRows::countOverLyrics)
-
-    /**
-     * Whether a document of [lines] is a ChordPro file's own text printed out: one that names its song in a directive, or
-     * writes many. A book of songs may hold a line in braces (`{c}`), and one of chords in brackets among the words is laid
-     * out as any other ([ChordSheetInlineBrackets]).
-     */
-    private fun isPrintedChordPro(lines: List<Rendered>): Boolean {
-        val directives = lines.map { it.text.trim() }.filter(ChordProDirectives::isKnownDirective)
-        if (directives.isEmpty()) return false
-        return (directives.any(titleDirective::containsMatchIn) || directives.size * MOST_LINES_PER_DIRECTIVE >= lines.count { it.text.isNotBlank() }) &&
-            !ChordProTextExport.isExport(lines.joinToString("\n") { it.text })
-    }
-
-    private fun isChordPro(text: String, countOverLyrics: (List<String>) -> Int): Boolean {
-        if (ChordProTextExport.isExport(text)) return false
-        val lines = text.lines().filter { it.isNotBlank() }
-        if (lines.any { line ->
-                ChordProDirectives.isKnownDirective(line.trim()) || ChordProDirectives.brackets(line).any {
-                    it.content.none(Char::isWhitespace) && isChordOrLatinName(it.content) &&
-                        line.getOrNull(it.range.last + 1)?.let { next ->
-                            next in 'A'..'Z' || next in 'a'..'z' || next in '\u00c0'..'\u024f' || next in '\u0370'..'\u04ff'
-                        } == true
-                }
-            }) return true
-        val inline = lines.count { line -> ChordProDirectives.brackets(line).any { chord(it.content) } }
-        if (inline == 0 || inline * 2 < lines.size) return false
-        return (inline - countOverLyrics(text.lines())) * 2 >= lines.size
-    }
+    public fun isWritten(text: String): Boolean = ChordSheetWritten.isChordPro(text, ChordSheetBracketedRows::countOverLyrics)
 
     /**
      * ChordPro [text] that names its song in plain lines on top rather than in directives, with those lines written as its
      * header ([ChordProPlainHeader]), and any other text as it is.
      */
     public fun withPlainHeader(text: String): String = if (isChordPro(text)) ChordProPlainHeader.written(text) ?: text else text
-
-    /**
-     * Whether [text], a page's or cut from one, holds a song with its chords in brackets among the words, two lines of it
-     * at least and no fewer than its chord rows.
-     */
-    private fun holdsInlineChords(text: String): Boolean {
-        val lines = text.lines()
-        val inline = lines.count { line -> ChordProDirectives.brackets(line).let { found -> found.any { chord(it.content) } && line.length > found.sumOf { it.range.count() + 1 } } }
-        return inline >= 2 && inline >= lines.count(::isChordLine)
-    }
-
-    /**
-     * Whether [lines], a page's with chords in brackets among its words, hold parts of a chord sheet beside them: a chord
-     * row, a tab, or a heading no sung line would be. One with a directive is somebody's ChordPro all the same.
-     */
-    private fun isMixed(lines: List<String>) = lines.none { ChordProDirectives.isKnownDirective(it.trim()) } &&
-        (lines.any { it.isNotBlank() && (isChordLine(it) || ChordSheetHeadings.parse(it)?.isAmbiguous == false) } || ChordSheetStaves.tabStrings(lines).any { it })
 
     internal fun showsInlineChords(line: Rendered) = line.hasInlineChords && ChordProDirectives.brackets(line.text).any { chord(it.content) }
 
@@ -482,11 +437,6 @@ public object ChordSheetConverter {
 
     /** What a regular expression's `\s` matches, the characters that tell a sung "we embed" from a glued count. */
     private const val REGEX_WHITESPACE = " \t\n\u000B\u000C\r"
-
-    private val titleDirective = Regex("^\\{\\s*(?:title|t)\\b", RegexOption.IGNORE_CASE)
-
-    /** How many printed lines a ChordPro file naming no title has at most for each of its directives. */
-    private const val MOST_LINES_PER_DIRECTIVE = 60
 
     /** The most words of a heading written straight before its chords. */
     private const val MAX_LABEL_WORDS = 3

@@ -53,8 +53,9 @@ internal object ChordSheetMarginLabels {
             val heading = PlacedLine(line.line.copy(spans = label.spans, isHeading = true), line.origin, isMarginLabel = true)
             val previous = result.lastOrNull()
             val above = previous?.line?.spans?.let(::text)
-            if (above != null && !previous.isMarginLabel && (ChordSheetConverter.isChordRow(above) || ChordSheetRomanChords.isNumeralLine(above))) result.add(result.lastIndex, heading)
-            else result += heading
+            val isUnderRow = above != null && !previous.isMarginLabel &&
+                (ChordSheetConverter.isChordRow(above) || ChordSheetRomanChords.isNumeralLine(above))
+            if (isUnderRow) result.add(result.lastIndex, heading) else result += heading
             if (label.rest.isNotEmpty()) result += line.copy(line = line.line.copy(spans = label.rest))
         }
         return result
