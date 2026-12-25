@@ -1890,7 +1890,7 @@
     <string name="onboarding_chords_within_background">Μέσα, με φόντο</string>
     <string name="onboarding_notation_title">Πώς γράφεις τις συγχορδίες;</string>
     <string name="onboarding_notation_message">Διάλεξε πώς εμφανίζονται οι συγχορδίες. Τα τραγούδια αποθηκεύονται πάντα με τον καθιερωμένο τρόπο, ώστε να διαβάζονται το ίδιο σε κάθε εφαρμογή.</string>
-    <string name="onboarding_feature_chords_description">Συγχορδίες πάνω από τους στίχους, σε κάθε τόνο, με διαγράμματα για το όργανό σου. Μόνο τραγουδάς; Αποεπίλεξέ το για να βλέπεις μόνο στίχους.</string>
+    <string name="onboarding_feature_chords_description">Συγχορδίες πάνω από τους στίχους, σε κάθε τόνο, με διαγράμματα για το όργανό σου. Μόνο τραγουδάς; Αποεπίλεξέ τις για να βλέπεις μόνο στίχους.</string>
     <string name="onboarding_feature_metronome_description">Κρατά τον ρυθμό στο τέμπο κάθε τραγουδιού, μέσα στα τραγούδια και σε δική του οθόνη</string>
     <string name="onboarding_feature_tuner_description">Κουρδίζει το όργανό σου μέσω του μικροφώνου, μέσα στα τραγούδια και σε δική του οθόνη</string>
     <string name="onboarding_feature_scales_description">Όλες οι κλίμακες και οι τρόποι σχεδιασμένα για το όργανό σου, μαζί με όσα ταιριάζουν σε κάθε τραγούδι</string>

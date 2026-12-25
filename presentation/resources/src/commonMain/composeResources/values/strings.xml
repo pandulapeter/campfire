@@ -1900,7 +1900,7 @@
     <string name="onboarding_chords_within_background">Within, on a background</string>
     <string name="onboarding_notation_title">How do you write chords?</string>
     <string name="onboarding_notation_message">Pick how chords are shown. Songs are always saved the standard way, so they read the same in every app.</string>
-    <string name="onboarding_feature_chords_description">Chords above the lyrics, in any key, with diagrams drawn for your instrument. Only singing? Uncheck it for lyrics only.</string>
+    <string name="onboarding_feature_chords_description">Chords above the lyrics, in any key, with diagrams drawn for your instrument. Only singing? Uncheck this for lyrics only.</string>
     <string name="onboarding_feature_metronome_description">Keeps the beat at each song\'s tempo, in songs and on a screen of its own</string>
     <string name="onboarding_feature_tuner_description">Tunes your instrument through the microphone, in songs and on a screen of its own</string>
     <string name="onboarding_feature_scales_description">Every scale and mode drawn for your instrument, and the ones that fit each song</string>
