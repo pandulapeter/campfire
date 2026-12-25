@@ -173,6 +173,8 @@ struct RandomPicksView: View {
                 .foregroundStyle(colors.accent)
                 .widgetAccentable()
                 .lineLimit(1)
+                // Small has no room for the longer languages' at full size.
+                .minimumScaleFactor(0.7)
             Spacer()
             if canDrawAgain {
                 Button(intent: ShuffleIntent()) {
