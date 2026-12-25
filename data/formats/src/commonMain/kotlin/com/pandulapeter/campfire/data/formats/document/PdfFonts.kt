@@ -230,6 +230,10 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
         /** How far apart, as a share of the width, two widths of a font set in columns may be rounded. */
         private const val WIDTH_ROUNDING = 0.02
 
+        /** How wide [character] is set in Helvetica, or in Times where [isSerif], in thousandths of an em; null for a letter neither lists. */
+        internal fun standardWidth(character: Char, isSerif: Boolean): Int? =
+            (if (isSerif) timesWidths else helveticaWidths).getOrNull(character.withoutAccent().code - ' '.code)
+
         internal fun utf16(bytes: ByteArray): String {
             require(bytes.size % 2 == 0)
             return buildString {

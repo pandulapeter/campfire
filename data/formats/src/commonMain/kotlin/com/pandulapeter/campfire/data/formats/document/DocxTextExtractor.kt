@@ -169,6 +169,12 @@ object DocxTextExtractor {
     private const val MAX_CONTENT_CONTROL_DEPTH = 16
     private const val MAX_FONT_NAME_LENGTH = 64
 
+    /** What Office's own theme sets text in, which a style names by its place in the theme. */
+    private const val THEME_FONT = "calibri"
+
+    /** The width of a blank in ems, which a padded chord row is mostly made of, in the fonts songs are often typed in. */
+    private val BLANKS = mapOf("calibri" to 0.226, "cambria" to 0.22, "tahoma" to 0.3125, "verdana" to 0.3516, "comic sans ms" to 0.299, "trebuchet ms" to 0.301, "georgia" to 0.241)
+
     private fun tabStops(tabs: XmlElement) = tabs.children.filter { it.attribute("val") != "clear" }
         .mapNotNull { it.attribute("pos")?.toDoubleOrNull()?.div(20)?.takeIf { position -> position.isFinite() && position in 0.0..1_000_000.0 } }.sorted()
 
@@ -192,7 +198,7 @@ object DocxTextExtractor {
                     bold = it.child("b")?.let { b -> b.attribute("val") !in listOf("0", "false", "off") },
                     // Only the name of a monospace font is looked for in it, which the start of any name holds; a longer one
                     // would be searched again for every run in its style.
-                    font = it.child("rFonts")?.let { fonts -> fonts.attribute("ascii") ?: fonts.attribute("hAnsi") }?.take(MAX_FONT_NAME_LENGTH),
+                    font = it.child("rFonts")?.let { fonts -> fonts.attribute("asciiTheme")?.let { THEME_FONT } ?: fonts.attribute("ascii") ?: fonts.attribute("hAnsi") }?.take(MAX_FONT_NAME_LENGTH),
                     raised = it.child("vertAlign")?.attribute("val")?.let { value -> value == "superscript" },
                 )
             }
@@ -202,6 +208,16 @@ object DocxTextExtractor {
     private data class Style(val size: Double = 12.0, val bold: Boolean = false, val font: String = "", val raised: Boolean = false) {
         /** Every character's width asks, so it is decided once per style. */
         val monospace = listOf("courier", "consolas", "monaco", "menlo", "liberation mono", "dejavu sans mono", "lucida console").any { font.contains(it, true) }
+
+        /** Whether its widths are Times', or Helvetica's, whose metrics Word's most used fonts share; null for any other font. */
+        val isSerif = when {
+            listOf("times new roman", "liberation serif").any { font.equals(it, true) } -> true
+            listOf("arial", "helvetica", "liberation sans").any { font.equals(it, true) } -> false
+            else -> null
+        }
+
+        val blank = BLANKS[font.lowercase()] ?: 0.28
+
         fun with(properties: XmlElement?) = with(RunProperties.of(properties))
         fun with(properties: RunProperties?): Style {
             if (properties == null) return this
@@ -213,9 +229,15 @@ object DocxTextExtractor {
             )
         }
     }
-    private fun width(c: Char, style: Style): Double = style.size * when {
+    /**
+     * A character's width, which a Word file does not hold: a chord row padded with blanks stands over its lyric only by the
+     * widths of its font, so a font of unknown ones is guessed at by the kinds of letters.
+     */
+    private fun width(c: Char, style: Style): Double = style.size * (style.isSerif?.let { PdfFont.standardWidth(c, it) }?.div(1000.0) ?: guessedWidth(c, style))
+
+    private fun guessedWidth(c: Char, style: Style): Double = when {
         style.monospace -> 0.6
-        c == ' ' -> 0.28
+        c == ' ' -> style.blank
         c in "iljtf.,'!:;|" -> 0.28
         c in "mwMW@" -> 0.85
         c.isUpperCase() -> 0.65

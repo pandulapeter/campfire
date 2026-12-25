@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
+import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
 import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlinx.coroutines.test.runTest
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -71,6 +73,15 @@ class DocxTextExtractorTest {
         assertTrue(runs[0].isMonospace)
         assertTrue(runs[2].isRaised)
         assertEquals("page", result.pages[1].lines.single().spans.single().text)
+    }
+
+    @Test
+    fun `text in a font of known widths is measured by them`() = runTest {
+        fun run(font: String) = "<w:p><w:r><w:rPr><w:rFonts w:ascii=\"$font\"/><w:sz w:val=\"20\"/></w:rPr><w:t>Rám </w:t></w:r></w:p>"
+        fun width(line: ChordSheet.Line) = line.spans.single().end
+        val lines = DocxTextExtractor.fromXml(document(run("Arial") + run("Times New Roman"))).pages.single().lines
+
+        assertEquals(listOf(23.89, 21.39), lines.map { (width(it) * 100).roundToInt() / 100.0 })
     }
 
     @Test
