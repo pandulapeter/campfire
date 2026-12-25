@@ -1676,7 +1676,7 @@
     <string name="audience_screen_unlisted_permission">Aby zobaczyć tutaj pozostałe ekrany, zezwól tej witrynie w ustawieniach przeglądarki na zarządzanie oknami na wszystkich ekranach.</string>
     <string name="audience_screen_unlisted_system">Twój system nie pozwala aplikacjom wybierać ekranu, więc przenieś okno na drugi ekran samodzielnie.</string>
     <string name="audience_screen_new_window">Nowe okno</string>
-    <string name="audience_screen_new_window_description">Przenieś je na drugi ekran i wypełnij nim ten ekran</string>
+    <string name="audience_screen_new_window_description">Przenieś je na drugi ekran i pokaż na pełnym ekranie</string>
     <string name="audience_screen_unnamed">Podłączony ekran</string>
     <string name="audience_blackout">Zaciemnienie</string>
     <string name="audience_bring_to_front">Przenieś na wierzch</string>

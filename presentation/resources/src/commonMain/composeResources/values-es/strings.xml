@@ -1624,7 +1624,7 @@
     <string name="audience_screen_unlisted_permission">Para ver aquí tus otras pantallas, permite en la configuración del navegador que este sitio administre ventanas en todas tus pantallas.</string>
     <string name="audience_screen_unlisted_system">Tu sistema no permite que las apps elijan una pantalla, así que mueve tú la ventana a la otra.</string>
     <string name="audience_screen_new_window">Ventana nueva</string>
-    <string name="audience_screen_new_window_description">Muévela a la otra pantalla y llena con ella esa pantalla</string>
+    <string name="audience_screen_new_window_description">Muévela a la otra pantalla y ponla en pantalla completa</string>
     <string name="audience_screen_unnamed">Pantalla conectada</string>
     <string name="audience_blackout">Pantalla en negro</string>
     <string name="audience_bring_to_front">Traer al frente</string>

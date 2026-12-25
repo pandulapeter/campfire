@@ -1634,7 +1634,7 @@
     <string name="audience_screen_unlisted_permission">برای دیدن نمایشگرهای دیگرتان در اینجا، در تنظیمات مرورگر به این سایت اجازه دهید پنجره‌ها را در همهٔ نمایشگرهای شما مدیریت کند.</string>
     <string name="audience_screen_unlisted_system">سیستم شما اجازه نمی‌دهد برنامه‌ها نمایشگر را انتخاب کنند، پس خودتان پنجره را به نمایشگر دیگر ببرید.</string>
     <string name="audience_screen_new_window">پنجرهٔ جدید</string>
-    <string name="audience_screen_new_window_description">آن را به نمایشگر دیگر ببرید و آن نمایشگر را با آن پر کنید</string>
+    <string name="audience_screen_new_window_description">آن را به نمایشگر دیگر ببرید و تمام‌صفحه کنید</string>
     <string name="audience_screen_unnamed">نمایشگر وصل‌شده</string>
     <string name="audience_blackout">سیاه کردن صفحه</string>
     <string name="audience_bring_to_front">آوردن به جلو</string>

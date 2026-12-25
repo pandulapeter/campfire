@@ -1681,7 +1681,7 @@
     <string name="audience_screen_unlisted_permission">Chceš-li tady vidět i ostatní obrazovky, povol tomuto webu v nastavení prohlížeče spravovat okna na všech obrazovkách.</string>
     <string name="audience_screen_unlisted_system">Tvůj systém nedovoluje aplikacím vybrat obrazovku, proto okno na tu druhou přesuň ručně.</string>
     <string name="audience_screen_new_window">Nové okno</string>
-    <string name="audience_screen_new_window_description">Přesuň ho na druhou obrazovku a vyplň ji jím</string>
+    <string name="audience_screen_new_window_description">Přesuň ho na druhou obrazovku a zobraz ho tam na celou obrazovku</string>
     <string name="audience_screen_unnamed">Připojená obrazovka</string>
     <string name="audience_blackout">Zatemnění</string>
     <string name="audience_bring_to_front">Přenést do popředí</string>

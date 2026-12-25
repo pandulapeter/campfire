@@ -1624,7 +1624,7 @@
     <string name="audience_screen_unlisted_permission">Για να δεις εδώ τις άλλες οθόνες σου, επίτρεψε σε αυτόν τον ιστότοπο να διαχειρίζεται παράθυρα σε όλες τις οθόνες σου από τις ρυθμίσεις του browser.</string>
     <string name="audience_screen_unlisted_system">Το σύστημά σου δεν αφήνει τις εφαρμογές να επιλέξουν οθόνη, γι’ αυτό μετακίνησε εσύ το παράθυρο στην άλλη.</string>
     <string name="audience_screen_new_window">Νέο παράθυρο</string>
-    <string name="audience_screen_new_window_description">Μετακίνησέ το στην άλλη οθόνη και γέμισέ την με αυτό</string>
+    <string name="audience_screen_new_window_description">Μετακίνησέ το στην άλλη οθόνη και βάλε το σε πλήρη οθόνη</string>
     <string name="audience_screen_unnamed">Συνδεδεμένη οθόνη</string>
     <string name="audience_blackout">Μαύρη οθόνη</string>
     <string name="audience_bring_to_front">Μεταφορά στο προσκήνιο</string>

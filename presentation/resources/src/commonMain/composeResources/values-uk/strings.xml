@@ -1685,7 +1685,7 @@
     <string name="audience_screen_unlisted_permission">Щоб бачити тут інші екрани, дозволь цьому сайту в налаштуваннях браузера керувати вікнами на всіх твоїх екранах.</string>
     <string name="audience_screen_unlisted_system">Твоя система не дозволяє застосункам вибирати екран, тому перемісти вікно на інший вручну.</string>
     <string name="audience_screen_new_window">Нове вікно</string>
-    <string name="audience_screen_new_window_description">Перемісти його на інший екран і заповни ним той екран</string>
+    <string name="audience_screen_new_window_description">Перемісти його на інший екран і розгорни на весь екран</string>
     <string name="audience_screen_unnamed">Під’єднаний екран</string>
     <string name="audience_blackout">Затемнення</string>
     <string name="audience_bring_to_front">На передній план</string>

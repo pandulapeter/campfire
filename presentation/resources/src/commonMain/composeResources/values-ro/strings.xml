@@ -1685,7 +1685,7 @@
     <string name="audience_screen_unlisted_permission">Ca să vezi aici celelalte ecrane, permite acestui site, din setările browserului, să gestioneze ferestrele de pe toate ecranele tale.</string>
     <string name="audience_screen_unlisted_system">Sistemul tău nu lasă aplicațiile să aleagă un ecran, așa că mută tu fereastra pe celălalt.</string>
     <string name="audience_screen_new_window">Fereastră nouă</string>
-    <string name="audience_screen_new_window_description">Mut-o pe celălalt ecran și umple cu ea acel ecran</string>
+    <string name="audience_screen_new_window_description">Mut-o pe celălalt ecran și pune-o pe tot ecranul</string>
     <string name="audience_screen_unnamed">Ecran conectat</string>
     <string name="audience_blackout">Ecran negru</string>
     <string name="audience_bring_to_front">Adu în față</string>
