@@ -9,18 +9,35 @@
  */
 package com.pandulapeter.campfire.presentation.ui.messages
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarData
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 /**
  * Draws the messages [Messages] shows when [place] is where they are drawn now ([MessagePlaces.isPresentedIn]). Only one
@@ -42,7 +59,11 @@ fun MessagesPresenter(
     }
 }
 
-/** A message's bar, its action on a line of its own where it would leave the message too little room beside it. */
+/**
+ * A message's bar, its action on a line of its own where it would leave the message too little room beside it. A message
+ * taller than half its place, as a long one is at a large text size, scrolls, so that its end can be read and its action
+ * is never pushed out of the window.
+ */
 @Composable
 private fun MessageSnackbar(data: SnackbarData) = BoxWithConstraints {
     val message = data.visuals.message
@@ -61,7 +82,45 @@ private fun MessageSnackbar(data: SnackbarData) = BoxWithConstraints {
             )
         }
     }
-    Snackbar(snackbarData = data, actionOnNewLine = isActionOnNewLine)
+    Snackbar(
+        modifier = Modifier.padding(SNACKBAR_MARGIN),
+        actionOnNewLine = isActionOnNewLine,
+        action = action?.let { label ->
+            {
+                TextButton(
+                    colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor),
+                    onClick = data::performAction,
+                ) { Text(label) }
+            }
+        },
+    ) {
+        var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+        Text(
+            modifier = if (constraints.hasBoundedHeight) {
+                Modifier.withBaselinesInView { textLayout }.heightIn(max = maxHeight / 2).verticalScroll(rememberScrollState())
+            } else {
+                Modifier
+            },
+            text = message,
+            onTextLayout = { textLayout = it },
+        )
+    }
+}
+
+/**
+ * Gives a scrolling text the baselines of its room: the first line's at the top and the last line's at the bottom. Its own
+ * are past the room and move as it scrolls, and [Snackbar] places the message and its action by them. A [text] that fits
+ * keeps the ones it has.
+ */
+private fun Modifier.withBaselinesInView(text: () -> TextLayoutResult?) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val lines = text()?.let {
+        mapOf<AlignmentLine, Int>(
+            FirstBaseline to it.firstBaseline.roundToInt(),
+            LastBaseline to (placeable.height - it.size.height + it.lastBaseline).roundToInt(),
+        )
+    }
+    layout(placeable.width, placeable.height, lines.orEmpty()) { placeable.placeRelative(0, 0) }
 }
 
 /**
