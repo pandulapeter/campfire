@@ -240,11 +240,11 @@
     <string name="import_review_title">Перегляд імпорту</string>
     <string name="import_review_title_empty">Нічого імпортувати</string>
     <plurals name="import_review_from_files">
-        <item quantity="one">З %1$d файлу</item>
-        <item quantity="few">З %1$d файлів</item>
-        <item quantity="other">З %1$d файлів</item>
+        <item quantity="one">Із %1$d файлу</item>
+        <item quantity="few">Із %1$d файлів</item>
+        <item quantity="other">Із %1$d файлів</item>
     </plurals>
-    <string name="import_review_from">З %1$s</string>
+    <string name="import_review_from">Із %1$s</string>
     <string name="import_warning_songs_off">Пісні вимкнено в параметрах, тож нічого з імпортованого тут не з’явиться, доки ти їх знову не увімкнеш.</string>
     <string name="import_warning_setlists_off">Сетлисти вимкнено в параметрах, тож імпортовані тут сетлисти не з’являться, доки ти їх знову не увімкнеш.</string>
     <string name="import_review_demo_library">Демобібліотека</string>
@@ -308,9 +308,9 @@
         <item quantity="other">Трапляється у файлах %1$d разів</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">З %1$d зображенням</item>
-        <item quantity="few">З %1$d зображеннями</item>
-        <item quantity="other">З %1$d зображеннями</item>
+        <item quantity="one">Із %1$d зображенням</item>
+        <item quantity="few">Із %1$d зображеннями</item>
+        <item quantity="other">Із %1$d зображеннями</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d зображення пропущено</item>
@@ -318,9 +318,9 @@
         <item quantity="other">%1$d зображень пропущено</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">З %1$d вкладенням</item>
-        <item quantity="few">З %1$d вкладеннями</item>
-        <item quantity="other">З %1$d вкладеннями</item>
+        <item quantity="one">Із %1$d вкладенням</item>
+        <item quantity="few">Із %1$d вкладеннями</item>
+        <item quantity="other">Із %1$d вкладеннями</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d вкладення пропущено</item>
@@ -395,7 +395,7 @@
     <string name="paste_clipboard_empty">У буфері обміну немає тексту для вставлення.</string>
     <string name="paste_only_links">Посилання – це не пісня, а Campfire не відкриває сторінки. Скопіюй самі акорди й текст.</string>
     <string name="page_links_switched_off">Читання сторінок за посиланнями вимкнено. Увімкни «%1$s» у розділі %2$s → %3$s і спробуй ще раз.</string>
-    <string name="page_link_title">Скопіюй із браузера</string>
+    <string name="page_link_title">Скопіювати з браузера</string>
     <string name="page_link_intro">Campfire не може прочитати цю сторінку сам, а твій браузер може. Перенеси пісню звідти:</string>
     <string name="page_link_step_open">Відкрий сторінку в браузері.</string>
     <string name="page_link_open">Відкрити сторінку</string>
@@ -679,7 +679,7 @@
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
     <string name="settings_drawings">Малюнки</string>
     <string name="settings_drawings_description">Обводити й виділяти рядки пісні та показувати намальоване на них. Якщо вимкнено, малюнки лише приховано: вони залишаються у файлах пісень.</string>
-    <string name="settings_audience_screen_description">Показувати слова пісні великим шрифтом на проєкторі, телевізорі або іншому екрані, поки ти граєш із цього пристрою</string>
+    <string name="settings_audience_screen_description">Показувати слова пісні великим шрифтом на проєкторі, телевізорі або іншому екрані, поки ти граєш її з цього пристрою</string>
     <string name="settings_audience_background">Тло</string>
     <string name="settings_audience_background_description">Світле підходить для телевізора чи проєктора в освітленій залі. У темній залі воно сліпить.</string>
     <string name="settings_audience_background_dark">Темне</string>
@@ -716,7 +716,7 @@
     <string name="settings_confirm_next_song">Підтверджувати наступну пісню</string>
     <string name="settings_confirm_next_song_description">У сетлисті крок за кінець пісні спершу показує, яка йде далі, і лише наступний крок переходить до неї</string>
     <string name="settings_auto_scroll_through_setlist">Прокручувати весь сетлист</string>
-    <string name="settings_auto_scroll_through_setlist_description">В одну колонку пісня, що прокручується сама, прокручується й далі, коли сетлист переходить до наступної. Сам він ніколи не переходить далі</string>
+    <string name="settings_auto_scroll_through_setlist_description">В одній колонці пісня, що прокручується сама, прокручується й далі, коли сетлист переходить до наступної. Сам він ніколи не переходить далі</string>
     <string name="settings_number_sections">Нумерувати частини</string>
     <string name="settings_number_sections_description">Розрізняти повторювані частини без власної назви, наприклад «Куплет 1» і «Куплет 2»</string>
     <string name="settings_collapsible_sections">Згортання частин</string>
@@ -1297,7 +1297,7 @@
     <string name="scales_steps_augmented">1½</string>
     <string name="scales_play">Зіграти гаму</string>
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
-    <string name="scales_mode_of">%2$s, лад %1$s</string>
+    <string name="scales_mode_of">%1$s-й лад гами %2$s</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
     <string name="scales_also_called">Інші назви: %1$s</string>
     <string name="scales_relative_minor">Паралельний мінор: %1$s</string>
@@ -1575,7 +1575,7 @@
     <string name="page_turn_page">Сторінка</string>
     <string name="page_turn_column">Колонка</string>
     <string name="chord_names_title">Як ти читаєш акорди з каподастром?</string>
-    <string name="chord_names_example">З каподастром на %1$s ладу акорди цієї пісні можна називати за аплікатурами, які ти граєш, або за тим, як вони звучать. Пісня може й лишитися у своїй тональності, а каподастр змінить лише аплікатури.</string>
+    <string name="chord_names_example">З каподастром на %1$s-му ладу акорди цієї пісні можна називати за аплікатурами, які ти граєш, або за тим, як вони звучать. Пісня може й лишитися у своїй тональності, а каподастр змінить лише аплікатури.</string>
     <string name="chord_names_shapes_description">Акорди, які ти береш над каподастром, як їх записують у піснях із каподастром</string>
     <string name="chord_names_sounding_description">Акорди, які звучать, щоб грати разом без каподастра</string>
     <string name="chord_names_keep_key">Зберегти тональність</string>
@@ -1594,8 +1594,8 @@
     <string name="song_details_capo_increase">Каподастр вище</string>
     <string name="song_details_capo_reset">Скинути каподастр</string>
     <string name="song_details_playing_edit">Змінити типові значення</string>
-    <string name="song_details_playing_description_setlist">Ці значення збережено у файлі пісні, і скрізь є для неї початковими. Елементи керування на пісні змінюють їх лише для цього сетлиста.</string>
-    <string name="song_details_playing_description_library">Ці значення збережено у файлі пісні, і скрізь є для неї початковими. Елементи керування на пісні змінюють їх, коли пісню відкрито з бібліотеки, не змінюючи жоден сетлист.</string>
+    <string name="song_details_playing_description_setlist">Це типові значення пісні: їх збережено в її файлі, і вони діють скрізь. Елементи керування на пісні змінюють їх лише для цього сетлиста.</string>
+    <string name="song_details_playing_description_library">Це типові значення пісні: їх збережено в її файлі, і вони діють скрізь. Елементи керування на пісні змінюють їх, коли пісню відкрито з бібліотеки, не змінюючи жоден сетлист.</string>
     <string name="song_details_playing_override_setlist">Змінено для цього сетлиста</string>
     <string name="song_details_playing_override_library">Змінено в бібліотеці</string>
     <string name="song_details_overrides_none">Як у файлі пісні</string>
@@ -1923,7 +1923,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Що нового в Campfire %1$s</string>
-    <string name="whats_new_message">• **Пошук знаходить слова пісень** Введи кілька слів пісні, щоб знайти її за текстом; список показує знайдений рядок і підсвічує те, що ти шукаєш.\n• **Пісні легше читати** Новий перемикач «Жирний текст» допомагає читати здалеку, довгі рядки отримують ширші колонки на широких екранах, а такти сітки мають однакову ширину.\n• **Покращений акомпанемент** Акомпанемент пісні призупиняється й продовжується з того самого такту, зіграні такти приглушено, а «Акомпанемент» переїхав із «Засобів» на власну вкладку.\n• **Покращений редактор пісні** На панелі «Візуально» введи акорд у квадратних дужках, щоб поставити його, і пересувай акорди по літері; під час швидкого набору літери більше не губляться.\n• **Перенесення змін у файл пісні** Темп, транспонування чи каподастр, змінені під час гри, тепер можна записати у файл пісні й одразу скасувати.\n• **Покращений імпорт** Читається більше вставлених табулатур, заголовок на кшталт «Приспів x2» зберігає число, а табулатури більше не змушують читати пісню в німецькій нотації.</string>
+    <string name="whats_new_message">• **Пошук знаходить слова пісень** Введи кілька слів пісні, щоб знайти її за текстом; список показує знайдений рядок і підсвічує те, що ти шукаєш.\n• **Пісні легше читати** Новий перемикач «Жирний текст» допомагає читати здалеку, довгі рядки отримують ширші колонки на широких екранах, а такти сітки мають однакову ширину.\n• **Покращений акомпанемент** Акомпанемент пісні призупиняється й продовжується з того самого такту, зіграні такти тьмяніють, а «Акомпанемент» переїхав із «Засобів» на власну вкладку.\n• **Покращений редактор пісні** На панелі «Візуально» введи акорд у квадратних дужках, щоб поставити його, і пересувай акорди по літері; під час швидкого набору літери більше не губляться.\n• **Перенесення змін у файл пісні** Темп, транспонування чи каподастр, змінені під час гри, тепер можна записати у файл пісні й одразу скасувати.\n• **Покращений імпорт** Читається більше вставлених табулатур, заголовок на кшталт «Приспів x2» зберігає число, а табулатури більше не змушують читати пісню в німецькій нотації.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Вісім класичних різдвяних пісень англійською з текстом, акордами та акомпанементом, можна завантажити безкоштовно.</string>
     <string name="whats_new_card_button">Отримати сетлист</string>
@@ -1958,7 +1958,7 @@
     <string name="onboarding_chords_within">У тексті</string>
     <string name="onboarding_chords_within_background">У тексті, із тлом</string>
     <string name="onboarding_notation_title">Як ти записуєш акорди?</string>
-    <string name="onboarding_notation_message">Вибери, як показувати акорди. Пісні завжди зберігаються у стандартному записі, тож однаково читаються в будь-якому застосунку.</string>
+    <string name="onboarding_notation_message">Вибери, як показувати акорди. Пісні завжди зберігаються у стандартній нотації, тож однаково читаються в будь-якому застосунку.</string>
     <string name="onboarding_feature_chords_description">Акорди над текстом, у будь-якій тональності, з аплікатурами для твого інструмента. Лише співаєш? Зніми позначку, щоб бачити тільки текст.</string>
     <string name="onboarding_feature_metronome_description">Тримає ритм у темпі кожної пісні – у піснях і на окремому екрані</string>
     <string name="onboarding_feature_tuner_description">Настроює інструмент через мікрофон – у піснях і на окремому екрані</string>
@@ -2007,7 +2007,7 @@
     <string name="print_as_written_left_out_description">Кожен файл таким, яким його зберігає твоя бібліотека, без того, що вимкнено</string>
     <string name="print_extras">Додати до файлу</string>
     <string name="print_extras_images">Зображення й обкладинка</string>
-    <string name="print_extras_backing_description">Стилі, те, як грають частини, табулатури й мелодії, і сітки, приховані на сторінці</string>
+    <string name="print_extras_backing_description">Стилі, те, як звучать частини, табулатури й мелодії, та приховані на сторінці сітки</string>
     <string name="print_extras_kept_description">Вилучи те, що не потрібне іншим застосункам, щоб файли були чистіші. Пісні у твоїй бібліотеці не зміняться.</string>
     <string name="print_extras_left_out_description">Того, що вимкнено, немає у файлі. Пісні у твоїй бібліотеці не зміняться.</string>
     <plurals name="print_files_setlist_description">
@@ -2154,7 +2154,7 @@
     <string name="settings_sync_reconnect_failed_google_drive">Не вдалося знову підключити Google Диск. Наявне підключення досі працює.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Перенести до іншого сервісу</string>
-    <string name="settings_sync_disconnect_move_hint">Якщо переносиш цю бібліотеку до іншого сервісу, вибери «Перенести до іншого сервісу»: інші твої пристрої, які ще синхронізуються тут, отримають повідомлення теж перейти.</string>
+    <string name="settings_sync_disconnect_move_hint">Якщо переносиш цю бібліотеку до іншого сервісу, вибери «Перенести до іншого сервісу»: інші твої пристрої, які ще синхронізуються тут, отримають повідомлення, що їм теж слід перейти.</string>
     <string name="settings_sync_library_moved">%1$s інший пристрій переніс цю бібліотеку до іншого сервісу синхронізації. Щоб і далі синхронізуватися з ним, відключися тут і підключи той сервіс.</string>
     <string name="settings_sync_library_moved_keep">Синхронізувати й далі тут</string>
     <string name="preference_sync_title">Синхронізувати налаштування</string>
