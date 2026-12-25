@@ -40,7 +40,8 @@ internal object PdfParagraphs {
             fun partsStanzas(index: Int) = isGap(index) && (1..<STANZA_LINES).all { isRun(index - it) && isRun(index + it) }
             lines.forEachIndexed { index, line ->
                 val previous = lines.getOrNull(index - 1)
-                if (previous != null && (step(previous, line) > absoluteGaps.getValue(line.column) || partsStanzas(index))) result += ChordSheet.Line(emptyList())
+                val isApart = listOfNotNull(previous, over(lines, index)).any { step(it, line) > absoluteGaps.getValue(line.column) }
+                if (previous != null && (isApart || partsStanzas(index))) result += ChordSheet.Line(emptyList())
                 result += ChordSheet.Line(line.spans, baseline = line.y, column = line.column?.let(columns::indexOf))
             }
             result
@@ -90,6 +91,12 @@ internal object PdfParagraphs {
         val steps = column.zipWithNext().filter { (previous, line) -> line.y > previous.y }.map { (previous, line) -> step(previous, line) }.sorted()
         val leading = if (steps.size < MINIMUM_STEPS) 0.0 else steps[(steps.size * USUAL_QUANTILE).toInt()]
         maxOf(ABSOLUTE_GAP, leading * LEADING_GAP)
+    }
+
+    /** The line that the one at [index] stands under, past the chords printed beside the two. */
+    private fun over(lines: List<Line>, index: Int): Line? {
+        if (lines[index].isBeside || lines.getOrNull(index - 1)?.isBeside != true) return null
+        return (index - 1 downTo 0).firstOrNull { !lines[it].isBeside }?.let(lines::get)?.takeIf { it.text.isNotBlank() && it.column === lines[index].column && it.y < lines[index].y }
     }
 
     /** Whether the print of [above] and [line] shares any of the page's width. */

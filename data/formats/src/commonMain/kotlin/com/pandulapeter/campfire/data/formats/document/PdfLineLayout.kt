@@ -25,8 +25,11 @@ internal object PdfLineLayout {
     /** A glyph on the baseline [y], seen as far as its [clip] shows it. */
     data class Positioned(val span: ChordSheet.Span, val y: Double, val clip: PdfClip? = null)
 
-    /** A line at [y], set in [column]: null for a line crossing the gutter between two, which belongs to neither. */
-    data class Line(val spans: List<ChordSheet.Span>, val y: Double, val column: PdfBidi.Column? = null) {
+    /**
+     * A line at [y], set in [column]: null for a line crossing the gutter between two, which belongs to neither. [isBeside] is
+     * whether it is chords printed right of its column's words, at a height of their own.
+     */
+    data class Line(val spans: List<ChordSheet.Span>, val y: Double, val column: PdfBidi.Column? = null, val isBeside: Boolean = false) {
         val text get() = spans.joinToString("") { it.text }
     }
 
@@ -48,7 +51,9 @@ internal object PdfLineLayout {
         // A chord row padded with spaces past its column's edge draws nothing there, so only ink fills or crosses a gutter,
         // and the spaces typed between the words of one row, which hold it together.
         val ink = withoutPadding(glyphs)
-        val gutter = columnGutter(ink, padding = glyphs.minus(ink.toSet()), height, band, isPage) ?: return rows(glyphs, charge)
+        var beside: Double? = null
+        val gutter = columnGutter(ink, padding = glyphs.minus(ink.toSet()), height, band, isPage) { beside = it }
+            ?: return rows(glyphs, charge).map { line -> line.copy(isBeside = beside?.let { edge -> line.spans.all { it.text.isBlank() || it.start >= edge } } == true) }
         val spanning = spanning(ink, gutter, band, size)
         val result = mutableListOf<Line>()
         // Each side is searched for a gutter of its own, since a page of three or four columns is split at one of
@@ -84,15 +89,18 @@ internal object PdfLineLayout {
 
     /**
      * Where the columns of [ink] part, null where it is one. The chords printed right of a column's words are part of it, not
-     * one of their own, whether they stand at the page's edge, where only what is left of them may hold columns, or before the next one.
+     * one of their own, whether they stand at the page's edge, where only what is left of them may hold columns, or before the next one: [onBeside] is told where they start, the leftmost last.
      */
-    private fun columnGutter(ink: List<Positioned>, padding: List<Positioned>, height: Double, band: Double, isPage: Boolean): Double? {
+    private fun columnGutter(ink: List<Positioned>, padding: List<Positioned>, height: Double, band: Double, isPage: Boolean, onBeside: (Double) -> Unit): Double? {
         if (!isPage && isTable(ink)) return null
         val gutter = gutter(ink, padding, height, band, isPage) ?: return null
         fun isLeft(glyph: Positioned) = glyph.span.start < gutter
         val right = ink.filter { !isLeft(it) && it.span.text.isNotBlank() && !isEdge(it.y, height) }.sortedBy { it.span.start }
         if (PdfGutter.areFingerings(rows(right) {}.map { it.text })) return gutter
-        if (isChordsBeside(ink, gutter, height)) return columnGutter(ink.filter(::isLeft), padding.filter(::isLeft), height, band, isPage)
+        if (isChordsBeside(ink, gutter, height)) {
+            onBeside(gutter)
+            return columnGutter(ink.filter(::isLeft), padding.filter(::isLeft), height, band, isPage, onBeside)
+        }
         var next = gutter
         var end = right.firstOrNull()?.span?.end ?: return gutter
         for (glyph in right) {
@@ -478,9 +486,6 @@ internal object PdfLineLayout {
 
     /** The largest share of its line's type a superscript or subscript is set in. */
     private const val RAISED_SIZE = 0.8
-
-    /** The smallest one: a line of the text beside a banner's huge letters is none of theirs. */
-    private const val SMALLEST_RAISED = 0.35
 
     /** The signs raised beside a letter without being set in smaller type. */
     private val ACCIDENTALS = setOf("\u266d", "\u266e", "\u266f")

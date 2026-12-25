@@ -75,6 +75,16 @@ class PdfParagraphsTest {
     }
 
     @Test
+    fun `a chord row right of the words beside a blank line between two stanzas leaves it`() = runTest {
+        val lyrics = (0..9).map { Triple(50, 760.0 - it * 13.4 - (if (it >= 4) 13.4 else 0.0), "Line $it of the song") }
+        val chords = (0..5).map { Triple(400, 754.0 - it * 19.6, "G    C    D") }
+        val content = (lyrics + chords).joinToString(" ", prefix = "BT /F1 10 Tf ", postfix = " ET") { (x, y, text) -> "1 0 0 1 $x $y Tm ($text) Tj" }
+        val lines = PdfTextExtractor.extract(PdfTestWriter.song(content)).pages.single().lines.map { line -> line.spans.joinToString("") { it.text } }
+
+        assertEquals(((0..3).map { "Line $it" } + "" + (4..9).map { "Line $it" }), lines.filter { it.isEmpty() || it.startsWith("Line") }.map { it.take(6) })
+    }
+
+    @Test
     fun `a column set more than two ems apart throughout has blank lines only where a gap stands out from its leading`() = runTest {
         // Chrome sets an Indic script's lines this far apart, its chord rows too.
         val pair = listOf(22.5 to "G C", 22.0 to "Lyric line")

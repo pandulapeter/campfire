@@ -44,8 +44,9 @@ kept.
   holding less than a fifth of the text, its blanks counted, is a column only where no line crosses the gutter and its
   lines follow each other (credits at the right margin do not), and a lyric beside the gap in its chord row is none, nor
   are the chords printed right of their words, level with them or not: read as a column, they land under the page's last
-  song. A line of the page's margins never hides a gutter. A page whose letters mostly read from the right is read from
-  its right column.
+  song. A table printed beside a song (a strumming pattern) is read in its rows, and a page with many music signs across
+  its whole width. A line of the page's margins never hides a gutter. A page whose letters mostly read from the right is
+  read from its right column.
 - Text drawn wholly outside its clip (the page's crop box to start with, then the box around each `W` outline and a
   form's `/BBox`) is not on the page, and is left out before anything is read from it: a page set into another draws all of
   itself again there. Text the edge only cuts into is kept whole, by the glyphs drawn one after another in one clip.
@@ -63,9 +64,9 @@ kept.
   one-mark row joins a run (a barre's position) but does not make one, so a page number under a small chord-only outro
   does not take it along. A small chord row over a count row of bare digits is still taken for a diagram: nothing in the
   glyphs tells it from one.
-- A blank line's step is measured on a quantile above the median, since a chord row sits closer to its lyric than to
-  the lyric before it; Chrome sets an Indic script's every line over two ems apart. A line drawn of spaces alone is
-  blank only where the lines around it leave room for one.
+- A blank line's step is measured on a quantile above the median, since a chord row sits closer to its lyric than to the
+  lyric before it; Chrome sets an Indic script's every line over two ems apart. A line drawn of spaces alone is blank
+  only where the lines around it leave room for one, and a step is measured past the chord rows printed beside it.
 - An `ActualText` over glyphs on one baseline replaces them (how Campfire's export carries right-to-left runs in logical
   order); the glyphs stay as its `pieces` where they spell its text in order, so the converter still knows where each
   character is drawn. One spanning several baselines (a hyphenated word) is ignored. Glyphs mapped to nothing count
