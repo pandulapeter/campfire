@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.whats_new_message
 import com.pandulapeter.campfire.presentation.CAMPFIRE_VERSION_NAME
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
 import com.pandulapeter.campfire.presentation.ui.dialogs.CloseWhenRequested
 
 /**
@@ -53,7 +54,7 @@ fun WhatsNewDialog(
     AlertDialog(
         modifier = Modifier.widthIn(max = 480.dp),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.whats_new_title, CAMPFIRE_VERSION_NAME)) },
+        title = { DialogTitle(stringResource(Res.string.whats_new_title, CAMPFIRE_VERSION_NAME)) },
         text = {
             val scrollState = rememberScrollState()
             val message = stringResource(Res.string.whats_new_message)

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 
 /**
  * One step of the onboarding: a place for the mark, a question and a line saying why it is asked, centered, and the
@@ -142,6 +143,7 @@ private fun OnboardingPageHeader(
         text = title,
         style = MaterialTheme.typography.headlineMedium,
         textAlign = TextAlign.Center,
+        autoSize = MaterialTheme.typography.headlineMedium.fontSize.shrinkToFit(wrapsFirst = true),
     )
     Spacer(modifier = Modifier.height(gap))
     Text(

@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
+import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
 
 @Composable
 fun ConfirmationDialog(
@@ -40,7 +41,7 @@ fun ConfirmationDialog(
     CloseWhenRequested(onDismiss)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { DialogTitle(title) },
         // Scrolling, since the dialog clips its text slot: a long sentence at the largest text size on a small phone, the
         // Disconnect confirmation's four in German above all, would otherwise hide its end and the extra content under it.
         text = {

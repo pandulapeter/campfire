@@ -58,6 +58,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_update
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalIsCoveredByRequiredUpdate
+import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.flow.StateFlow
@@ -280,7 +281,7 @@ private fun AppUpdateDialog(
     CountAsOverlay()
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text(title) },
+        title = { DialogTitle(title) },
         text = { Text(text) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirmLabel) }

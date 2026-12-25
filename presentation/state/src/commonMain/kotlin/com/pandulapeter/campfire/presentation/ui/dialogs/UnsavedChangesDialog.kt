@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.components.LocalTooltipPlacemen
 import com.pandulapeter.campfire.presentation.ui.components.TooltipPlacement
 import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
 
 /**
  * Asked when the editor is left with text in it that has not been written yet. Three answers rather than the usual
@@ -73,7 +74,7 @@ fun UnsavedChangesDialog(
                     withFrameNanos { }
                     focusRequester.requestFocus()
                 }
-                Text(stringResource(Res.string.song_editor_unsaved_changes))
+                DialogTitle(stringResource(Res.string.song_editor_unsaved_changes))
             },
             text = { Text(text) },
             confirmButton = {
