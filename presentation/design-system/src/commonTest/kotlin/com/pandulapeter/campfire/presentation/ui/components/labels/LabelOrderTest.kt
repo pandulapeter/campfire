@@ -26,6 +26,12 @@ class LabelOrderTest {
     }
 
     @Test
+    fun `labels in Persian and Ukrainian follow their own alphabets`() {
+        assertEquals(listOf("بلوز", "پاپ", "ترانه"), listOf("پاپ", "ترانه", "بلوز").sortedAlphabeticallyBy { it })
+        assertEquals(listOf("Зима", "Інше", "Кохання"), listOf("Кохання", "Інше", "Зима").sortedAlphabeticallyBy { it })
+    }
+
+    @Test
     fun `labels that differ only by case or accents keep a stable order`() {
         assertEquals(listOf("Eger", "eger", "éger"), listOf("éger", "eger", "Eger").sortedAlphabeticallyBy { it })
     }

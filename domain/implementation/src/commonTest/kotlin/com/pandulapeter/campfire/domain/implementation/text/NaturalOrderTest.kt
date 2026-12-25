@@ -58,7 +58,7 @@ class NaturalOrderTest {
 
     @Test
     fun `the order has no cycle across scripts`() {
-        val texts = listOf("10", "９", "a", "9", "１０", "۲", "۱۰", "b2", "b10", "007", "7", "")
+        val texts = listOf("10", "９", "a", "9", "１０", "۲", "۱۰", "b2", "b10", "007", "7", "", "ك", "ک", "گ", "ه", "و", "і", "и", "й")
         texts.forEach { x ->
             texts.forEach { y ->
                 assertEquals(-NaturalOrder.compare(y, x).sign, NaturalOrder.compare(x, y).sign, "\"$x\" against \"$y\"")
@@ -78,6 +78,16 @@ class NaturalOrderTest {
         assertOrdered(normalizeText("Őt"), normalizeText("Oz"))
         assertOrdered("שיר 2", "שיר 10")
         assertOrdered("אבא", "בית")
+    }
+
+    @Test
+    fun `Persian and Ukrainian letters stand where their alphabets have them`() {
+        listOf("ابپتجچحزژسقکگلموهی", "абвгґдеєжзиіїйклмнюя", "АБВГҐДЕЄЖЗИІЇЙКЛМНЮЯ", "деёжз").forEach { alphabet ->
+            val letters = alphabet.map { it.toString() }
+            assertEquals(letters, letters.shuffled(Random(1)).sortedWith(NaturalOrder))
+        }
+        assertOrdered("پرتغالی", "ترکی")
+        assertOrdered("і знову", "київ")
     }
 
     @Test

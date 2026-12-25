@@ -10,13 +10,13 @@
 package com.pandulapeter.campfire.domain.api.text
 
 /**
- * The order of two texts already folded for sorting ([NormalizeTextUseCase]): as `String.compareTo` compares them,
- * except that where both hold a run of decimal digits of one script at the same place, the runs are compared by their
- * value, so "ohio 2" comes before "ohio 10" and "2pac" before "10cc". Any script's digits count (`Char.isDigit`):
- * "۲" before "۱۰" in Persian digits as "2" before "10". Two runs in different scripts' digits ("10" and "９") are
- * compared as the characters they are, like a digit against a letter: every script's ten digits stand together in
- * code order, so a number has one place among the other characters whatever its value, and the order has no cycles.
- * Never compare digits of different scripts by value: a sort handed an order with a cycle may throw.
+ * The order of two texts already folded for sorting ([NormalizeTextUseCase]): character by character, as the alphabets
+ * have them ([alphabetPlace]), except that where both hold a run of decimal digits of one script at the same place, the
+ * runs are compared by their value, so "ohio 2" comes before "ohio 10" and "2pac" before "10cc". Any script's digits
+ * count (`Char.isDigit`): "۲" before "۱۰" in Persian digits as "2" before "10". Two runs in different scripts' digits
+ * ("10" and "９") are compared as the characters they are, like a digit against a letter: every script's ten digits stand
+ * together in code order, so a number has one place among the other characters whatever its value, and the order has no
+ * cycles. Never compare digits of different scripts by value: a sort handed an order with a cycle may throw.
  *
  * A run is compared without parsing it into a number, so a run of any length works: leading zeros skipped, the longer
  * remaining run the larger, then digit by digit. Two runs of one value ("7" and "007") tie there and are told apart
@@ -52,7 +52,7 @@ object NaturalOrder : Comparator<String> {
                 i = endA
                 j = endB
             } else if (charA != charB) {
-                return charA.compareTo(charB)
+                return charA.alphabetPlace().compareTo(charB.alphabetPlace())
             } else {
                 i++
                 j++

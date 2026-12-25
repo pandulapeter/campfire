@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.library.isCombiningMark
 import com.pandulapeter.campfire.data.model.library.withoutAccent
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 
 /**
  * The order the tags and the languages of one song are shown in: alphabetical by what the chip reads, without regard
@@ -22,7 +23,7 @@ import com.pandulapeter.campfire.data.model.library.withoutAccent
  * looking for one label among many can use.
  */
 fun <T> List<T>.sortedAlphabeticallyBy(label: (T) -> String): List<T> =
-    sortedWith(compareBy<T> { alphabeticalKey(label(it)) }.thenBy(label))
+    sortedWith(compareBy<T, String>(NaturalOrder) { alphabeticalKey(label(it)) }.thenBy(label))
 
 /**
  * The library's tags in the order the user picked for them. They arrive most used first (`ScreenData.tags`), so only

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.labels
 
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -37,7 +38,7 @@ class LanguagesTest {
         val languages = pickableLanguages(appLanguageCode = "en", alsoOffer = listOf("hu", "qqq"), normalize = { it.lowercase() })
         assertEquals(LANGUAGE_CODES.size + 1, languages.size)
         assertEquals(languages.size, languages.map { it.code }.distinct().size)
-        assertEquals(languages.map { it.sortKey }.sorted(), languages.map { it.sortKey })
+        assertEquals(languages.map { it.sortKey }.sortedWith(NaturalOrder), languages.map { it.sortKey })
         assertTrue(languages.single { it.code == "hu" }.isInLibrary)
         assertFalse(languages.single { it.code == "de" }.isInLibrary)
     }
