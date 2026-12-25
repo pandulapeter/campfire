@@ -9,8 +9,8 @@
 -->
 # Plan: every page of the corpus read as the song it becomes
 
-**Status:** in progress. Steps 1 to 7 are done once and their fixes are on `main` but for two batches, songbooks and web pages,
-being tested; step 6 is repeated after them. Written against the code on 2026-12-24 (180b08aa95).
+**Status:** in progress. Steps 1 to 7 are done once and their fixes are on `main` but for the last batch, web pages,
+being tested; step 6 is repeated after it. Written against the code on 2026-12-24 (180b08aa95).
 
 A newcomer's first import may decide whether they stay. Two private corpora measure it today (`tools/page-model/CLAUDE.md`):
 
