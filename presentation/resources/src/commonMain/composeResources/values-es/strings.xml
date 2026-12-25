@@ -1079,7 +1079,7 @@
     <string name="backing_add_everywhere_suggestion">Haz compases para la base con los acordes de la canción.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valor de paso para %1$s</string>
-    <string name="backing_step_set">Poner en %1$s</string>
+    <string name="backing_step_set">Cambiar a: %1$s</string>
     <string name="backing_step_rest">Silencio</string>
     <string name="backing_step_hit">Golpe</string>
     <string name="backing_step_accent">Acento</string>
@@ -1242,7 +1242,7 @@
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
     <string name="scales_mode_of">Modo %1$s de %2$s</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
-    <string name="scales_also_called">También llamada %1$s</string>
+    <string name="scales_also_called">Otros nombres: %1$s</string>
     <string name="scales_relative_minor">Relativa menor: %1$s</string>
     <string name="scales_chords">Acordes de esta escala</string>
     <string name="scales_sevenths">Acordes de séptima</string>
@@ -1854,7 +1854,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Novedades de Campfire %1$s</string>
-    <string name="whats_new_message">• **La búsqueda encuentra letras** Escribe unas palabras de una canción para encontrarla por su letra; la lista muestra la línea que coincide y resalta lo que buscaste.\n• **Canciones más fáciles de leer** El nuevo interruptor Letra en negrita ayuda a distancia, las líneas largas tienen columnas más anchas en pantallas anchas y los compases de una cuadrícula miden lo mismo.\n• **Mejoras en las bases** La base de una canción se pausa y se reanuda en el mismo compás, con los compases ya tocados atenuados, y Bases pasó de Herramientas a su propia pestaña.\n• **Mejoras en el editor de canciones** En el panel Visual, escribe un acorde entre corchetes para colocarlo y mueve los acordes letra a letra; al escribir rápido ya no se pierden letras.\n• **Mueve los cambios al archivo de la canción** El tempo, la transposición o el capo que cambiaste al tocar ya se pueden guardar en el archivo de la canción y deshacer enseguida.\n• **Mejoras en la importación** Se leen más tablaturas pegadas, un título como Estribillo x2 conserva su número y las tablaturas ya no hacen que una canción se lea en notación alemana.</string>
+    <string name="whats_new_message">• **La búsqueda encuentra letras** Escribe unas palabras de una canción para encontrarla por su letra; la lista muestra la línea que coincide y resalta lo que buscaste.\n• **Canciones más fáciles de leer** El nuevo interruptor «Letra en negrita» ayuda a leer de lejos, las líneas largas tienen columnas más anchas en pantallas anchas y los compases de una cuadrícula miden lo mismo.\n• **Mejoras en las bases** La base de una canción se pausa y se reanuda en el mismo compás, con los compases ya tocados atenuados, y Bases pasó de Herramientas a su propia pestaña.\n• **Mejoras en el editor de canciones** En el panel Visual, escribe un acorde entre corchetes para colocarlo y mueve los acordes letra a letra; al escribir rápido ya no se pierden letras.\n• **Mueve los cambios al archivo de la canción** El tempo, la transposición o el capo que cambiaste al tocar ya se pueden guardar en el archivo de la canción y deshacer enseguida.\n• **Mejoras en la importación** Se leen más tablaturas pegadas, un título como Estribillo x2 conserva su número y las tablaturas ya no hacen que una canción se lea en notación alemana.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Ocho villancicos clásicos en inglés con letra, acordes y acompañamiento, para descargar gratis.</string>
     <string name="whats_new_card_button">Conseguir el repertorio</string>
@@ -1890,7 +1890,7 @@
     <string name="onboarding_chords_within_background">Dentro de la letra, con fondo</string>
     <string name="onboarding_notation_title">¿Cómo escribes los acordes?</string>
     <string name="onboarding_notation_message">Elige cómo se muestran los acordes. Las canciones siempre se guardan en la notación estándar, para que se lean igual en cualquier app.</string>
-    <string name="onboarding_feature_chords_description">Acordes sobre la letra, en cualquier tonalidad, con diagramas dibujados para tu instrumento. ¿Solo cantas? Desmárcalo para ver solo la letra.</string>
+    <string name="onboarding_feature_chords_description">Acordes sobre la letra, en cualquier tonalidad, con diagramas dibujados para tu instrumento. ¿Solo cantas? Desmárcalos para ver solo la letra.</string>
     <string name="onboarding_feature_metronome_description">Marca el pulso al tempo de cada canción, en las canciones y en su propia pantalla</string>
     <string name="onboarding_feature_tuner_description">Afina tu instrumento con el micrófono, en las canciones y en su propia pantalla</string>
     <string name="onboarding_feature_scales_description">Todas las escalas y modos dibujados para tu instrumento, y los que encajan con cada canción</string>
