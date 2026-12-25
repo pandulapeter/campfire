@@ -233,7 +233,7 @@
     </plurals>
     <string name="import_review_summary_counts">Zu importierende Songs: %1$d · Setlists: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Zu importierende Songs: %1$d · Setlists: %2$d · Stile: %3$d</string>
-    <string name="import_review_name_taken_counts">Namen vergeben: Ersetzen %1$d · Beide behalten %2$d</string>
+    <string name="import_review_name_taken_counts">Namen schon vergeben: Ersetzen %1$d · Beide behalten %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Eine Datei ist schon in deiner Bibliothek und bleibt unverändert</item>
         <item quantity="other">%1$d Dateien sind schon in deiner Bibliothek und bleiben unverändert</item>
@@ -294,7 +294,7 @@
     <string name="import_preview_shared_update">Du hast diesen geteilten Song schon einmal importiert. „Ersetzen“ aktualisiert ihn auf diese Version.</string>
     <string name="import_preview_include">Diesen Song importieren</string>
     <string name="import_preview_choices">Optionen für diesen Song</string>
-    <string name="import_preview_name_taken_choice">Name vergeben: %1$s</string>
+    <string name="import_preview_name_taken_choice">Name schon vergeben: %1$s</string>
     <string name="import_preview_left_out">Vom Import ausgenommen</string>
     <string name="import_preview_already_there">Schon in deiner Bibliothek, nichts zu importieren</string>
     <string name="import_preview_import">Importieren</string>
@@ -630,7 +630,7 @@
     <string name="settings_attachments_description">Lässt dich Dateien an Songs anhängen, etwa ein PDF der Noten oder eine Aufnahme, und sie aus dem Song öffnen</string>
     <string name="settings_drawings">Zeichnungen</string>
     <string name="settings_drawings_description">Zeilen eines Songs einkreisen und markieren und anzeigen, was darauf gezeichnet ist. Ausgeschaltet sind Zeichnungen nur ausgeblendet: Sie bleiben in den Song-Dateien.</string>
-    <string name="settings_audience_screen_description">Den Text eines Songs in großer Schrift auf einem Beamer, einem Fernseher oder einem anderen Bildschirm zeigen, während er von diesem gespielt wird</string>
+    <string name="settings_audience_screen_description">Den Text eines Songs in großer Schrift auf einem Beamer, einem Fernseher oder einem anderen Bildschirm zeigen, während du von diesem Gerät spielst</string>
     <string name="settings_audience_background">Hintergrund</string>
     <string name="settings_audience_background_description">Hell passt zu einem Fernseher oder Beamer in einem beleuchteten Raum. In einem dunklen Raum blendet es.</string>
     <string name="settings_audience_background_dark">Dunkel</string>
@@ -691,7 +691,7 @@
     <string name="settings_notation_standard">Standard</string>
     <string name="settings_notation_standard_description">C D E F G A B</string>
     <string name="settings_notation_german">Deutsch</string>
-    <string name="settings_notation_german_description">H statt B und B statt Bb, wie in Akkordblättern in Mitteleuropa und Skandinavien üblich</string>
+    <string name="settings_notation_german_description">H statt B und B statt B♭, wie in Akkordblättern in Mitteleuropa und Skandinavien üblich</string>
     <string name="settings_notation_latin">Lateinisch</string>
     <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, wie in Akkordblättern in Südeuropa und Lateinamerika üblich</string>
     <string name="settings_notation_nashville">Nashville-Zahlen</string>
@@ -718,7 +718,7 @@
     <string name="instrument_mandolin">Mandoline</string>
     <string name="instrument_violin">Geige</string>
     <string name="instrument_keyboard">Keyboard</string>
-    <string name="instrument_other">Andere</string>
+    <string name="instrument_other">Anderes</string>
     <string name="instrument_strings_four">Vier Saiten</string>
     <string name="instrument_strings_five">Fünf Saiten</string>
     <string name="instrument_strings_banjo">Fünf Saiten, eine davon kurz</string>
@@ -894,7 +894,7 @@
     <string name="backing_kick">Bassdrum</string>
     <string name="backing_snare">Snare</string>
     <string name="backing_open_hat">Offene Hi-Hat</string>
-    <string name="backing_rim">Rimshot</string>
+    <string name="backing_rim">Rimclick</string>
     <string name="backing_clap">Klatschen</string>
     <string name="backing_low_tom">Tiefes Tom</string>
     <string name="backing_mid_tom">Mittleres Tom</string>
@@ -1010,7 +1010,7 @@
     <string name="backing_show_in_song_off">Ausgeblendet: klingt nur unter den Abschnitten, die darüber gespielt werden.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
-    <string name="visual_section_repeat">Wiederholen</string>
+    <string name="visual_section_repeat">Wiederholung einfügen</string>
     <string name="visual_section_make_repeat">In Wiederholung umwandeln</string>
     <string name="visual_add_line">Zeile hinzufügen</string>
     <string name="visual_type_the_words">Text eingeben</string>
@@ -1318,8 +1318,8 @@
     <string name="scale_bebop_dominant">Bebop-Dominant</string>
     <string name="scale_bebop_major">Bebop-Dur</string>
     <string name="scale_bebop_dorian">Bebop-Dorisch</string>
-    <string name="scale_bebop_melodic_minor">Bebop-melodisch-Moll</string>
-    <string name="scale_bebop_harmonic_minor">Bebop-harmonisch-Moll</string>
+    <string name="scale_bebop_melodic_minor">Bebop-Moll melodisch</string>
+    <string name="scale_bebop_harmonic_minor">Bebop-Moll harmonisch</string>
     <string name="scale_persian">Persisch</string>
     <string name="scale_enigmatic">Enigmatisch</string>
     <string name="scale_oriental">Orientalisch</string>
@@ -1614,7 +1614,7 @@
     <string name="drawing_color_green">Farbe: Grün</string>
     <string name="drawing_color_blue">Farbe: Blau</string>
     <string name="audience_screen">Publikumsbildschirm</string>
-    <string name="audience_screen_hint">Das Publikum sieht die Zeilen deiner Seite, so groß sie passen. Seine Seite blättert mit deiner um.</string>
+    <string name="audience_screen_hint">Das Publikum sieht die Zeilen deiner Seite, so groß wie möglich. Seine Seite blättert mit deiner um.</string>
     <string name="audience_screen_none">Kein weiterer Bildschirm verbunden</string>
     <string name="audience_screen_none_hint">Verbinde einen Beamer, einen Fernseher oder einen Monitor per Kabel oder drahtlos in den Systemeinstellungen, dann erscheint er hier. Wenn das System fragt, erweitere diesen Bildschirm darauf, statt ihn zu duplizieren.</string>
     <string name="audience_screen_none_hint_ios">Öffne das Kontrollzentrum, wähle „Bildschirmsynchronisierung“ und dann ein Apple TV oder einen anderen Fernseher mit AirPlay, dann erscheint er hier. Auch ein per Kabel verbundener Bildschirm erscheint hier.</string>
@@ -1854,7 +1854,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Neuigkeiten in Campfire %1$s</string>
-    <string name="whats_new_message">• **Suche findet Songtexte** Gib ein paar Wörter eines Songs ein, um ihn über seinen Text zu finden; die Liste zeigt die passende Zeile und hebt das Gesuchte hervor.\n• **Besser lesbare Songs** Der neue Schalter „Fetter Songtext“ hilft aus der Entfernung, lange Zeilen bekommen auf breiten Bildschirmen breitere Spalten, und die Takte eines Rasters sind gleich breit.\n• **Verbesserte Begleitung** Die Begleitung eines Songs lässt sich anhalten und setzt im selben Takt fort, gespielte Takte sind abgedunkelt, und „Begleitung“ ist von „Werkzeuge“ in einen eigenen Tab gezogen.\n• **Verbesserter Song-Editor** Tippe im Bereich „Visuell“ einen Akkord in eckige Klammern, um ihn zu setzen, und verschiebe Akkorde buchstabenweise; schnelles Tippen verliert keine Buchstaben mehr.\n• **Änderungen in die Song-Datei verschieben** Tempo, Transposition oder Capo, beim Spielen geändert, lassen sich jetzt in die Song-Datei schreiben und direkt danach rückgängig machen.\n• **Verbesserter Import** Mehr eingefügte Tabs werden gelesen, eine Überschrift wie „Refrain x2“ behält ihre Zahl, und wegen Tabs wird ein Song nicht mehr irrtümlich in deutscher Schreibweise gelesen.</string>
+    <string name="whats_new_message">• **Suche findet Songtexte** Gib ein paar Wörter eines Songs ein, um ihn über seinen Text zu finden; die Liste zeigt die passende Zeile und hebt das Gesuchte hervor.\n• **Besser lesbare Songs** Der neue Schalter „Fetter Songtext“ hilft aus der Entfernung, lange Zeilen bekommen auf breiten Bildschirmen breitere Spalten, und die Takte eines Rasters sind gleich breit.\n• **Verbesserte Begleitung** Die Begleitung eines Songs lässt sich anhalten und setzt im selben Takt wieder ein, gespielte Takte sind abgedunkelt, und „Begleitung“ ist von „Werkzeuge“ in einen eigenen Tab gezogen.\n• **Verbesserter Song-Editor** Tippe im Bereich „Visuell“ einen Akkord in eckige Klammern, um ihn zu setzen, und verschiebe Akkorde buchstabenweise; schnelles Tippen verliert keine Buchstaben mehr.\n• **Änderungen in die Song-Datei verschieben** Tempo, Transposition oder Capo, beim Spielen geändert, lassen sich jetzt in die Song-Datei schreiben und direkt danach rückgängig machen.\n• **Verbesserter Import** Mehr eingefügte Tabs werden gelesen, eine Überschrift wie „Refrain x2“ behält ihre Zahl, und wegen Tabs wird ein Song nicht mehr irrtümlich in deutscher Schreibweise gelesen.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Acht klassische Weihnachtslieder auf Englisch mit Text, Akkorden und Begleitung, kostenlos zum Herunterladen.</string>
     <string name="whats_new_card_button">Setlist holen</string>
@@ -1890,7 +1890,7 @@
     <string name="onboarding_chords_within_background">Im Text, mit Hintergrund</string>
     <string name="onboarding_notation_title">Wie schreibst du Akkorde?</string>
     <string name="onboarding_notation_message">Wähle, wie Akkorde angezeigt werden. Songs werden immer in der Standardschreibweise gespeichert, damit sie in jeder App gleich aussehen.</string>
-    <string name="onboarding_feature_chords_description">Akkorde über dem Text, in jeder Tonart, mit Diagrammen für dein Instrument. Du singst nur? Wähle es ab, um nur den Text zu sehen.</string>
+    <string name="onboarding_feature_chords_description">Akkorde über dem Text, in jeder Tonart, mit Diagrammen für dein Instrument. Du singst nur? Wähle sie ab, um nur den Text zu sehen.</string>
     <string name="onboarding_feature_metronome_description">Hält den Takt im Tempo jedes Songs, in Songs und auf einem eigenen Bildschirm</string>
     <string name="onboarding_feature_tuner_description">Stimmt dein Instrument über das Mikrofon, in Songs und auf einem eigenen Bildschirm</string>
     <string name="onboarding_feature_scales_description">Alle Tonleitern und Modi, für dein Instrument gezeichnet, dazu die passenden für jeden Song</string>
@@ -2042,7 +2042,7 @@
     <string name="share_qr_code">QR-Code des Links</string>
     <string name="share_save_qr_code">QR-Code speichern</string>
     <string name="share_stop">Teilen beenden</string>
-    <string name="share_stop_confirmation">Teilen von „%1$s“ beenden? Der Link funktioniert dann für niemanden mehr. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer folgt, behält die letzte Version.</string>
+    <string name="share_stop_confirmation">Teilen von „%1$s“ beenden? Der Link funktioniert dann für niemanden mehr. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer dem Link folgt, behält die letzte Version.</string>
     <string name="share_link_copied">Link kopiert</string>
     <string name="share_link_not_copied">Der Link konnte nicht kopiert werden. Versuche es noch einmal.</string>
     <string name="share_qr_code_saved">QR-Code gespeichert</string>
@@ -2066,8 +2066,8 @@
     <string name="settings_sharing_show_qr_code">QR-Code anzeigen</string>
     <string name="settings_sharing_stop_all">Alle Freigaben beenden</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Teilen von %1$d Element beenden? Sein Link funktioniert dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer folgt, behält die letzte Version.</item>
-        <item quantity="other">Teilen aller %1$d Elemente beenden? Ihre Links funktionieren dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer folgt, behält die letzte Version.</item>
+        <item quantity="one">Teilen von %1$d Element beenden? Sein Link funktioniert dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer dem Link folgt, behält die letzte Version.</item>
+        <item quantity="other">Teilen aller %1$d Elemente beenden? Ihre Links funktionieren dann für niemanden mehr, ebenso wie Links, die von fehlgeschlagenen Freigaben übrig sind. Bereits importierte Kopien bleiben bei ihren Empfängern, und wer einem der Links folgt, behält die letzte Version.</item>
     </plurals>
     <string name="share_stop_all_failed">Nicht alle Freigaben konnten beendet werden. Die noch aufgeführten Links funktionieren weiterhin.</string>
     <string name="share_stop_all_failed_network">Zum Beenden des Teilens ist eine Verbindung zu Dropbox nötig. Die noch aufgeführten Links funktionieren weiterhin.</string>
@@ -2141,10 +2141,10 @@
     <string name="shortcut_back">Zurück oder Geöffnetes schließen</string>
     <string name="shortcut_context_menu">Menü des fokussierten Elements öffnen</string>
     <string name="shortcut_find">Suchen</string>
-    <string name="shortcut_find_on">Suchen in %1$s</string>
+    <string name="shortcut_find_on">%1$s durchsuchen</string>
     <string name="shortcut_save">Speichern, Erstellen oder Fertig</string>
     <string name="shortcut_export_setlist">Setlist teilen oder exportieren</string>
-    <string name="shortcut_screen">Zu %1$s wechseln</string>
+    <string name="shortcut_screen">Zu „%1$s“ wechseln</string>
     <string name="shortcut_new">Neuer Song oder neue Setlist</string>
     <string name="shortcut_paste">Neuer Song aus dem kopierten Text</string>
     <string name="shortcut_select_all">Alle aufgelisteten Songs auswählen, während der Auswahl</string>
