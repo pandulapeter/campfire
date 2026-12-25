@@ -17,6 +17,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.allStringResources
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -34,14 +35,25 @@ import kotlin.test.assertEquals
  * Every stop of the screen tour at the largest system text size on the smallest phone: no text is broken in the middle
  * of a word, and none of the app's own words is cut short. A name somebody typed (a song's, a setlist's) may end in an
  * ellipsis, so only a text that is one of the app's strings is held to being whole; one with a value put into it is not
- * told from a name.
+ * told from a name. German and Hungarian walk it too, for the long words English has none of.
  */
 @OptIn(ExperimentalTestApi::class)
 class LargeTextTourTest {
 
     @Test
-    fun `no label is broken inside a word or cut short on any screen or dialog at the largest text size`() =
-        runAppTest(appearance = TestAppearance(textScale = 2f), setlists = listOf(DATED_SETLIST), extraFakes = listOf(offlineFakes)) {
+    fun `no label is broken inside a word or cut short on any screen or dialog at the largest text size`() = tour(AppLanguage.ENGLISH, textScale = 2f)
+
+    @Test
+    fun `no German label is broken inside a word or cut short at the largest text size`() = tour(AppLanguage.GERMAN, textScale = 2f)
+
+    @Test
+    fun `no Hungarian label is broken inside a word or cut short at the largest text size`() = tour(AppLanguage.HUNGARIAN, textScale = 2f)
+
+    @Test
+    fun `no Hungarian label is broken inside a word or cut short at the ordinary text size`() = tour(AppLanguage.HUNGARIAN, textScale = 1f)
+
+    private fun tour(language: AppLanguage, textScale: Float) =
+        runAppTest(appearance = TestAppearance(language = language, textScale = textScale), setlists = listOf(DATED_SETLIST), extraFakes = listOf(offlineFakes)) {
             val words = Res.allStringResources.values.mapTo(mutableSetOf()) { string(it) }
             val home = viewModel.navigator.backStack.first()
             val stops = screenTourStops(
