@@ -217,6 +217,30 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `a line printed twice to look bold is read once`() = runTest {
+        val shown = listOf(0.0, 0.3).joinToString(" ") { "BT /F1 12 Tf 1 0 0 1 ${50 + it} 700 Tm (All still hills) Tj ET" }
+
+        assertEquals("All still hills", PdfTextExtractor.extract(PdfTestWriter.song(shown)).pages.single().lines.single().spans.joinToString("") { it.text })
+    }
+
+    @Test
+    fun `a line printed twice with its second print set off is read once`() = runTest {
+        val rows = listOf(Placed(50, 700, "The old mill"), Placed(57, 700, "The old mill"), Placed(50, 688, "Do"), Placed(57, 688, "Do"), Placed(150, 688, "Sol"), Placed(157, 688, "Sol"), Placed(50, 676, "La la la la"))
+
+        assertEquals(listOf("The old mill", "Do Sol", "La la la la"), lines(rows).map { it.replace(Regex(" +"), " ") })
+    }
+
+    @Test
+    fun `a letter and the mark over it printed twice are read once`() = runTest {
+        val shown = listOf(0.0, 0.3).joinToString(" ") { x ->
+            listOf("e" to x, "'" to x + 0.1).joinToString(" ") { (text, at) -> "BT /F1 12 Tf 1 0 0 1 ${50 + at} 700 Tm ($text) Tj ET" }
+        }
+
+        val text = PdfTextExtractor.extract(PdfTestWriter.song(shown)).pages.single().lines.single().spans.joinToString("") { it.text }
+        assertEquals("e'", text.filterNot(Char::isWhitespace))
+    }
+
+    @Test
     fun `a title over both columns is read before them`() = runTest {
         val title = Placed(50, 740, "T".repeat(55))
         val left = (1..6).map { Placed(50, 700 - it * 12, "Left $it") }

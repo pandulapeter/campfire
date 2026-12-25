@@ -172,11 +172,16 @@ internal object PdfLineLayout {
         }
         val lines = attachRaised(groups).flatMap { (y, group) -> apart(group).map { y to it } }.map { (y, group) ->
             val spans = mutableListOf<ChordSheet.Span>()
-            for (glyph in group.sortedBy { it.span.start }) {
+            // Where the last glyph of each text was set, which finds one drawn again beside other letters without a search.
+            val drawn = mutableMapOf<String, ChordSheet.Span>()
+            for (glyph in withoutShadow(group).sortedBy { it.span.start }) {
                 val previous = spans.lastOrNull()
                 val span = glyph.span
-                // Some producers paint a shadow/duplicate over the same glyph.
-                if (previous != null && previous.text == span.text && abs(previous.start - span.start) < 0.1) continue
+                // Some producers paint a shadow or a bold over the same glyphs, a hair beside them or after the whole line. No
+                // two letters of a word, not even two of the narrowest, start so near each other.
+                val repeated = drawn[span.text]
+                if (repeated != null && span.start - repeated.start < maxOf(0.1, minOf(span.size, repeated.size) * OVERPRINT)) continue
+                drawn[span.text] = span
                 val gap = if (previous == null) 0.0 else span.start - previous.end
                 if (gap > span.size * WORD_GAP && previous?.text?.endsWith(' ') != true && !span.text.startsWith(' ')) {
                     val count = blanks(span, gap)
@@ -201,6 +206,30 @@ internal object PdfLineLayout {
             if (read.size == 1) read else read.sortedBy(::isChordRow)
         }
         return ordered.map { line -> line.copy(spans = PdfBidi.readingOrder(line.spans, column), column = column) }
+    }
+
+    /**
+     * A line's [glyphs], in the order they were drawn, without the words drawn a second time less than a letter beside
+     * where they stand: over themselves, as no words sung twice are.
+     */
+    private fun withoutShadow(glyphs: List<Positioned>): List<Positioned> {
+        val runs = mutableListOf<MutableList<Positioned>>()
+        for (glyph in glyphs) {
+            val before = runs.lastOrNull()?.last()?.span
+            // A run is drawn from the left with no more than a blank or two between its letters.
+            if (before != null && glyph.span.start - before.end in -before.size * RUN_OVERLAP..before.size) runs.last() += glyph else runs += mutableListOf(glyph)
+        }
+        if (runs.size < 2) return glyphs
+        val printed = mutableMapOf<String, Double>()
+        return runs.filter { run ->
+            val ink = run.filter { it.span.text.isNotBlank() }
+            if (ink.size < 2) return@filter true
+            val text = ink.joinToString("") { it.span.text }
+            val start = ink.first().span.start
+            val isShadow = printed[text]?.let { abs(start - it) < ink.first().span.size && abs(start - it) < ink.last().span.end - start } == true
+            if (!isShadow) printed[text] = start
+            !isShadow
+        }.flatten()
     }
 
     /** How many blanks the [gap] before [span] is, which only a monospace font counts. */
@@ -295,6 +324,12 @@ internal object PdfLineLayout {
 
     /** The gap, in ems, that parts a run set in monospace from one set in none on one baseline ([apart]). */
     private const val APART = 4.0
+
+    /** How far beside a glyph, in ems, the same one drawn again is a second print of it. */
+    private const val OVERPRINT = 0.1
+
+    /** How far, in ems, a letter may be drawn back over the one before it in the same word. */
+    private const val RUN_OVERLAP = 0.3
 
     /** How far apart two glyphs of one line may be set, in ems. */
     private const val SAME_BASELINE = 0.22
