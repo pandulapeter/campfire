@@ -117,12 +117,7 @@ internal object LineKinds {
     )
 
     fun of(lines: List<Rendered>, features: List<LineFeatures>, candidates: List<List<Token>?>): List<LineKind> {
-        val strings = ChordSheetStaves.tabStrings(lines.map { it.text })
-        fun isString(index: Int) = strings.getOrElse(index) { false }
-        fun isInStaff(index: Int) = isString(index) && (isString(index - 1) || isString(index + 1))
-        val isStaff = lines.indices.map { index ->
-            if (isString(index)) isInStaff(index) else (isInStaff(index - 1) || isInStaff(index + 1)) && isMarkOfStaff(lines[index].text, features[index], candidates[index])
-        }
+        val isStaff = ChordSheetStaffRows(lines, features, candidates).staffLines()
         val isOfPlayedBook = isOfPlayedBook(lines, candidates)
         val context = Context(lines, features, candidates, isStaff, hasStructure(lines, candidates), isOfPlayedBook || candidates.any(::isRowOfSeveral), isOfPlayedBook || hasUnambiguousChords(lines, candidates), italicComments(lines, features, candidates))
         val firstPass = lines.indices.map { index -> rules.firstNotNullOfOrNull { rule -> rule.give(context, index) }?.kind ?: LineKind.LYRIC }
@@ -187,12 +182,8 @@ internal object LineKinds {
 
     private fun isGridCell(word: String) = isGridBar(word) || word in gridBeats || rowChord(word)
 
-    /**
-     * A row of chord names right over a staff names its bars, its columns the staff's, so it stays in the tab as it stands
-     * rather than being set over a lyric line it was never written for.
-     */
-    private fun staff(context: Context, index: Int) =
-        (context.isStaff[index] || context.candidates[index] != null && context.isStaff.getOrNull(index + 1) == true).gives(LineKind.TAB)
+    /** A string of a tab, or a row printed against its staff ([ChordSheetStaffRows]). */
+    private fun staff(context: Context, index: Int) = context.isStaff[index].gives(LineKind.TAB)
 
     /**
      * A heading, a margin label, or a bracketed name. A word that is as likely sung is weak evidence, kept where a chord
@@ -378,16 +369,4 @@ internal object LineKinds {
     private fun isParenthesizedNote(text: String) = parenthesizedLine.matches(text) && text.any { it.isLetter() }
 
     private val parenthesizedLine = Regex("^\\([^()]*\\)$")
-
-    /**
-     * Whether a line against a staff's first or last string is the staff's own: playing marks (`PM---|   PM`, `let ring`), or
-     * a row with no word, no two letters standing together (strumming arrows, note lengths `Q E E`, `H.N. . .`, frets `(1) (2)`).
-     * Written as a lyric it would cut the tab in two or lose its columns. Dashes and bars alone are the wrapped end of
-     * each string, a colon names what follows or tells the time, and a line opening with `#` would be a comment in the file.
-     */
-    private fun isMarkOfStaff(text: String, features: LineFeatures, candidate: List<Token>?) = tabMarks.matches(text.trim()) ||
-        text.isNotBlank() && candidate == null && features.heading == null && !features.isLabel && ':' !in text && text.trimStart().first() != '#' && text.any { it !in "-| " } && !ChordSheetVerseNumbers.isAlone(text) &&
-        text.zipWithNext().none { (one, next) -> one.isLetter() && next.isLetter() }
-
-    private val tabMarks = Regex("^[-|.~* ]*(?:(?:P\\.?M\\.?|N\\.?H\\.?|A\\.?H\\.?|let ring|harm\\.?)[-|.~* ]*)+$", RegexOption.IGNORE_CASE)
 }

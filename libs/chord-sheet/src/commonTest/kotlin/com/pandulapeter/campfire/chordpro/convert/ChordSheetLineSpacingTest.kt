@@ -113,4 +113,19 @@ class ChordSheetLineSpacingTest {
             ChordSheetConverter.convert(ChordSheet.ofPlainText(text), guessesTitle = false).single(),
         )
     }
+
+    @Test
+    fun `a remark a blank line under the only chord row of a page of tabs is not sung to it`() {
+        val song = convert("Verse riff\n\ne|--0--2--|\nB|--1--3--|\nG|--0--0--|\n\nC  G  Am  F\n\nPlay it twice then go on")
+        assertTrue("\nPlay it twice then go on" in song, song)
+    }
+
+    @Test
+    fun `a sheet with a blank line after every line keeps its chords over its lyrics beside a tab`() {
+        val song = "Am  C\n\nThe river runs\n\nG      Em\n\nBeside the mill\n\ne|--0--2--|\n\nB|--1--3--|\n\nG|--0--0--|"
+        assertEquals(
+            "[Am]The [C]river runs\n[G]Beside [Em]the mill\n\n{start_of_tab}\ne|--0--2--|\nB|--1--3--|\nG|--0--0--|\n{end_of_tab}\n",
+            convert(song),
+        )
+    }
 }

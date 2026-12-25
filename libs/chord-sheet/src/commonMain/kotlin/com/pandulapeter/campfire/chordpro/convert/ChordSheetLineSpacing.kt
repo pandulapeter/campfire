@@ -51,7 +51,7 @@ internal object ChordSheetLineSpacing {
         }
         val gaps = IntArray(printed.size - 1) { printed[it + 1] - printed[it] - 1 }
         val before = gaps.sum()
-        val isApart = gaps.none { it == 0 }
+        val isApart = isEveryLineApart(kinds, gaps)
         val start = if (isApart) 0 else kinds.indexOfFirst { it == Kind.ROW || it == Kind.HEADING }
         joinRows(kinds, gaps, start)
         joinLines(kinds, gaps, start, isApart)
@@ -61,6 +61,16 @@ internal object ChordSheetLineSpacing {
         return lines.subList(0, printed.first()) + printed.flatMapIndexed { at, index ->
             lines.subList(index, index + 1 + (gaps.getOrNull(at) ?: (lines.lastIndex - index)))
         }
+    }
+
+    /**
+     * Whether no two lines touch. A staff's strings, closed up before the sheet is read here, count for nothing beside two
+     * chord rows or more set over lyrics; a sheet of tabs keeps its blank lines, one row over a remark among them too.
+     */
+    private fun isEveryLineApart(kinds: List<Kind>, gaps: IntArray): Boolean {
+        val touching = gaps.indices.filter { gaps[it] == 0 }
+        return touching.isEmpty() || touching.all { kinds[it] == Kind.STAFF && kinds[it + 1] == Kind.STAFF } &&
+            gaps.indices.count { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC } >= 2
     }
 
     /** A word as likely sung is a heading here unless it stands [isUnderRow], as [LineKinds] reads it. */
@@ -81,9 +91,9 @@ internal object ChordSheetLineSpacing {
     }
 
     /**
-     * Closes the [gaps] of a sheet whose every line stands alone: no two of its lines touch ([isApart]), or its chord rows
-     * stand apart from the one lyric under each. A gap beside a line that touches another is a stanza's, and a staff's
-     * strings are closed up among themselves alone.
+     * Closes the [gaps] of a sheet whose every line stands alone: no two of its lines but a staff's strings touch
+     * ([isApart]), or its chord rows stand apart from the one lyric under each. A gap beside a line that touches another is
+     * a stanza's, and a staff's strings are closed up among themselves alone.
      */
     private fun joinLines(kinds: List<Kind>, gaps: IntArray, start: Int, isApart: Boolean) {
         val rowsOverLyrics = (start until gaps.size).filter { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC }
