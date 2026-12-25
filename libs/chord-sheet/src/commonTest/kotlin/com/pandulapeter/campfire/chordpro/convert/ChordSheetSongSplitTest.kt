@@ -158,6 +158,18 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a book’s numbers are its songs’ where their verses are numbered too`() {
+        fun verse(number: Int) = listOf(line("$number. A verse of the song", 10.0, 0.0)) + List(3) { line("And line $it of the verse", 10.0, 0.0) } + line("", 10.0, 0.0)
+        val songs = (1..24).map { "$it. ${names[it % 12]} ${names[it / 2 % 12]}" }
+        val withChords = songs.map { listOf(line(it, 10.0, 0.0), line("G    D", 10.0, 0.0)) + verse(1) + verse(2) + verse(3) }
+        val withoutChords = songs.map { listOf(line(it, 10.0, 0.0), line("G    D", 10.0, 0.0), line("Words over the first verse", 10.0, 0.0)) + verse(1) + verse(2) + verse(3) }
+
+        listOf(withChords, withoutChords).forEach { book ->
+            assertEquals(songs.map { it.substringAfter(' ') }, titles(book.chunked(3).map { it.flatten() }))
+        }
+    }
+
+    @Test
     fun `a long text whose stanzas are numbered is one song`() {
         val pages = (1..24).chunked(4).map { part -> part.flatMap { listOf(line("$it. The first line of a stanza", 10.0, 0.0), line("And its second line", 10.0, 0.0), line("And its third", 10.0, 0.0), line("", 10.0, 0.0)) } }
         assertEquals(1, titles(pages).size)

@@ -39,7 +39,7 @@ class ChordSheetSongNumbersTest {
 
     @Test
     fun `a chain of numbers passes a lone number between and lines too near each other`() {
-        val numbers = listOf(0 to 1, 10 to 2, 12 to 40, 20 to 3, 21 to 4, 30 to 5)
+        val numbers = listOf(0 to 1, 10 to 2, 12 to 40, 20 to 3, 21 to 4, 30 to 5).map { (line, number) -> ChordSheetSongNumbers.Numbered(line, number, isStartedOver = false) }
         assertEquals(listOf(0, 1, 3, 4, 5), ChordSheetSongNumbers.longestChain(numbers, fewestLines = 4))
     }
 }

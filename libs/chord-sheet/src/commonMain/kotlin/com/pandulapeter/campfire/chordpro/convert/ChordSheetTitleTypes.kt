@@ -126,8 +126,13 @@ internal class ChordSheetTitleTypes private constructor(
 
         /** The lines whose numbers count a whole book's songs, each of them longer than a numbered verse. */
         private fun counted(entries: List<Entry>): List<Entry> {
-            val numbered = entries.filter { it.isTitleShaped }.mapNotNull { entry -> ChordSheetSongNumbers.of(entry.line.text)?.let { entry to it.value } }
-            val chain = ChordSheetSongNumbers.longestChain(numbered.map { (entry, number) -> entry.index to number }, FEWEST_LINES).map { numbered[it].first }
+            val numbered = entries.mapNotNull { entry -> ChordSheetSongNumbers.of(entry.line.text)?.let { entry to it.value } }
+            val candidates = numbered.indices.filter { numbered[it].first.isTitleShaped }
+            val numbers = candidates.map { at ->
+                val (entry, number) = numbered[at]
+                ChordSheetSongNumbers.Numbered(entry.index, number, isStartedOver = numbered.getOrNull(at + 1)?.let { (_, next) -> next <= number } == true)
+            }
+            val chain = ChordSheetSongNumbers.longestChain(numbers, FEWEST_LINES).map { numbered[candidates[it]].first }
             val lengths = chain.zipWithNext { opening, next -> next.index - opening.index }.sorted()
             return chain.takeIf { it.size >= FEWEST_COUNTED && lengths[lengths.size / 2] >= LINES_OF_A_SONG && it.distinctBy { entry -> entry.sheet }.size >= FEWEST_PAGES }.orEmpty()
         }
