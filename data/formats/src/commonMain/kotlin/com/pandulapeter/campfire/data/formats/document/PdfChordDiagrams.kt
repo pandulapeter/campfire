@@ -24,7 +24,38 @@ import kotlin.math.abs
  * a row of bare digits under a chord row (`1 2 3 4`) still reads as a diagram, which nothing in the glyphs tells apart.
  */
 internal object PdfChordDiagrams {
-    fun withoutDiagrams(glyphs: List<Positioned>): List<Positioned> = withoutDiagramRows(withoutDiagramColumn(glyphs))
+    fun withoutDiagrams(glyphs: List<Positioned>): List<Positioned> = withoutGridSigns(withoutDiagramRows(withoutDiagramColumn(glyphs)))
+
+    /**
+     * [glyphs] without the signs left of diagrams whose names are set as large as the song's, or whose rows share a baseline
+     * with its text. Two rows of them stand nearer each other than the lines of a list its bullets begin, as a grid's frets
+     * do, and a sign beside one of those on its row is of the same grid or the next, whose dots may be further down.
+     */
+    private fun withoutGridSigns(glyphs: List<Positioned>): List<Positioned> {
+        val signs = glyphs.indices.filter { isSign(glyphs[it]) }
+        val rows = rows(signs.map(glyphs::get)).map { row -> row.map(signs::get).sortedBy { glyphs[it].span.start } }
+        val isOnGrid = BooleanArray(glyphs.size)
+        fun distance(index: Int, other: Int) = abs(glyphs[index].span.start - glyphs[other].span.start) / maxOf(glyphs[index].span.size, glyphs[other].span.size)
+        for ((above, below) in rows.zipWithNext()) {
+            val step = glyphs[below.first()].y - glyphs[above.first()].y
+            if (step > maxOf(glyphs[above.first()].span.size, glyphs[below.first()].span.size) * GRID_STEP) continue
+            // Both rows are walked once, each sign compared with the ones before and after it on the other.
+            for ((row, other) in listOf(above to below, below to above)) {
+                var next = 0
+                for (index in row) {
+                    while (next < other.lastIndex && glyphs[other[next]].span.start < glyphs[index].span.start) next++
+                    if (distance(index, other[next]) <= GRID_WIDTH || distance(index, other[maxOf(next - 1, 0)]) <= GRID_WIDTH) isOnGrid[index] = true
+                }
+            }
+        }
+        for (row in rows) for (order in listOf(row, row.asReversed())) for ((index, next) in order.zipWithNext()) {
+            if (isOnGrid[index] && distance(index, next) <= GRID_WIDTH) isOnGrid[next] = true
+        }
+        if (isOnGrid.none { it }) return glyphs
+        // What is left of a row of signs alone is no text either, however far along it the next diagram starts.
+        for (row in rows(glyphs)) if (row.any { isOnGrid[it] } && row.all { isSign(glyphs[it]) || glyphs[it].span.text.isBlank() }) row.forEach { isOnGrid[it] = true }
+        return glyphs.filterIndexed { index, _ -> !isOnGrid[index] }
+    }
 
     private fun withoutDiagramRows(glyphs: List<Positioned>): List<Positioned> {
         val rows = rows(glyphs)
@@ -34,7 +65,7 @@ internal object PdfChordDiagrams {
         val sizes = inks.indices.filter { kinds[it] == Kind.TEXT }.flatMap { row -> inks[row].map { it.span.size } }.sorted()
         if (sizes.isEmpty()) return glyphs
         val small = sizes[sizes.size / 2] * SMALL_TYPE
-        val isLabel = inks.indices.map { kinds[it] != Kind.TEXT && inks[it].isNotEmpty() && inks[it].all { glyph -> glyph.span.size < small } }
+        val isLabel = inks.indices.map { kinds[it] != Kind.TEXT && inks[it].isNotEmpty() && (inks[it].all(::isSign) || inks[it].all { glyph -> glyph.span.size < small }) }
         val isDropped = BooleanArray(glyphs.size)
         var start = 0
         while (start < rows.size) {
@@ -83,7 +114,7 @@ internal object PdfChordDiagrams {
         return kinds.indices.all { index ->
             when (kinds[index]) {
                 Kind.NAMES -> kinds.getOrNull(index + 1).let { it == Kind.MARK || it == Kind.MARKS }
-                Kind.MARK, Kind.MARKS -> rows[index].all { it.span.size < small }
+                Kind.MARK, Kind.MARKS -> rows[index].all(::isSign) || rows[index].all { it.span.size < small }
                 Kind.TEXT -> false
             }
         }
@@ -132,7 +163,19 @@ internal object PdfChordDiagrams {
      * with no character comes out as), never one of [NOT_MARKS].
      */
     private fun isMark(word: String) = word.length <= 2 && word.all { it.isDigit() } ||
-        word in setOf("x", "X", "o", "O") || word.length == 1 && !word[0].isLetterOrDigit() && word[0] !in NOT_MARKS
+        word in setOf("x", "X", "o", "O") || word.length == 1 && !word[0].isLetterOrDigit() && word[0] !in NOT_MARKS || word.all { it in STRING_SIGNS }
+
+    /** Whether [glyph] is one of [STRING_SIGNS], whose type says how large a sign was wanted, not how large its text is. */
+    private fun isSign(glyph: Positioned) = glyph.span.text.length == 1 && glyph.span.text[0] in STRING_SIGNS
+
+    /** An open string's circle, a finger's dot, and a muted string's cross, as math fonts hold them. */
+    private const val STRING_SIGNS = "\u25e6\u2022\u00d7"
+
+    /** How far apart, in ems of its signs, two rows of a grid lie at most. */
+    private const val GRID_STEP = 0.7
+
+    /** How far apart, in ems of the signs, two of one grid or of two side by side are set at most. */
+    private const val GRID_WIDTH = 4.0
 
     /** What count rows (`1 & 2 &`), page footers (`- 3 -`, `3 / 5`), and bar lines are made of, never a diagram's string. */
     private const val NOT_MARKS = "&+-/|–—"

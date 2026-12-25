@@ -70,6 +70,41 @@ class PdfChordDiagramsTest {
         assertEquals(glyphs, PdfChordDiagrams.withoutDiagrams(glyphs))
     }
 
+    @Test
+    fun `the signs of a diagram named in the type of the song are left out`() {
+        val names = text("Am", x = 130.0, y = 94.0, size = 9.0)
+        val song = text("Oh Danny boy", x = 40.0, y = 114.0, size = 10.0) + text("the pipes are calling", x = 40.0, y = 140.0, size = 10.0)
+        val signs = listOf(
+            text("\u00d7", x = 119.0, y = 100.0, size = 7.0),
+            text("\u25e6", x = 126.0, y = 101.0, size = 10.0),
+            text("\u25e6", x = 149.0, y = 101.0, size = 10.0),
+            text("\u2022", x = 143.0, y = 107.0, size = 12.0),
+            // The muted string of a diagram further along, whose dots are further down.
+            text("\u00d7", x = 300.0, y = 100.0, size = 7.0),
+            // On the baseline of a line of the song.
+            text("\u2022", x = 137.0, y = 114.0, size = 12.0),
+        ).flatten()
+        assertEquals(names + song, PdfChordDiagrams.withoutDiagrams(names + song + signs))
+    }
+
+    @Test
+    fun `the bullets of a list stay`() {
+        val list = List(6) { line -> text("\u2022", x = 40.0, y = 80.0 + line * 12.0, size = 10.0) + text("Oh Danny boy", x = 52.0, y = 80.0 + line * 12.0, size = 10.0) }
+        // Those of a second column, half a line lower.
+        val beside = List(6) { line -> text("\u2022", x = 300.0, y = 86.0 + line * 12.0, size = 10.0) + text("The pipes", x = 312.0, y = 86.0 + line * 12.0, size = 10.0) }
+        assertEquals((list + beside).flatten(), PdfChordDiagrams.withoutDiagrams((list + beside).flatten()))
+    }
+
+    @Test
+    fun `a page of nothing but signs takes time in proportion to them`() {
+        assertTakesTimeInProportion(
+            wholeSize = 128_000,
+            inputOf = { size -> List(size) { Positioned(ChordSheet.Span("\u2022", it * 6.0, it * 6.0 + 6.0, 10.0), 0.0) } },
+        ) { signs ->
+            assertEquals(signs.size, PdfChordDiagrams.withoutDiagrams(signs).size)
+        }
+    }
+
     /** [value]'s glyphs, each 0.6 of [size] wide, from [x] on the baseline [y]. */
     private fun text(value: String, x: Double, y: Double, size: Double) = value.mapIndexed { index, character ->
         val start = x + index * size * 0.6
