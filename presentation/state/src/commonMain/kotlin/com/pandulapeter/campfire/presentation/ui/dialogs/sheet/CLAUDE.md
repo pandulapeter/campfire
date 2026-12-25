@@ -22,7 +22,8 @@
 - Every sheet has a close button, tall or not: a picker dragged to full height leaves no scrim to tap. Except a question
   asked until answered (`isDismissibleByTouch` off): no close button, swipe, or scrim, so a stray tap does not put it
   away; back and Escape still do, as for every sheet.
-- A title is one line; a sheet with no text input may wrap it, since no keyboard budget counts its header.
+- A title is one line, made smaller, and takes a second only where it fits on one at no size; a sheet with no text input
+  may wrap it at its full size, since no keyboard budget counts its header.
 - **Content height changes animate**, but a change of the room offered (keyboard, resize) is followed in the same frame
   so the sheet never trails the keyboard. Checklists shift rows by what the sheet still has to grow
   (`followSheetGrowth`) so a ticked row stays under the finger, and a row pinned under the content keeps the sheet's

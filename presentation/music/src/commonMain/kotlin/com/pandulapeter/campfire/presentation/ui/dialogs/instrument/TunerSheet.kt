@@ -26,11 +26,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.preferences.TunerSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -59,6 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.tuner.TunerStringsSetting
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerInputIssueMessage
 import com.pandulapeter.campfire.presentation.ui.tuner.canListenWithoutTap
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.appBarKeyDensity
 import com.pandulapeter.campfire.presentation.ui.tuner.tunerNoticeOf
 import com.pandulapeter.campfire.tuner.api.model.TunerListening
 
@@ -121,9 +125,7 @@ fun TunerSheet(
                 enter = fadeIn() + expandHorizontally(),
                 exit = fadeOut() + shrinkHorizontally(),
             ) {
-                TunerModeToggle(
-                    // As far from the edge as the close button's icon is from the other one.
-                    modifier = Modifier.padding(end = 12.dp),
+                HeaderModeToggle(
                     mode = mode,
                     isEnabled = notice?.isMissingPermission != true,
                     onModeSelected = { value -> tunerController.updateTunerSettings { copy(mode = value) } },
@@ -194,3 +196,19 @@ fun TunerSheet(
         }
     }
 }
+
+/**
+ * The sheet's [TunerModeToggle], held to the text size the bars hold a song's key to and for the same reason: past it the
+ * toggle would take all of the title's room.
+ */
+@Composable
+private fun HeaderModeToggle(mode: TunerSettings.Mode, isEnabled: Boolean, onModeSelected: (TunerSettings.Mode) -> Unit) =
+    CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
+        TunerModeToggle(
+            // As far from the edge as the close button's icon is from the other one.
+            modifier = Modifier.padding(end = 12.dp),
+            mode = mode,
+            isEnabled = isEnabled,
+            onModeSelected = onModeSelected,
+        )
+    }

@@ -33,4 +33,11 @@ class ShrinkToFitTest {
     fun `a largest size between two steps is tried too`() {
         assertEquals(12.1f, largestFittingSize(smallest = 9f, largest = 12.1f, step = 0.25f) { true })
     }
+
+    @Test
+    fun `text that fits at no size has no size that fits`() {
+        assertEquals(null, largestFittingSizeOrNull(smallest = 9f, largest = 12f, step = 0.25f) { false })
+        assertEquals(9f, largestFittingSizeOrNull(smallest = 9f, largest = 12f, step = 0.25f) { it <= 9f })
+        assertEquals(12f, largestFittingSizeOrNull(smallest = 9f, largest = 12f, step = 0.25f) { true })
+    }
 }

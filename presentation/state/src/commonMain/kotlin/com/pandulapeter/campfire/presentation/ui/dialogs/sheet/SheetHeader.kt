@@ -122,8 +122,9 @@ private fun SheetTitle(modifier: Modifier = Modifier, title: String, titleMaxLin
     modifier = modifier.semantics { heading() },
     text = title,
     style = nameStyle(title, MaterialTheme.typography.titleMedium),
-    maxLines = titleMaxLines,
+    maxLines = maxOf(titleMaxLines, 2),
     overflow = TextOverflow.Ellipsis,
-    // Many languages name a sheet at greater length than a phone has room for between its buttons.
-    autoSize = if (titleMaxLines == 1) ShrinkToFit(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize) else null,
+    // Many languages name a sheet at greater length than a phone has room for between its buttons, and a large text size
+    // does it in every language.
+    autoSize = ShrinkToFit(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, wrapsFirst = titleMaxLines > 1),
 )
