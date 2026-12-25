@@ -161,6 +161,7 @@ private fun PreviewCard(
         modifier = Modifier
             .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
             .padding(horizontal = 16.dp, vertical = 12.dp),
+        minMessageWidth = if (!isCompact && shown.hasResolutionChoice) MIN_RESOLUTION_MESSAGE_WIDTH else MIN_MESSAGE_WIDTH,
         message = {
             AnimatedContent(
                 targetState = isCompact,
@@ -253,6 +254,10 @@ private fun TitleText(
     text = text,
     style = MaterialTheme.typography.titleSmall,
 )
+
+/** Whether any page's message ends in the choice between keeping both and replacing ([ResolutionChoice]): the buttons keep their place from page to page. */
+private val ImportPreviewState.hasResolutionChoice
+    get() = preview.isReviewPager && pages.any { importPreviewPageChoiceOf(it.entry, it.key, review.choices) is ImportPreviewPageChoice.NameTaken }
 
 /** Whether the page's song is unticked over the review, which the title says in place of its own. */
 private fun isLeftOut(page: ImportPreviewPage, importPreview: ImportPreviewState) = importPreview.preview.isReviewPager &&
@@ -483,6 +488,9 @@ private fun ResolutionChoice(
 
 /** The pill's room before the box, which the pill takes out of the card's own padding (16 dp) to keep the box aligned. */
 private val INCLUDE_TOGGLE_PADDING = 12.dp
+
+/** The narrowest the message may be beside the buttons where it holds [ResolutionChoice], whose two labels stand side by side. */
+private val MIN_RESOLUTION_MESSAGE_WIDTH = 248.dp
 
 /** A preview's card stays a card, centred, rather than a strip across a wide window, whose message would sit far from its buttons. */
 private val PREVIEW_CARD_MAX_WIDTH = 720.dp

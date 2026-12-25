@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -58,13 +59,16 @@ import com.pandulapeter.campfire.presentation.resources.song_image_not_found
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DOCK_PANEL_PADDING
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.coroutines.runBlocking
 import org.koin.core.context.GlobalContext
 import java.awt.image.BufferedImage
@@ -231,6 +235,23 @@ internal class ImportPreviewTest {
         onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
         waitForLibrary { NEW_SONG in songFileNames() && File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() == resourceText("songs/$COLLISION") }
         assertTrue(NUMBERED_COLLISION !in songFileNames())
+    }
+
+    @Test
+    fun `a taken name's choice in the review's preview is named whole in every language`() = APP_LANGUAGES.forEach { language ->
+        runAppTest(pickedFiles = listOf(newSong, collision), appearance = TestAppearance(language = language)) {
+            pickFiles()
+            val reviewImport = pluralString(Res.plurals.import_review_confirm, 2)
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithContentDescription(reviewImport).fetchSemanticsNodes().isNotEmpty() }
+            val collisionRow = hasText(COLLISION_TITLE, substring = true) and hasClickAction()
+            onNode(hasScrollToNodeAction()).performScrollToNode(collisionRow)
+            onNode(collisionRow).performClick()
+            waitForText(string(Res.string.import_preview_name_taken))
+            listOf(Res.string.import_conflicts_keep_both, Res.string.import_conflicts_replace).forEach {
+                val label = string(it)
+                assertTrue(textLayout(hasText(label) and hasAnyAncestor(isSelectable())).isWhole, "${language.id}: \"$label\" is cut short.")
+            }
+        }
     }
 
     @Test
