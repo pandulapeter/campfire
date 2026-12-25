@@ -365,7 +365,7 @@
     <string name="songs_random_picks">בחירות אקראיות</string>
     <string name="songs_random_picks_refresh">בחירה חדשה</string>
     <string name="random_picks_question_title">להשאיר את הבחירות האקראיות?</string>
-    <string name="random_picks_question_text">חמישה שירים מהספרייה שלכם, שנבחרים מחדש בכל שעה או כשמבקשים אחרים. אפשר להפעיל או לכבות אותן בכל עת בהגדרות, תחת תכונות.</string>
+    <string name="random_picks_question_text">חמישה שירים מהספרייה שלכם, שנבחרים מחדש בכל שעה או כשמבקשים אחרים. אפשר להפעיל או לכבות את הבחירות האקראיות בכל עת בהגדרות, תחת תכונות.</string>
     <string name="random_picks_question_keep">להשאיר</string>
     <string name="random_picks_question_turn_off">לכבות</string>
     <string name="songs_sorting_mode_by_artist">אמן</string>
@@ -776,7 +776,7 @@
     <string name="instrument_strings_pairs">ארבעה זוגות מיתרים</string>
     <string name="instrument_strings_six_pairs">שישה זוגות מיתרים</string>
     <string name="instrument_no_chord_diagrams">%1$s · בלי דיאגרמות אקורדים</string>
-    <string name="instrument_keyboard_description">התווים של כל אקורד, כשהקאפו נכלל בטרנספוזיציה</string>
+    <string name="instrument_keyboard_description">הצלילים של כל אקורד, כשהקאפו נכלל בטרנספוזיציה</string>
     <string name="instrument_other_description">בלי מיתרים, בלי דיאגרמות אקורדים</string>
     <string name="settings_general">כללי</string>
     <string name="settings_onboarding">הגדרת Campfire מחדש</string>
