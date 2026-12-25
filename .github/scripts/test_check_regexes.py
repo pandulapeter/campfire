@@ -45,6 +45,10 @@ class FindingsTest(unittest.TestCase):
     def test_a_find_all_call_is_reported_but_not_one_in_a_comment_or_a_string(self):
         self.assertEqual([2], find_all_calls('// regex.findAll(text)\nval words = WORD.findAll(text)\nval s = ".findAll("'))
 
+    def test_a_class_opening_with_a_colon_before_one_ending_with_it_is_reported(self):
+        self.assertEqual([1], lines('val a = Regex("a[:;]|[.:]")'))
+        self.assertEqual([], lines('val b = Regex("a[;:]|[.:]|[:/]")'))
+
     def test_a_negated_class_mixing_a_property_with_characters_is_reported(self):
         self.assertEqual([1], [line for line, _ in mixed_classes('val a = Regex("[^0-9\\\\p{L}]+")')])
         self.assertEqual([1], [line for line, _ in mixed_classes('val b = Regex("""x[^\\p{L}#]""")')])

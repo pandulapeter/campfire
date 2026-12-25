@@ -7,7 +7,7 @@
 # https://mozilla.org/MPL/2.0/.
 
 """
-Fails on a regular expression in Kotlin whose braces only the JVM accepts. Android compiles `Regex` with ICU, which
+Fails on a regular expression in Kotlin that only the JVM reads as it is meant. Android compiles `Regex` with ICU, which
 refuses a `{` that does not start a `{n}`, `{n,}` or `{n,m}` count and any `}` that does not end one, both outside a
 character class; the JVM reads them as literal braces, so the desktop tests pass and the app crashes on Android the
 first time the expression is built (a top-level `val`: its whole file fails to initialize). Every Kotlin file is
@@ -22,6 +22,9 @@ is a literal checked on its own. A pattern built anywhere else, in a `val` passe
 It fails too on a `findAll` call in code that runs on Android (main source sets but iOS's and the web's): Kotlin's
 `findAll` starts a new `Matcher` for every match, which Android's copies the whole input into ICU for, so a long input
 of many matches takes time growing with the square of its length; `findAllInOnePass` walks it once.
+
+A class that opens with a colon and any later class that ends with one (`[:;]|[.:]`) fail with them: ICU reads all from
+`[:` to `:]` as the name of a property (`[:alpha:]`) and refuses it. The colon goes elsewhere in the first class.
 
 And it fails on a negated class that holds a property and anything else (`[^0-9\\p{L}]`): Kotlin/Native and Kotlin/Wasm
 read it as a class of nearly every character, so the expression matches elsewhere on iOS and on the web. Properties alone
@@ -40,6 +43,7 @@ CALL = re.compile(r"\b(?:Regex|Pattern\.compile)\(")
 AFTER = re.compile(r"\s*(?:\.\w+\(\)\s*)*\.(?:toRegex|toPattern)\(")
 NEGATED = re.compile(r"(?<!\\)\[\^((?:[^\]\\]|\\.)*)\]")
 PROPERTY = re.compile(r"\\[pP]\{\w+\}")
+NAMED = re.compile(r"(?<!\\)\[:.*:\]", re.DOTALL)
 PLACEHOLDER = "X"
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "\\": "\\", '"': '"', "'": "'", "$": "$"}
 
@@ -211,8 +215,8 @@ def lines_of(text, is_refused):
 
 
 def findings(text):
-    """(line, pattern) of every regular expression in Kotlin source with a brace ICU refuses."""
-    return lines_of(text, bare_braces)
+    """(line, pattern) of every regular expression in Kotlin source with a brace or a class ICU refuses."""
+    return lines_of(text, lambda pattern: bare_braces(pattern) or NAMED.search(pattern))
 
 
 def mixed_classes(text):
@@ -251,8 +255,8 @@ def main(arguments):
             slow += [f"{path}:{line}: .findAll(" for line in find_all_calls(text)]
     if report:
         print("\n".join(report))
-        print("Escape the braces above (\\{, \\}) that are not a {n,m} count: Android's ICU refuses them.",
-              file=sys.stderr)
+        print("Escape the braces above (\\{, \\}) that are not a {n,m} count, and open no class with a colon ([:;]) where "
+              "one ends with it: Android's ICU refuses them.", file=sys.stderr)
     if mixed:
         print("\n".join(mixed))
         print("Take the property out of the negated class above, or everything else ([^\\p{Nd}\\p{L}], (?!\\p{L})[^0-9#]): "

@@ -145,7 +145,7 @@ internal object ChordSheetChorusLabels {
 
     /** Fewer letters than these are a count or a name of a chord, not the words of a chorus. */
     private const val MIN_LETTERS = 4
-    private val opening = Regex("^\\s*(\\p{L}[\\p{L} ]{0,11}?) ?[0-9]{0,2}\\s*(?:\\. ?[:;]|[.:])(?:\\s?(?:[0-9]{1,2}|[iI]{1,3}) ?[:.]|[0-9]{1,2}(?=\\s))?\\s*(?=\\S)")
+    private val opening = Regex("^\\s*(\\p{L}[\\p{L} ]{0,11}?) ?[0-9]{0,2}\\s*(?:\\. ?[;:]|[.:])(?:\\s?(?:[0-9]{1,2}|[iI]{1,3}) ?[.:]|[0-9]{1,2}(?=\\s))?\\s*(?=\\S)")
     private val numbered = Regex("^\\s*\\(?[1-9][0-9]?(?:\\.\\)|[.):])(?![0-9])")
     private val field = Regex("^\\s*\\p{L}:")
 }
