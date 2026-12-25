@@ -95,6 +95,13 @@ class ChordSheetWritingTest {
     }
 
     @Test
+    fun `a B between bars set close is flat as one apart is`() {
+        val song = lastOf(listOf("C      G", "H7     Em"), listOf("F|B|C|F", "Under the willow"))
+
+        assertTrue("[Bb]" in song && "[B]" !in song, song)
+    }
+
+    @Test
     fun `a bass on B stays natural in a song whose other B is flat`() {
         val song = lastOf(listOf("C      G", "H7     Em"), listOf("F    C/B    B", "Under the willow tree"))
 

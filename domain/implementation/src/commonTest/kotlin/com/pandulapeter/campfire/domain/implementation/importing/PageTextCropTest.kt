@@ -357,6 +357,16 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `a B is flat where the page the song was cut from lists an H beside it`() = runTest {
+        suspend fun songOf(scale: String) = PageTextCrop.cropped("Menu\nTranspose\n$scale\n\nC        G\nLanterns swing along\nB        C\nNobody is at home\n\nMenu", null, FakePageCropper { songLines(4, 5, 6, 7) }, Logger { })
+            ?.let(PageTextCrop::converted)?.songs?.single().orEmpty()
+
+        val german = songOf("C C# D D# E F F# G G# A B H C")
+        assertTrue("[Bb]Nobody" in german && "[B]" !in german, german)
+        assertTrue("[B]Nobody" in songOf("C C# D D# E F F# G G# A A# B C"))
+    }
+
+    @Test
     fun `a song is read from the side its page marks its rows with and from its letters’ own without marks`() = runTest {
         suspend fun songOf(pair: String, isRightToLeft: Boolean?): String {
             val text = "Menu\nSign in\n\n$pair\n\nComments"

@@ -43,10 +43,14 @@ internal object ChordSheetLooseRows {
      */
     internal class Row(val words: List<Token>, val chords: Int, val others: List<Pair<Token, Token>>, val isChanged: Boolean)
 
-    /** [lines], a song's, with its rows written plainly; [writing] is what its book says of them where the song does not. */
-    fun tidied(lines: List<Rendered>, writing: ChordSheetWriting? = null): List<Rendered> {
+    /** How a song of [lines] spells its names, by itself or, where it does not show it, by what its book ([writing]) or its page ([isPageOfH]) says; null for the usual way. */
+    fun spellingOf(lines: List<Rendered>, writing: ChordSheetWriting? = null, isPageOfH: Boolean = false): ChordSheetSpelling? {
         val shown = if (writing == null) ChordSheetSpellings.of(lines) else writing.spellingOf(lines)
-        val spelling = if (ChordSheetFlatB.isFlatIn(lines, isBookOfH = writing?.isOfH == true)) ChordSheetSpellings.withFlatB(shown) else shown
+        return if (ChordSheetFlatB.isFlatIn(lines, isBookOfH = writing?.isOfH == true, isPageOfH = isPageOfH)) ChordSheetSpellings.withFlatB(shown) else shown
+    }
+
+    /** [lines], a song's in its [spelling], with its rows written plainly; [writing] is what its book says of them where the song does not. */
+    fun tidied(lines: List<Rendered>, writing: ChordSheetWriting? = null, spelling: ChordSheetSpelling? = spellingOf(lines, writing)): List<Rendered> {
         val texts = lines.map { line -> line.text.takeIf { isReadable(line) } }
         val spellings = lines.map { spelling ?: if (it.isBehindWords) ChordSheetSpellings.any else null }
         val firstRead = texts.mapIndexed { index, text -> text?.let { read(it, spelling = spellings[index]) } }

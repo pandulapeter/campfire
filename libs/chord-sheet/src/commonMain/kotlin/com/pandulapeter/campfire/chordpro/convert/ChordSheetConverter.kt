@@ -54,6 +54,7 @@ public object ChordSheetConverter {
      * write its labels, tabs, and chord rows as any other does ([ChordSheetWritten.isMixed]). Those are converted then, and
      * the chords in brackets stay where they are ([Rendered.hasInlineChords]). So is a chord sheet with no more than its
      * header or its page breaks in directives ([ChordSheetWritten.sheetOf]).
+     * @param isPageOfH whether the page the sheet was cut from calls the natural B `H` ([namesH]), so that the song's `B` is flat.
      */
     public fun convert(
         sheet: ChordSheet,
@@ -64,6 +65,7 @@ public object ChordSheetConverter {
         detailLines: Set<Int> = emptySet(),
         knownArtist: String? = null,
         isPage: Boolean = false,
+        isPageOfH: Boolean = false,
     ): List<String> {
         sheet.originalText?.takeIf(::isWritten)?.let { text ->
             val within = if (isPage) ChordSheetWritten.sheetOf(text) else null
@@ -77,6 +79,7 @@ public object ChordSheetConverter {
                 detailLines = detailLines,
                 knownArtist = knownArtist,
                 isPage = true,
+                isPageOfH = isPageOfH,
             ).singleOrNull()
             if (within != null && song != null) return listOf(normalize(within.headed(song)))
             if (!isPage || !ChordSheetWritten.isMixed(text.lines())) return listOf(text)
@@ -119,7 +122,9 @@ public object ChordSheetConverter {
                 val lines = ChordSheetStaves.read(song)
                 val read = if (sheet.originalText == null) ChordSheetInlineBrackets.read(lines, isWrittenInline) else ChordSheetBracketedRows.unbracketed(lines)
                 val rows = ChordSheetChordsBehind.split(read, isBook = writing?.isBehindWords == true, opensWithTitle = guessesTitle && (!isBook || read.any { it.isSongTitle })).let { rows -> if (writing == null) rows else rows.map { it.copy(writing = writing) } }
-                val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(rows), writing)
+                val named = ChordSheetRomanChords.named(rows)
+                val spelled = ChordSheetLooseRows.spellingOf(named, writing, isPageOfH)
+                val tidied = ChordSheetLooseRows.tidied(named, writing, spelled)
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
                 normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist)))
             }.filter { it.isNotBlank() }
@@ -284,6 +289,9 @@ public object ChordSheetConverter {
 
     /** Whether [text] is what a song is made of besides its words: a row of chords, a section's heading, or a field with its value. */
     public fun isSongPart(text: String): Boolean = isChordRow(text) || isHeading(text) || metadata(text) != null
+
+    /** Whether [lines], a whole page's, call the natural B `H`, by the page's own scale or tuning, which [convert] is told of a song cut from it. */
+    public fun namesH(lines: List<String>): Boolean = ChordSheetFlatB.namesH(lines)
 
     /** A heading that is one without the lines around it to tell, which is what a single line can be judged by. */
     internal fun isHeading(text: String) = ChordSheetHeadings.parse(text)?.isAmbiguous == false

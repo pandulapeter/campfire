@@ -47,7 +47,8 @@ internal object PageTextCrop {
      * the page's lines that may name the song's title or artist: those left out, and those kept under a label.
      * [details] are, by each of the texts above, which of its lines are about the song rather than in it
      * ([PageSongLines.detailLines]), [direction] is the side the page counts the song's columns from, where its marks say
-     * ([PageDirection]), and [pageTitle] is the page's own title, where it came with one.
+     * ([PageDirection]), [pageTitle] is the page's own title, where it came with one, and [isOfH] is whether the
+     * page's own scale, which the crop leaves out, calls the natural B `H` ([ChordSheetConverter.namesH]).
      */
     data class CroppedPage(
         val text: String,
@@ -66,6 +67,7 @@ internal object PageTextCrop {
         val details: Map<String, Set<Int>>,
         val direction: WritingDirection?,
         val pageTitle: String?,
+        val isOfH: Boolean,
     )
 
     /**
@@ -149,6 +151,7 @@ internal object PageTextCrop {
             details = details,
             direction = pageLineDirectionsOf(text, marks).let { directions -> PageDirection.of(withHeader.map { lines[it] }, withHeader.map { directions[it] }) },
             pageTitle = ownTitle,
+            isOfH = ChordSheetConverter.namesH(lines),
         )
     }
 
@@ -371,6 +374,7 @@ internal object PageTextCrop {
             detailLines = detailLinesIn(sheet, text, page.details[text].orEmpty()),
             knownArtist = knownArtist,
             isPage = page.isPage,
+            isPageOfH = page.isOfH,
         )
         return (if (guessesTitle && songs == listOf(text)) listOf(ChordSheetConverter.withPlainHeader(text)) else songs).takeIf { it.any(String::isNotBlank) }
     }

@@ -127,4 +127,24 @@ class ChordSheetSpellingsTest {
         assertFalse("[Bb]" in song("F        B", "C        H", times = 4))
         assertFalse("[Bb]" in song("F        B", "C        Dm", times = 1))
     }
+
+    @Test
+    fun `a B is flat on a page whose own scale names an H beside it`() {
+        val scale = listOf("Transpose", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "B", "H")
+        assertTrue(ChordSheetConverter.namesH(scale) && ChordSheetConverter.namesH(listOf("Tuning: E A D G H e")))
+        assertFalse(ChordSheetConverter.namesH(scale - "H") || ChordSheetConverter.namesH(listOf("A  B  H  C", "E A D G B E")))
+
+        fun song(rows: List<String>) = ChordSheetConverter.convert(ChordSheet.ofPlainText("The Mill\n\n" + rows.joinToString("\n") { "$it\nThe river runs along" }), isPageOfH = true).single()
+        assertTrue("[Bb]" in song(listOf("F        C", "B        C")))
+        assertFalse("[Bb]" in song(listOf("F        C", "B        H")))
+        assertFalse("[Bb]" in song(listOf("E        B", "C#m      A")))
+    }
+
+    @Test
+    fun `a list of the chords goes where it names a B the song plays flat`() {
+        val sheet = ChordSheet.ofPlainText("The Mill\n\nF        C\nThe river runs along\nB        C\nAnd nobody is home\n\nAkordy: F, C, B")
+        val song = ChordSheetConverter.convert(sheet, isPageOfH = true).single()
+
+        assertTrue("[Bb]And" in song && "Akordy" !in song, song)
+    }
 }

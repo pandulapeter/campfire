@@ -116,7 +116,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   column its lines wrap at and whether they open with a capital (`ChordSheetWrappedLines`). What the song shows itself
   comes first, and one line of one syllable stays sung.
 - **A `B` is the German B flat only where the song's chords lean to flats** and its book calls the natural note `H`, or
-  its own key is out of tune with a natural one (`ChordSheetFlatB`), or where it spells flats out (`Es`, `As`). The lean
+  its own key is out of tune with a natural one (`ChordSheetFlatB`), or where it spells flats out (`Es`, `As`), or its page
+  names both notes in its own scale (the caller's to say, since the crop leaves that out) and its chords do not lean to sharps. The lean
   alone is mostly wrong in songs without an `H`, and neither a language nor the way minors are written says it. A bass on
   `B` is flat only under a chord holding that note (`Gm7/B`, never `C/B`).
 - **Then each song is cropped**, but for a book's (cut by its titles' type, its numbers, or five page tops its contents

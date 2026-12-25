@@ -41,13 +41,15 @@ internal object ChordSheetChordList {
         fun playedIn(index: Int) = rows[index]?.tokens.orEmpty().filter { rowChord(it.text) }.map { name(it.text) }
         // Counted once for the sheet and less each run's own, as a sheet of thousands of runs would read every row again for each.
         val playedCounts = rows.indices.flatMap(::playedIn).groupingBy { it }.eachCount()
+        // The rows' own `B` may have been read as the flat it is by now ([ChordSheetFlatB]), which leaves a line of text as typed.
+        fun asPlayed(name: String) = if (name.startsWith('B') && name !in playedCounts) name.replaceFirst("B", "Bb").takeIf { it in playedCounts } ?: name else name
         val dropped = mutableSetOf<Int>()
         fun isPlayed(names: List<String>, own: Map<String, Int>, isBefore: Boolean): Boolean {
             val played = names.count { (playedCounts[it] ?: 0) > (own[it] ?: 0) }
             return names.size >= MIN_CHORDS && names.distinct().size == names.size &&
                 (played == names.size || isBefore && names.size > MIN_CHORDS && played * 4 >= names.size * 3)
         }
-        lines.forEachIndexed { index, line -> if (labelled(line.text)?.map(::name)?.let { isPlayed(it, own = emptyMap(), isBefore = false) } == true) dropped += index }
+        lines.forEachIndexed { index, line -> if (labelled(line.text)?.map { asPlayed(name(it)) }?.let { isPlayed(it, own = emptyMap(), isBefore = false) } == true) dropped += index }
         var start = 0
         while (start < lines.size) {
             if (single(start) == null) { start++; continue }

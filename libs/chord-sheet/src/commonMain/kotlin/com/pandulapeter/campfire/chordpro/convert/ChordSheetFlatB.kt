@@ -19,17 +19,41 @@ import com.pandulapeter.campfire.chordpro.model.Chord
 /**
  * Whether the `B` of a song is the German B flat. Read the wrong way it is a wrong chord in a right song, so the chords
  * beside it have to lean to flats, and something has to say that the song's names are German: its book, calling the natural
- * note `H`, or its own key, which its chords are out of with a natural B and in with a flat one. A song writing `Bb` or `H`
- * tells its two apart itself.
+ * note `H`, or its own key, which its chords are out of with a natural B and in with a flat one. Where its page
+ * names both in its own scale or tunes a string to `H` ([namesH]), nothing else has to, and the chords need only not lean to
+ * sharps: a transposer lists every note, whichever the song means. A song writing `Bb` or `H` tells
+ * its two apart itself.
  */
 internal object ChordSheetFlatB {
 
-    /** Whether each `B` of the song of [lines] is flat; [isBookOfH] is whether its book calls the natural one `H`. */
-    fun isFlatIn(lines: List<Rendered>, isBookOfH: Boolean): Boolean {
-        val names = lines.filter { ChordSheetLooseRows.isReadable(it) && ChordSheetSpellings.isRow(it.text) }.flatMap { line -> tokens(line.text).map { it.text } }
+    /** Whether each `B` of the song of [lines] is flat; [isBookOfH] is whether its book calls the natural one `H`, [isPageOfH] whether its page does. */
+    fun isFlatIn(lines: List<Rendered>, isBookOfH: Boolean, isPageOfH: Boolean = false): Boolean {
+        val names = lines.filter { ChordSheetLooseRows.isReadable(it) && ChordSheetSpellings.isRow(it.text) }.flatMap { line -> tokens(line.text.replace('|', ' ')).map { it.text } }
             .filter { rowChord(it) || ChordSheetSpellings.any.nameOf(it) != null }
-        if (names.any(ownB::containsMatchIn) || names.count(sharpSide::containsMatchIn) >= names.count(flatSide::containsMatchIn)) return false
+        if (names.any(ownB::containsMatchIn)) return false
+        val lean = names.count(flatSide::containsMatchIn) - names.count(sharpSide::containsMatchIn)
+        if (isPageOfH) return lean >= 0
+        if (lean <= 0) return false
         return isBookOfH || isKeyWithFlatB(names)
+    }
+
+    /**
+     * Whether [lines], a page's, call the natural B `H`: the twelve notes in a row naming both (the buttons a page transposes
+     * by, one a line or several), or a guitar's strings.
+     */
+    fun namesH(lines: List<String>): Boolean {
+        if (lines.any(stringsOfH::containsMatchIn)) return true
+        val run = ArrayDeque<String>()
+        for (word in lines.asSequence().flatMap { it.split(noteGap) }.filter(String::isNotEmpty)) {
+            if (!note.matches(word)) {
+                run.clear()
+                continue
+            }
+            run += word
+            if (run.size > OCTAVE) run.removeFirst()
+            if (run.size == OCTAVE && "B" in run && "H" in run && run.distinct().size == OCTAVE) return true
+        }
+        return false
     }
 
     /**
@@ -69,6 +93,9 @@ internal object ChordSheetFlatB {
         steps.count { it in scale } + steps.count { it == minorFifth }
     }
 
+    private val note = Regex("[A-H][#b\u266f\u266d]?")
+    private val noteGap = Regex("[\\s,|/\u00b7-]+")
+    private val stringsOfH = Regex("(?:^|[^\\p{L}])E[ ,-]{0,2}A[ ,-]{0,2}D[ ,-]{0,2}G[ ,-]{0,2}H[ ,-]{0,2}[Ee](?!\\p{L})")
     private val ownB = Regex("^[Hh]|\\bB[b\u266d]")
     private val sharpSide = Regex("^(?:[Ee](?!s(?!us)|b)|[FfCcGg](?:#|is))")
     private val flatSide = Regex("^(?:[Ff](?!#|is)|(?:[DGC]m(?!a)|[dgc])(?!#|is)|[Ee](?:s(?!us)|b))")
