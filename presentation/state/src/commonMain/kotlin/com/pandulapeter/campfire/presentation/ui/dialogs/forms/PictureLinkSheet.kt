@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.picture_link_invalid
 import com.pandulapeter.campfire.presentation.resources.picture_source_link
 import com.pandulapeter.campfire.presentation.resources.song_image_download
 import com.pandulapeter.campfire.presentation.ui.components.AddressTextField
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
@@ -87,7 +88,7 @@ fun PictureLinkSheet(
                 modifier = Modifier.fadingTopEdge(scrollState, sheetContainerColor()).bounceVerticalScroll(scrollState).padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
+                WholeWordText(
                     text = stringResource(Res.string.picture_link_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

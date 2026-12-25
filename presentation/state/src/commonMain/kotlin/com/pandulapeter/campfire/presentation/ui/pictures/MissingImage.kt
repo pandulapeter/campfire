@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.song_image_add
 import com.pandulapeter.campfire.presentation.resources.song_image_download
 import com.pandulapeter.campfire.presentation.resources.song_image_not_found
 import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.menu.PictureSourceMenu
 import com.pandulapeter.campfire.presentation.ui.platform.PictureSource
 import org.jetbrains.compose.resources.painterResource
@@ -76,7 +77,7 @@ fun MissingImage(
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(
+    WholeWordText(
         text = textResource(Res.string.song_image_not_found, name),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

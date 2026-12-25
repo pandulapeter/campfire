@@ -24,12 +24,15 @@ import kotlin.math.ceil
  * Fits text into the room it is given before the text's overflow (an ellipsis) cuts it, trying in this order:
  *
  * 1. one line, from [maxFontSize] down to [minFontSize] in [stepSize] steps;
- * 2. as many lines as the text may take (its `maxLines`), over the same sizes, with no word broken between its letters;
- * 3. the same down to [minFontSize] with the system's text size taken off, so that a label whole at the ordinary text
+ * 2. as many lines as the text may take (its `maxLines`, or [linesFirst] where that is fewer), over the same sizes, with
+ *    every word on one line, a word with a dash in it too;
+ * 3. all of the text's lines, over the same sizes, a line ending after a dash as well but never between two letters;
+ * 4. the same down to [minFontSize] with the system's text size taken off, so that a label whole at the ordinary text
  *    size is never cut at a larger one, however little of the larger size is left to it.
  *
- * With [wrapsFirst], for text that wraps as it is, the first is left out: it is made smaller only for a word wider than
- * its room, or for lines past its maximum.
+ * With [wrapsFirst], for text that wraps as it is, the first two are left out: it is made smaller only for a word wider than
+ * its room, or for lines past its maximum. A word no size can keep whole (an address, a file's name) leaves it at
+ * the largest size its lines allow, as it is broken either way.
  *
  * Compose's own [TextAutoSize.StepBased] judges an ellipsized line by `isLineEllipsized`, which Skiko (desktop, iOS,
  * the web) always answers false, so there it never shrinks anything; a line past the text's maximum is what every
@@ -39,6 +42,7 @@ data class ShrinkToFit(
     private val minFontSize: TextUnit,
     private val maxFontSize: TextUnit,
     private val wrapsFirst: Boolean = false,
+    private val linesFirst: Int = Int.MAX_VALUE,
     private val stepSize: TextUnit = 0.25.sp,
 ) : TextAutoSize {
     override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
@@ -50,10 +54,13 @@ data class ShrinkToFit(
             measured = size
             performLayout(constraints, text, size.toSp())
         }
-        val isWhole = { size: Float -> layoutAt(size).let { layout -> !layout.isCut && !layout.hasWordWiderThan(constraints) } }
-        val chosen = (if (wrapsFirst) null else largestFittingSizeOrNull(smallest, largest, step) { layoutAt(it).let { layout -> !layout.isCut && layout.lineCount <= 1 } })
+        val isWhole = { size: Float -> layoutAt(size).let { layout -> !layout.isCut && !layout.breaksWordIn(constraints) } }
+        val isWholeInLines = { lines: Int -> { size: Float -> layoutAt(size).let { layout -> !layout.isCut && layout.lineCount <= lines && !layout.hasWordWiderThan(constraints) } } }
+        val chosen = (if (wrapsFirst) null else largestFittingSizeOrNull(smallest, largest, step, isWholeInLines(1)))
+            ?: (if (wrapsFirst) null else largestFittingSizeOrNull(smallest, largest, step, isWholeInLines(linesFirst)))
             ?: largestFittingSizeOrNull(smallest, largest, step, isWhole)
             ?: largestFittingSizeOrNull(smallestShrunkSize(minFontSize).toPx(), smallest, step, isWhole)
+            ?: (if (wrapsFirst) largestFittingSizeOrNull(smallest, largest, step) { !layoutAt(it).isCut } else null)
             ?: smallest
         // Compose keeps the layout made last where it is of the size returned, and otherwise makes that size the text's
         // own, which every later intrinsic size is then answered at: the text would ask for another width once laid out.
@@ -65,8 +72,8 @@ data class ShrinkToFit(
 }
 
 /** [ShrinkToFit] for a text of [this] size, down to [minScale] of it. */
-fun TextUnit.shrinkToFit(minScale: Float = MIN_LABEL_SCALE, wrapsFirst: Boolean = false) =
-    ShrinkToFit(minFontSize = this * minScale, maxFontSize = this, wrapsFirst = wrapsFirst)
+fun TextUnit.shrinkToFit(minScale: Float = MIN_LABEL_SCALE, wrapsFirst: Boolean = false, linesFirst: Int = Int.MAX_VALUE) =
+    ShrinkToFit(minFontSize = this * minScale, maxFontSize = this, wrapsFirst = wrapsFirst, linesFirst = linesFirst)
 
 /** The smallest size [ShrinkToFit] tries for a text of at least [minFontSize]: that size with the system's text size taken off. */
 fun Density.smallestShrunkSize(minFontSize: TextUnit): TextUnit = minOf(minFontSize.value.dp.toPx(), minFontSize.toPx()).toSp()
@@ -74,9 +81,32 @@ fun Density.smallestShrunkSize(minFontSize: TextUnit): TextUnit = minOf(minFontS
 /** Whether a layout leaves text out: lines past its maximum, or a line wider or taller than its room. */
 private val TextLayoutResult.isCut get() = multiParagraph.didExceedMaxLines || didOverflowWidth || didOverflowHeight
 
-/** Whether a word of the text is wider than its room, and so is broken between its letters. */
+/** Whether a word of the text is wider than its room, one with a dash in it ("Bebop-melodisch") counting as one word on some platforms. */
 internal fun TextLayoutResult.hasWordWiderThan(constraints: Constraints) =
     constraints.hasBoundedWidth && multiParagraph.intrinsics.minIntrinsicWidth > constraints.maxWidth
+
+/** Whether a word of the text is broken between its letters, rather than after a dash in it. */
+fun TextLayoutResult.breaksWordIn(constraints: Constraints) = hasWordWiderThan(constraints) &&
+    (0 until lineCount - 1).any { isBrokenInsideWord(layoutInput.text.text, getLineEnd(it)) }
+
+/** Whether a line of [text] ending before [index] ends inside a word: not at a blank, after a dash, or in a script written without blanks. */
+internal fun isBrokenInsideWord(text: String, index: Int): Boolean {
+    val before = text.take(index).lastOrNull { it.category != CharCategory.FORMAT || canEndLineAfter(it) } ?: return false
+    val after = text.drop(index).firstOrNull { it.category != CharCategory.FORMAT } ?: return false
+    return !canEndLineAfter(before) && !after.isWhitespace() && !isWrittenWithoutBlanks(after)
+}
+
+/** Whether a line can end after [character] without breaking a word: a blank, a dash, or a letter of a script written without blanks. */
+fun canEndLineAfter(character: Char) = character.isWhitespace() || character.category == CharCategory.DASH_PUNCTUATION ||
+    character == SOFT_HYPHEN || character == ZERO_WIDTH_SPACE || isWrittenWithoutBlanks(character)
+
+private fun isWrittenWithoutBlanks(character: Char) = SCRIPTS_WITHOUT_BLANKS.any { character in it }
+
+private const val SOFT_HYPHEN = '\u00AD'
+private const val ZERO_WIDTH_SPACE = '\u200B'
+
+/** Thai, kana and the ideographs, Korean (which has blanks, but may be broken at any syllable), and the compatibility ideographs. */
+private val SCRIPTS_WITHOUT_BLANKS = listOf('\u0E00'..'\u0E7F', '\u3040'..'\u9FFF', '\uAC00'..'\uD7AF', '\uF900'..'\uFAFF')
 
 /** The largest size [largestFittingSize] finds, or null where the text fits at none of them. */
 internal fun largestFittingSizeOrNull(smallest: Float, largest: Float, step: Float, fits: (Float) -> Boolean): Float? =

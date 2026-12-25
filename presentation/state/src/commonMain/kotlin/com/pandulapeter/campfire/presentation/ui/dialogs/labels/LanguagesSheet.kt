@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
 import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import androidx.compose.material3.LocalTextStyle
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
@@ -28,7 +29,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -158,7 +158,7 @@ internal fun LanguagesSheet(
                     ),
                 )
                 if (matches.isEmpty()) {
-                    Text(
+                    WholeWordText(
                         modifier = Modifier.padding(top = 16.dp),
                         text = stringResource(Res.string.song_details_language_no_search_results),
                         style = MaterialTheme.typography.bodyMedium,

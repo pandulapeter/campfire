@@ -10,20 +10,17 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
+import com.pandulapeter.campfire.presentation.ui.components.DialogText
 import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
 
 @Composable
@@ -42,14 +39,7 @@ fun ConfirmationDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { DialogTitle(title) },
-        // Scrolling, since the dialog clips its text slot: a long sentence at the largest text size on a small phone, the
-        // Disconnect confirmation's four in German above all, would otherwise hide its end and the extra content under it.
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text(text)
-                extraContent?.invoke()
-            }
-        },
+        text = { DialogText(text) { extraContent?.invoke() } },
         confirmButton = {
             TextButton(
                 colors = if (isDestructive) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.textButtonColors(),

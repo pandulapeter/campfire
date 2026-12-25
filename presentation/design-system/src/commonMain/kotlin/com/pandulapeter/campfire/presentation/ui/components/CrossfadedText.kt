@@ -13,6 +13,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -32,5 +33,10 @@ fun CrossfadedText(
     targetState = text,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
 ) {
-    SearchableText(text = it, searched = if (isSearched) it else "", style = nameStyle(it))
+    SearchableText(
+        text = it,
+        searched = if (isSearched) it else "",
+        style = nameStyle(it),
+        autoSize = LocalTextStyle.current.fontSize.shrinkToFit(wrapsFirst = true),
+    )
 }

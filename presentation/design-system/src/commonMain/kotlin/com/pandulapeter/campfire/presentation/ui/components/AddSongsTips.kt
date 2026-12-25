@@ -126,11 +126,11 @@ private fun AddSongsTip(
         modifier = Modifier.weight(1f),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
+        WholeWordText(
             text = title,
             style = MaterialTheme.typography.titleSmall,
         )
-        Text(
+        WholeWordText(
             text = hint,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

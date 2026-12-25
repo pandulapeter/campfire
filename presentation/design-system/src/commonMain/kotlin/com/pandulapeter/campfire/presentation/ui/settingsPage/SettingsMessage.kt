@@ -12,13 +12,13 @@ package com.pandulapeter.campfire.presentation.ui.settingsPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 
 /**
  * A paragraph inside a [SettingsSection] that belongs to the section rather than to one of its rows: what a section is
@@ -33,7 +33,7 @@ fun SettingsMessage(
     modifier: Modifier = Modifier,
     text: String,
     isAnnounced: Boolean = false,
-) = Text(
+) = WholeWordText(
     modifier = modifier
         .fillMaxWidth()
         .padding(horizontal = 16.dp, vertical = 8.dp)

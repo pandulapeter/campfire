@@ -93,12 +93,12 @@ fun ChoiceCard(
             icon?.invoke()
             Column(modifier = Modifier.weight(1f)) {
                 picture?.invoke()
-                Text(
+                WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                 )
                 description?.let {
-                    Text(
+                    WholeWordText(
                         text = it,
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (isSelected) contentColor else colors.onSurfaceVariant,

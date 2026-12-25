@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
  * colors of the matches in the song editor. Only colors are changed, never the weight, so that no line breaks or is cut
  * elsewhere as a letter is typed; without a match it is the plain text.
  *
+ * @param autoSize Makes the text smaller where it does not fit ([shrinkToFit]), marked or not.
  * @param searched The part of [text] the search compares, where the rest is the app's own words (a tempo, a count).
  */
 @Composable
@@ -38,6 +40,7 @@ fun SearchableText(
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
+    autoSize: TextAutoSize? = null,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
     val highlight = LocalSearchHighlight.current.value
@@ -46,7 +49,16 @@ fun SearchableText(
         if (highlight == null || offset < 0) emptyList() else highlight.rangesIn(searched).map { it.first + offset..it.last + offset }
     }
     if (ranges.isEmpty()) {
-        Text(modifier = modifier, text = text, style = style, color = color, maxLines = maxLines, overflow = overflow, onTextLayout = onTextLayout)
+        Text(
+            modifier = modifier,
+            text = text,
+            style = style,
+            color = color,
+            maxLines = maxLines,
+            overflow = overflow,
+            autoSize = autoSize,
+            onTextLayout = onTextLayout,
+        )
     } else {
         val matchStyle = SpanStyle(color = MaterialTheme.colorScheme.onSecondaryContainer, background = MaterialTheme.colorScheme.secondaryContainer)
         val markedText = remember(text, ranges, matchStyle) {
@@ -55,6 +67,15 @@ fun SearchableText(
                 ranges.forEach { addStyle(style = matchStyle, start = it.first, end = it.last + 1) }
             }
         }
-        Text(modifier = modifier, text = markedText, style = style, color = color, maxLines = maxLines, overflow = overflow, onTextLayout = onTextLayout ?: {})
+        Text(
+            modifier = modifier,
+            text = markedText,
+            style = style,
+            color = color,
+            maxLines = maxLines,
+            overflow = overflow,
+            autoSize = autoSize,
+            onTextLayout = onTextLayout ?: {},
+        )
     }
 }

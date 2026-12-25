@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components
 
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
 /**
@@ -18,7 +16,4 @@ import androidx.compose.runtime.Composable
  * narrow phone at a large text size one would otherwise be broken between two letters.
  */
 @Composable
-fun DialogTitle(text: String) = Text(
-    text = text,
-    autoSize = LocalTextStyle.current.fontSize.shrinkToFit(wrapsFirst = true),
-)
+fun DialogTitle(text: String) = WholeWordText(text = text)

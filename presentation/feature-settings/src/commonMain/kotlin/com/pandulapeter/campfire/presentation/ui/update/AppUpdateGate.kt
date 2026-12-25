@@ -55,6 +55,7 @@ import com.pandulapeter.campfire.presentation.resources.app_update_required_hint
 import com.pandulapeter.campfire.presentation.resources.app_update_restart
 import com.pandulapeter.campfire.presentation.resources.app_update_update
 import com.pandulapeter.campfire.presentation.resources.ic_update
+import com.pandulapeter.campfire.presentation.ui.components.DialogText
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalIsCoveredByRequiredUpdate
@@ -282,7 +283,7 @@ private fun AppUpdateDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = { DialogTitle(title) },
-        text = { Text(text) },
+        text = { DialogText(text) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirmLabel) }
         },

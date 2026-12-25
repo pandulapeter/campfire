@@ -12,12 +12,12 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 
 /**
  * A row of Settings that leads somewhere: a link, or a flow such as setting the app up again.
@@ -38,8 +38,8 @@ internal fun LinkListItem(
 ) = CampfireListItem(
     modifier = modifier,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { Text(title) },
-    supportingContent = description?.let { { Text(it) } },
+    headlineContent = { WholeWordText(text = title) },
+    supportingContent = description?.let { { WholeWordText(text = it) } },
     leadingContent = {
         Icon(
             painter = icon,

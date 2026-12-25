@@ -25,7 +25,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -132,12 +131,12 @@ private fun HighlightedCardText(
     modifier = modifier.padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp),
 ) {
-    Text(
+    WholeWordText(
         modifier = Modifier.semantics { heading() },
         text = title,
         style = MaterialTheme.typography.titleMedium,
     )
-    Text(
+    WholeWordText(
         text = message,
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -153,7 +152,7 @@ private fun HighlightedCardText(
                 ),
             ) {
                 // A narrow card wraps the label onto two lines, which then sit centered in the pill as one line does.
-                Text(text = button, textAlign = TextAlign.Center)
+                WholeWordText(text = button, textAlign = TextAlign.Center)
             }
         } else {
             OutlinedButton(
@@ -164,7 +163,7 @@ private fun HighlightedCardText(
                 border = BorderStroke(width = 1.dp, color = LocalContentColor.current),
             ) {
                 // A narrow card wraps the label onto two lines, which then sit centered in the pill as one line does.
-                Text(text = button, textAlign = TextAlign.Center)
+                WholeWordText(text = button, textAlign = TextAlign.Center)
             }
         }
     }

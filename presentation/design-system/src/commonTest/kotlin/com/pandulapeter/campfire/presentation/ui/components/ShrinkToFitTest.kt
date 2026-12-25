@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.components
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ShrinkToFitTest {
 
@@ -40,4 +42,20 @@ class ShrinkToFitTest {
         assertEquals(9f, largestFittingSizeOrNull(smallest = 9f, largest = 12f, step = 0.25f) { it <= 9f })
         assertEquals(12f, largestFittingSizeOrNull(smallest = 9f, largest = 12f, step = 0.25f) { true })
     }
+
+    @Test
+    fun `a line ending between two letters breaks a word`() {
+        assertTrue(isBrokenInsideWord("Umschalttaste", 6))
+        assertTrue(isBrokenInsideWord("Umschalt+Eingabe", 11))
+    }
+
+    @Test
+    fun `a line ending at a blank or after a dash breaks no word`() {
+        assertFalse(isBrokenInsideWord("Neue Liste", 5))
+        assertFalse(isBrokenInsideWord("Bebop-melodisch", 6))
+        assertFalse(isBrokenInsideWord("Liste", 5))
+    }
+
+    @Test
+    fun `a script written without blanks breaks anywhere`() = assertFalse(isBrokenInsideWord("上を向いて歩こう", 3))
 }

@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -43,9 +42,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 
 /**
  * One step of the onboarding: a place for the mark, a question and a line saying why it is asked, centered, and the
@@ -138,15 +137,14 @@ private fun OnboardingPageHeader(
     ) {
         Spacer(modifier = markModifier.padding(bottom = gap).size(ONBOARDING_MARK_SIZE))
     }
-    Text(
+    WholeWordText(
         modifier = Modifier.semantics { heading() },
         text = title,
         style = MaterialTheme.typography.headlineMedium,
         textAlign = TextAlign.Center,
-        autoSize = MaterialTheme.typography.headlineMedium.fontSize.shrinkToFit(wrapsFirst = true),
     )
     Spacer(modifier = Modifier.height(gap))
-    Text(
+    WholeWordText(
         text = message,
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

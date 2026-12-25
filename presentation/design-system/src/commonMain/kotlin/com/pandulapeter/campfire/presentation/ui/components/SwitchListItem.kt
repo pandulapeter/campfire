@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,13 +64,13 @@ fun SwitchListItem(
         // Not a ListItem: it top-aligns its trailing content once the description takes a third line, which left the
         // switch hanging at the top of the tallest rows instead of in the middle of them.
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            WholeWordText(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             if (description != null) {
                 AnimatedContent(
                     targetState = description,
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                 ) { shownDescription ->
-                    Text(text = shownDescription, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    WholeWordText(text = shownDescription, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

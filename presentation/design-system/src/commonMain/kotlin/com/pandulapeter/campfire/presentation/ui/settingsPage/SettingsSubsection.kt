@@ -12,10 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.settingsPage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 
 /**
@@ -32,7 +32,7 @@ fun SettingsSubsection(
     content: @Composable () -> Unit,
 ) = Column(modifier = modifier.padding(vertical = if (shouldApplyPadding) SUBSECTION_PADDING else 0.dp)) {
     title?.let {
-        Text(
+        WholeWordText(
             modifier = Modifier.padding(horizontal = 16.dp),
             text = title,
             style = MaterialTheme.typography.bodyLarge,
@@ -40,7 +40,7 @@ fun SettingsSubsection(
         )
     }
     description?.let {
-        Text(
+        WholeWordText(
             modifier = Modifier.padding(horizontal = 16.dp),
             text = it,
             style = MaterialTheme.typography.bodyMedium,

@@ -76,13 +76,13 @@ fun EmptyState(
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary,
     )
-    Text(
+    WholeWordText(
         text = title,
         style = MaterialTheme.typography.titleMedium,
         textAlign = TextAlign.Center,
     )
     if (hint != null) {
-        Text(
+        WholeWordText(
             modifier = Modifier.padding(top = 4.dp),
             text = hint,
             style = MaterialTheme.typography.bodyMedium,

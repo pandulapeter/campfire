@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -267,7 +268,7 @@ private fun SetlistCountdownCheckbox(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Checkbox(checked = isChecked, onCheckedChange = null, modifier = Modifier.padding(12.dp))
-    Text(text = stringResource(Res.string.setlists_countdown), style = MaterialTheme.typography.bodyLarge)
+    WholeWordText(text = stringResource(Res.string.setlists_countdown), style = MaterialTheme.typography.bodyLarge)
 }
 
 /**

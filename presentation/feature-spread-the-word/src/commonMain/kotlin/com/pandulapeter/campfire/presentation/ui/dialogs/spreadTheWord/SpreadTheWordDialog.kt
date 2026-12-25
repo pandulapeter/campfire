@@ -35,6 +35,8 @@ import com.pandulapeter.campfire.presentation.resources.spread_the_word_message
 import com.pandulapeter.campfire.presentation.resources.spread_the_word_message_without_rating
 import com.pandulapeter.campfire.presentation.resources.spread_the_word_rate
 import com.pandulapeter.campfire.presentation.resources.spread_the_word_title
+import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.dialogs.CloseWhenRequested
@@ -63,7 +65,7 @@ fun SpreadTheWordDialog(
         title = { SpreadTheWordTitle() },
         text = {
             val scrollState = rememberScrollState()
-            Text(
+            WholeWordText(
                 modifier = Modifier.fadingVerticalEdges(scrollState).bounceVerticalScroll(scrollState),
                 text = stringResource(if (ratePlace == null) Res.string.spread_the_word_message_without_rating else Res.string.spread_the_word_message),
             )
@@ -94,5 +96,5 @@ private fun SpreadTheWordTitle() = Row(
         contentDescription = null,
         contentScale = ContentScale.Crop,
     )
-    Text(stringResource(Res.string.spread_the_word_title))
+    DialogTitle(stringResource(Res.string.spread_the_word_title))
 }

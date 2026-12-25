@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.checklist
 
+import androidx.compose.material3.LocalTextStyle
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
@@ -30,6 +31,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 
 /**
  * @param horizontalInset Room kept at either end inside the row, on top of the list item's own, so that a row that
@@ -96,7 +98,7 @@ fun CheckboxListItem(
             role = Role.Checkbox
         },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { SearchableText(text = title, style = nameStyle(title)) },
+    headlineContent = { SearchableText(text = title, style = nameStyle(title), autoSize = LocalTextStyle.current.fontSize.shrinkToFit(wrapsFirst = true)) },
     supportingContent = if (description != null || supportingControl != null) {
         {
             Column {

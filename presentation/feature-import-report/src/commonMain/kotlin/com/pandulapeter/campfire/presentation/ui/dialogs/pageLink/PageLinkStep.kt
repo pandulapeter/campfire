@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalDensity
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 
 /**
  * One numbered step of [PageLinkSheet]: its number in a circle beside what to do, and under the text the button that does
@@ -49,7 +50,7 @@ internal fun PageLinkStep(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
+        WholeWordText(
             modifier = Modifier.padding(top = 3.dp),
             text = text,
             style = MaterialTheme.typography.bodyLarge,

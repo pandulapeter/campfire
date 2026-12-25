@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes
 import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes_confirmation
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.DialogText
 import com.pandulapeter.campfire.presentation.ui.components.LocalTooltipPlacement
 import com.pandulapeter.campfire.presentation.ui.components.TooltipPlacement
 import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
@@ -76,7 +77,7 @@ fun UnsavedChangesDialog(
                 }
                 DialogTitle(stringResource(Res.string.song_editor_unsaved_changes))
             },
-            text = { Text(text) },
+            text = { DialogText(text) },
             confirmButton = {
                 CampfireTooltip(label = null, shortcut = KeyShortcut.SAVE) {
                     TextButton(

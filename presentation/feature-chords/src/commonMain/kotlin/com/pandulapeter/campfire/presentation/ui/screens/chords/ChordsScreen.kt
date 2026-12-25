@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.chords
 
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.screens.ChordToolPage
 import com.pandulapeter.campfire.presentation.ui.chords.CHORD_LIBRARY_QUALITIES
 import com.pandulapeter.campfire.presentation.ui.chords.ChordLibraryInputs
@@ -294,7 +295,7 @@ private fun chordLibraryHeading(inputs: ChordLibraryInputs): String {
 private fun ChordLibraryMessage(
     modifier: Modifier = Modifier,
     text: String,
-) = Text(
+) = WholeWordText(
     modifier = modifier
         .fillMaxWidth()
         .padding(horizontal = 32.dp, vertical = 24.dp),

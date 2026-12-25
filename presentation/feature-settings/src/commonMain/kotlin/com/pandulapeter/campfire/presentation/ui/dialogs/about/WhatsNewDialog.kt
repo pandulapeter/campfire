@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.welcome_get_started
 import com.pandulapeter.campfire.presentation.resources.whats_new_title
 import com.pandulapeter.campfire.presentation.resources.whats_new_message
 import com.pandulapeter.campfire.presentation.CAMPFIRE_VERSION_NAME
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.DialogTitle
@@ -88,14 +89,14 @@ fun WhatsNewDialog(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             if (headline != null) {
-                                Text(
+                                WholeWordText(
                                     text = headline,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
                             if (description.isNotEmpty()) {
-                                Text(
+                                WholeWordText(
                                     text = description,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

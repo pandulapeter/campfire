@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_progress_count
 import com.pandulapeter.campfire.presentation.resources.import_progress_wait
 import com.pandulapeter.campfire.presentation.resources.import_progress_wait_tab
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.platform.isImportBoundToPage
 
@@ -47,7 +48,7 @@ fun ImportProgressContent(
     modifier = modifier.animateContentSize(),
     verticalArrangement = Arrangement.spacedBy(12.dp),
 ) {
-    Crossfade(progress.phase) { phase -> Text(stringResource(phase.label)) }
+    Crossfade(progress.phase) { phase -> WholeWordText(text = stringResource(phase.label)) }
     // Keyed by the phase so that the bar of a new phase starts where that phase does, rather than sliding back from
     // where the previous one ended.
     key(progress.phase) {
@@ -60,7 +61,7 @@ fun ImportProgressContent(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         if (line != null) {
-            Text(
+            WholeWordText(
                 text = line.text(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -75,7 +76,7 @@ fun ImportProgressContent(
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-    Text(
+    WholeWordText(
         text = stringResource(if (isImportBoundToPage) Res.string.import_progress_wait_tab else Res.string.import_progress_wait),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

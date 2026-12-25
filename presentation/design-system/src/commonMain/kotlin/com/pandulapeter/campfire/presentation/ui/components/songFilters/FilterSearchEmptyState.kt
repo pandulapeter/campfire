@@ -9,13 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.controls.CONTROLS_PADDING
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,7 +37,7 @@ internal fun FilterSearchEmptyState(
     modifier = modifier,
     isVisible = isVisible,
 ) {
-    Text(
+    WholeWordText(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = EMPTY_STATE_MIN_HEIGHT)

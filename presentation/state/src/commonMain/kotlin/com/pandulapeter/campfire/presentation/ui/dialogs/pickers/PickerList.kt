@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.pickers
 
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.followSheetGrowth
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.retainSheetContentHeight
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -22,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -103,7 +103,7 @@ internal fun ColumnScope.PickerList(
         }
         if (noResultsText != null) {
             item(key = "no_results") {
-                Text(
+                WholeWordText(
                     modifier = listItemAnimation(listState).fillMaxWidth().padding(16.dp),
                     text = noResultsText,
                     style = MaterialTheme.typography.bodyMedium,
