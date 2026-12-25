@@ -69,7 +69,7 @@ import org.jetbrains.compose.resources.StringResource
 
 /**
  * What the row [this] leads does in the group of [scope], as the shortcuts sheet and the system's lists say it, or null
- * for the second half of a pair, which is listed in its first half's row ([rowLead]). Every entry is named here, so a
+ * for the second half of a pair, which is listed in its first half's row ([rowLeadIn]). Every entry is named here, so a
  * new one has to be described, and one listed in several groups says what it does in each. A number takes the name of
  * the screen it opens (`%1$s`), which only the sheet knows. A song's step keys say what they move it by in the setup
  * [features] describe ([ShortcutFeatures.songStep]), and Space what it plays there: the song scrolling by itself, its
@@ -120,7 +120,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     }
     KeyShortcut.SONG_SWITCH_UP -> Res.string.shortcut_song_neighbours
     KeyShortcut.SONG_HOME -> Res.string.song_details_back_to_top
-    KeyShortcut.METRONOME -> if (scope == ShortcutScope.BACKING) Res.string.shortcut_backing_play else Res.string.shortcut_metronome
+    KeyShortcut.METRONOME -> Res.string.shortcut_metronome.takeUnless { scope == ShortcutScope.BACKING }
     KeyShortcut.TAP_TEMPO -> Res.string.shortcut_tap_tempo
     KeyShortcut.TUNER -> Res.string.shortcut_tuner
     KeyShortcut.BLACKOUT -> Res.string.shortcut_blackout

@@ -26,7 +26,7 @@ data class ShortcutGroup(
     val isCommandScrollListed: Boolean,
 )
 
-/** The keys that do one thing, [shortcuts], the first one leading ([rowLead]) and naming the row ([descriptionIn]). */
+/** The keys that do one thing, [shortcuts], the first one leading ([rowLeadIn]) and naming the row ([descriptionIn]). */
 @Immutable
 data class ShortcutRow(val shortcuts: List<KeyShortcut>) {
     val lead get() = shortcuts.first()
@@ -58,7 +58,7 @@ data class ShortcutFeatures(
 
 /**
  * Every shortcut that works on [build] with [features], grouped by [KeyShortcut.scopes] in their order and within a
- * group in the table's, the halves of a pair in one row ([rowLead]); one heard in several places is in each group. Ctrl / Cmd + Y is Windows' and Linux's redo, so on an
+ * group in the table's, the halves of a pair in one row ([rowLeadIn]); one heard in several places is in each group. Ctrl / Cmd + Y is Windows' and Linux's redo, so on an
  * Apple keyboard ([isApple]) it is not listed, though it works there too.
  */
 fun shortcutGroups(
@@ -76,7 +76,7 @@ fun shortcutGroups(
         val rows = listed.filter { scope in it.scopes && !(features.isReadOnly && it.isHiddenInReadOnly(scope)) }
             // A song read in pages with no backing has nothing for Space to play.
             .filter { !(it == KeyShortcut.PLAY && scope == ShortcutScope.SONG && features.songStep != SongStep.NUDGE && !features.hasSongBacking) }
-            .groupBy { it.rowLead }
+            .groupBy { it.rowLeadIn(scope) }
             .map { (_, shortcuts) -> ShortcutRow(shortcuts) }
         val isCommandScrollListed = (scope == ShortcutScope.SONG || scope == ShortcutScope.PRINT_PREVIEW) && rows.isNotEmpty()
         if (rows.isEmpty()) null else ShortcutGroup(scope = scope, rows = rows, isCommandScrollListed = isCommandScrollListed)
@@ -84,7 +84,14 @@ fun shortcutGroups(
 }
 
 /**
- * The shortcut whose row [this] is listed in: the first of the keys that do one thing (a pair's halves, a song's and the
+ * The shortcut whose row [this] is listed in under [scope]: Space's for the metronome's key on the Backing screen, where
+ * both play the backing, and [rowLead] elsewhere.
+ */
+fun KeyShortcut.rowLeadIn(scope: ShortcutScope): KeyShortcut =
+    if (this == KeyShortcut.METRONOME && scope == ShortcutScope.BACKING) KeyShortcut.PLAY else rowLead
+
+/**
+ * The shortcut whose row [this] is listed in wherever it is heard: the first of the keys that do one thing (a pair's halves, a song's and the
  * print preview's arrows beside their Page Up and Page Down), itself otherwise.
  */
 val KeyShortcut.rowLead: KeyShortcut

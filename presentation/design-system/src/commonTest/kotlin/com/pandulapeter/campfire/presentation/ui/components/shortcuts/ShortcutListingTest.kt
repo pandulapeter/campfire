@@ -197,7 +197,7 @@ class ShortcutListingTest {
 
     @Test
     fun `M says what it does in the backing group and in the metronome group`() {
-        assertEquals(Res.string.shortcut_backing_play, KeyShortcut.METRONOME.descriptionIn(ShortcutScope.BACKING, everything))
+        assertEquals(Res.string.shortcut_backing_play, KeyShortcut.METRONOME.rowLeadIn(ShortcutScope.BACKING).descriptionIn(ShortcutScope.BACKING, everything))
         assertEquals(Res.string.shortcut_metronome, KeyShortcut.METRONOME.descriptionIn(ShortcutScope.METRONOME, everything))
     }
 
@@ -216,5 +216,13 @@ class ShortcutListingTest {
         val web = listed(AppBuild.WEB).single { it.scope == ShortcutScope.BACKING }.rows.flatMap { it.shortcuts }
         assertFalse(KeyShortcut.SAVE_AS_NEW in web)
         assertEquals(Res.string.shortcut_backing_save_as_new, KeyShortcut.SAVE_AS_NEW.descriptionIn(ShortcutScope.BACKING, everything))
+    }
+
+    @Test
+    fun `Space and M share one row on the Backing screen where both play it and nowhere else`() {
+        val groups = listed(AppBuild.WINDOWS).associate { group -> group.scope to group.rows.map { it.shortcuts } }
+        assertTrue(listOf(KeyShortcut.PLAY, KeyShortcut.METRONOME) in groups.getValue(ShortcutScope.BACKING))
+        assertTrue(listOf(KeyShortcut.METRONOME) in groups.getValue(ShortcutScope.METRONOME))
+        assertTrue(listOf(KeyShortcut.PLAY) in groups.getValue(ShortcutScope.SONG))
     }
 }
