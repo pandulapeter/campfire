@@ -366,7 +366,7 @@
     <string name="page_unreachable">Campfire could not reach this page. Check the internet connection and try again.</string>
     <string name="shared_link_from_newer_version">This link was made by a newer version of Campfire. Update Campfire to open it.</string>
     <string name="clipboard_not_campfire_link">That isn\'t a Campfire link.</string>
-    <string name="paste_refused_ios">Campfire was not allowed to paste. Paste from Other Apps, under Campfire in the Settings app, decides this.</string>
+    <string name="paste_refused_ios">Campfire was not allowed to paste. You can allow it with “Paste from Other Apps”, under Campfire in the Settings app.</string>
     <string name="paste_refused_web">The browser did not let Campfire read the clipboard. Press Ctrl+V (Cmd+V on a Mac) on the song list instead.</string>
     <string name="songs_new_song">New song</string>
     <string name="app_shortcut_paste_song">Paste a song</string>

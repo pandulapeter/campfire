@@ -366,7 +366,7 @@
     <string name="page_unreachable">Campfire به این صفحه دسترسی پیدا نکرد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="shared_link_from_newer_version">این پیوند با نسخهٔ جدیدتری از Campfire ساخته شده است. برای باز کردنش Campfire را به‌روز کنید.</string>
     <string name="clipboard_not_campfire_link">این پیوند Campfire نیست.</string>
-    <string name="paste_refused_ios">به Campfire اجازهٔ چسباندن داده نشد. این را گزینهٔ «چسباندن از برنامه‌های دیگر» زیر Campfire در برنامهٔ تنظیمات تعیین می‌کند.</string>
+    <string name="paste_refused_ios">به Campfire اجازهٔ چسباندن داده نشد. می‌توانید با گزینهٔ «Paste from Other Apps» زیر Campfire در برنامهٔ Settings اجازه دهید.</string>
     <string name="paste_refused_web">مرورگر به Campfire اجازهٔ خواندن کلیپ‌بورد را نداد. به‌جای آن روی فهرست آهنگ‌ها Ctrl+V (در Mac، Cmd+V) را بزنید.</string>
     <string name="songs_new_song">آهنگ تازه</string>
     <string name="app_shortcut_paste_song">چسباندن آهنگ</string>

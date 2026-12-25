@@ -409,7 +409,7 @@
     <string name="page_unreachable">Campfire לא הצליח לגשת לדף הזה. בדקו את החיבור לאינטרנט ונסו שוב.</string>
     <string name="shared_link_from_newer_version">הקישור הזה נוצר בגרסה חדשה יותר של Campfire. כדי לפתוח אותו, עדכנו את Campfire.</string>
     <string name="clipboard_not_campfire_link">זה לא קישור של Campfire.</string>
-    <string name="paste_refused_ios">ל־Campfire אין הרשאה להדביק. ההגדרה “הדבקה מיישומים אחרים”, תחת Campfire באפליקציית ההגדרות, קובעת זאת.</string>
+    <string name="paste_refused_ios">ל־Campfire אין הרשאה להדביק. אפשר להתיר זאת בהגדרה “הדבקה מיישומים אחרים”, תחת Campfire באפליקציית ההגדרות.</string>
     <string name="paste_refused_web">הדפדפן לא נתן ל־Campfire לקרוא את הלוח. במקום זאת, הקישו Ctrl+V (או Cmd+V ב־Mac) ברשימת השירים.</string>
     <string name="songs_new_song">שיר חדש</string>
     <string name="app_shortcut_paste_song">הדבקת שיר</string>

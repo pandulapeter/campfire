@@ -366,7 +366,7 @@
     <string name="page_unreachable">Campfire kon deze pagina niet bereiken. Controleer de internetverbinding en probeer het opnieuw.</string>
     <string name="shared_link_from_newer_version">Deze link is gemaakt met een nieuwere versie van Campfire. Werk Campfire bij om hem te openen.</string>
     <string name="clipboard_not_campfire_link">Dat is geen Campfire-link.</string>
-    <string name="paste_refused_ios">Campfire mocht niet plakken. Dat bepaal je bij ‘Plak uit andere apps’, onder Campfire in de app Instellingen.</string>
+    <string name="paste_refused_ios">Campfire mocht niet plakken. Je kunt dit toestaan met ‘Plak uit andere apps’, onder Campfire in de app Instellingen.</string>
     <string name="paste_refused_web">De browser liet Campfire het klembord niet lezen. Druk in plaats daarvan op Ctrl+V (Cmd+V op een Mac) in de lijst met nummers.</string>
     <string name="songs_new_song">Nieuw nummer</string>
     <string name="app_shortcut_paste_song">Nummer plakken</string>

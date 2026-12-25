@@ -404,7 +404,7 @@
     <string name="page_unreachable">Campfire nie mógł połączyć się z tą stroną. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="shared_link_from_newer_version">Ten link utworzyła nowsza wersja Campfire. Zaktualizuj Campfire, aby go otworzyć.</string>
     <string name="clipboard_not_campfire_link">To nie jest link Campfire.</string>
-    <string name="paste_refused_ios">Campfire nie ma zgody na wklejanie. Decyduje o tym opcja „Wklejanie z innych aplikacji” w sekcji Campfire w aplikacji Ustawienia.</string>
+    <string name="paste_refused_ios">Campfire nie ma zgody na wklejanie. Możesz na nie zezwolić opcją „Wklejanie z innych aplikacji” w sekcji Campfire w aplikacji Ustawienia.</string>
     <string name="paste_refused_web">Przeglądarka nie pozwoliła Campfire odczytać schowka. Zamiast tego naciśnij Ctrl+V (Cmd+V na Macu) na liście piosenek.</string>
     <string name="songs_new_song">Nowa piosenka</string>
     <string name="app_shortcut_paste_song">Wklej piosenkę</string>

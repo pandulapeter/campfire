@@ -410,7 +410,7 @@
     <string name="page_unreachable">Campfire не зміг відкрити цю сторінку. Перевір з’єднання з інтернетом і спробуй ще раз.</string>
     <string name="shared_link_from_newer_version">Це посилання створено новішою версією Campfire. Онови Campfire, щоб відкрити його.</string>
     <string name="clipboard_not_campfire_link">Це не посилання Campfire.</string>
-    <string name="paste_refused_ios">Campfire не дозволено вставляти. Це визначає параметр «Вставлення з інших програм» для Campfire у застосунку «Параметри».</string>
+    <string name="paste_refused_ios">Campfire не дозволено вставляти. Дозволити це можна параметром «Вставлення з інших програм» для Campfire у застосунку «Параметри».</string>
     <string name="paste_refused_web">Браузер не дозволив Campfire прочитати буфер обміну. Натомість натисни Ctrl+V (Cmd+V на Mac) у списку пісень.</string>
     <string name="songs_new_song">Нова пісня</string>
     <string name="app_shortcut_paste_song">Вставити пісню</string>

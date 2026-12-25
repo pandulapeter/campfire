@@ -366,7 +366,7 @@
     <string name="page_unreachable">Campfire no pudo acceder a esta página. Comprueba la conexión a internet y vuelve a intentarlo.</string>
     <string name="shared_link_from_newer_version">Este enlace se creó con una versión más reciente de Campfire. Actualiza Campfire para abrirlo.</string>
     <string name="clipboard_not_campfire_link">Eso no es un enlace de Campfire.</string>
-    <string name="paste_refused_ios">Campfire no tiene permiso para pegar. Lo decide la opción «Pegar desde otras apps», en Campfire dentro de la app Ajustes.</string>
+    <string name="paste_refused_ios">Campfire no tiene permiso para pegar. Puedes dárselo con la opción «Pegar desde otras apps», en Campfire dentro de la app Ajustes.</string>
     <string name="paste_refused_web">El navegador no dejó que Campfire leyera el portapapeles. Usa Ctrl+V (Cmd+V en un Mac) en la lista de canciones.</string>
     <string name="songs_new_song">Nueva canción</string>
     <string name="app_shortcut_paste_song">Pegar una canción</string>

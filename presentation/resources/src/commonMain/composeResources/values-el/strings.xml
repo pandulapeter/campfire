@@ -366,7 +366,7 @@
     <string name="page_unreachable">Το Campfire δεν μπόρεσε να φτάσει σε αυτή τη σελίδα. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
     <string name="shared_link_from_newer_version">Αυτός ο σύνδεσμος δημιουργήθηκε με νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να τον ανοίξεις.</string>
     <string name="clipboard_not_campfire_link">Αυτός δεν είναι σύνδεσμος του Campfire.</string>
-    <string name="paste_refused_ios">Δεν επιτράπηκε στο Campfire να κάνει επικόλληση. Αυτό ορίζεται από την «Επικόλληση από άλλες εφαρμογές», στην ενότητα Campfire της εφαρμογής Ρυθμίσεις.</string>
+    <string name="paste_refused_ios">Δεν επιτράπηκε στο Campfire να κάνει επικόλληση. Μπορείς να το επιτρέψεις από την «Επικόλληση από άλλες εφαρμογές», στην ενότητα Campfire της εφαρμογής Ρυθμίσεις.</string>
     <string name="paste_refused_web">Ο browser δεν επέτρεψε στο Campfire να διαβάσει το πρόχειρο. Πάτησε Ctrl+V (Cmd+V σε Mac) στη λίστα τραγουδιών.</string>
     <string name="songs_new_song">Νέο τραγούδι</string>
     <string name="app_shortcut_paste_song">Επικόλληση τραγουδιού</string>
