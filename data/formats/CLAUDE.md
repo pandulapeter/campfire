@@ -58,7 +58,8 @@ kept.
   does not take it along. A small chord row over a count row of bare digits is still taken for a diagram: nothing in the
   glyphs tells it from one.
 - A blank line's step is measured on a quantile above the median, since a chord row sits closer to its lyric than to
-  the lyric before it; Chrome sets an Indic script's every line over two ems apart.
+  the lyric before it; Chrome sets an Indic script's every line over two ems apart. A line drawn of spaces alone is
+  blank only where the lines around it leave room for one.
 - An `ActualText` over glyphs on one baseline replaces them (how Campfire's export carries right-to-left runs in logical
   order); the glyphs stay as its `pieces` where they spell its text in order, so the converter still knows where each
   character is drawn. One spanning several baselines (a hyphenated word) is ignored. Glyphs mapped to nothing count

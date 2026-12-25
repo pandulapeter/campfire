@@ -19,6 +19,9 @@ import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
  * latter only parts two runs of [STANZA_LINES] lines or more each set at the usual step: a line or two set apart is a
  * field or a note of its own (a header's credit wrapped onto a second line, a chord diagram's name over its frets), which
  * blank lines would only cut off from what it belongs to.
+ *
+ * A line drawn with nothing but spaces is a blank line only where the printed lines around it leave room for one: an editor
+ * as often draws an empty paragraph over a line of the song, or between two set as near as any others ([withoutUnseen]).
  */
 internal object PdfParagraphs {
     /**
@@ -27,7 +30,7 @@ internal object PdfParagraphs {
      */
     fun lines(pages: List<List<Line>>): List<List<ChordSheet.Line>> {
         val usual = usualStep(pages)
-        return pages.map { lines ->
+        return pages.map { withoutUnseen(it, usual) }.map { lines ->
             val columns = lines.mapNotNull { it.column }.distinct()
             val absoluteGaps = absoluteGaps(lines)
             val result = mutableListOf<ChordSheet.Line>()
@@ -45,15 +48,34 @@ internal object PdfParagraphs {
     }
 
     /**
+     * [lines] without the ones of spaces alone whose printed neighbours in the column stand no more than a tenth further
+     * apart than the [usual] step, where nobody sees a blank line. The step is in ems of the smaller type here: under a
+     * title, one drawn is meant.
+     */
+    private fun withoutUnseen(lines: List<Line>, usual: Double?): List<Line> {
+        if (usual == null) return lines
+        val nearest = minOf(usual * UNSEEN_GAP, ABSOLUTE_GAP)
+        val above = lines.runningFold<Line, Line?>(null) { printed, line -> if (line.text.isBlank()) printed else line }
+        val under = lines.reversed().runningFold<Line, Line?>(null) { printed, line -> if (line.text.isBlank()) printed else line }.reversed()
+        return lines.filterIndexed { index, line ->
+            val previous = above[index]
+            val next = under[index + 1]
+            line.text.isNotBlank() || previous == null || next == null || previous.column !== next.column || next.y <= previous.y || (next.y - previous.y) / minOf(sizeOf(previous), sizeOf(next)) > nearest
+        }
+    }
+
+    /**
      * The step most of the document's lines are set at, in ems, or null for a document of too few lines to tell. A chord
      * sheet alternates two steps by design (a chord row sits closer to its lyric than to the lyric before it), so the
      * median can fall on the shorter one and a lyric followed by a chord row would read as a stanza break; a quantile
-     * above the half lands on the longer one while gaps stay under two lines in five, as they do in any song.
+     * above the half lands on the longer one while gaps stay under two lines in five, as they do in any song. Only printed
+     * lines set one over the other tell it, since one of spaces alone may stand anywhere between them, and the chords
+     * printed right of the words on lines of their own at any height.
      */
     private fun usualStep(pages: List<List<Line>>): Double? {
         val steps = pages.flatMap { lines ->
             lines.zipWithNext()
-                .filter { (previous, line) -> previous.column === line.column && line.y > previous.y }
+                .filter { (previous, line) -> previous.column === line.column && line.y > previous.y && isOver(previous, line) }
                 .map { (previous, line) -> step(previous, line) }
         }.sorted()
         return if (steps.size < MINIMUM_STEPS) null else steps[(steps.size * USUAL_QUANTILE).toInt()]
@@ -70,11 +92,21 @@ internal object PdfParagraphs {
         maxOf(ABSOLUTE_GAP, leading * LEADING_GAP)
     }
 
-    private fun step(previous: Line, line: Line) = (line.y - previous.y) / ((line.spans + previous.spans).maxOfOrNull { it.size } ?: 12.0)
+    /** Whether the print of [above] and [line] shares any of the page's width. */
+    private fun isOver(above: Line, line: Line): Boolean {
+        val upper = above.spans.filter { it.text.isNotBlank() }
+        val lower = line.spans.filter { it.text.isNotBlank() }
+        return upper.isNotEmpty() && lower.isNotEmpty() && upper.minOf { it.start } < lower.maxOf { it.end } && lower.minOf { it.start } < upper.maxOf { it.end }
+    }
+
+    private fun step(previous: Line, line: Line) = (line.y - previous.y) / maxOf(sizeOf(previous), sizeOf(line))
+
+    private fun sizeOf(line: Line) = line.spans.filter { it.text.isNotBlank() }.ifEmpty { line.spans }.maxOfOrNull { it.size } ?: 12.0
 
     private const val ABSOLUTE_GAP = 2.2
     private const val RELATIVE_GAP = 1.4
     private const val LEADING_GAP = 1.2
+    private const val UNSEEN_GAP = 1.1
     private const val USUAL_QUANTILE = 0.6
     private const val MINIMUM_STEPS = 8
     private const val STANZA_LINES = 3
