@@ -232,6 +232,7 @@
         <item quantity="other">%1$d Dateien importieren</item>
     </plurals>
     <string name="import_review_summary_counts">Zu importierende Songs: %1$d · Setlists: %2$d</string>
+    <string name="import_review_summary_counts_with_styles">Zu importierende Songs: %1$d · Setlists: %2$d · Stile: %3$d</string>
     <string name="import_review_name_taken_counts">Namen vergeben: Ersetzen %1$d · Beide behalten %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Eine Datei ist schon in deiner Bibliothek und bleibt unverändert</item>

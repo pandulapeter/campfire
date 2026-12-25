@@ -262,6 +262,7 @@
         <item quantity="other">Importovať %1$d súborov</item>
     </plurals>
     <string name="import_review_summary_counts">Piesne na import: %1$d · Setlisty: %2$d</string>
+    <string name="import_review_summary_counts_with_styles">Piesne na import: %1$d · Setlisty: %2$d · Štýly: %3$d</string>
     <string name="import_review_name_taken_counts">Obsadené názvy: nahradiť %1$d · ponechať oba %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Jeden súbor už je v knižnici a zostane bez zmeny</item>

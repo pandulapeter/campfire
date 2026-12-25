@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_left_out_c
 import com.pandulapeter.campfire.presentation.resources.import_review_name_taken_counts
 import com.pandulapeter.campfire.presentation.resources.import_review_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_summary_counts
+import com.pandulapeter.campfire.presentation.resources.import_review_summary_counts_with_styles
 import com.pandulapeter.campfire.presentation.resources.import_unopened_archives
 import com.pandulapeter.campfire.presentation.resources.import_sheet_music_documents
 import com.pandulapeter.campfire.presentation.resources.import_unreadable_documents
@@ -48,10 +49,11 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.hasEntriesToCho
 import org.jetbrains.compose.resources.PluralStringResource
 
 /**
- * What Import will do with the ticks as they stand, at the top of the review: how many songs and setlists it writes and
- * how the names already taken are treated, then what it leaves alone and what it cannot import. Which lines it has is
- * the review's alone: one the ticks move is there, at zero too, wherever the review has something it counts, so that a
- * box ticked under the card never moves (`ImportReviewSummary.hasNameTaken`); one they cannot move is left out at zero.
+ * What Import will do with the ticks as they stand, at the top of the review: how many songs and setlists (and styles,
+ * where the files hold any) it writes and how the names already taken are treated, then what it leaves alone and what
+ * it cannot import. Which lines it has is the review's alone: one the ticks move is there, at zero too, wherever the
+ * review has something it counts, so that a box ticked under the card never moves (`ImportReviewSummary.hasNameTaken`);
+ * one they cannot move is left out at zero.
  * A count changing crossfades, and a line a joining batch brings or takes away unfolds or folds.
  */
 @Composable
@@ -65,7 +67,18 @@ internal fun ImportReviewSummaryCard(
     Column(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
     ) {
-        SummaryText(plainTextResource(Res.string.import_review_summary_counts, summary.songCount.grouped(), summary.setlistCount.grouped()))
+        SummaryText(
+            if (summary.hasStyles) {
+                plainTextResource(
+                    Res.string.import_review_summary_counts_with_styles,
+                    summary.songCount.grouped(),
+                    summary.setlistCount.grouped(),
+                    summary.styleCount.grouped(),
+                )
+            } else {
+                plainTextResource(Res.string.import_review_summary_counts, summary.songCount.grouped(), summary.setlistCount.grouped())
+            },
+        )
         SummaryLine(isVisible = summary.hasNameTaken) {
             SummaryText(plainTextResource(Res.string.import_review_name_taken_counts, summary.replacedCount.grouped(), summary.numberedCount.grouped()))
         }

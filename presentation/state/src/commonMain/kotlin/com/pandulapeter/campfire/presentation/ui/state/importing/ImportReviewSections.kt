@@ -257,8 +257,8 @@ fun List<ImportReviewSection>.matchingReview(query: String, normalize: (String) 
 /**
  * What Import would do with [ImportReport.Review]'s ticks as they stand, which the summary card says.
  *
- * [hasNameTaken] and [hasEntriesToChoose] are the review's, not its ticks': they say which of the counts the ticks move
- * the card has a line for, so that ticking a box never adds or takes away a line above the rows being ticked.
+ * [hasStyles], [hasNameTaken], and [hasEntriesToChoose] are the review's, not its ticks': they say which of the counts the
+ * ticks move the card shows, so that ticking a box never adds or takes away one above the rows being ticked.
  */
 data class ImportReviewSummary(
     val songCount: Int,
@@ -274,6 +274,7 @@ data class ImportReviewSummary(
     val sheetMusicCount: Int,
     val unopenedCount: Int,
     val notReadCount: Int,
+    val hasStyles: Boolean,
     val hasNameTaken: Boolean,
     val hasEntriesToChoose: Boolean,
 ) {
@@ -318,6 +319,7 @@ fun importReviewSummary(plan: ImportPlan, choices: ImportChoices): ImportReviewS
         sheetMusicCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.SHEET_MUSIC },
         unopenedCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNOPENED_ARCHIVE },
         notReadCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNREADABLE_FILE },
+        hasStyles = plan.styles.isNotEmpty(),
         hasNameTaken = plan.songs.any { it.status == ImportPlan.Status.CONFLICTING } ||
             plan.setlists.any { it.status == ImportPlan.Status.CONFLICTING } || plan.styles.any { it.status == ImportPlan.Status.CONFLICTING },
         hasEntriesToChoose = plan.hasEntriesToChoose,

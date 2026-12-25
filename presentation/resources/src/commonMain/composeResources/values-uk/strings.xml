@@ -264,6 +264,7 @@
         <item quantity="other">Імпортувати %1$d файлів</item>
     </plurals>
     <string name="import_review_summary_counts">Пісень до імпорту: %1$d · Сетлистів: %2$d</string>
+    <string name="import_review_summary_counts_with_styles">Пісень до імпорту: %1$d · Сетлистів: %2$d · Стилів: %3$d</string>
     <string name="import_review_name_taken_counts">Зайняті назви: замінити %1$d · зберегти обидва %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">%1$d файл уже є в бібліотеці й залишається без змін</item>

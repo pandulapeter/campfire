@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_already_th
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.import_review_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_styles
+import com.pandulapeter.campfire.presentation.resources.import_review_summary_counts_with_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_title_empty
 import com.pandulapeter.campfire.presentation.resources.import_status_not_read
 import com.pandulapeter.campfire.presentation.resources.import_status_unopened
@@ -148,6 +149,7 @@ internal class ImportFlowTest {
             // A backing style arrives as its own kind of file, counted apart from the songs from review to Settings.
             runOnIdle { viewModel.importController.importFiles(listOf(style)) }
             waitForText(pluralString(Res.plurals.import_review_styles, 1))
+            waitForText(string(Res.string.import_review_summary_counts_with_styles, 0, 0, 1))
             onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 1)).performClick()
             waitForLibrary { File(library, "styles/$STYLE_NAME").isFile }
             waitForText(pluralString(Res.plurals.import_result_styles, 1))

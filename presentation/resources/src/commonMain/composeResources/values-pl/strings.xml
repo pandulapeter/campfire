@@ -259,6 +259,7 @@
         <item quantity="other">Importuj %1$d plików</item>
     </plurals>
     <string name="import_review_summary_counts">Piosenki do importu: %1$d · Setlisty: %2$d</string>
+    <string name="import_review_summary_counts_with_styles">Piosenki do importu: %1$d · Setlisty: %2$d · Style: %3$d</string>
     <string name="import_review_name_taken_counts">Zajęte nazwy: zastąp %1$d · zachowaj oba %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Jeden plik jest już w bibliotece i pozostaje bez zmian</item>

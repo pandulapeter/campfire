@@ -232,6 +232,7 @@
         <item quantity="other">Εισαγωγή %1$d αρχείων</item>
     </plurals>
     <string name="import_review_summary_counts">Τραγούδια για εισαγωγή: %1$d · Setlist: %2$d</string>
+    <string name="import_review_summary_counts_with_styles">Τραγούδια για εισαγωγή: %1$d · Setlist: %2$d · Στιλ: %3$d</string>
     <string name="import_review_name_taken_counts">Ονόματα σε χρήση: Αντικατάσταση (%1$d) · Και τα δύο (%2$d)</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Ένα αρχείο υπάρχει ήδη στη βιβλιοθήκη σου και μένει ως έχει</item>

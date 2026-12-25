@@ -264,6 +264,7 @@
         <item quantity="other">Importă %1$d de fișiere</item>
     </plurals>
     <string name="import_review_summary_counts">Cântece de importat: %1$d · Liste: %2$d</string>
+    <string name="import_review_summary_counts_with_styles">Cântece de importat: %1$d · Liste: %2$d · Stiluri: %3$d</string>
     <string name="import_review_name_taken_counts">Nume ocupate: Înlocuiește %1$d · Păstrează ambele %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Un fișier este deja în bibliotecă și rămâne neatins</item>

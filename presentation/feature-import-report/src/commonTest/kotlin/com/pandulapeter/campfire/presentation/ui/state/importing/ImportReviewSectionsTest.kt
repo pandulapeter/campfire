@@ -95,6 +95,7 @@ class ImportReviewSectionsTest {
         val summary = importReviewSummary(plan, ImportChoices())
         assertEquals(2, summary.importCount)
         assertEquals(1, summary.alreadyThereCount)
+        assertTrue(summary.hasStyles)
         assertTrue(summary.hasNameTaken)
         assertTrue(plan.hasEntriesToChoose)
     }
@@ -159,6 +160,7 @@ class ImportReviewSectionsTest {
                 sheetMusicCount = 0,
                 unopenedCount = 0,
                 notReadCount = 0,
+                hasStyles = false,
                 hasNameTaken = true,
                 hasEntriesToChoose = true,
             ),
