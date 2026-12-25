@@ -27,7 +27,7 @@ package com.pandulapeter.campfire.chordpro.convert
  */
 internal object ChordSheetSongSplit {
     /**
-     * A page's line as the split sees it. [isTitleShaped] is whether nothing but its type keeps it from being a title
+     * A page's line as the split sees it, without what is printed far behind a title ([ChordSheetHeaderParts.titleAndTail]). [isTitleShaped] is whether nothing but its type keeps it from being a title
      * (no chord row, heading, or field), [isTitle] whether the converter takes it for a title on its page by its type, asked
      * only of a page's first line.
      */
@@ -92,6 +92,11 @@ internal object ChordSheetSongSplit {
                     title = opening
                 }
             }
+        }
+        // A chapter's name the contents list too opens none: it is larger than the title right under it.
+        opens.sortedWith(Place.ORDER).zipWithNext().filter { (place, next) -> next in types?.titles.orEmpty() && isRightOver(pages, place, next) }.forEach { (place, _) ->
+            opens -= place
+            dropped += place
         }
         // The document's first place is an opening even where its first page has no line at all (a PDF's blank cover).
         val songs = opens.sortedWith(Place.ORDER).associateWith { pages.getOrNull(it.page)?.getOrNull(it.line)?.text.orEmpty() }
@@ -186,6 +191,10 @@ internal object ChordSheetSongSplit {
     /** The printed line right above [place] on its page. */
     private fun lineAbove(pages: List<List<Line>>, place: Place): Place? =
         (place.line - 1 downTo 0).firstOrNull { pages.getOrNull(place.page)?.getOrNull(it)?.text?.isNotBlank() == true }?.let { Place(place.page, it) }
+
+    /** Whether the line at [place] stands over the one at [next] with nothing but numbers between the two, in larger type. */
+    private fun isRightOver(pages: List<List<Line>>, place: Place, next: Place) = place.page == next.page && size(pages[place.page][place.line].line) > size(pages[next.page][next.line].line) &&
+        pages[place.page].subList(place.line + 1, next.line).none { it.text.any(Char::isLetter) }
 
     /** Whether the line at [place] goes on with a title wrapped by its column, which it does in the title's type. */
     private fun isWrapped(pages: List<List<Line>>, place: Place, reference: Lead) =

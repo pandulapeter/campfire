@@ -443,6 +443,25 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a song in type larger than its book’s titles is no chapter’s page`() {
+        val pages = names.map { listOf(line(it, 14.0, 0.0, bold = true)) + song(it) }.toMutableList()
+        pages.add(5, listOf(line("Willow", 16.0, 0.0, bold = true)) + (1..9).map { line("Words of Willow sung in line $it", 16.0, 0.0) })
+
+        assertTrue(ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) })).any { "Willow sung in line 9" in it })
+    }
+
+    @Test
+    fun `chapters’ names in the contents open no song over the title under them`() {
+        val chapters = listOf("Songs of the hills", "Songs of the sea")
+        val contents = (names + chapters).mapIndexed { index, name -> line("$name ........ ${index + 2}", 10.0, 0.0) }
+        val songs = names.mapIndexed { index, name ->
+            listOf(line(chapters[index / 6], 24.0, 0.0), line("$index", 9.0, 0.0)).filter { index % 6 == 0 } + line(name, 14.0, 0.0, bold = true) + song(name)
+        }
+
+        assertEquals(names, titles(listOf(contents) + songs))
+    }
+
+    @Test
     fun `contents telling a book name the second song of a page too`() {
         val all = names + "Willow"
         val contents = all.mapIndexed { index, name -> line("$name Road ........ ${index + 2}", 10.0, 0.0) }
