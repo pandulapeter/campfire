@@ -48,7 +48,7 @@ Olvasás kéz nélkül
 • Vagy automatikus görgetés: egy hasáb, amely magától gördül, dalonként saját sebességgel
 • ABC-dallamok kottaként, a PDF-ben is
 • Képek a dal oldalain, például a kotta fényképe, a PDF-ben is
-• Állítható szövegméret, félkövér dalszöveg, összecsukható szakaszok, és minden dalhoz borítókép és linkek a felvételekhez
+• Állítható szövegméret, félkövér dalszöveg, összecsukható részek, és minden dalhoz borítókép és linkek a felvételekhez
 • Az akkordok kikapcsolhatók azoknak, akik csak énekelnek
 • Csak olvasás módban egy véletlen kattintás sem írja át a dalt fellépés közben
 
@@ -83,7 +83,7 @@ Metronóm
 • Villanás minden ütésre, és akkor is tovább szól, amíg más alkalmazásokat használsz
 
 Kísérősávok
-• Egy szintetizált zenekar, dobbal, basszussal, billentyűkkel és még sok mással, szakaszról szakaszra játssza egy dal akkordjait, tabjait és ABC-dallamait az oldaláról
+• Egy szintetizált zenekar, dobbal, basszussal, billentyűkkel és még sok mással, részről részre játssza egy dal akkordjait, tabjait és ABC-dallamait az oldaláról
 • Kíséret képernyő, ahol akkordmenetekre, például a 12 ütemes bluesra játszhatsz, lépésenként szerkesztett és elmentett stílusokban
 
 Rendszerezés

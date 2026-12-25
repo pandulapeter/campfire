@@ -41,7 +41,7 @@ Olvasás kéz nélkül
 • Vagy automatikus görgetés egy hasábban, dalonként saját sebességgel
 • ABC-dallamok kottaként
 • Képek a dal oldalain, például a kotta fényképe
-• Állítható szövegméret, összecsukható szakaszok, borítókép, linkek a felvételekhez
+• Állítható szövegméret, összecsukható részek, borítókép, linkek a felvételekhez
 • Csak dalszöveg nézet énekeseknek
 • Csak olvasás módban egy véletlen kattintás sem írja át a dalt fellépés közben
 

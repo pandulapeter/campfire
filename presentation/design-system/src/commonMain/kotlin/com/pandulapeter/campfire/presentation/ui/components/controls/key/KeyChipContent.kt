@@ -55,7 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
 /**
  * What a key chip holds: small muted words naming the key, before or after it as the language orders them ("Key of G",
- * "Hn. G"; [keyLabelOf]), the key in the colour chords are written in, a moved song's semitones muted and smaller after
+ * "G hangnem"; [keyLabelOf]), the key in the colour chords are written in, a moved song's semitones muted and smaller after
  * the words in parentheses, and the capo wherever it is not zero on a second, smaller line ("Capo 2"), over the shapes'
  * line where the key names them and under the key's otherwise. A new key or label crossfades, and the capo's line grows in
  * and shrinks away. Where no key is named it is one line, "Key" or else the capo in the key's size, crossfading with the two
