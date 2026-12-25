@@ -10,7 +10,8 @@
 # :presentation — ui/components/controls
 
 - `SegmentedChoice` gives a selected label only the width its check mark leaves and drops the mark where labels wouldn't
-  fit beside it (judged at full size); a label shrinks to 75% before it is cut. "Keyboard", "Sharps (#)", and "Előnézet"
+  fit beside it (judged at full size); a label shrinks to 75%, then the row's labels take two
+  lines in one size (never autosized there: Material asks their height before they shrink). "Keyboard", "Sharps (#)", and "Előnézet"
   must be whole at 360dp. A row whose labels are tokens of one glyph (the step grid's value strip) names each by
   `describe` (its segment's tooltip and screen reader text) and pads them by `labelSidePadding` (1 dp) rather than the
   row's own.

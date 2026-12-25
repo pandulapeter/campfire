@@ -10,13 +10,17 @@
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
-import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.MIN_LABEL_SCALE
+import com.pandulapeter.campfire.presentation.ui.components.hasWordWiderThan
+import com.pandulapeter.campfire.presentation.ui.components.largestFittingSizeOrNull
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -35,16 +39,24 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 /**
  * A single choice between a handful of [options], rendered as a segmented button row. A selected segment carries
  * Material's check mark only where every label of the row would still fit beside it ([hasRoomForCheckMarks]): a row
  * that has no room for one has none at all, its fill alone marking the choice, so that the name of the selected
  * option is never the one cut short and picking another never takes the mark away. A label too long for its segment
- * shrinks, down to [MIN_LABEL_SCALE] of its size, before it is cut short; the check mark is still decided from the
- * labels at their full size.
+ * shrinks, down to [MIN_LABEL_SCALE] of its size, and where that is not enough for one of them every label of the row
+ * may take two lines, all of one size ([wrappedLabelSize]) and in segments of one height; the check mark is still
+ * decided from the labels at their full size.
  *
  * Measuring the labels against the row's width makes a row that is not [isInline] a `BoxWithConstraints`, which is a
  * `SubcomposeLayout` and throws where a parent asks for its intrinsic size, so it is not to be put inside an
@@ -82,6 +94,7 @@ fun <T> SegmentedChoice(
             isEnabled = isEnabled,
             contentPadding = labelSidePadding?.let(::sidePaddingOf) ?: INLINE_CONTENT_PADDING,
             showsCheckMarks = false,
+            wrappedLabels = null,
             describe = describe,
             onSelected = onSelected,
         )
@@ -107,6 +120,14 @@ fun <T> SegmentedChoice(
                     checkMark = (SegmentedButtonDefaults.IconSize + CHECK_MARK_SPACING).toPx(),
                 )
             }
+            val wrappedLabels = remember(labels, style, density, constraints.maxWidth, contentPadding, layoutDirection) {
+                with(density) {
+                    val sidePadding = (contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection)).toPx()
+                    // The segments overlap by the border they share, so together they are that much wider than the row.
+                    val room = ((maxWidth.toPx() + (options.size - 1) * SegmentedButtonDefaults.BorderWidth.toPx()) / options.size - sidePadding).toInt()
+                    textMeasurer.wrappedLabels(density = density, labels = labels, style = style, room = room)
+                }
+            }
             SegmentedRow(
                 modifier = Modifier.fillMaxWidth(),
                 options = options,
@@ -114,6 +135,7 @@ fun <T> SegmentedChoice(
                 isEnabled = isEnabled,
                 contentPadding = contentPadding,
                 showsCheckMarks = showsCheckMarks,
+                wrappedLabels = wrappedLabels,
                 describe = describe,
                 onSelected = onSelected,
             )
@@ -129,15 +151,20 @@ private fun <T> SegmentedRow(
     isEnabled: Boolean,
     contentPadding: PaddingValues,
     showsCheckMarks: Boolean,
+    wrappedLabels: WrappedLabels?,
     describe: (@Composable (T) -> String)?,
     onSelected: (T) -> Unit,
 ) = SingleChoiceSegmentedButtonRow(modifier = modifier) {
     val row = this
+    // As tall as the tallest, or a segment whose label fits on one line would stand shorter than its neighbour.
+    val segmentHeight = wrappedLabels?.let {
+        with(LocalDensity.current) { it.height.toDp() } + contentPadding.calculateTopPadding() + contentPadding.calculateBottomPadding()
+    } ?: 0.dp
     options.forEachIndexed { index, (value, label) ->
         val segment = @Composable { buttonModifier: Modifier, labelModifier: Modifier ->
             with(row) {
                 SegmentedButton(
-                    modifier = buttonModifier,
+                    modifier = buttonModifier.heightIn(min = segmentHeight),
                     selected = value == selected,
                     onClick = { onSelected(value) },
                     enabled = isEnabled,
@@ -152,9 +179,13 @@ private fun <T> SegmentedRow(
                             // instead of being ellipsized. The check mark's room is taken off the width the label is offered.
                             modifier = labelModifier.then(if (value == selected && showsCheckMarks) Modifier.withoutCheckMarkWidth() else Modifier),
                             text = label,
-                            maxLines = 1,
+                            fontSize = wrappedLabels?.fontSize ?: TextUnit.Unspecified,
+                            textAlign = if (wrappedLabels == null) null else TextAlign.Center,
+                            maxLines = if (wrappedLabels == null) 1 else WRAPPED_LABEL_LINES,
                             overflow = TextOverflow.Ellipsis,
-                            autoSize = ShrinkToFit(minFontSize = fontSize * MIN_LABEL_SCALE, maxFontSize = fontSize),
+                            // Not together with a second line: Material asks the label for its height before it is made
+                            // smaller, and would hold a segment open for lines the label no longer takes.
+                            autoSize = if (wrappedLabels == null) fontSize.shrinkToFit() else null,
                         )
                     },
                 )
@@ -218,8 +249,57 @@ private fun Modifier.withoutCheckMarkWidth() = layout { measurable, constraints 
 
 private val CHECK_MARK_SPACING = 8.dp
 
-/** How small a label may shrink before it is cut short, as the navigation labels do. */
-private const val MIN_LABEL_SCALE = 0.75f
+/** The size every label of a row is set in where they wrap, and the height of the tallest of them. */
+private data class WrappedLabels(val fontSize: TextUnit, val height: Int)
+
+/**
+ * How [labels] are set over two lines in segments with [room] for each, or null where every one fits on one line made
+ * smaller, or where two lines do not help either: one line, cut short, is then the more readable.
+ */
+private fun TextMeasurer.wrappedLabels(density: Density, labels: List<String>, style: TextStyle, room: Int): WrappedLabels? {
+    if (room <= 0) return null
+    val constraints = Constraints(maxWidth = room)
+    val measured = { label: String, size: TextUnit, lines: Int ->
+        measure(text = label, style = style.copy(fontSize = size), maxLines = lines, constraints = constraints)
+    }
+    val smallest = style.fontSize * MIN_LABEL_SCALE
+    val size = wrappedLabelSize(
+        smallest = with(density) { smallest.toPx() },
+        largest = with(density) { style.fontSize.toPx() },
+        // The size the smallest has at the ordinary text size, as ShrinkToFit's own last resort.
+        floor = with(density) { smallest.value.dp.toPx() },
+        step = with(density) { LABEL_SIZE_STEP.toPx() },
+        fitsOneLine = { size -> labels.all { !measured(it, with(density) { size.toSp() }, 1).multiParagraph.didExceedMaxLines } },
+        fitsWrapped = { size ->
+            labels.all { label ->
+                measured(label, with(density) { size.toSp() }, WRAPPED_LABEL_LINES).let { !it.multiParagraph.didExceedMaxLines && !it.hasWordWiderThan(constraints) }
+            }
+        },
+    ) ?: return null
+    val fontSize = with(density) { size.toSp() }
+    return WrappedLabels(fontSize = fontSize, height = labels.maxOf { measured(it, fontSize, WRAPPED_LABEL_LINES).size.height })
+}
+
+/**
+ * The largest size every label fits its segment at over two lines, from [largest] down to [smallest] and, failing that,
+ * to [floor]; null where they all fit on one line at [smallest] already ([fitsOneLine]), or at none of the sizes.
+ */
+internal fun wrappedLabelSize(
+    smallest: Float,
+    largest: Float,
+    floor: Float,
+    step: Float,
+    fitsOneLine: (Float) -> Boolean,
+    fitsWrapped: (Float) -> Boolean,
+): Float? = if (fitsOneLine(smallest)) {
+    null
+} else {
+    largestFittingSizeOrNull(smallest, largest, step, fitsWrapped) ?: largestFittingSizeOrNull(minOf(floor, smallest), smallest, step, fitsWrapped)
+}
+
+private const val WRAPPED_LABEL_LINES = 2
+
+private val LABEL_SIZE_STEP = 0.25.sp
 
 /**
  * Inline, the segments share a row with other controls on a phone, and Material's 12dp at each side of the label is
