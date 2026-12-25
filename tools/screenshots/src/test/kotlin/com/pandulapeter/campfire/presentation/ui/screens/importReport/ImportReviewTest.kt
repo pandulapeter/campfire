@@ -224,7 +224,8 @@ internal class ImportReviewTest {
                 // Every box starts ticked, so the button first reads Deselect all; once pressed, Select all.
                 listOf(Res.string.deselect_all, Res.string.select_all).forEach { label ->
                     val text = string(label)
-                    val button = onNode(hasText(text), useUnmergedTree = true).fetchSemanticsNode()
+                    // The row measures both forms of the button to pick its layout; only the one shown is placed.
+                    val button = onAllNodes(hasText(text), useUnmergedTree = true).fetchSemanticsNodes().single { it.layoutInfo.isPlaced }
                     assertEquals(1, button.textLayout.lineCount, "$case: \"$text\" is broken onto ${button.textLayout.lineCount} lines.")
                     assertTrue(button.textLayout.isWhole, "$case: \"$text\" is cut short.")
                     val title = onNode(hasText(heading), useUnmergedTree = true).fetchSemanticsNode()

@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
  *
  * @param decidingLabel Measured for the decision alone and never drawn: the widest the label can become, for a label
  * that changes with the value (the tempo's marking), so that the form follows the widest one whatever is shown.
+ * @param decidingControls The same for controls whose width changes with the value: the widest they can become.
  * @param gap The least room between the label and the controls beside it.
  * @param ellipsizedLabelMinWidth For a label on one line that may end in an ellipsis (a file's name): what is enough of it
  * to stay beside the controls, however long its longest word is. Null for a label that has to be whole.
@@ -45,6 +46,7 @@ fun LabeledControlRow(
     decidingLabel: (@Composable () -> Unit)? = null,
     gap: Dp = LABEL_CONTROLS_GAP,
     ellipsizedLabelMinWidth: Dp? = null,
+    decidingControls: (@Composable () -> Unit)? = null,
     controls: @Composable () -> Unit,
 ) {
     val stackedWidth = remember { StackedWidth() }
@@ -54,12 +56,14 @@ fun LabeledControlRow(
             label,
             controls,
             { decidingLabel?.let { Box(modifier = Modifier.clearAndSetSemantics {}) { it() } } },
+            { decidingControls?.let { Box(modifier = Modifier.clearAndSetSemantics {}) { it() } } },
         ),
-    ) { (labelMeasurables, controlsMeasurables, decidingMeasurables), constraints ->
+    ) { (labelMeasurables, controlsMeasurables, decidingMeasurables, decidingControlsMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val controls = controlsMeasurables.map { it.measure(loose) }
         val controlsWidth = controls.maxOfOrNull { it.width } ?: 0
         val controlsHeight = controls.maxOfOrNull { it.height } ?: 0
+        val decidingControlsWidth = maxOf(controlsWidth, decidingControlsMeasurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0)
         val gapPx = gap.roundToPx()
         val labelMinWidth = (labelMeasurables + decidingMeasurables).maxOfOrNull { it.minIntrinsicWidth(Constraints.Infinity) } ?: 0
         if (!constraints.hasBoundedWidth) {
@@ -72,7 +76,7 @@ fun LabeledControlRow(
             }
         } else {
             val maxWidth = constraints.maxWidth
-            if (isLabelBesideControls(maxWidth, labelWidthToKeep(labelMinWidth, ellipsizedLabelMinWidth?.roundToPx()), controlsWidth, gapPx, stackedAtWidth = stackedWidth.width)) {
+            if (isLabelBesideControls(maxWidth, labelWidthToKeep(labelMinWidth, ellipsizedLabelMinWidth?.roundToPx()), decidingControlsWidth, gapPx, stackedAtWidth = stackedWidth.width)) {
                 val labelWidth = (maxWidth - controlsWidth - gapPx).coerceAtLeast(0)
                 val labels = labelMeasurables.map { it.measure(Constraints(minWidth = labelWidth, maxWidth = labelWidth)) }
                 val height = maxOf(labels.maxOfOrNull { it.height } ?: 0, controlsHeight, constraints.minHeight)
@@ -84,7 +88,8 @@ fun LabeledControlRow(
                 stackedWidth.width = maxWidth
                 val labels = labelMeasurables.map { it.measure(loose) }
                 val labelHeight = labels.maxOfOrNull { it.height } ?: 0
-                val stackedGap = SUBSECTION_CONTROL_GAP.roundToPx()
+                // No wider than the controls are tall, so that it folds away with controls that do.
+                val stackedGap = minOf(SUBSECTION_CONTROL_GAP.roundToPx(), controlsHeight)
                 val height = maxOf(labelHeight + stackedGap + controlsHeight, constraints.minHeight)
                 layout(maxWidth, height) {
                     labels.forEach { it.placeRelative(0, 0) }

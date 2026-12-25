@@ -22,11 +22,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -41,6 +43,7 @@ import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_review_show_library_song
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -65,10 +68,16 @@ internal fun ConflictResolutionDropdown(
             contentPadding = PaddingValues(start = 12.dp, end = 8.dp),
         ) {
             AnimatedContent(
+                modifier = Modifier.weight(1f, fill = false),
                 targetState = resolution?.label ?: Res.string.import_conflicts_mixed,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
             ) {
-                Text(text = stringResource(it), maxLines = 1)
+                Text(
+                    text = stringResource(it),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
+                )
             }
             Spacer(Modifier.width(4.dp))
             Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_expand), contentDescription = null)

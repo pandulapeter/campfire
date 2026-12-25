@@ -9,19 +9,21 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.review
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.SectionTitle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandIn
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,7 +32,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
@@ -66,22 +67,34 @@ internal fun ImportReviewSectionHeader(
     // Kept while the controls fold away, so that they leave as they were.
     var shownState by remember { mutableStateOf(boxState ?: ToggleableState.Off) }
     boxState?.let { shownState = it }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        SectionTitle(modifier = Modifier.weight(1f), text = title)
-        // A joining batch can bring a group its second row, or a search leave it one. The button is taller than the
-        // heading's text, so it folds rather than only fades, or the rows under the heading would jump.
-        AnimatedVisibility(
-            visible = boxState != null,
-            enter = fadeIn() + expandIn(expandFrom = Alignment.CenterStart),
-            exit = fadeOut() + shrinkOut(shrinkTowards = Alignment.CenterStart),
-        ) {
-            SelectAllButton(
-                modifier = Modifier.padding(end = 4.dp),
-                state = shownState,
-                onClick = onBoxClick,
-            )
-        }
-    }
+    LabeledControlRow(
+        modifier = Modifier.fillMaxWidth(),
+        label = { SectionTitle(text = title) },
+        // The heading keeps its own room at its end.
+        gap = 0.dp,
+        // Ticking a row changes the button's words, which must not move the button under the heading or back.
+        decidingControls = if (boxState == null) {
+            null
+        } else {
+            {
+                Column {
+                    SelectAllButton(state = ToggleableState.On, onClick = {})
+                    SelectAllButton(state = ToggleableState.Off, onClick = {})
+                }
+            }
+        },
+        controls = {
+            // A joining batch can bring a group its second row, or a search leave it one. The button is taller than the
+            // heading's text, so it folds rather than only fades, or the rows under the heading would jump.
+            AnimatedVisibility(
+                visible = boxState != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                SelectAllButton(state = shownState, onClick = onBoxClick)
+            }
+        },
+    )
     if (isConflicts) {
         AnimatedVisibility(
             visible = boxState != null,
@@ -101,17 +114,22 @@ internal fun ImportReviewSectionHeader(
 /** Reads Deselect all while every row shown is ticked, and Select all otherwise, crossfading between the two. */
 @Composable
 private fun SelectAllButton(
-    modifier: Modifier,
     state: ToggleableState,
     onClick: () -> Unit,
 ) = TextButton(
-    modifier = modifier,
+    // Under the heading its words start where the heading does, 16 dp in.
+    modifier = Modifier.padding(horizontal = 4.dp),
     onClick = onClick,
 ) {
     AnimatedContent(
         targetState = if (state == ToggleableState.On) Res.string.deselect_all else Res.string.select_all,
         transitionSpec = { fadeIn() togetherWith fadeOut() },
     ) {
-        Text(text = stringResource(it), maxLines = 1)
+        Text(
+            text = stringResource(it),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
+        )
     }
 }
