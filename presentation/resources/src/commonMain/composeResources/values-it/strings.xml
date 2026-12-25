@@ -256,7 +256,7 @@
         <item quantity="one">%1$d stile</item>
         <item quantity="other">%1$d stili</item>
     </plurals>
-    <string name="import_review_will_be_numbered">Avrà un numero, accanto a quello che hai</string>
+    <string name="import_review_will_be_numbered">Avrà un numero e starà accanto al file con lo stesso nome</string>
     <string name="import_review_will_replace">Sostituirà quello che hai: %1$s</string>
     <string name="import_review_show_library_song">Mostra quella che hai</string>
     <plurals name="import_review_setlist_songs">
@@ -481,8 +481,8 @@
     <string name="setlists_actions">Azioni della scaletta</string>
     <string name="setlists_edit_details">Modifica i dettagli della scaletta</string>
     <string name="setlists_choose_songs">Scegli canzoni</string>
-    <string name="checklist_selected">%1$d selezionate</string>
-    <string name="checklist_hidden">%1$d nascoste</string>
+    <string name="checklist_selected">Selezione: %1$d</string>
+    <string name="checklist_hidden">Non visibili: %1$d</string>
     <string name="setlists_description">Descrizione (opzionale)</string>
     <string name="setlists_date">Data</string>
     <string name="setlists_date_value">%3$s/%2$s/%1$s</string>
@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Continua a scorrere nella scaletta</string>
     <string name="settings_auto_scroll_through_setlist_description">In una colonna, una canzone che scorre da sola continua a scorrere quando la scaletta passa alla successiva. Non passa mai avanti da sola</string>
     <string name="settings_number_sections">Numera le sezioni</string>
-    <string name="settings_number_sections_description">Distingue le sezioni ripetute che non hanno un nome proprio, come Strofa 1 e Strofa 2</string>
+    <string name="settings_number_sections_description">Distingue con un numero le sezioni ripetute che non hanno un loro nome, come Strofa 1 e Strofa 2</string>
     <string name="settings_collapsible_sections">Sezioni comprimibili</string>
     <string name="settings_collapsible_sections_description">Comprimi le sezioni che non ti serve vedere, lasciandone solo il nome. Se l’opzione è disattivata, ogni sezione è mostrata per intero e quelle che hai compresso vengono ricordate.</string>
     <string name="settings_title_links">Link accanto al titolo</string>
@@ -1624,7 +1624,7 @@
     <string name="audience_screen_unlisted_permission">Per vedere qui gli altri schermi, consenti a questo sito di gestire le finestre su tutti i tuoi schermi nelle impostazioni del browser.</string>
     <string name="audience_screen_unlisted_system">Il tuo sistema non permette alle app di scegliere uno schermo, quindi sposta tu la finestra sull’altro.</string>
     <string name="audience_screen_new_window">Nuova finestra</string>
-    <string name="audience_screen_new_window_description">Spostala sull’altro schermo e riempilo con essa</string>
+    <string name="audience_screen_new_window_description">Spostala sull’altro schermo e mettila a schermo intero</string>
     <string name="audience_screen_unnamed">Schermo collegato</string>
     <string name="audience_blackout">Schermo nero</string>
     <string name="audience_bring_to_front">Porta in primo piano</string>
