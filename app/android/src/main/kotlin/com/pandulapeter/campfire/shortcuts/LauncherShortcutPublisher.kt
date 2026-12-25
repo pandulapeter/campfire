@@ -35,7 +35,8 @@ internal object LauncherShortcutPublisher {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return
         // More than the activity may have is refused whole; the launcher shows the first few anyway.
         val offered = shortcuts.offered.take(manager.maxShortcutCountPerActivity)
-        val offeredIds = offered.map { it.shortcut.id }
+        // Every one offered, those past the limit too: one of them pinned under a higher limit still opens what it names.
+        val offeredIds = shortcuts.offered.map { it.shortcut.id }
         try {
             // A shortcut pinned to the home screen outlives the list, which cannot take it away, so one no longer offered
             // is disabled, saying why, and enabled again once it is offered again: a disabled one is never updated.
