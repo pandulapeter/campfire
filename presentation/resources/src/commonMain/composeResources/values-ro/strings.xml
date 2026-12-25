@@ -166,7 +166,7 @@
         <item quantity="other">%1$d omise</item>
     </plurals>
     <string name="import_result_nothing">Nu s-a importat nimic</string>
-    <string name="import_converted">Convertite: %1$d — merită o privire în editor.</string>
+    <string name="import_converted">Convertite: %1$d — merită o privire în editor.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Un document nu are text pe care Campfire să-l poată citi (o scanare, un PDF protejat sau un format Word vechi).</item>
         <item quantity="few">%1$d documente nu au text pe care Campfire să-l poată citi (scanări, PDF-uri protejate sau un format Word vechi).</item>

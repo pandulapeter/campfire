@@ -166,7 +166,7 @@
         <item quantity="other">Пропущено: %1$d</item>
     </plurals>
     <string name="import_result_nothing">Нічого не імпортовано</string>
-    <string name="import_converted">Перетворено: %1$d – варто переглянути в редакторі.</string>
+    <string name="import_converted">Перетворено: %1$d – варто переглянути в редакторі.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">%1$d документ не містить тексту, який Campfire може прочитати (скан, захищений PDF або старий формат Word).</item>
         <item quantity="few">%1$d документи не містять тексту, який Campfire може прочитати (скани, захищені PDF або старий формат Word).</item>

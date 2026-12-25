@@ -165,7 +165,7 @@
         <item quantity="other">%1$d דולגו</item>
     </plurals>
     <string name="import_result_nothing">שום דבר לא יובא</string>
-    <string name="import_converted">הומרו: %1$d — כדאי להציץ בתוצאה בעורך.</string>
+    <string name="import_converted">הומרו: %1$d – כדאי להציץ בתוצאה בעורך.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">במסמך אחד אין טקסט ש־Campfire יכול לקרוא (סריקה, PDF מוגן או פורמט Word ישן).</item>
         <item quantity="two">בשני מסמכים אין טקסט ש־Campfire יכול לקרוא (סריקות, קובצי PDF מוגנים או פורמט Word ישן).</item>

@@ -145,7 +145,7 @@
         <item quantity="other">%1$d overgeslagen</item>
     </plurals>
     <string name="import_result_nothing">Er is niets geïmporteerd</string>
-    <string name="import_converted">Omgezet: %1$d — even nakijken in de editor.</string>
+    <string name="import_converted">Omgezet: %1$d – even nakijken in de editor.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Eén document bevat geen tekst die Campfire kan lezen (een scan, een beveiligde PDF of een oud Word-formaat).</item>
         <item quantity="other">%1$d documenten bevatten geen tekst die Campfire kan lezen (scans, beveiligde PDF\'s of een oud Word-formaat).</item>

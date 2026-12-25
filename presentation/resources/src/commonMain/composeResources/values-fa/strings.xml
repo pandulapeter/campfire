@@ -145,7 +145,7 @@
         <item quantity="other">%1$d مورد رد شد</item>
     </plurals>
     <string name="import_result_nothing">چیزی وارد نشد</string>
-    <string name="import_converted">تبدیل‌شده: %1$d — بهتر است در ویرایشگر بررسی شود.</string>
+    <string name="import_converted">تبدیل‌شده: %1$d — بهتر است در ویرایشگر بررسی شود.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">%1$d سند متنی ندارد که Campfire بتواند بخواند (یک اسکن، یک PDF محافظت‌شده یا قالب قدیمی Word).</item>
         <item quantity="other">%1$d سند متنی ندارد که Campfire بتواند بخواند (اسکن‌ها، PDFهای محافظت‌شده یا قالب قدیمی Word).</item>

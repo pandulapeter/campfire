@@ -164,7 +164,7 @@
         <item quantity="other">Přeskočeno: %1$d</item>
     </plurals>
     <string name="import_result_nothing">Nic nebylo importováno</string>
-    <string name="import_converted">Převedeno: %1$d – stojí za kontrolu v editoru.</string>
+    <string name="import_converted">Převedeno: %1$d – stojí za kontrolu v editoru.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Jeden dokument neobsahuje text, který Campfire dokáže přečíst (sken, chráněné PDF nebo starý formát Wordu).</item>
         <item quantity="few">%1$d dokumenty neobsahují text, který Campfire dokáže přečíst (skeny, chráněná PDF nebo starý formát Wordu).</item>

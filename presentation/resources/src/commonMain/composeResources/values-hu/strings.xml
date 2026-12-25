@@ -145,7 +145,7 @@
         <item quantity="other">%1$d kihagyva</item>
     </plurals>
     <string name="import_result_nothing">Semmi sem lett importálva</string>
-    <string name="import_converted">Átalakítva: %1$d — érdemes átnézni a szerkesztőben.</string>
+    <string name="import_converted">Átalakítva: %1$d – érdemes átnézni a szerkesztőben.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Egy dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldal, védett PDF vagy régi Word-formátum).</item>
         <item quantity="other">%1$d dokumentumban nincs a Campfire számára olvasható szöveg (szkennelt oldalak, védett PDF-ek vagy régi Word-formátum).</item>

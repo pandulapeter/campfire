@@ -145,7 +145,7 @@
         <item quantity="other">%1$d ignorés</item>
     </plurals>
     <string name="import_result_nothing">Rien n\'a été importé</string>
-    <string name="import_converted">Converties : %1$d. À vérifier dans l\'éditeur.</string>
+    <string name="import_converted">Converties : %1$d. À vérifier dans l\'éditeur.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Un document ne contient aucun texte que Campfire peut lire (un scan, un PDF protégé ou un ancien format Word).</item>
         <item quantity="other">%1$d documents ne contiennent aucun texte que Campfire peut lire (des scans, des PDF protégés ou un ancien format Word).</item>

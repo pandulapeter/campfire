@@ -163,7 +163,7 @@
         <item quantity="other">Pominięto %1$d</item>
     </plurals>
     <string name="import_result_nothing">Niczego nie zaimportowano</string>
-    <string name="import_converted">Przekonwertowane: %1$d — warto przejrzeć w edytorze.</string>
+    <string name="import_converted">Przekonwertowane: %1$d – warto przejrzeć w edytorze.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Jeden dokument nie zawiera tekstu, który Campfire potrafi odczytać (skan, chroniony PDF lub stary format Word).</item>
         <item quantity="few">%1$d dokumenty nie zawierają tekstu, który Campfire potrafi odczytać (skany, chronione PDF-y lub stary format Word).</item>

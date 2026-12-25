@@ -145,7 +145,7 @@
         <item quantity="other">%1$d übersprungen</item>
     </plurals>
     <string name="import_result_nothing">Nichts wurde importiert</string>
-    <string name="import_converted">Umgewandelt: %1$d – ein Blick in den Editor lohnt sich.</string>
+    <string name="import_converted">Umgewandelt: %1$d – ein Blick in den Editor lohnt sich.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Ein Dokument enthält keinen Text, den Campfire lesen kann (ein Scan, ein geschütztes PDF oder ein altes Word-Format).</item>
         <item quantity="other">%1$d Dokumente enthalten keinen Text, den Campfire lesen kann (Scans, geschützte PDFs oder ein altes Word-Format).</item>

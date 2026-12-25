@@ -145,7 +145,7 @@
         <item quantity="other">%1$d παραλείφθηκαν</item>
     </plurals>
     <string name="import_result_nothing">Δεν προστέθηκε τίποτα</string>
-    <string name="import_converted">Έγινε μετατροπή: %1$d — ρίξε μια ματιά στον επεξεργαστή.</string>
+    <string name="import_converted">Έγινε μετατροπή: %1$d – ρίξε μια ματιά στον επεξεργαστή.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Ένα έγγραφο δεν έχει κείμενο που μπορεί να διαβάσει το Campfire (σάρωση, προστατευμένο PDF ή παλιά μορφή Word).</item>
         <item quantity="other">%1$d έγγραφα δεν έχουν κείμενο που μπορεί να διαβάσει το Campfire (σαρώσεις, προστατευμένα PDF ή παλιά μορφή Word).</item>

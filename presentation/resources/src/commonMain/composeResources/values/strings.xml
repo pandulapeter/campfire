@@ -145,7 +145,7 @@
         <item quantity="other">%1$d skipped</item>
     </plurals>
     <string name="import_result_nothing">Nothing was imported</string>
-    <string name="import_converted">Converted: %1$d — worth a look in the editor.</string>
+    <string name="import_converted">Converted: %1$d — worth a look in the editor.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">One document has no text Campfire can read (a scan, a protected PDF, or an old Word format).</item>
         <item quantity="other">%1$d documents have no text Campfire can read (scans, protected PDFs, or an old Word format).</item>
