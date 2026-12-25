@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -70,15 +69,15 @@ internal fun LineMoreMenu(
         ) { select ->
             if (isStyled) {
                 STYLES.forEach { (style, name) ->
-                    CampfireMenuItem(modifier = item, text = { Text(stringResource(name)) }, onClick = { select { onFormatted(LineFormat.Styled(style)) } })
+                    CampfireMenuItem(modifier = item, text = stringResource(name), onClick = { select { onFormatted(LineFormat.Styled(style)) } })
                 }
             }
-            CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.song_editor_insert_text_color)) }, onClick = { select(textColors::open) })
-            CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.song_editor_insert_chord_color)) }, onClick = { select(chordColors::open) })
+            CampfireMenuItem(modifier = item, text = stringResource(Res.string.song_editor_insert_text_color), onClick = { select(textColors::open) })
+            CampfireMenuItem(modifier = item, text = stringResource(Res.string.song_editor_insert_chord_color), onClick = { select(chordColors::open) })
             if (onSectionSplit != null) {
-                CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_new_section_here)) }, onClick = { select(kinds::open) })
+                CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_new_section_here), onClick = { select(kinds::open) })
             }
-            CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_delete_line)) }, onClick = { select(onDeleted) })
+            CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_delete_line), onClick = { select(onDeleted) })
         }
     }
     val colored = @Composable {
@@ -103,7 +102,7 @@ private fun LineColorMenu(
 ) = OverflowMenu(state = state, isFocusable = false, button = { button() }) { select ->
     val item = Modifier.focusProperties { canFocus = false }
     CHORDPRO_COLOR_NAMES.forEach { (name, color) ->
-        CampfireMenuItem(modifier = item, text = { Text(stringResource(name)) }, onClick = { select { onFormatted(LineFormat.Colored(setting, color)) } })
+        CampfireMenuItem(modifier = item, text = stringResource(name), onClick = { select { onFormatted(LineFormat.Colored(setting, color)) } })
     }
 }
 

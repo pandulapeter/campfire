@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components.menu
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -62,16 +61,12 @@ fun PictureSourceMenu(
         PictureSource.entries.filter { hasPhotos || it != PictureSource.PHOTOS }.forEach { source ->
             CampfireMenuItem(
                 modifier = entryModifier,
-                text = {
-                    Text(
-                        stringResource(
-                            when (source) {
-                                PictureSource.PHOTOS -> Res.string.picture_source_photos
-                                PictureSource.FILES -> Res.string.picture_source_files
-                            },
-                        ),
-                    )
-                },
+                text = stringResource(
+                    when (source) {
+                        PictureSource.PHOTOS -> Res.string.picture_source_photos
+                        PictureSource.FILES -> Res.string.picture_source_files
+                    },
+                ),
                 leadingIcon = {
                     Icon(
                         painter = painterResource(
@@ -89,7 +84,7 @@ fun PictureSourceMenu(
         if (onLink != null) {
             CampfireMenuItem(
                 modifier = entryModifier,
-                text = { Text(stringResource(Res.string.picture_source_link)) },
+                text = stringResource(Res.string.picture_source_link),
                 leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_link), contentDescription = null) },
                 onClick = { select(onLink) },
             )

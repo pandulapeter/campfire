@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -57,7 +56,7 @@ internal fun LyricSectionActions(
     if (chordSources.isNotEmpty()) {
         OverflowMenu(button = { open -> SectionAction(icon = Res.drawable.ic_chords, label = Res.string.visual_use_chords_of, onClick = open) }) { select ->
             chordSources.forEach { (block, title) ->
-                CampfireMenuItem(text = { Text(title) }, onClick = { select { onChordsCopied(block) } })
+                CampfireMenuItem(text = title, onClick = { select { onChordsCopied(block) } })
             }
         }
     }

@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -284,7 +283,7 @@ private fun OverflowButton(
         ) { select ->
             menuItems().forEach { item ->
                 CampfireMenuItem(
-                    text = { Text(item.title) },
+                    text = item.title,
                     leadingIcon = { ActionIcon(icon = item.icon, contentDescription = null, animateIconChange = item.animateIconChange) },
                     trailingIcon = menuShortcutHint(item.shortcut),
                     enabled = item.isEnabledInMenu?.invoke() ?: item.isEnabled,

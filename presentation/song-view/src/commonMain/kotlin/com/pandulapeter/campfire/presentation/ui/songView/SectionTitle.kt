@@ -9,13 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldToggle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +54,7 @@ internal fun SectionTitle(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // An empty name is still laid out, so that a pill with only the chevron in it is as tall as the named ones.
-        Text(
+        WholeWordText(
             modifier = Modifier
                 .weight(1f, fill = false)
                 .then(if (header != UNNAMED_SECTION_HEADER) Modifier.semantics { heading() } else Modifier),

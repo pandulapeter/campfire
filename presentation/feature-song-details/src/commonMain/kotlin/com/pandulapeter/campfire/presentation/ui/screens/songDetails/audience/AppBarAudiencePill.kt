@@ -89,26 +89,26 @@ internal fun AppBarAudiencePill(
             button = { open -> Pill(target = shownTarget, isBlackedOut = isBlackedOut, isCompact = isCompact, onClick = open) },
             content = { select ->
                 CampfireMenuItem(
-                    text = { Text(text = stringResource(Res.string.audience_blackout)) },
+                    text = stringResource(Res.string.audience_blackout),
                     leadingIcon = { MenuIcon(isChosen = isBlackedOut) },
                     trailingIcon = menuShortcutHint(KeyShortcut.BLACKOUT),
                     onClick = { select { controller.toggleBlackout() } },
                 )
                 if (canComeForward(target = shownTarget, build = appBuild)) {
                     CampfireMenuItem(
-                        text = { Text(text = stringResource(Res.string.audience_bring_to_front)) },
+                        text = stringResource(Res.string.audience_bring_to_front),
                         leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_audience_screen), contentDescription = null) },
                         trailingIcon = menuShortcutHint(KeyShortcut.AUDIENCE_WINDOW),
                         onClick = { select { controller.target.value?.let(controller::present) } },
                     )
                 }
                 CampfireMenuItem(
-                    text = { Text(text = stringResource(Res.string.settings_preferences)) },
+                    text = stringResource(Res.string.settings_preferences),
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = null) },
                     onClick = { select(onPreferencesClicked) },
                 )
                 CampfireMenuItem(
-                    text = { Text(text = stringResource(Res.string.audience_stop)) },
+                    text = stringResource(Res.string.audience_stop),
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_clear), contentDescription = null) },
                     onClick = { select(controller::stop) },
                 )

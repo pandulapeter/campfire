@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
@@ -52,7 +51,7 @@ internal fun ImportPreviewChoicesMenu(
     },
 ) {
     CampfireMenuItem(
-        text = { Text(stringResource(Res.string.import_preview_include)) },
+        text = stringResource(Res.string.import_preview_include),
         leadingIcon = { Checkbox(checked = isChosen, onCheckedChange = null) },
         onClick = { onChosenChange(!isChosen) },
     )
@@ -62,7 +61,7 @@ internal fun ImportPreviewChoicesMenu(
             ImportConflictResolution.REPLACE to Res.string.import_conflicts_replace,
         ).forEach { (option, label) ->
             CampfireMenuItem(
-                text = { Text(stringResource(label)) },
+                text = stringResource(label),
                 leadingIcon = { RadioButton(selected = option == resolution, onClick = null) },
                 onClick = { onResolutionSelected(option) },
             )

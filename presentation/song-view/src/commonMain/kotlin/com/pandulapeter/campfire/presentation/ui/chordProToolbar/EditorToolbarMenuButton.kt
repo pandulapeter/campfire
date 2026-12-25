@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -47,7 +46,7 @@ internal fun EditorToolbarMenuButton(
     choices.forEachIndexed { index, choice ->
         CampfireMenuItem(
             modifier = Modifier.focusProperties { canFocus = false },
-            text = { Text(choice) },
+            text = choice,
             onClick = { select { onChoiceSelected(index) } },
         )
     }

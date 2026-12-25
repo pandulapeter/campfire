@@ -97,7 +97,7 @@ internal fun StepGridFooter(
             )
             instruments.forEach { instrument ->
                 CampfireMenuItem(
-                    text = { Text(instrumentNameOf(instrument)) },
+                    text = instrumentNameOf(instrument),
                     onClick = { select { onTrackAdded(instrument) } },
                 )
             }

@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.import_conflicts_mixed
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace_description
 import com.pandulapeter.campfire.presentation.resources.import_review_show_library_song
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
@@ -92,8 +93,8 @@ internal fun ConflictResolutionDropdown(
                     modifier = Modifier.padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(stringResource(option.label))
-                    Text(
+                    WholeWordText(text = stringResource(option.label))
+                    WholeWordText(
                         text = stringResource(option.description),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -115,7 +116,7 @@ internal fun ConflictResolutionDropdown(
     if (onShowLibrarySong != null) {
         HorizontalDivider()
         CampfireMenuItem(
-            text = { Text(stringResource(Res.string.import_review_show_library_song)) },
+            text = stringResource(Res.string.import_review_show_library_song),
             onClick = { select(onShowLibrarySong) },
         )
     }

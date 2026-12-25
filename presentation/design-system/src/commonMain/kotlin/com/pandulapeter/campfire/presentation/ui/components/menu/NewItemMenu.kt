@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.allowsNewItemMe
 import androidx.compose.material3.Icon
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.size
@@ -107,7 +106,7 @@ fun NewItemMenu(
         },
     ) { select ->
         CampfireMenuItem(
-            text = { Text(createLabel) },
+            text = createLabel,
             leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_edit), contentDescription = null) },
             trailingIcon = menuShortcutHint(KeyShortcut.NEW),
             onClick = {
@@ -118,7 +117,7 @@ fun NewItemMenu(
             },
         )
         CampfireMenuItem(
-            text = { Text(stringResource(Res.string.import_files)) },
+            text = stringResource(Res.string.import_files),
             leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_import), contentDescription = null) },
             onClick = {
                 select {
@@ -129,7 +128,7 @@ fun NewItemMenu(
         )
         onPaste?.let { paste ->
             CampfireMenuItem(
-                text = { Text(stringResource(Res.string.songs_paste_from_clipboard)) },
+                text = stringResource(Res.string.songs_paste_from_clipboard),
                 leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_content_paste), contentDescription = null) },
                 trailingIcon = menuShortcutHint(KeyShortcut.PASTE),
                 onClick = {

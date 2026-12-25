@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,11 +62,11 @@ internal fun LyricSectionKindMenu(
     val item = Modifier.focusProperties { canFocus = isFocusable }
     OverflowMenu(modifier = modifier, state = state, isFocusable = isFocusable, button = button) { select ->
         names.forEach { (kind, name) ->
-            CampfireMenuItem(modifier = item, text = { Text(name) }, onClick = { select { onPicked(kind.environment, null) } })
+            CampfireMenuItem(modifier = item, text = name, onClick = { select { onPicked(kind.environment, null) } })
         }
-        CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.backing_section_other_name)) }, onClick = { select { isNaming = true } })
+        CampfireMenuItem(modifier = item, text = stringResource(Res.string.backing_section_other_name), onClick = { select { isNaming = true } })
         if (onChorusRepeated != null) {
-            CampfireMenuItem(text = { Text(stringResource(Res.string.song_editor_insert_chorus_recall)) }, onClick = { select(onChorusRepeated) })
+            CampfireMenuItem(text = stringResource(Res.string.song_editor_insert_chorus_recall), onClick = { select(onChorusRepeated) })
         }
     }
 }

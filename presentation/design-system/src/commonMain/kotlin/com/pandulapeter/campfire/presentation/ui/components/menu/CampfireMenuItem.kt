@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 
 /**
  * An entry of the app's dropdown menus, its hover and press feedback rounded as every row's and tab's is: Material's
@@ -53,6 +54,24 @@ fun CampfireMenuItem(
         ),
     )
 }
+
+/** An entry that is only its name, whose words are never broken inside ([WholeWordText]). */
+@Composable
+fun CampfireMenuItem(
+    modifier: Modifier = Modifier,
+    text: String,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) = CampfireMenuItem(
+    modifier = modifier,
+    text = { WholeWordText(text = text) },
+    leadingIcon = leadingIcon,
+    trailingIcon = trailingIcon,
+    enabled = enabled,
+    onClick = onClick,
+)
 
 /** How far an entry's rounded feedback stays off the menu's edges: the menu's own corners are small and close. */
 private val MENU_ITEM_INSET = 4.dp

@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -143,12 +142,12 @@ private fun AddEntries(
     val header = rememberSheetMusicHeader(metadata.key, metadata.time)
     val item = Modifier.focusProperties { canFocus = isFocusable }
     OverflowMenu(isFocusable = isFocusable, button = button) { select ->
-        if (onSection != null) CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_section)) }, onClick = { select(onSection) })
-        CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_note)) }, onClick = { select { onAdded(PartAddition.Note) } })
-        if (onPicture != null) CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.song_image)) }, onClick = { select(onPicture) })
+        if (onSection != null) CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_section), onClick = { select(onSection) })
+        CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_note), onClick = { select { onAdded(PartAddition.Note) } })
+        if (onPicture != null) CampfireMenuItem(modifier = item, text = stringResource(Res.string.song_image), onClick = { select(onPicture) })
         CampfireMenuItem(
             modifier = item,
-            text = { Text(stringResource(Res.string.song_editor_section_tab)) },
+            text = stringResource(Res.string.song_editor_section_tab),
             onClick = {
                 select {
                     val staff = emptyTabStaffFor(tabInstrument = null, instrument = instrument, notation = ChordNotation.STANDARD)
@@ -158,13 +157,13 @@ private fun AddEntries(
         )
         CampfireMenuItem(
             modifier = item,
-            text = { Text(stringResource(Res.string.song_editor_section_abc)) },
+            text = stringResource(Res.string.song_editor_section_abc),
             onClick = { select { onAdded(PartAddition.Written(listOf("{start_of_abc}") + header + "{end_of_abc}", kind = "sheet music")) } },
         )
-        if (onBars != null) CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_bars)) }, onClick = { select(onBars) })
+        if (onBars != null) CampfireMenuItem(modifier = item, text = stringResource(Res.string.visual_bars), onClick = { select(onBars) })
         if (isChangeOffered) {
             CHANGES.forEach { (label, setting) ->
-                CampfireMenuItem(modifier = item, text = { Text(stringResource(label)) }, onClick = { select { onAdded(PartAddition.Change(setting)) } })
+                CampfireMenuItem(modifier = item, text = stringResource(label), onClick = { select { onAdded(PartAddition.Change(setting)) } })
             }
         }
     }

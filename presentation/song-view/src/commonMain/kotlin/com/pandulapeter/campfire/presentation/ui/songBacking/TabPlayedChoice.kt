@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songBacking
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -43,7 +42,7 @@ internal fun TabPlayedChoice(
 ) { select ->
     listOf(true, false).forEach { played ->
         CampfireMenuItem(
-            text = { Text(stringResource(if (played) Res.string.backing_tab_played else Res.string.backing_tab_not_played)) },
+            text = stringResource(if (played) Res.string.backing_tab_played else Res.string.backing_tab_not_played),
             onClick = { select { if (played != isPlayed) onPicked(played) } },
         )
     }

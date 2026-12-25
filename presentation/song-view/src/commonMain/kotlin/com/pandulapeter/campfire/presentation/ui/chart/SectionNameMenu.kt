@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,8 +57,8 @@ internal fun SectionNameMenu(
     OverflowMenu(modifier = modifier, state = state, isFocusable = isFocusable, button = button) { select ->
         val entry = if (isFocusable) Modifier else Modifier.focusProperties { canFocus = false }
         names.values.forEach { name ->
-            CampfireMenuItem(modifier = entry, text = { Text(name) }, onClick = { select { onPicked(name) } })
+            CampfireMenuItem(modifier = entry, text = name, onClick = { select { onPicked(name) } })
         }
-        CampfireMenuItem(modifier = entry, text = { Text(stringResource(Res.string.backing_section_other_name)) }, onClick = { select { isNaming = true } })
+        CampfireMenuItem(modifier = entry, text = stringResource(Res.string.backing_section_other_name), onClick = { select { isNaming = true } })
     }
 }

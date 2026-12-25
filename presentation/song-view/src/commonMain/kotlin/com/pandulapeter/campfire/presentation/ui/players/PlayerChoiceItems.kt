@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.players
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -36,7 +35,7 @@ internal fun PlayerChoiceItems(
     val isCurrent = isWrittenFor(written, choice.selector)
     CampfireMenuItem(
         modifier = Modifier.focusProperties { canFocus = isFocusable }.semantics { selected = isCurrent },
-        text = { Text(choice.label) },
+        text = choice.label,
         trailingIcon = if (isCurrent) {
             { Icon(painter = painterResource(Res.drawable.ic_check), contentDescription = null) }
         } else {

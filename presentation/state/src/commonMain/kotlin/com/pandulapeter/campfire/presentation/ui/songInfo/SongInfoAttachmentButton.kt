@@ -93,12 +93,12 @@ private fun MissingAttachmentButton(
     },
 ) { select ->
     CampfireMenuItem(
-        text = { Text(stringResource(Res.string.song_details_attachment_add)) },
+        text = stringResource(Res.string.song_details_attachment_add),
         leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) },
         onClick = { select { info.onAddMissing?.invoke(attachment) } },
     )
     CampfireMenuItem(
-        text = { Text(stringResource(Res.string.song_file_remove)) },
+        text = stringResource(Res.string.song_file_remove),
         leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_delete), contentDescription = null) },
         onClick = { select { info.onRemoveMissing?.invoke(attachment) } },
     )

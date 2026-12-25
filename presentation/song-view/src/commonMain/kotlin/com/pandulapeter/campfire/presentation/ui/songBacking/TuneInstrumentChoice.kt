@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songBacking
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
@@ -45,7 +44,7 @@ internal fun TuneInstrumentChoice(
 ) { select ->
     BackingInstrument.entries.filterNot { it.isDrum }.forEach { instrument ->
         CampfireMenuItem(
-            text = { Text(instrumentNameOf(instrument)) },
+            text = instrumentNameOf(instrument),
             onClick = { select { if (instrument != selected) onPicked(instrument) } },
         )
     }

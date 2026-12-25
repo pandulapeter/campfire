@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -160,13 +159,13 @@ private fun ToolMenu(drawing: SongDrawing) = OverflowMenu(
         val isSelected = drawing.tool == tool
         CampfireMenuItem(
             modifier = Modifier.semantics { selected = isSelected },
-            text = { Text(tool.label()) },
+            text = tool.label(),
             leadingIcon = { Icon(painter = painterResource(tool.icon), contentDescription = null) },
             onClick = { select { drawing.tool = tool } },
         )
     }
     CampfireMenuItem(
-        text = { Text(stringResource(Res.string.drawing_remove_all)) },
+        text = stringResource(Res.string.drawing_remove_all),
         leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_delete), contentDescription = null) },
         enabled = drawing.hasMarks,
         onClick = { select(drawing::removeAll) },
@@ -215,7 +214,7 @@ private fun ColorMenu(color: LyricMark.Color, isEnabled: Boolean, onChanged: (Ly
         val isSelected = option == color
         CampfireMenuItem(
             modifier = Modifier.semantics { selected = isSelected },
-            text = { Text(option.label()) },
+            text = option.label(),
             leadingIcon = { ColorDisc(color = option, isEnabled = true, isRinged = isSelected, isNamed = false) },
             onClick = { select { onChanged(option) } },
         )

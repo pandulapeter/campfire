@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,6 +20,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choo
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choose_label
 import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyle
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
@@ -52,7 +52,7 @@ internal fun SongsStyleChoice(
 ) { select ->
     choices.forEach { choice ->
         CampfireMenuItem(
-            text = { Text(text = choice.title, style = nameStyle(choice.title)) },
+            text = { WholeWordText(text = choice.title, style = nameStyle(choice.title)) },
             leadingIcon = { Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_backing), contentDescription = null) },
             onClick = { select { onPicked(choice.name) } },
         )

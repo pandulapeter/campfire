@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_offer_matching
 import com.pandulapeter.campfire.presentation.resources.backing_offer_similar
 import com.pandulapeter.campfire.presentation.resources.backing_sung_similar
 import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.songView.AddBackingChip
@@ -86,14 +87,14 @@ private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) ->
         MenuLabel(text = stringResource(Res.string.backing_offer_matching))
         matching.forEach { bars ->
             CampfireMenuItem(
-                text = { Text(text = bars.title, color = MaterialTheme.colorScheme.primary) },
+                text = { WholeWordText(text = bars.title, color = MaterialTheme.colorScheme.primary) },
                 onClick = { select { offer.onBarsTaken(bars.environment) } },
             )
         }
     }
     if (matching.isEmpty()) {
         CampfireMenuItem(
-            text = { Text(text = stringResource(Res.string.backing_new_bars)) },
+            text = stringResource(Res.string.backing_new_bars),
             leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) },
             onClick = { select(onNewBars) },
         )
@@ -105,9 +106,9 @@ private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) ->
             CampfireMenuItem(
                 text = {
                     Column {
-                        Text(text = bars.title)
+                        WholeWordText(text = bars.title)
                         bars.differences?.let {
-                            Text(
+                            WholeWordText(
                                 text = pluralTextResource(Res.plurals.backing_sung_similar, it, it.grouped()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
