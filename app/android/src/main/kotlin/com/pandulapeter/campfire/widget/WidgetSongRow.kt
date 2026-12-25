@@ -29,10 +29,12 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.layout.wrapContentHeight
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import com.pandulapeter.campfire.R
 
 /**
  * A song both widgets list: its [title] and [artist] (none where blank), after its [cover] where it has one, as the songs
@@ -54,11 +56,13 @@ internal fun WidgetSongRow(
     numberDigits: Int = 1,
 ) = Row(
     modifier = modifier
-        .height(RandomPicksWidgetMetrics.ROW_HEIGHT.dp)
+        .wrapContentHeight()
         .clickable(openLinkAction(link))
         .padding(horizontal = WIDGET_PADDING.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
+    // The row's least height: a larger font size grows the row, sized by the launcher's own, rather than cutting the artist off.
+    Spacer(modifier = GlanceModifier.width(0.dp).height(RandomPicksWidgetMetrics.ROW_HEIGHT.dp))
     val hasArtist = artist.isNotBlank()
     if (number != null && !isMirrored) {
         SongNumber(number = number, digits = numberDigits)
@@ -104,7 +108,13 @@ private fun SongNumber(
     number: Int,
     digits: Int,
 ) = Text(
-    modifier = GlanceModifier.width((digits * DIGIT_WIDTH).dp),
+    modifier = GlanceModifier.width(
+        when (digits) {
+            1 -> R.dimen.widget_number_width_one_digit
+            2 -> R.dimen.widget_number_width_two_digits
+            else -> R.dimen.widget_number_width_three_digits
+        },
+    ),
     text = number.toString(),
     maxLines = 1,
     style = TextStyle(color = GlanceTheme.colors.primary, fontSize = TITLE_SIZE.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
@@ -122,8 +132,6 @@ private fun SongCover(cover: Bitmap) = Image(
     contentScale = ContentScale.Crop,
 )
 
-/** A digit's width with room to spare, so that a larger font size still fits it on one line. */
-private const val DIGIT_WIDTH = 11
 private const val NUMBER_GAP = 8
 
 /** A little smaller than the songs list's two-line cover, to leave the rows packed as they are. */

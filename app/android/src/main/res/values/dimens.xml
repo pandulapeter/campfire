@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ This file is part of Campfire.
+ Copyright (c) Pandula Péter 2017-2026.
+ https://github.com/pandulapeter/campfire
+
+ This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ If a copy of the MPL was not distributed with this file, You can obtain one at
+ https://mozilla.org/MPL/2.0/.
+-->
+<resources>
+    <!-- A setlist widget's number column, in sp so that the launcher widens it with the font size the numbers are drawn in. -->
+    <dimen name="widget_number_width_one_digit">11sp</dimen>
+    <dimen name="widget_number_width_two_digits">22sp</dimen>
+    <dimen name="widget_number_width_three_digits">36sp</dimen>
+</resources>
