@@ -221,6 +221,67 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a book’s numbers name the songs its titles’ type misses`() {
+        val songs = (1..24).map { "$it. ${names[it % 12]} ${names[it / 2 % 12]}" }
+        val pages = songs.mapIndexed { index, it -> listOf(if (index % 6 == 5) line(it, 10.0, 0.0) else line(it, 14.0, 0.0, bold = true)) + song(it.substringAfter(' ')) }
+
+        assertEquals(songs.map { it.substringAfter(' ') }, titles(pages.chunked(2).map { it.flatten() }))
+    }
+
+    @Test
+    fun `a note in the titles’ type between two songs the book counts opens none`() {
+        val songs = (1..24).map { "$it. ${names[it % 12]} ${names[it / 2 % 12]}" }
+        val pages = songs.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it.substringAfter(' ')) + if (it.startsWith("9.")) listOf(line("Then the ${it.takeLast(3)} once more", 10.0, 0.0, bold = true)) + song("another") else emptyList() }
+
+        assertEquals(songs.map { it.substringAfter(' ') }, titles(pages.chunked(2).map { it.flatten() }))
+    }
+
+    @Test
+    fun `a page’s header counting the pages names no songs`() {
+        val songs = List(24) { "${names[it % 12]} ${names[it / 2 % 12]}" }
+        val pages = songs.mapIndexed { page, name -> listOf(line("${page + 1} The river songbook", 10.0, 0.0), line(name, 14.0, 0.0, bold = true)) + song(name) }
+
+        assertEquals(songs, titles(pages))
+    }
+
+    @Test
+    fun `a song put in between two the book counts opens too`() {
+        val songs = (1..24).flatMap { number -> listOf("$number ${names[number % 12]} ${names[number / 2 % 12]}") + if (number == 9) listOf("9a Willow lights") else emptyList() }
+
+        assertTrue(titles(songs.map { listOf(line(it, 14.0, 0.0, bold = true)) + song(it) }.chunked(2).map { it.flatten() }).let { it.size == 25 && it.any { title -> title != null && "Willow lights" in title } })
+    }
+
+    @Test
+    fun `a line sung behind a section’s name in the titles’ weight opens no song`() {
+        val pages = names.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) + behind(line("Ref.", 10.0, 0.0, bold = true), line("Sing the river song with me", 10.0, 0.0)) + song("more of $it") }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `a refrain in the titles’ weight under its section’s name opens no song`() {
+        val pages = names.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) + line("Chorus", 10.0, 0.0, bold = true) + line("Sing the $it song again", 10.0, 0.0, bold = true) + song("more of $it") }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `a title with its credit behind it in another weight opens its song`() {
+        val pages = names.mapIndexed { index, name -> listOf(if (index % 3 == 1) behind(line(name, 14.0, 0.0, bold = true), line("A Songwriter", 10.0, 0.0)) else line(name, 14.0, 0.0, bold = true)) + song(name) }
+
+        assertEquals(names, titles(pages.chunked(2).map { it.flatten() }).map { it?.removeSuffix(" A Songwriter") })
+    }
+
+    @Test
+    fun `a numbered title under its chapter’s name in the same type opens its song`() {
+        val songs = (1..24).map { "$it. ${names[it % 12]} ${names[it / 2 % 12]}" }
+        val pages = songs.map { title -> listOf(line(title, 14.0, 0.0, bold = true)) + song(title) }.toMutableList()
+        pages[7] = listOf(line("Songs of the sea", 14.0, 0.0, bold = true)) + pages[7]
+
+        assertTrue("${names[8]} ${names[4]}" in titles(pages.chunked(2).map { it.flatten() }))
+    }
+
+    @Test
     fun `a long text whose stanzas are numbered is one song`() {
         val pages = (1..24).chunked(4).map { part -> part.flatMap { listOf(line("$it. The first line of a stanza", 10.0, 0.0), line("And its second line", 10.0, 0.0), line("And its third", 10.0, 0.0), line("", 10.0, 0.0)) } }
         assertEquals(1, titles(pages).size)
@@ -338,6 +399,9 @@ class ChordSheetSongSplitTest {
         wholeSize = 64_000,
         inputOf = { size -> listOf(List(size) { splitLine(if (it % 8 == 0) "Title $it" else "Line $it", if (it % 8 == 0) 14.0 else 10.0) }) },
     ) { pages -> ChordSheetSongSplit.cuts(pages, ChordSheetProfile(10.0)) }
+
+    /** [title] with [rest] printed a little behind it on its line. */
+    private fun behind(title: ChordSheet.Line, rest: ChordSheet.Line) = title.copy(spans = title.spans + rest.shifted(title.spans.last().end - 10.0))
 
     private fun ChordSheet.Line.shifted(x: Double) = spans.map { it.copy(start = it.start + x, end = it.end + x) }
 

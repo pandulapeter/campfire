@@ -63,6 +63,17 @@ internal object ChordSheetHeaderParts {
         return if (end == 0 || end == parts.size) listOf(line) else listOf(parts.take(end), parts.drop(end)).map { line.copy(spans = it.flatten()) }
     }
 
+    /**
+     * The words [line] opens with in one weight, with the number before them in any: a title as far as its credit, a psalm,
+     * or a tune's name set in another weight behind it. All of the line where its weight never changes.
+     */
+    fun leadingWords(line: ChordSheet.Line): List<ChordSheet.Span> {
+        val first = line.spans.indexOfFirst { it.text.any(Char::isLetter) }
+        if (first < 0) return line.spans
+        val end = (first + 1..line.spans.lastIndex).firstOrNull { line.spans[it].isBold != line.spans[first].isBold && line.spans[it].text.any(Char::isLetterOrDigit) }
+        return line.spans.subList(0, end ?: line.spans.size)
+    }
+
     private fun isTail(part: String) = part.none(Char::isLetter) || ChordSheetConverter.isSongPart(part) || ChordSheetSpellings.isRow(part)
 
     /** [line] cut at each gap of [GAP] ems, all but its first part flagged. */

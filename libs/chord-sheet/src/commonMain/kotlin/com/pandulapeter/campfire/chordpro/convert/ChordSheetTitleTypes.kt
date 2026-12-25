@@ -22,7 +22,11 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetSongSplit.Place
  * A web page's own headings (`About the song`, `Comments`) do as much over a long one, so [FEWEST_PLAYED] of the openings
  * have chords under them, but in a book of [FEWEST_SILENT] or more, which may be of words alone.
  *
- * A book whose titles have no type of their own is told by the numbers it counts its songs by.
+ * A title is of its type by the words it opens with too, whatever stands behind them (`Title (its tune)`, `Title Someone`).
+ * Which types open songs is counted on lines of one weight all through, as a verse behind a bold label is not.
+ *
+ * A book is told by the numbers it counts its songs by as well, whether or not their titles have a type of their own, and
+ * between a number and the next one stands no other song.
  */
 internal class ChordSheetTitleTypes private constructor(
     /** The lines that open a song. */
@@ -36,9 +40,15 @@ internal class ChordSheetTitleTypes private constructor(
      * A printed line with its place and its [index] among the printed ones. [sheet] is its page, or what a page would hold
      * of a document that breaks into none, as a Word file whose pages were never laid out does.
      */
-    private class Entry(val index: Int, val place: Place, val sheet: Int, val line: Line, val type: Type, val isLead: Boolean, val isWrapped: Boolean, val isUnderChordRow: Boolean) {
+    private class Entry(val index: Int, val place: Place, val sheet: Int, val line: Line, val type: Type, val isLead: Boolean, val isUnderChordRow: Boolean, previous: Entry?) {
+        /** The number the line opens with. */
+        val number = ChordSheetSongNumbers.of(line.text)?.value
+
         /** In a book a line ending in a colon (`All:`) says who sings or what follows, though set as its titles are; a numbered one is a title. */
-        val isTitleShaped = line.isTitleShaped && !isUnderChordRow && (!line.text.trimEnd().endsWith(':') || ChordSheetSongNumbers.of(line.text) != null) && line.text.length <= LONGEST_TITLE && line.text.count(Char::isLetter) >= 2
+        val isTitleShaped = line.isTitleShaped && !isUnderChordRow && (!line.text.trimEnd().endsWith(':') || number != null) && (line.text.length <= LONGEST_TITLE || line.text.replace(blanks, " ").length <= LONGEST_TITLE) && line.text.count(Char::isLetter) >= 2
+
+        /** Whether the line goes on with a title, one of its type, or with a list, or stands under a section's name. One with a number of its own is another title. */
+        private val isWrapped = previous != null && previous.type == type && (previous.line.isTitleShaped || ChordSheetHeadings.parse(previous.line.text) != null) && (number == null || previous.number == number - 1)
         val canOpen = isTitleShaped && !isWrapped
     }
 
@@ -53,14 +63,52 @@ internal class ChordSheetTitleTypes private constructor(
             // The credit under every title opens as many lines as the titles do.
             val main = openers.filterNot { opener -> openers.any { it.type.size > opener.type.size && standsUnder(opener, it.type, entries) } }
                 .maxWithOrNull(compareBy({ it.openings.size }, { it.type.size }))
-            val joined = if (main == null || main.isLeadOnly) emptyList() else openers.filter { joins(it, main, entries) }
-            val typed = (listOfNotNull(main) + joined).flatMap { it.openings }
+            val used = if (main == null || main.isLeadOnly) listOfNotNull(main) else listOf(main) + openers.filter { joins(it, main, entries) }
+            val typed = used.flatMap { it.openings }
+            val typedByLead = entries.filter { opensByLead(it, entries.getOrNull(it.index - 1), used) }
             // A text without pages is as likely one a page's list was copied into, which has no types to tell it by.
-            val counted = (if (pages.size == 1) emptyList() else counted(entries)).takeIf { it.size * 5 > typed.size * 6 }.orEmpty()
-            val openings = (typed + counted).distinctBy { it.index }.sortedBy { it.index }.takeIf { it.size >= FEWEST_SILENT || played(it, entries) >= FEWEST_PLAYED } ?: return null
+            val counted = if (pages.size == 1) emptyList() else counted(entries, typed + typedByLead)
+            val all = (typed + typedByLead + counted).distinctBy { it.index }.sortedBy { it.index }
             // A chapter's name is told by its own larger type: two titles of the songs' type in a row are a song the reading lost.
-            val headings = openings.zipWithNext().filter { (opening, next) -> next.index == opening.index + 1 && main != null && opening.type.size > main.type.size && next.type == main.type }.map { it.first.place }.toSet()
-            return ChordSheetTitleTypes(openings.map { it.place }.toSet() - headings, headings)
+            val headings = all.zipWithNext().filter { (opening, next) -> next.index == opening.index + 1 && main != null && opening.type.size > main.type.size && next.type == main.type }.map { it.first }.toSet()
+            val openings = withoutBetween(all - headings, counted)
+            if (openings.size < FEWEST_SILENT && played(openings, entries) < FEWEST_PLAYED) return null
+            return ChordSheetTitleTypes(openings.map { it.place }.toSet(), headings.map { it.place }.toSet())
+        }
+
+        /**
+         * Whether [entry], in a type of none of [openers] as a whole, opens a song by the words it starts with, which are of one's
+         * type. A label is set apart the same way from what it says behind its colon (`Guitar: C G`), and a section's name or its
+         * chords from what is sung behind them (`Ref. Sing with me`).
+         */
+        private fun opensByLead(entry: Entry, previous: Entry?, openers: List<Opener>): Boolean {
+            if (openers.isEmpty() || !entry.isTitleShaped) return false
+            val words = ChordSheetHeaderParts.leadingWords(entry.line.line)
+            val letters = words.filter { span -> span.text.any(Char::isLetter) }.takeIf { it.isNotEmpty() } ?: return false
+            val size = letters.maxOf { it.size }
+            val type = openers.firstOrNull { opener ->
+                opener.type != entry.type && opener.type.isHeading == entry.type.isHeading && opener.type.isBold == letters.first().isBold && ChordSheetProfile.isSameSize(opener.type.size, size) && (!opener.isLeadOnly || entry.isLead)
+            }?.type ?: return false
+            if (ChordSheetConverter.isSongPart(ChordSheetText.clean(PlacedLine.text(words)))) return false
+            return (entry.isLead || previous?.type != type) && letters.sumOf { it.text.count(Char::isLetter) } >= 2 &&
+                words.none { ':' in it.text } && entry.line.line.spans.drop(words.size).firstOrNull { it.text.isNotBlank() }?.text?.trimStart()?.startsWith(':') != true
+        }
+
+        /**
+         * [openings] without the ones between two of [counted] that follow each other in the count, unless one has a number of
+         * its own the book counts nowhere else: a chorus's name, a player's note, or a chapter's name set as titles are.
+         */
+        private fun withoutBetween(openings: List<Entry>, counted: List<Entry>): List<Entry> {
+            val numbers = counted.mapTo(mutableSetOf()) { it.number }
+            var next = 0
+            return openings.filter { opening ->
+                while (next < counted.size && counted[next].index <= opening.index) next++
+                val from = counted.getOrNull(next - 1)
+                val to = counted.getOrNull(next)
+                from == null || to == null || from.index == opening.index || to.number != from.number?.plus(1) ||
+                    opening.number != null && (opening.number !in numbers || opening.number == from.number || opening.number == to.number) ||
+                    opening.line.text.startsWith("${from.number}")
+            }
         }
 
         /** How many of [openings] have a chord row before the next one. */
@@ -77,15 +125,14 @@ internal class ChordSheetTitleTypes private constructor(
             val steps = sizes.associateWith { size -> if (size > step * (1 + ChordSheetProfile.SAME_SIZE)) step = size; step }
             val entries = mutableListOf<Entry>()
             pages.forEachIndexed { pageIndex, page ->
-                var previous: Type? = null
-                var isLead = true
+                var previous: Entry? = null
                 page.forEachIndexed { lineIndex, line ->
                     if (line.text.isBlank()) return@forEachIndexed
                     val title = titles[pageIndex][lineIndex]
                     val type = Type(steps.getValue(ChordSheetSongSplit.size(title)), ChordSheetSongSplit.isBold(title), line.line.isHeading)
-                    entries += Entry(entries.size, Place(pageIndex, lineIndex), if (pages.size == 1) entries.size / LINES_OF_A_PAGE else pageIndex, line, type, isLead, previous == type, ChordSheetSongSplit.isUnderChordRow(page, lineIndex))
-                    previous = type.takeUnless { line.isChordRow }
-                    isLead = false
+                    val sheet = if (pages.size == 1) entries.size / LINES_OF_A_PAGE else pageIndex
+                    entries += Entry(entries.size, Place(pageIndex, lineIndex), sheet, line, type, isLead = previous == null, ChordSheetSongSplit.isUnderChordRow(page, lineIndex), previous)
+                    previous = entries.last()
                 }
             }
             return entries
@@ -124,9 +171,12 @@ internal class ChordSheetTitleTypes private constructor(
             !opening.isLead && entries[opening.index - 1].let { it.type == type && !it.line.isChordRow }
         } * 2 > opener.openings.size
 
-        /** The lines whose numbers count a whole book's songs, each of them longer than a numbered verse. */
-        private fun counted(entries: List<Entry>): List<Entry> {
-            val numbered = entries.mapNotNull { entry -> ChordSheetSongNumbers.of(entry.line.text)?.let { entry to it.value } }
+        /**
+         * The lines whose numbers count a whole book's songs, each of them longer than a numbered verse: most of them in the titles'
+         * type ([typed]) as well, or more than those, as a page's header counting the pages is not.
+         */
+        private fun counted(entries: List<Entry>, typed: List<Entry>): List<Entry> {
+            val numbered = entries.mapNotNull { entry -> entry.number?.let { entry to it } }
             val candidates = numbered.indices.filter { numbered[it].first.isTitleShaped }
             val numbers = candidates.map { at ->
                 val (entry, number) = numbered[at]
@@ -134,8 +184,12 @@ internal class ChordSheetTitleTypes private constructor(
             }
             val chain = ChordSheetSongNumbers.longestChain(numbers, FEWEST_LINES).map { numbered[candidates[it]].first }
             val lengths = chain.zipWithNext { opening, next -> next.index - opening.index }.sorted()
-            return chain.takeIf { it.size >= FEWEST_COUNTED && lengths[lengths.size / 2] >= LINES_OF_A_SONG && it.distinctBy { entry -> entry.sheet }.size >= FEWEST_PAGES }.orEmpty()
+            val titles = typed.mapTo(mutableSetOf()) { it.index }
+            val isOfTitles = chain.count { it.index in titles } * 2 > chain.size || chain.size * 5 > titles.size * 6
+            return chain.takeIf { isOfTitles && it.size >= FEWEST_COUNTED && lengths[lengths.size / 2] >= LINES_OF_A_SONG && it.distinctBy { entry -> entry.sheet }.size >= FEWEST_PAGES }.orEmpty()
         }
+
+        private val blanks = Regex("\\s+")
 
         private const val FEWEST_PAGES = 5
         private const val FEWEST_PLAYED = 5

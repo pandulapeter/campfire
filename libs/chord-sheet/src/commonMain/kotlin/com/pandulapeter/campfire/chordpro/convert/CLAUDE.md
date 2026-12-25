@@ -95,11 +95,12 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   their chords would land in the opposite order. A chord row exactly as long as the lyric under it was padded by a page
   that sets its rows left to right, so its spaces stay where they were typed; so do every chord row's where two or
   more end in spaces and none starts with one (laminor.org, copied).
-- A book of five pages or more is cut by the types that open songs all through it (`ChordSheetTitleTypes`), or by the
+- A book of five pages or more is cut by the types that open songs all through it (`ChordSheetTitleTypes`) and by the
   numbers it counts them by, five of its songs at least playing chords, or forty titles: a web page's own headings do as
-  much. Contents naming the first line of five pages or more, twice as many as that type opens, name its songs too. Any
-  other document is cut by a title type that stands out, else by a contents page. A type that stands out only from small
-  print around the song (a consent box) opens no song past a page's first line. A page half of whose lines name other
+  much. Between a number and the next one no other title of that type opens a song. Contents naming the first line of
+  five pages or more, twice as many as that type opens, name its songs too. Any other document is cut by a title type
+  that stands out, else by a contents page. A type that stands out only from small print around the song (a consent box)
+  opens no song past a page's first line. A page half of whose lines name other
   songs' titles is a list of them (`ChordSheetContents`), no song, nor is a cover on the first page or an imprint before
   the first title. **No song is left out silently**: whatever else stands there, words without chords or a preface,
   stays a part of its own to untick.
