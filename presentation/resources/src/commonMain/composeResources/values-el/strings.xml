@@ -1010,7 +1010,7 @@
     <string name="backing_show_in_song_off">Κρυμμένο: ακούγεται μόνο κάτω από τα μέρη που παίζονται πάνω του.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
-    <string name="visual_section_repeat">Επανάληψη</string>
+    <string name="visual_section_repeat">Εισαγωγή επανάληψης</string>
     <string name="visual_section_make_repeat">Μετατροπή σε επανάληψη</string>
     <string name="visual_add_line">Προσθήκη γραμμής</string>
     <string name="visual_type_the_words">Γράψε τους στίχους</string>
