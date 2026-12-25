@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_name_res
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
@@ -77,7 +78,7 @@ internal fun StyleNameSheet(
                 modifier = Modifier.fillMaxWidth().padding(contentPadding).focusRequester(focusRequester),
                 value = value,
                 onValueChange = { changed -> value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(MAX_NAME_LENGTH)) },
-                label = { Text(label) },
+                label = { FieldLabel(label) },
                 trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                 singleLine = true,
                 textStyle = LocalTextStyle.current.forSingleLineField(),

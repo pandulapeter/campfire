@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_reserved
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.sections.SECTION_NAME_MAX_LENGTH
 
 /**
@@ -83,7 +84,7 @@ internal fun SectionNameField(
         modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
         value = value,
         onValueChange = hand,
-        label = { Text(stringResource(Res.string.backing_section_name)) },
+        label = { FieldLabel(stringResource(Res.string.backing_section_name)) },
         placeholder = placeholder?.let { { Text(it) } },
         trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { hand(TextFieldValue()) }),
         isError = isReserved,

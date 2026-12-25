@@ -17,7 +17,6 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 
 /**
@@ -43,7 +43,7 @@ internal fun StyleSearchField(query: String, label: String, isFocused: Boolean, 
             modifier = Modifier.fillMaxWidth().padding(horizontal = STYLE_PICKER_FIELD_MARGIN).padding(top = 8.dp).focusRequester(focusRequester),
             value = query,
             onValueChange = { onQueryChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
-            label = { Text(label) },
+            label = { FieldLabel(label) },
             trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { onQueryChange("") }),
             singleLine = true,
             textStyle = LocalTextStyle.current.forSingleLineField(),

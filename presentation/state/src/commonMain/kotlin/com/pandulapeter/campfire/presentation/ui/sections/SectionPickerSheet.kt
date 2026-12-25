@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
@@ -108,7 +109,7 @@ fun SectionPickerSheet(
                         value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(SECTION_NAME_MAX_LENGTH))
                         if (isKindTheName) pickedKind = sectionKindOf(value.text, names)
                     },
-                    label = { Text(stringResource(Res.string.optional_field_label, stringResource(Res.string.backing_section_name))) },
+                    label = { FieldLabel(stringResource(Res.string.optional_field_label, stringResource(Res.string.backing_section_name))) },
                     placeholder = pickedKind?.let { { Text(names[it].orEmpty()) } },
                     trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                     isError = isReserved,

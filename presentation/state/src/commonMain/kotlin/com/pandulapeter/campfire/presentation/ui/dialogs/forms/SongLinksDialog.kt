@@ -79,6 +79,7 @@ import com.pandulapeter.campfire.presentation.ui.components.AddressTextField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.songInfo.linkLabel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -247,7 +248,7 @@ private fun SongLinkFields(
                 modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
                 value = link.name.orEmpty(),
                 onValueChange = { name -> onChange(link.copy(name = ChordProDirectiveValues.typed(name))) },
-                label = { Text(stringResource(Res.string.song_details_link_name)) },
+                label = { FieldLabel(stringResource(Res.string.song_details_link_name)) },
                 placeholder = { Text(linkLabel(link.url)) },
                 trailingIcon = rememberClearTextButton(isVisible = !link.name.isNullOrEmpty(), focusRequester = nameFocusRequester, onClear = { onChange(link.copy(name = null)) }),
                 singleLine = true,
@@ -258,7 +259,7 @@ private fun SongLinkFields(
                 modifier = Modifier.fillMaxWidth().focusRequester(addressFocusRequester),
                 value = link.url,
                 onValueChange = { url -> onChange(link.copy(url = url.filterNot { it == '\n' || it == '\r' })) },
-                label = { Text(stringResource(Res.string.song_details_link_address)) },
+                label = { FieldLabel(stringResource(Res.string.song_details_link_address)) },
                 trailingIcon = rememberClearTextButton(isVisible = link.url.isNotEmpty(), focusRequester = addressFocusRequester, onClear = { onChange(link.copy(url = "")) }),
                 isError = isDuplicate || (link.url.isNotBlank() && ChordProLinks.usableUrl(link.url) == null) ||
                     (link.url.isBlank() && !link.name.isNullOrBlank()),

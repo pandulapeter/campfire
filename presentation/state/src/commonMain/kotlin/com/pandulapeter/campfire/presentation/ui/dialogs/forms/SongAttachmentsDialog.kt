@@ -66,6 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -200,7 +201,7 @@ private fun SongAttachmentFields(
             modifier = Modifier.weight(1f).focusRequester(focusRequester),
             value = attachment.name.orEmpty(),
             onValueChange = { name -> onChange(attachment.copy(name = ChordProDirectiveValues.typed(name))) },
-            label = { Text(stringResource(Res.string.song_details_link_name)) },
+            label = { FieldLabel(stringResource(Res.string.song_details_link_name)) },
             placeholder = { Text(unnamed) },
             supportingText = { Text(if (size == null) stringResource(Res.string.song_details_attachment_missing) else formattedSize(size)) },
             trailingIcon = rememberClearTextButton(isVisible = !attachment.name.isNullOrEmpty(), focusRequester = focusRequester, onClear = { onChange(attachment.copy(name = null)) }),

@@ -69,6 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.PickableLangu
 import com.pandulapeter.campfire.presentation.ui.components.labels.pickableLanguages
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 
 /**
  * The languages of one song or of several, each tap written as it happens, with no Save to forget: a language is undone
@@ -140,7 +141,7 @@ internal fun LanguagesSheet(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = query,
                     onValueChange = { query = it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH) },
-                    label = { Text(stringResource(Res.string.song_details_language_search)) },
+                    label = { FieldLabel(stringResource(Res.string.song_details_language_search)) },
                     trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { query = "" }),
                     singleLine = true,
                     textStyle = LocalTextStyle.current.forSingleLineField(),

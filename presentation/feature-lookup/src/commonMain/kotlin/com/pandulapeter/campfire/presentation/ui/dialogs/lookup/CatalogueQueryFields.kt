@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_new_song_artist
 import com.pandulapeter.campfire.presentation.resources.songs_new_song_title
 import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -127,7 +128,7 @@ private fun CatalogueQueryField(
         modifier = modifier.focusRequester(focusRequester),
         value = value,
         onValueChange = { onValueChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
-        label = { Text(label) },
+        label = { FieldLabel(label) },
         trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
         singleLine = true,
         textStyle = LocalTextStyle.current.forSingleLineField(),

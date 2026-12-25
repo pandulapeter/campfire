@@ -31,7 +31,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.ui.state.online.isPlaceholderArtist
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
@@ -40,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.optional_field_label
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.platform.numericPlatformImeOptions
 import com.pandulapeter.campfire.presentation.ui.songInfo.DurationDigitsTransformation
 import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
@@ -88,11 +88,7 @@ internal fun SongMetadataField(
         },
         label = {
             val label = stringResource(field.label)
-            Text(
-                text = if (isOptional) stringResource(Res.string.optional_field_label, label) else label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FieldLabel(if (isOptional) stringResource(Res.string.optional_field_label, label) else label)
         },
         trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
         singleLine = true,

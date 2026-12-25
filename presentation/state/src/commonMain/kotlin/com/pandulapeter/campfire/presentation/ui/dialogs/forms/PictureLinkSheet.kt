@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.components.AddressTextField
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
@@ -96,7 +97,7 @@ fun PictureLinkSheet(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = address,
                     onValueChange = { value -> address = value.filterNot { it == '\n' || it == '\r' } },
-                    label = { Text(stringResource(Res.string.picture_link_address)) },
+                    label = { FieldLabel(stringResource(Res.string.picture_link_address)) },
                     trailingIcon = rememberClearTextButton(isVisible = address.isNotEmpty(), onClear = { address = "" }),
                     isError = isInvalid,
                     supportingText = { Crossfade(isInvalid) { if (it) Text(stringResource(Res.string.picture_link_invalid)) else Text("") } },

@@ -58,6 +58,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 
 /**
  * The address of a cover typed in, and under it the image it names, so that a typo is seen before it is saved. The
@@ -82,7 +83,7 @@ internal fun CoverArtAddress(
             modifier = fieldModifier.fillMaxWidth(),
             value = address,
             onValueChange = { onAddressChange(it.replace("\n", "").take(MAX_ADDRESS_LENGTH)) },
-            label = { Text(stringResource(Res.string.cover_art_address)) },
+            label = { FieldLabel(stringResource(Res.string.cover_art_address)) },
             trailingIcon = rememberClearTextButton(isVisible = address.isNotEmpty(), onClear = { onAddressChange("") }),
             imeAction = ImeAction.Done,
             keyboardActions = KeyboardActions(onDone = { onDone() }),

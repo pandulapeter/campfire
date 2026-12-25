@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.LocalShowsShortcutHints
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 import org.jetbrains.compose.resources.painterResource
 
@@ -106,7 +107,7 @@ internal fun TypedChordField(
             typed = changed.filterNot { it == '\n' || it == '\r' }
             isWrong = false
         },
-        label = { Text(stringResource(if (isWords) Res.string.visual_words_typed else Res.string.backing_bar_typed)) },
+        label = { FieldLabel(stringResource(if (isWords) Res.string.visual_words_typed else Res.string.backing_bar_typed)) },
         supportingText = if (isWrong) {
             { Text(stringResource(Res.string.backing_bar_typed_error)) }
         } else {

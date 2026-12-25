@@ -67,6 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.MAX_TITLE_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -155,7 +156,7 @@ fun SetlistDetailsDialog(
                             TextFieldValue(text = text, selection = TextRange(newValue.selection.end.coerceAtMost(text.length)))
                         }
                     },
-                    label = { Text(stringResource(Res.string.setlists_new_setlist_title)) },
+                    label = { FieldLabel(stringResource(Res.string.setlists_new_setlist_title)) },
                     trailingIcon = rememberClearTextButton(isVisible = setlistTitle.text.isNotEmpty(), focusRequester = focusRequester, onClear = { setlistTitle = TextFieldValue() }),
                     singleLine = true,
                     textStyle = LocalTextStyle.current.forSingleLineField(),
@@ -168,7 +169,7 @@ fun SetlistDetailsDialog(
                     modifier = Modifier.fillMaxWidth().focusRequester(descriptionFocusRequester),
                     value = description,
                     onValueChange = { description = it.take(MAX_DESCRIPTION_LENGTH) },
-                    label = { Text(stringResource(Res.string.setlists_description)) },
+                    label = { FieldLabel(stringResource(Res.string.setlists_description)) },
                     trailingIcon = rememberClearTextButton(isVisible = description.isNotEmpty(), focusRequester = descriptionFocusRequester, onClear = { description = "" }),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     minLines = DESCRIPTION_LINES,
@@ -297,7 +298,7 @@ private fun SetlistDateField(
         readOnly = true,
         singleLine = true,
         textStyle = LocalTextStyle.current.forSingleLineField(),
-        label = { Text(stringResource(Res.string.setlists_date)) },
+        label = { FieldLabel(stringResource(Res.string.setlists_date)) },
         trailingIcon = {
             CampfireIconButton(
                 icon = painterResource(Res.drawable.ic_calendar),

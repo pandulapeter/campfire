@@ -30,7 +30,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,6 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimati
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -162,7 +162,7 @@ internal fun TagsSheet(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = query,
                     onValueChange = { query = it.asSingleLine().take(MAX_TAG_LENGTH) },
-                    label = { Text(stringResource(Res.string.song_details_tags_search)) },
+                    label = { FieldLabel(stringResource(Res.string.song_details_tags_search)) },
                     trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { query = "" }),
                     singleLine = true,
                     textStyle = LocalTextStyle.current.forSingleLineField(),
