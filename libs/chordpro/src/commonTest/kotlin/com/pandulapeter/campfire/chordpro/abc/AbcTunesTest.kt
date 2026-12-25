@@ -101,6 +101,34 @@ class AbcTunesTest {
     }
 
     @Test
+    fun `every tune among a page’s lines is found without them`() {
+        val page = "Home\n\nX: 1\nT:Mill Reel\nK:G\nGAB|\nX:2\nT:Meadow Jig\nK:D\n%%scale 1\nDEF|\n\nHome | About\nShare"
+
+        assertEquals(listOf("X: 1\nT:Mill Reel\nK:G\nGAB|", "X:2\nT:Meadow Jig\nK:D\n%%scale 1\nDEF|"), AbcTunes.among(page))
+    }
+
+    @Test
+    fun `a tune on a page ends before the words right under it and their chords`() {
+        val tune = "X:1\nT:Mill Reel\nK:G\nGAB c2d|!trill!d2B A2G|\n\"Am\"c2B \"^slowly\"A2G [M:3/4]D2\nw:down by the mill"
+        for (under in listOf(
+            "Share\nHome | About",
+            "Home | About",
+            "G         D\nDown by the river light\nC         G\nWe sang until morning",
+            "| G | D7 |\nDown by the river light",
+        )) assertEquals(listOf(tune), AbcTunes.among("Home\n$tune\n$under"), under)
+    }
+
+    @Test
+    fun `lines of a page that only look like a header are no tune`() {
+        for (page in listOf(
+            "Home\nX:1\nK:G\nGAB|",
+            "Home\nX:1\nT:Mill Reel\nGAB|",
+            "Home\nX:1\nT:Mill Reel\nK:G\nThe river runs",
+            "Home\nT:Mill Reel\nK:G\nGAB|",
+        )) assertEquals(emptyList(), AbcTunes.among(page), page)
+    }
+
+    @Test
     fun `a long file header stops being copied into the tunes before they outgrow memory`() {
         val header = "%" + "x".repeat(1_000_000)
         val tunes = AbcTunes.split(header + "\n\n" + (1..40).joinToString("") { "X:$it\nK:G\nGABc|\n\n" })

@@ -305,16 +305,18 @@ internal class PrepareImportUseCaseImpl(
                 val read = ChordSheetConverter.convert(ChordSheet.ofPlainText(original, PageDirection.of(original, file.pageMarks)), String::normalizedToNfc, isPage = file.pageMarks != null)
                 val isChordPro = read == listOf(original) || ChordSheetConverter.isWritten(original)
                 val whole = if (read == listOf(original)) listOf(ChordSheetConverter.withPlainHeader(original)) else read
+                val tunes = if (file.pageMarks != null) tunesAmong(original) else null
                 // A page's clutter is cropped before the converter reads it, but never from pasted ChordPro, which is a
                 // song somebody wrote; a page the app read by its address has the site around it all the same. A crop the
                 // converter finds nothing in is no crop, so the whole page stands, as it does for one that leaves out
                 // only the header the converter reads.
-                val cropped = if (file.isPageText && (!isChordPro || file.pageMarks != null)) PageTextCrop.cropped(original, file.pageMarks, pageCropper, logger, isChordPro, file.pageTitle) else null
+                val cropped = if (tunes == null && file.isPageText && (!isChordPro || file.pageMarks != null)) PageTextCrop.cropped(original, file.pageMarks, pageCropper, logger, isChordPro, file.pageTitle) else null
                 cropped?.let(PageTextCrop::converted)
                     ?.takeUnless { converted ->
                         PageTextCrop.isOnlyTheHeaderDropped(whole, cropped, converted).also { if (it) logger.log("Page crop: only the header left out, converted whole") }
                     }
                     ?.also { wholePage = whole; croppedPage = it; cutAfterLines = cropped.cutAfterLines }?.songs
+                    ?: tunes?.map { tune -> AbcToChordPro.convert(tune).text }?.also { wholePage = read }
                     ?: whole
             }
             else -> listOf(original!!)
@@ -371,6 +373,18 @@ internal class PrepareImportUseCaseImpl(
             return emptyList()
         }
         return songs
+    }
+
+    /**
+     * The ABC tunes the [text] of a page the app read prints among lines that are no song themselves, which ChordPro
+     * holding a tune, or chord rows over lyrics beside one, are; null for none. Never asked of a paste, whose words beside
+     * a tune are what somebody chose to bring.
+     */
+    private fun tunesAmong(text: String): List<String>? {
+        val tunes = AbcTunes.among(text).ifEmpty { return null }
+        val tuneLines = tunes.flatMap { it.lines() }.toSet()
+        val rest = text.lines().filterNot { it in tuneLines }.joinToString("\n")
+        return tunes.takeUnless { ChordSheetConverter.isWritten(rest) || ChordSheetStructure.hasSongStructure(rest) }
     }
 
     /** A setlist file of the batch as it was read, before the songs it names are known. */

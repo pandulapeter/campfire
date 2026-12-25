@@ -54,21 +54,22 @@
 - **Pictures by address** (only with their switch on) are downloaded as the batch is prepared, never re-encoded, and
   written only on Import. One that brings nothing is left out unreported, its directive kept.
 - Plain text (a `.txt`, so every paste and share) is first asked `AbcText.isAbc`: ABC is one song per tune, since the
-  converter would read its note groups (`[CEG]`) as chords; ChordPro holding an ABC block is no ABC. ChordPro extensions
-  never go through the converter. A page's text (a paste, a drop, or a one-text share; never a file) is cropped first by
-  the page model, by the marked model only where the marks count the text's lines. ChordPro is cropped only from a page
-  the app read by its address (`pageMarks`), and only before and after its song. No song, a crop keeping everything, one
-  the converter finds nothing in, or a failure converts the whole text, and so does one leaving out only the lines over
-  the song the whole text's header reads, where it finds no other title. The converter's own header reading wins, except
-  where the title it reads, declared by no label, is what the model names the artist beside a title of its own: of two
-  bare lines the converter only guesses which is which. There, and where it reads no title, the crop is converted again
-  guessing no title (which could then only be a lyric). Where both name the same title and the converter read no artist,
-  the model's is suggested; and where it names none, a line left out right under the title is still the artist if the
-  converter reads it so and the model hardly takes it for clutter, whatever else the crop leaves out. The page's own
-  title and its lines left out settle what the heading runs together or puts the other way round (`PageTitle.witnessed`,
-  `ordered`). A tempo beside the song is its own only over a strumming pattern's beats (`PageStrumming`): elsewhere it
-  is a player's default. No readable text is `UNREADABLE_DOCUMENT`, not unsupported, and an encrypted PDF
-  `PROTECTED_DOCUMENT`.
+  converter would read its note groups (`[CEG]`) as chords; ChordPro holding an ABC block is no ABC. Of a page the app
+  read (`pageMarks`), the tunes among its lines are the songs (`AbcTunes.among`), unless those lines are a song
+  themselves; a paste keeps every word beside its tune. ChordPro extensions never go through the converter. A page's
+  text (a paste, a drop, or a one-text share; never a file) is cropped first by the page model, by the marked model only
+  where the marks count the text's lines. ChordPro is cropped only from a page the app read by its address
+  (`pageMarks`), and only before and after its song. No song, a crop keeping everything, one the converter finds nothing
+  in, or a failure converts the whole text, and so does one leaving out only the lines over the song the whole text's
+  header reads, where it finds no other title. The converter's own header reading wins, except where the title it reads,
+  declared by no label, is what the model names the artist beside a title of its own: of two bare lines the converter
+  only guesses which is which. There, and where it reads no title, the crop is converted again guessing no title (which
+  could then only be a lyric). Where both name the same title and the converter read no artist, the model's is
+  suggested; and where it names none, a line left out right under the title is still the artist if the converter reads
+  it so and the model hardly takes it for clutter, whatever else the crop leaves out. The page's own title and its lines
+  left out settle what the heading runs together or puts the other way round (`PageTitle.witnessed`, `ordered`). A tempo
+  beside the song is its own only over a strumming pattern's beats (`PageStrumming`): elsewhere it is a player's
+  default. No readable text is `UNREADABLE_DOCUMENT`, not unsupported, and an encrypted PDF `PROTECTED_DOCUMENT`.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
   converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
 - All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in

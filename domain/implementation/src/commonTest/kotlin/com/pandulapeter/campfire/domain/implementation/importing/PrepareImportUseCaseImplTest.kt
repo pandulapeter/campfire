@@ -346,6 +346,36 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `an ABC tune on a page is its song and the whole page can be had back`() = runTest {
+        val text = "Home\n\nX:1\nT:Mill Reel\nM:6/8\nK:G\nGAB c2d|]\nShare\nHome | About"
+        val song = prepare()(listOf(page(text).copy(pageMarks = List(text.lines().size) { null }))).songs.single()
+
+        val metadata = ChordProParser.parseMetadata(song.text)
+        assertEquals("Mill Reel", metadata.title)
+        assertEquals("G", metadata.key)
+        assertTrue("GAB c2d|]\n{end_of_abc}" in song.text && "Home" !in song.text && "Share" !in song.text, song.text)
+        assertTrue(song.wholePageText != null)
+    }
+
+    @Test
+    fun `a pasted text keeps the words typed under its ABC tune`() = runTest {
+        val song = prepare()(listOf(page("Mill Reel\n\nX:1\nT:Mill Reel\nK:G\nGAB c2d|]\n\nDown by the river light"))).songs.single()
+
+        assertTrue("Down by the river light" in song.text, song.text)
+    }
+
+    @Test
+    fun `a page with a song and an ABC tune keeps its song and ChordPro its block`() = runTest {
+        val tune = "X:1\nT:Mill Reel\nK:G\nGAB c2d|]"
+        suspend fun read(text: String) = prepare()(listOf(page(text).copy(pageMarks = List(text.lines().size) { null }))).songs.single().text
+
+        assertTrue("river light" in read("$SHEET\n$tune"))
+        assertTrue("river light" in read("$tune\n$SHEET"))
+        val written = read("{title: Mill Reel}\n\n{start_of_abc}\n$tune\n{end_of_abc}\n\nDown by the river")
+        assertTrue("{start_of_abc}\n$tune\n{end_of_abc}" in written && "Down by the river" in written, written)
+    }
+
+    @Test
     fun `pasted ChordPro holding an ABC block stays the ChordPro it is`() = runTest {
         val text = "{title: Lantern Reel}\n\n{start_of_verse}\n[G]Down by the [D]river\n{end_of_verse}\n\n{start_of_abc}\nX:1\nT:Lantern Reel\nK:G\nGABc|\n{end_of_abc}\n"
 

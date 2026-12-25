@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.abc
 
+import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
+
 /** Cuts an ABC file into its tunes, each a valid tune on its own. */
 public object AbcTunes {
 
@@ -21,6 +23,9 @@ public object AbcTunes {
      * book stays far below it; past it, the remaining tunes are written without the file header.
      */
     private const val MAX_COPIED_HEADER_LENGTH = 16_000_000
+
+    /** Chord symbols and annotations, decorations in either spelling, and fields inside a line. */
+    private val quoted = Regex("\"[^\"]*\"|![^!]*!|\\+[^+]*\\+|\\[[A-Za-z]:[^\\]]*\\]")
 
     /**
      * The tunes of [text], in order. A tune starts at its `X:` field and ends at the first blank line after its `K:`,
@@ -57,6 +62,28 @@ public object AbcTunes {
         }
         return tunes
     }
+
+    /**
+     * The tunes [text] prints among other lines, as a web page does, which [AbcText.isAbc] takes for no ABC: those of
+     * [split] with a number, a title, a key, and a bar line, since a page may well hold one of these by itself. Each ends
+     * before the words the page prints right under its music, and before the chords over them.
+     */
+    public fun among(text: String): List<String> = split(text).map(::withoutWordsUnder).filter { tune ->
+        '|' in tune && tune.lines().mapNotNull { AbcLines.field(it)?.letter }.containsAll(listOf('X', 'T', 'K'))
+    }
+
+    private fun withoutWordsUnder(tune: String): String {
+        val lines = tune.lines()
+        val key = lines.indexOfFirst { AbcLines.field(it)?.letter == 'K' }
+        val end = lines.indices.firstOrNull { it > key && holdsWords(lines[it]) } ?: return tune
+        return lines.take(end).dropLastWhile(::isChordRow).joinToString("\n")
+    }
+
+    /** Whether [line] is no music, telling by a small letter that is no note, rest, or bowing outside what music quotes. */
+    private fun holdsWords(line: String) = AbcLines.field(line) == null &&
+        quoted.replace(AbcLines.withoutComment(line), "").any { it in 'h'..'t' || it == 'w' || it > 'z' && it.isLetter() }
+
+    private fun isChordRow(line: String) = line.split(' ', '|').filter { it.isNotEmpty() }.all(ChordProChordNames::isChordName)
 
     private fun isTuneStart(line: String) = AbcLines.field(line)?.letter == 'X'
 
