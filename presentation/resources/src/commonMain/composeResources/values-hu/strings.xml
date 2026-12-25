@@ -30,6 +30,8 @@
     <string name="import_exit_message">A Campfire még olvassa az importálandó fájlokat. Ha most kilépsz, az importálás leáll, és semmi sem kerül belőle a könyvtáradba.</string>
     <string name="import_exit_confirm">Leállítás és kilépés</string>
     <string name="import_exit_keep">Importálás folytatása</string>
+    <string name="app_link_drops_import">Ebből az importálásból még semmi sincs a könyvtáradban. Ha továbblépsz, elvész.</string>
+    <string name="app_link_closes_form">Még nyitva van valami, amit kitöltöttél. Ha továbblépsz, bezárul, és elvész, amit ott nem mentettél.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">Fájlok importálása</string>

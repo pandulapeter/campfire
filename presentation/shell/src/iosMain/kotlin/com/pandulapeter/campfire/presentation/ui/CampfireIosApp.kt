@@ -141,7 +141,7 @@ fun CampfireIosApp(
             getCoverArt = koinInject(),
         )
     }
-    AppLinksEffect(viewModel = viewModel, appLinks = appLinks)
+    AppLinksEffect(viewModel = viewModel, appLinks = appLinks, widgetFiles = widgetFiles)
     if (audienceScreens != null) AudienceScreensEffect(controller = viewModel.audienceController, audienceScreens = audienceScreens)
     // Asked as the app starts, without reading the pasteboard: the view model asks only once, and only on a first launch.
     LaunchedEffect(viewModel) { viewModel.firstRunController.offerClipboardLink(IosClipboardLinkReader) }

@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -85,6 +86,7 @@ internal fun VisualNoteSheet(
         }
     }
     CountAsOverlay()
+    CountAsUnsavedForm(value.text.trim() != words.trim())
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.visual_note),

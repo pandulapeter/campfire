@@ -276,10 +276,22 @@ class BrowserRoutesTest {
 
     @Test
     fun `an address naming a song or a setlist that is gone falls back to its list`() {
-        assertEquals("songs", BrowserRoutes.fallbackPathOf("song/unknown"))
-        assertEquals("setlists", BrowserRoutes.fallbackPathOf("setlist/unknown/a"))
-        assertEquals("setlists", BrowserRoutes.fallbackPathOf("/setlist/set/gone/"))
-        assertEquals("", BrowserRoutes.fallbackPathOf("nope"))
+        assertEquals(listOf("songs"), BrowserRoutes.fallbackPathsOf("song/unknown", renamedSetlists = emptyMap()))
+        assertEquals("setlists", BrowserRoutes.fallbackPathsOf("setlist/unknown/a", renamedSetlists = emptyMap()).last())
+        assertEquals(listOf(""), BrowserRoutes.fallbackPathsOf("nope", renamedSetlists = emptyMap()))
+    }
+
+    @Test
+    fun `a song gone from its setlist falls back to the setlist`() =
+        assertEquals(listOf("setlist/set", "setlists"), BrowserRoutes.fallbackPathsOf("/setlist/set/gone/", renamedSetlists = emptyMap()))
+
+    @Test
+    fun `an address naming a setlist by its old name falls back to the same place in the renamed one`() {
+        val renamed = mapOf("old name.setlist.json" to "new name.setlist.json")
+        val old = BrowserRoutes.setlistPathOf("old name.setlist.json", null)
+        val new = BrowserRoutes.setlistPathOf("new name.setlist.json", null)
+        assertEquals(listOf(new, "setlists"), BrowserRoutes.fallbackPathsOf(old, renamed))
+        assertEquals(listOf("$new/a", new, "setlists"), BrowserRoutes.fallbackPathsOf("$old/a", renamed))
     }
 
     @Test

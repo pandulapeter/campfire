@@ -30,6 +30,8 @@
     <string name="import_exit_message">Campfire ще читає файли для імпорту. Якщо закрити Campfire зараз, імпорт зупиниться і до бібліотеки нічого з нього не додасться.</string>
     <string name="import_exit_confirm">Зупинити й закрити</string>
     <string name="import_exit_keep">Продовжити імпорт</string>
+    <string name="app_link_drops_import">З цього імпорту в бібліотеці ще нічого немає. Якщо продовжити, його буде скасовано.</string>
+    <string name="app_link_closes_form">Те, що ти заповнюєш, ще відкрите. Якщо продовжити, воно закриється, а все незбережене там буде втрачено.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">Імпорт файлів</string>

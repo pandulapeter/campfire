@@ -30,6 +30,8 @@
     <string name="import_exit_message">Campfire is still reading the files to import. Closing Campfire now stops the import, and nothing from it is added to your library.</string>
     <string name="import_exit_confirm">Stop and close</string>
     <string name="import_exit_keep">Keep importing</string>
+    <string name="app_link_drops_import">Nothing from this import is in your library yet. Going on discards it.</string>
+    <string name="app_link_closes_form">Something you were filling in is still open. Going on closes it, and anything you have not saved there is lost.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">Importing files</string>

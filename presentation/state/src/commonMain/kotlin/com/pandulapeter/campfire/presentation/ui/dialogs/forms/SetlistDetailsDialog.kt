@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.FocusRequester
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -124,9 +125,10 @@ fun SetlistDetailsDialog(
     val date = LocalDate.parse(dateText)
     var isCountdownShown by rememberSaveable { mutableStateOf(initialIsCountdownShown) }
     val isValid = setlistTitle.text.isNotBlank()
-    val hasChanges = !requiresChanges || setlistTitle.text.trim() != initialTitle.trim() ||
+    val hasChanges = setlistTitle.text.trim() != initialTitle.trim() ||
         description.trim() != initialDescription.trim() || dateText != startingDateText ||
         isCountdownShown != initialIsCountdownShown
+    CountAsUnsavedForm(hasChanges)
     var hasTitleBeenFocused by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = isTitleFocused)
@@ -187,7 +189,7 @@ fun SetlistDetailsDialog(
         },
         confirmButton = { close ->
             BottomSheetConfirmButton(
-                enabled = isValid && hasChanges,
+                enabled = isValid && (hasChanges || !requiresChanges),
                 onClick = {
                     confirmOnce {
                         onConfirm(setlistTitle.text, description, date, isCountdownShown)

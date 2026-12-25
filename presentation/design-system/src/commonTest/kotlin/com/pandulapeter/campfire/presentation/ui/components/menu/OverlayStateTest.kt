@@ -31,6 +31,18 @@ class OverlayStateTest {
     }
 
     @Test
+    fun `an unsaved form counts until every changed one is settled and is no menu`() {
+        val state = OverlayState()
+        state.onFormChanged()
+        state.onFormChanged()
+        state.onFormSettled()
+        assertTrue(state.hasUnsavedForm)
+        assertFalse(state.isAnyMenuOpen)
+        state.onFormSettled()
+        assertFalse(state.hasUnsavedForm)
+    }
+
+    @Test
     fun `two states count apart`() {
         val first = OverlayState()
         val second = OverlayState()

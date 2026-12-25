@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -85,6 +86,8 @@ fun SongMetadataDialog(
             onValueChange = { value -> values = values + (field to value) },
         )
     }
+    val hasChanges = SONG_METADATA_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() }
+    CountAsUnsavedForm(hasChanges)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.song_details_metadata_edit),
@@ -119,7 +122,7 @@ fun SongMetadataDialog(
         },
         confirmButton = { close ->
             BottomSheetConfirmButton(
-                enabled = SONG_METADATA_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() },
+                enabled = hasChanges,
                 onClick = {
                     setSongMetadata(dialog.target, values.fromSongMetadataDraft(), offeredValues.fromSongMetadataDraft())
                     close()

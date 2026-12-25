@@ -12,8 +12,8 @@ import SwiftUI
 import WidgetKit
 
 /// The next gig, or a setlist the user chose, and how far away its day is, over its songs listed as Random picks lists its
-/// picks (medium and large). A song opens the setlist at it; the rest of the widget, the setlist's first song read from it
-/// (or the setlists screen, where there is no setlist to show).
+/// picks (medium and large). A song opens the setlist at it; the rest of the widget, the setlists screen with the setlist
+/// brought into sight.
 struct SetlistWidget: Widget {
     nonisolated static let kind = "Setlist"
 

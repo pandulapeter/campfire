@@ -344,14 +344,14 @@ class EditorSession(
     }
 
     private fun leaveEditor() {
-        // Taken before the dialog is dismissed, which would otherwise report this exit as cancelled. Asked again, for what
-        // else an exit may have to ask about (an import still being read).
+        // Taken before the dialog is dismissed, which would otherwise report this exit as cancelled. Closing the app is asked
+        // for again, for what else it may have to ask about (an import still being read).
         val exit = takePendingExit()
         // The draft goes first: with it still there, popping the editor would only ask the same question again.
         _editorDraft.update { null }
         dialogHost.dismissDialog()
         popBackStack()
-        exit?.let { requestExit(it.exit, it.onCancelled) }
+        exit?.let { if (it.isClosingApp) requestExit(it.exit, it.onCancelled) else it.exit() }
     }
 
     /** The editor's Save action, which alone says that it saved: leaving with Save says so by leaving. */

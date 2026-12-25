@@ -65,6 +65,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableCont
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -108,6 +109,7 @@ fun SongAttachmentsDialog(
             }
         }
     }
+    CountAsUnsavedForm(rows != dialog.attachments)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.song_details_attachments_edit),

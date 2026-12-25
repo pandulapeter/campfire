@@ -70,6 +70,8 @@ import com.pandulapeter.campfire.presentation.resources.song_image
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.openAppLink
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
@@ -85,6 +87,7 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
@@ -111,6 +114,18 @@ internal class SongDrawingTest {
         restart()
         openSong()
         waitUntil(timeoutMillis = WAIT_MILLIS) { redIn(line) > 0 }
+    }
+
+    @Test
+    fun `a link opened while drawing saves the strokes and leaves the song without asking`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        val line = firstLine()
+        startDrawing()
+        drawOver(line)
+        runOnIdle { viewModel.openAppLink(link = "campfire://songs", clipboard = { error("No link here pastes.") }) }
+        waitForLibrary { MARK in songFile().readText() }
+        waitUntil(timeoutMillis = WAIT_MILLIS) { viewModel.navigator.backStack.last() == CampfireDestination.Songs }
+        assertNull(viewModel.dialogHost.visibleDialog.value)
     }
 
     @Test

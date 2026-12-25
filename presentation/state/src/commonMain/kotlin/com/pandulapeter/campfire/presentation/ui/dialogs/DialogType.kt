@@ -311,6 +311,11 @@ sealed interface DialogType {
     data object UnsavedChanges : DialogType
     /** Asked before drawing on a song ends with strokes the reader has not saved; [onAnswered] is told whether to save them. */
     data class UnsavedDrawing(val onAnswered: (isSaved: Boolean) -> Unit) : DialogType
+    /**
+     * Asked before an app link takes the app elsewhere over an import not written yet ([isImport]), or else over a sheet
+     * with something typed or picked that is not saved, see `LinkRefusal`.
+     */
+    data class LeaveForLink(val isImport: Boolean, val onConfirmed: () -> Unit) : DialogType
     /** Asked before a key that otherwise only goes back closes the application, see `AppExitController.confirmExit`. */
     data object ConfirmExit : DialogType
     /**

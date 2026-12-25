@@ -159,10 +159,14 @@ class LaunchState(
      * Opens the place [resolve] picks for an app link (`AppLinks`), and answers why not where it did not ([LinkRefusal]).
      * One that started the app holds the launch screen as [navigateOnLaunch] does, unless an address already did; any
      * replaces whatever stack the app is on, as a browser's typed address does, a stack restored after the process was
-     * killed included, since the link is what the user has just asked for. Refused over what leaving would lose: the
-     * editor's unsaved text (`Navigator.restoreNavigationState`), a first run's onboarding, and an import under review.
+     * killed included, since the link is what the user has just asked for. Refused over a first run's onboarding and over
+     * what leaving would lose: what [loss] answers ([linkLossOf]) and the editor's unsaved text
+     * (`Navigator.restoreNavigationState`).
      */
-    suspend fun navigateToLink(resolve: (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?): LinkRefusal? {
+    suspend fun navigateToLink(
+        loss: () -> LinkRefusal? = { null },
+        resolve: suspend (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?,
+    ): LinkRefusal? {
         val isLaunch = !hasShownApp && !hasNavigatedOnLaunch
         if (isLaunch) {
             hasNavigatedOnLaunch = true
@@ -172,10 +176,8 @@ class LaunchState(
             val destination = awaitDestination(resolve)
             when {
                 backStack.any { it is CampfireDestination.Onboarding && !it.isOpenedFromSettings } -> LinkRefusal.ONBOARDING
-                backStack.any { it == CampfireDestination.ImportReport || (it as? CampfireDestination.SongDetails)?.importPreview != null } -> LinkRefusal.IMPORT
                 destination == null -> LinkRefusal.NOWHERE
-                !restoreNavigationState(destination) -> LinkRefusal.UNSAVED_EDITOR_TEXT
-                else -> null
+                else -> loss() ?: LinkRefusal.UNSAVED_EDITOR_TEXT.takeUnless { restoreNavigationState(destination) }
             }
         } finally {
             if (isLaunch) _isLaunchNavigationPending.value = false
@@ -183,14 +185,14 @@ class LaunchState(
     }
 
     /** Waits for the library and opens what [resolve] picks from it, only from the launch's home screen alone. */
-    private suspend fun navigate(resolve: (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?): Boolean {
+    private suspend fun navigate(resolve: suspend (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?): Boolean {
         val destination = awaitDestination(resolve)
         // Its home screen alone, whichever that is: the Songs switch may move it while the launch is waiting.
         return destination != null && backStack.size == 1 && restoreNavigationState(destination)
     }
 
     /** What [resolve] picks once the library has been read and a draft reopened on launch is on screen. */
-    private suspend fun awaitDestination(resolve: (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?): NavigationState? {
+    private suspend fun awaitDestination(resolve: suspend (songs: List<Song>, setlists: List<Setlist>, isPerformanceModeEnabled: Boolean) -> NavigationState?): NavigationState? {
         val state = combine(screenData, isDemoLibraryPending) { state, isDemoLibraryPending -> state.takeUnless { isDemoLibraryPending } }
             .first { it != null && it !is DataState.Loading }
             ?.data

@@ -79,8 +79,7 @@ data class WidgetSnapshot(
      * @property date Its day as `yyyy-MM-dd`, which the widgets count days to.
      * @property formattedDate The same day as the app writes it in its language.
      * @property songFileNames Its songs the library holds, in order: [songs] names each.
-     * @property link The app link that opens its first song read from it, or for a setlist with none, the setlists screen
-     *   with it brought into sight.
+     * @property link The app link that opens the setlists screen with it brought into sight.
      * @property songLinks The app link of each of [songFileNames], opening the setlist at that song; empty in a snapshot
      *   written before it was part of one.
      */

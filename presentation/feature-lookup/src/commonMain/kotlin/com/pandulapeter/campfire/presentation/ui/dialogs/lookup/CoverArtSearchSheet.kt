@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.lookup
 
 import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -93,6 +94,11 @@ fun CoverArtSearchSheet(
     var loadedUrls by rememberSaveable { mutableStateOf(emptySet<String>()) }
     val query = CoverArtQuery(artist = artist, album = album, title = title)
     val usableAddress = ChordProCoverArt.usableUrl(address)
+    val pickedUrl = when (mode) {
+        CoverArtSheetMode.SEARCH -> selectedUrl
+        CoverArtSheetMode.ADDRESS -> usableAddress
+    }
+    CountAsUnsavedForm(selectedUrl != null || address.trim() != dialog.song.coverArtUrl.orEmpty().trim())
     CampfireBottomSheet(
         title = stringResource(if (dialog.song.coverArtUrl == null) Res.string.song_details_set_cover_art else Res.string.song_details_change_cover_art),
         subtitle = songLabel(dialog.song),
@@ -101,19 +107,10 @@ fun CoverArtSearchSheet(
             CoverArtSearchActions(
                 target = dialog.target,
                 canRemove = dialog.song.coverArtUrl != null,
-                canSave = when (mode) {
-                    CoverArtSheetMode.SEARCH -> selectedUrl != null && selectedUrl in loadedUrls && selectedUrl != dialog.song.coverArtUrl
-                    CoverArtSheetMode.ADDRESS -> usableAddress != null && usableAddress != dialog.song.coverArtUrl
-                },
+                canSave = pickedUrl != null && pickedUrl != dialog.song.coverArtUrl && (mode == CoverArtSheetMode.ADDRESS || pickedUrl in loadedUrls),
                 onRemove = { dialogHost.showDialog(DialogType.RemoveSongCoverArt(song = dialog.song, target = dialog.target)) },
                 onSave = {
-                    setSongCoverArt(
-                        dialog.target,
-                        when (mode) {
-                            CoverArtSheetMode.SEARCH -> selectedUrl
-                            CoverArtSheetMode.ADDRESS -> usableAddress
-                        },
-                    )
+                    setSongCoverArt(dialog.target, pickedUrl)
                     close()
                 },
             )

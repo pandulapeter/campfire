@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.data.model.song.Song
  * - `song/{song}`, and `song/{song}/edit` for its editor;
  * - `setlist/{setlist}/{song}` — a song read from a setlist, which follows the pager from song to song;
  * - `setlist/{setlist}`, never written: the setlists screen with that setlist brought into sight
- *   ([setlistToRevealOf]), which a home screen widget opens for a setlist with no songs to read;
+ *   ([setlistToRevealOf]), which a home screen widget opens for the setlist it shows;
  * - `import` — the import screen, which an address opened on its own names nothing for, since what it shows is an
  *   import running in the page that is gone;
  * - the address of the screen under it again for the editor of a song that has no file yet, which a reload reopens from
@@ -289,13 +289,29 @@ object BrowserRoutes {
     }
 
     /**
-     * Where an address [resolve] finds nothing for is opened instead: the songs screen for a song that is gone, the
-     * setlists screen for a setlist, else the home screen.
+     * Where an address [resolve] finds nothing for is opened instead, the first of these that names something: the songs
+     * screen for a song that is gone, and else the home screen; for a setlist, the same place in the one it was renamed to
+     * ([renamedSetlists], the new file name by the old), then that setlist brought into sight where it no longer holds the
+     * song, then the setlists screen.
      */
-    fun fallbackPathOf(path: String) = when (path.trim('/').substringBefore('/')) {
-        SONG -> SONGS
-        SETLIST -> SETLISTS
-        else -> ROOT
+    fun fallbackPathsOf(path: String, renamedSetlists: Map<String, String>): List<String> {
+        val segments = path.split('/').filter { it.isNotEmpty() }
+        return when (segments.firstOrNull()) {
+            SONG -> listOf(SONGS)
+            SETLIST -> {
+                val named = segments.getOrNull(1)
+                val renamed = named?.let(::decodePathSegment)
+                    ?.let { name -> candidates(name, LibraryFiles.SETLIST_EXTENSION).firstNotNullOfOrNull(renamedSetlists::get) }
+                    ?.let(::setlistPathSegment)
+                listOfNotNull(
+                    renamed?.let { (listOf(SETLIST, it) + segments.drop(2)).joinToString("/") },
+                    (renamed ?: named)?.let { "$SETLIST/$it" },
+                    SETLISTS,
+                ).distinct()
+            }
+
+            else -> listOf(ROOT)
+        }
     }
 
     /** The setlist a `setlist/{setlist}` address brings into sight, where [setlists] holds it. */

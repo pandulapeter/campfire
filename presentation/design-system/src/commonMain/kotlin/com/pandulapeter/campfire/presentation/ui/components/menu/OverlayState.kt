@@ -59,6 +59,22 @@ class OverlayState {
         openMenuCount--
     }
 
+    private var unsavedFormCount = 0
+
+    /**
+     * Whether a sheet holds something typed or picked that closing it would lose ([CountAsUnsavedForm]). Only what is about to
+     * close it reads this, so it is no snapshot state.
+     */
+    val hasUnsavedForm: Boolean get() = unsavedFormCount > 0
+
+    fun onFormChanged() {
+        unsavedFormCount++
+    }
+
+    fun onFormSettled() {
+        unsavedFormCount--
+    }
+
     /** How to close each open menu that takes no focus, the last opened last. Only key and press handlers read it. */
     private val unfocusedMenus = mutableListOf<() -> Unit>()
 

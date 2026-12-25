@@ -13,15 +13,26 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.app_link_closes_form
+import com.pandulapeter.campfire.presentation.resources.app_link_drops_import
+import com.pandulapeter.campfire.presentation.resources.backing_discard_changes_title
+import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.drawing_unsaved_confirmation
+import com.pandulapeter.campfire.presentation.resources.import_exit_keep
+import com.pandulapeter.campfire.presentation.resources.import_exit_title
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
+import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.UnsavedChangesDialog
 
-/** Asks what becomes of work not saved yet, the editor's or the strokes being drawn on a song. */
+/** Asks what becomes of work not saved yet: the editor's, the strokes being drawn on a song, or what an app link would close. */
 @Composable
-internal fun UnsavedWorkDialog(dialog: DialogType, viewModel: CampfireViewModel) =
-    if (dialog is DialogType.UnsavedDrawing) UnsavedDrawingHost(dialog = dialog, dialogHost = viewModel.dialogHost) else UnsavedChangesHost(viewModel = viewModel)
+internal fun UnsavedWorkDialog(dialog: DialogType, viewModel: CampfireViewModel) = when (dialog) {
+    is DialogType.UnsavedDrawing -> UnsavedDrawingHost(dialog = dialog, dialogHost = viewModel.dialogHost)
+    is DialogType.LeaveForLink -> LeaveForLinkHost(dialog = dialog, dialogHost = viewModel.dialogHost)
+    else -> UnsavedChangesHost(viewModel = viewModel)
+}
 
 /** [UnsavedChangesDialog] over the editor session. */
 @Composable
@@ -47,3 +58,17 @@ private fun UnsavedDrawingHost(dialog: DialogType.UnsavedDrawing, dialogHost: Di
         onSave = { answer(true) },
     )
 }
+
+/** The import or the sheet an app link would close can only be let go of or kept: neither has a Save to offer from here. */
+@Composable
+private fun LeaveForLinkHost(dialog: DialogType.LeaveForLink, dialogHost: DialogHost) = ConfirmationDialog(
+    title = stringResource(if (dialog.isImport) Res.string.import_exit_title else Res.string.backing_discard_changes_title),
+    text = stringResource(if (dialog.isImport) Res.string.app_link_drops_import else Res.string.app_link_closes_form),
+    confirmLabel = stringResource(Res.string.song_editor_discard),
+    dismissLabel = stringResource(if (dialog.isImport) Res.string.import_exit_keep else Res.string.cancel),
+    onDismiss = dialogHost::dismissDialog,
+    onConfirm = {
+        dialogHost.dismissDialog()
+        dialog.onConfirmed()
+    },
+)

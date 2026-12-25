@@ -118,21 +118,13 @@ class WidgetSnapshotBuilderTest {
     }
 
     @Test
-    fun `a setlist keeps the songs the library holds and opens the first of them in setlist mode`() {
+    fun `a setlist keeps the songs the library holds and is brought into sight on the setlists screen`() {
         val gig = build().setlists.first()
         assertEquals(listOf(b.fileName, a.fileName), gig.songFileNames)
         assertEquals("2026-12-01", gig.date)
         assertEquals("on 2026-12-01", gig.formattedDate)
-        assertEquals(
-            shown(
-                listOf(
-                    CampfireDestination.Songs,
-                    CampfireDestination.Setlists,
-                    CampfireDestination.SongDetails(songFileNames = listOf(b.fileName, a.fileName), setlistFileName = gig.fileName, initialIndex = 0),
-                ),
-            ),
-            open(gig.link),
-        )
+        assertEquals(listOf<Any>(CampfireDestination.Songs, CampfireDestination.Setlists), open(gig.link))
+        assertEquals(gig.fileName, BrowserRoutes.setlistToRevealOf(AppLinks.pathOf(gig.link)!!, library.setlists))
     }
 
     @Test

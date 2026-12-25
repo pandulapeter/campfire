@@ -108,8 +108,24 @@ class AppExitController(
                 importWork.state.value.isCancellable -> DialogType.StopImportBeforeExit
                 else -> return@launch onExit()
             }
-            pendingExit = PendingExit(exit = onExit, onCancelled = onCancelled, question = question)
+            pendingExit = PendingExit(exit = onExit, onCancelled = onCancelled, isClosingApp = true, question = question)
             dialogHost.showDialog(question)
+        }
+    }
+
+    /**
+     * Leaving the editor on top for an app link: [onLeft] runs once its text is saved or discarded, the editor gone, and never
+     * where the reader stays or the save fails. It waits in the same place as an exit, so that whichever is asked for last,
+     * another link or a quit, is the one the answer runs.
+     */
+    fun requestToLeaveEditor(onLeft: () -> Unit) {
+        scope.launch {
+            editorSession.currentSaveJob?.join()
+            takePendingExit()?.onCancelled?.invoke()
+            if (!editorSession.hasUnsavedEditorText()) return@launch onLeft()
+            if (backStack.lastOrNull() !is CampfireDestination.SongEditor) return@launch
+            pendingExit = PendingExit(exit = onLeft, onCancelled = {}, isClosingApp = false, question = DialogType.UnsavedChanges)
+            dialogHost.showDialog(DialogType.UnsavedChanges)
         }
     }
 

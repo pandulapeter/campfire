@@ -30,6 +30,8 @@
     <string name="import_exit_message">Το Campfire διαβάζει ακόμα τα αρχεία της εισαγωγής. Αν το κλείσεις τώρα, η εισαγωγή θα διακοπεί και τίποτα από αυτήν δεν θα προστεθεί στη βιβλιοθήκη σου.</string>
     <string name="import_exit_confirm">Διακοπή και κλείσιμο</string>
     <string name="import_exit_keep">Συνέχιση εισαγωγής</string>
+    <string name="app_link_drops_import">Τίποτα από αυτήν την εισαγωγή δεν είναι ακόμα στη βιβλιοθήκη σου. Αν συνεχίσεις, θα απορριφθεί.</string>
+    <string name="app_link_closes_form">Κάτι που συμπλήρωνες είναι ακόμα ανοιχτό. Αν συνεχίσεις, θα κλείσει και ό,τι δεν έχεις αποθηκεύσει εκεί θα χαθεί.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">Εισαγωγή αρχείων</string>

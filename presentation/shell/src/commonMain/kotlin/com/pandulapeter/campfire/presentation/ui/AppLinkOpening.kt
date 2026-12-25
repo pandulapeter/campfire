@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.launch.LinkRefusal
+import com.pandulapeter.campfire.presentation.ui.launch.linkLossOf
 import com.pandulapeter.campfire.presentation.ui.navigation.AppLinks
 import com.pandulapeter.campfire.presentation.ui.navigation.BrowserRoutes
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -23,33 +24,54 @@ import kotlinx.coroutines.yield
 
 /**
  * Opens what an app link names ([AppLinks]), a launcher shortcut's or a home screen widget's among them: the place its
- * web address opens ([BrowserRoutes.resolve]), else the songs or the setlists screen for a song or a setlist the library
- * no longer holds, else the home screen ([BrowserRoutes.fallbackPathOf]). A setlist's own address brings it into sight
- * on the setlists screen ([BrowserRoutes.setlistToRevealOf]). New song and Paste a song
+ * web address opens ([BrowserRoutes.resolve]), else the nearest place to a song or a setlist the library no longer holds
+ * ([BrowserRoutes.fallbackPathsOf]), a setlist renamed since the link was written found by [renamedSetlists]. A setlist's own
+ * address brings it into sight on the setlists screen ([BrowserRoutes.setlistToRevealOf]). New song and Paste a song
  * ([BrowserRoutes.LinkAction]) then do what the songs screen's New button and Paste from clipboard do, once the app is on
  * screen, and only where those are offered; a paste reads the clipboard with [clipboard], which asks the system as the
- * button does. Over what leaving would lose nothing happens ([LinkRefusal]); anywhere else the dialogs open close
- * themselves ([DialogHost.closeAll]), a sheet sliding away first, as the screens they were opened over have gone. New song
- * over its own sheet already open keeps it.
+ * button does.
+ *
+ * Whatever is on screen gives way. Where that would lose something ([LinkRefusal]) the reader is asked first, and the link
+ * is opened anew once they let go of it ([accepted] is what they have so far), so that it finds the library as their answer
+ * left it. The dialogs open close themselves ([DialogHost.closeAll]), a sheet sliding away first, as the screens they were
+ * opened over have gone; New song over its own sheet already open keeps it.
  */
-internal fun CampfireViewModel.openAppLink(link: String, clipboard: ClipboardTextReader) {
+internal fun CampfireViewModel.openAppLink(
+    link: String,
+    clipboard: ClipboardTextReader,
+    renamedSetlists: suspend () -> Map<String, String> = { emptyMap() },
+    accepted: Set<LinkRefusal> = emptySet(),
+) {
     val path = AppLinks.pathOf(link) ?: return
     val action = BrowserRoutes.LinkAction.of(path)
     // The first segment alone, which names a screen: the rest may name a song.
     println("App link opened: ${action?.name ?: path.substringBefore('/').ifEmpty { "home" }}")
     viewModelScope.launch {
+        val isOnSetlists = navigator.backStack.lastOrNull() == CampfireDestination.Setlists
         var revealedSetlist: String? = null
-        val refusal = launchState.navigateToLink { songs, setlists, isPerformanceModeEnabled ->
+        val refusal = launchState.navigateToLink(
+            loss = {
+                val isFormKept = action == BrowserRoutes.LinkAction.NEW_SONG && dialogHost.visibleDialog.value == DialogType.NewSong
+                linkLossOf(
+                    report = importReportState.importReport.value,
+                    hasUnsavedForm = dialogHost.overlayState.hasUnsavedForm && !isFormKept,
+                    accepted = accepted,
+                )
+            },
+        ) { songs, setlists, isPerformanceModeEnabled ->
             val current = navigator.navigationState
-            revealedSetlist = BrowserRoutes.setlistToRevealOf(path = path, setlists = setlists)
-            BrowserRoutes.resolve(path = path, songs = songs, setlists = setlists, current = current, isPerformanceModeEnabled = isPerformanceModeEnabled)
-                ?: run {
-                    println("App link names nothing in the library")
-                    val fallback = BrowserRoutes.fallbackPathOf(path)
-                    BrowserRoutes.resolve(path = fallback, songs = songs, setlists = setlists, current = current, isPerformanceModeEnabled = isPerformanceModeEnabled)
-                }
+            fun resolve(path: String) = BrowserRoutes
+                .resolve(path = path, songs = songs, setlists = setlists, current = current, isPerformanceModeEnabled = isPerformanceModeEnabled)
+                ?.also { revealedSetlist = BrowserRoutes.setlistToRevealOf(path = path, setlists = setlists) }
+            resolve(path) ?: run {
+                println("App link names nothing in the library")
+                BrowserRoutes.fallbackPathsOf(path = path, renamedSetlists = renamedSetlists()).firstNotNullOfOrNull(::resolve)
+            }
         }
-        if (refusal != null) return@launch println("App link not followed: ${refusal.name.lowercase()}")
+        if (refusal != null) {
+            println("App link not followed: ${refusal.name.lowercase()}")
+            return@launch askToLeaveForLink(refusal) { openAppLink(link, clipboard, renamedSetlists, accepted + refusal) }
+        }
         val openDialog = dialogHost.visibleDialog.value
         val isNewSongOpen = action == BrowserRoutes.LinkAction.NEW_SONG && openDialog == DialogType.NewSong
         if (openDialog != null && !isNewSongOpen) {
@@ -57,7 +79,7 @@ internal fun CampfireViewModel.openAppLink(link: String, clipboard: ClipboardTex
             dialogHost.closeAll()
         }
         revealedSetlist?.let { fileName ->
-            if (navigator.backStack.lastOrNull() == CampfireDestination.Setlists) setlistsController.revealSetlist(fileName, isAnimated = false)
+            if (navigator.backStack.lastOrNull() == CampfireDestination.Setlists) setlistsController.revealSetlist(fileName, isAnimated = isOnSetlists)
         }
         if (action == null || isNewSongOpen) return@launch
         launchState.isAppOnScreen.first { it }
@@ -80,5 +102,19 @@ internal fun CampfireViewModel.openAppLink(link: String, clipboard: ClipboardTex
                 println("App link's paste not offered here")
             }
         }
+    }
+}
+
+/**
+ * Asks before what [refusal] names is lost to an app link, once the app is on screen, and has the link followed ([follow])
+ * when the reader lets go of it. A first run's onboarding is finished before anything else, so over that nothing is asked.
+ */
+private suspend fun CampfireViewModel.askToLeaveForLink(refusal: LinkRefusal, follow: () -> Unit) {
+    if (refusal == LinkRefusal.ONBOARDING || refusal == LinkRefusal.NOWHERE) return
+    launchState.isAppOnScreen.first { it }
+    if (refusal == LinkRefusal.UNSAVED_EDITOR_TEXT) {
+        appExitController.requestToLeaveEditor(follow)
+    } else {
+        dialogHost.showDialog(DialogType.LeaveForLink(isImport = refusal == LinkRefusal.IMPORT, onConfirmed = follow))
     }
 }

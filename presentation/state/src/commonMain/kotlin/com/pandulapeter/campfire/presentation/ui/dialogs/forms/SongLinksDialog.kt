@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -124,6 +125,7 @@ fun SongLinksDialog(
         typedRowId = row.id
         coroutineScope.launch { listState.reveal(key = row.id, index = rows.lastIndex + ROWS_START_INDEX, size = size) }
     }
+    CountAsUnsavedForm(rows.map { it.link }.filter { it.url.isNotBlank() || !it.name.isNullOrBlank() } != dialog.links)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.song_details_links_edit),

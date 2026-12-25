@@ -30,6 +30,8 @@
     <string name="import_exit_message">Campfire leest de bestanden voor de import nog. Als je Campfire nu sluit, stopt de import en wordt er niets aan je bibliotheek toegevoegd.</string>
     <string name="import_exit_confirm">Stoppen en sluiten</string>
     <string name="import_exit_keep">Doorgaan met importeren</string>
+    <string name="app_link_drops_import">Er staat nog niets van deze import in je bibliotheek. Als je doorgaat, wordt hij verworpen.</string>
+    <string name="app_link_closes_form">Iets wat je aan het invullen was, staat nog open. Als je doorgaat, wordt het gesloten en ben je kwijt wat je daar niet hebt opgeslagen.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">Bestanden importeren</string>

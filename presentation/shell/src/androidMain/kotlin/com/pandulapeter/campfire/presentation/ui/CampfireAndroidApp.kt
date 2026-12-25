@@ -134,7 +134,7 @@ fun CampfireAndroidApp(
             getCoverArt = koinInject(),
         )
     }
-    AppLinksEffect(viewModel = viewModel, appLinks = appLinks)
+    AppLinksEffect(viewModel = viewModel, appLinks = appLinks, widgetFiles = widgetFiles)
     AudiencePresentationEffect(controller = viewModel.audienceController)
     val activity = LocalActivity.current as? ComponentActivity
     // Android clears the view model with every activity that is destroyed outside a configuration change, finishing

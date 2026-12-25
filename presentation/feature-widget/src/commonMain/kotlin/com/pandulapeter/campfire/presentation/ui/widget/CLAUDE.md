@@ -39,9 +39,10 @@ shells' (`app/android`'s Glance widgets, `app/ios`'s `CampfireWidgets` extension
   the app left (a theme picked, then the home screen) is published at once, not at the return.
 - A counted text is a `Plural` of the language's template for each count from 0 to 199 (a larger count reads as the
   one past 100 with its last two digits), so neither platform needs the plural rules.
-- **Every tap is an app link** (`navigation/CLAUDE.md`), built here: a song's details, a setlist's first song in setlist
-  mode, else (no songs) `setlist/{setlist}`, which brings it into sight, and each of a setlist's songs (`songLinks`) the
-  setlist at that song.
+- **Every tap is an app link** (`navigation/CLAUDE.md`), built here: a song's details, `setlist/{setlist}` for a setlist,
+  which brings it into sight on the setlists screen (never its first song: a tap beside the rows named none), and each of
+  its songs (`songLinks`) the setlist at that song. A widget drawn before a rename still links to the old name, so the
+  shell follows it through `renamedSetlists` too.
 - The decisions are pure and tested here (`WidgetContent.kt`), Android's widgets calling them: the draw (up to the
   count, by a seed the widget keeps, each song ranked by its file name's hash alone so the library's order never changes
   it; no 20-song threshold, the songs list's Random picks switch does not apply) from the songs the widget's filter

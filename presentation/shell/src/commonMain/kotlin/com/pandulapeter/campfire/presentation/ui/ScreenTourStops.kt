@@ -108,6 +108,8 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.DeleteLibrary to emptyList(),
         DialogType.UnsavedChanges to editor,
         DialogType.UnsavedDrawing(onAnswered = {}) to overSong,
+        DialogType.LeaveForLink(isImport = true, onConfirmed = {}) to listOf(CampfireDestination.ImportReport),
+        DialogType.LeaveForLink(isImport = false, onConfirmed = {}) to emptyList(),
         DialogType.ConfirmExit to emptyList(),
         DialogType.StopImportBeforeExit to emptyList(),
         DialogType.ConfirmImportReplace(count = 2) to listOf(CampfireDestination.ImportReport),

@@ -30,6 +30,8 @@
     <string name="import_exit_message">O Campfire ainda está lendo os arquivos a importar. Se você sair agora, a importação para e nada dela é adicionado à sua biblioteca.</string>
     <string name="import_exit_confirm">Parar e sair</string>
     <string name="import_exit_keep">Continuar importando</string>
+    <string name="app_link_drops_import">Nada desta importação está na sua biblioteca ainda. Se continuar, ela é descartada.</string>
+    <string name="app_link_closes_form">Algo que você estava preenchendo ainda está aberto. Se continuar, ele se fecha e o que você não salvou ali se perde.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">Importando arquivos</string>

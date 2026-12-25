@@ -30,6 +30,8 @@
     <string name="import_exit_message">Campfire هنوز در حال خواندن فایل‌ها برای وارد کردن است. اگر اکنون Campfire را ببندید، وارد کردن متوقف می‌شود و چیزی از آن به کتابخانهٔ شما افزوده نمی‌شود.</string>
     <string name="import_exit_confirm">توقف و بستن</string>
     <string name="import_exit_keep">ادامهٔ وارد کردن</string>
+    <string name="app_link_drops_import">هنوز چیزی از این وارد کردن در کتابخانهٔ شما نیست. اگر ادامه دهید، کنار گذاشته می‌شود.</string>
+    <string name="app_link_closes_form">چیزی که در حال پر کردنش بودید هنوز باز است. اگر ادامه دهید بسته می‌شود و آنچه را آنجا ذخیره نکرده‌اید از دست می‌رود.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">وارد کردن فایل‌ها</string>

@@ -107,7 +107,7 @@ class LaunchStateTest {
     }
 
     @Test
-    fun `a link is refused over the onboarding and over an import under review`() = runTest {
+    fun `a link is refused over the onboarding and over what leaving would lose`() = runTest {
         screenData.value = DataState.Idle(screenData.value.data!!)
         val restored = mutableListOf<NavigationState>()
         val state = launchState(MutableStateFlow(songGroups(isLibraryRead = true, areRandomPicksAwaited = false))) { restored.add(it) }
@@ -116,8 +116,10 @@ class LaunchStateTest {
         backStack.add(CampfireDestination.Onboarding(isOpenedFromSettings = false))
         assertEquals(LinkRefusal.ONBOARDING, state.navigateToLink { _, _, _ -> metronome })
         backStack[1] = CampfireDestination.ImportReport
-        assertEquals(LinkRefusal.IMPORT, state.navigateToLink { _, _, _ -> metronome })
+        assertEquals(LinkRefusal.IMPORT, state.navigateToLink(loss = { LinkRefusal.IMPORT }) { _, _, _ -> metronome })
         assertEquals(emptyList(), restored)
+        assertNull(state.navigateToLink { _, _, _ -> metronome })
+        assertEquals(listOf(metronome), restored)
     }
 
     @Test

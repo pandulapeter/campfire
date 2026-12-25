@@ -30,6 +30,8 @@
     <string name="import_exit_message">Campfire עדיין קורא את הקבצים לייבוא. יציאה עכשיו עוצרת את הייבוא, ושום דבר ממנו לא יתווסף לספרייה.</string>
     <string name="import_exit_confirm">לעצור ולצאת</string>
     <string name="import_exit_keep">להמשיך בייבוא</string>
+    <string name="app_link_drops_import">שום דבר מהייבוא הזה עדיין לא נמצא בספרייה. המשך יבטל אותו.</string>
+    <string name="app_link_closes_form">משהו שהיה בעריכה עדיין פתוח. המשך יסגור אותו, ומה שלא נשמר שם יאבד.</string>
 
     <!-- Import and export -->
     <string name="import_progress_title">ייבוא קבצים</string>

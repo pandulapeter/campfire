@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.components.AddressTextField
 import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
@@ -77,6 +78,7 @@ fun PictureLinkSheet(
             }
         }
     }
+    CountAsUnsavedForm(url != initialAddress.trim())
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.picture_source_link),

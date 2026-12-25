@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.TimeSignaturePicker
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
@@ -135,6 +136,8 @@ fun SongPlayingDialog(
             transpositionLabel(transposition = fileTranspose, key = null),
         )
     }
+    val hasChanges = SONG_PLAYING_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() }
+    CountAsUnsavedForm(hasChanges)
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.song_details_playing_edit),
@@ -202,7 +205,7 @@ fun SongPlayingDialog(
         },
         confirmButton = { close ->
             BottomSheetConfirmButton(
-                enabled = SONG_PLAYING_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() },
+                enabled = hasChanges,
                 onClick = {
                     isKeyWrong = isKeyRefused(typed = values[Field.KEY].orEmpty(), offered = offeredValues[Field.KEY].orEmpty())
                     if (isKeyWrong) {

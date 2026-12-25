@@ -339,7 +339,7 @@ private fun CampfireDialog(
 
         DialogType.ConfirmExit, DialogType.StopImportBeforeExit -> ExitQuestionDialog(dialog = dialog, appExitController = viewModel.appExitController, dialogHost = viewModel.dialogHost)
 
-        DialogType.UnsavedChanges, is DialogType.UnsavedDrawing -> UnsavedWorkDialog(dialog = dialog, viewModel = viewModel)
+        DialogType.UnsavedChanges, is DialogType.UnsavedDrawing, is DialogType.LeaveForLink -> UnsavedWorkDialog(dialog = dialog, viewModel = viewModel)
 
         DialogType.WhatsNew -> RecordedWhatsNewDialog(viewModel = viewModel, urlOpener = urlOpener)
 

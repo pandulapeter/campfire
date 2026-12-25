@@ -74,11 +74,14 @@
 - **App links** (`AppLinks`): `campfire://` + an address, which Android, iOS, and the desktop open (the launcher
   shortcuts, `ui/shortcuts`, and the home screen widgets, `ui/widget`; on the desktop any link the system hands over);
   `s/` and `oauth` are the shells' own. `campfire-debug://` is read alike (iOS hands the debug app every address of the
-  scheme it declares for its sign-in), never written. A song or setlist the library no longer holds opens the songs or
-  setlists screen (`fallbackPathOf`); `setlist/{setlist}`, never written, is the setlists screen with that setlist
-  brought into sight (`setlistToRevealOf`), a widget's setlist with no songs. `new` and `paste`
+  scheme it declares for its sign-in), never written. A song or setlist the library no longer holds opens the nearest
+  place left (`fallbackPathsOf`); `setlist/{setlist}`, never written, is the setlists screen with that setlist
+  brought into sight (`setlistToRevealOf`), a widget's setlist. `new` and `paste`
   (`BrowserRoutes.LinkAction`) are never written: the web reads them as the home screen, a link opens the home screen
   and then New song or the clipboard paste (the shell's `ui/AppLinkOpening.kt`, only where the songs screen offers it).
   A link that starts the app is the launch's navigation (`LaunchState.navigateToLink`, launch screen held); any replaces
-  the stack (a restored one too), refused over unsaved editor text, a first run's onboarding, or an import under review
-  (`LinkRefusal`); the dialogs open close themselves (`DialogHost.closeAll`), New song's over its own open sheet aside.
+  the stack (a restored one too) and closes the dialogs open (`DialogHost.closeAll`), New song's over its own open sheet
+  aside. **It asks first over what that would lose** (`LinkRefusal`): unsaved editor text, an import not written yet, and a
+  form with something unsaved in it (`CountAsUnsavedForm`, which a new form calls), though a Back or a drag drops the last two unasked, since those are aimed at the very thing
+  they drop and a tap outside the app is not. Strokes being drawn are saved instead, and a first run's onboarding refuses
+  every link.

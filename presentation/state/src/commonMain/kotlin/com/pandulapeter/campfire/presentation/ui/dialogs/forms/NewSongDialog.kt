@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -40,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.MAX_TITLE_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
 import com.pandulapeter.campfire.presentation.ui.songInfo.fromSongMetadataDraft
 import com.pandulapeter.campfire.presentation.ui.songInfo.songMetadataSaver
 import com.pandulapeter.campfire.presentation.ui.songInfo.toSongMetadataDraft
@@ -79,6 +81,7 @@ fun NewSongDialog(
             }
         }
     }
+    CountAsUnsavedForm(SONG_METADATA_FIELDS.any { values[it].orEmpty().trim() != offeredDraft[it].orEmpty().trim() })
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = title,

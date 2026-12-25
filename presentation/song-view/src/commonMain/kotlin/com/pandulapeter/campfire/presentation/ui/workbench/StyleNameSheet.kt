@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_name_taken
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_reserved
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsUnsavedForm
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -69,6 +70,7 @@ internal fun StyleNameSheet(
     val isTaken = value.text.isNotBlank() && !isReserved && !isNameFree(value.text.trim())
     val isNamed = value.text.isNotBlank() && !isReserved && !isTaken
     CountAsOverlay()
+    CountAsUnsavedForm(confirmed == null && value.text.trim() != name.trim())
     TextFieldBottomSheet(
         onDismissRequest = { confirmed?.let(onNamed) ?: onDismiss() },
         title = title,
