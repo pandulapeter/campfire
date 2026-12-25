@@ -228,8 +228,8 @@
         <item quantity="other">Csak a szöveg első %1$d sora lett beolvasva, a többi kimaradt.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">%1$d fájl importálása</item>
-        <item quantity="other">%1$d fájl importálása</item>
+        <item quantity="one">%1$d fájl importálása</item>
+        <item quantity="other">%1$d fájl importálása</item>
     </plurals>
     <string name="import_review_summary_counts">Importálandó dalok: %1$d · Listák: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Importálandó dalok: %1$d · Listák: %2$d · Stílusok: %3$d</string>

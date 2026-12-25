@@ -259,9 +259,9 @@
         <item quantity="other">Прочитано лише початок тексту: %1$d рядків. Решту пропущено.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">Імпортувати %1$d файл</item>
-        <item quantity="few">Імпортувати %1$d файли</item>
-        <item quantity="other">Імпортувати %1$d файлів</item>
+        <item quantity="one">Імпортувати %1$d файл</item>
+        <item quantity="few">Імпортувати %1$d файли</item>
+        <item quantity="other">Імпортувати %1$d файлів</item>
     </plurals>
     <string name="import_review_summary_counts">Пісень до імпорту: %1$d · Сетлистів: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Пісень до імпорту: %1$d · Сетлистів: %2$d · Стилів: %3$d</string>

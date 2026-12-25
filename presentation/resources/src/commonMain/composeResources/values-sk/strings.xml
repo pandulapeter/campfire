@@ -257,9 +257,9 @@
         <item quantity="other">Prečítaných bolo len prvých %1$d riadkov textu. Zvyšok bol vynechaný.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">Importovať %1$d súbor</item>
-        <item quantity="few">Importovať %1$d súbory</item>
-        <item quantity="other">Importovať %1$d súborov</item>
+        <item quantity="one">Importovať %1$d súbor</item>
+        <item quantity="few">Importovať %1$d súbory</item>
+        <item quantity="other">Importovať %1$d súborov</item>
     </plurals>
     <string name="import_review_summary_counts">Piesne na import: %1$d · Setlisty: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Piesne na import: %1$d · Setlisty: %2$d · Štýly: %3$d</string>

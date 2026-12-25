@@ -228,9 +228,9 @@
         <item quantity="other">Seules les %1$d premières lignes du texte ont été lues. Le reste a été laissé de côté.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="zero">Importer %1$d fichier</item>
-        <item quantity="one">Importer %1$d fichier</item>
-        <item quantity="other">Importer %1$d fichiers</item>
+        <item quantity="zero">Importer %1$d fichier</item>
+        <item quantity="one">Importer %1$d fichier</item>
+        <item quantity="other">Importer %1$d fichiers</item>
     </plurals>
     <string name="import_review_summary_counts">Chansons à importer : %1$d · Setlists : %2$d</string>
     <string name="import_review_summary_counts_with_styles">Chansons à importer : %1$d · Setlists : %2$d · Styles : %3$d</string>

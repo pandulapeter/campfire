@@ -228,8 +228,8 @@
         <item quantity="other">Sono state lette solo le prime %1$d righe del testo. Il resto è stato escluso.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">Importa %1$d file</item>
-        <item quantity="other">Importa %1$d file</item>
+        <item quantity="one">Importa %1$d file</item>
+        <item quantity="other">Importa %1$d file</item>
     </plurals>
     <string name="import_review_summary_counts">Canzoni da importare: %1$d · Scalette: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Canzoni da importare: %1$d · Scalette: %2$d · Stili: %3$d</string>

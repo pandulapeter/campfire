@@ -228,8 +228,8 @@
         <item quantity="other">Nur die ersten %1$d Zeilen des Textes wurden gelesen. Der Rest wurde weggelassen.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">%1$d Datei importieren</item>
-        <item quantity="other">%1$d Dateien importieren</item>
+        <item quantity="one">%1$d Datei importieren</item>
+        <item quantity="other">%1$d Dateien importieren</item>
     </plurals>
     <string name="import_review_summary_counts">Zu importierende Songs: %1$d · Setlists: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Zu importierende Songs: %1$d · Setlists: %2$d · Stile: %3$d</string>

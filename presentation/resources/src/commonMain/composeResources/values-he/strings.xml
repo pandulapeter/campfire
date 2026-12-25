@@ -260,7 +260,7 @@
     <plurals name="import_review_confirm">
         <item quantity="one">ייבוא קובץ אחד</item>
         <item quantity="two">ייבוא שני קבצים</item>
-        <item quantity="other">ייבוא %1$d קבצים</item>
+        <item quantity="other">ייבוא %1$d קבצים</item>
     </plurals>
     <string name="import_review_summary_counts">שירים לייבוא: %1$d · סט־ליסטים: %2$d</string>
     <string name="import_review_summary_counts_with_styles">שירים לייבוא: %1$d · סט־ליסטים: %2$d · סגנונות: %3$d</string>

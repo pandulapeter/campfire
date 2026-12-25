@@ -228,8 +228,8 @@
         <item quantity="other">Alleen de eerste %1$d regels van de tekst zijn gelezen. De rest is weggelaten.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">%1$d bestand importeren</item>
-        <item quantity="other">%1$d bestanden importeren</item>
+        <item quantity="one">%1$d bestand importeren</item>
+        <item quantity="other">%1$d bestanden importeren</item>
     </plurals>
     <string name="import_review_summary_counts">Te importeren nummers: %1$d · Setlists: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Te importeren nummers: %1$d · Setlists: %2$d · Stijlen: %3$d</string>

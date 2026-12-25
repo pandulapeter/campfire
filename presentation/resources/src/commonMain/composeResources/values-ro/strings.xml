@@ -259,9 +259,9 @@
         <item quantity="other">Au fost citite doar primele %1$d de rânduri ale textului. Restul a fost lăsat deoparte.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">Importă %1$d fișier</item>
-        <item quantity="few">Importă %1$d fișiere</item>
-        <item quantity="other">Importă %1$d de fișiere</item>
+        <item quantity="one">Importă %1$d fișier</item>
+        <item quantity="few">Importă %1$d fișiere</item>
+        <item quantity="other">Importă %1$d de fișiere</item>
     </plurals>
     <string name="import_review_summary_counts">Cântece de importat: %1$d · Liste: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Cântece de importat: %1$d · Liste: %2$d · Stiluri: %3$d</string>

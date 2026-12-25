@@ -228,8 +228,8 @@
         <item quantity="other">فقط %1$d خط اول متن خوانده شد. بقیه کنار گذاشته شد.</item>
     </plurals>
     <plurals name="import_review_confirm">
-        <item quantity="one">وارد کردن %1$d فایل</item>
-        <item quantity="other">وارد کردن %1$d فایل</item>
+        <item quantity="one">وارد کردن %1$d فایل</item>
+        <item quantity="other">وارد کردن %1$d فایل</item>
     </plurals>
     <string name="import_review_summary_counts">آهنگ‌هایی که وارد می‌شوند: %1$d · فهرست‌های اجرا: %2$d</string>
     <string name="import_review_summary_counts_with_styles">آهنگ‌هایی که وارد می‌شوند: %1$d · فهرست‌های اجرا: %2$d · سبک‌ها: %3$d</string>
