@@ -273,16 +273,16 @@
         <item quantity="other">Με %1$d εικόνες</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d εικόνα έμεινε απέξω</item>
-        <item quantity="other">%1$d εικόνες έμειναν απέξω</item>
+        <item quantity="one">%1$d εικόνα έμεινε απέξω</item>
+        <item quantity="other">%1$d εικόνες έμειναν απέξω</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">Με %1$d συνημμένο</item>
         <item quantity="other">Με %1$d συνημμένα</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d συνημμένο έμεινε απέξω</item>
-        <item quantity="other">%1$d συνημμένα έμειναν απέξω</item>
+        <item quantity="one">%1$d συνημμένο έμεινε απέξω</item>
+        <item quantity="other">%1$d συνημμένα έμειναν απέξω</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s φωνή έμεινε απέξω: η παρτιτούρα έχει περισσότερες από όσες μπορούν να εμφανιστούν</item>
@@ -535,10 +535,10 @@
     <string name="settings_library_summary">Τραγούδια: %1$d · Setlist: %2$d</string>
     <string name="settings_library_summary_with_styles">Τραγούδια: %1$d · Setlist: %2$d · Στιλ: %3$d</string>
     <string name="settings_library_size">%1$s στη συσκευή</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s KB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Τραγούδια %1$s</string>
     <string name="settings_library_size_setlists">Setlist %1$s</string>
@@ -2019,8 +2019,8 @@
     <string name="share_drawings_description">Ο σύνδεσμος περιέχει ό,τι έχει σχεδιαστεί πάνω στα τραγούδια. Όταν είναι ανενεργό, τα σχέδια μένουν μόνο στη δική σου βιβλιοθήκη.</string>
     <string name="share_drawings_failed">Δεν ήταν δυνατή η αλλαγή των σχεδίων του συνδέσμου. Δοκίμασε ξανά σε λίγο.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d συνημμένο δεν περιλαμβάνεται στον σύνδεσμο: είναι πολύ μεγάλο για κοινοποίηση</item>
-        <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>
+        <item quantity="one">%1$d συνημμένο δεν περιλαμβάνεται στον σύνδεσμο: είναι πολύ μεγάλο για κοινοποίηση</item>
+        <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>
     </plurals>
     <string name="share_scope_missing">Σύνδεσε ξανά το Dropbox για να επιτρέψεις στο Campfire να διαχειρίζεται τους κοινόχρηστους συνδέσμους σου.</string>
     <string name="share_scope_missing_google_drive">Σύνδεσε ξανά το Google Drive για να επιτρέψεις στο Campfire να διαχειρίζεται τους κοινόχρηστους συνδέσμους σου.</string>

@@ -307,9 +307,9 @@
         <item quantity="other">Z %1$d obrazami</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d obraz pominięty</item>
-        <item quantity="few">%1$d obrazy pominięte</item>
-        <item quantity="other">%1$d obrazów pominiętych</item>
+        <item quantity="one">%1$d obraz pominięty</item>
+        <item quantity="few">%1$d obrazy pominięte</item>
+        <item quantity="other">%1$d obrazów pominiętych</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">Z %1$d załącznikiem</item>
@@ -317,9 +317,9 @@
         <item quantity="other">Z %1$d załącznikami</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d załącznik pominięty</item>
-        <item quantity="few">%1$d załączniki pominięte</item>
-        <item quantity="other">%1$d załączników pominiętych</item>
+        <item quantity="one">%1$d załącznik pominięty</item>
+        <item quantity="few">%1$d załączniki pominięte</item>
+        <item quantity="other">%1$d załączników pominiętych</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s głos pominięty: partytura ma ich więcej, niż można pokazać</item>
@@ -575,10 +575,10 @@
     <string name="settings_library_summary">Piosenki: %1$d · Setlisty: %2$d</string>
     <string name="settings_library_summary_with_styles">Piosenki: %1$d · Setlisty: %2$d · Style: %3$d</string>
     <string name="settings_library_size">%1$s na dysku</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s KB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Piosenki %1$s</string>
     <string name="settings_library_size_setlists">Setlisty %1$s</string>
@@ -2079,9 +2079,9 @@
     <string name="share_drawings_description">Link zawiera to, co narysowano na piosenkach. Po wyłączeniu rysunki zostają tylko w twojej bibliotece.</string>
     <string name="share_drawings_failed">Nie udało się zmienić rysunków w linku. Spróbuj ponownie za chwilę.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d załącznik pominięto w linku: za duży, by go udostępnić</item>
-        <item quantity="few">%1$d załączniki pominięto w linku: za duże, by je udostępnić</item>
-        <item quantity="other">%1$d załączników pominięto w linku: za duże, by je udostępnić</item>
+        <item quantity="one">%1$d załącznik pominięto w linku: za duży, by go udostępnić</item>
+        <item quantity="few">%1$d załączniki pominięto w linku: za duże, by je udostępnić</item>
+        <item quantity="other">%1$d załączników pominięto w linku: za duże, by je udostępnić</item>
     </plurals>
     <string name="share_scope_missing">Połącz się ponownie z Dropboksem, aby Campfire mógł zarządzać twoimi udostępnionymi linkami.</string>
     <string name="share_scope_missing_google_drive">Połącz się ponownie z Dyskiem Google, aby Campfire mógł zarządzać twoimi udostępnionymi linkami.</string>

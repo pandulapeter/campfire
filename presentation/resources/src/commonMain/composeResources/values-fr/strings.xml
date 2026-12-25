@@ -275,16 +275,16 @@
         <item quantity="other">Avec %1$d images</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d image omise</item>
-        <item quantity="other">%1$d images omises</item>
+        <item quantity="one">%1$d image omise</item>
+        <item quantity="other">%1$d images omises</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">Avec %1$d pièce jointe</item>
         <item quantity="other">Avec %1$d pièces jointes</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d pièce jointe omise</item>
-        <item quantity="other">%1$d pièces jointes omises</item>
+        <item quantity="one">%1$d pièce jointe omise</item>
+        <item quantity="other">%1$d pièces jointes omises</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s partie omise : la partition en a plus qu\'il n\'est possible d\'afficher</item>
@@ -2025,8 +2025,8 @@
     <string name="share_drawings_description">Le lien contient ce qui est dessiné sur les chansons. Si l\'option est désactivée, les dessins restent seulement dans ta bibliothèque.</string>
     <string name="share_drawings_failed">Impossible de modifier les dessins du lien. Réessaie dans un instant.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d pièce jointe est absente du lien : trop volumineuse pour être partagée</item>
-        <item quantity="other">%1$d pièces jointes sont absentes du lien : trop volumineuses pour être partagées</item>
+        <item quantity="one">%1$d pièce jointe est absente du lien : trop volumineuse pour être partagée</item>
+        <item quantity="other">%1$d pièces jointes sont absentes du lien : trop volumineuses pour être partagées</item>
     </plurals>
     <string name="share_scope_missing">Reconnecte Dropbox pour autoriser Campfire à gérer tes liens partagés.</string>
     <string name="share_scope_missing_google_drive">Reconnecte Google Drive pour autoriser Campfire à gérer tes liens partagés.</string>

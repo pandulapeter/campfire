@@ -273,16 +273,16 @@
         <item quantity="other">%1$d képpel</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d kép kimarad</item>
-        <item quantity="other">%1$d kép kimarad</item>
+        <item quantity="one">%1$d kép kimarad</item>
+        <item quantity="other">%1$d kép kimarad</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">%1$d csatolmánnyal</item>
         <item quantity="other">%1$d csatolmánnyal</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d csatolmány kimarad</item>
-        <item quantity="other">%1$d csatolmány kimarad</item>
+        <item quantity="one">%1$d csatolmány kimarad</item>
+        <item quantity="other">%1$d csatolmány kimarad</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s szólam kimarad: a kotta többet tartalmaz, mint amennyi megjeleníthető</item>
@@ -535,10 +535,10 @@
     <string name="settings_library_summary">Dalok: %1$d · Listák: %2$d</string>
     <string name="settings_library_summary_with_styles">Dalok: %1$d · Listák: %2$d · Stílusok: %3$d</string>
     <string name="settings_library_size">%1$s a tárhelyen</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s kB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s kB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Dalok %1$s</string>
     <string name="settings_library_size_setlists">Listák %1$s</string>
@@ -2018,8 +2018,8 @@
     <string name="share_drawings_description">A link tartalmazza a dalokra rajzoltakat. Kikapcsolva a rajzok csak a saját könyvtáradban maradnak meg.</string>
     <string name="share_drawings_failed">Nem sikerült módosítani a link rajzait. Próbáld újra egy kicsit később.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d csatolmány kimarad a linkből: túl nagy a megosztáshoz</item>
-        <item quantity="other">%1$d csatolmány kimarad a linkből: túl nagyok a megosztáshoz</item>
+        <item quantity="one">%1$d csatolmány kimarad a linkből: túl nagy a megosztáshoz</item>
+        <item quantity="other">%1$d csatolmány kimarad a linkből: túl nagyok a megosztáshoz</item>
     </plurals>
     <string name="share_scope_missing">Csatlakoztasd újra a Dropboxot, hogy a Campfire kezelhesse a megosztott linkjeidet.</string>
     <string name="share_scope_missing_google_drive">Csatlakoztasd újra a Google Drive-ot, hogy a Campfire kezelhesse a megosztott linkjeidet.</string>

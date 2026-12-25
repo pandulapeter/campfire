@@ -313,9 +313,9 @@
         <item quantity="other">Cu %1$d de imagini</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d imagine omisă</item>
-        <item quantity="few">%1$d imagini omise</item>
-        <item quantity="other">%1$d de imagini omise</item>
+        <item quantity="one">%1$d imagine omisă</item>
+        <item quantity="few">%1$d imagini omise</item>
+        <item quantity="other">%1$d de imagini omise</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">Cu %1$d atașament</item>
@@ -323,9 +323,9 @@
         <item quantity="other">Cu %1$d de atașamente</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d atașament omis</item>
-        <item quantity="few">%1$d atașamente omise</item>
-        <item quantity="other">%1$d de atașamente omise</item>
+        <item quantity="one">%1$d atașament omis</item>
+        <item quantity="few">%1$d atașamente omise</item>
+        <item quantity="other">%1$d de atașamente omise</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s partidă omisă: partitura are mai multe decât se pot afișa</item>
@@ -584,10 +584,10 @@
     <string name="settings_library_summary">Cântece: %1$d · Liste: %2$d</string>
     <string name="settings_library_summary_with_styles">Cântece: %1$d · Liste: %2$d · Stiluri: %3$d</string>
     <string name="settings_library_size">%1$s pe disc</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s KB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Cântece %1$s</string>
     <string name="settings_library_size_setlists">Liste %1$s</string>
@@ -2091,9 +2091,9 @@
     <string name="share_drawings_description">Linkul conține ce este desenat pe cântece. Dezactivat, desenele rămân doar în biblioteca ta.</string>
     <string name="share_drawings_failed">Desenele linkului nu au putut fi schimbate. Încearcă din nou peste puțin timp.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi partajat</item>
-        <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi partajate</item>
-        <item quantity="other">%1$d de atașamente lipsesc din link: prea mari pentru a fi partajate</item>
+        <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi partajat</item>
+        <item quantity="few">%1$d atașamente lipsesc din link: prea mari pentru a fi partajate</item>
+        <item quantity="other">%1$d de atașamente lipsesc din link: prea mari pentru a fi partajate</item>
     </plurals>
     <string name="share_scope_missing">Conectează din nou Dropbox ca să-i permiți lui Campfire să-ți gestioneze linkurile partajate.</string>
     <string name="share_scope_missing_google_drive">Conectează din nou Google Drive ca să-i permiți lui Campfire să-ți gestioneze linkurile partajate.</string>

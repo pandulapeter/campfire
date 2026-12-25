@@ -273,16 +273,16 @@
         <item quantity="other">Con %1$d immagini</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d immagine esclusa</item>
-        <item quantity="other">%1$d immagini escluse</item>
+        <item quantity="one">%1$d immagine esclusa</item>
+        <item quantity="other">%1$d immagini escluse</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">Con %1$d allegato</item>
         <item quantity="other">Con %1$d allegati</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d allegato escluso</item>
-        <item quantity="other">%1$d allegati esclusi</item>
+        <item quantity="one">%1$d allegato escluso</item>
+        <item quantity="other">%1$d allegati esclusi</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s parte esclusa: la partitura ne ha più di quante se ne possano mostrare</item>
@@ -535,10 +535,10 @@
     <string name="settings_library_summary">Canzoni: %1$d · Scalette: %2$d</string>
     <string name="settings_library_summary_with_styles">Canzoni: %1$d · Scalette: %2$d · Stili: %3$d</string>
     <string name="settings_library_size">%1$s su disco</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s KB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Canzoni %1$s</string>
     <string name="settings_library_size_setlists">Scalette %1$s</string>
@@ -2019,8 +2019,8 @@
     <string name="share_drawings_description">Il link contiene ciò che è disegnato sulle canzoni. Se disattivato, i disegni restano solo nella tua libreria.</string>
     <string name="share_drawings_failed">Impossibile modificare i disegni del link. Riprova tra un momento.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d allegato è escluso dal link: troppo grande da condividere</item>
-        <item quantity="other">%1$d allegati sono esclusi dal link: troppo grandi da condividere</item>
+        <item quantity="one">%1$d allegato è escluso dal link: troppo grande da condividere</item>
+        <item quantity="other">%1$d allegati sono esclusi dal link: troppo grandi da condividere</item>
     </plurals>
     <string name="share_scope_missing">Connetti di nuovo Dropbox per permettere a Campfire di gestire i tuoi link condivisi.</string>
     <string name="share_scope_missing_google_drive">Connetti di nuovo Google Drive per permettere a Campfire di gestire i tuoi link condivisi.</string>

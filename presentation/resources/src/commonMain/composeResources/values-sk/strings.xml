@@ -311,9 +311,9 @@
         <item quantity="other">%1$d obrázkov</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">Vynechaný %1$d obrázok</item>
-        <item quantity="few">Vynechané %1$d obrázky</item>
-        <item quantity="other">Vynechaných %1$d obrázkov</item>
+        <item quantity="one">Vynechaný %1$d obrázok</item>
+        <item quantity="few">Vynechané %1$d obrázky</item>
+        <item quantity="other">Vynechaných %1$d obrázkov</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">%1$d príloha</item>
@@ -321,9 +321,9 @@
         <item quantity="other">%1$d príloh</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">Vynechaná %1$d príloha</item>
-        <item quantity="few">Vynechané %1$d prílohy</item>
-        <item quantity="other">Vynechaných %1$d príloh</item>
+        <item quantity="one">Vynechaná %1$d príloha</item>
+        <item quantity="few">Vynechané %1$d prílohy</item>
+        <item quantity="other">Vynechaných %1$d príloh</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">Vynechaný %1$s hlas: partitúra ich má viac, ako sa dá zobraziť</item>
@@ -581,10 +581,10 @@
     <string name="settings_library_summary">Piesne: %1$d · Setlisty: %2$d</string>
     <string name="settings_library_summary_with_styles">Piesne: %1$d · Setlisty: %2$d · Štýly: %3$d</string>
     <string name="settings_library_size">%1$s na disku</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s kB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s kB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Piesne %1$s</string>
     <string name="settings_library_size_setlists">Setlisty %1$s</string>
@@ -2088,9 +2088,9 @@
     <string name="share_drawings_description">Odkaz obsahuje to, čo je nakreslené na piesňach. Po vypnutí zostanú kresby iba v tvojej knižnici.</string>
     <string name="share_drawings_failed">Kresby v odkaze sa nepodarilo zmeniť. Skús to znova o chvíľu.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d príloha je z odkazu vynechaná: je príliš veľká na zdieľanie</item>
-        <item quantity="few">%1$d prílohy sú z odkazu vynechané: sú príliš veľké na zdieľanie</item>
-        <item quantity="other">%1$d príloh je z odkazu vynechaných: sú príliš veľké na zdieľanie</item>
+        <item quantity="one">%1$d príloha je z odkazu vynechaná: je príliš veľká na zdieľanie</item>
+        <item quantity="few">%1$d prílohy sú z odkazu vynechané: sú príliš veľké na zdieľanie</item>
+        <item quantity="other">%1$d príloh je z odkazu vynechaných: sú príliš veľké na zdieľanie</item>
     </plurals>
     <string name="share_scope_missing">Pripoj Dropbox znova, aby mohol Campfire spravovať tvoje zdieľané odkazy.</string>
     <string name="share_scope_missing_google_drive">Pripoj Disk Google znova, aby mohol Campfire spravovať tvoje zdieľané odkazy.</string>

@@ -273,16 +273,16 @@
         <item quantity="other">Mit %1$d Bildern</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d Bild ausgelassen</item>
-        <item quantity="other">%1$d Bilder ausgelassen</item>
+        <item quantity="one">%1$d Bild ausgelassen</item>
+        <item quantity="other">%1$d Bilder ausgelassen</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">Mit %1$d Anhang</item>
         <item quantity="other">Mit %1$d Anhängen</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d Anhang ausgelassen</item>
-        <item quantity="other">%1$d Anhänge ausgelassen</item>
+        <item quantity="one">%1$d Anhang ausgelassen</item>
+        <item quantity="other">%1$d Anhänge ausgelassen</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s Stimme ausgelassen: Die Partitur hat mehr, als angezeigt werden können</item>
@@ -535,10 +535,10 @@
     <string name="settings_library_summary">Songs: %1$d · Setlists: %2$d</string>
     <string name="settings_library_summary_with_styles">Songs: %1$d · Setlists: %2$d · Stile: %3$d</string>
     <string name="settings_library_size">%1$s belegt</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s KB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Songs %1$s</string>
     <string name="settings_library_size_setlists">Setlists %1$s</string>
@@ -2019,8 +2019,8 @@
     <string name="share_drawings_description">Der Link enthält, was auf die Songs gezeichnet ist. Ausgeschaltet bleiben die Zeichnungen nur in deiner eigenen Bibliothek.</string>
     <string name="share_drawings_failed">Die Zeichnungen des Links konnten nicht geändert werden. Versuche es gleich noch einmal.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d Anhang fehlt im Link: zu groß zum Teilen</item>
-        <item quantity="other">%1$d Anhänge fehlen im Link: zu groß zum Teilen</item>
+        <item quantity="one">%1$d Anhang fehlt im Link: zu groß zum Teilen</item>
+        <item quantity="other">%1$d Anhänge fehlen im Link: zu groß zum Teilen</item>
     </plurals>
     <string name="share_scope_missing">Verbinde Dropbox erneut, damit Campfire deine geteilten Links verwalten kann.</string>
     <string name="share_scope_missing_google_drive">Verbinde Google Drive erneut, damit Campfire deine geteilten Links verwalten kann.</string>

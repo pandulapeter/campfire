@@ -273,16 +273,16 @@
         <item quantity="other">با %1$d تصویر</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d تصویر کنار گذاشته شد</item>
-        <item quantity="other">%1$d تصویر کنار گذاشته شد</item>
+        <item quantity="one">%1$d تصویر کنار گذاشته شد</item>
+        <item quantity="other">%1$d تصویر کنار گذاشته شد</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">با %1$d پیوست</item>
         <item quantity="other">با %1$d پیوست</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d پیوست کنار گذاشته شد</item>
-        <item quantity="other">%1$d پیوست کنار گذاشته شد</item>
+        <item quantity="one">%1$d پیوست کنار گذاشته شد</item>
+        <item quantity="other">%1$d پیوست کنار گذاشته شد</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s پارت کنار گذاشته شد: پارتیتور بیش از آن پارت دارد که بتوان نشان داد</item>
@@ -535,10 +535,10 @@
     <string name="settings_library_summary">آهنگ‌ها: %1$d · فهرست‌های اجرا: %2$d</string>
     <string name="settings_library_summary_with_styles">آهنگ‌ها: %1$d · فهرست‌های اجرا: %2$d · سبک‌ها: %3$d</string>
     <string name="settings_library_size">%1$s روی دیسک</string>
-    <string name="settings_library_size_bytes">%1$s بایت</string>
-    <string name="settings_library_size_kilobytes">%1$s کیلوبایت</string>
-    <string name="settings_library_size_megabytes">%1$s مگابایت</string>
-    <string name="settings_library_size_gigabytes">%1$s گیگابایت</string>
+    <string name="settings_library_size_bytes">%1$s بایت</string>
+    <string name="settings_library_size_kilobytes">%1$s کیلوبایت</string>
+    <string name="settings_library_size_megabytes">%1$s مگابایت</string>
+    <string name="settings_library_size_gigabytes">%1$s گیگابایت</string>
     <string name="settings_library_size_decimal_separator">.</string>
     <string name="settings_library_size_songs">آهنگ‌ها %1$s</string>
     <string name="settings_library_size_setlists">فهرست‌های اجرا %1$s</string>
@@ -2029,8 +2029,8 @@
     <string name="share_drawings_description">پیوند آنچه را روی آهنگ‌ها کشیده شده در بر دارد. اگر خاموش باشد، نقاشی‌ها فقط در کتابخانهٔ خودتان می‌مانند.</string>
     <string name="share_drawings_failed">تغییر نقاشی‌های پیوند ممکن نشد. لحظه‌ای دیگر دوباره امتحان کنید.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای اشتراک‌گذاری بیش از حد بزرگ است</item>
-        <item quantity="other">%1$d پیوست از پیوند کنار گذاشته شدند: برای اشتراک‌گذاری بیش از حد بزرگ‌اند</item>
+        <item quantity="one">%1$d پیوست از پیوند کنار گذاشته شد: برای اشتراک‌گذاری بیش از حد بزرگ است</item>
+        <item quantity="other">%1$d پیوست از پیوند کنار گذاشته شدند: برای اشتراک‌گذاری بیش از حد بزرگ‌اند</item>
     </plurals>
     <string name="share_scope_missing">Dropbox را دوباره متصل کنید تا Campfire بتواند پیوندهای اشتراکی شما را مدیریت کند.</string>
     <string name="share_scope_missing_google_drive">Google Drive را دوباره متصل کنید تا Campfire بتواند پیوندهای اشتراکی شما را مدیریت کند.</string>

@@ -273,16 +273,16 @@
         <item quantity="other">With %1$d pictures</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d picture left out</item>
-        <item quantity="other">%1$d pictures left out</item>
+        <item quantity="one">%1$d picture left out</item>
+        <item quantity="other">%1$d pictures left out</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">With %1$d attachment</item>
         <item quantity="other">With %1$d attachments</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d attachment left out</item>
-        <item quantity="other">%1$d attachments left out</item>
+        <item quantity="one">%1$d attachment left out</item>
+        <item quantity="other">%1$d attachments left out</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s part is left out: the score has more than can be shown</item>
@@ -535,10 +535,10 @@
     <string name="settings_library_summary">Songs: %1$d · Setlists: %2$d</string>
     <string name="settings_library_summary_with_styles">Songs: %1$d · Setlists: %2$d · Styles: %3$d</string>
     <string name="settings_library_size">%1$s on disk</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s KB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">.</string>
     <string name="settings_library_size_songs">Songs %1$s</string>
     <string name="settings_library_size_setlists">Setlists %1$s</string>
@@ -2029,8 +2029,8 @@
     <string name="share_drawings_description">The link carries what is drawn on the songs. Off, the drawings stay only in your own library.</string>
     <string name="share_drawings_failed">Couldn't change the link's drawings. Try again in a moment.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d attachment is left out of the link: too large to share</item>
-        <item quantity="other">%1$d attachments are left out of the link: too large to share</item>
+        <item quantity="one">%1$d attachment is left out of the link: too large to share</item>
+        <item quantity="other">%1$d attachments are left out of the link: too large to share</item>
     </plurals>
     <string name="share_scope_missing">Connect Dropbox again to let Campfire manage your shared links.</string>
     <string name="share_scope_missing_google_drive">Connect Google Drive again to let Campfire manage your shared links.</string>

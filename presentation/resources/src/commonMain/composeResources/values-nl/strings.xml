@@ -273,16 +273,16 @@
         <item quantity="other">Met %1$d afbeeldingen</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d afbeelding weggelaten</item>
-        <item quantity="other">%1$d afbeeldingen weggelaten</item>
+        <item quantity="one">%1$d afbeelding weggelaten</item>
+        <item quantity="other">%1$d afbeeldingen weggelaten</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">Met %1$d bijlage</item>
         <item quantity="other">Met %1$d bijlagen</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d bijlage weggelaten</item>
-        <item quantity="other">%1$d bijlagen weggelaten</item>
+        <item quantity="one">%1$d bijlage weggelaten</item>
+        <item quantity="other">%1$d bijlagen weggelaten</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s partij weggelaten: de partituur heeft er meer dan er getoond kunnen worden</item>
@@ -535,10 +535,10 @@
     <string name="settings_library_summary">Nummers: %1$d · Setlists: %2$d</string>
     <string name="settings_library_summary_with_styles">Nummers: %1$d · Setlists: %2$d · Stijlen: %3$d</string>
     <string name="settings_library_size">%1$s op schijf</string>
-    <string name="settings_library_size_bytes">%1$s B</string>
-    <string name="settings_library_size_kilobytes">%1$s KB</string>
-    <string name="settings_library_size_megabytes">%1$s MB</string>
-    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Nummers %1$s</string>
     <string name="settings_library_size_setlists">Setlists %1$s</string>
@@ -2019,8 +2019,8 @@
     <string name="share_drawings_description">De link bevat wat er op de nummers getekend is. Uitgeschakeld blijven de tekeningen alleen in je eigen bibliotheek.</string>
     <string name="share_drawings_failed">De tekeningen van de link konden niet worden gewijzigd. Probeer het zo opnieuw.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d bijlage is weggelaten uit de link: te groot om te delen</item>
-        <item quantity="other">%1$d bijlagen zijn weggelaten uit de link: te groot om te delen</item>
+        <item quantity="one">%1$d bijlage is weggelaten uit de link: te groot om te delen</item>
+        <item quantity="other">%1$d bijlagen zijn weggelaten uit de link: te groot om te delen</item>
     </plurals>
     <string name="share_scope_missing">Verbind Dropbox opnieuw zodat Campfire je gedeelde links kan beheren.</string>
     <string name="share_scope_missing_google_drive">Verbind Google Drive opnieuw zodat Campfire je gedeelde links kan beheren.</string>

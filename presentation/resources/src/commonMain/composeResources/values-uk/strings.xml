@@ -313,9 +313,9 @@
         <item quantity="other">З %1$d зображеннями</item>
     </plurals>
     <plurals name="import_review_images_left_out">
-        <item quantity="one">%1$d зображення пропущено</item>
-        <item quantity="few">%1$d зображення пропущено</item>
-        <item quantity="other">%1$d зображень пропущено</item>
+        <item quantity="one">%1$d зображення пропущено</item>
+        <item quantity="few">%1$d зображення пропущено</item>
+        <item quantity="other">%1$d зображень пропущено</item>
     </plurals>
     <plurals name="import_review_attachments">
         <item quantity="one">З %1$d вкладенням</item>
@@ -323,9 +323,9 @@
         <item quantity="other">З %1$d вкладеннями</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
-        <item quantity="one">%1$d вкладення пропущено</item>
-        <item quantity="few">%1$d вкладення пропущено</item>
-        <item quantity="other">%1$d вкладень пропущено</item>
+        <item quantity="one">%1$d вкладення пропущено</item>
+        <item quantity="few">%1$d вкладення пропущено</item>
+        <item quantity="other">%1$d вкладень пропущено</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
         <item quantity="one">%1$s партію пропущено: у партитурі їх більше, ніж можна показати</item>
@@ -584,10 +584,10 @@
     <string name="settings_library_summary">Пісні: %1$d · Сетлисти: %2$d</string>
     <string name="settings_library_summary_with_styles">Пісні: %1$d · Сетлисти: %2$d · Стилі: %3$d</string>
     <string name="settings_library_size">%1$s на диску</string>
-    <string name="settings_library_size_bytes">%1$s Б</string>
-    <string name="settings_library_size_kilobytes">%1$s КБ</string>
-    <string name="settings_library_size_megabytes">%1$s МБ</string>
-    <string name="settings_library_size_gigabytes">%1$s ГБ</string>
+    <string name="settings_library_size_bytes">%1$s Б</string>
+    <string name="settings_library_size_kilobytes">%1$s КБ</string>
+    <string name="settings_library_size_megabytes">%1$s МБ</string>
+    <string name="settings_library_size_gigabytes">%1$s ГБ</string>
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Пісні: %1$s</string>
     <string name="settings_library_size_setlists">Сетлисти: %1$s</string>
@@ -2091,9 +2091,9 @@
     <string name="share_drawings_description">Посилання містить намальоване на піснях. Якщо вимкнено, малюнки залишаються лише у твоїй бібліотеці.</string>
     <string name="share_drawings_failed">Не вдалося змінити малюнки в посиланні. Спробуй ще раз за мить.</string>
     <plurals name="share_attachments_left_out">
-        <item quantity="one">%1$d вкладення не ввійшло до посилання: завелике, щоб ним поділитися</item>
-        <item quantity="few">%1$d вкладення не ввійшли до посилання: завеликі, щоб ними поділитися</item>
-        <item quantity="other">%1$d вкладень не ввійшли до посилання: завеликі, щоб ними поділитися</item>
+        <item quantity="one">%1$d вкладення не ввійшло до посилання: завелике, щоб ним поділитися</item>
+        <item quantity="few">%1$d вкладення не ввійшли до посилання: завеликі, щоб ними поділитися</item>
+        <item quantity="other">%1$d вкладень не ввійшли до посилання: завеликі, щоб ними поділитися</item>
     </plurals>
     <string name="share_scope_missing">Підключи Dropbox знову, щоб дозволити Campfire керувати твоїми спільними посиланнями.</string>
     <string name="share_scope_missing_google_drive">Підключи Google Диск знову, щоб дозволити Campfire керувати твоїми спільними посиланнями.</string>
