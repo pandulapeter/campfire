@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.isWhole
@@ -46,6 +47,18 @@ internal class SetlistCardFitTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun `a setlist's running time is whole at a large text size in every language`() = APP_LANGUAGES.forEach { language ->
+        runAppTest(
+            window = TestWindow.PHONE,
+            setlists = listOf("campfire_tests-two_songs.setlist.json"),
+            appearance = TestAppearance(language = language, textScale = 2f),
+        ) {
+            tap(hasText(string(Res.string.setlists)) and hasClickAction())
+            assertTrue(textLayout(hasText("7:47", substring = true)).isWhole, "${language.id}: the running time is cut short.")
         }
     }
 }

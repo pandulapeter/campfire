@@ -54,6 +54,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerCol
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderTouchArea
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_TEXT_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
@@ -198,6 +199,8 @@ private fun SummaryLabel(text: String?, mark: IconLabelMark, hasDescription: Boo
             text = lastText,
             mark = mark,
             style = MaterialTheme.typography.bodyMedium,
+            // A time cut short would be another time.
+            autoSize = MaterialTheme.typography.bodyMedium.fontSize.shrinkToFit(),
         )
     }
 }

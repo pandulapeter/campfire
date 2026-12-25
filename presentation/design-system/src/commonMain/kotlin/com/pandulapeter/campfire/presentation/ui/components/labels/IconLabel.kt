@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ import org.jetbrains.compose.resources.painterResource
  * so the two read as one word rather than as a button next to a label.
  *
  * @param style The type of the line it stands on, which the mark is sized by.
+ * @param autoSize Makes the text smaller where it does not fit; null cuts it short, which spares a long list the measuring.
  */
 @Composable
 fun IconLabel(
@@ -46,6 +48,7 @@ fun IconLabel(
     mark: IconLabelMark,
     style: TextStyle = MaterialTheme.typography.labelMedium,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    autoSize: TextAutoSize? = null,
 ) = Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
@@ -68,6 +71,7 @@ fun IconLabel(
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        autoSize = autoSize,
     )
 }
 
