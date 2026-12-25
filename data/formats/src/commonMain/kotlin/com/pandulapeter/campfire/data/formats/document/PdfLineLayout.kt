@@ -13,9 +13,9 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
+import com.pandulapeter.campfire.data.formats.document.PdfGutter.countAtMost
+import com.pandulapeter.campfire.data.formats.document.PdfGutter.countBelow
 import kotlin.math.abs
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** Glyphs positioned on a page, set into lines, with the columns of a page read one after another. */
@@ -26,25 +26,31 @@ internal object PdfLineLayout {
         val text get() = spans.joinToString("") { it.text }
     }
 
-    fun buildLines(glyphs: List<Positioned>, charge: (Int) -> Unit): List<Line> {
+    fun buildLines(glyphs: List<Positioned>, charge: (Int) -> Unit): List<Line> =
+        buildLines(if (isChordsBehindInMonospace(glyphs)) glyphs.map { it.copy(span = it.span.copy(isMonospace = false)) } else glyphs, isPage = true, charge)
+
+    /** [isPage] is false for one side of a gutter already found, whose last line is a lyric rather than the page's footer. */
+    private fun buildLines(glyphs: List<Positioned>, isPage: Boolean, charge: (Int) -> Unit): List<Line> {
         if (glyphs.isEmpty()) return emptyList()
         val size = glyphs.map { it.span.size }.sorted().let { it[it.size / 2] }
         val band = size * GUTTER_WIDTH
-        val gutter = gutter(glyphs, band)
-        if (gutter == null) return rows(glyphs, charge)
-        val spanning = glyphs.filter { it.span.end > gutter - band && it.span.start < gutter }
+        // A chord row padded with spaces past its column's edge draws nothing there, so only ink fills or crosses a gutter,
+        // and the spaces typed between the words of one row, which hold it together.
+        val ink = withoutPadding(glyphs)
+        val gutter = (if (ink.none { it.span.text.isNotBlank() }) null else PdfGutter.find(ink, padding = glyphs.minus(ink.toSet()), band, isPage))?.takeUnless { isChordsBeside(ink, it) } ?: return rows(glyphs, charge)
+        val spanning = ink.filter { it.span.end > gutter - band && it.span.start < gutter }
             .map { it.y }.distinct().sorted()
         val result = mutableListOf<Line>()
         // Each side is searched for a gutter of its own, since a page of three or four columns is split at one of
         // its gutters first and still holds the others on either side of it.
         fun columns(items: List<Positioned>): List<Line> {
-            val (left, right) = items.partition { it.span.start < gutter }
+            val (left, right) = withoutPaddingPast(gutter, items).partition { it.span.start < gutter }
             if (left.isEmpty() || right.isEmpty()) return rows(items, charge)
             // A page of right-to-left text is read from its right column, as Campfire's export fills a Hebrew song's.
             val isRightToLeft = writingDirectionOf(items.joinToString("") { it.span.text }) == WritingDirection.RIGHT_TO_LEFT
             val (first, second) = if (isRightToLeft) right to left else left to right
-            val firstLines = buildLines(first, charge)
-            val secondLines = buildLines(second, charge)
+            val firstLines = buildLines(first, isPage = false, charge)
+            val secondLines = buildLines(second, isPage = false, charge)
             val over = overGutter(secondLines, firstLines, isRightOfGutter = !isRightToLeft, band = band)
             return over.sortedBy { it.y } + firstLines + secondLines.filterNot { it in over }
         }
@@ -54,14 +60,82 @@ internal object PdfLineLayout {
         val heights = sorted.map { it.y }
         var from = 0
         for (y in spanning) {
-            val start = maxOf(from, heights.countBelow(y - size * 0.22))
-            val end = maxOf(start, heights.countAtMost(y + size * 0.22))
+            var start = maxOf(from, heights.countBelow(y - size * SAME_BASELINE))
+            // What is raised over the line, a chord's seventh, is part of it.
+            while (start > from && sorted[start - 1].let { it.y >= y - size * RAISED_OFFSET && it.span.size <= size * RAISED_SIZE }) start--
+            val end = maxOf(start, heights.countAtMost(y + size * SAME_BASELINE))
             result += columns(sorted.subList(from, start))
             result += rows(sorted.subList(start, end), charge).map { it.copy(column = null) }
             from = end
         }
         result += columns(sorted.subList(from, sorted.size))
         return result
+    }
+
+    /** [glyphs] without the blanks that do not lead from one printed glyph of their baseline right to the next. */
+    private fun withoutPadding(glyphs: List<Positioned>): List<Positioned> = glyphs.groupBy { it.y }.values.flatMap { row ->
+        val sorted = row.sortedBy { it.span.start }
+        val isInk = sorted.map { it.span.text.isNotBlank() }
+        fun isNext(index: Int) = sorted[index].span.let { span -> abs(sorted[index + 1].span.start - span.end) <= span.size * WORD_GAP }
+        // How far each glyph's run of glyphs set one right after another has held ink before it, and holds any after it.
+        val before = BooleanArray(sorted.size)
+        for (index in 1..sorted.lastIndex) before[index] = isNext(index - 1) && (isInk[index - 1] || before[index - 1])
+        val after = BooleanArray(sorted.size)
+        for (index in sorted.lastIndex - 1 downTo 0) after[index] = isNext(index) && (isInk[index + 1] || after[index + 1])
+        sorted.filterIndexed { index, _ -> isInk[index] || before[index] && after[index] }
+    }
+
+    /**
+     * Whether a page prints its chords in monospace behind the words of its lines, which are set in none: more of its
+     * baselines are such a pair than start with chords, as a row over its lyric does in either column of a page.
+     */
+    private fun isChordsBehindInMonospace(glyphs: List<Positioned>): Boolean {
+        val ink = glyphs.filter { it.span.text.isNotBlank() }
+        if (ink.all { it.span.isMonospace } || ink.none { it.span.isMonospace }) return false
+        var behind = 0
+        var alone = 0
+        for (group in glyphs.groupBy { it.y }.values) {
+            val parts = apart(group).map { part -> ChordSheetConverter.isChordLine(rows(part) {}.joinToString(" ") { it.text }) }
+            if (parts.size == 2 && !parts[0] && parts[1]) behind++ else if (parts[0]) alone++
+        }
+        return behind >= FEWEST_CHORDS_BESIDE && behind > alone
+    }
+
+    /**
+     * Whether what stands right of the [gutter] is no column but the chords of the lines left of it, printed at the end of
+     * each: most of its lines are chords, on the baselines of lines left of it, few of which are chords themselves.
+     */
+    private fun isChordsBeside(ink: List<Positioned>, gutter: Double): Boolean {
+        // Only the lines' chords and places are asked for, so no gap is worth more than a blank of the page's text.
+        val (left, right) = ink.map { it.copy(span = it.span.copy(isMonospace = false)) }.partition { it.span.start < gutter }
+            .let { (left, right) -> rows(left) {} to rows(right) {} }
+        fun isChords(line: Line) = ChordSheetConverter.isChordLine(line.text)
+        if (right.isEmpty() || right.count(::isChords) * 3 < right.size * 2 || left.count(::isChords) * 4 >= left.size) return false
+        val words = left.map { it.y }.sorted()
+        val beside = right.count { line ->
+            val reach = line.spans.maxOf { it.size } * SAME_BASELINE
+            words.countAtMost(line.y + reach) > words.countBelow(line.y - reach)
+        }
+        return right.size >= FEWEST_CHORDS_BESIDE && beside * 3 >= right.size * 2
+    }
+
+    /**
+     * [items], in the order of their baselines and there as they were drawn, without the blanks a row goes on with past the
+     * [gutter]: read into the other column, they would stand before its line on that baseline or among its letters.
+     */
+    private fun withoutPaddingPast(gutter: Double, items: List<Positioned>): List<Positioned> {
+        fun isLeft(glyph: Positioned) = glyph.span.start < gutter
+        // The printed glyphs drawn before and after each one, on its baseline: what a blank belongs to.
+        fun neighbours(order: List<Positioned>): List<Positioned?> {
+            var ink: Positioned? = null
+            return order.map { glyph -> ink.also { if (glyph.span.text.isNotBlank()) ink = glyph }?.takeIf { it.y == glyph.y } }
+        }
+        val before = neighbours(items)
+        val after = neighbours(items.asReversed()).asReversed()
+        return items.filterIndexed { index, glyph ->
+            glyph.span.text.isNotBlank() || before[index]?.let { isLeft(it) == isLeft(glyph) } != false ||
+                after[index]?.let { isLeft(it) == isLeft(glyph) && glyph.span.start < it.span.start } == true
+        }
     }
 
     /**
@@ -93,7 +167,7 @@ internal object PdfLineLayout {
         val groups = mutableListOf<MutableList<Positioned>>()
         for (glyph in items.sortedBy { it.y }) {
             val group = groups.lastOrNull()
-            if (group == null || abs(group.first().y - glyph.y) > minOf(group.first().span.size, glyph.span.size) * 0.22) groups += mutableListOf(glyph)
+            if (group == null || abs(group.first().y - glyph.y) > minOf(group.first().span.size, glyph.span.size) * SAME_BASELINE) groups += mutableListOf(glyph)
             else group += glyph
         }
         val lines = attachRaised(groups).flatMap { (y, group) -> apart(group).map { y to it } }.map { (y, group) ->
@@ -104,8 +178,8 @@ internal object PdfLineLayout {
                 // Some producers paint a shadow/duplicate over the same glyph.
                 if (previous != null && previous.text == span.text && abs(previous.start - span.start) < 0.1) continue
                 val gap = if (previous == null) 0.0 else span.start - previous.end
-                if (gap > span.size * 0.25 && previous?.text?.endsWith(' ') != true && !span.text.startsWith(' ')) {
-                    val count = if (span.isMonospace) (gap / (span.size * 0.6)).roundToInt().coerceIn(1, 1000) else 1
+                if (gap > span.size * WORD_GAP && previous?.text?.endsWith(' ') != true && !span.text.startsWith(' ')) {
+                    val count = blanks(span, gap)
                     charge(count)
                     spans += ChordSheet.Span(" ".repeat(count), previous!!.end, span.start, span.size, isMonospace = span.isMonospace)
                 }
@@ -128,6 +202,9 @@ internal object PdfLineLayout {
         }
         return ordered.map { line -> line.copy(spans = PdfBidi.readingOrder(line.spans, column), column = column) }
     }
+
+    /** How many blanks the [gap] before [span] is, which only a monospace font counts. */
+    private fun blanks(span: ChordSheet.Span, gap: Double) = if (span.isMonospace) (gap / (span.size * 0.6)).roundToInt().coerceIn(1, 1000) else 1
 
     /**
      * The glyphs of one baseline, [group], cut into the runs a page sets apart on it: where a gap of [APART] ems parts
@@ -211,163 +288,22 @@ internal object PdfLineLayout {
     }
 
     /**
-     * The right edge of the whitespace band between two columns, if [glyphs] have one: a band [band] wide in the middle
-     * half of their width that hardly any line crosses — a title over both columns may — with a fair share of the text
-     * on either side, counted in characters, since a span carrying a whole line (Campfire's right-to-left runs) is as
-     * much text as its letters, and only from ink clear of the band: a line crossing it belongs to neither column, and
-     * its two halves would let a narrow column's lyric and capo note, both wider than the gap in the chord row between
-     * them, pass for a second column beside that gap. A band no line crosses at all is a gutter with less than that on
-     * one side, as long as the text right of it reads like a column, most of its lines starting at one edge: it is the
-     * last column of a page that ends early. Such a band wins over one a few lines cross, which a heading wider than the first column's lyrics leaves
-     * inside that column when the second one is too short for a fair share. Every position is tried, not a sample of
-     * them, since a column filled to its edge leaves a gap barely wider than the band; a line blocks the positions its
-     * ink, merged across gaps too narrow to hold the band, would put in the band.
-     */
-    private fun gutter(glyphs: List<Positioned>, band: Double): Double? {
-        val left = glyphs.minOf { it.span.start }
-        val right = glyphs.maxOf { it.span.end }
-        val size = glyphs.map { it.span.size }.sorted().let { it[it.size / 2] }
-        val step = maxOf(0.5, (right - left) / MAX_GUTTER_POSITIONS)
-        val count = ((right - left) / step).toInt() + 1
-        val rows = glyphs.groupBy { (it.y / 3).roundToInt() }.values.map { row -> row.sortedBy { it.span.start } }
-        // A heading over the columns or a footer under them crosses the gutter without belonging to either side, so the
-        // fair share each side must hold leaves it out; a line crossing among the columns' rows still counts against them.
-        val edgeRows = setOf(rows.minBy { it.first().y }, rows.maxBy { it.first().y })
-        val segments = mutableListOf<Segment>()
-        for (row in rows) {
-            var start = row.first().span.start
-            var end = row.first().span.end
-            var characters = 0
-            fun block() {
-                val from = (floor((start - left) / step) + 1).toInt().coerceAtLeast(0)
-                val to = (ceil((end + band - left) / step) - 1).toInt().coerceAtMost(count - 1)
-                segments += Segment(start, end, characters, row.first().y, from, to, row in edgeRows)
-            }
-            for (glyph in row) {
-                if (characters > 0 && glyph.span.start - end >= band) { block(); start = glyph.span.start; characters = 0 }
-                end = maxOf(end, glyph.span.end)
-                characters += glyph.span.text.length.coerceAtLeast(1)
-            }
-            block()
-        }
-        val byEnd = segments.sortedBy { it.end }
-        val ends = byEnd.map { it.end }
-        val charactersByEnd = byEnd.runningFold(0) { total, segment -> total + segment.characters }
-        val byStart = segments.sortedBy { it.start }
-        val starts = byStart.map { it.start }
-        val charactersByStart = byStart.runningFold(0) { total, segment -> total + segment.characters }
-        // A line above all the ink right of a band reads before that side's column whether it crosses the band or not, as
-        // its heading or one over both columns, so of two bands crossed as often the one cutting such a line wins: a key
-        // printed over the middle of the page is cut rather than a column's longest chord row. The top of the ink right of
-        // a position only falls further down the page the further right the position is.
-        val topsByStart = byStart.map { it.y }.asReversed().runningReduce { top, y -> minOf(top, y) }.asReversed()
-        val inkRight = (0 until count).count { index -> left + index * step <= starts.last() }
-        val tops = List(inkRight) { index -> topsByStart[starts.countBelow(left + index * step)] }
-        val blocked = IntArray(count + 1)
-        val blockedCharacters = IntArray(count + 1)
-        val blockedEdgeCharacters = IntArray(count + 1)
-        val blockedOverRight = IntArray(count + 1)
-        fun add(counts: IntArray, from: Int, to: Int, amount: Int) {
-            if (from <= to) { counts[from] += amount; counts[to + 1] -= amount }
-        }
-        for (segment in segments) {
-            add(blocked, segment.from, segment.to, 1)
-            add(blockedCharacters, segment.from, segment.to, segment.characters)
-            if (segment.isEdge) add(blockedEdgeCharacters, segment.from, segment.to, segment.characters)
-            add(blockedOverRight, maxOf(segment.from, tops.countAtMost(segment.y)), minOf(segment.to, inkRight - 1), 1)
-        }
-        val characters = charactersByEnd.last()
-        val normalEnds = glyphs.filter { it.span.size <= size * 1.2 }.map { it.span.end }.sorted()
-        val rowEnds = rows.map { row -> row.minOf { it.span.end } }.sorted()
-        val rowStarts = rows.map { row -> row.maxOf { it.span.start } }.sorted()
-        // The gap left of the band, which picks the widest of several bands that are crossed as rarely.
-        fun gap(x: Double) = x - (normalEnds.getOrNull(normalEnds.countAtMost(x) - 1) ?: left)
-        fun isColumn(x: Double): Boolean {
-            val firsts = rows.mapNotNull { row -> row.firstOrNull { it.span.start >= x }?.span?.start }
-            // The most common start rather than the leftmost, since a page number centred under the columns starts left of them.
-            return firsts.maxOfOrNull { edge -> firsts.count { abs(it - edge) < 1.0 } }?.let { it * 2 >= firsts.size } ?: false
-        }
-        var crossing = 0
-        var crossingCharacters = 0
-        var edgeCrossingCharacters = 0
-        var crossingOverRight = 0
-        var best: Double? = null
-        var bestCrossing = 0
-        var bestCrossingInColumns = 0
-        var bestCrossingCharacters = 0
-        var fallback: Double? = null
-        for (index in 0 until count) {
-            crossing += blocked[index]
-            crossingCharacters += blockedCharacters[index]
-            edgeCrossingCharacters += blockedEdgeCharacters[index]
-            crossingOverRight += blockedOverRight[index]
-            val x = left + index * step
-            if (x <= left + (right - left) * 0.25 || x >= left + (right - left) * 0.75) continue
-            val leftCount = charactersByEnd[ends.countAtMost(x - band)]
-            val rightCount = characters - charactersByStart[starts.countBelow(x)]
-            val share = characters - edgeCrossingCharacters
-            val crossingInColumns = crossing - crossingOverRight
-            if (leftCount > share / 5 && rightCount > share / 5 && crossing <= rows.size / 5) {
-                // Fewer crossing characters break a tie before the gap, so a page number centred under the gutter is the line
-                // cut through rather than a lyric filled to its column's edge beside it.
-                if (best == null || crossing < bestCrossing ||
-                    crossing == bestCrossing && (
-                        crossingInColumns < bestCrossingInColumns ||
-                            crossingInColumns == bestCrossingInColumns &&
-                            (crossingCharacters < bestCrossingCharacters || crossingCharacters == bestCrossingCharacters && gap(x) > gap(best))
-                        )
-                ) {
-                    best = x
-                    bestCrossing = crossing
-                    bestCrossingInColumns = crossingInColumns
-                    bestCrossingCharacters = crossingCharacters
-                }
-            } else if (crossing == 0 && rowEnds.countAtMost(x - band) >= 2 && rowStarts.size - rowStarts.countBelow(x) >= 2) {
-                if (fallback == null || gap(x) > gap(fallback)) fallback = x
-            }
-        }
-        return best?.takeIf { bestCrossing == 0 } ?: fallback?.takeIf(::isColumn) ?: best
-    }
-
-    /**
-     * A run of a row's ink merged across gaps too narrow to hold the gutter band: it lies on one side of a gutter or crosses
-     * it. Set at [y], it blocks the gutter positions [from] to [to], and [isEdge] for the top or the bottom row.
-     */
-    private data class Segment(
-        val start: Double,
-        val end: Double,
-        val characters: Int,
-        val y: Double,
-        val from: Int,
-        val to: Int,
-        val isEdge: Boolean,
-    )
-
-    private fun List<Double>.countAtMost(value: Double): Int {
-        var low = 0
-        var high = size
-        while (low < high) { val middle = (low + high) / 2; if (this[middle] <= value) low = middle + 1 else high = middle }
-        return low
-    }
-
-    private fun List<Double>.countBelow(value: Double): Int {
-        var low = 0
-        var high = size
-        while (low < high) { val middle = (low + high) / 2; if (this[middle] < value) low = middle + 1 else high = middle }
-        return low
-    }
-
-    /**
      * The narrowest whitespace between columns, in ems of the text: well above the space between two words, and below
      * the gutter Campfire's own export leaves at its largest text size, 18 points at 20.
      */
     private const val GUTTER_WIDTH = 0.8
 
-    /** How many positions a gutter is looked for at, every half point up to this, which bounds the work on a wide page. */
-    private const val MAX_GUTTER_POSITIONS = 4096.0
-
     /** The gap, in ems, that parts a run set in monospace from one set in none on one baseline ([apart]). */
     private const val APART = 4.0
+
+    /** How far apart two glyphs of one line may be set, in ems. */
+    private const val SAME_BASELINE = 0.22
+
+    /** The gap between two glyphs that is a blank, in ems. */
+    private const val WORD_GAP = 0.25
+
+    /** How many lines of chords printed beside the words are no accident, whatever a few others beside them are. */
+    private const val FEWEST_CHORDS_BESIDE = 3
 
     /** How many glyph comparisons the superscripts and subscripts of one set of lines may take. */
     private const val MAX_RAISED_WORK = 1L shl 24

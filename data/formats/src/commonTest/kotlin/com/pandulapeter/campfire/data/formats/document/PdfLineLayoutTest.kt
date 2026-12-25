@@ -19,6 +19,13 @@ import kotlin.test.assertEquals
 class PdfLineLayoutTest {
 
     @Test
+    fun `chords set in monospace behind the words of each line stay on their lines`() {
+        val page = (0 until 4).flatMap { glyphs("Few words here", 50.0, 100.0 + it * 12, isMonospace = false) + glyphs("C G", 300.0, 100.0 + it * 12, isMonospace = true) }
+
+        assertEquals(List(4) { "Few words here C G" }, texts(PdfLineLayout.buildLines(page) {}))
+    }
+
+    @Test
     fun `a superscript belongs to the word it follows - never a line of its own`() = runTest {
         val content = "BT /F1 20 Tf 1 0 0 1 50 700 Tm ([Capo 2) Tj /F1 13 Tf 1 0 0 1 134 707 Tm (nd) Tj " +
             "/F1 20 Tf 1 0 0 1 149.6 700 Tm (]) Tj 1 0 0 1 50 670 Tm (H) Tj /F1 13 Tf 1 0 0 1 62 666 Tm (2) Tj " +
@@ -131,6 +138,85 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `a short second column of widely typed chord rows is one though a line crosses its gutter`() = runTest {
+        val left = (0 until 20).map { Placed(50, 700 - it * 12, "A longer lyric on the left") }
+        val right = (0 until 5).flatMap { listOf(Placed(320, 700 - it * 24, "G".padStart(30)), Placed(320, 688 - it * 24, "Right $it")) }
+        val crossing = Placed(50, 700 - 20 * 12, "A closing line that goes on well past the first column and into the second one")
+
+        val read = lines(left + right + crossing)
+
+        assertEquals(List(20) { "A longer lyric on the left" }, read.take(20))
+        assertEquals("Right 0", read[21])
+    }
+
+    @Test
+    fun `chord rows padded with spaces over the gutter do not cut the columns into bands`() = runTest {
+        val left = (1..8).flatMap { listOf(Placed(50, 712 - it * 24, "Am   C".padEnd(55)), Placed(50, 700 - it * 24, "Left lyric $it")) }
+        val right = (1..8).flatMap { listOf(Placed(320, 712 - it * 24, "G    D"), Placed(320, 700 - it * 24, "Right lyric $it")) }
+        fun column(side: String) = (1..8).flatMap { listOf(if (side == "Left") "Am   C" else "G    D", "$side lyric $it") }
+
+        assertEquals(column("Left") + column("Right"), lines(left + right).map { it.trim() })
+    }
+
+    @Test
+    fun `a chord row typed with spaces between its chords has no gutter among them`() = runTest {
+        val song = (0 until 4).flatMap { listOf(Placed(50, 712 - it * 24, "Am        Dm   G"), Placed(50, 700 - it * 24, if (it < 2) "Few words" else "Few words more here")) }
+
+        assertEquals(song.map { it.text }, lines(song))
+    }
+
+    @Test
+    fun `a chord past the end of its lyric stays in the first column`() = runTest {
+        val left = (0 until 5).flatMap { listOfNotNull(Placed(50, 700 - it * 28, "C     Am             Dm"), Placed(226, 700 - it * 28, "G").takeIf { _ -> it < 2 }, Placed(50, 688 - it * 28, "Lyric line on the left side")) }
+        val right = (0 until 5).flatMap { listOf(Placed(300, 700 - it * 28, "F     Dm"), Placed(300, 688 - it * 28, "Lyric line on the right")) }
+        val lines = lines(listOf(Placed(236, 730, "Played in C major")) + left + right).map { it.replace(Regex(" +"), " ").trim() }
+
+        assertEquals(listOf("Played in C major") + List(5) { listOf(if (it < 2) "C Am Dm G" else "C Am Dm", "Lyric line on the left side") }.flatten() + List(5) { listOf("F Dm", "Lyric line on the right") }.flatten(), lines)
+    }
+
+    @Test
+    fun `a chord row typed over a lyric crossing the gutter is not cut by it`() = runTest {
+        val left = (0 until 6).map { Placed(50, 700 - it * 12, "Lyric line on the left") }
+        val right = (0 until 6).map { Placed(300, 700 - it * 12, "Lyric line on the right") }
+        val whole = listOf(Placed(50, 616, "C                                             G"), Placed(50, 604, "One lyric line that goes over the gutter to the right"))
+        val lines = lines(left + right + whole)
+
+        assertEquals(whole.map { it.text }, lines.takeLast(2))
+    }
+
+    @Test
+    fun `chords printed in a column of their own beside the words stay on their lines`() = runTest {
+        val chords = listOf("C G", "a F", "C G C", "d")
+        val page = (0..7).flatMap { listOf(Placed(50, 700 - it * 14, "Paper boat upon the river $it"), Placed(330, 700 - it * 14, chords[it % 4])) }
+
+        assertEquals((0..7).map { "Paper boat upon the river $it ${chords[it % 4]}" }, lines(page).map { it.trim().replace(Regex(" +"), " ") })
+    }
+
+    @Test
+    fun `chords beside the words stay on their lines though the song opens with a row of them`() = runTest {
+        val chords = listOf("C G", "a F", "C G C", "d")
+        val page = listOf(Placed(50, 714, "C  G  F  G")) + (0..7).flatMap { listOf(Placed(50, 700 - it * 14, "Paper boat upon the river $it"), Placed(330, 700 - it * 14, chords[it % 4])) }
+
+        assertEquals("Paper boat upon the river 0 C G", lines(page)[1].trim().replace(Regex(" +"), " "))
+    }
+
+    @Test
+    fun `the sevenths raised over the chords behind the words stay on their lines`() = runTest {
+        val song = (0 until 6).flatMap { listOf(Placed(50, 700 - it * 17, "Few words here".padEnd(40) + "C  F  G", size = 14), Placed(419, 706 - it * 17, "7", size = 8)) }
+        val lines = lines(song).map { it.replace(Regex(" +"), " ").trim() }
+
+        assertEquals(List(6) { "Few words here C F7 G" }, lines)
+    }
+
+    @Test
+    fun `a second column of few lines and mostly chords stays a column beside a song`() = runTest {
+        val left = listOf("Ref:", "G   D", "Paper boat upon the river", "C   G", "Lantern in the window").mapIndexed { index, text -> Placed(50, 700 - index * 14, text) }
+        val right = listOf("a   F", "Down to the sea we go", "C   G").mapIndexed { index, text -> Placed(330, 700 - index * 14, text) }
+
+        assertEquals((left + right).map { it.text.replace(Regex(" +"), " ") }, lines(left + right).map { it.trim().replace(Regex(" +"), " ") })
+    }
+
+    @Test
     fun `a title over both columns is read before them`() = runTest {
         val title = Placed(50, 740, "T".repeat(55))
         val left = (1..6).map { Placed(50, 700 - it * 12, "Left $it") }
@@ -234,6 +320,15 @@ class PdfLineLayoutTest {
         val footer = Placed(254, 40, "Page 2 / 3", size = 6)
 
         assertEquals((left + right).map { it.text }, lines(left + right + footer).filter { it != "Page 2 / 3" })
+    }
+
+    @Test
+    fun `a credit set at the first column’s right edge is not cut because the footer crosses the gutter`() = runTest {
+        val left = (1..8).map { if (it == 3) Placed(244, 700 - it * 24, "Ann") else Placed(50, 700 - it * 24, "l$it".padEnd(32, 'l')) }
+        val right = (1..8).map { Placed(290, 706 - it * 24, "r$it".padEnd(31, 'r')) }
+        val footer = Placed(262, 40, "Ballad")
+
+        assertEquals((left + right + footer).map { it.text }, lines(left + right + footer))
     }
 
     @Test

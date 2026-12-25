@@ -36,9 +36,10 @@ kept.
   what they hold, is counted. A logo, a cover, or a few rows of chord diagram pictures stay far below the bound.
 - Must stay linear: `PdfStreamEnds` finds every `endstream` once per file; at most 1 KiB of whitespace is walked past a
   declared `/Length`.
-- Columns: a gutter is **found at every half point, not sampled** (a dense layout leaves less than a word's gap); a
-  lyric beside the gap in its chord row is no second column. A page whose letters mostly read from the right is read
-  from its right column.
+- Columns: a gutter is **found at every half point, not sampled** (a dense layout leaves less than a word's gap); a side
+  holding less than a fifth of the text, its blanks counted, is a column only where no line crosses the gutter, and a
+  lyric beside the gap in its chord row is none, nor are the chords printed right of their words. A page whose letters
+  mostly read from the right is read from its right column.
 - Running lines are judged on margins laid out across the whole width, never by the columns: a short last page can read
   as columns and cut its header apart. One runs on half of the pages, or over a stretch of them, which keeps the first
   of a line naming it (a chapter, a song over its pages). A number in a running line is the same on every page or counts
