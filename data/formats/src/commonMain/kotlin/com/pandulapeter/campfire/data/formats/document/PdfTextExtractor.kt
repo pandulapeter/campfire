@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 import com.pandulapeter.campfire.data.formats.document.PdfContentInterpreter.Point
 import com.pandulapeter.campfire.data.formats.document.PdfContentInterpreter.State
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
+import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Positioned
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.buildLines
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.rows
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.firstPageNumber
@@ -29,6 +30,7 @@ import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.runKey
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.runningLines
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.signature
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.stretches
+import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.withSharedMargins
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.yield
 import kotlin.math.abs
@@ -53,9 +55,17 @@ object PdfTextExtractor {
     /**
      * [edges] are the lines of the page's top and bottom margins laid out across the whole width, as a header or a footer
      * is printed: a page short of text can be read as columns, which would cut a running line into parts that no other
-     * page's running line matches.
+     * page's running line matches. [head] and [foot] are the page's highest and lowest row laid out so where they stand inside those margins.
      */
-    internal data class Page(val lines: List<Line>, val height: Double, val edges: List<Line> = emptyList(), val pictureRows: Int = 0)
+    internal data class Page(val lines: List<Line>, val height: Double, val edges: List<Line> = emptyList(), val pictureRows: Int = 0, val head: List<Line> = emptyList(), val foot: List<Line> = emptyList()) {
+        private val headEnd = head.maxOfOrNull { it.y + reach(it) }
+        private val footStart = foot.minOfOrNull { it.y - reach(it) }
+
+        private fun reach(line: Line) = (line.spans.maxOfOrNull { it.size } ?: 1.0) / 5
+
+        /** Whether a line at [y] stands in a margin. */
+        fun isMargin(y: Double) = isEdge(y, height) || headEnd != null && y <= headEnd || footStart != null && y >= footStart
+    }
 
     /** Throws a [SheetMusicException] for engraved music, whose letters are fewer than its notes: a song's words outnumber them. */
     suspend fun extract(bytes: ByteArray): ChordSheet {
@@ -114,7 +124,16 @@ object PdfTextExtractor {
             val glyphs = PdfChordDiagrams.withoutDiagrams(PdfAccents.composed(PdfClip.visible(interpreter.glyphs)))
             val edges = rows(glyphs.filter { isEdge(it.y, height) }, budget::chargeText)
             val pictureRows = PdfPictureRows.textlessRows(interpreter.pictures, interpreter.glyphs.map { it.y }, height)
-            return Page(buildLines(glyphs, height, budget::chargeText), height, edges, pictureRows)
+            val drawn = glyphs.filter { it.span.text.isNotBlank() }
+            // The row at the page's first or last baseline, which another at a different height beside it may be part of, but no page's only one.
+            fun row(end: Positioned?, isMargin: (Double) -> Boolean): List<Line> {
+                if (end == null || !isMargin(end.y) || isEdge(end.y, height)) return emptyList()
+                val (row, others) = glyphs.partition { abs(it.y - end.y) < end.span.size / 2 }
+                return if (others.any { it.span.text.isNotBlank() }) rows(row, budget::chargeText) else emptyList()
+            }
+            val head = row(drawn.minByOrNull { it.y }) { it < height / 2 }
+            val foot = row(drawn.maxByOrNull { it.y }) { it > height / 2 }
+            return Page(buildLines(glyphs, height, budget::chargeText), height, edges, pictureRows, head, foot)
         }
 
         // A malformed page costs only itself: its slot stays, empty, so that page numbers and the running lines still
@@ -154,11 +173,12 @@ object PdfTextExtractor {
         require(failedPages * 2 <= pages.size) { "Most PDF pages are unreadable" }
         val lines = pages.sumOf { page -> page.lines.count { it.text.isNotBlank() } }
         require(!PdfPictureRows.isDrawn(pages.sumOf { it.pictureRows }, lines)) { "PDF draws its text as pictures" }
-        val repeated = runningLines(pages)
-        val stretches = stretches(pages)
-        val isFooterLifted = hasLiftedFooter(pages)
-        val firstPage = firstPageNumber(pages)
-        val kept = pages.mapIndexed { index, page ->
+        val laidOut = withSharedMargins(pages)
+        val repeated = runningLines(laidOut)
+        val stretches = stretches(laidOut)
+        val isFooterLifted = hasLiftedFooter(laidOut)
+        val firstPage = firstPageNumber(laidOut)
+        val kept = laidOut.mapIndexed { index, page ->
             fun isRunning(line: Line) = line.text.trim().let { text ->
                 text.all { it.isDigit() } || isPageCount(text, index + 1, pages.size) || signature(line, page.height) in repeated ||
                     runKey(line, isTop = line.y < page.height / 2) in stretches[index]
@@ -169,7 +189,7 @@ object PdfTextExtractor {
             val lowest = lowestLine(page)
             val footer = if (isFooterLifted) liftedFooter(page) else null
             page.lines.filterNot { line ->
-                isEdge(line.y, page.height) && (isRunning(line) || isOnRunningLine(line.y)) ||
+                page.isMargin(line.y) && (isRunning(line) || isOnRunningLine(line.y)) ||
                     line === lowest && line.y > page.height / 2 && (isPageCount(line.text.trim(), index + 1, pages.size) || firstPage != null && pageNumber(line) == firstPage + index) ||
                     line === footer
             }

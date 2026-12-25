@@ -107,6 +107,51 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `a footer lifted above the bottom margin is dropped from pages of one column and of two`() = runTest {
+        val pages = extract(8) { page ->
+            fun column(x: Int) = (0 until 20).joinToString(" ") { "1 0 0 1 $x ${700 - it * 14} Tm (Line $it on page $page) Tj" }
+            val part = if (page <= 4) "Part I" else "Part II"
+            "${column(50)} ${if (page % 2 == 0) column(330) else ""} 1 0 0 1 50 72 Tm ($part) Tj 1 0 0 1 480 72 Tm (${page + 10}) Tj"
+        }
+
+        assertEquals((1..8).map { page -> List(if (page % 2 == 0) 2 else 1) { List(20) { "Line $it on page $page" } }.flatten() }, pages.map { page -> page.filter { it != "Part I" } })
+    }
+
+    @Test
+    fun `a header set under a wide top margin is dropped after its first page while the titles under it stay`() = runTest {
+        val parts = listOf("hills", "sea", "road")
+        val pages = extract(12) { page ->
+            val part = "Songs of the ${parts[(page - 1) / 4]}"
+            "1 0 0 1 200 700 Tm ($part) Tj 1 0 0 1 50 670 Tm (Title $page) Tj ${(0 until 5).joinToString(" ") { "1 0 0 1 50 ${640 - it * 14} Tm (Line $it on page $page) Tj" }}"
+        }
+
+        assertEquals(listOf(1, 5, 9), (1..12).filter { page -> pages[page - 1].any { it.startsWith("Songs of") } })
+        assertEquals((1..12).map { "Title $it" }, pages.map { page -> page.first { it.startsWith("Title") } })
+    }
+
+    @Test
+    fun `the names atop a book’s pages stay where most differ`() = runTest {
+        val names = listOf("The Rowans", "The Rowans", "The Rowans", "Alder", "Birch", "Cedar")
+        val pages = extract(6) { page -> "1 0 0 1 50 700 Tm (${names[page - 1]}) Tj 1 0 0 1 50 670 Tm (Line on page $page) Tj" }
+
+        assertEquals(names, pages.map { it.first() })
+    }
+
+    @Test
+    fun `a header parted from its page number by a rule is dropped from a chapter of a few pages`() = runTest {
+        val pages = extract(12) { page -> "1 0 0 1 50 780 Tm (Songs of the ${if (page < 6) "hills" else "sea"}____${page + 6}) Tj 1 0 0 1 50 700 Tm (Line on page $page) Tj" }
+
+        assertEquals((1..12).map { listOf("Line on page $it") }, pages)
+    }
+
+    @Test
+    fun `the chords opening most pages at the same place are no header`() = runTest {
+        val pages = extract(4) { page -> "1 0 0 1 50 700 Tm (G        C        ${if (page == 1) "D" else "G"}) Tj 1 0 0 1 50 688 Tm (A line sung on page $page) Tj 1 0 0 1 50 600 Tm (And one more of page $page) Tj" }
+
+        (1..3).forEach { assertEquals(listOf("G        C        G", "A line sung on page ${it + 1}", "And one more of page ${it + 1}"), pages[it]) }
+    }
+
+    @Test
     fun `a page number lifted above the bottom margin is dropped where it counts the pages`() = runTest {
         fun pages(number: (Int) -> Int) = List(4) { index -> "1 0 0 1 50 700 Tm (Verse $index) Tj 1 0 0 1 50 100 Tm (${number(index)}) Tj" }
 

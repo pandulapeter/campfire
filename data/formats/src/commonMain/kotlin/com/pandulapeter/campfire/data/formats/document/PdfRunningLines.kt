@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor.Page
+import kotlin.math.roundToInt
 
 /** The headers and footers a document repeats on its pages, and its page numbers, which are left out of the text. */
 internal object PdfRunningLines {
@@ -98,11 +99,11 @@ internal object PdfRunningLines {
     /**
      * How many pages near each other a line runs over: three where it is a name, more where it is a number after words atop
      * the page or before them, as the titles of a book's psalms or of one Mass's parts are too, unless it is the same on
-     * all of them ([isStanding]), as a year is.
+     * all of them ([isStanding]), as a year is, or parted from the words by a rule (`Songs of the sea____12`), as a page's is.
      */
     private fun fewestPages(key: String, isStanding: Boolean) = when {
         key[1] == '#' -> 4
-        key[0] == '^' && '#' in key -> if (isStanding) 5 else 10
+        key[0] == '^' && '#' in key && ruled !in key -> if (isStanding) 5 else 10
         else -> 3
     }
 
@@ -218,6 +219,29 @@ internal object PdfRunningLines {
     fun isEdge(y: Double, height: Double) = y < height * 0.08 || y > height * 0.92
 
     /**
+     * [pages], those starting or ending on the baseline that half of them and three at least do having what is printed there
+     * among their [Page.edges]: a wide margin sets the header or the footer inside the band every page has. There songs start and
+     * end as well, but no two of their first or last lines are the same, but for a footer's page number, while one header
+     * stands on a chapter's every page; the chords and headings that may open several pages are songs' all the same. A number alone on every page is only a running one if it counts them ([firstPageNumber]).
+     */
+    fun withSharedMargins(pages: List<Page>): List<Page> {
+        val head = sharedBaseline(pages.map { it.head }) { it }
+        val foot = sharedBaseline(pages.map { it.foot }) { it.replace(number, "") }
+        return pages.map { page ->
+            val shared = page.copy(head = page.head.takeIf { row -> head != null && baseline(row) == head && row.none { isOfSong(it.text.trim(), pages.size) } }.orEmpty(), foot = page.foot.takeIf { foot != null && baseline(it) == foot }.orEmpty())
+            shared.copy(edges = shared.head + page.edges + shared.foot)
+        }
+    }
+
+    private fun baseline(rows: List<Line>) = rows.firstOrNull()?.y?.roundToInt()
+
+    private fun sharedBaseline(margins: List<List<Line>>, words: (String) -> String): Int? {
+        val (shared, rows) = margins.filter { it.isNotEmpty() }.groupBy(::baseline).maxByOrNull { it.value.size } ?: return null
+        val texts = rows.map { row -> words(row.joinToString(" ") { it.text.trim() }) }
+        return shared.takeIf { rows.size >= 3 && rows.size * 2 >= margins.size && texts.distinct().size * 2 <= rows.size && texts.any { it.any(Char::isLetter) } }
+    }
+
+    /**
      * A footer like `2 / 3` or `Page 2 of 3` is only taken for a page number when both numbers are this page's own: a
      * chord sheet's first line near the top of the page is often a bare time signature (`3/4`, `6/8`), which a looser
      * match would drop.
@@ -232,6 +256,7 @@ internal object PdfRunningLines {
     } ?: false
 
     private val number = Regex("[0-9]+")
+    private val ruled = Regex("__#|#__")
     private const val MAX_DIGITS = 15
 
     /** How many lines of a margin are looked at as running over a stretch. */

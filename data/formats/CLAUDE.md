@@ -54,7 +54,8 @@ kept.
   of a line naming it (a chapter, a song over its pages). A number in a running line is the same on every page or counts
   the pages, so a heading opening two pages (`Verse 2`, `Verse 6`) stays; a page count is never a bare `1/2`, which a
   time signature also reads as. A page number is known above the margin too where the lowest lines of half the pages
-  count them.
+  count them, and a header or footer in a wide margin where half of the pages share its baseline and few differ in its
+  words: names that do (a song a page) are titles.
 - On one baseline, glyphs all set in monospace and glyphs set in none, four ems apart or more, are two lines (a page's
   button printed level with a sheet typed in monospace), each read in the column's direction, a monospace chord row
   last, so nothing stands between it and its lyric; a chord row's gaps and a proportional line stay whole.
