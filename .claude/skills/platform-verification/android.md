@@ -82,8 +82,9 @@ overwrite either.
 
 - **A profileable copy**: temporarily give `release` `isProfileable = true` and `applicationIdSuffix = ".perf"`, and
   `-dontobfuscate` in `proguard-rules.pro` (reverted before committing); install it as Play does with `adb
-  install-multiple -r android-release.apk baselineProfiles/1/android-release.dm` (`reason=install-dm`). Uninstall
-  `.perf` afterwards.
+  install-multiple -r android-release.apk baselineProfiles/<n>/android-release.dm` (`reason=install-dm`), `<n>` the
+  folder `output-metadata.json` names for the device's API level (0 from Android 12): another one's profile is ignored
+  without a word, and `dumpsys package` says `status=verify` for `speed-profile`. Uninstall `.perf` afterwards.
 - **simpleperf** is on the device: `simpleperf record --app <id> -g -f 2000 --duration N`, then `simpleperf
   report-sample --show-callchain` pulled to the host and aggregated in Python. Frames in `base.apk` are interpreted,
   in `base.odex` compiled ahead of time.
