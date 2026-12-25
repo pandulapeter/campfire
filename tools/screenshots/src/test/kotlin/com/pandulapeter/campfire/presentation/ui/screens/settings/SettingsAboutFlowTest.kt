@@ -21,36 +21,38 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.text.style.TextDirection
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.open_source_licenses_show
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_about
 import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.settings_open_source_licenses
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Settings' About tab: a component's license opened from the list of open-source licenses, and Settings picked again. */
 @OptIn(ExperimentalTestApi::class)
 internal class SettingsAboutFlowTest {
 
     @Test
+    fun `a license is written from the left in Hebrew`() = runAppTest(appearance = TestAppearance(language = AppLanguage.HEBREW)) {
+        openInterLicense()
+        val line = onAllNodes(hasText(INTER_LICENSE_LINE, substring = true) and hasAnyAncestor(isDialog()), useUnmergedTree = true).fetchSemanticsNodes().first()
+        assertEquals(TextDirection.Ltr, line.textLayout.layoutInput.style.textDirection)
+    }
+
+    @Test
     fun `a component of the open-source list shows its license, and Settings picked again goes back to its first tab`() = runAppTest {
-        openSettingsTab(string(Res.string.settings_about))
-        val licenses = hasText(string(Res.string.settings_open_source_licenses)) and hasClickAction()
-        onNode(licenses).performScrollTo()
-        tap(licenses)
-        val inter = hasText(INTER) and hasClickLabel(string(Res.string.open_source_licenses_show))
-        val list = hasScrollToNodeAction() and hasAnyAncestor(isDialog())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
-        onNode(list).performScrollToNode(inter)
-        tap(inter)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(hasText(INTER_LICENSE_LINE, substring = true) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
-        }
+        openInterLicense()
         pressBack()
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
@@ -66,6 +68,21 @@ internal class SettingsAboutFlowTest {
             onAllNodes(general).fetchSemanticsNodes().any { it.config.getOrElse(SemanticsProperties.Selected) { false } }
         }
         onNode(general).assertIsSelected()
+    }
+
+    private fun AppTestScope.openInterLicense() {
+        openSettingsTab(string(Res.string.settings_about))
+        val licenses = hasText(string(Res.string.settings_open_source_licenses)) and hasClickAction()
+        onNode(licenses).performScrollTo()
+        tap(licenses)
+        val inter = hasText(INTER) and hasClickLabel(string(Res.string.open_source_licenses_show))
+        val list = hasScrollToNodeAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
+        onNode(list).performScrollToNode(inter)
+        tap(inter)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(INTER_LICENSE_LINE, substring = true) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private companion object {

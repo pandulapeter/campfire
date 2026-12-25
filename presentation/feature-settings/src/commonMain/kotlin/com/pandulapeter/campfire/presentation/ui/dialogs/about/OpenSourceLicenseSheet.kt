@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.about
 
+import androidx.compose.ui.text.style.TextDirection
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetContentScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
@@ -112,7 +114,7 @@ private fun OpenSourceComponentLinks(
     Text(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         text = component.holder,
-        style = MaterialTheme.typography.bodyMedium,
+        style = nameStyle(component.holder, MaterialTheme.typography.bodyMedium),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     TextButton(onClick = { urlOpener(component.url) }) {
@@ -123,7 +125,7 @@ private fun OpenSourceComponentLinks(
     }
 }
 
-/** A piece of a NOTICE or a license, as wide as the sheet, in the monospace face the texts are laid out for. */
+/** A piece of a NOTICE or a license, as wide as the sheet, in the monospace face the texts are laid out for, and from the left as all of them are written. */
 @Composable
 private fun LicenseText(
     modifier: Modifier = Modifier,
@@ -131,6 +133,6 @@ private fun LicenseText(
 ) = Text(
     modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
     text = text,
-    style = MaterialTheme.typography.bodySmall.copy(fontFamily = LocalMonospaceFontFamily.current),
+    style = MaterialTheme.typography.bodySmall.copy(fontFamily = LocalMonospaceFontFamily.current, textDirection = TextDirection.Ltr),
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )

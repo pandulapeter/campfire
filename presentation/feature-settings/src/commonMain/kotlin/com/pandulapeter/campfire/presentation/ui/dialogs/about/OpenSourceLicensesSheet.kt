@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.about
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -100,8 +101,11 @@ private fun OpenSourceComponentItem(
     onClickLabel = stringResource(Res.string.open_source_licenses_show),
     onClick = onSelected,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { Text(component.name) },
-    supportingContent = { Text("${component.holder}\n${component.licenseName}") },
+    headlineContent = { Text(text = component.name, style = nameStyle(component.name)) },
+    supportingContent = {
+        val text = "${component.holder}\n${component.licenseName}"
+        Text(text = text, style = nameStyle(text))
+    },
     trailingContent = {
         Icon(
             painter = painterResource(Res.drawable.ic_next),
