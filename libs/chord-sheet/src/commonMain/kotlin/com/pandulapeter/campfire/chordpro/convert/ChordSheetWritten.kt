@@ -71,6 +71,58 @@ internal object ChordSheetWritten {
         (lines.any { it.isNotBlank() && (isChordLine(it) || ChordSheetHeadings.parse(it)?.isAmbiguous == false) } ||
             ChordSheetStaves.tabStrings(lines).any { it })
 
+    /** The chord sheet a web page writes among directives: its [text] with each of them a blank line, and the [header] they make. */
+    class Sheet(val text: String, val header: List<String>) {
+        val title = valueOf("title")?.let { PageTitle(it, valueOf("artist")) }
+
+        /** The converted [song] under the [header], which wins over what the sheet's own lines say of the same. */
+        fun headed(song: String): String {
+            if (header.isEmpty()) return song
+            val lines = song.lines()
+            val entries = lines.takeWhile { directive(it)?.first in headerNames }
+            val names = header.mapTo(mutableSetOf()) { directive(it)?.first }
+            val body = lines.drop(entries.size).dropWhile(String::isBlank)
+            return (header + entries.filter { directive(it)?.first !in names } + "" + body).joinToString("\n")
+        }
+
+        private fun valueOf(name: String) = header.firstNotNullOfOrNull { line -> directive(line)?.takeIf { it.first == name }?.second }
+    }
+
+    /**
+     * The chord sheet [text], a web page's, writes among its directives, or null where it is ChordPro. A directive is
+     * evidence only of what it directs: a page breaking its columns, or naming its song over the first chords, may still
+     * set its chords in rows over the words, which one with a chord in brackets, or with a directive writing a line of
+     * the song (a section, a comment, a key in its middle), does not.
+     */
+    fun sheetOf(text: String): Sheet? {
+        val lines = text.lines()
+        val directives = lines.indices.filter { ChordProDirectives.isKnownDirective(lines[it].trim()) }
+        if (directives.isEmpty() || lines.any { line -> ChordProDirectives.brackets(line).any { chord(it.content) } }) return null
+        val firstRow = lines.indexOfFirst(::isChordLine)
+        val header = directives.mapNotNull { index ->
+            val (name, value) = directive(lines[index]) ?: return null
+            if (name in layoutNames) return@mapNotNull null
+            if (name !in metadataNames || index > firstRow) return null
+            lines[index].trim().takeIf { value.isNotEmpty() }
+        }
+        val rest = lines.mapIndexed { index, line -> if (index in directives) "" else line }.joinToString("\n")
+        return if (ChordSheetStructure.hasSongStructure(rest)) Sheet(rest, header) else null
+    }
+
+    /** The full name and the value of the directive on [line], or null for none. */
+    private fun directive(line: String): Pair<String, String>? = directive.matchEntire(line.trim())?.destructured?.let { (name, value) ->
+        name.lowercase().let { shortNames[it] ?: it } to value
+    }
+
+    private val directive = Regex("\\{\\s*([A-Za-z_]+)\\s*:?\\s*(.*?)\\s*\\}")
+    private val shortNames = mapOf("t" to "title", "st" to "subtitle", "lang" to "language")
+    private val metadataNames = setOf(
+        "title", "subtitle", "artist", "composer", "lyricist", "arranger", "album", "year",
+        "copyright", "key", "capo", "tempo", "time", "duration", "tag", "language",
+    )
+    private val headerNames = metadataNames + "define"
+    private val layoutNames = setOf("column_break", "colb", "columns", "col", "new_page", "np", "new_physical_page", "npp")
+
     private val titleDirective = Regex("^\\{\\s*(?:title|t)\\b", RegexOption.IGNORE_CASE)
 
     /** How many printed lines a ChordPro file naming no title has at most for each of its directives. */

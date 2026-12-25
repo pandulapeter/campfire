@@ -52,7 +52,8 @@ public object ChordSheetConverter {
      * @param detailLines the lines, by their index among all the sheet's, a caller knows to be about the song ([ChordSheetDetailLines]).
      * @param isPage the text is a web page's, read by the app: a site printing chords in brackets among the words may
      * write its labels, tabs, and chord rows as any other does ([ChordSheetWritten.isMixed]). Those are converted then, and
-     * the chords in brackets stay where they are ([Rendered.hasInlineChords]).
+     * the chords in brackets stay where they are ([Rendered.hasInlineChords]). So is a chord sheet with no more than its
+     * header or its page breaks in directives ([ChordSheetWritten.sheetOf]).
      */
     public fun convert(
         sheet: ChordSheet,
@@ -64,8 +65,22 @@ public object ChordSheetConverter {
         knownArtist: String? = null,
         isPage: Boolean = false,
     ): List<String> {
-        fun isKept(text: String) = isWritten(text) && !(isPage && ChordSheetWritten.isMixed(text.lines()))
-        sheet.originalText?.takeIf(::isKept)?.let { return listOf(it) }
+        sheet.originalText?.takeIf(::isWritten)?.let { text ->
+            val within = if (isPage) ChordSheetWritten.sheetOf(text) else null
+            // A page of several songs has no one song its directives would head.
+            val song = if (within == null) null else convert(
+                sheet = ChordSheet.ofPlainText(within.text, sheet.direction),
+                normalize = normalize,
+                guessesTitle = guessesTitle && within.title == null,
+                pageScores = pageScores,
+                knownTitle = within.title ?: knownTitle,
+                detailLines = detailLines,
+                knownArtist = knownArtist,
+                isPage = true,
+            ).singleOrNull()
+            if (within != null && song != null) return listOf(normalize(within.headed(song)))
+            if (!isPage || !ChordSheetWritten.isMixed(text.lines())) return listOf(text)
+        }
         val hasInlineChords = isPage && sheet.originalText?.let { isWritten(it) || ChordSheetWritten.holdsInlineChords(it) } == true
         val firstLines = sheet.pages.runningFold(0) { count, page -> count + page.lines.size }
         val pages = sheet.pages.mapIndexed { pageIndex, page ->

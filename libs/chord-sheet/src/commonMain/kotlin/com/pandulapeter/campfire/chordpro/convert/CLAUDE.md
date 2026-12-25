@@ -67,8 +67,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   chords, the capo, or the figures far behind it (`ChordSheetHeaderParts`): a first row in small Latin names is no chord
   row by itself yet, and cut up it would be a lone chord a line.
 - **A web page with chords in brackets among its words is converted only where it is mixed** (`isMixed`): a chord row, a
-  tab, or a heading beside them, and no directive. Its bracketed chords stay as they are. A pasted
-  or opened file of the same text stays byte for byte.
+  tab, or a heading beside them, and no directive. Its bracketed chords stay as they are. One with none, and no
+  directives but page breaks and the header over its first chords, is the chord sheet it looks like (`sheetOf`). A pasted
+  or opened file of either text stays byte for byte.
 - Over a tab, a heading naming no section (`Intro`, `Solo`) opens one of its kind, until the next heading or lyric; a
   label naming none (`Part 1 of 2`) is the tab's own. A note in parentheses on a line of its own right over a staff
   (`(let ring)`) is a comment there, not a lyric ending that section; one over a lyric is a backing vocal.
