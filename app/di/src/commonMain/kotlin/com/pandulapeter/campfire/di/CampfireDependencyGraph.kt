@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.implementation.DomainModule
 import com.pandulapeter.campfire.metronome.implementation.MetronomeModule
 import com.pandulapeter.campfire.presentation.PresentationFoundationModule
+import com.pandulapeter.campfire.presentation.localization.createLanguageState
 import com.pandulapeter.campfire.presentation.ui.PresentationModule
 import com.pandulapeter.campfire.presentation.ui.screens.export.PresentationExportModule
 import com.pandulapeter.campfire.presentation.ui.state.PresentationStateModule
@@ -74,6 +75,8 @@ fun startCampfireDependencyGraph(
     syncRedirectScheme: String? = null,
     configuration: KoinAppDeclaration = {},
 ) = startKoin<CampfireDependencyGraph> {
+    // Here, since every entry point starts the graph before it composes anything or leaves the main thread.
+    createLanguageState()
     modules(module { single { syncRedirectScheme?.let(::SyncRedirectScheme) ?: SyncRedirectScheme.Default } })
     configuration()
 }.also { koinApplication ->

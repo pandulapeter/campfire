@@ -26,6 +26,7 @@ kotlin {
             implementation(project(":libs:audio-session"))
             implementation(project(":libs:metronome:implementation"))
             implementation(project(":libs:tuner:implementation"))
+            implementation(project(":presentation:resources"))
             implementation(project(":presentation:shell"))
             // Each feature with definitions of its own names its Koin module here.
             implementation(project(":presentation:feature-export"))
@@ -33,6 +34,9 @@ kotlin {
             // The start function takes and returns Koin's own types, which the entry points calling it have to see.
             api(libs.koin.core)
             implementation(libs.kotlin.coroutines)
+        }
+        desktopTest.dependencies {
+            implementation(libs.compose.runtime)
         }
     }
 }

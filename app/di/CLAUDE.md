@@ -24,3 +24,5 @@ shared module allowed to depend on `implementation` modules, so their list is wr
   every entry point takes only when its start script asks (`ScreenTour`), and as the UI tests' `offlineFakes`.
 - It also starts the first `LoadScreenDataUseCase` read, overlapping the platform's window setup; the view model's
   read joins it (repositories hold their lock for the whole read) and re-reads only what failed.
+- It creates the app language's state first (`createLanguageState`): made by whichever thread read a string first, that
+  could be a background one, and a first composition under way crashes reading it.
