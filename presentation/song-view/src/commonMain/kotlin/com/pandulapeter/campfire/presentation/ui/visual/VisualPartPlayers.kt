@@ -10,9 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,10 +39,12 @@ import org.jetbrains.compose.resources.painterResource
 internal fun VisualPartPlayers(
     written: String?,
     onPicked: (selector: String?) -> Unit,
-) = Row(
+) = FlowRow(
+    // The pill goes under its title where the two do not fit beside each other, rather than being cut short.
     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     val title = stringResource(Res.string.song_editor_players)
     Text(text = title, style = MaterialTheme.typography.titleSmall)

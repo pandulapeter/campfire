@@ -23,9 +23,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +78,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.requestFocusWhenOpened
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.FieldLabel
+import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -141,7 +144,7 @@ fun EditorSearchSheet(
                     .focusRequester(queryFocusRequester)
                     .editorQueryShortcuts(onFindNext = search::selectNext, onFindPrevious = search::selectPrevious),
                 state = search.query,
-                label = { Text(stringResource(Res.string.song_editor_find_query)) },
+                label = { FieldLabel(stringResource(Res.string.song_editor_find_query)) },
                 leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_search), contentDescription = null) },
                 trailingIcon = rememberClearTextButton(isVisible = search.query.text.isNotEmpty(), focusRequester = queryFocusRequester, onClear = { search.query.clearText() }),
                 // Inside the field rather than under it, where a line kept for it even while empty would push the replacement
@@ -170,7 +173,7 @@ fun EditorSearchSheet(
                         .padding(top = 8.dp)
                         .focusRequester(replacementFocusRequester),
                     state = search.replacement,
-                    label = { Text(stringResource(Res.string.song_editor_find_replacement)) },
+                    label = { FieldLabel(stringResource(Res.string.song_editor_find_replacement)) },
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_find_replace), contentDescription = null) },
                     trailingIcon = rememberClearTextButton(isVisible = search.replacement.text.isNotEmpty(), focusRequester = replacementFocusRequester, onClear = { search.replacement.clearText() }),
                     lineLimits = TextFieldLineLimits.SingleLine,
@@ -186,25 +189,32 @@ fun EditorSearchSheet(
                 onCheckedChange = { search.isMatchCase = it },
             )
             AnimatedVisibility(visible = isReplacing) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    OutlinedButton(
-                        enabled = hasMatches,
-                        onClick = search::replaceCurrent,
-                    ) {
-                        Text(stringResource(Res.string.song_editor_replace))
-                    }
-                    Button(
-                        enabled = hasMatches,
-                        onClick = search::replaceAll,
-                    ) {
-                        Text(stringResource(Res.string.song_editor_replace_all))
-                    }
-                }
+                ReplaceButtons(search = search, hasMatches = hasMatches)
             }
         }
+    }
+}
+
+/** The two ways to replace. Wrapped, never squeezed: beside each other they would break a long word at a large text size. */
+@Composable
+private fun ReplaceButtons(search: EditorSearch, hasMatches: Boolean) = FlowRow(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+) {
+    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    OutlinedButton(
+        modifier = placement,
+        enabled = hasMatches,
+        onClick = search::replaceCurrent,
+    ) {
+        Text(stringResource(Res.string.song_editor_replace))
+    }
+    Button(
+        modifier = placement,
+        enabled = hasMatches,
+        onClick = search::replaceAll,
+    ) {
+        Text(stringResource(Res.string.song_editor_replace_all))
     }
 }
 

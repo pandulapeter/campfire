@@ -24,9 +24,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -137,7 +137,9 @@ internal fun SetlistSummary(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row {
+        // A row too narrow for both puts the running time under the countdown rather than cutting it short. It does not
+        // travel there: the list's items are reused.
+        FlowRow {
             val hasDescription = description.isNotBlank()
             SummaryLabel(text = countdown, mark = IconLabelMark.DATE, hasDescription = hasDescription, onClick = onCountdownClick)
             SummaryLabel(text = runningTime, mark = IconLabelMark.DURATION, hasDescription = hasDescription, onClick = null)

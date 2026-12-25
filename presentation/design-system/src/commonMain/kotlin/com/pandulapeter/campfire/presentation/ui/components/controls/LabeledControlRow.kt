@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SUBSECTION_CONTROL_GAP
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
@@ -33,12 +34,14 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
  *
  * @param decidingLabel Measured for the decision alone and never drawn: the widest the label can become, for a label
  * that changes with the value (the tempo's marking), so that the form follows the widest one whatever is shown.
+ * @param gap The least room between the label and the controls beside it.
  */
 @Composable
 fun LabeledControlRow(
     modifier: Modifier = Modifier,
     label: @Composable () -> Unit,
     decidingLabel: (@Composable () -> Unit)? = null,
+    gap: Dp = LABEL_CONTROLS_GAP,
     controls: @Composable () -> Unit,
 ) {
     val stackedWidth = remember { StackedWidth() }
@@ -54,20 +57,20 @@ fun LabeledControlRow(
         val controls = controlsMeasurables.map { it.measure(loose) }
         val controlsWidth = controls.maxOfOrNull { it.width } ?: 0
         val controlsHeight = controls.maxOfOrNull { it.height } ?: 0
-        val gap = LABEL_CONTROLS_GAP.roundToPx()
+        val gapPx = gap.roundToPx()
         val labelMinWidth = (labelMeasurables + decidingMeasurables).maxOfOrNull { it.minIntrinsicWidth(Constraints.Infinity) } ?: 0
         if (!constraints.hasBoundedWidth) {
             val labels = labelMeasurables.map { it.measure(Constraints(minWidth = labelMinWidth, maxWidth = labelMinWidth)) }
             val height = maxOf(labels.maxOfOrNull { it.height } ?: 0, controlsHeight, constraints.minHeight)
-            val width = labelMinWidth + gap + controlsWidth
+            val width = labelMinWidth + gapPx + controlsWidth
             layout(width, height) {
                 labels.forEach { it.placeRelative(0, (height - it.height) / 2) }
                 controls.forEach { it.placeRelative(width - it.width, (height - it.height) / 2) }
             }
         } else {
             val maxWidth = constraints.maxWidth
-            if (isLabelBesideControls(maxWidth, labelMinWidth, controlsWidth, gap, stackedAtWidth = stackedWidth.width)) {
-                val labelWidth = (maxWidth - controlsWidth - gap).coerceAtLeast(0)
+            if (isLabelBesideControls(maxWidth, labelMinWidth, controlsWidth, gapPx, stackedAtWidth = stackedWidth.width)) {
+                val labelWidth = (maxWidth - controlsWidth - gapPx).coerceAtLeast(0)
                 val labels = labelMeasurables.map { it.measure(Constraints(minWidth = labelWidth, maxWidth = labelWidth)) }
                 val height = maxOf(labels.maxOfOrNull { it.height } ?: 0, controlsHeight, constraints.minHeight)
                 layout(maxWidth, height) {

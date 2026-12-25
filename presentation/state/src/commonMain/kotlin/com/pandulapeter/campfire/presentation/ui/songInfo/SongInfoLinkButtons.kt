@@ -54,9 +54,7 @@ internal fun songInfoLinkRowHeight(fontScale: Float): Dp = LINK_BUTTON_HEIGHT * 
 /** Takes the part of the touch targets that stands above the first row of buttons and below the last one out of the layout. */
 @Composable
 internal fun Modifier.withoutTouchTargetSlack(fontScale: Float): Modifier {
-    val buttonHeight = songInfoLinkRowHeight(fontScale)
-    val touchTarget = LocalMinimumInteractiveComponentSize.current
-    val slack = if (touchTarget.isSpecified) ((touchTarget - buttonHeight) / 2).coerceAtLeast(0.dp) else 0.dp
+    val slack = touchTargetSlack(fontScale)
     return layout { measurable, constraints ->
         val slackPx = slack.roundToPx()
         val placeable = measurable.measure(constraints.copy(minHeight = 0))
@@ -65,6 +63,28 @@ internal fun Modifier.withoutTouchTargetSlack(fontScale: Float): Modifier {
             placeable.place(0, -slackPx)
         }
     }
+}
+
+/**
+ * Keeps a button that large text makes taller than its touch target as far from the ones above and below it as the
+ * target keeps the others, which [withoutTouchTargetSlack] then takes out of the layout for it too.
+ */
+@Composable
+internal fun Modifier.withTouchTargetSlack(fontScale: Float): Modifier {
+    val touchTarget = LocalMinimumInteractiveComponentSize.current
+    val slack = touchTargetSlack(fontScale)
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val slackPx = if (touchTarget.isSpecified && placeable.height > touchTarget.roundToPx()) slack.roundToPx() else 0
+        layout(placeable.width, placeable.height + slackPx * 2) { placeable.place(0, slackPx) }
+    }
+}
+
+/** What a touch target adds above, and below, a button of [songInfoLinkRowHeight]. */
+@Composable
+private fun touchTargetSlack(fontScale: Float): Dp {
+    val touchTarget = LocalMinimumInteractiveComponentSize.current
+    return if (touchTarget.isSpecified) ((touchTarget - songInfoLinkRowHeight(fontScale)) / 2).coerceAtLeast(0.dp) else 0.dp
 }
 
 private val LINK_BUTTON_HEIGHT = 36.dp

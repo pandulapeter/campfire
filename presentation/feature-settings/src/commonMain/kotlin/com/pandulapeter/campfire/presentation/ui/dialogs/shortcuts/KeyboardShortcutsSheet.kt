@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.shortcuts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -52,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.keyNames
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.shortcutGroups
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.title
+import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -144,34 +144,30 @@ private fun ShortcutItem(
     modifier: Modifier = Modifier,
     description: String,
     keys: List<String>,
-) = Row(
+) = LabeledControlRow(
     modifier = modifier.fillMaxWidth().padding(horizontal = LIST_ITEM_KEYLINE, vertical = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Text(
-        modifier = Modifier.weight(1f),
-        text = description,
-        style = MaterialTheme.typography.bodyLarge,
-    )
-    FlowRow(
-        modifier = Modifier.padding(start = 16.dp).widthIn(max = KEYS_MAX_WIDTH),
-        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        keys.forEach { key ->
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            ) {
-                Text(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    text = key.isolatedLeftToRight(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    label = { Text(text = description, style = MaterialTheme.typography.bodyLarge) },
+    controls = {
+        FlowRow(
+            modifier = Modifier.widthIn(max = KEYS_MAX_WIDTH),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            keys.forEach { key ->
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ) {
+                    Text(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        text = key.isolatedLeftToRight(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-    }
-}
+    },
+)
 
 private val KEYS_MAX_WIDTH = 200.dp

@@ -33,10 +33,12 @@ import com.pandulapeter.campfire.presentation.resources.ic_warning
 import com.pandulapeter.campfire.presentation.resources.song_details_attachment_add
 import com.pandulapeter.campfire.presentation.resources.song_details_attachment_missing
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.components.scaled
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -109,12 +111,12 @@ private fun AttachmentButton(
     isMissing: Boolean = false,
     onClick: (() -> Unit)?,
 ) = OutlinedButton(
-    modifier = (if (isCompact) Modifier.widthIn(max = LINK_BUTTON_MAX_WIDTH * fontScale) else Modifier.fillMaxWidth())
+    modifier = (if (isCompact) Modifier.widthIn(max = LINK_BUTTON_MAX_WIDTH * fontScale) else Modifier.fillMaxWidth().withTouchTargetSlack(fontScale))
         .heightIn(min = songInfoLinkRowHeight(fontScale)),
     enabled = onClick != null,
     onClick = { onClick?.invoke() },
     colors = if (isMissing) ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.outlinedButtonColors(),
-    contentPadding = PaddingValues(start = 12.dp * fontScale, end = 16.dp * fontScale),
+    contentPadding = PaddingValues(start = 12.dp * fontScale, top = 6.dp * fontScale, end = 16.dp * fontScale, bottom = 6.dp * fontScale),
 ) {
     Icon(
         modifier = Modifier.padding(end = 8.dp * fontScale).size(ATTACHMENT_ICON_SIZE * fontScale),
@@ -122,19 +124,26 @@ private fun AttachmentButton(
         // The words saying so stand beside the name where there is room for them.
         contentDescription = detail.takeIf { isMissing && isCompact },
     )
-    Text(
-        modifier = Modifier.weight(1f, fill = !isCompact),
-        text = attachmentLabel(attachment),
-        style = MaterialTheme.typography.labelLarge.scaled(fontScale),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-    if (!isCompact) {
+    val name = @Composable {
         Text(
-            modifier = Modifier.padding(start = 8.dp * fontScale),
-            text = detail,
-            style = MaterialTheme.typography.labelMedium.scaled(fontScale),
+            text = attachmentLabel(attachment),
+            style = MaterialTheme.typography.labelLarge.scaled(fontScale),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    if (isCompact) {
+        name()
+    } else {
+        // At a large text size the words after the name would leave it no room, so they go under it.
+        LabeledControlRow(
+            modifier = Modifier.weight(1f),
+            label = name,
+            gap = 8.dp * fontScale,
+            controls = {
+                val style = MaterialTheme.typography.labelMedium.scaled(fontScale)
+                Text(text = detail, style = style, autoSize = style.fontSize.shrinkToFit(), maxLines = 1)
+            },
         )
     }
 }
