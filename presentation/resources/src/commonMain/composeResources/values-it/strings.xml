@@ -616,7 +616,7 @@
     <string name="settings_dock_tuner_description">Mostra l\'accordatore accanto allo strumento nel dock. Disattivato, l\'accordatore è nel menu della canzone.</string>
     <string name="settings_setlists_description">La scheda Scalette e l\'aggiunta di canzoni alle scalette. Se disattivata, vengono solo nascoste: nessuna scaletta viene eliminata.</string>
     <string name="settings_random_picks_description">Cinque canzoni a caso in cima a una lista di più di 20, nuove ogni ora</string>
-    <string name="settings_song_details_lookup">Dettagli delle canzoni online</string>
+    <string name="settings_song_details_lookup">Dettagli online delle canzoni</string>
     <string name="settings_song_details_lookup_description">Propone di cercare l\'artista, l\'album, l\'anno e gli autori di una canzone su MusicBrainz e iTunes mentre ne modifichi i dettagli</string>
     <string name="settings_cover_art">Copertine</string>
     <string name="settings_cover_art_description">Mostra accanto a una canzone la copertina dell\'album che indica, scaricandola una volta e tenendone una copia su questo dispositivo</string>
