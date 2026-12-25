@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.components.controls.key.appBarKeyDensity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -42,20 +43,22 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param text Null leaves the place empty, which is what a song that names no key gets.
  * @param description What it is read out as, since a key alone is two letters that say nothing.
- * @param hasPrecedingContent Whether anything stands in front of it for the dot to separate it from.
+ * @param leftOutName The artist where there was no room to draw it ([NameBeforeNote]), read out before the key instead.
  */
 @Composable
 internal fun SongHeaderNote(
     text: String?,
     description: String?,
+    leftOutName: () -> String?,
 ) = AnimatedContent(
     targetState = text,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
 ) { currentText ->
     if (currentText != null) {
+        val separator = listSeparator()
         CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
             Text(
-                modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
+                modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = listOfNotNull(leftOutName(), description).joinToString(separator) },
                 text = currentText,
                 style = MaterialTheme.typography.labelMedium,
                 color = LocalSecondAccentColor.current,

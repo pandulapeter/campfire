@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.semantics.contentDescription
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.densityFitting
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
@@ -217,18 +219,21 @@ private fun SetlistPosition(
             }
         },
         separator = { if (setlistTitle != null) Separator(color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        note = {
+        note = { isNameLeftOut ->
             AnimatedContent(
                 targetState = currentPage,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
             ) { page ->
                 val position = setlistSlots?.slotByPage?.getOrNull(page)
+                val text = if (position != null) {
+                    plainTextResource(Res.string.song_details_song_position, (position + 1).grouped(), setlistSlots.entryCount.grouped())
+                } else {
+                    plainTextResource(Res.string.song_details_song_position, (page + 1).grouped(), pageCount.grouped())
+                }
+                val separator = listSeparator()
                 Text(
-                    text = if (position != null) {
-                        plainTextResource(Res.string.song_details_song_position, (position + 1).grouped(), setlistSlots.entryCount.grouped())
-                    } else {
-                        plainTextResource(Res.string.song_details_song_position, (page + 1).grouped(), pageCount.grouped())
-                    },
+                    modifier = Modifier.semantics { if (setlistTitle != null && isNameLeftOut()) contentDescription = setlistTitle + separator + text },
+                    text = text,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

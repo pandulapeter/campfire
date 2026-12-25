@@ -30,8 +30,11 @@ import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_key
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -95,6 +98,18 @@ internal class SubtitleKeyTest {
         extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true)),
     ) {
         assertOpeningHolds(CAPO_SONG_TITLE, subtitleKey = "F♯m", chip = capoShapesChip())
+    }
+
+    @Test
+    fun `an artist the key leaves no room for at the largest text size is read out with the key`() = runAppTest(
+        appearance = TestAppearance(textScale = 2f),
+        libraryFiles = mapOf(CAPO_SONG_PATH to CAPO_SONG.encodeToByteArray()),
+    ) {
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText(CAPO_SONG_TITLE))
+        tap(hasText(CAPO_SONG_TITLE) and hasClickAction())
+        assertTrue(
+            onAllNodes(hasContentDescription("Campfire Tests, " + text(Res.string.songs_key, "F♯m")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+        )
     }
 
     /** What a screen reader hears of the capo song's chip: its capo, then the shapes' key. */

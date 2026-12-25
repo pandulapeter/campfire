@@ -17,12 +17,17 @@ class NameBeforeNoteTest {
 
     @Test
     fun `a name that fits is drawn however short it is`() {
-        assertTrue(hasRoomForName(room = 12, nameWidth = 12, minWidth = 36))
+        assertTrue(hasRoomForName(room = 12, nameWidth = 12, minWidth = 36, noteWidth = 80))
     }
 
     @Test
     fun `a name cut short is drawn while a few letters are left of it`() {
-        assertTrue(hasRoomForName(room = 36, nameWidth = 200, minWidth = 36))
-        assertFalse(hasRoomForName(room = 35, nameWidth = 200, minWidth = 36))
+        assertTrue(hasRoomForName(room = 36, nameWidth = 200, minWidth = 36, noteWidth = 80))
+        assertFalse(hasRoomForName(room = 35, nameWidth = 200, minWidth = 36, noteWidth = 80))
+    }
+
+    @Test
+    fun `a name with no note beside it is drawn whatever is left of it`() {
+        assertTrue(hasRoomForName(room = 20, nameWidth = 200, minWidth = 36, noteWidth = 0))
     }
 }

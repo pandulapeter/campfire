@@ -264,7 +264,7 @@ private fun SongTitleBlock(
                 }
             },
             separator = { SongHeaderNoteDot(isVisible = headerKey != null && song?.artist?.isNotBlank() == true) },
-            note = {
+            note = { isNameLeftOut ->
                 SongHeaderNote(
                     // Named as the key in the chip's own words ("Key of F#m"): it is shown only where the chip names
                     // another one (the shapes above a capo), and two bare keys left the reader to guess which sounds.
@@ -279,6 +279,7 @@ private fun SongTitleBlock(
                             headerTransposition?.let { stringResource(Res.string.song_details_dock_transposition, it) },
                         ).joinToString(listSeparator())
                     },
+                    leftOutName = { song?.artist?.takeIf { it.isNotBlank() && isNameLeftOut() } },
                 )
             },
         )
