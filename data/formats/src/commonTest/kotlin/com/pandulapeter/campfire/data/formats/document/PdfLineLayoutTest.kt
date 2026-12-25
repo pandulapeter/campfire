@@ -513,6 +513,15 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `the counts and strokes of a strumming pattern beside a song are read in its rows`() {
+        fun row(signs: String, y: Double) = signs.filter { it != ' ' }.mapIndexed { index, sign -> glyphs(sign.toString(), 300.0 + index * 18, y, isMonospace = false) }.flatten()
+        val words = (0 until 16).flatMap { glyphs("Paper boat upon the river", 50.0, 100.0 + it * 12, isMonospace = false) }
+        val patterns = (0 until 4).flatMap { row("1 & 2 & 3 & 4 &", 100.0 + it * 48) + row("D U D U D U D U", 112.0 + it * 48) }
+
+        assertEquals(8, texts(PdfLineLayout.buildLines(words + patterns, height = 792.0) {}).count { it == "1 & 2 & 3 & 4 &" || it == "D U D U D U D U" })
+    }
+
+    @Test
     fun `the credits at the right margin of a page’s songs are no column`() = runTest {
         val words = (0..6).map { Placed(50, 700 - it * 14, "Paper boat $it") } + (0..6).map { Placed(50, 560 - it * 14, "Down to the sea $it") }
         val credits = listOf(Placed(400, 693, "A Songwriter"), Placed(400, 553, "Another One"))

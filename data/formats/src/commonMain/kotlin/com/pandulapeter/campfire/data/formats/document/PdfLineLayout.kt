@@ -81,6 +81,7 @@ internal object PdfLineLayout {
      * one of their own, whether they stand at the page's edge, where only what is left of them may hold columns, or before the next one.
      */
     private fun columnGutter(ink: List<Positioned>, padding: List<Positioned>, height: Double, band: Double, isPage: Boolean): Double? {
+        if (!isPage && isTable(ink)) return null
         val gutter = gutter(ink, padding, height, band, isPage) ?: return null
         fun isLeft(glyph: Positioned) = glyph.span.start < gutter
         val right = ink.filter { !isLeft(it) && it.span.text.isNotBlank() && !isEdge(it.y, height) }.sortedBy { it.span.start }
@@ -94,6 +95,12 @@ internal object PdfLineLayout {
             end = maxOf(end, glyph.span.end)
         }
         return next
+    }
+
+    /** Whether [ink] is all signs standing alone, a table of counted beats or a chord diagram's digits, whose rows are read across. */
+    private fun isTable(ink: List<Positioned>) = ink.filter { it.span.text.isNotBlank() }.groupBy { it.y }.values.none { row ->
+        val sorted = row.sortedBy { it.span.start }
+        sorted.any { it.span.text.length > 1 } || sorted.zipWithNext().any { (glyph, next) -> next.span.start - glyph.span.end <= glyph.span.size * WORD_GAP }
     }
 
     /**
