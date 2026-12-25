@@ -19,8 +19,8 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordN
  * song, so a run is a list only where it is corroborated: three chords or more, none named twice, every one played
  * elsewhere in the song (before the song three of every four do, of four or more), standing before the
  * song's first row of chords or after its last, under no heading (an `Outro:` played one chord a line), and before a
- * blank line, a detail of the song (`Key: C`, Cifra Club's `Tono: C` right under its diagrams), or the song's end where it
- * heads the song, since a chord over a lyric is that lyric's, but no chord stands over a detail. The fret a diagram
+ * blank line, a detail of the song (`Key: C`, Cifra Club's `Tono: C` right under its diagrams), or the song's end, since a chord over a
+ * lyric is that lyric's, but no chord stands over a detail. The fret a diagram
  * starts at, printed between the names (`2fr`), goes with the list, and so does a short line right above it naming
  * chords in a language of the app ([chordWords], `Chords in the song`, `Akkordok a dalban`), the list's label. A list on
  * the line of its label (`Chords: Am G F`) is one by the same measure.
@@ -58,9 +58,10 @@ internal object ChordSheetChordList {
             val names = run.mapNotNull(::single).map { name(it.text) }
             val playedInRun = run.flatMap(::playedIn).groupingBy { it }.eachCount()
             val above = (start - 1 downTo 0).firstOrNull { lines[it].text.isNotBlank() }
-            val isBefore = end < first && lines.getOrNull(end + 1)?.text?.let { it.isBlank() || ChordSheetMetadata.metadata(it) != null } != false
+            val isParted = lines.getOrNull(end + 1)?.text?.let { it.isBlank() || ChordSheetMetadata.metadata(it) != null } != false
+            val isBefore = end < first && isParted
             // One a blank line apart after the song's rows is a list only where nothing more is sung: bars are set so too.
-            if (isPlayed(names, playedInRun, isBefore) && (isBefore || start > last && (!isSpaced || end == lastPrinted)) &&
+            if (isPlayed(names, playedInRun, isBefore) && (isBefore || start > last && isParted && (!isSpaced || end == lastPrinted)) &&
                 above?.let { ChordSheetHeadings.parse(lines[it].text) } == null
             ) {
                 dropped += run

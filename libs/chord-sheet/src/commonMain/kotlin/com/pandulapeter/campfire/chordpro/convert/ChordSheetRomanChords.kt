@@ -143,29 +143,7 @@ internal object ChordSheetRomanChords {
         return named.map { line -> line?.also { key = it } ?: key }
     }
 
-    /**
-     * [line] with every numeral of [row] replaced by its [name], or null where one names no chord. Each name stands where
-     * its numeral did, its letters spread over the numeral's width, so that a measured row still meets the syllables it
-     * was printed over; in text laid out in characters each keeps its numeral's column wherever the names before it
-     * leave room for it.
-     */
-    private fun renamed(line: Rendered, row: List<Token>, name: (String) -> String?): Rendered? {
-        val text = StringBuilder()
-        val positions = mutableListOf<Double>()
-        fun add(char: Char, position: Double) {
-            text.append(char)
-            positions += maxOf(position, positions.lastOrNull() ?: position)
-        }
-        for (word in row) {
-            val chord = if (isNumeral(word)) name(written(word.text)) ?: return null else word.text
-            val start = line.positions[word.index]
-            val end = word.index + word.text.length
-            val last = line.positions[end - 1]
-            val after = line.positions.getOrNull(end) ?: (last + (last - start) / maxOf(1, word.text.length - 1) + 0.01)
-            val column = if (text.isEmpty()) word.index else maxOf(word.index, text.length + 1)
-            while (text.length < column) add(' ', line.positions.getOrNull(text.length) ?: start)
-            chord.forEachIndexed { index, char -> add(char, start + (after - start) * index / chord.length) }
-        }
-        return line.copy(text = text.toString(), positions = positions.toDoubleArray(), bidi = null)
-    }
+    /** [line] with every numeral of [row] replaced by its [name], or null where one names no chord. */
+    private fun renamed(line: Rendered, row: List<Token>, name: (String) -> String?): Rendered? =
+        line.rewritten(row.map { word -> if (isNumeral(word)) word.copy(text = name(written(word.text)) ?: return null) else word })
 }

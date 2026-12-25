@@ -27,6 +27,30 @@ internal data class Rendered(
     val bidi: ChordSheetBidiAnchors? = null,
 )
 
+/**
+ * This row with [words] on it instead of its own, each standing where the stretch of this one it was read from did
+ * ([Token.index] to [Token.end]), its letters spread over that stretch's width, so that a measured row still meets the
+ * syllables it was printed over; in text laid out in characters each keeps its column wherever the words before it leave
+ * room for it.
+ */
+internal fun Rendered.rewritten(words: List<Token>): Rendered {
+    val written = StringBuilder()
+    val places = mutableListOf<Double>()
+    fun add(char: Char, position: Double) {
+        written.append(char)
+        places += maxOf(position, places.lastOrNull() ?: position)
+    }
+    for (word in words) {
+        val start = positions[word.index]
+        val last = positions[word.end - 1]
+        val after = positions.getOrNull(word.end) ?: (last + (last - start) / maxOf(1, word.end - word.index - 1) + 0.01)
+        val column = if (written.isEmpty()) word.index else maxOf(word.index, written.length + 1)
+        while (written.length < column) add(' ', positions.getOrNull(written.length) ?: start)
+        word.text.forEachIndexed { index, char -> add(char, start + (after - start) * index / word.text.length) }
+    }
+    return copy(text = written.toString(), positions = places.toDoubleArray(), bidi = null)
+}
+
 /** A word of a row and where it starts; [end] is where it does, past any comma or slash [text] is without. */
 internal data class Token(val text: String, val index: Int, val end: Int = index + text.length)
 

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
 
 /** What the converter takes for a chord, and which rows of a sheet are rows of chords. */
 internal object ChordSheetChordWords {
@@ -79,8 +80,34 @@ internal object ChordSheetChordWords {
         return if (rest.startsWith('#') || rest.startsWith('b')) name.substring(1) else "${name[1]}#$rest"
     }
 
+    /**
+     * [value] with the signs a printed songbook writes a chord name with as the notation has them: a sign after its number
+     * and a slash between two inside parentheses (`Bm7(5-)`, `A7(4/9)`), a `7+` there for a major seventh, and the
+     * ordinal sign and the capital a keyboard has for the diminished ones (`C\u00ba`, `A\u00d8`).
+     */
+    internal fun chordName(value: String): String {
+        val name = ascii(value).replace('\u00ba', '\u00b0').replace('\u00d8', '\u00f8')
+        return if ('(' !in name || name.length > LONGEST_NAME) name else group.replaceInOnePass(name) { match ->
+            match.groupValues[1].split(',', '/').joinToString(separator = ",", prefix = "(", postfix = ")") { written ->
+                val item = written.trim()
+                when {
+                    item == "7+" -> "maj7"
+                    item.last() in "-b" -> "b" + item.dropLast(1)
+                    item.last() in "+#" -> "#" + item.dropLast(1)
+                    else -> item
+                }
+            }
+        }
+    }
+
+    /** No name is longer, and the pattern below would nest as deep as a hostile one is long. */
+    private const val LONGEST_NAME = 40
+
+    /** What a chord name holds in parentheses: numbers with a sign or a word on either side. */
+    private val group = Regex("\\(((?:[0-9]+[-+#b]|(?:[-+#b]|add|maj|sus)?[0-9]+)(?:[,/] ?(?:[0-9]+[-+#b]|(?:[-+#b]|add|maj|sus)?[0-9]+))*)\\)")
+
     internal fun chord(value: String): Boolean {
-        val name = ascii(value.removeSurrounding("(", ")"))
+        val name = chordName(value.removeSurrounding("(", ")"))
         return isChordOrLatinName(name) ||
             name.firstOrNull() in 'a'..'h' && ChordProChordNames.isChordName(name.replaceFirstChar { it.uppercase() })
     }
@@ -91,7 +118,7 @@ internal object ChordSheetChordWords {
      */
     internal fun isChordOrLatinName(name: String) = ChordProChordNames.isChordName(name) || ChordProChordNames.latinExpanded(name) != null
     internal fun isBareLatinNote(value: String) = ascii(value).removeSurrounding("(", ")").let { ChordProChordNames.latinNoteLength(it) == it.length }
-    internal fun isLatinChordBeyondNote(value: String) = ascii(value).removeSurrounding("(", ")").let { ChordProChordNames.latinExpanded(it) != null && !isBareLatinNote(it) }
+    internal fun isLatinChordBeyondNote(value: String) = chordName(value).removeSurrounding("(", ")").let { ChordProChordNames.latinExpanded(it) != null && !isBareLatinNote(it) }
     internal fun isPositioned(row: List<Token>) = row.zipWithNext().any { (a, b) -> b.index - a.end >= 2 }
     internal fun furniture(value: String) = value in listOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "-", "/", "//", "%", "(", ")", "...", "\u2026", ".", STRUM_MARK) ||
         value in noChord || ChordProRowMarks.repeatCount.matches(value)
@@ -135,10 +162,40 @@ internal object ChordSheetChordWords {
     private fun hasItalicsBesideUpright(line: Rendered) =
         line.source.spans.any { it.isItalic && it.text.isNotBlank() } && line.source.spans.any { !it.isItalic && it.text.isNotBlank() }
 
+    /**
+     * The row [text] is. A remark in parentheses is a few words with no chord among them (`(let ring)`), since a line sung
+     * after one letter reads alike; beside two chords or more it may be a sentence that names some (`(hit the E on the D
+     * string)`).
+     */
     internal fun chordRow(text: String, isNote: ((Token) -> Boolean)? = null): ChordRow? {
         val words = rowTokens(text)
+        return chordRow(text, words, isNote, longest = 4) { inner -> inner.none { rowChord(it.text) } && !isChords(inner) }
+            ?: if (')' !in text) null else chordRow(text, words, isNote, LONGEST_REMARK) { inner -> !isChords(inner) }
+                ?.takeIf { row -> row.tokens.count { rowChord(it.text) } > 1 }
+    }
+
+    /** Whether [words], in parentheses, are a part of their row rather than a remark (`(C    G)`). */
+    private fun isChords(words: List<Token>): Boolean {
+        val bare = words.map { it.text.trim('(', ')') }
+        return bare.any(::rowChord) && bare.all { it.isEmpty() || rowChord(it) || furniture(it) }
+    }
+
+    /** The words from [index] to the parenthesis closed before [limit] without the pair, where they are chords of the row; null otherwise. */
+    private fun chordsInParentheses(words: List<Token>, index: Int, limit: Int): List<Token>? {
+        val end = (index until limit).firstOrNull { words[it].text.endsWith(')') } ?: return null
+        val group = words.subList(index, end + 1)
+        if (!isChords(group)) return null
+        return group.map { word ->
+            val opening = word.text.length - word.text.trimStart('(').length
+            word.text.trim('(', ')').let { if (it.isEmpty()) word else Token(it, word.index + opening) }
+        }
+    }
+
+    private fun chordRow(text: String, words: List<Token>, isNote: ((Token) -> Boolean)?, longest: Int, isRemark: (List<Token>) -> Boolean): ChordRow? {
         val start = words.indexOfLast { it.text.startsWith('(') }.takeIf { start ->
-            start > 0 && words.size - start <= 4 && words.last().text.endsWith(')') && words.drop(start).none { rowChord(it.text) || furniture(it.text) }
+            start > 0 && words.size - start <= longest && words.last().text.endsWith(')') && isRemark(words.drop(start)) && (longest > 4 || words.drop(start).none { furniture(it.text) }) &&
+                // Past a parenthesis closed on the way the row goes on where a chord stands (`(4x) D G(4x)`).
+                words.drop(start).dropWhile { !it.text.endsWith(')') }.drop(1).none { rowChord(it.text) }
         } ?: endNote(words) ?: words.size
         val row = mutableListOf<Token>()
         val notes = mutableListOf<Token>()
@@ -149,12 +206,17 @@ internal object ChordSheetChordWords {
             val end = if (isNote?.invoke(word) == true) {
                 (index until start).takeWhile { isNote(words[it]) }.last()
             } else if (word.text.startsWith('(') && !rowChord(word.text)) {
-                (index until minOf(start, index + 4)).firstOrNull { words[it].text.endsWith(')') }
-                    ?.takeIf { end -> (index..end).none { rowChord(words[it].text) } }
+                (index until minOf(start, index + longest)).firstOrNull { words[it].text.endsWith(')') }
+                    ?.takeIf { end -> isRemark(words.subList(index, end + 1)) }
                     // A repeat count ending the row whose parenthesis was never closed, `Am F C (x2`, is the same note.
                     ?: index.takeIf { it == start - 1 && ChordProRowMarks.repeatCount.matches(word.text) }
             } else null
-            if (end == null) { row += word; index++; continue }
+            if (end == null) {
+                val group = if (word.text.startsWith('(') && !rowChord(word.text)) chordsInParentheses(words, index, minOf(start, index + longest)) else null
+                row += group ?: listOf(word)
+                index += group?.size ?: 1
+                continue
+            }
             notes += Token(text.substring(word.index, words[end].index + words[end].text.length), word.index)
             index = end + 1
         }
@@ -179,14 +241,27 @@ internal object ChordSheetChordWords {
         }
     }
 
+    /** The most words of a remark in parentheses among a row's chords. */
+    internal const val LONGEST_REMARK = 12
     private val timesSigns = setOf("x", "\u00d7")
 
     /** A note printed among a row's chords, written as the annotation ChordPro sets over a lyric the way it sets a chord. */
-    internal fun note(value: String) = "[$ANNOTATION_MARKER${value.removePrefix("(").removeSuffix(")").replace('[', '(').replace(']', ')').trim()}]"
+    internal fun note(value: String) = "[$ANNOTATION_MARKER${noteText(value)}]"
+
+    /** What a note in brackets says, without the pair round the whole of it; two stuck together (`(slow)(x2)`) are one. */
+    internal fun noteText(value: String): String {
+        val text = value.trim().replace(")(", ", ").replace('[', '(').replace(']', ')')
+        var depth = 0
+        val closing = text.indices.firstOrNull { index ->
+            if (text[index] == '(') depth++ else if (text[index] == ')') depth--
+            depth == 0
+        }
+        return if (text.startsWith('(') && (closing == null || closing == text.lastIndex)) text.removePrefix("(").removeSuffix(")").trim() else text
+    }
 
     /** A chord of a chord row, where a star marks the one a footnote under the song explains (`C*`). */
     internal fun rowChord(value: String) = chord(value.removeSuffix("*").removeSuffix("*"))
-    internal fun rowChordName(value: String) = ascii(value.removeSuffix("*").removeSuffix("*").removeSurrounding("(", ")"))
+    internal fun rowChordName(value: String) = chordName(value.removeSuffix("*").removeSuffix("*").removeSurrounding("(", ")"))
 
     internal fun isBareLetter(value: String) = value.length == 1 && value[0] in 'A'..'G'
 

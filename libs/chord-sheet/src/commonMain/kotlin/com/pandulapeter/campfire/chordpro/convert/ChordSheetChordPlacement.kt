@@ -9,13 +9,14 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isCharacterColumns
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.noChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.note
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.noteText
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.parentheses
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
@@ -25,6 +26,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.clean
 import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
 import com.pandulapeter.campfire.chordpro.language.isEuropeanAlphabet
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
@@ -48,7 +50,7 @@ internal object ChordSheetChordPlacement {
         }
     } +
         chordRow?.annotation?.let { note ->
-            val inner = note.removeSurrounding("(", ")").removeSurrounding("[", "]").replace('[', '(').replace(']', ')').trim()
+            val inner = noteText(note)
             " " + if (inner.isEmpty()) ChordProLiteralText.escape(note) else "[$ANNOTATION_MARKER$inner]"
         }.orEmpty()
 
@@ -64,7 +66,7 @@ internal object ChordSheetChordPlacement {
         // Escape prose first, then insert only the chord tokens the classifier accepted.
         val replacements = mutableListOf<Triple<Int, Int, String>>()
         if (convertParentheses) parentheses.findAllInOnePass(line.text).filter { chord(it.groupValues[1]) }.forEach {
-            replacements += Triple(it.range.first, it.range.last + 1, ascii(it.groupValues[1]))
+            replacements += Triple(it.range.first, it.range.last + 1, chordName(it.groupValues[1]))
         }
         val styledRuns = mutableListOf<ChordSheet.Span>()
         var run: ChordSheet.Span? = null
@@ -94,7 +96,7 @@ internal object ChordSheetChordPlacement {
                 firstIndex(line.positions.size) { line.positions[it] > span.start - 0.01 }
                     .takeIf { it < line.positions.size && line.positions[it] < span.start + 0.01 } ?: -1
             } else line.positions.indexOfFirst { abs(it - span.start) < 0.01 }
-            if (start >= 0) replacements += Triple(start, start + clean(span.text).length, ascii(span.text.trim()))
+            if (start >= 0) replacements += Triple(start, start + clean(span.text).length, chordName(span.text.trim()))
         }
         val text = ChordProLiteralText.escape(line.text)
         return buildString {
@@ -258,8 +260,13 @@ internal object ChordSheetChordPlacement {
                 if (index < escaped.length) append(escaped[index])
             }
         }
-        // Inline conversion uses different offsets after insertion; convert those tokens in the merged string.
-        val converted = if (convertParentheses) parentheses.replaceInOnePass(merged) { if (chord(it.groupValues[1])) "[${ascii(it.groupValues[1])}]" else it.value } else merged
+        // Inline conversion uses different offsets after insertion; convert those tokens in the merged string, but none
+        // inside a chord that is set already (`[(G)]`, `[Bm7(b5)]`).
+        val set = if (convertParentheses) ChordProDirectives.brackets(merged).map { it.range } else emptyList()
+        val converted = if (convertParentheses) parentheses.replaceInOnePass(merged) { match ->
+            val isSet = set.binarySearch { if (it.last < match.range.first) -1 else if (it.first > match.range.first) 1 else 0 } >= 0
+            if (!isSet && chord(match.groupValues[1])) "[${chordName(match.groupValues[1])}]" else match.value
+        } else merged
         return converted + row?.annotation?.let { " " + ChordProLiteralText.escape(it) }.orEmpty()
     }
 

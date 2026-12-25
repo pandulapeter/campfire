@@ -122,7 +122,7 @@ internal object SongHeader {
                         soundingCapo = value.toIntOrNull() ?: 0
                     }
                     // A sheet may print a key's accidentals as signs, and a file keeps them as `#` and `b`.
-                    name == ChordProVocabulary.KEY -> header += "{$name: ${headerValue(ascii(value))}}"
+                    name == ChordProVocabulary.KEY -> header += "{$name: ${headerValue(ascii(value.trim().removeSurrounding("[", "]")))}}"
                     else -> header += "{$name: ${headerValue(value)}}"
                 }
             }

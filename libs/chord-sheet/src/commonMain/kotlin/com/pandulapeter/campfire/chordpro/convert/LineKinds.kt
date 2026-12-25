@@ -311,8 +311,16 @@ internal object LineKinds {
      */
     private fun chordOverLyric(context: Context, index: Int): Evidence? {
         val candidate = context.candidates[index] ?: return null
-        val isChordRow = context.hasUnambiguousChords && (context.hasRowOfSeveral || candidate.any { rowChord(it.text) && it.text.first().isUpperCase() }) || isStyledChordLine(context.lines[index], candidate, context.lines.getOrNull(index + 1))
+        val isChordRow = context.hasUnambiguousChords && (context.hasRowOfSeveral && !isWordEnd(context, index) || candidate.any { rowChord(it.text) && it.text.first().isUpperCase() }) || isStyledChordLine(context.lines[index], candidate, context.lines.getOrNull(index + 1))
         return if (isChordRow) Evidence(LineKind.CHORD, isStrong = false) else null
+    }
+
+    /** Whether a small letter alone stands under a chord alone: the end of a word a page broke at its chord (`noc`, `G`, `h`). */
+    private fun isWordEnd(context: Context, index: Int): Boolean {
+        val letter = context.candidates[index]?.singleOrNull()?.takeIf { it.text.length == 1 && it.text[0].isLowerCase() } ?: return false
+        val chord = context.candidates.getOrNull(index - 1)?.singleOrNull() ?: return false
+        // One further in stands over a syllable of its own.
+        return context.lines[index].positions[letter.index] <= context.lines[index - 1].positions[chord.index] + 0.5
     }
 
     private fun loneChord(context: Context, index: Int) = context.isLoneChord[index].gives(LineKind.CHORD)
@@ -386,8 +394,8 @@ internal object LineKinds {
      */
     private fun isTabString(text: String) = tab.matches(withoutNotes(text))
 
-    /** [text] with what a string carries besides its frets and techniques swapped for marks of the staff's own, see [isTabString]. */
-    private fun withoutNotes(text: String) = capitalTechnique.replace(staffNote.replace(text, "~"), "$1h")
+    /** [text] with what a string carries besides its frets and techniques swapped for marks of the staff's own, see [isTabString], and bar lines drawn as a box is (`e╫-0-┼`) for the usual ones. */
+    private fun withoutNotes(text: String) = capitalTechnique.replace(staffNote.replace(drawnBar.replace(text, "|"), "~"), "$1h")
 
     /**
      * Which of [texts] are strings of a tab: the named ones ([isTabString]), and those of a staff that names none, as some
@@ -413,6 +421,7 @@ internal object LineKinds {
 
     private val staffNote = Regex("\\([A-Za-z][A-Za-z .]{0,15}\\)")
 
+    private val drawnBar = Regex("[\u2502\u2503\u2551\u251c\u2524\u253c\u256a\u256b\u256c]")
     private val capitalTechnique = Regex("([0-9])[HPBRS](?=[0-9])")
 
     /**

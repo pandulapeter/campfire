@@ -55,6 +55,13 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   `\` among a row's chords is a strum mark, dropped. A row of chord names (or playing marks, `PM`) against a tab staff
   is a line of the tab, kept as it stands in its columns against the strings; a German or Hungarian staff names its B
   string `H`.
+- **Signs round chords and a song's own spelling of them are rewritten before anything else reads the song**
+  (`ChordSheetLooseRows`, `ChordSheetSpellings`, `ChordSheetRomanChords`), never read by a rule of their own further on.
+  Every word of such a row has to be accounted for; names run together (`DMCA`) prove nothing. A chord in brackets behind
+  each chord (`C(G)`) is dropped where it is the song in a second key, one distance away throughout; any other stays
+  in its brackets (`[(G)]`). `Bm7(5-)` is written `Bm7(b5)` here, the shared grammar staying as it is, since a `/` or a
+  sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <- C`)
+  stay text: their order alone would say the opposite.
 - Over a tab, a heading naming no section (`Intro`, `Solo`) opens one of its kind, until the next heading or lyric; a
   label naming none (`Part 1 of 2`) is the tab's own. A note in parentheses on a line of its own right over a staff
   (`(let ring)`) is a comment there, not a lyric ending that section; one over a lyric is a backing vocal.

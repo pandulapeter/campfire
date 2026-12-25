@@ -86,7 +86,8 @@ public object ChordSheetConverter {
         val titleCounts = HashMap<String, Int>().apply { titles.forEach { title -> if (title != null) this[title] = (this[title] ?: 0) + 1 } }
         return songs.filterIndexed { index, song -> songs.size < 3 || !isContents(song, titles[index], titleCounts) }
             .map { song ->
-                val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(ChordSheetRomanChords.named(ChordSheetBracketedRows.unbracketed(song))))
+                val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(ChordSheetBracketedRows.unbracketed(song)))
+                val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
                 normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist)))
             }.filter { it.isNotBlank() }
     }
@@ -160,7 +161,7 @@ public object ChordSheetConverter {
      */
     public fun convertFragment(text: String, normalize: (String) -> String = { it }): String? {
         if (isChordPro(text)) return null
-        val lines = expandLabels(ChordSheetBracketedRows.unbracketed(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) }))
+        val lines = expandLabels(ChordSheetLooseRows.tidied(ChordSheetBracketedRows.unbracketed(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) })))
         val candidates = chordCandidates(lines)
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates).map { if (it == LineKind.METADATA) LineKind.LYRIC else it }
@@ -424,7 +425,7 @@ public object ChordSheetConverter {
 
     /** Chords written in parentheses inside the lyrics, `(Am)`, are taken for chords only where most parentheses hold one. */
     private fun convertsParentheses(lines: List<Rendered>): Boolean {
-        val parenthesized = lines.flatMap { parentheses.findAllInOnePass(it.text).toList() }
+        val parenthesized = lines.filter { chordTokens(it) == null }.flatMap { parentheses.findAllInOnePass(it.text).toList() }
         return parenthesized.isNotEmpty() && parenthesized.count { chord(it.groupValues[1]) } * 2 > parenthesized.size
     }
 

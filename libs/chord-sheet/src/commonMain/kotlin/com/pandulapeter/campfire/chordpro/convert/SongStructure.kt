@@ -130,6 +130,8 @@ internal object SongStructure {
             !isSpace(kinds.getOrNull(at - 1)) && kinds.getOrNull(at + 1).let { it == LineKind.LYRIC || it == LineKind.CHORD }
         // Where the choruses are headed, what no heading or number names goes on the verse before it.
         val headsChorus = "chorus" in types
+        // A chord alone between two rows, or under the same one alone, is one more of a column of them, whatever word it reads as, though too likely that word to be written as one.
+        fun isInColumn(at: Int) = candidates[at]?.singleOrNull()?.let { rowChord(it.text) && (kinds.getOrNull(at + 1) == LineKind.CHORD || it.text == candidates.getOrNull(at - 1)?.singleOrNull()?.text) } == true
         var index = 0
         while (index < lines.size) {
             changes[index]?.let { pendingChanges += it }
@@ -213,10 +215,10 @@ internal object SongStructure {
                     else if (content?.let { kinds[it] } == LineKind.TAB) openInstrumental(ChordSheetHeadings.sectionType(label), label)
                     else addComment(label)
                 }
-                LineKind.TAB -> { if (!isInTab) openTab(); add(Line.Raw(" ".repeat(tabIndents[index] ?: 0) + line.text)) }
+                LineKind.TAB -> { if (!isInTab) openTab(); add(Line.Raw(" ".repeat(tabIndents[index] ?: 0) + if (candidates[index] == null) line.text else line.text.replace("((", "(").replace("))", ")  ").trimEnd())) }
                 LineKind.CHORD -> {
                     openUnlabelled(index + 1)
-                    if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1))) {
+                    if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && holdsChordsOver(lines[index + 1]) && !isInColumn(index + 1) && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1))) {
                         closeInstrumental()
                         follow(index + 1)
                         addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1))
@@ -251,6 +253,18 @@ internal object SongStructure {
         flushChanges()
         built()
     }
+
+    private val word = Regex("\\p{L}{2}")
+
+    /** Whether [text] is a rule, a chart, or a string of a tab: a tab's signs alone, or more dashes than anything and no word. */
+    private fun isDrawing(text: String): Boolean {
+        val printed = text.count { !it.isWhitespace() }
+        return printed >= 6 && ("------" in text && !word.containsMatchIn(text) && text.count { it == '-' } * 2 > printed ||
+            '|' in text && text.all { it.isWhitespace() || it in "-|" || it in '0'..'9' })
+    }
+
+    /** Whether a row of chords is set over [line]: not over a rule or a chart drawn in signs (`||1|2| |||1||`). */
+    private fun holdsChordsOver(line: Rendered) = !isDrawing(line.text)
 
     /**
      * Whether a sheet heads any of its verses by a word, with a line of the song under it. One that does

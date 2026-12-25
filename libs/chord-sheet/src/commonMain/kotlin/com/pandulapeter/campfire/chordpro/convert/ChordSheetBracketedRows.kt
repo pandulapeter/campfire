@@ -66,11 +66,15 @@ internal object ChordSheetBracketedRows {
         return rows.map { row -> row?.takeIf { (_, count) -> count >= 2 || !hasPlainRows }?.first?.trimEnd() }
     }
 
-    /** The text of [line] without its brackets, as long as it was, and how many there are; null where it is no such row. */
+    /**
+     * The text of [line] without its brackets, as long as it was, and how many there are; null where it is no such row, one
+     * with a chord outside brackets among them: there the brackets tell two kinds of chords apart ([ChordSheetLooseRows]).
+     */
     private fun rowOf(line: String): Pair<String, Int>? {
         if ('[' !in line) return null
         val chords = bracket.findAllInOnePass(line).map { it.groupValues[1] }.toList()
         if (chords.isEmpty() || !chords.all(::rowChord)) return null
+        if (chordRow(bracket.replaceInOnePass(line) { "" }) != null) return null
         val text = bracket.replaceInOnePass(line) { "${it.groupValues[1]}  " }
         return (text to chords.size).takeIf { chordRow(text) != null }
     }

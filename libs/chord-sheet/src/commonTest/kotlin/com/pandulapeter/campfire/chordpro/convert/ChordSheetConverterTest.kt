@@ -1579,6 +1579,23 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a letter alone on a line is a word’s end right under a chord alone`() {
+        val song = convert("Am       C\nThe river runs\n\nTonig\nG\nh\nt beside the mill")
+
+        assertTrue("[G]h" in song, song)
+    }
+
+    @Test
+    fun `a letter alone further in than the chord over it is a chord`() {
+        val song = convert("Am       C\nThe river runs\n\nG\n             a\nTonight beside the mill")
+
+        assertTrue("Tonight besid[a]e the mill" in song || "Tonight besid[Am]e the mill" in song, song)
+    }
+
+    @Test
+    fun `a key in brackets is written without them`() = assertTrue("{key: G}" in convert("The Mill\nKey: [G]\n\nG        C\nThe river runs"))
+
+    @Test
     fun `a right-to-left page’s chord row padded with no-break spaces stands as one padded with spaces`() {
         val sheet = "Aadd9  F#m       Bm7\n\u05d5\u05d0\u05d9\u05df \u05db\u05d0\u05df \u05d0\u05d4\u05d1\u05d4       \n       E      F#m\n\u05de\u05d0\u05d5\u05d7\u05e8 \u05db\u05dc \u05db\u05da \u05e2\u05db\u05e9\u05d9\u05d5"
         val padded = sheet.lines().joinToString("\n") { line -> if (line.any { it in 'A'..'Z' }) line.replace(' ', '\u00a0') else line }

@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
@@ -69,7 +69,7 @@ internal object ChordSheetDefinitions {
     private fun shape(line: String): Shape? {
         val match = pattern.matchEntire(line.trim()) ?: return null
         val (written, value) = match.destructured
-        val name = ascii(written.removeSuffix("*")).takeIf(::isChordOrLatinName) ?: return null
+        val name = chordName(written.removeSuffix("*")).takeIf(::isChordOrLatinName) ?: return null
         val frets = (if (compact.matches(value)) value.map { it.toString() } else value.split(separator)).map { fret ->
             if (fret.equals("x", ignoreCase = true)) null else fret.toIntOrNull()?.takeIf { it in 0..24 } ?: return null
         }

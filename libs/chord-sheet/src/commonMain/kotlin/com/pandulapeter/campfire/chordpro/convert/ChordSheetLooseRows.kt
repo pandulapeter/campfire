@@ -1,0 +1,348 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.convert
+
+import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
+import com.pandulapeter.campfire.chordpro.chords.ChordProChords
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isLatinChordBeyondNote
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowTokens
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
+import com.pandulapeter.campfire.chordpro.model.Chord
+import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+
+/**
+ * Rows of chords typed with more than chords on them: signs round or between the names (`(Dm F C)`, `Am · G`, `C=F`,
+ * `G. D`, `Am > C`), a count stuck to a brace (`}x2`), a remark stuck to a chord (`G(strum)`), names run together
+ * (`AmAmG`), another chord in brackets behind one (`C(G)`), or the song's number in front. Each is rewritten as the
+ * plain row it stands for before anything else reads the song, so that no later rule meets the signs; the names a song
+ * spells its own way ([ChordSheetSpellings]) are written the usual one in the same pass.
+ *
+ * Every word of the row has to be accounted for, and two of them have to be chords, since one word that is not leaves the
+ * line as likely sung. Names run together are not counted, being as likely a word in capitals (`DMCA`), and neither is a
+ * row of bare letters or notes in a sheet that never shows a fuller name.
+ */
+internal object ChordSheetLooseRows {
+
+    /**
+     * A row as it is to be written, each word where the one it was read from stands, with how many [chords] it surely holds.
+     * Of [others], each a chord and the one in brackets behind it, the second is written so too, in the pair of its own.
+     */
+    internal class Row(val words: List<Token>, val chords: Int, val others: List<Pair<Token, Token>>, val isChanged: Boolean)
+
+    fun tidied(lines: List<Rendered>): List<Rendered> {
+        val spelling = ChordSheetSpellings.of(lines)
+        val texts = lines.map { line -> line.text.takeIf { isReadable(line) } }
+        val firstRead = texts.map { text -> text?.let { read(it, spelling = spelling) } }
+        val firstNames = firstRead.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
+        // In a song that marks its minors with an `m` or a small letter, a minus is a dash.
+        val isMinusMinor = firstNames.count { it.endsWith('-') } > maxOf(1, firstNames.count(minorName::containsMatchIn))
+        val rows = if (isMinusMinor) texts.map { text -> text?.let { read(it, isMinusMinor = true, spelling) } } else firstRead
+        val names = rows.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
+        val isLatin = names.any(::isLatinChordBeyondNote)
+        val hasFullerNames = names.any { !isBare(it) }
+        val isSecondKey = isSecondKey(rows.flatMap { it?.others.orEmpty() })
+        return lines.mapIndexed { index, line ->
+            val row = rows[index]?.takeIf { it.isChanged } ?: return@mapIndexed line
+            val isPlainRow = chordRow(line) != null
+            if (isPlainRow && spelling == null && !isMinusMinor) return@mapIndexed line
+            val chords = row.words.filter { rowChord(it.text) }
+            // A name that is a word as well is asked after as it is written, before its spelling is changed.
+            val written = chords.map { line.text.substring(it.index, it.end) }
+            val areNotes = written.all { isBareLatinNote(it.trim { sign -> !sign.isLetter() && sign != '#' }.replaceFirstChar(Char::uppercaseChar)) }
+            val areSyllables = areNotes && written.all { it.first().isLowerCase() }
+            if (areSyllables && !(if (chords.size > 1) isPositioned(chords) && written.distinct().size > 1 else line.text.startsWith(' '))) return@mapIndexed line
+            val isLone = row.chords == 1 && row.words.size == 1 && spelling != null && if (rows.getOrNull(index + 1) == null) {
+                lines.getOrNull(index + 1)?.text?.isNotBlank() == true
+            } else {
+                // Between rows a name that is no word is one too, where it would be taken for the lyric of the row above it.
+                !isBareLatinNote(chords.single().text) && !ChordSheetSpellings.isWordLike(written.single())
+            }
+            val isShown = when {
+                isPlainRow -> true
+                // Names joined in pairs and nothing else are a legend (`H = B`).
+                '=' in line.text && chords.size == line.text.count { it == '=' } * 2 -> false
+                areNotes -> isLatin && written.distinctBy { name -> name.lowercase().filter(Char::isLetter) }.size > 1
+                else -> hasFullerNames || chords.any { !isBare(it.text) }
+            }
+            val isValue = index > 0 && lines[index - 1].text.trimEnd().endsWith(':') && ChordSheetHeadings.parse(lines[index - 1].text) == null
+            if (!isLone && (row.chords < 2 || !isShown || isValue)) return@mapIndexed line
+            val words = if (isSecondKey) row.words - row.others.map { it.second }.toSet() else row.words
+            line.rewritten(words).takeIf { chordRow(it.text) != null } ?: line
+        }
+    }
+
+    /**
+     * Whether the second chord of each of a song's [pairs] is the first one in another key, one distance away throughout
+     * and between two different chords at least, which the app's own transposing gives back. Otherwise the second is an
+     * alternative or an optional chord the sheet alone knows of.
+     */
+    private fun isSecondKey(pairs: List<Pair<Token, Token>>): Boolean {
+        val chords = pairs.map { (first, second) -> (chordOf(first) ?: return false) to (chordOf(second) ?: return false) }
+        if (chords.distinct().size < 2) return false
+        val distance = chords.first().let { (first, second) -> (second.root - first.root).mod(SEMITONES) }
+        return distance != 0 && chords.all { (first, second) -> first.moved(distance) == second }
+    }
+
+    private fun chordOf(word: Token): Chord? = rowChordName(word.text).removeSurrounding("(", ")").let { ChordProChords.parse(ChordProChordNames.latinExpanded(it) ?: it) }
+
+    private fun Chord.moved(distance: Int) = copy(root = (root + distance) % SEMITONES, bass = bass?.let { (it + distance) % SEMITONES })
+
+    internal fun isReadable(line: Rendered) = line.bidi == null && !line.isMarginLabel && line.text.isNotBlank() && ChordSheetHeadings.parse(line.text) == null
+
+    /**
+     * [text] as a row of chords, with the names [spelling] knows written the usual way, or null where a word of it is none.
+     * [isMinusMinor] is a song that writes its minor chords with a minus.
+     */
+    internal fun read(text: String, isMinusMinor: Boolean = false, spelling: ChordSheetSpelling?): Row? {
+        val source = text.replace('\u00a6', '|')
+        // Chords joined by arrows pointing left are played from the right, which their order alone would no longer say.
+        if (leftArrow.findAllInOnePass(source).any { chordsIn(Token(it.groupValues[1], 0), spelling) != null }) return null
+        val typed = tokens(source)
+        val words = joined(typed, spelling, isMinusMinor).toMutableList()
+        val isBarred = words.any { it.text.startsWith('|') || it.text.endsWith('|') }
+        val row = mutableListOf<Token>()
+        val others = mutableListOf<Pair<Token, Token>>()
+        var chords = 0
+        var isAfterPlainChord = false
+        var index = 0
+        while (index < words.size) {
+            val word = words[index]
+            // A string of a tab (`D-----`) is no chord held.
+            if (word.text.length > LONGEST_WORD || word.text.first().isLetter() && word.text.startsWith("---", startIndex = 1)) return null
+            val wasAfterPlainChord = isAfterPlainChord
+            isAfterPlainChord = false
+            val bare = bare(word)
+            when {
+                furniture(word.text) -> row += word
+                word.text.none(Char::isLetterOrDigit) -> if (':' in word.text || isBarred && "---" in word.text) return null
+                index == 0 && words.size > 2 && songNumber.matches(word.text) -> row += word.copy(text = "(${word.text})")
+                bare != null && ChordProRowMarks.repeatCount.matches(bare.text) -> row += if (word.text == bare.text || word.text == "(${bare.text})") word else bare.copy(text = "(${bare.text})")
+                word.text.uppercase().filter(Char::isLetterOrDigit) == "NC" -> row += word.copy(text = "N.C.")
+                wasAfterPlainChord && isInSquareBrackets(word.text) && bare != null && nameOf(bare.text, spelling) != null -> {
+                    val other = word.copy(text = "((${nameOf(bare.text, spelling)}))")
+                    others += row.last() to other
+                    row += other
+                }
+                else -> {
+                    val read = chordsIn(word, spelling)
+                    if (read != null) {
+                        row += read.names
+                        chords += read.counted
+                        isAfterPlainChord = word.text.none { it in "([{" }
+                    } else {
+                        val opening = word.text.indexOf('(').takeIf { it >= 0 } ?: return null
+                        val end = (index until minOf(words.size, index + ChordSheetChordWords.LONGEST_REMARK)).firstOrNull { words[it].text.endsWith(')') } ?: return null
+                        if (opening > 0) {
+                            val head = chordsIn(Token(word.text.substring(0, opening), word.index), spelling) ?: return null
+                            row += head.names
+                            chords += head.counted
+                        }
+                        val start = word.index + opening
+                        // A chord stuck behind the bracket (`Dm(V)Em`) is a word of its own.
+                        val closing = words[end].text.lastIndexOf(')').let { last -> if (end > index) last else word.text.indexOf(')', opening) }
+                        if (closing < words[end].text.lastIndex) {
+                            val whole = words[end]
+                            words[end] = Token(whole.text.substring(0, closing + 1), whole.index)
+                            words.add(end + 1, Token(whole.text.substring(closing + 1), whole.index + closing + 1))
+                        }
+                        val remark = source.substring(start, words[end].end)
+                        val names = tokens(remark).map { inner -> if (furniture(inner.text)) emptyList() else chordsIn(inner, spelling)?.names }
+                        if (names.any { it == null } || names.all { it.isNullOrEmpty() }) {
+                            row += Token(remark, start)
+                        } else {
+                            if (opening == 0) return null
+                            val chord = row.last()
+                            for (name in names.flatMap { it.orEmpty() }) {
+                                val other = Token("((${name.text.removeSurrounding("(", ")")}))", start + name.index, start + name.end)
+                                others += chord to other
+                                row += other
+                                chords++
+                            }
+                        }
+                        index = end
+                    }
+                }
+            }
+            index++
+        }
+        if (row.none { rowChord(it.text) && it.text.first { letter -> letter.isLetter() }.isUpperCase() }) return null
+        return Row(row, chords, others, isChanged = row.map { it.text to it.index } != typed.map { it.text to it.index })
+    }
+
+    /**
+     * [words] with a name's parts set apart by one space put together: its sharp (`F #`), its bass (`A /F#`, or `la / do#`
+     * in a spelling of the song's own where the row's next word stands further off), and its minus where [isMinusMinor] says that is a minor (`LA -    MI`).
+     */
+    private fun joined(words: List<Token>, spelling: ChordSheetSpelling?, isMinusMinor: Boolean): List<Token> {
+        if (words.none { it.text == "#" || it.text == "-" || it.text.startsWith('/') }) return words
+        val joined = mutableListOf<Token>()
+        for ((index, word) in words.withIndex()) {
+            val name = joined.lastOrNull()
+            val isApart = index == words.lastIndex || words[index + 1].index - word.end > 1
+            val isPart = name != null && word.index == name.end + 1 && when {
+                word.text == "#" -> true
+                word.text == "-" -> isMinusMinor && isApart && !name.text.endsWith('-')
+                word.text.length > 1 && word.text.startsWith('/') -> isBass(word.text.drop(1), spelling) && words.getOrNull(index + 1)?.text?.startsWith('/') != true
+                else -> false
+            }
+            val slash = joined.getOrNull(joined.lastIndex - 1)?.let { chord ->
+                val isSlash = name?.text == "/" && name.index == chord.end + 1 && word.index == name.end + 1 && isApart
+                val isFirst = joined.size < 3 || chord.index - joined[joined.lastIndex - 2].end > 1
+                if (spelling != null && isSlash && isFirst && isBass(word.text, spelling)) Token("${chord.text}/${word.text}", chord.index, word.end) else null
+            }
+            val whole = if (isPart) Token(name.text + word.text, name.index, word.end) else slash
+            val isNamed = whole != null && (nameOf(whole.text, spelling) != null || spelling != null && '-' in whole.text && pairedNames(whole, spelling) != null)
+            if (whole == null || '/' in whole.text.substringBeforeLast('/', "") || !isNamed) {
+                joined += word
+            } else {
+                repeat(if (isPart) 1 else 2) { joined.removeAt(joined.lastIndex) }
+                joined += whole
+            }
+        }
+        return joined
+    }
+
+    private fun isBass(word: String, spelling: ChordSheetSpelling?) =
+        nameOf(word, spelling)?.let { isBare(it.replaceFirstChar(Char::uppercaseChar).removeSuffix("m")) } == true
+
+    /** The chords a word holds, and how many of them count as proof that its row is one of chords. */
+    private class Names(val names: List<Token>, val counted: Int = names.size)
+
+    private fun chordsIn(word: Token, spelling: ChordSheetSpelling?): Names? {
+        if (spelling != null && '-' in word.text) pairedNames(word, spelling)?.let { return Names(it) }
+        nameOf(word.text, spelling)?.let { return Names(listOf(word.copy(text = it))) }
+        val bare = bare(word) ?: return null
+        capitalNameOf(bare.text, spelling)?.let { return Names(listOf(bare.copy(text = it))) }
+        // A bass set off by a backslash (`Cm\G`), which no word has.
+        if ('\\' in bare.text) capitalNameOf(bare.text.replace('\\', '/'), spelling)?.let { return Names(listOf(bare.copy(text = it)), counted = 2) }
+        parted(bare, spelling)?.let { return Names(it) }
+        val steps = bare.text.split('/')
+        if (steps.size > 2 && steps.all { capitalNameOf(it, spelling) != null }) {
+            var start = bare.index
+            return Names(steps.map { step -> Token(capitalNameOf(step, spelling)!!, start, start + step.length).also { start += step.length + 1 } })
+        }
+        return glued(bare)?.let { Names(it, counted = 0) }
+    }
+
+    /** The names [word] joins with dashes (`la-mi`), which a small one's own reading would take for one chord, or null where a part is none. */
+    private fun pairedNames(word: Token, spelling: ChordSheetSpelling): List<Token>? {
+        var start = word.index
+        val parts = word.text.split('-').map { part -> Token(part, start).also { start += part.length + 1 } }
+        return parts.map { part -> part.copy(text = nameOf(part.text, spelling) ?: return null) }
+    }
+
+    private fun nameOf(word: String, spelling: ChordSheetSpelling?) = spelling?.nameOf(word) ?: word.takeIf(::rowChord)
+
+    /** Among signs only a name in capitals is a chord: letters sung apart (`hm, hm`, `e, e`) stand among the same ones. */
+    private fun capitalNameOf(word: String, spelling: ChordSheetSpelling?) = spelling?.nameOf(word) ?: word.takeIf { rowChord(it) && it.first().isUpperCase() }
+
+    /** The chords the signs in [word] part (`C=F`, `Am,F,C`, `G#m____F#`), or null where a part of it is none. */
+    private fun parted(word: Token, spelling: ChordSheetSpelling?): List<Token>? {
+        val parts = part.findAllInOnePass(word.text).map { Token(it.value, word.index + it.range.first) }.toList()
+        return parts.flatMap { piece ->
+            val bare = bare(piece) ?: return@flatMap emptyList()
+            capitalNameOf(bare.text, spelling)?.let { return@flatMap listOf(bare.copy(text = it)) }
+            rowTokens(bare.text).map { inner ->
+                Token(capitalNameOf(inner.text, spelling) ?: return null, bare.index + inner.index, bare.index + inner.end)
+            }
+        }.takeIf { it.isNotEmpty() }
+    }
+
+    /** The chords run together in [word] (`AmAmG`, `G/DB7`), one of them naming more than a note, or null where it is no such run. */
+    private fun glued(word: Token): List<Token>? {
+        val text = word.text
+        val names = mutableListOf<Token>()
+        var start = 0
+        while (start < text.length) {
+            if (text[start] !in 'A'..'H') return null
+            var end = nextCapital(text, start + 1)
+            var next = end
+            if (text[end - 1] == '/' && end < text.length) {
+                val bassEnd = end + if (text.getOrNull(end + 1)?.let { it in "#b" } == true) 2 else 1
+                if (bassEnd == text.length || text[bassEnd] in 'A'..'H') {
+                    end = bassEnd
+                    next = end
+                } else {
+                    end--
+                }
+            }
+            val name = text.substring(start, end)
+            // `Cadd` and `DM` leave open what follows them, which the next name's letter would be taken from.
+            if (!ChordSheetChordWords.chord(name) || name.endsWith("add") || name.endsWith('M')) return null
+            names += Token(name, word.index + start)
+            start = next
+        }
+        return names.takeIf { it.size > 1 && it.any { name -> !isBare(name.text) } }
+    }
+
+    private fun nextCapital(text: String, from: Int): Int {
+        var index = from
+        while (index < text.length && text[index] !in 'A'..'H') index++
+        return index
+    }
+
+    /** [word] without the signs round it and the brackets it does not both open and close, or null where nothing is left. */
+    private fun bare(word: Token): Token? {
+        val text = word.text
+        var start = 0
+        var end = if (text.endsWith("//")) text.trimEnd('/').length else text.length
+        var opened = text.count { it in OPENING }
+        var closed = text.count { it in CLOSING }
+        while (start < end) {
+            val first = text[start]
+            val last = text[end - 1]
+            if (first in SIGNS || first in "-/") {
+                start++
+            } else if (first in CLOSING) {
+                start++
+                closed--
+            } else if (last in OPENING) {
+                end--
+                opened--
+            } else if (last in SIGNS) {
+                end--
+            } else if (first in OPENING && (opened > closed || last in CLOSING)) {
+                start++
+                opened--
+            } else if (last in CLOSING && closed > opened) {
+                end--
+                closed--
+            } else {
+                break
+            }
+        }
+        return if (start < end) Token(text.substring(start, end), word.index + start) else null
+    }
+
+    private fun isInSquareBrackets(word: String) = word.startsWith('[') && word.endsWith(']')
+
+    /** Whether [name] says no more than a note, which a letter in a list or a sung syllable may be. */
+    private fun isBare(name: String) = isBareLatinNote(name) || bareName.matches(rowChordName(name))
+
+    private const val SEMITONES = 12
+
+    /** No chords stuck together are longer; a tab string is, and parting it bracket by bracket would copy it each time. */
+    private const val LONGEST_WORD = 200
+    private const val SIGNS = "=~<>.,;\u2026\u2013\u2014\u00b7_'\"`\u00b4\\"
+    private const val OPENING = "([{"
+    private const val CLOSING = ")]}"
+    private val part = Regex("[^=~<>,;\u2026\u2013\u2014\u00b7_\\\\]+")
+    private val leftArrow = Regex("(?:<[-=]+|[\u2190\u21d0\u27f5])\\s*(\\S+)")
+    private val songNumber = Regex("[0-9]{1,3}[.)]?")
+    private val minorName = Regex("^(?:(?:[A-H]|[SDRMFL][oeiaOEIA][lL]?)[#b]?m(?!a)|[a-h][#b]?(?![a-z#-]))")
+    private val bareName = Regex("[A-H][#b]?(?:/[A-Ha-h][#b]?)?")
+}
