@@ -217,6 +217,13 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `the chords of one row set at uneven heights are one row`() = runTest {
+        val page = listOf(Placed(50, 704, "Am"), Placed(120, 700, "G"), Placed(200, 704, "C"), Placed(50, 688, "Paper boat upon the river and the sea"))
+
+        assertEquals(listOf("Am" + " ".repeat(10) + "G" + " ".repeat(12) + "C", "Paper boat upon the river and the sea"), lines(page).map { it.trimEnd() })
+    }
+
+    @Test
     fun `a line printed twice to look bold is read once`() = runTest {
         val shown = listOf(0.0, 0.3).joinToString(" ") { "BT /F1 12 Tf 1 0 0 1 ${50 + it} 700 Tm (All still hills) Tj ET" }
 

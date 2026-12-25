@@ -191,7 +191,7 @@ internal object PdfLineLayout {
                 spans += span
             }
             Line(spans, y)
-        }
+        }.let { withChordRowsJoined(it, charge) }
         val column = PdfBidi.Column(
             left = items.minOf { it.span.start },
             right = items.maxOf { it.span.end },
@@ -232,8 +232,39 @@ internal object PdfLineLayout {
         }.flatten()
     }
 
+    /**
+     * [lines], from the top, with the chords of one row set at uneven heights on one line: two rows of chords nearer each
+     * other than any two lines of text, no chord of one over a chord of the other.
+     */
+    private fun withChordRowsJoined(lines: List<Line>, charge: (Int) -> Unit): List<Line> {
+        val joined = mutableListOf<Line>()
+        for (line in lines) {
+            val above = joined.lastOrNull()
+            if (above != null && isSameChordRow(above, line)) joined[joined.lastIndex] = Line(besideEachOther(above.spans + line.spans, charge), above.y) else joined += line
+        }
+        return joined
+    }
+
+    private fun isSameChordRow(above: Line, line: Line): Boolean {
+        val size = (above.spans + line.spans).minOf { it.size }
+        if (line.y <= above.y || line.y - above.y > size * UNEVEN_ROW) return false
+        val ink = (above.spans + line.spans).filter { it.text.isNotBlank() }.sortedBy { it.start }
+        return ink.isNotEmpty() && ink.zipWithNext().all { (a, b) -> a.end <= b.start + size * RAISED_ATTACHMENT } &&
+            ChordSheetConverter.isChordLine(above.text) && ChordSheetConverter.isChordLine(line.text)
+    }
+
     /** How many blanks the [gap] before [span] is, which only a monospace font counts. */
     private fun blanks(span: ChordSheet.Span, gap: Double) = if (span.isMonospace) (gap / (span.size * 0.6)).roundToInt().coerceIn(1, 1000) else 1
+
+    /** The printed ones of [spans] from the left, a blank wherever they leave room for one. */
+    private fun besideEachOther(spans: List<ChordSheet.Span>, charge: (Int) -> Unit): List<ChordSheet.Span> {
+        val ink = spans.filter { it.text.isNotBlank() }.sortedBy { it.start }
+        return ink.flatMapIndexed { index, span ->
+            val previous = ink.getOrNull(index - 1)
+            if (previous == null || span.start - previous.end <= span.size * WORD_GAP) listOf(span)
+            else listOf(ChordSheet.Span(" ".repeat(blanks(span, span.start - previous.end).also(charge)), previous.end, span.start, span.size, isMonospace = span.isMonospace), span)
+        }
+    }
 
     /**
      * The glyphs of one baseline, [group], cut into the runs a page sets apart on it: where a gap of [APART] ems parts
@@ -331,8 +362,9 @@ internal object PdfLineLayout {
     /** How far, in ems, a letter may be drawn back over the one before it in the same word. */
     private const val RUN_OVERLAP = 0.3
 
-    /** How far apart two glyphs of one line may be set, in ems. */
+    /** How far apart two glyphs of one line may be set, and how near two rows of chords are one row, in ems. */
     private const val SAME_BASELINE = 0.22
+    private const val UNEVEN_ROW = 0.5
 
     /** The gap between two glyphs that is a blank, in ems. */
     private const val WORD_GAP = 0.25
