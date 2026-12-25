@@ -160,8 +160,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   alone stays (`Autor:` and its like name who wrote the song), and goes only glued into a row beside a site's value
   (`52Difficulty:`). A list of the chords the song plays, one a line or on its label's (`ChordSheetChordList`), goes
   only corroborated: three or more, each once, all played in the song (before it, of four or more, three in four),
-  outside it and under no heading, with a short label right above it naming chords in an app language. Any detail past
-  the header but a closing composer's credit stays.
+  outside it and under no heading, with a short label right above it naming chords in an app language. After the song an
+  unlabelled one names most of what is played, or it is the last bars. Any detail past the header but a closing
+  composer's credit stays.
 - **One reader of a line heading a page** (`PageHeading`) serves the converter, the crop, and the browser's title. A
   word that is an ordinary one too (`text`, `letra`) names the page's kind only beside another or before "the song";
   `by` names the artist only after the kind or a quoted title; `de` and its like never do. A Persian heading opening

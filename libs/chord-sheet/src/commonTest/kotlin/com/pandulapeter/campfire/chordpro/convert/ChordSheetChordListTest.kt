@@ -38,6 +38,21 @@ class ChordSheetChordListTest {
     }
 
     @Test
+    fun `an intro in bars under a title that says the page holds chords is the song’s`() {
+        for (intro in listOf("| G | D | Em | C |", "G | D | Em | C")) {
+            val converted = converted("Riverlight chords\n$intro\n\n$song")
+            assertEquals(written.split("Em").size + 1, converted.split("Em").size, converted)
+        }
+    }
+
+    @Test
+    fun `a few chords one a line after the last row are its last bars unless they name most of the song’s`() {
+        val lines = "$song\nAm               F\nWalking to the sea\n\nG\nD\nC"
+        assertEquals(true, converted(lines).trimEnd().endsWith("C") || converted(lines).trimEnd().endsWith("[C]"), converted(lines))
+        assertEquals(false, "\nD\n" in converted("$song\n\nG\nD\nC"))
+    }
+
+    @Test
     fun `the first of two ways to hold a chord defines it and the bracketed label goes with the list`() {
         assertEquals(
             "{define: Em base-fret 1 frets 0 2 2 0 0 0}\n{define: C base-fret 1 frets x 3 2 0 1 0}\n\n$written",
