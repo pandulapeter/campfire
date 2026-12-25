@@ -669,7 +669,7 @@
     <string name="settings_auto_scroll_through_setlist">Mantener el desplazamiento en el repertorio</string>
     <string name="settings_auto_scroll_through_setlist_description">En una columna, una canción que se desplaza sola sigue desplazándose cuando el repertorio pasa a la siguiente. Nunca pasa a la siguiente por sí solo</string>
     <string name="settings_number_sections">Numerar secciones</string>
-    <string name="settings_number_sections_description">Distingue las secciones repetidas que no tienen nombre propio, como Estrofa 1 y Estrofa 2</string>
+    <string name="settings_number_sections_description">Distingue las secciones repetidas que no tienen su propio nombre, como Estrofa 1 y Estrofa 2</string>
     <string name="settings_collapsible_sections">Secciones contraíbles</string>
     <string name="settings_collapsible_sections_description">Contrae las secciones que no necesites ver para dejar solo su nombre. Si está desactivado, todas las secciones se muestran enteras y se recuerdan las que contrajiste.</string>
     <string name="settings_title_links">Enlaces junto al título</string>

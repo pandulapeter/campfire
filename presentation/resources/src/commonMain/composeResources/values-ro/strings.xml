@@ -718,7 +718,7 @@
     <string name="settings_auto_scroll_through_setlist">Derulare prin toată lista</string>
     <string name="settings_auto_scroll_through_setlist_description">Pe o coloană, un cântec care se derulează singur continuă să se deruleze când lista trece la următorul. Nu trece niciodată mai departe singur</string>
     <string name="settings_number_sections">Numerotează secțiunile</string>
-    <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
+    <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume al lor, de exemplu Strofa 1 și Strofa 2</string>
     <string name="settings_collapsible_sections">Secțiuni restrângibile</string>
     <string name="settings_collapsible_sections_description">Restrânge secțiunile pe care nu ai nevoie să le vezi, păstrând doar numele lor. Când opțiunea este oprită, fiecare secțiune apare întreagă, iar cele restrânse sunt ținute minte.</string>
     <string name="settings_title_links">Linkuri lângă titlu</string>
