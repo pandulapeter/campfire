@@ -74,8 +74,10 @@ internal class ChordSheetTitleTypes private constructor(
             val all = (typed + typedByLead + counted).distinctBy { it.index }.sortedBy { it.index }
             val headings = if (main == null) emptySet() else headings(all, entries, main.type)
             val openings = withoutBetween(all - headings, counted)
+            if (openings.isEmpty()) return null
+            val headers = headers(openings, all - headings - openings.toSet(), entries, profile)
             if (openings.size < FEWEST_SILENT && played(openings, entries) < FEWEST_PLAYED) return null
-            return ChordSheetTitleTypes(openings.map { it.place }.toSet(), headings.map { it.place }.toSet())
+            return ChordSheetTitleTypes(openings.map { it.place }.toSet(), (headings + headers).map { it.place }.toSet())
         }
 
         /**
@@ -93,6 +95,27 @@ internal class ChordSheetTitleTypes private constructor(
                 if (isApart) page else emptyList()
             }
             return over.mapTo(mutableSetOf()) { it.first } + apart
+        }
+
+        /**
+         * The names over songs that are of none. Over the first of [openings] on a page, where only one line has words, it is a chapter's
+         * or a book's header if it is larger than the title or its type stands so atop other pages too, and that type is unlike the text's and unlike
+         * the song's that ends on the page before, whose last line may stand there; a label (`Intro:`) is the song's under it. Of [others], set as titles are but passed over by the book's count,
+         * one atop its page right over the next song is a chapter's; further down it is as likely the last line of the song before (`Ref. a cappella`).
+         */
+        private fun headers(openings: List<Entry>, others: List<Entry>, entries: List<Entry>, profile: ChordSheetProfile): List<Entry> {
+            val atop = openings.distinctBy { it.sheet }.mapNotNull { next ->
+                val page = entries.subList(0, next.index).takeLastWhile { it.sheet == next.sheet }
+                val name = page.singleOrNull { it.line.text.any(Char::isLetter) }
+                val last = page.firstOrNull()?.let { entries.getOrNull(it.index - 1) }
+                val isHeader = name != null && !name.line.isChordRow && !name.line.text.trimEnd().endsWith(':') && name.type != last?.type && !ChordSheetProfile.isSameSize(name.type.size, profile.bodySize)
+                if (isHeader) Triple(name, page, next) else null
+            }
+            val timesOfType = atop.groupingBy { (name) -> name.type }.eachCount()
+            val headers = atop.filter { (name, _, next) -> name.type.size > next.type.size || timesOfType.getValue(name.type) >= FEWEST_HEADERS }.flatMap { it.second }
+            val firsts = openings.mapTo(mutableSetOf()) { it.index }
+            // Only what has no letters may stand between a name and its song, so the next line that has some is that song.
+            return headers + others.filter { name -> name.isLead && (name.index + 1..entries.lastIndex).firstOrNull { index -> entries[index].line.text.any(Char::isLetter) } in firsts }
         }
 
         /**
@@ -207,6 +230,8 @@ internal class ChordSheetTitleTypes private constructor(
 
         private val blanks = Regex("\\s+")
 
+        /** How many pages a book's small headers stand atop at least: a single line may be the small print of the song before. */
+        private const val FEWEST_HEADERS = 3
         private const val FEWEST_PAGES = 5
         private const val FEWEST_PLAYED = 5
         private const val MOST_LINES_OF_A_CHAPTER = 5

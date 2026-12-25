@@ -41,8 +41,9 @@ class ChordSheetSongSplitTest {
     /** A song's lines, [verses] chord rows over a lyric each, in the body's size. */
     private fun song(name: String, verses: Int = 4) = (1..verses).flatMap { listOf(line("G    D", 10.0, 0.0), line("Words of $name sung in line $it", 10.0, 0.0)) }
 
-    private fun titles(pages: List<List<ChordSheet.Line>>) = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
-        .map { Regex("\\{title: (.*?)\\}").find(it)?.groupValues?.get(1) }
+    private fun songs(pages: List<List<ChordSheet.Line>>) = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
+
+    private fun titles(pages: List<List<ChordSheet.Line>>) = songs(pages).map { Regex("\\{title: (.*?)\\}").find(it)?.groupValues?.get(1) }
 
     private val names = listOf("Alder", "Birch", "Cedar", "Dogwood", "Elm", "Fir", "Ginkgo", "Hazel", "Ivy", "Juniper", "Larch", "Maple")
 
@@ -460,6 +461,40 @@ class ChordSheetSongSplitTest {
         pages.add(5, listOf(line("Willow", 16.0, 0.0, bold = true)) + (1..9).map { line("Words of Willow sung in line $it", 16.0, 0.0) })
 
         assertTrue(ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) })).any { "Willow sung in line 9" in it })
+    }
+
+    @Test
+    fun `a chapter’s name in small type over the songs of a book is no line of the song before it`() {
+        val pages = names.mapIndexed { index, name -> listOf(line("Songs of the hills", 8.0, 0.0)).filter { index % 4 == 2 } + line(name, 14.0, 0.0, bold = true) + song(name) }
+
+        assertEquals(names, titles(pages))
+        assertEquals(emptyList(), songs(pages).filter { "Songs of" in it })
+    }
+
+    @Test
+    fun `a chapter’s name set as the numbered titles of a book are is no line of the song before it`() {
+        val titles = names + names.map { "$it again" }
+        val pages = titles.mapIndexed { index, name -> listOf(line("Songs of the sea", 13.0, 0.0, bold = true), line("", 10.0, 0.0)).filter { index % 4 == 2 } + line("${index + 1}. $name", 13.0, 0.0, bold = true) + song(name) }
+
+        assertEquals(titles.size, titles(pages).size)
+        assertEquals(emptyList(), songs(pages).filter { "Songs of" in it })
+    }
+
+    @Test
+    fun `a note set as the numbered titles of a book are at the end of a song stays in it`() {
+        val titles = names + names.map { "$it again" }
+        val note = line("Ref. a cappella at the end", 13.0, 0.0, bold = true)
+        val pages = titles.mapIndexed { index, name -> listOf(line("${index + 1}. $name", 13.0, 0.0, bold = true)) + song(name) + listOf(note).filter { index % 4 == 2 } }
+
+        assertEquals(titles.size, titles(pages).size)
+        assertEquals(6, songs(pages).count { "a cappella" in it })
+    }
+
+    @Test
+    fun `the last line of a song on the page of the next one stays with its song`() {
+        val pages = names.mapIndexed { index, name -> listOf(line("The end of the road in small print", 9.0, 0.0)).filter { index == 4 } + line(name, 14.0, 0.0, bold = true) + song(name) + line("A road in small print", 9.0, 0.0) }
+
+        assertTrue("The end of the road in small print" in songs(pages)[3])
     }
 
     @Test
