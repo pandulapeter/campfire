@@ -207,11 +207,7 @@ fun Messages(
             val result = places.showSnackbar(
                 message = text,
                 actionLabel = actionLabel,
-                duration = if (actionLabel != null || '\n' in text || head.value is Message.ClipboardRefused || head.value == Message.PageLinksSwitchedOff) {
-                    SnackbarDuration.Long
-                } else {
-                    SnackbarDuration.Short
-                },
+                duration = messageDurationOf(text, isActedOn = actionLabel != null || head.value is Message.ClipboardRefused || head.value == Message.PageLinksSwitchedOff),
             )
             if (result == SnackbarResult.ActionPerformed) {
                 when {
@@ -228,6 +224,13 @@ fun Messages(
         }
     }
 }
+
+/** How long [text] stays: the longer time where it names or offers something to do ([isActedOn]), and where it is more than is read at a glance. */
+internal fun messageDurationOf(text: String, isActedOn: Boolean) =
+    if (isActedOn || '\n' in text || text.length > MAX_GLANCED_LENGTH) SnackbarDuration.Long else SnackbarDuration.Short
+
+/** More characters than are read in the four seconds a short message stays. */
+private const val MAX_GLANCED_LENGTH = 100
 
 /** What [current] says, or null for no message; built here because string resources can only be read in a composition. */
 @Composable
