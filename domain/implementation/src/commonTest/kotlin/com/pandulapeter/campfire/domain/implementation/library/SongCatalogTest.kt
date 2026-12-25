@@ -80,6 +80,12 @@ class SongCatalogTest {
     }
 
     @Test
+    fun `tags with equal counts follow the alphabet they are written in`() {
+        val songs = listOf(testSong("a.cho", tags = listOf("یلدا", "پاپ", "Якість", "Інше")))
+        assertEquals(listOf("Інше", "Якість", "پاپ", "یلدا"), songs.toTags(NormalizeTextUseCaseImpl()::invoke).map { it.name })
+    }
+
+    @Test
     fun `a decomposed spelling is the same tag`() {
         val songs = listOf(
             testSong("a.cho", tags = listOf("cafe\u0301")),

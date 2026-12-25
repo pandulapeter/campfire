@@ -92,7 +92,7 @@ fun styleChoicesOf(builtIns: List<Pair<String, BackingStyle>>, styles: List<Libr
     }
     val offered = (builtIns.map { it.second.normalized() } + yours.map { it.style }).toSet()
     val fromSongs = linkedMapOf<BackingStyle, String>()
-    songs.sortedBy { it.title.lowercase() }.forEach { song ->
+    songs.sortedWith(compareBy(NaturalOrder) { it.title.lowercase() }).forEach { song ->
         song.backingStyles?.let(ChordProBacking::stylesIn)?.forEach { style ->
             val normalized = style.normalized()
             if (normalized !in offered && normalized !in fromSongs) fromSongs[normalized] = song.artistAndTitle()

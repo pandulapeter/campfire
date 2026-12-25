@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.domain.api.library.SongFilter
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 
 /**
  * Tags are matched without regard to case, here and everywhere else, so both sides are compared by `tagKey`
@@ -134,7 +135,7 @@ private val languageOrder = compareBy<SongLanguage> { it.code == SongLanguage.UN
  * share the text they are sorted by.
  */
 private fun tagOrder(normalize: (String) -> String) =
-    compareBy<Tag> { !it.isMark }.thenBy { it.name == Tag.NO_LONGER_UPDATED }.thenBy { it.isNone }.thenByDescending { it.songCount }.thenBy { normalize(it.name) }.thenBy { it.name }
+    compareBy<Tag> { !it.isMark }.thenBy { it.name == Tag.NO_LONGER_UPDATED }.thenBy { it.isNone }.thenByDescending { it.songCount }.thenBy(NaturalOrder) { normalize(it.name) }.thenBy { it.name }
 
 /**
  * A tag while it is being counted.
