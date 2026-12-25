@@ -20,6 +20,8 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.presentation.localization.AppLocale
+import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -89,7 +91,7 @@ internal class EditorControlRowFitTest {
     @Test
     fun `a key over the highest capo stays on one line with the pane choice on both panes in every language at a large text size`() = AppLanguage.entries.forEach { language ->
         runEditorTest(language, textScale = 2f, song = CAPO_SONG) {
-            val value = hasContentDescription("${string(Res.string.song_details_capo, 12)}, ${text(Res.string.song_details_shapes_of, "F♯m")}") and hasClickAction()
+            val value = hasContentDescription("${string(Res.string.song_details_capo, 12)}${listSeparator(AppLocale.findByCode(language.id))}${text(Res.string.song_details_shapes_of, "F♯m")}") and hasClickAction()
             PANES.forEach { pane ->
                 selectPane(pane)
                 waitForIdle()
