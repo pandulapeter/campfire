@@ -35,15 +35,20 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_match_count
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_no_matches
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_previous
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
 import com.pandulapeter.campfire.presentation.resources.song_editor_replace_all
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.textLayout
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,6 +121,24 @@ internal class EditorFindTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == null && selection() == TextRange(match.min) }
         query.performTextReplacement(SELECTED)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { selection() == match }
+    }
+
+    @Test
+    fun `the note that nothing matches is whole and leaves the query room in every language at every text size`() = APP_LANGUAGES.forEach { language ->
+        listOf(1f, 2f).forEach { textScale ->
+            runAppTest(appearance = TestAppearance(language = language, textScale = textScale)) {
+                openEditorWithSelection()
+                assertMenuEntryOpensSearch(Res.string.song_editor_find)
+                onNode(hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())).performTextReplacement(SELECTED + "x")
+                val note = hasText(string(Res.string.song_editor_find_no_matches))
+                waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(note, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+                waitForIdle()
+                val layout = textLayout(note)
+                val case = "${language.id} at $textScale"
+                assertTrue(layout.isWhole && layout.lineCount == 1, "$case: the note is cut short or broken onto ${layout.lineCount} lines.")
+                assertTrue(layout.size.width < TestWindow.PHONE.width.value / 2, "$case: the note is ${layout.size.width} wide.")
+            }
+        }
     }
 
     @Test

@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProSearch
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
@@ -74,6 +76,7 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.TruncateSearc
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.requestFocusWhenOpened
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -240,7 +243,8 @@ private fun MatchSteps(search: EditorSearch, hasMatches: Boolean) {
 
 /**
  * Crossfaded as it changes, growing or shrinking the field's end with it, so that typing and stepping through the
- * matches never make it jump.
+ * matches never make it jump. It never takes more than [MATCH_COUNT_MAX_WIDTH], made smaller to fit, so that what is typed
+ * beside it stays in sight at a large text size.
  */
 @Composable
 private fun MatchCount(
@@ -250,5 +254,16 @@ private fun MatchCount(
     transitionSpec = { (fadeIn() togetherWith fadeOut()).using(SizeTransform(clip = false)) },
     contentAlignment = Alignment.CenterEnd,
 ) { shownText ->
-    Text(shownText)
+    if (shownText.isNotEmpty()) {
+        Text(
+            modifier = Modifier.widthIn(max = MATCH_COUNT_MAX_WIDTH),
+            text = shownText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
+        )
+    }
 }
+
+/** What the longest of the languages takes at the default text size; a longer note is made smaller. */
+private val MATCH_COUNT_MAX_WIDTH = 168.dp
