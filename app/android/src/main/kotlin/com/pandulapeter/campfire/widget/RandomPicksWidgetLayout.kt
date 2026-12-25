@@ -23,6 +23,7 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxWidth
@@ -55,44 +56,71 @@ internal fun RandomPicksWidgetLayout(
     val content = snapshot?.randomPicksContent(count = count, seed = seed, filter = filter)
     val shuffleDescription = snapshot?.strings?.drawNewPicks.takeIf { (content as? RandomPicksContent.Picks)?.canDrawAgain == true }
     val isMirrored = snapshot.isMirrored()
-    val isCompact = RandomPicksWidgetMetrics.isCompact(height)
-    val shownSongs = (content as? RandomPicksContent.Picks)?.songs?.let { if (isCompact) it.take(1) else it }.orEmpty()
-    val bottomPadding = when {
-        isCompact -> RandomPicksWidgetMetrics.COMPACT_PADDING
-        shownSongs.isNotEmpty() -> 0
-        else -> WIDGET_PADDING
-    }
-    val covers = rememberWidgetCovers(shownSongs.mapNotNullTo(mutableSetOf()) { it.cover })
-    Column(
-        modifier = GlanceModifier
-            .widgetBackground(
-                topPadding = if (isCompact) RandomPicksWidgetMetrics.COMPACT_PADDING else WIDGET_PADDING,
-                bottomPadding = bottomPadding,
-            )
-            .clickable(openLinkAction(snapshot?.homeLink)),
-    ) {
-        if (!isCompact) {
-            Header(
-                title = snapshot?.strings?.randomPicks ?: LocalContext.current.getString(R.string.widget_random_picks_name),
-                shuffleDescription = shuffleDescription,
-                isMirrored = isMirrored,
-            )
-        }
-        when (content) {
-            is RandomPicksContent.Picks -> if (isCompact) {
-                CompactPick(song = shownSongs.first(), cover = shownSongs.first().cover?.let(covers::get), shuffleDescription = shuffleDescription, isMirrored = isMirrored)
-            } else {
-                WidgetSongList {
-                    items(shownSongs) { song ->
-                        WidgetSongRow(title = song.title, artist = song.artist, cover = song.cover?.let(covers::get), number = null, link = song.link, isMirrored = isMirrored)
-                    }
-                }
-            }
-            is RandomPicksContent.Message -> WidgetMessage(text = content.text)
-            null -> WidgetMessage(text = LocalContext.current.getString(R.string.widget_open_app))
-        }
+    if (RandomPicksWidgetMetrics.isCompact(height)) {
+        CompactLayout(snapshot = snapshot, content = content, shuffleDescription = shuffleDescription, isMirrored = isMirrored)
+    } else {
+        FullLayout(snapshot = snapshot, content = content, shuffleDescription = shuffleDescription, isMirrored = isMirrored)
     }
 }
+
+/** The header over the songs, or over the sentence where there are none. */
+@Composable
+private fun FullLayout(
+    snapshot: WidgetSnapshot?,
+    content: RandomPicksContent?,
+    shuffleDescription: String?,
+    isMirrored: Boolean,
+) = Column(
+    modifier = GlanceModifier
+        .widgetBackground(bottomPadding = if (content is RandomPicksContent.Picks) 0 else WIDGET_PADDING)
+        .clickable(openLinkAction(snapshot?.homeLink)),
+) {
+    Header(
+        title = snapshot?.strings?.randomPicks ?: LocalContext.current.getString(R.string.widget_random_picks_name),
+        shuffleDescription = shuffleDescription,
+        isMirrored = isMirrored,
+    )
+    if (content is RandomPicksContent.Picks) {
+        val covers = rememberWidgetCovers(content.songs.mapNotNullTo(mutableSetOf()) { it.cover })
+        WidgetSongList {
+            items(content.songs) { song ->
+                WidgetSongRow(title = song.title, artist = song.artist, cover = song.cover?.let(covers::get), number = null, link = song.link, isMirrored = isMirrored)
+            }
+        }
+    } else {
+        RandomPicksMessage(content)
+    }
+}
+
+/**
+ * The first song alone, or the sentence, centered in a widget as short as one of the launcher's cells, which is taller
+ * than a row; a launcher resizing from [FullLayout] also reuses none of its header's views in another kind of container.
+ */
+@Composable
+private fun CompactLayout(
+    snapshot: WidgetSnapshot?,
+    content: RandomPicksContent?,
+    shuffleDescription: String?,
+    isMirrored: Boolean,
+) = Box(
+    modifier = GlanceModifier
+        .widgetBackground(topPadding = RandomPicksWidgetMetrics.COMPACT_PADDING, bottomPadding = RandomPicksWidgetMetrics.COMPACT_PADDING)
+        .clickable(openLinkAction(snapshot?.homeLink)),
+    contentAlignment = Alignment.Center,
+) {
+    val song = (content as? RandomPicksContent.Picks)?.songs?.first()
+    if (song != null) {
+        val covers = rememberWidgetCovers(setOfNotNull(song.cover))
+        CompactPick(song = song, cover = song.cover?.let(covers::get), shuffleDescription = shuffleDescription, isMirrored = isMirrored)
+    } else {
+        RandomPicksMessage(content)
+    }
+}
+
+/** The sentence [content] shows instead of songs, or the one that asks to open the app where there is no snapshot yet. */
+@Composable
+private fun RandomPicksMessage(content: RandomPicksContent?) =
+    WidgetMessage(text = (content as? RandomPicksContent.Message)?.text ?: LocalContext.current.getString(R.string.widget_open_app))
 
 /** The compact layout's one [song] with its [cover], and the button that draws again beside it where [shuffleDescription] is given. */
 @Composable
