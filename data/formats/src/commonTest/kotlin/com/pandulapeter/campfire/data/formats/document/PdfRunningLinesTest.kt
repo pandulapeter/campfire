@@ -174,6 +174,27 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `a song’s title is kept on its first page where it runs over all the others`() = runTest {
+        val pages = extract(4) { page ->
+            val title = if (page == 1) "/F1 18 Tf 1 0 0 1 150 745 Tm (Riverlight) Tj /F1 10 Tf " else "1 0 0 1 260 770 Tm (Riverlight) Tj "
+            title + "1 0 0 1 50 700 Tm (A line sung on page $page) Tj"
+        }
+
+        assertEquals(listOf("Riverlight", "A line sung on page 1"), pages.first())
+        (2..4).forEach { assertEquals(listOf("A line sung on page $it"), pages[it - 1]) }
+    }
+
+    @Test
+    fun `the last line of a refrain ending a few pages in a row is kept`() = runTest {
+        val pages = extract(20) { page ->
+            val refrain = if (page in 9..11) " 1 0 0 1 50 ${70 + page} Tm (All of us together) Tj 1 0 0 1 50 ${50 + page} Tm (Sing it once again) Tj" else ""
+            "1 0 0 1 50 700 Tm (A line sung on page $page) Tj$refrain"
+        }
+
+        (9..11).forEach { assertEquals(listOf("A line sung on page $it", "All of us together", "Sing it once again"), pages[it - 1]) }
+    }
+
+    @Test
     fun `a page count written out is this page’s own only`() {
         assertTrue(PdfRunningLines.isPageCount("2 of 3", page = 2, pageCount = 3))
         assertTrue(PdfRunningLines.isPageCount("Page 2 of 3", page = 2, pageCount = 3))

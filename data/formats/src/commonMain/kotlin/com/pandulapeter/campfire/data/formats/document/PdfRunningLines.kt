@@ -59,7 +59,8 @@ internal object PdfRunningLines {
      * between any two. Its numbers stand still or rise with the
      * page on most of them. Only the outermost lines run, since a line under one that does not is the song's, and what a
      * song is made of ([isOfSong]) never does. A line that names a stretch, any number in it the same
-     * on every page, is kept where the stretch starts.
+     * on every page, is kept where the stretch starts, however much of the document it runs over: there it is as likely the
+     * title of a song over all of its pages. A document's own header, at one place throughout, is [runningLines]' to leave out.
      */
     fun stretches(pages: List<Page>): List<Set<String>> {
         val margins = pages.map { page -> listOf(true, false).map { isTop -> margin(page, isTop) } }
@@ -77,10 +78,10 @@ internal object PdfRunningLines {
             val stretches = stretchesOf(lines.keys.toList()).filter { it.size >= fewestPages(key, isStanding(it, lines)) }
             stretches.forEach { stretch ->
                 val line = lines.getValue(stretch.first())
-                val isRunning = if (isNumbered) isCounting(stretch.map { it to numbersOf(lines.getValue(it)) }, line.text) else !isOverOnePassage(stretch, lines, pages)
+                val isRunning = if (isNumbered) isCounting(stretch.map { it to numbersOf(lines.getValue(it)) }, line.text) else (key[0] == '_' && stretch.size * 2 >= pages.size || !isOverOnePassage(stretch, lines, pages))
                 if (!isRunning || isOfSong(line.text.trim(), stretch.size)) return@forEach
                 stretch.forEach { running[it] += key }
-                if (isStanding(stretch, lines) && lines.size * 2 < pages.size && stretch === stretches.first()) named[stretch.first()] += key
+                if (isStanding(stretch, lines) && stretch === stretches.first()) named[stretch.first()] += key
             }
         }
         return pages.indices.map { index ->
@@ -136,13 +137,16 @@ internal object PdfRunningLines {
         return positions.all { rises(it) || stands(it) } && (hasWords || positions.any(::rises)) || hasWords && (rises(0) || stands(0))
     }
 
-    /** Whether a line of the top margin stands over the same line of the body on all of [stretch]: a chorus printed again under its label. */
+    /**
+     * Whether a line of a margin stands beside the same line of the body on all of [stretch]: a chorus printed again under
+     * its label, or a refrain ending a few pages in a row. A footer of many lines stands on most.
+     */
     private fun isOverOnePassage(stretch: List<Int>, lines: Map<Int, Line>, pages: List<Page>): Boolean {
         val under = stretch.map { index ->
             val page = pages[index]
             val line = lines.getValue(index)
-            if (line.y > page.height / 2) return false
-            val next = page.lines.filter { it.text.isNotBlank() && it.y - line.y > (line.spans.maxOfOrNull { span -> span.size } ?: 1.0) * 0.5 }.minByOrNull { it.y }
+            val inwards = if (line.y > page.height / 2) -1 else 1
+            val next = page.lines.filter { it.text.isNotBlank() && (it.y - line.y) * inwards > (line.spans.maxOfOrNull { span -> span.size } ?: 1.0) * 0.5 }.minByOrNull { it.y * inwards }
             next?.takeUnless { isEdge(it.y, page.height) }?.text?.trim()
         }
         return under.first() != null && under.distinct().size == 1
