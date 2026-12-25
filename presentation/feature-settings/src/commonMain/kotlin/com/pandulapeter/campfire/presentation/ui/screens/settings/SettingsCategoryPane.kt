@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Badge
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_PAGE_PADDING
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
 import com.pandulapeter.campfire.presentation.ui.settingsPage.PAGE_TOP_PADDING
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SETTINGS_CATEGORY_PANE_WIDTH
@@ -47,7 +49,7 @@ internal fun SettingsCategoryPane(
 ) {
     tabs.forEach { tab ->
         NavigationDrawerItem(
-            label = { Text(text = tab.label(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = { Text(text = tab.label(), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = LocalTextStyle.current.fontSize.shrinkToFit()) },
             icon = { SettingsTabIcon(tab = tab, isKeyboard = isKeyboard) },
             selected = tab == selectedTab,
             onClick = { onTabSelected(tab) },

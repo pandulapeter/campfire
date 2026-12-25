@@ -70,6 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.chrome.collapsingNavigationItem
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.components.withMinTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.navigation.label
 
 /** Material adds the icon and its padding to this reserved label width, giving every item a 180dp pill. */
@@ -348,6 +349,7 @@ private fun ExpandedRailLabel(text: String) = Text(
     modifier = Modifier.width(EXPANDED_NAVIGATION_RAIL_LABEL_WIDTH),
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
+    autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
 )
 
 /** Whether [this] item is the one selected: its own screen, or for the Tools item any tool, while it is on top. */
