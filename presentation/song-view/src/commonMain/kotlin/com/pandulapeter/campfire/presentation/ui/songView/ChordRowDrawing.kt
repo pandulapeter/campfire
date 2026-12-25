@@ -46,68 +46,71 @@ internal fun DrawScope.drawChords(
     val textLength = layout.layoutInput.text.length
     val fontSize = layout.layoutInput.style.fontSize.toPx()
     val gap = chordGapOf(fontSize, paint.hasBackgrounds)
-    val chordBounds = ArrayList<Rect>(paddedLine.chords.size)
+    val chordBounds = Array(paddedLine.chords.size) { Rect.Zero }
     // A change line on a line's first character stands just outside the row, in the page's margin, and a background there hangs into it.
     val lineRoom = if (changeLinesBottomInset != null) CHANGE_LINE_WIDTH.toPx() else 0f
     val room = maxOf(lineRoom, if (paint.hasBackgrounds) chordBackgroundMargin(fontSize) else 0f)
     clipRect(left = -room, right = size.width + room) {
-        var previousLineIndex = -1
-        // The edge the next chord of this line must not cross: where it has to start on a line that runs to the right,
-        // where it has to end on one that runs to the left. One variable rather than two, since there is one rule - a
-        // chord never sits on the chord before it.
-        var previousChordEdge = 0f
-        paddedLine.chords.forEachIndexed { index, chord ->
-            val chordLayout = chordLayouts[index]
-            val offset = chord.position.coerceIn(0, textLength)
-            val lineIndex = layout.getLineForOffset(offset)
+        val offsets = paddedLine.chords.map { it.position.coerceIn(0, textLength) }
+        offsets.indices.groupBy { layout.getLineForOffset(offsets[it]) }.forEach { (lineIndex, chords) ->
             // A right to left paragraph is laid out from the right edge leftwards, so x falls as the offset grows and the
             // chords have to be kept apart the other way.
-            val isRightToLeft = layout.getParagraphDirection(offset) == ResolvedTextDirection.Rtl
-            if (lineIndex != previousLineIndex) {
-                previousLineIndex = lineIndex
-                previousChordEdge = if (isRightToLeft) size.width else 0f
+            val isRightToLeft = layout.getParagraphDirection(offsets[chords.first()]) == ResolvedTextDirection.Rtl
+            val places = chords.map { index ->
+                val offset = offsets[index]
+                val isRunRightToLeft = if (offset < textLength) layout.getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isRightToLeft
+                ChordPlace(layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft), isRunRightToLeft)
             }
-            val chordWidth = chordLayout.size.width
-            val isRunRightToLeft = if (offset < textLength) layout.getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isRightToLeft
-            val anchor = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft)
-            val x = chordLeft(
-                anchor = anchor,
-                chordWidth = chordWidth.toFloat(),
-                rowWidth = size.width,
-                previousChordEdge = previousChordEdge,
-                isRunRightToLeft = isRunRightToLeft,
-                isLineRightToLeft = isRightToLeft,
-            )
-            val topLeft = Offset(x, layout.getLineTop(lineIndex))
-            if (index != liftedChord) {
-                val color = paint.colorOf(chord)
-                val background = if (paint.hasBackgrounds && hasChordBackground(chord)) chordBackgroundBounds(chordLayout, topLeft) else null
-                if (background != null) {
-                    drawChordOnBackground(chordLayout, topLeft, background, color = color, litColor = paint.litColor, lit = litOf(index), alpha = alpha)
-                } else {
-                    drawChordLight(paint.litColor, topLeft, chordLayout.size, litOf(index) * alpha)
-                    drawText(textLayoutResult = chordLayout, color = color, topLeft = topLeft, alpha = alpha)
+            // The edge the next chord of this line must not cross: where it has to start on a line that runs to the right,
+            // where it has to end on one that runs to the left. One variable rather than two, since there is one rule - a
+            // chord never sits on the chord before it.
+            var previousChordEdge = if (isRightToLeft) size.width else 0f
+            chordPlacingOrder(places, isLineRightToLeft = isRightToLeft).forEach { inRow ->
+                val index = chords[inRow]
+                val chord = paddedLine.chords[index]
+                val chordLayout = chordLayouts[index]
+                val chordWidth = chordLayout.size.width
+                val anchor = places[inRow].anchor
+                val isRunRightToLeft = places[inRow].isRunRightToLeft
+                val x = chordLeft(
+                    anchor = anchor,
+                    chordWidth = chordWidth.toFloat(),
+                    rowWidth = size.width,
+                    previousChordEdge = previousChordEdge,
+                    isRunRightToLeft = isRunRightToLeft,
+                    isLineRightToLeft = isRightToLeft,
+                )
+                val topLeft = Offset(x, layout.getLineTop(lineIndex))
+                if (index != liftedChord) {
+                    val color = paint.colorOf(chord)
+                    val background = if (paint.hasBackgrounds && hasChordBackground(chord)) chordBackgroundBounds(chordLayout, topLeft) else null
+                    if (background != null) {
+                        drawChordOnBackground(chordLayout, topLeft, background, color = color, litColor = paint.litColor, lit = litOf(index), alpha = alpha)
+                    } else {
+                        drawChordLight(paint.litColor, topLeft, chordLayout.size, litOf(index) * alpha)
+                        drawText(textLayoutResult = chordLayout, color = color, topLeft = topLeft, alpha = alpha)
+                    }
+                    if (changeLinesBottomInset != null && hasChordChangeLine(paddedLine, chord)) {
+                        val wantedLeft = if (isRunRightToLeft) anchor - chordWidth else anchor
+                        drawChordChangeLine(
+                            anchor = anchor,
+                            isRunRightToLeft = isRunRightToLeft,
+                            // A background is of the line's own colour, so the line starts from under it.
+                            isAtChange = background == null && chordStandsAtItsChange(x, wantedLeft),
+                            capTop = topLeft.y + chordLayout.capTop(),
+                            nameBottom = background?.bottom ?: (topLeft.y + chordLayout.size.height),
+                            bottom = layout.getLineBottom(lineIndex) - changeLinesBottomInset,
+                            color = color,
+                            alpha = alpha,
+                        )
+                    }
                 }
-                if (changeLinesBottomInset != null && hasChordChangeLine(paddedLine, chord)) {
-                    val wantedLeft = if (isRunRightToLeft) anchor - chordWidth else anchor
-                    drawChordChangeLine(
-                        anchor = anchor,
-                        isRunRightToLeft = isRunRightToLeft,
-                        // A background is of the line's own colour, so the line starts from under it.
-                        isAtChange = background == null && chordStandsAtItsChange(x, wantedLeft),
-                        capTop = topLeft.y + chordLayout.capTop(),
-                        nameBottom = background?.bottom ?: (topLeft.y + chordLayout.size.height),
-                        bottom = layout.getLineBottom(lineIndex) - changeLinesBottomInset,
-                        color = color,
-                        alpha = alpha,
-                    )
-                }
+                previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
+                chordBounds[index] = Rect(topLeft, chordLayout.size.toSize())
             }
-            previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
-            chordBounds.add(Rect(topLeft, chordLayout.size.toSize()))
         }
     }
-    return chordBounds
+    return chordBounds.asList()
 }
 
 /** How far down the capitals of a chord's name start: a line's height also holds the leading over them. */

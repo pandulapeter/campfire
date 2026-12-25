@@ -196,6 +196,20 @@ class PdfRoundTripTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `chords over words and numbers read against their song are imported back on them from one row`() = runBlocking {
+        val lines = mapOf(
+            "he" to listOf("שלום [Am]hello [G]river", "שלום [Am]12 [G]34 [C]עולם", "[Am]hello [G]river 12 [C]sun [D]שלום", "שלום [Am]hello, [G]river [F]עולם [C]sun [D]moon"),
+            "en" to listOf("hello [Am]שלום [G]עולם river", "[C]hello [Am]שלום [G]עולם [F]river"),
+        )
+        lines.forEach { (language, texts) ->
+            texts.forEach { line ->
+                val song = songRenderer.transposedSong("{title: River song}\n{meta: language $language}\n\n{start_of_verse}\n$line\n{end_of_verse}\n", transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+                assertEquals(lyricsOf(song), lyricsOf(roundTrip(song, PrintSettings())), line)
+            }
+        }
+    }
+
     /** The labels the export screen resolves in [language], from the strings themselves. */
     private fun labelsIn(language: AppLanguage): PrintLabels {
         val locale = AppLocale.findByCode(language.id)

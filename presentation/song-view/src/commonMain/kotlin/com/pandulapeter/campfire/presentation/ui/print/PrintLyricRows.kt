@@ -22,6 +22,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
 import com.pandulapeter.campfire.presentation.ui.songLayout.withPictureRooms
 import com.pandulapeter.campfire.presentation.ui.songView.TabEngraving
 import com.pandulapeter.campfire.presentation.ui.songView.chordChangeLineCenter
+import com.pandulapeter.campfire.presentation.ui.songView.ChordPlace
+import com.pandulapeter.campfire.presentation.ui.songView.chordPlacingOrder
 import com.pandulapeter.campfire.presentation.ui.songView.chordStandsAtItsChange
 import com.pandulapeter.campfire.presentation.ui.songView.chordedLyricsLift
 import com.pandulapeter.campfire.presentation.ui.songView.hasChordChangeLine
@@ -38,8 +40,8 @@ import kotlin.math.ceil
  * it hangs from, past the column's right edge or into the chord before it: the padding fitted piece by piece cannot
  * tell where a layout that mixes directions draws each piece. The room missing is added as more marked padding where it
  * opens on the chord's side: before the chord's own piece, or for a chord hanging rightwards from a Latin word or a
- * number, before that run, which is drawn as a whole with its start at the right. Every chord then stands on its letter,
- * where the import finds it.
+ * number, before that run, which is drawn as a whole with its start at the right, or before the next chord's word where that
+ * is in the run too. Every chord then stands on its letter, where the import finds it.
  */
 internal class PrintLyricRows(
     private val options: PrintSettings,
@@ -145,7 +147,11 @@ internal class PrintLyricRows(
                 var chordY = 0f
                 var isMissingPaddingFound = false
                 val changes = mutableListOf<PrintChordChange>()
-                chords.forEachIndexed { index, chord ->
+                fun positionOf(index: Int) = rooms.line.chords[chordIndices[index]].position
+                val places = chords.indices.map { ChordPlace(layout.anchors[it].x, layout.anchors[it].isRightToLeft) }
+                val placingOrder = chordPlacingOrder(places, isLineRightToLeft = isRightToLeft)
+                placingOrder.forEachIndexed { step, index ->
+                    val chord = chords[index]
                     val anchor = layout.anchors[index]
                     val style = styleOf(chord, chordStyle, annotationStyle)
                     val chordWidth = measure(chord.name, style)
@@ -154,8 +160,15 @@ internal class PrintLyricRows(
                         val overlap = wanted + chordWidth - minOf(previousChordEdge, lineWidth)
                         if (overlap > PADDING_TOLERANCE) {
                             isMissingPaddingFound = true
-                            val position = rooms.line.chords[chordIndices[index]].position
-                            val before = if (anchor.isRightToLeft) position else rooms.line.text.leftToRightRunStart(position)
+                            val before = if (anchor.isRightToLeft) {
+                                positionOf(index)
+                            } else {
+                                // Of two chords over one run the later read stands to the right, so the room goes between the two.
+                                val runStart = rooms.line.text.leftToRightRunStart(positionOf(index))
+                                placingOrder.getOrNull(step - 1)
+                                    ?.takeIf { it > index && !layout.anchors[it].isRightToLeft && rooms.line.text.leftToRightRunStart(positionOf(it)) == runStart }
+                                    ?.let(::positionOf) ?: runStart
+                            }
                             missingPadding[before] = ceil(overlap / measure(" ", lyricStyle)).toInt()
                         }
                     }
@@ -219,9 +232,15 @@ internal class PrintLyricRows(
  */
 internal fun String.isPrintBlank() = all { it.isWhitespace() || it == ' ' || it == '​' || it == '‎' || it == '‏' || it == PADDING_MARK }
 
-/** Where the word holding [offset] starts, or the part of it after its last right-to-left letter. */
-private fun String.leftToRightRunStart(offset: Int): Int {
+/**
+ * Where the left-to-right run holding [offset] of a right-to-left line starts: at its first letter after the last
+ * right-to-left one, whatever words and numbers are between. A number no such letter leads is a run of its own, two of them
+ * standing from the right, so it starts where its word does.
+ */
+internal fun String.leftToRightRunStart(offset: Int): Int {
     var start = offset.coerceAtMost(length)
+    val lastRightToLeft = (start - 1 downTo 0).firstOrNull { isStrongRtl(this[it].code) } ?: -1
+    (lastRightToLeft + 1..minOf(offset, lastIndex)).firstOrNull { this[it].isLetter() && !isStrongRtl(this[it].code) }?.let { return it }
     while (start > 0 && !this[start - 1].isWhitespace() && !isStrongRtl(this[start - 1].code)) start--
     return start
 }

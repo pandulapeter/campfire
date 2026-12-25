@@ -36,9 +36,9 @@ internal class PrintLayoutRightToLeftTest {
     private val settings = PrintSettings()
     private val margin = settings.marginMm * 72f / 25.4f
 
-    private suspend fun layout(blocks: List<ChordProBlock>, settings: PrintSettings = this.settings, chords: List<PrintChord> = emptyList()) =
+    private suspend fun layout(blocks: List<ChordProBlock>, settings: PrintSettings = this.settings, chords: List<PrintChord> = emptyList(), languages: List<String> = emptyList()) =
         layoutPrintDocument(
-            PrintSource("שיר", songs = listOf(PrintSong("song.cho", "שיר", "אמן", song = ChordProSong(ChordProMetadata(key = "Am"), blocks), chords = chords))),
+            PrintSource("שיר", songs = listOf(PrintSong("song.cho", "שיר", "אמן", song = ChordProSong(ChordProMetadata(key = "Am", languages = languages), blocks), chords = chords))),
             settings,
             labels,
             ::measure,
@@ -62,7 +62,7 @@ internal class PrintLayoutRightToLeftTest {
     @Test fun `a lyric cut after a comma in its Latin words keeps the comma in them and its chords over their letters`() = runTest {
         val words = List(30) { "hello," }.joinToString(" ")
         val last = words.lastIndexOf("hello")
-        val texts = layout(listOf(verse(ChordProLine.Lyrics("שלום $words", listOf(chord(5 + last, "Am")))))).pages.flatMap { it.texts }
+        val texts = layout(listOf(verse(ChordProLine.Lyrics("שלום $words", listOf(chord(5 + last, "Am"))))), languages = listOf("he")).pages.flatMap { it.texts }
         val lines = texts.filter { "hello" in it.text }
         assertTrue(lines.size > 1 && lines.dropLast(1).all { it.text.trimEnd().endsWith(",\u200E") }, lines.toString())
         assertEquals("שלום $words".length, lines.sumOf { it.text.length })
@@ -92,6 +92,12 @@ internal class PrintLayoutRightToLeftTest {
             row.sortedByDescending { it.x }.zipWithNext().forEach { (first, second) -> assertTrue(second.end() <= first.x) }
         }
         assertTrue(names.map { it.y }.distinct().size > 1)
+    }
+
+    @Test fun `a left-to-right run starts at its first letter and a number that none leads at itself`() {
+        listOf("שלום hello river" to 5, "שלום hello 12 river" to 5, "hello river" to 0, "שלום 12 34" to 8, "שיר 12 river" to 7, "שלוםhello" to 4).forEach { (text, start) ->
+            assertEquals(start, text.leftToRightRunStart(text.lastIndexOf(' ').let { if (text == "שלוםhello") 4 else it + 1 }), text)
+        }
     }
 
     @Test fun `a right-to-left chorus is indented from the right with its bar on the right`() = runTest {

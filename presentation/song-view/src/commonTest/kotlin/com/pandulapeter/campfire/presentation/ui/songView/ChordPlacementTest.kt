@@ -55,4 +55,23 @@ class ChordPlacementTest {
         assertEquals(0f, left(anchor = 10f, previousChordEdge = 200f, isRunRightToLeft = true, isLineRightToLeft = true))
         assertEquals(0f, left(anchor = -10f, previousChordEdge = 200f, isRunRightToLeft = false, isLineRightToLeft = true))
     }
+
+    private fun order(isLineRightToLeft: Boolean, vararg chords: Pair<Float, Boolean>) =
+        chordPlacingOrder(chords.map { (anchor, isRunRightToLeft) -> ChordPlace(anchor, isRunRightToLeft) }, isLineRightToLeft)
+
+    @Test
+    fun `chords that all read with their line are placed as they are read`() {
+        assertEquals(listOf(0, 1, 2), order(isLineRightToLeft = false, 0f to false, 40f to false, 40f to false))
+        assertEquals(listOf(0, 1, 2), order(isLineRightToLeft = true, 200f to true, 90f to true, 90f to true))
+    }
+
+    @Test
+    fun `chords over a run read against its line are placed as they stand along it`() {
+        assertEquals(listOf(0, 2, 1, 3), order(isLineRightToLeft = true, 200f to true, 60f to false, 110f to false, 50f to true))
+        assertEquals(listOf(0, 2, 1, 3), order(isLineRightToLeft = false, 0f to false, 140f to true, 90f to true, 150f to false))
+    }
+
+    @Test
+    fun `of two chords on one letter of a run read against its line the last read is placed first`() =
+        assertEquals(listOf(0, 2, 1), order(isLineRightToLeft = true, 200f to true, 60f to false, 60f to false))
 }
