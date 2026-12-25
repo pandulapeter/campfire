@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToIndex
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chords_search
 import com.pandulapeter.campfire.presentation.resources.scales_search
@@ -36,12 +38,23 @@ internal class SearchHintFitTest {
                     runAppTest(appearance = TestAppearance(language = language, textScale = textScale)) {
                         openChords()
                         if (!textLayout(hasText(string(Res.string.chords_search))).isWhole) add("Chords, $case")
+                        onNode(hasScrollToIndexAction()).performScrollToIndex(SCROLLED_ROW)
+                        waitForIdle()
+                        if (!textLayout(hasText(string(Res.string.chords_search))).isWhole) add("Chords pinned, $case")
                         openScales()
                         if (!textLayout(hasText(string(Res.string.scales_search))).isWhole) add("Scales, $case")
+                        onNode(hasScrollToIndexAction()).performScrollToIndex(SCROLLED_ROW)
+                        waitForIdle()
+                        if (!textLayout(hasText(string(Res.string.scales_search))).isWhole) add("Scales pinned, $case")
                     }
                 }
             }
         }
         assertEquals(emptyList(), cut)
+    }
+
+    private companion object {
+        /** Far enough down for the search field to be pinned beside the floating pill, where its hint has the least room. */
+        const val SCROLLED_ROW = 12
     }
 }

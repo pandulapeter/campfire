@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components
 
+import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.presentation.ui.components.appBar.SearchableTopAppBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -168,7 +169,7 @@ private fun SearchFieldContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            autoSize = MaterialTheme.typography.bodyLarge.fontSize.shrinkToFit(),
+                            autoSize = ShrinkToFit(minFontSize = MIN_HINT_FONT_SIZE, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize),
                         )
                     }
                     innerTextField()
@@ -186,3 +187,6 @@ private fun SearchFieldContent(
 }
 
 private val SEARCH_ICON_SIZE = 20.dp
+
+/** What the longest hints need beside both the key stepper and the floating pill, once the field is pinned. */
+private val MIN_HINT_FONT_SIZE = 11.sp
