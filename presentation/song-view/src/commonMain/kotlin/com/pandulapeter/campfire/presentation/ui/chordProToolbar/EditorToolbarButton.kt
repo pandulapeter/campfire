@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_expand
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import org.jetbrains.compose.resources.painterResource
 
@@ -83,7 +84,7 @@ internal fun EditorToolbarButton(
                     )
                 } else {
                     Icon(
-                        modifier = Modifier.size(with(LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() }),
+                        modifier = Modifier.size(with(LocalDensity.current) { drawnLineHeight(MaterialTheme.typography.labelLarge) }),
                         painter = icon,
                         contentDescription = label,
                     )

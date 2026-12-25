@@ -91,7 +91,7 @@ fun SearchField(
         color = chrome.drawnContainerColor(containerColor),
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        CompositionLocalProvider(LocalDensity provides densityFitting(SEARCH_FIELD_HEIGHT, listOf(MaterialTheme.typography.bodyLarge.lineHeight))) {
+        CompositionLocalProvider(LocalDensity provides densityFitting(SEARCH_FIELD_HEIGHT, listOf(MaterialTheme.typography.bodyLarge))) {
             SearchFieldContent(
                 query = query,
                 placeholder = placeholder,

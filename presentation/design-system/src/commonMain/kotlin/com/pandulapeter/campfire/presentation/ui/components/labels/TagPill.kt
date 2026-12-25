@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components.labels
 
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
@@ -123,7 +124,7 @@ fun TagPill(
  */
 @Composable
 fun tagPillHeight(fontScale: Float): Dp = with(LocalDensity.current) {
-    maxOf(TAG_ICON_SIZE * fontScale, MaterialTheme.typography.labelMedium.scaled(fontScale).lineHeight.toDp() + TAG_TEXT_PADDING * 2)
+    maxOf(TAG_ICON_SIZE * fontScale, drawnLineHeight(MaterialTheme.typography.labelMedium.scaled(fontScale)) + TAG_TEXT_PADDING * 2)
 }
 
 private val TAG_PADDING = 8.dp

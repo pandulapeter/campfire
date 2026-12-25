@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
@@ -77,8 +78,8 @@ internal fun DockDiagramStrip(
     val glossStyle = typography.labelSmall
     val hasGlosses = cells.any { (it.letterName ?: it.degree) != null }
     val density = LocalDensity.current
-    val glossHeight = if (hasGlosses) with(density) { glossStyle.lineHeight.toDp() } + CELL_LINE_GAP else 0.dp
-    val diagramHeight = rowHeight - with(density) { chordNameStyle.lineHeight.toDp() } - CELL_LINE_GAP - glossHeight
+    val glossHeight = if (hasGlosses) with(density) { drawnLineHeight(glossStyle) } + CELL_LINE_GAP else 0.dp
+    val diagramHeight = rowHeight - with(density) { drawnLineHeight(chordNameStyle) } - CELL_LINE_GAP - glossHeight
     // A reorder ([dockCellOrder]) carries every cell to its new place rather than dropping it there.
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     cells.forEachIndexed { index, cell ->

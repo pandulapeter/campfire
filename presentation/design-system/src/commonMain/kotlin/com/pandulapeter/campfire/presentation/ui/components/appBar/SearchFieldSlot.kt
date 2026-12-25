@@ -71,7 +71,7 @@ internal fun SearchFieldSlot(
     searchTransition: Transition<Boolean>,
     recession: SearchRecession,
     fieldModifier: Modifier,
-) = CompositionLocalProvider(LocalDensity provides densityFitting(SEARCH_FIELD_HEIGHT, listOf(MaterialTheme.typography.bodyLarge.lineHeight))) {
+) = CompositionLocalProvider(LocalDensity provides densityFitting(SEARCH_FIELD_HEIGHT, listOf(MaterialTheme.typography.bodyLarge))) {
     Box(
         modifier = modifier.onSizeChanged { recession.fieldWidth = it.width },
         contentAlignment = Alignment.CenterStart,

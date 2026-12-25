@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_calendar
 import com.pandulapeter.campfire.presentation.resources.ic_clock
 import com.pandulapeter.campfire.presentation.resources.ic_metronome_body
 import com.pandulapeter.campfire.presentation.resources.ic_metronome_pendulum
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -53,7 +54,7 @@ fun IconLabel(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    val markSize = with(LocalDensity.current) { style.lineHeight.toDp() } - MARK_INSET
+    val markSize = with(LocalDensity.current) { drawnLineHeight(style) } - MARK_INSET
     Box(modifier = Modifier.padding(end = MARK_GAP).size(markSize)) {
         mark.drawables.forEach { drawable ->
             Icon(

@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.size
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -117,7 +118,7 @@ private fun SharedMark(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (hasGapBefore) SongCardGap()
             // As tall as the line, so that a card with nothing else on it is as tall as one with a key.
-            val lineHeight = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.lineHeight.toDp() }
+            val lineHeight = with(LocalDensity.current) { drawnLineHeight(MaterialTheme.typography.labelMedium) }
             Icon(
                 modifier = Modifier.size(lineHeight).readAs(stringResource(Res.string.shared_link_mark)),
                 painter = painterResource(Res.drawable.ic_link),

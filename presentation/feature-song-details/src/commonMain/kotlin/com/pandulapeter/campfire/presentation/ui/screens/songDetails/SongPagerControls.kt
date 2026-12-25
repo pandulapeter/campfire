@@ -258,7 +258,7 @@ private fun NextSongPrompt(
     val titleStyle = MaterialTheme.typography.labelLarge
     val hintStyle = MaterialTheme.typography.labelMedium
     val hintColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = HINT_ALPHA)
-    CompositionLocalProvider(LocalDensity provides densityFitting(PAGER_CONTROLS_HEIGHT, listOf(titleStyle.lineHeight, hintStyle.lineHeight))) {
+    CompositionLocalProvider(LocalDensity provides densityFitting(PAGER_CONTROLS_HEIGHT, listOf(titleStyle, hintStyle))) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

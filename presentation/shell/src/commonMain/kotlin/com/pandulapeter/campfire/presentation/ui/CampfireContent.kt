@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.chrome.NavigationChrome
 import com.pandulapeter.campfire.presentation.ui.chrome.NavigationChromeScaffold
 import com.pandulapeter.campfire.presentation.ui.chrome.railCapacityIn
 import com.pandulapeter.campfire.presentation.ui.chrome.rememberChromeLayers
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.components.withMinTopEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -98,13 +99,12 @@ internal fun CampfireContent(
     // (except in a browser that shortens the page for its keyboard, Firefox on Android, where the window itself changes
     // its size), and derived, so that a window being resized recomposes only in the frame it crosses a line. The insets
     // are read through a state: every platform but Android hands out a new, fixed insets instance on every composition
-    // (see KeyboardAwarePadding), which a derived state remembered once would never see change. A line height goes
-    // through the density's font scale, non-linear included.
+    // (see KeyboardAwarePadding), which a derived state remembered once would never see change.
     val windowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
-    val railLabelHeight = with(density) { typography.labelMedium.lineHeight.toDp() }
-    val expandedRailLabelHeight = with(density) { typography.labelLarge.lineHeight.toDp() }
+    val railLabelHeight = with(density) { drawnLineHeight(typography.labelMedium) }
+    val expandedRailLabelHeight = with(density) { drawnLineHeight(typography.labelLarge) }
     val railInsets = rememberUpdatedState(NavigationRailDefaults.windowInsets.withMinTopEdge)
     val railCapacity by remember(windowInfo, density, railLabelHeight, expandedRailLabelHeight) {
         derivedStateOf {

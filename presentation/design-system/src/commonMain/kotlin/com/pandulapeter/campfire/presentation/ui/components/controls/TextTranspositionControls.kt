@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.key.UNKNOWN
 import com.pandulapeter.campfire.presentation.ui.components.controls.key.appBarKeyDensity
 import com.pandulapeter.campfire.presentation.ui.components.controls.key.keyChipDescription
 import com.pandulapeter.campfire.presentation.ui.components.controls.key.keyChipWidth
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -148,6 +149,6 @@ private fun widestKeyOf(keys: List<String>): String? {
 @Composable
 private fun keyStepperHeight(hasCapo: Boolean): Dp {
     val typography = MaterialTheme.typography
-    val lines = with(appBarKeyDensity()) { typography.labelLarge.lineHeight.toDp() + if (hasCapo) typography.labelSmall.lineHeight.toDp() else 0.dp }
+    val lines = with(appBarKeyDensity()) { drawnLineHeight(typography.labelLarge) + if (hasCapo) drawnLineHeight(typography.labelSmall) else 0.dp }
     return maxOf(STEPPER_HEIGHT, lines)
 }

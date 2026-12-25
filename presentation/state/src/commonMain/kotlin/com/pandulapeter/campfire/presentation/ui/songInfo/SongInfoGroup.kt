@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_next
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.components.labels.tagPillHeight
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
@@ -176,7 +177,7 @@ internal fun SongInfoAction(
  */
 @Composable
 private fun songInfoTileMinHeight(fontScale: Float, isCompact: Boolean): Dp = with(LocalDensity.current) {
-    MaterialTheme.typography.labelLarge.scaled(fontScale).lineHeight.toDp()
+    drawnLineHeight(MaterialTheme.typography.labelLarge.scaled(fontScale))
 } + titleContentGap(isCompact) * fontScale + songInfoContentRowHeight(fontScale, isCompact) + tileVerticalPadding(isCompact) * fontScale * 2
 
 /**

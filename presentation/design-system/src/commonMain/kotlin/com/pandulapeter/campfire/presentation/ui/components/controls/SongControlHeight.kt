@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 
 /**
  * Above and below a section's name, and so, with the name's own line, the whole of a header pill's height — which is
@@ -27,5 +28,5 @@ val HEADER_VERTICAL_PADDING = 6.dp
  * 40dp pill instead left the four controls towering over the page they are part of at a large text size.
  */
 @Composable
-fun songControlHeight(titleStyle: TextStyle) = with(LocalDensity.current) { titleStyle.lineHeight.toDp() } +
+fun songControlHeight(titleStyle: TextStyle) = with(LocalDensity.current) { drawnLineHeight(titleStyle) } +
     HEADER_VERTICAL_PADDING * 2
