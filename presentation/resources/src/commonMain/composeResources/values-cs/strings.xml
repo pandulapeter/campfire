@@ -2259,7 +2259,7 @@
     <string name="backing_chart_search">Najít akordy</string>
     <string name="backing_chart_no_search_results">Tomuto hledání nic neodpovídá.</string>
     <string name="backing_chart_songs_empty">Žádná píseň v knihovně nemá akordovou mřížku.</string>
-    <string name="backing_chart_songs_none_for_meter">Žádná píseň nemá akordy napsané v taktu %1$s. Pokud chceš použít některé z těchto, změň takt.</string>
+    <string name="backing_chart_songs_none_for_meter">Žádná píseň nemá akordy napsané v taktu %1$s. Pokud chceš použít některou z písní níže, změň takt.</string>
     <string name="backing_chart_songs_none_for_meter_only">Žádná píseň nemá akordy napsané v taktu %1$s.</string>
     <string name="backing_chart_song_other_meter">V taktu %1$s</string>
     <string name="backing_chart_take">Nahradit</string>
