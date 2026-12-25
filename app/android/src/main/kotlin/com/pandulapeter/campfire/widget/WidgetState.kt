@@ -55,13 +55,6 @@ internal object WidgetState {
 }
 
 /**
- * Redraws every widget of this kind from the snapshot and the day as they are now.
- *
- * A widget's composition outlives one drawing for a while, and an update while it is alive only recomposes it, which a
- * state that has not changed does not even do: so each widget's [WidgetState.REFRESHED_AT] is moved on first, which
- * [rememberWidgetSnapshot] reads, so that the day is read again too.
- */
-/**
  * Redraws every widget of the receiver's kind, the process kept up for it ([BroadcastReceiver.goAsync]). The receivers
  * call it for `MY_PACKAGE_REPLACED`, which is how they **redraw after the app's update**: an update
  * puts every placed widget back to its loading layout, and nothing else draws it again before the hourly update, the
@@ -78,6 +71,13 @@ internal fun GlanceAppWidgetReceiver.refreshAllAsync(context: Context) {
     }
 }
 
+/**
+ * Redraws every widget of this kind from the snapshot and the day as they are now.
+ *
+ * A widget's composition outlives one drawing for a while, and an update while it is alive only recomposes it, which a
+ * state that has not changed does not even do: so each widget's [WidgetState.REFRESHED_AT] is moved on first, which
+ * [rememberWidgetSnapshot] reads, so that the day is read again too.
+ */
 internal suspend fun GlanceAppWidget.refreshAll(context: Context) {
     GlanceAppWidgetManager(context).getGlanceIds(javaClass).forEach { glanceId ->
         updateAppWidgetState(context, glanceId) { it[WidgetState.REFRESHED_AT] = System.currentTimeMillis() }
