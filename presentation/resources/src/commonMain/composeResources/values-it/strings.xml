@@ -630,7 +630,7 @@
     <string name="settings_attachments_description">Allega file alle canzoni, come un PDF dello spartito o una registrazione, e li apre dalla canzone</string>
     <string name="settings_drawings">Disegni</string>
     <string name="settings_drawings_description">Cerchia ed evidenzia le righe di una canzone e mostra ciò che vi è disegnato. Se disattivati, i disegni sono solo nascosti: restano nei file delle canzoni.</string>
-    <string name="settings_audience_screen_description">Mostra il testo di una canzone a grandi lettere su un proiettore, un televisore o un altro schermo, mentre viene suonata da questo</string>
+    <string name="settings_audience_screen_description">Mostra il testo di una canzone a grandi lettere su un proiettore, un televisore o un altro schermo, mentre suoni da questo dispositivo</string>
     <string name="settings_audience_background">Sfondo</string>
     <string name="settings_audience_background_description">Quello chiaro è adatto a un televisore o a un proiettore in una sala illuminata. In una sala buia abbaglia.</string>
     <string name="settings_audience_background_dark">Scuro</string>

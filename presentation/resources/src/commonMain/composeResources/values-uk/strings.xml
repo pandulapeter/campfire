@@ -679,7 +679,7 @@
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
     <string name="settings_drawings">Малюнки</string>
     <string name="settings_drawings_description">Обводити й виділяти рядки пісні та показувати намальоване на них. Якщо вимкнено, малюнки лише приховано: вони залишаються у файлах пісень.</string>
-    <string name="settings_audience_screen_description">Показувати слова пісні великим шрифтом на проєкторі, телевізорі або іншому екрані, поки її грають із цього</string>
+    <string name="settings_audience_screen_description">Показувати слова пісні великим шрифтом на проєкторі, телевізорі або іншому екрані, поки ти граєш із цього пристрою</string>
     <string name="settings_audience_background">Тло</string>
     <string name="settings_audience_background_description">Світле підходить для телевізора чи проєктора в освітленій залі. У темній залі воно сліпить.</string>
     <string name="settings_audience_background_dark">Темне</string>

@@ -679,7 +679,7 @@
     <string name="settings_attachments_description">Atașează fișiere la cântece, de exemplu un PDF cu partitura sau o înregistrare, și le deschide din cântec</string>
     <string name="settings_drawings">Desene</string>
     <string name="settings_drawings_description">Încercuiește și evidențiază versurile unui cântec și afișează ce este desenat pe ele. Dezactivate, desenele sunt doar ascunse: rămân în fișierele cântecelor.</string>
-    <string name="settings_audience_screen_description">Afișează versurile unui cântec cu litere mari pe un proiector, un televizor sau un alt ecran, în timp ce este cântat de pe acesta</string>
+    <string name="settings_audience_screen_description">Afișează versurile unui cântec cu litere mari pe un proiector, un televizor sau un alt ecran, în timp ce cânți de pe acest dispozitiv</string>
     <string name="settings_audience_background">Fundal</string>
     <string name="settings_audience_background_description">Fundalul deschis se potrivește unui televizor sau proiector într-o sală luminată. Într-o sală întunecată orbește.</string>
     <string name="settings_audience_background_dark">Întunecat</string>

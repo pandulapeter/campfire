@@ -630,7 +630,7 @@
     <string name="settings_attachments_description">Adjunta archivos a las canciones, como un PDF de la partitura o una grabación, y los abre desde la canción</string>
     <string name="settings_drawings">Dibujos</string>
     <string name="settings_drawings_description">Rodea y resalta las líneas de una canción, y muestra lo que hay dibujado en ellas. Si se desactiva, los dibujos solo se ocultan: siguen en los archivos de las canciones.</string>
-    <string name="settings_audience_screen_description">Muestra la letra de una canción en letras grandes en un proyector, un televisor u otra pantalla, mientras se toca desde esta</string>
+    <string name="settings_audience_screen_description">Muestra la letra de una canción en letras grandes en un proyector, un televisor u otra pantalla, mientras tocas desde este dispositivo</string>
     <string name="settings_audience_background">Fondo</string>
     <string name="settings_audience_background_description">El claro va bien en un televisor o un proyector en una sala iluminada. En una sala oscura deslumbra.</string>
     <string name="settings_audience_background_dark">Oscuro</string>

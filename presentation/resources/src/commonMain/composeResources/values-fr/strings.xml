@@ -633,7 +633,7 @@
     <string name="settings_attachments_description">Joint des fichiers aux chansons, comme un PDF de la partition ou un enregistrement, et les ouvre depuis la chanson</string>
     <string name="settings_drawings">Dessins</string>
     <string name="settings_drawings_description">Permet d\'entourer et de surligner les lignes d\'une chanson, et affiche ce qui y est dessiné. Désactivés, les dessins sont seulement masqués : ils restent dans les fichiers des chansons.</string>
-    <string name="settings_audience_screen_description">Affiche les paroles d’une chanson en grandes lettres sur un projecteur, un téléviseur ou un autre écran, pendant qu’elle est jouée depuis celui-ci</string>
+    <string name="settings_audience_screen_description">Affiche les paroles d’une chanson en grandes lettres sur un projecteur, un téléviseur ou un autre écran, pendant que tu joues depuis cet appareil</string>
     <string name="settings_audience_background">Arrière-plan</string>
     <string name="settings_audience_background_description">Le clair convient à un téléviseur ou à un projecteur dans une salle éclairée. Dans une salle sombre, il éblouit.</string>
     <string name="settings_audience_background_dark">Sombre</string>

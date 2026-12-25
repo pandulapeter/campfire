@@ -630,7 +630,7 @@
     <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
     <string name="settings_drawings">Σχέδια</string>
     <string name="settings_drawings_description">Κύκλωσε και επισήμανε τους στίχους ενός τραγουδιού και δες ό,τι έχει σχεδιαστεί πάνω τους. Όταν είναι ανενεργά, τα σχέδια απλώς κρύβονται: μένουν στα αρχεία των τραγουδιών.</string>
-    <string name="settings_audience_screen_description">Εμφάνιση των στίχων ενός τραγουδιού με μεγάλα γράμματα σε προβολέα, τηλεόραση ή άλλη οθόνη, ενώ παίζεται από αυτήν</string>
+    <string name="settings_audience_screen_description">Εμφάνιση των στίχων ενός τραγουδιού με μεγάλα γράμματα σε προβολέα, τηλεόραση ή άλλη οθόνη, ενώ παίζεις από αυτήν τη συσκευή</string>
     <string name="settings_audience_background">Φόντο</string>
     <string name="settings_audience_background_description">Το ανοιχτό ταιριάζει σε τηλεόραση ή προβολέα σε φωτισμένο χώρο. Σε σκοτεινό χώρο θαμπώνει τα μάτια.</string>
     <string name="settings_audience_background_dark">Σκούρο</string>

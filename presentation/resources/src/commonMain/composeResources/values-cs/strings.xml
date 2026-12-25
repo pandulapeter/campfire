@@ -675,7 +675,7 @@
     <string name="settings_attachments_description">Přikládat k písním soubory, například PDF s notami nebo nahrávku, a otevírat je přímo z písně</string>
     <string name="settings_drawings">Kresby</string>
     <string name="settings_drawings_description">Kroužkování a zvýrazňování řádků písně a zobrazení toho, co je na nich nakresleno. Po vypnutí jsou kresby jen skryté: zůstávají v souborech písní.</string>
-    <string name="settings_audience_screen_description">Zobrazení textu písně velkým písmem na projektoru, televizi nebo jiné obrazovce, zatímco se hraje z této</string>
+    <string name="settings_audience_screen_description">Zobrazení textu písně velkým písmem na projektoru, televizi nebo jiné obrazovce, zatímco hraješ z tohoto zařízení</string>
     <string name="settings_audience_background">Pozadí</string>
     <string name="settings_audience_background_description">Světlé se hodí k televizi nebo projektoru v osvětlené místnosti. V tmavé místnosti oslňuje.</string>
     <string name="settings_audience_background_dark">Tmavé</string>

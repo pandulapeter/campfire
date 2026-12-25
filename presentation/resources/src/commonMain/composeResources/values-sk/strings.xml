@@ -676,7 +676,7 @@
     <string name="settings_attachments_description">Umožňuje prikladať k piesňam súbory, napríklad PDF s notami alebo nahrávku, a otvárať ich priamo z piesne</string>
     <string name="settings_drawings">Kresby</string>
     <string name="settings_drawings_description">Krúžkovanie a zvýrazňovanie riadkov piesne a zobrazenie toho, čo je na nich nakreslené. Po vypnutí sú kresby iba skryté: zostávajú v súboroch piesní.</string>
-    <string name="settings_audience_screen_description">Zobrazenie textu piesne veľkým písmom na projektore, televízore alebo inej obrazovke, zatiaľ čo sa hrá z tejto</string>
+    <string name="settings_audience_screen_description">Zobrazenie textu piesne veľkým písmom na projektore, televízore alebo inej obrazovke, zatiaľ čo hráš z tohto zariadenia</string>
     <string name="settings_audience_background">Pozadie</string>
     <string name="settings_audience_background_description">Svetlé sa hodí k televízoru alebo projektoru v osvetlenej miestnosti. V tmavej miestnosti oslňuje.</string>
     <string name="settings_audience_background_dark">Tmavé</string>
