@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,6 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_dock_transp
 import com.pandulapeter.campfire.presentation.resources.song_details_key_change
 import com.pandulapeter.campfire.presentation.resources.song_details_shapes_of
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
 /**
@@ -90,6 +93,7 @@ fun KeyChipContent(
                 text = singleLineOf(shown),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                autoSize = MaterialTheme.typography.labelLarge.fontSize.shrinkToFit(),
             )
         } else {
             KeyAndCapoLines(
@@ -228,7 +232,8 @@ private fun KeyLine(
 
 /**
  * One part of [KeyLine]: [text] crossfading into its next value and growing or shrinking to it, nothing where it is
- * empty, its gap from its neighbours ([start], [end]) going with it.
+ * empty, its gap from its neighbours ([start], [end]) going with it. The one line of a chip naming no key is the app's own
+ * words, made smaller ([autoSize]) in a stepper with less room than they take.
  */
 @Composable
 private fun CrossfadingText(
@@ -237,6 +242,7 @@ private fun CrossfadingText(
     color: Color,
     start: Dp = 0.dp,
     end: Dp = 0.dp,
+    autoSize: TextAutoSize? = null,
 ) = AnimatedContent(
     targetState = text,
     // Unclipped, or a wider value would be cut at the old one's edges while its room grows to it.
@@ -250,6 +256,8 @@ private fun CrossfadingText(
             style = nameStyle(shownText, style),
             color = color,
             maxLines = 1,
+            overflow = if (autoSize == null) TextOverflow.Clip else TextOverflow.Ellipsis,
+            autoSize = autoSize,
         )
     }
 }
