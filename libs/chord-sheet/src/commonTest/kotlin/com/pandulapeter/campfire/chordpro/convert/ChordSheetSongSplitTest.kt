@@ -153,6 +153,14 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a song the index names opens atop its page in a size of its own over a credit as bold`() {
+        val pages = (indexedBook(listOf("Willow")) { song(it) }).toMutableList()
+        pages.add(6, listOf(line("Willow", 9.0, 0.0, bold = true), line("The Invented Band", 9.0, 0.0, bold = true)) + song("Willow"))
+
+        assertEquals(names.toMutableList().apply { add(5, "Willow") }, titles(pages))
+    }
+
+    @Test
     fun `the name in small type under a shorter title is its artist`() {
         val pages = names.map { listOf(line(it, 18.0, 0.0, bold = true), line("The Invented Band", 12.0, 0.0)) + song(it) }
         val songs = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
