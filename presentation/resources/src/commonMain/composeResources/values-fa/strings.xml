@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">این بایگانی بیش از آن چیزی دارد که Campfire بتواند یک‌جا وارد کند: 24 مگابایت آهنگ و 16 گیگابایت تصویر و پیوست، در بایگانی‌ای حداکثر 16 گیگابایتی و 200,000 فایلی. این یک رونوشت کامل از کتابخانهٔ شما است؛ برای بازگرداندنش، آن را از حالت فشرده خارج کنید و هر بار چند هزار آهنگ را، همراه تصویرها و پیوست‌هایشان در یک zip، وارد کنید.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">%1$d فایل خوانده نشد و در بایگانی نیست: %2$s</item>
-        <item quantity="other">%1$d فایل خوانده نشد و در بایگانی نیستند. از جمله: %2$s</item>
+        <item quantity="other">%1$d فایل خوانده نشد و در بایگانی نیستند: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">%1$d فایل نه آهنگ است و نه فهرست اجرا و وارد نمی‌شود.</item>
@@ -1830,13 +1830,13 @@
     <string name="settings_sync_files_did_not_fit">بعضی از فایل‌ها در این دستگاه جا نشدند. کمی فضا روی آن آزاد کنید و دوباره همگام‌سازی کنید.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">%1$d فایل همگام‌سازی نشد: %2$s</item>
-        <item quantity="other">%1$d فایل همگام‌سازی نشدند. از جمله: %2$s</item>
+        <item quantity="other">%1$d فایل همگام‌سازی نشدند: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">تنظیمات آهنگ‌ها (تغییر گام، کاپو و تمپو) همگام‌سازی نشد. Campfire دفعهٔ بعد دوباره امتحان می‌کند.</string>
     <string name="settings_sync_shared_links_failed">پیوندهای اشتراکی به‌روز نشدند. Campfire دفعهٔ بعد دوباره امتحان می‌کند.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">هر دو نسخهٔ %1$d فایل که در دو جا تغییر کرده بود نگه داشته شد: %2$s</item>
-        <item quantity="other">هر دو نسخهٔ %1$d فایل که در دو جا تغییر کرده بودند نگه داشته شد. از جمله: %2$s</item>
+        <item quantity="other">هر دو نسخهٔ %1$d فایل که در دو جا تغییر کرده بودند نگه داشته شد: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">توقف همگام‌سازی</string>

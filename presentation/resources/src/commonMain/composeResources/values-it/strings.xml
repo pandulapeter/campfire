@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">Questo archivio contiene più di quanto Campfire possa importare in una volta: 24 MB di canzoni e 16 GB di immagini e allegati, in un archivio di al massimo 16 GB e 200.000 file. È una copia completa della tua libreria; per ripristinarla, estrai l\'archivio e importa qualche migliaio di canzoni alla volta, compresse insieme alle immagini e agli allegati che nominano.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Un file non è stato letto e non è nell\'archivio: %2$s</item>
-        <item quantity="other">%1$d file non sono stati letti e non sono nell\'archivio. Tra questi: %2$s</item>
+        <item quantity="other">%1$d file non sono stati letti e non sono nell\'archivio: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Un file non è né una canzone né una scaletta e non può essere importato.</item>
@@ -1820,13 +1820,13 @@
     <string name="settings_sync_files_did_not_fit">Non c\'era spazio per alcuni file su questo dispositivo. Libera un po\' di spazio e sincronizza di nuovo.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Impossibile sincronizzare un file: %2$s</item>
-        <item quantity="other">Impossibile sincronizzare %1$d file, tra cui: %2$s</item>
+        <item quantity="other">Impossibile sincronizzare %1$d file: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Impossibile sincronizzare le impostazioni delle canzoni (trasposizione, capotasto e tempo). Campfire riproverà la prossima volta.</string>
     <string name="settings_sync_shared_links_failed">Impossibile aggiornare i link condivisi. Campfire riproverà la prossima volta.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Conservate entrambe le versioni di un file modificato in due posti: %2$s</item>
-        <item quantity="other">Conservate entrambe le versioni di %1$d file modificati in due posti, tra cui: %2$s</item>
+        <item quantity="other">Conservate entrambe le versioni di %1$d file modificati in due posti: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Interrompi la sincronizzazione</string>

@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">Ez az archívum többet tartalmaz, mint amennyit a Campfire egyszerre importálni tud: 24 MB dalt, valamint 16 GB képet és csatolmányt, legfeljebb 16 GB-os és 200 000 fájlos archívumban. A könyvtárad teljes másolata; a visszatöltéshez csomagold ki, és importálj egyszerre néhány ezer dalt, a képeikkel és csatolmányaikkal együtt tömörítve.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Egy fájlt nem sikerült beolvasni, így nincs benne az archívumban: %2$s</item>
-        <item quantity="other">%1$d fájlt nem sikerült beolvasni, így nincsenek benne az archívumban. Köztük: %2$s</item>
+        <item quantity="other">%1$d fájlt nem sikerült beolvasni, így nincsenek benne az archívumban: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Egy fájl se nem dal, se nem lista, ezt nem lehet importálni.</item>
@@ -1819,13 +1819,13 @@
     <string name="settings_sync_files_did_not_fit">Néhány fájl nem fért el ezen az eszközön. Szabadíts fel rajta helyet, majd szinkronizálj újra.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Egy fájlt nem sikerült szinkronizálni: %2$s</item>
-        <item quantity="other">%1$d fájlt nem sikerült szinkronizálni. Köztük: %2$s</item>
+        <item quantity="other">%1$d fájlt nem sikerült szinkronizálni: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">A dalok beállításait (transzponálás, capo és tempó) nem sikerült szinkronizálni. A Campfire legközelebb újra megpróbálja.</string>
     <string name="settings_sync_shared_links_failed">A megosztott linkeket nem sikerült frissíteni. A Campfire legközelebb újra megpróbálja.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Két helyen is módosult fájl mindkét változata megmaradt: %2$s</item>
-        <item quantity="other">%1$d fájl két helyen is módosult, mindkét változatuk megmaradt. Köztük: %2$s</item>
+        <item quantity="other">%1$d fájl két helyen is módosult, mindkét változatuk megmaradt: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Szinkronizálás leállítása</string>

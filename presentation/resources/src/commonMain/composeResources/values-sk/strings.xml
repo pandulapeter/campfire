@@ -198,8 +198,8 @@
     <string name="export_too_large_to_import">Tento archív obsahuje viac, než Campfire dokáže naraz importovať: 24 MB piesní a 16 GB obrázkov a príloh v archíve s najviac 16 GB a 200 000 súbormi. Je to úplná kópia tvojej knižnice; ak ju chceš obnoviť, rozbaľ ho a importuj piesne po niekoľkých tisícoch, zabalené spolu s obrázkami a prílohami, ktoré uvádzajú.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Jeden súbor sa nedal prečítať a v archíve chýba: %2$s</item>
-        <item quantity="few">%1$d súbory sa nedali prečítať a v archíve chýbajú. Medzi nimi: %2$s</item>
-        <item quantity="other">%1$d súborov sa nedalo prečítať a v archíve chýba. Medzi nimi: %2$s</item>
+        <item quantity="few">%1$d súbory sa nedali prečítať a v archíve chýbajú: %2$s</item>
+        <item quantity="other">%1$d súborov sa nedalo prečítať a v archíve chýba: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Jeden súbor nie je pieseň ani setlist a nedá sa importovať.</item>
@@ -1882,15 +1882,15 @@
     <string name="settings_sync_files_did_not_fit">Niektoré súbory sa do tohto zariadenia nezmestili. Uvoľni na ňom miesto a synchronizuj znova.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Jeden súbor sa nepodarilo synchronizovať: %2$s</item>
-        <item quantity="few">%1$d súbory sa nepodarilo synchronizovať. Medzi nimi: %2$s</item>
-        <item quantity="other">%1$d súborov sa nepodarilo synchronizovať. Medzi nimi: %2$s</item>
+        <item quantity="few">%1$d súbory sa nepodarilo synchronizovať: %2$s</item>
+        <item quantity="other">%1$d súborov sa nepodarilo synchronizovať: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Nastavenia piesní (transpozíciu, kapodaster a tempo) sa nepodarilo synchronizovať. Campfire to skúsi znova nabudúce.</string>
     <string name="settings_sync_shared_links_failed">Zdieľané odkazy sa nepodarilo aktualizovať. Campfire to skúsi znova nabudúce.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Ponechané obe verzie súboru, ktorý sa zmenil na dvoch miestach: %2$s</item>
-        <item quantity="few">Ponechané obe verzie %1$d súborov, ktoré sa zmenili na dvoch miestach. Medzi nimi: %2$s</item>
-        <item quantity="other">Ponechané obe verzie %1$d súborov, ktoré sa zmenili na dvoch miestach. Medzi nimi: %2$s</item>
+        <item quantity="few">Ponechané obe verzie %1$d súborov, ktoré sa zmenili na dvoch miestach: %2$s</item>
+        <item quantity="other">Ponechané obe verzie %1$d súborov, ktoré sa zmenili na dvoch miestach: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Zastaviť synchronizáciu</string>

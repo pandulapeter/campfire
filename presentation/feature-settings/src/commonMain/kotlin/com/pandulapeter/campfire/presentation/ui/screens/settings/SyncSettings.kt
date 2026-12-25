@@ -82,6 +82,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberElapsed
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.messages.namedFiles
 import com.pandulapeter.campfire.presentation.ui.platform.syncProgressBody
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
@@ -295,7 +296,7 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
                     Res.plurals.settings_sync_files_failed,
                     failed.size,
                     failed.size.grouped(),
-                    failed.take(MAXIMUM_NAMED_FILES).joinToString(),
+                    namedFiles(failed),
                 )
             },
             if (outcome.summary.havePreferencesFailed) stringResource(Res.string.settings_sync_preferences_failed) else null,
@@ -307,7 +308,7 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
                     Res.plurals.both_versions_kept,
                     conflicts.size,
                     conflicts.size.grouped(),
-                    conflicts.take(MAXIMUM_NAMED_FILES).joinToString(),
+                    namedFiles(conflicts),
                 )
             },
         ).ifEmpty { listOf(lastSyncedText(lastSyncedAt)) }.joinToString(separator = "\n")
@@ -343,9 +344,3 @@ private fun lastSyncedText(lastSyncedAt: Long?): String {
         is Elapsed.Days -> pluralTextResource(Res.plurals.settings_sync_last_synced_days_ago, elapsed.days, elapsed.days.grouped())
     }
 }
-
-/**
- * A full disk fails every file of a run, and a first run on a device edited on both sides can keep a copy of every song;
- * the line under the account is not the place for all their names.
- */
-private const val MAXIMUM_NAMED_FILES = 3

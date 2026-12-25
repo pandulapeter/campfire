@@ -197,7 +197,7 @@
     <string name="export_too_large_to_import">To archiwum zawiera więcej, niż Campfire może zaimportować naraz: 24 MB piosenek oraz 16 GB obrazów i załączników, w archiwum mającym najwyżej 16 GB i 200 000 plików. To pełna kopia biblioteki; aby ją przywrócić, rozpakuj archiwum i importuj po kilka tysięcy piosenek naraz, spakowanych razem z obrazami i załącznikami, które wymieniają.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Nie udało się odczytać jednego pliku, więc nie ma go w archiwum: %2$s</item>
-        <item quantity="other">Nie udało się odczytać %1$d plików, więc nie ma ich w archiwum. Wśród nich: %2$s</item>
+        <item quantity="other">Nie udało się odczytać %1$d plików, więc nie ma ich w archiwum: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Jeden plik nie jest ani piosenką, ani setlistą i nie można go zaimportować.</item>
@@ -1875,13 +1875,13 @@
     <string name="settings_sync_files_did_not_fit">Niektóre pliki nie zmieściły się na tym urządzeniu. Zwolnij na nim trochę miejsca i zsynchronizuj ponownie.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Nie udało się zsynchronizować jednego pliku: %2$s</item>
-        <item quantity="other">Nie udało się zsynchronizować %1$d plików. Wśród nich: %2$s</item>
+        <item quantity="other">Nie udało się zsynchronizować %1$d plików: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Nie udało się zsynchronizować ustawień piosenek (transpozycji, kapodastra i tempa). Campfire spróbuje ponownie następnym razem.</string>
     <string name="settings_sync_shared_links_failed">Nie udało się zaktualizować udostępnionych linków. Campfire spróbuje ponownie następnym razem.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Zachowano obie wersje pliku zmienionego w dwóch miejscach: %2$s</item>
-        <item quantity="other">Zachowano obie wersje %1$d plików zmienionych w dwóch miejscach. Wśród nich: %2$s</item>
+        <item quantity="other">Zachowano obie wersje %1$d plików zmienionych w dwóch miejscach: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Zatrzymaj synchronizację</string>

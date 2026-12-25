@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">Cette archive contient plus que ce que Campfire peut importer en une fois : 24 Mo de chansons et 16 Go d\'images et de pièces jointes, dans une archive de 16 Go et 200 000 fichiers au plus. C\'est une copie complète de ta bibliothèque ; pour la récupérer, décompresse-la et importe quelques milliers de chansons à la fois, zippées avec les images et les pièces jointes auxquelles elles renvoient.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Un fichier n\'a pas pu être lu et ne figure pas dans l\'archive : %2$s</item>
-        <item quantity="other">%1$d fichiers n\'ont pas pu être lus et ne figurent pas dans l\'archive. Parmi eux : %2$s</item>
+        <item quantity="other">%1$d fichiers n\'ont pas pu être lus et ne figurent pas dans l\'archive : %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Un fichier n\'est ni une chanson ni une setlist et ne peut pas être importé.</item>
@@ -1824,13 +1824,13 @@
     <string name="settings_sync_files_did_not_fit">Certains fichiers n\'ont pas tenu sur cet appareil. Libère de l\'espace et synchronise à nouveau.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Un fichier n\'a pas pu être synchronisé : %2$s</item>
-        <item quantity="other">%1$d fichiers n\'ont pas pu être synchronisés, dont : %2$s</item>
+        <item quantity="other">%1$d fichiers n\'ont pas pu être synchronisés : %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Les réglages des chansons (transposition, capo et tempo) n\'ont pas pu être synchronisés. Campfire réessaiera la prochaine fois.</string>
     <string name="settings_sync_shared_links_failed">Les liens partagés n\'ont pas pu être mis à jour. Campfire réessaiera la prochaine fois.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Les deux versions d\'un fichier modifié à deux endroits ont été conservées : %2$s</item>
-        <item quantity="other">Les deux versions de %1$d fichiers modifiés à deux endroits ont été conservées, dont : %2$s</item>
+        <item quantity="other">Les deux versions de %1$d fichiers modifiés à deux endroits ont été conservées : %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Arrêter la synchronisation</string>

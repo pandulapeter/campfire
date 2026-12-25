@@ -265,7 +265,7 @@ private fun messageText(current: Message?): String? =
             Res.plurals.export_skipped_files,
             current.fileNames.size,
             current.fileNames.size.grouped(),
-            current.fileNames.take(MAXIMUM_NAMED_FILES).joinToString(),
+            namedFiles(current.fileNames),
         )
 
         Message.SaveFailed -> stringResource(Res.string.song_editor_save_failed)
@@ -377,9 +377,6 @@ private fun shareDrawingsFailureText(reason: SharingFailure, provider: SyncProvi
     SharingFailure.TOO_LARGE -> Res.string.share_too_large_to_update
     else -> Res.string.share_drawings_failed
 }
-
-/** How many of the files an export left out its message names, the rest being counted rather than listed. */
-private const val MAXIMUM_NAMED_FILES = 3
 
 /** The counts of an import that are not zero, so that a batch of new songs is not read out next to a row of nothing. */
 @Composable

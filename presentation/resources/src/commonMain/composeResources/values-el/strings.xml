@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">Αυτό το αρχείο zip περιέχει περισσότερα από όσα μπορεί να εισαγάγει το Campfire με μία φορά: 24 MB τραγουδιών και 16 GB εικόνων και συνημμένων, σε αρχείο zip έως 16 GB και 200.000 αρχείων. Είναι πλήρες αντίγραφο της βιβλιοθήκης σου· για να την επαναφέρεις, αποσυμπίεσέ το και κάνε εισαγωγή λίγων χιλιάδων τραγουδιών τη φορά, σε αρχεία zip μαζί με τις εικόνες και τα συνημμένα που αναφέρουν.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Ένα αρχείο δεν ήταν δυνατό να διαβαστεί και δεν περιλαμβάνεται στο αρχείο zip: %2$s</item>
-        <item quantity="other">%1$d αρχεία δεν ήταν δυνατό να διαβαστούν και δεν περιλαμβάνονται στο αρχείο zip. Ανάμεσά τους: %2$s</item>
+        <item quantity="other">%1$d αρχεία δεν ήταν δυνατό να διαβαστούν και δεν περιλαμβάνονται στο αρχείο zip: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Ένα αρχείο δεν είναι ούτε τραγούδι ούτε setlist και δεν μπορεί να εισαχθεί.</item>
@@ -1820,13 +1820,13 @@
     <string name="settings_sync_files_did_not_fit">Ορισμένα αρχεία δεν χώρεσαν σε αυτήν τη συσκευή. Ελευθέρωσε χώρο σε αυτήν και συγχρόνισε ξανά.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Ένα αρχείο δεν συγχρονίστηκε: %2$s</item>
-        <item quantity="other">%1$d αρχεία δεν συγχρονίστηκαν. Ανάμεσά τους: %2$s</item>
+        <item quantity="other">%1$d αρχεία δεν συγχρονίστηκαν: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Οι ρυθμίσεις των τραγουδιών (αλλαγή τόνου, καπό και τέμπο) δεν συγχρονίστηκαν. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>
     <string name="settings_sync_shared_links_failed">Οι κοινόχρηστοι σύνδεσμοι δεν ενημερώθηκαν. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Κρατήθηκαν και οι δύο εκδοχές ενός αρχείου που άλλαξε σε δύο μέρη: %2$s</item>
-        <item quantity="other">Κρατήθηκαν και οι δύο εκδοχές %1$d αρχείων που άλλαξαν σε δύο μέρη. Ανάμεσά τους: %2$s</item>
+        <item quantity="other">Κρατήθηκαν και οι δύο εκδοχές %1$d αρχείων που άλλαξαν σε δύο μέρη: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Διακοπή συγχρονισμού</string>

@@ -200,8 +200,8 @@
     <string name="export_too_large_to_import">Arhiva conține mai mult decât poate importa Campfire deodată: 24 MB de cântece și 16 GB de imagini și atașamente, într-o arhivă de cel mult 16 GB și 200.000 de fișiere. Este o copie completă a bibliotecii; ca s-o readuci, dezarhiveaz-o și importă pe rând câte câteva mii de cântece, arhivate împreună cu imaginile și atașamentele lor.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Un fișier nu a putut fi citit și nu este în arhivă: %2$s</item>
-        <item quantity="few">%1$d fișiere nu au putut fi citite și nu sunt în arhivă. Printre ele: %2$s</item>
-        <item quantity="other">%1$d de fișiere nu au putut fi citite și nu sunt în arhivă. Printre ele: %2$s</item>
+        <item quantity="few">%1$d fișiere nu au putut fi citite și nu sunt în arhivă: %2$s</item>
+        <item quantity="other">%1$d de fișiere nu au putut fi citite și nu sunt în arhivă: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Un fișier nu este nici cântec, nici listă și nu poate fi importat.</item>
@@ -1885,15 +1885,15 @@
     <string name="settings_sync_files_did_not_fit">Unele fișiere nu au încăput pe acest dispozitiv. Eliberează spațiu pe el și sincronizează din nou.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Un fișier nu a putut fi sincronizat: %2$s</item>
-        <item quantity="few">%1$d fișiere nu au putut fi sincronizate. Printre ele: %2$s</item>
-        <item quantity="other">%1$d de fișiere nu au putut fi sincronizate. Printre ele: %2$s</item>
+        <item quantity="few">%1$d fișiere nu au putut fi sincronizate: %2$s</item>
+        <item quantity="other">%1$d de fișiere nu au putut fi sincronizate: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Setările cântecelor (transpunere, capodastru și tempo) nu au putut fi sincronizate. Campfire va încerca din nou data viitoare.</string>
     <string name="settings_sync_shared_links_failed">Linkurile partajate nu au putut fi actualizate. Campfire va încerca din nou data viitoare.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Au fost păstrate ambele versiuni ale unui fișier modificat în două locuri: %2$s</item>
-        <item quantity="few">Au fost păstrate ambele versiuni pentru %1$d fișiere modificate în două locuri. Printre ele: %2$s</item>
-        <item quantity="other">Au fost păstrate ambele versiuni pentru %1$d de fișiere modificate în două locuri. Printre ele: %2$s</item>
+        <item quantity="few">Au fost păstrate ambele versiuni pentru %1$d fișiere modificate în două locuri: %2$s</item>
+        <item quantity="other">Au fost păstrate ambele versiuni pentru %1$d de fișiere modificate în două locuri: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Oprește sincronizarea</string>

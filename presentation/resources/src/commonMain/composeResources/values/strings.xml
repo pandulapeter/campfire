@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">This archive holds more than Campfire can import at once: 24 MB of songs and 16 GB of pictures and attachments, in an archive of at most 16 GB and 200,000 files. It is a complete copy of your library; to bring it back, unzip it and import a few thousand songs at a time, zipped with the pictures and attachments they name.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">One file could not be read and is not in the archive: %2$s</item>
-        <item quantity="other">%1$d files could not be read and are not in the archive. Among them: %2$s</item>
+        <item quantity="other">%1$d files could not be read and are not in the archive: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">One file is neither a song nor a setlist and cannot be imported.</item>
@@ -1830,13 +1830,13 @@
     <string name="settings_sync_files_did_not_fit">Some files did not fit on this device. Free up some space on it and sync again.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">One file could not be synced: %2$s</item>
-        <item quantity="other">%1$d files could not be synced. Among them: %2$s</item>
+        <item quantity="other">%1$d files could not be synced: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">The song settings (transposition, capo, and tempo) could not be synced. Campfire will try again next time.</string>
     <string name="settings_sync_shared_links_failed">The shared links could not be brought up to date. Campfire will try again next time.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Kept both versions of a file that changed in two places: %2$s</item>
-        <item quantity="other">Kept both versions of %1$d files that changed in two places. Among them: %2$s</item>
+        <item quantity="other">Kept both versions of %1$d files that changed in two places: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Stop syncing</string>

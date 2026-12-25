@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">Dit archief bevat meer dan Campfire in één keer kan importeren: 24 MB aan nummers en 16 GB aan afbeeldingen en bijlagen, in een archief van hooguit 16 GB en 200.000 bestanden. Het is een volledige kopie van je bibliotheek; om die terug te zetten, pak je het uit en importeer je een paar duizend nummers tegelijk, gezipt samen met de afbeeldingen en bijlagen waarnaar ze verwijzen.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Eén bestand kon niet worden gelezen en zit niet in het archief: %2$s</item>
-        <item quantity="other">%1$d bestanden konden niet worden gelezen en zitten niet in het archief, waaronder: %2$s</item>
+        <item quantity="other">%1$d bestanden konden niet worden gelezen en zitten niet in het archief: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Eén bestand is geen nummer of setlist en kan niet worden geïmporteerd.</item>
@@ -1820,13 +1820,13 @@
     <string name="settings_sync_files_did_not_fit">Sommige bestanden pasten niet op dit apparaat. Maak er wat ruimte vrij en synchroniseer opnieuw.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Eén bestand kon niet worden gesynchroniseerd: %2$s</item>
-        <item quantity="other">%1$d bestanden konden niet worden gesynchroniseerd, waaronder: %2$s</item>
+        <item quantity="other">%1$d bestanden konden niet worden gesynchroniseerd: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">De instellingen van nummers (transpositie, capo en tempo) konden niet worden gesynchroniseerd. Campfire probeert het de volgende keer opnieuw.</string>
     <string name="settings_sync_shared_links_failed">De gedeelde links konden niet worden bijgewerkt. Campfire probeert het de volgende keer opnieuw.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Beide versies bewaard van een bestand dat op twee plekken is gewijzigd: %2$s</item>
-        <item quantity="other">Beide versies bewaard van %1$d bestanden die op twee plekken zijn gewijzigd, waaronder: %2$s</item>
+        <item quantity="other">Beide versies bewaard van %1$d bestanden die op twee plekken zijn gewijzigd: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Synchroniseren stoppen</string>

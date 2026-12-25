@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">Este archivo comprimido contiene más de lo que Campfire puede importar de una vez: 24 MB de canciones y 16 GB de imágenes y adjuntos, en un archivo de 16 GB y 200.000 elementos como máximo. Es una copia completa de tu biblioteca; para recuperarla, descomprímelo e importa unos pocos miles de canciones cada vez, comprimidas junto con las imágenes y los adjuntos que nombran.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">No se pudo leer un archivo y no está en el archivo comprimido: %2$s</item>
-        <item quantity="other">No se pudieron leer %1$d archivos y no están en el archivo comprimido. Entre ellos: %2$s</item>
+        <item quantity="other">No se pudieron leer %1$d archivos y no están en el archivo comprimido: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Un archivo no es ni una canción ni un repertorio y no se puede importar.</item>
@@ -1820,13 +1820,13 @@
     <string name="settings_sync_files_did_not_fit">Algunos archivos no cupieron en este dispositivo. Libera algo de espacio en él y vuelve a sincronizar.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">No se pudo sincronizar un archivo: %2$s</item>
-        <item quantity="other">No se pudieron sincronizar %1$d archivos. Entre ellos: %2$s</item>
+        <item quantity="other">No se pudieron sincronizar %1$d archivos: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">No se pudieron sincronizar los ajustes de las canciones (transposición, capo y tempo). Campfire lo volverá a intentar la próxima vez.</string>
     <string name="settings_sync_shared_links_failed">No se pudieron actualizar los enlaces compartidos. Campfire lo volverá a intentar la próxima vez.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Se conservaron las dos versiones de un archivo que cambió en dos sitios: %2$s</item>
-        <item quantity="other">Se conservaron las dos versiones de %1$d archivos que cambiaron en dos sitios. Entre ellos: %2$s</item>
+        <item quantity="other">Se conservaron las dos versiones de %1$d archivos que cambiaron en dos sitios: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Detener la sincronización</string>

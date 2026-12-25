@@ -200,8 +200,8 @@
     <string name="export_too_large_to_import">Цей архів містить більше, ніж Campfire може імпортувати за раз: 24 МБ пісень і 16 ГБ зображень та вкладень в архіві розміром до 16 ГБ і до 200 000 файлів. Це повна копія твоєї бібліотеки; щоб відновити її, розпакуй архів та імпортуй по кілька тисяч пісень за раз, запакувавши їх разом із зображеннями й вкладеннями, які вони згадують.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">%1$d файл не вдалося прочитати, тому його немає в архіві: %2$s</item>
-        <item quantity="few">%1$d файли не вдалося прочитати, тому їх немає в архіві. Серед них: %2$s</item>
-        <item quantity="other">%1$d файлів не вдалося прочитати, тому їх немає в архіві. Серед них: %2$s</item>
+        <item quantity="few">%1$d файли не вдалося прочитати, тому їх немає в архіві: %2$s</item>
+        <item quantity="other">%1$d файлів не вдалося прочитати, тому їх немає в архіві: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">%1$d файл не є ні піснею, ні сетлистом, тому його не можна імпортувати.</item>
@@ -1885,15 +1885,15 @@
     <string name="settings_sync_files_did_not_fit">Деякі файли не вмістилися на цьому пристрої. Звільни на ньому місце і синхронізуй ще раз.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Не вдалося синхронізувати %1$d файл: %2$s</item>
-        <item quantity="few">Не вдалося синхронізувати %1$d файли. Серед них: %2$s</item>
-        <item quantity="other">Не вдалося синхронізувати %1$d файлів. Серед них: %2$s</item>
+        <item quantity="few">Не вдалося синхронізувати %1$d файли: %2$s</item>
+        <item quantity="other">Не вдалося синхронізувати %1$d файлів: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Не вдалося синхронізувати параметри пісень (транспонування, каподастр і темп). Campfire спробує ще раз під час наступної синхронізації.</string>
     <string name="settings_sync_shared_links_failed">Не вдалося оновити спільні посилання. Campfire спробує ще раз під час наступної синхронізації.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Збережено обидві версії %1$d файлу, зміненого у двох місцях: %2$s</item>
-        <item quantity="few">Збережено обидві версії %1$d файлів, змінених у двох місцях. Серед них: %2$s</item>
-        <item quantity="other">Збережено обидві версії %1$d файлів, змінених у двох місцях. Серед них: %2$s</item>
+        <item quantity="few">Збережено обидві версії %1$d файлів, змінених у двох місцях: %2$s</item>
+        <item quantity="other">Збережено обидві версії %1$d файлів, змінених у двох місцях: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Зупинити синхронізацію</string>

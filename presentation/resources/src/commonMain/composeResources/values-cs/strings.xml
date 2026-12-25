@@ -198,8 +198,8 @@
     <string name="export_too_large_to_import">Tento archiv obsahuje víc, než Campfire dokáže najednou importovat: 24 MB písní a 16 GB obrázků a příloh, v archivu nejvýše 16 GB a 200 000 souborů. Je to úplná kopie tvé knihovny; pokud ji chceš obnovit, rozbal ho a importuj písně po několika tisících, zabalené spolu s obrázky a přílohami, které uvádějí.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Jeden soubor nešlo přečíst a v archivu chybí: %2$s</item>
-        <item quantity="few">%1$d soubory nešlo přečíst a v archivu chybí. Mezi nimi: %2$s</item>
-        <item quantity="other">%1$d souborů nešlo přečíst a v archivu chybí. Mezi nimi: %2$s</item>
+        <item quantity="few">%1$d soubory nešlo přečíst a v archivu chybí: %2$s</item>
+        <item quantity="other">%1$d souborů nešlo přečíst a v archivu chybí: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Jeden soubor není píseň ani setlist a nelze ho importovat.</item>
@@ -1878,15 +1878,15 @@
     <string name="settings_sync_files_did_not_fit">Některé soubory se do tohoto zařízení nevešly. Uvolni v něm místo a synchronizuj znovu.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Jeden soubor se nepodařilo synchronizovat: %2$s</item>
-        <item quantity="few">%1$d soubory se nepodařilo synchronizovat. Mezi nimi: %2$s</item>
-        <item quantity="other">%1$d souborů se nepodařilo synchronizovat. Mezi nimi: %2$s</item>
+        <item quantity="few">%1$d soubory se nepodařilo synchronizovat: %2$s</item>
+        <item quantity="other">%1$d souborů se nepodařilo synchronizovat: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Nastavení písní (transpozici, kapodastr a tempo) se nepodařilo synchronizovat. Campfire to zkusí znovu příště.</string>
     <string name="settings_sync_shared_links_failed">Sdílené odkazy se nepodařilo aktualizovat. Campfire to zkusí znovu příště.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Zachovány obě verze souboru, který se změnil na dvou místech: %2$s</item>
-        <item quantity="few">Zachovány obě verze %1$d souborů, které se změnily na dvou místech. Mezi nimi: %2$s</item>
-        <item quantity="other">Zachovány obě verze %1$d souborů, které se změnily na dvou místech. Mezi nimi: %2$s</item>
+        <item quantity="few">Zachovány obě verze %1$d souborů, které se změnily na dvou místech: %2$s</item>
+        <item quantity="other">Zachovány obě verze %1$d souborů, které se změnily na dvou místech: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Zastavit synchronizaci</string>

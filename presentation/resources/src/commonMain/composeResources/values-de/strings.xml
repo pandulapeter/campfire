@@ -175,7 +175,7 @@
     <string name="export_too_large_to_import">Dieses Archiv enthält mehr, als Campfire auf einmal importieren kann: 24 MB Songs sowie 16 GB Bilder und Anhänge, in einem Archiv von höchstens 16 GB und 200.000 Dateien. Es ist eine vollständige Kopie deiner Bibliothek; um sie zurückzuholen, entpacke es und importiere jeweils einige Tausend Songs, gezippt mit den Bildern und Anhängen, auf die sie verweisen.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Eine Datei konnte nicht gelesen werden und fehlt im Archiv: %2$s</item>
-        <item quantity="other">%1$d Dateien konnten nicht gelesen werden und fehlen im Archiv. Darunter: %2$s</item>
+        <item quantity="other">%1$d Dateien konnten nicht gelesen werden und fehlen im Archiv: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">Eine Datei ist weder ein Song noch eine Setlist und kann nicht importiert werden.</item>
@@ -1820,13 +1820,13 @@
     <string name="settings_sync_files_did_not_fit">Einige Dateien haben nicht auf dieses Gerät gepasst. Schaffe darauf etwas Platz und synchronisiere erneut.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Eine Datei konnte nicht synchronisiert werden: %2$s</item>
-        <item quantity="other">%1$d Dateien konnten nicht synchronisiert werden, darunter: %2$s</item>
+        <item quantity="other">%1$d Dateien konnten nicht synchronisiert werden: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Die Song-Einstellungen (Transposition, Capo und Tempo) konnten nicht synchronisiert werden. Campfire versucht es beim nächsten Mal erneut.</string>
     <string name="settings_sync_shared_links_failed">Die geteilten Links konnten nicht aktualisiert werden. Campfire versucht es beim nächsten Mal erneut.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">Beide Versionen einer Datei behalten, die an zwei Orten geändert wurde: %2$s</item>
-        <item quantity="other">Beide Versionen von %1$d Dateien behalten, die an zwei Orten geändert wurden, darunter: %2$s</item>
+        <item quantity="other">Beide Versionen von %1$d Dateien behalten, die an zwei Orten geändert wurden: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">Sync stoppen</string>

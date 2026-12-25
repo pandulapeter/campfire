@@ -199,8 +199,8 @@
     <string name="export_too_large_to_import">הארכיון הזה מכיל יותר ממה ש־Campfire יכול לייבא בבת אחת: &#x2066;24 MB&#x2069; של שירים ו־&#x2066;16 GB&#x2069; של תמונות וקבצים מצורפים, בארכיון של &#x2066;16 GB&#x2069; ו־200,000 קבצים לכל היותר. זהו עותק מלא של הספרייה; כדי לשחזר אותו, יש לחלץ אותו ולייבא כמה אלפי שירים בכל פעם, דחוסים יחד עם התמונות והקבצים המצורפים שהם מזכירים.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">קובץ אחד לא נקרא ואינו נמצא בארכיון: %2$s</item>
-        <item quantity="two">שני קבצים לא נקראו ואינם נמצאים בארכיון. ביניהם: %2$s</item>
-        <item quantity="other">%1$d קבצים לא נקראו ואינם נמצאים בארכיון. ביניהם: %2$s</item>
+        <item quantity="two">שני קבצים לא נקראו ואינם נמצאים בארכיון: %2$s</item>
+        <item quantity="other">%1$d קבצים לא נקראו ואינם נמצאים בארכיון: %2$s</item>
     </plurals>
     <plurals name="import_review_skipped">
         <item quantity="one">קובץ אחד אינו שיר ואינו סט־ליסט, ולכן אי אפשר לייבא אותו.</item>
@@ -1882,15 +1882,15 @@
     <string name="settings_sync_files_did_not_fit">חלק מהקבצים לא נכנסו למכשיר הזה. פנו בו מקום וסנכרנו שוב.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">קובץ אחד לא סונכרן: %2$s</item>
-        <item quantity="two">שני קבצים לא סונכרנו. ביניהם: %2$s</item>
-        <item quantity="other">%1$d קבצים לא סונכרנו. ביניהם: %2$s</item>
+        <item quantity="two">שני קבצים לא סונכרנו: %2$s</item>
+        <item quantity="other">%1$d קבצים לא סונכרנו: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">הגדרות השירים (טרנספוזיציה, קאפו וטמפו) לא סונכרנו. Campfire ינסה שוב בפעם הבאה.</string>
     <string name="settings_sync_shared_links_failed">קישורי השיתוף לא עודכנו. Campfire ינסה שוב בפעם הבאה.</string>
     <plurals name="both_versions_kept">
         <item quantity="one">נשמרו שתי הגרסאות של קובץ שהשתנה בשני מקומות: %2$s</item>
-        <item quantity="two">נשמרו שתי הגרסאות של שני קבצים שהשתנו בשני מקומות. ביניהם: %2$s</item>
-        <item quantity="other">נשמרו שתי הגרסאות של %1$d קבצים שהשתנו בשני מקומות. ביניהם: %2$s</item>
+        <item quantity="two">נשמרו שתי הגרסאות של שני קבצים שהשתנו בשני מקומות: %2$s</item>
+        <item quantity="other">נשמרו שתי הגרסאות של %1$d קבצים שהשתנו בשני מקומות: %2$s</item>
     </plurals>
 
     <string name="settings_sync_cancel">עצירת הסנכרון</string>
