@@ -10,8 +10,10 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordInItalics
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
@@ -110,7 +112,7 @@ internal object LineKinds {
         Rule(::italicComment),
         Rule(::severalChords),
         Rule(::singleChordUnderHeading) {
-            it.previous == LineKind.SECTION && (it.next == null || it.next == LineKind.BLANK || it.next == LineKind.SECTION)
+            it.previous == LineKind.SECTION && (it.next == null || it.next == LineKind.BLANK || it.next == LineKind.SECTION || it.next == LineKind.CHORD)
         },
         Rule(::singleChordsAfterRow) { it.next == null || it.next == LineKind.BLANK || it.next == LineKind.SECTION || it.next == LineKind.CHORD },
         Rule(::chordOverLyric) { it.next == LineKind.LYRIC && it.nextAtFirst != LineKind.CHORD },
@@ -282,10 +284,12 @@ internal object LineKinds {
 
     /**
      * A row of one chord, written with a capital: weak evidence, kept under a heading where nothing is set under it, a
-     * blank line, a heading, or the song's end following it.
+     * blank line, a heading, a row of chords, or the song's end following it.
      */
     private fun singleChordUnderHeading(context: Context, index: Int): Evidence? {
         val chords = context.candidates[index]?.filter { rowChord(it.text) } ?: return null
+        // `Refrain: Am sung again` in italics from its first word is a lyric, whatever it opens with.
+        if (chordRow(context.lines[index])?.notes?.isNotEmpty() == true && isChordInItalics(context.lines[index])) return null
         return if (chords.size == 1 && chords.all { it.text.first().isUpperCase() }) Evidence(LineKind.CHORD, isStrong = false) else null
     }
 

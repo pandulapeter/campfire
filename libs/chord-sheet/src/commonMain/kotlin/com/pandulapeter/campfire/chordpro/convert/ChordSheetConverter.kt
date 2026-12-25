@@ -126,7 +126,7 @@ public object ChordSheetConverter {
                 val spelled = ChordSheetLooseRows.spellingOf(named, writing, isPageOfH)
                 val tidied = ChordSheetLooseRows.tidied(named, writing, spelled)
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
-                normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist, isTyped = sheet.originalText != null)))
+                normalize(details.withNotes(convertSong(ChordSheetLabelledRows.expanded(withoutInjections(singleSpaced(details.lines)), spelled), guessesTitle, profile, knownTitle, knownArtist, isTyped = sheet.originalText != null)))
             }.filter { it.isNotBlank() }
     }
 
@@ -165,7 +165,9 @@ public object ChordSheetConverter {
      */
     public fun convertFragment(text: String, normalize: (String) -> String = { it }): String? {
         if (isChordPro(text)) return null
-        val lines = expandLabels(ChordSheetLooseRows.tidied(ChordSheetChordsBehind.split(ChordSheetBracketedRows.unbracketed(ChordSheetStaves.read(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) })), opensWithTitle = false)))
+        val rows = ChordSheetChordsBehind.split(ChordSheetBracketedRows.unbracketed(ChordSheetStaves.read(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) })), opensWithTitle = false)
+        val spelling = ChordSheetLooseRows.spellingOf(rows)
+        val lines = ChordSheetLabelledRows.expanded(ChordSheetLooseRows.tidied(rows, spelling = spelling), spelling)
         val candidates = chordCandidates(lines)
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates).map { if (it == LineKind.METADATA) LineKind.LYRIC else it }
@@ -296,39 +298,6 @@ public object ChordSheetConverter {
 
     /** A heading that is one without the lines around it to tell, which is what a single line can be judged by. */
     internal fun isHeading(text: String) = ChordSheetHeadings.parse(text)?.isAmbiguous == false
-
-    /**
-     * Splits a heading's label from the chord row written after it on its line, `Verse 1: G D Em C` or
-     * `[Intro] G D Em C`, a known heading with no colon too before two chords or more (`Intro Em D G`), and any short label in
-     * square brackets that is no chord. The row is the section's progression, so it stays a line of its own rather than
-     * being set by its columns into the lyric under it.
-     */
-    private fun expandLabels(lines: List<Rendered>): List<Rendered> = lines.flatMapIndexed { index, line ->
-        val colon = line.text.indexOf(':')
-        val bracket = line.text.indexOf(']').takeIf { line.text.trimStart().startsWith('[') && line.text.getOrNull(it + 1) == ' ' } ?: -1
-        val group = line.text.indexOf(')').takeIf { line.text.trimStart().startsWith('(') } ?: -1
-        // The colon is passed with the label, since a word that is also sung, "Hook: C G", is a heading by it.
-        val end = when {
-            colon > 0 && '|' !in line.text.substring(0, colon) && isHeading(line.text.substring(0, colon + 1)) -> colon
-            group > 0 && isHeading(line.text.substring(0, group + 1)) -> group + 1
-            bracket > 0 && LineKinds.isBracketedHeading(line.text.substring(0, bracket + 1)) -> bracket + 1
-            else -> bareLabelEnd(line)?.takeUnless { isOverStaff(lines, index) } ?: return@flatMapIndexed listOf(line)
-        }
-        val after = if (end == colon) colon + 1 else end
-        val rest = line.copy(text = line.text.substring(after), positions = line.positions.copyOfRange(after, line.positions.size), isFromLabel = true, bidi = null)
-        if (chordTokens(rest) != null) listOf(line.copy(text = line.text.substring(0, end), positions = line.positions.copyOf(end)), rest) else listOf(line)
-    }
-
-    /** Whether the next line written under [index] is a tab's string. */
-    private fun isOverStaff(lines: List<Rendered>, index: Int) = (index + 1..lines.lastIndex).firstOrNull { lines[it].text.isNotBlank() }?.let { "--" in lines[it].text } == true
-
-    /** Where a heading written straight before a row of two chords or more ends on its [line], or null where there is none; a row over a staff names its bars. */
-    private fun bareLabelEnd(line: Rendered): Int? {
-        val words = tokens(line.text)
-        val end = words.drop(1).take(MAX_LABEL_WORDS).firstOrNull { rowChord(it.text) || furniture(it.text) }?.takeIf { rowChord(it.text) }?.index ?: return null
-        if (chordRow(line.text.substring(end))?.tokens?.let { row -> row.count { rowChord(it.text) } >= 2 } != true) return null
-        return end.takeIf { isHeading(line.text.substring(0, end)) }
-    }
 
     /** The [part] of this line as a line of its own at its place. */
     private fun Rendered.renderedAs(part: ChordSheet.Line, normalize: (String) -> String) = render(part, normalize).copy(origin = origin, isDetail = isDetail, hasInlineChords = hasInlineChords)
@@ -461,7 +430,4 @@ public object ChordSheetConverter {
 
     /** What a regular expression's `\s` matches, the characters that tell a sung "we embed" from a glued count. */
     private const val REGEX_WHITESPACE = " \t\n\u000B\u000C\r"
-
-    /** The most words of a heading written straight before its chords. */
-    private const val MAX_LABEL_WORDS = 3
 }

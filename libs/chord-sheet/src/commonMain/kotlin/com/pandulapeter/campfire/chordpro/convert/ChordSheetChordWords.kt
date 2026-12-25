@@ -138,16 +138,27 @@ internal object ChordSheetChordWords {
      * a small one of them; behind a section's label they stay apart from it either way.
      */
     internal fun chordRow(line: Rendered): ChordRow? {
-        val italics = italics(line)
-        fun isItalic(word: Token) = word.text.indices.all { offset ->
-            val x = line.positions.getOrNull(word.index + offset)
-            x != null && italics.binarySearch { if (x < it.start) 1 else if (x >= it.endExclusive) -1 else 0 } >= 0
-        }
-        val chords = if (italics.isEmpty()) emptyList() else rowTokens(line.text).filter { rowChord(it.text) }
+        val isItalic = italicWordsOf(line)
         val hasUpright = line.source.spans.any { !it.isItalic && it.text.isNotBlank() }
-        val isSung = !line.isFromLabel && chords.distinctBy { it.text }.size == 1 && chords.all(::isItalic)
-        val hasNotes = hasUpright && !isSung
+        val hasNotes = hasUpright && (line.isFromLabel || !isChordInItalics(line))
         return chordRow(line.text, isNote = if (hasNotes) { word -> !rowChord(word.text) && !furniture(word.text) && isItalic(word) } else null)
+    }
+
+    /** Whether the only chord of [line] is in italics, where the words beside it are sung if they are too, and it is one of them. */
+    internal fun isChordInItalics(line: Rendered): Boolean {
+        if (line.source.spans.none { it.isItalic }) return false
+        val chords = rowTokens(line.text).filter { rowChord(it.text) }
+        return chords.distinctBy { it.text }.size == 1 && chords.all(italicWordsOf(line))
+    }
+
+    private fun italicWordsOf(line: Rendered): (Token) -> Boolean {
+        val italics = italics(line)
+        return { word ->
+            word.text.indices.all { offset ->
+                val x = line.positions.getOrNull(word.index + offset)
+                x != null && italics.binarySearch { if (x < it.start) 1 else if (x >= it.endExclusive) -1 else 0 } >= 0
+            }
+        }
     }
 
     /** Where [line] is set in italics, from the left, no two stretches overlapping, for a long row to be searched by its letters. */

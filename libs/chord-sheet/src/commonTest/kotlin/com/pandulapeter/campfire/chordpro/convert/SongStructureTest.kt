@@ -411,6 +411,21 @@ class SongStructureTest {
     }
 
     @Test
+    fun `a lyric in italics behind its label is sung though its first word reads as a chord`() {
+        fun line(upright: String, italic: String = "") =
+            ChordSheet.Line((upright + italic).mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 6.0, (index + 1) * 6.0, 10.0, isItalic = index >= upright.length) })
+        val blank = ChordSheet.Line(emptyList())
+        fun song(behindLabel: String): String {
+            val lines = listOf(line("Dm      C"), line("The river runs along"), blank, line("Refren:", behindLabel), line("G       C"), line("", "And nobody is home"))
+            return ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(lines)))).single()
+        }
+
+        assertTrue("Am clad the mill in stone" in song(" Am clad the mill in stone") && "[G]And" in song(" Am clad the mill in stone"), song(" Am clad the mill in stone"))
+        // With no word beside it, a chord in italics is one.
+        assertTrue("[Am]" in song(" Am"), song(" Am"))
+    }
+
+    @Test
     fun `a label before a line in italics heads its section whatever small word the line holds`() {
         fun line(upright: String, italic: String = "") =
             ChordSheet.Line((upright + italic).mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 6.0, (index + 1) * 6.0, 10.0, isItalic = index >= upright.length) })
