@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_CONTENT_PADDING
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -73,7 +74,8 @@ import kotlin.math.roundToInt
  * ([state]) or drawn ([opacity], [contentOpacity]), so that a scroll moving it recomposes nothing.
  *
  * @param isSearched False for a name the list's search does not look at, the app's own words or a letter of the alphabet,
- *   which it is then never marked in ([SearchableText]).
+ *   which it is then never marked in ([SearchableText]). Such a name is also made smaller as the pill narrows rather than
+ *   cut, which only a name somebody typed is.
  * @param marks What stands before the name, each a [SectionHeaderIcon].
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
@@ -174,6 +176,7 @@ fun SectionHeader(
                         color = LocalSecondAccentColor.current,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        autoSize = if (isSearched) null else MaterialTheme.typography.titleSmall.fontSize.shrinkToFit(),
                     )
                 }
                 isExpanded?.let { SectionHeaderChevron(isExpanded = it, isShown = isChevronShown) }
