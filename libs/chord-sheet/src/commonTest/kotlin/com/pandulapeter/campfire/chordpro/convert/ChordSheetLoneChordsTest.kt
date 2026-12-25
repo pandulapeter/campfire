@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ChordSheetLoneChordsTest {
 
@@ -112,5 +113,55 @@ class ChordSheetLoneChordsTest {
         assertEquals("[Am] [D] [G] [*\u06f2]\n", convert("Am D G \u06f2"))
         assertEquals("[Am] [D] [G] [****]\n", convert("Am D G ***"))
         assertEquals("C G 7\n", convert("C G 7"))
+    }
+
+    @Test
+    fun `a sheet full of capital letters over its lines plays them`() {
+        val lines = listOf("D" to "The river runs along the mill", "G" to "And nobody is home today", "D A" to "The wheel is turning slowly", "D" to "And all the leaves are down")
+        val sheet = "The Mill\n\n" + (lines + lines).joinToString("\n") { (row, lyric) -> "$row\n$lyric" }
+
+        convert(sheet).let { assertTrue("[D]The river" in it && "[G]And nobody" in it && "D A\n" !in it, it) }
+        // An index names every letter once, and a line in a dozen of a text is as likely anything.
+        assertTrue("[" !in convert(('A'..'H').joinToString("\n") { "$it\nA song or two\nAnother one" }))
+        assertTrue("[" !in convert(sheet + "\nSomebody said so".repeat(60)))
+    }
+
+    @Test
+    fun `an article alone on its line is no chord in a sheet of letters`() {
+        val song = convert("The Mill\n\n" + "D\nThe river runs along\nG\nAnd nobody is home\n".repeat(5) + "\nLa\nbelle rivière")
+
+        assertTrue("La\nbelle" in song && "[D]The" in song, song)
+    }
+
+    @Test
+    fun `one Latin note over and over is sung beside rows of others`() {
+        val rows = "LA       RE     MI\nThe river runs along the mill\n".repeat(3)
+
+        assertTrue("La La La" in convert("The Mill\n\n" + rows + "\nLa La La\n\n" + rows))
+    }
+
+    @Test
+    fun `one full name right before the song’s first row is its opening chord`() {
+        assertTrue("[Am]\n\n[Am]Hello" in convert("The Mill\n\nAm\n\nAm    C\nHello world"))
+        assertTrue("[Dm]" !in convert("The Mill\n\nDm\n\nAm    C\nHello world"))
+        assertTrue("[Am]\n" !in convert("The Mill\n\nAm\n\nD minor\n\nAm    C\nHello world"))
+    }
+
+    @Test
+    fun `letters of a book with rows of chords are read as any song’s and not as a sheet full of them`() {
+        // The parts of a form, and chords over no words at all.
+        assertEquals(emptyList(), loneChords("A", "The river runs along", "", "B", "And nobody is home", "", "A", "", "B"))
+        assertEquals(emptyList(), loneChords("Intro", "", "C", "", "D"))
+        assertEquals(listOf(0, 3), loneChords("G", "The river runs along", "", "G", "And nobody is home", "Key:", "G"))
+    }
+
+    /** The lines of [texts], a song whose book shows its chords, that are rows of one chord, none of them right under another. */
+    private fun loneChords(vararg texts: String): List<Int> {
+        val lines = ChordSheet.ofPlainText(texts.joinToString("\n")).pages.single().lines.mapIndexed { index, line ->
+            Rendered(texts[index], DoubleArray(texts[index].length) { it.toDouble() }, line)
+        }
+        val candidates = lines.map(ChordSheetChordWords::chordTokens)
+        val runs = Array(lines.size) { index -> if (candidates[index] == null) null else index..index }
+        return ChordSheetLoneChords.of(lines, LineFeatures.of(lines), candidates, runs).toList().withIndex().filter { it.value }.map { it.index }
     }
 }

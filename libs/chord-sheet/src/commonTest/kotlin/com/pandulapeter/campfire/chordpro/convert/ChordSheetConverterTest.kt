@@ -2500,7 +2500,9 @@ class ChordSheetConverterTest {
 
     @Test
     fun `a chord row with a word before its bars is still set over its lyric`() {
-        assertEquals("[G]Hello [C]world\n", convert("G   | C | x2\nHello world"))
+        assertEquals("[G]Hello [C]world [*x2]\n", convert("G   | C | x2\nHello world"))
+        assertEquals("[G]Hello [C]world\n", convert("G     C   x342\nHello world"))
+        assertEquals("[G]Hello [C]world\n", convert("G 2x  C\nHello world"))
     }
 
     @Test

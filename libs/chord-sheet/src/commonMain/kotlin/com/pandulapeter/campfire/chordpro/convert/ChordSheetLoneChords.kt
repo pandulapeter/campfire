@@ -25,9 +25,23 @@ internal object ChordSheetLoneChords {
 
     /**
      * Whether a song with no row of several chords still shows its chords: [FEWEST_ROWS] rows of one or more, each right
-     * over a line of text, [FEWEST_NAMES] of them naming more than a letter could mean.
+     * over a line of text, [FEWEST_NAMES] of them naming more than a letter could mean, or as many as only a song has ([isSheet]).
      */
-    fun areUnambiguous(lines: List<Rendered>, candidates: List<List<Token>?>): Boolean {
+    fun areUnambiguous(lines: List<Rendered>, candidates: List<List<Token>?>) = areNamesFull(lines, candidates) || isSheet(lines, candidates)
+
+    /**
+     * Whether so many of [lines] are [rows] of nothing but chords in capital letters, [FEWEST_SHEET_ROWS] at least and one
+     * line in [MOST_LINES_PER_ROW], that bare letters are chords too. One of them has to come back, as in no index or
+     * lettered list; a list of songs with the key of each under it reads alike. Only in text laid out in characters.
+     */
+    fun isSheet(lines: List<Rendered>, rows: List<List<Token>?>): Boolean {
+        val named = lines.indices.filter { isCharacterColumns(lines[it]) }.mapNotNull { rows[it] }.filter { row -> row.isNotEmpty() && row.all { rowChord(it.text) && it.text.first().isUpperCase() && !isBareLatinNote(it.text) } }
+        if (named.size < FEWEST_SHEET_ROWS || named.size * MOST_LINES_PER_ROW < lines.count { it.text.isNotBlank() }) return false
+        val names = named.flatten().map { it.text }
+        return names.distinct().size in FEWEST_NAMES..<names.size
+    }
+
+    private fun areNamesFull(lines: List<Rendered>, candidates: List<List<Token>?>): Boolean {
         val names = lines.indices.filter { isOverText(lines, candidates, it) }.mapNotNull { nameOf(candidates[it]) }
         val isLatin = isLatin(names)
         return names.size >= FEWEST_ROWS && names.count { !isBare(it, isLatin) } >= FEWEST_NAMES
@@ -40,7 +54,7 @@ internal object ChordSheetLoneChords {
      * rows printed one under the other that hold a full name or lead to a lyric (`F` over `C` over its line). Names
      * under a label are its value (a colon alone may end a lyric, which names leading to the next one tell), names
      * set apart one under the other past the last lyric are a list, and names before the song's first row or heading
-     * are the page's, unless they touch what they lead to. Only in text laid out in characters: in a measured
+     * are the page's, unless they touch what they lead to or one full name the song plays stands right before it. Only in text laid out in characters: in a measured
      * document a chord alone is as likely cut off from the row it was printed on.
      */
     fun of(lines: List<Rendered>, features: List<LineFeatures>, candidates: List<List<Token>?>, runs: Array<IntRange?>): BooleanArray {
@@ -52,6 +66,7 @@ internal object ChordSheetLoneChords {
         printed = lines.size
         for (index in lines.indices.reversed()) { below[index] = printed; if (isPrinted[index]) printed = index }
         val names = candidates.map(::nameOf)
+        if (candidates.none(::isRowOfSeveral) && !areNamesFull(lines, candidates) && isSheet(lines, candidates)) return BooleanArray(lines.size) { names[it] != null && isCharacterColumns(lines[it]) }
         val opens = lines.indices.firstOrNull { index ->
             isRowOfSeveral(candidates[index]) || features[index].heading != null || features[index].isLabel || names[index] != null && isOverText(lines, candidates, index)
         } ?: return BooleanArray(lines.size)
@@ -69,13 +84,15 @@ internal object ChordSheetLoneChords {
         for (run in runs.filterNotNull().distinct()) {
             val isSeveral = run.first < run.last
             val isApart = !isPrintedAt(isPrinted, run.first - 1) && !isPrintedAt(isPrinted, run.last + 1)
-            val isList = isApart && run.first > overText.last() && run.any { differs[it] }
+            val isList = isApart && run.first > (overText.lastOrNull() ?: -1) && run.any { differs[it] }
             val label = lines.getOrNull(above[run.first])?.text?.trim().orEmpty()
             val isOverLyric = isSeveral && isOverText(lines, candidates, run.last)
             val isValue = features.getOrNull(above[run.first])?.heading == null && (label.endsWith(':') && !isOverLyric || ChordSheetChordList.isLabel(label))
             val next = lines.getOrNull(run.last + 1)?.text
             val isLeading = if (isSeveral) !next.isNullOrBlank() && ChordSheetMetadata.metadata(next) == null else candidates.getOrNull(run.last + 1) != null
-            isNoRow.fill(isList || isValue || run.last < opens && !isLeading, run.first, run.last + 1)
+            val first = below[run.last].let { under -> if (under < lines.size && ChordSheetVerseNumbers.isLine(lines[under].text)) below[under] else under }
+            val isOpening = !isSeveral && first == opens && names[run.first]?.let { it in played && !isBare(it, isLatin) } == true
+            isNoRow.fill(isList || isValue || run.last < opens && !isLeading && !isOpening, run.first, run.last + 1)
             holdsFullName.fill(isSeveral && run.any { index -> names[index]?.let { !isBare(it, isLatin) } == true }, run.first, run.last + 1)
             leadsToLyric.fill(isOverLyric, run.first, run.last + 1)
         }
@@ -106,6 +123,9 @@ internal object ChordSheetLoneChords {
     private fun isBare(name: String, isLatin: Boolean) =
         formMark.matches(name) || if (isLatin) isBareLatinNote(name) else ChordProChordNames.latinExpanded(name) != null
 
+    /** Whether [name] is one that a letter in either case, a part of a form, or a pitch is written as too (`a`, `H`, `A2`, `E4`). */
+    fun isFormMark(name: String) = formMark.matches(name.replaceFirstChar(Char::uppercaseChar))
+
     /** Whether a song's [names] are Latin ones, one of which may be the word itself. */
     private fun isLatin(names: Collection<String>) = names.distinct().count(::isLatinChordBeyondNote) >= FEWEST_NAMES
 
@@ -113,4 +133,6 @@ internal object ChordSheetLoneChords {
 
     private const val FEWEST_ROWS = 3
     private const val FEWEST_NAMES = 2
+    private const val FEWEST_SHEET_ROWS = 8
+    private const val MOST_LINES_PER_ROW = 4
 }

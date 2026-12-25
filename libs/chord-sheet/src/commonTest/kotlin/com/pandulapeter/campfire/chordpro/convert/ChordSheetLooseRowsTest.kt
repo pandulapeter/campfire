@@ -32,7 +32,7 @@ class ChordSheetLooseRowsTest {
         assertSung("Am <- C <- G")
         assertSung("Am <-- C <-- G")
         assertSung("Am \u2190 C \u2190 G")
-        assertRead("Am     C     G  <- x2", "Am", "C", "G")
+        assertRead("Am     C     G  <- x2", "Am", "C", "G", "*x2")
     }
 
     @Test
@@ -262,12 +262,46 @@ class ChordSheetLooseRowsTest {
     }
 
     @Test
+    fun `a row over sung words is played though the line above it ends in a colon`() {
+        fun song(above: String, below: String) = convert("The Mill\n\nlam      re\nThe river runs along\nre       sol\nAnd nobody is home\n$above\nlam      do\n$below")
+
+        assertTrue("[Lam]Beside" in song("and he said to me:", "Beside the mill"), song("and he said to me:", "Beside the mill"))
+        assertTrue("\nlam      do\n" in song("Keys to try:", "sol      re\nBeside the mill"))
+        assertTrue("\nlam      do\n" in song("Acordes:", "Beside the mill"))
+    }
+
+    @Test
+    fun `a name with a figure is another chord than the syllable it is written with`() {
+        fun song(row: String) = convert("The Mill\n\nlam      re\nThe river runs along\nre       sol\nAnd nobody is home\n$row\nBeside the mill")
+
+        assertTrue("[Re]Beside [RE7]the mill" in song("re     RE7"), song("re     RE7"))
+        assertTrue("[Sol]" !in song("SOL    sol").substringAfter("home"), song("SOL    sol"))
+    }
+
+    @Test
+    fun `a figure behind a slash of its own is a note on the chord before it`() {
+        val song = convert("The Mill\n\nLAm      RE\nThe river runs along\nRE     /7+    SOL\nBeside the old mill")
+
+        assertTrue("[RE]Beside [*/7+]the old [SOL]mill" in song, song)
+        assertTrue("\n/7+    SOL    LAm\n" in convert("The Mill\n\nLAm      RE\nThe river runs along\n/7+    SOL    LAm\nBeside the old mill"))
+    }
+
+    @Test
     fun `a minus between two names marks the first a minor where the song marks its minors so`() {
         fun chordsOf(row: String) = convert("The Mill\n\nla-      re\nThe river runs along\nmi-      sol\nAnd nobody is home\n$row\nBeside the old mill wheel")
             .lines().first { "wheel" in it }.let { line -> Regex("\\[([^\\]]+)]").findAll(line).map { it.groupValues[1] }.toList() }
 
         assertEquals(listOf("Re", "La-", "Sol", "Mi-"), chordsOf("re    la-sol    mi-"))
         assertEquals(listOf("Re", "Do", "Fa", "Sol"), chordsOf("re    do-fa-sol"))
+    }
+
+    @Test
+    fun `beats counted in one word are kept in a row of their own and move no chord over a lyric`() {
+        fun song(row: String) = convert("The Mill\n\nAm       C\nThe river runs along\n$row\nAnd nobody is home by the mill")
+
+        assertEquals(song("Am        F        C"), song("Am ///    F ///   C"))
+        val alone = convert("The Mill\n\nAm       C\nThe river runs along\n\nAm /// F /// C\n\nAm       C\nAnd nobody is home")
+        assertTrue("[Am] /// [F] /// [C]" in alone, alone)
     }
 
     @Test
@@ -286,5 +320,14 @@ class ChordSheetLooseRowsTest {
         assertTrue("\nre    sol   fare\n" in latin("re    sol   fare"))
         assertTrue("\nE    A    DA\n" in convert("The Mill\n\nAm       C\nThe river runs along\nE    A    DA\nBeside the old mill wheel"))
         assertTrue("\nC    G    Cmad9\n" in convert("The Mill\n\nAm       C\nThe river runs along\nC    G    Cmad9\nBeside the old mill wheel"))
+    }
+
+    @Test
+    fun `a chord stuck behind a remark of two words is one of its row`() = assertRead("Am    C    (like before)G", "Am", "C", "*like before", "G")
+
+    @Test
+    fun `optional chords in brackets that touch are kept as a note of their row`() {
+        val song = convert("The Mill\n\nAm7       G\nThe river runs along\n\nEm Bm (D E7)(G Bm)\n\nAm7       G\nAnd nobody is home")
+        assertTrue("\n[Em] [Bm] [*D E7, G Bm]\n" in song, song)
     }
 }

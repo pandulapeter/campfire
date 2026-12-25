@@ -49,10 +49,13 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   next glyph is.
 - A row's columns are read only in text laid out in characters: a row of three or more chords typed one space apart
   over a much longer lyric lost them on copy and is written above its lyric, not into it.
+- A song whose rows are all bare letters plays them only as a sheet full of them, one coming back as in no index
+  (`ChordSheetLoneChords.isSheet`).
 - **A chord row that opens with a bar line is a grid**, over a lyric too: its chords are counted by bars (and beats),
   so it stays a one-row grid above its lyric. `||:` / `:||` are written as ChordPro's `|:` / `:|`, which it would
   otherwise read as chords.
-- Over a lyric, the bar lines and repeat counts of any other chord row are dropped, but `N.C.` stays where it stands. A
+- Over a lyric, the bar lines and repeat counts of any other chord row are dropped, but `N.C.` stays where it stands,
+  and a count closing the row is written after the lyric, one brace over several lines at its own line alone. A
   `\` among a row's chords is a strum mark, dropped. A row of chord names (or playing marks, `PM`) against a tab staff
   is a line of the tab, kept as it stands in its columns against the strings, and so is every row of marks between the two
   (`ChordSheetStaffRows`); a row of chords under a staff is played after it. A staff is told by its block

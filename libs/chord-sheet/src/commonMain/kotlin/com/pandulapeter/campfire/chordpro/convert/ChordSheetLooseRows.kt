@@ -83,16 +83,28 @@ internal object ChordSheetLooseRows {
                 isPlainRow || line.isBehindWords || row.words.any { it.text in joiningSevenths } -> true
                 // Names joined in pairs and nothing else are a legend (`H = B`).
                 '=' in line.text && chords.size == line.text.count { it == '=' } * 2 -> false
-                areNotes -> isLatin && written.distinctBy { name -> name.lowercase().filter(Char::isLetter) }.size > 1
+                // One syllable written two ways is sung twice, but a figure makes it another chord (`re  RE7`).
+                areNotes -> isLatin && written.distinctBy { name -> name.lowercase().filter(Char::isLetterOrDigit) }.size > 1
                 else -> hasFullerNames || chords.any { !isBare(it.text) }
             }
             // One chord with a mark behind it (`B  (2x)`) is written as its song's others are, and one line of a lone `Lá...` kept.
             val isRespelled = isPlainRow && written != chords.map { it.text }
-            val isValue = index > 0 && lines[index - 1].text.trimEnd().endsWith(':') && ChordSheetHeadings.parse(lines[index - 1].text) == null
+            val isValue = index > 0 && isLabelled(lines[index - 1].text, lines.getOrNull(index + 1)?.text?.takeIf { rows[index + 1] == null })
             if (!isLone && !line.isBehindWords && (row.chords < 2 && !isRespelled || !isShown || isValue)) return@mapIndexed line
             val words = if (isSecondKey) row.words - row.others.map { it.second }.toSet() else row.words
             line.rewritten(words).takeIf { chordRow(it.text) != null } ?: line
         }
+    }
+
+    /**
+     * Whether a row between the line [above] it and the one [below] it, null for another row or none, is the value of a
+     * label (`Keys to try:`) rather than played: one over sung words is played, whatever the line above it leads to
+     * (`Then he said:`), but for a list of the chords the song uses.
+     */
+    private fun isLabelled(above: String, below: String?): Boolean {
+        if (!above.trimEnd().endsWith(':') || ChordSheetHeadings.parse(above) != null) return false
+        val isSungOver = below != null && LineFeatures.isSung(below) && ChordSheetHeadings.parse(below) == null && ChordSheetMetadata.metadata(below) == null
+        return !isSungOver || ChordSheetChordList.isLabel(above)
     }
 
     /** Whether [rows] mark their minor chords with a minus, or where they mark none at all, whether their book does ([writing]). */
@@ -174,6 +186,7 @@ internal object ChordSheetLooseRows {
                     row += word.copy(text = "(${word.text})")
                     chords++
                 }
+                figure.matches(word.text) && row.lastOrNull()?.let { rowChord(it.text) } == true -> row += word.copy(text = "(${word.text})")
                 index == 0 && words.size > 2 && songNumber.matches(word.text) -> row += word.copy(text = "(${word.text})")
                 bare != null && ChordProRowMarks.repeatCount.matches(bare.text) -> row += if (word.text == bare.text || word.text == "(${bare.text})") word else bare.copy(text = "(${bare.text})")
                 word.text.uppercase().filter(Char::isLetterOrDigit) == "NC" -> row += word.copy(text = "N.C.")
@@ -190,7 +203,7 @@ internal object ChordSheetLooseRows {
                         isAfterPlainChord = word.text.none { it in "([{" }
                     } else {
                         val opening = word.text.indexOf('(').takeIf { it >= 0 } ?: return null
-                        val end = (index until minOf(words.size, index + ChordSheetChordWords.LONGEST_REMARK)).firstOrNull { words[it].text.endsWith(')') } ?: return null
+                        val end = (index until minOf(words.size, index + ChordSheetChordWords.LONGEST_REMARK)).firstOrNull { words[it].text.indexOf(')', startIndex = if (it == index) opening else 0) >= 0 } ?: return null
                         if (opening > 0) {
                             val head = chordsIn(Token(word.text.substring(0, opening), word.index), spelling) ?: return null
                             row += head.names
@@ -417,6 +430,9 @@ internal object ChordSheetLooseRows {
     /** The parts of a name but its bass that may stand a space behind it. */
     private val apart = setOf("#", "-", "7", "-7")
     private val joiningSevenths = setOf("(-7)", "(+7)")
+
+    /** What joins the chord before it, set apart from it behind the slash some songbooks write (`Re   /7+`). */
+    private val figure = Regex("/[0-9]{1,2}[+-]?")
 
     /** No chords stuck together are longer; a tab string is, and parting it bracket by bracket would copy it each time. */
     private const val LONGEST_WORD = 200

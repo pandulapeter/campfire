@@ -120,8 +120,8 @@ internal object ChordSheetChordWords {
     internal fun isBareLatinNote(value: String) = ascii(value).removeSurrounding("(", ")").let { ChordProChordNames.latinNoteLength(it) == it.length }
     internal fun isLatinChordBeyondNote(value: String) = chordName(value).removeSurrounding("(", ")").let { ChordProChordNames.latinExpanded(it) != null && !isBareLatinNote(it) }
     internal fun isPositioned(row: List<Token>) = row.zipWithNext().any { (a, b) -> b.index - a.end >= 2 }
-    internal fun furniture(value: String) = value in listOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "-", "/", "//", "%", "(", ")", "...", "\u2026", ".", STRUM_MARK) ||
-        value in noChord || ChordProRowMarks.repeatCount.matches(value)
+    internal fun furniture(value: String) = value in listOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "-", "%", "(", ")", "...", "\u2026", ".", STRUM_MARK) ||
+        value in noChord || value.isNotEmpty() && value.all { it == '/' } || ChordProRowMarks.repeatCount.matches(value)
 
     /**
      * A backslash a sheet ends a chord row with, or sets among its chords, to mark a strum or a chord let ring (`F  \`).

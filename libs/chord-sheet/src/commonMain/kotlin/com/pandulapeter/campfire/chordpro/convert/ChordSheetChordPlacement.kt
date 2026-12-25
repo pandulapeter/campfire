@@ -177,6 +177,9 @@ internal object ChordSheetChordPlacement {
         val row = chordRow(chords)
         // Behind the words a repeat count stands past them all, where it is the whole line that is sung again.
         val counts = if (chords.isBehindWords) row?.tokens.orEmpty().filter { ChordProRowMarks.repeatCount.matches(it.text) } else emptyList()
+        // One closing any other row does too, and says so after the line it is printed over, whatever syllable it stands at;
+        // one of three figures or more is a chord's fingering (`x342`).
+        val closing = if (chords.isBehindWords) emptyList() else row?.tokens.orEmpty().takeLastWhile { ChordProRowMarks.repeatCount.matches(it.text) && it.text.count(Char::isDigit) <= MOST_COUNT_DIGITS }
         val notes = (row?.notes.orEmpty() + counts).toSet()
         val lyricsEnd = lyrics.source.spans.lastOrNull { it.text.isNotBlank() }?.end
         // A chord is hung from its syllable by eye, or by the columns of a plain text, so the edge it hangs from is looked
@@ -199,7 +202,7 @@ internal object ChordSheetChordPlacement {
         val rounding = em * GLYPH_ROUNDING
         val drawnStarts = lyrics.source.spans.map { it.start }.sorted()
         var isAttachedAtEnd = false
-        // Bar lines and repeat counts mean nothing over a lyric, but "no chord" says where the playing stops.
+        // Bar lines and the counts between the chords mean nothing over a lyric, but "no chord" says where the playing stops.
         for (word in (row?.tokens.orEmpty().filter { rowChord(it.text) || it.text in noChord } + notes).sortedBy { it.index }) {
             // A right-to-left annotation is written in its reading order over its glyphs, its first character at its
             // right end: over a lyric read by its positions rather than by the edges of its glyphs, it stands where its
@@ -290,7 +293,7 @@ internal object ChordSheetChordPlacement {
             val isSet = set.binarySearch { if (it.last < match.range.first) -1 else if (it.first > match.range.first) 1 else 0 } >= 0
             if (!isSet && chord(match.groupValues[1])) "[${chordName(match.groupValues[1])}]" else match.value
         } else merged
-        return converted + row?.annotation?.let { " " + ChordProLiteralText.escape(it) }.orEmpty()
+        return converted + closing.joinToString("") { " " + note(it.text) } + row?.annotation?.let { " " + ChordProLiteralText.escape(it) }.orEmpty()
     }
 
     /**
@@ -452,6 +455,9 @@ internal object ChordSheetChordPlacement {
         }
         return low
     }
+
+    /** No row is played a hundred times. */
+    private const val MOST_COUNT_DIGITS = 2
 
     /** How far before a glyph's start a chord still stands on it, as a share of the lyric's type size: far less than any glyph is wide. */
     private const val GLYPH_ROUNDING = 0.01

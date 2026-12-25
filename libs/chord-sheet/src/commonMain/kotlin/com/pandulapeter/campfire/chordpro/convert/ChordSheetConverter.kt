@@ -409,11 +409,12 @@ public object ChordSheetConverter {
         // spaced by their glyphs' positions rather than their text, so the guard reads character columns only.
         val hasRicherChords = rows.any { row -> row?.any { rowChord(it.text) && !isBareLetter(it.text) } == true }
         val hasHeading = lines.any { ChordSheetHeadings.parse(it.text) != null }
+        val isSheet = ChordSheetLoneChords.isSheet(lines, rows)
         return rows.mapIndexed { index, row ->
             if (lines[index].isBehindWords) return@mapIndexed row
             row?.takeUnless { it.isNotEmpty() && !hasLatinChords && !isPositioned(it) && it.filter { word -> rowChord(word.text) }.all { word -> isBareLatinNote(word.text) } }
                 ?.takeUnless {
-                    !hasRicherChords && !hasHeading && it.size >= 2 && isCharacterColumns(lines[index]) && !isPositioned(it) &&
+                    !hasRicherChords && !hasHeading && !isSheet && it.size >= 2 && isCharacterColumns(lines[index]) && !isPositioned(it) &&
                         it.all { word -> isBareLetter(word.text) }
                 }
                 ?.takeUnless { it.any { word -> word.end > word.index + word.text.length } && index > 0 && isLabelOnly(lines[index - 1].text) }
