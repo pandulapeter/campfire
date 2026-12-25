@@ -78,9 +78,10 @@
   only while a widget is placed. The widgets read only those files (never Koin or the library) and call the common
   decisions.
 - **The file is read once per process, on IO** (`WidgetSnapshotFile.load` in `provideGlance`, then kept current by its
-  `write`): Glance composes on the main thread, once per responsive size. Only the covers a widget draws at a size are
-  decoded (`rememberWidgetCovers`, on IO, `RGB_565`), into a 2 MB `LruCache` shared by every size and widget: a widget's
-  views carry their bitmaps, the same one once, within Android's limit on a widget's bitmap memory.
+  `write`): Glance composes on the main thread, once per responsive size. Only the covers of the songs a widget lists are
+  decoded (on IO, `RGB_565`), into a 2 MB `LruCache` shared by every size and widget: a widget's views carry their
+  bitmaps, the same one once, within Android's limit on a widget's bitmap memory. They are decoded before it is
+  composed, since a drawing at once has no second frame to bring them.
 - **A refresh moves `REFRESHED_AT` in each widget's Glance state before `update`**: a composition still alive is only
   recomposed by an update, and not at all for a state that did not change, so `rememberWidgetSnapshot` reads it, and
   the day is read again.

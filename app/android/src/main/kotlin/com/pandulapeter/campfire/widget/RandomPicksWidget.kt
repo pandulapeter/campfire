@@ -22,7 +22,10 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.currentState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.pandulapeter.campfire.presentation.ui.widget.DEFAULT_RANDOM_PICKS_COUNT
+import com.pandulapeter.campfire.presentation.ui.widget.RandomPicksContent
 import com.pandulapeter.campfire.presentation.ui.widget.RandomPicksFilter
+import com.pandulapeter.campfire.presentation.ui.widget.WidgetSnapshot
+import com.pandulapeter.campfire.presentation.ui.widget.randomPicksContent
 import kotlin.random.Random
 
 /**
@@ -44,6 +47,7 @@ internal class RandomPicksWidget : GlanceAppWidget() {
         // would otherwise both find the last draw old.
         val drawn = updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { it.withFreshRandomPicks(System.currentTimeMillis()) }
         WidgetSnapshotFile.load(context)
+        WidgetSnapshotFile.snapshot.value?.let { snapshot -> WidgetCoverFiles.preload(context, snapshot.randomPicksCovers(drawn)) }
         WidgetLaunchEntry.load(context)
         // Kept out of the composition, which runs this content once for every size it draws.
         var firstState: Preferences? = null
@@ -59,11 +63,8 @@ internal class RandomPicksWidget : GlanceAppWidget() {
                 RandomPicksWidgetLayout(
                     snapshot = snapshot,
                     seed = state[WidgetState.RANDOM_PICKS_SEED] ?: 0L,
-                    count = state[WidgetState.RANDOM_PICKS_COUNT] ?: DEFAULT_RANDOM_PICKS_COUNT,
-                    filter = RandomPicksFilter(
-                        tags = state[WidgetState.RANDOM_PICKS_TAGS].orEmpty(),
-                        languages = state[WidgetState.RANDOM_PICKS_LANGUAGES].orEmpty(),
-                    ),
+                    count = state.randomPicksCount,
+                    filter = state.randomPicksFilter,
                 )
             }
         }
@@ -72,6 +73,20 @@ internal class RandomPicksWidget : GlanceAppWidget() {
     private companion object {
         const val MIN_WIDTH = 100
     }
+}
+
+private val Preferences.randomPicksCount get() = this[WidgetState.RANDOM_PICKS_COUNT] ?: DEFAULT_RANDOM_PICKS_COUNT
+
+private val Preferences.randomPicksFilter
+    get() = RandomPicksFilter(
+        tags = this[WidgetState.RANDOM_PICKS_TAGS].orEmpty(),
+        languages = this[WidgetState.RANDOM_PICKS_LANGUAGES].orEmpty(),
+    )
+
+/** The covers of the songs a widget in [state] draws from this snapshot. */
+private fun WidgetSnapshot.randomPicksCovers(state: Preferences): Set<String> {
+    val content = randomPicksContent(count = state.randomPicksCount, seed = state[WidgetState.RANDOM_PICKS_SEED] ?: 0L, filter = state.randomPicksFilter)
+    return (content as? RandomPicksContent.Picks)?.songs.orEmpty().mapNotNullTo(mutableSetOf()) { it.cover }
 }
 
 /** This state with new picks drawn at [now] where the last ones are about an hour old, else as it is. */

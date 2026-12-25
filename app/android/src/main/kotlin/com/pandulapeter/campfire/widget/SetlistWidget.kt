@@ -10,10 +10,14 @@
 package com.pandulapeter.campfire.widget
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.currentState
+import com.pandulapeter.campfire.presentation.ui.widget.SetlistWidgetContent
+import com.pandulapeter.campfire.presentation.ui.widget.setlistContent
 import java.time.LocalDate
 
 /**
@@ -25,6 +29,11 @@ internal class SetlistWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         WidgetSnapshotFile.load(context)
+        WidgetSnapshotFile.snapshot.value?.let { snapshot ->
+            val pinnedFileName = getAppWidgetState<Preferences>(context, id)[WidgetState.PINNED_SETLIST]
+            val content = snapshot.setlistContent(pinnedFileName = pinnedFileName, todayEpochDay = LocalDate.now().toEpochDay())
+            WidgetCoverFiles.preload(context, (content as? SetlistWidgetContent.Shown)?.songs.orEmpty().mapNotNullTo(mutableSetOf()) { it.cover })
+        }
         WidgetLaunchEntry.load(context)
         provideContent {
             val snapshot = rememberWidgetSnapshot()

@@ -23,7 +23,7 @@ import java.io.IOException
 
 /**
  * `widget/covers/` in the app's files directory: the thumbnails of the covers the snapshot's songs name, written and
- * deleted by the app (`:presentation`'s `WidgetPublisher`), and decoded here for the widgets, only those they draw.
+ * deleted by the app (`:presentation`'s `WidgetPublisher`), and decoded here for the widgets, only those of the songs they list.
  * Outside the backup rules' allow-list with the snapshot, as everything under `widget/` is.
  */
 internal object WidgetCoverFiles {
@@ -59,13 +59,21 @@ internal object WidgetCoverFiles {
     fun cached(names: Set<String>): Map<String, Bitmap> = names.mapNotNull { name -> cache.get(name)?.let { name to it } }.toMap()
 
     /**
-     * The covers [names] name, decoded off the main thread where they are not yet: only what a widget draws, never every
-     * cover the snapshot names. A cover that cannot be read leaves its song without one.
+     * The covers [names] name, decoded off the main thread where they are not yet: only those of the songs a widget lists,
+     * never every cover the snapshot names. A cover that cannot be read leaves its song without one.
      */
     suspend fun load(context: Context, names: Set<String>): Map<String, Bitmap> = withContext(Dispatchers.IO) {
         names.mapNotNull { name ->
             (cache.get(name) ?: decodeFile(File(folder(context), name))?.also { cache.put(name, it) })?.let { name to it }
         }.toMap()
+    }
+
+    /**
+     * Decodes [names] ahead of a composition, whose first drawing has only the covers already decoded: a drawing at once
+     * (`drawNow`) is that first one alone, and in a process just started would put the widget up without its covers.
+     */
+    suspend fun preload(context: Context, names: Set<String>) {
+        load(context = context, names = names)
     }
 
     /** Lets go of every decoded cover but those of [names], the covers the snapshot written names. */
