@@ -9,7 +9,8 @@
 -->
 # Plan: the translations read on the screens they are drawn on
 
-**Status:** not started. Written against the code on 2026-12-24 (180b08aa95).
+**Status:** in progress. Every language is read on its screens and corrected; a second reading follows the last changes to
+the screens. Written against the code on 2026-12-24 (180b08aa95).
 
 The app's strings, the store listings, and the website were corrected in all 15 languages on 2026-12-22, read as text. No
 native speaker has read them. What text alone does not show is left: a word right in the dictionary and wrong on its

@@ -9,8 +9,8 @@
 -->
 # Plan: the real Android and iOS apps, driven
 
-**Status:** not started. Written against the code on 2026-12-24 (1dce076d49). Meant for one long unattended session in a
-terminal.
+**Status:** in progress. The new flows are written and the real devices walked through; the emulator, the simulators, and live
+sync are left. Written against the code on 2026-12-24 (1dce076d49).
 
 The UI tests, the random walk, and the combinations of settings (`tools/screenshots`) all run on the desktop JVM. On
 Android and iOS the unit tests run, but the app itself is driven only by the start checks and four Maestro flows

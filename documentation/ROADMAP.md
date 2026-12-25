@@ -13,16 +13,20 @@ What's planned for Campfire, grouped by area.
 
 ## Top priority
 
-All three are to be done in the coming days, in this order, each in a session of its own.
+In progress, unattended, in this order, before 6.3.0.
 
-- **Every page of the corpus read as the song it becomes**: the page model is scored on the lines it keeps, but nobody
-  has read what the converter then makes of some 2,700 pages. Agents judge each against its page, and the causes behind
-  the failures are fixed. Plan: [import-quality.md](plans/import-quality.md)
-- **The translations read on the screens they are drawn on**, in all 15 languages, after the correction of 2026-12-22
-  read them as text. Plan: [translations-in-context.md](plans/translations-in-context.md)
-- **The real Android and iOS apps driven further**: the most serious bugs of the last reviews showed only there, where
-  four short flows drive the app. More flows, a random walk on the emulator and the simulator, and live sync on both.
+- **Songs read rightly from any page or document**: what landed on 2026-12-24 and 25 takes the web pages clearly wrong
+  from 72 % to 36 % on pages nobody had tuned for. Left: where the songs of a book open, its columns, and wrapped lines;
+  chord rows, choruses, titles, and tabs of web pages; a message of its own for a PDF its author protected; then the
+  blind comparison once more. Plan: [import-quality.md](plans/import-quality.md)
+- **Home screen widgets that keep up**: a setlist renamed or very long, a tap that opens the setlist in the list, large
+  text, and the iOS Shuffle button, which takes five seconds.
+- **The real Android and iOS apps driven further**: more flows on the release builds, a random walk on the emulator and
+  the simulator, and live sync with Dropbox and Google Drive on every platform.
   Plan: [device-testing.md](plans/device-testing.md)
+- **The translations read on the screens they are drawn on**, in all 15 languages: read and corrected once, with what
+  large text cut off. Left: Hebrew and Persian on printed pages, and a second reading of every screen once the rest has
+  landed. Plan: [translations-in-context.md](plans/translations-in-context.md)
 
 ## Long-term
 
