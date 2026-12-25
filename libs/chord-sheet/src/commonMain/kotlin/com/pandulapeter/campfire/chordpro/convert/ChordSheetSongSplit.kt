@@ -63,7 +63,7 @@ internal object ChordSheetSongSplit {
         // wrapped by its column names the rest of a title wrapped by its own.
         val listed = index?.titles.orEmpty().filter { place ->
             // An index of first lines names one inside a song too, set as every other line of it, and the one under each title.
-            if (types != null) return@filter (standsOut(lead(pages, place), profile) || isCounted(pages, place) || isUnnamed(place)) && printedAbove(pages, place, count = 3).none { it in types.titles }
+            if (types != null) return@filter !pages[place.page][place.line].text.trimEnd().endsWith(':') && (standsOut(lead(pages, place), profile) || isCounted(pages, place) || isUnnamed(place)) && printedAbove(pages, place, count = 3).none { it in types.titles }
             reference == null || !byType || isSameType(pages[place.page][place.line].line, reference.line.line) && !isWrapped(pages, place, reference)
         }
         // A type that a few of a book's titles happen to stand out by does not outweigh contents naming a song atop page after page.

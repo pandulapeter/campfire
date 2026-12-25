@@ -154,6 +154,13 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a label ending in a colon opens no song though the index names it`() {
+        val pages = indexedBook(listOf("Willow")) { name -> song(name) + if (name == "Fir") listOf(line("Willow:", 12.0, 0.0, bold = true)) + song("Willow") else emptyList() }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
     fun `a song the index names opens atop its page in a size of its own over a credit as bold`() {
         val pages = (indexedBook(listOf("Willow")) { song(it) }).toMutableList()
         pages.add(6, listOf(line("Willow", 9.0, 0.0, bold = true), line("The Invented Band", 9.0, 0.0, bold = true)) + song("Willow"))
