@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -56,6 +57,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 
 /**
@@ -83,10 +85,14 @@ internal fun StepTrackCells(
 ) {
     if (bars == null) {
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+            // As tall as a row of cells whatever the text size, so a taller line starts higher rather than losing its foot.
+            val lineHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() }
             Text(
-                modifier = modifier.height(CELL_HEIGHT).padding(top = 12.dp),
+                modifier = modifier.height(CELL_HEIGHT).padding(top = ((CELL_HEIGHT - lineHeight) / 2).coerceIn(0.dp, 12.dp)),
                 text = stringResource(Res.string.backing_track_locked),
                 style = MaterialTheme.typography.bodyMedium,
+                autoSize = MaterialTheme.typography.bodyMedium.fontSize.shrinkToFit(),
+                maxLines = 1,
                 color = lockedColor,
             )
         }
@@ -182,7 +188,7 @@ private fun StepCell(
     val current = stepChoiceOf(step, instrument)
     stepChoicesOf(instrument).forEach { choice ->
         RadioListItem(
-            modifier = Modifier.width(STEP_MENU_WIDTH),
+            modifier = Modifier.width(menuWidthOf(STEP_MENU_WIDTH)),
             title = stepChoiceNameOf(choice, instrument),
             isSelected = choice == current,
             onSelected = {

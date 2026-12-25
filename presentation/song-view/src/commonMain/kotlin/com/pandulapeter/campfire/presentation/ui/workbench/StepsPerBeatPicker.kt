@@ -52,14 +52,14 @@ internal fun StepsPerBeatPicker(
         },
     ) { select ->
         SettingsSectionTitle(
-            modifier = Modifier.width(STEP_GRID_MENU_WIDTH),
+            modifier = Modifier.width(menuWidthOf(STEP_GRID_MENU_WIDTH)),
             text = title,
             contentPadding = STEP_GRID_MENU_TITLE_PADDING,
         )
         resolutions.forEach { resolution ->
             val isSelected = resolution.steps == steps
             RadioListItem(
-                modifier = Modifier.width(STEP_GRID_MENU_WIDTH),
+                modifier = Modifier.width(menuWidthOf(STEP_GRID_MENU_WIDTH)),
                 title = stringResource(nameOf(resolution.perQuarter)),
                 description = if (resolution.dropsSoundingStep && !isSelected) stringResource(Res.string.backing_steps_drops) else null,
                 isSelected = isSelected,

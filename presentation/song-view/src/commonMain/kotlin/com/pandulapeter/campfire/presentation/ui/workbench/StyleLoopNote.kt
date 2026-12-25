@@ -64,10 +64,10 @@ internal fun StyleLoopNote(
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
             Row(modifier = Modifier.widthIn(max = NOTE_MAX_WIDTH), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    modifier = Modifier.weight(1f, fill = false).padding(start = 20.dp),
+                    modifier = Modifier.weight(1f, fill = false).padding(start = 20.dp, top = 4.dp, bottom = 4.dp),
                     text = textResource(Res.string.style_loop_status, reading.styleNamed(edited)?.name ?: stringResource(Res.string.backing_songs_style_automatic)),
                     style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 CampfireIconButton(

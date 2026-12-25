@@ -22,8 +22,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -160,7 +160,7 @@ private fun DefaultStyleCheckbox(isDefault: Boolean, isEnabled: Boolean, onChang
     modifier = Modifier
         .clip(MaterialTheme.shapes.small)
         .toggleable(value = isDefault, enabled = isEnabled, role = Role.Checkbox, onValueChange = onChanged)
-        .height(PICKER_CHIP_HEIGHT)
+        .heightIn(min = PICKER_CHIP_HEIGHT)
         .padding(start = 4.dp, end = 12.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = Alignment.CenterVertically,
