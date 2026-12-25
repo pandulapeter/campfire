@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfir
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.platform.calendarLocale
+import com.pandulapeter.campfire.presentation.ui.platform.weekLocale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -67,7 +68,7 @@ fun SetlistDatePickerSheet(
     // through a rotation by selectedMillis instead.
     val languageCode = currentLanguage.value.code
     val locale = remember(languageCode) { calendarLocale(languageCode) }
-    val state = remember(locale) { DatePickerState(locale = locale, initialSelectedDateMillis = selectedMillis) }
+    val state = remember(languageCode) { DatePickerState(locale = weekLocale(languageCode), initialSelectedDateMillis = selectedMillis) }
     LaunchedEffect(state) { snapshotFlow { state.selectedDateMillis }.collect { it?.let { millis -> selectedMillis = millis } } }
     val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
     CampfireBottomSheet(

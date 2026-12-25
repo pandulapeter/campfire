@@ -13,3 +13,6 @@ import androidx.compose.material3.CalendarLocale
 import androidx.compose.ui.text.intl.Locale
 
 actual fun calendarLocale(languageCode: String): CalendarLocale = Locale(languageCode)
+
+/** The picker reads the browser's own locale for the week here, wherever the browser tells it. */
+actual fun weekLocale(languageCode: String): CalendarLocale = calendarLocale(languageCode)

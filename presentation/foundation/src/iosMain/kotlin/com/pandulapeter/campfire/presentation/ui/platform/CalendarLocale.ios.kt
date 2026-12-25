@@ -13,3 +13,6 @@ import androidx.compose.material3.CalendarLocale
 import platform.Foundation.NSLocale
 
 actual fun calendarLocale(languageCode: String): CalendarLocale = NSLocale(localeIdentifier = languageCode)
+
+/** The picker reads the device's own calendar for the week here, whatever the locale. */
+actual fun weekLocale(languageCode: String): CalendarLocale = calendarLocale(languageCode)

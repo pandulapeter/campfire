@@ -13,3 +13,7 @@ import androidx.compose.material3.CalendarLocale
 import java.util.Locale
 
 actual fun calendarLocale(languageCode: String): CalendarLocale = Locale.forLanguageTag(languageCode)
+
+/** Without a region Android takes the one the language is mostly spoken in by itself. */
+actual fun weekLocale(languageCode: String): CalendarLocale =
+    Locale.Builder().setLanguage(languageCode).setRegion(Locale.getDefault().country).build()
