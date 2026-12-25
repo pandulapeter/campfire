@@ -529,7 +529,7 @@
     <string name="checklist_hidden">Skryto: %1$d</string>
     <string name="setlists_description">Popis (nepovinný)</string>
     <string name="setlists_date">Datum</string>
-    <string name="setlists_date_value">%3$s. %2$s. %1$s</string>
+    <string name="setlists_date_value">%3$s.%2$s.%1$s</string>
     <string name="setlists_pick_date">Vybrat datum</string>
     <string name="setlists_countdown">Odpočet</string>
     <string name="setlists_countdown_today">Dnes</string>
@@ -726,7 +726,7 @@
     <string name="settings_bold_lyrics">Tučný text</string>
     <string name="settings_bold_lyrics_description">Text každé písně je tučně, aby se dal číst i z dálky.</string>
     <string name="settings_page_turn">Listování</string>
-    <string name="settings_page_turn_description">Při více sloupcích na obrazovce posouvá Sloupec píseň vždy o jeden sloupec, takže další je pořád vidět.</string>
+    <string name="settings_page_turn_description">Při více sloupcích na obrazovce volba „Sloupec“ posouvá píseň vždy o jeden sloupec, takže další je pořád vidět.</string>
     <string name="settings_auto_scroll_lead_in">Prodleva před posouváním</string>
     <string name="settings_auto_scroll_lead_in_description">Píseň spuštěná od začátku stojí, dokud se nezahrají řádky v horní části obrazovky, takže se intro přečká dřív, než se cokoli pohne</string>
     <string name="settings_notation">Zápis akordů</string>
