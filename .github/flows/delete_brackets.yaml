@@ -1,0 +1,38 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A bracket typed into a song's text, which closes itself, and taken away by the Backspace of the keyboard on the
+# screen, the closing one with it. iOS only, for the same reason as join_line.yaml.
+appId: com.pandulapeter.campfire
+---
+- runFlow: edit_typed_song.yaml
+- tapOn: "Text"
+- waitForAnimationToEnd:
+    timeout: 10000
+# Below the last line, where a tap puts the cursor at the end of the text.
+- tapOn:
+    point: "50%,85%"
+- waitForAnimationToEnd:
+    timeout: 10000
+# A device whose keyboard comes up for the first time shows how to slide over it.
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- inputText: " ["
+- extendedWaitUntil:
+    visible: ".*Typed by the flow \\[\\]\\s*"
+    timeout: 10000
+- tapOn:
+    id: "delete"
+- extendedWaitUntil:
+    visible: ".*Typed by the flow\\s*"
+    timeout: 10000
+- tapOn: "Close"
+- tapOn: "Discard"

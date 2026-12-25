@@ -400,8 +400,8 @@ jobs:
           script: bash .github/scripts/start_android_release_build.sh app/android/build/outputs/apk/release/android-release.apk
       - name: Install Maestro
         run: bash .github/scripts/install_maestro.sh
-      # The first launch and a second start, two song files opened with the app, and a song typed in the editor, as a
-      # user takes them in the first minutes (run_android_flows.sh), on the same emulator started again.
+      # What a user does in the first minutes, and what only the platform's clipboard, keyboard, rotation, and pictures
+      # can break (run_android_flows.sh), on the same emulator started again.
       - name: Drive the release build through its flows on an emulator
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
@@ -776,8 +776,8 @@ jobs:
         run: bash .github/scripts/start_ios_release_build.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app"
       - name: Install Maestro
         run: bash .github/scripts/install_maestro.sh
-      # The first launch and a second start, a song file opened with the app and another shared to it, and a song typed
-      # in the editor, as a user takes them in the first minutes (run_ios_flows.sh), on the simulator the start booted.
+      # What a user does in the first minutes, and what only iOS's own keyboard and its suspending of the app can break
+      # (run_ios_flows.sh), on the simulator the start booted.
       - name: Drive the release build through its flows on the simulator
         timeout-minutes: 30
         run: >-

@@ -1,0 +1,18 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# The song editor.yaml wrote, in the editor again. Run by the flows that type in it (runFlow), which pick the pane.
+appId: com.pandulapeter.campfire
+---
+- runFlow: open_typed_song.yaml
+- tapOn: "Edit song file"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 10000

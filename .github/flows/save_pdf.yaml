@@ -1,0 +1,45 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A song with a picture, opened as an archive by run_android_flows.sh, imported and saved as a PDF through the
+# platform's own dialog. Android only: a picture decoded for its screen cannot be drawn into a file.
+appId: com.pandulapeter.campfire
+---
+- extendedWaitUntil:
+    visible: "Preview: not in your library yet"
+    timeout: 60000
+- tapOn: "Import"
+- extendedWaitUntil:
+    notVisible: "Preview: not in your library yet"
+    timeout: 30000
+# The preview's own menu is there until the bar has changed.
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Song actions"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Share or export"
+- waitForAnimationToEnd:
+    timeout: 10000
+# The format says in the same breath whom it suits.
+- tapOn: "PDF.*"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn:
+    text: "Save"
+    enabled: true
+# The system's dialog comes up once the PDF is made; its button is found by the platform's ID.
+- extendedWaitUntil:
+    visible:
+      id: "android:id/button1"
+    timeout: 60000
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible: "PDF saved.*"
+    timeout: 30000

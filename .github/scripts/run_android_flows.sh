@@ -7,13 +7,14 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Drives the Android release build that start_android_release_build.sh started (installed again where the device lacks
-# it) through three flows a user takes in the first minutes, for tests.yml: the first launch and a second start, two song
-# files opened with the app (the second while the first is open), and a song typed in the editor. The flows are
-# Maestro's (.github/flows, the same ones run_ios_flows.sh runs), which finds what it taps by what the app tells the
-# screen readers; the files are handed over between them as a file manager hands one over, a VIEW intent naming a
-# MediaStore document with a read grant. The app's data is cleared first, so that the first launch is one. Every wait is
-# for a condition, bounded; a failure prints what the screen holds, and after every flow the crash buffer has to be
-# empty.
+# it) through what a user does in the first minutes, for tests.yml: the first launch and a second start, two song files
+# opened with the app (the second while the first is open), and a song typed in the editor; then, on that song, what only
+# the platform's own clipboard, keyboard, and rotation can break, a drawing, and a song with a picture saved as a PDF.
+# The flows are Maestro's (.github/flows, most of them the ones run_ios_flows.sh runs), which finds what it taps by what
+# the app tells the screen readers; the files are handed over between them as a file manager hands one over, a VIEW
+# intent naming a MediaStore document with a read grant. The app's data is cleared first, so that the first launch is
+# one. Every wait is for a condition, bounded; a failure prints what the screen holds, and after every flow the crash
+# buffer has to be empty.
 #
 #     MAESTRO=<maestro binary> bash .github/scripts/run_android_flows.sh APK [DEBUG_OUTPUT]
 #
@@ -53,18 +54,20 @@ flow() {
   [ -z "$(adb logcat -b crash -d)" ] && echo "Passed: $name." || fail "$name (a crash)"
 }
 
-# Copies a fixture into Downloads, where the media scanner indexes it, and keeps its MediaStore document's address in URI.
+# Copies the file at $1 into Downloads, where the media scanner indexes it, and keeps its MediaStore document's address in
+# URI.
 publish() {
-  local id
-  adb push "$FIXTURES/$1" "/sdcard/Download/$1" > /dev/null || fail "pushing $1"
-  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/$1" > /dev/null
+  local id name
+  name=$(basename "$1")
+  adb push "$1" "/sdcard/Download/$name" > /dev/null || fail "pushing $name"
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/$name" > /dev/null
   for _ in $(seq 60); do
-    id=$(adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\\'$1\\'" | \
+    id=$(adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\\'$name\\'" | \
       sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -n 1)
     [ -n "$id" ] && break
     sleep 1
   done
-  [ -n "$id" ] || fail "indexing $1 (not in MediaStore in a minute)"
+  [ -n "$id" ] || fail "indexing $name (not in MediaStore in a minute)"
   URI="content://media/external/file/$id"
 }
 
@@ -80,10 +83,31 @@ if [ ! -f "$APK" ] || [ ! -d "$FLOWS" ] || [ ! -f "$FIXTURES/$FIRST_SONG" ]; the
 fi
 adb shell pm path "$PACKAGE" > /dev/null 2>&1 || adb install "$APK" > /dev/null || exit 1
 DEVICE="${ANDROID_SERIAL:-$(adb get-serialno)}"
-publish "$FIRST_SONG"
+publish "$FIXTURES/$FIRST_SONG"
 FIRST_URI="$URI"
-publish "$SECOND_SONG"
+publish "$FIXTURES/$SECOND_SONG"
 SECOND_URI="$URI"
+# An archive as the app exports one: a song and the picture it names by its content, in images/. The picture is a plain
+# square, as large as a photograph would be drawn.
+PICTURED=$(mktemp -d)/campfire_tests-the_painted_door.zip
+python3 - "$PICTURED" << 'END' || fail "making the archive with a picture"
+import hashlib, struct, sys, zipfile, zlib
+
+def chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+side = 200
+rows = (b"\0" + b"\xff\x88\x22" * side) * side
+picture = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", side, side, 8, 2, 0, 0, 0)) + \
+    chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+name = hashlib.sha256(picture).hexdigest() + ".png"
+song = "{title: The Painted Door}\n{artist: Campfire Tests}\n\n{image: " + name + "}\n\n[C]Somebody painted a [G]door on the wall\n"
+with zipfile.ZipFile(sys.argv[1], "w") as archive:
+    archive.writestr("campfire_tests-the_painted_door.cho", song)
+    archive.writestr("images/" + name, picture)
+END
+publish "$PICTURED"
+PICTURED_URI="$URI"
 
 # The start check left the app past the onboarding with the editor's draft; a first launch needs no data at all.
 adb shell am force-stop "$PACKAGE"
@@ -104,8 +128,15 @@ open_file "$SECOND_URI"
 flow open_second "$FLOWS/open_second.yaml"
 
 flow editor "$FLOWS/editor.yaml"
-# Every process the flows started was marked as automated (ui/update/CLAUDE.md): first_launch starts two, open_second
-# and editor one each.
+# An emulator with a hardware keyboard would keep the one on the screen away, which turning the phone is about.
+adb shell settings put secure show_ime_with_hard_keyboard 1
+flow typed_song "$FLOWS/copy_words.yaml" "$FLOWS/turn_while_typing.yaml" "$FLOWS/draw.yaml"
+
+adb shell am force-stop "$PACKAGE"
+open_file "$PICTURED_URI"
+flow save_pdf "$FLOWS/save_pdf.yaml"
+# Every process the flows started was marked as automated (ui/update/CLAUDE.md): first_launch and draw start two each,
+# the others but open_first one each.
 kill "$STREAM"
-python3 "$(dirname "$0")/marked_launches.py" --by-pid --at-least 4 < "$STANDARD_OUTPUT" || fail "the update check's mark (above)"
+python3 "$(dirname "$0")/marked_launches.py" --by-pid --at-least 9 < "$STANDARD_OUTPUT" || fail "the update check's mark (above)"
 echo "The Android release build passed every flow."

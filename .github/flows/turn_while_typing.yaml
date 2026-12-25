@@ -1,0 +1,47 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# The phone turned while a line of the Visual pane is typed into, and back: typing goes on in it. Android only, which takes
+# the keyboard away for a moment as it turns, once taken for the player putting it away.
+appId: com.pandulapeter.campfire
+---
+- runFlow: edit_typed_song.yaml
+- tapOn: "Visual"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn:
+    text: ".*Typed by the flow"
+    point: "15%,90%"
+- extendedWaitUntil:
+    visible:
+      text: ".*Typed by the flow"
+      focused: true
+    timeout: 10000
+# The keyboard has to be up before it can go.
+- waitForAnimationToEnd:
+    timeout: 10000
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible:
+    text: ".*Typed by the flow"
+    focused: true
+- inputText: "zz"
+- extendedWaitUntil:
+    visible:
+      text: ".*zz.*"
+      focused: true
+    timeout: 10000
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible:
+    text: ".*zz.*"
+    focused: true
+- tapOn: "Close"
+- tapOn: "Discard"

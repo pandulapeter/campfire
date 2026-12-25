@@ -1,0 +1,16 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A song shared while the app was in the background is open as a preview once the app is back in front
+# (run_ios_flows.sh).
+appId: com.pandulapeter.campfire
+---
+- extendedWaitUntil:
+    visible: "Preview: not in your library yet"
+    timeout: 60000
+- assertVisible: "The Lighthouse Keeper"

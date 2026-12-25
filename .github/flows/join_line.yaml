@@ -1,0 +1,48 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A line split by Enter on the Visual pane and joined again by the Backspace of the keyboard on the screen. iOS only:
+# that key selects what it takes first, as neither a hardware key nor Android's keyboards do.
+appId: com.pandulapeter.campfire
+---
+- runFlow: edit_typed_song.yaml
+- tapOn: "Visual"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn:
+    text: ".*Typed by the flow"
+    point: "15%,90%"
+- waitForAnimationToEnd:
+    timeout: 10000
+# A device whose keyboard comes up for the first time shows how to slide over it.
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- pressKey: Enter
+- extendedWaitUntil:
+    notVisible: ".*Typed.*flow"
+    timeout: 10000
+# The keyboard goes and comes back as typing moves to the new line.
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "delete"
+    timeout: 10000
+- tapOn:
+    id: "delete"
+- extendedWaitUntil:
+    visible: ".*Typed.*flow"
+    timeout: 10000
+- tapOn: "Close"
+# Nothing is left to discard where the text is as it was saved.
+- tapOn:
+    text: "Discard"
+    optional: true

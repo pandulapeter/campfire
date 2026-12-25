@@ -1,0 +1,35 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A word of a line copied and pasted over another on the Visual pane, by the toolbar a long press brings up. Android
+# only: its toolbar reads the clipboard by the platform type, and once crashed the app as it came up.
+appId: com.pandulapeter.campfire
+---
+- runFlow: edit_typed_song.yaml
+- tapOn: "Visual"
+- waitForAnimationToEnd:
+    timeout: 10000
+# On the words: the line starts with its chords, over them, where a tap asks for a chord.
+- tapOn:
+    text: ".*Typed by the flow"
+    point: "15%,90%"
+- waitForAnimationToEnd:
+    timeout: 10000
+- longPressOn:
+    text: ".*Typed by the flow"
+    point: "8%,90%"
+- tapOn: "Copy"
+- longPressOn:
+    text: ".*Typed by the flow"
+    point: "25%,90%"
+- tapOn: "Paste"
+- extendedWaitUntil:
+    visible: ".*Typed.*Typed.*"
+    timeout: 10000
+- tapOn: "Close"
+- tapOn: "Discard"

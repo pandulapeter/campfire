@@ -1,0 +1,28 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# The start of the flows that work on the song editor.yaml wrote: the app started again, the song opened, and its menu.
+# Run by those flows (runFlow), never by itself.
+appId: com.pandulapeter.campfire
+---
+- launchApp:
+    permissions:
+      all: unset
+    arguments:
+      com.pandulapeter.campfire.NO_UPDATE_CHECK: true
+      CampfireNoUpdateCheck: "YES"
+- extendedWaitUntil:
+    visible: "Typed Song"
+    timeout: 120000
+- tapOn: "Typed Song"
+- extendedWaitUntil:
+    visible: ".*Typed by the flow"
+    timeout: 30000
+- tapOn: "Song actions"
+- waitForAnimationToEnd:
+    timeout: 10000

@@ -1,0 +1,54 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A stroke drawn over a song's words with a finger, saved, and there again at the next start: only then is there a
+# drawing to remove.
+appId: com.pandulapeter.campfire
+---
+- runFlow: open_typed_song.yaml
+- tapOn: "Draw on the song"
+- extendedWaitUntil:
+    visible: "Pen"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 10000
+# Clear of the sides, where a swipe is Android's back gesture.
+- swipe:
+    start: "35%,45%"
+    end: "75%,50%"
+    duration: 800
+- tapOn:
+    text: "Save"
+    enabled: true
+- extendedWaitUntil:
+    visible:
+      text: "Save"
+      enabled: false
+    timeout: 10000
+- tapOn: "Close"
+- runFlow: open_typed_song.yaml
+- tapOn: "Draw on the song"
+- extendedWaitUntil:
+    visible: "Pen"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 10000
+# In the tools' menu where the bar has no room for it.
+- runFlow:
+    when:
+      notVisible: "Remove all drawings"
+    commands:
+      - tapOn: "Pen"
+- extendedWaitUntil:
+    visible:
+      text: "Remove all drawings"
+      enabled: true
+    timeout: 10000
+# The menu closes, and the drawing is left.
+- tapOn: "Pen"
+- tapOn: "Close"
