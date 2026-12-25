@@ -430,7 +430,7 @@
     <string name="songs_tags_followed">Követett</string>
     <string name="songs_tags_no_longer_updated">Már nem frissül</string>
     <string name="followed_updated_on">Frissítve: %1$s</string>
-    <string name="followed_needs_newer_campfire">Frissítsd a Campfire-t a legújabb változathoz</string>
+    <string name="followed_needs_newer_campfire">Frissítsd a Campfire-t, hogy lásd a küldő változtatásait</string>
     <string name="followed_save_copy">Másolat mentése</string>
     <string name="followed_already">Ezt a linket már követed. Ha a saját változtatásaidat is szeretnéd, ments egy másolatot.</string>
     <string name="followed_unfollow">Követés leállítása</string>

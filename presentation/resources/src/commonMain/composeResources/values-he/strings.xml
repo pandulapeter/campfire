@@ -476,7 +476,7 @@
     <string name="songs_tags_followed">במעקב</string>
     <string name="songs_tags_no_longer_updated">לא מתעדכן יותר</string>
     <string name="followed_updated_on">עודכן ב־%1$s</string>
-    <string name="followed_needs_newer_campfire">עדכנו את Campfire כדי לקבל את הגרסה האחרונה</string>
+    <string name="followed_needs_newer_campfire">עדכנו את Campfire כדי לראות את השינויים של השולח</string>
     <string name="followed_save_copy">שמירת עותק</string>
     <string name="followed_already">אתם כבר עוקבים אחרי הקישור הזה. כדי לערוך שינויים משלכם, שמרו עותק.</string>
     <string name="followed_unfollow">הפסקת המעקב</string>

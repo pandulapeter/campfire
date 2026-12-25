@@ -470,7 +470,7 @@
     <string name="songs_tags_followed">Obserwowane</string>
     <string name="songs_tags_no_longer_updated">Już nieaktualizowane</string>
     <string name="followed_updated_on">Zaktualizowano %1$s</string>
-    <string name="followed_needs_newer_campfire">Zaktualizuj Campfire, aby pobrać najnowszą wersję</string>
+    <string name="followed_needs_newer_campfire">Zaktualizuj Campfire, aby zobaczyć zmiany nadawcy</string>
     <string name="followed_save_copy">Zapisz kopię</string>
     <string name="followed_already">Już obserwujesz ten link. Aby wprowadzać własne zmiany, zapisz kopię.</string>
     <string name="followed_unfollow">Przestań obserwować</string>

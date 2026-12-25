@@ -477,7 +477,7 @@
     <string name="songs_tags_followed">Link urmărit</string>
     <string name="songs_tags_no_longer_updated">Nu se mai actualizează</string>
     <string name="followed_updated_on">Actualizat pe %1$s</string>
-    <string name="followed_needs_newer_campfire">Actualizează Campfire pentru cea mai recentă versiune</string>
+    <string name="followed_needs_newer_campfire">Actualizează Campfire ca să vezi modificările expeditorului</string>
     <string name="followed_save_copy">Salvează o copie</string>
     <string name="followed_already">Urmărești deja acest link. Pentru a face propriile modificări, salvează o copie.</string>
     <string name="followed_unfollow">Nu mai urmări</string>

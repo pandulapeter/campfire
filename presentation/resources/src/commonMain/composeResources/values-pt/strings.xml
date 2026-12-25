@@ -430,7 +430,7 @@
     <string name="songs_tags_none">Sem tags</string>
     <string name="songs_tags_followed">Seguido</string>
     <string name="followed_updated_on">Atualizado em %1$s</string>
-    <string name="followed_needs_newer_campfire">Atualize o Campfire para receber a versão mais recente</string>
+    <string name="followed_needs_newer_campfire">Atualize o Campfire para ver as alterações de quem compartilhou</string>
     <string name="followed_save_copy">Salvar uma cópia</string>
     <string name="followed_already">Você já segue este link. Para fazer suas próprias alterações, salve uma cópia.</string>
     <string name="followed_unfollow">Deixar de seguir</string>

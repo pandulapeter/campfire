@@ -474,7 +474,7 @@
     <string name="songs_tags_followed">Sledované</string>
     <string name="songs_tags_no_longer_updated">Už se neaktualizuje</string>
     <string name="followed_updated_on">Aktualizováno %1$s</string>
-    <string name="followed_needs_newer_campfire">Aktualizuj Campfire a získej nejnovější verzi</string>
+    <string name="followed_needs_newer_campfire">Aktualizuj Campfire a uvidíš změny odesílatele</string>
     <string name="followed_save_copy">Uložit kopii</string>
     <string name="followed_already">Tento odkaz už sleduješ. Pokud chceš dělat vlastní úpravy, ulož si kopii.</string>
     <string name="followed_unfollow">Přestat sledovat</string>
