@@ -80,6 +80,13 @@ class ChordSheetLineSpacingTest {
     }
 
     @Test
+    fun `chord rows under their lyrics are not set over the next ones under a heading either`() {
+        val song = convert("Riverlight\n\n[Verse 1]\n" + "one two three\nG  D\n\n".repeat(4) + "four five six")
+
+        assertTrue("one two three\n[G] [D]\n\none two three" in song, song)
+    }
+
+    @Test
     fun `an ordinary song keeps the blank lines between its stanzas and around its tab`() {
         val song = "G     D\nHello world\nEm   C\nSing along\n\nG      D\nSecond verse\nand its end\n\ne|--0--2--|\nB|--1--3--|\n\nG\nThe last line"
         assertEquals(

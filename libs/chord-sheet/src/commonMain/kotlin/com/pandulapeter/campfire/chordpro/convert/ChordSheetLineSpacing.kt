@@ -74,7 +74,9 @@ internal object ChordSheetLineSpacing {
     private fun joinRows(kinds: List<Kind>, gaps: IntArray, start: Int) {
         val parted = (start until gaps.lastIndex).filter { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC && gaps[it] == 1 && gaps[it + 1] == 0 && kinds[it + 2] == Kind.ROW }
         val touching = (start until gaps.size).count { kinds[it] == Kind.ROW && kinds[it + 1] == Kind.LYRIC && gaps[it] == 0 }
-        if (parted.size < 2 || parted.size <= touching || kinds.last() == Kind.ROW || start > 0 && gaps[start - 1] == 0 && kinds[start - 1] == Kind.LYRIC) return
+        if (parted.size < 2 || parted.size <= touching || kinds.last() == Kind.ROW) return
+        val firstRow = kinds.indexOf(Kind.ROW)
+        if (firstRow > 0 && gaps[firstRow - 1] == 0 && kinds[firstRow - 1] == Kind.LYRIC) return
         for (at in start until gaps.size) if (gaps[at] == 1 && kinds[at] == Kind.ROW && kinds[at + 1] == Kind.LYRIC) gaps[at] = 0
     }
 
