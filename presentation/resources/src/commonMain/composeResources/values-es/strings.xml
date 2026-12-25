@@ -1643,7 +1643,7 @@
     <string name="song_details_link_duplicate">Esta dirección ya está en la lista</string>
     <string name="song_details_languages_edit">Gestionar idiomas</string>
     <string name="song_details_languages_add">Añadir idiomas</string>
-    <string name="song_details_remove_cover_art_confirmation">¿Quitar la portada de %1$s?</string>
+    <string name="song_details_remove_cover_art_confirmation">¿Quitar la portada de «%1$s»?</string>
     <string name="song_details_link_add">Añadir enlace</string>
     <string name="song_details_attachment_add">Añadir archivo</string>
     <string name="song_details_attachment_remove">Quitar %1$s</string>
@@ -1758,7 +1758,7 @@
     <string name="song_image_not_found">No se encontró la imagen: %1$s</string>
     <string name="song_image_add">Añadir imagen</string>
     <string name="song_file_remove">Quitar</string>
-    <string name="song_file_remove_confirmation">¿Quitar %1$s de la canción? Si otro de tus dispositivos aún tiene este archivo, también se eliminará allí.</string>
+    <string name="song_file_remove_confirmation">¿Quitar «%1$s» de la canción? Si otro de tus dispositivos aún tiene este archivo, también se eliminará allí.</string>
     <string name="song_image_download">Descargar</string>
     <string name="picture_link_missing">En esa dirección no hay ninguna imagen que descargar.</string>
     <string name="picture_link_not_picture">Esa dirección lleva a una página, no a una imagen. Usa la dirección de la propia imagen.</string>
@@ -1790,8 +1790,8 @@
     <string name="settings_sync_connected_as">Conectado a Dropbox como %1$s</string>
     <string name="settings_sync_connected_as_google_drive">Conectado a Google Drive como %1$s</string>
     <string name="settings_sync_disconnect">Desconectar</string>
-    <string name="settings_sync_disconnect_confirmation">¿Desconectar la cuenta de Dropbox %1$s? Campfire olvidará la cuenta y dejará de sincronizar. No se eliminará nada de la biblioteca ni de la carpeta en la nube.</string>
-    <string name="settings_sync_disconnect_confirmation_google_drive">¿Desconectar la cuenta de Google Drive %1$s? Campfire olvidará la cuenta y dejará de sincronizar. No se eliminará nada de la biblioteca ni de la carpeta en la nube.</string>
+    <string name="settings_sync_disconnect_confirmation">¿Desconectar la cuenta de Dropbox «%1$s»? Campfire olvidará la cuenta y dejará de sincronizar. No se eliminará nada de la biblioteca ni de la carpeta en la nube.</string>
+    <string name="settings_sync_disconnect_confirmation_google_drive">¿Desconectar la cuenta de Google Drive «%1$s»? Campfire olvidará la cuenta y dejará de sincronizar. No se eliminará nada de la biblioteca ni de la carpeta en la nube.</string>
     <string name="settings_sync_disconnect_confirmation_failed">¿Desconectar la cuenta de Dropbox? Campfire olvidará la cuenta y dejará de sincronizar. No se eliminará nada de la biblioteca ni de la carpeta en la nube.</string>
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">¿Desconectar la cuenta de Google Drive? Campfire olvidará la cuenta y dejará de sincronizar. No se eliminará nada de la biblioteca ni de la carpeta en la nube.</string>
     <string name="settings_sync_now">Sincronizar ahora</string>
@@ -2228,7 +2228,7 @@
     <string name="backing_nothing_to_play">Todavía no hay nada que reproducir. Añade primero un compás con un acorde.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">¿Descartar los cambios?</string>
-    <string name="backing_discard_changes_text">Se perderán tus cambios en %1$s.</string>
+    <string name="backing_discard_changes_text">Se perderán tus cambios en «%1$s».</string>
     <string name="backing_style_automatic">Automático</string>
     <string name="backing_tab_played">Tocar en la canción</string>
     <string name="backing_tab_not_played">No se toca en la canción</string>

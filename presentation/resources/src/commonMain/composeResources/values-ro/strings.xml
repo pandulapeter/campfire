@@ -1704,7 +1704,7 @@
     <string name="song_details_link_duplicate">Această adresă este deja în listă</string>
     <string name="song_details_languages_edit">Gestionează limbile</string>
     <string name="song_details_languages_add">Adaugă limbi</string>
-    <string name="song_details_remove_cover_art_confirmation">Elimini coperta pentru %1$s?</string>
+    <string name="song_details_remove_cover_art_confirmation">Elimini coperta pentru „%1$s”?</string>
     <string name="song_details_link_add">Adaugă link</string>
     <string name="song_details_attachment_add">Adaugă fișier</string>
     <string name="song_details_attachment_remove">Elimină %1$s</string>
@@ -1820,7 +1820,7 @@
     <string name="song_image_not_found">Imaginea nu a fost găsită: %1$s</string>
     <string name="song_image_add">Adaugă imagine</string>
     <string name="song_file_remove">Elimină</string>
-    <string name="song_file_remove_confirmation">Elimini %1$s din cântec? Dacă fișierul se mai află pe alt dispozitiv al tău, va fi șters și de acolo.</string>
+    <string name="song_file_remove_confirmation">Elimini „%1$s” din cântec? Dacă fișierul se mai află pe alt dispozitiv al tău, va fi șters și de acolo.</string>
     <string name="song_image_download">Descarcă</string>
     <string name="picture_link_missing">La această adresă nu există nicio imagine de descărcat.</string>
     <string name="picture_link_not_picture">Această adresă duce la o pagină, nu la o imagine. Folosește adresa imaginii înseși.</string>
@@ -1852,8 +1852,8 @@
     <string name="settings_sync_connected_as">Conectat la Dropbox ca %1$s</string>
     <string name="settings_sync_connected_as_google_drive">Conectat la Google Drive ca %1$s</string>
     <string name="settings_sync_disconnect">Deconectează</string>
-    <string name="settings_sync_disconnect_confirmation">Deconectezi contul Dropbox %1$s? Campfire uită contul și oprește sincronizarea. Nu se șterge nimic nici din bibliotecă, nici din dosarul din cloud.</string>
-    <string name="settings_sync_disconnect_confirmation_google_drive">Deconectezi contul Google Drive %1$s? Campfire uită contul și oprește sincronizarea. Nu se șterge nimic nici din bibliotecă, nici din dosarul din cloud.</string>
+    <string name="settings_sync_disconnect_confirmation">Deconectezi contul Dropbox „%1$s”? Campfire uită contul și oprește sincronizarea. Nu se șterge nimic nici din bibliotecă, nici din dosarul din cloud.</string>
+    <string name="settings_sync_disconnect_confirmation_google_drive">Deconectezi contul Google Drive „%1$s”? Campfire uită contul și oprește sincronizarea. Nu se șterge nimic nici din bibliotecă, nici din dosarul din cloud.</string>
     <string name="settings_sync_disconnect_confirmation_failed">Deconectezi contul Dropbox? Campfire uită contul și oprește sincronizarea. Nu se șterge nimic nici din bibliotecă, nici din dosarul din cloud.</string>
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Deconectezi contul Google Drive? Campfire uită contul și oprește sincronizarea. Nu se șterge nimic nici din bibliotecă, nici din dosarul din cloud.</string>
     <string name="settings_sync_now">Sincronizează acum</string>
@@ -2302,7 +2302,7 @@
     <string name="backing_nothing_to_play">Încă nu e nimic de redat. Adaugă mai întâi o măsură cu un acord.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Renunți la modificări?</string>
-    <string name="backing_discard_changes_text">Modificările aduse stilului %1$s se vor pierde.</string>
+    <string name="backing_discard_changes_text">Modificările aduse stilului „%1$s” se vor pierde.</string>
     <string name="backing_style_automatic">Automat</string>
     <string name="backing_tab_played">Se cântă în cântec</string>
     <string name="backing_tab_not_played">Nu se cântă în cântec</string>

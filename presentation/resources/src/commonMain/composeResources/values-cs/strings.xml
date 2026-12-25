@@ -1700,7 +1700,7 @@
     <string name="song_details_link_duplicate">Tato adresa už v seznamu je</string>
     <string name="song_details_languages_edit">Spravovat jazyky</string>
     <string name="song_details_languages_add">Přidat jazyky</string>
-    <string name="song_details_remove_cover_art_confirmation">Odebrat obal písně %1$s?</string>
+    <string name="song_details_remove_cover_art_confirmation">Odebrat obal písně „%1$s“?</string>
     <string name="song_details_link_add">Přidat odkaz</string>
     <string name="song_details_attachment_add">Přidat soubor</string>
     <string name="song_details_attachment_remove">Odebrat %1$s</string>
@@ -1816,7 +1816,7 @@
     <string name="song_image_not_found">Obrázek nebyl nalezen: %1$s</string>
     <string name="song_image_add">Přidat obrázek</string>
     <string name="song_file_remove">Odebrat</string>
-    <string name="song_file_remove_confirmation">Odebrat %1$s z písně? Pokud je tento soubor ještě na jiném tvém zařízení, smaže se i tam.</string>
+    <string name="song_file_remove_confirmation">Odebrat „%1$s“ z písně? Pokud je tento soubor ještě na jiném tvém zařízení, smaže se i tam.</string>
     <string name="song_image_download">Stáhnout</string>
     <string name="picture_link_missing">Na této adrese není žádný obrázek ke stažení.</string>
     <string name="picture_link_not_picture">Tato adresa vede na stránku, ne na obrázek. Použij adresu samotného obrázku.</string>
@@ -1848,8 +1848,8 @@
     <string name="settings_sync_connected_as">Připojeno k Dropboxu jako %1$s</string>
     <string name="settings_sync_connected_as_google_drive">Připojeno k Disku Google jako %1$s</string>
     <string name="settings_sync_disconnect">Odpojit</string>
-    <string name="settings_sync_disconnect_confirmation">Odpojit účet Dropbox %1$s? Campfire zapomene účet a přestane synchronizovat. Z knihovny ani ze složky v cloudu se nic neodstraní.</string>
-    <string name="settings_sync_disconnect_confirmation_google_drive">Odpojit účet Disku Google %1$s? Campfire zapomene účet a přestane synchronizovat. Z knihovny ani ze složky v cloudu se nic neodstraní.</string>
+    <string name="settings_sync_disconnect_confirmation">Odpojit účet Dropbox „%1$s“? Campfire zapomene účet a přestane synchronizovat. Z knihovny ani ze složky v cloudu se nic neodstraní.</string>
+    <string name="settings_sync_disconnect_confirmation_google_drive">Odpojit účet Disku Google „%1$s“? Campfire zapomene účet a přestane synchronizovat. Z knihovny ani ze složky v cloudu se nic neodstraní.</string>
     <string name="settings_sync_disconnect_confirmation_failed">Odpojit účet Dropbox? Campfire zapomene účet a přestane synchronizovat. Z knihovny ani ze složky v cloudu se nic neodstraní.</string>
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Odpojit účet Disku Google? Campfire zapomene účet a přestane synchronizovat. Z knihovny ani ze složky v cloudu se nic neodstraní.</string>
     <string name="settings_sync_now">Synchronizovat</string>
@@ -2295,7 +2295,7 @@
     <string name="backing_nothing_to_play">Zatím není co přehrát. Nejdřív přidej takt s akordem.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Zahodit změny?</string>
-    <string name="backing_discard_changes_text">Tvoje změny ve stylu %1$s budou ztraceny.</string>
+    <string name="backing_discard_changes_text">Tvoje změny ve stylu „%1$s“ budou ztraceny.</string>
     <string name="backing_style_automatic">Automatický</string>
     <string name="backing_tab_played">Hrát v písni</string>
     <string name="backing_tab_not_played">Nehraje se v písni</string>

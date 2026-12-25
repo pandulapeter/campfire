@@ -1642,7 +1642,7 @@
     <string name="song_details_link_duplicate">Ez a webcím már szerepel a listában</string>
     <string name="song_details_languages_edit">Nyelvek kezelése</string>
     <string name="song_details_languages_add">Nyelvek hozzáadása</string>
-    <string name="song_details_remove_cover_art_confirmation">Eltávolítod a(z) %1$s dal borítóképét?</string>
+    <string name="song_details_remove_cover_art_confirmation">Eltávolítod a(z) „%1$s” dal borítóképét?</string>
     <string name="song_details_link_add">Hivatkozás hozzáadása</string>
     <string name="song_details_attachment_add">Fájl hozzáadása</string>
     <string name="song_details_attachment_remove">%1$s eltávolítása</string>
@@ -2227,7 +2227,7 @@
     <string name="backing_nothing_to_play">Még nincs mit lejátszani. Előbb adj hozzá egy ütemet akkorddal.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Elveted a módosításokat?</string>
-    <string name="backing_discard_changes_text">A(z) %1$s stíluson végzett módosításaid elvesznek.</string>
+    <string name="backing_discard_changes_text">A(z) „%1$s” stíluson végzett módosításaid elvesznek.</string>
     <string name="backing_style_automatic">Automatikus</string>
     <string name="backing_tab_played">Lejátszás a dalban</string>
     <string name="backing_tab_not_played">Nem szól a dalban</string>

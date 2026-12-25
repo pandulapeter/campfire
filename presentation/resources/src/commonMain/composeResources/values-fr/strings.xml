@@ -1647,7 +1647,7 @@
     <string name="song_details_link_duplicate">Cette adresse est déjà dans la liste</string>
     <string name="song_details_languages_edit">Gérer les langues</string>
     <string name="song_details_languages_add">Ajouter des langues</string>
-    <string name="song_details_remove_cover_art_confirmation">Supprimer la pochette de %1$s ?</string>
+    <string name="song_details_remove_cover_art_confirmation">Supprimer la pochette de « %1$s » ?</string>
     <string name="song_details_link_add">Ajouter un lien</string>
     <string name="song_details_attachment_add">Ajouter un fichier</string>
     <string name="song_details_attachment_remove">Supprimer %1$s</string>
@@ -1762,7 +1762,7 @@
     <string name="song_image_not_found">Image introuvable : %1$s</string>
     <string name="song_image_add">Ajouter une image</string>
     <string name="song_file_remove">Supprimer</string>
-    <string name="song_file_remove_confirmation">Supprimer %1$s de la chanson ? Si ce fichier est encore sur un autre de tes appareils, il y sera aussi supprimé.</string>
+    <string name="song_file_remove_confirmation">Supprimer « %1$s » de la chanson ? Si ce fichier est encore sur un autre de tes appareils, il y sera aussi supprimé.</string>
     <string name="song_image_download">Télécharger</string>
     <string name="picture_link_missing">Il n\'y a aucune image à télécharger à cette adresse.</string>
     <string name="picture_link_not_picture">Cette adresse mène à une page, pas à une image. Utilise l\'adresse de l\'image elle-même.</string>
@@ -1794,8 +1794,8 @@
     <string name="settings_sync_connected_as">Connecté à Dropbox en tant que %1$s</string>
     <string name="settings_sync_connected_as_google_drive">Connecté à Google Drive en tant que %1$s</string>
     <string name="settings_sync_disconnect">Déconnecter</string>
-    <string name="settings_sync_disconnect_confirmation">Déconnecter le compte Dropbox %1$s ? Campfire oublie le compte et arrête la synchronisation. Rien n\'est supprimé de la bibliothèque ni du dossier cloud.</string>
-    <string name="settings_sync_disconnect_confirmation_google_drive">Déconnecter le compte Google Drive %1$s ? Campfire oublie le compte et arrête la synchronisation. Rien n\'est supprimé de la bibliothèque ni du dossier cloud.</string>
+    <string name="settings_sync_disconnect_confirmation">Déconnecter le compte Dropbox « %1$s » ? Campfire oublie le compte et arrête la synchronisation. Rien n\'est supprimé de la bibliothèque ni du dossier cloud.</string>
+    <string name="settings_sync_disconnect_confirmation_google_drive">Déconnecter le compte Google Drive « %1$s » ? Campfire oublie le compte et arrête la synchronisation. Rien n\'est supprimé de la bibliothèque ni du dossier cloud.</string>
     <string name="settings_sync_disconnect_confirmation_failed">Déconnecter le compte Dropbox ? Campfire oublie le compte et arrête la synchronisation. Rien n\'est supprimé de la bibliothèque ni du dossier cloud.</string>
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Déconnecter le compte Google Drive ? Campfire oublie le compte et arrête la synchronisation. Rien n\'est supprimé de la bibliothèque ni du dossier cloud.</string>
     <string name="settings_sync_now">Synchroniser</string>
@@ -2234,7 +2234,7 @@
     <string name="backing_nothing_to_play">Rien à jouer pour l’instant. Ajoute d’abord une mesure avec un accord.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_discard_changes_title">Abandonner les modifications ?</string>
-    <string name="backing_discard_changes_text">Tes modifications de %1$s seront perdues.</string>
+    <string name="backing_discard_changes_text">Tes modifications de « %1$s » seront perdues.</string>
     <string name="backing_style_automatic">Automatique</string>
     <string name="backing_tab_played">Jouer dans la chanson</string>
     <string name="backing_tab_not_played">Pas jouée dans la chanson</string>
