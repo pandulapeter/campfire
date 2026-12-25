@@ -118,6 +118,19 @@ class WidgetPublisherTest {
     }
 
     @Test
+    fun `where it cannot be told which widgets are placed the covers stay and none is fetched`() = runTest {
+        val files = FakeWidgetFiles()
+        publisher(files).publish(snapshot = snapshot, allCoverAddresses = addresses, placed = everyWidget)
+        val covers = files.covers.toSet()
+        val fetched = mutableListOf<String>()
+        WidgetPublisher(files = files, getCoverArt = { fetched += it; CoverArtResult.Missing }, makeThumbnail = { it })
+            .publish(snapshot = snapshot, allCoverAddresses = addresses + ("c.cho" to "https://covers/c.jpg"), placed = null)
+        assertTrue(fetched.isEmpty())
+        assertEquals(covers, files.covers)
+        assertEquals(widgetCoverName("https://covers/a.jpg"), files.snapshots.last().coverOf("a.cho"))
+    }
+
+    @Test
     fun `with no widget placed nothing is fetched and every thumbnail is deleted`() = runTest {
         val files = FakeWidgetFiles()
         publisher(files).publish(snapshot = snapshot, allCoverAddresses = addresses, placed = everyWidget)

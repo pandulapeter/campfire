@@ -17,8 +17,11 @@ import kotlinx.coroutines.flow.Flow
  */
 interface WidgetPlacement {
 
-    /** The widgets placed now. */
-    suspend fun placedWidgets(): PlacedWidgets
+    /**
+     * The widgets placed now, or null where the platform cannot say, which is no reason to take the widgets for removed:
+     * their covers then stay as they are.
+     */
+    suspend fun placedWidgets(): PlacedWidgets?
 
     /**
      * Emits whenever a widget may have been placed or removed while the app is in front, for [placedWidgets] to be asked

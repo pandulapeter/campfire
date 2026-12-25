@@ -21,11 +21,11 @@ import kotlin.coroutines.resume
  *
  * @param readPlacedKinds Swift's `WidgetCenter.shared.getCurrentConfigurations`, which has no Objective-C API this module
  *   could call, answering the kind of every widget placed, or null where WidgetKit could not say. Then the last answer
- *   stands (nothing placed before the first), so a failed read never deletes the thumbnails of widgets still placed.
+ *   stands, null before the first, so a failed read never deletes the thumbnails of widgets still placed.
  */
 internal class IosWidgetPlacement(private val readPlacedKinds: ((List<String>?) -> Unit) -> Unit) : WidgetPlacement {
 
-    private var lastKnown = PlacedWidgets(hasRandomPicks = false, hasSetlist = false)
+    private var lastKnown: PlacedWidgets? = null
 
     override suspend fun placedWidgets() = suspendCancellableCoroutine { continuation ->
         readPlacedKinds { kinds ->
