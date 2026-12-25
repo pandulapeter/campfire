@@ -265,9 +265,9 @@
     <string name="import_review_summary_counts">שירים לייבוא: %1$d · סט־ליסטים: %2$d</string>
     <string name="import_review_name_taken_counts">שמות תפוסים: החלפה %1$d · שמירת שניהם %2$d</string>
     <plurals name="import_review_already_there">
-        <item quantity="one">אחד כבר נמצא בספרייה ונשאר כמו שהוא</item>
-        <item quantity="two">שניים כבר נמצאים בספרייה ונשארים כמו שהם</item>
-        <item quantity="other">%1$d כבר נמצאים בספרייה ונשארים כמו שהם</item>
+        <item quantity="one">קובץ אחד כבר נמצא בספרייה ונשאר כמו שהוא</item>
+        <item quantity="two">שני קבצים כבר נמצאים בספרייה ונשארים כמו שהם</item>
+        <item quantity="other">%1$d קבצים כבר נמצאים בספרייה ונשארים כמו שהם</item>
     </plurals>
     <string name="import_review_left_out_count">הושמטו לפי בחירתכם: %1$d</string>
     <string name="import_review_tags">תגיות לשירים המיובאים</string>

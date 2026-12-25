@@ -234,8 +234,8 @@
     <string name="import_review_summary_counts">Canzoni da importare: %1$d · Scalette: %2$d</string>
     <string name="import_review_name_taken_counts">Nomi già usati: Sostituisci %1$d · Mantieni entrambi %2$d</string>
     <plurals name="import_review_already_there">
-        <item quantity="one">Uno è già nella tua libreria e resta invariato</item>
-        <item quantity="other">%1$d sono già nella tua libreria e restano invariati</item>
+        <item quantity="one">Un file è già nella tua libreria e resta invariato</item>
+        <item quantity="other">%1$d file sono già nella tua libreria e restano invariati</item>
     </plurals>
     <string name="import_review_left_out_count">Esclusi da te: %1$d</string>
     <string name="import_review_tags">Tag per le canzoni importate</string>

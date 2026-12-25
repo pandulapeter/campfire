@@ -234,8 +234,8 @@
     <string name="import_review_summary_counts">Te importeren nummers: %1$d · Setlists: %2$d</string>
     <string name="import_review_name_taken_counts">Namen in gebruik: Vervangen %1$d · Beide houden %2$d</string>
     <plurals name="import_review_already_there">
-        <item quantity="one">Eén staat al in je bibliotheek en blijft ongewijzigd</item>
-        <item quantity="other">%1$d staan al in je bibliotheek en blijven ongewijzigd</item>
+        <item quantity="one">Eén bestand staat al in je bibliotheek en blijft ongewijzigd</item>
+        <item quantity="other">%1$d bestanden staan al in je bibliotheek en blijven ongewijzigd</item>
     </plurals>
     <string name="import_review_left_out_count">Door jou weggelaten: %1$d</string>
     <string name="import_review_tags">Tags voor de geïmporteerde nummers</string>

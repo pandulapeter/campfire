@@ -266,9 +266,9 @@
     <string name="import_review_summary_counts">Cântece de importat: %1$d · Liste: %2$d</string>
     <string name="import_review_name_taken_counts">Nume ocupate: Înlocuiește %1$d · Păstrează ambele %2$d</string>
     <plurals name="import_review_already_there">
-        <item quantity="one">Unul este deja în bibliotecă și rămâne neatins</item>
-        <item quantity="few">%1$d sunt deja în bibliotecă și rămân neatinse</item>
-        <item quantity="other">%1$d sunt deja în bibliotecă și rămân neatinse</item>
+        <item quantity="one">Un fișier este deja în bibliotecă și rămâne neatins</item>
+        <item quantity="few">%1$d fișiere sunt deja în bibliotecă și rămân neatinse</item>
+        <item quantity="other">%1$d de fișiere sunt deja în bibliotecă și rămân neatinse</item>
     </plurals>
     <string name="import_review_left_out_count">Omise de tine: %1$d</string>
     <string name="import_review_tags">Etichete pentru cântecele importate</string>

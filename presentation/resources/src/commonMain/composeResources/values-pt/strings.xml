@@ -235,7 +235,7 @@
     <string name="import_review_name_taken_counts">Nomes em uso: Substituir %1$d · Manter ambos %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Um arquivo já está na sua biblioteca e fica como está</item>
-        <item quantity="other">%1$d já estão na sua biblioteca e ficam como estão</item>
+        <item quantity="other">%1$d arquivos já estão na sua biblioteca e ficam como estão</item>
     </plurals>
     <string name="import_review_left_out_count">Deixados de fora por você: %1$d</string>
     <string name="import_review_tags">Tags das músicas importadas</string>

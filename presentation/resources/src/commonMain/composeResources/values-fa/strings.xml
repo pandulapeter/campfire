@@ -234,8 +234,8 @@
     <string name="import_review_summary_counts">آهنگ‌های واردشدنی: %1$d · فهرست‌های اجرا: %2$d</string>
     <string name="import_review_name_taken_counts">نام‌های تکراری: جایگزینی %1$d · نگه داشتن هر دو %2$d</string>
     <plurals name="import_review_already_there">
-        <item quantity="one">%1$d مورد از قبل در کتابخانهٔ شما است و دست‌نخورده می‌ماند</item>
-        <item quantity="other">%1$d مورد از قبل در کتابخانهٔ شما هستند و دست‌نخورده می‌مانند</item>
+        <item quantity="one">%1$d فایل از قبل در کتابخانهٔ شما است و دست‌نخورده می‌ماند</item>
+        <item quantity="other">%1$d فایل از قبل در کتابخانهٔ شما هستند و دست‌نخورده می‌مانند</item>
     </plurals>
     <string name="import_review_left_out_count">کنار گذاشته‌شده توسط شما: %1$d</string>
     <string name="import_review_tags">برچسب‌های آهنگ‌های واردشده</string>

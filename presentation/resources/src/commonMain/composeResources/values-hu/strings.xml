@@ -234,8 +234,8 @@
     <string name="import_review_summary_counts">Importálandó dalok: %1$d · Listák: %2$d</string>
     <string name="import_review_name_taken_counts">Foglalt nevek: felülírás %1$d · mindkettő marad %2$d</string>
     <plurals name="import_review_already_there">
-        <item quantity="one">Egy már megvan a könyvtáradban, és változatlan marad</item>
-        <item quantity="other">%1$d már megvan a könyvtáradban, és változatlan marad</item>
+        <item quantity="one">Egy fájl már megvan a könyvtáradban, és változatlan marad</item>
+        <item quantity="other">%1$d fájl már megvan a könyvtáradban, és változatlan marad</item>
     </plurals>
     <string name="import_review_left_out_count">Általad kihagyva: %1$d</string>
     <string name="import_review_tags">Címkék az importált dalokra</string>

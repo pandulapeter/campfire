@@ -234,8 +234,8 @@
     <string name="import_review_summary_counts">Τραγούδια για εισαγωγή: %1$d · Setlist: %2$d</string>
     <string name="import_review_name_taken_counts">Ονόματα σε χρήση: Αντικατάσταση (%1$d) · Και τα δύο (%2$d)</string>
     <plurals name="import_review_already_there">
-        <item quantity="one">Ένα υπάρχει ήδη στη βιβλιοθήκη σου και μένει ως έχει</item>
-        <item quantity="other">%1$d υπάρχουν ήδη στη βιβλιοθήκη σου και μένουν ως έχουν</item>
+        <item quantity="one">Ένα αρχείο υπάρχει ήδη στη βιβλιοθήκη σου και μένει ως έχει</item>
+        <item quantity="other">%1$d αρχεία υπάρχουν ήδη στη βιβλιοθήκη σου και μένουν ως έχουν</item>
     </plurals>
     <string name="import_review_left_out_count">Εξαιρέθηκαν από εσένα: %1$d</string>
     <string name="import_review_tags">Ετικέτες για τα τραγούδια της εισαγωγής</string>
