@@ -522,6 +522,17 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `the staves of a page of engraved music are read across the page`() {
+        // A system of two halves with a bar line's gap between them, the notes read as the private characters of their font.
+        val page = (0 until 12).flatMap { row ->
+            val text = if (row % 2 == 0) "\uE050 \uE0A4 \uE0A4" else "sail a boat"
+            glyphs(text, 50.0, 100.0 + row * 14, isMonospace = false) + glyphs(text, 300.0, 100.0 + row * 14, isMonospace = false)
+        }
+
+        assertEquals(12, texts(PdfLineLayout.buildLines(page, height = 792.0) {}).size)
+    }
+
+    @Test
     fun `the credits at the right margin of a page’s songs are no column`() = runTest {
         val words = (0..6).map { Placed(50, 700 - it * 14, "Paper boat $it") } + (0..6).map { Placed(50, 560 - it * 14, "Down to the sea $it") }
         val credits = listOf(Placed(400, 693, "A Songwriter"), Placed(400, 553, "Another One"))

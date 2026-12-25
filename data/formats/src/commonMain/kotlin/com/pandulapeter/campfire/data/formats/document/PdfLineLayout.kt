@@ -31,8 +31,14 @@ internal object PdfLineLayout {
     }
 
     /** The lines of a page as [height] as its margins are told by. */
-    fun buildLines(glyphs: List<Positioned>, height: Double, charge: (Int) -> Unit): List<Line> = 
+    fun buildLines(glyphs: List<Positioned>, height: Double, charge: (Int) -> Unit): List<Line> = if (isEngraved(glyphs)) rows(glyphs, charge) else
         buildLines(if (isChordsBehindInMonospace(glyphs)) glyphs.map { it.copy(span = it.span.copy(isMonospace = false)) } else glyphs, height, isPage = true, charge)
+
+    /** Whether a page is engraved music, whose staves with the syllables under them run across it: its font's notes have no letters to be, so they are read as private characters. */
+    private fun isEngraved(glyphs: List<Positioned>): Boolean {
+        val ink = glyphs.filter { it.span.text.isNotBlank() }
+        return ink.count { it.span.text.first() in '\uE000'..'\uF8FF' } * 5 > ink.size
+    }
 
     /** [isPage] is false for one side of a gutter already found, whose last line is a lyric rather than the page's footer. */
     private fun buildLines(glyphs: List<Positioned>, height: Double, isPage: Boolean, charge: (Int) -> Unit): List<Line> {
