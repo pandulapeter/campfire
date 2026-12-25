@@ -375,15 +375,11 @@ public object ChordSheetConverter {
         val named = knownTitle ?: PageTitle(headerEntry(header, "title") ?: "", headerEntry(header, "artist"))
         val restated = if (named.title.isBlank()) emptySet() else ChordSheetTitles.restated(lines, kinds, named.title, named.artist, title.omitted)
         val omitted = fields.omitted + title.omitted + restated
-        val definitions = ChordSheetDefinitions.definitions(
-            lines = lines.map { it.text },
-            // A shape in parentheses after its chord reads as a chord row with a note, `D7 (x-x-0-2-1-2)`.
-            candidates = kinds.indices.filter { (kinds[it] == LineKind.LYRIC || kinds[it] == LineKind.CHORD) && it !in omitted },
-        )
+        val definitions = ChordSheetDefinitions.definitions(lines.map { it.text }, kinds, omitted)
         val song = SongStructure.Song(
             // A credit printed both under the title and as a labelled line names the song once.
-            header = (header + definitions.defines.values).distinct(),
-            parts = SongStructure.of(lines, features, kinds, candidates, omitted + definitions.defines.keys + definitions.dropped, fields.changes, convertParentheses),
+            header = (header + definitions.entries).distinct(),
+            parts = SongStructure.of(lines, features, kinds, candidates, omitted + definitions.dropped, fields.changes, convertParentheses),
         )
         val output = SongWriter.write(song)
         // The key lines after the header and the blank line under it are the key changes the body writes.

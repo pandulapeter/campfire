@@ -131,10 +131,13 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   look, not only at the next heading; with no heading, a run of bold or italic lyrics is a chorus. An inset alone is
   not one (a second column or a bridge starts further in too), and a run right under the title is the header's (a
   credit, an album).
-- Chord shapes listed one a line become `{define}` lines (`ChordSheetDefinitions`). Of a chord listed both plain and
-  starred (`G/B`, `G/B*`) only the plain line is: the star is dropped where the chord is played and the app reads no
-  starred name, so no name defines the starred shape without mislabelling one. It goes, with the list's label
-  (`Chords used:`), where every other line of the list became a definition; otherwise it stays text.
+- Chord shapes listed one a line, or several and nothing else, or in a table with a row a string, become `{define}` lines
+  (`ChordSheetDefinitions`). Of a chord listed both plain and starred (`G/B`, `G/B*`) only the plain line is: the star is
+  dropped where the chord is played and the app reads no starred name, so no name defines the starred shape without
+  mislabelling one. It goes, with the list's label (`Chords used:`), where every other line of the list became a
+  definition; otherwise it stays text. One of several on a line or in a table that no name can define is a comment
+  instead, since its line is gone. A staff strummed once a chord looks like a table: under a heading, among the song's
+  chords, or coming back to a chord it is a tab.
 - The ChordPro program's plain text (`ChordProTextExport`): `-- Start of verse` / `-- End of verse` markers, a `-- Title:`
   line, and a literal `{chorus}` recall, which would otherwise make it pass for ChordPro, are read as headings, the title,
   and a recall.
