@@ -26,7 +26,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.listText
@@ -36,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.shortcut_find_on
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.navigation.label
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
@@ -149,7 +153,7 @@ private fun ShortcutItem(
     label = { Text(text = description, style = MaterialTheme.typography.bodyLarge) },
     controls = {
         FlowRow(
-            modifier = Modifier.widthIn(max = KEYS_MAX_WIDTH),
+            modifier = Modifier.widthIn(max = with(LocalDensity.current) { KEYS_MAX_WIDTH.toDp() }),
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -163,6 +167,10 @@ private fun ShortcutItem(
                         text = key.isolatedLeftToRight(),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // A combination of keys has no blank to wrap at.
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = MaterialTheme.typography.labelLarge.fontSize.shrinkToFit(),
                     )
                 }
             }
@@ -170,4 +178,5 @@ private fun ShortcutItem(
     },
 )
 
-private val KEYS_MAX_WIDTH = 200.dp
+/** In the text's own unit, so that a long key's name keeps its room at a large text size. */
+private val KEYS_MAX_WIDTH = 200.sp

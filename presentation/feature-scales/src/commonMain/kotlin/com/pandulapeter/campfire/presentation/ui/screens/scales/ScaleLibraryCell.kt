@@ -67,10 +67,10 @@ internal fun ScaleLibraryCell(
             color = LocalSecondAccentColor.current,
             textAlign = TextAlign.Center,
             // A long name takes a second line ("C double harmonic major"), since the names that begin alike are told apart by
-            // their ends.
-            maxLines = 2,
+            // their ends, and a third where the text size leaves two too little room.
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            autoSize = MaterialTheme.typography.titleMedium.fontSize.shrinkToFit(),
+            autoSize = MaterialTheme.typography.titleMedium.fontSize.shrinkToFit(linesFirst = 2),
         )
         updateTransition(targetState = geometry, label = "scaleLibraryDiagram").Crossfade(
             // A keyboard is taller than a neck, so the cell's height follows the fade rather than jumping at its end.

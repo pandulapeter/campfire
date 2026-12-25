@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 
 /**
  * A stepper as a row of an overflow menu: the name of what it sets, in a menu entry's style, at its paddings and its
@@ -33,7 +35,7 @@ internal fun MenuStepperRow(
 ) = Row(
     modifier = Modifier
         .widthIn(min = MENU_ROW_MIN_WIDTH)
-        .height(MENU_ROW_HEIGHT)
+        .heightIn(min = MENU_ROW_HEIGHT)
         .padding(horizontal = MENU_ROW_HORIZONTAL_PADDING),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -43,6 +45,9 @@ internal fun MenuStepperRow(
             .padding(end = MENU_ROW_LABEL_GAP),
         text = label,
         style = MaterialTheme.typography.labelLarge,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = MaterialTheme.typography.labelLarge.fontSize.shrinkToFit(),
     )
     stepper()
 }

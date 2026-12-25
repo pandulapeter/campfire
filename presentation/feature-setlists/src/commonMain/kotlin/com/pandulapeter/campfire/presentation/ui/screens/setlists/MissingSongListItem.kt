@@ -9,8 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import androidx.compose.material3.LocalTextStyle
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.components.songCard.CenteredSongCardContent
 import com.pandulapeter.campfire.presentation.ui.components.songCard.ListItemHeadline
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
@@ -93,8 +95,9 @@ internal fun MissingSongListItem(
             Text(
                 text = stringResource(Res.string.setlists_missing_song),
                 fontStyle = FontStyle.Italic,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
             )
         },
     )

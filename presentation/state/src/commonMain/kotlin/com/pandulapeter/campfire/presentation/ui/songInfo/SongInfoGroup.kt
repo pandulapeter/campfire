@@ -43,6 +43,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_next
 import com.pandulapeter.campfire.presentation.ui.components.labels.tagPillHeight
 import com.pandulapeter.campfire.presentation.ui.components.scaled
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.localization.grouped
 
@@ -163,6 +164,7 @@ internal fun SongInfoAction(
         color = MaterialTheme.colorScheme.primary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        autoSize = MaterialTheme.typography.labelLarge.scaled(fontScale).fontSize.shrinkToFit(),
     )
 }
 

@@ -17,7 +17,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -26,7 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
-import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.appBar.FittedAppBarTitle
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -52,12 +51,7 @@ internal fun ImportReportTopAppBar(
             transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
         ) { (title, subtitle) ->
             Column {
-                Text(
-                    text = title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
-                )
+                FittedAppBarTitle(title)
                 subtitle?.let {
                     Text(
                         text = it,
