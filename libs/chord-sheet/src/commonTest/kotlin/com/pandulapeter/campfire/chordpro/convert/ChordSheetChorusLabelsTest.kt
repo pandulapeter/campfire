@@ -62,6 +62,17 @@ class ChordSheetChorusLabelsTest {
     }
 
     @Test
+    fun `a labelled chorus keeps its alternative last lines numbered in parentheses`() {
+        val song = converted("Road\n\nC   G   Am\n\n1. The river runs away\nAnd takes the boat\n\nR: Sing it to the shore\nSing it out\n(1) by the river\n(2) by the sea\n\n2. The mill is old\nAnd turns all day")
+        assertTrue("Sing it out\n(1) by the river\n(2) by the sea\n{end_of_chorus}" in song, song)
+    }
+
+    @Test
+    fun `a labelled chorus ends at a verse the song numbers in parentheses`() {
+        assertEquals(mapOf(2 to 4), ends("(1) The river runs", "And takes the boat", "Ref.: Sing it to the shore", "Sing it to the sea", "(2) The mill is old", "And turns all day", verseNumbers = setOf(0, 4)))
+    }
+
+    @Test
     fun `a label is a word of the lyric where nothing shows the line its chorus ends at`() {
         assertEquals(emptyMap(), ends("The river runs away", "Ref.: Sing it to the shore", "Sing it to the sea", "The mill is old"))
         assertEquals(emptyMap(), ends("The river runs away", "Ref.: Sing it to the shore", "Sing it to the sea", "The mill is old", ""))

@@ -36,12 +36,13 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   none names only the paragraph under each heading (going on over a staff, or a lyric keeping the section's own look). A
   numbered verse ends at its blank line unless choruses are headed on a line of their own. A chorus labelled on its
   first line of words (`Ref.: Sing it out`, `ChordSheetChorusLabels`) is never a recall, and ends at the first blank
-  line, numbered line, or heading, going on over a blank line only in a sheet spaced apart line by line (where a stanza
-  set otherwise, a number, or a verse's heading then follows, none of these a sign where the chorus opens the song) or
-  to a stanza in its own bold or italic; where nothing shows its end the label stays text, since a chorus running over
-  the next verse is worse than none. Rows of chords alone after a section's last words are outside it. A section naming
-  its stanza alone, but for a numbered verse, a labelled chorus, and one of a single line, goes on over a blank line
-  where the next stanza opens with one of its lines again.
+  line, numbered line (`(1)` only where it numbers a verse, else it is the chorus's alternative ending), or heading,
+  going on over a blank line only in a sheet spaced apart line by line (where a stanza set otherwise, a number, or a
+  verse's heading then follows, none of these a sign where the chorus opens the song) or to a stanza in its own bold or
+  italic; where nothing shows its end the label stays text, since a chorus running over the next verse is worse than
+  none. Rows of chords alone after a section's last words are outside it. A section naming its stanza alone, but for a
+  numbered verse, a labelled chorus, and one of a single line, goes on over a blank line where the next stanza opens
+  with one of its lines again.
 - A chorus heading is a recall where nothing is under it, where it asks for a repeat, where it closes a verse in a song
   that heads and numbers none (right under it, apart from words with no chords of their own), or where it stands
   otherwise than the heading of the first chorus written (`ChordSheetChorusCalls`), but never over a line of that chorus.

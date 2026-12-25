@@ -49,7 +49,8 @@ internal object ChordSheetChorusLabels {
 
     /**
      * Where the choruses labelled on the lines in [labels] end: at the blank line under them, at a line that opens with a
-     * number, whether or not the song's numbers are in order, or at a heading, whichever comes first.
+     * number, whether or not the song's numbers are in order, or at a heading, whichever comes first. One in parentheses that
+     * numbers no verse of the song is the chorus's own, on a line its repeats end with in turn (`(1) by the shore`).
      */
     private class Ends(
         private val lines: List<Rendered>,
@@ -146,6 +147,6 @@ internal object ChordSheetChorusLabels {
     /** Fewer letters than these are a count or a name of a chord, not the words of a chorus. */
     private const val MIN_LETTERS = 4
     private val opening = Regex("^\\s*(\\p{L}[\\p{L} ]{0,11}?) ?[0-9]{0,2}\\s*(?:\\. ?[;:]|[.:])(?:\\s?(?:[0-9]{1,2}|[iI]{1,3}) ?[.:]|[0-9]{1,2}(?=\\s))?\\s*(?=\\S)")
-    private val numbered = Regex("^\\s*\\(?[1-9][0-9]?(?:\\.\\)|[.):])(?![0-9])")
+    private val numbered = Regex("^\\s*[1-9][0-9]?(?:\\.\\)|[.):])(?![0-9])")
     private val field = Regex("^\\s*\\p{L}:")
 }
