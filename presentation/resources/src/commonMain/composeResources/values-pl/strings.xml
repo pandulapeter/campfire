@@ -322,9 +322,9 @@
         <item quantity="other">%1$d załączników pominiętych</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s głos pominięty: partytura ma ich więcej, niż można pokazać</item>
-        <item quantity="few">%1$s głosy pominięte: partytura ma ich więcej, niż można pokazać</item>
-        <item quantity="other">%1$s głosów pominiętych: partytura ma ich więcej, niż można pokazać</item>
+        <item quantity="one">%1$s głos pominięty: partytura ma ich więcej, niż można pokazać</item>
+        <item quantity="few">%1$s głosy pominięte: partytura ma ich więcej, niż można pokazać</item>
+        <item quantity="other">%1$s głosów pominiętych: partytura ma ich więcej, niż można pokazać</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Podgląd: jeszcze nie w bibliotece</string>

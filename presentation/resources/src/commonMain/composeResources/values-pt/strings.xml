@@ -286,8 +286,8 @@
         <item quantity="other">%1$d anexos deixados de fora</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s parte deixada de fora: a partitura tem mais do que é possível mostrar</item>
-        <item quantity="other">%1$s partes deixadas de fora: a partitura tem mais do que é possível mostrar</item>
+        <item quantity="one">%1$s parte deixada de fora: a partitura tem mais do que é possível mostrar</item>
+        <item quantity="other">%1$s partes deixadas de fora: a partitura tem mais do que é possível mostrar</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Prévia: ainda não está na biblioteca</string>

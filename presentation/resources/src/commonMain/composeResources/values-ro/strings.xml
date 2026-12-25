@@ -328,9 +328,9 @@
         <item quantity="other">%1$d de atașamente omise</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s partidă omisă: partitura are mai multe decât se pot afișa</item>
-        <item quantity="few">%1$s partide omise: partitura are mai multe decât se pot afișa</item>
-        <item quantity="other">%1$s de partide omise: partitura are mai multe decât se pot afișa</item>
+        <item quantity="one">%1$s partidă omisă: partitura are mai multe decât se pot afișa</item>
+        <item quantity="few">%1$s partide omise: partitura are mai multe decât se pot afișa</item>
+        <item quantity="other">%1$s de partide omise: partitura are mai multe decât se pot afișa</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Previzualizare: încă nu e în bibliotecă</string>

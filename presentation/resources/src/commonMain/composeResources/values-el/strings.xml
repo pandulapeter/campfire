@@ -285,8 +285,8 @@
         <item quantity="other">%1$d συνημμένα έμειναν απέξω</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s φωνή έμεινε απέξω: η παρτιτούρα έχει περισσότερες από όσες μπορούν να εμφανιστούν</item>
-        <item quantity="other">%1$s φωνές έμειναν απέξω: η παρτιτούρα έχει περισσότερες από όσες μπορούν να εμφανιστούν</item>
+        <item quantity="one">%1$s φωνή έμεινε απέξω: η παρτιτούρα έχει περισσότερες από όσες μπορούν να εμφανιστούν</item>
+        <item quantity="other">%1$s φωνές έμειναν απέξω: η παρτιτούρα έχει περισσότερες από όσες μπορούν να εμφανιστούν</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Προεπισκόπηση: δεν είναι ακόμα στη βιβλιοθήκη σου</string>

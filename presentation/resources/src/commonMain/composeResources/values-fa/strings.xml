@@ -285,8 +285,8 @@
         <item quantity="other">%1$d پیوست کنار گذاشته شد</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s پارت کنار گذاشته شد: پارتیتور بیش از آن پارت دارد که بتوان نشان داد</item>
-        <item quantity="other">%1$s پارت کنار گذاشته شد: پارتیتور بیش از آن پارت دارد که بتوان نشان داد</item>
+        <item quantity="one">%1$s پارت کنار گذاشته شد: پارتیتور بیش از آن پارت دارد که بتوان نشان داد</item>
+        <item quantity="other">%1$s پارت کنار گذاشته شد: پارتیتور بیش از آن پارت دارد که بتوان نشان داد</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">پیش‌نمایش: هنوز در کتابخانهٔ شما نیست</string>

@@ -325,9 +325,9 @@
         <item quantity="other">Vynecháno %1$d příloh</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">Vynechán %1$s hlas: partitura jich má víc, než lze zobrazit</item>
-        <item quantity="few">Vynechány %1$s hlasy: partitura jich má víc, než lze zobrazit</item>
-        <item quantity="other">Vynecháno %1$s hlasů: partitura jich má víc, než lze zobrazit</item>
+        <item quantity="one">Vynechán %1$s hlas: partitura jich má víc, než lze zobrazit</item>
+        <item quantity="few">Vynechány %1$s hlasy: partitura jich má víc, než lze zobrazit</item>
+        <item quantity="other">Vynecháno %1$s hlasů: partitura jich má víc, než lze zobrazit</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Náhled: zatím není v knihovně</string>

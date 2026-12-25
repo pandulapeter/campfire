@@ -285,8 +285,8 @@
         <item quantity="other">%1$d allegati esclusi</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s parte esclusa: la partitura ne ha più di quante se ne possano mostrare</item>
-        <item quantity="other">%1$s parti escluse: la partitura ne ha più di quante se ne possano mostrare</item>
+        <item quantity="one">%1$s parte esclusa: la partitura ne ha più di quante se ne possano mostrare</item>
+        <item quantity="other">%1$s parti escluse: la partitura ne ha più di quante se ne possano mostrare</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Anteprima: non ancora nella tua libreria</string>

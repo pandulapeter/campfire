@@ -329,7 +329,7 @@
     <plurals name="import_review_parts_left_out">
         <item quantity="one">תפקיד אחד הושמט: בפרטיטורה יש יותר תפקידים ממה שאפשר להציג</item>
         <item quantity="two">שני תפקידים הושמטו: בפרטיטורה יש יותר תפקידים ממה שאפשר להציג</item>
-        <item quantity="other">%1$s תפקידים הושמטו: בפרטיטורה יש יותר תפקידים ממה שאפשר להציג</item>
+        <item quantity="other">%1$s תפקידים הושמטו: בפרטיטורה יש יותר תפקידים ממה שאפשר להציג</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">תצוגה מקדימה: עדיין לא בספרייה</string>
