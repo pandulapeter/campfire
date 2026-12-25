@@ -108,8 +108,8 @@
     <string name="import_report_edit">Megnyitás a szerkesztőben</string>
     <string name="import_details">Részletek</string>
     <plurals name="import_replace_title">
-        <item quantity="one">%1$d fájl cseréje?</item>
-        <item quantity="other">%1$d fájl cseréje?</item>
+        <item quantity="one">%1$d fájl felülírása?</item>
+        <item quantity="other">%1$d fájl felülírása?</item>
     </plurals>
     <plurals name="import_replace_message">
         <item quantity="one">A könyvtáradban lévő fájl felülíródik. Ez nem vonható vissza.</item>
@@ -186,7 +186,7 @@
         <item quantity="other">%1$d fájl túl nagy, ezeket nem lehet importálni.</item>
     </plurals>
     <string name="import_conflicts_keep_both">Maradjon mindkettő</string>
-    <string name="import_conflicts_keep_both_description">Importálás a meglévő fájlok mellé, \"_2\" számozással</string>
+    <string name="import_conflicts_keep_both_description">Importálás a meglévő fájlok mellé, „_2” számozással</string>
     <string name="import_conflicts_replace">Felülírás</string>
     <string name="import_conflicts_replace_description">A könyvtáradban lévő fájlok helyére kerülnek. A felülírt fájlok elvesznek.</string>
     <string name="import_conflicts_mixed">Vegyes</string>
@@ -328,7 +328,7 @@
     <string name="songs_sorting_mode_by_artist">Előadó</string>
     <string name="songs_sorting_mode_by_title">Cím</string>
     <string name="songs_empty_title">A könyvtárad üres</string>
-    <string name="songs_empty_hint">Hozz létre egy dalt, illessz be egyet a vágólapról, importálj dalokat, PDF- vagy Word-dokumentumokat és zip archívumokat, vagy add hozzá a bemutató könyvtárat.</string>
+    <string name="songs_empty_hint">Hozz létre egy dalt, illessz be egyet a vágólapról, importálj dalokat, PDF- vagy Word-dokumentumokat és zip-archívumokat, vagy add hozzá a bemutató könyvtárat.</string>
     <string name="songs_create_song">Dal létrehozása</string>
     <string name="songs_paste_from_clipboard">Beillesztés a vágólapról</string>
     <string name="christmas_card_title">Christmas by the Campfire</string>
@@ -340,7 +340,7 @@
     <string name="add_songs_tip_paste_hint_with_links">Másold ki egy dal linkjét vagy tartalmát, és illeszd be ide, vagy oszd meg az oldalt a Campfire-rel. Csak a dalt tartja meg, hirdetések és felesleg nélkül, mindezt az eszközödön.</string>
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Másold ki egy dal linkjét vagy tartalmát, és illeszd be ide. A Campfire csak a dalt tartja meg, hirdetések és felesleg nélkül, mindezt az eszközödön.</string>
     <string name="add_songs_tip_import_title">Hozd át a dalaidat egy másik alkalmazásból</string>
-    <string name="add_songs_tip_import_hint">Exportáld a dalaidat egy másik daloskönyv-alkalmazásból, lehetőleg zip archívumként vagy biztonsági mentésként, és importáld ide. ChordPro-, PDF-, Word- és szövegfájlok is használhatók.</string>
+    <string name="add_songs_tip_import_hint">Exportáld a dalaidat egy másik daloskönyv-alkalmazásból, lehetőleg zip-archívumként vagy biztonsági mentésként, és importáld ide. ChordPro-, PDF-, Word- és szövegfájlok is használhatók.</string>
     <string name="add_songs_tip_write_hint">Írd be a szöveget, majd tedd fölé az akkordokat.</string>
     <string name="songs_paste_converted">A dalszöveg fölé írt akkordokat a Campfire a szövegbe illesztette. Ellenőrizd a címet és az előadót, majd mentsd el.</string>
     <string name="songs_paste_chordpro">A szöveg már ChordPro formátumú, így változatlan maradt. Ellenőrizd a címet és az előadót, majd mentsd el.</string>
@@ -556,7 +556,7 @@
     <string name="recently_deleted_restore">Visszaállítás</string>
     <string name="recently_deleted_delete_all">Összes törlése</string>
     <string name="recently_deleted_delete_confirmation">Véglegesen törlöd ezt: „%1$s”? Ez nem vonható vissza.</string>
-    <string name="recently_deleted_delete_all_confirmation">A listán szereplő összes elem véglegesen törlődik. Ez nem vonható vissza.</string>
+    <string name="recently_deleted_delete_all_confirmation">Az összes nemrég törölt elem véglegesen törlődik. Ez nem vonható vissza.</string>
     <string name="recently_deleted_kept">Egy másolat 30 napig megmarad a Beállítások Könyvtár fülén, a „Nemrég törölt” részben.</string>
     <string name="recently_deleted_not_kept">„%1$s” törölve, de másolatot nem sikerült megőrizni</string>
     <string name="settings_library_delete">Könyvtár törlése</string>
@@ -571,7 +571,7 @@
     <string name="settings_library_storage_offline_granted">A Campfire internetkapcsolat nélkül is megnyílik ebben a böngészőben. A böngésző vállalta, hogy megőrzi az alkalmazást és a könyvtárat, amíg nem törlöd az oldal adatait.</string>
     <string name="settings_library_storage_offline_best_effort">A Campfire internetkapcsolat nélkül is megnyílik ebben a böngészőben. A böngésző megőrzi az alkalmazást és a könyvtárat, de még nem vállalta, hogy akkor is megtartja őket, ha kevés a szabad hely az eszközön. Ha könyvjelzőt teszel az oldalra, vagy rendszeresen használod, ez általában megváltozik; addig egy exportálás vagy a szinkronizálás máshol is megőriz egy másolatot a könyvtárról.</string>
     <string name="settings_library_storage_online_only">A Campfire-t nem sikerült elmenteni ebben a böngészőben, ezért csak internetkapcsolattal nyílik meg.</string>
-    <string name="settings_import">Dalok, dokumentumok vagy zip archívumok importálása…</string>
+    <string name="settings_import">Dalok, dokumentumok vagy zip-archívumok importálása…</string>
     <string name="settings_export_all">Könyvtár exportálása zipként</string>
     <string name="settings_export_all_kept_description">Ha minden be van kapcsolva, a fájlban a teljes könyvtárad benne van, kivéve a listákon kívül módosított hangnemeket, capókat és tempókat. Hagyd ki, amire más alkalmazásoknak nincs szükségük: maga a könyvtár nem változik.</string>
     <string name="settings_export_all_left_out_description">Ami ki van kapcsolva, az hiányzik a fájlból, így az nem a könyvtárad teljes másolata. Maga a könyvtár nem változik.</string>
@@ -606,7 +606,7 @@
     <string name="settings_capo_keeps_key">A capo megtartja a hangnemet</string>
     <string name="settings_capo_keeps_key_description">A dalra tett capo csak a lefogott fogásokat változtatja meg, a dal a hangnemében marad. A dalfájlba írt capo továbbra is a hangnemét adja meg.</string>
     <string name="settings_metronome_description">A Metronóm fül és a dalok képernyőjén a metronóm, a dalok tempójával és ütemmutatójával együtt</string>
-    <string name="settings_tuner_description">A Hangoló fül, és a mikrofon, amelyen keresztül hallgat</string>
+    <string name="settings_tuner_description">A Hangoló fül és a mikrofon, amellyel a hangszeredet hallja</string>
     <string name="settings_scales_description">A Skálák fül: minden skála és modus, amit az alkalmazás ismer, a hangszereden ábrázolva</string>
     <string name="settings_chord_library_description">Az Akkordok fül: minden akkord, amit az alkalmazás ismer, a hangszereden ábrázolva</string>
     <string name="settings_scale_suggestions">Skálajavaslatok</string>
@@ -1183,7 +1183,7 @@
     <string name="tuner_notice_not_supported">Ez a böngésző nem engedi, hogy egy oldal a mikrofont használja.</string>
     <string name="tuner_notice_failed">A mikrofont nem sikerült megnyitni.</string>
     <string name="tuner_notice_silent">Még semmi sem hallatszik. Ha szól egy húr, ellenőrizd, hogy a mikrofon nincs-e elnémítva vagy teljesen lehalkítva, és hogy a Campfire használhatja-e.</string>
-    <string name="tuner_notice_waiting">Válassz ki bármit az oldalon, vagy nyomj meg egy billentyűt, hogy a böngésző hallgathasson.</string>
+    <string name="tuner_notice_waiting">Válassz ki bármit az oldalon, vagy nyomj meg egy billentyűt, hogy a böngésző használhassa a mikrofont.</string>
     <string name="tuner_use_microphone">Mikrofon használata</string>
     <string name="tuner_notice_silent_enhancements">Ellenőrizd, hogy a mikrofon nincs-e elnémítva, és hogy a Campfire használhatja-e. A Windows a kitartott hangot zajként is eltávolíthatja: kapcsold ki a hangbeállításokban a mikrofon hangjavításait.</string>
     <string name="tuner_open_settings">Beállítások megnyitása</string>
@@ -1396,8 +1396,8 @@
     <string name="picture_source_photos">Fotók</string>
     <string name="picture_source_files">Fájlok</string>
     <string name="picture_source_link">Linkről</string>
-    <string name="picture_link_address">A kép címe</string>
-    <string name="picture_link_hint">Egy webes kép címe. A Campfire egyszer letölti, és egy másolatát a dalban tárolja, így internet nélkül is látszik.</string>
+    <string name="picture_link_address">A kép webcíme</string>
+    <string name="picture_link_hint">Egy kép webcíme. A Campfire egyszer letölti, és egy másolatát a dalban tárolja, így internet nélkül is látszik.</string>
     <string name="picture_link_invalid">Adj meg egy https://-sel kezdődő címet</string>
     <string name="song_editor_insert_chorus_recall">Refrén ismétlése</string>
     <string name="song_editor_insert_comment">Megjegyzés</string>
@@ -1430,7 +1430,7 @@
     <string name="song_editor_transpose_text_down">Szöveg transzponálása le</string>
     <string name="song_editor_prettify">ChordPro formázása</string>
     <string name="song_editor_revert">Minden módosítás visszavonása</string>
-    <string name="song_editor_chordpro_reference">ChordPro dokumentáció</string>
+    <string name="song_editor_chordpro_reference">ChordPro-dokumentáció</string>
     <string name="song_editor_find">Keresés</string>
     <string name="song_editor_find_and_replace">Keresés és csere</string>
     <string name="song_editor_find_query">Keresett szöveg</string>
@@ -1671,7 +1671,7 @@
     <string name="cover_art_search_busy">A MusicBrainz most túlterhelt, hamarosan újra próbálkozunk…</string>
     <string name="cover_art_search_no_results">Nincs borítóval rendelkező találat. Próbáld az album címével, vagy kevesebb szóval.</string>
     <string name="cover_art_search_failed">A keresés nem sikerült.</string>
-    <string name="cover_art_search_remove">Borító eltávolítása</string>
+    <string name="cover_art_search_remove">Borítókép eltávolítása</string>
     <string name="cover_art_search_attribution">Kiadványok a MusicBrainzről és az iTunesból, borítók a Cover Art Archive-ból és az Apple-től</string>
     <string name="cover_art_address_mode">Webcím</string>
     <string name="cover_art_address">A kép webcíme</string>
@@ -1763,7 +1763,7 @@
     <string name="picture_link_missing">Ezen a címen nincs letölthető kép.</string>
     <string name="picture_link_not_picture">Ez a cím egy oldalra vezet, nem képre. Magának a képnek a címét add meg.</string>
     <string name="picture_link_unreachable">A képet nem sikerült letölteni: az oldal nem válaszolt, vagy nem engedi. Mentsd el a képet, majd add hozzá a fájljaid közül.</string>
-    <string name="song_image_refused_format">Ez a fajta kép nem jeleníthető meg minden eszközön. Válassz helyette PNG, JPEG, GIF vagy WebP fájlt.</string>
+    <string name="song_image_refused_format">Ez a fajta kép nem jeleníthető meg minden eszközön. Válassz helyette PNG-, JPEG-, GIF- vagy WebP-fájlt.</string>
     <string name="song_image_refused_too_large">Ez a kép nagyobb 8 MB-nál, ami a legtöbb, amit egy dal tartalmazhat.</string>
     <string name="song_image_refused_too_many_pixels">Ez a kép több mint 25 megapixeles, nagyobb annál, amit egy dal meg tud jeleníteni.</string>
     <string name="song_image_refused_not_image">Ez a fájl nem kép.</string>
@@ -1853,7 +1853,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Újdonságok a Campfire %1$s verziójában</string>
-    <string name="whats_new_message">• **Keresés a dalszövegekben** Írj be pár szót egy dalból, és a szövege alapján is megtalálod; a lista a talált sort mutatja, és kiemeli, amit kerestél.\n• **Könnyebben olvasható dalok** Az új Félkövér dalszöveg kapcsoló messziről segít, a hosszú sorok széles képernyőn szélesebb hasábot kapnak, és egy rács ütemei egyforma szélesek.\n• **Fejlettebb kíséret** A dal kísérete szüneteltethető, és ugyanattól az ütemtől folytatódik, az elhangzott ütemek halványabbak, a Kíséret pedig az Eszközök közül saját fülre költözött.\n• **Fejlettebb dalszerkesztő** A Vizuális nézetben írj egy akkordot szögletes zárójelbe a beillesztéséhez, és mozgasd az akkordokat betűnként; gyors gépelésnél már nem vesznek el betűk.\n• **Módosítások áthelyezése a dal fájljába** A játék közben átállított tempó, transzponálás vagy capo most már beírható a dal fájljába, és rögtön vissza is vonható.\n• **Fejlettebb importálás** Több beillesztett tab olvasható be, a Refrén x2 típusú címek megőrzik a számukat, és a tabok miatt már nem olvassa a dalt német jelöléssel.</string>
+    <string name="whats_new_message">• **Keresés a dalszövegekben** Írj be pár szót egy dalból, és a szövege alapján is megtalálod; a lista a talált sort mutatja, és kiemeli, amit kerestél.\n• **Könnyebben olvasható dalok** Az új Félkövér dalszöveg kapcsoló messziről segít, a hosszú sorok széles képernyőn szélesebb hasábot kapnak, és egy rács ütemei egyforma szélesek.\n• **Fejlettebb kíséret** A dal kísérete szüneteltethető, és ugyanattól az ütemtől folytatódik, az elhangzott ütemek halványabbak, a Kíséret pedig az Eszközök közül saját fülre költözött.\n• **Fejlettebb dalszerkesztő** A Vizuális nézetben írj egy akkordot szögletes zárójelbe a beillesztéséhez, és mozgasd az akkordokat betűnként; gyors gépelésnél már nem vesznek el betűk.\n• **Módosítások áthelyezése a dal fájljába** A játék közben átállított tempó, transzponálás vagy capo most már beírható a dal fájljába, és rögtön vissza is vonható.\n• **Fejlettebb importálás** Több beillesztett tab olvasható be, a Refrén x2 típusú címek megőrzik a számukat, és a tabok miatt a Campfire már nem véli német jelölésűnek a dalt.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Nyolc klasszikus angol nyelvű karácsonyi ének szöveggel, akkordokkal és kísérettel, ingyenesen letölthetően.</string>
     <string name="whats_new_card_button">Lista beszerzése</string>
@@ -2146,7 +2146,7 @@
     <string name="shortcut_screen">Ugrás ide: %1$s</string>
     <string name="shortcut_new">Új dal vagy lista</string>
     <string name="shortcut_paste">Új dal a vágólapon lévő szövegből</string>
-    <string name="shortcut_select_all">Minden listázott dal kijelölése kijelöléskor</string>
+    <string name="shortcut_select_all">Kijelölés közben minden listázott dal kijelölése</string>
     <string name="shortcut_edit">A dal szerkesztése</string>
     <string name="shortcut_zoom">Nagyobb vagy kisebb szöveg</string>
     <string name="shortcut_zoom_reset">Szöveg az alapméretén</string>
@@ -2206,7 +2206,7 @@
     <string name="backing_save_as_song_title">Mentés dalként</string>
     <string name="backing_style_name">Név</string>
     <string name="backing_style_name_taken_title">„%1$s” már létezik</string>
-    <string name="backing_style_name_taken">A könyvtáradban már van ilyen nevű stílus. Cseréld le, vagy válassz másik nevet.</string>
+    <string name="backing_style_name_taken">A könyvtáradban már van ilyen nevű stílus. Írd felül, vagy válassz másik nevet.</string>
     <string name="backing_style_another_name">Másik név</string>
     <string name="backing_style_changed_title">A stílus megváltozott</string>
     <string name="backing_style_changed">„%1$s” megváltozott, mióta kiválasztottad: a módosítás egy másik eszközről, szinkronizálással érkezett. Írd felül, vagy tartsd meg mindkettőt úgy, hogy a sajátodat újként mented.</string>

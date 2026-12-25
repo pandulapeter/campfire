@@ -34,7 +34,7 @@ A dalokat te hozod: illessz be egy akkordlapot, importálj fájlokat, vagy írj 
 
 Hozd a dalaidat
 • Illessz be egy akkordlapot, egy weboldalt vagy csak a linkjét, vagy húzd rá az ablakra: a lap sallangjai kimaradnak, az akkordok transzponálhatók lesznek
-• Importálj ChordPro-, szöveg-, PDF-, Word- és ABC-fájlokat, zip archívumokat és más daloskönyv-appok mentéseit
+• Importálj ChordPro-, szöveg-, PDF-, Word- és ABC-fájlokat, zip-archívumokat és más daloskönyv-appok mentéseit
 
 Olvasás kéz nélkül
 • Lapozz oldalt vagy hasábot kattintással, nyilakkal vagy Bluetooth-pedállal

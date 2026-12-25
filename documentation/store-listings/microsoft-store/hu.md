@@ -41,7 +41,7 @@ A dalokat te hozod: illessz be egy akkordlapot, importáld a fájljaidat, vagy �
 Hozd a dalaidat
 • Illessz be egy akkordlapot, vagy húzd rá az ablakra, és megnyílik a szerkesztőben. A dalszöveg fölé írt akkordokból valódi, transzponálható akkordok lesznek
 • Illessz be egy teljes weboldalt, vagy csak a linkjét, és a Campfire csak a dalt tartja meg, a lap sallangjai nélkül, ahogy a PDF- és Word-dokumentumoknál is
-• ChordPro-, egyszerű szöveg-, PDF-, Word- és ABC-fájlok, teljes zip archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása; mentés előtt mindent átnézhetsz
+• ChordPro-, egyszerű szöveg-, PDF-, Word- és ABC-fájlok, teljes zip-archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása; mentés előtt mindent átnézhetsz
 
 Olvasás kéz nélkül
 • Lapozz oldalanként vagy hasábonként kattintással, a nyílbillentyűkkel vagy Bluetooth-pedállal; minden sor elérhető csak a fel és le nyíllal
@@ -157,7 +157,7 @@ Képek a dal oldalain, például a kotta fényképe, és a dalhoz csatolt PDF-ek
 Szerkeszd a dalt úgy, ahogy megjelenik, az akkordokat a szótagjaikra húzva, vagy ChordPro-szövegként, szintaxiskiemeléssel és hibajelzéssel
 ```
 ```
-ChordPro-, egyszerű szöveg-, PDF-, Word- és ABC-fájlok (kottaként megjelenítve), zip archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása
+ChordPro-, egyszerű szöveg-, PDF-, Word- és ABC-fájlok (kottaként megjelenítve), zip-archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása
 ```
 ```
 Ossz meg egy dalt vagy listát linkként vagy QR-kóddal, amelyet bárki megnyithat a Campfire-ben
