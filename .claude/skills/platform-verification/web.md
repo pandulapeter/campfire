@@ -56,7 +56,7 @@
 
 ## In mobile Chrome, with a real soft keyboard
 
-Desktop Chrome cannot show one, so use the `Medium_Phone` emulator's Chrome ([android.md](android.md) for booting it):
+Desktop Chrome cannot show one, so use the emulator's Chrome ([android.md](android.md) for booting it):
 
 - `adb reverse tcp:8080 tcp:8080`, open `http://localhost:8080/`, `adb forward tcp:9222
   localabstract:chrome_devtools_remote`, and drive the page over CDP (`Runtime.evaluate` from a small Node 24 script

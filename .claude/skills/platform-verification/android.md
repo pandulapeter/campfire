@@ -24,18 +24,17 @@ work needs.
   (read only, so it runs beside other instances and nothing persists; add `-no-window -port 5580` to run headless),
   find its serial (`adb -s <serial> emu avd name`), `export ANDROID_SERIAL=<serial>` in every command, and wait on
   `adb -s <serial> shell getprop sys.boot_completed`. Shut it down with `adb -s <serial> emu kill`; leave theirs alone.
-- The AVDs (`emulator -list-avds`): `Medium_Phone` (API 30, a Play image, starting with an older install and its
-  grants, so uninstall first for a fresh state) and `Resizable_Experimental` (API 37.1). If the owner's own emulator is
-  `Medium_Phone` itself (not read only), it blocks a second one: boot `Resizable_Experimental -read-only -no-window`.
+- The one AVD is `Resizable_Experimental` (API 37.1, a Google APIs image, so `adb root` works): never create another or
+  download a system image. The owner's own instance of it, unless read only too, blocks ours: ask them to close it.
 - Another session's `./gradlew installDebug` installs on *every* attached device and kills a run mid-test; if a build
   appears from nowhere (`dumpsys package … lastUpdateTime`), ask that session to install with `-s`.
 
 ## The smallest supported screen
 
 360 × 640 dp, which leaves about 330 dp above the keyboard: every sheet, dialog, and anything with a text field must fit
-it with the keyboard up (`presentation/CLAUDE.md`, the pinned height budget). Boot `Medium_Phone` (or any AVD other
-than the owner's) as above, then `adb shell wm size 720x1280` and `adb shell wm density 320` (2 px per dp, so
-screenshot coordinates are tap coordinates). Reset `wm size` and `wm density` before handing the emulator back.
+it with the keyboard up (`presentation/CLAUDE.md`, the pinned height budget). Boot ours as above, then
+`adb shell wm size 720x1280` and `adb shell wm density 320` (2 px per dp, so screenshot coordinates are tap
+coordinates). Reset `wm size` and `wm density` before handing the emulator back.
 
 ## The app
 
@@ -73,7 +72,7 @@ screenshot coordinates are tap coordinates). Reset `wm size` and `wm density` be
 - On a Google Play image `adb root` is refused: `adb push x /data/local/tmp/`, then `run-as <id> cp /data/local/tmp/x
   files/...` (`cp` works where `sh -c 'cat >'` does not).
 - The system photo picker is translucent: "Don't keep activities" destroys the activity under it only once the task
-  goes to the background (Home, then back from Recents). API 30 Play images are too old for the photo picker backport.
+  goes to the background (Home, then back from Recents).
 
 ## Profiling on a real device
 
