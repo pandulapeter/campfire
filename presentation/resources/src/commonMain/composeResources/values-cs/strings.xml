@@ -933,7 +933,7 @@
     <string name="backing_mix_band">Kapela</string>
     <string name="backing_mix_band_description">Nástroje stylu: vypni ten, na který hraješ ty</string>
     <string name="backing_mix_song">Zapsáno v písni</string>
-    <string name="backing_mix_song_description">Hraje nota po notě nad kapelou: tabulatury písně a melodie jejích not</string>
+    <string name="backing_mix_song_description">Znějí přesně podle zápisu spolu s kapelou: tabulatury písně a melodie z jejích not</string>
     <string name="backing">Doprovod</string>
     <string name="backing_style_none_for_meter">Žádný vestavěný styl není napsaný v taktu %1$s.</string>
     <string name="backing_kick">Kopák</string>
