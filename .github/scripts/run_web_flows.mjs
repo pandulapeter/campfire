@@ -582,7 +582,7 @@ try {
     await flow('open_second', async () => {
         await drop(SECOND_SONG);
         await waitFor(/^Review the import$/, 60_000);
-        await tap(/^Import .2. files$/);
+        await tap(/^Import .2..files$/);
         await waitForGone(/^Review the import$/, 60_000);
         await waitFor(/^A New Song$/);
         await waitFor(/^The Long Road North$/);

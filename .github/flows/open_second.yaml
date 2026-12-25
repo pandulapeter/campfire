@@ -14,9 +14,9 @@ appId: com.pandulapeter.campfire
     visible: "Review the import"
     timeout: 60000
 - extendedWaitUntil:
-    visible: "Import .2. files"
+    visible: "Import .2..files"
     timeout: 30000
-- tapOn: "Import .2. files"
+- tapOn: "Import .2..files"
 - extendedWaitUntil:
     visible: "A New Song"
     timeout: 60000
