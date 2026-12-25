@@ -142,7 +142,8 @@ private fun AttachmentButton(
             modifier = Modifier.weight(1f),
             label = name,
             gap = 8.dp * fontScale,
-            ellipsizedLabelMinWidth = with(LocalDensity.current) { ATTACHMENT_NAME_MIN_WIDTH.toDp() } * fontScale,
+            // A size may cut a long file name, but words saying that a file is missing have to leave enough to tell which.
+            ellipsizedLabelMinWidth = if (isMissing) null else with(LocalDensity.current) { ATTACHMENT_NAME_MIN_WIDTH.toDp() } * fontScale,
             controls = {
                 val style = MaterialTheme.typography.labelMedium.scaled(fontScale)
                 Text(text = detail, style = style, autoSize = style.fontSize.shrinkToFit(), maxLines = 1)
@@ -151,7 +152,7 @@ private fun AttachmentButton(
     }
 }
 
-/** About three letters of a name and the ellipsis after them. */
+/** About three letters of a name and the ellipsis after them, which is enough of it beside its size. */
 private val ATTACHMENT_NAME_MIN_WIDTH = 36.sp
 
 private val ATTACHMENT_ICON_SIZE = 18.dp
