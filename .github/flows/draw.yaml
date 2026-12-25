@@ -7,7 +7,8 @@
 # https://mozilla.org/MPL/2.0/.
 
 # A stroke drawn over a song's words with a finger, saved, and there again at the next start: only then is there a
-# drawing to remove.
+# drawing to remove. Whether a button can be pressed is asked of the button: on Android it holds its label in a child,
+# which is enabled either way.
 appId: com.pandulapeter.campfire
 ---
 - runFlow: open_typed_song.yaml
@@ -25,11 +26,25 @@ appId: com.pandulapeter.campfire
 - tapOn:
     text: "Save"
     enabled: true
-- extendedWaitUntil:
-    visible:
-      text: "Save"
-      enabled: false
-    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            enabled: false
+            containsChild:
+              text: "Save"
+          timeout: 10000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Save"
+            enabled: false
+          timeout: 10000
 - tapOn: "Close"
 - runFlow: open_typed_song.yaml
 - tapOn: "Draw on the song"
@@ -44,11 +59,25 @@ appId: com.pandulapeter.campfire
       notVisible: "Remove all drawings"
     commands:
       - tapOn: "Pen"
-- extendedWaitUntil:
-    visible:
-      text: "Remove all drawings"
-      enabled: true
-    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            enabled: true
+            containsChild:
+              text: "Remove all drawings"
+          timeout: 10000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Remove all drawings"
+            enabled: true
+          timeout: 10000
 # The menu closes, and the drawing is left.
 - tapOn: "Pen"
 - tapOn: "Close"
