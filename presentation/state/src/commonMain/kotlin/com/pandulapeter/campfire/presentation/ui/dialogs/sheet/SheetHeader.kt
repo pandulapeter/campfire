@@ -122,9 +122,25 @@ private fun SheetTitle(modifier: Modifier = Modifier, title: String, titleMaxLin
     modifier = modifier.semantics { heading() },
     text = title,
     style = nameStyle(title, MaterialTheme.typography.titleMedium),
-    maxLines = maxOf(titleMaxLines, 2),
+    maxLines = if (canWrap(title)) maxOf(titleMaxLines, 2) else 1,
     overflow = TextOverflow.Ellipsis,
     // Many languages name a sheet at greater length than a phone has room for between its buttons, and a large text size
     // does it in every language.
     autoSize = ShrinkToFit(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, wrapsFirst = titleMaxLines > 1),
 )
+
+/**
+ * Whether a line of [title] can end anywhere but between two letters of a word: at a blank or a dash, or in a script written
+ * without blanks. A title that is one word, wider than its room at the smallest size, would otherwise be broken inside it,
+ * which reads worse than an ellipsis at its end.
+ */
+internal fun canWrap(title: String) = title.trim().any { character ->
+    character.isWhitespace() || character.category == CharCategory.DASH_PUNCTUATION || character == SOFT_HYPHEN || character == ZERO_WIDTH_SPACE ||
+        SCRIPTS_WITHOUT_BLANKS.any { character in it }
+}
+
+private const val SOFT_HYPHEN = '\u00AD'
+private const val ZERO_WIDTH_SPACE = '\u200B'
+
+/** Thai, kana and the ideographs, Korean (which has blanks, but may be broken at any syllable), and the compatibility ideographs. */
+private val SCRIPTS_WITHOUT_BLANKS = listOf('\u0E00'..'\u0E7F', '\u3040'..'\u9FFF', '\uAC00'..'\uD7AF', '\uF900'..'\uFAFF')
