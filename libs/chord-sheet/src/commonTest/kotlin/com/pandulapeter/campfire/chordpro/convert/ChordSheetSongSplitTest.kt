@@ -121,6 +121,31 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a song printing its refrain again over the page is no index`() {
+        fun refrain(name: String) = (1..4).map { line("Sing the $name $it times again", 10.0, 0.0) }
+        val pages = names.flatMap { name ->
+            listOf(
+                listOf(line(name, 14.0, 0.0, bold = true)) + song(name, verses = 2) + refrain(name),
+                refrain(name) + (if (name == "Fir") listOf("Alder", "Cedar").map { line("Sing the $it 2 times again", 10.0, 0.0) } else emptyList()) + song("more of $name"),
+            )
+        }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `numbered verses printed again on the pages after them are no index`() {
+        // Each page sings again the numbered verses of two songs beside its own, so its lines are found on three pages.
+        fun verses(name: String) = (1..4).map { line("$it. Sing of $name $it times again", 10.0, 0.0) }
+        val trees = names.map { "The $it" }
+        val pages = trees.mapIndexed { index, name ->
+            listOf(line(name, 14.0, 0.0, bold = true)) + (0..2).flatMap { verses(trees[(index + it * 4) % 12]) + line("", 10.0, 0.0) }
+        }
+
+        assertEquals(trees, titles(pages))
+    }
+
+    @Test
     fun `a song the index names opens in a type of its own or with its number`() {
         val pages = indexedBook(listOf("Willow", "Yew")) { name -> song(name) + if (name == "Fir") listOf(line("Willow", 10.0, 0.0, bold = true)) + song("Willow") + line("7. Yew", 10.0, 0.0) + song("Yew") else emptyList() }
 
