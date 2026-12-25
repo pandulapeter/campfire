@@ -368,8 +368,8 @@ internal object SongHeader {
     private fun isNameApart(line: Rendered, profile: ChordSheetProfile) = ChordSheetArtistLine.isName(line.text.trim()) &&
         line.source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.none { ChordSheetProfile.isSameSize(it.size, profile.bodySize) } }
 
-    /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, or a rule. */
-    private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text)
+    /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, a rule, or a rhythm drawn in signs, which has no letter or digit. */
+    private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text) || nameOf(text).none(Char::isLetterOrDigit)
 
     /**
      * `Chords used: G D Em C`: a label whose value is mostly chords lists them rather than naming the song or its artist,

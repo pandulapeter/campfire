@@ -99,8 +99,8 @@ class ChordSheetSongSplitTest {
 
     @Test
     fun `the chords and the address under a title are nobody’s name`() {
-        val under = listOf("P.: C F G C", "https://songs.example/watch")
-        val pages = names.mapIndexed { index, name -> listOf(line(name, 14.0, 0.0, bold = true), line(under[index % 2], 9.0, 0.0), line("", 10.0, 0.0)) + song(name) }
+        val under = listOf("P.: C F G C", "https://songs.example/watch", "Rhythm: \u25ae\u25af \u25ae |")
+        val pages = names.mapIndexed { index, name -> listOf(line(name, 14.0, 0.0, bold = true), line(under[index % 3], 9.0, 0.0), line("", 10.0, 0.0)) + song(name) }
         val songs = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
 
         assertEquals(names.size, songs.size)
