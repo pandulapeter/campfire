@@ -675,7 +675,7 @@
     <string name="settings_title_links">پیوندها کنار عنوان</string>
     <string name="settings_title_links_description">نمایش پیوندها و پیوست‌های آهنگ کنار عنوان آن، هر جا که فضا باشد. همیشه در «دربارهٔ آهنگ» هستند.</string>
     <string name="settings_song_layout">چیدمان</string>
-    <string name="settings_song_layout_description">«صفحه‌ها» هر قدر از آهنگ را که روی صفحهٔ نمایش جا شود نشان می‌دهد. «پیوسته» یک ستون است که می‌تواند با سرعت آهنگ خودش پیمایش کند.</string>
+    <string name="settings_song_layout_description">«صفحه‌ها» هر قدر از آهنگ را که روی نمایشگر جا شود نشان می‌دهد. «پیوسته» یک ستون است که می‌تواند با سرعت آهنگ خودش پیمایش کند.</string>
     <string name="settings_line_spacing">فاصلهٔ خطوط</string>
     <string name="settings_line_spacing_description">فاصلهٔ خطوط آهنگ از هم. فاصلهٔ کمتر بخش بیشتری از آهنگ را در صفحه جا می‌دهد.</string>
     <string name="settings_bold_lyrics">متن پررنگ</string>
