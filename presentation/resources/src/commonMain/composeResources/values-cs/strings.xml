@@ -164,7 +164,7 @@
         <item quantity="other">Přeskočeno: %1$d</item>
     </plurals>
     <string name="import_result_nothing">Nic nebylo importováno</string>
-    <string name="import_converted">Převedeno: %1$d — stojí za kontrolu v editoru.</string>
+    <string name="import_converted">Převedeno: %1$d – stojí za kontrolu v editoru.</string>
     <plurals name="import_unreadable_documents">
         <item quantity="one">Jeden dokument neobsahuje text, který Campfire dokáže přečíst (sken, chráněné PDF nebo starý formát Wordu).</item>
         <item quantity="few">%1$d dokumenty neobsahují text, který Campfire dokáže přečíst (skeny, chráněná PDF nebo starý formát Wordu).</item>
@@ -222,7 +222,7 @@
     <string name="import_progress_reading_text">Načítání textu…</string>
     <string name="import_progress_downloading_pictures">Stahování obrázků, na které písně odkazují</string>
     <string name="import_failed_unreachable">Zdroj %1$s není dostupný. Zkontroluj připojení k internetu a zkus to znovu.</string>
-    <string name="import_failed_not_found">Na této adrese není nic ke stažení. Platnost odkazu možná vypršela nebo byl odstraněn.</string>
+    <string name="import_failed_not_found">Na této adrese není nic ke stažení. Odkaz už možná neplatí nebo byl odstraněn.</string>
     <string name="import_failed_too_large">Tento soubor je větší než 16 GB, které Campfire dokáže najednou importovat.</string>
     <string name="import_failed_unreadable">Soubory nešlo přečíst. Nic nebylo importováno.</string>
     <string name="import_failed_link_gone">Tento odkaz už nefunguje. Ten, kdo ho sdílel, ho možná přestal sdílet.</string>
@@ -396,7 +396,7 @@
     <string name="page_link_intro">Campfire tuto stránku sám přečíst nemůže, ale tvůj prohlížeč ano. Přenes píseň odtamtud:</string>
     <string name="page_link_step_open">Otevři stránku v prohlížeči.</string>
     <string name="page_link_open">Otevřít stránku</string>
-    <string name="page_link_step_copy">Označ na stránce vše a zkopíruj to. Nabídky, reklamy a komentáře Campfire vynechá.</string>
+    <string name="page_link_step_copy">Označ na stránce vše a zkopíruj to. Menu, reklamy a komentáře Campfire vynechá.</string>
     <string name="page_link_step_paste">Vrať se sem a vlož to.</string>
     <string name="page_link_paste">Vložit stránku</string>
     <string name="page_link_app_offer">Nebo si stáhni aplikaci Campfire, která píseň přečte už z odkazu.</string>
@@ -647,9 +647,9 @@
     <string name="settings_chord_names">Názvy akordů s kapodastrem</string>
     <string name="settings_chord_names_description">Akordy písně s kapodastrem se pojmenují podle hmatů nad kapodastrem, nebo podle toho, jak znějí. Tónina vždy udává, jak píseň zní, a na klávesách to platí i pro akordy.</string>
     <string name="settings_chord_names_shapes">Hmaty</string>
-    <string name="settings_chord_names_sounding">Jak zní</string>
+    <string name="settings_chord_names_sounding">Jak znějí</string>
     <string name="settings_capo_keeps_key">Kapodastr zachová tóninu</string>
-    <string name="settings_capo_keeps_key_description">Kapodastr nasazený na píseň mění jen hmaty a píseň zůstává ve své tónině. Kapodastr zapsaný v souboru písně její tóninu dál určuje.</string>
+    <string name="settings_capo_keeps_key_description">Kapodastr nastavený u písně mění jen hmaty a píseň zůstává ve své tónině. Kapodastr zapsaný v souboru písně její tóninu dál určuje.</string>
     <string name="settings_metronome_description">Karta Metronom a metronom na obrazovce písně, spolu s tempem a taktem každé písně</string>
     <string name="settings_tuner_description">Karta Ladička a mikrofon, přes který poslouchá</string>
     <string name="settings_scales_description">Karta Stupnice: všechny stupnice a mody, které aplikace zná, zakreslené na tvém nástroji</string>
@@ -1382,32 +1382,32 @@
     <string name="scale_flamenco">flamenco</string>
     <string name="scale_spanish_eight_tone">španělská osmitónová</string>
     <!-- The other names a scale is known by, comma-separated, shown as "Also called …" and found by the search. -->
-    <string name="scale_aliases_major">Jónská</string>
-    <string name="scale_aliases_mixolydian">Dominantní</string>
-    <string name="scale_aliases_natural_minor">Aiolská</string>
-    <string name="scale_aliases_ionian_sharp_5">Zvětšená durová</string>
-    <string name="scale_aliases_dorian_sharp_4">Rumunská mollová, Ukrajinská dórská</string>
-    <string name="scale_aliases_phrygian_dominant">Španělská frygická, Frygická durová, Hidžáz, Freygish, Ahava Rabba</string>
-    <string name="scale_aliases_ultralocrian">Superlokrická ♭♭7</string>
-    <string name="scale_aliases_melodic_minor">Jazzová mollová</string>
-    <string name="scale_aliases_dorian_flat_2">Frygická ♮6</string>
-    <string name="scale_aliases_lydian_dominant">Akustická, Alikvotní, Lydická ♭7, Mixolydická ♯4</string>
-    <string name="scale_aliases_mixolydian_flat_6">Aiolská dominantní, Hindská</string>
-    <string name="scale_aliases_locrian_natural_2">Polozmenšená</string>
-    <string name="scale_aliases_altered">Superlokrická, Zmenšená celotónová</string>
-    <string name="scale_aliases_double_harmonic">Byzantská, Hidžáz Kar, Arabská, Cikánská durová</string>
-    <string name="scale_aliases_hungarian_minor">Cikánská mollová, Dvojitě harmonická mollová</string>
-    <string name="scale_aliases_egyptian">Suspendovaná pentatonika</string>
-    <string name="scale_aliases_man_gong">Bluesová mollová pentatonika</string>
-    <string name="scale_aliases_minor_6_pentatonic">Mollová pentatonika se sextou, Dórská pentatonika</string>
-    <string name="scale_aliases_dominant_pentatonic">Mixolydická pentatonika, Dominantní septimová pentatonika</string>
-    <string name="scale_aliases_ritusen">Yo, Bluesová durová pentatonika</string>
+    <string name="scale_aliases_major">jónská</string>
+    <string name="scale_aliases_mixolydian">dominantní</string>
+    <string name="scale_aliases_natural_minor">aiolská</string>
+    <string name="scale_aliases_ionian_sharp_5">zvětšená durová</string>
+    <string name="scale_aliases_dorian_sharp_4">rumunská mollová, ukrajinská dórská</string>
+    <string name="scale_aliases_phrygian_dominant">španělská frygická, frygická durová, Hidžáz, Freygish, Ahava Rabba</string>
+    <string name="scale_aliases_ultralocrian">superlokrická ♭♭7</string>
+    <string name="scale_aliases_melodic_minor">jazzová mollová</string>
+    <string name="scale_aliases_dorian_flat_2">frygická ♮6</string>
+    <string name="scale_aliases_lydian_dominant">akustická, alikvotní, lydická ♭7, mixolydická ♯4</string>
+    <string name="scale_aliases_mixolydian_flat_6">aiolská dominantní, hindská</string>
+    <string name="scale_aliases_locrian_natural_2">polozmenšená</string>
+    <string name="scale_aliases_altered">superlokrická, zmenšená celotónová</string>
+    <string name="scale_aliases_double_harmonic">byzantská, Hidžáz Kar, arabská, cikánská durová</string>
+    <string name="scale_aliases_hungarian_minor">cikánská mollová, dvojitá harmonická mollová</string>
+    <string name="scale_aliases_egyptian">suspendovaná pentatonika</string>
+    <string name="scale_aliases_man_gong">bluesová mollová pentatonika</string>
+    <string name="scale_aliases_minor_6_pentatonic">dórská pentatonika</string>
+    <string name="scale_aliases_dominant_pentatonic">mixolydická pentatonika, dominantní septimová pentatonika</string>
+    <string name="scale_aliases_ritusen">Yo, bluesová durová pentatonika</string>
     <string name="scale_aliases_in">Sakura</string>
-    <string name="scale_aliases_blues">Mollová bluesová</string>
-    <string name="scale_aliases_prometheus">Mystická</string>
+    <string name="scale_aliases_blues">mollová bluesová</string>
+    <string name="scale_aliases_prometheus">mystická</string>
     <string name="scale_aliases_tritone">Petruška</string>
-    <string name="scale_aliases_augmented">Hexatonická</string>
-    <string name="scale_aliases_diminished">Oktatonická</string>
+    <string name="scale_aliases_augmented">hexatonická</string>
+    <string name="scale_aliases_diminished">oktatonická</string>
 
     <!-- Song editor screen -->
     <string name="song_editor_undo">Vrátit zpět</string>
@@ -1891,7 +1891,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">Zastavit synchronizaci</string>
-    <string name="settings_sync_progress">Synchronizace {completed} z {total}…</string>
+    <string name="settings_sync_progress">Synchronizace: {completed} z {total}…</string>
     <string name="settings_sync_preparing">Hledání změn…</string>
     <string name="settings_sync_checking">Kontrola souborů: {completed} z {total}…</string>
     <string name="settings_sync_interrupted">Poslední synchronizace byla zastavena před dokončením. Vše, co se už stihlo přenést, zůstalo zachováno.</string>
@@ -2298,7 +2298,7 @@
     <string name="backing_discard_changes_title">Zahodit změny?</string>
     <string name="backing_discard_changes_text">Tvoje změny ve stylu „%1$s“ budou ztraceny.</string>
     <string name="backing_style_automatic">Automatický</string>
-    <string name="backing_tab_played">Hrát v písni</string>
+    <string name="backing_tab_played">Hraje se v písni</string>
     <string name="backing_tab_not_played">Nehraje se v písni</string>
     <string name="backing_tab_played_choose">Vyber, zda píseň tuto tabulaturu hraje</string>
     <string name="tab_silent">Nehraje</string>
