@@ -30,6 +30,14 @@ class PageCategoryTest {
     }
 
     @Test
+    fun `the part of a service a song is sung at is no artist`() {
+        listOf("Comunión", "Canto de Entrada", "Ofertorio", "Canto a la Virgen", "Postcomunión. Semana Santa", "Áldozásra", "Na wejście", "Einzug").forEach { assertNull(PageCategory.withoutCategory(it), it) }
+        assertEquals("Lanterna do rio" to null, ChordSheetTitles.split("Lanterna do rio - Comunhão"))
+        assertEquals("Alleluia" to "The Invented Band", ChordSheetTitles.split("The Invented Band - Alleluia"))
+        listOf("Gloria", "Santo", "Dana Entrada", "The Communion").forEach { assertEquals(it, PageCategory.withoutCategory(it)) }
+    }
+
+    @Test
     fun `a heading of a title and a shelf names the title whichever comes first`() {
         assertEquals("Latarnie nad rzeką" to null, ChordSheetTitles.split("Latarnie nad rzeką - Piosenki harcerskie"))
         assertEquals("Lámpások" to null, ChordSheetTitles.split("Gyerekdalok - Lámpások"))

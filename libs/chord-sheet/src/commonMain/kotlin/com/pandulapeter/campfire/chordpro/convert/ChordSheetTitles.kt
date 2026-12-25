@@ -21,7 +21,7 @@ internal object ChordSheetTitles {
         val heading = PageHeading.of(line)
         if (heading.artist != null) return heading.title to heading.artist
         val (first, second) = PageHeading.sides(heading.title)?.takeIf { (first, _) -> !heading.title.startsWith("$first:") } ?: return heading.title to null
-        return if (PageCategory.isCategory(second)) first to null else second to first.takeUnless(PageCategory::isCategory)
+        return if (PageCategory.isCategory(second) || PageCategory.isServicePart(second)) first to null else second to first.takeUnless(PageCategory::isCategory)
     }
 
     /**
