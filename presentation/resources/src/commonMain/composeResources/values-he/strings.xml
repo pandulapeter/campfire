@@ -678,7 +678,7 @@
     <string name="settings_attachments_description">צירוף קבצים לשירים, כמו PDF של התווים או הקלטה, ופתיחתם מתוך השיר</string>
     <string name="settings_drawings">ציורים</string>
     <string name="settings_drawings_description">הקפה והדגשה של שורות בשיר, והצגת מה שצויר עליהן. כשהאפשרות כבויה הציורים רק מוסתרים: הם נשארים בקובצי השירים.</string>
-    <string name="settings_audience_screen_description">הצגת מילות השיר באותיות גדולות על מקרן, טלוויזיה או מסך אחר, בזמן שמנגנים אותו מהמסך הזה</string>
+    <string name="settings_audience_screen_description">הצגת מילות השיר באותיות גדולות על מקרן, טלוויזיה או מסך אחר, בזמן שמנגנים מהמכשיר הזה</string>
     <string name="settings_audience_background">רקע</string>
     <string name="settings_audience_background_description">רקע בהיר מתאים לטלוויזיה או למקרן בחדר מואר. בחדר חשוך הוא מסנוור.</string>
     <string name="settings_audience_background_dark">כהה</string>

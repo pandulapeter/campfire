@@ -630,7 +630,7 @@
     <string name="settings_attachments_description">پیوست کردن فایل به آهنگ‌ها، مثل PDF نت یا یک ضبط، و باز کردنشان از آهنگ</string>
     <string name="settings_drawings">نقاشی‌ها</string>
     <string name="settings_drawings_description">دور سطرهای آهنگ خط بکشید و آن‌ها را برجسته کنید، و آنچه رویشان کشیده شده را ببینید. اگر خاموش باشد، نقاشی‌ها فقط پنهان می‌شوند و در فایل آهنگ‌ها می‌مانند.</string>
-    <string name="settings_audience_screen_description">نمایش متن ترانه با حروف درشت روی پروژکتور، تلویزیون یا نمایشگری دیگر، در حالی که از روی این یکی نواخته می‌شود</string>
+    <string name="settings_audience_screen_description">نمایش متن ترانه با حروف درشت روی پروژکتور، تلویزیون یا نمایشگری دیگر، در حالی که از روی این دستگاه می‌نوازید</string>
     <string name="settings_audience_background">پس‌زمینه</string>
     <string name="settings_audience_background_description">پس‌زمینهٔ روشن برای تلویزیون یا پروژکتور در سالن روشن مناسب است. در سالن تاریک چشم را می‌زند.</string>
     <string name="settings_audience_background_dark">تیره</string>

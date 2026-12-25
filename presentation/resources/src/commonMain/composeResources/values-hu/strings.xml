@@ -630,7 +630,7 @@
     <string name="settings_attachments_description">Fájlok csatolása a dalokhoz, például a kotta PDF-je vagy egy felvétel, és megnyitásuk a dalból</string>
     <string name="settings_drawings">Rajzok</string>
     <string name="settings_drawings_description">A dalok sorainak bekarikázása és kiemelése, és a rájuk rajzoltak megjelenítése. Kikapcsolva a rajzok csak rejtve vannak: a dalfájlokban megmaradnak.</string>
-    <string name="settings_audience_screen_description">Egy dal szövegének megjelenítése nagy betűkkel kivetítőn, tévén vagy másik képernyőn, miközben erről a képernyőről játszod</string>
+    <string name="settings_audience_screen_description">Egy dal szövegének megjelenítése nagy betűkkel kivetítőn, tévén vagy másik képernyőn, miközben erről az eszközről játszol</string>
     <string name="settings_audience_background">Háttér</string>
     <string name="settings_audience_background_description">A világos háttér kivilágított teremben, tévén vagy kivetítőn jó. Sötét teremben vakít.</string>
     <string name="settings_audience_background_dark">Sötét</string>
