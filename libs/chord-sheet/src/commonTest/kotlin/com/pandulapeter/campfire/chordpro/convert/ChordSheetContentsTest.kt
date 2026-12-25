@@ -38,6 +38,13 @@ class ChordSheetContentsTest {
     }
 
     @Test
+    fun `contents setting each number on a line of its own are no song`() {
+        val contents = listOf(title("Contents")) + names.flatMapIndexed { index, name -> listOf(text("${index + 1} |"), text(name), text("${index + 7}")) }
+
+        assertEquals(converted(songs()), converted(listOf(contents) + songs()))
+    }
+
+    @Test
     fun `neither the cover nor the imprint nor the contents before a book’s first title are a song`() {
         val cover = listOf("Songs for the fire", "Collected by", "The Rowan Scouts", "Spring 2019").map(::text)
         val imprint = List(6) { text("Printed in a small number for the friends of the camp") } + text("ISBN 000-0-00-000000-0")

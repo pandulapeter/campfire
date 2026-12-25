@@ -118,8 +118,8 @@ internal object ChordSheetContents {
         /** More than the stray letters of an index (`A`, `B`) or a preface's words read as chords. */
         val isPlayed get() = chordRows * MOST_STRAY_CHORDS > printed
 
-        /** Whether at least half of the lines name a song, which a stanza singing one's title does not. */
-        val isListed get() = !isPlayed && entries.isNotEmpty() && entries.size * 2 >= printed
+        /** Whether at least half of the lines name a song, which a stanza singing one's title does not. A number may stand on a line of its own. */
+        val isListed get() = !isPlayed && entries.isNotEmpty() && entries.size * 2 >= lines.count { line -> line.text.any(Char::isLetter) }
 
         /** A list names each song about once, and a song sings its few words, some of which are others' titles, over and over. */
         fun isList(fewestNamed: Int) = isListed && entries.size >= 2 && entries.values.distinct().size.let { it >= fewestNamed && it * 2 >= entries.size }
