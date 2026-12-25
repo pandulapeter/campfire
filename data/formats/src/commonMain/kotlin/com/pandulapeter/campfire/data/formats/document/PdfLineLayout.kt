@@ -77,7 +77,7 @@ internal object PdfLineLayout {
         for (y in spanning) {
             var start = maxOf(from, heights.countBelow(y - size * SAME_BASELINE))
             // What is raised over the line, a chord's seventh, is part of it.
-            while (start > from && sorted[start - 1].let { it.y >= y - size * RAISED_OFFSET && it.span.size <= size * RAISED_SIZE }) start--
+            while (start > from && sorted[start - 1].let { it.y >= y - size * PdfRaised.RAISED_OFFSET && it.span.size <= size * PdfRaised.RAISED_SIZE }) start--
             val end = maxOf(start, heights.countAtMost(y + size * SAME_BASELINE))
             result += columns(sorted.subList(from, start))
             result += rows(sorted.subList(start, end), charge).map { it.copy(column = null) }
@@ -95,7 +95,7 @@ internal object PdfLineLayout {
         if (!isPage && isTable(ink)) return null
         val gutter = gutter(ink, padding, height, band, isPage) ?: return null
         fun isLeft(glyph: Positioned) = glyph.span.start < gutter
-        val right = ink.filter { !isLeft(it) && it.span.text.isNotBlank() && !isEdge(it.y, height) }.sortedBy { it.span.start }
+        val right = ink.filter { !isLeft(it) && it.span.text.isNotBlank() && !isEdge(it.y, height) }.map { it.copy(span = it.span.copy(isMonospace = false)) }.sortedBy { it.span.start }
         if (PdfGutter.areFingerings(rows(right) {}.map { it.text })) return gutter
         if (isChordsBeside(ink, gutter, height)) {
             onBeside(gutter)
@@ -103,9 +103,10 @@ internal object PdfLineLayout {
         }
         var next = gutter
         var end = right.firstOrNull()?.span?.end ?: return gutter
+        var gaps = 0
         for (glyph in right) {
             val start = glyph.span.start
-            if (start - end >= band) if (isChordsBeside(ink.filter { it.span.start < start }, gutter, height)) next = start else return next
+            if (start - end >= band) if (++gaps <= MOST_GAPS && isChordsBeside(ink.filter { it.span.start < start }, gutter, height)) next = start else return next
             end = maxOf(end, glyph.span.end)
         }
         return next
@@ -244,7 +245,7 @@ internal object PdfLineLayout {
             if (group == null || abs(group.first().y - glyph.y) > minOf(group.first().span.size, glyph.span.size) * SAME_BASELINE) groups += mutableListOf(glyph)
             else group += glyph
         }
-        val lines = attachRaised(groups).flatMap { (y, group) -> apart(group).map { y to it } }.map { (y, group) ->
+        val lines = PdfRaised.attach(groups).flatMap { (y, group) -> apart(group).map { y to it } }.map { (y, group) ->
             val spans = mutableListOf<ChordSheet.Span>()
             // Where the last glyph of each text was set, which finds one drawn again beside other letters without a search.
             val drawn = mutableMapOf<String, ChordSheet.Span>()
@@ -323,7 +324,7 @@ internal object PdfLineLayout {
         val size = (above.spans + line.spans).minOf { it.size }
         if (line.y <= above.y || line.y - above.y > size * UNEVEN_ROW) return false
         val ink = (above.spans + line.spans).filter { it.text.isNotBlank() }.sortedBy { it.start }
-        return ink.isNotEmpty() && ink.zipWithNext().all { (a, b) -> a.end <= b.start + size * RAISED_ATTACHMENT } &&
+        return ink.isNotEmpty() && ink.zipWithNext().all { (a, b) -> a.end <= b.start + size * PdfRaised.RAISED_ATTACHMENT } &&
             ChordSheetConverter.isChordLine(above.text) && ChordSheetConverter.isChordLine(line.text)
     }
 
@@ -376,85 +377,6 @@ internal object PdfLineLayout {
     }
 
     /**
-     * The baselines and glyphs of [groups] (in baseline order) with each superscript or subscript run joined to the line
-     * it is set on, where it belongs to the word it follows (`2nd`), never a line of its own: a run in smaller type
-     * within about half an em of a neighbouring line's baseline, each glyph of it starting where that line's text or the run
-     * itself ends and over none of that line's letters. An accidental raised so (TeX's `B♭`) may be in type of any size.
-     * A chord stands over its syllable, so a chord row set tightly above its lyric stays a row of its own. Chords printed
-     * beside the words are on no baseline of theirs, so a line of the words may stand between such a run and its own line, or
-     * at the run's very height ([withoutRaised]).
-     */
-    private fun attachRaised(groups: List<List<Positioned>>): List<Pair<Double, List<Positioned>>> {
-        val lines = groups.map { it.toMutableList() }
-        val baselines = groups.map { it.first().y }
-        // Linked rather than removed from a list, which would move every line after a run each time one joins its line.
-        val previous = IntArray(lines.size) { it - 1 }
-        val next = IntArray(lines.size) { if (it + 1 < lines.size) it + 1 else -1 }
-        val isJoined = BooleanArray(lines.size)
-        var work = 0L
-        val charge = { comparisons: Long -> work += comparisons; work <= MAX_RAISED_WORK }
-        var index = if (lines.isEmpty()) -1 else 0
-        while (index >= 0) {
-            val run = lines[index]
-            val (after, before) = next[index] to previous[index]
-            val isDrawn = run.any { it.span.text.isNotBlank() }
-            val nearest = listOf(after, before, if (isDrawn && after >= 0) next[after] else -1, if (isDrawn && before >= 0) previous[before] else -1).filter { it >= 0 }
-            val host = if (isDrawn) nearest.firstOrNull { isRaisedOn(run, baselines[it], lines[it], charge) } else null
-            if (host != null) {
-                lines[host] += withoutBlankLead(run)
-                isJoined[index] = true
-                if (previous[index] >= 0) next[previous[index]] = next[index]
-                if (next[index] >= 0) previous[next[index]] = previous[index]
-            }
-            if (host == null && nearest.isNotEmpty()) withoutRaised(run) { part -> nearest.firstOrNull { isRaisedOn(part, baselines[it], lines[it], charge) }?.let { lines[it] += part } != null }
-            index = next[index]
-        }
-        return lines.indices.filterNot { isJoined[it] }.map { baselines[it] to lines[it] }
-    }
-
-    /**
-     * Takes out of [line] each part set an em or more behind the rest of it, in a type or at a height none of the rest is, that
-     * [attach] finds a line for. A chord of a row stands clear of the lyric under it the same way, and is one of its own row.
-     */
-    private fun withoutRaised(line: MutableList<Positioned>, attach: (List<Positioned>) -> Boolean) {
-        val parts = mutableListOf<MutableList<Positioned>>()
-        var end = 0.0
-        for (glyph in line.filter { it.span.text.isNotBlank() }.sortedBy { it.span.start }) {
-            if (parts.isEmpty() || glyph.span.start - end >= glyph.span.size) parts += mutableListOf(glyph) else parts.last() += glyph
-            end = maxOf(end, glyph.span.end)
-        }
-        if (parts.size < 2) return
-        val sets = parts.map { part -> part.mapTo(mutableSetOf()) { it.span.size to it.y } }
-        val uses = sets.flatten().groupingBy { it }.eachCount()
-        line -= parts.filterIndexed { index, part -> index > 0 && sets[index].all { uses.getValue(it) == 1 } && attach(part) }.flatten().toSet()
-    }
-
-    private fun isRaisedOn(run: List<Positioned>, y: Double, glyphs: List<Positioned>, charge: (Long) -> Boolean): Boolean {
-        val size = glyphs.maxOf { it.span.size }
-        if (run.any { it.span.size > size * RAISED_SIZE && it.span.text !in ACCIDENTALS } || run.any { abs(it.y - y) > size * RAISED_OFFSET }) return false
-        // Every glyph of the run is compared with every one of the line's, so a page setting thousands of runs beside one
-        // line pays for the comparisons; once [MAX_RAISED_WORK] is spent, a run stays a line of its own.
-        if (!charge(run.size.toLong() * (glyphs.size + run.size))) return false
-        val ink = glyphs.filter { it.span.text.isNotBlank() }
-        val ends = mutableListOf<Double>()
-        return run.sortedBy { it.span.start }.all { glyph ->
-            val tolerance = size * RAISED_ATTACHMENT
-            // Raised against the very glyph it follows: a line may start with a letter as tall as two, or hold a banner's.
-            fun follows(other: Positioned) = abs(glyph.span.start - other.span.end) <= tolerance && abs(glyph.y - y) <= other.span.size * RAISED_OFFSET &&
-                (glyph.span.size <= other.span.size * RAISED_SIZE || glyph.span.text in ACCIDENTALS)
-            ink.none { it.span.start < glyph.span.end - tolerance && it.span.end > glyph.span.start + tolerance } &&
-                (ends.any { abs(glyph.span.start - it) <= tolerance } || glyphs.any(::follows)).also { if (it) ends += glyph.span.end }
-        }
-    }
-
-    /** A raised [run] without the blanks before its first printed glyph, which starts where they did: a suffix typed ` Maj7` is its chord's all the same. */
-    private fun withoutBlankLead(run: List<Positioned>): List<Positioned> {
-        val sorted = run.sortedBy { it.span.start }
-        val printed = sorted.dropWhile { it.span.text.isBlank() }
-        return listOf(printed.first().let { it.copy(span = it.span.copy(start = sorted.first().span.start)) }) + printed.drop(1)
-    }
-
-    /**
      * The narrowest whitespace between columns, in ems of the text: well above the space between two words, and below
      * the gutter Campfire's own export leaves at its largest text size, 18 points at 20.
      */
@@ -481,18 +403,6 @@ internal object PdfLineLayout {
     /** How many lines of chords printed beside the words are no accident, whatever a few others beside them are. */
     private const val FEWEST_CHORDS_BESIDE = 3
 
-    /** How many glyph comparisons the superscripts and subscripts of one set of lines may take. */
-    private const val MAX_RAISED_WORK = 1L shl 24
-
-    /** The largest share of its line's type a superscript or subscript is set in. */
-    private const val RAISED_SIZE = 0.8
-
-    /** The signs raised beside a letter without being set in smaller type. */
-    private val ACCIDENTALS = setOf("\u266d", "\u266e", "\u266f")
-
-    /** How far, in ems of its line's type, a superscript's or subscript's baseline lies from its line's at most: half of one, as Word raises a chord's suffix, and what rounding its place adds. */
-    private const val RAISED_OFFSET = 0.55
-
-    /** How far, in ems of its line's type, a superscript or subscript starts from the end of the text it follows at most. */
-    private const val RAISED_ATTACHMENT = 0.15
+    /** How many gaps between the chords printed beside the words are looked behind for the next column, each a reading of the page. */
+    private const val MOST_GAPS = 40
 }

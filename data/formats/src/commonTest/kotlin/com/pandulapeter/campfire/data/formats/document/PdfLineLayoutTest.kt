@@ -66,6 +66,21 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `a line of text over a line of blanks in larger type is raised on nothing`() {
+        fun blank(start: Double, size: Double) = PdfLineLayout.Positioned(ChordSheet.Span(" ", start, start + size / 4, size), 105.0)
+
+        assertEquals("Sing it", PdfLineLayout.rows(glyphs("Sing it", 50.0, 100.0, isMonospace = false) + blank(50.0, 4.0) + blank(300.0, 12.0)) {}.first { it.text.isNotBlank() }.text)
+    }
+
+    @Test
+    fun `the figures raised over two chords of a row belong to them where a blank of theirs stands apart`() {
+        fun raised(text: String, start: Double) = PdfLineLayout.Positioned(ChordSheet.Span(text, start, start + 4.0, 5.0), 96.0)
+        val row = glyphs("Sing it   F G d/a", 50.0, 100.0, isMonospace = false)
+
+        assertEquals("Sing it   F7 G d9/a", texts(PdfLineLayout.rows(row.map { if (it.span.start < 125.0) it else it.copy(span = it.span.copy(start = it.span.start + 5.0, end = it.span.end + 5.0)) } + raised("7", 104.9) + raised(" ", 115.0) + raised("9", 125.0)) {}).single())
+    }
+
+    @Test
     fun `thousands of tiny runs beside a few lines take time in proportion to them`() {
         assertTakesTimeInProportion(
             wholeSize = 20_000,
