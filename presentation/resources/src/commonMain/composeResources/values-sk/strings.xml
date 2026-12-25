@@ -530,7 +530,7 @@
     <string name="checklist_hidden">Skryté: %1$d</string>
     <string name="setlists_description">Popis (nepovinný)</string>
     <string name="setlists_date">Dátum</string>
-    <string name="setlists_date_value">%3$s. %2$s. %1$s</string>
+    <string name="setlists_date_value">%3$s.%2$s.%1$s</string>
     <string name="setlists_pick_date">Vybrať dátum</string>
     <string name="setlists_countdown">Odpočítavanie</string>
     <string name="setlists_countdown_today">Dnes</string>
@@ -727,7 +727,7 @@
     <string name="settings_bold_lyrics">Tučný text</string>
     <string name="settings_bold_lyrics_description">Text každej piesne je tučným písmom, aby sa dal čítať aj z diaľky.</string>
     <string name="settings_page_turn">Listovanie</string>
-    <string name="settings_page_turn_description">Pri viacerých stĺpcoch na obrazovke posúva Stĺpec pieseň vždy o jeden stĺpec, takže ďalší je stále vidieť.</string>
+    <string name="settings_page_turn_description">Pri viacerých stĺpcoch na obrazovke voľba „Stĺpec“ posúva pieseň vždy o jeden stĺpec, takže ďalší je stále vidieť.</string>
     <string name="settings_auto_scroll_lead_in">Pauza pred posúvaním</string>
     <string name="settings_auto_scroll_lead_in_description">Pieseň spustená od začiatku stojí, kým sa nezahrajú riadky v hornej časti obrazovky, takže sa intro prečká skôr, než sa niečo pohne</string>
     <string name="settings_notation">Zápis akordov</string>
@@ -1484,7 +1484,7 @@
     <string name="song_editor_chord_color_magenta">Purpurová</string>
     <string name="song_editor_transpose_text_up">Transponovať text nahor</string>
     <string name="song_editor_transpose_text_down">Transponovať text nadol</string>
-    <string name="song_editor_prettify">Upraviť formát ChordPro</string>
+    <string name="song_editor_prettify">Naformátovať ChordPro</string>
     <string name="song_editor_revert">Vrátiť všetky zmeny</string>
     <string name="song_editor_chordpro_reference">Príručka ChordPro</string>
     <string name="song_editor_find">Nájsť</string>
