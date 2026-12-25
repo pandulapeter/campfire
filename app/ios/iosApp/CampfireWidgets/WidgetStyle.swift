@@ -142,8 +142,8 @@ private extension Image {
 struct WidgetSongRow: View {
     let title: String
     let artist: String
-    /// The file name of its cover's thumbnail (`WidgetCover`).
-    var cover: String?
+    /// Its cover's thumbnail (`WidgetCover`), read by whoever makes the row: its body is evaluated several times for a drawing.
+    var cover: UIImage?
     let link: String
     var number: Int?
     /// The digits of the list's largest number: its column is that wide, so every title of the list starts in one line.
@@ -158,8 +158,8 @@ struct WidgetSongRow: View {
                     numberColumn(number)
                         .padding(.trailing, 8)
                 }
-                if let image = WidgetCover.image(named: cover) {
-                    Image(uiImage: image)
+                if let cover {
+                    Image(uiImage: cover)
                         .resizable()
                         .coverRendering()
                         .scaledToFill()

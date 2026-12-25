@@ -35,9 +35,11 @@ struct RandomPicksEntry: TimelineEntry {
     let filter: RandomPicksFilter
 }
 
-/// A day of hourly entries, each its own draw, and a new timeline once they are used up. The seed of an hour is the
-/// stored seed mixed with the hour's number, so a timeline asked for again within the hour (a snapshot written) draws
-/// the same songs from the same library.
+/// This hour's draw and the next two hours', and a new timeline once they are used up: no more, since the system draws every
+/// entry of every Random picks widget before it shows what Shuffle drew (about a fifth of a second for each hour with
+/// three widgets on an iPhone XR), and a timeline every two hours is well within what it grants a widget in a day. The
+/// seed of an hour is the stored seed mixed with the hour's number, so a timeline asked for again within the hour (a
+/// snapshot written) draws the same songs from the same library.
 struct RandomPicksProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> RandomPicksEntry {
         RandomPicksEntry(
@@ -53,7 +55,7 @@ struct RandomPicksProvider: AppIntentTimelineProvider {
         let snapshot = WidgetSnapshot.load()
         let now = Date()
         let hour = floor(now.timeIntervalSince1970 / 3600) * 3600
-        let entries = [entry(at: now, configuration: configuration, snapshot: snapshot)] + (1...24).map { offset in
+        let entries = [entry(at: now, configuration: configuration, snapshot: snapshot)] + (1...2).map { offset in
             entry(at: Date(timeIntervalSince1970: hour + Double(offset) * 3600), configuration: configuration, snapshot: snapshot)
         }
         return Timeline(entries: entries, policy: snapshot == nil ? WidgetSnapshot.retryPolicy : .atEnd)
@@ -141,7 +143,7 @@ struct RandomPicksView: View {
             } else {
                 // As many as fill the widget, so a larger one shows the first of the same picks and then more.
                 WidgetSongRows(count: capacity, rows: draw(songs, count: capacity).map { song in
-                    WidgetSongRow(title: song.title, artist: song.artist, cover: song.cover, link: song.link)
+                    WidgetSongRow(title: song.title, artist: song.artist, cover: WidgetCover.image(named: song.cover), link: song.link)
                 })
             }
         }

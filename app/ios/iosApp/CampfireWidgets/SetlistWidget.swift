@@ -39,9 +39,10 @@ struct SetlistEntry: TimelineEntry {
     let storedPage: SetlistPage?
 }
 
-/// An entry now and one at each of the week's next midnights: "In 3 days" becomes "In 2 days", and a next gig whose day
-/// has passed gives way to the one after it. Asked for again at the first of them, since they are the midnights of the time
-/// zone it was built in, and nothing tells the widget of another; the later ones stand in where the system is late to ask.
+/// An entry now and one at each of the next two midnights: "In 3 days" becomes "In 2 days", and a next gig whose day has
+/// passed gives way to the one after it. Asked for again at the first of them, since they are the midnights of the time zone
+/// it was built in, and nothing tells the widget of another; the second stands in where the system is late to ask. No more
+/// of them, since the system draws every entry of every Setlist widget before it shows the page turned to.
 struct SetlistProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> SetlistEntry {
         SetlistEntry(date: Date(), snapshot: nil, pinnedFileName: nil, identity: SetlistEntity.nextGigId, storedPage: nil)
@@ -56,7 +57,7 @@ struct SetlistProvider: AppIntentTimelineProvider {
         let now = Date()
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)
-        let midnights = (1...7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+        let midnights = (1...2).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
         let entries = ([now] + midnights).map { entry(at: $0, configuration: configuration, family: context.family, snapshot: snapshot) }
         return Timeline(entries: entries, policy: snapshot == nil ? WidgetSnapshot.retryPolicy : midnights.first.map(TimelineReloadPolicy.after) ?? .atEnd)
     }
@@ -218,7 +219,7 @@ struct SetlistWidgetView: View {
                         WidgetMessage(text: empty)
                     } else {
                         WidgetSongRows(count: capacity, rows: shown.map { song in
-                            WidgetSongRow(title: song.title, artist: song.artist, cover: song.cover, link: song.link, number: song.number, numberDigits: digits)
+                            WidgetSongRow(title: song.title, artist: song.artist, cover: WidgetCover.image(named: song.cover), link: song.link, number: song.number, numberDigits: digits)
                         })
                     }
                 }
