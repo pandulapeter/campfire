@@ -220,8 +220,8 @@
     <string name="import_warning_setlists_off">Οι setlist είναι απενεργοποιημένες στις Ρυθμίσεις, οπότε όσες εισαγάγεις εδώ δεν θα εμφανίζονται μέχρι να τις ενεργοποιήσεις ξανά.</string>
     <string name="import_review_demo_library">Βιβλιοθήκη επίδειξης</string>
     <plurals name="import_review_shared_updates">
-        <item quantity="one">Ένα αρχείο που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνεται στην κοινόχρηστη έκδοση. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
-        <item quantity="other">%1$d αρχεία που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνονται στην κοινόχρηστη έκδοση. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
+        <item quantity="one">Ένα αρχείο που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνεται στην κοινόχρηστη εκδοχή. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
+        <item quantity="other">%1$d αρχεία που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνονται στην κοινόχρηστη εκδοχή. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
     </plurals>
     <plurals name="import_review_text_cut">
         <item quantity="one">Διαβάστηκε μόνο η πρώτη γραμμή του κειμένου. Το υπόλοιπο παραλείφθηκε.</item>
@@ -291,7 +291,7 @@
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">Προεπισκόπηση: δεν είναι ακόμα στη βιβλιοθήκη σου</string>
     <string name="import_preview_name_taken">Ένα διαφορετικό τραγούδι με αυτό το όνομα υπάρχει ήδη στη βιβλιοθήκη σου.</string>
-    <string name="import_preview_shared_update">Έχεις ήδη εισαγάγει αυτό το κοινόχρηστο τραγούδι. Η «Αντικατάσταση» το ενημερώνει σε αυτή την έκδοση.</string>
+    <string name="import_preview_shared_update">Έχεις ήδη εισαγάγει αυτό το κοινόχρηστο τραγούδι. Η «Αντικατάσταση» το ενημερώνει σε αυτή την εκδοχή.</string>
     <string name="import_preview_include">Εισαγωγή αυτού του τραγουδιού</string>
     <string name="import_preview_choices">Επιλογές για αυτό το τραγούδι</string>
     <string name="import_preview_name_taken_choice">Όνομα σε χρήση: %1$s</string>
@@ -430,7 +430,7 @@
     <string name="songs_tags_followed">Παρακολουθείς</string>
     <string name="songs_tags_no_longer_updated">Δεν ενημερώνεται πλέον</string>
     <string name="followed_updated_on">Ενημερώθηκε στις %1$s</string>
-    <string name="followed_needs_newer_campfire">Ενημέρωσε το Campfire για την πιο πρόσφατη έκδοση</string>
+    <string name="followed_needs_newer_campfire">Ενημέρωσε το Campfire για να δεις τις αλλαγές του αποστολέα</string>
     <string name="followed_save_copy">Αποθήκευση αντιγράφου</string>
     <string name="followed_already">Παρακολουθείς ήδη αυτόν τον σύνδεσμο. Για να κάνεις δικές σου αλλαγές, αποθήκευσε ένα αντίγραφο.</string>
     <string name="followed_unfollow">Διακοπή παρακολούθησης</string>
@@ -550,7 +550,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Τα εξώφυλλα που είναι αποθηκευμένα σε αυτή τη συσκευή θα διαγραφούν. Καθένα κατεβαίνει ξανά την επόμενη φορά που θα εμφανιστεί.</string>
     <string name="settings_library_cover_art_cache_clear_action">Εκκαθάριση</string>
     <string name="recently_deleted">Πρόσφατα διαγραμμένα</string>
-    <string name="recently_deleted_note">Τα τραγούδια και τα setlist που διαγράφεις σε αυτή τη συσκευή μένουν εδώ για 30 ημέρες.</string>
+    <string name="recently_deleted_note">Τα τραγούδια και οι setlist που διαγράφεις σε αυτή τη συσκευή μένουν εδώ για 30 ημέρες.</string>
     <string name="recently_deleted_song">Τραγούδι</string>
     <string name="recently_deleted_setlist">Setlist</string>
     <string name="recently_deleted_restore">Επαναφορά</string>
@@ -629,10 +629,10 @@
     <string name="settings_update_check_description_android">Ρωτά καθημερινά το campfire-songbook.com για νεότερη έκδοση, στέλνοντας μόνο την πλατφόρμα και την έκδοση· το Google Play εξακολουθεί να προσφέρει τις δικές του ενημερώσεις</string>
     <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
     <string name="settings_drawings">Σχέδια</string>
-    <string name="settings_drawings_description">Κυκλώστε και επισημάνετε τους στίχους ενός τραγουδιού και δείτε ό,τι έχει σχεδιαστεί πάνω τους. Όταν είναι ανενεργά, τα σχέδια απλώς κρύβονται: μένουν στα αρχεία των τραγουδιών.</string>
+    <string name="settings_drawings_description">Κύκλωσε και επισήμανε τους στίχους ενός τραγουδιού και δες ό,τι έχει σχεδιαστεί πάνω τους. Όταν είναι ανενεργά, τα σχέδια απλώς κρύβονται: μένουν στα αρχεία των τραγουδιών.</string>
     <string name="settings_audience_screen_description">Εμφάνιση των στίχων ενός τραγουδιού με μεγάλα γράμματα σε προβολέα, τηλεόραση ή άλλη οθόνη, ενώ παίζεται από αυτήν</string>
     <string name="settings_audience_background">Φόντο</string>
-    <string name="settings_audience_background_description">Το ανοιχτό ταιριάζει σε τηλεόραση ή προβολέα σε φωτισμένο χώρο. Σε σκοτεινό χώρο θαμπώνει.</string>
+    <string name="settings_audience_background_description">Το ανοιχτό ταιριάζει σε τηλεόραση ή προβολέα σε φωτισμένο χώρο. Σε σκοτεινό χώρο θαμπώνει τα μάτια.</string>
     <string name="settings_audience_background_dark">Σκούρο</string>
     <string name="settings_audience_background_light">Ανοιχτό</string>
     <string name="settings_group_audience_contents">Περιεχόμενα</string>
@@ -745,7 +745,7 @@
     <string name="settings_app_icon_launcher">Χρώμα στο εικονίδιο εκκίνησης</string>
     <string name="settings_app_icon_launcher_description">Το εικονίδιο στην αρχική οθόνη παίρνει το παραπάνω χρώμα. Η πρώτη αλλαγή ισχύει μόλις βγεις από το Campfire και, σε ορισμένες συσκευές, το εικονίδιο φεύγει από την αρχική οθόνη όταν αλλάζει.</string>
     <string name="settings_app_icon_home_screen">Χρώμα στο εικονίδιο της εφαρμογής</string>
-    <string name="settings_app_icon_home_screen_description">Το εικονίδιο στην αρχική οθόνη παίρνει το παραπάνω χρώμα. Το iOS επιβεβαιώνει κάθε αλλαγή με ένα μήνυμα.</string>
+    <string name="settings_app_icon_home_screen_description">Το εικονίδιο στην οθόνη Αφετηρίας παίρνει το παραπάνω χρώμα. Το iOS επιβεβαιώνει κάθε αλλαγή με ένα μήνυμα.</string>
     <string name="settings_app_icon_window">Χρώμα στο εικονίδιο του παραθύρου</string>
     <string name="settings_app_icon_window_description">Το εικονίδιο του παραθύρου παίρνει το παραπάνω χρώμα όσο το Campfire είναι ανοιχτό</string>
     <string name="settings_app_icon_browser_tab">Χρώμα στο εικονίδιο της καρτέλας</string>
@@ -879,7 +879,7 @@
     <string name="backing_bass">Μπάσο</string>
     <string name="backing_pad">Ηχητικό χαλί</string>
     <string name="backing_keys">Πλήκτρα</string>
-    <string name="backing_organ">Όργανο</string>
+    <string name="backing_organ">Hammond</string>
     <string name="backing_vibraphone">Βιμπράφωνο</string>
     <string name="backing_marimba">Μαρίμπα</string>
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
@@ -913,7 +913,7 @@
     <string name="backing_view_visual">Οπτικά</string>
     <string name="backing_view_text">Κείμενο</string>
     <string name="backing_count_in">Μέτρημα εισόδου</string>
-    <string name="backing_count_in_description">Μέτρα με κλικ πριν ξεκινήσει η συνοδεία από τη σιωπή</string>
+    <string name="backing_count_in_description">Μέτρα με κλικ πριν ξεκινήσει η συνοδεία, όταν δεν παίζει ήδη τίποτα</string>
     <string name="backing_count_in_off">Ανενεργό</string>
     <plurals name="backing_count_in_bars">
         <item quantity="one">%1$d μέτρο</item>
@@ -999,15 +999,15 @@
     <string name="backing_add_everywhere">Προσθήκη συνοδείας σε κάθε μέρος</string>
     <string name="backing_hidden">Απόκρυψη στο τραγούδι</string>
     <string name="backing_toggle_hidden">Εμφάνιση ή απόκρυψη στο τραγούδι</string>
-    <string name="backing_hidden_note">Κρυφά στο τραγούδι</string>
-    <string name="backing_hidden_unsung">Δεν ακούγονται ακόμα κάτω από κανένα μέρος</string>
-    <string name="backing_played_under">Ακούγονται κάτω από: %1$s</string>
+    <string name="backing_hidden_note">Κρυμμένο στο τραγούδι</string>
+    <string name="backing_hidden_unsung">Δεν ακούγεται ακόμα κάτω από κανένα μέρος</string>
+    <string name="backing_played_under">Ακούγεται κάτω από: %1$s</string>
     <string name="backing_go_to_part">Μετάβαση σε: %1$s</string>
     <string name="style_plays_in">Παίζει σε: %1$s</string>
     <string name="style_plays_nowhere">Κανένα μέρος δεν το παίζει</string>
     <string name="style_same_as">Ίδιο με: %1$s</string>
     <string name="backing_show_in_song">Εμφάνιση στο τραγούδι</string>
-    <string name="backing_show_in_song_off">Κρυφά: ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους.</string>
+    <string name="backing_show_in_song_off">Κρυμμένο: ακούγεται μόνο κάτω από τα μέρη που παίζονται πάνω του.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Επανάληψη</string>
@@ -1072,7 +1072,7 @@
         <item quantity="one">%1$d μέρος έχει τις ίδιες συγχορδίες με: %2$s</item>
         <item quantity="other">%1$d μέρη έχουν τις ίδιες συγχορδίες με: %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Παίξε πάνω σε %1$s</string>
+    <string name="backing_sung_suggestion_action">Παίξιμο πάνω σε: %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Πλέγμα από συγχορδίες</string>
@@ -1602,7 +1602,7 @@
     <string name="song_details_metadata_edit">Επεξεργασία</string>
     <string name="song_details_song_info">Σχετικά με το τραγούδι</string>
     <string name="song_details_draw">Σχεδίαση στο τραγούδι</string>
-    <string name="drawing_nothing_here">Δεν υπάρχει εδώ τίποτα για να σχεδιάσετε πάνω του.</string>
+    <string name="drawing_nothing_here">Δεν υπάρχει εδώ τίποτα για να σχεδιάσεις πάνω του.</string>
     <string name="drawing_not_kept">Το σχέδιό σου δεν διατηρήθηκε: το τραγούδι διαγράφηκε ή μετονομάστηκε αλλού</string>
     <string name="drawing_pen">Στυλό</string>
     <string name="drawing_highlighter">Μαρκαδόρος</string>
@@ -1614,14 +1614,14 @@
     <string name="drawing_color_green">Χρώμα: πράσινο</string>
     <string name="drawing_color_blue">Χρώμα: μπλε</string>
     <string name="audience_screen">Οθόνη κοινού</string>
-    <string name="audience_screen_hint">Το κοινό βλέπει τους στίχους της σελίδας σου, όσο μεγάλους χωράει. Η σελίδα του αλλάζει μαζί με τη δική σου.</string>
+    <string name="audience_screen_hint">Το κοινό βλέπει τους στίχους της σελίδας σου, όσο πιο μεγάλους γίνεται. Η σελίδα του αλλάζει μαζί με τη δική σου.</string>
     <string name="audience_screen_none">Δεν έχει συνδεθεί άλλη οθόνη</string>
     <string name="audience_screen_none_hint">Σύνδεσε έναν προβολέα, μια τηλεόραση ή μια οθόνη με καλώδιο, ή ασύρματα από τις ρυθμίσεις του συστήματος, και θα εμφανιστεί εδώ. Αν ρωτήσει το σύστημα, επέκτεινε αυτή την οθόνη αντί να την αντιγράψεις.</string>
     <string name="audience_screen_none_hint_ios">Άνοιξε το Κέντρο ελέγχου, επίλεξε «Κατοπτρισμός οθόνης» και διάλεξε ένα Apple TV ή άλλη τηλεόραση με AirPlay, και θα εμφανιστεί εδώ. Και μια οθόνη συνδεδεμένη με καλώδιο εμφανίζεται εδώ.</string>
     <string name="audience_screen_none_hint_mac">Σύνδεσε μια οθόνη με καλώδιο, ή επίλεξε «Κατοπτρισμός οθόνης» στο Κέντρο ελέγχου και διάλεξε μια τηλεόραση με AirPlay. Χρησιμοποίησέ την ως ξεχωριστή οθόνη, όχι σε κατοπτρισμό, και θα εμφανιστεί εδώ.</string>
     <string name="audience_screen_none_hint_android">Σύνδεσε μια τηλεόραση ή έναν προβολέα με προσαρμογέα USB-C σε HDMI, ή ασύρματα αν και οι δύο συσκευές υποστηρίζουν Miracast, και θα εμφανιστεί εδώ. Δεν μπορούν όλα τα κινητά και τα τάμπλετ να στείλουν εικόνα με καλώδιο.</string>
-    <string name="audience_screen_unlisted_browser">Αυτό το πρόγραμμα περιήγησης δεν μπορεί να εμφανίσει τις οθόνες σου. Στο Chrome ή στο Edge σε υπολογιστή εμφανίζονται εδώ, και το Campfire γεμίζει αυτήν που θα επιλέξεις.</string>
-    <string name="audience_screen_unlisted_permission">Για να δεις εδώ τις άλλες οθόνες σου, επίτρεψε σε αυτόν τον ιστότοπο να διαχειρίζεται παράθυρα σε όλες τις οθόνες σου από τις ρυθμίσεις του προγράμματος περιήγησης.</string>
+    <string name="audience_screen_unlisted_browser">Αυτός ο browser δεν μπορεί να εμφανίσει τις οθόνες σου. Στο Chrome ή στο Edge σε υπολογιστή εμφανίζονται εδώ, και το Campfire γεμίζει αυτήν που θα επιλέξεις.</string>
+    <string name="audience_screen_unlisted_permission">Για να δεις εδώ τις άλλες οθόνες σου, επίτρεψε σε αυτόν τον ιστότοπο να διαχειρίζεται παράθυρα σε όλες τις οθόνες σου από τις ρυθμίσεις του browser.</string>
     <string name="audience_screen_unlisted_system">Το σύστημά σου δεν αφήνει τις εφαρμογές να επιλέξουν οθόνη, γι’ αυτό μετακίνησε εσύ το παράθυρο στην άλλη.</string>
     <string name="audience_screen_new_window">Νέο παράθυρο</string>
     <string name="audience_screen_new_window_description">Μετακίνησέ το στην άλλη οθόνη και γέμισέ την με αυτό</string>
@@ -1630,7 +1630,7 @@
     <string name="audience_bring_to_front">Μεταφορά στο προσκήνιο</string>
     <string name="audience_stop">Διακοπή</string>
     <string name="audience_fill_screen">Γέμισμα της οθόνης</string>
-    <string name="audience_window_blocked">Το πρόγραμμα περιήγησης απέκλεισε το νέο παράθυρο. Επίτρεψε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκίμασε ξανά.</string>
+    <string name="audience_window_blocked">Ο browser απέκλεισε το νέο παράθυρο. Επίτρεψε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκίμασε ξανά.</string>
     <string name="audience_screen_gone">Η οθόνη κοινού αποσυνδέθηκε</string>
     <string name="song_details_info_tags">Ετικέτες</string>
     <string name="song_details_info_languages">Γλώσσες</string>
@@ -1854,7 +1854,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Τι νέο υπάρχει στο Campfire %1$s</string>
-    <string name="whats_new_message">• **Η αναζήτηση βρίσκει στίχους** Γράψε λίγες λέξεις ενός τραγουδιού για να το βρεις από τους στίχους του· η λίστα δείχνει τον στίχο που ταιριάζει και τονίζει ό,τι αναζήτησες.\n• **Πιο ευανάγνωστα τραγούδια** Ο νέος διακόπτης Έντονοι στίχοι βοηθά από μακριά, οι μεγάλοι στίχοι παίρνουν φαρδύτερες στήλες σε φαρδιές οθόνες και τα μέτρα ενός πλέγματος έχουν ίδιο πλάτος.\n• **Βελτιώσεις στη συνοδεία** Η συνοδεία ενός τραγουδιού σταματά και συνεχίζει από το ίδιο μέτρο, με τα παιγμένα μέτρα πιο αχνά, και η Συνοδεία πέρασε από τα Εργαλεία σε δική της καρτέλα.\n• **Βελτιώσεις στον επεξεργαστή τραγουδιών** Στα Οπτικά, γράψε μια συγχορδία σε αγκύλες για να μπει και μετακίνησε συγχορδίες γράμμα γράμμα· στη γρήγορη πληκτρολόγηση δεν χάνονται πια γράμματα.\n• **Μεταφορά αλλαγών στο αρχείο του τραγουδιού** Το τέμπο, η αλλαγή τόνου ή το καπό που άλλαξες παίζοντας γράφονται πλέον στο αρχείο του τραγουδιού, με άμεση αναίρεση.\n• **Βελτιώσεις στην εισαγωγή** Διαβάζονται περισσότερες επικολλημένες ταμπλατούρες, μια επικεφαλίδα όπως Ρεφρέν x2 κρατά τον αριθμό της και οι ταμπλατούρες δεν κάνουν πια ένα τραγούδι να διαβάζεται ως γερμανική γραφή.</string>
+    <string name="whats_new_message">• **Η αναζήτηση βρίσκει στίχους** Γράψε λίγες λέξεις ενός τραγουδιού για να το βρεις από τους στίχους του· η λίστα δείχνει τον στίχο που ταιριάζει και τονίζει ό,τι αναζήτησες.\n• **Πιο ευανάγνωστα τραγούδια** Ο νέος διακόπτης Έντονοι στίχοι βοηθά από μακριά, οι μεγάλοι στίχοι παίρνουν φαρδύτερες στήλες σε φαρδιές οθόνες και τα μέτρα ενός πλέγματος έχουν ίδιο πλάτος.\n• **Βελτιώσεις στη συνοδεία** Η συνοδεία ενός τραγουδιού σταματά και συνεχίζει από το ίδιο μέτρο, με τα παιγμένα μέτρα πιο αχνά, και η Συνοδεία πέρασε από τα Εργαλεία σε δική της καρτέλα.\n• **Βελτιώσεις στον επεξεργαστή τραγουδιών** Στην προβολή Οπτικά, γράψε μια συγχορδία σε αγκύλες για να μπει και μετακίνησε συγχορδίες γράμμα γράμμα· στη γρήγορη πληκτρολόγηση δεν χάνονται πια γράμματα.\n• **Μεταφορά αλλαγών στο αρχείο του τραγουδιού** Το τέμπο, η αλλαγή τόνου ή το καπό που άλλαξες παίζοντας γράφονται πλέον στο αρχείο του τραγουδιού, με άμεση αναίρεση.\n• **Βελτιώσεις στην εισαγωγή** Διαβάζονται περισσότερες επικολλημένες ταμπλατούρες, μια επικεφαλίδα όπως Ρεφρέν x2 κρατά τον αριθμό της και οι ταμπλατούρες δεν κάνουν πια ένα τραγούδι να διαβάζεται ως γερμανική γραφή.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Οκτώ κλασικά κάλαντα στα αγγλικά με στίχους, συγχορδίες και συνοδεία, με δωρεάν λήψη.</string>
     <string name="whats_new_card_button">Λήψη setlist</string>
@@ -2188,12 +2188,12 @@
     <string name="backing_chart_replace_title">Αντικατάσταση συγχορδιών</string>
     <string name="backing_chart_replace_chart">Αντικατάσταση συγχορδιών</string>
     <string name="backing_chart_progressions">Αλληλουχίες</string>
-    <string name="backing_chart_progressions_none_for_meter">Καμία αλληλουχία δεν είναι γραμμένη σε %1$s. Άλλαξε την ένδειξη μέτρου για να χρησιμοποιήσεις μία από αυτές.</string>
+    <string name="backing_chart_progressions_none_for_meter">Καμία αλληλουχία δεν είναι γραμμένη σε %1$s. Άλλαξε την ένδειξη μέτρου για να χρησιμοποιήσεις μία από τις παρακάτω.</string>
     <string name="backing_chart_search">Εύρεση συγχορδιών</string>
     <string name="backing_chart_no_search_results">Τίποτα δεν ταιριάζει με αυτή την αναζήτηση.</string>
     <string name="backing_chart_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει πλέγμα συγχορδιών.</string>
-    <string name="backing_chart_songs_none_for_meter">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s. Άλλαξε την ένδειξη μέτρου για να χρησιμοποιήσεις μία από αυτές.</string>
-    <string name="backing_chart_songs_none_for_meter_only">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">Κανένα τραγούδι δεν έχει συγχορδίες γραμμένες σε %1$s. Άλλαξε την ένδειξη μέτρου για να χρησιμοποιήσεις τις συγχορδίες ενός από τα παρακάτω.</string>
+    <string name="backing_chart_songs_none_for_meter_only">Κανένα τραγούδι δεν έχει συγχορδίες γραμμένες σε %1$s.</string>
     <string name="backing_chart_song_other_meter">Σε %1$s</string>
     <string name="backing_chart_take">Αντικατάσταση</string>
     <string name="backing_save_as_new">Αποθήκευση ως νέου στιλ…</string>
@@ -2231,7 +2231,7 @@
     <string name="backing_discard_changes_title">Απόρριψη των αλλαγών;</string>
     <string name="backing_discard_changes_text">Οι αλλαγές σου στο «%1$s» θα χαθούν.</string>
     <string name="backing_style_automatic">Αυτόματο</string>
-    <string name="backing_tab_played">Παίξιμο στο τραγούδι</string>
+    <string name="backing_tab_played">Παίζεται στο τραγούδι</string>
     <string name="backing_tab_not_played">Δεν παίζεται στο τραγούδι</string>
     <string name="backing_tab_played_choose">Επίλεξε αν το τραγούδι παίζει αυτή την ταμπλατούρα</string>
     <string name="tab_silent">Σιωπηλή</string>
