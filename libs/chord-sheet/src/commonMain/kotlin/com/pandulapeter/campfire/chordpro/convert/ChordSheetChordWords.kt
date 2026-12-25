@@ -132,21 +132,23 @@ internal object ChordSheetChordWords {
     internal fun chordTokens(line: Rendered): List<Token>? = chordRow(line)?.tokens
 
     /**
-     * A sheet that prints a song's annotations (`[*twice]`) in italics among a row's upright chords makes a run of italic
-     * words there a note wherever it stands, in parentheses or not; a chord name or a bar line in italics is no note, since
-     * some sheets set every chord in italics, and so is a row set in italics throughout.
+     * A sheet that prints a song's annotations (`[*twice]`) in italics among a row's chords makes a run of italic words
+     * there a note wherever it stands, in parentheses or not; a chord name or a bar line in italics is no note, nor
+     * is any word of a row set in italics throughout. Where the only chord is in italics too the words are sung, and it is
+     * a small one of them; behind a section's label they stay apart from it either way.
      */
-    internal fun chordRow(line: Rendered): ChordRow? = chordRow(
-        text = line.text,
-        isNote = if (!hasItalicsBesideUpright(line)) null else italics(line).let { italics ->
-            { word ->
-                !rowChord(word.text) && !furniture(word.text) && word.text.indices.all { offset ->
-                    val x = line.positions.getOrNull(word.index + offset)
-                    x != null && italics.binarySearch { if (x < it.start) 1 else if (x >= it.endExclusive) -1 else 0 } >= 0
-                }
-            }
-        },
-    )
+    internal fun chordRow(line: Rendered): ChordRow? {
+        val italics = italics(line)
+        fun isItalic(word: Token) = word.text.indices.all { offset ->
+            val x = line.positions.getOrNull(word.index + offset)
+            x != null && italics.binarySearch { if (x < it.start) 1 else if (x >= it.endExclusive) -1 else 0 } >= 0
+        }
+        val chords = if (italics.isEmpty()) emptyList() else rowTokens(line.text).filter { rowChord(it.text) }
+        val hasUpright = line.source.spans.any { !it.isItalic && it.text.isNotBlank() }
+        val isSung = !line.isFromLabel && chords.distinctBy { it.text }.size == 1 && chords.all(::isItalic)
+        val hasNotes = hasUpright && !isSung
+        return chordRow(line.text, isNote = if (hasNotes) { word -> !rowChord(word.text) && !furniture(word.text) && isItalic(word) } else null)
+    }
 
     /** Where [line] is set in italics, from the left, no two stretches overlapping, for a long row to be searched by its letters. */
     private fun italics(line: Rendered): List<OpenEndRange<Double>> {
@@ -158,9 +160,6 @@ internal object ChordSheetChordWords {
         }
         return stretches
     }
-
-    private fun hasItalicsBesideUpright(line: Rendered) =
-        line.source.spans.any { it.isItalic && it.text.isNotBlank() } && line.source.spans.any { !it.isItalic && it.text.isNotBlank() }
 
     /**
      * The row [text] is. A remark in parentheses is a few words with no chord among them (`(let ring)`), since a line sung

@@ -41,6 +41,24 @@ class SongStructureTest {
     }
 
     @Test
+    fun `a lyric in italics with one upright sign keeps the chords over it whatever small word it holds`() {
+        // The sign is drawn a little over the letter before it, as kerned type is.
+        fun line(text: String, isItalic: Boolean = false) = ChordSheet.Line(
+            text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 6.0 - if (c == ',') 0.5 else 0.0, (index + 1) * 6.0, 10.0, isItalic = isItalic && c != ',') },
+        )
+        val lines = listOf(
+            line("Luna"),
+            ChordSheet.Line(emptyList()),
+            line("    C    a      F"),
+            line("Sus luna e alba pe cer,", isItalic = true),
+            line("C        G"),
+            line("Noapte de vara", isItalic = true),
+        )
+        val song = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(lines)))).single()
+        assertTrue("Sus [C]luna [a]e alba [F]pe cer," in song, song)
+    }
+
+    @Test
     fun `verses numbered at the start of their first line are verse sections under their numbers`() {
         val sheet = """
             |Am           C
@@ -363,5 +381,24 @@ class SongStructureTest {
     fun `a heading of one word under a chord keeps its own row`() {
         val result = converted("Intro\nAm\nCoro\nAm      G\nla la la")
         assertEquals(true, "{start_of_chorus: Coro}" in result, result)
+    }
+
+    @Test
+    fun `a word among chords in italics is a remark beside something upright and sung in a line of italics alone`() {
+        fun italicRow(upright: String) = "A D gently E $upright".mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 6.0, (index + 1) * 6.0, 10.0, isItalic = index < 13) }
+        fun song(upright: String) = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(ChordSheet.Line(italicRow(upright))))))).single()
+
+        assertTrue("[A] [D] [*gently] [E]" in song("(2x)"), song("(2x)"))
+        assertTrue("gently" in song("") && "[*gently]" !in song(""), song(""))
+    }
+
+    @Test
+    fun `a label before a line in italics heads its section whatever small word the line holds`() {
+        fun line(upright: String, italic: String = "") =
+            ChordSheet.Line((upright + italic).mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 6.0, (index + 1) * 6.0, 10.0, isItalic = index >= upright.length) })
+        val lines = listOf(line("        C       G"), line("Refren:", " Luna e alba pe cer"), line("Am      G"), line("", "Noapte de vara"))
+        val song = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(lines)))).single()
+
+        assertTrue("{start_of_chorus: Refren}" in song, song)
     }
 }
