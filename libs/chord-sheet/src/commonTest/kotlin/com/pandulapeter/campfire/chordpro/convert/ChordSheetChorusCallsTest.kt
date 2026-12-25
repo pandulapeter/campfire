@@ -85,6 +85,40 @@ class ChordSheetChorusCallsTest {
     }
 
     @Test
+    fun `a bare label closing a verse calls for the chorus though none was written before`() {
+        for (label in listOf("®", "R", "Refrain")) {
+            val song = converted("$river\n$label\n\nThe mill is old and grey\nAnd turns the whole day long\n$label\n\nThe ferry waits below\nAnd nobody will come\n$label")
+            assertEquals(3, count(song, "{chorus}"), song)
+            assertTrue("start_of_chorus" !in song && "{chorus}\n\nThe mill is old" in song, song)
+        }
+    }
+
+    @Test
+    fun `a heading closing a verse heads the words under it that have chords of their own`() {
+        val song = converted("$river\nRefrain\n\n$sing\n\nThe mill is old and grey\nAnd turns the whole day long\nRefrain")
+        assertTrue("{start_of_chorus: Refrain}\n\n[F]Oh sing" in song, song)
+        assertEquals(1, count(song, "{chorus}"), song)
+    }
+
+    @Test
+    fun `a heading under a verse with its words right under it or with a colon heads them`() {
+        for (heading in listOf("Refrain\n", "Refrain:\n\n")) {
+            val song = converted("$river\n${heading}Oh sing it to the shore\nOh sing it to the sea\n\n$mill")
+            assertEquals(1, count(song, "{start_of_chorus: Refrain}"), song)
+            assertTrue("{chorus}" !in song, song)
+        }
+    }
+
+    @Test
+    fun `a heading under a detail or under a headed or numbered verse heads the words apart from it`() {
+        for (before in listOf("Tuning: E A D G B E", "Verse 1:\n$river", "1. The river runs away\nAnd takes the boat along\n\n2. The mill is old and grey\nAnd turns the whole day long")) {
+            val song = converted("$before\n[Chorus]\n\nOh sing it to the shore\nOh sing it to the sea\n\n$mill")
+            assertEquals(1, count(song, "{start_of_chorus: Chorus}"), song)
+            assertTrue("{chorus}" !in song, song)
+        }
+    }
+
+    @Test
     fun `a heading holding the chorus’s words over a numbered verse calls for no chorus`() {
         val song = converted("1.\n$river\n\nRef.: /: Oh sing it to the shore :/\n\n2.\n$mill\n\n3.\n$ferry")
         assertTrue("{chorus" !in song && "Oh sing it" in song, song)

@@ -42,8 +42,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   the next verse is worse than none. Rows of chords alone after a section's last words are outside it. A section naming
   its stanza alone, but for a numbered verse, a labelled chorus, and one of a single line, goes on over a blank line
   where the next stanza opens with one of its lines again.
-- A chorus heading is a recall where nothing is under it, where it asks for a repeat, or where it stands otherwise than
-  the heading of the first chorus written (`ChordSheetChorusCalls`), but never over a line of that chorus.
+- A chorus heading is a recall where nothing is under it, where it asks for a repeat, where it closes a verse in a song
+  that heads and numbers none (right under it, apart from words with no chords of their own), or where it stands
+  otherwise than the heading of the first chorus written (`ChordSheetChorusCalls`), but never over a line of that chorus.
 - A line drawn with marks alone (`----`, never a staff's string) parts like a blank line, and is kept only where it stands
   between two. So does one mark alone (`*`), but a dash or a bar line only with no line of a single word or chord beside
   it, where it is sung or a grid's.

@@ -47,13 +47,22 @@ internal class ChordSheetChorusCalls(
         val form = forms.getValue(at)
         val first = written ?: labelledBefore(at) ?: unheaded.takeIf { hasChorus }
         // One that says more over a verse, before any chorus, may hold the chorus's words itself (`Ref.: /: Sing it out :/`).
-        val isCall = form.isEmpty || form.isOverVerse && (first != null || form.name != null) || !isOwn && (asks(at, form, first) || form.name != null && first != null && differs(form, first))
+        val isCall = form.isEmpty || form.isOverVerse && (first != null || form.name != null) || !isOwn && (asks(at, form, first) || form.name != null && (closesVerse(at, form) || first != null && differs(form, first)))
         if (!isCall && written == null) written = form
         return isCall
     }
 
     /** A heading asking for the chorus in words or in dots, which stand for a chorus only once there is a [first] one, or apart from what follows. */
     private fun asks(at: Int, form: Form, first: Form?) = features[at].heading?.let { it.isRepeat || it.trailsOff && (first != null || form.isApart) } == true
+
+    /**
+     * Whether the heading at [at], right under a line of the song and apart from what follows, belongs to the verse it
+     * closes, whether or not a chorus was written before it. What is under it then is one more verse, printed without the
+     * chords it shares with the first one; a chorus written there has its own. Where the verses are headed or numbered, one
+     * under it would be too.
+     */
+    private fun closesVerse(at: Int, form: Form) = !headsVerse && verseNumbers.isEmpty() && form.isApart && !form.hasColon &&
+        kinds.getOrNull(at - 1) == LineKind.LYRIC && at - 1 !in omitted && under(at)?.let { kinds[it] } == LineKind.LYRIC
 
     /** Whether [form] stands otherwise than the heading of the [first] chorus, so that what is under it is no chorus. */
     private fun differs(form: Form, first: Form) = form.isApart && !first.isApart ||
@@ -67,7 +76,7 @@ internal class ChordSheetChorusCalls(
     }
 
     private fun form(at: Int, isCue: (Int) -> Boolean): Form {
-        val next = (at + 1..lines.lastIndex).firstOrNull { !isSpace(it) && it !in omitted }
+        val next = under(at)
         return Form(
             name = ChordSheetHeadings.bareName(headingLabel(lines[at].text)),
             hasColon = lines[at].text.trimEnd { !it.isLetterOrDigit() && it != ':' }.endsWith(':'),
@@ -77,6 +86,9 @@ internal class ChordSheetChorusCalls(
             isOverVerse = next != null && (next in verseNumbers || kinds[next] == LineKind.CHORD && next + 1 in verseNumbers),
         )
     }
+
+    /** The next written line under the heading at [at] that is still the song's. */
+    private fun under(at: Int) = (at + 1..lines.lastIndex).firstOrNull { !isSpace(it) && it !in omitted }
 
     private fun isSpace(at: Int) = kinds.getOrNull(at).let { it == LineKind.BLANK || it == LineKind.RULE }
 
