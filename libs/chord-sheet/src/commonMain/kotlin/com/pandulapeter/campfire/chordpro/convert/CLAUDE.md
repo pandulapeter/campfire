@@ -38,7 +38,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 - A chorus heading is a recall where nothing is under it, where it asks for a repeat, or where, apart from what follows,
   that is no line of the first chorus.
 - A line drawn with marks alone (`----`, never a staff's string) parts like a blank line, and is kept only where it stands
-  between two.
+  between two. So does one mark alone (`*`), but a dash or a bar line only with no line of a single word or chord beside
+  it, where it is sung or a grid's.
 - **Columns are a monospace display's** (`ChordSheetColumns`); a chord pointing into a cluster is set before it.
   `clean` keeps a joiner only after a character of a script that uses one (emoji sequences,
   half forms, Persian), never after a European letter or a space; a right-to-left span's characters are judged with the

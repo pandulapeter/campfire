@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
+import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 
 /** What a line of a song is to the converter, decided for each line before the song is written. */
 internal enum class LineKind {
@@ -353,7 +354,23 @@ internal object LineKinds {
 
     /** A line drawn rather than written, with no letter, digit, or beat in it; what a staff is printed beside is the staff's. */
     private fun rule(context: Context, index: Int) =
-        (ruleLine.matches(context.lines[index].text) && !isStringAt(context, index - 1) && !isStringAt(context, index + 1)).gives(LineKind.RULE)
+        ((ruleLine.matches(context.lines[index].text) || isLoneMark(context.lines, index)) && !isStringAt(context, index - 1) && !isStringAt(context, index + 1)).gives(LineKind.RULE)
+
+    /**
+     * Whether a line of one mark is drawn to part what stands around it. A dash or a bar line alone is as likely sung, a
+     * hyphen, or a bar of a grid on a page that sets every word or chord on a line of its own, so it is one only with no
+     * such line beside it: each side is a line of several words or chords, a blank line, or the song's edge. So is a
+     * `#`, the sharp of a page of notes, which in right-to-left text may be one set apart from its chord too.
+     */
+    private fun isLoneMark(lines: List<Rendered>, index: Int) = when (lines[index].text.trim().singleOrNull()) {
+        '*', '_', '~', '=', '\u00b7' -> true
+        '#' -> (index - 2..index + 2).none { at -> lines.getOrNull(at)?.text?.any { isStrongRtl(it.code) } == true } && !isOfOneWord(lines.getOrNull(index - 1)) && !isOfOneWord(lines.getOrNull(index + 1))
+        '-', '\u2013', '\u2014', '|' -> !isOfOneWord(lines.getOrNull(index - 1)) && !isOfOneWord(lines.getOrNull(index + 1))
+        else -> false
+    }
+
+    private fun isOfOneWord(line: Rendered?) =
+        line != null && line.text.isNotBlank() && line.text.split(' ', '\u00a0').count { word -> word.any(Char::isLetterOrDigit) } < 2
 
     /** Whether a line is a staff's, or drawn like the strings of one that names none (`---2---`). */
     private fun isStringAt(context: Context, index: Int) = context.isStaff.getOrNull(index) == true || context.lines.getOrNull(index)?.text?.contains("--") == true

@@ -419,4 +419,15 @@ class SongStructureTest {
 
         assertTrue("{start_of_chorus: Refren}" in song, song)
     }
+
+    @Test
+    fun `verses under a bare number each are verse sections and any other bare number is a line of its own`() {
+        val first = "C                G\nWalking down the road\nAll day"
+        val second = "C              G\nWalking up the hill\nAll night"
+        val song = converted("Road\n\n1\n$first\n\nAm    C    G\n2\n$second")
+        assertTrue("{start_of_verse: 1}\n[C]Walking down the [G]road\nAll day\n{end_of_verse}" in song, song)
+        assertTrue("[Am] [C] [G]" in song.substringBefore("{start_of_verse: 2}") && "{start_of_verse: 2}\n[C]Walking up" in song, song)
+        val counted = converted("Road\n\n1\n$first\n\n3\n$second")
+        assertTrue("start_of_verse" !in counted, counted)
+    }
 }

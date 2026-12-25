@@ -148,13 +148,13 @@ internal object SongStructure {
                 continue
             }
             // A row over a number standing alone is played before the verse, one over its first line in it.
-            val number = unopenedNumbers.remove(index) ?: unopenedNumbers.takeIf { kinds[index] == LineKind.CHORD && !ChordSheetVerseNumbers.isAlone(lines.getOrNull(index + 1)?.text.orEmpty()) }?.remove(index + 1)
+            val number = unopenedNumbers.remove(index) ?: unopenedNumbers.takeIf { kinds[index] == LineKind.CHORD && !ChordSheetVerseNumbers.isLine(lines.getOrNull(index + 1)?.text.orEmpty()) }?.remove(index + 1)
             if (number != null) {
                 closeSection()
                 // Nor does a blank line end a verse its number stands a blank line over.
-                openNumbered(number, isStanza = !headsChorus && !(ChordSheetVerseNumbers.isAlone(line.text) && kinds.getOrNull(index + 1) == LineKind.BLANK))
+                openNumbered(number, isStanza = !headsChorus && !(ChordSheetVerseNumbers.isLine(line.text) && kinds.getOrNull(index + 1) == LineKind.BLANK))
                 // A number on a line of its own heads the verse under it and is no line of it.
-                if (ChordSheetVerseNumbers.isAlone(line.text)) {
+                if (ChordSheetVerseNumbers.isLine(line.text)) {
                     index++
                     while (isSpace(kinds.getOrNull(index))) index++
                     continue
@@ -217,7 +217,7 @@ internal object SongStructure {
                 LineKind.TAB -> { if (!isInTab) openTab(); add(Line.Raw(" ".repeat(tabIndents[index] ?: 0) + if (candidates[index] == null) line.text else line.text.replace("((", "(").replace("))", ")  ").trimEnd())) }
                 LineKind.CHORD -> {
                     openUnlabelled(index + 1)
-                    if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && ChordSheetUnsung.holdsChordsOver(lines[index + 1]) && (line.isBehindWords || !isInColumn(index + 1) && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1)))) {
+                    if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && index + 1 !in unopenedNumbers && ChordSheetUnsung.holdsChordsOver(lines[index + 1]) && (line.isBehindWords || !isInColumn(index + 1) && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1)))) {
                         closeInstrumental()
                         follow(index + 1)
                         addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1))
