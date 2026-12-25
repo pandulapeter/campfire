@@ -305,8 +305,8 @@ internal object PdfLineLayout {
      * The baselines and glyphs of [groups] (in baseline order) with each superscript or subscript run joined to the line
      * it is set on, where it belongs to the word it follows (`2nd`), never a line of its own: a run in smaller type
      * within half an em of a neighbouring line's baseline, each glyph of it starting where that line's text or the run
-     * itself ends and over none of that line's letters. A chord stands over its syllable, so a chord row set tightly
-     * above its lyric stays a row of its own.
+     * itself ends and over none of that line's letters. An accidental raised so (TeX's `B♭`) may be in type of any size.
+     * A chord stands over its syllable, so a chord row set tightly above its lyric stays a row of its own.
      */
     private fun attachRaised(groups: List<List<Positioned>>): List<Pair<Double, List<Positioned>>> {
         val lines = groups.map { it.toMutableList() }
@@ -334,7 +334,7 @@ internal object PdfLineLayout {
 
     private fun isRaisedOn(run: List<Positioned>, y: Double, glyphs: List<Positioned>, charge: (Long) -> Boolean): Boolean {
         val size = glyphs.maxOf { it.span.size }
-        if (run.any { it.span.size > size * RAISED_SIZE } || run.any { abs(it.y - y) > size * RAISED_OFFSET }) return false
+        if (run.any { it.span.size > size * RAISED_SIZE && it.span.text !in ACCIDENTALS } || run.any { abs(it.y - y) > size * RAISED_OFFSET }) return false
         // Every glyph of the run is compared with every one of the line's, so a page setting thousands of runs beside one
         // line pays for the comparisons; once [MAX_RAISED_WORK] is spent, a run stays a line of its own.
         if (!charge(run.size.toLong() * (glyphs.size + run.size))) return false
@@ -377,6 +377,9 @@ internal object PdfLineLayout {
 
     /** The largest share of its line's type a superscript or subscript is set in. */
     private const val RAISED_SIZE = 0.8
+
+    /** The signs raised beside a letter without being set in smaller type. */
+    private val ACCIDENTALS = setOf("\u266d", "\u266e", "\u266f")
 
     /** How far, in ems of its line's type, a superscript's or subscript's baseline lies from its line's at most. */
     private const val RAISED_OFFSET = 0.5

@@ -36,6 +36,16 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `an accidental raised beside its letter in type as large belongs to it`() {
+        fun glyph(text: String, start: Double, y: Double, size: Double) = PdfLineLayout.Positioned(ChordSheet.Span(text, start, start + 6.0, size), y)
+        // As the LaTeX songs package sets a B flat over a lyric, in the names of the Romance languages.
+        val chord = listOf(glyph("S", 50.0, 100.0, 12.0), glyph("I", 56.0, 100.0, 12.0), glyph("\u266d", 62.0, 97.34, 10.9))
+        val lyric = listOf(glyph("l", 50.0, 110.0, 12.0), glyph("a", 56.0, 110.0, 12.0))
+
+        assertEquals(listOf("SI\u266d", "la"), PdfLineLayout.rows(chord + lyric) {}.map { it.text })
+    }
+
+    @Test
     fun `thousands of tiny runs beside a few lines take time in proportion to them`() {
         assertTakesTimeInProportion(
             wholeSize = 20_000,
