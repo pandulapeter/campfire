@@ -2619,6 +2619,24 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a capitalized row starts a line where the sheet ends its every line in a space`() {
+        fun line(text: String, column: Int, start: Double) =
+            ChordSheet.Line(text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), start + index * 6.0, start + (index + 1) * 6.0, 10.0) }, column = column)
+        val lines = listOf(
+            ChordSheet.Line(listOf(ChordSheet.Span("Song", 0.0, 80.0, 20.0, isBold = true))),
+            line("G         C", 0, 0.0),
+            line("Paper boat upon the river going ", 0, 0.0),
+            line("Lantern in the window ", 0, 0.0),
+            line("Down to the sea ", 0, 0.0),
+            line("Home again by morning ", 1, 214.0),
+        )
+        assertEquals(
+            "{title: Song}\n\n[G]Paper boat [C]upon the river going\nLantern in the window\nDown to the sea\nHome again by morning\n",
+            ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(lines)))).single().replace(Regex(" +\n"), "\n"),
+        )
+    }
+
+    @Test
     fun `no-break spaces padding a lyric under a wide chord are left out and those only separating words are kept`() {
         fun line(text: String) = ChordSheet.Line(text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 6.0, (index + 1) * 6.0, 10.0) })
         fun chords(vararg chords: Pair<String, Double>) = ChordSheet.Line(

@@ -88,31 +88,44 @@ internal data class LineFeatures(
         private const val LABEL_WORDS = 4
 
         /**
+         * Where the text of each column starts ([starts]), and how far the widest lyric of any reaches from there where one
+         * column is filled ([filledWidth]): to within a few ems of the body's type of where the next one starts, a title in a
+         * larger type included, which the gutter is not measured in. The columns of a layout are as wide as each other, so a
+         * column of short lines wraps a long one where the others do.
+         */
+        private class ColumnText(val starts: Map<Int, Double>, val filledWidth: Double?) {
+            companion object {
+                fun of(lines: List<Rendered>, bodySize: Double): ColumnText? {
+                    if (lines.none { (it.source.column ?: 0) > 0 }) return null
+                    val filled = lines.filter { it.text.isNotBlank() && it.source.column != null }.groupBy { it.source.column!! }
+                    val starts = filled.mapValues { (_, column) -> column.minOf(::start) }
+                    val isFilled = starts.keys.sorted().zipWithNext { column, next -> filled.getValue(column).maxOf(::end) > starts.getValue(next) - bodySize * GUTTER }
+                    val width = filled.mapNotNull { (column, rows) ->
+                        rows.filter { row -> row.source.spans.none { ChordSheetProfile(bodySize).isLarger(it.size) } }.maxOfOrNull(::end)?.minus(starts.getValue(column))
+                    }.maxOrNull()
+                    return ColumnText(starts, width.takeIf { isFilled.any { it } })
+                }
+            }
+        }
+
+        /**
          * Whether each line is the rest of the lyric above it, wrapped by a narrow column: in a column filled to its gutter,
          * a row starting where that lyric does and in its type, whose first word, or the chord over it where that is wider,
          * would not have fit after it before the column's edge, and opening without a capital, since a line of its own would
-         * open with one, unless the lyric was broken at a space it kept ([isBrokenAtSpace]): a name or a capitalised word
-         * wrapped onto the next row goes on the line all the same. A chord row between the two is the wrapped row's own. A
+         * open with one, unless the lyric was broken at a space it kept ([isBrokenAtSpace]), which the lines that end short of
+         * the edge do not end in: a name or a capitalised word wrapped onto the next row goes on the line all the same. A chord row between the two is the wrapped row's own. A
          * right-to-left row is never taken for one.
          */
         private fun wrapped(lines: List<Rendered>, bodySize: Double): List<Boolean> {
-            if (lines.none { (it.source.column ?: 0) > 0 }) return lines.map { false }
+            val columnText = ColumnText.of(lines, bodySize) ?: return lines.map { false }
             val isChordRow = lines.map { chordTokens(it) != null }
-            // A column's text wraps where it is filled to its gutter, to within a few ems of the body's type of where the next
-            // column starts, a title in a larger type included, which the gutter is not measured in.
-            // The columns of a layout are as wide as each other, so where one is filled, every one's edge is as far from its
-            // start as the widest lyric reaches from its own: a column of short lines wraps a long one where the others do.
-            val filled = lines.filter { it.text.isNotBlank() && it.source.column != null }.groupBy { it.source.column!! }
-            val starts = filled.mapValues { (_, column) -> column.minOf(::start) }
-            val reaches = filled.mapValues { (_, column) -> column.maxOf(::end) }
-            val columns = starts.keys.sorted()
-            val isFilled = columns.zipWithNext { column, next ->
-                reaches.getValue(column) > starts.getValue(next) - bodySize * GUTTER
+            val width = columnText.filledWidth
+            val edges = if (width == null) emptyMap() else columnText.starts.mapValues { (_, start) -> start + width }
+            // A producer that ends its every line in a space says nothing by it where a line was full.
+            val short = lines.filterIndexed { index, line ->
+                line.text.isNotBlank() && !isChordRow[index] && edges[line.source.column]?.let { end(line) < it - bodySize * SHORT_OF_EDGE } == true
             }
-            val width = filled.mapNotNull { (column, rows) ->
-                rows.filter { row -> row.source.spans.none { ChordSheetProfile(bodySize).isLarger(it.size) } }.maxOfOrNull(::end)?.minus(starts.getValue(column))
-            }.maxOrNull() ?: 0.0
-            val edges = if (isFilled.none { it }) emptyMap() else columns.associateWith { starts.getValue(it) + width }
+            val keepsBreakSpaces = short.count(::isBrokenAtSpace).let { it < 2 || it * 4 <= short.size }
             return lines.indices.map { index ->
                 val line = lines[index]
                 val above = if (index > 0 && isChordRow[index - 1]) index - 2 else index - 1
@@ -136,7 +149,7 @@ internal data class LineFeatures(
                 val spaced = end(lyric) + size * WORD_GAP + wordEnd - line.positions[start]
                 val opening = line.text.firstOrNull { it.isLetter() }
                 abs(line.positions[start] - lyric.positions[lyric.text.indexOfFirst { !it.isWhitespace() }]) < POSITION && spaced > (edges[line.source.column] ?: Double.MAX_VALUE) &&
-                    (opening?.isUpperCase() != true || isBrokenAtSpace(lyric)) && type(lyric) == type(line)
+                    (opening?.isUpperCase() != true || keepsBreakSpaces && isBrokenAtSpace(lyric)) && type(lyric) == type(line)
             }
         }
 
@@ -168,6 +181,9 @@ internal data class LineFeatures(
         private const val WORD_GAP = 0.25
         private const val GUTTER = 3.0
         private const val POSITION = 1.0
+
+        /** How far short of its column's edge, in ems, a line ends that nothing wrapped. */
+        private const val SHORT_OF_EDGE = 4.0
 
         private val sungWord = Regex("\\p{L}{2}")
     }
