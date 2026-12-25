@@ -8,7 +8,7 @@
 
 # A stroke drawn over a song's words with a finger, saved, and there again at the next start: only then is there a
 # drawing to remove. Whether a button can be pressed is asked of the button: on Android it holds its label in a child,
-# which is enabled either way.
+# which is enabled either way, and Maestro finds that child for an enabled button, so only a disabled one is asked for.
 appId: com.pandulapeter.campfire
 ---
 - runFlow: open_typed_song.yaml
@@ -63,9 +63,10 @@ appId: com.pandulapeter.campfire
     when:
       platform: Android
     commands:
+      - assertVisible: "Remove all drawings"
       - extendedWaitUntil:
-          visible:
-            enabled: true
+          notVisible:
+            enabled: false
             containsChild:
               text: "Remove all drawings"
           timeout: 10000
