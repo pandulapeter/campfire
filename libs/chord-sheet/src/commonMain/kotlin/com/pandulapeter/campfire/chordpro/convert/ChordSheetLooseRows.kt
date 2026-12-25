@@ -43,16 +43,16 @@ internal object ChordSheetLooseRows {
      */
     internal class Row(val words: List<Token>, val chords: Int, val others: List<Pair<Token, Token>>, val isChanged: Boolean)
 
-    /** [lines], a song's, with its rows written plainly. */
-    fun tidied(lines: List<Rendered>): List<Rendered> {
-        val spelling = ChordSheetSpellings.of(lines)
+    /** [lines], a song's, with its rows written plainly; [writing] is what its book says of them where the song does not. */
+    fun tidied(lines: List<Rendered>, writing: ChordSheetWriting? = null): List<Rendered> {
+        val spelling = if (writing == null) ChordSheetSpellings.of(lines) else writing.spellingOf(lines)
         val texts = lines.map { line -> line.text.takeIf { isReadable(line) } }
         val spellings = lines.map { spelling ?: if (it.isBehindWords) ChordSheetSpellings.any else null }
         val firstRead = texts.mapIndexed { index, text -> text?.let { read(it, spelling = spellings[index]) } }
-        val isMinusMinor = isMinusMinor(firstRead)
+        val isMinusMinor = isMinusMinor(firstRead, writing)
         val rows = if (isMinusMinor) texts.mapIndexed { index, text -> text?.let { read(it, isMinusMinor = true, spellings[index]) } } else firstRead
         val names = rows.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
-        val isLatin = names.any(::isLatinChordBeyondNote)
+        val isLatin = names.any(::isLatinChordBeyondNote) || writing?.isLatin == true
         val hasFullerNames = names.any { !isBare(it) }
         val isSecondKey = isSecondKey(rows.flatMap { it?.others.orEmpty() })
         return lines.mapIndexed { index, line ->
@@ -64,7 +64,9 @@ internal object ChordSheetLooseRows {
             val written = chords.map { line.text.substring(it.index, it.end) }
             val areNotes = written.all { isBareLatinNote(it.trim { sign -> !sign.isLetter() && sign != '#' }.replaceFirstChar(Char::uppercaseChar)) }
             val areSyllables = areNotes && written.all { it.first().isLowerCase() }
-            if (areSyllables && !line.isBehindWords && !(if (chords.size > 1) isPositioned(chords) && written.distinct().size > 1 else line.text.startsWith(' '))) return@mapIndexed line
+            // Where the book names its chords so, a syllable alone on its line is one too, but never one sung over and over.
+            val isNamed = spelling != null && writing?.isLatin == true
+            if (areSyllables && !line.isBehindWords && !(if (chords.size > 1) (isNamed || isPositioned(chords)) && written.distinct().size > 1 else isNamed || line.text.startsWith(' '))) return@mapIndexed line
             val isLone = row.chords == 1 && row.words.size == 1 && spelling != null && if (rows.getOrNull(index + 1) == null) {
                 lines.getOrNull(index + 1)?.text?.isNotBlank() == true
             } else {
@@ -78,18 +80,21 @@ internal object ChordSheetLooseRows {
                 areNotes -> isLatin && written.distinctBy { name -> name.lowercase().filter(Char::isLetter) }.size > 1
                 else -> hasFullerNames || chords.any { !isBare(it.text) }
             }
+            // One chord with a mark behind it (`B  (2x)`) is written as its song's others are, and one line of a lone `Lá...` kept.
+            val isRespelled = isPlainRow && written != chords.map { it.text }
             val isValue = index > 0 && lines[index - 1].text.trimEnd().endsWith(':') && ChordSheetHeadings.parse(lines[index - 1].text) == null
-            if (!isLone && !line.isBehindWords && (row.chords < 2 || !isShown || isValue)) return@mapIndexed line
+            if (!isLone && !line.isBehindWords && (row.chords < 2 && !isRespelled || !isShown || isValue)) return@mapIndexed line
             val words = if (isSecondKey) row.words - row.others.map { it.second }.toSet() else row.words
             line.rewritten(words).takeIf { chordRow(it.text) != null } ?: line
         }
     }
 
-    /** Whether [rows] mark their minor chords with a minus. */
-    private fun isMinusMinor(rows: List<Row?>): Boolean {
+    /** Whether [rows] mark their minor chords with a minus, or where they mark none at all, whether their book does ([writing]). */
+    internal fun isMinusMinor(rows: List<Row?>, writing: ChordSheetWriting? = null): Boolean {
         val names = rows.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
         // In a song that marks its minors with an `m` or a small letter, a minus is a dash.
         val minors = names.count(minorName::containsMatchIn)
+        if (minors == 0 && writing?.isMinusMinor == true) return true
         val detached = if (minors == 0) detachedMinuses(rows.mapNotNull { row -> row?.words }) else 0
         return names.count { it.endsWith('-') } + detached > maxOf(1, minors)
     }

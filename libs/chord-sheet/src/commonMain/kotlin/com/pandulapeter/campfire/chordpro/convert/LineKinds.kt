@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
@@ -121,7 +122,8 @@ internal object LineKinds {
         val isStaff = lines.indices.map { index ->
             (isString(index) || tabMarks.matches(lines[index].text.trim())) && (isString(index - 1) || isString(index + 1))
         }
-        val context = Context(lines, features, candidates, isStaff, hasStructure(lines, candidates), candidates.any(::isRowOfSeveral), hasUnambiguousChords(lines, candidates), italicComments(lines, features, candidates))
+        val isOfPlayedBook = isOfPlayedBook(lines, candidates)
+        val context = Context(lines, features, candidates, isStaff, hasStructure(lines, candidates), isOfPlayedBook || candidates.any(::isRowOfSeveral), isOfPlayedBook || hasUnambiguousChords(lines, candidates), italicComments(lines, features, candidates))
         val firstPass = lines.indices.map { index -> rules.firstNotNullOfOrNull { rule -> rule.give(context, index) }?.kind ?: LineKind.LYRIC }
         val kinds = firstPass.toMutableList()
         for (index in lines.indices.reversed()) {
@@ -141,6 +143,10 @@ internal object LineKinds {
     /** Whether a sheet reads as a song rather than prose: rows that can only be chords, or a heading that is one on its own. */
     internal fun hasStructure(lines: List<Rendered>, candidates: List<List<Token>?>) =
         hasUnambiguousChords(lines, candidates) || lines.any { isHeading(it.text) }
+
+    /** Whether [lines] hold rows of chords by what their book shows, where they show no more than single ones: two chords at least, not all of them syllables. */
+    private fun isOfPlayedBook(lines: List<Rendered>, candidates: List<List<Token>?>) = lines.any { it.writing?.isPlayed == true } &&
+        candidates.filterNotNull().flatten().map { it.text }.filter(::rowChord).distinct().let { names -> names.size > 1 && !names.all(::isBareLatinNote) }
 
     private fun Boolean.gives(kind: LineKind) = if (this) Evidence(kind, isStrong = true) else null
 

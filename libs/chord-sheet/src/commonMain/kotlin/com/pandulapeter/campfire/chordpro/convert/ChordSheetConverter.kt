@@ -97,11 +97,13 @@ public object ChordSheetConverter {
         val isBook = cuts.titles.isNotEmpty()
         val songs = groups.map { if (isBook) it else ChordSheetSongCrop.cropped(it, pageScores) }
         val kept = ChordSheetContents.songs(songs, firstLines)
+        // A short song may not show how its chords are written, which the others of its book do.
+        val writing = if (kept.size > 1) ChordSheetWriting.of(kept) else null
         return kept
             .map { song ->
                 val read = if (sheet.originalText == null) ChordSheetInlineBrackets.read(song, isWrittenInline) else ChordSheetBracketedRows.unbracketed(song)
-                val rows = ChordSheetChordsBehind.split(read, opensWithTitle = guessesTitle && (!isBook || read.any { it.isSongTitle }))
-                val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(rows))
+                val rows = ChordSheetChordsBehind.split(read, isBook = writing?.isBehindWords == true, opensWithTitle = guessesTitle && (!isBook || read.any { it.isSongTitle })).let { rows -> if (writing == null) rows else rows.map { it.copy(writing = writing) } }
+                val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(rows), writing)
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
                 normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist)))
             }.filter { it.isNotBlank() }
@@ -422,7 +424,7 @@ public object ChordSheetConverter {
      * under a label that is no heading (`Key:` over `C, Am`) are its value.
      */
     internal fun chordCandidates(lines: List<Rendered>): List<List<Token>?> {
-        val hasLatinChords = lines.any { line -> tokens(line.text).any { isLatinChordBeyondNote(it.text) } }
+        val hasLatinChords = lines.any { line -> line.writing?.isLatin == true || tokens(line.text).any { isLatinChordBeyondNote(it.text) } }
         val rows = lines.map(::chordTokens)
         // A row of bare capitals typed one space apart is as likely a lettered list ("A B C D"); a chord beyond a bare
         // letter elsewhere, or a heading, says the sheet is a song. Measured rows (a PDF's, a Word document's) are

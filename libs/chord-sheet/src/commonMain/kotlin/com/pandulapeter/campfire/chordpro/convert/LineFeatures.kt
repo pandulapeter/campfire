@@ -87,6 +87,9 @@ internal data class LineFeatures(
 
         private const val LABEL_WORDS = 4
 
+        /** How wide the columns [lines] are set in are where their text fills them, or null where they are set in none or it does not. */
+        fun filledColumnWidth(lines: List<Rendered>): Double? = ColumnText.of(lines, ChordSheetProfile.of(lines.map { it.source }).bodySize)?.filledWidth
+
         /**
          * Where the text of each column starts ([starts]), and how far the widest lyric of any reaches from there where one
          * column is filled ([filledWidth]): to within a few ems of the body's type of where the next one starts, a title in a
@@ -119,7 +122,8 @@ internal data class LineFeatures(
         private fun wrapped(lines: List<Rendered>, bodySize: Double): List<Boolean> {
             val columnText = ColumnText.of(lines, bodySize) ?: return lines.map { false }
             val isChordRow = lines.map { chordTokens(it) != null }
-            val width = columnText.filledWidth
+            // A song of short lines fills its columns less than its book's others do.
+            val width = columnText.filledWidth?.let { own -> maxOf(own, lines.firstNotNullOfOrNull { it.writing }?.columnWidth ?: own) }
             val edges = if (width == null) emptyMap() else columnText.starts.mapValues { (_, start) -> start + width }
             // A producer that ends its every line in a space says nothing by it where a line was full.
             val short = lines.filterIndexed { index, line ->

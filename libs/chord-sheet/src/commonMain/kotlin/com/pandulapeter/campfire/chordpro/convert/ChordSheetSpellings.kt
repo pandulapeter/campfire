@@ -28,9 +28,13 @@ internal fun interface ChordSheetSpelling {
  * is one of them only by its whole rows, and only then is a name of it read anywhere.
  */
 internal object ChordSheetSpellings {
-    fun of(lines: List<Rendered>): ChordSheetSpelling? {
+    /**
+     * The spelling of the song of [lines]. [isBareMinor] is whether its book writes a minor chord as a bare Latin name in
+     * small letters, for a song whose few names do not say so themselves.
+     */
+    fun of(lines: List<Rendered>, isBareMinor: Boolean = false): ChordSheetSpelling? {
         val texts = lines.filter(ChordSheetLooseRows::isReadable)
-        return germanOf(texts) ?: latinOf(texts)
+        return germanOf(texts) ?: latinOf(texts, isBareMinor)
     }
 
     /**
@@ -101,7 +105,7 @@ internal object ChordSheetSpellings {
      * melody. A bare name in small letters is a minor chord where the song writes its major ones in capitals and never
      * marks a minor any other way on those, else a major one.
      */
-    private fun latinOf(lines: List<Rendered>): ChordSheetSpelling? {
+    private fun latinOf(lines: List<Rendered>, isBareMinorInBook: Boolean): ChordSheetSpelling? {
         val hasLetterRows = lines.any { line ->
             chordTokens(line).orEmpty().count { rowChord(it.text) && ChordProChordNames.latinExpanded(it.text) == null } > 1
         }
@@ -122,7 +126,9 @@ internal object ChordSheetSpellings {
         // those a song that marks its small minors (`lam`) means the others for major.
         val areCapitalsMeant = capitals.size * 3 >= names.size && rows.any { row -> row.drop(1).any { it.text.first().isUpperCase() } } ||
             names.none { it.first().isLowerCase() && markedMinor.containsMatchIn(capitalized(it)) } && capitals.filter { it.getOrNull(1)?.isUpperCase() == true }.distinct().size > 1
-        val isBareMinor = areCapitalsMeant && capitals.none { markedMinor.containsMatchIn(it) }
+        val hasMeantCapital = capitals.any { it.getOrNull(1)?.isUpperCase() == true } || rows.any { row -> row.drop(1).any { it.text.first().isUpperCase() } }
+        val isBareMinor = areCapitalsMeant && capitals.none { markedMinor.containsMatchIn(it) } ||
+            isBareMinorInBook && names.none { markedMinor.containsMatchIn(capitalized(it)) } && (hasMeantCapital || names.none(rarelyMinor::matches))
         if (!isSmall && names.none { majorSeventh(it) != null && ChordProChordNames.latinExpanded(it) != null }) return null
         return ChordSheetSpelling { word ->
             val signed = withSignMoved(word)
@@ -151,6 +157,9 @@ internal object ChordSheetSpellings {
     private val trailingSign = Regex("(sol|do|re|mi|fa|la|si)(m7?|7)([#b])(/.*)?", RegexOption.IGNORE_CASE)
     private val markedMinor = Regex("^(?:SOL|DO|RE|MI|FA|LA|SI|[SDRMFL][oeiaóéá]l?)[#b]?(?:-|m(?!a))")
 
+    /** The notes few songs have a minor chord on: small ones in a song without any capitals are its major chords. */
+    private val rarelyMinor = Regex("(?:do|fa|sol)\\d*")
+
     /** Every way a song may write its names at once, for a row that something other than its names shows to be one. */
     val any = ChordSheetSpelling { word -> spelledOut(word) ?: majorSeventh(word) ?: smallLatin(word, isBareMinor = false) }
 
@@ -159,6 +168,15 @@ internal object ChordSheetSpellings {
 
     /** Whether [text] is a row of two different chords or more in any spelling. */
     fun isRowOfSeveral(text: String) = ChordSheetLooseRows.read(text, spelling = any)?.words?.filter { rowChord(it.text) }?.distinctBy { it.text }.orEmpty().size > 1
+
+    /**
+     * [spelling] with every `B` a B flat, as a book writes it that calls B natural `H`. A bass stays as written: a song
+     * leading down to one (`C  C/B  Am`) means the natural note, whatever its book calls that.
+     */
+    fun withFlatB(spelling: ChordSheetSpelling?): ChordSheetSpelling = ChordSheetSpelling { word ->
+        val name = spelling?.nameOf(word) ?: word
+        (if (rowChord(name) && !name.endsWith("/B")) withFlatB(name) else name).takeIf { it != word }
+    }
 
     fun isWordLike(name: String) = name.lowercase() in wordLike
 

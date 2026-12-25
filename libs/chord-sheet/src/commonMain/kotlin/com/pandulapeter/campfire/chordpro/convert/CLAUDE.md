@@ -103,6 +103,10 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   songs' titles is a list of them (`ChordSheetContents`), no song, nor is a cover on the first page or an imprint before
   the first title. **No song is left out silently**: whatever else stands there, words without chords or a preface,
   stays a part of its own to untick.
+- **A song short of evidence is read as its book is** (`ChordSheetWriting`): Latin or spelled-out names, a small name
+  for a minor, a minus for one, a `B` for the flat note beside an `H` (only where the song's other chords lean to flats
+  too), chords printed behind the words of each line (`ChordSheetChordsBehind`), the width of a column its lines wrap
+  at. What the song shows itself comes first, and one line of one syllable stays sung.
 - **Then each song is cropped**, but for a book's (cut by its titles' type, its numbers, or five page tops its contents
   name, which the model, trained on one song a page, reads mostly as clutter, scored song by song too), by the page
   model's scores of the whole document's lines (`pageScores`, read through `ChordSheetPageLines`, the one mapping the

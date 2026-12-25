@@ -27,6 +27,8 @@ internal data class Rendered(
     val hasInlineChords: Boolean = false,
     /** Whether the book this line is from names it a title by its type, its number, or its contents, whatever its look on its page. */
     val isSongTitle: Boolean = false,
+    /** How the book this line is from writes its songs, or null where its document is one song. */
+    val writing: ChordSheetWriting? = null,
     /** Whether this is the row of the chords printed behind the lyric under it ([ChordSheetChordsBehind]), and so surely one. */
     val isBehindWords: Boolean = false,
     /** Where the chords over a row holding right-to-left text in reading order hang from. */

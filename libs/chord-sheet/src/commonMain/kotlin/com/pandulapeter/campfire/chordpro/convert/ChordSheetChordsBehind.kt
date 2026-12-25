@@ -30,14 +30,24 @@ internal object ChordSheetChordsBehind {
     /** A line's words up to [wordsEnd] and the chords from [start], both indexes of its text, the chords printed at [x], [isApart] by a gap no words leave. */
     private class Tail(val wordsEnd: Int, val start: Int, val x: Double, val isApart: Boolean)
 
+    /** The rows a book of [lines] prints behind its words, read from it as [split] reads a song's; none where it prints them otherwise. */
+    fun rowsOf(lines: List<Rendered>): List<Rendered> {
+        val tails = lines.map(::tail)
+        val behind = tails.count { it?.isApart == true }
+        // A book of any size has a few lines that look so.
+        if (!isWrittenIn(lines, tails, FEWEST_LINES) || behind * MOST_LINES_PER_TAIL < lines.count { LineFeatures.isSung(it.text) }) return emptyList()
+        return lines.mapIndexedNotNull { index, line -> tails[index]?.takeIf { it.isApart }?.let { parts(line, it).first() } }
+    }
+
     /**
-     * [lines], a song's, with the chords behind their words as rows of their own. [opensWithTitle] is whether its first line
-     * may be its title, behind which stands its key.
+     * [lines], a song's, with the chords behind their words as rows of their own. [isBook] is whether its book has such
+     * [rowsOf], which one line of the song then is enough for, and [opensWithTitle] whether its first line may be its title,
+     * behind which stands its key.
      */
-    fun split(lines: List<Rendered>, opensWithTitle: Boolean = true): List<Rendered> {
+    fun split(lines: List<Rendered>, isBook: Boolean = false, opensWithTitle: Boolean = true): List<Rendered> {
         val first = if (opensWithTitle) lines.indexOfFirst { it.text.isNotBlank() } else -1
         val tails = lines.mapIndexed { index, line -> if (index == first || line.isSongTitle) null else tail(line) }
-        if (!isWrittenIn(lines, tails)) return lines
+        if (!isWrittenIn(lines, tails, if (isBook) 1 else FEWEST_LINES)) return lines
         // The longest line of a verse may reach the column its chords stand in, which is then all that tells them.
         val columns = tails.filterNotNull().filter { it.isApart }.groupingBy { it.x.roundToInt() }.eachCount()
         fun isInColumn(tail: Tail) = tail.x.roundToInt().let { x -> (x - 1..x + 1).sumOf { columns[it] ?: 0 } } > 1
@@ -52,11 +62,11 @@ internal object ChordSheetChordsBehind {
         )
     }
 
-    private fun isWrittenIn(lines: List<Rendered>, tails: List<Tail?>): Boolean {
+    private fun isWrittenIn(lines: List<Rendered>, tails: List<Tail?>, fewest: Int): Boolean {
         val behind = tails.count { it?.isApart == true }
         // A list of songs with their keys has one chord behind each and none anywhere else.
-        val isPlayed = lines.indices.any { index -> ChordSheetSpellings.isRowOfSeveral(lines[index].text.substring(tails[index]?.start ?: 0)) }
-        return isPlayed && behind >= FEWEST_LINES && behind > lines.indices.count { tails[it] == null && isOverWords(lines, it) }
+        val isPlayed = fewest == 1 || lines.indices.any { index -> ChordSheetSpellings.isRowOfSeveral(lines[index].text.substring(tails[index]?.start ?: 0)) }
+        return isPlayed && behind >= fewest && behind > lines.indices.count { tails[it] == null && isOverWords(lines, it) }
     }
 
     private fun isOverWords(lines: List<Rendered>, index: Int): Boolean {
@@ -108,6 +118,9 @@ internal object ChordSheetChordsBehind {
 
     /** How many lines of a song say how it is written. */
     private const val FEWEST_LINES = 3
+
+    /** A book written so has chords behind one line of words in this many at least. */
+    private const val MOST_LINES_PER_TAIL = 10
 
     /** How many words from its end a line is looked through for its chords. */
     private const val MOST_WORDS = 24

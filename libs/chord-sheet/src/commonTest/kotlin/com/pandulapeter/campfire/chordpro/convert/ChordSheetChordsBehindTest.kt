@@ -108,6 +108,17 @@ class ChordSheetChordsBehindTest {
     }
 
     @Test
+    fun `a book printing its chords behind the words needs one line of a song to say so`() {
+        fun words(text: String) = line(text, "C G")
+        val pages = List(6) { page ->
+            page(*(listOf(line("The Mill of $page", size = 18.0), blank) + (if (page == 5) listOf(words("One lone line")) else List(4) { words("The river runs by") }) + line("without a chord")).toTypedArray())
+        }
+        val songs = ChordSheetConverter.convert(ChordSheet(pages))
+
+        assertTrue("One lone line [C] [G]" in songs.last(), songs.last())
+    }
+
+    @Test
     fun `chords in brackets among the words stay where they are to the last one`() {
         val line = "      [B] The river [Em] runs by  [B]\n\n"
         val song = ChordSheetConverter.convert(ChordSheet.ofPlainText("The Mill\n\n" + "      B                 Em\n\n".repeat(3) + line.repeat(4)), isPage = true).single()
