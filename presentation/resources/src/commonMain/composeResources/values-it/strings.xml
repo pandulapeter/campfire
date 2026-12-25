@@ -1938,7 +1938,7 @@
     <string name="print_as_written_left_out_description">Ogni file com\'è nella tua libreria, senza ciò che è disattivato</string>
     <string name="print_extras">Includi</string>
     <string name="print_extras_images">Immagini e copertina</string>
-    <string name="print_extras_backing_description">Stili, come si suonano le sezioni, le intavolature e le melodie, e le griglie nascoste nella pagina</string>
+    <string name="print_extras_backing_description">Gli stili, il modo in cui si suonano le sezioni, le intavolature e le melodie, e le griglie nascoste nella pagina</string>
     <string name="print_extras_kept_description">Lascia fuori ciò che non serve alle altre app, per file più puliti. Le canzoni nella tua libreria non cambiano.</string>
     <string name="print_extras_left_out_description">Ciò che è disattivato manca dal file. Le canzoni nella tua libreria non cambiano.</string>
     <plurals name="print_files_setlist_description">

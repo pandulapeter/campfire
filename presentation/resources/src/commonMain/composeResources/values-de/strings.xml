@@ -1938,7 +1938,7 @@
     <string name="print_as_written_left_out_description">Jede Datei so, wie sie in deiner Bibliothek steht, ohne das, was ausgeschaltet ist</string>
     <string name="print_extras">Enthalten</string>
     <string name="print_extras_images">Bilder und Cover</string>
-    <string name="print_extras_backing_description">Stile, wie Abschnitte, Tabs und Melodien gespielt werden, und die auf der Seite ausgeblendeten Raster</string>
+    <string name="print_extras_backing_description">Stile, die Spielweise von Abschnitten, Tabs und Melodien sowie die auf der Seite ausgeblendeten Raster</string>
     <string name="print_extras_kept_description">Lass weg, was andere Apps nicht brauchen, damit die Dateien sauberer sind. Die Songs in deiner Bibliothek ändern sich nicht.</string>
     <string name="print_extras_left_out_description">Was ausgeschaltet ist, fehlt in der Datei. Die Songs in deiner Bibliothek ändern sich nicht.</string>
     <plurals name="print_files_setlist_description">
