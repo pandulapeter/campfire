@@ -14,13 +14,11 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.inlin
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.isUnaligned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.merge
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isCharacterColumns
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headerValue
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headingLabel
-import kotlin.math.roundToInt
 
 /**
  * Every decision about a song's body: where its sections open and close (by heading or by look), which heading recalls a
@@ -32,14 +30,19 @@ internal object SongStructure {
     /** A whole song: its [header]'s directives, each written once, and the [parts] of its body. */
     data class Song(val header: List<String>, val parts: List<Part>)
 
-    /** A grid's shape as ChordPro writes it, its measures by beats with an optional margin each side (`1+4x2+4`). */
     /** The repeat signs a sheet types with a double bar that ChordPro writes with a single one. */
     private val gridBarLines = mapOf("||:" to "|:", ":||" to ":|")
 
     /** A rule a sheet draws across the page with one symbol (`*****`, `=====`), which parts what follows from the song. */
     private val divider = Regex("^\\s*([*=_~#])\\1{4,}\\s*$")
 
+    /** A grid's shape as ChordPro writes it, its measures by beats with an optional margin each side (`1+4x2+4`). */
     private val gridShape = Regex("(?:[0-9]+\\+)?[0-9]+[x\u00d7][0-9]+(?:\\+[0-9]+)?", RegexOption.IGNORE_CASE)
+
+    /** What is played as a part of the song, where a riff or a guitar's name says what goes under the words. */
+    private val partsOfTheirOwn = setOf("intro", "outro", "ending", "coda", "interlude", "solo", "instrumental")
+
+    private val inlineChord = Regex("\\[[^\\[\\]]*\\]")
 
     sealed interface Part {
         data class Loose(val lines: List<Line>) : Part
@@ -87,6 +90,10 @@ internal object SongStructure {
         changes: Map<Int, List<String>>,
         convertParentheses: Boolean,
     ): List<Part> = with(Builder()) {
+        val marginLabels = lines.filter { it.isMarginLabel }.map { it.text }
+        val types = lines.indices.map { if (kinds[it] == LineKind.SECTION) type(lines[it], features[it], marginLabels) else null }
+        val verseNumbers = ChordSheetVerseNumbers.of(lines, kinds)
+        namesParagraphs = verseNumbers.isEmpty() && !headsVerse(types, kinds, omitted)
         fun continues(at: Int) = features[at].isWrapped
         fun follow(at: Int) { if (features[at].isSung) features[at].look?.let { follow(it, lines[at].text) } }
         val unlabelled = ChordSheetLook.unlabelled(
@@ -94,29 +101,47 @@ internal object SongStructure {
             looks = lines.indices.map { at ->
                 if (kinds[at] != LineKind.LYRIC || at in omitted || !features[at].isSung) null else features[at].look
             },
-            breaks = kinds.map { it == LineKind.BLANK || it == LineKind.SECTION || it == LineKind.COMMENT || it == LineKind.TAB || it == LineKind.GRID },
+            breaks = kinds.map { it == LineKind.BLANK || it == LineKind.RULE || it == LineKind.SECTION || it == LineKind.COMMENT || it == LineKind.TAB || it == LineKind.GRID },
             rows = kinds.map { it == LineKind.CHORD },
         )
         // A verse's number names its stanza alone, so a chorus set apart by its look ends it.
-        fun openUnlabelled(at: Int) { if (at in unlabelled) { closeNumbered(); openChorus() } }
-        val marginLabels = lines.filter { it.isMarginLabel }.map { it.text }
-        val verseNumbers = ChordSheetVerseNumbers.of(lines, kinds)
-        val tabIndents = tabIndents(lines, kinds)
+        fun openUnlabelled(at: Int) { if (at in unlabelled) { closeNumbered(isForced = true); openChorus() } }
+        val tabIndents = ChordSheetTabIndents.of(lines, kinds)
         val unopenedNumbers = verseNumbers.toMutableMap()
+        /** The look of the lyric under the blank lines at [at], with or without a chord row over it. */
+        fun lookAfter(at: Int): ChordSheetLook? {
+            var next = at
+            while (isSpace(kinds.getOrNull(next))) next++
+            if (kinds.getOrNull(next) == LineKind.CHORD) next++
+            return if (kinds.getOrNull(next) == LineKind.LYRIC) features[next].look else null
+        }
+        // Found once for the song: the next line after each that is written and no comment.
+        val contentAfter = arrayOfNulls<Int>(lines.size)
+        for (at in lines.lastIndex - 1 downTo 0) contentAfter[at] = if (isSpace(kinds[at + 1]) || kinds[at + 1] == LineKind.COMMENT || at + 1 in omitted) contentAfter[at + 1] else at + 1
+        // A staff under the blank lines is the section's next line of music, whose words are printed under each.
+        fun isStaffAfter(at: Int) = contentAfter[at]?.let { kinds[it] } == LineKind.TAB
+        // Decided at the first of a run of blank lines, for all of them.
+        fun endParagraph(at: Int) { if (!isSpace(kinds.getOrNull(at - 1)) && !isStaffAfter(at)) closeParagraph(lookAfter(at)) }
+        fun isChorusLineAfter(at: Int) = kinds.getOrNull(at + 1).let { it == LineKind.LYRIC || it == LineKind.CHORD } &&
+            (if (kinds[at + 1] == LineKind.LYRIC) at + 1 else at + 2).let { kinds.getOrNull(it) == LineKind.LYRIC && ChordSheetHeadings.isLabelledChorusLine(lines[it].text) }
         fun lyricAt(at: Int) = if (at in verseNumbers) ChordSheetVerseNumbers.withoutNumber(lines[at]) else lines[at]
+        fun isCue(at: Int) = lines[at].text.trimStart().startsWith('(') && types[at] == null &&
+            ChordSheetHeadings.playedType(headingLabel(lines[at].text)) !in partsOfTheirOwn &&
+            !isSpace(kinds.getOrNull(at - 1)) && kinds.getOrNull(at + 1).let { it == LineKind.LYRIC || it == LineKind.CHORD }
+        // Where the choruses are headed, what no heading or number names goes on the verse before it.
+        val headsChorus = "chorus" in types
         var index = 0
         while (index < lines.size) {
             changes[index]?.let { pendingChanges += it }
             if (index in omitted) { index++; continue }
             val line = lines[index]
-            fun nextContent(after: Int) = ((after + 1)..lines.lastIndex).firstOrNull { kinds[it] != LineKind.BLANK && kinds[it] != LineKind.COMMENT && it !in omitted }
             // A comment over a staff is the tab's own, as a label over it is the tab's.
-            if (kinds[index] != LineKind.TAB && !(kinds[index] == LineKind.COMMENT && nextContent(index)?.let { kinds[it] } == LineKind.TAB)) closeTab()
+            if (kinds[index] != LineKind.TAB && !(kinds[index] == LineKind.COMMENT && contentAfter[index]?.let { kinds[it] } == LineKind.TAB)) closeTab()
             if (kinds[index] != LineKind.GRID) closeGrid()
             // A change before a heading belongs to the section it heads rather than to the end of the one before.
             if (kinds[index] != LineKind.SECTION && kinds[index] != LineKind.BLANK) flushChanges()
             // A grid's shape printed over it, as ChordPro writes it in the grid's own directive, opens no section.
-            if (kinds[index] == LineKind.SECTION && gridShape.matches(headingLabel(line.text)) && nextContent(index)?.let { kinds[it] } == LineKind.GRID) {
+            if (kinds[index] == LineKind.SECTION && gridShape.matches(headingLabel(line.text)) && contentAfter[index]?.let { kinds[it] } == LineKind.GRID) {
                 // ChordPro reads a shape's `x` in lowercase only, and an `X` or a `×` would make the shape the label.
                 pendingGridShape = headingLabel(line.text).map { if (it == 'X' || it == '×') 'x' else it }.joinToString("")
                 index++
@@ -125,16 +150,21 @@ internal object SongStructure {
             val number = unopenedNumbers.remove(index) ?: unopenedNumbers.takeIf { kinds[index] == LineKind.CHORD }?.remove(index + 1)
             if (number != null) {
                 closeSection()
-                openNumbered(number)
+                // Nor does a blank line end a verse its number stands a blank line over.
+                openNumbered(number, isStanza = !headsChorus && !(ChordSheetVerseNumbers.isAlone(line.text) && kinds.getOrNull(index + 1) == LineKind.BLANK))
                 // A number on a line of its own heads the verse under it and is no line of it.
-                if (ChordSheetVerseNumbers.isAlone(line.text)) { index++; continue }
+                if (ChordSheetVerseNumbers.isAlone(line.text)) {
+                    index++
+                    while (isSpace(kinds.getOrNull(index))) index++
+                    continue
+                }
             }
             when (kinds[index]) {
                 LineKind.COMMENT -> {
                     var end = index
                     while (end < lines.lastIndex && kinds[end + 1] == LineKind.COMMENT && end + 1 !in omitted) end++
                     // A comment the next section (or the song's end) follows stands after the section it is printed under.
-                    if (!isInTab && nextContent(end)?.let { kinds[it] == LineKind.SECTION } != false) {
+                    if (!isInTab && contentAfter[end]?.let { kinds[it] == LineKind.SECTION } != false) {
                         closeSection()
                         if (endsInText()) add(Line.Blank)
                     }
@@ -149,54 +179,68 @@ internal object SongStructure {
                     val cells = tokens(line.text).map { if (rowChord(it.text)) rowChordName(it.text) else gridBarLines[it.text] ?: it.text }
                     add(Line.Raw(cells.joinToString(" ")))
                 }
-                LineKind.SECTION -> {
+                // What is played under the words of an open section, named in brackets among them, is a note inside it.
+                LineKind.SECTION -> if (isInSection && isCue(index)) add(Line.Comment(headerValue(headingLabel(line.text)), isBoxed = false)) else {
                     closeSection()
                     flushChanges()
                     val label = headerValue(headingLabel(line.text))
-                    val type = when {
-                        line.isMarginLabel -> ChordSheetMarginLabels.type(line.text, marginLabels)
-                        features[index].isLabel -> ChordSheetHeadings.sectionType(label)
-                        else -> features[index].heading?.type
-                    }
-                    val next = ((index + 1)..lines.lastIndex).firstOrNull { kinds[it] != LineKind.BLANK }
+                    val type = types[index]
+                    val next = ((index + 1)..lines.lastIndex).firstOrNull { !isSpace(kinds[it]) }
                     // Under a chorus heading, lines neither set the way the song set its chorus apart nor singing its words
                     // are sung after it.
                     val lyric = ((index + 1)..lines.lastIndex).takeWhile { kinds[it] != LineKind.SECTION }.firstOrNull { kinds[it] == LineKind.LYRIC && it !in omitted }
-                    val isRecall = type != null && lyric != null && sections.isRecall(type, features[lyric].look, lines[lyric].text)
-                    if (type == "chorus" && (next == null || kinds[next] == LineKind.SECTION || isRecall)) add(Line.Recall(label.takeUnless(ChordSheetHeadings::isBareName)))
-                    else if (features[index].isLabel && nextContent(index)?.let { kinds[it] } == LineKind.TAB) openTab(label)
+                    val isApart = isSpace(kinds.getOrNull(index + 1))
+                    val isUnderText = !isSpace(kinds.getOrElse(index - 1) { LineKind.BLANK })
+                    val isAskedFor = features[index].heading?.let { it.isRepeat || it.trailsOff && sections.hasChorus } == true && lyric?.let { sections.isOfChorus(lines[it].text) } != true
+                    // `CHORUS` closing a verse; a colon would introduce words of its own.
+                    val closesVerse = isUnderText && ':' !in line.text && sections.isChorusUnderText == false
+                    val isRecall = type != null && lyric != null && (sections.isRecall(type, features[lyric].look, lines[lyric].text) ||
+                        type == "chorus" && (isApart || closesVerse) && ChordSheetHeadings.isBareName(label) && sections.isChorusOver(lines[lyric].text))
+                    val content = contentAfter[index]
+                    if (type == "chorus") {
+                        sections.isChorusApart = isApart
+                        if (sections.isChorusUnderText == null) sections.isChorusUnderText = isUnderText
+                    }
+                    if (type == "chorus" && (next == null || kinds[next] == LineKind.SECTION && !isCue(next) || isAskedFor || isRecall)) add(Line.Recall(label.takeUnless(ChordSheetHeadings::isBareName)))
+                    // A label naming no kind of section (`Part 1 of 2`) is the tab's own.
+                    else if (content?.let { kinds[it] } == LineKind.TAB && (features[index].isLabel || type == null && ChordSheetHeadings.sectionType(label) == "verse")) pendingTabLabel = label
+                    // One with nothing under it holds no words to be a section of.
+                    else if (type != null && type != "chorus" && !features[index].isLabel && !line.isMarginLabel && next != null && kinds[next] == LineKind.SECTION && !isCue(next)) addComment(label)
+                    else if (type != null && content?.let { kinds[it] } == LineKind.TAB && ChordSheetHeadings.isPassage(label)) openInstrumental(type, label)
                     else if (type != null) open(type, label)
                     // A heading naming no section of its own (`Intro`, `Solo`, `Main Riff`) over a tab heads what is
                     // played there, so the tab is that section's rather than loose under a comment.
-                    else if (nextContent(index)?.let { kinds[it] } == LineKind.TAB) openInstrumental(ChordSheetHeadings.sectionType(label), label)
-                    else {
-                        // A heading the parser does not take for a section ends the lyrics before it only after a blank
-                        // line; without one it would be a comment inside them, and what follows their continuation.
-                        if (endsInText()) add(Line.Blank)
-                        add(Line.Comment(label, isBoxed = false))
-                    }
+                    else if (content?.let { kinds[it] } == LineKind.TAB) openInstrumental(ChordSheetHeadings.sectionType(label), label)
+                    else addComment(label)
                 }
-                LineKind.TAB -> { if (!isInTab) openTab(label = null); add(Line.Raw(" ".repeat(tabIndents[index] ?: 0) + line.text)) }
+                LineKind.TAB -> { if (!isInTab) openTab(); add(Line.Raw(" ".repeat(tabIndents[index] ?: 0) + line.text)) }
                 LineKind.CHORD -> {
                     openUnlabelled(index + 1)
                     if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1))) {
                         closeInstrumental()
                         follow(index + 1)
-                        addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1), isChorded = true)
+                        addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1))
                         index++
                     } else add(Line.Chords(bracketed(candidates[index]!!, chordRow(line))))
                 }
                 LineKind.LYRIC -> {
-                    if (divider.matches(line.text)) closeAtDivider()
-                    closeInstrumental()
+                    if (isWords(line.text)) closeInstrumental()
                     openUnlabelled(index)
                     follow(index)
                     val lyric = inline(lyricAt(index), convertParentheses)
                     // A lyric under a row of beats was indented to line up under it, which means nothing once the row is a
                     // grid of its own.
-                    addLyric(if (kinds.getOrNull(index - 1) == LineKind.GRID) lyric.trimStart() else lyric, continues(index), isChorded = false)
+                    addLyric(if (kinds.getOrNull(index - 1) == LineKind.GRID) lyric.trimStart() else lyric, continues(index))
                 }
-                LineKind.BLANK -> { closeNumbered(); endParagraph(); closeParagraph(); add(Line.Blank) }
+                LineKind.BLANK -> { closeNumbered(isForced = isChorusLineAfter(index)); endParagraph(index); add(Line.Blank) }
+                // Drawn to part what stands on its two sides, which a blank line does here, unless it stands between two already.
+                LineKind.RULE -> {
+                    if (divider.matches(line.text)) closeAtDivider()
+                    closeNumbered(isForced = isChorusLineAfter(index))
+                    endParagraph(index)
+                    if (index > 0 && kinds[index - 1] == LineKind.BLANK && kinds.getOrElse(index + 1) { LineKind.BLANK } == LineKind.BLANK) add(Line.Lyric(inline(line, convertParentheses)))
+                    else if (endsInContent()) add(Line.Blank)
+                }
                 LineKind.METADATA -> Unit
             }
             index++
@@ -209,25 +253,28 @@ internal object SongStructure {
     }
 
     /**
-     * How far each line of a tab laid out in characters stands in from the leftmost line of its run, which a line's text
-     * no longer says: its leading spaces are read as where it starts. The chord row over a staff names the beats under
-     * it, so it keeps its place against the strings, and a staff set in by a margin loses only the margin.
+     * Whether a sheet heads any of its verses by a word, with a line of the song under it. One that does
+     * heads its other parts too, so each runs to the next heading; one that does not leaves its verses unlabelled, so a
+     * heading names only the paragraph under it, and the next one is a verse.
      */
-    private fun tabIndents(lines: List<Rendered>, kinds: List<LineKind>): Map<Int, Int> {
-        val indents = mutableMapOf<Int, Int>()
-        var start = 0
-        while (start < lines.size) {
-            if (kinds[start] != LineKind.TAB) { start++; continue }
-            val end = (start until lines.size).takeWhile { kinds[it] == LineKind.TAB }.last()
-            val run = (start..end).filter { lines[it].positions.isNotEmpty() }
-            if (run.all { isCharacterColumns(lines[it]) && lines[it].bidi == null }) {
-                val margin = run.minOfOrNull { lines[it].positions[0] } ?: 0.0
-                run.forEach { indents[it] = (lines[it].positions[0] - margin).roundToInt() }
-            }
-            start = end + 1
-        }
-        return indents
+    private fun headsVerse(types: List<String?>, kinds: List<LineKind>, omitted: Set<Int>) = types.indices.any { index ->
+        types[index] == "verse" && index !in omitted &&
+            (index + 1..kinds.lastIndex).firstOrNull { !isSpace(kinds[it]) && kinds[it] != LineKind.COMMENT }
+                ?.let { kinds[it] == LineKind.LYRIC || kinds[it] == LineKind.CHORD || kinds[it] == LineKind.GRID } == true
     }
+
+    /** Whether a line of [kind] only parts what stands around it. */
+    private fun isSpace(kind: LineKind?) = kind == LineKind.BLANK || kind == LineKind.RULE
+
+    /** The section the heading on [line] opens, null for one written as a comment. */
+    private fun type(line: Rendered, features: LineFeatures, marginLabels: List<String>) = when {
+        line.isMarginLabel -> ChordSheetMarginLabels.type(line.text, marginLabels)
+        features.isLabel -> ChordSheetHeadings.sectionType(headerValue(headingLabel(line.text)))
+        else -> features.heading?.type
+    }
+
+    /** Whether [text] is sung rather than what stands beside a staff (a voice's name, a string's end): two words or more. */
+    private fun isWords(text: String) = text.split(' ').count { word -> word.any(Char::isLetter) } > 1
 
     /**
      * The body built so far: the parts closed, the loose lines since the last one, and the section, tab, or grid run open
@@ -235,6 +282,9 @@ internal object SongStructure {
      * is read from the last line this would write, so the structure says exactly what the written song shows.
      */
     private class Builder {
+        /** Whether a heading names only the paragraph under it, as where the sheet heads or numbers no verse ([headsVerse]). */
+        var namesParagraphs = false
+
         private val parts = mutableListOf<Part>()
         private val loose = mutableListOf<Line>()
         private var section: OpenSection? = null
@@ -248,6 +298,7 @@ internal object SongStructure {
             fun closed(): Line = if (isTab) Line.TabRun(label, lines.toList()) else Line.GridRun(label, lines.toList())
         }
 
+        val isInSection get() = section != null
         val isInTab get() = run?.isTab == true
         val isInGrid get() = run?.isTab == false
 
@@ -268,22 +319,36 @@ internal object SongStructure {
 
         private fun lastWritten(line: Line) = SongWriter.write(line).last()
 
+        /** Whether the open container's last line is one of the song's, rather than a blank line or its opening. */
+        fun endsInContent() = container.lastOrNull().let { it != null && it != Line.Blank }
+
         fun endsInText() = lastWritten()?.isNotBlank() == true
 
         /**
-         * A lyric line, or where it [continues] the one before (a row a narrow column wrapped), the rest of that line;
-         * [isChorded] where a chord row was set into it.
+         * A lyric line, or where it [continues] the one before (a row a narrow column wrapped), the rest of that line.
          */
-        fun addLyric(line: String, continues: Boolean, isChorded: Boolean) {
+        fun addLyric(line: String, continues: Boolean) {
             val previous = lastWritten()
             if (continues && previous != null && previous.isNotBlank() && !previous.startsWith('{')) {
                 container[container.lastIndex] = Line.Lyric("$previous ${line.trimStart()}")
             } else add(Line.Lyric(line))
-            if (isChorded && section == null && run == null) isLooseParagraphChorded = true
         }
 
-        fun openTab(label: String?) {
-            run = OpenRun(isTab = true, label = label)
+        /** The label printed over the next tab, which it opens with. */
+        var pendingTabLabel: String? = null
+
+        /**
+         * A heading no section opens for, which ends the lyrics before it only after a blank line; without one it would be a
+         * comment inside them, and what follows their continuation.
+         */
+        fun addComment(label: String) {
+            if (endsInText()) add(Line.Blank)
+            add(Line.Comment(label, isBoxed = false))
+        }
+
+        fun openTab() {
+            run = OpenRun(isTab = true, label = pendingTabLabel)
+            pendingTabLabel = null
         }
 
         /** The shape printed over the next grid, which it opens with. */
@@ -303,50 +368,40 @@ internal object SongStructure {
             add(closed)
         }
 
-        /** Whether the open section is a verse its number opened, which names its stanza alone. */
+        /** Whether the open section is a verse its number opened, and whether that names its stanza alone. */
         private var isNumbered = false
+        private var isStanza = false
 
-        fun openNumbered(number: String) {
+        fun openNumbered(number: String, isStanza: Boolean) {
             open("verse", number)
             isNumbered = true
+            this.isStanza = isStanza
         }
 
-        fun closeNumbered() { if (isNumbered) closeSection() }
+        fun closeNumbered(isForced: Boolean) { if (isNumbered && (isStanza || isForced) && sectionHasText) closeSection() }
 
         fun open(type: String, label: String) {
             openSection(type, label)
             sections.opened()
-            isParagraph = hasLooseVerse
+            isParagraph = namesParagraphs
+            isPassage = ChordSheetHeadings.isPassage(label)
         }
 
-        /** Whether a lyric under a chord row was sung outside any section since the last blank line or heading. */
-        private var isLooseParagraphChorded = false
-
-        /**
-         * Whether the song sang a paragraph of lyrics under a chord row outside any section, ended by a blank line: a verse
-         * its sheet labels with no heading (rather than a note or the page's text before the song, or a pickup sung
-         * straight into the first heading).
-         */
-        private var hasLooseVerse = false
-
-        /** Notes a verse the sheet leaves unlabelled at the blank line ending it. */
-        fun endParagraph() {
-            if (isLooseParagraphChorded) hasLooseVerse = true
-            isLooseParagraphChorded = false
-        }
-
-        /**
-         * Whether the open section is one a heading opened after such a verse, in a sheet that labels only some of its
-         * paragraphs: the heading names the paragraph under it, and the next one is another unlabelled verse.
-         */
+        /** Whether the open section is one a heading opened that names the paragraph under it alone. */
         private var isParagraph = false
+
+        /** Whether the open section is a passage, which names its paragraph alone where it is only played. */
+        private var isPassage = false
 
         /** Whether the open section holds lyrics or chords, rather than only blank lines, comments, and runs. */
         private var sectionHasText = false
 
-        /** Ends a section that names its paragraph alone at the blank line ending that paragraph. */
-        fun closeParagraph() {
-            if (isParagraph && run == null && sectionHasText) closeSection()
+        /**
+         * Ends a section that names its paragraph alone at the blank line ending that paragraph, unless the lyric after it,
+         * set in [next], keeps to the look that sets the section apart.
+         */
+        fun closeParagraph(next: ChordSheetLook?) {
+            if ((isParagraph || isPassage && section?.lines?.none { it is Line.Lyric } == true) && !isInstrumental && run == null && sectionHasText && !(next != null && sections.goesOnIn(next))) closeSection()
         }
 
         /** A chorus no heading names, set apart by its type alone, which a return to plain type ends. */
@@ -362,7 +417,6 @@ internal object SongStructure {
             loose.clear()
             section = OpenSection(type, label)
             sectionHasText = false
-            isLooseParagraphChorded = false
         }
 
         /**
@@ -399,13 +453,23 @@ internal object SongStructure {
 
         fun closeSection(isReturn: Boolean = false) {
             val open = section ?: return
+            // Chords played on their own after the section's last words, with any note on them, lead to the next one; one alone is their last bar.
+            val sung = open.lines.indexOfLast { it !is Line.Chords && it != Line.Blank && !isNote(it) }
+            val interlude = (sung + 1..open.lines.lastIndex).firstOrNull { open.lines[it] == Line.Blank }
+                ?.takeIf { open.lines.getOrNull(sung) is Line.Lyric && open.lines.drop(sung + 1).sumOf { line -> (line as? Line.Chords)?.text?.count { it == '[' } ?: 0 } > 1 }
+            val after = if (interlude == null) emptyList() else open.lines.drop(interlude).also { repeat(it.size) { open.lines.removeAt(open.lines.lastIndex) } }
             sections.closed(open.type, isReturn)
             section = null
             isNumbered = false
             isInstrumental = false
             isParagraph = false
+            isPassage = false
             parts += Part.Section(open.type, open.label, open.lines.toList())
+            loose += after
         }
+
+        /** Whether [line] is a remark in brackets (`(Play once)`), with or without chords over it. */
+        private fun isNote(line: Line) = line is Line.Lyric && line.text.replace(inlineChord, "").trim().let { it.startsWith('(') && it.endsWith(')') }
 
         fun flushChanges() {
             pendingChanges.forEach { add(Line.Change(it)) }

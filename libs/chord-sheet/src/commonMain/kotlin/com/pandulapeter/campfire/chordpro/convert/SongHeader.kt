@@ -143,7 +143,7 @@ internal object SongHeader {
         val leading = mutableListOf<String>()
         val trailing = mutableListOf<String>()
         val omitted = mutableSetOf<Int>()
-        val first = kinds.indexOfFirst { it != LineKind.BLANK }
+        val first = kinds.indexOfFirst { it != LineKind.BLANK && it != LineKind.RULE }
         if (first < 0 || kinds[first] != LineKind.LYRIC) return noTitle
         if (isChordLine(lines[first].text)) return noTitle
         if (!isTitle(lines[first], lines, profile)) return plainTitle(lines, kinds, first)
@@ -211,7 +211,7 @@ internal object SongHeader {
         val creditAt = apart ?: (first + 1).takeIf {
             named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isFurniture && !isSung && (credit != null || when (kinds.getOrNull(it + 1)) {
                 LineKind.METADATA -> true
-                LineKind.BLANK -> under.length < text.length || ChordSheetArtistLine.isName(under)
+                LineKind.BLANK, LineKind.RULE -> under.length < text.length || ChordSheetArtistLine.isName(under)
                 LineKind.SECTION -> under.length < text.length && under.isNameShaped() || ChordSheetArtistLine.isName(under)
                 else -> false
             })
@@ -221,7 +221,7 @@ internal object SongHeader {
         while (kinds.getOrNull(next) == LineKind.METADATA) next++
         val structure = kinds.indexOfFirst { it.isSongStructure }
         // A credit apart from the title is part of the header, so the song follows closely after the credit.
-        if (kinds.getOrNull(next) !in listOf(LineKind.BLANK, LineKind.CHORD, LineKind.SECTION) || structure !in (first + 1)..((apart ?: first) + 5)) return noTitle
+        if (kinds.getOrNull(next) !in listOf(LineKind.BLANK, LineKind.RULE, LineKind.CHORD, LineKind.SECTION) || structure !in (first + 1)..((apart ?: first) + 5)) return noTitle
         addTitle(leading, name, named)
         omitted += first
         if (creditAt != null) {

@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 /**
  * Verses numbered at the start of their first line (`1. A hundred days`, or glued to it, `1.When`) or on a line of their
- * own above it (`1.`), the way many songbooks number them instead of heading them: each is a verse under its number,
+ * own above it (`1.`, `(1)`, `1.)`), the way many songbooks number them instead of heading them: each is a verse under its number,
  * which is no word of the lyric. A song numbers its verses 1, 2, … in order, or from 2 where it leaves its first verse
  * unnumbered, so only lines that do so, two at least, are taken for numbered; a lyric that happens to open with a number
  * (`1. place`) stays a lyric.
@@ -20,15 +20,26 @@ internal object ChordSheetVerseNumbers {
 
     /** The lyrics of [lines] (of the kinds in [kinds]) that open a numbered verse, by index, with their numbers. */
     fun of(lines: List<Rendered>, kinds: List<LineKind>): Map<Int, String> {
+        // Numbered in one form throughout: a song's title in a book (`3) Red River`) is no verse of the songs numbered `1.`.
         val numbered = lines.indices.filter { kinds[it] == LineKind.LYRIC }.mapNotNull { at ->
-            (number.find(lines[at].text) ?: alone.matchEntire(lines[at].text))?.let { at to it.groupValues[1] }
+            (number.find(lines[at].text) ?: alone.matchEntire(lines[at].text))?.let { Numbered(at, it.groupValues[2], isParenthesized = it.groupValues[1].isNotEmpty(), end = it.groupValues[3].ifEmpty { "." }) }
         }
+        return numbered.groupBy { it.isParenthesized to it.end }.values.fold(emptyMap()) { found, form -> found + verses(form.map { it.at to it.number }, lines, kinds) }
+    }
+
+    private class Numbered(val at: Int, val number: String, val isParenthesized: Boolean, val end: String)
+
+    /** The lyrics [numbered] in one form, where they are a song's verses in order. */
+    private fun verses(numbered: List<Pair<Int, String>>, lines: List<Rendered>, kinds: List<LineKind>): Map<Int, String> {
         val first = numbered.firstOrNull()?.second?.toInt()
-        if (numbered.size < 2 || (first != 1 && first != 2) || numbered.map { it.second.toInt() } != (first until first + numbered.size).toList()) return emptyMap()
+        // A number typed twice (`3.`, `4.`, `4.`) is a slip.
+        val isInOrder = numbered.zipWithNext { one, next -> next.second.toInt() - one.second.toInt() }.let { steps -> steps.all { it in 0..1 } && 1 in steps }
+        if ((first != 1 && first != 2) || !isInOrder) return emptyMap()
         // A verse goes on past its first line, which a numbered list of one line each (a contents page) does not.
         val starts = numbered.map { it.first }.toSet()
         val isStanza = starts.all { at ->
-            ((at + 1)..lines.lastIndex).firstOrNull { kinds[it] != LineKind.CHORD }?.let { kinds[it] == LineKind.LYRIC && it !in starts } == true
+            val isAlone = isAlone(lines[at].text)
+            ((at + 1)..lines.lastIndex).firstOrNull { kinds[it] != LineKind.CHORD && !(isAlone && kinds[it] == LineKind.BLANK) }?.let { kinds[it] == LineKind.LYRIC && it !in starts } == true
         }
         return if (isStanza) numbered.toMap() else emptyMap()
     }
@@ -42,6 +53,6 @@ internal object ChordSheetVerseNumbers {
         return line.copy(text = line.text.substring(start), positions = line.positions.copyOfRange(start, line.positions.size))
     }
 
-    private val number = Regex("^\\s*([1-9][0-9]?)\\.(?:\\s+(?=\\S)|(?=\\p{Lu}\\p{Ll}))")
-    private val alone = Regex("^\\s*([1-9][0-9]?)\\.\\s*$")
+    private val number = Regex("^\\s*(\\(?)([1-9][0-9]?)(?:(\\.\\)|[.):])\\s+(?=\\S)|([.])(?=\\p{Lu}\\p{Ll}))")
+    private val alone = Regex("^\\s*(\\(?)([1-9][0-9]?)(\\.\\)|[.):])\\s*$")
 }

@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
 
 /** What a line of a song is to the converter, decided for each line before the song is written. */
 internal enum class LineKind {
-    BLANK, TAB, GRID, COMMENT, SECTION, METADATA, CHORD, LYRIC;
+    BLANK, TAB, GRID, COMMENT, SECTION, METADATA, CHORD, RULE, LYRIC;
 
     /** Whether a line of this kind is a song's own and no page's: what a header stands over, and prose has none of. */
     val isSongStructure get() = this == CHORD || this == SECTION || this == TAB || this == GRID
@@ -101,6 +101,7 @@ internal object LineKinds {
         Rule(::label),
         Rule(::staff),
         Rule(::grid) { it.next != LineKind.LYRIC },
+        Rule(::rule),
         Rule(::heading) { it.next == null || it.next in afterHeading },
         Rule(::metadata),
         Rule(::noteOverStaff),
@@ -199,15 +200,15 @@ internal object LineKinds {
         }
     }
 
-    private fun isSungUnderRow(context: Context, index: Int) = isSungUnder(context.lines.getOrNull(index - 1), context.candidates.getOrNull(index - 1), context.lines[index].text)
+    private fun isSungUnderRow(context: Context, index: Int) = isSungUnder(context.lines.getOrNull(index - 1), context.candidates.getOrNull(index - 1), context.lines[index].text, isRowNext = context.candidates.getOrNull(index + 1) != null)
 
     /**
-     * Whether the [chords] on the line [above] are those of the line [text] under it: any but a row of several over a single
-     * word, which has no place for them, and a row cut from its label, which no lyric is set under.
+     * Whether the [chords] on the line [above] are those of the line [text] under it: any but a row cut from its label, which
+     * no lyric is set under, and one over a single word that has no place for several or a row of its own next ([isRowNext]).
      */
-    internal fun isSungUnder(above: Rendered?, chords: List<Token>?, text: String): Boolean {
+    internal fun isSungUnder(above: Rendered?, chords: List<Token>?, text: String, isRowNext: Boolean): Boolean {
         val row = if (above?.isFromLabel == true) 0 else chords?.count { rowChord(it.text) } ?: 0
-        return row > 0 && (row == 1 || ' ' in text.trim())
+        return row > 0 && (row == 1 && !isRowNext || ' ' in text.trim())
     }
 
     /**
@@ -341,8 +342,16 @@ internal object LineKinds {
             spans.all { span -> lyrics.all { ChordSheetProfile.isSameSize(it.size, span.size) || it.size > span.size } }
     }
 
-    private val afterHeading = setOf(LineKind.CHORD, LineKind.BLANK, LineKind.TAB, LineKind.GRID)
+    private val afterHeading = setOf(LineKind.CHORD, LineKind.BLANK, LineKind.RULE, LineKind.TAB, LineKind.GRID)
 
+    /** A line drawn rather than written, with no letter, digit, or beat in it; what a staff is printed beside is the staff's. */
+    private fun rule(context: Context, index: Int) =
+        (ruleLine.matches(context.lines[index].text) && !isStringAt(context, index - 1) && !isStringAt(context, index + 1)).gives(LineKind.RULE)
+
+    /** Whether a line is a staff's, or drawn like the strings of one that names none (`---2---`). */
+    private fun isStringAt(context: Context, index: Int) = context.isStaff.getOrNull(index) == true || context.lines.getOrNull(index)?.text?.contains("--") == true
+
+    private val ruleLine = Regex("^\\s*[*=_~#\u2013\u2014\u2190\u2192-][\\s*=_~#\u2013\u2014\u2190\u2192-]+$")
     private val gridBars = setOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "|.")
     private val gridBeats = setOf(".", "/", "%", "%%")
     private val gridVolta = Regex(":?\\|\\d+>?")

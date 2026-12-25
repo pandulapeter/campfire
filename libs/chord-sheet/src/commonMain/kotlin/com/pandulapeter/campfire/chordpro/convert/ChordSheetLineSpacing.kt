@@ -45,7 +45,7 @@ internal object ChordSheetLineSpacing {
             when {
                 candidates[index] != null -> Kind.ROW
                 STAFF_DASHES in text -> Kind.STAFF
-                isHeading(text, isUnderRow = at > 0 && printed[at - 1].let { LineKinds.isSungUnder(lines[it], candidates[it], text) }) || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
+                isHeading(text, isUnderRow = at > 0 && printed[at - 1].let { LineKinds.isSungUnder(lines[it], candidates[it], text, isRowNext = printed.getOrNull(at + 1)?.let(candidates::get) != null) }) || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
                 else -> Kind.LYRIC
             }
         }

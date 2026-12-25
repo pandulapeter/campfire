@@ -38,6 +38,28 @@ internal class SongSections {
         look != null && setLook.isSetApartFrom(look) && words(text) !in words
     } == true
 
+    /** The words of the song's first chorus, line by line, where they stood right under its heading. */
+    private var chorus: Set<String>? = null
+
+    /** Whether the song wrote a chorus out before, for a heading to ask for again. */
+    var hasChorus = false
+        private set
+
+    /** Whether the song's first chorus was headed straight under a line, for a later heading there to say nothing more. */
+    var isChorusUnderText: Boolean? = null
+
+    /** Whether a blank line parts the last chorus's heading from what is under it. */
+    var isChorusApart = false
+
+    /**
+     * Whether a chorus heading apart from the lyric [text] after it, or closing the verse above it, stands for the chorus alone: the song wrote one right
+     * under its heading, and [text] is none of its lines, so it is the next verse's.
+     */
+    fun isChorusOver(text: String) = chorus?.let { words(text) !in it } == true
+
+    /** Whether [text] is a line of the song's first chorus, for one written out again. */
+    fun isOfChorus(text: String) = chorus?.let { words(text) in it } == true
+
     private fun words(text: String) = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.joinToString(" ")
 
     fun opened() {
@@ -66,6 +88,14 @@ internal class SongSections {
         return if (sectionVerses.isEmpty()) (opened.isBold || opened.isItalic) && !look.isBold && !look.isItalic else {
             isSetApart(sectionVerses, sectionLooks) && returnsToVerses(look, sectionVerses, sectionLooks)
         }
+    }
+
+    /** Whether a lyric of [look] is set as the open section is, apart from the verses before it. */
+    fun goesOnIn(look: ChordSheetLook): Boolean {
+        val verse = sectionVerses.lastOrNull() ?: return false
+        val first = sectionLooks.firstOrNull() ?: return false
+        if (look.differsInType(first)) return false
+        return first.differsInType(verse) || isSetApart(sectionVerses, listOf(first, look))
     }
 
     /** A lyric of [look] reading [text], sung inside a section where [isInSection], else among the verses. */
@@ -135,6 +165,8 @@ internal class SongSections {
      * out.
      */
     fun closed(type: String, isReturn: Boolean) {
+        if (type == "chorus") hasChorus = true
+        if (type == "chorus" && chorus == null && !isChorusApart && sectionWords.isNotEmpty()) chorus = sectionWords.toSet()
         if (type !in setApart && sectionLooks.isNotEmpty() && (isReturn || sectionVerses.isNotEmpty() && isSetApart(sectionVerses, sectionLooks))) {
             setApart[type] = sectionLooks.first() to sectionWords.toSet()
         }

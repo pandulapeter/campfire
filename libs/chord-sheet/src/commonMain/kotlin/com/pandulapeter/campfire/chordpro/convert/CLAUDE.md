@@ -31,6 +31,14 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   and of a remark only where brackets, a colon, or a number mark the line. One of words also sung (`Hook`, `Coro`, `R`,
   "Final chorus") is a heading only in brackets, with a colon, or with a chord row or a blank line after it and no row
   over it whose chords it could sing. A pre-chorus is the editor's `pre-chorus`, never a site's bridge.
+- **A song that heads or numbers any verse heads every part**, so a section runs to the next heading; one that heads none
+  names only the paragraph under each heading (going on over a staff, or a lyric keeping the section's own look). A
+  numbered verse ends at its blank line unless choruses are headed. Rows of chords alone after a section's last words are
+  outside it.
+- A chorus heading is a recall where nothing is under it, where it asks for a repeat, or where, apart from what follows,
+  that is no line of the first chorus.
+- A line drawn with marks alone (`----`, never a staff's string) parts like a blank line, and is kept only where it stands
+  between two.
 - **Columns are a monospace display's** (`ChordSheetColumns`); a chord pointing into a cluster is set before it.
   `clean` keeps a joiner only after a character of a script that uses one (emoji sequences,
   half forms, Persian), never after a European letter or a space; a right-to-left span's characters are judged with the
@@ -47,9 +55,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   `\` among a row's chords is a strum mark, dropped. A row of chord names (or playing marks, `PM`) against a tab staff
   is a line of the tab, kept as it stands in its columns against the strings; a German or Hungarian staff names its B
   string `H`.
-- Over a tab, a heading naming no section (`Intro`, `Solo`) opens one of its kind, until the next heading or lyric.
-  A note in parentheses on a line of its own right over a staff (`(let ring)`) is a comment there, not a lyric
-  ending that section; one over a lyric is a backing vocal.
+- Over a tab, a heading naming no section (`Intro`, `Solo`) opens one of its kind, until the next heading or lyric; a
+  label naming none (`Part 1 of 2`) is the tab's own. A note in parentheses on a line of its own right over a staff
+  (`(let ring)`) is a comment there, not a lyric ending that section; one over a lyric is a backing vocal.
 
 - `convert` hands ChordPro back untouched. Only the import of a plain text file reads the plain lines naming its song
   (`withPlainHeader`), and only where a labelled line stands right under them: a lone first line may be a lyric, and of two
@@ -117,10 +125,6 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   there only a run a chord before it reaches into, past the letter before it by more than a rounding, is padding
   (`withoutBidiPadding`); in a row spaced with plain spaces every such run inside a word is. A right-to-left row is never
   read as the wrapped rest of the one above (`LineFeatures`), which is measured from the left and by capitals.
-- A sheet that leaves its verses unlabelled (a paragraph of lyrics under a chord row, sung outside any section and ended
-  by a blank line; a pickup sung straight into the first heading is none) labels only the paragraph under each heading:
-  there a heading's section ends at its first blank line; one labelling its first verse too keeps a section to the next
-  heading.
 - **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web, and two bare
   lines title first; a title ending in a page word with no credit after it (`Three Chords`) loses that word.
 - Under the title of a plain text, a line longer than it is the artist only where its capitals show a name

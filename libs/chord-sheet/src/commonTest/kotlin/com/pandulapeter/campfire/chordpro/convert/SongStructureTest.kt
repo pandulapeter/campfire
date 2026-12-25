@@ -16,8 +16,6 @@ import kotlin.test.assertTrue
 
 class SongStructureTest {
 
-    private fun converted(sheet: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet.trimMargin())).single()
-
     @Test
     fun `a grid’s shape printed over it is the grid’s not a section’s label`() {
         fun line(text: String, bold: Boolean = false, size: Double = 12.0) =
@@ -125,11 +123,245 @@ class SongStructureTest {
         assertTrue("{start_of_verse: Verse 1}\n[G]First [C]verse here\n\n[G]Still [C]the verse\n" in result, result)
     }
 
+    private fun converted(sheet: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet.trimMargin())).single()
+
+    @Test
+    fun `a sheet that heads no verse ends each section with its paragraph`() {
+        assertEquals(
+            "{start_of_chorus: Chorus}\n[C]Sing it [G]out\n{end_of_chorus}\n\n[C]Walking down the [G]road\n\n{start_of_bridge: Bridge}\n[F]Over we [C]go\n{end_of_bridge}\n\n[C]Walking down again [G]now\n",
+            converted(
+                """
+                |Chorus:
+                |C       G
+                |Sing it out
+                |
+                |C                G
+                |Walking down the road
+                |
+                |Bridge:
+                |F       C
+                |Over we go
+                |
+                |C                  G
+                |Walking down again now
+                """,
+            ),
+        )
+    }
+
+    @Test
+    fun `a sheet that heads a verse keeps every stanza to the next heading`() {
+        assertEquals(
+            "[C]Before it all [G]starts\n\n{start_of_chorus: Chorus}\n[C]Sing it [G]out\n\n[C]Sing it [G]in\n\n{end_of_chorus}\n{start_of_verse: Verse 2}\n[C]Walking down the [G]road\n{end_of_verse}\n",
+            converted(
+                """
+                |C             G
+                |Before it all starts
+                |
+                |Chorus:
+                |C       G
+                |Sing it out
+                |
+                |C       G
+                |Sing it in
+                |
+                |Verse 2:
+                |C                G
+                |Walking down the road
+                """,
+            ),
+        )
+    }
+
+    @Test
+    fun `a chorus heading standing apart from another verse recalls the chorus`() {
+        val sheet = """
+                |Verse 1:
+                |C                G
+                |Walking down the road
+                |
+                |Chorus:
+                |C       G
+                |Sing it out
+                |
+                |Verse 2:
+                |C               G
+                |Walking up the hill
+                |
+                |Chorus
+                |
+                |C       G
+                |%s
+        """
+        val start = "{start_of_verse: Verse 1}\n[C]Walking down the [G]road\n\n{end_of_verse}\n{start_of_chorus: Chorus}\n[C]Sing it [G]out\n\n{end_of_chorus}\n" +
+            "{start_of_verse: Verse 2}\n[C]Walking up the [G]hill\n\n{end_of_verse}\n"
+        assertEquals("$start{chorus}\n\n[C]Sleeping [G]now\n", converted(sheet.replace("%s", "Sleeping now")))
+        // The chorus written out again under its heading is no verse.
+        assertEquals("$start{start_of_chorus: Chorus}\n\n[C]Sing it [G]out\n{end_of_chorus}\n", converted(sheet.replace("%s", "Sing it out")))
+    }
+
+    @Test
+    fun `a label naming no kind of section over a tab is the tab’s`() {
+        val tab = "e|--0--2--|\nB|--1--3--|"
+        assertEquals(
+            "{comment: Intro}\n[C] [G]\n\n{start_of_tab: Part 1 of 2}\n$tab\n{end_of_tab}\n\n{start_of_tab: Part 2 of 2}\n$tab\n{end_of_tab}\n",
+            converted("Intro:\nC G\n\nPart 1 of 2\n\n$tab\n\nPart 2 of 2\n$tab"),
+        )
+    }
+
+    @Test
+    fun `a word beside a staff leaves the tab’s section open`() {
+        val tab = "e|--0--2--|\nB|--1--3--|"
+        assertEquals(
+            "{start_of_intro: Intro}\n{start_of_tab}\n$tab\n{end_of_tab}\ngtr2\n{start_of_tab}\n$tab\n{end_of_tab}\n{end_of_intro}\n\n[C]Walking down the [G]road\n",
+            converted("Intro:\n$tab\ngtr2\n$tab\n\nC                G\nWalking down the road"),
+        )
+    }
+
+    @Test
+    fun `a passage played on chords alone holds nothing of the verse after it`() {
+        val song = converted("בית 1:\nC   G\nשלום לך\n\nמעבר:\nC G\n\nC   G\nשלום לך")
+        assertEquals(true, "{start_of_bridge: מעבר}\n[C] [G]\n{end_of_bridge}\n\n" in song, song)
+    }
+
+    @Test
+    fun `a line drawn under a stanza is a blank line and no lyric`() {
+        assertEquals(
+            "{start_of_verse: Verse}\n[C]Walking down the [G]road\n\n[C]Walking up the [G]hill\n{end_of_verse}\n",
+            converted("Verse:\nC                G\nWalking down the road\n---\nC              G\nWalking up the hill"),
+        )
+    }
+
+    @Test
+    fun `verses numbered in parentheses or apart from their words are verse sections`() {
+        assertEquals(
+            "{title: Road}\n\n{start_of_verse: 1}\n[C]Walking down the [G]road\nAll day\n{end_of_verse}\n\n{start_of_verse: 2}\n[C]Walking up the [G]hill\nAll night\n{end_of_verse}\n",
+            converted("Road\n\n(1)\nC                G\nWalking down the road\nAll day\n\n(2)\n\nC              G\nWalking up the hill\nAll night"),
+        )
+    }
+
     @Test
     fun `a known heading or a bracketed label before a chord row is cut from it`() {
         assertEquals(
             "{comment: Intro}\n[Em] [D] [G]\n\n{comment: Wamp}\n[G]\n\n[C]Walking down the [G]road\n",
             converted("Intro Em D G\n\n[Wamp] G\n\nC                G\nWalking down the road"),
         )
+    }
+
+    @Test
+    fun `chords played on their own after a section’s last words stand outside it`() {
+        assertEquals(
+            "{start_of_verse: Verse 1}\n[C]Walking down the [G]road\n{end_of_verse}\n\n[F] [C]\n\n{start_of_verse: Verse 2}\n[C]Walking up the [G]hill\n{end_of_verse}\n",
+            converted("Verse 1:\nC                G\nWalking down the road\n\nF C\n\nVerse 2:\nC              G\nWalking up the hill"),
+        )
+    }
+
+    @Test
+    fun `chords after a section’s last words go with the notes on how they are played`() {
+        val result = converted("Verse 1:\nC                G\nWalking down the road\n\n(Play twice)\nF#m7 C\n\nVerse 2:\nC              G\nWalking up the hill")
+        assertEquals(true, "road\n{end_of_verse}" in result, result)
+    }
+
+    @Test
+    fun `one chord after a section’s last words is its last bar`() {
+        val result = converted("Verse 1:\nC                G\nWalking down the road\n\nF#m7\n\nVerse 2:\nC              G\nWalking up the hill")
+        assertEquals(true, "[G]road\n\n[F#m7]\n{end_of_verse}" in result.replace("\n\n{end", "\n{end"), result)
+    }
+
+    @Test
+    fun `a heading asking for the chorus again recalls it whatever follows`() {
+        assertEquals(
+            "{start_of_chorus: Chorus}\n[C]Sing it [G]out\n{end_of_chorus}\n\n[C]Walking down the [G]road\n\n{chorus: Repeat chorus}\n[C]Walking up the [G]hill\n",
+            converted("Chorus:\nC       G\nSing it out\n\nC                G\nWalking down the road\n\nRepeat chorus\nC              G\nWalking up the hill"),
+        )
+    }
+
+    @Test
+    fun `verses numbered in one form are read beside titles numbered in another`() {
+        val result = converted("Road\n\n3) Other roads\n\n1. Walking down the road\nAll day\n\n2. Walking up the hill\nAll night\n\nC   G")
+        assertEquals(true, "{start_of_verse: 1}\nWalking down the road\nAll day\n{end_of_verse}" in result, result)
+    }
+
+    @Test
+    fun `a staff under a blank line goes on its section`() {
+        val staff = "e|---0---2---|\nB|---1---3---|\nG|---0---2---|"
+        val result = converted("Chorus:\n$staff\nSing it out\n\n$staff\nSing it loud\n\nWalking down the road")
+        assertEquals(true, "Sing it loud\n{end_of_chorus}\n\nWalking" in result, result)
+    }
+
+    @Test
+    fun `a numbered verse goes on past a blank line where the choruses are headed`() {
+        val result = converted("Road\n\nC   G   Am\n\n1. Walking down the road\nAll day\n\nAnd all the week\n\nChorus:\nC   G\nSing it out\n\n2. Walking up the hill\nAll night")
+        assertEquals(true, "{start_of_verse: 1}\nWalking down the road\nAll day\n\nAnd all the week\n" in result, result)
+    }
+
+    @Test
+    fun `a cue in brackets among a section’s words is a comment inside it`() {
+        val result = converted("[Verse]\n(Riff 1)\nC      G\nWalking down\n\n[Chorus]\nC      G\nSing it out")
+        assertEquals(true, "{start_of_verse: Verse}\n{comment: Riff 1}\n[C]Walking" in result, result)
+    }
+
+    @Test
+    fun `an interlude played like the intro is a comment`() {
+        val result = converted("C  G\nWalking down the road\n\nמעבר כמו הפתיחה\n\nC  G\nWalking up the hill")
+        assertEquals(true, "{comment: מעבר כמו הפתיחה}" in result, result)
+        val bracketed = converted("C  G\nWalking down the road\n\n[מעבר כמו הפתיחה]\n\nC  G\nWalking up the hill")
+        assertEquals(true, "{comment: מעבר כמו הפתיחה}" in bracketed, bracketed)
+    }
+
+    @Test
+    fun `the empty strings of a staff without names are no rules drawn`() {
+        val result = converted("C  G\nWalking down the road\n\n--------\n--2--3--\n--------\n\nC  G")
+        assertEquals(true, "--------\n--2--3--\n--------\n" in result, result)
+    }
+
+    @Test
+    fun `a verse likened to the intro stays a verse`() {
+        val result = converted("C  G\nWalking down the road\n\nVerse 2 (same as intro)\nC  G\nWalking up the hill")
+        assertEquals(true, "{start_of_verse: Verse 2 (same as intro)}" in result, result)
+    }
+
+    @Test
+    fun `a rule under a heading parts it as a blank line does`() {
+        val result = converted("Chorus:\nC  G\nSing it out\n\nChorus\n------\n\nOutro\n-----\nC G Am")
+        assertEquals(true, "{end_of_chorus}\n\n{chorus}\n" in result, result)
+    }
+
+    @Test
+    fun `a chorus first written after dots is no recall`() {
+        val result = converted("C  G\nWalking down the road\n\nChorus...\nC  G\nSing it out\n\nC  G\nWalking up the hill\n\nChorus...")
+        assertEquals(true, "{start_of_chorus: Chorus}\n[C]Sin" in result && result.trimEnd().endsWith("{chorus}"), result)
+    }
+
+    @Test
+    fun `a chorus heading closing its verse recalls the chorus`() {
+        val result = converted("1.)\nC   G\nWalking down the road\n\nCHORUS:\nC   G\nSing it out\n2.)\nWalking up the hill\nCHORUS\n3.)\nWalking all the day\nCHORUS\nWalking home again")
+        assertEquals(2, result.split("{chorus}").size - 1, result)
+        assertEquals(true, "{end_of_chorus}\n{start_of_verse: 2}\nWalking up" in result, result)
+    }
+
+    @Test
+    fun `a chorus labelled on its own first line ends the numbered verse before it`() {
+        val result = converted("Road\n\nC   G   Am\n\n1. Walking down the road\nAll day\n\nR: Sing it out\nSing it loud\n\n2. Walking up the hill\nAll night\n\nR:")
+        assertEquals(true, "All day\n{end_of_verse}\n\nR: Sing" in result, result)
+    }
+
+    @Test
+    fun `a chorus asked for again is a recall unless its words are written under it`() {
+        val sheet = "Chorus:\nC   G\nSing it out\n\nC   G\nWalking down the road\n\nRepeat chorus\nC   G\n"
+        assertEquals(true, "{chorus: Repeat chorus}" in converted(sheet + "Walking up the hill"), converted(sheet + "Walking up the hill"))
+        assertEquals(true, "{start_of_chorus: Repeat chorus}" in converted(sheet + "Sing it out"), converted(sheet + "Sing it out"))
+    }
+
+    @Test
+    fun `an outro in brackets right under the last chorus ends it`() {
+        val result = converted("[Chorus]\nC       G\nSing it out\n(Outro)\nC G Am F")
+        assertEquals(true, result.indexOf("{end_of_chorus}") in 0..<result.indexOf("Outro"), result)
+    }
+
+    @Test
+    fun `a heading of one word under a chord keeps its own row`() {
+        val result = converted("Intro\nAm\nCoro\nAm      G\nla la la")
+        assertEquals(true, "{start_of_chorus: Coro}" in result, result)
     }
 }

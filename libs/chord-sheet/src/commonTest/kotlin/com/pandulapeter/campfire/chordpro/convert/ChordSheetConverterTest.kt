@@ -1628,8 +1628,8 @@ class ChordSheetConverterTest {
 
     @Test
     fun `a chorus recalled by its bare name is a bare recall`() {
-        assertTrue(convert("[Chorus]\nC     G\nSing along\n\n[Chorus]").endsWith("{end_of_chorus}\n{chorus}\n"))
-        assertTrue(convert("[Chorus]\nC     G\nSing along\n\n[CHORUS]").endsWith("{end_of_chorus}\n{chorus}\n"))
+        assertTrue(convert("[Chorus]\nC     G\nSing along\n\n[Chorus]").endsWith("{end_of_chorus}\n\n{chorus}\n"))
+        assertTrue(convert("[Chorus]\nC     G\nSing along\n\n[CHORUS]").endsWith("{end_of_chorus}\n\n{chorus}\n"))
     }
 
     @Test
@@ -1807,13 +1807,13 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a rule or an address or a tuning or who tabbed the song is no artist but stays under its title`() {
+    fun `a rule or an address or a tuning or who tabbed the song is no artist and what is written stays under its title`() {
         for (line in listOf("----------------", "www.chordsite.com", "Drop D tuning", "Tabbed by John Smith", "~~~")) {
             val result = convert("Lantern Road by Night\n$line\n\n$VERSE")
 
             assertTrue(result.startsWith("{title: Lantern Road by Night}\n"), result)
             assertFalse("{artist" in result, result)
-            assertTrue("$line\n" in result, result)
+            assertEquals(line.any(Char::isLetter), "$line\n" in result, result)
         }
         assertEquals("Lantern Road" to "The 1980", headerOf("Lantern Road\nThe 1980\n\n$VERSE"))
         assertEquals("Lantern Road" to null, headerOf("Lantern Road\nTabbed by John Smith\n\n$VERSE"))
