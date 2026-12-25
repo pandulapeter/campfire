@@ -20,17 +20,18 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headerValue
  */
 internal object ChordSheetDetailLines {
 
-    /** A song's [lines] without the details nothing reads, and those as the comments [before] and [after] its text. */
-    class Settled(val lines: List<Rendered>, private val before: List<String>, private val after: List<String>) {
+    /** A song's [lines] without the details nothing in it reads, and those [before] and [after] its text. */
+    class Settled(val lines: List<Rendered>, private val before: List<ChordSheetDetail>, private val after: List<ChordSheetDetail>) {
 
-        /** The converted [song] with the comments under its header and at its end. */
+        /** The converted [song] with the fields it leaves empty filled from the details, and the others as comments under its header and at its end. */
         fun withNotes(song: String): String {
             if (before.isEmpty() && after.isEmpty() || song.isBlank()) return song
-            val written = song.trimEnd().lines()
+            val filled = ChordSheetDetailFields.Filled(song, before + after)
+            val written = filled.song.trimEnd().lines()
             val header = written.takeWhile { line -> headerLine.containsMatchIn(line) }
             // A page names its song once more in its links and tabs, which is no note on it.
             val names = listOf("title", "artist").mapNotNull { name -> header.firstOrNull { it.startsWith("{$name: ") }?.substringAfter(": ")?.let(::wordsOf) }
-            fun notes(lines: List<String>) = lines.filter { wordsOf(PageHeading.withoutKind(it)) !in names + setOf(names.flatten().toSet()) }.map(::comment)
+            fun notes(details: List<ChordSheetDetail>) = details.mapNotNull(filled::noteOf).filter { wordsOf(PageHeading.withoutKind(it)) !in names + setOf(names.flatten().toSet()) }.map(::comment)
             val parts = listOf(header, notes(before), written.drop(header.size).dropWhile(String::isBlank), notes(after))
             return parts.filter { it.isNotEmpty() }.joinToString("\n\n", postfix = "\n") { it.joinToString("\n") }
         }
@@ -44,30 +45,47 @@ internal object ChordSheetDetailLines {
      * The [lines] with each detail label and the value on the detail line after it as one line (`Key` over `Eb major`), and
      * a detail put in other words than a label's as a labelled one ([reworded]). What still nothing reads is a comment, but
      * for a label or a number alone. A chord row or a chord's shape, a heading, and a line under a chord row stay
-     * whatever they are marked as.
+     * whatever they are marked as. The lines read after the conversion ([ChordSheetDetailFields.taken]) leave blank ones,
+     * so that what stood on either side of them does not meet.
      */
     fun settled(lines: List<Rendered>): Settled {
         if (lines.none { it.isDetail }) return Settled(lines, emptyList(), emptyList())
-        val joined = joined(lines)
+        val joined = joined(withModes(lines))
+        val taken = ChordSheetDetailFields.taken(joined)
         val sung = joined.indices.filter { !joined[it].isDetail && joined[it].text.isNotBlank() }
-        val before = mutableListOf<String>()
-        val after = mutableListOf<String>()
+        val before = mutableListOf<ChordSheetDetail>()
+        val after = mutableListOf<ChordSheetDetail>()
         var isArtistNamed = joined.any { it.isDetail && isArtist(it.text) }
         val kept = joined.mapIndexedNotNull { index, line ->
-            val isSong = !line.isDetail || line.text.isBlank() || ChordSheetDefinitions.isShape(line.text) || chordTokens(line) != null ||
-                isHeading(line.text) || joined.getOrNull(index - 1)?.let { it.text.isNotBlank() && chordTokens(it) != null } == true
-            if (isSong) return@mapIndexedNotNull line
             val notes = if (sung.count { it < index } * 2 <= sung.size) before else after
-            if (isRead(line.text)) return@mapIndexedNotNull line.also { unreadParts(line.text)?.let { notes += it } }
+            taken[index]?.let { detail ->
+                notes += detail
+                return@mapIndexedNotNull written(line, "")
+            }
+            val isSong = !line.isDetail || line.text.isBlank() || ChordSheetDefinitions.isShape(line.text) || chordTokens(line) != null ||
+                isHeading(line.text) || index - 1 !in taken && joined.getOrNull(index - 1)?.let { it.text.isNotBlank() && chordTokens(it) != null } == true
+            if (isSong) return@mapIndexedNotNull line
+            if (isRead(line.text)) return@mapIndexedNotNull line.also { unreadParts(line.text)?.let { notes += ChordSheetDetail(it) } }
             val reworded = reworded(line.text)?.takeUnless { isArtistNamed && isArtist(it) }
             if (reworded != null) {
                 if (isArtist(reworded)) isArtistNamed = true
                 return@mapIndexedNotNull written(line, reworded)
             }
-            if (!isSilent(line.text)) notes += line.text.trim()
+            if (!isSilent(line.text)) notes += ChordSheetDetailFields.scanned(line.text.trim())
             null
         }
         return Settled(kept, before, after)
+    }
+
+    /** The [lines] with a note's name and the mode on the detail line right under it (`D` over `minor`) as one line. */
+    private fun withModes(lines: List<Rendered>): List<Rendered> {
+        fun isMode(index: Int): Boolean {
+            val mode = lines.getOrNull(index)?.takeIf { it.isDetail } ?: return false
+            return lines.getOrNull(index - 1)?.isDetail == true && ChordSheetDetailValues.isKey(note = lines[index - 1].text, mode = mode.text)
+        }
+        return lines.mapIndexedNotNull { index, line ->
+            if (isMode(index)) null else if (isMode(index + 1)) written(line, "${line.text.trim()} ${lines[index + 1].text.trim()}") else line
+        }
     }
 
     private fun joined(lines: List<Rendered>): List<Rendered> {
@@ -148,7 +166,7 @@ internal object ChordSheetDetailLines {
     }
 
     /** Whether [value] may be the names a credit holds, rather than a count, a style, or a heading of two names. */
-    private fun isName(value: String) = value.firstOrNull()?.let { it.isLetter() && !it.isLowerCase() } == true && !dash.containsMatchIn(value) && ':' !in value &&
+    internal fun isName(value: String) = value.firstOrNull()?.let { it.isLetter() && !it.isLowerCase() } == true && !dash.containsMatchIn(value) && ':' !in value &&
         value.split(',', '/', '&').all { it.trim().split(' ').size <= NAME_WORDS }
 
     private fun written(line: Rendered, text: String) = line.copy(text = text, positions = DoubleArray(text.length) { it.toDouble() }, bidi = null)

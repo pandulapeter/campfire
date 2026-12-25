@@ -26,7 +26,7 @@ internal object ChordSheetMetadata {
      * Babylon" and "Time after time" are sung, not credited. A value that cannot be read comes back blank, and its line
      * then stays a line of text rather than vanishing ([LineKinds]). A line holding several details one after another
      * with no gap between them (`Tuning: E A D G B EKey: G`) is a row ([labelledRow]), not one value, and a capo of none
-     * (`Capo: No capo`, `Capo: 0`) is [NO_CAPO]. The details a site prints besides these are [ChordSheetSiteDetails]'.
+     * (`Capo: No capo`, `Capo: 0`) is [NO_CAPO], while one switched off (`Capo OFF`) is a capo of 0, which the file says. The details a site prints besides these are [ChordSheetSiteDetails]'.
      * The line is matched as [folded]; numbers are read from that, and every other value is cut from the line as written.
      */
     internal fun metadata(text: String): Pair<String, String>? {
@@ -34,6 +34,7 @@ internal object ChordSheetMetadata {
         val trimmed = text.trim(::isSpaceOrMark)
         val folded = folded(trimmed)
         if (noCapo.matches(folded)) return NO_CAPO to NO_CAPO
+        if (capoOff.matches(folded)) return "capo" to "0"
         if (!labelGap.containsMatchIn(trimmed) && ChordSheetSiteDetails.parts(text).size > 1) return null
         ChordSheetSiteDetails.detail(text)?.takeIf { it.first == ChordSheetSiteDetails.DETAIL }?.let { return it }
         val match = metadata.matchEntire(folded) ?: unlabelledMetadata.matchEntire(folded)?.takeIf {
@@ -187,7 +188,7 @@ internal object ChordSheetMetadata {
         val isMarked = isSoundingCapo(value) || shapesKeyOf(value) != null
         val fret = (if (isMarked) value.replaceFirst(parentheses, "") else value).trim().replace(capoPreposition, "")
         // Asked of the value as it stands, since the "No" of "No capo" is a preposition of Portuguese too.
-        return noCapoValue.matches(value.trim()) || romanCapo.matches(fret.uppercase()) || wholeCapo.matches(fret)
+        return noCapoValue.matches(value.trim()) || value.trim().equals(OFF, ignoreCase = true) || romanCapo.matches(fret.uppercase()) || wholeCapo.matches(fret)
     }
 
     /** Whether a capo [value] is Campfire's PDF saying the chords under it are named as they sound (`2 (chords as they sound)`). */
@@ -362,6 +363,9 @@ internal object ChordSheetMetadata {
             "capodastre|capodastru|kapo)$",
         RegexOption.IGNORE_CASE,
     )
+
+    private const val OFF = "off"
+    private val capoOff = Regex("^(?:${capoLabels.joinToString("|")})$SPACES:?$SPACES$OFF$", RegexOption.IGNORE_CASE)
 
     /**
      * A capo's value saying there is none, in the app's languages: a word of none, alone or before the capo's own name

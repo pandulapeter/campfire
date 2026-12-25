@@ -333,6 +333,30 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `the details around a song whose chords are spoken out in its lyric are read`() = runTest {
+        val page = "Menu\nCapo: 2\n\nG\nC\n(G major)\nLanterns on the \n(C major)\nhill\n\nG\n(G major)\nSwing along\n\nTuning: E A D G B E\nKey: E minor\n\nMenu"
+        val song = PageTextCrop.cropped(page, null, FakePageCropper { songLines(1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15, detailLines = setOf(1, 14, 15)) }, Logger { })
+            ?.let(PageTextCrop::converted)?.songs?.single().orEmpty()
+        val metadata = ChordProParser.parseMetadata(song)
+
+        assertEquals("Em" to 2, metadata.key to metadata.capo)
+        assertTrue("Tuning" !in song && "minor" !in song && "[C]hill" in song, song)
+    }
+
+    @Test
+    fun `a key set over its mode under the title is read and leaves the title and the artist as they are`() = runTest {
+        val page = "Menu\nLantern Hill\n\nDana Levi\n\nA\nminor\n90\nBPM\n\nAm      G\nSwing the lanterns low\nF       C\nGo out with the tide\n\nMenu"
+        val cropper = FakePageCropper { songLines(5, 6, 7, 8, 10, 11, 12, 13, titleLine = 1, artistLine = 3, headerLines = listOf(1, 3), detailLines = setOf(5, 6, 7, 8)) }
+        val converted = PageTextCrop.cropped(page, null, cropper, Logger { })?.let(PageTextCrop::converted)
+        val song = converted?.songs?.single().orEmpty()
+        val metadata = ChordProParser.parseMetadata(song)
+
+        assertEquals("Lantern Hill" to "Dana Levi", (metadata.title?.ifBlank { null } ?: converted?.title) to (metadata.artist?.ifBlank { null } ?: converted?.artist))
+        assertEquals("Am", metadata.key)
+        assertTrue("minor" !in song && "[Am]Swing" in song, song)
+    }
+
+    @Test
     fun `a song is read from the side its page marks its rows with and from its letters’ own without marks`() = runTest {
         suspend fun songOf(pair: String, isRightToLeft: Boolean?): String {
             val text = "Menu\nSign in\n\n$pair\n\nComments"

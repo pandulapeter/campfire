@@ -23,20 +23,22 @@ import kotlin.math.roundToInt
 internal object ChordSheetDetailValues {
 
     /**
-     * The key [value] names, as the file keeps it: a mode in words (`G minor`, `si bémol majeur`), the mode once more in
-     * parentheses left out (`Am (minor)`), and the first of a list. Where the parentheses names the key of the shapes played (`Db (com forma
-     * de C)`), that is the key, since the chords of the page are those shapes. Null for a value of any other form.
+     * The key [value] names, as the file keeps it: a mode in words (`G minor`, `si bémol majeur`), the mode or the key once
+     * more in parentheses left out (`Am (minor)`, `Cm (C minor)`), and the first of a list. Where the parentheses names the
+     * key of the shapes played (`Db (com forma de C)`), that is the key, since the chords of the page are those shapes. Null
+     * for a value of any other form.
      */
     fun key(value: String): String? {
         ChordSheetPersianKeys.standard(value)?.let { return it }
         val remark = remark.find(value)?.groupValues?.get(1)
         val shapes = remark?.let { shapesKey.matchEntire(it.trim())?.groupValues?.get(1) }?.let(::oneKey)
-        // Any other remark says something of the song a file is to keep (`E (capo 2, sounds in F#)`).
-        if (remark != null && shapes == null && remark.trim().lowercase().let { it !in minors && it !in majors }) return null
+        val again = remark?.let { ChordSheetPersianKeys.standard(it) ?: oneKey(it) }
+        // Any other remark says something of the song a file is to keep (`E (capo 2, sounds in F#)`, `Cm (C)`).
+        if (remark != null && shapes == null && again == null && remark.trim().lowercase().let { it !in minors && it !in majors }) return null
         val names = value.replace(remarks, " ").split(keyList).map { it.trim(::isSpaceOrMark) }.filter { it.isNotEmpty() }
         if (names.isEmpty()) return null
-        val keys = names.map { oneKey(it) ?: return null }
-        return shapes ?: keys.first()
+        val key = names.map { oneKey(it) ?: return null }.first()
+        return if (again != null && again != key) null else shapes ?: key
     }
 
     private fun oneKey(text: String): String? {
@@ -48,6 +50,22 @@ internal object ChordSheetDetailValues {
         return letter + when (sign.lowercase()) { "" -> ""; "#", in sharps -> "#"; else -> "b" } + if (mode.lowercase() in minors) "m" else ""
     }
 
+    /**
+     * The key a line holds alone: a letter's chord, or a note with its mode, which may be one a file has no key for
+     * (`G mixolydian`, [isModal]) and is major or minor by its third. Null for any other line.
+     */
+    fun loneKey(text: String): String? {
+        val name = ascii(text.trim())
+        modalKey.matchEntire(name)?.destructured?.let { (note, mode) -> return note.replaceFirstChar(Char::uppercaseChar) + if (mode.lowercase() in minorModes) "m" else "" }
+        return if (bareKey.matches(name) || keyWithMode.matchEntire(name)?.groupValues?.get(3).orEmpty().isNotEmpty()) oneKey(name) else null
+    }
+
+    /** Whether [text] is a [loneKey] in a mode besides major and minor. */
+    fun isModal(text: String) = modalKey.matches(ascii(text.trim()))
+
+    /** Whether [note], a letter alone, and [mode] are a key set on two lines. */
+    fun isKey(note: String, mode: String) = noteLetter.matches(ascii(note.trim())) && mode.trim().lowercase().let { it in minors || it in majors || it in minorModes || it in majorModes }
+
     /** The whole beats a minute [value] opens with, a decimal rounded; null where it is no tempo a metronome counts. */
     fun tempo(value: String): String? =
         tempo.find(folded(value))?.groupValues?.get(1)?.replace(',', '.')?.toDouble()?.roundToInt()?.takeIf { it in TEMPOS }?.toString()
@@ -57,31 +75,54 @@ internal object ChordSheetDetailValues {
 
     /**
      * What a line of a song's header with no label is the value of: a time signature alone, a tempo with its unit or its
-     * note (`96.5 bpm`, `Slowly Q=72`, `= 130` from [SLOW] up), or a capo in other words than `Capo 2` ([capo]).
+     * note (`96.5 bpm`, `Slowly Q=72`, `= 130` from [SLOW] up), or a capo in other words than `Capo 2` ([saidCapo]).
      */
     fun unlabelled(text: String): Pair<String, String>? {
         val line = folded(text.trim(::isSpaceOrMark))
         (bareTempo.matchEntire(line) ?: notedTempo.matchEntire(line))?.let { return tempo(it.groupValues[1])?.let { beats -> "tempo" to beats } }
         // The note's sign lost on copy leaves the number alone, which a chart of something else has too where it is small.
         bareCount.matchEntire(line)?.let { return tempo(it.groupValues[1])?.takeIf { beats -> beats.toInt() >= SLOW }?.let { beats -> "tempo" to beats } }
-        return capo(line)?.let { "capo" to it }
+        // In a line of the header, not known to be a detail, a second number may count something else, and a book writes its
+        // capo so behind a title (`The Mill [A Capo2]`).
+        val isPlain = wordsIn(line) <= CAPO_WORDS && number.findAllInOnePass(line).singleOrNull()?.let { line.getOrNull(it.range.first - 1)?.isLetter() } == false
+        return saidCapo(line)?.takeIf { isPlain }?.let { "capo" to it }
     }
 
     /** The time signature a line holds alone (`6/8`), which only a line known to hold a detail does: elsewhere it may count the page. */
     fun bareTime(text: String): String? = folded(text.trim(::isSpaceOrMark)).takeIf(bareMeter::matches)
 
     /**
-     * The fret of a short line naming a capo anywhere in it and one number, after it (`Capo kell az 1. bundra!`,
-     * `Standard tuning, capo on 4th`, `(Capo 5)`): a number before it, or a second one, counts something else.
+     * The fret a line says its capo is on, in any words (`Capo kell az 1. bundra!`, `played capoed at the 7th fret`): the
+     * number after the capo's name, few words from it unless the whole line is short. Null where a second number offers
+     * another fret (`2 or 4`), the number is a chord's (`the C9 shape`), or the line says there is none.
      */
-    private fun capo(line: String): String? {
-        if (line.split(' ').count { it.isNotEmpty() } > CAPO_WORDS) return null
+    fun saidCapo(text: String): String? {
+        val line = folded(text)
         val word = capoWord.find(line) ?: return null
-        // A digit on a letter is a chord's (`the C9 shape`).
-        val fret = number.find(line, word.range.last + 1)?.takeIf { !line[it.range.first - 1].isLetter() && line[it.range.first - 1] !in "#♯♭" }
-            ?.value?.toIntOrNull()?.takeIf { it in FRETS } ?: return null
-        return fret.toString().takeIf { number.findAllInOnePass(line).count() == 1 && capoWord.find(line, word.range.last + 1) == null && negation.find(line.substring(0, word.range.last + 1)) == null }
+        if (capoWord.find(line, word.range.last + 1) != null || negation.find(line.substring(0, word.range.last + 1)) != null) return null
+        val after = line.substring(word.range.last + 1)
+        val said = fretAfterCapo.find(after) ?: return null
+        val (between, fret) = said.destructured
+        val isFar = wordsIn(between) > CAPO_DISTANCE && wordsIn(line) > CAPO_WORDS
+        return fret.toInt().takeIf { it in FRETS && !isFar && !otherFret.containsMatchIn(after.substring(said.range.last + 1)) }?.toString()
     }
+
+    private fun wordsIn(text: String) = text.split(' ').count { it.isNotEmpty() }
+
+    /**
+     * The one time signature a line names among other words, set apart from them (`Polka, 2/4`) or behind a word for it
+     * (`Timing 6/8`, `Waltz in 3/4`): behind any other word it may be a page's number or a date. Null for none or several.
+     */
+    fun saidTime(text: String): String? {
+        val line = folded(text)
+        return saidMeter.findAllInOnePass(line).map { it.value }.distinct().singleOrNull()?.takeIf { meterApart.containsMatchIn(line) }
+    }
+
+    /** The first tempo a line names among other words, by its unit or the word before it (`Style: 4/4 Tempo 102`). */
+    fun saidTempo(text: String): String? = saidTempo.find(folded(text))?.let { it.groupValues[1] + it.groupValues[2] }?.let { tempo(it) }
+
+    /** Whether [text] names a capo at all, in any words. */
+    fun namesCapo(text: String) = capoWord.containsMatchIn(folded(text))
 
     /**
      * The values of a header line that holds several with something between them, `Niveau facile · la mineur · capo 3 ·
@@ -130,6 +171,7 @@ internal object ChordSheetDetailValues {
     private const val SLOW = 40
     private val FRETS = 1..12
     private const val CAPO_WORDS = 8
+    private const val CAPO_DISTANCE = 3
     private const val MAX_PARTS = 10
 
     private val latinNotes = mapOf("do" to "C", "re" to "D", "ré" to "D", "mi" to "E", "fa" to "F", "sol" to "G", "la" to "A", "si" to "B")
@@ -146,6 +188,10 @@ internal object ChordSheetDetailValues {
         RegexOption.IGNORE_CASE,
     )
     private val bareKey = Regex("^[A-H][#b]?m?$")
+    private val noteLetter = Regex("^[A-H][#b]?$")
+    private val minorModes = setOf("dorian", "phrygian", "aeolian", "locrian")
+    private val majorModes = setOf("ionian", "lydian", "mixolydian")
+    private val modalKey = Regex("^([A-H][#b]?) (${(minorModes + majorModes).joinToString("|")})$", RegexOption.IGNORE_CASE)
     private val keyList = Regex(" ?[,;/] ?| or ")
     private val remark = Regex("\\(([^()]*)\\)")
     private val remarks = Regex("\\([^()]*\\)")
@@ -159,6 +205,11 @@ internal object ChordSheetDetailValues {
     private val notedTempo = Regex("^(?:\\p{L}+(?: \\p{L}+)?\\s+)?(?:[Qq♩♪]\\.?|BPM|Tempo)\\s*=\\s*([0-9]{2,3}(?:[.,][0-9]+)?)$", RegexOption.IGNORE_CASE)
     private val bareCount = Regex("^=\\s*([0-9]{2,3}(?:[.,][0-9]+)?)$")
     private val number = Regex("[0-9]+")
+    private val fretAfterCapo = Regex("^((?:[^0-9#♯♭]*[^0-9\\p{L}#♯♭])?)([0-9]{1,2})(?![0-9])")
+    private val otherFret = Regex("^\\p{L}{0,3}[^0-9\\p{L}]*(?:\\p{L}{1,4}[^0-9\\p{L}]+)?[0-9]")
+    private val saidMeter = Regex("(?<![0-9/.,])(?:[2-9]|1[0-9])/(?:16|2|4|8)(?![0-9/])")
+    private val meterApart = Regex("(?:^|[,;:·|(]|(?<!\\p{L})(?:timing|meter|rhythm|in))\\s*${saidMeter.pattern}", RegexOption.IGNORE_CASE)
+    private val saidTempo = Regex("(?<![0-9])([0-9]{2,3})\\s*bpm|(?<!\\p{L})tempo[^0-9\\p{L}]{1,4}([0-9]{2,3})(?![0-9])", RegexOption.IGNORE_CASE)
 
     /** A capo's name inside a line, its ending a case's or a compound's (`capóval`, `kapodastr`). */
     private val capoWord = Regex(

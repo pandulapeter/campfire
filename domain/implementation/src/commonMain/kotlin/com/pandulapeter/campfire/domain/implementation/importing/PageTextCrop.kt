@@ -359,8 +359,6 @@ internal object PageTextCrop {
     /** The songs of [text], a part of [page], one that is ChordPro already as it is but for the plain lines naming it; null for none. */
     private fun convert(page: CroppedPage, text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null): List<String>? {
         val sheet = ChordSheet.ofPlainText(text, page.direction)
-        // A sheet whose lines were joined as it was read (chords spoken out in the lyric) no longer counts them as the page does.
-        val details = page.details[text].orEmpty().takeIf { sheet.pages.sumOf { it.lines.size } == text.lines().size }.orEmpty()
         // The title repeated is no artist, though the cropper may take it for one.
         val named = page.artist?.takeUnless { it.equals(page.title, ignoreCase = true) }
         // Known from nothing but the credit itself (`Autor: Dana Levi`), the name says no more than that line does.
@@ -370,10 +368,26 @@ internal object PageTextCrop {
             normalize = String::normalizedToNfc,
             guessesTitle = guessesTitle,
             knownTitle = knownTitle,
-            detailLines = details,
+            detailLines = detailLinesIn(sheet, text, page.details[text].orEmpty()),
             knownArtist = knownArtist,
             isPage = page.isPage,
         )
         return (if (guessesTitle && songs == listOf(text)) listOf(ChordSheetConverter.withPlainHeader(text)) else songs).takeIf { it.any(String::isNotBlank) }
+    }
+
+    /**
+     * [details], lines of [text], as lines of the [sheet] read from it, which has fewer where the pieces of a lyric with its
+     * chords spoken out were joined. That is the song's own, and its details stand before and after it, so each of them
+     * is as far from the start or from the end of the sheet as it is on the page.
+     */
+    private fun detailLinesIn(sheet: ChordSheet, text: String, details: Set<Int>): Set<Int> {
+        val lines = text.lines()
+        val read = sheet.pages.flatMap { it.lines }
+        val joined = lines.size - read.size
+        if (joined == 0) return details
+        fun printed(line: String) = line.filterNot(Char::isWhitespace)
+        return details.mapNotNullTo(mutableSetOf()) { index ->
+            listOf(index, index - joined).firstOrNull { at -> read.getOrNull(at)?.let { line -> printed(line.spans.joinToString("") { it.text }) == printed(lines[index]) } == true }
+        }
     }
 }

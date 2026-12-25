@@ -166,9 +166,11 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   one word needs both signs), never a guess here.
 - A page's lines the model calls details (`Rendered.isDetail`) are read wherever they stand, by labels and sentences too
   ordinary for any other line, and a comment where nothing reads them, never sung nor lost. A row of values with no
-  labels gives no key: it is the recording's, and disagreed with the chords on half of the pages read. A document or a
-  paste has no such marks, and keeps the rules above; there a bare `3/4` is no time signature, since it may count the
-  page.
+  labels gives no key: it is the recording's, and disagreed with the chords on half of the pages read; a key on a line
+  of its own is the song's. A document or a paste has no such marks, and keeps the rules above; there a bare `3/4` is
+  no time signature, since it may count the page.
+- **A line read as a detail by its place** (`ChordSheetDetailFields`) fills a field once the song is converted, only one
+  it leaves empty, never as a line reworded for the header's reader, which would look for a title to go with it.
 - A right-to-left row whose words are spaced with no-break spaces too (no plain space between two words) keeps them:
   there only a run a chord before it reaches into, past the letter before it by more than a rounding, is padding
   (`withoutBidiPadding`); in a row spaced with plain spaces every such run inside a word is. A right-to-left row is never

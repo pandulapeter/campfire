@@ -82,6 +82,13 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `titles with a key and a capo behind them open their songs`() {
+        val titled = names.map { "$it [A Capo2]" }
+        val pages = titled.chunked(2).map { (first, second) -> listOf(line(first, 14.0, 0.0, bold = true)) + song("one") + line(second, 14.0, 0.0, bold = true) + song("the other") }
+        assertEquals(titled, titles(pages))
+    }
+
+    @Test
     fun `the credit in bold under every title opens no song`() {
         val pages = names.mapIndexed { index, name ->
             (if (index == 0) listOf(line("Songs to sing", 10.0, 0.0, bold = true)) else emptyList()) + line(name, 14.0, 0.0, bold = true) + line("Writer of $name", 10.0, 0.0, bold = true) + song(name)

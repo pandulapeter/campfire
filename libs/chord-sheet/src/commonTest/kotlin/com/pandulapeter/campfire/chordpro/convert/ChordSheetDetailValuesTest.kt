@@ -24,12 +24,19 @@ class ChordSheetDetailValuesTest {
         mapOf(
             "G minor" to "Gm", "Eb Major" to "Eb", "A-Moll" to "Am", "si bémol majeur" to "Bb", "fa dièse mineur" to "F#m", "sol maggiore" to "G",
             "Am (minor)" to "Am", "Db (com forma de C)" to "C", "Ab (in the shape of G)" to "G", "G, Em" to "G",
+            "Cm (دو مینور)" to "Cm", "F# (fa dièse majeur)" to "F#", "Eb (Eb)" to "Eb",
         ).forEach { (value, key) -> assertEquals(key, ChordSheetDetailValues.key(value), value) }
-        listOf("here we go", "a", "C to D", "").forEach { assertNull(ChordSheetDetailValues.key(it), it) }
+        listOf("here we go", "a", "C to D", "", "Cm (C)", "G (Em)", "D (G shapes)").forEach { assertNull(ChordSheetDetailValues.key(it), it) }
         // A remark of any other kind is the player's to read.
         assertEquals("{key: E (capo 2, sounds in F#)}", headerOf("Key: E (capo 2, sounds in F#)"))
         assertEquals("{key: Gm}", headerOf("Original key: G minor"))
         assertEquals("{key: Gm}", headerOf("Tonart: G-Moll"))
+    }
+
+    @Test
+    fun `a capo switched off is a capo of none the file says`() {
+        for (line in listOf("Capo OFF", "Capo: off")) assertEquals("{capo: 0}", headerOf(line), line)
+        for (line in listOf("Capo offered", "Off with the capo")) assertFalse("{capo" in headerOf(line), line)
     }
 
     @Test
