@@ -868,11 +868,11 @@
     <string name="metronome_stopped_failed">Ο μετρονόμος σταμάτησε λόγω σφάλματος στην έξοδο ήχου.</string>
     <string name="metronome_stopped_silent">Ο μετρονόμος σταμάτησε όταν το Campfire έπαψε να φαίνεται στην οθόνη, αφού με μηδενική ένταση ή με όλους τους χτύπους σε σίγαση δεν ακουγόταν τίποτα.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Μετρονόμος και backing tracks</string>
-    <string name="backing_notification_title">Backing track</string>
+    <string name="metronome_notification_channel">Μετρονόμος και συνοδεία</string>
+    <string name="backing_notification_title">Συνοδεία</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
-    <string name="backing_tracks">Backing tracks</string>
+    <string name="backing_tracks">Συνοδεία</string>
     <string name="settings_backing_tracks_description">Μια συνθετική μπάντα σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική της οθόνη</string>
     <string name="backing_drums">Ντραμς</string>
     <string name="backing_melodic_instruments">Μελωδικά όργανα</string>
@@ -1174,8 +1174,8 @@
     <string name="tuner_reference_pitch_reset">Επαναφορά της συχνότητας αναφοράς στα 440 Hz</string>
     <string name="tuner_play_reference">Αναπαραγωγή του τόνου αναφοράς %1$s</string>
     <string name="tuner_notice_not_asked">Το Campfire ακούει το όργανο από το μικρόφωνο. Ο ήχος αναλύεται σε αυτή τη συσκευή και δεν ηχογραφείται ούτε στέλνεται ποτέ πουθενά.</string>
-    <string name="tuner_notice_refused">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς ακόμα να ακούσεις τους παρακάτω τόνους.</string>
-    <string name="tuner_notice_refused_web">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς να το επιτρέψεις στις ρυθμίσεις ιστοτόπου του browser, δίπλα στη διεύθυνση. Μπορείς ακόμα να ακούσεις τους παρακάτω τόνους.</string>
+    <string name="tuner_notice_refused">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς ακόμα να ακούσεις τις παρακάτω νότες.</string>
+    <string name="tuner_notice_refused_web">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς να το επιτρέψεις στις ρυθμίσεις ιστοτόπου του browser, δίπλα στη διεύθυνση. Μπορείς ακόμα να ακούσεις τις παρακάτω νότες.</string>
     <string name="tuner_notice_refused_no_strings">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire.</string>
     <string name="tuner_notice_refused_web_no_strings">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς να το επιτρέψεις στις ρυθμίσεις ιστοτόπου του browser, δίπλα στη διεύθυνση.</string>
     <string name="tuner_notice_no_microphone">Δεν βρέθηκε μικρόφωνο.</string>
@@ -1240,7 +1240,7 @@
     <string name="scales_steps_augmented">3</string>
     <string name="scales_play">Αναπαραγωγή της κλίμακας</string>
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
-    <string name="scales_mode_of">%1$sος τρόπος στην κλίμακα %2$s</string>
+    <string name="scales_mode_of">%1$sος τρόπος της κλίμακας %2$s</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
     <string name="scales_also_called">Λέγεται και: %1$s</string>
     <string name="scales_relative_minor">Σχετική μινόρε: %1$s</string>
@@ -1889,8 +1889,8 @@
     <string name="onboarding_chords_within">Μέσα στους στίχους</string>
     <string name="onboarding_chords_within_background">Μέσα, με φόντο</string>
     <string name="onboarding_notation_title">Πώς γράφεις τις συγχορδίες;</string>
-    <string name="onboarding_notation_message">Διάλεξε πώς εμφανίζονται οι συγχορδίες. Τα τραγούδια αποθηκεύονται πάντα με τον καθιερωμένο τρόπο, ώστε να διαβάζονται το ίδιο σε κάθε εφαρμογή.</string>
-    <string name="onboarding_feature_chords_description">Συγχορδίες πάνω από τους στίχους, σε κάθε τόνο, με διαγράμματα για το όργανό σου. Μόνο τραγουδάς; Αποεπίλεξέ τις για να βλέπεις μόνο στίχους.</string>
+    <string name="onboarding_notation_message">Διάλεξε πώς εμφανίζονται οι συγχορδίες. Τα τραγούδια αποθηκεύονται πάντα με την τυπική γραφή, ώστε να διαβάζονται το ίδιο σε κάθε εφαρμογή.</string>
+    <string name="onboarding_feature_chords_description">Συγχορδίες πάνω από τους στίχους, σε κάθε τόνο, με διαγράμματα για το όργανό σου. Μόνο τραγουδάς; Αποεπίλεξέ τες για να βλέπεις μόνο στίχους.</string>
     <string name="onboarding_feature_metronome_description">Κρατά τον ρυθμό στο τέμπο κάθε τραγουδιού, μέσα στα τραγούδια και σε δική του οθόνη</string>
     <string name="onboarding_feature_tuner_description">Κουρδίζει το όργανό σου μέσω του μικροφώνου, μέσα στα τραγούδια και σε δική του οθόνη</string>
     <string name="onboarding_feature_scales_description">Όλες οι κλίμακες και οι τρόποι σχεδιασμένα για το όργανό σου, μαζί με όσα ταιριάζουν σε κάθε τραγούδι</string>
