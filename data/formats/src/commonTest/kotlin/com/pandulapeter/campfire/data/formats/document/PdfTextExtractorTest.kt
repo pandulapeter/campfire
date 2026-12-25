@@ -43,13 +43,33 @@ class PdfTextExtractorTest {
     fun `monospace gap padding counts against the text budget`() = runTest {
         val content = buildString {
             for (y in 100..12_100 step 3_000) append("BT /F1 1000 Tf 1 0 0 1 0 $y Tm (${"A".repeat(3_400)}) Tj ET ")
-            append("BT /F1 0.1 Tf 1 0 0 1 0 -500 Tm ")
+            append("BT /F1 0.05 Tf 1 0 0 1 0 50 Tm ")
             repeat(30_000) { append("[(A) -600000] TJ ") }
             append("ET")
         }
         // A gap is padded with at most a thousand spaces, so unbudgeted padding costs memory (30 million spaces here, a
         // billion at the glyph budget) more than time, and the refusal is what shows it is charged.
-        assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(PdfTestWriter.song(content)) }
+        assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(pageOf(content, "/MediaBox [0 0 999999 999999]")) }
+    }
+
+    @Test
+    fun `text drawn off the page a reader sees is left out`() = runTest {
+        suspend fun texts(content: String, page: String) = PdfTextExtractor.extract(pageOf("BT /F1 10 Tf $content ET", page)).pages.single().lines
+            .map { line -> line.spans.joinToString("") { it.text }.trim() }.filter { it.isNotEmpty() }
+        val content = "1 0 0 1 150 800 Tm (On the page) Tj 1 0 0 1 500 700 Tm (Cropped) Tj 1 0 0 1 10 600 Tm (Left of it) Tj 1 0 0 1 150 80 Tm (Under it) Tj"
+
+        assertEquals(listOf("On the page", "Cropped"), texts(content, "/MediaBox [100 100 712 892]"))
+        assertEquals(listOf("On the page"), texts(content, "/MediaBox [712 892 100 100] /CropBox [100 100 400 892]"))
+        assertEquals(listOf("On the page", "Cropped"), texts(content, "/MediaBox [100 100 712 892] /CropBox [2000 2000 2100 2100]"))
+        assertEquals(listOf("On the page"), texts("0 1 -1 0 300 100 Tm (On the page) Tj 0 1 -1 0 300 500 Tm (Cropped) Tj", "/MediaBox [0 0 612 792] /CropBox [0 0 612 400] /Rotate 90"))
+    }
+
+    @Test
+    fun `a title set over the edge of its page is read whole`() = runTest {
+        val content = "BT /F1 20 Tf 1 0 0 1 400 700 Tm (A Title Over Two Pages) Tj /F1 10 Tf 1 0 0 1 50 600 Tm (On the page) Tj 1 0 0 1 660 600 Tm (On the next) Tj ET"
+        val lines = PdfTextExtractor.extract(pageOf(content, "/MediaBox [0 0 1224 792] /CropBox [0 0 612 792]")).pages.single().lines.map { line -> line.spans.joinToString("") { it.text }.trim() }
+
+        assertEquals(setOf("A Title Over Two Pages", "On the page"), lines.filter { it.isNotEmpty() }.toSet())
     }
 
     @Test
@@ -593,6 +613,17 @@ class PdfTextExtractorTest {
             font = "/Type /Font /Subtype /Type1 /BaseFont /Helvetica-Italic /Encoding /WinAnsiEncoding",
         )
         assertTrue(PdfTextExtractor.extract(italic).pages.single().lines.single().spans.all { it.isItalic })
+    }
+
+    /** A document of one page showing [content], with the entries of [page]. */
+    private fun pageOf(content: String, page: String): ByteArray {
+        val writer = PdfTestWriter()
+        writer.add("<< /Type /Catalog /Pages 2 0 R >>")
+        writer.add("<< /Type /Pages /Kids [3 0 R] /Resources << /Font << /F1 4 0 R >> >> $page >>")
+        writer.add("<< /Type /Page /Parent 2 0 R /Contents 5 0 R >>")
+        writer.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>")
+        writer.stream(content)
+        return writer.write()
     }
 
     private fun pages(first: String, second: String, secondPage: String = ""): ByteArray {

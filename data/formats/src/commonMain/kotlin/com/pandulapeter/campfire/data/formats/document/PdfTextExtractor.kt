@@ -82,7 +82,40 @@ object PdfTextExtractor {
             }
         }
 
-        suspend fun readPage(dictionary: PdfDictionary, resources: PdfDictionary?, box: List<PdfValue>, rotation: Int): Page {
+        /**
+         * The [glyphs] a reader sees: text drawn past the corners of the page ([from], [to]) or of its [crop] box, which a box
+         * that is none or lies off the page is ignored for, is an earlier edition's or another page's. Text the edge only cuts
+         * into, as a title set over two facing pages, is kept whole.
+         */
+        fun visible(glyphs: List<PdfLineLayout.Positioned>, crop: List<PdfValue>, from: Point, to: Point, point: (Point) -> Point): List<PdfLineLayout.Positioned> {
+            var xs = minOf(from.x, to.x)..maxOf(from.x, to.x)
+            var ys = minOf(from.y, to.y)..maxOf(from.y, to.y)
+            val bounds = crop.map { file.number(it) }
+            if (bounds.size == 4 && bounds.all { it.isFinite() }) {
+                val corners = listOf(point(Point(bounds[0], bounds[1])), point(Point(bounds[2], bounds[3])))
+                val cropXs = maxOf(xs.start, corners.minOf { it.x })..minOf(xs.endInclusive, corners.maxOf { it.x })
+                val cropYs = maxOf(ys.start, corners.minOf { it.y })..minOf(ys.endInclusive, corners.maxOf { it.y })
+                if (!cropXs.isEmpty() && !cropYs.isEmpty()) {
+                    xs = cropXs
+                    ys = cropYs
+                }
+            }
+            fun isSeen(glyph: PdfLineLayout.Positioned) = glyph.span.end > xs.start && glyph.span.start < xs.endInclusive && glyph.y > ys.start && glyph.y - glyph.span.size < ys.endInclusive
+            val isSeen = BooleanArray(glyphs.size) { isSeen(glyphs[it]) }
+            if (isSeen.all { it }) return glyphs
+            for (row in glyphs.indices.groupBy { glyphs[it].y }.values) {
+                val sorted = row.sortedBy { glyphs[it].span.start }
+                fun carry(from: Int, to: Int) {
+                    val gap = maxOf(glyphs[from].span.start, glyphs[to].span.start) - minOf(glyphs[from].span.end, glyphs[to].span.end)
+                    if (isSeen[from] && gap <= glyphs[from].span.size) isSeen[to] = true
+                }
+                for (at in 1..sorted.lastIndex) carry(sorted[at - 1], sorted[at])
+                for (at in sorted.lastIndex downTo 1) carry(sorted[at], sorted[at - 1])
+            }
+            return glyphs.filterIndexed { index, _ -> isSeen[index] }
+        }
+
+        suspend fun readPage(dictionary: PdfDictionary, resources: PdfDictionary?, box: List<PdfValue>, crop: List<PdfValue>, rotation: Int): Page {
             val bounds = box.map { file.number(it) }
             require(bounds.size == 4 && bounds.all { it.isFinite() && abs(it) < 1_000_000 })
             // A producer that writes 359 means upright, so a rotation that is no multiple of 90 is read as the nearest one.
@@ -108,7 +141,8 @@ object PdfTextExtractor {
             for (stream in streams) { stream.copyInto(data, at); at += stream.size; data[at++] = 10 }
             interpreter.interpret(data, resources, State())
             val height = if (rotate in listOf(90, 270)) x1 - x0 else y1 - y0
-            val glyphs = PdfChordDiagrams.withoutDiagrams(PdfAccents.composed(interpreter.glyphs))
+            val printed = visible(interpreter.glyphs, crop, point(Point(x0, y0)), point(Point(x1, y1)), ::point)
+            val glyphs = PdfChordDiagrams.withoutDiagrams(PdfAccents.composed(printed))
             val edges = rows(glyphs.filter { isEdge(it.y, height) }, budget::chargeText)
             val pictureRows = PdfPictureRows.textlessRows(interpreter.pictures, interpreter.glyphs.map { it.y }, height)
             return Page(buildLines(glyphs, height, budget::chargeText), height, edges, pictureRows)
@@ -117,11 +151,11 @@ object PdfTextExtractor {
         // A malformed page costs only itself: its slot stays, empty, so that page numbers and the running lines still
         // count it, and it counts as unreadable, so that a document of one bad page is still unreadable as a whole.
         // Budgets and encryption are the document's, and the next page would only run into them again.
-        suspend fun page(dictionary: PdfDictionary, resources: PdfDictionary?, box: List<PdfValue>, rotation: Int) {
+        suspend fun page(dictionary: PdfDictionary, resources: PdfDictionary?, box: List<PdfValue>, crop: List<PdfValue>, rotation: Int) {
             // A songbook whose tail is silently left out is worse than one that is reported as unreadable.
             requireWithinLimit(pages.size < 2000) { "PDF page limit" }
             pages += try {
-                readPage(dictionary, resources, box, rotation)
+                readPage(dictionary, resources, box, crop, rotation)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: PdfLimitException) {
@@ -134,16 +168,17 @@ object PdfTextExtractor {
             yield()
         }
 
-        suspend fun walk(value: PdfValue?, inheritedResources: PdfDictionary?, inheritedBox: List<PdfValue>, inheritedRotation: Int, depth: Int = 0) {
+        suspend fun walk(value: PdfValue?, inheritedResources: PdfDictionary?, inheritedBox: List<PdfValue>, inheritedCrop: List<PdfValue>, inheritedRotation: Int, depth: Int = 0) {
             require(depth <= 64 && visited.size < 100_000 && value != null && visited.add(value)) { "Cyclic PDF page tree" }
             val dictionary = file.dictionary(value) ?: error("PDF page dictionary")
             val resources = file.dictionary(dictionary["Resources"]) ?: inheritedResources
             val box = file.array(dictionary["MediaBox"]).ifEmpty { inheritedBox }
+            val crop = file.array(dictionary["CropBox"]).ifEmpty { inheritedCrop }
             val rotation = file.number(dictionary["Rotate"], inheritedRotation.toDouble()).toInt()
-            if (dictionary["Type"].name() == "Page") page(dictionary, resources, box, rotation)
-            else for (child in file.array(dictionary["Kids"])) walk(child, resources, box, rotation, depth + 1)
+            if (dictionary["Type"].name() == "Page") page(dictionary, resources, box, crop, rotation)
+            else for (child in file.array(dictionary["Kids"])) walk(child, resources, box, crop, rotation, depth + 1)
         }
-        walk(file.catalog()["Pages"], null, listOf(PdfNumber(0.0), PdfNumber(0.0), PdfNumber(612.0), PdfNumber(792.0)), 0)
+        walk(file.catalog()["Pages"], null, listOf(PdfNumber(0.0), PdfNumber(0.0), PdfNumber(612.0), PdfNumber(792.0)), emptyList(), 0)
         // Before the fonts are judged, since a music font often maps its glyphs to nothing.
         if (budget.music * 2 > budget.shown) throw SheetMusicException()
         require(budget.shown > 0 && budget.unreadable * 2 <= budget.shown) { "PDF has no readable font mapping" }
