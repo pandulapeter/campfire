@@ -350,7 +350,7 @@
     <string name="new_song_placeholder_artist">Artista sconosciuto</string>
     <string name="paste_clipboard_empty">Negli appunti non c\'è testo da incollare.</string>
     <string name="paste_only_links">Un link non è una canzone, e Campfire non apre pagine web. Copia direttamente gli accordi e il testo.</string>
-    <string name="page_links_switched_off">La lettura delle pagine dai link è disattivata. Attiva “%1$s” in %2$s → %3$s, poi riprova.</string>
+    <string name="page_links_switched_off">La lettura delle pagine dai link è disattivata. Attiva «%1$s» in %2$s → %3$s, poi riprova.</string>
     <string name="page_link_title">Copia dal browser</string>
     <string name="page_link_intro">Campfire non può leggere questa pagina da solo, ma il tuo browser sì. Porta qui la canzone da lì:</string>
     <string name="page_link_step_open">Apri la pagina nel browser.</string>
@@ -429,7 +429,7 @@
     <string name="songs_tags_none">Senza tag</string>
     <string name="songs_tags_followed">Seguita</string>
     <string name="songs_tags_no_longer_updated">Non più aggiornata</string>
-    <string name="followed_updated_on">Aggiornata il %1$s</string>
+    <string name="followed_updated_on">Ultimo aggiornamento: %1$s</string>
     <string name="followed_needs_newer_campfire">Aggiorna Campfire per avere l\'ultima versione</string>
     <string name="followed_save_copy">Salva una copia</string>
     <string name="followed_already">Segui già questo link. Per fare modifiche tue, salva una copia.</string>
@@ -630,19 +630,19 @@
     <string name="settings_attachments_description">Allega file alle canzoni, come un PDF dello spartito o una registrazione, e li apre dalla canzone</string>
     <string name="settings_drawings">Disegni</string>
     <string name="settings_drawings_description">Cerchia ed evidenzia le righe di una canzone e mostra ciò che vi è disegnato. Se disattivati, i disegni sono solo nascosti: restano nei file delle canzoni.</string>
-    <string name="settings_audience_screen_description">Mostra il testo di un brano a grandi lettere su un proiettore, un televisore o un altro schermo, mentre viene suonato da questo</string>
+    <string name="settings_audience_screen_description">Mostra il testo di una canzone a grandi lettere su un proiettore, un televisore o un altro schermo, mentre viene suonata da questo</string>
     <string name="settings_audience_background">Sfondo</string>
     <string name="settings_audience_background_description">Quello chiaro è adatto a un televisore o a un proiettore in una sala illuminata. In una sala buia abbaglia.</string>
     <string name="settings_audience_background_dark">Scuro</string>
     <string name="settings_audience_background_light">Chiaro</string>
     <string name="settings_group_audience_contents">Contenuto</string>
-    <string name="settings_audience_chords_description">Mostra gli accordi come suonano e i commenti del brano, per una band che legge con te</string>
+    <string name="settings_audience_chords_description">Mostra gli accordi come suonano e i commenti della canzone, per una band che legge con te</string>
     <string name="settings_audience_section_names">Nomi delle sezioni</string>
-    <string name="settings_audience_section_names_description">Indica le parti del brano, come Strofa e Ritornello</string>
+    <string name="settings_audience_section_names_description">Indica le parti della canzone, come Strofa e Ritornello</string>
     <string name="settings_audience_wordless_sections">Sezioni senza niente da cantare</string>
     <string name="settings_audience_wordless_sections_description">Indica anche gli assoli e gli interludi, dove nessuno canta</string>
-    <string name="settings_audience_title">Titolo del brano</string>
-    <string name="settings_audience_title_description">Mostra il titolo e l’artista sopra la prima pagina di un brano. Una pagina senza testo li mostra sempre.</string>
+    <string name="settings_audience_title">Titolo della canzone</string>
+    <string name="settings_audience_title_description">Mostra il titolo e l’artista sopra la prima pagina di una canzone. Una pagina senza testo li mostra sempre.</string>
     <string name="settings_audience_played_section">Evidenzia la sezione suonata</string>
     <string name="settings_audience_played_section_description">Attenua il resto della pagina mentre una base ne suona una sezione</string>
     <string name="settings_group_song_page">Lettura</string>
@@ -848,7 +848,7 @@
     <string name="metronome_subdivision">Suddivisione</string>
     <string name="metronome_subdivision_description">Clic per movimento</string>
     <string name="metronome_change_timing">Cambio di tempo</string>
-    <string name="metronome_change_timing_description">Arrivando a un\'altra canzone o a un cambio al suo interno</string>
+    <string name="metronome_change_timing_description">Quando parte il nuovo tempo: con un\'altra canzone o con un cambio di tempo nella stessa</string>
     <string name="metronome_change_next_bar">Battuta successiva</string>
     <string name="metronome_change_next_beat">Movimento successivo</string>
     <string name="metronome_sound">Suono</string>
@@ -920,7 +920,7 @@
         <item quantity="other">%1$d battute</item>
     </plurals>
     <string name="backing_reference_pitch">Frequenza di riferimento</string>
-    <string name="backing_reference_pitch_description">L’altezza del %1$s su cui è accordata una base, la stessa dell’accordatore</string>
+    <string name="backing_reference_pitch_description">L’altezza della nota %1$s su cui è accordata una base, la stessa dell’accordatore</string>
     <string name="backing_add_track">Aggiungi traccia</string>
     <string name="backing_track_mute">Muto</string>
     <string name="backing_track_solo">Solo</string>
@@ -954,7 +954,7 @@
     <string name="backing_section_name">Nome</string>
     <string name="backing_section_name_reserved">«none» significa nessuna base, quindi scegli un altro nome.</string>
     <string name="backing_section_other_name">Altro…</string>
-    <string name="backing_section_times">Volte suonata</string>
+    <string name="backing_section_times">Quante volte suona</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Le ripetizioni di questa sezione sono scritte nelle sue battute e restano come sono.</string>
     <string name="backing_chord_lengths">Durata degli accordi</string>
@@ -999,9 +999,9 @@
     <string name="backing_add_everywhere">Aggiungi base a ogni sezione</string>
     <string name="backing_hidden">Nascondi nella canzone</string>
     <string name="backing_toggle_hidden">Mostra o nascondi nella canzone</string>
-    <string name="backing_hidden_note">Nascoste nella canzone</string>
-    <string name="backing_hidden_unsung">Non si sentono ancora sotto nessuna sezione</string>
-    <string name="backing_played_under">Si sentono sotto %1$s</string>
+    <string name="backing_hidden_note">Nascosta nella canzone</string>
+    <string name="backing_hidden_unsung">Non si sente ancora sotto nessuna sezione</string>
+    <string name="backing_played_under">Si sente sotto %1$s</string>
     <string name="backing_go_to_part">Vai a %1$s</string>
     <string name="style_plays_in">Suona in %1$s</string>
     <string name="style_plays_nowhere">Nessuna sezione lo suona</string>
@@ -1172,12 +1172,12 @@
     <string name="tuner_reference_pitch_decrease">Abbassa la frequenza di riferimento</string>
     <string name="tuner_reference_pitch_increase">Alza la frequenza di riferimento</string>
     <string name="tuner_reference_pitch_reset">Riporta la frequenza di riferimento a 440 Hz</string>
-    <string name="tuner_play_reference">Suona il %1$s di riferimento</string>
+    <string name="tuner_play_reference">Suona la nota di riferimento %1$s</string>
     <string name="tuner_notice_not_asked">Campfire ascolta attraverso il microfono per sentire lo strumento. Il suono viene analizzato su questo dispositivo e non viene mai registrato né inviato altrove.</string>
     <string name="tuner_notice_refused">Il microfono è disattivato per Campfire. Le note qui sotto si possono comunque suonare.</string>
-    <string name="tuner_notice_refused_web">Il microfono è disattivato per Campfire. Puoi consentirlo nelle impostazioni del sito del browser, accanto all\'indirizzo. Le note qui sotto si possono comunque suonare.</string>
+    <string name="tuner_notice_refused_web">Il microfono è disattivato per Campfire. Puoi consentirlo nelle impostazioni del browser per questo sito, accanto all\'indirizzo. Le note qui sotto si possono comunque suonare.</string>
     <string name="tuner_notice_refused_no_strings">Il microfono è disattivato per Campfire.</string>
-    <string name="tuner_notice_refused_web_no_strings">Il microfono è disattivato per Campfire. Puoi consentirlo nelle impostazioni del sito del browser, accanto all\'indirizzo.</string>
+    <string name="tuner_notice_refused_web_no_strings">Il microfono è disattivato per Campfire. Puoi consentirlo nelle impostazioni del browser per questo sito, accanto all\'indirizzo.</string>
     <string name="tuner_notice_no_microphone">Nessun microfono trovato.</string>
     <string name="tuner_notice_busy">Il microfono è in uso da una chiamata o da un\'altra app.</string>
     <string name="tuner_notice_not_supported">Questo browser non consente a una pagina di usare il microfono.</string>
@@ -1477,7 +1477,7 @@
     <string name="field_problem_reserved_grid_label">«none» significa nessuna base, quindi nessuna sezione può essere suonata su una griglia con questo nome. Rinominala.</string>
     <string name="field_problem_reserved_style_label">«none» significa nessuno stile, quindi nessuno stile suona mai con questo nome. Rinominalo.</string>
     <string name="field_problem_unknown_grid">Nessuna griglia ha questo nome, quindi la base salta questa sezione.</string>
-    <string name="field_problem_shadowed_grid">Una griglia più in alto ha già questo nome, quindi le sezioni suonate su questo nome usano quella. Rinominane una.</string>
+    <string name="field_problem_shadowed_grid">Una griglia più in alto ha già questo nome, quindi le sezioni che usano questo nome suonano su quella. Rinominane una.</string>
     <string name="field_problem_unknown_style">Nessuno stile ha questo nome, quindi al suo posto suona quello automatico.</string>
     <string name="field_problem_shadowed_style">Uno stile più in alto ha già questo nome, quindi questo non suona mai. Rinominalo.</string>
     <string name="field_problem_unreadable_tab_bar">Le note qui non sono distanziate in modo uniforme, quindi nulla dice quando suonarle. Dai a ogni movimento della battuta lo stesso numero di trattini.</string>
@@ -1614,7 +1614,7 @@
     <string name="drawing_color_green">Colore: verde</string>
     <string name="drawing_color_blue">Colore: blu</string>
     <string name="audience_screen">Schermo per il pubblico</string>
-    <string name="audience_screen_hint">Il pubblico vede le righe della tua pagina, grandi quanto possibile. La sua pagina gira insieme alla tua.</string>
+    <string name="audience_screen_hint">Il pubblico vede le righe della tua pagina, grandi quanto possibile. La sua pagina cambia insieme alla tua.</string>
     <string name="audience_screen_none">Nessun altro schermo collegato</string>
     <string name="audience_screen_none_hint">Collega un proiettore, un televisore o un monitor via cavo, oppure senza fili dalle impostazioni di sistema, e apparirà qui. Se il sistema lo chiede, estendi questo schermo invece di duplicarlo.</string>
     <string name="audience_screen_none_hint_ios">Apri il Centro di Controllo, seleziona Duplica schermo e scegli una Apple TV o un altro televisore con AirPlay, che apparirà qui. Anche uno schermo collegato via cavo appare qui.</string>
@@ -1695,11 +1695,11 @@
     <string name="song_details_key_change">Tonalità: %1$s</string>
     <string name="tab_notice_octave_up">Spostata un\'ottava sopra per restare sul manico</string>
     <string name="tab_notice_octave_down">Spostata un\'ottava sotto per restare sul manico</string>
-    <string name="tab_notice_other_instrument">Intavolatura per %1$s, adattata al tuo strumento</string>
+    <string name="tab_notice_other_instrument">%1$s: intavolatura adattata al tuo strumento</string>
     <string name="tab_notice_not_moved">Mostrata com\'è scritta: non si può adattare alla tua accordatura</string>
-    <string name="tab_notice_not_moved_instrument">Intavolatura per %1$s, mostrata com\'è scritta: non si può adattare al tuo strumento</string>
+    <string name="tab_notice_not_moved_instrument">%1$s: intavolatura mostrata com\'è scritta, perché non si può adattare al tuo strumento</string>
     <string name="tab_notice_hidden">Intavolatura nascosta</string>
-    <string name="tab_notice_hidden_instrument">Intavolatura per %1$s nascosta</string>
+    <string name="tab_notice_hidden_instrument">%1$s: intavolatura nascosta</string>
     <string name="song_details_svg_not_shown">Immagine SVG non mostrata</string>
     <string name="song_details_dock_playing">Esecuzione</string>
     <string name="song_details_dock_tempo">Tempo</string>
@@ -1931,14 +1931,14 @@
     <string name="print_files_song_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
     <string name="print_files_song_with_pictures_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, compressi insieme alle immagini della canzone, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
     <string name="print_files_song_with_attachments_description">Testo e accordi come testo semplice che resta modificabile e trasponibile, compressi insieme agli allegati della canzone, per qualsiasi app che legga ChordPro, Campfire compreso.</string>
-    <string name="print_as_played">Come lo suoni qui</string>
+    <string name="print_as_played">Come la suoni qui</string>
     <string name="print_as_played_songs_description">Ogni canzone con la trasposizione, il capotasto e il tempo con cui la suoni qui, come la stampa il PDF</string>
-    <string name="print_as_written">Come è scritto</string>
+    <string name="print_as_written">Com\'è scritta</string>
     <string name="print_as_written_description">Ogni file esattamente com\'è nella tua libreria, come lo condivide un link</string>
     <string name="print_as_written_left_out_description">Ogni file com\'è nella tua libreria, senza ciò che è disattivato</string>
     <string name="print_extras">Includi</string>
     <string name="print_extras_images">Immagini e copertina</string>
-    <string name="print_extras_backing_description">Stili, come si suonano le sezioni, le tablature e le melodie, e le griglie nascoste nella pagina</string>
+    <string name="print_extras_backing_description">Stili, come si suonano le sezioni, le intavolature e le melodie, e le griglie nascoste nella pagina</string>
     <string name="print_extras_kept_description">Lascia fuori ciò che non serve alle altre app, per file più puliti. Le canzoni nella tua libreria non cambiano.</string>
     <string name="print_extras_left_out_description">Ciò che è disattivato manca dal file. Le canzoni nella tua libreria non cambiano.</string>
     <plurals name="print_files_setlist_description">
@@ -2004,8 +2004,8 @@
     <string name="share_send">Invia link</string>
     <string name="share_not_shared_song">Chiunque abbia il link può aprire questa canzone direttamente in Campfire, o in un browser senza installare nulla. Le tue modifiche arrivano a chiunque segua il link, mentre le copie già importate restano come sono.</string>
     <string name="share_not_shared_setlist">Chiunque abbia il link può aprire questa scaletta e le sue canzoni direttamente in Campfire, o in un browser senza installare nulla. Le tue modifiche arrivano a chiunque segua il link, mentre le copie già importate restano come sono.</string>
-    <string name="share_shared_on">Condiviso il %1$s</string>
-    <string name="share_followed_link">Questo è il link di chi condivide: aprirlo porta la sua ultima versione.</string>
+    <string name="share_shared_on">Condiviso in data %1$s</string>
+    <string name="share_followed_link">Questo è il link di chi condivide: chi lo apre riceve l\'ultima versione.</string>
     <string name="share_too_large_to_update">L\'ultima versione è troppo grande da condividere; il link porta all\'ultima che ci stava.</string>
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Il link è aggiornato</string>
@@ -2042,7 +2042,7 @@
     <string name="share_qr_code">Codice QR del link</string>
     <string name="share_save_qr_code">Salva codice QR</string>
     <string name="share_stop">Interrompi condivisione</string>
-    <string name="share_stop_confirmation">Interrompere la condivisione di «%1$s»? Il link smette di funzionare per tutti. Le copie già importate restano a chi le ha, e chi segue conserva l\'ultima versione.</string>
+    <string name="share_stop_confirmation">Interrompere la condivisione di «%1$s»? Il link smette di funzionare per tutti. Le copie già importate restano a chi le ha, e chi segue il link conserva l\'ultima versione.</string>
     <string name="share_link_copied">Link copiato</string>
     <string name="share_link_not_copied">Impossibile copiare il link. Riprova.</string>
     <string name="share_qr_code_saved">Codice QR salvato</string>
@@ -2066,8 +2066,8 @@
     <string name="settings_sharing_show_qr_code">Mostra codice QR</string>
     <string name="settings_sharing_stop_all">Interrompi tutte le condivisioni</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Interrompere la condivisione di %1$d elemento? Il suo link smette di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue conserva l\'ultima versione.</item>
-        <item quantity="other">Interrompere la condivisione di tutti i %1$d elementi? I loro link smettono di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue conserva l\'ultima versione.</item>
+        <item quantity="one">Interrompere la condivisione di %1$d elemento? Il suo link smette di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue il link conserva l\'ultima versione.</item>
+        <item quantity="other">Interrompere la condivisione di tutti i %1$d elementi? I loro link smettono di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue i link conserva l\'ultima versione.</item>
     </plurals>
     <string name="share_stop_all_failed">Impossibile interrompere tutte le condivisioni. I link ancora elencati funzionano ancora.</string>
     <string name="share_stop_all_failed_network">Per interrompere le condivisioni serve una connessione a Dropbox. I link ancora elencati funzionano ancora.</string>
@@ -2081,7 +2081,7 @@
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Sposta su un altro servizio</string>
     <string name="settings_sync_disconnect_move_hint">Se stai spostando questa libreria su un altro servizio, scegli «Sposta su un altro servizio»: gli altri tuoi dispositivi ancora sincronizzati qui verranno avvisati di passare anche loro.</string>
-    <string name="settings_sync_library_moved">Un altro dispositivo ha spostato questa libreria su un altro servizio di sincronizzazione il %1$s. Per continuare a sincronizzare con esso, disconnetti qui e connetti quel servizio.</string>
+    <string name="settings_sync_library_moved">Un altro dispositivo ha spostato questa libreria su un altro servizio di sincronizzazione in data %1$s. Per continuare a sincronizzare con esso, disconnettiti qui e connetti quel servizio.</string>
     <string name="settings_sync_library_moved_keep">Continua a sincronizzare qui</string>
     <string name="preference_sync_title">Sincronizza le preferenze</string>
     <string name="preference_sync_off">Ogni dispositivo mantiene le proprie</string>
@@ -2092,7 +2092,7 @@
     <string name="preference_sync_question">Queste impostazioni sono diverse tra questo dispositivo e le preferenze condivise: %1$s. Quali vuoi usare?</string>
     <string name="preference_sync_use_shared">Usa le preferenze condivise</string>
     <string name="preference_sync_use_device">Usa quelle di questo dispositivo ovunque</string>
-    <string name="preference_sync_footer">La dimensione del testo e il volume restano sempre su ogni dispositivo.</string>
+    <string name="preference_sync_footer">La dimensione del testo e il volume non vengono mai condivisi: ogni dispositivo mantiene i propri.</string>
     <string name="preference_sync_colors">Colori</string>
     <string name="preference_sync_colors_description">Colore del tema, colore d’accento, seppia e icona dell’app</string>
     <string name="preference_sync_light_or_dark">Chiaro o scuro</string>
@@ -2164,8 +2164,8 @@
     <string name="shortcut_backing_play">Avvia o ferma la base</string>
     <string name="shortcut_tap_tempo">Batti il tempo</string>
     <string name="shortcut_tuner">Apri l\'accordatore</string>
-    <string name="shortcut_blackout">Oscurare lo schermo per il pubblico, o mostrarlo di nuovo</string>
-    <string name="shortcut_audience_window">Passare da Campfire allo schermo per il pubblico e viceversa</string>
+    <string name="shortcut_blackout">Oscura lo schermo per il pubblico o mostralo di nuovo</string>
+    <string name="shortcut_audience_window">Passa da Campfire allo schermo per il pubblico e viceversa</string>
     <string name="shortcut_find_step">Risultato successivo o precedente</string>
     <string name="shortcut_find_step_from_query">Risultato successivo o precedente, dal testo da trovare</string>
     <string name="shortcut_preview_turn">Pagina precedente o successiva</string>
