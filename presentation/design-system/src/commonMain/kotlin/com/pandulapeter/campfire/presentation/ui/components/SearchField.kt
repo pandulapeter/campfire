@@ -32,12 +32,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -91,13 +93,15 @@ fun SearchField(
         color = chrome.drawnContainerColor(containerColor),
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        SearchFieldContent(
-            query = query,
-            placeholder = placeholder,
-            focusRequests = focusRequests,
-            chrome = chrome,
-            onQueryChange = onQueryChange,
-        )
+        CompositionLocalProvider(LocalDensity provides densityFitting(SEARCH_FIELD_HEIGHT, listOf(MaterialTheme.typography.bodyLarge.lineHeight))) {
+            SearchFieldContent(
+                query = query,
+                placeholder = placeholder,
+                focusRequests = focusRequests,
+                chrome = chrome,
+                onQueryChange = onQueryChange,
+            )
+        }
     }
 }
 
@@ -156,7 +160,6 @@ private fun SearchFieldContent(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (query.isEmpty()) {
-                        val fontSize = MaterialTheme.typography.bodyLarge.fontSize
                         // A hint is read whole or not at all, and the field is as narrow as a third of a phone beside the
                         // key stepper, so it shrinks before it is cut, as the navigation labels do.
                         Text(
@@ -165,7 +168,7 @@ private fun SearchFieldContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            autoSize = ShrinkToFit(minFontSize = fontSize * MIN_PLACEHOLDER_SCALE, maxFontSize = fontSize),
+                            autoSize = MaterialTheme.typography.bodyLarge.fontSize.shrinkToFit(),
                         )
                     }
                     innerTextField()
@@ -183,6 +186,3 @@ private fun SearchFieldContent(
 }
 
 private val SEARCH_ICON_SIZE = 20.dp
-
-/** How far a hint that does not fit shrinks before it is cut. */
-private const val MIN_PLACEHOLDER_SCALE = 0.75f

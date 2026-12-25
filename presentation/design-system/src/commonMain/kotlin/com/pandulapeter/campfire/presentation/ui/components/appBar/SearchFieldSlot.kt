@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.presentation.ui.components.SEARCH_FIELD_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.SearchClearButton
 import com.pandulapeter.campfire.presentation.ui.components.SearchField
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
+import com.pandulapeter.campfire.presentation.ui.components.densityFitting
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
@@ -37,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -47,6 +50,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,23 +73,25 @@ internal fun SearchFieldSlot(
     searchTransition: Transition<Boolean>,
     recession: SearchRecession,
     fieldModifier: Modifier,
-) = Box(
-    modifier = modifier.onSizeChanged { recession.fieldWidth = it.width },
-    contentAlignment = Alignment.CenterStart,
-) {
-    val fieldFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val fieldAlpha = searchTransition.animateFloat(
-        transitionSpec = { fieldFadeSpec },
-    ) { if (it) 1f else 0f }
-    SearchField(
-        modifier = Modifier.align(Alignment.CenterEnd).then(fieldModifier),
-        searchState = searchState,
-        placeholder = placeholder,
-        isContentShown = searchTransition.currentState || searchTransition.targetState,
-        isOpening = searchTransition.targetState,
-        alpha = { fieldAlpha.value },
-        recession = recession,
-    )
+) = CompositionLocalProvider(LocalDensity provides densityFitting(SEARCH_FIELD_HEIGHT, listOf(MaterialTheme.typography.bodyLarge.lineHeight))) {
+    Box(
+        modifier = modifier.onSizeChanged { recession.fieldWidth = it.width },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        val fieldFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+        val fieldAlpha = searchTransition.animateFloat(
+            transitionSpec = { fieldFadeSpec },
+        ) { if (it) 1f else 0f }
+        SearchField(
+            modifier = Modifier.align(Alignment.CenterEnd).then(fieldModifier),
+            searchState = searchState,
+            placeholder = placeholder,
+            isContentShown = searchTransition.currentState || searchTransition.targetState,
+            isOpening = searchTransition.targetState,
+            alpha = { fieldAlpha.value },
+            recession = recession,
+        )
+    }
 }
 
 /**
@@ -201,6 +207,7 @@ private fun SearchField(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                autoSize = MaterialTheme.typography.bodyLarge.fontSize.shrinkToFit(),
                             )
                         }
                         innerTextField()
