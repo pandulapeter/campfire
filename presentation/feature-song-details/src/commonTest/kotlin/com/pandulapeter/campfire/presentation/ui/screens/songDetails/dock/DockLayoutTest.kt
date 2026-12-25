@@ -190,6 +190,25 @@ internal class DockLayoutTest {
     }
 
     @Test
+    fun `a line of glosses grown by the text size makes the diagrams’ row and the dock taller by as much`() {
+        listOf(0.dp to DockTier.SMALL_DIAGRAMS, 1000.dp to DockTier.FULL_DIAGRAMS).forEach { (budget, tier) ->
+            val layout = checkNotNull(dockLayoutOf(everyRow, budget, isOneRow = false))
+            val grown = checkNotNull(dockLayoutOf(everyRow, budget, isOneRow = false, glossGrowth = 16.dp))
+            assertEquals(tier, grown.tier)
+            assertEquals(layout.diagramRowHeight + 16.dp, grown.diagramRowHeight)
+            assertEquals(layout.height + 16.dp, grown.height)
+        }
+        assertEquals(checkNotNull(dockPanelLayoutOf(everyRow)).diagramRowHeight + 16.dp, dockPanelLayoutOf(everyRow, glossGrowth = 16.dp)?.diagramRowHeight)
+    }
+
+    @Test
+    fun `full diagrams that only fit the budget without the glosses’ growth are drawn smaller`() {
+        val full = checkNotNull(dockLayoutOf(everyRow, 1000.dp, isOneRow = false))
+        assertEquals(DockTier.FULL_DIAGRAMS, dockLayoutOf(everyRow, full.height, isOneRow = false)?.tier)
+        assertEquals(DockTier.SMALL_DIAGRAMS, dockLayoutOf(everyRow, full.height, isOneRow = false, glossGrowth = 1.dp)?.tier)
+    }
+
+    @Test
     fun `the dock’s last row is as far from a bare window edge as from its top but closer over a navigation bar`() {
         val atEdge = checkNotNull(dockLayoutOf(everyRow, 1000.dp, isOneRow = true, bottomPadding = dockBottomPaddingOf(bottomInset = 0.dp)))
         val overInset = checkNotNull(dockLayoutOf(everyRow, 1000.dp, isOneRow = true, bottomPadding = dockBottomPaddingOf(bottomInset = 24.dp)))

@@ -131,11 +131,12 @@ internal fun dockBudgetOf(windowHeight: Dp, turnsByColumn: Boolean, hasPagerBar:
 
 /**
  * The dock's rows under the song for [rows] within [budget], its row of chips and controls [rowHeight] tall (taller than
- * a chip at a large system text size). [isOneRow] keeps it to one row, its chords as chips: a short window (a phone on
- * its side), whose every line is a page's worth of room, and an import preview, whose card takes the dock's room. Any
- * other gets diagrams: at their full size where they fit the budget, else smaller ones however
- * little room there is, a long song taking up to two pages more for them on an upright phone. Null where there is no row
- * at all: no dock. A window that gives the dock a side panel ([isDockSidePanel]) has none of this.
+ * a chip at a large system text size), a row of diagrams [glossGrowth] taller still (see `dockGlossGrowth`). [isOneRow]
+ * keeps it to one row, its chords as chips: a short window (a phone on its side), whose every line is a page's worth of
+ * room, and an import preview, whose card takes the dock's room. Any other gets diagrams: at their full size where they
+ * fit the budget, else smaller ones however little room there is, a long song taking up to two pages more for them on
+ * an upright phone. Null where there is no row at all: no dock. A window that gives the dock a side panel
+ * ([isDockSidePanel]) has none of this.
  *
  * Without diagrams the controls end the one row, unless the room between them has no space for a few scale chips
  * ([scalesFitBesideControls] false, never in [isOneRow]'s windows, which spare no row), when they take a row of their own
@@ -149,6 +150,7 @@ internal fun dockLayoutOf(
     budget: Dp,
     isOneRow: Boolean,
     rowHeight: Dp = DOCK_ROW_HEIGHT,
+    glossGrowth: Dp = 0.dp,
     bottomPadding: Dp = DOCK_VERTICAL_PADDING,
     scalesFitBesideControls: Boolean = true,
     controlsFitPagerBar: Boolean = false,
@@ -178,8 +180,9 @@ internal fun dockLayoutOf(
     // Without scale suggestions, the diagram row is the only one, the tempo chip at its end.
     val firstRow = if (rows.hasScaleRow) rowHeight + DOCK_ROW_GAP else 0.dp
     val (full, small) = listOf(DockTier.FULL_DIAGRAMS to FULL_DIAGRAMS_PAST_ROW, DockTier.SMALL_DIAGRAMS to SMALL_DIAGRAMS_PAST_ROW).map { (tier, pastRow) ->
-        // A row of diagrams is a line of names, as tall as the row's text, over the diagrams.
-        val diagramRowHeight = rowHeight + pastRow
+        // A row of diagrams is a line of names, as tall as the row's text, over the diagrams. A line of glosses over the
+        // names takes its room from the diagrams, but only as much as it takes at the default text size.
+        val diagramRowHeight = rowHeight + pastRow + glossGrowth
         DockLayout(tier, height = padding + firstRow + diagramRowHeight, rowHeight = rowHeight, diagramRowHeight = diagramRowHeight, bottomPadding = bottomPadding)
     }
     return if (full.height <= budget) full else small
@@ -209,14 +212,14 @@ internal fun isDockSidePanel(rows: DockRows, windowWidth: Dp, sideInsets: Dp, pa
 }
 
 /**
- * The dock as a side panel for [rows], its chips [rowHeight] tall and its diagrams at the Chords section's size, which a
- * panel as tall as the window has room for, as is the tempo chip at its foot; null where there is no row at all, which is
- * no dock.
+ * The dock as a side panel for [rows], its chips [rowHeight] tall, a line of diagrams [glossGrowth] taller than the row's
+ * text makes it (see `dockGlossGrowth`), and its diagrams at the Chords section's size, which a panel as tall as the
+ * window has room for, as is the tempo chip at its foot; null where there is no row at all, which is no dock.
  */
-internal fun dockPanelLayoutOf(rows: DockRows, rowHeight: Dp = DOCK_ROW_HEIGHT): DockLayout? = if (rows.isEmpty) {
+internal fun dockPanelLayoutOf(rows: DockRows, rowHeight: Dp = DOCK_ROW_HEIGHT, glossGrowth: Dp = 0.dp): DockLayout? = if (rows.isEmpty) {
     null
 } else {
-    DockLayout(DockTier.FULL_DIAGRAMS, height = 0.dp, rowHeight = rowHeight, diagramRowHeight = rowHeight + FULL_DIAGRAMS_PAST_ROW)
+    DockLayout(DockTier.FULL_DIAGRAMS, height = 0.dp, rowHeight = rowHeight, diagramRowHeight = rowHeight + FULL_DIAGRAMS_PAST_ROW + glossGrowth)
 }
 
 /**
@@ -257,7 +260,7 @@ internal fun dockBottomPaddingOf(bottomInset: Dp) = if (bottomInset > 0.dp) DOCK
  */
 private val FULL_DIAGRAMS_PAST_ROW = 60.dp
 
-/** The same of a row of smaller diagrams (42 dp), as large as keeps a long song within two pages of its count without the dock. */
+/** The same of a row of smaller diagrams (46 dp), as large as keeps a long song within two pages of its count without the dock. */
 private val SMALL_DIAGRAMS_PAST_ROW = 32.dp
 
 /**

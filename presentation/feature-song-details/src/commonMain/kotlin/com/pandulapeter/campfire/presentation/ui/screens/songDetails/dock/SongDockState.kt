@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.PAGE_HORIZONTAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongDockFacts
@@ -141,6 +143,8 @@ internal fun rememberSongDock(
         isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS,
     )
     val rowHeight = dockRowHeight()
+    val hasGlosses = SongSections.of(userPreferences).areDegreesShown || chordDiagrams?.notation?.isNumbering == true
+    val glossGrowth = if (rows.hasChordRow && hasGlosses) dockGlossGrowth() else 0.dp
     val bottomPadding = dockBottomPaddingOf(bottomInset = contentPadding.calculateBottomPadding())
     // Beside a side panel the rows under the song are the scale suggestions alone, which the panel has no width for.
     val rowsUnder = if (isSidePanel) DockRows(hasChordRow = false, hasScaleRow = rows.hasScaleRow, hasTempo = false) else rows
@@ -163,13 +167,14 @@ internal fun rememberSongDock(
             budget = dockBudgetOf(windowHeight = windowSize.height, turnsByColumn = turnsByColumn, hasPagerBar = hasPagerBar),
             isOneRow = isOneRow,
             rowHeight = rowHeight,
+            glossGrowth = glossGrowth,
             bottomPadding = bottomPadding,
             scalesFitBesideControls = scalesFit,
             controlsFitPagerBar = fitsPagerBar,
             metronomePanelFitsBesideCard = panelFits,
         )?.copy(areControlsCompact = areControlsCompact)
     }
-    val panelLayout = remember(rows, rowHeight, isSidePanel) { if (isSidePanel) dockPanelLayoutOf(rows, rowHeight) else null }
+    val panelLayout = remember(rows, rowHeight, glossGrowth, isSidePanel) { if (isSidePanel) dockPanelLayoutOf(rows, rowHeight, glossGrowth) else null }
     val staged = rememberDockStage(
         rows = rowsUnder,
         layout = layout,
@@ -292,3 +297,15 @@ private class DockDp(val animatable: Animatable<Dp, *>) : State<Dp> {
  */
 @Composable
 internal fun dockRowHeight() = maxOf(DOCK_ROW_HEIGHT, songControlHeight(MaterialTheme.typography.titleSmall))
+
+/**
+ * How much taller a large system text size draws the line of glosses over the chords' names (their degrees, or their
+ * letters) than the default one, which the diagrams' row grows by: taken from the diagrams, it left them a stamp nobody
+ * could read. Asked for wherever such a line is switched on rather than of the song's chords, so that the dock is as
+ * tall as it stays on the song's first frame.
+ */
+@Composable
+private fun dockGlossGrowth(): Dp {
+    val style = MaterialTheme.typography.labelSmall
+    return (with(LocalDensity.current) { drawnLineHeight(style) } - style.lineHeight.value.dp).coerceAtLeast(0.dp)
+}
