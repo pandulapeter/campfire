@@ -333,7 +333,7 @@ internal object SongStructure {
         fun addLyric(line: String, continues: Boolean) {
             val previous = lastWritten()
             if (continues && previous != null && previous.isNotBlank() && !previous.startsWith('{')) {
-                container[container.lastIndex] = Line.Lyric("$previous ${line.trimStart()}")
+                container[container.lastIndex] = Line.Lyric(ChordSheetWrappedLines.join(previous, line))
             } else add(Line.Lyric(line))
         }
 

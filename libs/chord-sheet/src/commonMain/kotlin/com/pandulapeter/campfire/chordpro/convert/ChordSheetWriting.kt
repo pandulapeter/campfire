@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
  * @property isBehindWords Whether it prints them behind the words of each line ([ChordSheetChordsBehind]).
  * @property isPlayed Whether its songs have rows of chords, so that one alone over a lyric is one too.
  * @property columnWidth How far the text of any of its songs reaches in the columns it fills, or null where none fills any.
+ * @property wrapping How its lines open and end, which tells the rest of a wrapped one.
  */
 internal class ChordSheetWriting(
     private val spelling: ChordSheetSpelling?,
@@ -34,6 +35,7 @@ internal class ChordSheetWriting(
     val isBehindWords: Boolean,
     val isPlayed: Boolean,
     val columnWidth: Double?,
+    val wrapping: ChordSheetWrappedLines.Habits,
 ) {
     /** The spelling of the song of [lines]: the one it shows, its book's deciding what it leaves open. */
     fun spellingOf(lines: List<Rendered>): ChordSheetSpelling? = ChordSheetSpellings.of(lines, isBareMinor) ?: spelling
@@ -62,7 +64,8 @@ internal class ChordSheetWriting(
                 isLatin = latin >= FEWEST_ROWS && latin * 2 > rows.count { row -> row.any { !ChordSheetChordWords.isBareLatinNote(it) } },
                 isBehindWords = behind.isNotEmpty(),
                 isPlayed = rows.size >= maxOf(FEWEST_ROWS, songs.size),
-                columnWidth = songs.mapNotNull(LineFeatures::filledColumnWidth).maxOrNull(),
+                columnWidth = songs.mapNotNull(ChordSheetWrappedLines::columnWidthOf).maxOrNull(),
+                wrapping = ChordSheetWrappedLines.habitsOf(songs),
             )
         }
 

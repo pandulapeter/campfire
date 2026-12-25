@@ -106,7 +106,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   stays a part of its own to untick.
 - **A song short of evidence is read as its book is** (`ChordSheetWriting`): Latin or spelled-out names, a small name
   for a minor, a minus for one, chords printed behind the words of each line (`ChordSheetChordsBehind`), the width of a
-  column its lines wrap at. What the song shows itself comes first, and one line of one syllable stays sung.
+  column its lines wrap at and whether they open with a capital (`ChordSheetWrappedLines`). What the song shows itself
+  comes first, and one line of one syllable stays sung.
 - **A `B` is the German B flat only where the song's chords lean to flats** and its book calls the natural note `H`, or
   its own key is out of tune with a natural one (`ChordSheetFlatB`), or where it spells flats out (`Es`, `As`). The lean
   alone is mostly wrong in songs without an `H`, and neither a language nor the way minors are written says it. A bass on
@@ -162,7 +163,10 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 - A right-to-left row whose words are spaced with no-break spaces too (no plain space between two words) keeps them:
   there only a run a chord before it reaches into, past the letter before it by more than a rounding, is padding
   (`withoutBidiPadding`); in a row spaced with plain spaces every such run inside a word is. A right-to-left row is never
-  read as the wrapped rest of the one above (`LineFeatures`), which is measured from the left and by capitals.
+  read as the wrapped rest of the one above (`ChordSheetWrappedLines`), which is measured from the left and by capitals.
+- **Verse is never joined for filling its column**: its longest line leaves no room behind it either, so a row is the
+  rest of the one above only where something else says so (`ChordSheetWrappedLines`). Verse opening its lines small in a
+  book that does stays as printed, wrapped lines among it.
 - **Documented limits**: `Artist - Title` and `Artist: Title` are read artist first, since both orders are common on the
   web (a category, `PageCategory`, is on neither side the artist), and two bare lines title first; a title ending in a
   page word with no credit after it (`Three Chords`) loses that word, and a title alone once more between blank lines
