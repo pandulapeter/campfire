@@ -233,7 +233,7 @@
     </plurals>
     <string name="import_review_summary_counts">Te importeren nummers: %1$d · Setlists: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Te importeren nummers: %1$d · Setlists: %2$d · Stijlen: %3$d</string>
-    <string name="import_review_name_taken_counts">Namen in gebruik: Vervangen %1$d · Beide houden %2$d</string>
+    <string name="import_review_name_taken_counts">Namen in gebruik: Vervangen %1$d · Beide houden %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Eén bestand staat al in je bibliotheek en blijft ongewijzigd</item>
         <item quantity="other">%1$d bestanden staan al in je bibliotheek en blijven ongewijzigd</item>
@@ -2066,8 +2066,8 @@
     <string name="settings_sharing_show_qr_code">QR-code tonen</string>
     <string name="settings_sharing_stop_all">Stoppen met alles delen</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Stoppen met het delen van %1$d item? De link werkt dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie de link volgt, houdt de laatste versie.</item>
-        <item quantity="other">Stoppen met het delen van alle %1$d items? Hun links werken dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie een link volgt, houdt de laatste versie.</item>
+        <item quantity="one">Stoppen met het delen van %1$d item? De link werkt dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie de link volgt, houdt de laatste versie.</item>
+        <item quantity="other">Stoppen met het delen van alle %1$d items? Hun links werken dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie een link volgt, houdt de laatste versie.</item>
     </plurals>
     <string name="share_stop_all_failed">Het delen kon niet voor alles worden gestopt. De links die nog in de lijst staan, werken nog.</string>
     <string name="share_stop_all_failed_network">Om het delen te stoppen is een verbinding met Dropbox nodig. De links die nog in de lijst staan, werken nog.</string>

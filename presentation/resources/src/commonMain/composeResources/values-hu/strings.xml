@@ -233,7 +233,7 @@
     </plurals>
     <string name="import_review_summary_counts">Importálandó dalok: %1$d · Listák: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Importálandó dalok: %1$d · Listák: %2$d · Stílusok: %3$d</string>
-    <string name="import_review_name_taken_counts">Foglalt nevek: felülírás %1$d · mindkettő marad %2$d</string>
+    <string name="import_review_name_taken_counts">Foglalt nevek: felülírás %1$d · mindkettő marad %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Egy fájl már megvan a könyvtáradban, és változatlan marad</item>
         <item quantity="other">%1$d fájl már megvan a könyvtáradban, és változatlan marad</item>
@@ -2065,8 +2065,8 @@
     <string name="settings_sharing_show_qr_code">QR-kód megjelenítése</string>
     <string name="settings_sharing_stop_all">Minden megosztás leállítása</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Leállítod %1$d elem megosztását? A linkje senkinek sem fog működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig a linket követik, azoknál az utolsó változat marad.</item>
-        <item quantity="other">Leállítod mind a(z) %1$d elem megosztását? A linkjeik senkinek sem fognak működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig valamelyik linket követik, azoknál az utolsó változat marad.</item>
+        <item quantity="one">Leállítod %1$d elem megosztását? A linkje senkinek sem fog működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig a linket követik, azoknál az utolsó változat marad.</item>
+        <item quantity="other">Leállítod mind a(z) %1$d elem megosztását? A linkjeik senkinek sem fognak működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig valamelyik linket követik, azoknál az utolsó változat marad.</item>
     </plurals>
     <string name="share_stop_all_failed">Nem sikerült minden megosztást leállítani. A még listázott linkek továbbra is működnek.</string>
     <string name="share_stop_all_failed_network">A megosztások leállításához kapcsolat kell a Dropboxszal. A még listázott linkek továbbra is működnek.</string>

@@ -263,7 +263,7 @@
     </plurals>
     <string name="import_review_summary_counts">Piesne na import: %1$d · Setlisty: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Piesne na import: %1$d · Setlisty: %2$d · Štýly: %3$d</string>
-    <string name="import_review_name_taken_counts">Obsadené názvy: nahradiť %1$d · ponechať oba %2$d</string>
+    <string name="import_review_name_taken_counts">Obsadené názvy: nahradiť %1$d · ponechať oba %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Jeden súbor už je v knižnici a zostane bez zmeny</item>
         <item quantity="few">%1$d súbory už sú v knižnici a zostanú bez zmeny</item>
@@ -2136,9 +2136,9 @@
     <string name="settings_sharing_show_qr_code">Zobraziť QR kód</string>
     <string name="settings_sharing_stop_all">Zastaviť zdieľanie všetkého</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Zastaviť zdieľanie %1$d položky? Jej odkaz prestane fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
-        <item quantity="few">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
-        <item quantity="other">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="one">Zastaviť zdieľanie %1$d položky? Jej odkaz prestane fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="few">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="other">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
     </plurals>
     <string name="share_stop_all_failed">Zdieľanie všetkého sa nepodarilo zastaviť. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>

@@ -233,7 +233,7 @@
     </plurals>
     <string name="import_review_summary_counts">Canzoni da importare: %1$d · Scalette: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Canzoni da importare: %1$d · Scalette: %2$d · Stili: %3$d</string>
-    <string name="import_review_name_taken_counts">Nomi già usati: Sostituisci %1$d · Mantieni entrambi %2$d</string>
+    <string name="import_review_name_taken_counts">Nomi già usati: Sostituisci %1$d · Mantieni entrambi %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Un file è già nella tua libreria e resta invariato</item>
         <item quantity="other">%1$d file sono già nella tua libreria e restano invariati</item>
@@ -2066,8 +2066,8 @@
     <string name="settings_sharing_show_qr_code">Mostra codice QR</string>
     <string name="settings_sharing_stop_all">Interrompi tutte le condivisioni</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Interrompere la condivisione di %1$d elemento? Il suo link smette di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue il link conserva l\'ultima versione.</item>
-        <item quantity="other">Interrompere la condivisione di tutti i %1$d elementi? I loro link smettono di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue i link conserva l\'ultima versione.</item>
+        <item quantity="one">Interrompere la condivisione di %1$d elemento? Il suo link smette di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue il link conserva l\'ultima versione.</item>
+        <item quantity="other">Interrompere la condivisione di tutti i %1$d elementi? I loro link smettono di funzionare per tutti, così come i link rimasti da condivisioni non riuscite. Le copie già importate restano a chi le ha, e chi segue i link conserva l\'ultima versione.</item>
     </plurals>
     <string name="share_stop_all_failed">Impossibile interrompere tutte le condivisioni. I link ancora elencati funzionano ancora.</string>
     <string name="share_stop_all_failed_network">Per interrompere le condivisioni serve una connessione a Dropbox. I link ancora elencati funzionano ancora.</string>

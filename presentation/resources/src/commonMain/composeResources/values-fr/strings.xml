@@ -234,7 +234,7 @@
     </plurals>
     <string name="import_review_summary_counts">Chansons à importer : %1$d · Setlists : %2$d</string>
     <string name="import_review_summary_counts_with_styles">Chansons à importer : %1$d · Setlists : %2$d · Styles : %3$d</string>
-    <string name="import_review_name_taken_counts">Noms déjà pris : Remplacer %1$d · Garder les deux %2$d</string>
+    <string name="import_review_name_taken_counts">Noms déjà pris : Remplacer %1$d · Garder les deux %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Un fichier est déjà dans ta bibliothèque et n\'est pas modifié</item>
         <item quantity="other">%1$d fichiers sont déjà dans ta bibliothèque et ne sont pas modifiés</item>
@@ -2072,8 +2072,8 @@
     <string name="settings_sharing_show_qr_code">Afficher le code QR</string>
     <string name="settings_sharing_stop_all">Arrêter tous les partages</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Arrêter le partage de %1$d élément ? Son lien cessera de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent le lien gardent la dernière version.</item>
-        <item quantity="other">Arrêter le partage des %1$d éléments ? Leurs liens cesseront de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent l\'un de ces liens gardent la dernière version.</item>
+        <item quantity="one">Arrêter le partage de %1$d élément ? Son lien cessera de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent le lien gardent la dernière version.</item>
+        <item quantity="other">Arrêter le partage des %1$d éléments ? Leurs liens cesseront de fonctionner pour tout le monde, tout comme les liens laissés par des partages qui ont échoué. Les copies déjà importées restent à ceux qui les ont, et ceux qui suivent l\'un de ces liens gardent la dernière version.</item>
     </plurals>
     <string name="share_stop_all_failed">Impossible d\'arrêter tous les partages. Les liens encore listés fonctionnent toujours.</string>
     <string name="share_stop_all_failed_network">Arrêter des partages nécessite une connexion à Dropbox. Les liens encore listés fonctionnent toujours.</string>

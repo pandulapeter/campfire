@@ -264,7 +264,7 @@
     </plurals>
     <string name="import_review_summary_counts">שירים לייבוא: %1$d · סט־ליסטים: %2$d</string>
     <string name="import_review_summary_counts_with_styles">שירים לייבוא: %1$d · סט־ליסטים: %2$d · סגנונות: %3$d</string>
-    <string name="import_review_name_taken_counts">שמות תפוסים: החלפה %1$d · שמירת שניהם %2$d</string>
+    <string name="import_review_name_taken_counts">שמות תפוסים: החלפה %1$d · שמירת שניהם %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">קובץ אחד כבר נמצא בספרייה ונשאר כמו שהוא</item>
         <item quantity="two">שני קבצים כבר נמצאים בספרייה ונשארים כמו שהם</item>
@@ -2138,7 +2138,7 @@
     <plurals name="settings_sharing_stop_all_confirmation">
         <item quantity="one">להפסיק לשתף פריט אחד? הקישור שלו יפסיק לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב אחרי הקישור שומר את הגרסה האחרונה.</item>
         <item quantity="two">להפסיק לשתף את שני הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב אחרי אחד הקישורים שומר את הגרסה האחרונה.</item>
-        <item quantity="other">להפסיק לשתף את כל %1$d הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב אחרי אחד הקישורים שומר את הגרסה האחרונה.</item>
+        <item quantity="other">להפסיק לשתף את כל %1$d הפריטים? הקישורים שלהם יפסיקו לעבוד לכולם, וכך גם קישורים שנשארו משיתופים שנכשלו. עותקים שאנשים כבר ייבאו נשארים אצלם, ומי שעוקב אחרי אחד הקישורים שומר את הגרסה האחרונה.</item>
     </plurals>
     <string name="share_stop_all_failed">לא ניתן היה להפסיק את כל השיתופים. הקישורים שעדיין ברשימה עדיין עובדים.</string>
     <string name="share_stop_all_failed_network">הפסקת שיתופים דורשת חיבור ל־Dropbox. הקישורים שעדיין ברשימה עדיין עובדים.</string>

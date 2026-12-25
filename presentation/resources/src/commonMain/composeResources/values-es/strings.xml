@@ -233,7 +233,7 @@
     </plurals>
     <string name="import_review_summary_counts">Canciones para importar: %1$d · Repertorios: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Canciones para importar: %1$d · Repertorios: %2$d · Estilos: %3$d</string>
-    <string name="import_review_name_taken_counts">Nombres en uso: Reemplazar %1$d · Conservar ambos %2$d</string>
+    <string name="import_review_name_taken_counts">Nombres en uso: Reemplazar %1$d · Conservar ambos %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Un archivo ya está en tu biblioteca y no se toca</item>
         <item quantity="other">%1$d archivos ya están en tu biblioteca y no se tocan</item>
@@ -2066,8 +2066,8 @@
     <string name="settings_sharing_show_qr_code">Mostrar código QR</string>
     <string name="settings_sharing_stop_all">Dejar de compartir todo</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">¿Dejar de compartir %1$d elemento? Su enlace dejará de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes lo siguen conservan la última versión.</item>
-        <item quantity="other">¿Dejar de compartir los %1$d elementos? Sus enlaces dejarán de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes los siguen conservan la última versión.</item>
+        <item quantity="one">¿Dejar de compartir %1$d elemento? Su enlace dejará de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes lo siguen conservan la última versión.</item>
+        <item quantity="other">¿Dejar de compartir los %1$d elementos? Sus enlaces dejarán de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes los siguen conservan la última versión.</item>
     </plurals>
     <string name="share_stop_all_failed">No se pudo dejar de compartir todo. Los enlaces que siguen en la lista siguen funcionando.</string>
     <string name="share_stop_all_failed_network">Para dejar de compartir se necesita conexión con Dropbox. Los enlaces que siguen en la lista siguen funcionando.</string>

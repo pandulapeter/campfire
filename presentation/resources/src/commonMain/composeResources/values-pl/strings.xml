@@ -260,7 +260,7 @@
     </plurals>
     <string name="import_review_summary_counts">Piosenki do importu: %1$d · Setlisty: %2$d</string>
     <string name="import_review_summary_counts_with_styles">Piosenki do importu: %1$d · Setlisty: %2$d · Style: %3$d</string>
-    <string name="import_review_name_taken_counts">Zajęte nazwy: zastąp %1$d · zachowaj oba %2$d</string>
+    <string name="import_review_name_taken_counts">Zajęte nazwy: zastąp %1$d · zachowaj oba %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">Jeden plik jest już w bibliotece i pozostaje bez zmian</item>
         <item quantity="few">%1$d pliki są już w bibliotece i pozostają bez zmian</item>
@@ -2127,8 +2127,8 @@
     <string name="settings_sharing_show_qr_code">Pokaż kod QR</string>
     <string name="settings_sharing_stop_all">Zakończ całe udostępnianie</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Zakończyć udostępnianie %1$d elementu? Jego link przestanie działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich, a obserwujący zachowają ostatnią wersję.</item>
-        <item quantity="other">Zakończyć udostępnianie wszystkich %1$d elementów? Ich linki przestaną działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich, a obserwujący zachowają ostatnią wersję.</item>
+        <item quantity="one">Zakończyć udostępnianie %1$d elementu? Jego link przestanie działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich, a obserwujący zachowają ostatnią wersję.</item>
+        <item quantity="other">Zakończyć udostępnianie wszystkich %1$d elementów? Ich linki przestaną działać dla wszystkich, podobnie jak linki pozostałe po nieudanych udostępnieniach. Kopie już zaimportowane przez innych pozostaną u nich, a obserwujący zachowają ostatnią wersję.</item>
     </plurals>
     <string name="share_stop_all_failed">Nie udało się zakończyć całego udostępniania. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="share_stop_all_failed_network">Zakończenie udostępniania wymaga połączenia z Dropboksem. Linki nadal widoczne na liście wciąż działają.</string>
