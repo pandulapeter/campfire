@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.densityFitting
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -18,6 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -187,51 +190,58 @@ private fun PagerButtonRow(
     }
 }
 
-/** The setlist's name and the current song's place in it. Only the name gives way: the position is short and always worth showing in full. */
+/**
+ * The setlist's name and the current song's place in it. Only the name gives way, and at last leaves with the separator
+ * ([NameBeforeNote]): the position is short and always worth showing in full.
+ */
 @Composable
 private fun SetlistPosition(
     setlistTitle: String?,
     setlistSlots: SetlistSlots?,
     currentPage: Int,
     pageCount: Int,
-) = Row(
+) = Box(
     modifier = Modifier.fillMaxSize(),
-    horizontalArrangement = Arrangement.Center,
-    verticalAlignment = Alignment.CenterVertically,
+    contentAlignment = Alignment.Center,
 ) {
-    if (setlistTitle != null) {
-        Text(
-            modifier = Modifier.weight(1f, fill = false),
-            text = setlistTitle,
-            style = MaterialTheme.typography.labelLarge,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Separator(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    AnimatedContent(
-        targetState = currentPage,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-    ) { page ->
-        val position = setlistSlots?.slotByPage?.getOrNull(page)
-        Text(
-            text = if (position != null) {
-                plainTextResource(Res.string.song_details_song_position, (position + 1).grouped(), setlistSlots.entryCount.grouped())
-            } else {
-                plainTextResource(Res.string.song_details_song_position, (page + 1).grouped(), pageCount.grouped())
-            },
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
+    NameBeforeNote(
+        name = {
+            if (setlistTitle != null) {
+                Text(
+                    text = setlistTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
+        separator = { if (setlistTitle != null) Separator(color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        note = {
+            AnimatedContent(
+                targetState = currentPage,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+            ) { page ->
+                val position = setlistSlots?.slotByPage?.getOrNull(page)
+                Text(
+                    text = if (position != null) {
+                        plainTextResource(Res.string.song_details_song_position, (position + 1).grouped(), setlistSlots.entryCount.grouped())
+                    } else {
+                        plainTextResource(Res.string.song_details_song_position, (page + 1).grouped(), pageCount.grouped())
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        },
+    )
 }
 
 /**
  * The song the next step goes to ([title]), and that it takes one more: the title over the hint, so that it has all the
- * bar's width, or beside it at a text size the bar is not tall enough for both at, where only the title gives way. A polite
- * live region, as it appears on its own.
+ * bar's width. Beside it, a large text size would leave neither enough to be read, so the two stop growing where they fill
+ * the bar instead. A polite live region, as it appears on its own.
  */
 @Composable
 private fun NextSongPrompt(
@@ -240,41 +250,27 @@ private fun NextSongPrompt(
 ) {
     val titleStyle = MaterialTheme.typography.labelLarge
     val hintStyle = MaterialTheme.typography.labelMedium
-    val areStacked = with(LocalDensity.current) { (titleStyle.lineHeight.toPx() + hintStyle.lineHeight.toPx()).toDp() } <= PAGER_CONTROLS_HEIGHT
     val hintColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = HINT_ALPHA)
-    val modifier = Modifier
-        .fillMaxSize()
-        .clickable(onClick = onClick)
-        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-    if (areStacked) {
+    CompositionLocalProvider(LocalDensity provides densityFitting(PAGER_CONTROLS_HEIGHT, listOf(titleStyle.lineHeight, hintStyle.lineHeight))) {
         Column(
-            modifier = modifier,
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(onClick = onClick)
+                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             NextSongTitle(title = title, style = titleStyle)
             StepAgainHint(style = hintStyle, color = hintColor)
         }
-    } else {
-        Row(
-            modifier = modifier,
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            NextSongTitle(modifier = Modifier.weight(1f, fill = false), title = title, style = titleStyle)
-            Separator(color = hintColor)
-            StepAgainHint(style = titleStyle, color = hintColor)
-        }
     }
 }
 
 @Composable
 private fun NextSongTitle(
-    modifier: Modifier = Modifier,
     title: String,
     style: TextStyle,
 ) = Text(
-    modifier = modifier,
     text = textResource(Res.string.song_details_up_next, title),
     style = style,
     textAlign = TextAlign.Center,

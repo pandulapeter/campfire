@@ -14,14 +14,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -50,35 +48,37 @@ import org.jetbrains.compose.resources.painterResource
 internal fun SongHeaderNote(
     text: String?,
     description: String?,
-    hasPrecedingContent: Boolean,
 ) = AnimatedContent(
     targetState = text,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
 ) { currentText ->
     if (currentText != null) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (hasPrecedingContent) {
-                Icon(
-                    modifier = Modifier.size(APP_BAR_NOTE_DOT_SIZE),
-                    painter = painterResource(Res.drawable.ic_dot),
-                    contentDescription = null,
-                )
-            }
-            CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
-                Text(
-                    modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
-                    text = currentText,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = LocalSecondAccentColor.current,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
+            Text(
+                modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
+                text = currentText,
+                style = MaterialTheme.typography.labelMedium,
+                color = LocalSecondAccentColor.current,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
 
-/** The dot that separates the key from the artist, see [SongHeaderNote]. */
+/** The dot that separates the key from the artist, coming and going with the [SongHeaderNote] after it. */
+@Composable
+internal fun SongHeaderNoteDot(isVisible: Boolean) = AnimatedContent(
+    targetState = isVisible,
+    transitionSpec = { fadeIn() togetherWith fadeOut() },
+) { isShown ->
+    if (isShown) {
+        Icon(
+            modifier = Modifier.size(APP_BAR_NOTE_DOT_SIZE),
+            painter = painterResource(Res.drawable.ic_dot),
+            contentDescription = null,
+        )
+    }
+}
+
 private val APP_BAR_NOTE_DOT_SIZE = 16.dp

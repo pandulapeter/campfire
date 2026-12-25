@@ -244,42 +244,43 @@ private fun SongTitleBlock(
                 }
             }
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Drawn for every song, blank or not, so that the bar is two lines tall whatever the
-            // song says about itself: the whole title block is what the cover beside it is as tall
-            // as, and a bar that changed height as the pager moved from a song with an artist to
-            // one without would take the lyrics with it.
-            AnimatedContent(
-                modifier = Modifier.weight(1f, fill = false),
-                targetState = song?.artist.orEmpty(),
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-            ) { artist ->
-                Text(
-                    text = artist,
-                    style = nameStyle(artist, MaterialTheme.typography.bodySmall),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+        NameBeforeNote(
+            name = {
+                // Drawn for every song, blank or not, so that the bar is two lines tall whatever the
+                // song says about itself: the whole title block is what the cover beside it is as tall
+                // as, and a bar that changed height as the pager moved from a song with an artist to
+                // one without would take the lyrics with it.
+                AnimatedContent(
+                    targetState = song?.artist.orEmpty(),
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                ) { artist ->
+                    Text(
+                        text = artist,
+                        style = nameStyle(artist, MaterialTheme.typography.bodySmall),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
+            separator = { SongHeaderNoteDot(isVisible = headerKey != null && song?.artist?.isNotBlank() == true) },
+            note = {
+                SongHeaderNote(
+                    // Named as the key in the chip's own words ("Key of F#m"): it is shown only where the chip names
+                    // another one (the shapes above a capo), and two bare keys left the reader to guess which sounds.
+                    text = headerKey?.let { key ->
+                        val words = textResource(Res.string.song_details_dock_key_short, key)
+                        // Isolated, or a sentence read from the right would draw "(+2)" as "(2+)".
+                        headerTransposition?.let { "$words ${"($it)".isolatedLeftToRight()}" } ?: words
+                    },
+                    description = headerKey?.let { key ->
+                        listOfNotNull(
+                            textResource(Res.string.songs_key, key),
+                            headerTransposition?.let { stringResource(Res.string.song_details_dock_transposition, it) },
+                        ).joinToString(listSeparator())
+                    },
                 )
-            }
-            SongHeaderNote(
-                // Named as the key in the chip's own words ("Key of F#m"): it is shown only where the chip names
-                // another one (the shapes above a capo), and two bare keys left the reader to guess which sounds.
-                text = headerKey?.let { key ->
-                    val words = textResource(Res.string.song_details_dock_key_short, key)
-                    // Isolated, or a sentence read from the right would draw "(+2)" as "(2+)".
-                    headerTransposition?.let { "$words ${"($it)".isolatedLeftToRight()}" } ?: words
-                },
-                description = headerKey?.let { key ->
-                    listOfNotNull(
-                        textResource(Res.string.songs_key, key),
-                        headerTransposition?.let { stringResource(Res.string.song_details_dock_transposition, it) },
-                    ).joinToString(listSeparator())
-                },
-                hasPrecedingContent = song?.artist?.isNotBlank() == true,
-            )
-        }
+            },
+        )
     }
 }
