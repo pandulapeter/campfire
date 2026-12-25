@@ -69,6 +69,7 @@ internal fun VisualSourceField(
     editing: PartLineEditing,
     onEdited: (line: Int, previous: String, edit: TypedEdit, run: TypingRun) -> Unit,
     onMoved: (isUp: Boolean) -> Unit,
+    canMove: (isUp: Boolean) -> Boolean,
     onRemoved: () -> Unit,
 ) {
     val session = remember { editing.session }
@@ -118,6 +119,7 @@ internal fun VisualSourceField(
         }
         ItemActions(
             onMoved = onMoved,
+            canMove = canMove,
             onRemoved = {
                 endTyping()
                 onRemoved()
@@ -156,17 +158,17 @@ private fun SourceField(
     )
 }
 
-/** The item's Move up, Move down, and Remove, on one line under its field. */
+/** The item's Move up and Move down, disabled where it has nowhere to go, and Remove, on one line under its field. */
 @Composable
-private fun ItemActions(onMoved: (isUp: Boolean) -> Unit, onRemoved: () -> Unit) = Row(
+private fun ItemActions(onMoved: (isUp: Boolean) -> Unit, canMove: (isUp: Boolean) -> Boolean, onRemoved: () -> Unit) = Row(
     modifier = Modifier.padding(vertical = 4.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     // None takes the focus, which would end the typing they go on with.
     val unfocused = Modifier.focusProperties { canFocus = false }
-    LineMoveButton(modifier = unfocused, isUp = true, isEnabled = true, shortcut = null, onClick = { onMoved(true) })
-    LineMoveButton(modifier = unfocused, isUp = false, isEnabled = true, shortcut = null, onClick = { onMoved(false) })
+    LineMoveButton(modifier = unfocused, isUp = true, isEnabled = canMove(true), shortcut = null, onClick = { onMoved(true) })
+    LineMoveButton(modifier = unfocused, isUp = false, isEnabled = canMove(false), shortcut = null, onClick = { onMoved(false) })
     SectionAction(modifier = unfocused, icon = Res.drawable.ic_delete, label = Res.string.song_file_remove, onClick = onRemoved)
 }
 

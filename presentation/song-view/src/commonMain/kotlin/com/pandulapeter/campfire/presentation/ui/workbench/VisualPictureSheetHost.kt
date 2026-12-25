@@ -47,6 +47,7 @@ internal fun VisualPictureSheetHost(line: Int?, text: String, edits: LaneEdits, 
     val drawing = LocalVisualContentDrawing.current
     val src = attributes["src"]
     val place = EditorImagePlace.Replacing(opened)
+    val (canMoveUp, canMoveDown) = remember(text, opened) { movesOf(text, opened..opened) }
     VisualPictureSheet(
         drawn = drawing?.let { { VisualDrawnContent(drawing = it, text = picture) } },
         replace = pick?.let {
@@ -69,6 +70,8 @@ internal fun VisualPictureSheetHost(line: Int?, text: String, edits: LaneEdits, 
             }
         },
         onMoved = { isUp -> if (written != null) edits.itemMoved(opened..opened, isUp)?.let(onMoved) },
+        canMoveUp = canMoveUp,
+        canMoveDown = canMoveDown,
         size = pictureSizeOf(attributes),
         onSized = { size ->
             println("Visual picture resized: ${size.name.lowercase()}")

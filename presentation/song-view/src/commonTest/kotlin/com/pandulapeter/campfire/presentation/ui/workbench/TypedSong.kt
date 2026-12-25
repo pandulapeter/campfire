@@ -79,7 +79,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
             lineAcross = { _, _ -> null },
         ),
         onLyricsPasted = { place, pasted -> edits.lyricsPasted(place, pasted, notation) },
-        items = VisualItemActions(sourceOf = { null }, onEdited = { _, _, _, _ -> }, onMoved = { _, _ -> null }, onRemoved = {}),
+        items = VisualItemActions(sourceOf = { null }, onEdited = { _, _, _, _ -> }, onMoved = { _, _ -> null }, canMove = { _, _ -> false }, onRemoved = {}),
     )
 
     private lateinit var field: VisualLineFieldState

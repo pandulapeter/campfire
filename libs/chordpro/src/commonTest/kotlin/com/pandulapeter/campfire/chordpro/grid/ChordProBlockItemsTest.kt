@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -57,6 +59,16 @@ class ChordProBlockItemsTest {
         val below = text("{title: Song}", "", "First", "", *tune, "", "{new_page}", "", "Last")
         assertEquals(below, ChordProBlockItems.withItemMoved(above, 4..4, isUp = false)?.text)
         assertEquals(above, ChordProBlockItems.withItemMoved(below, 10..10, isUp = true)?.text)
+    }
+
+    @Test
+    fun `an item can move only where it has somewhere to go`() {
+        assertTrue(ChordProBlockItems.canItemMove(song, 8..10, isUp = true))
+        assertFalse(ChordProBlockItems.canItemMove(song, 8..10, isUp = false))
+        val up = ChordProBlockItems.withItemMoved(song, 8..10, isUp = true)!!.text
+        assertFalse(ChordProBlockItems.canItemMove(up, 2..4, isUp = true))
+        assertTrue(ChordProBlockItems.canItemMove(up, 2..4, isUp = false))
+        assertFalse(ChordProBlockItems.canItemMove(song, 11..12, isUp = true))
     }
 
     @Test

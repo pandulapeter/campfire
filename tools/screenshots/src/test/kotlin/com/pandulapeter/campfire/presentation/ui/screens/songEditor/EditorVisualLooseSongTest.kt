@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.test.isNotEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -65,10 +69,16 @@ internal class EditorVisualLooseSongTest {
     }
 
     @Test
-    fun `a note alone with a picture is moved past it from its sheet`() = runLooseTest {
+    fun `a note alone with a picture is moved past it from its sheet and offers no move past the song’s ends`() = runLooseTest {
         assertDrawn(hasText(NOTE) and hasClickAction())
         tap(hasText(NOTE) and hasClickAction() and !inSheet)
-        tap(hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet)
+        val moveUp = hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet
+        val moveDown = hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(moveDown).fetchSemanticsNodes().isNotEmpty() }
+        onNode(moveUp).assertIsNotEnabled()
+        tap(moveDown)
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(moveDown and isNotEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(moveUp).assertIsEnabled()
         closeSheet()
         save("$HEADER\n$PICTURE_LINE\n$NOTE_LINE\n")
     }

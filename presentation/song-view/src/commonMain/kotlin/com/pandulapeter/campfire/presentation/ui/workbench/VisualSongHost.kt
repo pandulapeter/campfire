@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
@@ -287,6 +288,7 @@ private fun rememberVisualSongActions(
                     sourceOf = { currentDrawnContents?.sourceOf(it) },
                     onEdited = { line, previous, edit, run -> edits.changeTextMerged(run) { current -> withSourceEdited(current, line, previous, edit) } },
                     onMoved = edits::itemMoved,
+                    canMove = { lines, isUp -> ChordProBlockItems.canItemMove(currentReading.text, lines, isUp) },
                     onRemoved = edits::itemRemoved,
                 ),
             ),

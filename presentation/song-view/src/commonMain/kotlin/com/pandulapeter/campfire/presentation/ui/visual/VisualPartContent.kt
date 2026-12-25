@@ -77,6 +77,7 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
                                 val count = editing.sourceLineCount
                                 actions.lines.items.onMoved(lines.first until lines.first + count, isUp)?.let { editing.startSource(it, count) }
                             },
+                            canMove = { isUp -> actions.lines.items.canMove(lines.first until lines.first + editing.sourceLineCount, isUp) },
                             onRemoved = { actions.lines.items.onRemoved(lines.first until lines.first + editing.sourceLineCount) },
                         )
                     }

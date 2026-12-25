@@ -56,5 +56,6 @@ private fun VisualItemActions.ofPart(place: PartPlace) = VisualItemActions(
     sourceOf = { sourceOf(place.textOf(it)) },
     onEdited = { line, previous, edit, run -> onEdited(place.textLineOf(line), previous, edit, run) },
     onMoved = { lines, isUp -> onMoved(place.textOf(lines), isUp)?.let(place::ownLineOf) },
+    canMove = { lines, isUp -> canMove(place.textOf(lines), isUp) },
     onRemoved = { onRemoved(place.textOf(it)) },
 )

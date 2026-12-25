@@ -33,9 +33,8 @@ public object ChordProBlockItems {
      */
     public fun withItemMoved(text: String, lines: IntRange, isUp: Boolean): SongBlockEdit? {
         val written = ChordProLines.splitLines(text)
-        if (lines.isEmpty() || lines.last !in written.indices || written.subList(lines.first, lines.last + 1).all { it.isBlank() }) return null
+        val neighbourLine = neighbourLineOf(written, lines, isUp) ?: return null
         val first = LyricMarkLines.itemStartOf(written, lines.first)
-        val bodyStart = ChordProHeaderLayout.bodyStartIndex(written)
         val blocks = ChordProSongBlocks.blocksOf(text)
         val units = blocks.flatMap { block ->
             block.lines.filter { it.lyrics != null }.map { it.firstLine..it.lastLine } + block.contents.map { LyricMarkLines.itemStartOf(written, it.line)..it.lastLine }
@@ -50,11 +49,6 @@ public object ChordProBlockItems {
                 ?: units.firstOrNull { line in it }
                 ?: line..line
         }
-        val neighbourLine = if (isUp) {
-            (first - 1 downTo bodyStart).firstOrNull { written[it].isNotBlank() }
-        } else {
-            (lines.last + 1 until written.size).firstOrNull { written[it].isNotBlank() }
-        } ?: return null
         val neighbour = unitOf(neighbourLine)
         val ended = ChordProContinuations.endedAt(written, maxOf(lines.last, neighbour.last))
         val moved = ended.subList(first, lines.last + 1)
@@ -69,6 +63,23 @@ public object ChordProBlockItems {
         val inserted = (if (aboveIsEnd) listOf("") else emptyList()) + moved + (if (belowIsStart) listOf("") else emptyList())
         val result = rest.subList(0, at) + inserted + rest.subList(at, rest.size)
         return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at + (if (aboveIsEnd) 1 else 0) + lines.first - first))
+    }
+
+    /**
+     * Whether the item written on [lines] has somewhere to go, up ([isUp]) or down, so that [withItemMoved] moves it: false
+     * at the song's ends, and where its lines are not in [text] or hold only blank lines.
+     */
+    public fun canItemMove(text: String, lines: IntRange, isUp: Boolean): Boolean = neighbourLineOf(ChordProLines.splitLines(text), lines, isUp) != null
+
+    /** The line nearest the item written on [lines] that is not blank, up to the header or down to the song's end; null where there is none. */
+    private fun neighbourLineOf(written: List<String>, lines: IntRange, isUp: Boolean): Int? {
+        if (lines.isEmpty() || lines.last !in written.indices || written.subList(lines.first, lines.last + 1).all { it.isBlank() }) return null
+        val candidates = if (isUp) {
+            LyricMarkLines.itemStartOf(written, lines.first) - 1 downTo ChordProHeaderLayout.bodyStartIndex(written)
+        } else {
+            lines.last + 1..written.lastIndex
+        }
+        return candidates.firstOrNull { written[it].isNotBlank() }
     }
 
     /**

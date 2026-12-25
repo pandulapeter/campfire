@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
@@ -33,6 +34,8 @@ internal fun VisualNoteSheetHost(
 ) {
     val note = opened ?: return
     val writingFor = LocalWritingFor.current
+    val written = (note as? OpenedNote.Written)?.comment
+    val (canMoveUp, canMoveDown) = remember(text, written) { movesOf(text, written?.let { it.line..it.lastLine }) }
     VisualNoteSheet(
         words = (note as? OpenedNote.Written)?.comment?.text.orEmpty(),
         style = (note as? OpenedNote.Written)?.comment?.style ?: CommentStyle.PLAIN,
@@ -46,6 +49,8 @@ internal fun VisualNoteSheetHost(
         onStyled = (note as? OpenedNote.Written)?.let { written -> { style -> edits.noteStyled(written.comment, style) } },
         onRemove = (note as? OpenedNote.Written)?.let { written -> { edits.noteRemoved(written.comment) } },
         onMoved = (note as? OpenedNote.Written)?.let { written -> { isUp -> edits.noteMoved(written.comment, isUp)?.let { onMoved(OpenedNote.Written(it)) } } },
+        canMoveUp = canMoveUp,
+        canMoveDown = canMoveDown,
         players = (note as? OpenedNote.Written)?.let { written ->
             {
                 val selector = remember(text, written.comment.line) { ChordProConditionals.selectorOnLine(text, written.comment.line) }
@@ -55,3 +60,7 @@ internal fun VisualNoteSheetHost(
         onDismiss = onDismiss,
     )
 }
+
+/** Whether the item written on [lines] of [text] can be moved up, and down: neither for one not written yet. */
+internal fun movesOf(text: String, lines: IntRange?) =
+    (lines != null && ChordProBlockItems.canItemMove(text, lines, isUp = true)) to (lines != null && ChordProBlockItems.canItemMove(text, lines, isUp = false))

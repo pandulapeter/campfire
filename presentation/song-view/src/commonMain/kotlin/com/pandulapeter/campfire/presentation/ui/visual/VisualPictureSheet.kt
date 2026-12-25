@@ -59,7 +59,7 @@ import org.jetbrains.compose.resources.StringResource
  * What a picture of the song (an `{image}` line) opens on the Visual pane, nothing to save, every press written at once:
  * the picture as the song draws it ([drawn], where the editor draws one), Replace (the picture menu, [onReplaced], where
  * the editor picks pictures), Download where it names one by its address and is not kept yet ([onDownload]), Move up and
- * Move down ([onMoved], the sheet staying on it), its size ([size] marked, none for one written by hand, [onSized]) and
+ * Move down ([onMoved], the sheet staying on it, disabled where it has nowhere to go), its size ([size] marked, none for one written by hand, [onSized]) and
  * its alignment ([alignment], [onAligned]) as chips, and Remove in the header. Replace and Download hand the picture to
  * the editor, which writes it once kept, so the sheet closes with them.
  */
@@ -69,6 +69,8 @@ internal fun VisualPictureSheet(
     replace: PictureReplacement?,
     onDownload: (() -> Unit)?,
     onMoved: (isUp: Boolean) -> Unit,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
     size: PictureSize?,
     onSized: (PictureSize) -> Unit,
     alignment: PictureAlignment,
@@ -98,6 +100,8 @@ internal fun VisualPictureSheet(
             replace = replace?.let { PictureReplacement(it.canPickPhotos, onPick = { source -> it.onPick(source).also { sheet.close() } }, onLink = { it.onLink().also { sheet.close() } }) },
             onDownload = onDownload?.let { { it().also { sheet.close() } } },
             onMoved = onMoved,
+            canMoveUp = canMoveUp,
+            canMoveDown = canMoveDown,
         )
         PictureChips(title = Res.string.visual_picture_size, entries = PictureSize.entries, selected = size, nameOf = ::sizeName, onSelected = onSized)
         PictureChips(title = Res.string.visual_picture_alignment, entries = PictureAlignment.entries, selected = alignment, nameOf = ::alignmentName, onSelected = onAligned)
@@ -114,7 +118,13 @@ internal class PictureReplacement(
 /** Replace, Download, Move up, and Move down, as the pills of a part's sheet. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PictureActions(replace: PictureReplacement?, onDownload: (() -> Unit)?, onMoved: (isUp: Boolean) -> Unit) = FlowRow(
+private fun PictureActions(
+    replace: PictureReplacement?,
+    onDownload: (() -> Unit)?,
+    onMoved: (isUp: Boolean) -> Unit,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+) = FlowRow(
     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -129,8 +139,8 @@ private fun PictureActions(replace: PictureReplacement?, onDownload: (() -> Unit
         )
     }
     if (onDownload != null) SectionAction(icon = Res.drawable.ic_import, label = Res.string.song_image_download, onClick = onDownload)
-    SectionAction(icon = Res.drawable.ic_move_up, label = Res.string.setlists_move_up, onClick = { onMoved(true) })
-    SectionAction(icon = Res.drawable.ic_move_down, label = Res.string.setlists_move_down, onClick = { onMoved(false) })
+    SectionAction(icon = Res.drawable.ic_move_up, label = Res.string.setlists_move_up, isEnabled = canMoveUp, onClick = { onMoved(true) })
+    SectionAction(icon = Res.drawable.ic_move_down, label = Res.string.setlists_move_down, isEnabled = canMoveDown, onClick = { onMoved(false) })
 }
 
 /** A row of chips named [title], one radio group of [entries], [selected] marked, as a note's looks are. */

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -74,6 +75,7 @@ internal class EditorVisualAsWrittenTest {
         startTyping(TAB_LINE)
         tap(hasContentDescription(string(Res.string.setlists_move_up)) and hasClickAction() and !inSheet)
         typedField()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.setlists_move_up)) and isNotEnabled() and !inSheet).fetchSemanticsNodes().isNotEmpty() }
         save()
         assertTrue("{artist: Campfire Tests}\n\n$TAB\n\n{start_of_verse}" in songFile().readText(), songFile().readText())
     }
