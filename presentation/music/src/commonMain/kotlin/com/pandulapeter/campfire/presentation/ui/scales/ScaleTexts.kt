@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.scales.Scale
 import com.pandulapeter.campfire.chordpro.scales.Scales
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -39,7 +40,7 @@ internal fun standaloneScaleName(titleForm: String) = titleForm.replaceFirstChar
  * "C-dúr". Or its id where this version has none for it.
  */
 @Composable
-private fun scaleTitleName(scale: Scale) = scaleNameResource(scale.id)?.let { stringResource(it) } ?: scale.id
+private fun scaleTitleName(scale: Scale) = scaleNameResource(scale.id)?.let { isolateDegrees(stringResource(it)) } ?: scale.id
 
 /**
  * The other names of [scale] in the app's language, comma-separated, or its English ones where this version has no
@@ -47,7 +48,12 @@ private fun scaleTitleName(scale: Scale) = scaleNameResource(scale.id)?.let { st
  */
 @Composable
 fun scaleAliases(scale: Scale): String? =
-    scaleAliasesResource(scale.id)?.let { stringResource(it) } ?: scale.aliases.joinToString(listSeparator()).ifEmpty { null }
+    (scaleAliasesResource(scale.id)?.let { stringResource(it) } ?: scale.aliases.joinToString(listSeparator()).ifEmpty { null })?.let(::isolateDegrees)
+
+/** [name] with each degree in it isolated, or a line read from the right would draw "♯4" as "4♯". */
+internal fun isolateDegrees(name: String) = DEGREE.replace(name) { it.value.isolatedLeftToRight() }
+
+private val DEGREE = Regex("[♯♭♮]+\\d+")
 
 /** [scale] in the key of [rootName], a note in the standard notation, named in [notation]: "C Dorian", "C-dúr". */
 @Composable

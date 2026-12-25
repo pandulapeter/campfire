@@ -87,7 +87,7 @@ private val NOTE = Regex("[A-G][#b]?")
 /**
  * [text] in lowercase with its accents taken off, as a search compares it, and the signs a name is written with as a
  * keyboard types them: `#` for ♯ and `b` for ♭, a ♮ dropped (the id spells it `natural`), and a hyphen for the dash of
- * "whole–half". A final ς is a σ, since lowercasing the capitals of a half-typed word ends it in one.
+ * "whole–half". The marks that isolate a degree in a name are dropped. A final ς is a σ, since lowercasing the capitals of a half-typed word ends it in one.
  */
 private fun folded(text: String) = text.lowercase().map { char ->
     when (char) {
@@ -96,6 +96,7 @@ private fun folded(text: String) = text.lowercase().map { char ->
         '♮' -> ""
         '–' -> "-"
         'ς' -> "σ"
+        in '\u2066'..'\u2069' -> ""
         else -> char.withoutAccent().toString()
     }
 }.joinToString("")

@@ -33,7 +33,7 @@ class ScaleLibraryTest {
         "dorian" to "Dór",
         "phrygian_dominant" to "Fríg domináns",
         "dorian_sharp_4" to "Dór ♯4",
-        "mixolydian_flat_6" to "Mixolíd ♭6",
+        "mixolydian_flat_6" to "Mixolíd \u2066♭6\u2069",
         "locrian_natural_6" to "Lokriszi ♮6",
         "diminished" to "Szűkített (egész–fél)",
     )

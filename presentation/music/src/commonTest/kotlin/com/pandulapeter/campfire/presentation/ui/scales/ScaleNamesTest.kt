@@ -28,6 +28,13 @@ class ScaleNamesTest {
     fun `an id no scale has has no name`() = assertNull(scaleNameResource("maqam_rast"))
 
     @Test
+    fun `the degrees in a name are isolated and nothing else`() {
+        assertEquals("לידי \u2066♭7\u2069, מיקסולידי \u2066♯4\u2069", isolateDegrees("לידי ♭7, מיקסולידי ♯4"))
+        assertEquals("סופר לוקרי \u2066♭♭7\u2069", isolateDegrees("סופר לוקרי ♭♭7"))
+        assertEquals("Natural minor", isolateDegrees("Natural minor"))
+    }
+
+    @Test
     fun `a degree is shown with the accidental signs`() = assertEquals(listOf("1", "♭3", "♯4", "♭♭7"), listOf("1", "b3", "#4", "bb7").map(::displayedDegree))
 
     @Test
