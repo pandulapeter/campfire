@@ -57,11 +57,12 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   string `H`.
 - **Signs round chords and a song's own spelling of them are rewritten before anything else reads the song**
   (`ChordSheetLooseRows`, `ChordSheetSpellings`, `ChordSheetRomanChords`), never read by a rule of their own further on.
-  Every word of such a row has to be accounted for; names run together (`DMCA`) prove nothing. A chord in brackets behind
-  each chord (`C(G)`) is dropped where it is the song in a second key, one distance away throughout; any other stays
-  in its brackets (`[(G)]`). `Bm7(5-)` is written `Bm7(b5)` here, the shared grammar staying as it is, since a `/` or a
-  sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <- C`)
-  stay text: their order alone would say the opposite.
+  Every word of such a row has to be accounted for; names run together (`DMCA`) prove nothing. A chord in brackets
+  behind each chord (`C(G)`) is dropped where it is the song in a second key, one distance away throughout; any other
+  stays in its brackets (`[(G)]`). `Bm7(5-)` is written `Bm7(b5)` here, the shared grammar staying as it is, since a `/`
+  or a sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <-
+  C`) stay text: their order alone would say the opposite. A minus set a space behind its name (`FA# -`) is a minor only
+  in a song whose rows set no dash between two names; a `-7` or `+7` that joins the chord before it stays as a note.
 - **A web page with chords in brackets among its words is converted only where it is mixed** (`isMixed`): a chord row, a
   tab, or a heading beside them, and no directive. Its bracketed chords stay as they are. A pasted
   or opened file of the same text stays byte for byte.

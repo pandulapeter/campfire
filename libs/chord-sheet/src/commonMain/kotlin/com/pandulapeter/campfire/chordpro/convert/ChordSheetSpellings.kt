@@ -83,11 +83,11 @@ internal object ChordSheetSpellings {
         val note = letter.uppercase()
         // `Es` and `As` drop the vowel the others keep, and `bis` and `his` are words a sheet prints and no chord.
         val isSpelling = when (ending) {
-            "is" -> note !in "BH"
+            "is", "isz" -> note !in "BH"
             "s", "sz" -> note in "AE"
             else -> note !in "AE"
         }
-        return if (isSpelling) note.replace('H', 'B') + (if (ending == "is") "#" else "b") to name.substring(match.value.length) else null
+        return if (isSpelling) note.replace('H', 'B') + (if (ending.startsWith("is")) "#" else "b") to name.substring(match.value.length) else null
     }
 
     private fun spelledRoot(name: String) = spelledNote.find(name)?.value?.lowercase()
@@ -112,7 +112,9 @@ internal object ChordSheetSpellings {
         }
         val names = rows.flatten().map { it.text }
         val isSmall = rows.count { row ->
-            row.any { smallLatin(it.text, isBareMinor = false) != null } && row.distinctBy { it.text }.size > 1 &&
+            // One syllable sung over and over (`La la la`) is no row, whatever chords stand among it.
+            row.any { smallLatin(it.text, isBareMinor = false) != null } &&
+                row.map { capitalized(it.text) }.filter { ChordProChordNames.latinNoteLength(it) != null }.distinct().size > 1 &&
                 (isPositioned(row) || row.any { ChordProChordNames.latinNoteLength(capitalized(it.text)) != it.text.length })
         } > 1
         val capitals = names.filter { it.first().isUpperCase() }
@@ -144,7 +146,7 @@ internal object ChordSheetSpellings {
     /** [name] with the `7+` its songbooks write for a major seventh (`DO7+`, `A7+/E`) spelled as one, or null where it has none. */
     private fun majorSeventh(name: String): String? = name.replace(raisedSeventh, "maj7").takeIf { it != name && isChordOrLatinName(it) }
 
-    private val spelledNote = Regex("^([A-Ha-h])(is|esz|es|sz|s)")
+    private val spelledNote = Regex("^([A-Ha-h])(isz|is|esz|es|sz|s)")
     private val raisedSeventh = Regex("7\\+(?=/|$)")
     private val trailingSign = Regex("(sol|do|re|mi|fa|la|si)(m7?|7)([#b])(/.*)?", RegexOption.IGNORE_CASE)
     private val markedMinor = Regex("^(?:SOL|DO|RE|MI|FA|LA|SI|[SDRMFL][oeiaóéá]l?)[#b]?(?:-|m(?!a))")

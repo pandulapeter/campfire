@@ -114,6 +114,40 @@ class ChordSheetLooseRowsTest {
     }
 
     @Test
+    fun `a seventh set apart by a space belongs to its name`() {
+        assertRead("MI 7      LA-     RE", "MI7", "LA-", "RE")
+        assertRead("LA-  LA -7    MI-    RE", "LA-", "LA-7", "MI-", "RE")
+        assertRead("Am   G 7     C", "Am", "G7", "C")
+    }
+
+    @Test
+    fun `minuses are minors in a song that sets every one of them apart`() {
+        val song = convert("The Mill\n\nLA -       MI\nThe river runs beside the mill\nRE -       LA\nAnd nobody is home")
+
+        assertTrue("[LA-]The river [MI]runs" in song && "[RE-]And" in song, song)
+    }
+
+    @Test
+    fun `dashes between chords or after a fuller one are no minors`() {
+        val between = convert("The Mill\n\nA -       E - D\nThe river runs beside the mill\nD -       A\nAnd nobody is home")
+        assertTrue("A-" !in between && "D-" !in between, between)
+        val after = convert("The Mill\n\nA -       D7 -\nThe river runs beside the mill\nD -       A\nAnd nobody is home")
+        assertTrue("A-" !in after && "D-" !in after, after)
+        val held = convert("The Mill\n\nAm        G -\nThe river runs beside the mill\nC         D -\nAnd nobody is home\nC         G -\nAnd nobody is up")
+        assertTrue("G-" !in held && "D-" !in held, held)
+    }
+
+    @Test
+    fun `a seventh joining the chord before it leaves its row one of chords`() {
+        val song = convert("The Mill\n\nDO    FA    SOL    DO -7\nThe river runs beside the old mill wheel")
+
+        assertTrue("[FA]" in song && "[SOL]" in song && "-7" in song, song)
+    }
+
+    @Test
+    fun `a chord row written with typographic hyphens is one`() = assertRead("LA\u2010   RE   MI\u22127   SOL", "LA-", "RE", "MI-7", "SOL")
+
+    @Test
     fun `a syllable held with dashes keeps its chords`() =
         assertTrue("[C]" in convert("The Mill\n\nAm       C\nThe river runs\nG      C      G\nA-------------men").lines().last { "men" in it })
 

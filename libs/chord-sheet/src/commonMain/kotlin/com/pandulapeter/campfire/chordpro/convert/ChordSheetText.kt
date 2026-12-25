@@ -31,6 +31,8 @@ internal object ChordSheetText {
         when (c) {
             '\u00ad', '\u200b', '\u2060', '\ufeff', '\u007f', in '\u202a'..'\u202e', in '\u2066'..'\u2069' -> Unit
             '\u200c', '\u200d' -> if (keepsJoiner(before, after)) append(c)
+            // Hyphens and a minus typeset as characters of their own, which a minor chord or a tab may be written with.
+            '\u2010', '\u2011', '\u2212' -> append('-')
             '\ufb00' -> append("ff")
             '\ufb01' -> append("fi")
             '\ufb02' -> append("fl")

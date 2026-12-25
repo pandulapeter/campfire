@@ -43,13 +43,12 @@ internal object ChordSheetLooseRows {
      */
     internal class Row(val words: List<Token>, val chords: Int, val others: List<Pair<Token, Token>>, val isChanged: Boolean)
 
+    /** [lines], a song's, with its rows written plainly. */
     fun tidied(lines: List<Rendered>): List<Rendered> {
         val spelling = ChordSheetSpellings.of(lines)
         val texts = lines.map { line -> line.text.takeIf { isReadable(line) } }
         val firstRead = texts.map { text -> text?.let { read(it, spelling = spelling) } }
-        val firstNames = firstRead.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
-        // In a song that marks its minors with an `m` or a small letter, a minus is a dash.
-        val isMinusMinor = firstNames.count { it.endsWith('-') } > maxOf(1, firstNames.count(minorName::containsMatchIn))
+        val isMinusMinor = isMinusMinor(firstRead)
         val rows = if (isMinusMinor) texts.map { text -> text?.let { read(it, isMinusMinor = true, spelling) } } else firstRead
         val names = rows.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
         val isLatin = names.any(::isLatinChordBeyondNote)
@@ -72,7 +71,7 @@ internal object ChordSheetLooseRows {
                 !isBareLatinNote(chords.single().text) && !ChordSheetSpellings.isWordLike(written.single())
             }
             val isShown = when {
-                isPlainRow -> true
+                isPlainRow || row.words.any { it.text in joiningSevenths } -> true
                 // Names joined in pairs and nothing else are a legend (`H = B`).
                 '=' in line.text && chords.size == line.text.count { it == '=' } * 2 -> false
                 areNotes -> isLatin && written.distinctBy { name -> name.lowercase().filter(Char::isLetter) }.size > 1
@@ -83,6 +82,34 @@ internal object ChordSheetLooseRows {
             val words = if (isSecondKey) row.words - row.others.map { it.second }.toSet() else row.words
             line.rewritten(words).takeIf { chordRow(it.text) != null } ?: line
         }
+    }
+
+    /** Whether [rows] mark their minor chords with a minus. */
+    private fun isMinusMinor(rows: List<Row?>): Boolean {
+        val names = rows.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
+        // In a song that marks its minors with an `m` or a small letter, a minus is a dash.
+        val minors = names.count(minorName::containsMatchIn)
+        val detached = if (minors == 0) detachedMinuses(rows.mapNotNull { row -> row?.words }) else 0
+        return names.count { it.endsWith('-') } + detached > maxOf(1, minors)
+    }
+
+    /**
+     * How many of [rows] names have a minus one space after them and the next name further off (`FA# -    SI`), or none where
+     * the song's rows set a dash between two names (`G - C`) or after a fuller one (`D7 -`), which marks no minor.
+     */
+    private fun detachedMinuses(rows: List<List<Token>>): Int {
+        var minuses = 0
+        rows.forEach { words ->
+            for (index in 1..words.lastIndex) {
+                val (name, dash) = words[index - 1] to words[index]
+                if (dash.text != "-" || !rowChord(name.text) || name.text.endsWith('-')) continue
+                if (!isBare(name.text)) return 0
+                val next = words.getOrNull(index + 1)
+                if (dash.index == name.end + 1 && (next == null || next.index - dash.end > 1)) minuses++
+                else if (next != null) return 0
+            }
+        }
+        return minuses
     }
 
     /**
@@ -129,6 +156,12 @@ internal object ChordSheetLooseRows {
             when {
                 furniture(word.text) -> row += word
                 word.text.none(Char::isLetterOrDigit) -> if (':' in word.text || isBarred && "---" in word.text) return null
+                // A seventh joining the chord before it (`DO -7   FA`) is said as the sheet says it, and proves the row as a chord does.
+                "(${word.text})" in joiningSevenths -> {
+                    if (row.lastOrNull()?.let { rowChord(it.text) } != true) return null
+                    row += word.copy(text = "(${word.text})")
+                    chords++
+                }
                 index == 0 && words.size > 2 && songNumber.matches(word.text) -> row += word.copy(text = "(${word.text})")
                 bare != null && ChordProRowMarks.repeatCount.matches(bare.text) -> row += if (word.text == bare.text || word.text == "(${bare.text})") word else bare.copy(text = "(${bare.text})")
                 word.text.uppercase().filter(Char::isLetterOrDigit) == "NC" -> row += word.copy(text = "N.C.")
@@ -184,18 +217,20 @@ internal object ChordSheetLooseRows {
     }
 
     /**
-     * [words] with a name's parts set apart by one space put together: its sharp (`F #`), its bass (`A /F#`, or `la / do#`
-     * in a spelling of the song's own where the row's next word stands further off), and its minus where [isMinusMinor] says that is a minor (`LA -    MI`).
+     * [words] with a name's parts set apart by one space put together: its sharp (`F #`), its seventh (`MI 7`), its bass
+     * (`A /F#`, or `la / do#` in a spelling of the song's own where the row's next word stands further off), and its minus
+     * where [isMinusMinor] says that is a minor (`LA -    MI`, `MI -7`).
      */
     private fun joined(words: List<Token>, spelling: ChordSheetSpelling?, isMinusMinor: Boolean): List<Token> {
-        if (words.none { it.text == "#" || it.text == "-" || it.text.startsWith('/') }) return words
+        if (words.none { it.text in apart || it.text.startsWith('/') }) return words
         val joined = mutableListOf<Token>()
         for ((index, word) in words.withIndex()) {
             val name = joined.lastOrNull()
             val isApart = index == words.lastIndex || words[index + 1].index - word.end > 1
             val isPart = name != null && word.index == name.end + 1 && when {
                 word.text == "#" -> true
-                word.text == "-" -> isMinusMinor && isApart && !name.text.endsWith('-')
+                word.text == "-" || word.text == "-7" -> isMinusMinor && isApart && !name.text.endsWith('-')
+                word.text == "7" -> isApart && isPositioned(words) && name.text.none(Char::isDigit)
                 word.text.length > 1 && word.text.startsWith('/') -> isBass(word.text.drop(1), spelling) && words.getOrNull(index + 1)?.text?.startsWith('/') != true
                 else -> false
             }
@@ -334,6 +369,10 @@ internal object ChordSheetLooseRows {
     private fun isBare(name: String) = isBareLatinNote(name) || bareName.matches(rowChordName(name))
 
     private const val SEMITONES = 12
+
+    /** The parts of a name but its bass that may stand a space behind it. */
+    private val apart = setOf("#", "-", "7", "-7")
+    private val joiningSevenths = setOf("(-7)", "(+7)")
 
     /** No chords stuck together are longer; a tab string is, and parting it bracket by bracket would copy it each time. */
     private const val LONGEST_WORD = 200
