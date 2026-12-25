@@ -383,7 +383,7 @@
     <string name="add_songs_tip_paste_hint_with_links">העתיקו את הקישור לשיר או את התוכן שלו והדביקו אותו כאן, או שתפו את הדף עם Campfire. הוא ישמור רק את השיר, בלי פרסומות ועומס מיותר, ישירות במכשיר שלכם.</string>
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">העתיקו את הקישור לשיר או את התוכן שלו והדביקו אותו כאן. Campfire ישמור רק את השיר, בלי פרסומות ועומס מיותר, ישירות במכשיר שלכם.</string>
     <string name="add_songs_tip_import_title">העברת השירים מאפליקציה אחרת</string>
-    <string name="add_songs_tip_import_hint">ייצאו את השירים מאפליקציית שירים אחרת, רצוי כארכיון zip או כגיבוי, וייבאו אותם כאן. גם קובצי ChordPro, PDF, Word וטקסט עובדים.</string>
+    <string name="add_songs_tip_import_hint">ייצאו את השירים מאפליקציית שירים אחרת, רצוי כארכיון zip או כגיבוי, וייבאו אותם כאן. גם קובצי &#x2066;ChordPro&#x2069;, &#x2066;PDF&#x2069;, Word וטקסט עובדים.</string>
     <string name="add_songs_tip_write_hint">כתבו את המילים, ואז הוסיפו את האקורדים מעליהן.</string>
     <string name="songs_paste_converted">הומר מאקורדים שנכתבו מעל המילים. בדקו את השם ואת האמן, ואז שמרו.</string>
     <string name="songs_paste_chordpro">נשמר כ־ChordPro, כפי שנכתב. בדקו את השם ואת האמן, ואז שמרו.</string>
@@ -659,9 +659,9 @@
     <string name="settings_chord_library_description">הלשונית “אקורדים”: כל האקורדים שהאפליקציה מכירה, מוצגים על הכלי שלכם</string>
     <string name="settings_scale_suggestions">הצעות לסולמות</string>
     <string name="settings_scale_suggestions_description">מציג את הסולמות שמתאימים לכל קטע של שיר, וכשפותחים אקורד, את הסולמות שמתאימים לו.</string>
-    <string name="settings_group_dock">מעגן</string>
+    <string name="settings_group_dock">סרגל הנגינה</string>
     <string name="settings_dock_metronome_description">מציג את הטמפו של השיר ומשמיע את הקליק שלו מתוך השיר. לשונית המטרונום לא מושפעת.</string>
-    <string name="settings_dock_tuner_description">מציג את הטיונר ליד הכלי במעגן. כשכבוי, הטיונר נמצא בתפריט של השיר.</string>
+    <string name="settings_dock_tuner_description">מציג את הטיונר ליד הכלי בסרגל הנגינה. כשכבוי, הטיונר נמצא בתפריט של השיר.</string>
     <string name="settings_setlists_description">הלשונית “סט־ליסטים” והוספת שירים לסט־ליסטים. כשהאפשרות כבויה הם רק מוסתרים: אף סט־ליסט לא נמחק.</string>
     <string name="settings_random_picks_description">חמישה שירים אקראיים בראש רשימה של יותר מ־20, חדשים בכל שעה</string>
     <string name="settings_song_details_lookup">פרטי שיר מהרשת</string>
@@ -747,7 +747,7 @@
     <string name="settings_notation_roman">ספרות רומיות</string>
     <string name="settings_notation_roman_description">I IV V vi, נספרות מהטונליות של השיר: אותיות גדולות לאקורדי מז׳ור, קטנות למינור. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
     <string name="settings_notation_sargam">Sargam</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, נספרים מהטונליות של השיר, ו־Sa הוא הטוניקה שלה: סוורות komal (מונמכות) באותיות קטנות (re, ga, dha, ni), ו־Ma tivra כ־&#x2066;Ma♯&#x2069;. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, נספרים מהטונליות של השיר, ו־Sa הוא הטוניקה שלה: סוורות komal (מונמכות) באותיות קטנות (&#x2066;re&#x2069;, &#x2066;ga&#x2069;, &#x2066;dha&#x2069;, ni), ו־Ma tivra כ־&#x2066;Ma♯&#x2069;. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
     <string name="settings_accidentals">סימני היתק</string>
     <string name="settings_accidentals_description">האם אקורד על קליד שחור נכתב כבמול (&#x2066;%1$s&#x2069;) או כדיאז (&#x2066;%2$s&#x2069;). באפשרות “כפי שנכתב”, האקורדים נשארים כפי שהם כתובים בקובץ השיר, ואקורדים שעברו טרנספוזיציה נכתבים לפי מה שמתאים לטונליות.</string>
     <string name="settings_accidentals_original">כפי שנכתב</string>
@@ -1823,7 +1823,7 @@
     <string name="picture_link_missing">אין תמונה להורדה בכתובת הזאת.</string>
     <string name="picture_link_not_picture">הכתובת הזאת מובילה לדף, לא לתמונה. השתמשו בכתובת של התמונה עצמה.</string>
     <string name="picture_link_unreachable">לא ניתן היה להוריד את התמונה: האתר לא ענה או שאינו מאפשר זאת. שמרו את התמונה, ואז הוסיפו אותה מהקבצים שלכם.</string>
-    <string name="song_image_refused_format">לא ניתן להציג סוג תמונה זה בכל מכשיר. כדאי לבחור במקומה קובץ PNG, JPEG, GIF או WebP.</string>
+    <string name="song_image_refused_format">לא ניתן להציג סוג תמונה זה בכל מכשיר. כדאי לבחור במקומה קובץ &#x2066;PNG&#x2069;, &#x2066;JPEG&#x2069;, GIF או WebP.</string>
     <string name="song_image_refused_too_large">התמונה הזאת גדולה מ־&#x2066;8 MB&#x2069;, המרב ששיר יכול להכיל.</string>
     <string name="song_image_refused_too_many_pixels">בתמונה הזאת יותר מ־25 מגה־פיקסל, יותר ממה ששיר יכול להציג.</string>
     <string name="song_image_refused_not_image">הקובץ הזה אינו תמונה.</string>
@@ -1850,10 +1850,10 @@
     <string name="settings_sync_connected_as">מחובר ל־Dropbox בתור %1$s</string>
     <string name="settings_sync_connected_as_google_drive">מחובר ל־Google Drive בתור %1$s</string>
     <string name="settings_sync_disconnect">ניתוק</string>
-    <string name="settings_sync_disconnect_confirmation">לנתק את חשבון ה־Dropbox “%1$s”? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
-    <string name="settings_sync_disconnect_confirmation_google_drive">לנתק את חשבון ה־Google Drive “%1$s”? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
-    <string name="settings_sync_disconnect_confirmation_failed">לנתק את חשבון ה־Dropbox? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
-    <string name="settings_sync_disconnect_confirmation_failed_google_drive">לנתק את חשבון ה־Google Drive? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
+    <string name="settings_sync_disconnect_confirmation">לנתק את חשבון ה־&#x2066;Dropbox&#x2069; “%1$s”? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
+    <string name="settings_sync_disconnect_confirmation_google_drive">לנתק את חשבון ה־&#x2066;Google Drive&#x2069; “%1$s”? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">לנתק את חשבון ה־&#x2066;Dropbox&#x2069;? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">לנתק את חשבון ה־&#x2066;Google Drive&#x2069;? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
     <string name="settings_sync_now">סנכרון עכשיו</string>
     <string name="settings_sync_never">עדיין לא סונכרן</string>
     <string name="settings_sync_last_synced_moments_ago">הסנכרון האחרון הצליח לפני רגע</string>
@@ -1924,7 +1924,7 @@
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">שמונה שירי חג מולד קלאסיים באנגלית עם מילים, אקורדים וליווי, להורדה בחינם.</string>
     <string name="whats_new_card_button">לקבלת הסט־ליסט</string>
-    <string name="spread_the_word_title">כמה מילים מפטר</string>
+    <string name="spread_the_word_title">כמה מילים מ־Péter</string>
     <string name="spread_the_word_message">היי! אני הבחור שמאחורי Campfire, שהוא חינמי לגמרי ויישאר כזה, בלי פרסומות ובלי חשבון. Campfire מגיע למוזיקאים חדשים כמעט רק כשמישהו שמשתמש בו מספר עליו.\n\nאם Campfire עזר לכם, לספר עליו לחבר מוזיקאי, או לדרג אותו, יעזור לו יותר מכל דבר שאני יכול לעשות בעצמי. תודה שאתם משתמשים בו!</string>
     <string name="spread_the_word_message_without_rating">היי! אני הבחור שמאחורי Campfire, שהוא חינמי לגמרי ויישאר כזה, בלי פרסומות ובלי חשבון. Campfire מגיע למוזיקאים חדשים כמעט רק כשמישהו שמשתמש בו מספר עליו.\n\nאם Campfire עזר לכם, לספר עליו לחבר מוזיקאי יעזור לו יותר מכל דבר שאני יכול לעשות בעצמי. תודה שאתם משתמשים בו!</string>
     <string name="spread_the_word_rate">דירוג %1$s</string>
