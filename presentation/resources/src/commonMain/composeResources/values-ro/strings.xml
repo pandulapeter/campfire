@@ -2115,7 +2115,7 @@
     <string name="share_qr_code">Codul QR al linkului</string>
     <string name="share_save_qr_code">Salvează codul QR</string>
     <string name="share_stop">Oprește partajarea</string>
-    <string name="share_stop_confirmation">Oprești partajarea pentru „%1$s”? Linkul nu va mai funcționa pentru nimeni. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc păstrează ultima versiune.</string>
+    <string name="share_stop_confirmation">Oprești partajarea pentru „%1$s”? Linkul nu va mai funcționa pentru nimeni. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc linkul păstrează ultima versiune.</string>
     <string name="share_link_copied">Link copiat</string>
     <string name="share_link_not_copied">Linkul nu a putut fi copiat. Încearcă din nou.</string>
     <string name="share_qr_code_saved">Cod QR salvat</string>
@@ -2139,9 +2139,9 @@
     <string name="settings_sharing_show_qr_code">Arată codul QR</string>
     <string name="settings_sharing_stop_all">Oprește toate partajările</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Oprești partajarea pentru %1$d element? Linkul lui nu va mai funcționa pentru nimeni și nici linkurile rămase de la partajările eșuate. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc păstrează ultima versiune.</item>
-        <item quantity="few">Oprești partajarea pentru toate cele %1$d elemente? Linkurile lor nu vor mai funcționa pentru nimeni și nici linkurile rămase de la partajările eșuate. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc păstrează ultima versiune.</item>
-        <item quantity="other">Oprești partajarea pentru toate cele %1$d de elemente? Linkurile lor nu vor mai funcționa pentru nimeni și nici linkurile rămase de la partajările eșuate. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc păstrează ultima versiune.</item>
+        <item quantity="one">Oprești partajarea pentru %1$d element? Linkul lui nu va mai funcționa pentru nimeni și nici linkurile rămase de la partajările eșuate. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc linkul păstrează ultima versiune.</item>
+        <item quantity="few">Oprești partajarea pentru toate cele %1$d elemente? Linkurile lor nu vor mai funcționa pentru nimeni și nici linkurile rămase de la partajările eșuate. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc unul dintre linkuri păstrează ultima versiune.</item>
+        <item quantity="other">Oprești partajarea pentru toate cele %1$d de elemente? Linkurile lor nu vor mai funcționa pentru nimeni și nici linkurile rămase de la partajările eșuate. Copiile deja importate rămân ale celor care le-au importat, iar cei care urmăresc unul dintre linkuri păstrează ultima versiune.</item>
     </plurals>
     <string name="share_stop_all_failed">Nu toate partajările au putut fi oprite. Linkurile încă afișate funcționează în continuare.</string>
     <string name="share_stop_all_failed_network">Pentru a opri partajările e nevoie de o conexiune la Dropbox. Linkurile încă afișate funcționează în continuare.</string>

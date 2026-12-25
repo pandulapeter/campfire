@@ -2041,7 +2041,7 @@
     <string name="share_qr_code">A link QR-kódja</string>
     <string name="share_save_qr_code">QR-kód mentése</string>
     <string name="share_stop">Megosztás leállítása</string>
-    <string name="share_stop_confirmation">Leállítod a(z) „%1$s” megosztását? A link senkinek sem fog működni. A már importált példányok megmaradnak, akik pedig követik, azoknál az utolsó változat marad.</string>
+    <string name="share_stop_confirmation">Leállítod a(z) „%1$s” megosztását? A link senkinek sem fog működni. A már importált példányok megmaradnak, akik pedig a linket követik, azoknál az utolsó változat marad.</string>
     <string name="share_link_copied">Link kimásolva</string>
     <string name="share_link_not_copied">A linket nem sikerült kimásolni. Próbáld újra.</string>
     <string name="share_qr_code_saved">QR-kód elmentve</string>
@@ -2065,8 +2065,8 @@
     <string name="settings_sharing_show_qr_code">QR-kód megjelenítése</string>
     <string name="settings_sharing_stop_all">Minden megosztás leállítása</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Leállítod %1$d elem megosztását? A linkje senkinek sem fog működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig követik, azoknál az utolsó változat marad.</item>
-        <item quantity="other">Leállítod mind a(z) %1$d elem megosztását? A linkjeik senkinek sem fognak működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig követik, azoknál az utolsó változat marad.</item>
+        <item quantity="one">Leállítod %1$d elem megosztását? A linkje senkinek sem fog működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig a linket követik, azoknál az utolsó változat marad.</item>
+        <item quantity="other">Leállítod mind a(z) %1$d elem megosztását? A linkjeik senkinek sem fognak működni, ahogy a sikertelen megosztások után maradt linkek sem. A már importált példányok megmaradnak, akik pedig valamelyik linket követik, azoknál az utolsó változat marad.</item>
     </plurals>
     <string name="share_stop_all_failed">Nem sikerült minden megosztást leállítani. A még listázott linkek továbbra is működnek.</string>
     <string name="share_stop_all_failed_network">A megosztások leállításához kapcsolat kell a Dropboxszal. A még listázott linkek továbbra is működnek.</string>

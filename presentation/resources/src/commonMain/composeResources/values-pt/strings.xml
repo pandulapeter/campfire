@@ -2043,7 +2043,7 @@
     <string name="share_qr_code">QR code do link</string>
     <string name="share_save_qr_code">Salvar QR code</string>
     <string name="share_stop">Parar de compartilhar</string>
-    <string name="share_stop_confirmation">Parar de compartilhar “%1$s”? O link deixa de funcionar para todos. As cópias que as pessoas já importaram continuam delas, e quem segue fica com a última versão.</string>
+    <string name="share_stop_confirmation">Parar de compartilhar “%1$s”? O link deixa de funcionar para todos. As cópias que as pessoas já importaram continuam delas, e quem segue o link fica com a última versão.</string>
     <string name="share_link_copied">Link copiado</string>
     <string name="share_link_not_copied">Não foi possível copiar o link. Tente novamente.</string>
     <string name="share_qr_code_saved">QR code salvo</string>
@@ -2067,8 +2067,8 @@
     <string name="settings_sharing_show_qr_code">Mostrar QR code</string>
     <string name="settings_sharing_stop_all">Parar de compartilhar tudo</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Parar de compartilhar %1$d item? O link dele deixa de funcionar para todos, assim como os links deixados por compartilhamentos que falharam. As cópias que as pessoas já importaram continuam delas, e quem segue fica com a última versão.</item>
-        <item quantity="other">Parar de compartilhar todos os %1$d itens? Os links deles deixam de funcionar para todos, assim como os links deixados por compartilhamentos que falharam. As cópias que as pessoas já importaram continuam delas, e quem segue fica com a última versão.</item>
+        <item quantity="one">Parar de compartilhar %1$d item? O link dele deixa de funcionar para todos, assim como os links deixados por compartilhamentos que falharam. As cópias que as pessoas já importaram continuam delas, e quem segue o link fica com a última versão.</item>
+        <item quantity="other">Parar de compartilhar todos os %1$d itens? Os links deles deixam de funcionar para todos, assim como os links deixados por compartilhamentos que falharam. As cópias que as pessoas já importaram continuam delas, e quem segue um dos links fica com a última versão.</item>
     </plurals>
     <string name="share_stop_all_failed">Não foi possível parar de compartilhar tudo. Os links que ainda aparecem na lista continuam funcionando.</string>
     <string name="share_stop_all_failed_network">Parar compartilhamentos exige conexão com o Dropbox. Os links que ainda aparecem na lista continuam funcionando.</string>
