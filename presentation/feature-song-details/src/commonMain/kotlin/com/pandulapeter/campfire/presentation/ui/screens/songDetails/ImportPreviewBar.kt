@@ -28,10 +28,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +44,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -76,6 +79,7 @@ import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.import_review_parts_left_out
 import com.pandulapeter.campfire.presentation.ui.components.controls.segmentShape
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewAction
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewPage
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportPreviewPageChoice
@@ -461,7 +465,18 @@ private fun ResolutionChoice(
                 activeContainerColor = MaterialTheme.colorScheme.primary,
                 activeContentColor = MaterialTheme.colorScheme.onPrimary,
             ),
-            label = { Text(text = label, maxLines = 1) },
+            // The fill marks the choice, and the check mark would take the room a label needs on a phone.
+            icon = {},
+            label = {
+                Text(
+                    // The row is as wide as its segments' least widths, which a label gives as its longest word's.
+                    modifier = Modifier.width(IntrinsicSize.Max),
+                    text = label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
+                )
+            },
         )
     }
 }

@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 
 /**
  * One numbered step of [PageLinkSheet]: its number in a circle beside what to do, and under the text the button that does
@@ -36,8 +38,9 @@ internal fun PageLinkStep(
     text: String,
     action: (@Composable ColumnScope.() -> Unit)? = null,
 ) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val circleSize = with(LocalDensity.current) { NUMBER_CIRCLE_SIZE.toDp() }
     Surface(
-        modifier = Modifier.size(28.dp).clearAndSetSemantics { },
+        modifier = Modifier.size(circleSize).clearAndSetSemantics { },
         shape = CircleShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
     ) {
@@ -54,3 +57,6 @@ internal fun PageLinkStep(
         action?.invoke(this)
     }
 }
+
+/** In the text's own unit, so that the circle grows with the number in it. */
+private val NUMBER_CIRCLE_SIZE = 28.sp

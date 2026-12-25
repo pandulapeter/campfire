@@ -183,8 +183,6 @@ private fun ImportReportRowItem(
             SearchableText(
                 text = lines.joinIsolated(" · "),
                 searched = row.subtitle.orEmpty(),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     },
