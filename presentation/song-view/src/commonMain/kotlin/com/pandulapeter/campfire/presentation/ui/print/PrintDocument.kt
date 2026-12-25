@@ -405,8 +405,10 @@ data class PrintLabels(
      * [value] after [label], as [labelledValue] puts it: set apart in a right-to-left language, since in a row set in a
      * left-to-right song's direction the colon would otherwise join the Latin value and the two would swap places.
      */
-    fun labelled(label: String, value: String) = labelledValue.replace(LABELLED_LABEL, label).replace(LABELLED_VALUE, value)
-        .let { if (isRightToLeft) RIGHT_TO_LEFT_ISOLATE + it + POP_DIRECTIONAL_ISOLATE else it }
+    fun labelled(label: String, value: String) = inAppDirection(labelledValue.replace(LABELLED_LABEL, label).replace(LABELLED_VALUE, value))
+
+    /** [text], in the app's words, set apart in a right-to-left language, so that a left-to-right song's direction leaves its order alone. */
+    fun inAppDirection(text: String) = if (isRightToLeft) RIGHT_TO_LEFT_ISOLATE + text + POP_DIRECTIONAL_ISOLATE else text
 
     /** [capo] followed by the key of the shapes played above it, as [capoWithShapes] puts it. */
     fun capoWithShapes(capo: String, key: String) = capoWithShapes.replace(LABELLED_VALUE, capo).replace(SHAPES_KEY, key)

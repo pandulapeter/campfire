@@ -86,7 +86,8 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
   they hang from, and a moved one lands a letter or a word off.
 - "Key: Am" is put together by a string (`print_label_value`), which a language may space or order otherwise. In a
   right-to-left app language each is wrapped in a right-to-left isolate, so it reads in its language's order inside a row
-  set in the song's direction; the three spaces stay outside, and the isolates never reach the text layer.
+  set in the song's direction; the three spaces stay outside, and the isolates never reach the text layer. So is each
+  line of the app's other words (a missing picture's sentence, a scale, a setlist's date: `wrapped`'s `isInAppWords`).
 
 ### Renderer
 

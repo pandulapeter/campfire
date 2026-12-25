@@ -212,7 +212,7 @@ private class PrintLayouter(
         columnWidth = columnWidthFor(columns)
         place(printRows.wrapped(source.title, printRows.titleStyle, columnWidth))
         if (options.showOverviewDetails) {
-            source.date?.let { place(printRows.wrapped(it, width = columnWidth)) }
+            source.date?.let { place(printRows.wrapped(it, width = columnWidth, isInAppWords = true)) }
             if (source.description.isNotBlank()) place(printRows.wrapped(source.description, width = columnWidth))
         }
         space(options.fontSize.toFloat())
@@ -341,7 +341,7 @@ private class PrintLayouter(
         if (!options.showScales || scales.isEmpty()) return emptyList()
         val heading = labels.scales?.let { printRows.wrapped(it, printRows.labelStyle, isSelectable = false) }.orEmpty()
         return heading + scales.flatMap { row ->
-            printRows.wrapped(row.title?.let { labels.labelled(it, row.text) } ?: row.text, printRows.detailStyle, isSelectable = false)
+            printRows.wrapped(row.title?.let { labels.labelled(it, row.text) } ?: row.text, printRows.detailStyle, isSelectable = false, isInAppWords = row.title == null)
         }
     }
 

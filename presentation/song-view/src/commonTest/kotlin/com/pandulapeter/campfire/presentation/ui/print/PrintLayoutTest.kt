@@ -944,6 +944,9 @@ internal class PrintLayoutTest {
 
         assertTrue(details in texts, texts.toString())
         assertTrue("\u2067روی E7: A مینور\u2069" in texts, texts.toString())
+        val untitled = entry.copy(scales = listOf(PrintScaleRow(title = null, text = "A مینور")), song = sung.copy(blocks = listOf(ChordProBlock.Image("chart.png"))))
+        val sentences = layoutPrintDocument(source(untitled), settings, persian.copy(imageNotFound = "$LABELLED_VALUE پیدا نشد."), ::measure).pages.single().texts.map { it.text }
+        assertTrue("\u2067A مینور\u2069" in sentences && "\u2067chart.png پیدا نشد.\u2069" in sentences, sentences.toString())
         val english = layoutPrintDocument(source(entry), settings, labels, ::measure).pages.single().texts.map { it.text }
         assertTrue(english.none { text -> text.any { it in '\u2066'..'\u2069' } }, english.toString())
     }
