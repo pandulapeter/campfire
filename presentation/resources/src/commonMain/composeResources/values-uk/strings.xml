@@ -1495,7 +1495,7 @@
     <string name="song_editor_find_query">Що знайти</string>
     <string name="song_editor_find_replacement">Замінити на</string>
     <string name="song_editor_find_match_count">%1$d з %2$d</string>
-    <string name="song_editor_find_no_matches">Нічого не знайдено</string>
+    <string name="song_editor_find_no_matches">Немає збігів</string>
     <string name="song_editor_find_match_case">Враховувати регістр</string>
     <string name="song_editor_find_previous">Попередній збіг</string>
     <string name="song_editor_find_next">Наступний збіг</string>
