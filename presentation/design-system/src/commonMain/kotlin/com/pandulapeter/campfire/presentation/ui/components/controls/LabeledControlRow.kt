@@ -35,6 +35,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
  * @param decidingLabel Measured for the decision alone and never drawn: the widest the label can become, for a label
  * that changes with the value (the tempo's marking), so that the form follows the widest one whatever is shown.
  * @param gap The least room between the label and the controls beside it.
+ * @param ellipsizedLabelMinWidth For a label on one line that may end in an ellipsis (a file's name): what is enough of it
+ * to stay beside the controls, however long its longest word is. Null for a label that has to be whole.
  */
 @Composable
 fun LabeledControlRow(
@@ -42,6 +44,7 @@ fun LabeledControlRow(
     label: @Composable () -> Unit,
     decidingLabel: (@Composable () -> Unit)? = null,
     gap: Dp = LABEL_CONTROLS_GAP,
+    ellipsizedLabelMinWidth: Dp? = null,
     controls: @Composable () -> Unit,
 ) {
     val stackedWidth = remember { StackedWidth() }
@@ -69,7 +72,7 @@ fun LabeledControlRow(
             }
         } else {
             val maxWidth = constraints.maxWidth
-            if (isLabelBesideControls(maxWidth, labelMinWidth, controlsWidth, gapPx, stackedAtWidth = stackedWidth.width)) {
+            if (isLabelBesideControls(maxWidth, labelWidthToKeep(labelMinWidth, ellipsizedLabelMinWidth?.roundToPx()), controlsWidth, gapPx, stackedAtWidth = stackedWidth.width)) {
                 val labelWidth = (maxWidth - controlsWidth - gapPx).coerceAtLeast(0)
                 val labels = labelMeasurables.map { it.measure(Constraints(minWidth = labelWidth, maxWidth = labelWidth)) }
                 val height = maxOf(labels.maxOfOrNull { it.height } ?: 0, controlsHeight, constraints.minHeight)
@@ -104,6 +107,9 @@ internal fun isLabelBesideControls(
     gap: Int,
     stackedAtWidth: Int,
 ) = maxWidth != stackedAtWidth && labelMinWidth + gap + controlsWidth <= maxWidth
+
+/** How much of a label has to fit beside the controls: its longest word, or less for one that may be cut to [ellipsizedMinWidth]. */
+internal fun labelWidthToKeep(longestWordWidth: Int, ellipsizedMinWidth: Int?) = minOf(longestWordWidth, ellipsizedMinWidth ?: longestWordWidth)
 
 /** The width a [LabeledControlRow] last stacked at. Not a state: it is written and read during measurement only. */
 private class StackedWidth(var width: Int = -1)

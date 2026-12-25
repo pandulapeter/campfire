@@ -26,6 +26,19 @@ class LabeledControlRowTest {
     }
 
     @Test
+    fun `a label of one long word that may be cut short stays beside the controls while enough of it is left`() {
+        val fileName = 260
+        assertFalse(isLabelBesideControls(328, labelWidthToKeep(fileName, ellipsizedMinWidth = null), 200, 16, stackedAtWidth = -1))
+        assertTrue(isLabelBesideControls(328, labelWidthToKeep(fileName, ellipsizedMinWidth = 36), 200, 16, stackedAtWidth = -1))
+        assertFalse(isLabelBesideControls(328, labelWidthToKeep(fileName, ellipsizedMinWidth = 36), 300, 16, stackedAtWidth = -1))
+    }
+
+    @Test
+    fun `a label shorter than what is kept of a cut one asks for no more than itself`() {
+        assertTrue(isLabelBesideControls(328, labelWidthToKeep(20, ellipsizedMinWidth = 36), 292, 16, stackedAtWidth = -1))
+    }
+
+    @Test
     fun `controls wider than the row put the label above them`() {
         assertFalse(isLabelBesideControls(300, 0, 320, 16, stackedAtWidth = -1))
     }
