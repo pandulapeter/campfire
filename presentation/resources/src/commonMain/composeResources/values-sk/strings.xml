@@ -1698,7 +1698,7 @@
     <string name="song_details_links_add">Pridať odkazy</string>
     <string name="song_details_attachments_edit">Spravovať prílohy</string>
     <string name="song_details_attachments_add">Priložiť súbory</string>
-    <string name="song_details_link_name">Názov (nepovinné)</string>
+    <string name="song_details_link_name">Názov (nepovinný)</string>
     <string name="song_details_link_duplicate">Táto adresa už v zozname je</string>
     <string name="song_details_languages_edit">Spravovať jazyky</string>
     <string name="song_details_languages_add">Pridať jazyky</string>

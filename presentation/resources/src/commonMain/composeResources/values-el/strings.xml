@@ -1640,7 +1640,7 @@
     <string name="song_details_links_add">Προσθήκη συνδέσμων</string>
     <string name="song_details_attachments_edit">Συνημμένα</string>
     <string name="song_details_attachments_add">Επισύναψη αρχείων</string>
-    <string name="song_details_link_name">Όνομα (προαιρετικό)</string>
+    <string name="song_details_link_name">Όνομα (προαιρετικά)</string>
     <string name="song_details_link_duplicate">Αυτή η διεύθυνση υπάρχει ήδη στη λίστα</string>
     <string name="song_details_languages_edit">Διαχείριση γλωσσών</string>
     <string name="song_details_languages_add">Προσθήκη γλωσσών</string>
