@@ -102,7 +102,7 @@ if [ -n "$CRASHES" ] || ! echo "$TOUR" | grep -q "Screen tour passed"; then
 fi
 echo "Survived: the screen tour."
 
-# Last, since the editor they open keeps its text over a restart and refuses every link after it.
+# Last, since the editor they open keeps its text over a restart and asks before every link after it.
 adb shell am force-stop "$PACKAGE"
 open_link "song/$SONG"
 open_link paste

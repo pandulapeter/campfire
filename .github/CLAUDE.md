@@ -125,7 +125,7 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   by reflection. The start checks' links name the demo library's files, so a renamed demo song is renamed in all three
   scripts.
 - **Every release build's start check also has it tour itself** (`ScreenTour`), waiting, bounded, for its verdict
-  before its last links (the editor's draft they leave refuses later starts).
+  before its last links (the editor's draft they leave has the app ask before later ones).
 - **The release builds' flows**: Android and iOS share Maestro flows (`.github/flows`), which find what they press by
   what the app tells screen readers; the web's are `run_web_flows.mjs` over DevTools, since Maestro's web driver reads
   only the DOM, never Compose's canvas. Every launch is marked as automated, checked of every process at the end.

@@ -218,7 +218,7 @@ grep "Screen tour passed" "$APP_LOG" || fail "The release build's screen tour di
 stop
 check_log "the screen tour"
 
-# Last, since the editor it opens keeps its text over a restart and refuses every link after it.
+# Last, since the editor it opens keeps its text over a restart and asks before every link after it.
 stop
 BEFORE=$(opened_links)
 start "campfire://song/$SONG"

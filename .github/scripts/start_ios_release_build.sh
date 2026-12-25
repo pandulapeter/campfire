@@ -123,7 +123,7 @@ check() {
 
 # Starts the app anew by the link and waits for it to say it took it; a process that is gone meanwhile fails at once, a
 # link not taken in two minutes fails as such. The editor's draft, which the paste and new song links leave and which
-# refuses every link after it, goes before each start.
+# has the app ask before every link after it, goes before each start.
 open_link() {
   local before
   terminate "campfire://$1"
