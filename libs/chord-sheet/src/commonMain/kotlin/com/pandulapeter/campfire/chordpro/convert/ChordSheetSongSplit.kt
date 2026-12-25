@@ -161,9 +161,18 @@ internal object ChordSheetSongSplit {
         return (firsts + candidates.map { lead(pages, it.first) }).sortedWith(compareBy({ it.place.page }, { it.place.line }))
     }
 
-    /** Whether the line at [index] of [page] is sung under the chord row right above it, set in its size, bold or not. */
+    /**
+     * Whether the line at [index] of [page] is sung under the chord row right above it, set in its size, bold or not. A lone
+     * letter in the margin (a thumb index's `A`) reads as a chord too, and stands over nothing.
+     */
     fun isUnderChordRow(page: List<Line>, index: Int) = page.getOrNull(index - 1)
-        ?.let { it.isChordRow && ChordSheetProfile.isSameSize(size(it.line), size(page[index].line)) } == true
+        ?.let { it.isChordRow && ChordSheetProfile.isSameSize(size(it.line), size(page[index].line)) && standsOver(it.line, page[index].line) } == true
+
+    private fun standsOver(row: ChordSheet.Line, line: ChordSheet.Line): Boolean {
+        val chords = row.spans.filter { it.text.isNotBlank() }
+        val words = line.spans.filter { it.text.isNotBlank() }
+        return chords.isNotEmpty() && words.isNotEmpty() && chords.minOf { it.start } < words.maxOf { it.end } && chords.maxOf { it.end } > words.minOf { it.start }
+    }
 
     /** The [count] printed lines but chord rows above [place] on its page. */
     private fun printedAbove(pages: List<List<Line>>, place: Place, count: Int): List<Place> =

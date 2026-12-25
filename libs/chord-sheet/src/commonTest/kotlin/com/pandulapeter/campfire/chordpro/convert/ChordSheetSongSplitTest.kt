@@ -273,6 +273,13 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a letter of the thumb index beside a title is no chord over it`() {
+        val pages = names.map { name -> listOfNotNull(line("G", 14.0, 0.0, bold = true).let { it.copy(spans = it.shifted(500.0)) }.takeIf { name != "Alder" }, line(name, 14.0, 0.0, bold = true)) + song(name) }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
     fun `a numbered title under its chapter’s name in the same type opens its song`() {
         val songs = (1..24).map { "$it. ${names[it % 12]} ${names[it / 2 % 12]}" }
         val pages = songs.map { title -> listOf(line(title, 14.0, 0.0, bold = true)) + song(title) }.toMutableList()
