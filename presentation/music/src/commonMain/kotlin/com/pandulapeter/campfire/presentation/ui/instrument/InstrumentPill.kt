@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -136,6 +137,8 @@ fun InstrumentPill(
     onInstrumentClicked: () -> Unit,
     onTuningClicked: () -> Unit,
 ) {
+    // In a unit that shrinks with the names: a fixed tracking would take a sixth of a short half's room at their smallest.
+    val nameStyle = if (style.letterSpacing.isSp) style.copy(letterSpacing = (style.letterSpacing.value / style.fontSize.value).em) else style
     // Dimmed the way the list items of Settings are while their section is switched off. The container a tab swap draws
     // is outside the dimmed layer, so it is given the dimmed color, which an opaque one drawn at half its alpha is.
     val alpha = if (isEnabled) 1f else DISABLED_ALPHA
@@ -159,7 +162,7 @@ fun InstrumentPill(
                     instrument = instrument,
                     tuning = tuning,
                     notation = notation,
-                    style = style,
+                    style = nameStyle,
                     minFontSize = minFontSize,
                     height = height,
                     horizontalPadding = halfPadding,
@@ -174,7 +177,7 @@ fun InstrumentPill(
                     instrument = instrument,
                     tuning = tuning,
                     notation = notation,
-                    style = style,
+                    style = nameStyle,
                     minFontSize = minFontSize,
                     halfPadding = halfPadding,
                     startInset = startInset,

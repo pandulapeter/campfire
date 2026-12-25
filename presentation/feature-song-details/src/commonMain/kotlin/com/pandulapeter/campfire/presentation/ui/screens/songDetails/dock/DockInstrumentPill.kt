@@ -73,8 +73,8 @@ internal fun DockInstrumentPill(
         // the dividers as its play and stop's mark: the card's room goes to the names before they shrink.
         halfPadding = if (isTall) dockTallChipPadding(compactness) else DOCK_COMPACT_CHIP_PADDING,
         // A long tuning ("Double drop D") in a narrow card, or in a one-line card the row cuts short so that its chips keep
-        // their room (`DockScrollingRow`), shrinks a little before it is cut short.
-        minFontSize = DOCK_CARD_MIN_FONT_SIZE,
+        // their room (`DockScrollingRow`), shrinks before it is cut short, further in the stacked card, whose width is fixed.
+        minFontSize = if (isTall) DOCK_TALL_CARD_MIN_FONT_SIZE else DOCK_CARD_MIN_FONT_SIZE,
         isControlAtStart = isTunerAtStart,
         control = {
             DockRowEnd(isShown = tuner != null, expandFrom = if (isTunerAtStart) Alignment.Start else Alignment.End) {
@@ -132,5 +132,8 @@ internal fun dockLineCardWidth(chordDiagrams: ChordDiagrams, hasTuner: Boolean) 
     controlWidth = if (hasTuner) DividerDefaults.Thickness + DOCK_END_BUTTON_WIDTH else INSTRUMENT_PILL_EDGE_PADDING,
 )
 
-/** How small a stacked card's names get before they are cut short: about `labelSmall`, still read at a glance. */
+/** How small a one-line card's names get before they are cut short: about `labelSmall`, still read at a glance. */
 private val DOCK_CARD_MIN_FONT_SIZE = 11.sp
+
+/** The same for a stacked card's, which a phone leaves 60 dp for: "Стандартний" is whole at no larger size. */
+private val DOCK_TALL_CARD_MIN_FONT_SIZE = 8.5.sp
