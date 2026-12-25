@@ -129,8 +129,8 @@
         <item quantity="other">%1$d estilos importados</item>
     </plurals>
     <plurals name="import_result_files_restored">
-        <item quantity="one">%1$d archivo que faltaba añadido</item>
-        <item quantity="other">%1$d archivos que faltaban añadidos</item>
+        <item quantity="one">%1$d archivo faltante añadido</item>
+        <item quantity="other">%1$d archivos faltantes añadidos</item>
     </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d canción ya estaba en tu biblioteca</item>
@@ -427,7 +427,7 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Etiquetas</string>
     <string name="songs_tags_none">Sin etiquetas</string>
-    <string name="songs_tags_followed">Seguido</string>
+    <string name="songs_tags_followed">Siguiendo</string>
     <string name="songs_tags_no_longer_updated">Ya no se actualiza</string>
     <string name="followed_updated_on">Actualizado el %1$s</string>
     <string name="followed_needs_newer_campfire">Actualiza Campfire para obtener la última versión</string>
@@ -509,7 +509,7 @@
     <string name="setlists_unarchive">Desarchivar repertorio</string>
     <string name="setlists_archived">Archivado</string>
     <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
-    <string name="shared_link_mark">Compartido como enlace</string>
+    <string name="shared_link_mark">Enlace compartido</string>
     <string name="section_header_expanded">Expandido</string>
     <string name="section_header_collapsed">Contraído</string>
     <string name="setlists_share">Compartir repertorio</string>
@@ -616,7 +616,7 @@
     <string name="settings_dock_tuner_description">Muestra el afinador junto al instrumento en el dock. Desactivado, el afinador está en el menú de la canción.</string>
     <string name="settings_setlists_description">La pestaña Repertorios y la opción de añadir canciones a repertorios. Si se desactiva, solo se ocultan: no se elimina ningún repertorio.</string>
     <string name="settings_random_picks_description">Cinco canciones al azar al principio de una lista de más de 20, nuevas cada hora</string>
-    <string name="settings_song_details_lookup">Detalles de canciones en línea</string>
+    <string name="settings_song_details_lookup">Detalles en línea de las canciones</string>
     <string name="settings_song_details_lookup_description">Ofrece buscar en MusicBrainz e iTunes el artista, el álbum, el año y los compositores de una canción mientras se editan sus detalles</string>
     <string name="settings_cover_art">Portadas</string>
     <string name="settings_cover_art_description">Muestra junto a cada canción la portada del álbum que indica, descargándola una vez y guardando una copia en este dispositivo</string>
@@ -644,7 +644,7 @@
     <string name="settings_audience_title">Título de la canción</string>
     <string name="settings_audience_title_description">Muestra el título y el artista sobre la primera página de una canción. Una página sin letra los muestra siempre.</string>
     <string name="settings_audience_played_section">Resaltar lo que suena</string>
-    <string name="settings_audience_played_section_description">Atenúa el resto de la página mientras un acompañamiento toca una de sus secciones</string>
+    <string name="settings_audience_played_section_description">Atenúa el resto de la página mientras una base de acompañamiento toca una de sus secciones</string>
     <string name="settings_group_song_page">Lectura</string>
     <string name="settings_group_sections">Secciones</string>
     <string name="preferences_page_song">Canción</string>
@@ -1185,9 +1185,9 @@
     <string name="tuner_notice_silent">Aún no se oye nada. Si está sonando una cuerda, comprueba que el micrófono no esté silenciado ni con el volumen al mínimo, y que Campfire pueda usarlo.</string>
     <string name="tuner_notice_waiting">Selecciona cualquier cosa de la página o pulsa una tecla para que el navegador pueda escuchar.</string>
     <string name="tuner_use_microphone">Usar el micrófono</string>
-    <string name="tuner_notice_silent_enhancements">Comprueba que el micrófono no esté silenciado y que Campfire pueda usarlo. Windows también puede eliminar una nota sostenida como si fuera ruido: desactiva las mejoras de audio de este micrófono en la configuración de sonido.</string>
+    <string name="tuner_notice_silent_enhancements">Comprueba que el micrófono no esté silenciado y que Campfire pueda usarlo. Windows también puede eliminar una nota mantenida como si fuera ruido: desactiva las mejoras de audio de este micrófono en la configuración de sonido.</string>
     <string name="tuner_open_settings">Abrir ajustes</string>
-    <string name="tuner_open_sound_settings">Abrir ajustes de sonido</string>
+    <string name="tuner_open_sound_settings">Abrir configuración de sonido</string>
     <string name="tuner_ask_again">Volver a preguntar</string>
 
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
@@ -1323,8 +1323,8 @@
     <string name="scale_persian">persa</string>
     <string name="scale_enigmatic">enigmática</string>
     <string name="scale_oriental">oriental</string>
-    <string name="scale_major_locrian">locria mayor</string>
-    <string name="scale_lydian_minor">lidia menor</string>
+    <string name="scale_major_locrian">locrio mayor</string>
+    <string name="scale_lydian_minor">lidio menor</string>
     <string name="scale_leading_whole_tone">de tonos enteros con sensible</string>
     <string name="scale_flamenco">flamenca</string>
     <string name="scale_spanish_eight_tone">española de ocho notas</string>
@@ -1461,7 +1461,7 @@
     <string name="field_problem_unreadable_step">Este paso no se puede leer, así que suena como un silencio.</string>
     <string name="field_problem_needs_newer_version">Este estilo necesita una versión más reciente de Campfire, así que en su lugar suena el automático.</string>
     <string name="field_problem_bar_off_resolution">Los pasos de este compás no encajan con los pasos por pulso, así que suena tal como está escrito, pero no se puede editar en la cuadrícula de pasos.</string>
-    <string name="field_problem_meter_not_filled">Los compases de ninguna pista se ajustan a esta indicación de compás.</string>
+    <string name="field_problem_meter_not_filled">Ninguna pista tiene compases que encajen con esta indicación de compás.</string>
     <string name="field_problem_unreadable_meter">Esto no es una indicación de compás, así que el estilo suena tal como está escrito para 4/4.</string>
     <string name="field_problem_unreadable_track">Esta línea no nombra ningún instrumento antes de los dos puntos, así que no suena nada de ella.</string>
     <string name="field_problem_line_outside_style">Esta línea está fuera de cualquier estilo, así que no suena nada de ella.</string>
@@ -1477,7 +1477,7 @@
     <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna sección puede tocarse sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
     <string name="field_problem_reserved_style_label">«none» significa sin estilo, así que ningún estilo suena nunca con ese nombre. Cámbiale el nombre.</string>
     <string name="field_problem_unknown_grid">Ninguna cuadrícula tiene este nombre, así que la base se salta esta sección.</string>
-    <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya tiene este nombre, así que las secciones que se tocan sobre él usan esa. Cámbiale el nombre a una de las dos.</string>
+    <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya tiene este nombre, así que las secciones que lo usan se tocan sobre esa. Cámbiale el nombre a una de las dos.</string>
     <string name="field_problem_unknown_style">Ningún estilo tiene este nombre, así que en su lugar suena el automático.</string>
     <string name="field_problem_shadowed_style">Un estilo de más arriba ya tiene este nombre, así que este nunca suena. Cámbiale el nombre.</string>
     <string name="field_problem_unreadable_tab_bar">Las notas no están espaciadas por igual, así que nada indica cuándo tocarlas. Da a cada pulso del compás el mismo número de guiones.</string>
@@ -1566,7 +1566,7 @@
         <item quantity="one">%1$s pulso</item>
         <item quantity="other">%1$s pulsos</item>
     </plurals>
-    <string name="song_details_grid_held">sostenido</string>
+    <string name="song_details_grid_held">mantenido</string>
     <string name="song_details_grid_repeat_bar">repetir compás</string>
     <string name="song_details_grid_repeat_two_bars">repetir dos compases</string>
     <string name="song_details_grid_stroke_down">abajo</string>
@@ -1620,9 +1620,9 @@
     <string name="audience_screen_none_hint_ios">Abre el Centro de control, selecciona Duplicar pantalla y elige un Apple TV u otro televisor con AirPlay, y aparecerá aquí. Una pantalla conectada por cable también aparece aquí.</string>
     <string name="audience_screen_none_hint_mac">Conecta una pantalla por cable, o selecciona Duplicar pantalla en el Centro de control y elige un televisor con AirPlay. Úsalo como pantalla independiente, no duplicada, y aparecerá aquí.</string>
     <string name="audience_screen_none_hint_android">Conecta un televisor o un proyector con un adaptador de USB-C a HDMI, o de forma inalámbrica si ambos dispositivos son compatibles con Miracast, y aparecerá aquí. No todos los teléfonos y tabletas pueden enviar su imagen por cable.</string>
-    <string name="audience_screen_unlisted_browser">Este navegador no puede mostrar la lista de tus pantallas. En Chrome o Edge, en un ordenador, aparecen aquí, y Campfire ocupa por completo la que elijas.</string>
+    <string name="audience_screen_unlisted_browser">Este navegador no puede mostrar la lista de tus pantallas. En Chrome o Edge, en una computadora, aparecen aquí, y Campfire ocupa por completo la que elijas.</string>
     <string name="audience_screen_unlisted_permission">Para ver aquí tus otras pantallas, permite en los ajustes del navegador que este sitio administre ventanas en todas tus pantallas.</string>
-    <string name="audience_screen_unlisted_system">Tu sistema no permite que las aplicaciones elijan una pantalla, así que mueve tú la ventana a la otra.</string>
+    <string name="audience_screen_unlisted_system">Tu sistema no permite que las apps elijan una pantalla, así que mueve tú la ventana a la otra.</string>
     <string name="audience_screen_new_window">Ventana nueva</string>
     <string name="audience_screen_new_window_description">Muévela a la otra pantalla y llena con ella esa pantalla</string>
     <string name="audience_screen_unnamed">Pantalla conectada</string>
@@ -1695,11 +1695,11 @@
     <string name="song_details_key_change">Tonalidad: %1$s</string>
     <string name="tab_notice_octave_up">Subida una octava para que quepa en el mástil</string>
     <string name="tab_notice_octave_down">Bajada una octava para que quepa en el mástil</string>
-    <string name="tab_notice_other_instrument">Tablatura de %1$s, pasada a tu instrumento</string>
+    <string name="tab_notice_other_instrument">%1$s: tablatura pasada a tu instrumento</string>
     <string name="tab_notice_not_moved">Se muestra tal como está escrita: no se puede pasar a tu afinación</string>
-    <string name="tab_notice_not_moved_instrument">Tablatura de %1$s, tal como está escrita: no se puede pasar a tu instrumento</string>
+    <string name="tab_notice_not_moved_instrument">%1$s: tablatura tal como está escrita; no se puede pasar a tu instrumento</string>
     <string name="tab_notice_hidden">Tablatura oculta</string>
-    <string name="tab_notice_hidden_instrument">Tablatura de %1$s oculta</string>
+    <string name="tab_notice_hidden_instrument">%1$s: tablatura oculta</string>
     <string name="song_details_svg_not_shown">Imagen SVG no mostrada</string>
     <string name="song_details_dock_playing">Ejecución</string>
     <string name="song_details_dock_tempo">Tempo</string>
@@ -1910,7 +1910,7 @@
     <string name="app_update_later">Más tarde</string>
     <string name="app_update_new_version">Ya está aquí Campfire %1$s</string>
     <string name="app_update_new_version_hint">Puedes descargar la nueva versión desde donde conseguiste Campfire.</string>
-    <string name="app_update_new_version_hint_microsoft_store">Hay una versión más reciente en Microsoft Store. Cierra Campfire antes de actualizarla allí, para que la actualización pueda terminar.</string>
+    <string name="app_update_new_version_hint_microsoft_store">Hay una versión más reciente en Microsoft Store. Cierra Campfire antes de actualizarlo allí, para que la actualización pueda terminar.</string>
     <string name="app_update_requires_os">Campfire %1$s necesita %2$s o posterior</string>
     <string name="app_update_downloaded">Actualización descargada</string>
     <string name="app_update_downloaded_hint">Campfire tiene que reiniciarse para terminar de instalarla.</string>
@@ -2067,7 +2067,7 @@
     <string name="settings_sharing_stop_all">Dejar de compartir todo</string>
     <plurals name="settings_sharing_stop_all_confirmation">
         <item quantity="one">¿Dejar de compartir %1$d elemento? Su enlace dejará de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes lo siguen conservan la última versión.</item>
-        <item quantity="other">¿Dejar de compartir los %1$d elementos? Sus enlaces dejarán de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes lo siguen conservan la última versión.</item>
+        <item quantity="other">¿Dejar de compartir los %1$d elementos? Sus enlaces dejarán de funcionar para todos, igual que los enlaces que hayan quedado de intentos de compartir fallidos. Las copias que otros ya importaron siguen siendo suyas, y quienes los siguen conservan la última versión.</item>
     </plurals>
     <string name="share_stop_all_failed">No se pudo dejar de compartir todo. Los enlaces que siguen en la lista siguen funcionando.</string>
     <string name="share_stop_all_failed_network">Para dejar de compartir se necesita conexión con Dropbox. Los enlaces que siguen en la lista siguen funcionando.</string>
@@ -2170,7 +2170,7 @@
     <string name="shortcut_find_step_from_query">Coincidencia siguiente o anterior, desde el texto a buscar</string>
     <string name="shortcut_preview_turn">Página anterior o siguiente</string>
     <string name="shortcut_preview_ends">Primera o última página</string>
-    <string name="shortcut_preview_zoom">Ampliar la página</string>
+    <string name="shortcut_preview_zoom">Ampliar o reducir la página</string>
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s y %2$s</string>
     <string name="list_with_last">%1$s y %2$s</string>
@@ -2266,7 +2266,7 @@
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
     <string name="style_play">Reproducir este estilo en bucle</string>
     <string name="style_loop_status">Solo suena «%1$s»</string>
-    <string name="style_loop_end">Tocar toda la canción</string>
+    <string name="style_loop_end">Reproducir toda la canción</string>
     <string name="shortcut_backing_save">Guardar el estilo</string>
     <string name="shortcut_backing_save_as_new">Guardar como estilo nuevo</string>
     <string name="backing_actions">Acciones del estilo</string>
