@@ -209,7 +209,7 @@ internal object SongHeader {
                 lines[artist].source.spans.maxOfOrNull { it.size }?.let { it < (lines[first].source.spans.maxOfOrNull { span -> span.size } ?: 1.0) } == true)) {
             trailing += "{artist: ${headerValue(credit ?: nameOf(lines[artist].text))}}"
             omitted += artist
-        } else if (kinds.getOrNull(artist) == LineKind.LYRIC && (lines[artist].isHeaderPart && !ChordSheetTitles.isPageHeading(title) || isCenteredUnder(lines[artist], lines[first], lines))) {
+        } else if (kinds.getOrNull(artist) == LineKind.LYRIC && (lines[artist].isHeaderPart && !ChordSheetTitles.isPageHeading(title) || isCenteredUnder(lines[artist], lines[first], lines) && !isSungOn(artist, lines[first], lines, kinds))) {
             // The part printed beside the title, or the line centred under a centred one, is the subtitle the ChordPro
             // app sets there.
             leading += "{subtitle: ${headerValue(lines[artist].text.trim())}}"
@@ -327,6 +327,16 @@ internal object SongHeader {
         val margin = lines.mapNotNull { rendered -> rendered.source.spans.firstOrNull { it.text.isNotBlank() }?.start }.minOrNull() ?: return false
         return titleInk.first().start > margin + size * 2 && lineInk.first().start > margin + size * 2 &&
             abs((lineInk.first().start + lineInk.last().end) - (titleInk.first().start + titleInk.last().end)) / 2 <= size
+    }
+
+    /**
+     * Whether the line at [index] is as likely the first of a song centred as a whole under its [title], which the lyric after it
+     * and most of the others are too: a second credit line is centred alone.
+     */
+    private fun isSungOn(index: Int, title: Rendered, lines: List<Rendered>, kinds: List<LineKind>): Boolean {
+        val next = (index + 1..lines.lastIndex).firstOrNull { kinds[it] != LineKind.BLANK } ?: return false
+        val sung = (next..lines.lastIndex).filter { kinds[it] == LineKind.LYRIC }
+        return next in sung && isCenteredUnder(lines[next], title, lines) && sung.count { isCenteredUnder(lines[it], title, lines) } * 2 > sung.size
     }
 
     /**

@@ -136,6 +136,18 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `the first line of a book’s song centred as a whole is sung`() {
+        fun centred(text: String, size: Double, bold: Boolean = false) = line(text, size, 0.0, bold).let { it.copy(spans = it.shifted(280.0 - text.length * size * 0.3)) }
+        val songs = List(48) { "${names[it % 12]} ${names[it / 12]}" }
+        val pages = songs.map { name ->
+            listOf(centred(name, 16.0, bold = true), centred("Morning on the river $name", 10.0), centred("Lanterns on the water", 10.0), centred("And all of us are singing the song of the river again", 10.0), centred("Until the night", 10.0), centred("Is gone", 10.0))
+        }
+        val converted = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
+
+        assertEquals(songs.map { "{title: $it}\n\nMorning on the river $it\nLanterns on the water" }, converted.map { it.lines().take(4).joinToString("\n") })
+    }
+
+    @Test
     fun `a bold section’s name before its chords opens no song`() {
         val pages = names.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) + line("Interlude: G D", 10.0, 0.0, bold = true) + song(it) }
 
