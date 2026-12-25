@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.widget
 
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtResult
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Hands the widgets a snapshot ([files]), with the cover thumbnails its songs name. The covers come the way the songs
@@ -27,7 +29,8 @@ internal class WidgetPublisher(
      * Writes [snapshot] with the covers of [allCoverAddresses] (each song's address by its file name) that a widget
      * [placed] can show ([coverAddressesShownBy]) and that already have a thumbnail, so that it reaches the widgets at
      * once; then deletes the thumbnails no such song names, and makes the missing ones, writing the snapshot again with
-     * them where it made any. With no widget placed, nothing is fetched and every thumbnail goes.
+     * them where it made any. With no widget placed, nothing is fetched and every thumbnail goes. Cancelled among the
+     * missing ones (the app left while a large library's covers download), it still names those it made.
      *
      * The order keeps a widget from naming a file that is not there: a thumbnail is named only once it is written, and
      * deleted only once the snapshot that stops naming it has replaced the one before it.
@@ -43,20 +46,23 @@ internal class WidgetPublisher(
         unused.forEach { files.deleteCover(it) }
         var madeCount = 0
         var failedCount = 0
-        addressesByName.filterKeys { it !in available }.forEach { (name, url) ->
-            val thumbnail = (getCoverArt(url) as? CoverArtResult.Image)?.let { makeThumbnail(it.bytes) }
-            if (thumbnail != null && files.writeCover(name = name, bytes = thumbnail)) {
-                available += name
-                madeCount++
-            } else {
-                failedCount++
+        try {
+            addressesByName.filterKeys { it !in available }.forEach { (name, url) ->
+                val thumbnail = (getCoverArt(url) as? CoverArtResult.Image)?.let { makeThumbnail(it.bytes) }
+                if (thumbnail != null && files.writeCover(name = name, bytes = thumbnail)) {
+                    available += name
+                    madeCount++
+                } else {
+                    failedCount++
+                }
             }
-        }
-        if (unused.isNotEmpty() || madeCount > 0 || failedCount > 0) {
-            println("Widget covers: $madeCount made, $failedCount without one, ${unused.size} removed, ${available.size} in use")
-        }
-        if (madeCount > 0) {
-            files.writeSnapshot(snapshot.withCovers(addresses = coverAddresses, available = available))
+        } finally {
+            if (unused.isNotEmpty() || madeCount > 0 || failedCount > 0) {
+                println("Widget covers: $madeCount made, $failedCount without one, ${unused.size} removed, ${available.size} in use")
+            }
+            if (madeCount > 0) {
+                withContext(NonCancellable) { files.writeSnapshot(snapshot.withCovers(addresses = coverAddresses, available = available)) }
+            }
         }
     }
 }

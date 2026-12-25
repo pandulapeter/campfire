@@ -10,6 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.widget
 
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtResult
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -78,6 +82,21 @@ class WidgetPublisherTest {
         assertEquals(widgetCoverName("https://covers/a.jpg"), last.coverOf("a.cho"))
         assertNull(last.coverOf("b.cho"))
         assertNull(last.coverOf("c.cho"))
+    }
+
+    @Test
+    fun `a run cancelled among the covers names the ones it made`() = runTest {
+        val files = FakeWidgetFiles()
+        val publisher = WidgetPublisher(
+            files = files,
+            getCoverArt = { url -> if (url == addresses["b.cho"]) awaitCancellation() else CoverArtResult.Image(url.encodeToByteArray()) },
+            makeThumbnail = { it },
+        )
+        val run = launch { publisher.publish(snapshot = snapshot, allCoverAddresses = addresses, placed = everyWidget) }
+        runCurrent()
+        run.cancelAndJoin()
+        assertEquals(widgetCoverName("https://covers/a.jpg"), files.snapshots.last().coverOf("a.cho"))
+        assertNull(files.snapshots.last().coverOf("b.cho"))
     }
 
     @Test
