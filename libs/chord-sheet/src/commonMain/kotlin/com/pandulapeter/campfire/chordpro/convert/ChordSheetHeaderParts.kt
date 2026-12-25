@@ -19,11 +19,13 @@ import com.pandulapeter.campfire.chordpro.convert.PlacedLine.Companion.text
  * a centre, and a right part (the title in the middle, the subtitle at the right margin). Only the lines above the
  * first chord row are read, and only a gap of [GAP] ems splits one: no line of text or of a song leaves one that wide, but
  * a chord row does, and a lyric whose chords are printed at the right margin, neither of which is split. A book's titles
- * lose what stands behind them on any line of a page ([titleAndTail]).
+ * lose what stands behind them on any line of a page ([titleParts]).
  */
 internal object ChordSheetHeaderParts {
     private const val GAP = 3.0
     private const val MAX_LINES = 5
+    private const val WORD_GAP = 0.1
+    private val DASHES = setOf("-", "\u2013", "\u2014")
 
     /** The page's lines, each header line printed in parts split into one line per part, all but the first flagged. */
     fun split(lines: List<ChordSheet.Line>): List<PlacedLine> {
@@ -55,7 +57,7 @@ internal object ChordSheetHeaderParts {
 
     /**
      * A book's title [line], and as a line of its own what is printed far behind the title and is none of it: the song's
-     * chords, its capo, or figures. What stands before the title, its number as a rule, stays with it.
+     * chords, its capo, a label with what it names (`Intro: C G`), or figures. What stands before the title, its number as a rule, stays with it.
      */
     fun titleAndTail(line: ChordSheet.Line): List<ChordSheet.Line> {
         val parts = parts(line, origin = 0).map { it.line.spans }
@@ -74,7 +76,33 @@ internal object ChordSheetHeaderParts {
         return line.spans.subList(0, end ?: line.spans.size)
     }
 
-    private fun isTail(part: String) = part.none(Char::isLetter) || ChordSheetConverter.isSongPart(part) || ChordSheetSpellings.isRow(part)
+    /**
+     * A book's title [line] as [titleAndTail] cuts it, its title cut once more behind [leadingWords] where the words after them,
+     * all of them in the other weight, are its credit, its tune, or a psalm. The dash between the two, or the bracket opening
+     * in their weight, goes with those. A letter whose font fails to say it is bold is no change of weight, as it stands
+     * inside a word.
+     */
+    fun titleParts(line: ChordSheet.Line): List<PlacedLine> {
+        val parts = titleAndTail(line)
+        val title = parts.first()
+        val lead = leadingWords(title)
+        val isBold = lead.firstOrNull { span -> span.text.any(Char::isLetter) }?.isBold
+        val end = lead.indexOfLast { it.text.isNotBlank() && it.isBold == isBold && it.text.trim() !in DASHES } + 1
+        val words = title.spans.take(end)
+        val rest = title.spans.drop(end)
+        val credit = if (isBehind(words, rest)) listOf(PlacedLine(title.copy(spans = rest), origin = 0, isHeaderPart = true)) else emptyList()
+        return listOf(PlacedLine(if (credit.isEmpty()) title else title.copy(spans = words), origin = 0)) + credit + parts.drop(1).map { PlacedLine(it, origin = 0) }
+    }
+
+    private fun isBehind(words: List<ChordSheet.Span>, rest: List<ChordSheet.Span>): Boolean {
+        val last = words.lastOrNull() ?: return false
+        val next = rest.firstOrNull { it.text.isNotBlank() } ?: return false
+        val isApart = rest.first().text.firstOrNull()?.isWhitespace() == true || last.text.lastOrNull()?.isWhitespace() == true || maxOf(next.start - last.end, last.start - next.end) > last.size * WORD_GAP
+        val isBold = words.firstOrNull { span -> span.text.any(Char::isLetter) }?.isBold ?: return false
+        return isApart && rest.none { span -> span.isBold == isBold && span.text.any(Char::isLetterOrDigit) } && rest.sumOf { span -> span.text.count(Char::isLetter) } >= 2
+    }
+
+    private fun isTail(part: String) = part.none(Char::isLetter) || ':' in part || ChordSheetConverter.isSongPart(part) || ChordSheetSpellings.isRow(part)
 
     /** [line] cut at each gap of [GAP] ems, all but its first part flagged. */
     private fun parts(line: ChordSheet.Line, origin: Int): List<PlacedLine> {

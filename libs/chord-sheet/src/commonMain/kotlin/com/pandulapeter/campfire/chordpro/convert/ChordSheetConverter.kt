@@ -86,10 +86,10 @@ public object ChordSheetConverter {
                 val place = ChordSheetSongSplit.Place(pageIndex, lineIndex)
                 if (groups.isEmpty() || place in cuts.opens) groups += mutableListOf<Rendered>()
                 if (place in cuts.dropped) return@forEachIndexed
-                val parts = if (place in cuts.titles) ChordSheetHeaderParts.titleAndTail(line.source) else emptyList()
-                val title = if (parts.size > 1) line.renderedAs(parts.first(), normalize) else line
+                val parts = if (place in cuts.titles) ChordSheetHeaderParts.titleParts(line.source) else emptyList()
+                val title = if (parts.size > 1) line.renderedAs(parts.first().line, normalize) else line
                 groups.last() += (cuts.numbers[place]?.let { length -> withoutNumber(title, length) } ?: title).copy(isSongTitle = place in cuts.titles)
-                parts.drop(1).mapTo(groups.last()) { line.renderedAs(it, normalize).copy(isFromLabel = true) }
+                parts.drop(1).mapTo(groups.last()) { line.renderedAs(it.line, normalize).copy(isFromLabel = !it.isHeaderPart, isHeaderPart = it.isHeaderPart) }
             }
         }
         // The model learned to see one song on a page: in a book it reads most of the others as clutter, verses and titles alike.
@@ -377,8 +377,11 @@ public object ChordSheetConverter {
         return page.mapIndexed { index, line ->
             val isChordRow = line.text.isNotBlank() && (chordTokens(line) != null ||
                 spelling != null && ChordSheetLooseRows.isReadable(line) && ChordSheetLooseRows.read(line.text, spelling = spelling)?.let { row -> row.chords > 1 && row.words.distinctBy { it.text }.size > 1 } == true)
-            val isTitleShaped = line.text.isNotBlank() && !isChordRow && !line.isMarginLabel && !isHeading(line.text) && !isLabelOrChords(line.text) && metadata(line.text) == null
-            ChordSheetSongSplit.Line(line.text.trim(), line.source, isChordRow, isTitleShaped, isTitleShaped && index == lead && SongHeader.isTitle(line, page, profile))
+            // What a book prints far behind a title says nothing of it.
+            val title = ChordSheetHeaderParts.titleAndTail(line.source).first().takeIf { !isChordRow && PlacedLine.text(it.spans).count(Char::isLetter) > 1 } ?: line.source
+            val text = if (title === line.source) line.text else clean(PlacedLine.text(title.spans))
+            val isTitleShaped = text.isNotBlank() && !isChordRow && !line.isMarginLabel && !isHeading(text) && !isLabelOrChords(text) && metadata(text) == null
+            ChordSheetSongSplit.Line(text.trim(), title, isChordRow, isTitleShaped, isTitleShaped && index == lead && SongHeader.isTitle(line, page, profile))
         }
     }
 

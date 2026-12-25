@@ -199,7 +199,7 @@ internal object SongHeader {
         // A "by Someone" a blank line below the title is the credit of a page whose paragraphs stand apart.
         val artist = (if (named == null) creditApart(lines, kinds, last + 1) else null) ?: (last + 1)
         // Straight under the title, "by Someone" or "Someone (1788)" is the credit it reads as, which it is not as a line of lyrics.
-        val credit = creditOf(lines, kinds, artist)
+        val credit = dashedName(lines, artist) ?: creditOf(lines, kinds, artist)
         // A line between the title and the row of the song's key, tempo, or time, where no lyric ever stands, names the artist,
         // so there a name longer than the title is the artist all the same.
         val isOverMetadata = kinds.getOrNull(artist + 1) == LineKind.METADATA
@@ -281,6 +281,13 @@ internal object SongHeader {
         val name = creditName(text) ?: return null
         val isName = ChordSheetArtistLine.isCredited(name) || name.none(Char::isWhitespace) && startsUnlikeLyrics(lines, kinds, index)
         return name.takeIf { isName || ':' in text || kinds.getOrNull(index + 1) == LineKind.METADATA }
+    }
+
+    /** The name printed beside the title behind a dash (`Riverlight – The Invented Band`), the two told apart by their weight. */
+    private fun dashedName(lines: List<Rendered>, index: Int): String? {
+        val part = lines.getOrNull(index)?.takeIf { it.isHeaderPart }?.text?.trim() ?: return null
+        val name = part.trimStart('-', '\u2013', '\u2014').trimStart()
+        return if (name.length == part.length || name.none(Char::isLetter)) null else creditName(name) ?: name
     }
 
     /**

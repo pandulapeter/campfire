@@ -273,6 +273,22 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `what stands behind a book’s title in another weight is its artist or its subtitle`() {
+        fun converted(rest: String) = names.map { listOf(behind(line(it, 14.0, 0.0, bold = true), line(rest, 14.0, 0.0))) + song(it) }
+            .let { pages -> ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) })) }.map { it.lines().take(2) }
+
+        assertEquals(names.map { listOf("{title: $it}", "{artist: The Invented Band}") }, converted("\u2013 The Invented Band"))
+        assertEquals(names.map { listOf("{title: $it}", "{subtitle: (to the tune of the river song)}") }, converted("(to the tune of the river song)"))
+    }
+
+    @Test
+    fun `a title keeps a letter whose font does not say it is bold`() {
+        val pages = names.map { name -> listOf(line("$name lights", 14.0, 0.0, bold = true).let { title -> title.copy(spans = title.spans.mapIndexed { index, span -> if (index >= name.length + 5) span.copy(isBold = false) else span }) }) + song(name) }
+
+        assertEquals(names.map { "$it lights" }, titles(pages))
+    }
+
+    @Test
     fun `a letter of the thumb index beside a title is no chord over it`() {
         val pages = names.map { name -> listOfNotNull(line("G", 14.0, 0.0, bold = true).let { it.copy(spans = it.shifted(500.0)) }.takeIf { name != "Alder" }, line(name, 14.0, 0.0, bold = true)) + song(name) }
 
@@ -355,6 +371,30 @@ class ChordSheetSongSplitTest {
         val pages = names.indices.map { listOf(title(it, if (it % 2 == 0) "G  D" else "Capo 2")) + song(names[it], verses = 5) }
 
         assertEquals(names.map { "The $it tree" }, titles(pages.chunked(2).map { it.flatten() }))
+    }
+
+    @Test
+    fun `a title opens its song whatever chords or label stand far behind it in larger type`() {
+        val tails = listOf("Intro:", "Intro: a  a  G  G  F  a", "//: F  F")
+        val pages = names.mapIndexed { index, name ->
+            val title = line("The $name tree", 11.0, 0.0, bold = true)
+            listOf(if (index % 2 == 0) title else title.copy(spans = title.spans + line(tails[index % 3], 16.0, 0.0).shifted(300.0))) + song(name, verses = 5)
+        }
+
+        assertEquals(names.map { "The $it tree" }, titles(pages.chunked(2).map { it.flatten() }))
+    }
+
+    @Test
+    fun `a chapter’s page and a chapter’s name over the columns are no song`() {
+        val pages = names.chunked(2).flatMapIndexed { index, (first, second) ->
+            val chapter = if (index % 2 == 0) listOf(listOf(line("Part $index", 18.0, 0.0), line("Songs of the $first", 24.0, 0.0), line("${index + 3}", 9.0, 0.0))) else emptyList()
+            fun column(name: String, number: Int) = (listOf(line("$name Road", 14.0, 0.0)) + song(name)).map { it.copy(column = number) }
+            chapter + listOf(listOf(line("Songs for the way", 14.0, 0.0)).filter { index % 2 == 1 } + column(first, 0) + column(second, 1))
+        }
+        val songs = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
+
+        assertEquals(names.map { "$it Road" }, titles(pages))
+        assertEquals(emptyList(), songs.filter { "Songs" in it || "Part" in it })
     }
 
     @Test
