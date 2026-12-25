@@ -161,6 +161,26 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a title wrapped after a number in larger type is read whole`() {
+        val pages = names.mapIndexed { index, name ->
+            val number = line("1A${index + 1}", 18.0, 0.0)
+            listOf(number.copy(spans = number.spans + line(" The road of", 15.0, 0.0).shifted(40.0)), line("the $name", 15.0, 0.0)) + song(name)
+        }
+
+        assertEquals(names.mapIndexed { index, name -> "1A${index + 1} The road of the $name" }, titles(pages))
+    }
+
+    @Test
+    fun `a title wrapped behind a number and a stroke of another weight is read whole`() {
+        val pages = names.mapIndexed { index, name ->
+            val number = line("${index + 1} |", 13.0, 0.0)
+            listOf(number.copy(spans = number.spans + line(" $name (sung on the", 13.0, 0.0, bold = true).shifted(40.0)), line("road home)", 13.0, 0.0, bold = true)) + song(name)
+        }
+
+        assertEquals(names.map { "$it (sung on the road home)" }, titles(pages).map { it?.substringAfter("| ") })
+    }
+
+    @Test
     fun `the first line of a book’s song centred as a whole is sung`() {
         fun centred(text: String, size: Double, bold: Boolean = false) = line(text, size, 0.0, bold).let { it.copy(spans = it.shifted(280.0 - text.length * size * 0.3)) }
         val songs = List(48) { "${names[it % 12]} ${names[it / 12]}" }

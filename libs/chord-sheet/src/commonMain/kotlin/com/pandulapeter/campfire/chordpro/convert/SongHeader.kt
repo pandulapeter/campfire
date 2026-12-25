@@ -62,10 +62,14 @@ internal object SongHeader {
 
     /**
      * Whether [line] is set in the type of a [title] that is larger than the body text, which is how a wrapped title
-     * continues; a title told apart only by being bold has no such type to recognize its continuation by.
+     * continues; a title told apart only by being bold has no such type to recognize its continuation by. The number a book
+     * counts its songs by, and a sign after it, may be set in another type than the words behind them.
      */
     private fun isTitleContinuation(line: Rendered, title: Rendered, profile: ChordSheetProfile): Boolean {
-        val titleSpans = title.source.spans.filter { it.text.isNotBlank() }
+        val printed = title.source.spans.filter { it.text.isNotBlank() }
+        val number = title.text.trimStart().takeWhile { !it.isWhitespace() }.takeIf { it.any(Char::isDigit) }?.length ?: 0
+        var length = 0
+        val titleSpans = printed.dropWhile { span -> (length < number || span.text.none(Char::isLetter)).also { length += span.text.count { !it.isWhitespace() } } }.ifEmpty { printed }
         val titleSize = titleSpans.maxOfOrNull { it.size } ?: return false
         val spans = line.source.spans.filter { it.text.isNotBlank() }
         return profile.isLarger(titleSize) && spans.isNotEmpty() &&
