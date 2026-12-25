@@ -66,6 +66,26 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `the titles of a few songs counted as their pages are stay`() = runTest {
+        val pages = extract(12) { page ->
+            val title = if (page in 4..8) "1 0 0 1 50 780 Tm (Psalm ${page + 19}) Tj " else ""
+            title + "1 0 0 1 50 700 Tm (A line sung on page $page) Tj"
+        }
+
+        assertEquals((23..27).map { "Psalm $it" }, pages.subList(3, 8).map { it.first() })
+    }
+
+    @Test
+    fun `a chapter’s header with a year in it is dropped after its first page`() = runTest {
+        val pages = extract(20) { page ->
+            (if (page in 4..9) "1 0 0 1 50 780 Tm (Our own songs 2013) Tj " else "") + "1 0 0 1 50 700 Tm (A line sung on page $page) Tj"
+        }
+
+        assertEquals(listOf("Our own songs 2013", "A line sung on page 4"), pages[3])
+        (5..9).forEach { assertEquals(listOf("A line sung on page $it"), pages[it - 1]) }
+    }
+
+    @Test
     fun `a section label opening two pages over the same lines is kept`() = runTest {
         val pages = extract(3) { page ->
             val chorus = "1 0 0 1 50 740 Tm (Chorus) Tj 1 0 0 1 50 722 Tm (The chorus sung again) Tj 1 0 0 1 50 708 Tm (And its last line) Tj "
@@ -87,6 +107,14 @@ class PdfRunningLinesTest {
     }
 
     @Test
+    fun `a page number lifted above the bottom margin is dropped where it counts the pages`() = runTest {
+        fun pages(number: (Int) -> Int) = List(4) { index -> "1 0 0 1 50 700 Tm (Verse $index) Tj 1 0 0 1 50 100 Tm (${number(index)}) Tj" }
+
+        assertEquals((0..3).map { listOf("Verse $it") }, extract(4) { page -> pages { it + 6 }[page - 1] })
+        assertEquals(listOf("Verse 0", "7"), extract(4) { page -> pages { it * it + 7 }[page - 1] }.first())
+    }
+
+    @Test
     fun `a songbook’s footer counting each song’s pages is dropped`() = runTest {
         val footers = listOf("Page 1 of 1", "Page 1 of 3", "Page 2 of 3", "Page 3 of 3")
         val pages = extract(4) { page -> "1 0 0 1 50 700 Tm (A line sung on page $page) Tj 1 0 0 1 50 20 Tm (${footers[page - 1]}) Tj" }
@@ -100,6 +128,49 @@ class PdfRunningLinesTest {
         val pages = extract(4) { page -> "1 0 0 1 50 780 Tm (${signatures[page - 1]}) Tj 1 0 0 1 50 700 Tm (A line sung on page $page) Tj" }
 
         assertEquals((1..4).map { listOf(signatures[it - 1], "A line sung on page $it") }, pages)
+    }
+
+    @Test
+    fun `a chapter’s name on every other page of its stretch is dropped after its first`() = runTest {
+        val pages = extract(20) { page ->
+            val header = if (page in 6..12 && page % 2 == 0) "1 0 0 1 ${if (page % 4 == 0) 50 else 80} 780 Tm (Songs of the sea) Tj " else ""
+            header + "1 0 0 1 50 700 Tm (A line sung on page $page) Tj"
+        }
+
+        assertEquals((1..20).map { listOfNotNull("Songs of the sea".takeIf { _ -> it == 6 }, "A line sung on page $it") }, pages)
+    }
+
+    @Test
+    fun `a footer counting the pages of a part of the document is dropped on either side`() = runTest {
+        val pages = extract(20) { page ->
+            val footer = if (page > 14) "1 0 0 1 ${if (page % 2 == 0) 50 else 400} 20 Tm (Songbook ${page + 7}) Tj " else ""
+            footer + "1 0 0 1 50 700 Tm (A line sung on page $page) Tj"
+        }
+
+        assertEquals((1..20).map { listOf("A line sung on page $it") }, pages)
+    }
+
+    @Test
+    fun `numbered titles of one name on pages in a row and a line under a title are kept`() = runTest {
+        val pages = extract(20) { page ->
+            val title = when (page) { in 4..6 -> "$page. Magnificat"; in 14..17 -> "Psalm ${page + 9}"; else -> "Song of page ${"abcdefghijklmnopqrst"[page - 1]}" }
+            "1 0 0 1 50 780 Tm ($title) Tj 1 0 0 1 50 765 Tm (${if (page in 9..12) "Traditional" else "By $title"}) Tj 1 0 0 1 50 700 Tm (A line sung on page $page) Tj"
+        }
+
+        assertEquals("4. Magnificat", pages[3].first())
+        assertEquals("6. Magnificat", pages[5].first())
+        (14..17).forEach { assertEquals("Psalm ${it + 9}", pages[it - 1].first()) }
+        (9..12).forEach { assertEquals("Traditional", pages[it - 1][1]) }
+    }
+
+    @Test
+    fun `a song’s own capo - label - or chords atop a few pages in a row are kept`() = runTest {
+        listOf("Capo 2", "Chorus", "G   D", "4/4").forEach { text ->
+            val pages = extract(20) { page ->
+                (if (page in 6..9) "1 0 0 1 50 780 Tm ($text) Tj " else "") + "1 0 0 1 50 700 Tm (A line sung on page $page) Tj"
+            }
+            (6..9).forEach { assertEquals(text, pages[it - 1].first()) }
+        }
     }
 
     @Test

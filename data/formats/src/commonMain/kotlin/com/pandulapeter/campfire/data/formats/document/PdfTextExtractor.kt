@@ -17,13 +17,18 @@ import com.pandulapeter.campfire.data.formats.document.PdfContentInterpreter.Sta
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.buildLines
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.rows
+import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.firstPageNumber
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.hasLiftedFooter
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.isEdge
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.isPageCount
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.liftedFooter
+import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.lowestLine
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.onBaselineOf
+import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.pageNumber
+import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.runKey
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.runningLines
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.signature
+import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.stretches
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.yield
 import kotlin.math.abs
@@ -146,19 +151,22 @@ object PdfTextExtractor {
         val lines = pages.sumOf { page -> page.lines.count { it.text.isNotBlank() } }
         require(!PdfPictureRows.isDrawn(pages.sumOf { it.pictureRows }, lines)) { "PDF draws its text as pictures" }
         val repeated = runningLines(pages)
+        val stretches = stretches(pages)
         val isFooterLifted = hasLiftedFooter(pages)
+        val firstPage = firstPageNumber(pages)
         val kept = pages.mapIndexed { index, page ->
             fun isRunning(line: Line) = line.text.trim().let { text ->
-                text.all { it.isDigit() } || isPageCount(text, index + 1, pages.size) || signature(line, page.height) in repeated
+                text.all { it.isDigit() } || isPageCount(text, index + 1, pages.size) || signature(line, page.height) in repeated ||
+                    runKey(line, isTop = line.y < page.height / 2) in stretches[index]
             }
             val isOnRunningLine = onBaselineOf(page.edges.filter { it.text.isNotBlank() && isRunning(it) })
             // A wide margin lifts a page number above the bottom band, so the page's lowest line is also dropped wherever in
             // the lower half it stands when it counts this page among the document's; a time signature never reads so.
-            val lowest = page.lines.maxByOrNull { it.y }
+            val lowest = lowestLine(page)
             val footer = if (isFooterLifted) liftedFooter(page) else null
             page.lines.filterNot { line ->
                 isEdge(line.y, page.height) && (isRunning(line) || isOnRunningLine(line.y)) ||
-                    line === lowest && line.y > page.height / 2 && isPageCount(line.text.trim(), index + 1, pages.size) ||
+                    line === lowest && line.y > page.height / 2 && (isPageCount(line.text.trim(), index + 1, pages.size) || firstPage != null && pageNumber(line) == firstPage + index) ||
                     line === footer
             }
         }

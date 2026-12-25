@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor.Page
@@ -53,6 +54,101 @@ internal object PdfRunningLines {
     }
 
     /**
+     * The lines of each page's margins that run over a stretch of the document alone (a chapter's name, a title over its
+     * song's pages, a header on every other page), by their [runKey] ([fewestPages]), with at most one
+     * between any two. Its numbers stand still or rise with the
+     * page on most of them. Only the outermost lines run, since a line under one that does not is the song's, and what a
+     * song is made of ([isOfSong]) never does. A line that names a stretch, any number in it the same
+     * on every page, is kept where the stretch starts.
+     */
+    fun stretches(pages: List<Page>): List<Set<String>> {
+        val margins = pages.map { page -> listOf(true, false).map { isTop -> margin(page, isTop) } }
+        val places = mutableMapOf<String, MutableMap<Int, Line>>()
+        margins.forEachIndexed { index, sides ->
+            sides.forEachIndexed { side, lines ->
+                lines.asReversed().forEach { line -> places.getOrPut(runKey(line, isTop = side == 0)) { mutableMapOf() }[index] = line }
+            }
+        }
+        val running = pages.map { mutableSetOf<String>() }
+        val named = pages.map { mutableSetOf<String>() }
+        places.forEach { (key, lines) ->
+            val isNumbered = '#' in key
+            // A header resumes after the page each chapter opens with, and is no name to keep there again.
+            val stretches = stretchesOf(lines.keys.toList()).filter { it.size >= fewestPages(key, isStanding(it, lines)) }
+            stretches.forEach { stretch ->
+                val line = lines.getValue(stretch.first())
+                val isRunning = if (isNumbered) isCounting(stretch.map { it to numbersOf(lines.getValue(it)) }, line.text) else !isOverOnePassage(stretch, lines, pages)
+                if (!isRunning || isOfSong(line.text.trim(), stretch.size)) return@forEach
+                stretch.forEach { running[it] += key }
+                if (isStanding(stretch, lines) && lines.size * 2 < pages.size && stretch === stretches.first()) named[stretch.first()] += key
+            }
+        }
+        return pages.indices.map { index ->
+            margins[index].flatMapIndexed { side, lines ->
+                lines.map { it to runKey(it, isTop = side == 0) }
+                    .takeWhile { (line, key) -> key in running[index] || line.text.trim().all(Char::isDigit) || isPageCount(line.text.trim(), index + 1, pages.size) }.map { it.second }
+            }.toSet() - named[index]
+        }
+    }
+
+    /** Whether the line is the same on every page of [stretch], its numbers too. */
+    private fun isStanding(stretch: List<Int>, lines: Map<Int, Line>) = stretch.map { lines.getValue(it).text.filterNot(Char::isWhitespace).lowercase() }.distinct().size == 1
+
+    /**
+     * How many pages near each other a line runs over: three where it is a name, more where it is a number after words atop
+     * the page or before them, as the titles of a book's psalms or of one Mass's parts are too, unless it is the same on
+     * all of them ([isStanding]), as a year is.
+     */
+    private fun fewestPages(key: String, isStanding: Boolean) = when {
+        key[1] == '#' -> 4
+        key[0] == '^' && '#' in key -> if (isStanding) 5 else 10
+        else -> 3
+    }
+
+    /**
+     * Whether [text], atop [count] pages, is as likely a part of the songs there: chords, a heading, or a field (`Capo 2`).
+     * A lone letter over more pages than that is a thumb index's.
+     */
+    private fun isOfSong(text: String, count: Int) = ChordSheetConverter.isSongPart(text) && (text.length > 1 || count < FEWEST_OF_THUMB_INDEX)
+
+    /** What [line] shares with the ones it runs with: its margin and its words, wherever a left or a right page sets them. */
+    fun runKey(line: Line, isTop: Boolean) = (if (isTop) "^" else "_") + line.text.filterNot(Char::isWhitespace).lowercase().replace(number, "#")
+
+    /** The outermost few printed lines of a margin of [page], from its edge. */
+    private fun margin(page: Page, isTop: Boolean) = page.edges.filter { it.text.isNotBlank() && (it.y < page.height / 2) == isTop }
+        .sortedBy { if (isTop) it.y else -it.y }.take(DEEPEST_RUNNING)
+
+    private fun stretchesOf(pages: List<Int>): List<List<Int>> {
+        val stretches = mutableListOf<MutableList<Int>>()
+        pages.forEach { page -> if (stretches.lastOrNull()?.last()?.let { page - it <= 2 } == true) stretches.last() += page else stretches += mutableListOf(page) }
+        return stretches
+    }
+
+    private fun numbersOf(line: Line) = number.findAllInOnePass(line.text).map { it.value.take(MAX_DIGITS).toLong() }.toList()
+
+    /** Whether the [numbers] of a line, by page, count the pages: each of them, or the first where it has words too (`Songs.indd 12 14:02:11`). */
+    private fun isCounting(numbers: List<Pair<Int, List<Long>>>, text: String): Boolean {
+        val positions = 0 until numbers.minOf { it.second.size }
+        fun rises(position: Int) =
+            numbers.groupingBy { (page, values) -> values[position] - page }.eachCount().values.max() * 3 >= numbers.size * 2
+        fun stands(position: Int) = numbers.map { it.second[position] }.distinct().size == 1
+        val hasWords = text.count(Char::isLetter) >= 4
+        return positions.all { rises(it) || stands(it) } && (hasWords || positions.any(::rises)) || hasWords && (rises(0) || stands(0))
+    }
+
+    /** Whether a line of the top margin stands over the same line of the body on all of [stretch]: a chorus printed again under its label. */
+    private fun isOverOnePassage(stretch: List<Int>, lines: Map<Int, Line>, pages: List<Page>): Boolean {
+        val under = stretch.map { index ->
+            val page = pages[index]
+            val line = lines.getValue(index)
+            if (line.y > page.height / 2) return false
+            val next = page.lines.filter { it.text.isNotBlank() && it.y - line.y > (line.spans.maxOfOrNull { span -> span.size } ?: 1.0) * 0.5 }.minByOrNull { it.y }
+            next?.takeUnless { isEdge(it.y, page.height) }?.text?.trim()
+        }
+        return under.first() != null && under.distinct().size == 1
+    }
+
+    /**
      * The line set next under [line] on [page], at its place and in its own words, where that is a line of the body,
      * outside the margins. [body] is the page's lines that are not blank, from the top.
      */
@@ -85,6 +181,16 @@ internal object PdfRunningLines {
     /** The lowest line of [page] outside its margins and in its lower half, where a lifted footer stands. */
     fun liftedFooter(page: Page) = page.lines.filter { it.text.isNotBlank() && !isEdge(it.y, page.height) }.maxByOrNull { it.y }
         ?.takeIf { it.y > page.height / 2 }
+
+    /** The printed line nearest the foot of [page]. */
+    fun lowestLine(page: Page) = page.lines.filter { it.text.isNotBlank() }.maxByOrNull { it.y }
+
+    /** The number [line] is, a page's as far as it tells by itself, or null where it holds more than one. */
+    fun pageNumber(line: Line): Int? = line.text.trim().takeIf { text -> text.length <= 4 && text.all { it in '0'..'9' } }?.toIntOrNull()
+
+    /** The number of the document's first page, where the lowest lines of half of the [pages] and of three at least count them from it. */
+    fun firstPageNumber(pages: List<Page>): Int? = pages.mapIndexedNotNull { index, page -> lowestLine(page)?.let(::pageNumber)?.minus(index) }
+        .groupingBy { it }.eachCount().maxByOrNull { it.value }?.takeIf { it.value >= 3 && it.value * 2 >= pages.size }?.key
 
     /**
      * Whether a baseline is one of [lines]', within a fifth of an em of it: a dropped running line takes its whole
@@ -123,6 +229,10 @@ internal object PdfRunningLines {
 
     private val number = Regex("[0-9]+")
     private const val MAX_DIGITS = 15
+
+    /** How many lines of a margin are looked at as running over a stretch. */
+    private const val DEEPEST_RUNNING = 4
+    private const val FEWEST_OF_THUMB_INDEX = 5
     private val ownPageCountPattern = Regex("(?:page\\s+)?([0-9]+)\\s+of\\s+([0-9]+)|page\\s+([0-9]+)\\s*/\\s*([0-9]+)", RegexOption.IGNORE_CASE)
     private val pageCountPattern = Regex("(?:page\\s+)?([0-9]+)(?:\\s*/\\s*|\\s+of\\s+)([0-9]+)", RegexOption.IGNORE_CASE)
 }

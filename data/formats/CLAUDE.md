@@ -39,10 +39,12 @@ kept.
 - Columns: a gutter is **found at every half point, not sampled** (a dense layout leaves less than a word's gap); a
   lyric beside the gap in its chord row is no second column. A page whose letters mostly read from the right is read
   from its right column.
-- Running lines are judged on margins laid out across the whole width, never by the columns: a short last page can
-  read as columns and cut its header apart. A number in a running line is the same on every page or counts the pages,
-  so a heading opening two pages (`Verse 2`, `Verse 6`) stays; a page count is never a bare `1/2`, which a time
-  signature also reads as.
+- Running lines are judged on margins laid out across the whole width, never by the columns: a short last page can read
+  as columns and cut its header apart. One runs on half of the pages, or over a stretch of them, which keeps the first
+  of a line naming it (a chapter, a song over its pages). A number in a running line is the same on every page or counts
+  the pages, so a heading opening two pages (`Verse 2`, `Verse 6`) stays; a page count is never a bare `1/2`, which a
+  time signature also reads as. A page number is known above the margin too where the lowest lines of half the pages
+  count them.
 - On one baseline, glyphs all set in monospace and glyphs set in none, four ems apart or more, are two lines (a page's
   button printed level with a sheet typed in monospace), each read in the column's direction, a monospace chord row
   last, so nothing stands between it and its lyric; a chord row's gaps and a proportional line stay whole.
