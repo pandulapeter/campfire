@@ -10,15 +10,15 @@
 package com.pandulapeter.campfire.presentation.ui.screens.importReport
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 
 @Composable
 internal fun ReportNote(
     modifier: Modifier = Modifier,
     text: String,
-) = Text(
+) = WholeWordText(
     modifier = modifier,
     text = text,
     style = MaterialTheme.typography.bodyMedium,

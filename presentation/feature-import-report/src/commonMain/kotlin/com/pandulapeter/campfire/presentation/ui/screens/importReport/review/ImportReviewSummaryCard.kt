@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.review
 
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ReportNote
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -116,7 +116,7 @@ private fun SummaryText(text: String) = AnimatedContent(
     targetState = text,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
 ) {
-    Text(text = it, style = MaterialTheme.typography.bodyLarge)
+    WholeWordText(text = it, style = MaterialTheme.typography.bodyLarge)
 }
 
 @Composable

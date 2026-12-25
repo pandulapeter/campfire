@@ -183,6 +183,17 @@ internal class ImportReviewTest {
     }
 
     @Test
+    fun `a count in brackets stays in one piece at a large text size`() = runAppTest(
+        pickedFiles = listOf(archive),
+        appearance = TestAppearance(language = AppLanguage.GREEK, textScale = 2f),
+    ) {
+        startImport()
+        val counts = string(Res.string.import_review_name_taken_counts, 0, 1)
+        val layout = textLayout(hasText(counts))
+        assertFalse((0 until layout.lineCount).any { counts[layout.getLineStart(it)] == ')' }, "A line of \"$counts\" starts with its bracket.")
+    }
+
+    @Test
     fun `a taken name's title gets the row's width, with its choice under it, in every language`() = APP_LANGUAGES.forEach { language ->
         listOf(1f, 1.3f).forEach { textScale ->
             runAppTest(pickedFiles = listOf(archive), appearance = TestAppearance(language = language, textScale = textScale)) {
