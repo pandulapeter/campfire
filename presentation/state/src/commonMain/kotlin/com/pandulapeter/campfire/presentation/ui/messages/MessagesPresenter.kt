@@ -11,8 +11,15 @@ package com.pandulapeter.campfire.presentation.ui.messages
 
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarData
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.BoxWithConstraints
 
 /**
  * Draws the messages [Messages] shows when [place] is where they are drawn now ([MessagePlaces.isPresentedIn]). Only one
@@ -29,7 +36,37 @@ fun MessagesPresenter(
             modifier = modifier,
             hostState = places.hostState,
         ) { data ->
-            Snackbar(snackbarData = data)
+            MessageSnackbar(data = data)
         }
     }
 }
+
+/** A message's bar, its action on a line of its own where it would leave the message too little room beside it. */
+@Composable
+private fun MessageSnackbar(data: SnackbarData) = BoxWithConstraints {
+    val message = data.visuals.message
+    val action = data.visuals.actionLabel
+    val textMeasurer = rememberTextMeasurer()
+    val messageStyle = MaterialTheme.typography.bodyMedium
+    val actionStyle = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    val isActionOnNewLine = remember(message, action, density, messageStyle, actionStyle, constraints.maxWidth) {
+        action != null && with(density) {
+            isMessageSqueezed(
+                width = minOf(maxWidth - SNACKBAR_MARGIN * 2, SNACKBAR_MAX_WIDTH).toPx(),
+                longestWordWidth = textMeasurer.measure(text = message, style = messageStyle).multiParagraph.intrinsics.minIntrinsicWidth,
+                actionWidth = textMeasurer.measure(text = action, style = actionStyle, maxLines = 1).size.width + SNACKBAR_PADDING.toPx(),
+            )
+        }
+    }
+    Snackbar(snackbarData = data, actionOnNewLine = isActionOnNewLine)
+}
+
+/** Whether an action [actionWidth] wide leaves its message, in a bar [width] wide, under a third of it or less than its longest word. */
+internal fun isMessageSqueezed(width: Float, longestWordWidth: Float, actionWidth: Float) =
+    width - actionWidth < maxOf(longestWordWidth, width / 3)
+
+/** What Material lays a bar out with: the room around it, the widest it gets, and the room beside and between its two texts. */
+private val SNACKBAR_MARGIN = 12.dp
+private val SNACKBAR_MAX_WIDTH = 600.dp
+private val SNACKBAR_PADDING = 56.dp
