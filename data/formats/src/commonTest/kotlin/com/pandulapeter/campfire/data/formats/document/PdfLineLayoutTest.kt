@@ -219,6 +219,25 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `the sevenths raised over the chords behind the words are none of the line they are level with`() = runTest {
+        // The words are set at a step of their own, so a seventh is level with a line of theirs, or has one between it and its chord.
+        val chords = (0 until 6).flatMap { listOf(Placed(300, 700 - it * 17, "C  F  G", size = 14), Placed(333, 706 - it * 17, "7", size = 8)) }
+        val words = listOf(706, 687, 675, 655, 638, 621).map { Placed(50, it, "Few words here", size = 9) }
+        val lines = lines(words + chords).map { it.replace(Regex(" +"), " ").trim() }
+
+        assertEquals(6, lines.count { it.endsWith("C F7 G") }, lines.toString())
+        assertEquals(6, lines.count { it.startsWith("Few words here") }, lines.toString())
+    }
+
+    @Test
+    fun `a chord standing clear of the words of the lyric close under its row stays in the row`() = runTest {
+        // The gaps of the lyric are where the chords over it start, as a word begins with its chord.
+        val song = (0 until 5).flatMap { listOf(Placed(50, 705 - it * 30, "G", size = 8), Placed(122, 705 - it * 30, "D", size = 8), Placed(50, 700 - it * 30, "Because    my friend", size = 12)) }
+
+        assertEquals(5, lines(song).count { it.replace(Regex(" +"), " ").trim() == "G D" }, lines(song).toString())
+    }
+
+    @Test
     fun `a second column of few lines and mostly chords stays a column beside a song`() = runTest {
         val left = listOf("Ref:", "G   D", "Paper boat upon the river", "C   G", "Lantern in the window").mapIndexed { index, text -> Placed(50, 700 - index * 14, text) }
         val right = listOf("a   F", "Down to the sea we go", "C   G").mapIndexed { index, text -> Placed(330, 700 - index * 14, text) }
@@ -463,14 +482,6 @@ class PdfLineLayoutTest {
     }
 
     @Test
-    fun `the credits at the right margin of a page’s songs are no column`() = runTest {
-        val words = (0..6).map { Placed(50, 700 - it * 14, "Paper boat $it") } + (0..6).map { Placed(50, 560 - it * 14, "Down to the sea $it") }
-        val credits = listOf(Placed(400, 693, "A Songwriter"), Placed(400, 553, "Another One"))
-
-        assertEquals((words + credits).sortedByDescending { it.y }.map { it.text }, lines(words + credits).map { it.trim() })
-    }
-
-    @Test
     fun `chords printed right of the words of each of two columns stay beside them`() = runTest {
         val words = (0..11).flatMap { listOf(Placed(40, 700 - it * 14, "Paper boat upon $it"), Placed(320, 700 - it * 14, "Lantern lit for $it")) }
         val left = (0..11 step 2).map { Placed(200, 694 - it * 14, "C F G") }
@@ -479,6 +490,14 @@ class PdfLineLayoutTest {
 
         assertEquals(read(words.filter { it.x == 40 } + left) + read(words.filter { it.x == 320 }), lines(words + left).map { it.trim() })
         assertEquals(read(words.filter { it.x == 40 } + left) + read(words.filter { it.x == 320 } + right), lines(words + left + right).map { it.trim() })
+    }
+
+    @Test
+    fun `the credits at the right margin of a page’s songs are no column`() = runTest {
+        val words = (0..6).map { Placed(50, 700 - it * 14, "Paper boat $it") } + (0..6).map { Placed(50, 560 - it * 14, "Down to the sea $it") }
+        val credits = listOf(Placed(400, 693, "A Songwriter"), Placed(400, 553, "Another One"))
+
+        assertEquals((words + credits).sortedByDescending { it.y }.map { it.text }, lines(words + credits).map { it.trim() })
     }
 
     @Test

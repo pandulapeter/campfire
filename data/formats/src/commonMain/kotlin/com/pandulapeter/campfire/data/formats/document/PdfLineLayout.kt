@@ -359,7 +359,9 @@ internal object PdfLineLayout {
      * it is set on, where it belongs to the word it follows (`2nd`), never a line of its own: a run in smaller type
      * within half an em of a neighbouring line's baseline, each glyph of it starting where that line's text or the run
      * itself ends and over none of that line's letters. An accidental raised so (TeX's `B♭`) may be in type of any size.
-     * A chord stands over its syllable, so a chord row set tightly above its lyric stays a row of its own.
+     * A chord stands over its syllable, so a chord row set tightly above its lyric stays a row of its own. Chords printed
+     * beside the words are on no baseline of theirs, so a line of the words may stand between such a run and its own line, or
+     * at the run's very height ([withoutRaised]).
      */
     private fun attachRaised(groups: List<List<Positioned>>): List<Pair<Double, List<Positioned>>> {
         val lines = groups.map { it.toMutableList() }
@@ -373,16 +375,37 @@ internal object PdfLineLayout {
         var index = if (lines.isEmpty()) -1 else 0
         while (index >= 0) {
             val run = lines[index]
-            val host = listOf(next[index], previous[index]).firstOrNull { it >= 0 && isRaisedOn(run, baselines[it], lines[it], charge) }
+            val (after, before) = next[index] to previous[index]
+            val isDrawn = run.any { it.span.text.isNotBlank() }
+            val nearest = listOf(after, before, if (isDrawn && after >= 0) next[after] else -1, if (isDrawn && before >= 0) previous[before] else -1).filter { it >= 0 }
+            val host = nearest.firstOrNull { isRaisedOn(run, baselines[it], lines[it], charge) }
             if (host != null) {
                 lines[host] += run
                 isJoined[index] = true
                 if (previous[index] >= 0) next[previous[index]] = next[index]
                 if (next[index] >= 0) previous[next[index]] = previous[index]
             }
+            if (host == null && nearest.isNotEmpty()) withoutRaised(run) { part -> nearest.firstOrNull { isRaisedOn(part, baselines[it], lines[it], charge) }?.let { lines[it] += part } != null }
             index = next[index]
         }
         return lines.indices.filterNot { isJoined[it] }.map { baselines[it] to lines[it] }
+    }
+
+    /**
+     * Takes out of [line] each part set an em or more behind the rest of it, in a type or at a height none of the rest is, that
+     * [attach] finds a line for. A chord of a row stands clear of the lyric under it the same way, and is one of its own row.
+     */
+    private fun withoutRaised(line: MutableList<Positioned>, attach: (List<Positioned>) -> Boolean) {
+        val parts = mutableListOf<MutableList<Positioned>>()
+        var end = 0.0
+        for (glyph in line.filter { it.span.text.isNotBlank() }.sortedBy { it.span.start }) {
+            if (parts.isEmpty() || glyph.span.start - end >= glyph.span.size) parts += mutableListOf(glyph) else parts.last() += glyph
+            end = maxOf(end, glyph.span.end)
+        }
+        if (parts.size < 2) return
+        val sets = parts.map { part -> part.mapTo(mutableSetOf()) { it.span.size to it.y } }
+        val uses = sets.flatten().groupingBy { it }.eachCount()
+        line -= parts.filterIndexed { index, part -> index > 0 && sets[index].all { uses.getValue(it) == 1 } && attach(part) }.flatten().toSet()
     }
 
     private fun isRaisedOn(run: List<Positioned>, y: Double, glyphs: List<Positioned>, charge: (Long) -> Boolean): Boolean {
