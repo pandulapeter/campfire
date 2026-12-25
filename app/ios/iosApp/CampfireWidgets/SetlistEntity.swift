@@ -34,11 +34,12 @@ struct SetlistEntity: AppEntity {
 
 struct SetlistQuery: EntityQuery {
     func entities(for identifiers: [SetlistEntity.ID]) async throws -> [SetlistEntity] {
-        let setlists = WidgetSnapshot.load()?.setlists ?? []
+        let snapshot = WidgetSnapshot.load()
         return identifiers.compactMap { id in
             if id == SetlistEntity.nextGigId { return .nextGig }
+            // One renamed keeps its former name as its id, which is what the widget's choice stores, under its title now.
             // One no longer in the library keeps its place, the widget saying it is gone, until another is chosen.
-            return SetlistEntity(id: id, title: setlists.first { $0.fileName == id }?.title ?? id)
+            return SetlistEntity(id: id, title: snapshot?.pinnedSetlist(id)?.title ?? id)
         }
     }
 

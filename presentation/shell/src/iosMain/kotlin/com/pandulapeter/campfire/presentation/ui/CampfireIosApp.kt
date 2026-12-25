@@ -135,6 +135,7 @@ fun CampfireIosApp(
         WidgetSnapshotEffect(
             screenData = viewModel.libraryState.screenData,
             preferencesController = viewModel.preferencesController,
+            isSyncing = viewModel.syncController.isSyncing,
             files = widgetFiles,
             placement = widgetPlacement,
             getCoverArt = koinInject(),

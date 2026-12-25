@@ -74,7 +74,8 @@ import org.jetbrains.compose.resources.PluralStringResource
 /**
  * Writes the home screen widgets' snapshot into [files] whenever what it holds changes: the library, the Songs and
  * Setlists switches, the Cover art switch, the app's language, or its theme ([widgetPublications]). A change is handed
- * over once it has held for a moment, since a sync run or an import changes the library file by file; an unchanged
+ * over once it has held for a moment, since an import changes the library file by file, and once a sync run ([isSyncing])
+ * is over; an unchanged
  * snapshot is not handed over again. Its songs' covers come through [getCoverArt] ([WidgetPublisher]), only for the
  * widgets [placement] says are placed.
  */
@@ -83,6 +84,7 @@ import org.jetbrains.compose.resources.PluralStringResource
 fun WidgetSnapshotEffect(
     screenData: StateFlow<DataState<ScreenData>>,
     preferencesController: PreferencesController,
+    isSyncing: StateFlow<Boolean>,
     files: WidgetFiles,
     placement: WidgetPlacement,
     getCoverArt: GetCoverArtUseCase,
@@ -119,10 +121,11 @@ fun WidgetSnapshotEffect(
         WidgetPublisher(files = files, getCoverArt = getCoverArt::invoke, makeThumbnail = ::widgetCoverThumbnail)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
-    LaunchedEffect(screenData, preferencesController, publisher, placement, lifecycleOwner) {
+    LaunchedEffect(screenData, preferencesController, isSyncing, publisher, placement, lifecycleOwner) {
         widgetPublications(
             screenData = screenData,
             preferences = preferencesController.userPreferences,
+            isSyncing = isSyncing,
             builders = snapshotFlow { currentBuilder }.filterNotNull(),
         ).collectLatest { (snapshot, coverAddresses) ->
             // A newer snapshot cancels the covers still being made for the one before it: what was written stays, and the

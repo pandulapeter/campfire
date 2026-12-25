@@ -33,6 +33,8 @@ internal class WidgetPublisher(
      * ([placed] is null), nothing is fetched or deleted, and every thumbnail already there is named. Cancelled among the
      * missing ones (the app left while a large library's covers download), it still names those it made.
      *
+     * What it writes also names the setlists renamed since the snapshot it replaces ([withRenamesSince]).
+     *
      * The order keeps a widget from naming a file that is not there: a thumbnail is named only once it is written, and
      * deleted only once the snapshot that stops naming it has replaced the one before it.
      */
@@ -46,9 +48,10 @@ internal class WidgetPublisher(
             },
         )
         val addressesByName = coverAddresses.values.associateBy(::widgetCoverName)
+        val latest = snapshot.withRenamesSince(files.readSnapshot())
         val present = files.coverNames()
         val available = present.filterTo(mutableSetOf()) { it in addressesByName }
-        files.writeSnapshot(snapshot.withCovers(addresses = coverAddresses, available = available))
+        files.writeSnapshot(latest.withCovers(addresses = coverAddresses, available = available))
         if (placed == null) return
         val unused = present - addressesByName.keys
         unused.forEach { files.deleteCover(it) }
@@ -69,7 +72,7 @@ internal class WidgetPublisher(
                 println("Widget covers: $madeCount made, $failedCount without one, ${unused.size} removed, ${available.size} in use")
             }
             if (madeCount > 0) {
-                withContext(NonCancellable) { files.writeSnapshot(snapshot.withCovers(addresses = coverAddresses, available = available)) }
+                withContext(NonCancellable) { files.writeSnapshot(latest.withCovers(addresses = coverAddresses, available = available)) }
             }
         }
     }

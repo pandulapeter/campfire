@@ -30,7 +30,9 @@ internal data class WidgetPublication(
 /**
  * The snapshot of every library read whole in [screenData] (never a first read's batches, nor a failed read standing in
  * as empty, which would show the widgets a library shrinking and growing back), built by the latest of [builders] under
- * the switches of [preferences], once per change of what it holds.
+ * the switches of [preferences], once per change of what it holds; none during a sync run ([isSyncing]), which reads the
+ * library in as it goes, but at its end: what a run did to a setlist, a deletion and a new file for one renamed on another
+ * device, is then told from one change ([withRenamesSince]).
  *
  * A flow rather than composed state, because the library changes while the app is out of sight too (a sync run, a
  * rebuild finishing after the app was left), when a window's recomposer is paused and its lifecycle-aware collections
@@ -40,6 +42,7 @@ internal data class WidgetPublication(
 internal fun widgetPublications(
     screenData: Flow<DataState<ScreenData>>,
     preferences: Flow<UserPreferences?>,
+    isSyncing: Flow<Boolean>,
     builders: Flow<(library: ScreenData, features: FeatureSwitches) -> WidgetSnapshot>,
 ): Flow<WidgetPublication> = combine(
     screenData.mapNotNull { state -> (state as? DataState.Idle)?.data?.takeIf { it.isWholeLibrary } }
@@ -48,10 +51,12 @@ internal fun widgetPublications(
     // The switches alone, not every preference: a transposition or a counted song open would rebuild the whole library's
     // snapshot otherwise.
     preferences.filterNotNull().map { FeatureSwitches.of(it) to it.isCoverArtEnabled }.distinctUntilChanged(),
+    isSyncing,
     builders,
-) { library, (features, isCoverArtEnabled), build ->
+) { library, (features, isCoverArtEnabled), isSyncingNow, build ->
+    if (isSyncingNow) return@combine null
     WidgetPublication(
         snapshot = build(library, features),
         coverAddresses = widgetCoverAddresses(songs = library.unfilteredSongs, isCoverArtEnabled = isCoverArtEnabled),
     )
-}.distinctUntilChanged()
+}.filterNotNull().distinctUntilChanged()

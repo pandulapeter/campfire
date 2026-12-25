@@ -27,6 +27,8 @@ class WidgetPublisherTest {
         val covers = covers.toMutableSet()
         val snapshots = mutableListOf<WidgetSnapshot>()
 
+        override suspend fun readSnapshot() = snapshots.lastOrNull()
+
         override suspend fun writeSnapshot(snapshot: WidgetSnapshot) {
             snapshot.songs.mapNotNull { it.cover }.forEach { assertTrue(it in covers, "The snapshot names a cover that is not there") }
             snapshots += snapshot
@@ -97,6 +99,24 @@ class WidgetPublisherTest {
         run.cancelAndJoin()
         assertEquals(widgetCoverName("https://covers/a.jpg"), files.snapshots.last().coverOf("a.cho"))
         assertNull(files.snapshots.last().coverOf("b.cho"))
+    }
+
+    @Test
+    fun `a rename is still named by the snapshot written again with the covers`() = runTest {
+        fun setlist(name: String) = WidgetSnapshot.Setlist(
+            fileName = "$name.setlist.json",
+            title = name,
+            date = "2026-11-24",
+            formattedDate = "",
+            isArchived = false,
+            songFileNames = listOf("a.cho"),
+            link = "campfire://setlist/$name",
+        )
+        val files = FakeWidgetFiles()
+        publisher(files).publish(snapshot = snapshot.copy(setlists = listOf(setlist("old"))), allCoverAddresses = emptyMap(), placed = everyWidget)
+        publisher(files).publish(snapshot = snapshot.copy(setlists = listOf(setlist("new"))), allCoverAddresses = addresses, placed = everyWidget)
+        assertEquals(widgetCoverName("https://covers/a.jpg"), files.snapshots.last().coverOf("a.cho"))
+        assertEquals("new", files.snapshots.last().pinnedSetlist("old.setlist.json")?.title)
     }
 
     @Test

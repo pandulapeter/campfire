@@ -106,7 +106,8 @@ private fun WidgetSnapshot.filteredSongs(filter: RandomPicksFilter): List<Widget
 }
 
 /**
- * The setlist the widget shows: the one pinned by its file name ([pinnedFileName], archived or not), else the next gig
+ * The setlist the widget shows: the one pinned by its file name ([pinnedFileName], archived or not, renamed since or
+ * not), else the next gig
  * ([nextGig]) on [todayEpochDay], the day as the system's calendar has it (days since 1970-01-01).
  */
 fun WidgetSnapshot.setlistContent(pinnedFileName: String?, todayEpochDay: Long): SetlistWidgetContent {
@@ -116,7 +117,7 @@ fun WidgetSnapshot.setlistContent(pinnedFileName: String?, todayEpochDay: Long):
     val setlist = if (pinnedFileName == null) {
         nextGig(setlists = setlists, today = today) ?: return SetlistWidgetContent.Message(text = strings.noUpcomingSetlist, link = setlistsLink)
     } else {
-        setlists.firstOrNull { it.fileName == pinnedFileName } ?: return SetlistWidgetContent.Message(text = strings.setlistMissing, link = setlistsLink)
+        pinnedSetlist(pinnedFileName) ?: return SetlistWidgetContent.Message(text = strings.setlistMissing, link = setlistsLink)
     }
     val library = songs.associateBy { it.fileName }
     return SetlistWidgetContent.Shown(

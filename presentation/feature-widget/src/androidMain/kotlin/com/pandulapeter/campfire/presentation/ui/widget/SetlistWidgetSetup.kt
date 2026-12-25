@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 
 /**
  * The setlist widget's setup screen: Next gig, then every setlist of [snapshot] by its title, the one [initialFileName]
- * names (null for Next gig) selected at first. Done calls [onDone] with the selected one's file name, or null for Next
+ * names (null for Next gig), renamed since or not, selected at first. Done calls [onDone] with the selected one's file name, or null for Next
  * gig.
  */
 @Composable
@@ -32,7 +32,7 @@ fun SetlistWidgetSetup(
     initialFileName: String?,
     onDone: (String?) -> Unit,
 ) {
-    var selectedFileName by rememberSaveable { mutableStateOf<String?>(initialFileName) }
+    var selectedFileName by rememberSaveable { mutableStateOf(initialFileName?.let { snapshot.pinnedSetlist(it)?.fileName ?: it }) }
     WidgetSetupScaffold(
         snapshot = snapshot,
         onDone = { onDone(selectedFileName) },

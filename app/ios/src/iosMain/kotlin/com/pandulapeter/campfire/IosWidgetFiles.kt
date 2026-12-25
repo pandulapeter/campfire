@@ -44,6 +44,10 @@ import platform.Foundation.writeToFile
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal class IosWidgetFiles(private val reloadTimelines: () -> Unit) : WidgetFiles {
 
+    override suspend fun readSnapshot() = widgetScope.async {
+        folder()?.path?.let { NSString.stringWithContentsOfFile("$it/$SNAPSHOT_NAME", NSUTF8StringEncoding, null) }?.let(WidgetSnapshot::decode)
+    }.await()
+
     /**
      * A snapshot equal to the file already there is not written, nor are the widgets reloaded: every launch hands over
      * the library's first snapshot, which is usually what the last run wrote, and WidgetKit budgets reloads. The write is

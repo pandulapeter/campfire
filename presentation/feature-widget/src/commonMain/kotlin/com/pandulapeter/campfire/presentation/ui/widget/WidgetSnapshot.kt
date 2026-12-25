@@ -30,6 +30,8 @@ import kotlinx.serialization.json.Json
  * @property strings Every text the widgets show, already in the app's language rather than the system's.
  * @property tags Every tag of the library, as the songs screen's filter lists them, for a random picks widget's filter.
  * @property languages Every language of the library, [SongLanguage.UNKNOWN] for the songs that name none, for the same.
+ * @property renamedSetlists The file name each setlist renamed has now, by the one it had before, for a setlist widget
+ *   pinned to that one ([withRenamesSince]).
  */
 @Serializable
 data class WidgetSnapshot(
@@ -43,6 +45,7 @@ data class WidgetSnapshot(
     val theme: Theme? = null,
     val tags: List<String> = emptyList(),
     val languages: List<Language> = emptyList(),
+    val renamedSetlists: Map<String, String> = emptyMap(),
 ) {
 
     /**

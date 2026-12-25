@@ -28,6 +28,14 @@ struct WidgetSnapshot: Decodable {
     let tags: [String]?
     /// Every language of the library (`und` for the songs naming none), for the same; absent likewise.
     let languages: [Language]?
+    /// The file name each setlist renamed has now, by the one it had before, which a widget may still be set to; absent
+    /// likewise.
+    let renamedSetlists: [String: String]?
+
+    /// The setlist a widget set to `fileName` shows: the one filed under it, else the one it was renamed to.
+    func pinnedSetlist(_ fileName: String) -> Setlist? {
+        setlists.first { $0.fileName == fileName } ?? renamedSetlists?[fileName].flatMap { renamed in setlists.first { $0.fileName == renamed } }
+    }
 
     struct Song: Decodable {
         let fileName: String

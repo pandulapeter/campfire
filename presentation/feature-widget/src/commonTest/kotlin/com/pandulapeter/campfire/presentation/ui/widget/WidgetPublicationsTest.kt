@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -70,11 +71,12 @@ class WidgetPublicationsTest {
     private fun TestScope.publishedSongs(
         screenData: MutableStateFlow<DataState<ScreenData>>,
         preferences: MutableStateFlow<UserPreferences?>,
+        isSyncing: Flow<Boolean> = flowOf(false),
         changes: () -> Unit,
     ): List<List<String>> {
         val published = mutableListOf<List<String>>()
         val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            widgetPublications(screenData = screenData, preferences = preferences, builders = flowOf(build)).collect { publication ->
+            widgetPublications(screenData = screenData, preferences = preferences, isSyncing = isSyncing, builders = flowOf(build)).collect { publication ->
                 published += publication.snapshot.songs.map { it.fileName }
             }
         }
@@ -90,6 +92,19 @@ class WidgetPublicationsTest {
             screenData.value = DataState.Idle(library("b.cho"))
         }
         assertEquals(listOf(listOf("a.cho", "b.cho"), listOf("b.cho")), published)
+    }
+
+    @Test
+    fun `what a sync run changes reaches the widgets as one change at its end`() = runTest {
+        val screenData = MutableStateFlow<DataState<ScreenData>>(DataState.Idle(library("a.cho")))
+        val isSyncing = MutableStateFlow(false)
+        val published = publishedSongs(screenData, MutableStateFlow(testPreferences()), isSyncing) {
+            isSyncing.value = true
+            screenData.value = DataState.Idle(library("a.cho", "b.cho"))
+            screenData.value = DataState.Idle(library("b.cho"))
+            isSyncing.value = false
+        }
+        assertEquals(listOf(listOf("a.cho"), listOf("b.cho")), published)
     }
 
     @Test

@@ -16,6 +16,9 @@ package com.pandulapeter.campfire.presentation.ui.widget
  */
 interface WidgetFiles {
 
+    /** The snapshot the widgets read now, or null before there is one, or where it cannot be read. */
+    suspend fun readSnapshot(): WidgetSnapshot?
+
     /**
      * Writes [snapshot] where the widgets read it, in one step, and has them drawn again from it, unless it is what the
      * file already holds. Returns once it is written: a write begun is finished even where the caller is cancelled.

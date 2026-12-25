@@ -22,7 +22,8 @@ shells' (`app/android`'s Glance widgets, `app/ios`'s `CampfireWidgets` extension
 - `WidgetSnapshotEffect` builds it from a library read whole (`DataState.Idle` and `isWholeLibrary`, never a first
   read's batches) and writes it through the shell's `WidgetFiles` once it has held for a second, again only when it
   changes. **The library and the switches are collected as flows** (`widgetPublications`), never as composed state: a
-  window's recomposer pauses once the app is out of sight, and a sync run or an import goes on there. Only the texts,
+  window's recomposer pauses once the app is out of sight, and a sync run or an import goes on there. A sync run is
+  published at its end, never midway: a rename it brings is told from the whole of it. Only the texts,
   the theme, and the formatters come from the composition.
 - **Covers** (`WidgetPublisher`, `WidgetCovers.kt`): a song's `cover` names a small JPEG thumbnail (120 px on its
   shorter side, made by `reencodePicture`) in a `covers/` folder beside the snapshot, named by the address's SHA-256,
@@ -49,5 +50,9 @@ shells' (`app/android`'s Glance widgets, `app/ios`'s `CampfireWidgets` extension
   next gig (not archived, earliest day from today, ties in the setlists screen's order), and the relative day. iOS
   writes the same few rules in Swift, but has no pick count: it draws as many as its size shows (`app/ios/CLAUDE.md`).
 - Songs switched off, both widgets say so; Setlists off, the setlist widget does. An empty library says to add songs, an
-  empty setlist that it has none yet, and no upcoming setlist and a pinned one gone (deleted or renamed) say so and open
-  the setlists screen.
+  empty setlist that it has none yet, and no upcoming setlist and a pinned one deleted say so and open the setlists
+  screen.
+- **A pinned setlist is followed through a rename** (`RenamedSetlists.kt`), found by comparing the snapshot with the one
+  it replaces rather than told by the edit: one made on another device arrives as a deletion and a new file, and
+  WidgetKit lets no app rewrite a widget's choice. A rename and a change of its songs in one sync refresh is not
+  followed.

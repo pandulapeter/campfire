@@ -29,6 +29,11 @@ import java.io.IOException
  */
 internal class WidgetFilesImpl(private val context: Context) : WidgetFiles {
 
+    override suspend fun readSnapshot(): WidgetSnapshot? = mutex.withLock {
+        WidgetSnapshotFile.load(context)
+        WidgetSnapshotFile.snapshot.value
+    }
+
     override suspend fun writeSnapshot(snapshot: WidgetSnapshot) = scope.launch {
         mutex.withLock {
             val isWritten = try {

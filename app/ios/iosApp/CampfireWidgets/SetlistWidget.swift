@@ -89,7 +89,7 @@ enum SetlistContent {
         let today = Self.dayString(of: date)
         let setlist: WidgetSnapshot.Setlist
         if let pinnedFileName {
-            guard let pinned = snapshot.setlists.first(where: { $0.fileName == pinnedFileName }) else {
+            guard let pinned = snapshot.pinnedSetlist(pinnedFileName) else {
                 self = .message(text: strings.setlistMissing, link: snapshot.setlistsLink)
                 return
             }
