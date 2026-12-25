@@ -33,10 +33,14 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_pla
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
 import com.pandulapeter.campfire.presentation.resources.song_details_step_again
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
+import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.TestAppearance
+import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.textLayout
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.koin.mp.KoinPlatform
@@ -89,6 +93,17 @@ internal class SetlistStepButtonsTest {
     }
 
     @Test
+    fun `the press that steps on is asked for whole in every language`() = APP_LANGUAGES.forEach { language ->
+        runSetlistTest(SongLayout.PAGES, PageTurn.PAGE, appearance = TestAppearance(language = language)) {
+            tap(hasText(SUNG, substring = true) and hasClickAction())
+            waitForIdle()
+            press(centerOfNext())
+            val hint = string(Res.string.song_details_step_again)
+            assertTrue(textLayout(hasText(hint)).isWhole, "${language.id}: \"$hint\" is cut short.")
+        }
+    }
+
+    @Test
     fun `stepping on to a song with a capo asks nothing which opening it does`() = runSetlistTest(
         songLayout = SongLayout.PAGES,
         pageTurn = PageTurn.PAGE,
@@ -128,10 +143,12 @@ internal class SetlistStepButtonsTest {
         pageTurn: PageTurn,
         isDockFull: Boolean = false,
         extraPreferences: Map<String, JsonElement> = emptyMap(),
+        appearance: TestAppearance = TestAppearance(),
         test: AppTestScope.(SilentMetronome) -> Unit,
     ) = runAppTest(
         songLayout = songLayout,
         pageTurn = pageTurn,
+        appearance = appearance,
         extraPreferences = extraPreferences + mapOf("areChordDiagramsEnabled" to JsonPrimitive(isDockFull), "areScaleSuggestionsEnabled" to JsonPrimitive(isDockFull)),
         libraryFiles = mapOf(
             "songs/$SUNG_FILE" to "{title: $SUNG}\n{artist: Nobody}\n\nWords [G]alone\n".encodeToByteArray(),

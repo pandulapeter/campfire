@@ -25,10 +25,14 @@ internal val APP_LANGUAGES = AppLanguage.entries - AppLanguage.SYSTEM_DEFAULT
 
 /**
  * The layout of the text the node [matcher] finds, its own `Text` rather than the merged button around it, so the
- * matcher is applied to the unmerged tree.
+ * matcher is applied to the unmerged tree. A copy a layout only measures is composed but never placed, and is not read.
  */
 @OptIn(ExperimentalTestApi::class)
-internal fun AppTestScope.textLayout(matcher: SemanticsMatcher) = onNode(matcher, useUnmergedTree = true).fetchSemanticsNode().textLayout
+internal fun AppTestScope.textLayout(matcher: SemanticsMatcher): TextLayoutResult {
+    val shown = onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
+    check(shown.size == 1) { "${shown.size} texts are shown where one was expected: ${matcher.description}" }
+    return shown.single().textLayout
+}
 
 /** The layout of this node's text, as its `Text` reports it. */
 internal val SemanticsNode.textLayout: TextLayoutResult

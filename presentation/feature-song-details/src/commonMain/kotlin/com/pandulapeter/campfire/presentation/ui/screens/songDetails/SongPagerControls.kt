@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.contentDescription
 import com.pandulapeter.campfire.presentation.localization.listSeparator
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.densityFitting
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -295,6 +296,7 @@ private fun StepAgainHint(
     textAlign = TextAlign.Center,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
+    autoSize = style.fontSize.shrinkToFit(),
 )
 
 @Composable
