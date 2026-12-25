@@ -31,18 +31,20 @@ internal object ChordSheetPlainText {
     fun lines(text: String): List<ChordSheet.Line> {
         val lines = ChordSheetSpelledChords.lines(ChordProTextExport.lines(textLinesOf(text)))
         // Chord names are music, written from the left in any sheet, and would otherwise outvote a short Hebrew lyric.
-        val words = lines.filterNot(ChordSheetConverter::isChordLine).joinToString("\n")
+        val words = lines.filterNot { ChordSheetConverter.isChordLine(it.replace('\u00a0', ' ')) }.joinToString("\n")
         if (writingDirectionOf(words) == WritingDirection.LEFT_TO_RIGHT) return lines.map(::leftToRight)
         val units = lines.map { ChordSheetColumns.of(it, expandsTabs = true) }
         val width = units.maxOf { it.size }
         // A row of starred chords (`Em*`) is one too, which the converter reads as it reads any other.
-        val isChordRow = lines.map { line -> ChordSheetChordWords.chordRow(line)?.let { it.annotation == null && it.notes.isEmpty() } == true }
+        // A page pads its rows with no-break spaces too, which a row of chords is judged without.
+        val rows = lines.map { it.replace('\u00a0', ' ') }
+        val isChordRow = rows.map { line -> ChordSheetChordWords.chordRow(line)?.let { it.annotation == null && it.notes.isEmpty() } == true }
         fun lyricOf(index: Int) = units.getOrNull(index + 1)?.takeIf { isChordRow[index] && !isChordRow[index + 1] && it.any { unit -> unit != " " } }
         // A text that pads a chord row or its lyric with spaces to the other's width sets its rows in boxes of one width.
         val isPadded = units.indices.any { index ->
             lyricOf(index)?.let { lyric -> lyric.size == units[index].size && (lyric.last() == " " || units[index].last() == " ") } == true
         }
-        val chordRows = lines.filterIndexed { index, _ -> isChordRow[index] }
+        val chordRows = rows.filterIndexed { index, _ -> isChordRow[index] }
         // Typed in a right-to-left display, a chord row is moved from the right edge by spaces before it, and those after
         // it change nothing: rows spaced only by the latter were set left to right and flush right by their page.
         val isSpacedAfter = chordRows.none { it.startsWith(" ") } && chordRows.count { it.endsWith("  ") } >= MIN_SPACED_AFTER

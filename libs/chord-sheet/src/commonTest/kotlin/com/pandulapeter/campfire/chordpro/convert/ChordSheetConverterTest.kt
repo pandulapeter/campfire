@@ -1579,6 +1579,14 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a right-to-left page’s chord row padded with no-break spaces stands as one padded with spaces`() {
+        val sheet = "Aadd9  F#m       Bm7\n\u05d5\u05d0\u05d9\u05df \u05db\u05d0\u05df \u05d0\u05d4\u05d1\u05d4       \n       E      F#m\n\u05de\u05d0\u05d5\u05d7\u05e8 \u05db\u05dc \u05db\u05da \u05e2\u05db\u05e9\u05d9\u05d5"
+        val padded = sheet.lines().joinToString("\n") { line -> if (line.any { it in 'A'..'Z' }) line.replace(' ', '\u00a0') else line }
+
+        assertEquals(convert(sheet), convert(padded))
+    }
+
+    @Test
     fun `a starred chord row over a right-to-left lyric stays one left-to-right run`() {
         val result = convert("Dadd9*  Cadd9  Em*\n\u05e7\u05d5\u05dc   \u05e9\u05d5\u05e4\u05e8   \u05e0\u05de\u05e9\u05da ")
         assertTrue("[Em]\u05e7\u05d5\u05dc  [Cadd9] \u05e9\u05d5\u05e4\u05e8  [Dadd9] \u05e0\u05de\u05e9\u05da" in result, result)
