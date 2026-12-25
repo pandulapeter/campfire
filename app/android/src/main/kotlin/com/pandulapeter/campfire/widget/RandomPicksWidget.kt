@@ -18,9 +18,9 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.currentState
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.pandulapeter.campfire.presentation.ui.widget.DEFAULT_RANDOM_PICKS_COUNT
 import com.pandulapeter.campfire.presentation.ui.widget.RandomPicksFilter
 import kotlin.random.Random
@@ -40,23 +40,29 @@ internal class RandomPicksWidget : GlanceAppWidget() {
     )
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val now = System.currentTimeMillis()
-        val drawnAt = getAppWidgetState<Preferences>(context, id)[WidgetState.RANDOM_PICKS_DRAWN_AT]
-        if (drawnAt == null || now - drawnAt !in 0 until DRAW_LIFETIME) {
-            updateAppWidgetState(context, id) { it.drawRandomPicks(now) }
-        }
+        // Decided inside the update, since the system's update has two drawings under way at once (WidgetDrawing.kt), which
+        // would otherwise both find the last draw old.
+        val drawn = updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { it.withFreshRandomPicks(System.currentTimeMillis()) }
         WidgetSnapshotFile.load(context)
         WidgetLaunchEntry.load(context)
+        // Kept out of the composition, which runs this content once for every size it draws.
+        var firstState: Preferences? = null
+        var isDrawnLatest = true
         provideContent {
             val snapshot = rememberWidgetSnapshot()
+            // Glance reads the state before it calls provideGlance, so the draw made above is not in the first one it hands over.
+            val current = currentState<Preferences>()
+            val first = firstState ?: current.also { firstState = it }
+            if (current != first) isDrawnLatest = false
+            val state = if (isDrawnLatest) drawn else current
             WidgetTheme(theme = snapshot?.theme) {
                 RandomPicksWidgetLayout(
                     snapshot = snapshot,
-                    seed = currentState(WidgetState.RANDOM_PICKS_SEED) ?: 0L,
-                    count = currentState(WidgetState.RANDOM_PICKS_COUNT) ?: DEFAULT_RANDOM_PICKS_COUNT,
+                    seed = state[WidgetState.RANDOM_PICKS_SEED] ?: 0L,
+                    count = state[WidgetState.RANDOM_PICKS_COUNT] ?: DEFAULT_RANDOM_PICKS_COUNT,
                     filter = RandomPicksFilter(
-                        tags = currentState(WidgetState.RANDOM_PICKS_TAGS).orEmpty(),
-                        languages = currentState(WidgetState.RANDOM_PICKS_LANGUAGES).orEmpty(),
+                        tags = state[WidgetState.RANDOM_PICKS_TAGS].orEmpty(),
+                        languages = state[WidgetState.RANDOM_PICKS_LANGUAGES].orEmpty(),
                     ),
                 )
             }
@@ -65,12 +71,13 @@ internal class RandomPicksWidget : GlanceAppWidget() {
 
     private companion object {
         const val MIN_WIDTH = 100
-        /**
-         * Short of an hour: the hourly update is an alarm repeating an hour after the last one, not after the draw, which
-         * comes a moment later, so a draw living a whole hour would be found a moment too young and kept for two.
-         */
-        const val DRAW_LIFETIME = 55 * 60 * 1000L
     }
+}
+
+/** This state with new picks drawn at [now] where the last ones are about an hour old, else as it is. */
+internal fun Preferences.withFreshRandomPicks(now: Long): Preferences {
+    val drawnAt = this[WidgetState.RANDOM_PICKS_DRAWN_AT]
+    return if (drawnAt != null && now - drawnAt in 0 until DRAW_LIFETIME) this else toMutablePreferences().apply { drawRandomPicks(now) }
 }
 
 /** Draws new picks for the widget whose state this is, at [now]. */
@@ -78,3 +85,9 @@ internal fun MutablePreferences.drawRandomPicks(now: Long) {
     this[WidgetState.RANDOM_PICKS_SEED] = Random.nextLong()
     this[WidgetState.RANDOM_PICKS_DRAWN_AT] = now
 }
+
+/**
+ * Short of an hour: the hourly update is an alarm repeating an hour after the last one, not after the draw, which
+ * comes a moment later, so a draw living a whole hour would be found a moment too young and kept for two.
+ */
+private const val DRAW_LIFETIME = 55 * 60 * 1000L
