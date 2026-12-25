@@ -65,3 +65,7 @@ Waiting for a fix in Compose Multiplatform.
 - **A tap that closes the share sheet on an iPad also presses what is under it**: Compose does not give way to the tap
   UIKit closes a popover with. Reported for UIKit's menus and fixed in 1.14 (CMP-11116): check on that bump that the share
   sheet is covered too. Not to be worked around.
+- **Most two-digit days of a setlist's date calendar losing their second digit at the largest text size** (20 and 22 to 26
+  all read 2): Material's `DatePicker` lays every day out in a fixed 40 dp, where a wider number breaks between its digits.
+  Google's code, so its ticket goes to Google's Issue Tracker (Jetpack Compose, Material3): written, not yet posted. Not to
+  be worked around: it waits for a Material release that fixes it.
