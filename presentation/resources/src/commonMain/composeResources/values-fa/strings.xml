@@ -784,12 +784,12 @@
     <string name="settings_website">وب‌سایت</string>
     <string name="settings_distributions_all">همهٔ نسخه‌های Campfire</string>
     <string name="settings_distributions_all_description">برای دستگاه‌های دیگرتان</string>
-    <string name="settings_distribution_play_store">Google Play</string>
-    <string name="settings_distribution_app_store">App Store</string>
-    <string name="settings_distribution_mac_app_store">Mac App Store</string>
-    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate_place_play_store">در Google Play</string>
+    <string name="settings_rate_place_app_store">در App Store</string>
+    <string name="settings_rate_place_mac_app_store">در Mac App Store</string>
+    <string name="settings_rate_place_microsoft_store">در Microsoft Store</string>
     <string name="settings_rate">امتیاز دادن به Campfire</string>
-    <string name="settings_rate_description">نوشتن نظر در %1$s</string>
+    <string name="settings_rate_description">نوشتن نظر %1$s</string>
     <string name="settings_share_app">معرفی Campfire</string>
     <string name="settings_share_app_description">فرستادن پیوند برنامه برای یک دوست</string>
     <string name="settings_about">درباره</string>
@@ -1870,7 +1870,7 @@
     <string name="spread_the_word_title">سخنی از Péter</string>
     <string name="spread_the_word_message">سلام! من سازندهٔ Campfire هستم که کاملاً رایگان است و خواهد ماند، بدون تبلیغ و بدون حساب کاربری. این برنامه تقریباً فقط وقتی به نوازندگان تازه می‌رسد که کسی که از آن استفاده می‌کند از آن نام ببرد.\n\nاگر Campfire برایتان مفید بوده، معرفی آن به یک دوست نوازنده یا امتیاز دادن به آن بیش از هر کاری که خودم بتوانم بکنم کمکش می‌کند. ممنون که از آن استفاده می‌کنید!</string>
     <string name="spread_the_word_message_without_rating">سلام! من سازندهٔ Campfire هستم که کاملاً رایگان است و خواهد ماند، بدون تبلیغ و بدون حساب کاربری. این برنامه تقریباً فقط وقتی به نوازندگان تازه می‌رسد که کسی که از آن استفاده می‌کند از آن نام ببرد.\n\nاگر Campfire برایتان مفید بوده، معرفی آن به یک دوست نوازنده بیش از هر کاری که خودم بتوانم بکنم کمکش می‌کند. ممنون که از آن استفاده می‌کنید!</string>
-    <string name="spread_the_word_rate">امتیاز در %1$s</string>
+    <string name="spread_the_word_rate">امتیاز %1$s</string>
     <string name="spread_the_word_share_text">Campfire یک برنامهٔ رایگان آهنگ‌نامه برای متن و آکورد است، بدون تبلیغ و بدون حساب کاربری: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->

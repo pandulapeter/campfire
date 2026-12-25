@@ -784,12 +784,12 @@
     <string name="settings_website">Website</string>
     <string name="settings_distributions_all">Every version of Campfire</string>
     <string name="settings_distributions_all_description">For your other devices</string>
-    <string name="settings_distribution_play_store">Google Play</string>
-    <string name="settings_distribution_app_store">App Store</string>
-    <string name="settings_distribution_mac_app_store">Mac App Store</string>
-    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate_place_play_store">on Google Play</string>
+    <string name="settings_rate_place_app_store">on the App Store</string>
+    <string name="settings_rate_place_mac_app_store">on the Mac App Store</string>
+    <string name="settings_rate_place_microsoft_store">on the Microsoft Store</string>
     <string name="settings_rate">Rate Campfire</string>
-    <string name="settings_rate_description">Leave a review on %1$s</string>
+    <string name="settings_rate_description">Leave a review %1$s</string>
     <string name="settings_share_app">Share Campfire</string>
     <string name="settings_share_app_description">Send a link to the app to a friend</string>
     <string name="settings_about">About</string>
@@ -1870,7 +1870,7 @@
     <string name="spread_the_word_title">A word from Péter</string>
     <string name="spread_the_word_message">Hi! I'm the guy behind Campfire, which is and will remain completely free, with no ads and no account. This app reaches new musicians almost only when someone who uses it mentions it.\n\nIf Campfire has been useful to you, telling a musician friend about it, or leaving a rating, would help it more than anything I could do myself. Thank you for using it!</string>
     <string name="spread_the_word_message_without_rating">Hi! I'm the guy behind Campfire, which is and will remain completely free, with no ads and no account. This app reaches new musicians almost only when someone who uses it mentions it.\n\nIf Campfire has been useful to you, telling a musician friend about it would help it more than anything I could do myself. Thank you for using it!</string>
-    <string name="spread_the_word_rate">Rate on %1$s</string>
+    <string name="spread_the_word_rate">Rate %1$s</string>
     <string name="spread_the_word_share_text">Campfire is a free songbook app for lyrics and chords, with no ads and no account: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->

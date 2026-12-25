@@ -64,7 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import com.pandulapeter.campfire.presentation.ui.platform.canAskForDonations
 import com.pandulapeter.campfire.presentation.ui.platform.platformStore
-import com.pandulapeter.campfire.presentation.ui.platform.storeName
+import com.pandulapeter.campfire.presentation.ui.platform.ratePlace
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_HOST
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
@@ -137,7 +137,7 @@ private fun AppSection(
         store.listingUrl?.let { listingUrl ->
             LinkListItem(
                 title = stringResource(Res.string.settings_rate),
-                description = stringResource(Res.string.settings_rate_description, stringResource(store.storeName)),
+                description = stringResource(Res.string.settings_rate_description, stringResource(store.ratePlace)),
                 icon = painterResource(Res.drawable.ic_star),
                 onClick = { urlOpener(listingUrl) },
             )

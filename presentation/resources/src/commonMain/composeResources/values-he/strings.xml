@@ -832,12 +832,12 @@
     <string name="settings_website">אתר האינטרנט</string>
     <string name="settings_distributions_all">כל הגרסאות של Campfire</string>
     <string name="settings_distributions_all_description">למכשירים האחרים שלכם</string>
-    <string name="settings_distribution_play_store">Google Play</string>
-    <string name="settings_distribution_app_store">App Store</string>
-    <string name="settings_distribution_mac_app_store">Mac App Store</string>
-    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate_place_play_store">ב־Google Play</string>
+    <string name="settings_rate_place_app_store">ב־App Store</string>
+    <string name="settings_rate_place_mac_app_store">ב־Mac App Store</string>
+    <string name="settings_rate_place_microsoft_store">ב־Microsoft Store</string>
     <string name="settings_rate">דירוג Campfire</string>
-    <string name="settings_rate_description">כתיבת ביקורת ב־%1$s</string>
+    <string name="settings_rate_description">כתיבת ביקורת %1$s</string>
     <string name="settings_share_app">שיתוף Campfire</string>
     <string name="settings_share_app_description">שליחת קישור לאפליקציה לחברים</string>
     <string name="settings_about">אודות</string>
@@ -1926,7 +1926,7 @@
     <string name="spread_the_word_title">כמה מילים מפטר</string>
     <string name="spread_the_word_message">היי! אני הבחור שמאחורי Campfire, שהוא חינמי לגמרי ויישאר כזה, בלי פרסומות ובלי חשבון. Campfire מגיע למוזיקאים חדשים כמעט רק כשמישהו שמשתמש בו מספר עליו.\n\nאם Campfire עזר לכם, לספר עליו לחבר מוזיקאי, או לדרג אותו, יעזור לו יותר מכל דבר שאני יכול לעשות בעצמי. תודה שאתם משתמשים בו!</string>
     <string name="spread_the_word_message_without_rating">היי! אני הבחור שמאחורי Campfire, שהוא חינמי לגמרי ויישאר כזה, בלי פרסומות ובלי חשבון. Campfire מגיע למוזיקאים חדשים כמעט רק כשמישהו שמשתמש בו מספר עליו.\n\nאם Campfire עזר לכם, לספר עליו לחבר מוזיקאי יעזור לו יותר מכל דבר שאני יכול לעשות בעצמי. תודה שאתם משתמשים בו!</string>
-    <string name="spread_the_word_rate">דירוג ב־%1$s</string>
+    <string name="spread_the_word_rate">דירוג %1$s</string>
     <string name="spread_the_word_share_text">Campfire הוא שירון חינמי למילים ולאקורדים, בלי פרסומות ובלי חשבון: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->

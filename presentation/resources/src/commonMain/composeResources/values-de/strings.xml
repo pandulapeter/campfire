@@ -784,12 +784,12 @@
     <string name="settings_website">Website</string>
     <string name="settings_distributions_all">Alle Versionen von Campfire</string>
     <string name="settings_distributions_all_description">Für deine anderen Geräte</string>
-    <string name="settings_distribution_play_store">Google Play</string>
-    <string name="settings_distribution_app_store">App Store</string>
-    <string name="settings_distribution_mac_app_store">Mac App Store</string>
-    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate_place_play_store">bei Google Play</string>
+    <string name="settings_rate_place_app_store">im App Store</string>
+    <string name="settings_rate_place_mac_app_store">im Mac App Store</string>
+    <string name="settings_rate_place_microsoft_store">im Microsoft Store</string>
     <string name="settings_rate">Campfire bewerten</string>
-    <string name="settings_rate_description">Hinterlasse eine Bewertung bei %1$s</string>
+    <string name="settings_rate_description">Hinterlasse eine Bewertung %1$s</string>
     <string name="settings_share_app">Campfire teilen</string>
     <string name="settings_share_app_description">Schick einem Freund einen Link zur App</string>
     <string name="settings_about">Über</string>
@@ -1860,7 +1860,7 @@
     <string name="spread_the_word_title">Ein paar Worte von Péter</string>
     <string name="spread_the_word_message">Hallo! Ich bin der Typ hinter Campfire, das komplett kostenlos ist und bleibt, ohne Werbung und ohne Konto. Neue Musiker erreicht es fast nur, wenn jemand, der es nutzt, davon erzählt.\n\nWenn dir Campfire geholfen hat, würde ihm ein Wort an einen befreundeten Musiker oder eine Bewertung mehr helfen als alles, was ich selbst tun könnte. Danke, dass du es nutzt!</string>
     <string name="spread_the_word_message_without_rating">Hallo! Ich bin der Typ hinter Campfire, das komplett kostenlos ist und bleibt, ohne Werbung und ohne Konto. Neue Musiker erreicht es fast nur, wenn jemand, der es nutzt, davon erzählt.\n\nWenn dir Campfire geholfen hat, würde ihm ein Wort an einen befreundeten Musiker mehr helfen als alles, was ich selbst tun könnte. Danke, dass du es nutzt!</string>
-    <string name="spread_the_word_rate">Bei %1$s bewerten</string>
+    <string name="spread_the_word_rate">Campfire %1$s bewerten</string>
     <string name="spread_the_word_share_text">Campfire ist eine kostenlose Songbook-App für Liedtexte und Akkorde, ohne Werbung und ohne Konto: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->

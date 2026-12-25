@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
 import com.pandulapeter.campfire.presentation.ui.platform.copyText
 import com.pandulapeter.campfire.presentation.ui.platform.platformStore
-import com.pandulapeter.campfire.presentation.ui.platform.storeName
+import com.pandulapeter.campfire.presentation.ui.platform.ratePlace
 import kotlinx.coroutines.launch
 
 /**
@@ -41,7 +41,7 @@ internal fun SpreadTheWordHost(
     val shareText = stringResource(Res.string.spread_the_word_share_text, WEBSITE_URL)
     val store = platformStore?.takeIf { it.reviewUrl != null }
     SpreadTheWordDialog(
-        rateStoreName = store?.storeName,
+        ratePlace = store?.ratePlace,
         onShare = {
             if (filePicker.canShare) {
                 viewModel.exportController.shareLink(filePicker = filePicker, link = shareText, subject = "Campfire")

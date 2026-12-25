@@ -833,12 +833,12 @@
     <string name="settings_website">Вебсайт</string>
     <string name="settings_distributions_all">Усі версії Campfire</string>
     <string name="settings_distributions_all_description">Для твоїх інших пристроїв</string>
-    <string name="settings_distribution_play_store">Google Play</string>
-    <string name="settings_distribution_app_store">App Store</string>
-    <string name="settings_distribution_mac_app_store">Mac App Store</string>
-    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate_place_play_store">у Google Play</string>
+    <string name="settings_rate_place_app_store">в App Store</string>
+    <string name="settings_rate_place_mac_app_store">у Mac App Store</string>
+    <string name="settings_rate_place_microsoft_store">у Microsoft Store</string>
     <string name="settings_rate">Оцінити Campfire</string>
-    <string name="settings_rate_description">Залиш відгук у %1$s</string>
+    <string name="settings_rate_description">Залиш відгук %1$s</string>
     <string name="settings_share_app">Поділитися Campfire</string>
     <string name="settings_share_app_description">Надішли другові посилання на застосунок</string>
     <string name="settings_about">Про застосунок</string>
@@ -1929,7 +1929,7 @@
     <string name="spread_the_word_title">Кілька слів від Петера</string>
     <string name="spread_the_word_message">Привіт! Я той, хто створив Campfire, і він є й залишиться повністю безкоштовним, без реклами та без облікового запису. До нових музикантів цей застосунок потрапляє майже лише тоді, коли про нього згадує хтось, хто ним користується.\n\nЯкщо Campfire став тобі в пригоді, розповідь про нього другові-музиканту або оцінка допоможуть йому більше, ніж будь-що, що я міг би зробити сам. Дякую, що користуєшся ним!</string>
     <string name="spread_the_word_message_without_rating">Привіт! Я той, хто створив Campfire, і він є й залишиться повністю безкоштовним, без реклами та без облікового запису. До нових музикантів цей застосунок потрапляє майже лише тоді, коли про нього згадує хтось, хто ним користується.\n\nЯкщо Campfire став тобі в пригоді, розповідь про нього другові-музиканту допоможе йому більше, ніж будь-що, що я міг би зробити сам. Дякую, що користуєшся ним!</string>
-    <string name="spread_the_word_rate">Оцінити в %1$s</string>
+    <string name="spread_the_word_rate">Оцінити %1$s</string>
     <string name="spread_the_word_share_text">Campfire – безкоштовний застосунок-пісенник для текстів і акордів, без реклами та без облікового запису: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->

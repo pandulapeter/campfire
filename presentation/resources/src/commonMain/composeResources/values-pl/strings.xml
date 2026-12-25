@@ -824,12 +824,12 @@
     <string name="settings_website">Strona internetowa</string>
     <string name="settings_distributions_all">Wszystkie wersje Campfire</string>
     <string name="settings_distributions_all_description">Na twoje inne urządzenia</string>
-    <string name="settings_distribution_play_store">Google Play</string>
-    <string name="settings_distribution_app_store">App Store</string>
-    <string name="settings_distribution_mac_app_store">Mac App Store</string>
-    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate_place_play_store">w Google Play</string>
+    <string name="settings_rate_place_app_store">w App Store</string>
+    <string name="settings_rate_place_mac_app_store">w Mac App Store</string>
+    <string name="settings_rate_place_microsoft_store">w Microsoft Store</string>
     <string name="settings_rate">Oceń Campfire</string>
-    <string name="settings_rate_description">Wystaw opinię w %1$s</string>
+    <string name="settings_rate_description">Wystaw opinię %1$s</string>
     <string name="settings_share_app">Poleć Campfire</string>
     <string name="settings_share_app_description">Wyślij znajomemu link do aplikacji</string>
     <string name="settings_about">O aplikacji</string>
@@ -1917,7 +1917,7 @@
     <string name="spread_the_word_title">Kilka słów od Pétera</string>
     <string name="spread_the_word_message">Cześć! To ja stoję za Campfire, aplikacją, która jest i pozostanie całkowicie darmowa, bez reklam i bez konta. Do nowych muzyków trafia prawie wyłącznie wtedy, gdy ktoś, kto z niej korzysta, o niej wspomni.\n\nJeśli ta aplikacja ci się przydała, opowiedzenie o niej znajomemu muzykowi albo wystawienie oceny pomoże jej bardziej niż cokolwiek, co sam mógłbym zrobić. Dziękuję, że z niej korzystasz!</string>
     <string name="spread_the_word_message_without_rating">Cześć! To ja stoję za Campfire, aplikacją, która jest i pozostanie całkowicie darmowa, bez reklam i bez konta. Do nowych muzyków trafia prawie wyłącznie wtedy, gdy ktoś, kto z niej korzysta, o niej wspomni.\n\nJeśli ta aplikacja ci się przydała, opowiedzenie o niej znajomemu muzykowi pomoże jej bardziej niż cokolwiek, co sam mógłbym zrobić. Dziękuję, że z niej korzystasz!</string>
-    <string name="spread_the_word_rate">Oceń w %1$s</string>
+    <string name="spread_the_word_rate">Oceń %1$s</string>
     <string name="spread_the_word_share_text">Campfire to darmowy śpiewnik z tekstami i akordami, bez reklam i bez konta: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->

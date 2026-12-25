@@ -46,12 +46,12 @@ import org.jetbrains.compose.resources.painterResource
  * than gated on whether they enjoy it, which Play's policy forbids. It makes one ask, so it offers no donation. Every
  * button closes it, since it never comes back; Settings → About keeps the Share and Rate rows for later.
  *
- * @param rateStoreName The store a rating is left in, or null where the dialog may not ask for one, and its text says
- *   nothing about rating either.
+ * @param ratePlace Where a rating is left ("on the App Store"), or null where the dialog may not ask for one, and its
+ *   text says nothing about rating either.
  */
 @Composable
 fun SpreadTheWordDialog(
-    rateStoreName: StringResource?,
+    ratePlace: StringResource?,
     onShare: () -> Unit,
     onRate: () -> Unit,
     onDismiss: () -> Unit,
@@ -65,14 +65,14 @@ fun SpreadTheWordDialog(
             val scrollState = rememberScrollState()
             Text(
                 modifier = Modifier.fadingVerticalEdges(scrollState).bounceVerticalScroll(scrollState),
-                text = stringResource(if (rateStoreName == null) Res.string.spread_the_word_message_without_rating else Res.string.spread_the_word_message),
+                text = stringResource(if (ratePlace == null) Res.string.spread_the_word_message_without_rating else Res.string.spread_the_word_message),
             )
         },
         // Both slots are laid out in one flowing row, so the buttons wrap under one another where the words are long.
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) }
-            if (rateStoreName != null) {
-                TextButton(onClick = onRate) { Text(stringResource(Res.string.spread_the_word_rate, stringResource(rateStoreName))) }
+            if (ratePlace != null) {
+                TextButton(onClick = onRate) { Text(stringResource(Res.string.spread_the_word_rate, stringResource(ratePlace))) }
             }
         },
         confirmButton = {

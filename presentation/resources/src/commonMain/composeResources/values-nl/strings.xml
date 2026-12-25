@@ -784,12 +784,12 @@
     <string name="settings_website">Website</string>
     <string name="settings_distributions_all">Alle versies van Campfire</string>
     <string name="settings_distributions_all_description">Voor je andere apparaten</string>
-    <string name="settings_distribution_play_store">Google Play</string>
-    <string name="settings_distribution_app_store">App Store</string>
-    <string name="settings_distribution_mac_app_store">Mac App Store</string>
-    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate_place_play_store">op Google Play</string>
+    <string name="settings_rate_place_app_store">in de App Store</string>
+    <string name="settings_rate_place_mac_app_store">in de Mac App Store</string>
+    <string name="settings_rate_place_microsoft_store">in de Microsoft Store</string>
     <string name="settings_rate">Campfire beoordelen</string>
-    <string name="settings_rate_description">Laat een beoordeling achter via %1$s</string>
+    <string name="settings_rate_description">Laat een beoordeling achter %1$s</string>
     <string name="settings_share_app">Campfire delen</string>
     <string name="settings_share_app_description">Stuur een vriend een link naar de app</string>
     <string name="settings_about">Over</string>
@@ -1860,7 +1860,7 @@
     <string name="spread_the_word_title">Een woordje van Péter</string>
     <string name="spread_the_word_message">Hoi! Ik ben degene achter Campfire, dat helemaal gratis is en blijft, zonder advertenties en zonder account. Deze app bereikt nieuwe muzikanten bijna alleen als iemand die hem gebruikt erover vertelt.\n\nAls Campfire nuttig voor je is geweest, helpt het meer dan alles wat ik zelf kan doen als je een bevriende muzikant erover vertelt of een beoordeling achterlaat. Bedankt dat je hem gebruikt!</string>
     <string name="spread_the_word_message_without_rating">Hoi! Ik ben degene achter Campfire, dat helemaal gratis is en blijft, zonder advertenties en zonder account. Deze app bereikt nieuwe muzikanten bijna alleen als iemand die hem gebruikt erover vertelt.\n\nAls Campfire nuttig voor je is geweest, helpt het meer dan alles wat ik zelf kan doen als je een bevriende muzikant erover vertelt. Bedankt dat je hem gebruikt!</string>
-    <string name="spread_the_word_rate">Beoordelen in %1$s</string>
+    <string name="spread_the_word_rate">Beoordelen %1$s</string>
     <string name="spread_the_word_share_text">Campfire is een gratis songbook-app voor songteksten en akkoorden, zonder advertenties en zonder account: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->
