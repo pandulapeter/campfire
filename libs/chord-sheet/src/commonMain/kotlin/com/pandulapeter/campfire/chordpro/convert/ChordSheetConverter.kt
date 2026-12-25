@@ -96,7 +96,7 @@ public object ChordSheetConverter {
         // A web page cut at its own headings is no book, and there it finds the song.
         val isBook = cuts.titles.isNotEmpty()
         val songs = groups.map { if (isBook) it else ChordSheetSongCrop.cropped(it, pageScores) }
-        val kept = ChordSheetContents.songs(songs, firstLines)
+        val kept = ChordSheetContents.songs(songs, firstLines, profile.bodySize)
         // A short song may not show how its chords are written, which the others of its book do.
         val writing = if (kept.size > 1) ChordSheetWriting.of(kept) else null
         return kept

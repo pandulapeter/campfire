@@ -49,6 +49,22 @@ class ChordSheetContentsTest {
     }
 
     @Test
+    fun `a cover and lists set as the titles are no song where the songs have chords`() {
+        val cover = listOf("Songs for the fire", "Version 3", "Spring 2019").map(::title)
+        val contents = listOf(title("What is in it")) + (1..12).map { text("A name no title has . . . . $it") }
+        val index = listOf(title("What it is about")) + (1..12).map { text("Hills and birds . . . . $it") }
+
+        assertEquals(converted(songs()), converted(listOf(cover, contents) + songs() + listOf(index)))
+    }
+
+    @Test
+    fun `a song of words alone before or after the songs with chords stays`() {
+        val words = listOf(title("Rowan")) + listOf("Sing it x2", "Round and round x2", "Sing it x2", "Home again x2").map(::text)
+
+        assertEquals(listOf("Rowan") + names + "Rowan", titles(listOf(words) + songs() + listOf(words)))
+    }
+
+    @Test
     fun `words without chords before a book’s first title are never left out`() {
         val cover = listOf(text("Songs for the fire"))
         val stanza = listOf("The rowan stands upon the hill", "The rowan stands alone", "And all the birds are singing still", "The songs that they have known")

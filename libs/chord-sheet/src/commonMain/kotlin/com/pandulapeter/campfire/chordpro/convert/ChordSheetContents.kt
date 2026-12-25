@@ -20,9 +20,11 @@ internal object ChordSheetContents {
     /**
      * [parts], the songs a document was cut into, without its lists of them and its cover. A list is told a page at a time,
      * by [firstLines] (the document's line each of its pages starts at), since an index follows the last song and a cover
-     * comes before the contents in one part. A document of one or two songs lists none.
+     * comes before the contents in one part. A document of one or two songs lists none. Where most of the songs have chords, the
+     * parts before the first and after the last of those are read for a cover and for lists by their page numbers, though a line
+     * of theirs is set as the titles are: a cover's first page has nothing in the type of the text ([bodySize]).
      */
-    fun songs(parts: List<List<Rendered>>, firstLines: List<Int>): List<List<Rendered>> {
+    fun songs(parts: List<List<Rendered>>, firstLines: List<Int>, bodySize: Double): List<List<Rendered>> {
         if (parts.size < 3) return parts
         val titles = parts.map(::titleOf)
         val counts = HashMap<String, Int>()
@@ -31,9 +33,14 @@ internal object ChordSheetContents {
         val fewestNamed = (parts.size * 3 / 5).coerceIn(2, FEWEST_NAMED)
         // The contents open a part of their own, so what stands before the first title may be several.
         val firstTitled = parts.indexOfFirst { part -> part.firstOrNull { it.text.isNotBlank() }?.isSongTitle == true }
+        val pagesOfParts = parts.mapIndexed { index, part -> pagesOf(part, firstLines).map { lines -> Page(lines, entriesOf(lines, titles[index], counts)) } }
+        val played = pagesOfParts.indices.filter { index -> pagesOfParts[index].any { it.isPlayed } }
+        val book = if (played.size * 2 >= parts.size) played.first()..played.last() else parts.indices
+        val firstPage = Page(parts.flatten().takeWhile { line -> line.origin?.let { it < firstLines[1] } != false }, emptyMap())
+        val hasCover = firstPage.isCover && firstPage.lines.none { it.text.isNotBlank() && ChordSheetProfile.isSameSize(ChordSheetSongSplit.size(it.source), bodySize) }
         val songs = mutableListOf<List<Rendered>>()
         parts.forEachIndexed { index, part ->
-            val pages = pagesOf(part, firstLines).map { lines -> Page(lines, entriesOf(lines, titles[index], counts)) }
+            val pages = pagesOfParts[index]
             val isList = pages.map { it.isList(fewestNamed) }.toBooleanArray()
             // The last page of a list may hold a few of its lines only.
             for (page in 1 until pages.size) if (isList[page - 1] && pages[page].isListed) isList[page] = true
@@ -41,7 +48,14 @@ internal object ChordSheetContents {
                 songs += front(pages, isList, isFirstPart = index == 0)
                 return@forEachIndexed
             }
-            val kept = pages.indices.map { page -> if (isList[page]) pages[page].aboveList() else pages[page].lines }
+            val kept = pages.indices.map { page ->
+                when {
+                    isList[page] -> pages[page].aboveList()
+                    // A song's last page may be a line or two and the year of its credit.
+                    index !in book && (pages[page].isListOrImprint && pages[page].printed >= LINES_OF_A_STANZA || hasCover && pages[page].lines.all { line -> line.origin?.let { it < firstLines[1] } != false }) -> emptyList()
+                    else -> pages[page].lines
+                }
+            }
             // The split opens a list at the top of its page, where the song before it may end.
             val isSongEnd = isList.firstOrNull() == true && songs.isNotEmpty() && part.none { it.isSongTitle }
             if (isSongEnd) songs[songs.lastIndex] = songs.last() + kept.first()
@@ -89,7 +103,12 @@ internal object ChordSheetContents {
         }
     }
 
-    private fun String.endsWithNumber() = trimEnd().lastOrNull()?.isDigit() == true
+    /** Whether a line ends in a page's number, as one ending in how often it is sung (`x2`) does not. */
+    private fun String.endsWithNumber(): Boolean {
+        val text = trimEnd()
+        val before = text.indexOfLast { !it.isDigit() }
+        return before < text.lastIndex && (before < 0 || text[before] !in TIMES)
+    }
 
     /** The [lines] of one part on one page, and which of them, by index, name another part's title, with that title. */
     private class Page(val lines: List<Rendered>, private val entries: Map<Int, String>) {
@@ -183,6 +202,7 @@ internal object ChordSheetContents {
 
     /** The most lines of a cover, where they hold no stanza. */
     private const val MOST_COVER_LINES = 8
+    private const val TIMES = "xX\u00d7"
     private const val LINES_OF_A_STANZA = 4
     private const val FEWEST_SUNG_WORDS = 3
     private const val FEWEST_SUNG_LETTERS = 15
