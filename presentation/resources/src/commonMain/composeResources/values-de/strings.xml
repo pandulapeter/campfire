@@ -587,10 +587,10 @@
     <string name="settings_chords">Akkorde</string>
     <string name="settings_show_chords">Akkorde anzeigen</string>
     <string name="settings_chords_description">Zusammen mit Tonart, Transposition und Capo. Ist die Option aus, zeigen Songs nur den Text, in einer Setlist auch die Tonart.</string>
-    <string name="settings_show_chords_inline">Akkorde im Liedtext anzeigen</string>
-    <string name="settings_show_chords_inline_description">Zeigt Akkorde im Liedtext statt über dem Text an. Nützlich auf kleinen Bildschirmen.</string>
+    <string name="settings_show_chords_inline">Akkorde im Songtext anzeigen</string>
+    <string name="settings_show_chords_inline_description">Zeigt Akkorde im Songtext statt über dem Text an. Nützlich auf kleinen Bildschirmen.</string>
     <string name="settings_chord_backgrounds">Hintergrund hinter Akkorden</string>
-    <string name="settings_chord_backgrounds_description">Zeigt jeden Akkord auf einem abgerundeten Hintergrund in seiner Farbe, damit er sich vom Liedtext abhebt.</string>
+    <string name="settings_chord_backgrounds_description">Zeigt jeden Akkord auf einem abgerundeten Hintergrund in seiner Farbe, damit er sich vom Songtext abhebt.</string>
     <string name="settings_chord_distance">Akkordabstand</string>
     <string name="settings_chord_distance_description">Wie weit die Akkorde eines Songs von den Wörtern darunter entfernt sind.</string>
     <string name="settings_chord_change_lines">Linien bei Akkordwechseln</string>
@@ -678,7 +678,7 @@
     <string name="settings_song_layout_description">„Seiten“ zeigt so viel vom Song wie möglich auf einmal. „Fortlaufend“ ist eine Spalte, die im Tempo des Songs von selbst scrollen kann.</string>
     <string name="settings_line_spacing">Zeilenabstand</string>
     <string name="settings_line_spacing_description">Wie weit die Zeilen eines Songs auseinanderliegen. Mit engerem Abstand passt mehr vom Song auf den Bildschirm.</string>
-    <string name="settings_bold_lyrics">Fetter Liedtext</string>
+    <string name="settings_bold_lyrics">Fetter Songtext</string>
     <string name="settings_bold_lyrics_description">Der Text jedes Songs erscheint fett, damit er auch aus der Entfernung lesbar ist.</string>
     <string name="settings_page_turn">Umblättern</string>
     <string name="settings_page_turn_description">Nur wichtig, wenn mehrere Spalten zu sehen sind: „Spalte“ schiebt den Song jeweils um eine Spalte weiter, sodass die nächste immer zu sehen ist.</string>
@@ -1030,7 +1030,7 @@
     <string name="visual_repeat_more">Mehr Wiederholungen</string>
     <string name="visual_new_section_here">Neuer Abschnitt ab hier</string>
     <string name="visual_delete_line">Zeile löschen</string>
-    <string name="visual_paste_lyrics">Liedtext einfügen</string>
+    <string name="visual_paste_lyrics">Songtext einfügen</string>
     <string name="visual_part_repeated">%1$s (Wiederholung)</string>
     <string name="visual_part_text_block">Textblock</string>
     <string name="visual_content_grid">Akkordraster</string>
@@ -1854,7 +1854,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Neuigkeiten in Campfire %1$s</string>
-    <string name="whats_new_message">• **Suche findet Liedtexte** Gib ein paar Wörter eines Songs ein, um ihn über seinen Text zu finden; die Liste zeigt die passende Zeile und hebt das Gesuchte hervor.\n• **Besser lesbare Songs** Der neue Schalter „Fetter Liedtext“ hilft aus der Entfernung, lange Zeilen bekommen auf breiten Bildschirmen breitere Spalten, und die Takte eines Rasters sind gleich breit.\n• **Verbesserte Begleitung** Die Begleitung eines Songs lässt sich anhalten und setzt im selben Takt fort, gespielte Takte sind abgedunkelt, und „Begleitung“ ist von „Werkzeuge“ in einen eigenen Tab gezogen.\n• **Verbesserter Song-Editor** Tippe im Bereich „Visuell“ einen Akkord in eckige Klammern, um ihn zu setzen, und verschiebe Akkorde buchstabenweise; schnelles Tippen verliert keine Buchstaben mehr.\n• **Änderungen in die Song-Datei verschieben** Tempo, Transposition oder Capo, beim Spielen geändert, lassen sich jetzt in die Song-Datei schreiben und direkt danach rückgängig machen.\n• **Verbesserter Import** Mehr eingefügte Tabs werden gelesen, eine Überschrift wie „Refrain x2“ behält ihre Zahl, und wegen Tabs wird ein Song nicht mehr irrtümlich in deutscher Schreibweise gelesen.</string>
+    <string name="whats_new_message">• **Suche findet Songtexte** Gib ein paar Wörter eines Songs ein, um ihn über seinen Text zu finden; die Liste zeigt die passende Zeile und hebt das Gesuchte hervor.\n• **Besser lesbare Songs** Der neue Schalter „Fetter Songtext“ hilft aus der Entfernung, lange Zeilen bekommen auf breiten Bildschirmen breitere Spalten, und die Takte eines Rasters sind gleich breit.\n• **Verbesserte Begleitung** Die Begleitung eines Songs lässt sich anhalten und setzt im selben Takt fort, gespielte Takte sind abgedunkelt, und „Begleitung“ ist von „Werkzeuge“ in einen eigenen Tab gezogen.\n• **Verbesserter Song-Editor** Tippe im Bereich „Visuell“ einen Akkord in eckige Klammern, um ihn zu setzen, und verschiebe Akkorde buchstabenweise; schnelles Tippen verliert keine Buchstaben mehr.\n• **Änderungen in die Song-Datei verschieben** Tempo, Transposition oder Capo, beim Spielen geändert, lassen sich jetzt in die Song-Datei schreiben und direkt danach rückgängig machen.\n• **Verbesserter Import** Mehr eingefügte Tabs werden gelesen, eine Überschrift wie „Refrain x2“ behält ihre Zahl, und wegen Tabs wird ein Song nicht mehr irrtümlich in deutscher Schreibweise gelesen.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Acht klassische Weihnachtslieder auf Englisch mit Text, Akkorden und Begleitung, kostenlos zum Herunterladen.</string>
     <string name="whats_new_card_button">Setlist holen</string>
@@ -1862,7 +1862,7 @@
     <string name="spread_the_word_message">Hallo! Ich bin der Typ hinter Campfire, das komplett kostenlos ist und bleibt, ohne Werbung und ohne Konto. Neue Musiker erreicht es fast nur, wenn jemand, der es nutzt, davon erzählt.\n\nWenn dir Campfire geholfen hat, würde ihm ein Wort an einen befreundeten Musiker oder eine Bewertung mehr helfen als alles, was ich selbst tun könnte. Danke, dass du es nutzt!</string>
     <string name="spread_the_word_message_without_rating">Hallo! Ich bin der Typ hinter Campfire, das komplett kostenlos ist und bleibt, ohne Werbung und ohne Konto. Neue Musiker erreicht es fast nur, wenn jemand, der es nutzt, davon erzählt.\n\nWenn dir Campfire geholfen hat, würde ihm ein Wort an einen befreundeten Musiker mehr helfen als alles, was ich selbst tun könnte. Danke, dass du es nutzt!</string>
     <string name="spread_the_word_rate">Campfire %1$s bewerten</string>
-    <string name="spread_the_word_share_text">Campfire ist eine kostenlose Songbook-App für Liedtexte und Akkorde, ohne Werbung und ohne Konto: %1$s</string>
+    <string name="spread_the_word_share_text">Campfire ist eine kostenlose Songbook-App für Songtexte und Akkorde, ohne Werbung und ohne Konto: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->
     <string name="onboarding_skip">Überspringen</string>
@@ -2103,7 +2103,7 @@
     <string name="preference_sync_song_layout">Song-Layout</string>
     <string name="preference_sync_song_layout_description">Seiten oder eine Spalte, Umblättern und Scrollen</string>
     <string name="preference_sync_text">Text</string>
-    <string name="preference_sync_text_description">Zeilenabstand, Akkordabstand und fetter Liedtext</string>
+    <string name="preference_sync_text_description">Zeilenabstand, Akkordabstand und fetter Songtext</string>
     <string name="preference_sync_song_contents">Song-Inhalte</string>
     <string name="preference_sync_song_contents_description">Akkorde, Linien bei Akkordwechseln, nummerierte und einklappbare Abschnitte, Links und was der Publikumsbildschirm zeigt</string>
     <string name="preference_sync_dock_description">Akkorddiagramme, Tonleitern, Metronom und Stimmgerät</string>

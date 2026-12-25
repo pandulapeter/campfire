@@ -33,7 +33,7 @@ Texte, Setlists und Stimmgerät
 ## Promotional text (170 characters max)
 
 ```
-Neu in 6.2: Songs über ihren Text finden, die Begleitung anhalten und im selben Takt fortsetzen, Tempo und Tonart in die Song-Datei verschieben, Liedtext fett anzeigen.
+Neu in 6.2: Songs über ihren Text finden, die Begleitung anhalten und im selben Takt fortsetzen, Tempo und Tonart in die Song-Datei verschieben, Songtext fett anzeigen.
 ```
 
 ## Description (4,000 characters max)
@@ -88,7 +88,7 @@ Metronom und Begleitspuren
 • Üben mit Begleitspuren: Eine Band spielt Akkorde und Tabs oder jede Akkordfolge, in bearbeitbaren Stilen
 
 Organisieren und Bearbeiten
-• Suche nach Titel, Interpret, Tag oder Liedtext
+• Suche nach Titel, Interpret, Tag oder Songtext
 • Mehrere Songs zu Setlists hinzufügen, taggen oder exportieren
 • Tags und Sprachen in den Song-Dateien, 14 Tag-Farben
 • Cover und Song-Details online finden, nur auf Wunsch

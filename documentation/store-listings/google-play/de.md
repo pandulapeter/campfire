@@ -78,7 +78,7 @@ Metronom und Begleitspuren
 • Üben mit Begleitspuren: Eine Band spielt Akkorde und Tabs oder jede Akkordfolge, in bearbeitbaren Stilen
 
 Organisieren und Bearbeiten
-• Suche nach Titel, Interpret, Tag oder Liedtext
+• Suche nach Titel, Interpret, Tag oder Songtext
 • Mehrere Songs zu Setlists hinzufügen, taggen oder exportieren
 • Tags und Sprachen in den Song-Dateien, 14 Tag-Farben
 • Cover und Song-Details online finden, nur auf Wunsch
