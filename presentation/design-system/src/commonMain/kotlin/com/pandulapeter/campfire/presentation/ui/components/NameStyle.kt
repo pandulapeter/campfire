@@ -17,14 +17,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
 
 /**
  * [style] for a [name] drawn by itself (a song's title, its artist, a setlist, a tag, a key, a chord), which is written in
  * its own letters' direction: in the interface's, an English title would have its closing "!" and a key its flat in front
  * of it in Hebrew, and a Hebrew title the same in English. The line still starts at the side the interface's lines start at.
- * The style comes back as it is for a name of the interface's own direction, and for a text put together of isolated
- * parts (`textResource`, `joinIsolated`), whose order is the interface's.
+ * The style comes back as it is for a name of the interface's own direction. A text put together of isolated parts
+ * (`textResource`, `joinIsolated`) keeps the interface's order too, unless every letter in it is of the other direction:
+ * only names then, which would be cut at their start rather than their end.
  */
 @Composable
 fun nameStyle(
@@ -33,8 +35,13 @@ fun nameStyle(
 ): TextStyle = style.inDirectionOf(name = name, layoutDirection = LocalLayoutDirection.current)
 
 internal fun TextStyle.inDirectionOf(name: String, layoutDirection: LayoutDirection): TextStyle {
-    val isRightToLeft = writingDirectionOf(name) == WritingDirection.RIGHT_TO_LEFT
-    if (isRightToLeft == (layoutDirection == LayoutDirection.Rtl) || name.any { it in DIRECTION_ISOLATES }) return this
+    val isInterfaceRightToLeft = layoutDirection == LayoutDirection.Rtl
+    val isRightToLeft = if (name.any { it in DIRECTION_ISOLATES }) {
+        name.directionOfEveryLetter() ?: isInterfaceRightToLeft
+    } else {
+        writingDirectionOf(name) == WritingDirection.RIGHT_TO_LEFT
+    }
+    if (isRightToLeft == isInterfaceRightToLeft) return this
     return copy(
         textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr,
         textAlign = when (textAlign) {
@@ -44,4 +51,7 @@ internal fun TextStyle.inDirectionOf(name: String, layoutDirection: LayoutDirect
     )
 }
 
-private val DIRECTION_ISOLATES = '⁦'..'⁨'
+/** Whether every letter of [this] is written from the right (true) or from the left (false), null where both are or none is. */
+private fun String.directionOfEveryLetter() = filter(Char::isLetter).map { isStrongRtl(it.code) }.distinct().singleOrNull()
+
+private val DIRECTION_ISOLATES = '\u2066'..'\u2068'

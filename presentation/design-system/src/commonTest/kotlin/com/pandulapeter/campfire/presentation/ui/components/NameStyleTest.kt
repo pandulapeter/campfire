@@ -44,7 +44,15 @@ class NameStyleTest {
     }
 
     @Test
-    fun `a text made of isolated parts keeps the interface’s order`() {
-        assertSame(style, style.inDirectionOf(name = "⁨Help!⁩ · ⁨The Beatles⁩", layoutDirection = LayoutDirection.Rtl))
+    fun `a text made of isolated parts keeps the interface’s order where a letter or none at all is of its direction`() {
+        listOf("\u2068Help!\u2069 · \u2068אני ואתה\u2069", "\u20683\u2069 · \u206890\u2069").forEach { text ->
+            assertSame(style, style.inDirectionOf(name = text, layoutDirection = LayoutDirection.Rtl))
+        }
+    }
+
+    @Test
+    fun `a text made of isolated names of the other direction alone is written in theirs`() {
+        val drawn = style.inDirectionOf(name = "\u2068Help!\u2069 · \u2068The Beatles\u2069", layoutDirection = LayoutDirection.Rtl)
+        assertEquals(TextDirection.Ltr to TextAlign.Right, drawn.textDirection to drawn.textAlign)
     }
 }

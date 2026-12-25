@@ -93,7 +93,7 @@ internal fun EditorTitle(
         }
         Text(
             text = artist,
-            style = MaterialTheme.typography.bodySmall,
+            style = nameStyle(artist, MaterialTheme.typography.bodySmall),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

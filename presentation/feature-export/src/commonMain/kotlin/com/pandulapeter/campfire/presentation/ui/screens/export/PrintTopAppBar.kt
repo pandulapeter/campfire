@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_share
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
 import com.pandulapeter.campfire.presentation.ui.components.appBar.FittedAppBarTitle
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import org.jetbrains.compose.resources.painterResource
 
 /** Close, the title and what is shared under it, and [shareLabel]'s button where the platform has a share sheet. */
@@ -52,7 +53,7 @@ internal fun PrintTopAppBar(
             if (subtitle.isNotBlank()) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = nameStyle(subtitle, MaterialTheme.typography.bodyMedium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
