@@ -45,4 +45,19 @@ class TextResourceTest {
     @Test
     fun `joined parts are isolated one by one`() =
         assertEquals("\u2068Oasis\u2069 · \u2068אלבום\u2069", listOf("Oasis", "אלבום").joinIsolated(" · "))
+
+    @Test
+    fun `a text of isolated parts goes into a sentence in the direction of the app’s language`() {
+        val names = listOf("Oasis", "Blur").joinIsolated(", ")
+        val language = currentLanguage.value
+        try {
+            currentLanguage.value = AppLocale.HE
+            assertEquals("של \u2067$names\u2069.", "של %1\$s.".withTexts(names))
+            assertEquals("של \u2068Oasis\u2069.", "של %1\$s.".withTexts("Oasis"))
+            currentLanguage.value = AppLocale.DEFAULT
+            assertEquals("By \u2068$names\u2069.", "By %1\$s.".withTexts(names))
+        } finally {
+            currentLanguage.value = language
+        }
+    }
 }

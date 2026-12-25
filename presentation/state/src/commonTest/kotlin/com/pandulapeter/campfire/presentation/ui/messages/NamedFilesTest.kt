@@ -16,12 +16,12 @@ class NamedFilesTest {
 
     @Test
     fun `up to three files are all named`() {
-        assertEquals("a.cho", namedFiles(listOf("a.cho")))
-        assertEquals("a.cho, b.cho, c.cho", namedFiles(listOf("a.cho", "b.cho", "c.cho")))
+        assertEquals("\u2068a.cho\u2069", namedFiles(listOf("a.cho")))
+        assertEquals("\u2068a.cho\u2069, \u2068b.cho\u2069, \u2068c.cho\u2069", namedFiles(listOf("a.cho", "b.cho", "c.cho")))
     }
 
     @Test
     fun `of more than three the first ones are named and an ellipsis says there are others`() {
-        assertEquals("a.cho, b.cho, c.cho, …", namedFiles(listOf("a.cho", "b.cho", "c.cho", "d.cho", "e.cho")))
+        assertEquals("\u2068a.cho\u2069, \u2068b.cho\u2069, \u2068c.cho\u2069, \u2068…\u2069", namedFiles(listOf("a.cho", "b.cho", "c.cho", "d.cho", "e.cho")))
     }
 }

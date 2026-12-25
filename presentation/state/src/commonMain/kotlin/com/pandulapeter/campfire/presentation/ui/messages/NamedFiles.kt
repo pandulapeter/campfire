@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.messages
 
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.listSeparator
 
 /**
@@ -16,6 +17,6 @@ import com.pandulapeter.campfire.presentation.localization.listSeparator
  * the rest: a full disk fails every file of a run, and one line is not the place for all their names.
  */
 fun namedFiles(fileNames: List<String>): String =
-    (fileNames.take(MAXIMUM_NAMED_FILES) + listOfNotNull("…".takeIf { fileNames.size > MAXIMUM_NAMED_FILES })).joinToString(listSeparator())
+    (fileNames.take(MAXIMUM_NAMED_FILES) + listOfNotNull("…".takeIf { fileNames.size > MAXIMUM_NAMED_FILES })).joinIsolated(listSeparator())
 
 private const val MAXIMUM_NAMED_FILES = 3
