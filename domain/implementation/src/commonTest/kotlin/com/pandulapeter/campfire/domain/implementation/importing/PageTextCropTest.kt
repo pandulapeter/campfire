@@ -207,6 +207,25 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `a strumming pattern beside the song gives it its tempo and leaves it`() = runTest {
+        suspend fun songOf(page: String) = PageTextCrop.cropped(page, null, FakePageCropper { lines ->
+            songLines(*lines.indices.filter { lines[it].isNotBlank() && lines[it] != "Menu" && lines[it].length > 1 }.toIntArray())
+        }, Logger { })?.let(PageTextCrop::converted)?.songs?.single().orEmpty()
+        val song = "Menu\nEm7      G\nLanterns swing along the hill\n"
+        val beats = "1\n&\n2\n&\n3\n&\n4\n&"
+
+        val drawn = songOf("$song\nWhole song 84 bpm\n$beats\n\nChorus 168 bpm\n1\n2\n3\n4")
+        val named = songOf("${song.replace("Menu\n", "Menu\nTempo: 90\n")}\nVerse 84 bpm\n$beats")
+        val listed = songOf("$song\nLantern Road 84 bpm\nThe Millers 90 bpm")
+
+        assertEquals("84", ChordProParser.parseMetadata(drawn).tempo)
+        assertTrue("bpm" !in drawn && "swing along" in drawn, drawn)
+        assertEquals("90", ChordProParser.parseMetadata(named).tempo)
+        assertNull(ChordProParser.parseMetadata(listed).tempo)
+        assertTrue("Lantern Road 84 bpm" in listed, listed)
+    }
+
+    @Test
     fun `the cropped lines keep the blank lines between kept ones and leave the heading out of the body`() {
         val cropped = PageTextCrop.croppedLines(HEADED_PAGE.lines(), songLines(2, 4, 5, 7, 8, titleLine = 1, headerLines = listOf(1)))
 

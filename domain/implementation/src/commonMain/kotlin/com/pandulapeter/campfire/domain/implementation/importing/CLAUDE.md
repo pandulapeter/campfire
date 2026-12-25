@@ -64,7 +64,9 @@
   a title of its own: of two bare lines the converter only guesses which is which. There, and where it reads no title, the crop is converted
   again guessing no title (which could then only be a lyric). Where both name the same title and the converter read no
   artist, the model's is suggested; and where it names none, a line left out right under the title is still the artist if
-  the converter reads it so and the model hardly takes it for clutter, whatever else the crop leaves out. No readable text is `UNREADABLE_DOCUMENT`, not unsupported.
+  the converter reads it so and the model hardly takes it for clutter, whatever else the crop leaves out. A tempo beside the song is its own
+  only over a strumming pattern's beats (`PageStrumming`): elsewhere it is a player's default. No readable text is
+  `UNREADABLE_DOCUMENT`, not unsupported.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
   converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
 - All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in

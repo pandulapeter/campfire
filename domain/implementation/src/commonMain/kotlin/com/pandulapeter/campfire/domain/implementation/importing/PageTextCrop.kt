@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProSplitter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
+import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.data.model.Logger
@@ -38,7 +39,8 @@ internal object PageTextCrop {
      * ([PageSongLines.clutterLines], [isMenuRow]). [headClutterChance] is the model's chance of the page's first printed line
      * being the page's own where it is left out, 0 where it is kept. [cutAfterLines] is the
      * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
-     * nothing was cut. [isChordPro] is a page that read as ChordPro before the crop.
+     * nothing was cut. [isChordPro] is a page that read as ChordPro before the crop, [tempo] the one the
+     * page draws the song's strumming at ([PageStrumming]), if any.
      */
     data class CroppedPage(
         val text: String,
@@ -51,6 +53,7 @@ internal object PageTextCrop {
         val headClutterChance: Float,
         val cutAfterLines: Int?,
         val isChordPro: Boolean,
+        val tempo: Int?,
     )
 
     /**
@@ -114,6 +117,7 @@ internal object PageTextCrop {
             headClutterChance = lines.indexOfFirst { it.isNotBlank() }.let { if (it in cropped.withHeader) 0f else found.clutterChances.getOrNull(it) ?: 0f },
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
             isChordPro = isChordPro,
+            tempo = if (isChordPro) null else PageStrumming.of(lines).tempo,
         )
     }
 
@@ -173,7 +177,7 @@ internal object PageTextCrop {
     fun croppedLines(lines: List<String>, found: PageSongLines, isChordPro: Boolean = false): CroppedLines? {
         val namedLines = listOfNotNull(found.titleLine, found.artistLine).filter { it in lines.indices }
         val heading = found.headerLines.filter { it in namedLines }.toSet()
-        val keptLines = found.keptLines.filter { it in lines.indices }
+        val keptLines = found.keptLines.filter { it in lines.indices } - if (isChordPro) emptySet() else PageStrumming.of(lines).lines
         val songLines = ((if (isChordPro) withDirectives(lines, keptLines - heading) else keptLines) + namedLines).toSet()
         val withHeader = keptText(lines, songLines) ?: return null
         if (withHeader.size == lines.size) return null
@@ -182,6 +186,14 @@ internal object PageTextCrop {
             body = if (heading.isEmpty()) null else keptText(lines, songLines - heading),
             heading = heading,
         )
+    }
+
+    /** [page] converted ([convertedSongs]). Where it is one song it is told the [CroppedPage.tempo], if it names none. */
+    fun converted(page: CroppedPage): ConvertedPage? {
+        val converted = convertedSongs(page) ?: return null
+        val song = converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return converted
+        if (page.tempo == null || !ChordProParser.parseMetadata(song).tempo.isNullOrBlank()) return converted
+        return converted.copy(songs = listOf(ChordProMetadataFields.set(song, mapOf(ChordProMetadataFields.Field.TEMPO to page.tempo.toString()))))
     }
 
     /**
@@ -196,7 +208,7 @@ internal object PageTextCrop {
      * ([withCropperArtist]). Where the cropper found none either, the line it left out right under the title is read
      * again ([withDroppedCredit]). Null where the crop holds nothing the converter finds a song in.
      */
-    fun converted(page: CroppedPage): ConvertedPage? {
+    private fun convertedSongs(page: CroppedPage): ConvertedPage? {
         val songs = convert(page, page.text, guessesTitle = true) ?: return null
         val asItIs = ConvertedPage(songs = songs, title = null, artist = null)
         val song = songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return asItIs
