@@ -372,8 +372,11 @@ internal object SongHeader {
     private fun isNameApart(line: Rendered, profile: ChordSheetProfile) = ChordSheetArtistLine.isName(line.text.trim()) &&
         line.source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.none { ChordSheetProfile.isSameSize(it.size, profile.bodySize) } }
 
-    /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, a rule, or a rhythm drawn in signs, which has no letter or digit. */
-    private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text) || nameOf(text).none(Char::isLetterOrDigit)
+    /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, a rule, a rhythm drawn in signs, which has no letter or digit, or a numbered verse. */
+    private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text) || nameOf(text).none(Char::isLetterOrDigit) || numbered.matchesAt(text, 0) || isChordRow(text)
+
+    /** Whether [text] is a row of chords with a player's count among them (`G D C 3 G`). */
+    private fun isChordRow(text: String) = tokens(text).let { words -> words.size >= 4 && words.count { chord(it.text) } * 4 >= words.size * 3 }
 
     /**
      * `Chords used: G D Em C`: a label whose value is mostly chords lists them rather than naming the song or its artist,
@@ -405,6 +408,7 @@ internal object SongHeader {
     private const val ARTIST_ENTRY = "{artist: "
     private const val WRITERS_ENTRY = "{$WRITERS: "
     private val nameEntries = listOf(ARTIST_ENTRY, WRITERS_ENTRY, "{composer: ", "{lyricist: ")
+    private val numbered = Regex("[(\\[]?[0-9]{1,2}[.)\\]]\\s")
     private val nameGap = Regex("[^\\p{L}\\p{M}\\p{N}]+")
     private val pageWords = setOf("chords", "tab", "lyrics")
     /** A credit naming its author, `by Someone`, `Words and music by Someone`, or `Words: Someone`. */

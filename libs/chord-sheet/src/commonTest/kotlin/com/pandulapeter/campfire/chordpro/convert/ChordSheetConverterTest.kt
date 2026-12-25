@@ -1833,7 +1833,7 @@ class ChordSheetConverterTest {
 
     @Test
     fun `a rule or an address or a tuning or who tabbed the song is no artist and what is written stays under its title`() {
-        for (line in listOf("----------------", "www.chordsite.com", "Drop D tuning", "Tabbed by John Smith", "~~~")) {
+        for (line in listOf("----------------", "www.chordsite.com", "Drop D tuning", "Tabbed by John Smith", "~~~", "1. Down the road", "(6) kyt", "G D C 3 G")) {
             val result = convert("Lantern Road by Night\n$line\n\n$VERSE")
 
             assertTrue(result.startsWith("{title: Lantern Road by Night}\n"), result)
