@@ -42,7 +42,7 @@ internal fun ChordPlayButton(
     PhrasePlayButton(
         // The header leaves an action as little room at the end as an icon button's glyph needs inside its own; a filled
         // circle is drawn to its bounds, so it keeps the rest itself, ending as far from the edge as the close glyph starts.
-        modifier = Modifier.padding(end = 12.dp),
+        modifier = Modifier.padding(start = 8.dp, end = 12.dp),
         isPlaying = isPlaying,
         label = stringResource(Res.string.song_details_chord_play),
         onTogglePlaying = { phrasePlayer.toggleChord(shape, tuning, capo) },

@@ -206,7 +206,7 @@ private fun HeaderModeToggle(mode: TunerSettings.Mode, isEnabled: Boolean, onMod
     CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
         TunerModeToggle(
             // As far from the edge as the close button's icon is from the other one.
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 12.dp),
             mode = mode,
             isEnabled = isEnabled,
             onModeSelected = onModeSelected,
