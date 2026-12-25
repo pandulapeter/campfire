@@ -440,11 +440,45 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `chords printed right of the words in rows of their own stay beside them`() = runTest {
+        val words = (0..8).map { Placed(50, 700 - it * 14, "Paper boat upon the river $it") }
+        val chords = listOf(697, 679, 661).map { Placed(330, it, "C F G") }
+
+        assertEquals((words + chords).sortedByDescending { it.y }.map { it.text }, lines(words + chords).map { it.trim() })
+    }
+
+    @Test
+    fun `chord diagrams printed right of the words are named beside none of them`() = runTest {
+        val words = (0..12).map { Placed(50, 700 - it * 14, "Paper boat upon $it") }
+        val chords = (0..3).map { Placed(330, 700 - it * 56, "Edim   x12020") }
+
+        assertEquals((words + chords).map { it.text }, lines(words + chords).map { it.trim() })
+    }
+
+    @Test
+    fun `chords named with their fingerings are told from credits with their years`() {
+        assertTrue(PdfGutter.areFingerings(listOf("Edim x12020", "Em   022000", "C x32010")))
+        assertTrue(PdfGutter.areFingerings(listOf("G - 320003", "C (332010)", "Em = 022000", "022000 Em")))
+        assertEquals(false, PdfGutter.areFingerings(listOf("J. Smith 1972", "The Band 1980", "Anna 2001")))
+    }
+
+    @Test
     fun `the credits at the right margin of a page’s songs are no column`() = runTest {
         val words = (0..6).map { Placed(50, 700 - it * 14, "Paper boat $it") } + (0..6).map { Placed(50, 560 - it * 14, "Down to the sea $it") }
         val credits = listOf(Placed(400, 693, "A Songwriter"), Placed(400, 553, "Another One"))
 
         assertEquals((words + credits).sortedByDescending { it.y }.map { it.text }, lines(words + credits).map { it.trim() })
+    }
+
+    @Test
+    fun `chords printed right of the words of each of two columns stay beside them`() = runTest {
+        val words = (0..11).flatMap { listOf(Placed(40, 700 - it * 14, "Paper boat upon $it"), Placed(320, 700 - it * 14, "Lantern lit for $it")) }
+        val left = (0..11 step 2).map { Placed(200, 694 - it * 14, "C F G") }
+        val right = (1..11 step 2).map { Placed(480, 694 - it * 14, "D A E") }
+        fun read(placed: List<Placed>) = placed.sortedByDescending { it.y }.map { it.text }
+
+        assertEquals(read(words.filter { it.x == 40 } + left) + read(words.filter { it.x == 320 }), lines(words + left).map { it.trim() })
+        assertEquals(read(words.filter { it.x == 40 } + left) + read(words.filter { it.x == 320 } + right), lines(words + left + right).map { it.trim() })
     }
 
     @Test

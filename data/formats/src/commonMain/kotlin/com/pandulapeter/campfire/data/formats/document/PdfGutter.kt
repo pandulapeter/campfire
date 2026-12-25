@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Positioned
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -19,6 +20,15 @@ import kotlin.math.roundToInt
 internal object PdfGutter {
     /** The left edge of the column right of a gutter, [x], and whether a line runs across the gutter ([isCrossed]). */
     class Gutter(val x: Double, val isCrossed: Boolean)
+
+    /** Whether [lines] are the chords a song names with their fingerings (`Edim x12020`), its diagrams rather than chords played beside its words. */
+    fun areFingerings(lines: List<String>) = lines.count { line ->
+        // Without a muted string (`Em 022000`, `022000 Em`) it is one only beside its chord's name: a credit's year is as long.
+        fingering.find(line)?.let { found ->
+            val names = listOf(line.take(found.range.first).split(besideFingering).lastOrNull(String::isNotEmpty), line.drop(found.range.last + 1).split(besideFingering).firstOrNull(String::isNotEmpty))
+            'x' in found.value.lowercase() || names.any { it != null && ChordSheetConverter.isChordLine(it) }
+        } == true
+    } * 2 > lines.size
 
     /**
      * The right edge of the whitespace band between two columns, if [glyphs] have one: a band [band] wide in the middle
@@ -104,7 +114,8 @@ internal object PdfGutter {
             val firstGlyphs = rows.mapNotNull { row -> row.firstOrNull { it.span.start >= x } }
             // In ems of the lines' own type where that is larger, as a facing page's title beside the text of a spread is.
             val steps = firstGlyphs.sortedBy { it.y }.zipWithNext { above, below -> (below.y - above.y) / maxOf(size, above.span.size, below.span.size) }
-            if (steps.count { it <= LARGEST_STEP } * 2 < steps.size) return false
+            fun textRightOf(row: List<Positioned>) = row.filter { it.span.start >= x }.joinToString("") { it.span.text }
+            if (steps.count { it <= LARGEST_STEP } * 2 < steps.size && !areFingerings(rows.map(::textRightOf).filter { it.isNotBlank() })) return false
             val firsts = firstGlyphs.map { it.span.start }
             // The most common start rather than the leftmost, since a page number centred under the columns starts left of them.
             return firsts.maxOfOrNull { edge -> firsts.count { abs(it - edge) < 1.0 } }?.let { it * 2 >= firsts.size } ?: false
@@ -213,4 +224,8 @@ internal object PdfGutter {
 
     /** How far apart, in ems, two lines following each other in a column are at most, a blank line between them. */
     private const val LARGEST_STEP = 3.0
+
+    /** What stands between a fingering and its chord's name: `Em - 022000`, `G (320003)`. */
+    private val besideFingering = Regex("[\\s=:()\\[\\]\u2013\u2014-]+")
+    private val fingering = Regex("(?<![\\w#])[xX0-9]{4,8}(?!\\w)")
 }

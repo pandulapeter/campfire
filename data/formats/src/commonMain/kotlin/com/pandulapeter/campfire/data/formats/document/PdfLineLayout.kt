@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.formats.document.PdfGutter.countAtMost
 import com.pandulapeter.campfire.data.formats.document.PdfGutter.countBelow
 import com.pandulapeter.campfire.data.formats.document.PdfRunningLines.isEdge
@@ -39,7 +40,7 @@ internal object PdfLineLayout {
         // A chord row padded with spaces past its column's edge draws nothing there, so only ink fills or crosses a gutter,
         // and the spaces typed between the words of one row, which hold it together.
         val ink = withoutPadding(glyphs)
-        val gutter = gutter(ink, padding = glyphs.minus(ink.toSet()), height, band, isPage)?.takeUnless { isChordsBeside(ink, it) } ?: return rows(glyphs, charge)
+        val gutter = columnGutter(ink, padding = glyphs.minus(ink.toSet()), height, band, isPage) ?: return rows(glyphs, charge)
         val spanning = spanning(ink, gutter, band, size)
         val result = mutableListOf<Line>()
         // Each side is searched for a gutter of its own, since a page of three or four columns is split at one of
@@ -71,6 +72,26 @@ internal object PdfLineLayout {
         }
         result += columns(sorted.subList(from, sorted.size))
         return result
+    }
+
+    /**
+     * Where the columns of [ink] part, null where it is one. The chords printed right of a column's words are part of it, not
+     * one of their own, whether they stand at the page's edge, where only what is left of them may hold columns, or before the next one.
+     */
+    private fun columnGutter(ink: List<Positioned>, padding: List<Positioned>, height: Double, band: Double, isPage: Boolean): Double? {
+        val gutter = gutter(ink, padding, height, band, isPage) ?: return null
+        fun isLeft(glyph: Positioned) = glyph.span.start < gutter
+        val right = ink.filter { !isLeft(it) && it.span.text.isNotBlank() && !isEdge(it.y, height) }.sortedBy { it.span.start }
+        if (PdfGutter.areFingerings(rows(right) {}.map { it.text })) return gutter
+        if (isChordsBeside(ink, gutter, height)) return columnGutter(ink.filter(::isLeft), padding.filter(::isLeft), height, band, isPage)
+        var next = gutter
+        var end = right.firstOrNull()?.span?.end ?: return gutter
+        for (glyph in right) {
+            val start = glyph.span.start
+            if (start - end >= band) if (isChordsBeside(ink.filter { it.span.start < start }, gutter, height)) next = start else return next
+            end = maxOf(end, glyph.span.end)
+        }
+        return next
     }
 
     /**
@@ -132,21 +153,21 @@ internal object PdfLineLayout {
     }
 
     /**
-     * Whether what stands right of the [gutter] is no column but the chords of the lines left of it, printed at the end of
-     * each: most of its lines are chords, on the baselines of lines left of it, few of which are chords themselves.
+     * Whether what stands right of the [gutter] is no column but the chords of the lines left of it: two thirds of its
+     * words, or of its lines, are chords, and few of the lines left of it hold any. A column's chords stand under the names
+     * of its sections or over its words, so more than half of its lines are chords either way. They need not stand on the
+     * baselines of those lines, as a page may set them in rows of their own. The page's margins say nothing of either.
      */
-    private fun isChordsBeside(ink: List<Positioned>, gutter: Double): Boolean {
-        // Only the lines' chords and places are asked for, so no gap is worth more than a blank of the page's text.
-        val (left, right) = ink.map { it.copy(span = it.span.copy(isMonospace = false)) }.partition { it.span.start < gutter }
+    private fun isChordsBeside(ink: List<Positioned>, gutter: Double, height: Double): Boolean {
+        // Only the lines' chords are asked for, so no gap is worth more than a blank of the page's text.
+        val (left, right) = ink.filterNot { isEdge(it.y, height) }.map { it.copy(span = it.span.copy(isMonospace = false)) }.partition { it.span.start < gutter }
             .let { (left, right) -> rows(left) {} to rows(right) {} }
-        fun isChords(line: Line) = ChordSheetConverter.isChordLine(line.text)
-        if (right.isEmpty() || right.count(::isChords) * 3 < right.size * 2 || left.count(::isChords) * 4 >= left.size) return false
-        val words = left.map { it.y }.sorted()
-        val beside = right.count { line ->
-            val reach = line.spans.maxOf { it.size } * SAME_BASELINE
-            words.countAtMost(line.y + reach) > words.countBelow(line.y - reach)
-        }
-        return right.size >= FEWEST_CHORDS_BESIDE && beside * 3 >= right.size * 2
+        fun hasChords(line: Line) = ChordSheetConverter.isChordLine(line.text) || bracketed.findAllInOnePass(line.text).any { ChordSheetConverter.isChordLine(it.groupValues[1]) }
+        if (left.isEmpty() || right.size < FEWEST_CHORDS_BESIDE || left.count(::hasChords) * 4 >= left.size) return false
+        val words = right.map { line -> line.text.split(' ', '|').filter { word -> word.any(Char::isLetterOrDigit) }.map(ChordSheetConverter::isChordLine) }
+        val chords = words.sumOf { line -> line.count { it } }
+        val chordLines = words.count { line -> line.isNotEmpty() && line.count { it } * 2 >= line.size }
+        return chordLines * 2 > right.size && (chords * 3 >= words.sumOf { it.size } * 2 || chordLines * 3 >= right.size * 2)
     }
 
     /**
@@ -382,6 +403,8 @@ internal object PdfLineLayout {
      * the gutter Campfire's own export leaves at its largest text size, 18 points at 20.
      */
     private const val GUTTER_WIDTH = 0.8
+
+    private val bracketed = Regex("\\[([^\\]\\s]+)]")
 
     /** The gap, in ems, that parts a run set in monospace from one set in none on one baseline ([apart]). */
     private const val APART = 4.0

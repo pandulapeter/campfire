@@ -43,7 +43,8 @@ kept.
 - Columns: a gutter is **found at every half point, not sampled** (a dense layout leaves less than a word's gap); a side
   holding less than a fifth of the text, its blanks counted, is a column only where no line crosses the gutter and its
   lines follow each other (credits at the right margin do not), and a lyric beside the gap in its chord row is none, nor
-  are the chords printed right of their words. A line of the page's margins never hides a gutter. A page whose letters mostly read from the right is read from
+  are the chords printed right of their words, level with them or not: read as a column, they land under the page's last
+  song. A line of the page's margins never hides a gutter. A page whose letters mostly read from the right is read from
   its right column.
 - Running lines are judged on margins laid out across the whole width, never by the columns: a short last page can read
   as columns and cut its header apart. One runs on half of the pages, or over a stretch of them, which keeps the first
