@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.scales.ScaleDiagram
 import com.pandulapeter.campfire.presentation.ui.scales.ScaleDiagramGeometry
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 
 /**
  * One scale of the Scales tab: its [title], the scale in its key ("C Dorian", as the Chords tab names each chord in the
@@ -65,8 +66,11 @@ internal fun ScaleLibraryCell(
             style = MaterialTheme.typography.titleMedium,
             color = LocalSecondAccentColor.current,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            // A long name takes a second line ("C double harmonic major"), since the names that begin alike are told apart by
+            // their ends.
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            autoSize = MaterialTheme.typography.titleMedium.fontSize.shrinkToFit(),
         )
         updateTransition(targetState = geometry, label = "scaleLibraryDiagram").Crossfade(
             // A keyboard is taller than a neck, so the cell's height follows the fade rather than jumping at its end.
