@@ -2231,7 +2231,7 @@
     <string name="backing_discard_changes_title">Scartare le modifiche?</string>
     <string name="backing_discard_changes_text">Le modifiche a «%1$s» andranno perse.</string>
     <string name="backing_style_automatic">Automatico</string>
-    <string name="backing_tab_played">Suona nella canzone</string>
+    <string name="backing_tab_played">Suonata nella canzone</string>
     <string name="backing_tab_not_played">Non suonata nella canzone</string>
     <string name="backing_tab_played_choose">Scegli se la canzone suona questa intavolatura</string>
     <string name="tab_silent">Muta</string>

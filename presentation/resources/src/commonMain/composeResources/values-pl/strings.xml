@@ -2292,8 +2292,8 @@
     <string name="backing_discard_changes_title">Odrzucić zmiany?</string>
     <string name="backing_discard_changes_text">Twoje zmiany w stylu „%1$s” zostaną utracone.</string>
     <string name="backing_style_automatic">Automatyczny</string>
-    <string name="backing_tab_played">Graj w piosence</string>
-    <string name="backing_tab_not_played">Nie grana w piosence</string>
+    <string name="backing_tab_played">Grana w piosence</string>
+    <string name="backing_tab_not_played">Niegrana w piosence</string>
     <string name="backing_tab_played_choose">Wybierz, czy piosenka gra tę tabulaturę</string>
     <string name="tab_silent">Nie gra</string>
     <string name="tab_silent_reasons">Dlaczego nuty nie brzmią</string>

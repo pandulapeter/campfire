@@ -2237,7 +2237,7 @@
     <string name="backing_discard_changes_title">Abandonner les modifications ?</string>
     <string name="backing_discard_changes_text">Tes modifications de « %1$s » seront perdues.</string>
     <string name="backing_style_automatic">Automatique</string>
-    <string name="backing_tab_played">Jouer dans la chanson</string>
+    <string name="backing_tab_played">Jouée dans la chanson</string>
     <string name="backing_tab_not_played">Pas jouée dans la chanson</string>
     <string name="backing_tab_played_choose">Choisir si la chanson joue cette tablature</string>
     <string name="tab_silent">Muette</string>

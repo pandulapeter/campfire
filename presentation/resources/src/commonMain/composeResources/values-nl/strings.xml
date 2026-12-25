@@ -2231,7 +2231,7 @@
     <string name="backing_discard_changes_title">Wijzigingen weggooien?</string>
     <string name="backing_discard_changes_text">Je wijzigingen in ‘%1$s’ gaan verloren.</string>
     <string name="backing_style_automatic">Automatisch</string>
-    <string name="backing_tab_played">Spelen in het nummer</string>
+    <string name="backing_tab_played">Gespeeld in het nummer</string>
     <string name="backing_tab_not_played">Niet gespeeld in het nummer</string>
     <string name="backing_tab_played_choose">Kies of het nummer deze tab speelt</string>
     <string name="tab_silent">Stil</string>

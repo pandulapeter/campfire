@@ -2242,7 +2242,7 @@
     <string name="backing_discard_changes_title">Discard your changes?</string>
     <string name="backing_discard_changes_text">Your changes to “%1$s” will be lost.</string>
     <string name="backing_style_automatic">Automatic</string>
-    <string name="backing_tab_played">Play in the song</string>
+    <string name="backing_tab_played">Played in the song</string>
     <string name="backing_tab_not_played">Not played in the song</string>
     <string name="backing_tab_played_choose">Choose whether the song plays this tab</string>
     <string name="tab_silent">Silent</string>

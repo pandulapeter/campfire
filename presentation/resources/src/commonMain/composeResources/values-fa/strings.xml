@@ -2242,7 +2242,7 @@
     <string name="backing_discard_changes_title">تغییرات دور انداخته شود؟</string>
     <string name="backing_discard_changes_text">تغییرات شما در «%1$s» از بین می‌رود.</string>
     <string name="backing_style_automatic">خودکار</string>
-    <string name="backing_tab_played">نواختن در آهنگ</string>
+    <string name="backing_tab_played">در آهنگ نواخته می‌شود</string>
     <string name="backing_tab_not_played">در آهنگ نواخته نمی‌شود</string>
     <string name="backing_tab_played_choose">انتخاب کنید این تبلچر در آهنگ نواخته شود یا نه</string>
     <string name="tab_silent">بی‌صدا</string>

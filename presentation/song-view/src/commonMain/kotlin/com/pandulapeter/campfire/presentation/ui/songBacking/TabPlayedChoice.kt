@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
 
 /**
  * Whether the song plays a tab at its place ([isPlayed]), in the header of its styles sheet: a [StylePill] naming it
- * ("Play in the song" or "Not played in the song") opening a dropdown of the two, the other one picked handed to
+ * ("Played in the song" or "Not played in the song") opening a dropdown of the two, the other one picked handed to
  * [onPicked]. A tab is played by default; left out, it is a demonstration its chip loops alone.
  */
 @Composable

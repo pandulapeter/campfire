@@ -2232,7 +2232,7 @@
     <string name="backing_discard_changes_title">Descartar as alterações?</string>
     <string name="backing_discard_changes_text">Suas alterações em “%1$s” serão perdidas.</string>
     <string name="backing_style_automatic">Automático</string>
-    <string name="backing_tab_played">Tocar na música</string>
+    <string name="backing_tab_played">Tocada na música</string>
     <string name="backing_tab_not_played">Não tocada na música</string>
     <string name="backing_tab_played_choose">Escolher se a música toca esta tablatura</string>
     <string name="tab_silent">Sem som</string>

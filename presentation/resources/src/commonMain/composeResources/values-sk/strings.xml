@@ -2302,7 +2302,7 @@
     <string name="backing_discard_changes_title">Zahodiť zmeny?</string>
     <string name="backing_discard_changes_text">Tvoje zmeny v štýle „%1$s“ sa stratia.</string>
     <string name="backing_style_automatic">Automatický</string>
-    <string name="backing_tab_played">Hrať v piesni</string>
+    <string name="backing_tab_played">Hrá sa v piesni</string>
     <string name="backing_tab_not_played">Nehrá sa v piesni</string>
     <string name="backing_tab_played_choose">Vyber, či pieseň túto tabulatúru hrá</string>
     <string name="tab_silent">Nehrá</string>

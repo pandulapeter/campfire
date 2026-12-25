@@ -2230,7 +2230,7 @@
     <string name="backing_discard_changes_title">Elveted a módosításokat?</string>
     <string name="backing_discard_changes_text">A(z) „%1$s” stíluson végzett módosításaid elvesznek.</string>
     <string name="backing_style_automatic">Automatikus</string>
-    <string name="backing_tab_played">Lejátszás a dalban</string>
+    <string name="backing_tab_played">Szól a dalban</string>
     <string name="backing_tab_not_played">Nem szól a dalban</string>
     <string name="backing_tab_played_choose">Válaszd ki, szóljon-e ez a tab a dalban</string>
     <string name="tab_silent">Néma</string>

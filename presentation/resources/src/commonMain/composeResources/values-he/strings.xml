@@ -2302,7 +2302,7 @@
     <string name="backing_discard_changes_title">לוותר על השינויים?</string>
     <string name="backing_discard_changes_text">השינויים שביצעתם בסגנון “%1$s” יאבדו.</string>
     <string name="backing_style_automatic">אוטומטי</string>
-    <string name="backing_tab_played">לנגן בשיר</string>
+    <string name="backing_tab_played">מנוגן בשיר</string>
     <string name="backing_tab_not_played">לא מנוגן בשיר</string>
     <string name="backing_tab_played_choose">בחירה אם הטאב הזה מנוגן בשיר</string>
     <string name="tab_silent">שקט</string>
