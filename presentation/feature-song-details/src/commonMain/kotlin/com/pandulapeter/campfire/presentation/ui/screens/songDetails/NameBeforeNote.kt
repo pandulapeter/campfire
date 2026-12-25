@@ -37,8 +37,9 @@ internal fun NameBeforeNote(
     val note = notes.map { it.measure(loose) }
     val separator = separators.map { it.measure(loose) }
     val room = if (constraints.hasBoundedWidth) (constraints.maxWidth - note.width() - separator.width()).coerceAtLeast(0) else Constraints.Infinity
-    val name = names.map { it.measure(loose.copy(maxWidth = room)) }
+    // Asked before the name is measured: an intrinsic size asked after it marks the name to be measured once more.
     val isNameShown = hasRoomForName(room = room, nameWidth = names.maxOfOrNull { it.maxIntrinsicWidth(loose.maxHeight) } ?: 0, minWidth = NAME_MIN_WIDTH.roundToPx())
+    val name = names.map { it.measure(loose.copy(maxWidth = room)) }
     // The name keeps its part of the height while it is left out, so that the bar never changes its own with it.
     val placed = if (isNameShown) listOf(name, separator, note) else listOf(note)
     val width = constraints.constrainWidth(placed.sumOf { it.width() })
