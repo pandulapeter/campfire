@@ -63,6 +63,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   or a sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <-
   C`) stay text: their order alone would say the opposite. A minus set a space behind its name (`FA# -`) is a minor only
   in a song whose rows set no dash between two names; a `-7` or `+7` that joins the chord before it stays as a note.
+- A header line is cut at its gaps only until the first line that holds chords (`ChordSheetHeaderParts`): a first row in
+  small Latin names is no chord row by itself yet, and cut up it would be a lone chord a line.
 - **A web page with chords in brackets among its words is converted only where it is mixed** (`isMixed`): a chord row, a
   tab, or a heading beside them, and no directive. Its bracketed chords stay as they are. A pasted
   or opened file of the same text stays byte for byte.

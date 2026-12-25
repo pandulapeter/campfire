@@ -9,12 +9,16 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowTokens
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.clean
 import com.pandulapeter.campfire.chordpro.convert.PlacedLine.Companion.text
 
 /**
  * The lines heading a page that are printed in parts, the way the ChordPro app sets each line of its header as a left,
  * a centre, and a right part (the title in the middle, the subtitle at the right margin). Only the lines above the
- * first chord row are read, and only a gap of [GAP] ems splits one: no line of text or of a song leaves one that wide.
+ * first chord row are read, and only a gap of [GAP] ems splits one: no line of text or of a song leaves one that wide, but
+ * a chord row does, and a lyric whose chords are printed at the right margin, neither of which is split.
  */
 internal object ChordSheetHeaderParts {
     private const val GAP = 3.0
@@ -25,13 +29,30 @@ internal object ChordSheetHeaderParts {
         var read = 0
         var inHeader = true
         return lines.flatMapIndexed { origin, line ->
-            val text = text(line.spans)
+            val text = clean(text(line.spans))
             if (text.isNotEmpty()) read++
             if (read > MAX_LINES || ChordSheetConverter.isChordRow(text)) inHeader = false
-            if (!inHeader || line.spans.any { it.isMonospace }) listOf(PlacedLine(line, origin)) else parts(line, origin)
+            if (!inHeader || line.spans.any { it.isMonospace && it.text.isNotBlank() }) return@flatMapIndexed listOf(PlacedLine(line, origin))
+            val parts = parts(line, origin)
+            if (!holdsChords(parts.map { clean(text(it.line.spans)) }, isTopLine = read == 1)) return@flatMapIndexed parts
+            inHeader = false
+            listOf(PlacedLine(line, origin))
         }
     }
 
+    /**
+     * Whether a line of [parts] is a song's by the chords in it: two of its parts are chords, in small letters too
+     * (`la      mi-`), or one past the first is a row of them. A single chord beside the page's top line is the key printed
+     * beside the title.
+     */
+    private fun holdsChords(parts: List<String>, isTopLine: Boolean): Boolean = parts.size > 1 && (parts.count(::isOfChords) > 1 ||
+        parts.drop(1).any { part -> (isOfChords(part) || ChordSheetSpellings.isRow(part)) && rowTokens(part).distinctBy { it.text }.size > 1 || !isTopLine && ChordSheetConverter.isChordRow(part) })
+
+    /** Whether [part] is a row of chords, in small letters or in brackets (`[Am] [C]`) too. */
+    private fun isOfChords(part: String) = part.startsWith('[') && part.endsWith(']') && ChordSheetConverter.isChordRow(part.replace("[", "").replace("]", "")) ||
+        ChordSheetConverter.isChordRow(part) || rowTokens(part).all { rowChord(it.text.replaceFirstChar(Char::uppercaseChar)) }
+
+    /** [line] cut at each gap of [GAP] ems, all but its first part flagged. */
     private fun parts(line: ChordSheet.Line, origin: Int): List<PlacedLine> {
         val parts = mutableListOf(mutableListOf<ChordSheet.Span>())
         var previous: ChordSheet.Span? = null

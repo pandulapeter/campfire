@@ -45,6 +45,27 @@ class ChordSheetChordsBehindTest {
     }
 
     @Test
+    fun `chords behind the words of a printed page end their lines`() {
+        val song = ChordSheetConverter.convert(
+            ChordSheet(
+                listOf(
+                    page(
+                        line("The Mill", size = 16.0),
+                        blank,
+                        line("The river runs by", "a e"),
+                        line("and carries leaves", "C G C"),
+                        line("of every single autumn as it goes down to the sea", "F"),
+                        line("I ever knew", "C"),
+                    ),
+                ),
+            ),
+        ).single()
+
+        assertTrue("The river runs by [a] [e]\nand carries leaves [C] [G] [C]\n" in song, song)
+        assertTrue("as it goes down to the sea [F]\nI ever knew [C]" in song, song)
+    }
+
+    @Test
     fun `chord rows over the words keep the chords beside a line as text`() {
         val song = convert("The Mill\n\nAm        C\nThe river runs by\nG         D\nand carries leaves          C\nAm        C\nof every autumn\nG         D\nI ever knew                 C\n")
 
