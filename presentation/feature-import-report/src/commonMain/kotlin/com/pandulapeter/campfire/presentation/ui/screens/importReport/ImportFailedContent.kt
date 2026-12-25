@@ -9,10 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -40,6 +46,8 @@ import com.pandulapeter.campfire.presentation.resources.page_link_title
 import com.pandulapeter.campfire.presentation.resources.page_not_read
 import com.pandulapeter.campfire.presentation.resources.page_unreachable
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.ui.components.WholeWordText
+import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportFailure
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
@@ -48,28 +56,39 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
  * Why nothing could be read, in one sentence, centered where the progress was; Try again is the floating button, or Done
  * where the batch cannot be read again ([ImportReport.Failed.canRetry]), whose sentence then says to start again. A page
  * not read ([ImportReport.Failed.pageAddress]) is also offered to be brought over from the browser ([onCopyPage]), which
- * works for whatever kept the web view from reading it.
+ * works for whatever kept the web view from reading it. It scrolls clear of the floating button where a large text size
+ * leaves it no room above it.
  */
 @Composable
 internal fun ImportFailedContent(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues,
     failure: ImportReport.Failed,
     onCopyPage: (address: String) -> Unit,
-) = Column(
-    modifier = modifier.widthIn(max = MESSAGE_MAX_WIDTH).fillMaxWidth().padding(24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-) {
-    Text(
-        modifier = Modifier.fillMaxWidth(),
-        text = failureText(failure),
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center,
-    )
-    failure.pageAddress?.let { address ->
-        OutlinedButton(
-            modifier = Modifier.padding(top = 16.dp),
-            onClick = { onCopyPage(address) },
-        ) { Text(stringResource(Res.string.page_link_title)) }
+) = BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .bounceVerticalScroll(rememberScrollState())
+            .heightIn(min = maxHeight)
+            .padding(contentPadding)
+            // Above as below, so that a sentence with room to spare stays in the middle.
+            .padding(horizontal = 24.dp, vertical = FLOATING_BUTTON_CLEARANCE),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        WholeWordText(
+            modifier = Modifier.widthIn(max = MESSAGE_MAX_WIDTH).fillMaxWidth(),
+            text = failureText(failure),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+        failure.pageAddress?.let { address ->
+            OutlinedButton(
+                modifier = Modifier.padding(top = 16.dp),
+                onClick = { onCopyPage(address) },
+            ) { Text(stringResource(Res.string.page_link_title)) }
+        }
     }
 }
 
@@ -96,4 +115,4 @@ private fun failureText(failure: ImportReport.Failed) =
         ImportFailure.PAGE_UNREACHABLE -> stringResource(Res.string.page_unreachable)
     }
 
-private val MESSAGE_MAX_WIDTH = 480.dp
+private val MESSAGE_MAX_WIDTH = 432.dp

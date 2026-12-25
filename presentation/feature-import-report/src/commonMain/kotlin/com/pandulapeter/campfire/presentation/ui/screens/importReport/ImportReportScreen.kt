@@ -157,12 +157,11 @@ fun ImportReportScreen(
                         onCancel = holders.importController::cancelImportPreparation,
                     )
 
-                    is ImportReport.Failed -> Box(
-                        modifier = Modifier.fillMaxSize().padding(contentPadding.only(bottom = true)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ImportFailedContent(failure = stage, onCopyPage = { holders.dialogHost.showDialog(DialogType.PageLink(it)) })
-                    }
+                    is ImportReport.Failed -> ImportFailedContent(
+                        contentPadding = contentPadding.only(bottom = true),
+                        failure = stage,
+                        onCopyPage = { holders.dialogHost.showDialog(DialogType.PageLink(it)) },
+                    )
 
                     is ImportReport.Review -> ReportList(
                         contentPadding = listPadding,
@@ -299,4 +298,4 @@ private const val REVIEW_HEADER_ITEM_COUNT = 1
 private const val FINISHED_HEADER_ITEM_COUNT = 1
 
 /** Room under the last row for the floating button to sit beside rather than over it, as the export screen leaves. */
-private val FLOATING_BUTTON_CLEARANCE: Dp = 88.dp
+internal val FLOATING_BUTTON_CLEARANCE: Dp = 88.dp
