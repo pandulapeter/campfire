@@ -17,9 +17,12 @@ import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.lazy.items
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.TextAlign
@@ -50,6 +53,7 @@ internal fun SetlistWidgetLayout(
                 content = content,
                 label = snapshot.strings.nextGig.takeIf { pinnedFileName == null },
                 emptyText = snapshot.strings.emptySetlist,
+                showAllText = snapshot.strings.showAll,
                 isMirrored = snapshot.isMirrored(),
             )
             is SetlistWidgetContent.Message -> WidgetMessage(text = content.text)
@@ -61,23 +65,26 @@ internal fun SetlistWidgetLayout(
 /**
  * [content]: its header, the part that tells it from the random picks widget (its title under [label], Next gig where the
  * widget is not pinned to the setlist, then how far away its day is, the day itself adding nothing), over its songs in the
- * random picks widget's rows, each numbered by its place in the setlist, or [emptyText] where it has none.
+ * random picks widget's rows, each numbered by its place in the setlist, or [emptyText] where it has none. A setlist too
+ * long for a widget ([MAX_LISTED_SONGS]) ends in a row that opens it, reading [showAllText].
  */
 @Composable
 private fun ColumnScope.Setlist(
     content: SetlistWidgetContent.Shown,
     label: String?,
     emptyText: String,
+    showAllText: String,
     isMirrored: Boolean,
 ) {
     SetlistHeader(content = content, label = label, textAlign = textAlignOf(isMirrored))
     if (content.songs.isEmpty()) {
         if (emptyText.isNotEmpty()) WidgetMessage(text = emptyText)
     } else {
-        val covers = rememberWidgetCovers(content.songs.mapNotNullTo(mutableSetOf()) { it.cover })
+        val songs = content.listedSongs
+        val covers = rememberWidgetCovers(songs.mapNotNullTo(mutableSetOf()) { it.cover })
         WidgetSongList {
-            val numberDigits = content.songs.maxOf { it.number }.toString().length
-            items(content.songs) { song ->
+            val numberDigits = songs.maxOf { it.number }.toString().length
+            items(songs) { song ->
                 WidgetSongRow(
                     title = song.title,
                     artist = song.artist,
@@ -88,8 +95,31 @@ private fun ColumnScope.Setlist(
                     numberDigits = numberDigits,
                 )
             }
+            content.firstUnlistedSong?.takeIf { showAllText.isNotEmpty() }?.let { song ->
+                item { ShowAllRow(text = showAllText.replace("%1\$d", content.songs.size.toString()), link = song.link) }
+            }
         }
     }
+}
+
+/** The last row of a list that leaves songs out, opening the setlist at the first of them ([link]). */
+@Composable
+private fun ShowAllRow(
+    text: String,
+    link: String,
+) = Box(
+    modifier = GlanceModifier
+        .fillMaxWidth()
+        .height(RandomPicksWidgetMetrics.ROW_HEIGHT.dp)
+        .clickable(openLinkAction(link))
+        .padding(horizontal = WIDGET_PADDING.dp),
+    contentAlignment = Alignment.Center,
+) {
+    Text(
+        text = text,
+        maxLines = 1,
+        style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+    )
 }
 
 @Composable

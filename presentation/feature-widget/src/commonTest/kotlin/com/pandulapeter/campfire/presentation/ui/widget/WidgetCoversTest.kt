@@ -87,4 +87,31 @@ class WidgetCoversTest {
         assertEquals(mapOf("b.cho" to "https://covers/b.jpg"), snapshot.coverAddressesShownBy(PlacedWidgets(hasRandomPicks = false, hasSetlist = true), addresses))
         assertEquals(emptyMap(), snapshot.coverAddressesShownBy(PlacedWidgets(hasRandomPicks = false, hasSetlist = false), addresses))
     }
+
+    @Test
+    fun `Setlist widgets that list a limited number of songs show no cover past it`() {
+        val fileNames = listOf("a.cho", "b.cho", "c.cho")
+        val snapshot = WidgetSnapshot(
+            songs = fileNames.map { WidgetSnapshot.Song(fileName = it, title = it, artist = "", link = "") },
+            setlists = listOf(
+                WidgetSnapshot.Setlist(
+                    fileName = "gig.setlist.json",
+                    title = "Gig",
+                    date = "2026-12-01",
+                    formattedDate = "",
+                    isArchived = false,
+                    songFileNames = fileNames,
+                    link = "",
+                ),
+            ),
+            areSongsEnabled = true,
+            areSetlistsEnabled = true,
+            homeLink = "",
+            setlistsLink = "",
+            strings = WidgetTestStrings.strings,
+        )
+        val addresses = fileNames.associateWith { "https://covers/$it.jpg" }
+        val shown = snapshot.coverAddressesShownBy(PlacedWidgets(hasRandomPicks = false, hasSetlist = true, setlistSongLimit = 2), addresses)
+        assertEquals(setOf("a.cho", "b.cho"), shown.keys)
+    }
 }

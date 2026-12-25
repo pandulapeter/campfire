@@ -34,7 +34,7 @@ shells' (`app/android`'s Glance widgets, `app/ios`'s `CampfireWidgets` extension
   list, and delete files.
 - **Only for placed widgets** (`WidgetPlacement`, `coverAddressesShownBy`): a Random picks widget anywhere covers every
   song; Setlist widgets alone, the songs of every setlist (not only the ones they show now, since the next gig moves on
-  without the app); none placed, nothing is fetched and every thumbnail is deleted. Asked again at every return to the
+  without the app, but on Android only a setlist's first 50, all it lists); none placed, nothing is fetched and every thumbnail is deleted. Asked again at every return to the
   front (`RESUMED`) and whenever the shell says the widgets changed (Android's receivers). A change that settles after
   the app left (a theme picked, then the home screen) is published at once, not at the return.
 - A counted text is a `Plural` of the language's template for each count from 0 to 199 (a larger count reads as the

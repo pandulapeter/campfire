@@ -29,12 +29,13 @@ internal fun widgetCoverAddresses(songs: List<Song>, isCoverArtEnabled: Boolean)
 /**
  * Those of [addresses] (each song's cover address by its file name) that a widget [placed] can show: every one where a
  * Random picks widget is placed, which may draw any song; only the songs of the setlists where only Setlist widgets are,
- * every setlist rather than the ones they show now, since the next gig moves on with the days without the app; none
+ * every setlist rather than the ones they show now, since the next gig moves on with the days without the app, though no
+ * further into one than they list ([PlacedWidgets.setlistSongLimit]); none
  * where no widget is placed.
  */
 internal fun WidgetSnapshot.coverAddressesShownBy(placed: PlacedWidgets, addresses: Map<String, String>): Map<String, String> = when {
     placed.hasRandomPicks -> addresses
-    placed.hasSetlist -> setlists.flatMapTo(mutableSetOf()) { it.songFileNames }.let { inSetlists -> addresses.filterKeys { it in inSetlists } }
+    placed.hasSetlist -> setlists.flatMapTo(mutableSetOf()) { it.songFileNames.take(placed.setlistSongLimit) }.let { inSetlists -> addresses.filterKeys { it in inSetlists } }
     else -> emptyMap()
 }
 

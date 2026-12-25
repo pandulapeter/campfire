@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.domain.api.catalogue.GetCoverArtUseCase
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.presentation.localization.AppLocale
+import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.layoutDirection
 import com.pandulapeter.campfire.presentation.localization.pluralTemplate
@@ -41,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_countdown_tomor
 import com.pandulapeter.campfire.presentation.resources.setlists_countdown_yesterday
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_previous_page
+import com.pandulapeter.campfire.presentation.resources.songs_filters_show_all
 import com.pandulapeter.campfire.presentation.resources.songs_languages
 import com.pandulapeter.campfire.presentation.resources.songs_languages_none
 import com.pandulapeter.campfire.presentation.resources.songs_random_picks
@@ -177,6 +179,7 @@ private fun widgetStrings(): WidgetSnapshot.Strings {
         previousPage = stringResource(Res.string.song_details_previous_page),
         nextPage = stringResource(Res.string.song_details_next_page),
         emptySetlist = stringResource(Res.string.print_setlist_empty),
+        showAll = LocalizedStrings.getFormatted(Res.string.songs_filters_show_all, locale = locale),
     )
 }
 

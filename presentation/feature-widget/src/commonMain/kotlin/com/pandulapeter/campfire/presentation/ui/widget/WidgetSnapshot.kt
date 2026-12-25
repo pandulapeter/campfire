@@ -99,7 +99,8 @@ data class WidgetSnapshot(
     /**
      * The widgets' texts. A counted one is a [Plural]; [isRightToLeft] is whether the app's language is written from the
      * right. The setup screens' texts, from [setUpWidget] on, are empty in a snapshot written before they were part of
-     * it ([hasSetupTexts]), as [emptySetlist] is in one written before it, which leaves an empty setlist's header alone.
+     * it ([hasSetupTexts]), as [emptySetlist] is in one written before it, which leaves an empty setlist's header alone, and
+     * [showAll] (its `%1$d` still to be filled), which leaves the row it names out.
      */
     @Serializable
     data class Strings(
@@ -129,6 +130,7 @@ data class WidgetSnapshot(
         val previousPage: String = "",
         val nextPage: String = "",
         val emptySetlist: String = "",
+        val showAll: String = "",
     ) {
 
         /** Whether the setup screens' texts are there to show. */

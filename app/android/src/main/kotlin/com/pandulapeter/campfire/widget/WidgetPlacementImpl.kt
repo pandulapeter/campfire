@@ -33,6 +33,7 @@ internal class WidgetPlacementImpl(private val context: Context) : WidgetPlaceme
         PlacedWidgets(
             hasRandomPicks = isPlaced(RandomPicksWidgetReceiver::class.java),
             hasSetlist = isPlaced(SetlistWidgetReceiver::class.java),
+            setlistSongLimit = MAX_LISTED_SONGS,
         )
     }
 

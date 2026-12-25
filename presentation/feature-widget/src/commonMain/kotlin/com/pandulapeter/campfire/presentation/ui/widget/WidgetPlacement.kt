@@ -30,8 +30,12 @@ interface WidgetPlacement {
     val changes: Flow<Unit>
 }
 
-/** Whether any Random picks widget ([hasRandomPicks]) and any Setlist widget ([hasSetlist]) is placed. */
+/**
+ * Whether any Random picks widget ([hasRandomPicks]) and any Setlist widget ([hasSetlist]) is placed, and how many of a
+ * setlist's songs the platform's Setlist widget lists at most ([setlistSongLimit]).
+ */
 data class PlacedWidgets(
     val hasRandomPicks: Boolean,
     val hasSetlist: Boolean,
+    val setlistSongLimit: Int = Int.MAX_VALUE,
 )

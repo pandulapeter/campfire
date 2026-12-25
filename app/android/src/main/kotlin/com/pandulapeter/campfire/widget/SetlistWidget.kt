@@ -32,7 +32,7 @@ internal class SetlistWidget : GlanceAppWidget() {
         WidgetSnapshotFile.snapshot.value?.let { snapshot ->
             val pinnedFileName = getAppWidgetState<Preferences>(context, id)[WidgetState.PINNED_SETLIST]
             val content = snapshot.setlistContent(pinnedFileName = pinnedFileName, todayEpochDay = LocalDate.now().toEpochDay())
-            WidgetCoverFiles.preload(context, (content as? SetlistWidgetContent.Shown)?.songs.orEmpty().mapNotNullTo(mutableSetOf()) { it.cover })
+            WidgetCoverFiles.preload(context, (content as? SetlistWidgetContent.Shown)?.listedSongs.orEmpty().mapNotNullTo(mutableSetOf()) { it.cover })
         }
         WidgetLaunchEntry.load(context)
         provideContent {
