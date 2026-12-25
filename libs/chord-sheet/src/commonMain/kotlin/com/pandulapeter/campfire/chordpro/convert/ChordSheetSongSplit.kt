@@ -41,7 +41,7 @@ internal object ChordSheetSongSplit {
     }
 
     /**
-     * The song openings and the lines left out (a repeated title, a chapter's name), by place, the document's first line
+     * The song openings and the lines left out (a repeated title, a chapter's name, the number over a title), by place, the document's first line
      * always an opening. [numbers] is how many characters of an opening's text, from its first that is not blank, are the
      * number the songbook counts its songs by, [titles] the openings a book's type or its contents name as titles whatever their look.
      */
@@ -93,6 +93,8 @@ internal object ChordSheetSongSplit {
         // The document's first place is an opening even where its first page has no line at all (a PDF's blank cover).
         val songs = opens.sortedWith(Place.ORDER).associateWith { pages.getOrNull(it.page)?.getOrNull(it.line)?.text.orEmpty() }
         if (opens.size > 1) pages.forEachIndexed { pageIndex, page -> page.forEachIndexed { lineIndex, line -> if (isContinuation(line.text)) dropped += Place(pageIndex, lineIndex) } }
+        // A number alone on the line over a book's title counts the songs or the pages, and is no part of the song before it.
+        if (types != null) dropped += opens.mapNotNull { place -> lineAbove(pages, place) }.filter { it !in opens && pages[it.page][it.line].text.trim().matches(bareNumber) }
         return Cuts(opens, dropped + types?.headings.orEmpty(), ChordSheetSongNumbers.leading(songs), titles)
     }
 
@@ -178,6 +180,10 @@ internal object ChordSheetSongSplit {
     private fun printedAbove(pages: List<List<Line>>, place: Place, count: Int): List<Place> =
         (place.line - 1 downTo 0).asSequence().filter { pages[place.page][it].let { line -> line.text.isNotBlank() && !line.isChordRow } }.take(count).map { Place(place.page, it) }.toList()
 
+    /** The printed line right above [place] on its page. */
+    private fun lineAbove(pages: List<List<Line>>, place: Place): Place? =
+        (place.line - 1 downTo 0).firstOrNull { pages.getOrNull(place.page)?.getOrNull(it)?.text?.isNotBlank() == true }?.let { Place(place.page, it) }
+
     /** Whether the line at [place] goes on with a title wrapped by its column, which it does in the title's type. */
     private fun isWrapped(pages: List<List<Line>>, place: Place, reference: Lead) =
         pages[place.page].subList(0, place.line).lastOrNull { it.text.isNotBlank() }?.let { isSameType(it.line, reference.line.line) } == true
@@ -239,6 +245,7 @@ internal object ChordSheetSongSplit {
 
     fun words(text: String) = text.lowercase().split(wordGap).filter { it.isNotEmpty() }
 
+    private val bareNumber = Regex("[0-9]{1,4}[.)]?")
     private val wordGap = Regex("[^\\p{L}\\p{N}]+")
 
     /** How many pages contents name the first line of at least, for them to tell a book by themselves. */

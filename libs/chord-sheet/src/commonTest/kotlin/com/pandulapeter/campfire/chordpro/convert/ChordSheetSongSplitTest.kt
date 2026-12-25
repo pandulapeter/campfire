@@ -425,6 +425,15 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `a number alone on the line over a title is no part of the song before it`() {
+        val pages = names.withIndex().chunked(2).map { part -> part.flatMap { (index, name) -> listOf(line("${index + 1}", 10.0, 0.0), line(name, 14.0, 0.0, bold = true)) + song(name) } }
+        val songs = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
+
+        assertEquals(names, songs.map { Regex("\\{title: (.*?)\\}").find(it)?.groupValues?.get(1) })
+        assertTrue(songs.none { song -> song.lines().any { it.isNotEmpty() && it.all(Char::isDigit) } }, songs.take(2).joinToString("\n---\n"))
+    }
+
+    @Test
     fun `a numbered title may end in a colon`() {
         val pages = names.mapIndexed { index, name -> listOf(line("${index + 1}. The $name says" + if (index == 7) ":" else "", 14.0, 0.0, bold = true)) + song(name) }
 
