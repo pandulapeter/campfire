@@ -138,7 +138,7 @@ internal fun SetlistSummary(
             )
         }
         // A row too narrow for both puts the running time under the countdown rather than cutting it short. It does not
-        // travel there: the list's items are reused.
+        // travel there: it is moved by the countdown's own coming and going, and trailing that would draw it over it.
         FlowRow {
             val hasDescription = description.isNotBlank()
             SummaryLabel(text = countdown, mark = IconLabelMark.DATE, hasDescription = hasDescription, onClick = onCountdownClick)

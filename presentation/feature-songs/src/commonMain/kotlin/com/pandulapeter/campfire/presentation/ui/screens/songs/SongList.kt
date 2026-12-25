@@ -310,7 +310,7 @@ internal fun SongList(
                         }
                     }
                     if (group.isRandomPicksQuestionAfter) {
-                        randomPicksQuestion(preferencesController, listState, hasLoadedLibrary, itemPlacementSpec, filterAnchor, topFade)
+                        randomPicksQuestion(preferencesController, listState, hasLoadedLibrary, itemPlacementSpec, filterAnchor, topFade, scrollerColumn)
                     }
                     // The two parts are told apart the way the sheets tell them apart, and an open search takes away every
                     // header there is, the Selection one included, which leaves the divider the only thing between them.

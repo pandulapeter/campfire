@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_chords
 import com.pandulapeter.campfire.presentation.resources.song_editor_players
+import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.players.PlayerChoiceItems
@@ -47,9 +48,11 @@ internal fun VisualPartPlayers(
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     val title = stringResource(Res.string.song_editor_players)
-    Text(text = title, style = MaterialTheme.typography.titleSmall)
+    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    Text(modifier = placement, text = title, style = MaterialTheme.typography.titleSmall)
     val current = playerChoices().firstOrNull { isWrittenFor(written, it.selector) }?.label ?: written.orEmpty()
     OverflowMenu(
+        modifier = placement,
         button = { open ->
             PickerChip(
                 text = current,

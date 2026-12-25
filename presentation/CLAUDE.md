@@ -36,7 +36,9 @@ own, named in `:app:di`. Its tests sit in it; a test that drives the shell or tw
   fixed at the source so the first frame is right, never animated over.
 - **A resized window moves nothing abruptly**: what a new width or height rearranges (a column count, chips wrapping
   onto another line, a tab row or chrome coming or going) travels or at least crossfades, never jumps
-  (`components/PlacementAnimation.kt` for wrapping rows, `SettingsPage`'s sliding sections for columns).
+  (`components/PlacementAnimation.kt` for wrapping rows, `SettingsPage`'s sliding sections for columns). Deliberate
+  exceptions: `SegmentedChoice`'s labels and `LabeledControlRow`, whose form is only known while they are measured, and a
+  label whose neighbour comes and goes by an animation of its own (`SetlistSummary`'s running time).
 - **A whole-page rearrangement is staged** (a song preference switched behind the Preferences sheet): what leaves fades
   out with the old layout held, everything glides by position (never size: `animateBounds` re-wraps chips at every
   in-between size) on one spring, then what arrives fades in. Never a crossfade, nor every element at once.

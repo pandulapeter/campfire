@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingUnderListTop
 import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
 import com.pandulapeter.campfire.presentation.ui.components.list.stickyItemAnimation
@@ -164,11 +165,13 @@ internal fun LazyGridScope.randomPicksQuestion(
     itemPlacementSpec: FiniteAnimationSpec<IntOffset>,
     filterAnchor: ListAnchor,
     topFade: ListTopFade,
+    scrollerColumn: FastScrollerColumn,
 ) = item(key = RANDOM_PICKS_QUESTION_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "random_picks_question") {
     RandomPicksQuestionCard(
         modifier = listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec)
             .anchoredTransition(filterAnchor, listState, RANDOM_PICKS_QUESTION_KEY)
             .fadingUnderListTop(topFade),
+        isWidthSettled = scrollerColumn.hasMeasuredWidth,
         onKeep = { preferencesController.setRandomPicksEnabled(true) },
         onTurnOff = { preferencesController.setRandomPicksEnabled(false) },
     )

@@ -34,8 +34,9 @@ import kotlinx.coroutines.launch
  * scroll, a section going to another column) leaves the child where it is in it - so the children of a row that stand
  * at its start follow a window edge dragged frame by frame, and travel only where one of them changes lines.
  *
- * It must come first in the child's modifiers, since what it compares is where the parent puts the child. Not for the
- * items of a lazy list, whose reused items would set off from where the previous item had its children.
+ * It must come first in the child's modifiers, since what it compares is where the parent puts the child. A lazy list's
+ * item used again for another places its children afresh, as its modifiers were detached in between. Not for a child whose
+ * neighbour grows or shrinks by an animation of its own: it moves with that already, and trailing it would be drawn over it.
  */
 fun Modifier.animatePlacement(animationSpec: FiniteAnimationSpec<IntOffset>): Modifier = this then PlacementAnimationElement(animationSpec)
 

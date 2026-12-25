@@ -31,6 +31,8 @@ import com.pandulapeter.campfire.presentation.resources.random_picks_question_ke
 import com.pandulapeter.campfire.presentation.resources.random_picks_question_text
 import com.pandulapeter.campfire.presentation.resources.random_picks_question_title
 import com.pandulapeter.campfire.presentation.resources.random_picks_question_turn_off
+import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
+import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroup
@@ -40,10 +42,14 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroup
  * library, or one just imported, is met with a section at its top that nobody asked for, so it is asked once rather
  * than left to be found in Settings. Either answer takes the card away for good; turning them off takes the picks with
  * it. Drawn as [AddSongsHintCard] is, in the song cards' color.
+ *
+ * @param isWidthSettled False while the list's width is still being found ([FastScrollerColumn.hasMeasuredWidth]): the
+ *   buttons, at the card's end, moving with it is not a change to animate.
  */
 @Composable
 internal fun RandomPicksQuestionCard(
     modifier: Modifier = Modifier,
+    isWidthSettled: Boolean,
     onKeep: () -> Unit,
     onTurnOff: () -> Unit,
 ) = Surface(
@@ -69,8 +75,9 @@ internal fun RandomPicksQuestionCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            OutlinedButton(onClick = onTurnOff) { Text(stringResource(Res.string.random_picks_question_turn_off)) }
-            Button(onClick = onKeep) { Text(stringResource(Res.string.random_picks_question_keep)) }
+            val placement = if (isWidthSettled) Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec()) else Modifier
+            OutlinedButton(modifier = placement, onClick = onTurnOff) { Text(stringResource(Res.string.random_picks_question_turn_off)) }
+            Button(modifier = placement, onClick = onKeep) { Text(stringResource(Res.string.random_picks_question_keep)) }
         }
     }
 }
