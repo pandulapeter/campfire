@@ -32,7 +32,6 @@ import androidx.compose.foundation.text.input.selectAll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -44,7 +43,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -54,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.import_report_search
 import com.pandulapeter.campfire.presentation.resources.songs_clear
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
+import com.pandulapeter.campfire.presentation.ui.components.SearchHint
 import com.pandulapeter.campfire.presentation.ui.components.fadingBelowPinnedHeader
 import com.pandulapeter.campfire.presentation.ui.components.pinnedHeaderScrolledUnder
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
@@ -111,13 +110,7 @@ internal fun ImportReportSearchField(
             decorator = { innerTextField ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (searchState.textFieldState.text.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        SearchHint(text = placeholder)
                     }
                     innerTextField()
                 }

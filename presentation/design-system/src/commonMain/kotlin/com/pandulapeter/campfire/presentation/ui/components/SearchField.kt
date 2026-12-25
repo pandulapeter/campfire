@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components
 
-import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.presentation.ui.components.appBar.SearchableTopAppBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,7 +24,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +42,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_search
@@ -161,16 +158,7 @@ private fun SearchFieldContent(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (query.isEmpty()) {
-                        // A hint is read whole or not at all, and the field is as narrow as a third of a phone beside the
-                        // key stepper, so it shrinks before it is cut, as the navigation labels do.
-                        Text(
-                            text = placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            autoSize = ShrinkToFit(minFontSize = MIN_HINT_FONT_SIZE, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize),
-                        )
+                        SearchHint(text = placeholder)
                     }
                     innerTextField()
                 }
@@ -187,6 +175,3 @@ private fun SearchFieldContent(
 }
 
 private val SEARCH_ICON_SIZE = 20.dp
-
-/** What the longest hints need beside both the key stepper and the floating pill, once the field is pinned. */
-private val MIN_HINT_FONT_SIZE = 11.sp

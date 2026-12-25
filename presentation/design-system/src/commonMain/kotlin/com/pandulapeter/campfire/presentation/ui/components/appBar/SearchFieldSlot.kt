@@ -13,9 +13,9 @@ import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LEN
 import com.pandulapeter.campfire.presentation.ui.components.SEARCH_FIELD_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.SearchClearButton
 import com.pandulapeter.campfire.presentation.ui.components.SearchField
+import com.pandulapeter.campfire.presentation.ui.components.SearchHint
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
 import com.pandulapeter.campfire.presentation.ui.components.densityFitting
-import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
@@ -35,7 +35,6 @@ import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.foundation.text.input.selectAll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -52,7 +51,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
@@ -201,14 +199,7 @@ private fun SearchField(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         if (searchState.textFieldState.text.isEmpty()) {
-                            Text(
-                                text = placeholder,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                autoSize = MaterialTheme.typography.bodyLarge.fontSize.shrinkToFit(),
-                            )
+                            SearchHint(text = placeholder)
                         }
                         innerTextField()
                     }
