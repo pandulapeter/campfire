@@ -172,7 +172,7 @@
     <string name="export_library_saved">Έγινε εξαγωγή της βιβλιοθήκης</string>
     <string name="export_library_too_large">Η βιβλιοθήκη είναι πολύ μεγάλη για να εξαχθεί σε ένα μόνο αρχείο zip.</string>
     <string name="export_log_saved">Το αρχείο καταγραφής αποθηκεύτηκε</string>
-    <string name="export_too_large_to_import">Αυτό το αρχείο zip περιέχει περισσότερα από όσα μπορεί να εισαγάγει το Campfire με μία φορά: 24 MB τραγουδιών και 16 GB εικόνων και συνημμένων, σε αρχείο zip έως 16 GB και 200.000 αρχείων. Είναι πλήρες αντίγραφο της βιβλιοθήκης σου· για να την επαναφέρεις, αποσυμπίεσέ το και κάνε εισαγωγή λίγων χιλιάδων τραγουδιών τη φορά, σε αρχεία zip μαζί με τις εικόνες και τα συνημμένα που αναφέρουν.</string>
+    <string name="export_too_large_to_import">Αυτό το αρχείο zip περιέχει περισσότερα από όσα μπορεί να εισαγάγει το Campfire με μία φορά: 24 MB τραγουδιών και 16 GB εικόνων και συνημμένων, σε αρχείο zip έως 16 GB και 200.000 αρχείων. Είναι πλήρες αντίγραφο της βιβλιοθήκης σου· για να την επαναφέρεις, αποσυμπίεσέ το και κάνε εισαγωγή λίγων χιλιάδων τραγουδιών τη φορά, σε αρχεία zip μαζί με τις εικόνες και τα συνημμένα που αναφέρουν.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Ένα αρχείο δεν ήταν δυνατό να διαβαστεί και δεν περιλαμβάνεται στο αρχείο zip: %2$s</item>
         <item quantity="other">%1$d αρχεία δεν ήταν δυνατό να διαβαστούν και δεν περιλαμβάνονται στο αρχείο zip: %2$s</item>
@@ -197,7 +197,7 @@
     <string name="import_progress_downloading_pictures">Λήψη των εικόνων από τους συνδέσμους των τραγουδιών</string>
     <string name="import_failed_unreachable">Δεν ήταν δυνατή η σύνδεση με: %1$s. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
     <string name="import_failed_not_found">Δεν υπάρχει τίποτα για λήψη σε αυτή τη διεύθυνση. Ο σύνδεσμος ίσως έχει λήξει ή έχει καταργηθεί.</string>
-    <string name="import_failed_too_large">Αυτό το αρχείο ξεπερνά τα 16 GB που μπορεί να εισαγάγει το Campfire με μία φορά.</string>
+    <string name="import_failed_too_large">Αυτό το αρχείο ξεπερνά τα 16 GB που μπορεί να εισαγάγει το Campfire με μία φορά.</string>
     <string name="import_failed_unreadable">Δεν ήταν δυνατή η ανάγνωση των αρχείων. Δεν προστέθηκε τίποτα.</string>
     <string name="import_failed_link_gone">Αυτός ο σύνδεσμος δεν λειτουργεί πια. Το άτομο που τον κοινοποίησε ίσως σταμάτησε την κοινοποίηση.</string>
     <string name="import_failed_link_unreachable">Η λήψη απέτυχε: «%1$s». Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
@@ -206,7 +206,7 @@
     <string name="import_failed_no_space_unknown">Η συσκευή δεν έχει αρκετό ελεύθερο χώρο για αυτή την εισαγωγή· ελευθέρωσε χώρο και δοκίμασε ξανά.</string>
     <string name="import_failed_no_space_import_again">Αυτή η εισαγωγή χρειάζεται %1$s ελεύθερου χώρου, περισσότερα από όσα έχει η συσκευή· ελευθέρωσε χώρο και κάνε ξανά εισαγωγή των αρχείων.</string>
     <string name="import_failed_no_space_unknown_import_again">Η συσκευή δεν έχει αρκετό ελεύθερο χώρο για αυτή την εισαγωγή· ελευθέρωσε χώρο και κάνε ξανά εισαγωγή των αρχείων.</string>
-    <string name="import_failed_wrapped_archive">Αυτό το αρχείο zip ξεπερνά τα 4 GB και δημιουργήθηκε με εργαλείο που καταστρέφει τόσο μεγάλα αρχεία zip· συμπίεσε ξανά τα αρχεία σε μικρότερα μέρη ή με άλλο εργαλείο.</string>
+    <string name="import_failed_wrapped_archive">Αυτό το αρχείο zip ξεπερνά τα 4 GB και δημιουργήθηκε με εργαλείο που καταστρέφει τόσο μεγάλα αρχεία zip· συμπίεσε ξανά τα αρχεία σε μικρότερα μέρη ή με άλλο εργαλείο.</string>
     <string name="import_failed_interrupted">Η εισαγωγή διακόπηκε, επειδή το Campfire δεν μπορούσε να συνεχίσει στο παρασκήνιο. Δεν προστέθηκε τίποτα· δοκίμασε ξανά για να ξεκινήσει από την αρχή.</string>
     <string name="import_notification_channel">Εισαγωγές</string>
     <string name="import_review_title">Έλεγχος εισαγωγής</string>
@@ -269,16 +269,16 @@
         <item quantity="other">Εμφανίζεται %1$d φορές στα αρχεία</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">Με %1$d εικόνα</item>
-        <item quantity="other">Με %1$d εικόνες</item>
+        <item quantity="one">Με %1$d εικόνα</item>
+        <item quantity="other">Με %1$d εικόνες</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d εικόνα έμεινε απέξω</item>
         <item quantity="other">%1$d εικόνες έμειναν απέξω</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">Με %1$d συνημμένο</item>
-        <item quantity="other">Με %1$d συνημμένα</item>
+        <item quantity="one">Με %1$d συνημμένο</item>
+        <item quantity="other">Με %1$d συνημμένα</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d συνημμένο έμεινε απέξω</item>
@@ -361,7 +361,7 @@
     <string name="page_link_app_offer">Ή κατέβασε την εφαρμογή Campfire, που διαβάζει το τραγούδι μόνο από τον σύνδεσμό του.</string>
     <string name="page_link_get_app">Λήψη εφαρμογής</string>
     <string name="page_not_copied_yet">Στο πρόχειρο υπάρχει ακόμα ο σύνδεσμος. Αντίγραψε την ίδια τη σελίδα και μετά επικόλλησέ την.</string>
-    <string name="paste_too_large">Το κείμενο ξεπερνά τα 8 MB που δέχεται μία εισαγωγή.</string>
+    <string name="paste_too_large">Το κείμενο ξεπερνά τα 8 MB που δέχεται μία εισαγωγή.</string>
     <string name="shared_link_not_imported">Το Campfire δεν ανοίγει ιστοσελίδες. Επίλεξε το κείμενο του φύλλου συγχορδιών και κοινοποίησε αυτό.</string>
     <string name="page_not_read">Το Campfire δεν βρήκε τραγούδι σε αυτή τη σελίδα, αλλά μπορείς να το αντιγράψεις από τον browser σου.</string>
     <string name="page_unreachable">Το Campfire δεν μπόρεσε να φτάσει σε αυτή τη σελίδα. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
@@ -532,19 +532,19 @@
     <!-- Settings screen -->
     <string name="settings">Ρυθμίσεις</string>
     <string name="settings_library">Βιβλιοθήκη</string>
-    <string name="settings_library_summary">Τραγούδια: %1$d · Setlist: %2$d</string>
-    <string name="settings_library_summary_with_styles">Τραγούδια: %1$d · Setlist: %2$d · Στιλ: %3$d</string>
+    <string name="settings_library_summary">Τραγούδια: %1$d · Setlist: %2$d</string>
+    <string name="settings_library_summary_with_styles">Τραγούδια: %1$d · Setlist: %2$d · Στιλ: %3$d</string>
     <string name="settings_library_size">%1$s στη συσκευή</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">,</string>
-    <string name="settings_library_size_songs">Τραγούδια %1$s</string>
-    <string name="settings_library_size_setlists">Setlist %1$s</string>
-    <string name="settings_library_size_styles">Στιλ %1$s</string>
-    <string name="settings_library_size_pictures">Εικόνες %1$s</string>
-    <string name="settings_library_size_attachments">Συνημμένα %1$s</string>
+    <string name="settings_library_size_songs">Τραγούδια %1$s</string>
+    <string name="settings_library_size_setlists">Setlist %1$s</string>
+    <string name="settings_library_size_styles">Στιλ %1$s</string>
+    <string name="settings_library_size_pictures">Εικόνες %1$s</string>
+    <string name="settings_library_size_attachments">Συνημμένα %1$s</string>
     <string name="settings_library_cover_art_cache">Προσωρινή μνήμη εξωφύλλων</string>
     <string name="settings_library_cover_art_cache_clear">Εκκαθάριση εξωφύλλων</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Τα εξώφυλλα που είναι αποθηκευμένα σε αυτή τη συσκευή θα διαγραφούν. Καθένα κατεβαίνει ξανά την επόμενη φορά που θα εμφανιστεί.</string>
@@ -1167,11 +1167,11 @@
     <string name="tuner_note_sharp_letter">%1$s δίεση</string>
     <string name="tuner_note_sharp_syllable">%1$s δίεση</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Συχνότητα αναφοράς (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Συχνότητα αναφοράς (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Μείωση της συχνότητας αναφοράς</string>
     <string name="tuner_reference_pitch_increase">Αύξηση της συχνότητας αναφοράς</string>
-    <string name="tuner_reference_pitch_reset">Επαναφορά της συχνότητας αναφοράς στα 440 Hz</string>
+    <string name="tuner_reference_pitch_reset">Επαναφορά της συχνότητας αναφοράς στα 440 Hz</string>
     <string name="tuner_play_reference">Αναπαραγωγή του τόνου αναφοράς %1$s</string>
     <string name="tuner_notice_not_asked">Το Campfire ακούει το όργανο από το μικρόφωνο. Ο ήχος αναλύεται σε αυτή τη συσκευή και δεν ηχογραφείται ούτε στέλνεται ποτέ πουθενά.</string>
     <string name="tuner_notice_refused">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς ακόμα να ακούσεις τους παρακάτω τόνους.</string>
@@ -1650,7 +1650,7 @@
     <string name="song_details_attachment_remove">Αφαίρεση: %1$s</string>
     <string name="song_details_attachment_missing">Δεν υπάρχει σε αυτή τη συσκευή</string>
     <string name="song_details_attachments_missing">Λείπει ένα συνημμένο</string>
-    <string name="song_details_attachments_hint">Ένα PDF με την παρτιτούρα, μια ηχογράφηση, ένα βίντεο ή άλλο έγγραφο έως 50 MB, που ακολουθεί το τραγούδι όπου κι αν πάει</string>
+    <string name="song_details_attachments_hint">Ένα PDF με την παρτιτούρα, μια ηχογράφηση, ένα βίντεο ή άλλο έγγραφο έως 50 MB, που ακολουθεί το τραγούδι όπου κι αν πάει</string>
     <string name="song_details_attachment_document">Έγγραφο</string>
     <string name="song_details_attachment_audio">Ηχογράφηση</string>
     <string name="song_details_attachment_video">Βίντεο</string>
@@ -1765,11 +1765,11 @@
     <string name="picture_link_not_picture">Αυτή η διεύθυνση οδηγεί σε σελίδα, όχι σε εικόνα. Χρησιμοποίησε τη διεύθυνση της ίδιας της εικόνας.</string>
     <string name="picture_link_unreachable">Η λήψη της εικόνας απέτυχε: ο ιστότοπος δεν απάντησε ή δεν την επιτρέπει. Αποθήκευσε την εικόνα και πρόσθεσέ την από τα αρχεία σου.</string>
     <string name="song_image_refused_format">Αυτό το είδος εικόνας δεν εμφανίζεται σε όλες τις συσκευές. Διάλεξε ένα αρχείο PNG, JPEG, GIF ή WebP.</string>
-    <string name="song_image_refused_too_large">Αυτή η εικόνα ξεπερνά τα 8 MB, το μέγιστο για ένα τραγούδι.</string>
+    <string name="song_image_refused_too_large">Αυτή η εικόνα ξεπερνά τα 8 MB, το μέγιστο για ένα τραγούδι.</string>
     <string name="song_image_refused_too_many_pixels">Αυτή η εικόνα ξεπερνά τα 25 megapixel, το μέγιστο που μπορεί να εμφανίσει ένα τραγούδι.</string>
     <string name="song_image_refused_not_image">Αυτό το αρχείο δεν είναι εικόνα.</string>
-    <string name="song_image_refused_too_large_to_read">Αυτή η εικόνα ξεπερνά τα 40 MB, το μέγιστο που μπορεί να διαβάσει το Campfire.</string>
-    <string name="song_attachment_refused_too_large">Αυτό το αρχείο ξεπερνά τα 50 MB, το μέγιστο για ένα τραγούδι. Πρόσθεσε έναν σύνδεσμο προς αυτό.</string>
+    <string name="song_image_refused_too_large_to_read">Αυτή η εικόνα ξεπερνά τα 40 MB, το μέγιστο που μπορεί να διαβάσει το Campfire.</string>
+    <string name="song_attachment_refused_too_large">Αυτό το αρχείο ξεπερνά τα 50 MB, το μέγιστο για ένα τραγούδι. Πρόσθεσε έναν σύνδεσμο προς αυτό.</string>
     <string name="song_attachment_refused_format">Αρχεία αυτού του τύπου δεν επισυνάπτονται. Ένα τραγούδι δέχεται έγγραφα, ηχογραφήσεις, βίντεο, εικόνες και αρχεία παρτιτούρας.</string>
     <string name="song_attachment_not_opened">Καμία εφαρμογή σε αυτή τη συσκευή δεν ανοίγει τέτοια αρχεία.</string>
     <string name="song_attachment_pick_lost">Το Campfire έκλεισε ενώ διάλεγες το αρχείο, οπότε δεν επισυνάφθηκε. Διάλεξέ το ξανά.</string>
@@ -2026,7 +2026,7 @@
     <string name="share_scope_missing_google_drive">Σύνδεσε ξανά το Google Drive για να επιτρέψεις στο Campfire να διαχειρίζεται τους κοινόχρηστους συνδέσμους σου.</string>
     <string name="share_authorization">Το Dropbox δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να διαχειριστείς τους κοινόχρηστους συνδέσμους σου.</string>
     <string name="share_authorization_google_drive">Το Google Drive δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να διαχειριστείς τους κοινόχρηστους συνδέσμους σου.</string>
-    <string name="share_too_large">Πολύ μεγάλο για κοινοποίηση ως σύνδεσμος (πάνω από %1$d MB).</string>
+    <string name="share_too_large">Πολύ μεγάλο για κοινοποίηση ως σύνδεσμος (πάνω από %1$d MB).</string>
     <string name="share_not_public">Ο λογαριασμός σου στο Dropbox δεν επιτρέπει δημόσιους συνδέσμους.</string>
     <string name="share_not_public_google_drive">Ο λογαριασμός σου στο Google Drive δεν επιτρέπει δημόσιους συνδέσμους.</string>
     <string name="share_network">Δεν ήταν δυνατή η επικοινωνία με το Dropbox. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>

@@ -197,7 +197,7 @@
     <string name="export_library_saved">Bibliotecă exportată</string>
     <string name="export_library_too_large">Biblioteca este prea mare pentru a fi exportată într-o singură arhivă.</string>
     <string name="export_log_saved">Jurnal salvat</string>
-    <string name="export_too_large_to_import">Arhiva conține mai mult decât poate importa Campfire deodată: 24 MB de cântece și 16 GB de imagini și atașamente, într-o arhivă de cel mult 16 GB și 200.000 de fișiere. Este o copie completă a bibliotecii; ca s-o readuci, dezarhiveaz-o și importă pe rând câte câteva mii de cântece, arhivate împreună cu imaginile și atașamentele lor.</string>
+    <string name="export_too_large_to_import">Arhiva conține mai mult decât poate importa Campfire deodată: 24 MB de cântece și 16 GB de imagini și atașamente, într-o arhivă de cel mult 16 GB și 200.000 de fișiere. Este o copie completă a bibliotecii; ca s-o readuci, dezarhiveaz-o și importă pe rând câte câteva mii de cântece, arhivate împreună cu imaginile și atașamentele lor.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Un fișier nu a putut fi citit și nu este în arhivă: %2$s</item>
         <item quantity="few">%1$d fișiere nu au putut fi citite și nu sunt în arhivă: %2$s</item>
@@ -225,7 +225,7 @@
     <string name="import_progress_downloading_pictures">Se descarcă imaginile la care trimit cântecele</string>
     <string name="import_failed_unreachable">%1$s nu a putut fi accesat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="import_failed_not_found">Nu există nimic de descărcat la această adresă. Linkul poate să fi expirat sau să fi fost eliminat.</string>
-    <string name="import_failed_too_large">Fișierul depășește cei 16 GB pe care Campfire îi poate importa deodată.</string>
+    <string name="import_failed_too_large">Fișierul depășește cei 16 GB pe care Campfire îi poate importa deodată.</string>
     <string name="import_failed_unreadable">Fișierele nu au putut fi citite. Nu s-a importat nimic.</string>
     <string name="import_failed_link_gone">Linkul nu mai funcționează. Persoana care l-a partajat poate să fi oprit partajarea.</string>
     <string name="import_failed_link_unreachable">Nu s-a putut descărca „%1$s”. Verifică conexiunea la internet și încearcă din nou.</string>
@@ -234,7 +234,7 @@
     <string name="import_failed_no_space_unknown">Nu există suficient spațiu liber pe acest dispozitiv pentru acest import; eliberează spațiu și încearcă din nou.</string>
     <string name="import_failed_no_space_import_again">Acest import are nevoie de %1$s de spațiu liber, mai mult decât are acest dispozitiv; eliberează spațiu și importă din nou fișierele.</string>
     <string name="import_failed_no_space_unknown_import_again">Nu există suficient spațiu liber pe acest dispozitiv pentru acest import; eliberează spațiu și importă din nou fișierele.</string>
-    <string name="import_failed_wrapped_archive">Arhiva depășește 4 GB și a fost creată cu un instrument care strică arhivele atât de mari; arhivează din nou fișierele în părți mai mici sau cu alt instrument.</string>
+    <string name="import_failed_wrapped_archive">Arhiva depășește 4 GB și a fost creată cu un instrument care strică arhivele atât de mari; arhivează din nou fișierele în părți mai mici sau cu alt instrument.</string>
     <string name="import_failed_interrupted">Importul s-a oprit pentru că Campfire nu a mai putut lucra în fundal. Nu s-a importat nimic; încearcă din nou ca să-l reiei de la început.</string>
     <string name="import_notification_channel">Importuri</string>
     <string name="import_review_title">Verifică importul</string>
@@ -308,9 +308,9 @@
         <item quantity="other">Apare de %1$d de ori în fișiere</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">Cu %1$d imagine</item>
-        <item quantity="few">Cu %1$d imagini</item>
-        <item quantity="other">Cu %1$d de imagini</item>
+        <item quantity="one">Cu %1$d imagine</item>
+        <item quantity="few">Cu %1$d imagini</item>
+        <item quantity="other">Cu %1$d de imagini</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d imagine omisă</item>
@@ -318,9 +318,9 @@
         <item quantity="other">%1$d de imagini omise</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">Cu %1$d atașament</item>
-        <item quantity="few">Cu %1$d atașamente</item>
-        <item quantity="other">Cu %1$d de atașamente</item>
+        <item quantity="one">Cu %1$d atașament</item>
+        <item quantity="few">Cu %1$d atașamente</item>
+        <item quantity="other">Cu %1$d de atașamente</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d atașament omis</item>
@@ -405,7 +405,7 @@
     <string name="page_link_app_offer">Sau descarcă aplicația Campfire, care citește cântecul doar din link.</string>
     <string name="page_link_get_app">Descarcă aplicația</string>
     <string name="page_not_copied_yet">În clipboard este încă linkul. Copiază chiar pagina, apoi lipește-o.</string>
-    <string name="paste_too_large">Textul depășește cei 8 MB pe care îi poate prelua un import.</string>
+    <string name="paste_too_large">Textul depășește cei 8 MB pe care îi poate prelua un import.</string>
     <string name="shared_link_not_imported">Campfire nu deschide pagini web. Selectează textul fișei de acorduri și partajează-l pe acela.</string>
     <string name="page_not_read">Campfire nu a găsit niciun cântec pe această pagină, dar îl poți copia în continuare din browser.</string>
     <string name="page_unreachable">Campfire nu a putut accesa această pagină. Verifică conexiunea la internet și încearcă din nou.</string>
@@ -581,19 +581,19 @@
     <!-- Settings screen -->
     <string name="settings">Setări</string>
     <string name="settings_library">Bibliotecă</string>
-    <string name="settings_library_summary">Cântece: %1$d · Liste: %2$d</string>
-    <string name="settings_library_summary_with_styles">Cântece: %1$d · Liste: %2$d · Stiluri: %3$d</string>
+    <string name="settings_library_summary">Cântece: %1$d · Liste: %2$d</string>
+    <string name="settings_library_summary_with_styles">Cântece: %1$d · Liste: %2$d · Stiluri: %3$d</string>
     <string name="settings_library_size">%1$s pe disc</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">,</string>
-    <string name="settings_library_size_songs">Cântece %1$s</string>
-    <string name="settings_library_size_setlists">Liste %1$s</string>
-    <string name="settings_library_size_styles">Stiluri %1$s</string>
-    <string name="settings_library_size_pictures">Imagini %1$s</string>
-    <string name="settings_library_size_attachments">Atașamente %1$s</string>
+    <string name="settings_library_size_songs">Cântece %1$s</string>
+    <string name="settings_library_size_setlists">Liste %1$s</string>
+    <string name="settings_library_size_styles">Stiluri %1$s</string>
+    <string name="settings_library_size_pictures">Imagini %1$s</string>
+    <string name="settings_library_size_attachments">Atașamente %1$s</string>
     <string name="settings_library_cover_art_cache">Memoria cache a copertelor</string>
     <string name="settings_library_cover_art_cache_clear">Golește cache-ul copertelor</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Copertele păstrate pe acest dispozitiv vor fi șterse. Fiecare se descarcă din nou data viitoare când este afișată.</string>
@@ -1224,11 +1224,11 @@
     <string name="tuner_note_sharp_letter">%1$s diez</string>
     <string name="tuner_note_sharp_syllable">%1$s diez</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Diapazon (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Diapazon (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Coboară diapazonul</string>
     <string name="tuner_reference_pitch_increase">Urcă diapazonul</string>
-    <string name="tuner_reference_pitch_reset">Readu diapazonul la 440 Hz</string>
+    <string name="tuner_reference_pitch_reset">Readu diapazonul la 440 Hz</string>
     <string name="tuner_play_reference">Redă nota %1$s de referință</string>
     <string name="tuner_notice_not_asked">Campfire ascultă prin microfon ca să audă instrumentul. Sunetul e analizat pe acest dispozitiv și nu e niciodată înregistrat sau trimis nicăieri.</string>
     <string name="tuner_notice_refused">Microfonul este dezactivat pentru Campfire. Tonurile de mai jos pot fi redate în continuare.</string>
@@ -1711,7 +1711,7 @@
     <string name="song_details_attachment_remove">Elimină %1$s</string>
     <string name="song_details_attachment_missing">Nu este pe acest dispozitiv</string>
     <string name="song_details_attachments_missing">Lipsește un atașament</string>
-    <string name="song_details_attachments_hint">Un PDF cu partitura, o înregistrare, un videoclip sau alt document de până la 50 MB, păstrat împreună cu cântecul oriunde ar ajunge</string>
+    <string name="song_details_attachments_hint">Un PDF cu partitura, o înregistrare, un videoclip sau alt document de până la 50 MB, păstrat împreună cu cântecul oriunde ar ajunge</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Înregistrare</string>
     <string name="song_details_attachment_video">Videoclip</string>
@@ -1827,11 +1827,11 @@
     <string name="picture_link_not_picture">Această adresă duce la o pagină, nu la o imagine. Folosește adresa imaginii înseși.</string>
     <string name="picture_link_unreachable">Imaginea nu a putut fi descărcată: site-ul nu a răspuns sau nu permite acest lucru. Salvează imaginea, apoi adaug-o din fișierele tale.</string>
     <string name="song_image_refused_format">Acest tip de imagine nu poate fi afișat pe toate dispozitivele. Alege în schimb un fișier PNG, JPEG, GIF sau WebP.</string>
-    <string name="song_image_refused_too_large">Această imagine are peste 8 MB, maximul pe care îl poate conține un cântec.</string>
+    <string name="song_image_refused_too_large">Această imagine are peste 8 MB, maximul pe care îl poate conține un cântec.</string>
     <string name="song_image_refused_too_many_pixels">Această imagine are peste 25 de megapixeli, mai mult decât poate afișa un cântec.</string>
     <string name="song_image_refused_not_image">Acest fișier nu este o imagine.</string>
-    <string name="song_image_refused_too_large_to_read">Această imagine are peste 40 MB, mai mult decât poate citi Campfire.</string>
-    <string name="song_attachment_refused_too_large">Acest fișier are peste 50 MB, maximul pe care îl poate conține un cântec. Adaugă în schimb un link către el.</string>
+    <string name="song_image_refused_too_large_to_read">Această imagine are peste 40 MB, mai mult decât poate citi Campfire.</string>
+    <string name="song_attachment_refused_too_large">Acest fișier are peste 50 MB, maximul pe care îl poate conține un cântec. Adaugă în schimb un link către el.</string>
     <string name="song_attachment_refused_format">Fișierele de acest tip nu pot fi atașate. Un cântec acceptă documente, înregistrări, videoclipuri, imagini și fișiere de notație muzicală.</string>
     <string name="song_attachment_not_opened">Nimic de pe acest dispozitiv nu deschide acest tip de fișier.</string>
     <string name="song_attachment_pick_lost">Campfire s-a închis cât timp alegeai fișierul, așa că nu a fost atașat. Alege-l din nou.</string>
@@ -2099,7 +2099,7 @@
     <string name="share_scope_missing_google_drive">Conectează din nou Google Drive ca să-i permiți lui Campfire să-ți gestioneze linkurile partajate.</string>
     <string name="share_authorization">Dropbox nu mai acceptă conexiunea. Conectează-te din nou pentru a-ți gestiona linkurile partajate.</string>
     <string name="share_authorization_google_drive">Google Drive nu mai acceptă conexiunea. Conectează-te din nou pentru a-ți gestiona linkurile partajate.</string>
-    <string name="share_too_large">Prea mare pentru a fi partajat ca link (peste %1$d MB).</string>
+    <string name="share_too_large">Prea mare pentru a fi partajat ca link (peste %1$d MB).</string>
     <string name="share_not_public">Contul tău Dropbox nu permite linkuri publice.</string>
     <string name="share_not_public_google_drive">Contul tău Google Drive nu permite linkuri publice.</string>
     <string name="share_network">Dropbox nu a putut fi accesat. Verifică conexiunea și încearcă din nou.</string>

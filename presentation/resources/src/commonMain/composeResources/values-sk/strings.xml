@@ -195,7 +195,7 @@
     <string name="export_library_saved">Knižnica exportovaná</string>
     <string name="export_library_too_large">Táto knižnica je príliš veľká na export do jedného archívu.</string>
     <string name="export_log_saved">Záznam uložený</string>
-    <string name="export_too_large_to_import">Tento archív obsahuje viac, než Campfire dokáže naraz importovať: 24 MB piesní a 16 GB obrázkov a príloh v archíve s najviac 16 GB a 200 000 súbormi. Je to úplná kópia tvojej knižnice; ak ju chceš obnoviť, rozbaľ ho a importuj piesne po niekoľkých tisícoch, zabalené spolu s obrázkami a prílohami, ktoré uvádzajú.</string>
+    <string name="export_too_large_to_import">Tento archív obsahuje viac, než Campfire dokáže naraz importovať: 24 MB piesní a 16 GB obrázkov a príloh v archíve s najviac 16 GB a 200 000 súbormi. Je to úplná kópia tvojej knižnice; ak ju chceš obnoviť, rozbaľ ho a importuj piesne po niekoľkých tisícoch, zabalené spolu s obrázkami a prílohami, ktoré uvádzajú.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Jeden súbor sa nedal prečítať a v archíve chýba: %2$s</item>
         <item quantity="few">%1$d súbory sa nedali prečítať a v archíve chýbajú: %2$s</item>
@@ -223,7 +223,7 @@
     <string name="import_progress_downloading_pictures">Sťahovanie obrázkov, na ktoré piesne odkazujú</string>
     <string name="import_failed_unreachable">Zdroj %1$s nie je dostupný. Skontroluj pripojenie na internet a skús to znova.</string>
     <string name="import_failed_not_found">Na tejto adrese nie je nič na stiahnutie. Platnosť odkazu možno vypršala alebo bol odstránený.</string>
-    <string name="import_failed_too_large">Tento súbor je väčší ako 16 GB, ktoré Campfire dokáže naraz importovať.</string>
+    <string name="import_failed_too_large">Tento súbor je väčší ako 16 GB, ktoré Campfire dokáže naraz importovať.</string>
     <string name="import_failed_unreadable">Súbory sa nedali prečítať. Nič sa neimportovalo.</string>
     <string name="import_failed_link_gone">Tento odkaz už nefunguje. Ten, kto ho zdieľal, ho možno prestal zdieľať.</string>
     <string name="import_failed_link_unreachable">„%1$s“ sa nepodarilo stiahnuť. Skontroluj pripojenie na internet a skús to znova.</string>
@@ -232,7 +232,7 @@
     <string name="import_failed_no_space_unknown">V tomto zariadení nie je na tento import dosť voľného miesta; uvoľni miesto a skús to znova.</string>
     <string name="import_failed_no_space_import_again">Tento import potrebuje %1$s voľného miesta, viac, než má toto zariadenie; uvoľni miesto a importuj súbory znova.</string>
     <string name="import_failed_no_space_unknown_import_again">V tomto zariadení nie je na tento import dosť voľného miesta; uvoľni miesto a importuj súbory znova.</string>
-    <string name="import_failed_wrapped_archive">Tento archív je väčší ako 4 GB a vytvoril ho nástroj, ktorý také veľké archívy poškodzuje; zabaľ súbory znova po menších častiach alebo iným nástrojom.</string>
+    <string name="import_failed_wrapped_archive">Tento archív je väčší ako 4 GB a vytvoril ho nástroj, ktorý také veľké archívy poškodzuje; zabaľ súbory znova po menších častiach alebo iným nástrojom.</string>
     <string name="import_failed_interrupted">Import sa zastavil, pretože Campfire nemohol ďalej pracovať na pozadí. Nič sa neimportovalo; skús to znova a import začne od začiatku.</string>
     <string name="import_notification_channel">Importy</string>
     <string name="import_review_title">Kontrola importu</string>
@@ -306,9 +306,9 @@
         <item quantity="other">V súboroch sa objavuje %1$d-krát</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">%1$d obrázok</item>
-        <item quantity="few">%1$d obrázky</item>
-        <item quantity="other">%1$d obrázkov</item>
+        <item quantity="one">%1$d obrázok</item>
+        <item quantity="few">%1$d obrázky</item>
+        <item quantity="other">%1$d obrázkov</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">Vynechaný %1$d obrázok</item>
@@ -316,9 +316,9 @@
         <item quantity="other">Vynechaných %1$d obrázkov</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">%1$d príloha</item>
-        <item quantity="few">%1$d prílohy</item>
-        <item quantity="other">%1$d príloh</item>
+        <item quantity="one">%1$d príloha</item>
+        <item quantity="few">%1$d prílohy</item>
+        <item quantity="other">%1$d príloh</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">Vynechaná %1$d príloha</item>
@@ -403,7 +403,7 @@
     <string name="page_link_app_offer">Alebo si stiahni aplikáciu Campfire, ktorá pieseň prečíta už z odkazu.</string>
     <string name="page_link_get_app">Stiahnuť aplikáciu</string>
     <string name="page_not_copied_yet">V schránke je stále odkaz. Skopíruj samotnú stránku a potom ju vlož.</string>
-    <string name="paste_too_large">Text je dlhší než 8 MB, ktoré zvládne jeden import.</string>
+    <string name="paste_too_large">Text je dlhší než 8 MB, ktoré zvládne jeden import.</string>
     <string name="shared_link_not_imported">Campfire neotvára webové stránky. Označ text s akordmi a zdieľaj ten.</string>
     <string name="page_not_read">Campfire na tejto stránke nenašiel žiadnu pieseň, ale stále ju môžeš skopírovať z prehliadača.</string>
     <string name="page_unreachable">Campfire sa k tejto stránke nedokázal pripojiť. Skontroluj pripojenie na internet a skús to znova.</string>
@@ -578,19 +578,19 @@
     <!-- Settings screen -->
     <string name="settings">Nastavenia</string>
     <string name="settings_library">Knižnica</string>
-    <string name="settings_library_summary">Piesne: %1$d · Setlisty: %2$d</string>
-    <string name="settings_library_summary_with_styles">Piesne: %1$d · Setlisty: %2$d · Štýly: %3$d</string>
+    <string name="settings_library_summary">Piesne: %1$d · Setlisty: %2$d</string>
+    <string name="settings_library_summary_with_styles">Piesne: %1$d · Setlisty: %2$d · Štýly: %3$d</string>
     <string name="settings_library_size">%1$s na disku</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s kB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">,</string>
-    <string name="settings_library_size_songs">Piesne %1$s</string>
-    <string name="settings_library_size_setlists">Setlisty %1$s</string>
-    <string name="settings_library_size_styles">Štýly %1$s</string>
-    <string name="settings_library_size_pictures">Obrázky %1$s</string>
-    <string name="settings_library_size_attachments">Prílohy %1$s</string>
+    <string name="settings_library_size_songs">Piesne %1$s</string>
+    <string name="settings_library_size_setlists">Setlisty %1$s</string>
+    <string name="settings_library_size_styles">Štýly %1$s</string>
+    <string name="settings_library_size_pictures">Obrázky %1$s</string>
+    <string name="settings_library_size_attachments">Prílohy %1$s</string>
     <string name="settings_library_cover_art_cache">Vyrovnávacia pamäť obalov</string>
     <string name="settings_library_cover_art_cache_clear">Vymazať pamäť obalov</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Obaly uložené v tomto zariadení sa odstránia. Každý sa znova stiahne, keď sa nabudúce zobrazí.</string>
@@ -1221,11 +1221,11 @@
     <string name="tuner_note_sharp_letter">%1$sis</string>
     <string name="tuner_note_sharp_syllable">%1$s s krížikom</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Referenčné ladenie (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Referenčné ladenie (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Znížiť referenčné ladenie</string>
     <string name="tuner_reference_pitch_increase">Zvýšiť referenčné ladenie</string>
-    <string name="tuner_reference_pitch_reset">Obnoviť referenčné ladenie na 440 Hz</string>
+    <string name="tuner_reference_pitch_reset">Obnoviť referenčné ladenie na 440 Hz</string>
     <string name="tuner_play_reference">Prehrať referenčný tón %1$s</string>
     <string name="tuner_notice_not_asked">Campfire počúva nástroj cez mikrofón. Zvuk sa analyzuje v tomto zariadení a nikdy sa nenahráva ani nikam neodosiela.</string>
     <string name="tuner_notice_refused">Mikrofón je pre Campfire vypnutý. Tóny nižšie sa dajú stále prehrať.</string>
@@ -1708,7 +1708,7 @@
     <string name="song_details_attachment_remove">Odstrániť %1$s</string>
     <string name="song_details_attachment_missing">Nie je v tomto zariadení</string>
     <string name="song_details_attachments_missing">Chýba príloha</string>
-    <string name="song_details_attachments_hint">PDF s notami, nahrávka, video alebo iný dokument do 50 MB, ktorý pieseň sprevádza, kamkoľvek sa dostane</string>
+    <string name="song_details_attachments_hint">PDF s notami, nahrávka, video alebo iný dokument do 50 MB, ktorý pieseň sprevádza, kamkoľvek sa dostane</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Nahrávka</string>
     <string name="song_details_attachment_video">Video</string>
@@ -1824,11 +1824,11 @@
     <string name="picture_link_not_picture">Táto adresa vedie na stránku, nie na obrázok. Použi adresu samotného obrázka.</string>
     <string name="picture_link_unreachable">Obrázok sa nepodarilo stiahnuť: stránka neodpovedala alebo to nepovoľuje. Ulož si obrázok a potom ho pridaj zo svojich súborov.</string>
     <string name="song_image_refused_format">Tento druh obrázka sa nedá zobraziť na každom zariadení. Vyber radšej súbor PNG, JPEG, GIF alebo WebP.</string>
-    <string name="song_image_refused_too_large">Tento obrázok má viac ako 8 MB, čo je najviac, koľko pieseň unesie.</string>
+    <string name="song_image_refused_too_large">Tento obrázok má viac ako 8 MB, čo je najviac, koľko pieseň unesie.</string>
     <string name="song_image_refused_too_many_pixels">Tento obrázok má viac ako 25 megapixelov, viac, než dokáže pieseň zobraziť.</string>
     <string name="song_image_refused_not_image">Tento súbor nie je obrázok.</string>
-    <string name="song_image_refused_too_large_to_read">Tento obrázok má viac ako 40 MB, viac, než dokáže Campfire načítať.</string>
-    <string name="song_attachment_refused_too_large">Tento súbor má viac ako 50 MB, čo je najviac, koľko pieseň unesie. Pridaj naň radšej odkaz.</string>
+    <string name="song_image_refused_too_large_to_read">Tento obrázok má viac ako 40 MB, viac, než dokáže Campfire načítať.</string>
+    <string name="song_attachment_refused_too_large">Tento súbor má viac ako 50 MB, čo je najviac, koľko pieseň unesie. Pridaj naň radšej odkaz.</string>
     <string name="song_attachment_refused_format">Súbory tohto typu sa nedajú priložiť. Pieseň prijme dokumenty, nahrávky, videá, obrázky a súbory s notovým zápisom.</string>
     <string name="song_attachment_not_opened">V tomto zariadení nie je nič, čím by sa dal tento druh súboru otvoriť.</string>
     <string name="song_attachment_pick_lost">Campfire sa zavrel počas výberu súboru, takže sa súbor nepriložil. Vyber ho znova.</string>
@@ -2096,7 +2096,7 @@
     <string name="share_scope_missing_google_drive">Pripoj Disk Google znova, aby mohol Campfire spravovať tvoje zdieľané odkazy.</string>
     <string name="share_authorization">Dropbox už pripojenie neprijíma. Ak chceš spravovať zdieľané odkazy, pripoj sa znova.</string>
     <string name="share_authorization_google_drive">Disk Google už pripojenie neprijíma. Ak chceš spravovať zdieľané odkazy, pripoj sa znova.</string>
-    <string name="share_too_large">Príliš veľké na zdieľanie odkazom (viac ako %1$d MB).</string>
+    <string name="share_too_large">Príliš veľké na zdieľanie odkazom (viac ako %1$d MB).</string>
     <string name="share_not_public">Tvoj účet Dropbox nepovoľuje verejné odkazy.</string>
     <string name="share_not_public_google_drive">Tvoj účet Disku Google nepovoľuje verejné odkazy.</string>
     <string name="share_network">Dropbox je nedostupný. Skontroluj pripojenie a skús to znova.</string>

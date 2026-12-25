@@ -194,7 +194,7 @@
     <string name="export_library_saved">Wyeksportowano bibliotekę</string>
     <string name="export_library_too_large">Ta biblioteka jest zbyt duża, by wyeksportować ją do jednego archiwum.</string>
     <string name="export_log_saved">Zapisano dziennik</string>
-    <string name="export_too_large_to_import">To archiwum zawiera więcej, niż Campfire może zaimportować naraz: 24 MB piosenek oraz 16 GB obrazów i załączników, w archiwum mającym najwyżej 16 GB i 200 000 plików. To pełna kopia biblioteki; aby ją przywrócić, rozpakuj archiwum i importuj po kilka tysięcy piosenek naraz, spakowanych razem z obrazami i załącznikami, które wymieniają.</string>
+    <string name="export_too_large_to_import">To archiwum zawiera więcej, niż Campfire może zaimportować naraz: 24 MB piosenek oraz 16 GB obrazów i załączników, w archiwum mającym najwyżej 16 GB i 200 000 plików. To pełna kopia biblioteki; aby ją przywrócić, rozpakuj archiwum i importuj po kilka tysięcy piosenek naraz, spakowanych razem z obrazami i załącznikami, które wymieniają.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Nie udało się odczytać jednego pliku, więc nie ma go w archiwum: %2$s</item>
         <item quantity="other">Nie udało się odczytać %1$d plików, więc nie ma ich w archiwum: %2$s</item>
@@ -221,7 +221,7 @@
     <string name="import_progress_downloading_pictures">Pobieranie obrazów, do których linkują piosenki</string>
     <string name="import_failed_unreachable">Nie udało się połączyć z %1$s. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="import_failed_not_found">Pod tym adresem nie ma nic do pobrania. Link mógł wygasnąć lub zostać usunięty.</string>
-    <string name="import_failed_too_large">Ten plik jest większy niż 16 GB, które Campfire może zaimportować naraz.</string>
+    <string name="import_failed_too_large">Ten plik jest większy niż 16 GB, które Campfire może zaimportować naraz.</string>
     <string name="import_failed_unreadable">Nie udało się odczytać plików. Niczego nie zaimportowano.</string>
     <string name="import_failed_link_gone">Ten link już nie działa. Osoba, która go udostępniła, mogła przestać go udostępniać.</string>
     <string name="import_failed_link_unreachable">Nie udało się pobrać „%1$s”. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
@@ -230,7 +230,7 @@
     <string name="import_failed_no_space_unknown">Na tym urządzeniu nie ma wystarczająco dużo wolnego miejsca na ten import; zwolnij miejsce i spróbuj ponownie.</string>
     <string name="import_failed_no_space_import_again">Ten import wymaga %1$s wolnego miejsca, więcej niż jest na tym urządzeniu; zwolnij miejsce i zaimportuj pliki ponownie.</string>
     <string name="import_failed_no_space_unknown_import_again">Na tym urządzeniu nie ma wystarczająco dużo wolnego miejsca na ten import; zwolnij miejsce i zaimportuj pliki ponownie.</string>
-    <string name="import_failed_wrapped_archive">To archiwum jest większe niż 4 GB i zostało utworzone narzędziem, które uszkadza tak duże archiwa; spakuj pliki ponownie w mniejszych częściach lub innym narzędziem.</string>
+    <string name="import_failed_wrapped_archive">To archiwum jest większe niż 4 GB i zostało utworzone narzędziem, które uszkadza tak duże archiwa; spakuj pliki ponownie w mniejszych częściach lub innym narzędziem.</string>
     <string name="import_failed_interrupted">Import został przerwany, bo Campfire nie mógł dalej działać w tle. Nic nie zostało zaimportowane; spróbuj ponownie, aby zacząć od nowa.</string>
     <string name="import_notification_channel">Importy</string>
     <string name="import_review_title">Przejrzyj import</string>
@@ -302,9 +302,9 @@
         <item quantity="other">Występuje w plikach %1$d razy</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">Z %1$d obrazem</item>
-        <item quantity="few">Z %1$d obrazami</item>
-        <item quantity="other">Z %1$d obrazami</item>
+        <item quantity="one">Z %1$d obrazem</item>
+        <item quantity="few">Z %1$d obrazami</item>
+        <item quantity="other">Z %1$d obrazami</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d obraz pominięty</item>
@@ -312,9 +312,9 @@
         <item quantity="other">%1$d obrazów pominiętych</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">Z %1$d załącznikiem</item>
-        <item quantity="few">Z %1$d załącznikami</item>
-        <item quantity="other">Z %1$d załącznikami</item>
+        <item quantity="one">Z %1$d załącznikiem</item>
+        <item quantity="few">Z %1$d załącznikami</item>
+        <item quantity="other">Z %1$d załącznikami</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d załącznik pominięty</item>
@@ -399,7 +399,7 @@
     <string name="page_link_app_offer">Albo pobierz aplikację Campfire, która odczyta piosenkę z samego linku.</string>
     <string name="page_link_get_app">Pobierz aplikację</string>
     <string name="page_not_copied_yet">W schowku nadal jest link. Skopiuj samą stronę, a potem ją wklej.</string>
-    <string name="paste_too_large">Tekst jest dłuższy niż 8 MB, które mieści jeden import.</string>
+    <string name="paste_too_large">Tekst jest dłuższy niż 8 MB, które mieści jeden import.</string>
     <string name="shared_link_not_imported">Campfire nie otwiera stron internetowych. Zaznacz tekst z akordami i udostępnij go zamiast linku.</string>
     <string name="page_not_read">Campfire nie znalazł piosenki na tej stronie, ale nadal możesz ją skopiować z przeglądarki.</string>
     <string name="page_unreachable">Campfire nie mógł połączyć się z tą stroną. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
@@ -572,19 +572,19 @@
     <!-- Settings screen -->
     <string name="settings">Ustawienia</string>
     <string name="settings_library">Biblioteka</string>
-    <string name="settings_library_summary">Piosenki: %1$d · Setlisty: %2$d</string>
-    <string name="settings_library_summary_with_styles">Piosenki: %1$d · Setlisty: %2$d · Style: %3$d</string>
+    <string name="settings_library_summary">Piosenki: %1$d · Setlisty: %2$d</string>
+    <string name="settings_library_summary_with_styles">Piosenki: %1$d · Setlisty: %2$d · Style: %3$d</string>
     <string name="settings_library_size">%1$s na dysku</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">,</string>
-    <string name="settings_library_size_songs">Piosenki %1$s</string>
-    <string name="settings_library_size_setlists">Setlisty %1$s</string>
-    <string name="settings_library_size_styles">Style %1$s</string>
-    <string name="settings_library_size_pictures">Obrazy %1$s</string>
-    <string name="settings_library_size_attachments">Załączniki %1$s</string>
+    <string name="settings_library_size_songs">Piosenki %1$s</string>
+    <string name="settings_library_size_setlists">Setlisty %1$s</string>
+    <string name="settings_library_size_styles">Style %1$s</string>
+    <string name="settings_library_size_pictures">Obrazy %1$s</string>
+    <string name="settings_library_size_attachments">Załączniki %1$s</string>
     <string name="settings_library_cover_art_cache">Pamięć podręczna okładek</string>
     <string name="settings_library_cover_art_cache_clear">Wyczyść pamięć podręczną okładek</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Okładki zapisane na tym urządzeniu zostaną usunięte. Każda zostanie pobrana ponownie, gdy będzie znów wyświetlana.</string>
@@ -1215,11 +1215,11 @@
     <string name="tuner_note_sharp_letter">%1$sis</string>
     <string name="tuner_note_sharp_syllable">%1$s z krzyżykiem</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Strój wzorcowy (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Strój wzorcowy (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Obniż strój wzorcowy</string>
     <string name="tuner_reference_pitch_increase">Podwyższ strój wzorcowy</string>
-    <string name="tuner_reference_pitch_reset">Przywróć strój wzorcowy 440 Hz</string>
+    <string name="tuner_reference_pitch_reset">Przywróć strój wzorcowy 440 Hz</string>
     <string name="tuner_play_reference">Zagraj dźwięk wzorcowy %1$s</string>
     <string name="tuner_notice_not_asked">Campfire słucha przez mikrofon, aby usłyszeć instrument. Dźwięk jest analizowany na tym urządzeniu i nigdy nie jest nagrywany ani nigdzie wysyłany.</string>
     <string name="tuner_notice_refused">Mikrofon jest wyłączony dla Campfire. Dźwięki poniżej nadal można odtwarzać.</string>
@@ -1702,7 +1702,7 @@
     <string name="song_details_attachment_remove">Usuń %1$s</string>
     <string name="song_details_attachment_missing">Nie ma go na tym urządzeniu</string>
     <string name="song_details_attachments_missing">Brakuje załącznika</string>
-    <string name="song_details_attachments_hint">PDF z nutami, nagranie, film lub inny dokument do 50 MB, który towarzyszy piosence, dokądkolwiek trafi</string>
+    <string name="song_details_attachments_hint">PDF z nutami, nagranie, film lub inny dokument do 50 MB, który towarzyszy piosence, dokądkolwiek trafi</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Nagranie</string>
     <string name="song_details_attachment_video">Film</string>
@@ -1818,11 +1818,11 @@
     <string name="picture_link_not_picture">Ten adres prowadzi do strony, a nie do obrazu. Użyj adresu samego obrazu.</string>
     <string name="picture_link_unreachable">Nie udało się pobrać obrazu: strona nie odpowiedziała lub na to nie pozwala. Zapisz obraz, a potem dodaj go ze swoich plików.</string>
     <string name="song_image_refused_format">Tego rodzaju obrazu nie da się wyświetlić na każdym urządzeniu. Wybierz zamiast niego plik PNG, JPEG, GIF lub WebP.</string>
-    <string name="song_image_refused_too_large">Ten obraz jest większy niż 8 MB, czyli najwięcej, ile może zawierać piosenka.</string>
+    <string name="song_image_refused_too_large">Ten obraz jest większy niż 8 MB, czyli najwięcej, ile może zawierać piosenka.</string>
     <string name="song_image_refused_too_many_pixels">Ten obraz ma ponad 25 megapikseli, więcej, niż piosenka może pokazać.</string>
     <string name="song_image_refused_not_image">Ten plik nie jest obrazem.</string>
-    <string name="song_image_refused_too_large_to_read">Ten obraz jest większy niż 40 MB, więcej, niż Campfire może odczytać.</string>
-    <string name="song_attachment_refused_too_large">Ten plik jest większy niż 50 MB, czyli najwięcej, ile może zawierać piosenka. Dodaj zamiast niego link.</string>
+    <string name="song_image_refused_too_large_to_read">Ten obraz jest większy niż 40 MB, więcej, niż Campfire może odczytać.</string>
+    <string name="song_attachment_refused_too_large">Ten plik jest większy niż 50 MB, czyli najwięcej, ile może zawierać piosenka. Dodaj zamiast niego link.</string>
     <string name="song_attachment_refused_format">Plików tego typu nie można załączyć. Piosenka przyjmuje dokumenty, nagrania, filmy, obrazy i pliki z zapisem nutowym.</string>
     <string name="song_attachment_not_opened">Nic na tym urządzeniu nie otwiera plików tego rodzaju.</string>
     <string name="song_attachment_pick_lost">Campfire został zamknięty podczas wybierania pliku, więc plik nie został załączony. Wybierz go ponownie.</string>
@@ -2087,7 +2087,7 @@
     <string name="share_scope_missing_google_drive">Połącz się ponownie z Dyskiem Google, aby Campfire mógł zarządzać twoimi udostępnionymi linkami.</string>
     <string name="share_authorization">Dropbox nie akceptuje już połączenia. Połącz się ponownie, aby zarządzać udostępnionymi linkami.</string>
     <string name="share_authorization_google_drive">Dysk Google nie akceptuje już połączenia. Połącz się ponownie, aby zarządzać udostępnionymi linkami.</string>
-    <string name="share_too_large">Za duże, by udostępnić jako link (ponad %1$d MB).</string>
+    <string name="share_too_large">Za duże, by udostępnić jako link (ponad %1$d MB).</string>
     <string name="share_not_public">Twoje konto Dropbox nie pozwala na publiczne linki.</string>
     <string name="share_not_public_google_drive">Twoje konto Dysku Google nie pozwala na publiczne linki.</string>
     <string name="share_network">Nie można połączyć się z Dropboksem. Sprawdź połączenie i spróbuj ponownie.</string>

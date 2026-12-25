@@ -196,7 +196,7 @@
     <string name="export_library_saved">הספרייה יוצאה</string>
     <string name="export_library_too_large">הספרייה הזו גדולה מדי לייצוא בארכיון אחד.</string>
     <string name="export_log_saved">היומן נשמר</string>
-    <string name="export_too_large_to_import">הארכיון הזה מכיל יותר ממה ש־Campfire יכול לייבא בבת אחת: &#x2066;24 MB&#x2069; של שירים ו־&#x2066;16 GB&#x2069; של תמונות וקבצים מצורפים, בארכיון של &#x2066;16 GB&#x2069; ו־200,000 קבצים לכל היותר. זהו עותק מלא של הספרייה; כדי לשחזר אותו, יש לחלץ אותו ולייבא כמה אלפי שירים בכל פעם, דחוסים יחד עם התמונות והקבצים המצורפים שהם מזכירים.</string>
+    <string name="export_too_large_to_import">הארכיון הזה מכיל יותר ממה ש־Campfire יכול לייבא בבת אחת: &#x2066;24 MB&#x2069; של שירים ו־&#x2066;16 GB&#x2069; של תמונות וקבצים מצורפים, בארכיון של &#x2066;16 GB&#x2069; ו־200,000 קבצים לכל היותר. זהו עותק מלא של הספרייה; כדי לשחזר אותו, יש לחלץ אותו ולייבא כמה אלפי שירים בכל פעם, דחוסים יחד עם התמונות והקבצים המצורפים שהם מזכירים.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">קובץ אחד לא נקרא ואינו נמצא בארכיון: %2$s</item>
         <item quantity="two">שני קבצים לא נקראו ואינם נמצאים בארכיון: %2$s</item>
@@ -224,7 +224,7 @@
     <string name="import_progress_downloading_pictures">מורידים את התמונות שהשירים מקשרים אליהן</string>
     <string name="import_failed_unreachable">אין גישה אל %1$s. בדקו את החיבור לאינטרנט ונסו שוב.</string>
     <string name="import_failed_not_found">אין מה להוריד בכתובת הזו. ייתכן שהקישור פג או הוסר.</string>
-    <string name="import_failed_too_large">הקובץ הזה גדול מ־&#x2066;16 GB&#x2069;, המגבלה ש־Campfire יכול לייבא בבת אחת.</string>
+    <string name="import_failed_too_large">הקובץ הזה גדול מ־&#x2066;16 GB&#x2069;, המגבלה ש־Campfire יכול לייבא בבת אחת.</string>
     <string name="import_failed_unreadable">לא ניתן היה לקרוא את הקבצים. שום דבר לא יובא.</string>
     <string name="import_failed_link_gone">הקישור הזה כבר לא פעיל. ייתכן שמי ששיתף אותו הפסיק לשתף.</string>
     <string name="import_failed_link_unreachable">לא ניתן היה להוריד את “%1$s”. בדקו את החיבור לאינטרנט ונסו שוב.</string>
@@ -233,7 +233,7 @@
     <string name="import_failed_no_space_unknown">אין מספיק שטח פנוי במכשיר הזה בשביל הייבוא הזה; פנו מקום ונסו שוב.</string>
     <string name="import_failed_no_space_import_again">הייבוא הזה צריך %1$s של שטח פנוי, יותר ממה שיש במכשיר הזה; פנו מקום וייבאו את הקבצים שוב.</string>
     <string name="import_failed_no_space_unknown_import_again">אין מספיק שטח פנוי במכשיר הזה בשביל הייבוא הזה; פנו מקום וייבאו את הקבצים שוב.</string>
-    <string name="import_failed_wrapped_archive">הארכיון הזה גדול מ־&#x2066;4 GB&#x2069; ונוצר בכלי שפוגע בארכיונים בגודל כזה; דחסו את הקבצים מחדש בחלקים קטנים יותר או בכלי אחר.</string>
+    <string name="import_failed_wrapped_archive">הארכיון הזה גדול מ־&#x2066;4 GB&#x2069; ונוצר בכלי שפוגע בארכיונים בגודל כזה; דחסו את הקבצים מחדש בחלקים קטנים יותר או בכלי אחר.</string>
     <string name="import_failed_interrupted">הייבוא נעצר כי Campfire לא יכול היה להמשיך לעבוד ברקע. שום דבר לא יובא; נסו שוב כדי להתחיל אותו מחדש.</string>
     <string name="import_notification_channel">ייבוא</string>
     <string name="import_review_title">סקירת הייבוא</string>
@@ -309,7 +309,7 @@
     <plurals name="import_review_images">
         <item quantity="one">עם תמונה אחת</item>
         <item quantity="two">עם שתי תמונות</item>
-        <item quantity="other">עם %1$d תמונות</item>
+        <item quantity="other">עם %1$d תמונות</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">תמונה אחת הושמטה</item>
@@ -319,7 +319,7 @@
     <plurals name="import_review_attachments">
         <item quantity="one">עם קובץ מצורף אחד</item>
         <item quantity="two">עם שני קבצים מצורפים</item>
-        <item quantity="other">עם %1$d קבצים מצורפים</item>
+        <item quantity="other">עם %1$d קבצים מצורפים</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">קובץ מצורף אחד הושמט</item>
@@ -404,7 +404,7 @@
     <string name="page_link_app_offer">או הורידו את אפליקציית Campfire, שקוראת את השיר מהקישור בלבד.</string>
     <string name="page_link_get_app">להורדת האפליקציה</string>
     <string name="page_not_copied_yet">בלוח עדיין נמצא הקישור. העתיקו את הדף עצמו ואז הדביקו אותו.</string>
-    <string name="paste_too_large">הטקסט ארוך מ־&#x2066;8 MB&#x2069;, המגבלה של ייבוא אחד.</string>
+    <string name="paste_too_large">הטקסט ארוך מ־&#x2066;8 MB&#x2069;, המגבלה של ייבוא אחד.</string>
     <string name="shared_link_not_imported">Campfire לא פותח דפי אינטרנט. סמנו את הטקסט של דף האקורדים ושתפו אותו במקום.</string>
     <string name="page_not_read">Campfire לא מצא שיר בדף הזה, אבל עדיין אפשר להעתיק אותו מהדפדפן.</string>
     <string name="page_unreachable">Campfire לא הצליח לגשת לדף הזה. בדקו את החיבור לאינטרנט ונסו שוב.</string>
@@ -580,19 +580,19 @@
     <!-- Settings screen -->
     <string name="settings">הגדרות</string>
     <string name="settings_library">ספרייה</string>
-    <string name="settings_library_summary">שירים: %1$d · סט־ליסטים: %2$d</string>
-    <string name="settings_library_summary_with_styles">שירים: %1$d · סט־ליסטים: %2$d · סגנונות: %3$d</string>
+    <string name="settings_library_summary">שירים: %1$d · סט־ליסטים: %2$d</string>
+    <string name="settings_library_summary_with_styles">שירים: %1$d · סט־ליסטים: %2$d · סגנונות: %3$d</string>
     <string name="settings_library_size">%1$s בדיסק</string>
     <string name="settings_library_size_bytes">&#x2066;%1$s B&#x2069;</string>
     <string name="settings_library_size_kilobytes">&#x2066;%1$s KB&#x2069;</string>
     <string name="settings_library_size_megabytes">&#x2066;%1$s MB&#x2069;</string>
     <string name="settings_library_size_gigabytes">&#x2066;%1$s GB&#x2069;</string>
     <string name="decimal_separator">.</string>
-    <string name="settings_library_size_songs">שירים %1$s</string>
-    <string name="settings_library_size_setlists">סט־ליסטים %1$s</string>
-    <string name="settings_library_size_styles">סגנונות %1$s</string>
-    <string name="settings_library_size_pictures">תמונות %1$s</string>
-    <string name="settings_library_size_attachments">קבצים מצורפים %1$s</string>
+    <string name="settings_library_size_songs">שירים %1$s</string>
+    <string name="settings_library_size_setlists">סט־ליסטים %1$s</string>
+    <string name="settings_library_size_styles">סגנונות %1$s</string>
+    <string name="settings_library_size_pictures">תמונות %1$s</string>
+    <string name="settings_library_size_attachments">קבצים מצורפים %1$s</string>
     <string name="settings_library_cover_art_cache">מטמון תמונות העטיפה</string>
     <string name="settings_library_cover_art_cache_clear">ניקוי מטמון תמונות העטיפה</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">תמונות העטיפה שנשמרו במכשיר הזה יימחקו. כל אחת תורד מחדש בפעם הבאה שהיא מוצגת.</string>
@@ -1222,11 +1222,11 @@
     <string name="tuner_note_sharp_letter">%1$s דיאז</string>
     <string name="tuner_note_sharp_syllable">%1$s דיאז</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">גובה ייחוס (%1$s), &#x2066;%2$d Hz&#x2069;</string>
+    <string name="tuner_reference_pitch">גובה ייחוס (%1$s), &#x2066;%2$d Hz&#x2069;</string>
     <string name="tuner_reference_pitch_value">&#x2066;%1$d Hz&#x2069;</string>
     <string name="tuner_reference_pitch_decrease">הנמכת גובה הייחוס</string>
     <string name="tuner_reference_pitch_increase">הגבהת גובה הייחוס</string>
-    <string name="tuner_reference_pitch_reset">איפוס גובה הייחוס ל־&#x2066;440 Hz&#x2069;</string>
+    <string name="tuner_reference_pitch_reset">איפוס גובה הייחוס ל־&#x2066;440 Hz&#x2069;</string>
     <string name="tuner_play_reference">השמעת %1$s כצליל ייחוס</string>
     <string name="tuner_notice_not_asked">Campfire מקשיב דרך המיקרופון כדי לשמוע את הכלי. הצליל מנותח במכשיר הזה, ואף פעם לא מוקלט או נשלח לשום מקום.</string>
     <string name="tuner_notice_refused">המיקרופון כבוי עבור Campfire. עדיין אפשר להשמיע את הצלילים שלמטה.</string>
@@ -1708,7 +1708,7 @@
     <string name="song_details_attachment_remove">הסרת %1$s</string>
     <string name="song_details_attachment_missing">לא נמצא במכשיר הזה</string>
     <string name="song_details_attachments_missing">חסר קובץ מצורף</string>
-    <string name="song_details_attachments_hint">קובץ PDF של התווים, הקלטה, סרטון או מסמך אחר עד &#x2066;50 MB&#x2069;, שנשאר עם השיר לאן שהוא הולך</string>
+    <string name="song_details_attachments_hint">קובץ PDF של התווים, הקלטה, סרטון או מסמך אחר עד &#x2066;50 MB&#x2069;, שנשאר עם השיר לאן שהוא הולך</string>
     <string name="song_details_attachment_document">מסמך</string>
     <string name="song_details_attachment_audio">הקלטה</string>
     <string name="song_details_attachment_video">סרטון</string>
@@ -1824,11 +1824,11 @@
     <string name="picture_link_not_picture">הכתובת הזאת מובילה לדף, לא לתמונה. השתמשו בכתובת של התמונה עצמה.</string>
     <string name="picture_link_unreachable">לא ניתן היה להוריד את התמונה: האתר לא ענה או שאינו מאפשר זאת. שמרו את התמונה, ואז הוסיפו אותה מהקבצים שלכם.</string>
     <string name="song_image_refused_format">לא ניתן להציג סוג תמונה זה בכל מכשיר. כדאי לבחור במקומה קובץ PNG, JPEG, GIF או WebP.</string>
-    <string name="song_image_refused_too_large">התמונה הזאת גדולה מ־&#x2066;8 MB&#x2069;, המרב ששיר יכול להכיל.</string>
+    <string name="song_image_refused_too_large">התמונה הזאת גדולה מ־&#x2066;8 MB&#x2069;, המרב ששיר יכול להכיל.</string>
     <string name="song_image_refused_too_many_pixels">בתמונה הזאת יותר מ־25 מגה־פיקסל, יותר ממה ששיר יכול להציג.</string>
     <string name="song_image_refused_not_image">הקובץ הזה אינו תמונה.</string>
-    <string name="song_image_refused_too_large_to_read">התמונה הזאת גדולה מ־&#x2066;40 MB&#x2069;, יותר ממה ש־Campfire יכול לקרוא.</string>
-    <string name="song_attachment_refused_too_large">הקובץ הזה גדול מ־&#x2066;50 MB&#x2069;, המרב ששיר יכול לשאת. כדאי להוסיף במקומו קישור אליו.</string>
+    <string name="song_image_refused_too_large_to_read">התמונה הזאת גדולה מ־&#x2066;40 MB&#x2069;, יותר ממה ש־Campfire יכול לקרוא.</string>
+    <string name="song_attachment_refused_too_large">הקובץ הזה גדול מ־&#x2066;50 MB&#x2069;, המרב ששיר יכול לשאת. כדאי להוסיף במקומו קישור אליו.</string>
     <string name="song_attachment_refused_format">אי אפשר לצרף קבצים מהסוג הזה. שיר מקבל מסמכים, הקלטות, סרטונים, תמונות וקובצי תווים.</string>
     <string name="song_attachment_not_opened">אין במכשיר הזה דבר שפותח קובץ מהסוג הזה.</string>
     <string name="song_attachment_pick_lost">Campfire נסגר בזמן שבחרתם את הקובץ, ולכן הוא לא צורף. יש לבחור אותו שוב.</string>
@@ -2096,7 +2096,7 @@
     <string name="share_scope_missing_google_drive">חברו את Google Drive מחדש כדי לאפשר ל־Campfire לנהל את קישורי השיתוף שלכם.</string>
     <string name="share_authorization">Dropbox כבר לא מקבל את החיבור. חברו מחדש כדי לנהל את קישורי השיתוף שלכם.</string>
     <string name="share_authorization_google_drive">Google Drive כבר לא מקבל את החיבור. חברו מחדש כדי לנהל את קישורי השיתוף שלכם.</string>
-    <string name="share_too_large">גדול מדי לשיתוף כקישור (יותר מ־&#x2066;%1$d MB&#x2069;).</string>
+    <string name="share_too_large">גדול מדי לשיתוף כקישור (יותר מ־&#x2066;%1$d MB&#x2069;).</string>
     <string name="share_not_public">חשבון ה־Dropbox שלכם לא מאפשר קישורים ציבוריים.</string>
     <string name="share_not_public_google_drive">חשבון ה־Google Drive שלכם לא מאפשר קישורים ציבוריים.</string>
     <string name="share_network">אין גישה ל־Dropbox. בדקו את החיבור ונסו שוב.</string>

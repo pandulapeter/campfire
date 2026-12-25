@@ -172,7 +172,7 @@
     <string name="export_library_saved">Biblioteca exportada</string>
     <string name="export_library_too_large">Esta biblioteca es demasiado grande para exportarla en un solo archivo comprimido.</string>
     <string name="export_log_saved">Registro guardado</string>
-    <string name="export_too_large_to_import">Este archivo comprimido contiene más de lo que Campfire puede importar de una vez: 24 MB de canciones y 16 GB de imágenes y adjuntos, en un archivo de 16 GB y 200.000 elementos como máximo. Es una copia completa de tu biblioteca; para recuperarla, descomprímelo e importa unos pocos miles de canciones cada vez, comprimidas junto con las imágenes y los adjuntos que nombran.</string>
+    <string name="export_too_large_to_import">Este archivo comprimido contiene más de lo que Campfire puede importar de una vez: 24 MB de canciones y 16 GB de imágenes y adjuntos, en un archivo de 16 GB y 200.000 elementos como máximo. Es una copia completa de tu biblioteca; para recuperarla, descomprímelo e importa unos pocos miles de canciones cada vez, comprimidas junto con las imágenes y los adjuntos que nombran.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">No se pudo leer un archivo y no está en el archivo comprimido: %2$s</item>
         <item quantity="other">No se pudieron leer %1$d archivos y no están en el archivo comprimido: %2$s</item>
@@ -197,7 +197,7 @@
     <string name="import_progress_downloading_pictures">Descargando las imágenes que enlazan las canciones</string>
     <string name="import_failed_unreachable">No se pudo conectar con %1$s. Comprueba la conexión a internet y vuelve a intentarlo.</string>
     <string name="import_failed_not_found">No hay nada que descargar en esa dirección. Puede que el enlace haya caducado o se haya eliminado.</string>
-    <string name="import_failed_too_large">Este archivo supera los 16 GB que Campfire puede importar de una vez.</string>
+    <string name="import_failed_too_large">Este archivo supera los 16 GB que Campfire puede importar de una vez.</string>
     <string name="import_failed_unreadable">No se pudieron leer los archivos. No se importó nada.</string>
     <string name="import_failed_link_gone">Este enlace ya no funciona. Puede que quien lo compartió haya dejado de compartirlo.</string>
     <string name="import_failed_link_unreachable">No se pudo descargar «%1$s». Comprueba la conexión a internet y vuelve a intentarlo.</string>
@@ -206,7 +206,7 @@
     <string name="import_failed_no_space_unknown">No hay suficiente espacio libre en este dispositivo para esta importación; libera espacio y vuelve a intentarlo.</string>
     <string name="import_failed_no_space_import_again">Esta importación necesita %1$s de espacio libre, más del que tiene este dispositivo; libera espacio y vuelve a importar los archivos.</string>
     <string name="import_failed_no_space_unknown_import_again">No hay suficiente espacio libre en este dispositivo para esta importación; libera espacio y vuelve a importar los archivos.</string>
-    <string name="import_failed_wrapped_archive">Este archivo comprimido supera los 4 GB y lo creó una herramienta que daña los archivos comprimidos tan grandes; vuelve a comprimir los archivos en partes más pequeñas o con otra herramienta.</string>
+    <string name="import_failed_wrapped_archive">Este archivo comprimido supera los 4 GB y lo creó una herramienta que daña los archivos comprimidos tan grandes; vuelve a comprimir los archivos en partes más pequeñas o con otra herramienta.</string>
     <string name="import_failed_interrupted">La importación se detuvo porque Campfire no pudo seguir trabajando en segundo plano. No se importó nada; vuelve a intentarlo para empezarla de nuevo.</string>
     <string name="import_notification_channel">Importaciones</string>
     <string name="import_review_title">Revisar importación</string>
@@ -269,16 +269,16 @@
         <item quantity="other">Aparece %1$d veces en los archivos</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">Con %1$d imagen</item>
-        <item quantity="other">Con %1$d imágenes</item>
+        <item quantity="one">Con %1$d imagen</item>
+        <item quantity="other">Con %1$d imágenes</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d imagen omitida</item>
         <item quantity="other">%1$d imágenes omitidas</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">Con %1$d adjunto</item>
-        <item quantity="other">Con %1$d adjuntos</item>
+        <item quantity="one">Con %1$d adjunto</item>
+        <item quantity="other">Con %1$d adjuntos</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d adjunto omitido</item>
@@ -361,7 +361,7 @@
     <string name="page_link_app_offer">O descarga la app de Campfire, que lee la canción solo con su enlace.</string>
     <string name="page_link_get_app">Descargar la app</string>
     <string name="page_not_copied_yet">El portapapeles aún tiene el enlace. Copia la propia página y luego pégala.</string>
-    <string name="paste_too_large">El texto supera los 8 MB que admite una importación.</string>
+    <string name="paste_too_large">El texto supera los 8 MB que admite una importación.</string>
     <string name="shared_link_not_imported">Campfire no abre páginas web. Selecciona el texto de la canción con sus acordes y comparte eso.</string>
     <string name="page_not_read">Campfire no encontró ninguna canción en esta página, pero aún puedes copiarla desde tu navegador.</string>
     <string name="page_unreachable">Campfire no pudo acceder a esta página. Comprueba la conexión a internet y vuelve a intentarlo.</string>
@@ -532,19 +532,19 @@
     <!-- Settings screen -->
     <string name="settings">Ajustes</string>
     <string name="settings_library">Biblioteca</string>
-    <string name="settings_library_summary">Canciones: %1$d · Repertorios: %2$d</string>
-    <string name="settings_library_summary_with_styles">Canciones: %1$d · Repertorios: %2$d · Estilos: %3$d</string>
+    <string name="settings_library_summary">Canciones: %1$d · Repertorios: %2$d</string>
+    <string name="settings_library_summary_with_styles">Canciones: %1$d · Repertorios: %2$d · Estilos: %3$d</string>
     <string name="settings_library_size">%1$s en disco</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">,</string>
-    <string name="settings_library_size_songs">Canciones %1$s</string>
-    <string name="settings_library_size_setlists">Repertorios %1$s</string>
-    <string name="settings_library_size_styles">Estilos %1$s</string>
-    <string name="settings_library_size_pictures">Imágenes %1$s</string>
-    <string name="settings_library_size_attachments">Adjuntos %1$s</string>
+    <string name="settings_library_size_songs">Canciones %1$s</string>
+    <string name="settings_library_size_setlists">Repertorios %1$s</string>
+    <string name="settings_library_size_styles">Estilos %1$s</string>
+    <string name="settings_library_size_pictures">Imágenes %1$s</string>
+    <string name="settings_library_size_attachments">Adjuntos %1$s</string>
     <string name="settings_library_cover_art_cache">Caché de portadas</string>
     <string name="settings_library_cover_art_cache_clear">Vaciar caché de portadas</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Se eliminarán las portadas guardadas en este dispositivo. Cada una se volverá a descargar la próxima vez que se muestre.</string>
@@ -1167,11 +1167,11 @@
     <string name="tuner_note_sharp_letter">%1$s sostenido</string>
     <string name="tuner_note_sharp_syllable">%1$s sostenido</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Frecuencia de referencia (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Frecuencia de referencia (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Bajar la frecuencia de referencia</string>
     <string name="tuner_reference_pitch_increase">Subir la frecuencia de referencia</string>
-    <string name="tuner_reference_pitch_reset">Restablecer la frecuencia de referencia a 440 Hz</string>
+    <string name="tuner_reference_pitch_reset">Restablecer la frecuencia de referencia a 440 Hz</string>
     <string name="tuner_play_reference">Reproducir el %1$s de referencia</string>
     <string name="tuner_notice_not_asked">Campfire escucha a través del micrófono para oír el instrumento. El sonido se analiza en este dispositivo y nunca se graba ni se envía a ningún sitio.</string>
     <string name="tuner_notice_refused">El micrófono está desactivado para Campfire. Las notas de abajo se pueden seguir reproduciendo.</string>
@@ -1650,7 +1650,7 @@
     <string name="song_details_attachment_remove">Quitar %1$s</string>
     <string name="song_details_attachment_missing">No está en este dispositivo</string>
     <string name="song_details_attachments_missing">Falta un adjunto</string>
-    <string name="song_details_attachments_hint">Un PDF de la partitura, una grabación, un video u otro documento de hasta 50 MB, que acompaña a la canción allá donde vaya</string>
+    <string name="song_details_attachments_hint">Un PDF de la partitura, una grabación, un video u otro documento de hasta 50 MB, que acompaña a la canción allá donde vaya</string>
     <string name="song_details_attachment_document">Documento</string>
     <string name="song_details_attachment_audio">Grabación</string>
     <string name="song_details_attachment_video">Video</string>
@@ -1765,11 +1765,11 @@
     <string name="picture_link_not_picture">Esa dirección lleva a una página, no a una imagen. Usa la dirección de la propia imagen.</string>
     <string name="picture_link_unreachable">No se pudo descargar la imagen: el sitio no respondió o no lo permite. Guarda la imagen y luego añádela desde tus archivos.</string>
     <string name="song_image_refused_format">Este tipo de imagen no se puede mostrar en todos los dispositivos. Elige en su lugar un archivo PNG, JPEG, GIF o WebP.</string>
-    <string name="song_image_refused_too_large">Esta imagen ocupa más de 8 MB, el máximo que puede contener una canción.</string>
+    <string name="song_image_refused_too_large">Esta imagen ocupa más de 8 MB, el máximo que puede contener una canción.</string>
     <string name="song_image_refused_too_many_pixels">Esta imagen tiene más de 25 megapíxeles, más de lo que puede mostrar una canción.</string>
     <string name="song_image_refused_not_image">Este archivo no es una imagen.</string>
-    <string name="song_image_refused_too_large_to_read">Esta imagen ocupa más de 40 MB, más de lo que Campfire puede leer.</string>
-    <string name="song_attachment_refused_too_large">Este archivo ocupa más de 50 MB, el máximo que puede llevar una canción. Añade en su lugar un enlace a él.</string>
+    <string name="song_image_refused_too_large_to_read">Esta imagen ocupa más de 40 MB, más de lo que Campfire puede leer.</string>
+    <string name="song_attachment_refused_too_large">Este archivo ocupa más de 50 MB, el máximo que puede llevar una canción. Añade en su lugar un enlace a él.</string>
     <string name="song_attachment_refused_format">Los archivos de este tipo no se pueden adjuntar. Una canción admite documentos, grabaciones, videos, imágenes y archivos de notación musical.</string>
     <string name="song_attachment_not_opened">Nada en este dispositivo abre este tipo de archivo.</string>
     <string name="song_attachment_pick_lost">Campfire se cerró mientras elegías el archivo, así que no se adjuntó. Vuelve a elegirlo.</string>
@@ -2026,7 +2026,7 @@
     <string name="share_scope_missing_google_drive">Vuelve a conectar Google Drive para permitir que Campfire gestione tus enlaces compartidos.</string>
     <string name="share_authorization">Dropbox ya no acepta la conexión. Vuelve a conectarlo para gestionar tus enlaces compartidos.</string>
     <string name="share_authorization_google_drive">Google Drive ya no acepta la conexión. Vuelve a conectarlo para gestionar tus enlaces compartidos.</string>
-    <string name="share_too_large">Demasiado grande para compartirlo como enlace (más de %1$d MB).</string>
+    <string name="share_too_large">Demasiado grande para compartirlo como enlace (más de %1$d MB).</string>
     <string name="share_not_public">Tu cuenta de Dropbox no permite enlaces públicos.</string>
     <string name="share_not_public_google_drive">Tu cuenta de Google Drive no permite enlaces públicos.</string>
     <string name="share_network">No se pudo acceder a Dropbox. Comprueba la conexión y vuelve a intentarlo.</string>

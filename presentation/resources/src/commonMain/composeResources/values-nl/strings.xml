@@ -172,7 +172,7 @@
     <string name="export_library_saved">Bibliotheek geëxporteerd</string>
     <string name="export_library_too_large">Deze bibliotheek is te groot om in één archief te exporteren.</string>
     <string name="export_log_saved">Logboek opgeslagen</string>
-    <string name="export_too_large_to_import">Dit archief bevat meer dan Campfire in één keer kan importeren: 24 MB aan nummers en 16 GB aan afbeeldingen en bijlagen, in een archief van hooguit 16 GB en 200.000 bestanden. Het is een volledige kopie van je bibliotheek; om die terug te zetten, pak je het uit en importeer je een paar duizend nummers tegelijk, gezipt samen met de afbeeldingen en bijlagen waarnaar ze verwijzen.</string>
+    <string name="export_too_large_to_import">Dit archief bevat meer dan Campfire in één keer kan importeren: 24 MB aan nummers en 16 GB aan afbeeldingen en bijlagen, in een archief van hooguit 16 GB en 200.000 bestanden. Het is een volledige kopie van je bibliotheek; om die terug te zetten, pak je het uit en importeer je een paar duizend nummers tegelijk, gezipt samen met de afbeeldingen en bijlagen waarnaar ze verwijzen.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Eén bestand kon niet worden gelezen en zit niet in het archief: %2$s</item>
         <item quantity="other">%1$d bestanden konden niet worden gelezen en zitten niet in het archief: %2$s</item>
@@ -197,7 +197,7 @@
     <string name="import_progress_downloading_pictures">De afbeeldingen downloaden waar de nummers naar linken</string>
     <string name="import_failed_unreachable">%1$s is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.</string>
     <string name="import_failed_not_found">Er valt niets te downloaden op dat adres. De link is misschien verlopen of verwijderd.</string>
-    <string name="import_failed_too_large">Dit bestand is groter dan de 16 GB die Campfire in één keer kan importeren.</string>
+    <string name="import_failed_too_large">Dit bestand is groter dan de 16 GB die Campfire in één keer kan importeren.</string>
     <string name="import_failed_unreadable">De bestanden konden niet worden gelezen. Er is niets geïmporteerd.</string>
     <string name="import_failed_link_gone">Deze link werkt niet meer. Degene die hem deelde, is misschien gestopt met delen.</string>
     <string name="import_failed_link_unreachable">‘%1$s’ kon niet worden gedownload. Controleer de internetverbinding en probeer het opnieuw.</string>
@@ -206,7 +206,7 @@
     <string name="import_failed_no_space_unknown">Er is niet genoeg vrije ruimte op dit apparaat voor deze import; maak wat ruimte vrij en probeer het opnieuw.</string>
     <string name="import_failed_no_space_import_again">Deze import heeft %1$s vrije ruimte nodig, meer dan dit apparaat heeft; maak wat ruimte vrij en importeer de bestanden opnieuw.</string>
     <string name="import_failed_no_space_unknown_import_again">Er is niet genoeg vrije ruimte op dit apparaat voor deze import; maak wat ruimte vrij en importeer de bestanden opnieuw.</string>
-    <string name="import_failed_wrapped_archive">Dit archief is groter dan 4 GB en is gemaakt met een tool die zulke grote archieven beschadigt; zip de bestanden opnieuw in kleinere delen of met een andere tool.</string>
+    <string name="import_failed_wrapped_archive">Dit archief is groter dan 4 GB en is gemaakt met een tool die zulke grote archieven beschadigt; zip de bestanden opnieuw in kleinere delen of met een andere tool.</string>
     <string name="import_failed_interrupted">De import is gestopt omdat Campfire niet op de achtergrond kon blijven werken. Er is niets geïmporteerd; probeer het opnieuw om de import opnieuw te starten.</string>
     <string name="import_notification_channel">Imports</string>
     <string name="import_review_title">Import controleren</string>
@@ -269,16 +269,16 @@
         <item quantity="other">Komt %1$d keer voor in de bestanden</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">Met %1$d afbeelding</item>
-        <item quantity="other">Met %1$d afbeeldingen</item>
+        <item quantity="one">Met %1$d afbeelding</item>
+        <item quantity="other">Met %1$d afbeeldingen</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d afbeelding weggelaten</item>
         <item quantity="other">%1$d afbeeldingen weggelaten</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">Met %1$d bijlage</item>
-        <item quantity="other">Met %1$d bijlagen</item>
+        <item quantity="one">Met %1$d bijlage</item>
+        <item quantity="other">Met %1$d bijlagen</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d bijlage weggelaten</item>
@@ -361,7 +361,7 @@
     <string name="page_link_app_offer">Of download de Campfire-app, die aan de link alleen genoeg heeft om het nummer te lezen.</string>
     <string name="page_link_get_app">App downloaden</string>
     <string name="page_not_copied_yet">Op het klembord staat nog de link. Kopieer de pagina zelf en plak die dan.</string>
-    <string name="paste_too_large">De tekst is langer dan de 8 MB die één import aankan.</string>
+    <string name="paste_too_large">De tekst is langer dan de 8 MB die één import aankan.</string>
     <string name="shared_link_not_imported">Campfire opent geen webpagina\'s. Selecteer de tekst van het akkoordenblad en deel die in plaats daarvan.</string>
     <string name="page_not_read">Campfire kon geen nummer op deze pagina vinden, maar je kunt het nog steeds kopiëren vanuit je browser.</string>
     <string name="page_unreachable">Campfire kon deze pagina niet bereiken. Controleer de internetverbinding en probeer het opnieuw.</string>
@@ -532,19 +532,19 @@
     <!-- Settings screen -->
     <string name="settings">Instellingen</string>
     <string name="settings_library">Bibliotheek</string>
-    <string name="settings_library_summary">Nummers: %1$d · Setlists: %2$d</string>
-    <string name="settings_library_summary_with_styles">Nummers: %1$d · Setlists: %2$d · Stijlen: %3$d</string>
+    <string name="settings_library_summary">Nummers: %1$d · Setlists: %2$d</string>
+    <string name="settings_library_summary_with_styles">Nummers: %1$d · Setlists: %2$d · Stijlen: %3$d</string>
     <string name="settings_library_size">%1$s op schijf</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">,</string>
-    <string name="settings_library_size_songs">Nummers %1$s</string>
-    <string name="settings_library_size_setlists">Setlists %1$s</string>
-    <string name="settings_library_size_styles">Stijlen %1$s</string>
-    <string name="settings_library_size_pictures">Afbeeldingen %1$s</string>
-    <string name="settings_library_size_attachments">Bijlagen %1$s</string>
+    <string name="settings_library_size_songs">Nummers %1$s</string>
+    <string name="settings_library_size_setlists">Setlists %1$s</string>
+    <string name="settings_library_size_styles">Stijlen %1$s</string>
+    <string name="settings_library_size_pictures">Afbeeldingen %1$s</string>
+    <string name="settings_library_size_attachments">Bijlagen %1$s</string>
     <string name="settings_library_cover_art_cache">Cache van albumhoezen</string>
     <string name="settings_library_cover_art_cache_clear">Cache van albumhoezen wissen</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">De albumhoezen die op dit apparaat zijn bewaard, worden verwijderd. Elke hoes wordt opnieuw gedownload zodra hij weer wordt getoond.</string>
@@ -1167,11 +1167,11 @@
     <string name="tuner_note_sharp_letter">%1$sis</string>
     <string name="tuner_note_sharp_syllable">%1$s kruis</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Referentietoonhoogte (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Referentietoonhoogte (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Referentietoonhoogte verlagen</string>
     <string name="tuner_reference_pitch_increase">Referentietoonhoogte verhogen</string>
-    <string name="tuner_reference_pitch_reset">Referentietoonhoogte terugzetten op 440 Hz</string>
+    <string name="tuner_reference_pitch_reset">Referentietoonhoogte terugzetten op 440 Hz</string>
     <string name="tuner_play_reference">Referentietoon %1$s afspelen</string>
     <string name="tuner_notice_not_asked">Campfire luistert via de microfoon om het instrument te horen. Het geluid wordt op dit apparaat geanalyseerd en nooit opgenomen of ergens naartoe gestuurd.</string>
     <string name="tuner_notice_refused">De microfoon staat uit voor Campfire. De tonen hieronder kun je nog steeds afspelen.</string>
@@ -1650,7 +1650,7 @@
     <string name="song_details_attachment_remove">%1$s verwijderen</string>
     <string name="song_details_attachment_missing">Niet op dit apparaat</string>
     <string name="song_details_attachments_missing">Er ontbreekt een bijlage</string>
-    <string name="song_details_attachments_hint">Een PDF van de bladmuziek, een opname, een video of een ander document tot 50 MB, dat overal met het nummer meegaat</string>
+    <string name="song_details_attachments_hint">Een PDF van de bladmuziek, een opname, een video of een ander document tot 50 MB, dat overal met het nummer meegaat</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Opname</string>
     <string name="song_details_attachment_video">Video</string>
@@ -1765,11 +1765,11 @@
     <string name="picture_link_not_picture">Dat adres leidt naar een pagina, niet naar een afbeelding. Gebruik het adres van de afbeelding zelf.</string>
     <string name="picture_link_unreachable">De afbeelding kon niet worden gedownload: de site reageerde niet of staat het niet toe. Sla de afbeelding op en voeg hem daarna toe vanuit je bestanden.</string>
     <string name="song_image_refused_format">Dit soort afbeelding kan niet op elk apparaat worden weergegeven. Kies in plaats daarvan een PNG-, JPEG-, GIF- of WebP-bestand.</string>
-    <string name="song_image_refused_too_large">Deze afbeelding is groter dan 8 MB, het maximum voor een nummer.</string>
+    <string name="song_image_refused_too_large">Deze afbeelding is groter dan 8 MB, het maximum voor een nummer.</string>
     <string name="song_image_refused_too_many_pixels">Deze afbeelding heeft meer dan 25 megapixels, meer dan een nummer kan weergeven.</string>
     <string name="song_image_refused_not_image">Dit bestand is geen afbeelding.</string>
-    <string name="song_image_refused_too_large_to_read">Deze afbeelding is groter dan 40 MB, meer dan Campfire kan lezen.</string>
-    <string name="song_attachment_refused_too_large">Dit bestand is groter dan 50 MB, het maximum voor een nummer. Voeg in plaats daarvan een link ernaar toe.</string>
+    <string name="song_image_refused_too_large_to_read">Deze afbeelding is groter dan 40 MB, meer dan Campfire kan lezen.</string>
+    <string name="song_attachment_refused_too_large">Dit bestand is groter dan 50 MB, het maximum voor een nummer. Voeg in plaats daarvan een link ernaar toe.</string>
     <string name="song_attachment_refused_format">Bestanden van dit type kunnen niet worden bijgevoegd. Een nummer accepteert documenten, opnames, video\'s, afbeeldingen en bestanden met muzieknotatie.</string>
     <string name="song_attachment_not_opened">Geen app op dit apparaat kan dit soort bestand openen.</string>
     <string name="song_attachment_pick_lost">Campfire werd gesloten terwijl je het bestand koos, dus het is niet bijgevoegd. Kies het opnieuw.</string>
@@ -2026,7 +2026,7 @@
     <string name="share_scope_missing_google_drive">Verbind Google Drive opnieuw zodat Campfire je gedeelde links kan beheren.</string>
     <string name="share_authorization">Dropbox accepteert de verbinding niet meer. Verbind opnieuw om je gedeelde links te beheren.</string>
     <string name="share_authorization_google_drive">Google Drive accepteert de verbinding niet meer. Verbind opnieuw om je gedeelde links te beheren.</string>
-    <string name="share_too_large">Te groot om als link te delen (meer dan %1$d MB).</string>
+    <string name="share_too_large">Te groot om als link te delen (meer dan %1$d MB).</string>
     <string name="share_not_public">Je Dropbox-account staat geen openbare links toe.</string>
     <string name="share_not_public_google_drive">Je Google Drive-account staat geen openbare links toe.</string>
     <string name="share_network">Dropbox is niet bereikbaar. Controleer de verbinding en probeer het opnieuw.</string>

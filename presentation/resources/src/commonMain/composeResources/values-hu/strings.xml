@@ -172,7 +172,7 @@
     <string name="export_library_saved">Könyvtár exportálva</string>
     <string name="export_library_too_large">Ez a könyvtár túl nagy ahhoz, hogy egyetlen archívumba exportálható legyen.</string>
     <string name="export_log_saved">Napló elmentve</string>
-    <string name="export_too_large_to_import">Ez az archívum többet tartalmaz, mint amennyit a Campfire egyszerre importálni tud: 24 MB dalt, valamint 16 GB képet és csatolmányt, legfeljebb 16 GB-os és 200 000 fájlos archívumban. A könyvtárad teljes másolata; a visszatöltéshez csomagold ki, és importálj egyszerre néhány ezer dalt, a képeikkel és csatolmányaikkal együtt tömörítve.</string>
+    <string name="export_too_large_to_import">Ez az archívum többet tartalmaz, mint amennyit a Campfire egyszerre importálni tud: 24 MB dalt, valamint 16 GB képet és csatolmányt, legfeljebb 16 GB-os és 200 000 fájlos archívumban. A könyvtárad teljes másolata; a visszatöltéshez csomagold ki, és importálj egyszerre néhány ezer dalt, a képeikkel és csatolmányaikkal együtt tömörítve.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">Egy fájlt nem sikerült beolvasni, így nincs benne az archívumban: %2$s</item>
         <item quantity="other">%1$d fájlt nem sikerült beolvasni, így nincsenek benne az archívumban: %2$s</item>
@@ -197,7 +197,7 @@
     <string name="import_progress_downloading_pictures">A dalokban linkelt képek letöltése</string>
     <string name="import_failed_unreachable">%1$s nem érhető el. Ellenőrizd az internetkapcsolatot, és próbáld újra.</string>
     <string name="import_failed_not_found">Ezen a címen nincs mit letölteni. Lehet, hogy a link lejárt, vagy törölték.</string>
-    <string name="import_failed_too_large">Ez a fájl nagyobb annál a 16 GB-nál, amennyit a Campfire egyszerre importálni tud.</string>
+    <string name="import_failed_too_large">Ez a fájl nagyobb annál a 16 GB-nál, amennyit a Campfire egyszerre importálni tud.</string>
     <string name="import_failed_unreadable">A fájlokat nem sikerült beolvasni. Semmi sem lett importálva.</string>
     <string name="import_failed_link_gone">Ez a link már nem működik. Lehet, hogy aki megosztotta, már nem osztja meg.</string>
     <string name="import_failed_link_unreachable">Nem sikerült letölteni: „%1$s”. Ellenőrizd az internetkapcsolatot, és próbáld újra.</string>
@@ -206,7 +206,7 @@
     <string name="import_failed_no_space_unknown">Nincs elég szabad hely ezen az eszközön ehhez az importáláshoz; szabadíts fel helyet, és próbáld újra.</string>
     <string name="import_failed_no_space_import_again">Ehhez az importáláshoz %1$s szabad hely kell, több, mint amennyi ezen az eszközön van; szabadíts fel helyet, és importáld újra a fájlokat.</string>
     <string name="import_failed_no_space_unknown_import_again">Nincs elég szabad hely ezen az eszközön ehhez az importáláshoz; szabadíts fel helyet, és importáld újra a fájlokat.</string>
-    <string name="import_failed_wrapped_archive">Ez az archívum nagyobb 4 GB-nál, és olyan programmal készült, amely elrontja az ekkora archívumokat; tömörítsd újra a fájlokat kisebb részekben vagy egy másik programmal.</string>
+    <string name="import_failed_wrapped_archive">Ez az archívum nagyobb 4 GB-nál, és olyan programmal készült, amely elrontja az ekkora archívumokat; tömörítsd újra a fájlokat kisebb részekben vagy egy másik programmal.</string>
     <string name="import_failed_interrupted">Az importálás leállt, mert a Campfire nem dolgozhatott tovább a háttérben. Semmi sem került a könyvtáradba; próbáld újra, és elölről kezdődik.</string>
     <string name="import_notification_channel">Importálások</string>
     <string name="import_review_title">Import áttekintése</string>
@@ -266,19 +266,19 @@
     <string name="import_review_setlist_songs_in_import">ebből %1$d ebben az importálásban</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Egyszer szerepel a fájlok között</item>
-        <item quantity="other">%1$d alkalommal szerepel a fájlok között</item>
+        <item quantity="other">%1$d alkalommal szerepel a fájlok között</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">%1$d képpel</item>
-        <item quantity="other">%1$d képpel</item>
+        <item quantity="one">%1$d képpel</item>
+        <item quantity="other">%1$d képpel</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d kép kimarad</item>
         <item quantity="other">%1$d kép kimarad</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">%1$d csatolmánnyal</item>
-        <item quantity="other">%1$d csatolmánnyal</item>
+        <item quantity="one">%1$d csatolmánnyal</item>
+        <item quantity="other">%1$d csatolmánnyal</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d csatolmány kimarad</item>
@@ -361,7 +361,7 @@
     <string name="page_link_app_offer">Vagy töltsd le a Campfire alkalmazást, amely már a linkből is beolvassa a dalt.</string>
     <string name="page_link_get_app">Alkalmazás letöltése</string>
     <string name="page_not_copied_yet">A vágólapon még a link van. Magát az oldalt másold ki, aztán illeszd be.</string>
-    <string name="paste_too_large">A szöveg hosszabb annál a 8 MB-nál, amennyit egy importálás feldolgoz.</string>
+    <string name="paste_too_large">A szöveg hosszabb annál a 8 MB-nál, amennyit egy importálás feldolgoz.</string>
     <string name="shared_link_not_imported">A Campfire nem nyit meg weboldalakat. Jelöld ki az akkordokat és a dalszöveget, és azt oszd meg.</string>
     <string name="page_not_read">A Campfire nem talált dalt ezen az oldalon, de a böngésződből még kimásolhatod.</string>
     <string name="page_unreachable">A Campfire nem érte el ezt az oldalt. Ellenőrizd az internetkapcsolatot, és próbáld újra.</string>
@@ -532,19 +532,19 @@
     <!-- Settings screen -->
     <string name="settings">Beállítások</string>
     <string name="settings_library">Könyvtár</string>
-    <string name="settings_library_summary">Dalok: %1$d · Listák: %2$d</string>
-    <string name="settings_library_summary_with_styles">Dalok: %1$d · Listák: %2$d · Stílusok: %3$d</string>
+    <string name="settings_library_summary">Dalok: %1$d · Listák: %2$d</string>
+    <string name="settings_library_summary_with_styles">Dalok: %1$d · Listák: %2$d · Stílusok: %3$d</string>
     <string name="settings_library_size">%1$s a tárhelyen</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s kB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">,</string>
-    <string name="settings_library_size_songs">Dalok %1$s</string>
-    <string name="settings_library_size_setlists">Listák %1$s</string>
-    <string name="settings_library_size_styles">Stílusok %1$s</string>
-    <string name="settings_library_size_pictures">Képek %1$s</string>
-    <string name="settings_library_size_attachments">Csatolmányok %1$s</string>
+    <string name="settings_library_size_songs">Dalok %1$s</string>
+    <string name="settings_library_size_setlists">Listák %1$s</string>
+    <string name="settings_library_size_styles">Stílusok %1$s</string>
+    <string name="settings_library_size_pictures">Képek %1$s</string>
+    <string name="settings_library_size_attachments">Csatolmányok %1$s</string>
     <string name="settings_library_cover_art_cache">Borítóképek gyorsítótára</string>
     <string name="settings_library_cover_art_cache_clear">Borítóképek gyorsítótárának törlése</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">Az eszközön tárolt borítóképek törlődnek. Mindegyiket újra letölti az alkalmazás, amikor legközelebb megjelenik.</string>
@@ -1167,11 +1167,11 @@
     <string name="tuner_note_sharp_letter">%1$sisz</string>
     <string name="tuner_note_sharp_syllable">%1$s kereszt</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Kamarahang (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Kamarahang (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Kamarahang mélyítése</string>
     <string name="tuner_reference_pitch_increase">Kamarahang emelése</string>
-    <string name="tuner_reference_pitch_reset">Kamarahang visszaállítása 440 Hz-re</string>
+    <string name="tuner_reference_pitch_reset">Kamarahang visszaállítása 440 Hz-re</string>
     <string name="tuner_play_reference">A referenciahang (%1$s) lejátszása</string>
     <string name="tuner_notice_not_asked">A Campfire a mikrofonon keresztül hallja a hangszert. A hangot ez az eszköz elemzi, és soha nem rögzíti vagy küldi el sehová.</string>
     <string name="tuner_notice_refused">A mikrofon ki van kapcsolva a Campfire számára. Az alábbi hangok így is lejátszhatók.</string>
@@ -1649,7 +1649,7 @@
     <string name="song_details_attachment_remove">%1$s eltávolítása</string>
     <string name="song_details_attachment_missing">Nincs ezen az eszközön</string>
     <string name="song_details_attachments_missing">Hiányzik egy csatolmány</string>
-    <string name="song_details_attachments_hint">A kotta PDF-je, egy felvétel, egy videó vagy más, legfeljebb 50 MB-os dokumentum, amely mindenhová a dallal tart</string>
+    <string name="song_details_attachments_hint">A kotta PDF-je, egy felvétel, egy videó vagy más, legfeljebb 50 MB-os dokumentum, amely mindenhová a dallal tart</string>
     <string name="song_details_attachment_document">Dokumentum</string>
     <string name="song_details_attachment_audio">Felvétel</string>
     <string name="song_details_attachment_video">Videó</string>
@@ -1764,11 +1764,11 @@
     <string name="picture_link_not_picture">Ez a cím egy oldalra vezet, nem képre. Magának a képnek a címét add meg.</string>
     <string name="picture_link_unreachable">A képet nem sikerült letölteni: az oldal nem válaszolt, vagy nem engedi. Mentsd el a képet, majd add hozzá a fájljaid közül.</string>
     <string name="song_image_refused_format">Ez a fajta kép nem jeleníthető meg minden eszközön. Válassz helyette PNG, JPEG, GIF vagy WebP fájlt.</string>
-    <string name="song_image_refused_too_large">Ez a kép nagyobb 8 MB-nál, ami a legtöbb, amit egy dal tartalmazhat.</string>
+    <string name="song_image_refused_too_large">Ez a kép nagyobb 8 MB-nál, ami a legtöbb, amit egy dal tartalmazhat.</string>
     <string name="song_image_refused_too_many_pixels">Ez a kép több mint 25 megapixeles, nagyobb annál, amit egy dal meg tud jeleníteni.</string>
     <string name="song_image_refused_not_image">Ez a fájl nem kép.</string>
-    <string name="song_image_refused_too_large_to_read">Ez a kép nagyobb 40 MB-nál, többet a Campfire nem tud beolvasni.</string>
-    <string name="song_attachment_refused_too_large">Ez a fájl nagyobb 50 MB-nál, ami a legtöbb, amit egy dal magával vihet. Adj hozzá helyette egy hivatkozást.</string>
+    <string name="song_image_refused_too_large_to_read">Ez a kép nagyobb 40 MB-nál, többet a Campfire nem tud beolvasni.</string>
+    <string name="song_attachment_refused_too_large">Ez a fájl nagyobb 50 MB-nál, ami a legtöbb, amit egy dal magával vihet. Adj hozzá helyette egy hivatkozást.</string>
     <string name="song_attachment_refused_format">Ilyen típusú fájl nem csatolható. Egy dalhoz dokumentumok, felvételek, videók, képek és kottafájlok csatolhatók.</string>
     <string name="song_attachment_not_opened">Ezen az eszközön semmi sem nyitja meg az ilyen fájlokat.</string>
     <string name="song_attachment_pick_lost">A Campfire bezárult, amíg a fájlt választottad, ezért nem lett csatolva. Válaszd ki újra.</string>
@@ -2025,7 +2025,7 @@
     <string name="share_scope_missing_google_drive">Csatlakoztasd újra a Google Drive-ot, hogy a Campfire kezelhesse a megosztott linkjeidet.</string>
     <string name="share_authorization">A Dropbox már nem fogadja el a kapcsolatot. Csatlakoztasd újra a megosztott linkjeid kezeléséhez.</string>
     <string name="share_authorization_google_drive">A Google Drive már nem fogadja el a kapcsolatot. Csatlakoztasd újra a megosztott linkjeid kezeléséhez.</string>
-    <string name="share_too_large">Túl nagy ahhoz, hogy linkként oszd meg (több mint %1$d MB).</string>
+    <string name="share_too_large">Túl nagy ahhoz, hogy linkként oszd meg (több mint %1$d MB).</string>
     <string name="share_not_public">A Dropbox-fiókod nem engedélyezi a nyilvános linkeket.</string>
     <string name="share_not_public_google_drive">A Google Drive-fiókod nem engedélyezi a nyilvános linkeket.</string>
     <string name="share_network">Nem sikerült elérni a Dropboxot. Ellenőrizd a kapcsolatot, és próbáld újra.</string>

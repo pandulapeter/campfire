@@ -172,7 +172,7 @@
     <string name="export_library_saved">Library exported</string>
     <string name="export_library_too_large">This library is too large to export in one archive.</string>
     <string name="export_log_saved">Log saved</string>
-    <string name="export_too_large_to_import">This archive holds more than Campfire can import at once: 24 MB of songs and 16 GB of pictures and attachments, in an archive of at most 16 GB and 200,000 files. It is a complete copy of your library; to bring it back, unzip it and import a few thousand songs at a time, zipped with the pictures and attachments they name.</string>
+    <string name="export_too_large_to_import">This archive holds more than Campfire can import at once: 24 MB of songs and 16 GB of pictures and attachments, in an archive of at most 16 GB and 200,000 files. It is a complete copy of your library; to bring it back, unzip it and import a few thousand songs at a time, zipped with the pictures and attachments they name.</string>
     <plurals name="export_skipped_files">
         <item quantity="one">One file could not be read and is not in the archive: %2$s</item>
         <item quantity="other">%1$d files could not be read and are not in the archive: %2$s</item>
@@ -197,7 +197,7 @@
     <string name="import_progress_downloading_pictures">Downloading the pictures the songs link to</string>
     <string name="import_failed_unreachable">%1$s could not be reached. Check the internet connection and try again.</string>
     <string name="import_failed_not_found">There is nothing to download at that address. The link may have expired or been removed.</string>
-    <string name="import_failed_too_large">This file is larger than the 16 GB Campfire can import at once.</string>
+    <string name="import_failed_too_large">This file is larger than the 16 GB Campfire can import at once.</string>
     <string name="import_failed_unreadable">The files could not be read. Nothing was imported.</string>
     <string name="import_failed_link_gone">This link no longer works. The person who shared it may have stopped sharing it.</string>
     <string name="import_failed_link_unreachable">Couldn\'t download \"%1$s\". Check the internet connection and try again.</string>
@@ -206,7 +206,7 @@
     <string name="import_failed_no_space_unknown">There is not enough free space on this device for this import; free up some space and try again.</string>
     <string name="import_failed_no_space_import_again">This import needs %1$s of free space, more than this device has; free up some space and import the files again.</string>
     <string name="import_failed_no_space_unknown_import_again">There is not enough free space on this device for this import; free up some space and import the files again.</string>
-    <string name="import_failed_wrapped_archive">This archive is larger than 4 GB and was made by a tool that damages archives that large; zip the files again in smaller parts or with another tool.</string>
+    <string name="import_failed_wrapped_archive">This archive is larger than 4 GB and was made by a tool that damages archives that large; zip the files again in smaller parts or with another tool.</string>
     <string name="import_failed_interrupted">The import stopped because Campfire could not keep working in the background. Nothing was imported; try again to start it over.</string>
     <string name="import_notification_channel">Imports</string>
     <string name="import_review_title">Review the import</string>
@@ -269,16 +269,16 @@
         <item quantity="other">Appears %1$d times in the files</item>
     </plurals>
     <plurals name="import_review_images">
-        <item quantity="one">With %1$d picture</item>
-        <item quantity="other">With %1$d pictures</item>
+        <item quantity="one">With %1$d picture</item>
+        <item quantity="other">With %1$d pictures</item>
     </plurals>
     <plurals name="import_review_images_left_out">
         <item quantity="one">%1$d picture left out</item>
         <item quantity="other">%1$d pictures left out</item>
     </plurals>
     <plurals name="import_review_attachments">
-        <item quantity="one">With %1$d attachment</item>
-        <item quantity="other">With %1$d attachments</item>
+        <item quantity="one">With %1$d attachment</item>
+        <item quantity="other">With %1$d attachments</item>
     </plurals>
     <plurals name="import_review_attachments_left_out">
         <item quantity="one">%1$d attachment left out</item>
@@ -361,7 +361,7 @@
     <string name="page_link_app_offer">Or get the Campfire app, which reads the song from its link alone.</string>
     <string name="page_link_get_app">Get the app</string>
     <string name="page_not_copied_yet">The clipboard still holds the link. Copy the page itself, then paste it.</string>
-    <string name="paste_too_large">The text is longer than the 8 MB one import can take.</string>
+    <string name="paste_too_large">The text is longer than the 8 MB one import can take.</string>
     <string name="shared_link_not_imported">Campfire does not open web pages. Select the chord sheet\'s text and share that instead.</string>
     <string name="page_not_read">Campfire could not find a song on this page, but you can still copy it from your browser.</string>
     <string name="page_unreachable">Campfire could not reach this page. Check the internet connection and try again.</string>
@@ -532,19 +532,19 @@
     <!-- Settings screen -->
     <string name="settings">Settings</string>
     <string name="settings_library">Library</string>
-    <string name="settings_library_summary">Songs: %1$d · Setlists: %2$d</string>
-    <string name="settings_library_summary_with_styles">Songs: %1$d · Setlists: %2$d · Styles: %3$d</string>
+    <string name="settings_library_summary">Songs: %1$d · Setlists: %2$d</string>
+    <string name="settings_library_summary_with_styles">Songs: %1$d · Setlists: %2$d · Styles: %3$d</string>
     <string name="settings_library_size">%1$s on disk</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
     <string name="settings_library_size_megabytes">%1$s MB</string>
     <string name="settings_library_size_gigabytes">%1$s GB</string>
     <string name="decimal_separator">.</string>
-    <string name="settings_library_size_songs">Songs %1$s</string>
-    <string name="settings_library_size_setlists">Setlists %1$s</string>
-    <string name="settings_library_size_styles">Styles %1$s</string>
-    <string name="settings_library_size_pictures">Pictures %1$s</string>
-    <string name="settings_library_size_attachments">Attachments %1$s</string>
+    <string name="settings_library_size_songs">Songs %1$s</string>
+    <string name="settings_library_size_setlists">Setlists %1$s</string>
+    <string name="settings_library_size_styles">Styles %1$s</string>
+    <string name="settings_library_size_pictures">Pictures %1$s</string>
+    <string name="settings_library_size_attachments">Attachments %1$s</string>
     <string name="settings_library_cover_art_cache">Cover art cache</string>
     <string name="settings_library_cover_art_cache_clear">Clear cover art cache</string>
     <string name="settings_library_cover_art_cache_clear_confirmation">The cover images kept on this device will be deleted. Each one is downloaded again the next time it is shown.</string>
@@ -1177,11 +1177,11 @@
     <string name="tuner_note_sharp_letter">%1$s sharp</string>
     <string name="tuner_note_sharp_syllable">%1$s sharp</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Reference pitch (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Reference pitch (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
     <string name="tuner_reference_pitch_decrease">Lower the reference pitch</string>
     <string name="tuner_reference_pitch_increase">Raise the reference pitch</string>
-    <string name="tuner_reference_pitch_reset">Reset the reference pitch to 440 Hz</string>
+    <string name="tuner_reference_pitch_reset">Reset the reference pitch to 440 Hz</string>
     <string name="tuner_play_reference">Play the %1$s reference tone</string>
     <string name="tuner_notice_not_asked">Campfire listens through the microphone to hear the instrument. The sound is analyzed on this device, and is never recorded or sent anywhere.</string>
     <string name="tuner_notice_refused">The microphone is switched off for Campfire. The tones below can still be played.</string>
@@ -1660,7 +1660,7 @@
     <string name="song_details_attachment_remove">Remove %1$s</string>
     <string name="song_details_attachment_missing">Not on this device</string>
     <string name="song_details_attachments_missing">An attachment is missing</string>
-    <string name="song_details_attachments_hint">A PDF of the sheet music, a recording, a video, or another document up to 50 MB, kept with the song wherever it goes</string>
+    <string name="song_details_attachments_hint">A PDF of the sheet music, a recording, a video, or another document up to 50 MB, kept with the song wherever it goes</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Recording</string>
     <string name="song_details_attachment_video">Video</string>
@@ -1775,11 +1775,11 @@
     <string name="picture_link_not_picture">That address leads to a page, not a picture. Use the address of the picture itself.</string>
     <string name="picture_link_unreachable">The picture could not be downloaded: the site did not answer or does not allow it. Save the picture, then add it from your files.</string>
     <string name="song_image_refused_format">This kind of picture cannot be shown on every device. Pick a PNG, JPEG, GIF, or WebP file instead.</string>
-    <string name="song_image_refused_too_large">This picture is larger than 8 MB, the most a song can hold.</string>
+    <string name="song_image_refused_too_large">This picture is larger than 8 MB, the most a song can hold.</string>
     <string name="song_image_refused_too_many_pixels">This picture has more than 25 megapixels, more than a song can show.</string>
     <string name="song_image_refused_not_image">This file is not a picture.</string>
-    <string name="song_image_refused_too_large_to_read">This picture is larger than 40 MB, more than Campfire can read.</string>
-    <string name="song_attachment_refused_too_large">This file is larger than 50 MB, the most a song can carry. Add a link to it instead.</string>
+    <string name="song_image_refused_too_large_to_read">This picture is larger than 40 MB, more than Campfire can read.</string>
+    <string name="song_attachment_refused_too_large">This file is larger than 50 MB, the most a song can carry. Add a link to it instead.</string>
     <string name="song_attachment_refused_format">Files of this type cannot be attached. A song takes documents, recordings, videos, pictures, and music notation files.</string>
     <string name="song_attachment_not_opened">Nothing on this device opens this kind of file.</string>
     <string name="song_attachment_pick_lost">Campfire was closed while you picked the file, so it was not attached. Pick it again.</string>
@@ -2036,7 +2036,7 @@
     <string name="share_scope_missing_google_drive">Connect Google Drive again to let Campfire manage your shared links.</string>
     <string name="share_authorization">Dropbox no longer accepts the connection. Connect again to manage your shared links.</string>
     <string name="share_authorization_google_drive">Google Drive no longer accepts the connection. Connect again to manage your shared links.</string>
-    <string name="share_too_large">Too large to share as a link (over %1$d MB).</string>
+    <string name="share_too_large">Too large to share as a link (over %1$d MB).</string>
     <string name="share_not_public">Your Dropbox account doesn't allow public links.</string>
     <string name="share_not_public_google_drive">Your Google Drive account doesn't allow public links.</string>
     <string name="share_network">Couldn't reach Dropbox. Check the connection and try again.</string>

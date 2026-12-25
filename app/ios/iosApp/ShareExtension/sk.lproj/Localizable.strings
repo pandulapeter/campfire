@@ -19,7 +19,7 @@
 "share_unsupported" = "Toto Campfire nevie importovať.";
 "share_unsupported_detail" = "Importuje piesne, obyčajný text, dokumenty PDF a Word a archívy zip.";
 "share_too_large" = "Toto je na import príliš veľké.";
-"share_too_large_detail" = "Campfire naraz importuje archív zip do 16 GB a ostatné súbory do 40 MB: jeden dokument do 16 MB a jeden textový súbor alebo súbor piesne do 8 MB.";
+"share_too_large_detail" = "Campfire naraz importuje archív zip do 16 GB a ostatné súbory do 40 MB: jeden dokument do 16 MB a jeden textový súbor alebo súbor piesne do 8 MB.";
 "share_inbox_full" = "Niektoré zdieľania ešte čakajú.";
 "share_inbox_full_detail" = "Najprv ich dokonči otvorením Campfire.";
 "share_no_space" = "V tomto zariadení na to nie je dosť voľného miesta.";
