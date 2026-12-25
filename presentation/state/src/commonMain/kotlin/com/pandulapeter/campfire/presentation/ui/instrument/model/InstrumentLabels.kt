@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.instrument.model
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_banjo
@@ -89,6 +90,7 @@ private fun stringsSentenceOf(instrument: UserPreferences.Instrument, count: Int
 
 /**
  * The open strings of [tuning] in a chord chart's order, which is what the tuning list says under each tuning's name
- * ("D A D G B E"): in the chord [notation] rather than the app's language, as the diagrams' chords are.
+ * ("D A D G B E"): in the chord [notation] rather than the app's language, as the diagrams' chords are, and from the left
+ * in every language, as the strings are drawn.
  */
-fun tuningStringsLabel(tuning: InstrumentTuning, notation: ChordNotation) = tuning.strings.joinToString(" ") { shownNoteName(it, notation) }
+fun tuningStringsLabel(tuning: InstrumentTuning, notation: ChordNotation) = tuning.strings.joinToString(" ") { shownNoteName(it, notation) }.isolatedLeftToRight()

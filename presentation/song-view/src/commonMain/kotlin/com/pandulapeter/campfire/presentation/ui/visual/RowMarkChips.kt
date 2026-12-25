@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.ChordProRowTokens
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -61,7 +62,7 @@ internal fun RowMarkChips(mark: String?, onPicked: (String) -> Unit) = Column(mo
         ROW_MARKS.forEach { choice ->
             val isSelected = choice == mark || count != null && ChordProRowTokens.repeatCountOf(choice) != null
             SelectableChip(isSelected = isSelected, role = Role.RadioButton, onClick = { if (!isSelected) onPicked(choice) }) { contentColor ->
-                Text(text = choice, style = MaterialTheme.typography.labelLarge, color = contentColor)
+                Text(text = choice, style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr), color = contentColor)
             }
         }
     }

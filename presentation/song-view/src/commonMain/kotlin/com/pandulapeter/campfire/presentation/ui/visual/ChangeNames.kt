@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent.Change
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -40,7 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.CHORDPRO_COLOR_
 internal fun changeLabelOf(change: Change, notation: ChordNotation): String = when (change.setting) {
     Change.Setting.TEMPO -> stringResource(Res.string.song_details_tempo, change.value)
     Change.Setting.TIME -> change.value
-    Change.Setting.KEY_CHANGE -> stringResource(Res.string.visual_change_key_change, change.value)
+    Change.Setting.KEY_CHANGE -> stringResource(Res.string.visual_change_key_change, change.value.isolatedLeftToRight())
     Change.Setting.KEY -> textResource(Res.string.song_details_key_change, ChordProNotation.shownName(change.value, notation))
     Change.Setting.TEXT_COLOR -> if (change.value.isEmpty()) {
         stringResource(Res.string.visual_change_text_color_ends)

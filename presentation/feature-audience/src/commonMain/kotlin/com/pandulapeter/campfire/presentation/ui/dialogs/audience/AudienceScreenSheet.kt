@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.audience_screen
@@ -97,7 +98,7 @@ fun AudienceScreenSheet(
                         AudienceTarget.NewWindow -> stringResource(Res.string.audience_screen_new_window)
                     },
                     description = when (offeredTarget) {
-                        is AudienceTarget.Screen -> offeredTarget.size?.let { (width, height) -> "$width × $height" }
+                        is AudienceTarget.Screen -> offeredTarget.size?.let { (width, height) -> "$width × $height".isolatedLeftToRight() }
                         AudienceTarget.NewWindow -> stringResource(Res.string.audience_screen_new_window_description)
                     },
                     isSelected = offeredTarget == target,

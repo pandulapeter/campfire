@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.library_key_up
@@ -88,10 +89,10 @@ internal class EditorVisualChangesTest {
 
     @Test
     fun `a key change’s sheet steps its semitones`() = runChangesTest {
-        tap(hasContentDescription(string(Res.string.visual_change_key_change, "+2")) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.visual_change_key_change, "+2".isolatedLeftToRight())) and hasClickAction())
         tap(hasContentDescription(string(Res.string.library_key_up)) and hasClickAction() and inSheet)
         closeSheet()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_change_key_change, "+3")) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_change_key_change, "+3".isolatedLeftToRight())) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         save()
         assertTrue("$SECOND_LINE\n{transpose: +3}\n" in songFile().readText(), songFile().readText())
     }

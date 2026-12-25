@@ -36,6 +36,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.pandulapeter.campfire.presentation.ui.chords.drawChordDiagram
@@ -175,7 +176,7 @@ private fun DrawScope.drawFretboard(
     }
     // Measured with a style of its own rather than through label(), whose cache would keep it at this first size.
     val widestLabel = labels.orEmpty().distinct().maxOfOrNull { text ->
-        val style = TextStyle(fontSize = (radius * LABEL_TEXT / density / fontScale).sp, fontWeight = FontWeight.Bold, fontFamily = fontFamily)
+        val style = TextStyle(fontSize = (radius * LABEL_TEXT / density / fontScale).sp, fontWeight = FontWeight.Bold, fontFamily = fontFamily, textDirection = TextDirection.Ltr)
         textMeasurer.measure(text, style, density = this).size.width.toFloat()
     } ?: 0f
     val labelSize = (scaleLabelFontSize(radius, widestLabel) / density / fontScale).sp
@@ -187,6 +188,8 @@ private fun DrawScope.drawFretboard(
             fontWeight = if (isNumber) FontWeight.Medium else FontWeight.Bold,
             color = color,
             fontFamily = fontFamily,
+            // A degree's flat stands before its number in every language.
+            textDirection = TextDirection.Ltr,
         )
         textMeasurer.measure(text, style, density = this)
     }
