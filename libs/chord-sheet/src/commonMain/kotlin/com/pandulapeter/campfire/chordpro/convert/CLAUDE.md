@@ -107,9 +107,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   lines that are its controls or calls to action (`Autoscroll`, `1,234 views`) are left out only before the first chord
   row, after the last, or alone between blank lines: between two lyrics they are as likely sung. `Author:` alone stays,
   and goes only glued into a row beside a site's value (`52Difficulty:`). A list of the chords the song plays, one a
-  line (`ChordSheetChordList`), goes only corroborated: three or more, each once, all played in the song, outside it
-  and under no heading, with a short label right above it naming chords in an app language. Any detail past the header
-  but a closing composer's credit stays.
+  line or on its label's (`ChordSheetChordList`), goes only corroborated: three or more, each once, all played in the
+  song (before it, of four or more, three in four), outside it and under no heading, with a short label right above it
+  naming chords in an app language. Any detail past the header but a closing composer's credit stays.
 - A Hebrew heading naming the page's kind first, `אקורדים לשיר <title> של <artist>` ("chords for the song … of …",
   lyrics or tabs too), gives the title and the artist after the last "of" (`ChordSheetTitles.kindFirst`, `PageTitle`
   too); "for the song" is required.

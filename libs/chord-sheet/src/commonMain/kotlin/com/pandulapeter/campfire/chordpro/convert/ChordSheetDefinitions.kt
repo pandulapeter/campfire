@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 
 /**
  * The chord shapes a sheet lists for its less common chords, a chord's name and its frets from the lowest string, one
- * a line (`Bb(#11)/A = x03330`, `C: x32010`, `D7 (x-x-0-2-1-2)`, `C 0 0 0 3`), written as the `{define}` lines that
+ * a line, the first of the ways a line gives (`Bb(#11)/A = x03330`, `C: x32010`, `D7 (x-x-0-2-1-2)`, `C 0 0 0 3`), written as the `{define}` lines that
  * draw them. Six frets are a guitar's and four a ukulele's; a shape written as one word is read only with six, since four
  * digits after a word are as likely a year.
  *
@@ -84,6 +84,6 @@ internal object ChordSheetDefinitions {
     private val compact = Regex("[0-9xX]{6}")
     private val separator = Regex("[\\s.-]+")
     private val pattern = Regex(
-        "^(\\S+?)\\s*(?:[=:]|-+>?|→)?\\s*\\(?([0-9xX]{6}|(?:(?:[0-9]{1,2}|[xX])[\\s.-]+){3,5}(?:[0-9]{1,2}|[xX]))\\)?$",
+        "^(\\S+?)\\s*(?:[=:]|-+>?|→)?\\s*\\(?([0-9xX]{6}|(?:(?:[0-9]{1,2}|[xX])[\\s.-]+){3,5}(?:[0-9]{1,2}|[xX]))\\)?(?:\\s+(?:or|oder|ou|o|of|vagy|lub|albo|nebo|alebo|sau|\u0430\u0431\u043e|\u03ae)\\s.*)?$",
     )
 }
