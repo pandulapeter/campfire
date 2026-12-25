@@ -222,7 +222,7 @@ class ChordSheetLooseRowsTest {
     fun `chords stacked over a lyric at the end of a song are kept`() {
         val song = convert("The Mill\n\nA7 Dm }x2\n\nDm\nThe river runs\nA7\nBeside the mill\nDm\nGm\nA7\nAnd nobody is home")
 
-        assertTrue("[Dm]\n[Gm]\n[A7]And nobody" in song, song)
+        assertTrue("[Dm] [Gm]\n[A7]And nobody" in song, song)
     }
 
     @Test

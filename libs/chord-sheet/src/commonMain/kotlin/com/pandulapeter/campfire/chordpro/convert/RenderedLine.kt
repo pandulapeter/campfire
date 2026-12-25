@@ -10,7 +10,8 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 /**
- * [isFromLabel] is the chord row a heading's label or a book's title was followed by on its line, which no lyric is written under. [origin]
+ * [isFromLabel] is a chord row set into no lyric: the one a heading's label or a book's title was followed by on its line, which
+ * no lyric is written under, or one of a song whose rows lost their columns ([ChordSheetRowColumns]). [origin]
  * is the index of the sheet's line it was read from among all the document's lines, in [ChordSheetPageLines]' order.
  * [isDetail] marks a line the caller knows to be one of the song's details ([ChordSheetDetailLines]).
  */
@@ -19,6 +20,8 @@ internal data class Rendered(
     val positions: DoubleArray,
     val source: ChordSheet.Line,
     val isFromLabel: Boolean = false,
+    /** Whether this is a chord row written above the lyric under it because its song's rows lost their columns. */
+    val hasLostColumns: Boolean = false,
     val isMarginLabel: Boolean = false,
     val isHeaderPart: Boolean = false,
     val origin: Int? = null,
@@ -34,6 +37,12 @@ internal data class Rendered(
     /** Where the chords over a row holding right-to-left text in reading order hang from. */
     val bidi: ChordSheetBidiAnchors? = null,
 )
+
+/** The spaces before the line's first character. */
+internal val Rendered.indent get() = text.length - text.trimStart().length
+
+/** Where the line's first character is printed, in a plain text its column: the spaces typed before it are no part of the line's text. */
+internal val Rendered.left get() = positions.getOrElse(indent) { 0.0 }
 
 /**
  * This row with [words] on it instead of its own, each standing where the stretch of this one it was read from did

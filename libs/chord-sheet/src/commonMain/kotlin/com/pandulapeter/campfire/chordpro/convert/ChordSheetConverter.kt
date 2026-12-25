@@ -126,7 +126,7 @@ public object ChordSheetConverter {
                 val spelled = ChordSheetLooseRows.spellingOf(named, writing, isPageOfH)
                 val tidied = ChordSheetLooseRows.tidied(named, writing, spelled)
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
-                normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist)))
+                normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist, isTyped = sheet.originalText != null)))
             }.filter { it.isNotBlank() }
     }
 
@@ -175,14 +175,15 @@ public object ChordSheetConverter {
         // follows the paste in the song is not pulled into the section, nor the section given an empty last line.
         val trailingBlanks = kinds.takeLastWhile { it == LineKind.BLANK }.size
         val body = lines.size - trailingBlanks
+        val stacks = ChordSheetStacks.of(ChordSheetRowColumns.withLostSetApart(lines, kinds, candidates), kinds, candidates, omitted = emptySet())
         return (
             SongWriter.write(
                 SongStructure.of(
-                    lines = lines.take(body),
+                    lines = stacks.lines.take(body),
                     features = features.take(body),
                     kinds = kinds.take(body),
-                    candidates = candidates.take(body),
-                    omitted = emptySet(),
+                    candidates = stacks.candidates.take(body),
+                    omitted = stacks.omitted,
                     changes = emptyMap(),
                     convertParentheses = convertsParentheses(lines),
                 ),
@@ -363,7 +364,8 @@ public object ChordSheetConverter {
         }
     }
 
-    private fun convertSong(lines: List<Rendered>, guessesTitle: Boolean, profile: ChordSheetProfile, knownTitle: PageTitle?, knownArtist: String?): String {
+    /** [isTyped] is whether the [lines] are a plain text's, whose spaces place its chords, and no document's printed at a position. */
+    private fun convertSong(lines: List<Rendered>, guessesTitle: Boolean, profile: ChordSheetProfile, knownTitle: PageTitle?, knownArtist: String?, isTyped: Boolean): String {
         val candidates = chordCandidates(lines)
         val convertParentheses = convertsParentheses(lines)
         val features = LineFeatures.of(lines)
@@ -384,10 +386,12 @@ public object ChordSheetConverter {
         val restated = if (named.title.isBlank()) emptySet() else ChordSheetTitles.restated(lines, kinds, named.title, named.artist, title.omitted)
         val omitted = fields.omitted + title.omitted + restated
         val definitions = ChordSheetDefinitions.definitions(lines.map { it.text }, kinds, omitted)
+        val dropped = omitted + definitions.dropped
+        val stacks = if (isTyped) ChordSheetStacks.of(ChordSheetRowColumns.withLostSetApart(lines, kinds, candidates), kinds, candidates, dropped) else ChordSheetStacks.asPrinted(lines, candidates, dropped)
         val song = SongStructure.Song(
             // A credit printed both under the title and as a labelled line names the song once.
             header = (header + definitions.entries).distinct(),
-            parts = SongStructure.of(lines, features, kinds, candidates, omitted + definitions.dropped, fields.changes, convertParentheses),
+            parts = SongStructure.of(stacks.lines, features, kinds, stacks.candidates, stacks.omitted, fields.changes, convertParentheses),
         )
         val output = SongWriter.write(song)
         // The key lines after the header and the blank line under it are the key changes the body writes.

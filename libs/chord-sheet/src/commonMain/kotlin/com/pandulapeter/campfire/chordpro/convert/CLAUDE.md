@@ -47,8 +47,16 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   (an Indic syllable, a CJK character; never a Latin, Greek, Cyrillic, Armenian, or Georgian letter, which proportional
   type also draws that wide) is the next glyph's, as the eye reads it; over any other one only a rounding before the
   next glyph is.
-- A row's columns are read only in text laid out in characters: a row of three or more chords typed one space apart
-  over a much longer lyric lost them on copy and is written above its lyric, not into it.
+- A row's columns are read only in text laid out in characters, and only where they were kept. A row of three or more
+  chords one space apart over a much longer lyric, set in or not, and any row of several in a typed song (never a
+  document's, placed by an indent or a position) with three such rows or more, none keeping a gap of two or set in past
+  its lyric (`ChordSheetRowColumns`), is written above its lyric, over a right-to-left one the last name first, which is
+  the order its columns would have played it in. The first of the two stays where it stands if
+  it is set in and its last chord reaches the lyric's last word, never over a right-to-left lyric.
+- In a song with its chords over the words a line ends in chords only behind a gap no words leave
+  (`ChordSheetChordsBehind`): behind an ordinary space they are sung (`who I Am`, `Mr. B`).
+- In typed text only, chords one a line are one row where no lyric is under them (`ChordSheetStacks`). Over a
+  lyric the last stays on its syllable, since a lyric cut into pieces, each under its chord, looks the same.
 - A song whose rows are all bare letters plays them only as a sheet full of them, one coming back as in no index
   (`ChordSheetLoneChords.isSheet`).
 - **A chord row that opens with a bar line is a grid**, over a lyric too: its chords are counted by bars (and beats),

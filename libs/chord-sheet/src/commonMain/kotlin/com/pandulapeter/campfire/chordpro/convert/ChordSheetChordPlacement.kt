@@ -58,10 +58,13 @@ internal object ChordSheetChordPlacement {
     /**
      * A row of three or more chords typed one space apart over a lyric more than twice its length lost its columns
      * when it was copied, so placing its chords by them would set them all into the lyric's first word. It is written
-     * above the lyric instead; two chords over a short line may well be meant where they stand.
+     * above the lyric instead, set in past it or not, unless it stands at the lyric's end
+     * ([ChordSheetRowColumns.reachesLastWord]); two chords over a short line may well be meant where they stand, unless the
+     * whole song lost its columns.
      */
     internal fun isUnaligned(row: Rendered, tokens: List<Token>, lyric: Rendered) = isCharacterColumns(row) && !isPositioned(tokens) &&
-        tokens.count { rowChord(it.text) } >= 3 && Graphemes.width(lyric.text.trim()) > row.text.trim().length * 2
+        tokens.count { rowChord(it.text) } >= 3 && Graphemes.width(lyric.text.trim()) > row.text.trim().length * 2 &&
+        !ChordSheetRowColumns.reachesLastWord(row, tokens, lyric)
 
     /**
      * [text] with what would read as ChordPro made plain ([ChordProLiteralText]), but where it [hasInlineChords] the

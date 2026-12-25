@@ -24,7 +24,7 @@ class ChordSheetLoneChordsTest {
         assertEquals("[Am]Hello [C]world\n\n[Em9]\n\n[C]Hello\n", convert("Am    C\nHello world\n\nEm9\n\nC\nHello"))
         assertEquals("[Bb]\n[Am]Hello [C]world\n", convert("Bb\nAm    C\nHello world"))
         assertEquals("[Am]Hello [C]world\nand they sang:\n[Em]\n[Dm]La la\n", convert("Am    C\nHello world\nand they sang:\nEm\nDm\nLa la"))
-        assertEquals("[Bm7]\n[C#m7]\n[Am]Hello [C]world\n", convert("Bm7\nC#m7\nAm    C\nHello world"))
+        assertEquals("[Bm7] [C#m7]\n[Am]Hello [C]world\n", convert("Bm7\nC#m7\nAm    C\nHello world"))
     }
 
     @Test
@@ -39,7 +39,7 @@ class ChordSheetLoneChordsTest {
     @Test
     fun `chords printed one under the other are rows down to their lyric - bare letters too`() {
         assertEquals(
-            "[Dm]\n[Bb]Hello world\n[F]\n[C]Sing along\n[Dm]\n[A7]\n[A]\n[Dm]all day long\n",
+            "[Dm]\n[Bb]Hello world\n[F]\n[C]Sing along\n[Dm] [A7] [A]\n[Dm]all day long\n",
             convert("Dm\nBb\nHello world\nF\nC\nSing along\nDm\nA7\nA\nDm\nall day long"),
         )
     }

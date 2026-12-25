@@ -66,10 +66,10 @@ class ChordSheetChordsBehindTest {
     }
 
     @Test
-    fun `chord rows over the words keep the chords beside a line as text`() {
+    fun `a chord beside a line under its chord row is one more of that row`() {
         val song = convert("The Mill\n\nAm        C\nThe river runs by\nG         D\nand carries leaves          C\nAm        C\nof every autumn\nG         D\nI ever knew                 C\n")
 
-        assertTrue("[G]and carrie[D]s leaves          C" in song, song)
+        assertTrue("[G]and carrie[D]s leaves [C]" in song && "[G]I ever kne[D]w [C]" in song, song)
     }
 
     @Test
@@ -134,10 +134,100 @@ class ChordSheetChordsBehindTest {
     }
 
     @Test
-    fun `one line ending in a chord’s name is sung`() {
-        val song = convert("The Mill\n\nAm   C\nThe river runs by\n\nand carries leaves          C\n")
+    fun `one line ends in chords only where the song’s rows play them`() {
+        fun song(line: String) = convert("The Mill\n\nAm   C\nThe river runs by\n\n$line\n")
 
-        assertTrue("and carries leaves          C" in song, song)
+        assertTrue("and carries leaves [C]\n" in song("and carries leaves          C"))
+        assertTrue("A>let it ring [C]\n" in song("A>let it ring          C"))
+        assertTrue("and carries leaves [C] [F7] [*2x]\n" in song("and carries leaves          C  F7  2x"))
+        for (line in listOf("and carries leaves          G", "Chords for beginners:       C", "and carries D leaves        C", "and carries leaves C", "leaves          C")) {
+            assertTrue("[C]\n" !in song(line).substringAfter("runs by") && "[G]" !in song(line), song(line))
+        }
+    }
+
+    @Test
+    fun `chords behind a lyric with a slash between them are two`() {
+        val song = convert("The Mill\n\nC    D\nThe river runs by\n\nand carries leaves          C / D\n")
+
+        assertTrue("[C/D]" !in song && "[D]" in song.substringAfter("leaves"), song)
+    }
+
+    @Test
+    fun `a letter or a word sung right under the row’s last chord stays sung`() {
+        for ((row, words) in listOf("C     G     Am" to "Tell me who I Am", "G     A      D" to "Give me vitamin D", "E    A    B" to "What of plan B", "E   A   B" to "Talking to Mr. B", "E   A   B" to "From me to you, A")) {
+            val song = convert("The Mill\n\n$row\n$words")
+
+            assertTrue(words in song.replace(Regex("\\[[A-G]m?]"), ""), song)
+        }
+    }
+
+    @Test
+    fun `a row of names run together is not cut into words and a chord`() {
+        val song = convert("The Mill\n\nLAm      RE\nThe river runs along\nRE       SOL\nAnd nobody is home\n\nsim7LA DOSOL    RE\nBeside the old mill")
+
+        assertTrue("\nsim7LA DOSOL    RE\n" in song, song)
+    }
+
+    @Test
+    fun `a row with a name misspelt or run together is not cut into words and chords`() {
+        for (row in listOf("Fa     Do     SOl7+      LAm     RE", "Sol    Re     SoI        RE      LAm")) {
+            val song = convert("The Mill\n\nLAm      RE\nThe river runs along\nRE       SOL\nAnd nobody is home\n\n$row\nBeside the old mill")
+
+            assertTrue("\n$row\n" in song, song)
+        }
+        val rows = listOf("lam      re", "re       sol", "sim7LA         re", "DOSOL la       re", "sim7LA         sol")
+        val song = convert("The Mill\n\n" + rows.joinToString("") { "$it\nThe river runs beside the mill\n" })
+        assertTrue("sim7LA" !in song && "DOSOL" !in song && "[Sim7]" in song, song)
+    }
+
+    @Test
+    fun `a row of letters with two run together is not cut into words and chords`() {
+        val row = "C   d   gC      F"
+        val song = convert("The Mill\n\nd        F\nThe river runs along\nC        d\nAnd nobody is home\n\n$row\n\nd        F\nBeside the old mill")
+
+        assertTrue(row in song, song)
+    }
+
+    @Test
+    fun `a row whose chords have remarks in braces is not cut into words and chords`() {
+        val rows = listOf(line("C          G7"), line("The river runs along"), line("G          C"), line("And nobody is home"), line("   G{pause}   (/)      G7{pause}      C"), line("Beside the mill the wheel goes round and round"))
+        val song = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(line("The Mill", size = 16.0), blank) + rows)))).single()
+
+        assertTrue(song.lines().any { "G7{pause}" in it && it.endsWith(" C") }, song)
+    }
+
+    @Test
+    fun `a line sung on the names of notes ends in its chords`() {
+        assertTrue("La mi dolore [G]" in convert("The Mill\n\nC        G\nThe river runs along\n\nLa mi dolore         G"))
+    }
+
+    @Test
+    fun `a line sung in capitals on the names of notes keeps the chords behind it`() {
+        val song = convert("The Mill\n\nThe river runs by           a e\nand carries leaves          C G C\nSI, MI AMOR                 Am E7\nof every autumn             F\n")
+
+        assertTrue("SI, MI AMOR [Am] [E7]" in song, song)
+    }
+
+    @Test
+    fun `chords behind the words stay before the ones the row over them holds further right`() {
+        val song = convert("The Mill\n\nAm     C\nThe river runs by\nF      G\nand on\n\n                                  F\nand carries leaves       Am  C\nto the sea")
+
+        assertTrue(Regex("leaves.*\\[Am].*\\[C].*\\[F]").containsMatchIn(song), song)
+    }
+
+    @Test
+    fun `a note in italics before a row is no line with its chords behind it`() {
+        val noted = line("no strum", "C    /    F", x = 160.0).let { line -> line.copy(spans = line.spans.map { if (it.start < 100.0) it.copy(isItalic = true) else it }) }
+        val song = ChordSheetConverter.convert(ChordSheet(listOf(page(line("The Mill", size = 16.0), blank, line("C              F"), line("The river runs by the mill"), blank, noted, blank, line("And nobody is home"))))).single()
+
+        assertTrue("[*no strum] [C] / [F]" in song, song)
+    }
+
+    @Test
+    fun `chords typed over a line and again behind it are read once`() {
+        val song = convert("The Mill\n\nAm       C\nThe river runs by\n\nAm                    C  G\nBeside us             C  G\n")
+
+        assertTrue("[Am]Beside us [C] [G]\n" in song, song)
     }
 
     @Test

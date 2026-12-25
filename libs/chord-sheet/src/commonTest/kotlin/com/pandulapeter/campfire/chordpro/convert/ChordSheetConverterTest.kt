@@ -519,7 +519,7 @@ class ChordSheetConverterTest {
     @Test
     fun `single chords on lines of their own under a chord row or a heading are its last bars not a lyric`() {
         assertEquals("[Am] [Dm]\n[Dm]\n\n[C]Hello\n", convert("Am  Dm\nDm\n\nC\nHello"))
-        assertEquals("{start_of_verse: Verse 1}\n[Dm]\n[Dm]\n\n[Dm]\n[Dm]\n{end_of_verse}\n", convert("[Verse 1]\nDm\nDm\n\nDm\nDm"))
+        assertEquals("{start_of_verse: Verse 1}\n[Dm] [Dm]\n\n[Dm] [Dm]\n{end_of_verse}\n", convert("[Verse 1]\nDm\nDm\n\nDm\nDm"))
     }
 
     @Test

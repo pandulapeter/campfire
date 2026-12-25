@@ -222,7 +222,7 @@ internal object SongStructure {
                         follow(index + 1)
                         addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1))
                         index++
-                    } else add(Line.Chords(bracketed(candidates[index]!!, chordRow(line))))
+                    } else add(Line.Chords(bracketed(ChordSheetRowColumns.inPlayedOrder(line, candidates[index]!!, lines.getOrNull(index + 1)?.takeIf { kinds[index + 1] == LineKind.LYRIC }), chordRow(line))))
                 }
                 LineKind.LYRIC -> {
                     if (isWords(line.text)) closeInstrumental()

@@ -262,7 +262,7 @@ internal object ChordSheetLooseRows {
             val slash = joined.getOrNull(joined.lastIndex - 1)?.let { chord ->
                 val isSlash = name?.text == "/" && name.index == chord.end + 1 && word.index == name.end + 1 && isApart
                 val isFirst = joined.size < 3 || chord.index - joined[joined.lastIndex - 2].end > 1
-                if (spelling != null && isSlash && isFirst && isBass(word.text, spelling)) Token("${chord.text}/${word.text}", chord.index, word.end) else null
+                if (spelling != null && spelling !== ChordSheetSpellings.any && isSlash && isFirst && isBass(word.text, spelling)) Token("${chord.text}/${word.text}", chord.index, word.end) else null
             }
             val whole = if (isPart) Token(name.text + word.text, name.index, word.end) else slash
             val isNamed = whole != null && (nameOf(whole.text, spelling) != null || spelling != null && '-' in whole.text && pairedNames(whole, spelling) != null)
