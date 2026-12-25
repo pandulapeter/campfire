@@ -700,7 +700,7 @@
     <string name="settings_notation_sargam">سرگم</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سواراهای کومال (بمل) با حروف کوچک (re، ga، dha و ni)، و Ma تیورا به‌صورت &#x2066;Ma♯&#x2069;. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_accidentals">علامت‌های عرضی</string>
-    <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (&#x2066;%1$s&#x2069;) نوشته شود یا با دیز (&#x2066;%2$s&#x2069;). با گزینهٔ «مانند متن»، Campfire هر کدام را که با گام آهنگ جور باشد انتخاب می‌کند.</string>
+    <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (&#x2066;%1$s&#x2069;) نوشته شود یا با دیز (&#x2066;%2$s&#x2069;). با گزینهٔ «مانند متن»، آکوردها همان‌طور که در فایل آهنگ نوشته شده‌اند می‌مانند و پس از تغییر گام، به شکلی که با گام جور باشد نوشته می‌شوند.</string>
     <string name="settings_accidentals_original">مانند متن</string>
     <string name="settings_accidentals_flats">بمل‌ها (♭)</string>
     <string name="settings_accidentals_sharps">دیزها (♯)</string>

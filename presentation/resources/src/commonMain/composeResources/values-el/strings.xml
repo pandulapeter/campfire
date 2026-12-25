@@ -700,7 +700,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, με βάση τον τόνο του τραγουδιού, με το Sa ως τονική: οι komal (υφεσμένες) σβάρες με πεζά (re, ga, dha, ni) και το tivra Ma ως Ma♯. Αν ένα τραγούδι δεν αναφέρει τόνο, η αρίθμηση ακολουθεί τον τόνο που υποδεικνύουν οι συγχορδίες του. Ο επεξεργαστής χρησιμοποιεί πάντα γράμματα.</string>
     <string name="settings_accidentals">Αλλοιώσεις</string>
-    <string name="settings_accidentals_description">Αν μια συγχορδία σε μαύρο πλήκτρο γράφεται με ύφεση (%1$s) ή με δίεση (%2$s). Με την επιλογή «Όπως είναι», το Campfire διαλέγει ό,τι ταιριάζει στον τόνο του τραγουδιού.</string>
+    <string name="settings_accidentals_description">Αν μια συγχορδία σε μαύρο πλήκτρο γράφεται με ύφεση (%1$s) ή με δίεση (%2$s). Με την επιλογή «Όπως είναι», οι συγχορδίες μένουν όπως γράφονται στο αρχείο του τραγουδιού, και όσες αλλάζουν τόνο γράφονται όπως ταιριάζει στον τόνο.</string>
     <string name="settings_accidentals_original">Όπως είναι</string>
     <string name="settings_accidentals_flats">Υφέσεις (♭)</string>
     <string name="settings_accidentals_sharps">Διέσεις (♯)</string>

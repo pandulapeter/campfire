@@ -701,7 +701,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, contados a partir do tom da música, sendo Sa a tônica: os swaras komal (bemóis) em minúsculas (re, ga, dha, ni) e o Ma tivra como Ma♯. Uma música sem tom indicado é contada a partir do tom que os acordes sugerem, e o editor usa sempre letras.</string>
     <string name="settings_accidentals">Acidentes</string>
-    <string name="settings_accidentals_description">Os acordes nas teclas pretas são escritos com bemol (%1$s) ou com sustenido (%2$s). Com “Original”, o Campfire escolhe o que combina com o tom da música.</string>
+    <string name="settings_accidentals_description">Os acordes nas teclas pretas são escritos com bemol (%1$s) ou com sustenido (%2$s). Com “Original”, os acordes ficam como estão no arquivo da música, e os transpostos usam o que combina com o tom.</string>
     <string name="settings_accidentals_original">Original</string>
     <string name="settings_accidentals_flats">Bemóis</string>
     <string name="settings_accidentals_sharps">Sustenidos</string>

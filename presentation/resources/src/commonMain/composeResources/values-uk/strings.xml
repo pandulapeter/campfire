@@ -749,7 +749,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, від тональності пісні, тоніка якої – Sa: комал (знижені) ноти малими літерами (re, ga, dha, ni), тівра Ma як Ma♯. Якщо тональність пісні не вказано, відлік іде від тієї, яку підказують її акорди, а редактор завжди показує літери.</string>
     <string name="settings_accidentals">Знаки альтерації</string>
-    <string name="settings_accidentals_description">Чи записувати акорд на чорній клавіші з бемолем (%1$s), чи з дієзом (%2$s). З варіантом «Як записано» Campfire вибере те, що пасує до тональності пісні.</string>
+    <string name="settings_accidentals_description">Чи записувати акорд на чорній клавіші з бемолем (%1$s), чи з дієзом (%2$s). З варіантом «Як записано» акорди залишаються такими, як у файлі пісні, а транспоновані записуються так, як пасує до тональності.</string>
     <string name="settings_accidentals_original">Як записано</string>
     <string name="settings_accidentals_flats">Бемолі (♭)</string>
     <string name="settings_accidentals_sharps">Дієзи (♯)</string>

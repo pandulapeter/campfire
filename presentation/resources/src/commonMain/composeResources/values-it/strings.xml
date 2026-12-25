@@ -700,7 +700,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, contati dalla tonalità della canzone, di cui Sa è la tonica: gli swara komal (bemolle) in minuscolo (re, ga, dha, ni), il Ma tivra come Ma♯. Una canzone che non indica la tonalità è contata da quella suggerita dai suoi accordi, e l\'editor usa sempre le lettere.</string>
     <string name="settings_accidentals">Alterazioni</string>
-    <string name="settings_accidentals_description">Gli accordi sui tasti neri vengono scritti con il bemolle (%1$s) o con il diesis (%2$s). Con «Originale», Campfire sceglie quello adatto alla tonalità della canzone.</string>
+    <string name="settings_accidentals_description">Gli accordi sui tasti neri vengono scritti con il bemolle (%1$s) o con il diesis (%2$s). Con «Originale», gli accordi restano scritti come nel file della canzone, e quelli trasposti seguono la tonalità.</string>
     <string name="settings_accidentals_original">Originale</string>
     <string name="settings_accidentals_flats">Bemolle (♭)</string>
     <string name="settings_accidentals_sharps">Diesis (♯)</string>

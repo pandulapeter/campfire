@@ -740,7 +740,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, liczone od tonacji piosenki, której toniką jest Sa: dźwięki komal (obniżone) małymi literami (re, ga, dha, ni), Ma tivra jako Ma♯. Piosenka bez podanej tonacji jest liczona od tonacji, którą sugerują jej akordy, a edytor zawsze używa liter.</string>
     <string name="settings_accidentals">Znaki chromatyczne</string>
-    <string name="settings_accidentals_description">Czy akord na czarnym klawiszu zapisywać z bemolem (%1$s), czy z krzyżykiem (%2$s). Przy ustawieniu „Jak w pliku” Campfire wybiera to, co pasuje do tonacji piosenki.</string>
+    <string name="settings_accidentals_description">Czy akord na czarnym klawiszu zapisywać z bemolem (%1$s), czy z krzyżykiem (%2$s). Przy ustawieniu „Jak w pliku” akordy zachowują zapis z pliku piosenki, a transponowane dostają ten, który pasuje do tonacji.</string>
     <string name="settings_accidentals_original">Jak w pliku</string>
     <string name="settings_accidentals_flats">Bemole (♭)</string>
     <string name="settings_accidentals_sharps">Krzyżyki (♯)</string>

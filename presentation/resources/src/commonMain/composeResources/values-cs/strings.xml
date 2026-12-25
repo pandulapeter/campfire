@@ -745,7 +745,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, počítáno od tóniny písně, jejímž základním tónem je Sa: komal (snížené) tóny malými písmeny (re, ga, dha, ni), tivra Ma jako Ma♯. Píseň bez uvedené tóniny se počítá od tóniny, kterou naznačují její akordy, a editor vždy používá písmena.</string>
     <string name="settings_accidentals">Posuvky</string>
-    <string name="settings_accidentals_description">Zda se akord na černé klávese zapisuje s béčkem (%1$s), nebo s křížkem (%2$s). Při volbě „Původní“ vybere Campfire to, co odpovídá tónině písně.</string>
+    <string name="settings_accidentals_description">Zda se akord na černé klávese zapisuje s béčkem (%1$s), nebo s křížkem (%2$s). Při volbě „Původní“ zůstanou akordy zapsané jako v souboru písně a transponované se zapíšou tak, jak odpovídá tónině.</string>
     <string name="settings_accidentals_original">Původní</string>
     <string name="settings_accidentals_flats">Béčka (♭)</string>
     <string name="settings_accidentals_sharps">Křížky (♯)</string>

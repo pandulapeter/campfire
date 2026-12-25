@@ -748,7 +748,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, נספרים מהטונליות של השיר, ו־Sa הוא הטוניקה שלה: סוורות komal (מונמכות) באותיות קטנות (re, ga, dha, ni), ו־Ma tivra כ־&#x2066;Ma♯&#x2069;. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
     <string name="settings_accidentals">סימני היתק</string>
-    <string name="settings_accidentals_description">האם אקורד על קליד שחור נכתב כבמול (&#x2066;%1$s&#x2069;) או כדיאז (&#x2066;%2$s&#x2069;). באפשרות “כפי שנכתב”, Campfire בוחר את מה שמתאים לטונליות של השיר.</string>
+    <string name="settings_accidentals_description">האם אקורד על קליד שחור נכתב כבמול (&#x2066;%1$s&#x2069;) או כדיאז (&#x2066;%2$s&#x2069;). באפשרות “כפי שנכתב”, האקורדים נשארים כפי שהם כתובים בקובץ השיר, ואקורדים שעברו טרנספוזיציה נכתבים לפי מה שמתאים לטונליות.</string>
     <string name="settings_accidentals_original">כפי שנכתב</string>
     <string name="settings_accidentals_flats">במולים (♭)</string>
     <string name="settings_accidentals_sharps">דיאזים (♯)</string>

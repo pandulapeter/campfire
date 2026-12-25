@@ -700,7 +700,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, a dal hangnemétől számolva, a Sa az alaphang: a komal (leszállított) szvarák kisbetűvel (re, ga, dha, ni), a tivra Ma Ma♯ alakban. Ha a dal nem ad meg hangnemet, az akkordjai által sugallt hangnemtől számol, és a szerkesztő mindig betűket mutat.</string>
     <string name="settings_accidentals">Módosítójelek</string>
-    <string name="settings_accidentals_description">A fekete billentyűkre eső akkordok bével (%1$s) vagy kereszttel (%2$s) legyenek-e írva. Az „Eredeti” beállítással a Campfire a dal hangneméhez illőt választja.</string>
+    <string name="settings_accidentals_description">A fekete billentyűkre eső akkordok bével (%1$s) vagy kereszttel (%2$s) legyenek-e írva. Az „Eredeti” beállítással az akkordok a dalfájl írásmódját tartják meg, a transzponáltak pedig a hangnemhez illőt kapják.</string>
     <string name="settings_accidentals_original">Eredeti</string>
     <string name="settings_accidentals_flats">Bé (♭)</string>
     <string name="settings_accidentals_sharps">Kereszt (♯)</string>

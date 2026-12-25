@@ -749,7 +749,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, numărate de la tonalitatea cântecului, Sa fiind tonica: swarele komal (coborâte) cu litere mici (re, ga, dha, ni), tivra Ma ca Ma♯. Un cântec care nu își indică tonalitatea este numărat de la cea sugerată de acordurile sale, iar editorul folosește mereu litere.</string>
     <string name="settings_accidentals">Alterații</string>
-    <string name="settings_accidentals_description">Dacă un acord pe o clapă neagră se scrie cu bemol (%1$s) sau cu diez (%2$s). Lăsat pe „Original”, Campfire alege varianta potrivită tonalității cântecului.</string>
+    <string name="settings_accidentals_description">Dacă un acord pe o clapă neagră se scrie cu bemol (%1$s) sau cu diez (%2$s). Cu „Original”, acordurile rămân scrise ca în fișierul cântecului, iar cele transpuse primesc varianta potrivită tonalității.</string>
     <string name="settings_accidentals_original">Original</string>
     <string name="settings_accidentals_flats">Bemoli (♭)</string>
     <string name="settings_accidentals_sharps">Diezi (♯)</string>
