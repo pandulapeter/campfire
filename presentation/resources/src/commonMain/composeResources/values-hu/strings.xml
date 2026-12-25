@@ -1098,8 +1098,8 @@
     <string name="backing_step_upstroke">Felfelé pengetés</string>
     <string name="backing_step_muted_stroke">Tompított pengetés</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
-    <string name="backing_track_fill">Átvezetés: %1$s</string>
-    <string name="backing_track_fill_switch">Átvezetés egy rész utolsó ütemében</string>
+    <string name="backing_track_fill">Fill: %1$s</string>
+    <string name="backing_track_fill_switch">Fill egy rész utolsó ütemében</string>
     <string name="backing_track_steps">Lépések</string>
     <string name="backing_track_every_step">%1$s minden lépésre</string>
     <string name="backing_track_every_beat">%1$s minden ütésre</string>
