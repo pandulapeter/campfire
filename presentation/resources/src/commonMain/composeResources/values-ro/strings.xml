@@ -234,7 +234,7 @@
     <string name="import_failed_no_space_unknown">Nu există suficient spațiu liber pe acest dispozitiv pentru acest import; eliberează spațiu și încearcă din nou.</string>
     <string name="import_failed_no_space_import_again">Acest import are nevoie de %1$s de spațiu liber, mai mult decât are acest dispozitiv; eliberează spațiu și importă din nou fișierele.</string>
     <string name="import_failed_no_space_unknown_import_again">Nu există suficient spațiu liber pe acest dispozitiv pentru acest import; eliberează spațiu și importă din nou fișierele.</string>
-    <string name="import_failed_wrapped_archive">Arhiva depășește 4 GB și a fost creată cu un instrument care strică arhivele atât de mari; arhivează din nou fișierele în părți mai mici sau cu alt instrument.</string>
+    <string name="import_failed_wrapped_archive">Arhiva depășește 4 GB și a fost creată cu un program care strică arhivele atât de mari; arhivează din nou fișierele în părți mai mici sau cu alt program.</string>
     <string name="import_failed_interrupted">Importul s-a oprit pentru că Campfire nu a mai putut lucra în fundal. Nu s-a importat nimic; încearcă din nou ca să-l reiei de la început.</string>
     <string name="import_notification_channel">Importuri</string>
     <string name="import_review_title">Verifică importul</string>
@@ -635,7 +635,7 @@
     <string name="settings_everything_off">Totul este dezactivat, așa că Campfire e acum o aplicație pentru schimbarea setărilor lui Campfire. Activează ceva la loc ca să fie din nou util.</string>
     <string name="settings_chords">Acorduri</string>
     <string name="settings_show_chords">Arată acordurile</string>
-    <string name="settings_chords_description">Împreună cu tonalitatea, transpunerea și capodastrul. Cu opțiunea dezactivată, cântecele arată doar versurile, iar într-o listă și tonalitatea.</string>
+    <string name="settings_chords_description">Împreună cu tonalitatea, transpunerea și capodastrul. Când opțiunea este dezactivată, cântecele arată doar versurile, iar într-o listă și tonalitatea.</string>
     <string name="settings_show_chords_inline">Arată acordurile în versuri</string>
     <string name="settings_show_chords_inline_description">Arată acordurile în interiorul versurilor, în loc de deasupra lor. Util pe ecrane mici.</string>
     <string name="settings_chord_backgrounds">Fundal în spatele acordurilor</string>
@@ -662,7 +662,7 @@
     <string name="settings_scale_suggestions_description">Arată gamele care se potrivesc fiecărei secțiuni a cântecului, iar în fișa unui acord, gamele care i se potrivesc acestuia.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Arată tempoul cântecului și pornește metronomul lui din cântec. Fila Metronom nu este afectată.</string>
-    <string name="settings_dock_tuner_description">Arată acordorul lângă instrument în dock. Oprit, acordorul este în meniul cântecului.</string>
+    <string name="settings_dock_tuner_description">Arată acordorul lângă instrument în dock. Când opțiunea este dezactivată, acordorul este în meniul cântecului.</string>
     <string name="settings_setlists_description">Fila Liste și adăugarea cântecelor în liste. Dezactivate, listele sunt doar ascunse: niciuna nu este ștearsă.</string>
     <string name="settings_random_picks_description">Cinci cântece aleatorii în capul unei liste de peste 20, noi în fiecare oră</string>
     <string name="settings_song_details_lookup">Detalii online ale cântecelor</string>
@@ -718,9 +718,9 @@
     <string name="settings_auto_scroll_through_setlist">Derulare prin toată lista</string>
     <string name="settings_auto_scroll_through_setlist_description">Pe o coloană, un cântec care se derulează singur continuă să se deruleze când lista trece la următorul. Nu trece niciodată mai departe singur</string>
     <string name="settings_number_sections">Numerotează secțiunile</string>
-    <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume al lor, de exemplu Strofa 1 și Strofa 2</string>
+    <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume al lor, de exemplu Strofă 1 și Strofă 2</string>
     <string name="settings_collapsible_sections">Secțiuni restrângibile</string>
-    <string name="settings_collapsible_sections_description">Restrânge secțiunile pe care nu ai nevoie să le vezi, păstrând doar numele lor. Când opțiunea este oprită, fiecare secțiune apare întreagă, iar cele restrânse sunt ținute minte.</string>
+    <string name="settings_collapsible_sections_description">Restrânge secțiunile pe care nu ai nevoie să le vezi, păstrând doar numele lor. Când opțiunea este dezactivată, fiecare secțiune apare întreagă, iar cele restrânse sunt ținute minte.</string>
     <string name="settings_title_links">Linkuri lângă titlu</string>
     <string name="settings_title_links_description">Arată linkurile și atașamentele unui cântec lângă titlu, unde este loc. Le găsești oricând în „Despre cântec”.</string>
     <string name="settings_song_layout">Dispunere</string>
@@ -863,7 +863,7 @@
     <string name="settings_privacy_policy">Politica de confidențialitate</string>
     <string name="settings_privacy_policy_description">Ce face aplicația cu datele tale</string>
     <string name="settings_open_source_licenses">Licențe open source</string>
-    <string name="settings_open_source_licenses_description">Bibliotecile, fonturile și formele de acorduri pe care se bazează Campfire și licențele lor</string>
+    <string name="settings_open_source_licenses_description">Bibliotecile, fonturile și pozițiile de acorduri pe care se bazează Campfire și licențele lor</string>
     <string name="open_source_licenses_intro">Campfire este open source și se bazează pe munca altora. Selectează o intrare ca să-i citești licența.</string>
     <string name="open_source_licenses_show">Arată licența</string>
     <string name="open_source_licenses_project">Pagina proiectului</string>
@@ -1299,7 +1299,7 @@
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
     <string name="scales_mode_of">Modul %1$s din %2$s</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
-    <string name="scales_also_called">Alte denumiri: %1$s</string>
+    <string name="scales_also_called">Se mai numește %1$s</string>
     <string name="scales_relative_minor">Relativa minoră: %1$s</string>
     <string name="scales_chords">Acordurile gamei</string>
     <string name="scales_sevenths">Acorduri de septimă</string>
@@ -1386,32 +1386,32 @@
     <string name="scale_flamenco">flamenco</string>
     <string name="scale_spanish_eight_tone">spaniol cu opt sunete</string>
     <!-- The other names a scale is known by, comma-separated, shown as "Also called …" and found by the search. -->
-    <string name="scale_aliases_major">Ionian</string>
-    <string name="scale_aliases_mixolydian">Gamă dominantă</string>
-    <string name="scale_aliases_natural_minor">Eolian</string>
-    <string name="scale_aliases_ionian_sharp_5">Major mărit</string>
-    <string name="scale_aliases_dorian_sharp_4">Minor românesc, Doric ucrainean</string>
-    <string name="scale_aliases_phrygian_dominant">Frigic spaniol, Frigic major, Hijaz, Freygish, Ahava Rabbah</string>
-    <string name="scale_aliases_ultralocrian">Superlocrian ♭♭7</string>
-    <string name="scale_aliases_melodic_minor">Minor jazz</string>
-    <string name="scale_aliases_dorian_flat_2">Frigic ♮6</string>
-    <string name="scale_aliases_lydian_dominant">Acustic, Overtone, Lidic ♭7, Mixolidic ♯4</string>
-    <string name="scale_aliases_mixolydian_flat_6">Eolian dominant, Hindus</string>
-    <string name="scale_aliases_locrian_natural_2">Semimicșorat</string>
-    <string name="scale_aliases_altered">Superlocrian, Hexatonal micșorat</string>
-    <string name="scale_aliases_double_harmonic">Bizantin, Hijaz Kar, Arab, Major țigănesc</string>
-    <string name="scale_aliases_hungarian_minor">Minor țigănesc, Minor dublu armonic</string>
-    <string name="scale_aliases_egyptian">Pentatonic suspendat</string>
-    <string name="scale_aliases_man_gong">Pentatonic blues minor</string>
-    <string name="scale_aliases_minor_6_pentatonic">Pentatonic minor cu sextă, Pentatonic doric</string>
-    <string name="scale_aliases_dominant_pentatonic">Pentatonic mixolidic, Pentatonic de septimă dominantă</string>
-    <string name="scale_aliases_ritusen">Yo, Pentatonic blues major</string>
+    <string name="scale_aliases_major">ionian</string>
+    <string name="scale_aliases_mixolydian">gamă dominantă</string>
+    <string name="scale_aliases_natural_minor">eolian</string>
+    <string name="scale_aliases_ionian_sharp_5">major mărit</string>
+    <string name="scale_aliases_dorian_sharp_4">minor românesc, doric ucrainean</string>
+    <string name="scale_aliases_phrygian_dominant">frigic spaniol, frigic major, Hijaz, Freygish, Ahava Rabbah</string>
+    <string name="scale_aliases_ultralocrian">superlocrian ♭♭7</string>
+    <string name="scale_aliases_melodic_minor">minor jazz</string>
+    <string name="scale_aliases_dorian_flat_2">frigic ♮6</string>
+    <string name="scale_aliases_lydian_dominant">acustic, overtone, lidic ♭7, mixolidic ♯4</string>
+    <string name="scale_aliases_mixolydian_flat_6">eolian dominant, hindus</string>
+    <string name="scale_aliases_locrian_natural_2">semimicșorat</string>
+    <string name="scale_aliases_altered">superlocrian, hexatonal micșorat</string>
+    <string name="scale_aliases_double_harmonic">bizantin, Hijaz Kar, arab, major țigănesc</string>
+    <string name="scale_aliases_hungarian_minor">minor țigănesc, minor dublu armonic</string>
+    <string name="scale_aliases_egyptian">pentatonic suspendat</string>
+    <string name="scale_aliases_man_gong">pentatonic blues minor</string>
+    <string name="scale_aliases_minor_6_pentatonic">pentatonic minor cu sextă, pentatonic doric</string>
+    <string name="scale_aliases_dominant_pentatonic">pentatonic mixolidic, pentatonic de septimă dominantă</string>
+    <string name="scale_aliases_ritusen">Yo, pentatonic blues major</string>
     <string name="scale_aliases_in">Sakura</string>
-    <string name="scale_aliases_blues">Blues minor</string>
-    <string name="scale_aliases_prometheus">Mistic</string>
+    <string name="scale_aliases_blues">blues minor</string>
+    <string name="scale_aliases_prometheus">mistic</string>
     <string name="scale_aliases_tritone">Petrușka, Petrushka</string>
-    <string name="scale_aliases_augmented">Hexatonic</string>
-    <string name="scale_aliases_diminished">Octatonic</string>
+    <string name="scale_aliases_augmented">hexatonic</string>
+    <string name="scale_aliases_diminished">octatonic</string>
 
     <!-- Song editor screen -->
     <string name="song_editor_undo">Anulează</string>
@@ -1685,7 +1685,7 @@
     <string name="audience_screen_unlisted_permission">Ca să vezi aici celelalte ecrane, permite acestui site, din setările browserului, să gestioneze ferestrele de pe toate ecranele tale.</string>
     <string name="audience_screen_unlisted_system">Sistemul tău nu lasă aplicațiile să aleagă un ecran, așa că mută tu fereastra pe celălalt.</string>
     <string name="audience_screen_new_window">Fereastră nouă</string>
-    <string name="audience_screen_new_window_description">Mut-o pe celălalt ecran și pune-o pe tot ecranul</string>
+    <string name="audience_screen_new_window_description">Mut-o pe celălalt ecran și extinde-o pe tot ecranul</string>
     <string name="audience_screen_unnamed">Ecran conectat</string>
     <string name="audience_blackout">Ecran negru</string>
     <string name="audience_bring_to_front">Adu în față</string>
@@ -2088,7 +2088,7 @@
     <string name="share_status_open_settings">Deschide setările</string>
     <string name="share_plays_differently">Linkul conține cântecul așa cum este în fișierul lui, fără tonalitatea, tempoul sau capodastrul setate de tine.</string>
     <string name="share_drawings">Include desenele</string>
-    <string name="share_drawings_description">Linkul conține ce este desenat pe cântece. Cu opțiunea dezactivată, desenele rămân doar în biblioteca ta.</string>
+    <string name="share_drawings_description">Linkul conține ce este desenat pe cântece. Când opțiunea este dezactivată, desenele rămân doar în biblioteca ta.</string>
     <string name="share_drawings_failed">Desenele linkului nu au putut fi schimbate. Încearcă din nou peste puțin timp.</string>
     <plurals name="share_attachments_left_out">
         <item quantity="one">%1$d atașament lipsește din link: prea mare pentru a fi partajat</item>
@@ -2227,7 +2227,7 @@
     <string name="shortcut_zoom_reset">Text la mărimea obișnuită</string>
     <string name="shortcut_transpose">Transpune cu un semiton în sus sau în jos</string>
     <string name="shortcut_move_line">Mută rândul în sus sau în jos</string>
-    <string name="shortcut_new_section_here">Secțiune nouă de același fel de aici</string>
+    <string name="shortcut_new_section_here">Secțiune nouă de același fel, începând de aici</string>
     <string name="shortcut_play">Pornește sau oprește derularea automată a cântecului</string>
     <string name="shortcut_play_or_backing">Pornește sau oprește derularea automată a cântecului sau acompaniamentul lui</string>
     <string name="shortcut_song_step_page">Pagina anterioară sau următoare</string>
@@ -2266,7 +2266,7 @@
     <string name="backing_chart_search">Caută acorduri</string>
     <string name="backing_chart_no_search_results">Nimic nu se potrivește cu această căutare.</string>
     <string name="backing_chart_songs_empty">Niciun cântec din bibliotecă nu are o grilă de acorduri.</string>
-    <string name="backing_chart_songs_none_for_meter">Acordurile niciunui cântec nu sunt scrise în %1$s. Schimbă măsura ca să folosești una dintre acestea.</string>
+    <string name="backing_chart_songs_none_for_meter">Acordurile niciunui cântec nu sunt scrise în %1$s. Schimbă măsura ca să folosești unul dintre acestea.</string>
     <string name="backing_chart_songs_none_for_meter_only">Acordurile niciunui cântec nu sunt scrise în %1$s.</string>
     <string name="backing_chart_song_other_meter">În %1$s</string>
     <string name="backing_chart_take">Înlocuiește</string>
