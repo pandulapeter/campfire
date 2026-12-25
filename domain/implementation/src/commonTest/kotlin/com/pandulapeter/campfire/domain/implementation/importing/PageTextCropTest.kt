@@ -294,6 +294,18 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `a page read in another encoding is named and sung in its own letters while the model reads it as it came`() = runTest {
+        val page = "Menu\nLâ€™Ã©tÃ© Chords by RenÃ©e Levi\n\nEm7      G\nDes lanternes Ã©teintes sur la colline\n\nMenu"
+        val cropper = FakePageCropper { songLines(3, 4, titleLine = 1, headerLines = listOf(1)) }
+        val converted = PageTextCrop.cropped(page, null, cropper, Logger { })?.let(PageTextCrop::converted)
+
+        val metadata = ChordProParser.parseMetadata(converted?.songs?.single().orEmpty())
+        assertEquals("L’été" to "Renée Levi", (metadata.title?.ifBlank { null } ?: converted?.title) to (metadata.artist?.ifBlank { null } ?: converted?.artist))
+        assertTrue("éteintes" in converted?.songs?.single().orEmpty(), converted.toString())
+        assertEquals(page.lines(), cropper.askedLines.single().map { it.text })
+    }
+
+    @Test
     fun `a song is read from the side its page marks its rows with and from its letters’ own without marks`() = runTest {
         suspend fun songOf(pair: String, isRightToLeft: Boolean?): String {
             val text = "Menu\nSign in\n\n$pair\n\nComments"

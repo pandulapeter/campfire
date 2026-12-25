@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSplitter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.chordpro.convert.PageTextRepair
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
@@ -100,11 +101,10 @@ internal object PageTextCrop {
      */
     suspend fun cropped(text: String, marks: List<PageLineMarks?>?, cropper: PageCropper, logger: Logger, isChordPro: Boolean = false, pageTitle: String? = null): CroppedPage? {
         val pageLines = pageTextLinesOf(text, marks)
-        val lines = pageLines.map { it.text }
         if (marks == null) {
-            logger.log("Page crop: ${lines.size} lines, no structure marks")
+            logger.log("Page crop: ${pageLines.size} lines, no structure marks")
         } else {
-            logger.log("Page crop: ${lines.size} lines, structure marks for ${marks.size}, ${pageLines.count { it.marks != null }} aligned")
+            logger.log("Page crop: ${pageLines.size} lines, structure marks for ${marks.size}, ${pageLines.count { it.marks != null }} aligned")
         }
         val found = try {
             cropper.songLinesOf(pageLines)
@@ -114,6 +114,9 @@ internal object PageTextCrop {
             logger.log("Could not crop the page: ${exception.message}")
             null
         } ?: return null
+        // The model reads the page as it came, which is what it learned from; ChordPro is its author's, whatever it holds.
+        val lines = pageLines.map { it.text }.let { if (isChordPro) it else PageTextRepair.repaired(it) }
+        val ownTitle = pageTitle?.let { PageTextRepair.repaired(listOf(it)).single() }
         val cropped = croppedLines(lines, found, isChordPro) ?: return null
         val artist = found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) }
         val title = found.titleLine?.takeIf { it in cropped.heading }?.let { PageTitle.ofHeading(lines[it], isArtistKnown = artist != null) }
@@ -145,7 +148,7 @@ internal object PageTextCrop {
             names = lines.filterIndexed { index, line -> line.isNotBlank() && (index !in kept || ':' in line) },
             details = details,
             direction = pageLineDirectionsOf(text, marks).let { directions -> PageDirection.of(withHeader.map { lines[it] }, withHeader.map { directions[it] }) },
-            pageTitle = pageTitle,
+            pageTitle = ownTitle,
         )
     }
 

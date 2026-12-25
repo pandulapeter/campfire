@@ -39,6 +39,12 @@ internal object ChordSheetText {
             '\ufb03' -> append("ffi")
             '\ufb04' -> append("ffl")
             '\ufb05', '\ufb06' -> append("st")
+            // Bars drawn in characters of their own. A broken one behind a letter with an accent is what is left of a garbled letter.
+            '\u2502', '\u2503' -> append('|')
+            '\u00a6' -> append(if (before != null && before.code > 0x7f) c else '|')
+            // A line break of its own rather than the encoding's ellipsis.
+            '\u0085' -> append(' ')
+            in '\u0080'..'\u009f' -> append(WINDOWS_1252[c - '\u0080'])
             else -> if (c.code >= 0x20 || c.isWhitespace()) append(if (c.isWhitespace() || c == '\u00a0' || c in '\u2000'..'\u200a' || c == '\u202f') ' ' else c)
         }
     }
@@ -57,6 +63,10 @@ internal object ChordSheetText {
 
     /** [value] as a header line holds it: on one line, no brace ending its directive, and no run of spaces a page's layout left. */
     internal fun headerValue(value: String) = value.replace('{', '(').replace('}', ')').replace(WHITE_SPACE, " ").trim()
+
+    /** What Windows-1252 writes with the codes from 0x80 to 0x9F, which other encodings keep for controls no text holds; its five unused ones as they are. */
+    internal const val WINDOWS_1252 = "\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f" +
+        "\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178"
 
     private val WHITE_SPACE = Regex("\\s+")
 }
