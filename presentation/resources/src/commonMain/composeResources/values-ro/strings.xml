@@ -68,9 +68,9 @@
         <item quantity="other">%1$d de fișiere deja în bibliotecă</item>
     </plurals>
     <plurals name="import_status_left_out">
-        <item quantity="one">%1$d fișier omis la alegerea ta</item>
-        <item quantity="few">%1$d fișiere omise la alegerea ta</item>
-        <item quantity="other">%1$d de fișiere omise la alegerea ta</item>
+        <item quantity="one">%1$d fișier omis de tine</item>
+        <item quantity="few">%1$d fișiere omise de tine</item>
+        <item quantity="other">%1$d de fișiere omise de tine</item>
     </plurals>
     <plurals name="import_status_skipped">
         <item quantity="one">%1$d fișier neacceptat sau nevalid</item>
@@ -474,7 +474,7 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Etichete</string>
     <string name="songs_tags_none">Fără etichete</string>
-    <string name="songs_tags_followed">Urmărit</string>
+    <string name="songs_tags_followed">Link urmărit</string>
     <string name="songs_tags_no_longer_updated">Nu se mai actualizează</string>
     <string name="followed_updated_on">Actualizat pe %1$s</string>
     <string name="followed_needs_newer_campfire">Actualizează Campfire pentru cea mai recentă versiune</string>
@@ -558,7 +558,7 @@
     <string name="setlists_unarchive">Dezarhivează lista</string>
     <string name="setlists_archived">Arhivată</string>
     <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
-    <string name="shared_link_mark">Partajat ca link</string>
+    <string name="shared_link_mark">Link partajat</string>
     <string name="section_header_expanded">Extins</string>
     <string name="section_header_collapsed">Restrâns</string>
     <string name="setlists_share">Partajează lista</string>
@@ -750,7 +750,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, numărate de la tonalitatea cântecului, Sa fiind tonica: swarele komal (coborâte) cu litere mici (re, ga, dha, ni), tivra Ma ca Ma♯. Un cântec care nu își indică tonalitatea este numărat de la cea sugerată de acordurile sale, iar editorul folosește mereu litere.</string>
     <string name="settings_accidentals">Alterații</string>
-    <string name="settings_accidentals_description">Dacă un acord pe o clapă neagră se scrie cu bemol (%1$s) sau cu diez (%2$s). Cu „Original”, acordurile rămân scrise ca în fișierul cântecului, iar cele transpuse primesc varianta potrivită tonalității.</string>
+    <string name="settings_accidentals_description">Acordurile de pe clapele negre se scriu cu bemoli (%1$s) sau cu diezi (%2$s). Cu „Original”, acordurile rămân scrise ca în fișierul cântecului, iar cele transpuse primesc varianta potrivită tonalității.</string>
     <string name="settings_accidentals_original">Original</string>
     <string name="settings_accidentals_flats">Bemoli (♭)</string>
     <string name="settings_accidentals_sharps">Diezi (♯)</string>
@@ -794,7 +794,7 @@
     <string name="settings_app_icon_launcher">Colorează pictograma din launcher</string>
     <string name="settings_app_icon_launcher_description">Pictograma de pe ecranul de pornire preia culoarea de mai sus. Prima schimbare are efect după ce ieși din Campfire, iar unele launchere scot pictograma de pe ecranul de pornire când se schimbă.</string>
     <string name="settings_app_icon_home_screen">Colorează pictograma aplicației</string>
-    <string name="settings_app_icon_home_screen_description">Pictograma de pe ecranul de pornire preia culoarea de mai sus. iOS confirmă fiecare schimbare printr-un mesaj.</string>
+    <string name="settings_app_icon_home_screen_description">Pictograma de pe ecranul principal preia culoarea de mai sus. iOS confirmă fiecare schimbare printr-un mesaj.</string>
     <string name="settings_app_icon_window">Colorează pictograma ferestrei</string>
     <string name="settings_app_icon_window_description">Pictograma ferestrei preia culoarea de mai sus cât timp Campfire este deschis</string>
     <string name="settings_app_icon_browser_tab">Colorează pictograma filei</string>
@@ -943,7 +943,7 @@
     <string name="backing_kick">Toba mare</string>
     <string name="backing_snare">Toba mică</string>
     <string name="backing_open_hat">Hi-hat deschis</string>
-    <string name="backing_rim">Ramă</string>
+    <string name="backing_rim">Rim</string>
     <string name="backing_clap">Bătaie din palme</string>
     <string name="backing_low_tom">Tom grav</string>
     <string name="backing_mid_tom">Tom mediu</string>
@@ -1012,7 +1012,7 @@
     <string name="backing_chords_shorter">De două ori mai scurte</string>
     <string name="backing_chords_longer">De două ori mai lungi</string>
     <string name="backing_lengths_strum_row">Sub aceste măsuri cântă un model de ritm, așa că acordurile lor își păstrează durata.</string>
-    <string name="backing_lengths_unpaired">„De două ori mai scurte” cere un număr par de măsuri pe fiecare rând, fără semn de repetiție sau volta între două măsuri pe care le unește.</string>
+    <string name="backing_lengths_unpaired">„De două ori mai scurte” cere un număr par de măsuri pe fiecare rând, fără semn de repetiție sau voltă între două măsuri pe care le unește.</string>
     <string name="backing_lengths_split_cell">Aici o parte a măsurii este împărțită între trei acorduri, ceea ce nu se poate scrie la altă durată.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -1126,7 +1126,7 @@
         <item quantity="few">%1$d secțiuni au acordurile din %2$s</item>
         <item quantity="other">%1$d de secțiuni au acordurile din %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Cântă peste %1$s</string>
+    <string name="backing_sung_suggestion_action">Acompaniază cu %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Grilă din acorduri</string>
@@ -1756,11 +1756,11 @@
     <string name="song_details_key_change">Tonalitate: %1$s</string>
     <string name="tab_notice_octave_up">Mutată cu o octavă mai sus ca să rămână pe grif</string>
     <string name="tab_notice_octave_down">Mutată cu o octavă mai jos ca să rămână pe grif</string>
-    <string name="tab_notice_other_instrument">Tabulatură pentru %1$s, mutată pe instrumentul tău</string>
+    <string name="tab_notice_other_instrument">%1$s: tabulatură mutată pe instrumentul tău</string>
     <string name="tab_notice_not_moved">Afișată așa cum e scrisă: nu poate fi mutată pe acordajul tău</string>
-    <string name="tab_notice_not_moved_instrument">Tabulatură pentru %1$s, afișată așa cum e scrisă: nu poate fi mutată pe instrumentul tău</string>
+    <string name="tab_notice_not_moved_instrument">%1$s: tabulatură afișată așa cum e scrisă, pentru că nu poate fi mutată pe instrumentul tău</string>
     <string name="tab_notice_hidden">Tabulatură ascunsă</string>
-    <string name="tab_notice_hidden_instrument">Tabulatură pentru %1$s ascunsă</string>
+    <string name="tab_notice_hidden_instrument">%1$s: tabulatură ascunsă</string>
     <string name="song_details_svg_not_shown">Imaginea SVG nu este afișată</string>
     <string name="song_details_dock_playing">Interpretare</string>
     <string name="song_details_dock_tempo">Tempo</string>
@@ -2007,7 +2007,7 @@
     <string name="print_as_written_left_out_description">Fiecare fișier cum e în biblioteca ta, fără ce este dezactivat</string>
     <string name="print_extras">Include</string>
     <string name="print_extras_images">Imagini și copertă</string>
-    <string name="print_extras_backing_description">Stiluri, cum se cântă secțiunile, tablaturile și melodiile și grilele ascunse pe pagină</string>
+    <string name="print_extras_backing_description">Stiluri, cum se cântă secțiunile, tabulaturile și melodiile, precum și grilele ascunse pe pagină</string>
     <string name="print_extras_kept_description">Lasă deoparte ce nu le trebuie altor aplicații, pentru fișiere mai curate. Cântecele din biblioteca ta nu se schimbă.</string>
     <string name="print_extras_left_out_description">Ce este dezactivat lipsește din fișier. Cântecele din biblioteca ta nu se schimbă.</string>
     <plurals name="print_files_setlist_description">
@@ -2170,7 +2170,7 @@
     <string name="preference_sync_colors">Culori</string>
     <string name="preference_sync_colors_description">Culoarea temei, culoarea de accent, sepia și pictograma aplicației</string>
     <string name="preference_sync_light_or_dark">Deschis sau întunecat</string>
-    <string name="preference_sync_light_or_dark_description">Dacă tema este deschisă, întunecată sau urmează sistemul, și fundalul ecranului publicului</string>
+    <string name="preference_sync_light_or_dark_description">Tema deschisă, întunecată sau a sistemului și fundalul ecranului publicului</string>
     <string name="preference_sync_features_description">Ecrane, extra, funcții online și explicații pentru butoane</string>
     <string name="preference_sync_sorting">Sortare</string>
     <string name="preference_sync_sorting_description">Ordinea cântecelor, listelor, etichetelor și limbilor</string>
