@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.flashesSeenAt
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
@@ -32,6 +34,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_bar
 import com.pandulapeter.campfire.presentation.resources.backing_bar
@@ -223,6 +226,25 @@ internal class BackingSectionsTest {
         val (flashed) = flashesSeenAt(editButton(first))
         assertTrue(flashed, "The section did not flash once the repeated bar's sheet had closed.")
         waitForLibrary { sections().first().bars.size == bars + 2 }
+    }
+
+    @Test
+    fun `a bar’s parts are listed from the left in Hebrew as the lane plays them`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.HEBREW),
+        preferenceFiles = mapOf(
+            BACKING_DRAFT_FILE to BackingDraftText.of(bpm = 120, style = null).substringBefore("{start_of_grid}") +
+                "{start_of_grid: label=\"$VERSE\"}\n| F Bb |\n{end_of_grid}\n",
+        ),
+    ) {
+        openBacking()
+        val bar = hasContentDescription(string(Res.string.backing_bar, 1)) and hasClickAction() and !inSheet
+        onNode(bar).performScrollTo()
+        tap(bar)
+        // The bar's parts come before the suggested chords, which may name the same ones.
+        val (first, second) = listOf("F", "B♭").map { chord ->
+            onAllNodes(hasText(chord.isolatedLeftToRight()) and isSelectable() and inSheet).fetchSemanticsNodes().first().boundsInRoot
+        }
+        assertTrue(first.right < second.left, "The bar's first part is at $first and its second at $second.")
     }
 
     @Test

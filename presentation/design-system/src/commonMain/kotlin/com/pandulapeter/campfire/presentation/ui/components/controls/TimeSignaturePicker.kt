@@ -20,10 +20,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -76,45 +79,53 @@ fun TimeSignaturePicker(
             }
         }
     }
-    Row(
-        modifier = Modifier.padding(start = horizontalPadding, top = TIME_SIGNATURE_STEPPERS_GAP, end = horizontalPadding),
-        horizontalArrangement = Arrangement.spacedBy(TIME_SIGNATURE_SLASH_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Stepper(
-            value = timeSignature.beats.toString(),
-            isDefault = true,
-            decreaseIcon = painterResource(Res.drawable.ic_subtract),
-            decreaseLabel = stringResource(Res.string.metronome_beats_decrease),
-            canDecrease = timeSignature.beats > TimeSignature.BEATS_RANGE.first,
-            onDecrease = { onChange(timeSignature.copy(beats = timeSignature.beats - 1)) },
-            increaseIcon = painterResource(Res.drawable.ic_add),
-            increaseLabel = stringResource(Res.string.metronome_beats_increase),
-            canIncrease = timeSignature.beats < TimeSignature.BEATS_RANGE.last,
-            onIncrease = { onChange(timeSignature.copy(beats = timeSignature.beats + 1)) },
-            resetLabel = null,
-            onReset = null,
-        )
-        Text(
-            text = TIME_SIGNATURE_SLASH,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        val unitIndex = TimeSignature.UNITS.indexOf(timeSignature.unit)
-        Stepper(
-            value = timeSignature.unit.toString(),
-            isDefault = true,
-            decreaseIcon = painterResource(Res.drawable.ic_subtract),
-            decreaseLabel = stringResource(Res.string.metronome_beat_unit_decrease),
-            canDecrease = unitIndex > 0,
-            onDecrease = { onChange(timeSignature.copy(unit = TimeSignature.UNITS[unitIndex - 1])) },
-            increaseIcon = painterResource(Res.drawable.ic_add),
-            increaseLabel = stringResource(Res.string.metronome_beat_unit_increase),
-            canIncrease = unitIndex < TimeSignature.UNITS.lastIndex,
-            onIncrease = { onChange(timeSignature.copy(unit = TimeSignature.UNITS[unitIndex + 1])) },
-            resetLabel = null,
-            onReset = null,
-        )
+    // The beats stand before the slash in every language, as in the signature itself; each stepper keeps the language's.
+    val layoutDirection = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = Modifier.padding(start = horizontalPadding, top = TIME_SIGNATURE_STEPPERS_GAP, end = horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(TIME_SIGNATURE_SLASH_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                Stepper(
+                    value = timeSignature.beats.toString(),
+                    isDefault = true,
+                    decreaseIcon = painterResource(Res.drawable.ic_subtract),
+                    decreaseLabel = stringResource(Res.string.metronome_beats_decrease),
+                    canDecrease = timeSignature.beats > TimeSignature.BEATS_RANGE.first,
+                    onDecrease = { onChange(timeSignature.copy(beats = timeSignature.beats - 1)) },
+                    increaseIcon = painterResource(Res.drawable.ic_add),
+                    increaseLabel = stringResource(Res.string.metronome_beats_increase),
+                    canIncrease = timeSignature.beats < TimeSignature.BEATS_RANGE.last,
+                    onIncrease = { onChange(timeSignature.copy(beats = timeSignature.beats + 1)) },
+                    resetLabel = null,
+                    onReset = null,
+                )
+            }
+            Text(
+                text = TIME_SIGNATURE_SLASH,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val unitIndex = TimeSignature.UNITS.indexOf(timeSignature.unit)
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                Stepper(
+                    value = timeSignature.unit.toString(),
+                    isDefault = true,
+                    decreaseIcon = painterResource(Res.drawable.ic_subtract),
+                    decreaseLabel = stringResource(Res.string.metronome_beat_unit_decrease),
+                    canDecrease = unitIndex > 0,
+                    onDecrease = { onChange(timeSignature.copy(unit = TimeSignature.UNITS[unitIndex - 1])) },
+                    increaseIcon = painterResource(Res.drawable.ic_add),
+                    increaseLabel = stringResource(Res.string.metronome_beat_unit_increase),
+                    canIncrease = unitIndex < TimeSignature.UNITS.lastIndex,
+                    onIncrease = { onChange(timeSignature.copy(unit = TimeSignature.UNITS[unitIndex + 1])) },
+                    resetLabel = null,
+                    onReset = null,
+                )
+            }
+        }
     }
 }
 

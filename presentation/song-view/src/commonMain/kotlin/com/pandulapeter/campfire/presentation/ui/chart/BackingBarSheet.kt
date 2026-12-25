@@ -22,14 +22,18 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -157,7 +161,10 @@ fun BackingBarSheet(
     }
 }
 
-/** The bar's parts in order, a cell split in halves as two, the one being picked for selected. */
+/**
+ * The bar's parts in the order they are played, from the left in every language as on the lane, a cell split in halves as
+ * two, the one being picked for selected.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BarParts(
@@ -167,21 +174,25 @@ private fun BarParts(
     onSelected: (BarPart) -> Unit,
 ) {
     val held = stringResource(Res.string.backing_bar_hold)
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().animateContentSize().padding(start = 16.dp, end = 16.dp, top = 16.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        cells.forEachIndexed { cell, parts ->
-            parts.ifEmpty { listOf(null) }.forEachIndexed { part, chord ->
-                val name = chord?.let { chordLabelOf(it, notation) } ?: HOLD_MARK
-                SelectableChip(
-                    modifier = if (chord == null) Modifier.semantics { contentDescription = held } else Modifier,
-                    isSelected = selected == BarPart(cell, part),
-                    role = Role.RadioButton,
-                    onClick = { onSelected(BarPart(cell, part)) },
-                ) { contentColor ->
-                    Text(text = name, style = MaterialTheme.typography.labelLarge, color = contentColor)
+    // In their own order, but at the side the rest of the sheet starts at.
+    val alignment = if (LocalLayoutDirection.current == LayoutDirection.Rtl) Alignment.End else Alignment.Start
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().animateContentSize().padding(start = 16.dp, end = 16.dp, top = 16.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, alignment),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            cells.forEachIndexed { cell, parts ->
+                parts.ifEmpty { listOf(null) }.forEachIndexed { part, chord ->
+                    val name = chord?.let { chordLabelOf(it, notation) } ?: HOLD_MARK
+                    SelectableChip(
+                        modifier = if (chord == null) Modifier.semantics { contentDescription = held } else Modifier,
+                        isSelected = selected == BarPart(cell, part),
+                        role = Role.RadioButton,
+                        onClick = { onSelected(BarPart(cell, part)) },
+                    ) { contentColor ->
+                        Text(text = name, style = MaterialTheme.typography.labelLarge, color = contentColor)
+                    }
                 }
             }
         }
