@@ -1430,7 +1430,7 @@
     <string name="song_editor_transpose_text_up">Trasponi il testo su</string>
     <string name="song_editor_transpose_text_down">Trasponi il testo giù</string>
     <string name="song_editor_prettify">Riordina il ChordPro</string>
-    <string name="song_editor_revert">Annulla tutte le modifiche</string>
+    <string name="song_editor_revert">Scarta tutte le modifiche</string>
     <string name="song_editor_chordpro_reference">Guida a ChordPro</string>
     <string name="song_editor_find">Trova</string>
     <string name="song_editor_find_and_replace">Trova e sostituisci</string>

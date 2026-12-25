@@ -1488,7 +1488,7 @@
     <string name="song_editor_transpose_text_up">Транспонувати текст вище</string>
     <string name="song_editor_transpose_text_down">Транспонувати текст нижче</string>
     <string name="song_editor_prettify">Упорядкувати ChordPro</string>
-    <string name="song_editor_revert">Скасувати всі зміни</string>
+    <string name="song_editor_revert">Відкинути всі зміни</string>
     <string name="song_editor_chordpro_reference">Довідка з ChordPro</string>
     <string name="song_editor_find">Знайти</string>
     <string name="song_editor_find_and_replace">Знайти й замінити</string>
