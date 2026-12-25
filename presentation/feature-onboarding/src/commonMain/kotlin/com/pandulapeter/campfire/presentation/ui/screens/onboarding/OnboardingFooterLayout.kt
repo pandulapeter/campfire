@@ -35,6 +35,24 @@ internal fun onboardingDotsStart(
 }
 
 /**
+ * How wide the start and end slots are, of the widths the widest label of each asks for: those where they fit beside each
+ * other in [width] with a [gap] between them, and otherwise the room there is, shared in proportion, so that neither button
+ * covers the other and the longer label is not the only one made smaller.
+ */
+internal fun onboardingSlotWidths(
+    width: Int,
+    startAskedWidth: Int,
+    endAskedWidth: Int,
+    gap: Int,
+): Pair<Int, Int> {
+    val room = (width - gap).coerceAtLeast(0)
+    val asked = startAskedWidth + endAskedWidth
+    if (asked <= room) return startAskedWidth to endAskedWidth
+    val startWidth = (room.toLong() * startAskedWidth / asked).toInt()
+    return startWidth to room - startWidth
+}
+
+/**
  * Whether the footer puts the dots on a line of their own above the buttons: where the widest the start and end slots
  * can be ([startSlotWidth], [endSlotWidth]) and the widest the dots can be ([dotsMaxWidth], every step shown) do not
  * fit in [width] with a [gap] on each side of the dots. Beside them, a button would have to break its label. Decided

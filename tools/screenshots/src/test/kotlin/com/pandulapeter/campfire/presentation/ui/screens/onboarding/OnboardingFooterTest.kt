@@ -37,9 +37,9 @@ import kotlin.test.assertTrue
 internal class OnboardingFooterTest {
 
     @Test
-    fun `the footer's labels stay whole and on one line in every language at the default and a large text size`() {
+    fun `the footer's labels stay whole and on one line in every language at every text size`() {
         APP_LANGUAGES.forEach { language ->
-            listOf(1f, 1.3f).forEach { textScale ->
+            listOf(1f, 1.3f, 2f).forEach { textScale ->
                 runAppTest(isFirstRun = true, appearance = TestAppearance(language = language, textScale = textScale)) {
                     val case = "${language.id} at $textScale"
                     assertFooter(case, string(Res.string.onboarding_skip), string(Res.string.onboarding_next))
@@ -67,6 +67,7 @@ internal class OnboardingFooterTest {
             .let { onNode(it).fetchSemanticsNode().boundsInRoot }
         // Which button is on the left is the language's direction.
         val (left, right) = listOf(start, end).sortedBy { it.left }
+        assertTrue(left.right <= right.left, "$case: the two buttons ($start, $end) overlap.")
         val isBeside = left.right <= dots.left && dots.right <= right.left
         val isAbove = dots.bottom <= start.top && dots.bottom <= end.top
         assertTrue(isBeside || isAbove, "$case: the dots ($dots) overlap the buttons ($start, $end).")

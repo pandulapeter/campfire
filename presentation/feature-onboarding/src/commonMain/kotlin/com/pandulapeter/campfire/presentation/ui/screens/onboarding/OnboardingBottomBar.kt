@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -45,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import com.pandulapeter.campfire.presentation.ui.navigation.previousOnboardingStep
 import kotlinx.coroutines.CoroutineScope
@@ -67,7 +70,8 @@ import kotlinx.coroutines.launch
  * the slots where both fit, and moved toward the narrower one where they do not ([onboardingDotsStart]). Where the slots
  * and the widest the dots can be cannot share the line at all (large text, a longer language), the dots go to a line of
  * their own above the buttons ([onboardingFooterIsStacked]), so that no label is ever broken, and travel between the
- * two when the window or the text size changes across the threshold.
+ * two when the window or the text size changes across the threshold. Slots that do not fit beside each other either share the
+ * line ([onboardingSlotWidths]), their labels made smaller.
  */
 @Composable
 internal fun OnboardingBottomBar(
@@ -105,11 +109,11 @@ internal fun OnboardingBottomBar(
     ) { constraints ->
         val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
         // Measured and never placed, so they are neither drawn nor touched; their semantics are cleared all the same.
-        val startSlotWidth = subcompose(FooterSlot.START_CANDIDATES) {
+        val startAskedWidth = subcompose(FooterSlot.START_CANDIDATES) {
             TextButton(onClick = {}, modifier = Modifier.clearAndSetSemantics {}) { Text(backLabel) }
             FilledTonalButton(onClick = {}, modifier = Modifier.clearAndSetSemantics {}, contentPadding = FOOTER_BUTTON_PADDING) { Text(closeLabel) }
         }.maxOf { it.measure(looseConstraints).width }
-        val endSlotWidth = subcompose(FooterSlot.END_CANDIDATES) {
+        val endAskedWidth = subcompose(FooterSlot.END_CANDIDATES) {
             Button(onClick = {}, modifier = Modifier.clearAndSetSemantics {}, contentPadding = FOOTER_BUTTON_PADDING) { Text(nextLabel) }
             Button(onClick = {}, modifier = Modifier.clearAndSetSemantics {}, contentPadding = FOOTER_BUTTON_PADDING) { Text(lastLabel) }
         }.maxOf { it.measure(looseConstraints).width }
@@ -117,6 +121,7 @@ internal fun OnboardingBottomBar(
         val dots = subcompose(FooterSlot.DOTS) { OnboardingPageIndicator(steps = steps, currentStep = currentStep, position = pagerPosition) }.single().measure(looseConstraints)
         val width = constraints.maxWidth
         val gap = FOOTER_DOTS_GAP.roundToPx()
+        val (startSlotWidth, endSlotWidth) = onboardingSlotWidths(width = width, startAskedWidth = startAskedWidth, endAskedWidth = endAskedWidth, gap = gap)
         val isStacked = onboardingFooterIsStacked(
             width = width,
             startSlotWidth = startSlotWidth,
@@ -143,12 +148,12 @@ internal fun OnboardingBottomBar(
                 contentAlignment = Alignment.CenterStart,
             ) { canGoBack ->
                 if (canGoBack) {
-                    TextButton(onClick = onBack) { Text(backLabel) }
+                    TextButton(onClick = onBack) { FooterLabel(backLabel) }
                 } else {
-                    FilledTonalButton(onClick = onClose, contentPadding = FOOTER_BUTTON_PADDING) { Text(closeLabel) }
+                    FilledTonalButton(onClick = onClose, contentPadding = FOOTER_BUTTON_PADDING) { FooterLabel(closeLabel) }
                 }
             }
-        }.single().measure(looseConstraints)
+        }.single().measure(looseConstraints.copy(maxWidth = startSlotWidth))
         val end = subcompose(FooterSlot.END) {
             Button(onClick = onNext, contentPadding = FOOTER_BUTTON_PADDING) {
                 // Keyed on the label rather than on the page, so that an import arriving or settling on the last page
@@ -158,10 +163,10 @@ internal fun OnboardingBottomBar(
                     transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
                     contentAlignment = Alignment.Center,
                 ) { label ->
-                    Text(label)
+                    FooterLabel(label)
                 }
             }
-        }.single().measure(looseConstraints)
+        }.single().measure(looseConstraints.copy(maxWidth = endSlotWidth))
         val lineHeight = maxOf(start.height, dots.height, end.height)
         val stackedHeight = dots.height + gap + maxOf(start.height, end.height)
         val height = lerp(lineHeight, stackedHeight, progress)
@@ -174,6 +179,15 @@ internal fun OnboardingBottomBar(
         }
     }
 }
+
+/** A button's label, made smaller where the two slots have to share the line. */
+@Composable
+private fun FooterLabel(text: String) = Text(
+    text = text,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    autoSize = LocalTextStyle.current.fontSize.shrinkToFit(),
+)
 
 /**
  * How far the footer is on its way to the stacked arrangement. Not a state: only the [Animatable] is read, created at

@@ -73,4 +73,14 @@ class OnboardingFooterLayoutTest {
     fun `room for less than the gap is shared between the two sides`() {
         assertEquals(95, onboardingDotsStart(width = 300, dotsWidth = 100, startSlotWidth = 90, endSlotWidth = 100, gap = 8))
     }
+
+    @Test
+    fun `slots that fit beside each other are as wide as they ask`() {
+        assertEquals(100 to 220, onboardingSlotWidths(width = 328, startAskedWidth = 100, endAskedWidth = 220, gap = 8))
+    }
+
+    @Test
+    fun `slots that do not fit share the line in proportion and keep the gap`() {
+        assertEquals(80 to 240, onboardingSlotWidths(width = 328, startAskedWidth = 100, endAskedWidth = 300, gap = 8))
+    }
 }
