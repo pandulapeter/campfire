@@ -1830,7 +1830,7 @@
     <string name="song_image_refused_too_large_to_read">Tento obrázok má viac ako 40 MB, viac, než dokáže Campfire načítať.</string>
     <string name="song_attachment_refused_too_large">Tento súbor má viac ako 50 MB, čo je najviac, koľko pieseň unesie. Pridaj naň radšej odkaz.</string>
     <string name="song_attachment_refused_format">Súbory tohto typu sa nedajú priložiť. Pieseň prijme dokumenty, nahrávky, videá, obrázky a súbory s notovým zápisom.</string>
-    <string name="song_attachment_not_opened">Na tomto zariadení nie je nič, čím by sa dal tento druh súboru otvoriť.</string>
+    <string name="song_attachment_not_opened">V tomto zariadení nie je nič, čím by sa dal tento druh súboru otvoriť.</string>
     <string name="song_attachment_pick_lost">Campfire sa zavrel počas výberu súboru, takže sa súbor nepriložil. Vyber ho znova.</string>
     <string name="song_image_shrunk">Tento obrázok bol pre pieseň príliš veľký, preto sa pridala jeho menšia kópia.</string>
     <string name="song_image_converted">Tento druh obrázka sa nedá zobraziť na každom zariadení, preto sa pridala kópia, ktorá sa zobraziť dá.</string>
@@ -1846,7 +1846,7 @@
     <string name="settings_sync_connection_failed_authorization">Dropbox pripojenie odmietol.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Disk Google pripojenie odmietol.</string>
     <string name="settings_sync_connection_failed_unknown">Pripojenie sa nepodarilo.</string>
-    <string name="settings_sync_connection_failed_storage">Campfire nedokázal na tomto zariadení načítať ani uložiť pripojenie. Skúsi to znova pri ďalšom spustení.</string>
+    <string name="settings_sync_connection_failed_storage">Campfire nedokázal v tomto zariadení načítať ani uložiť pripojenie. Skúsi to znova pri ďalšom spustení.</string>
     <string name="settings_sync_connected_as">Pripojené k Dropboxu ako %1$s</string>
     <string name="settings_sync_connected_as_google_drive">Pripojené k Disku Google ako %1$s</string>
     <string name="settings_sync_disconnect">Odpojiť</string>
@@ -2144,7 +2144,7 @@
     <string name="share_stop_all_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network_google_drive">Na zastavenie zdieľania je potrebné pripojenie k Disku Google. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="settings_sync_disconnect_shared_links">Zdieľané odkazy budú fungovať ďalej, ale prestanú sa aktualizovať. Ak ich chceš aktualizovať a spravovať, pripoj znova ten istý účet.</string>
-    <string name="settings_sync_disconnect_pending_stops">Niektoré piesne alebo setlisty odstránené na tomto zariadení ešte neboli synchronizované. Ak je niektorá z nich zdieľaná, jej odkaz bude fungovať ďalej, pokiaľ pred odpojením nesynchronizuješ.</string>
+    <string name="settings_sync_disconnect_pending_stops">Niektoré piesne alebo setlisty odstránené v tomto zariadení ešte neboli synchronizované. Ak je niektorá z nich zdieľaná, jej odkaz bude fungovať ďalej, pokiaľ pred odpojením nesynchronizuješ.</string>
     <string name="settings_sync_disconnect_stop_sharing">Najprv zastaviť zdieľanie všetkého</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Dropbox sa nepodarilo znova pripojiť. Pôvodné pripojenie stále funguje.</string>
@@ -2158,9 +2158,9 @@
     <string name="preference_sync_off">Každé zariadenie má vlastné</string>
     <string name="preference_sync_on">Spoločné s ostatnými zariadeniami</string>
     <string name="preference_sync_waiting">Čaká na tvoje rozhodnutie</string>
-    <string name="preference_sync_switch">Synchronizovať na tomto zariadení</string>
+    <string name="preference_sync_switch">Synchronizovať v tomto zariadení</string>
     <string name="preference_sync_description">Zdieľaj nastavenia aplikácie s ostatnými zariadeniami. Vyberieš si, ktoré nastavenia to budú.</string>
-    <string name="preference_sync_question">Tieto nastavenia sa na tomto zariadení líšia od spoločných predvolieb: %1$s. Ktoré sa majú použiť?</string>
+    <string name="preference_sync_question">Tieto nastavenia sa v tomto zariadení líšia od spoločných predvolieb: %1$s. Ktoré sa majú použiť?</string>
     <string name="preference_sync_use_shared">Použiť spoločné predvoľby</string>
     <string name="preference_sync_use_device">Použiť všade predvoľby tohto zariadenia</string>
     <string name="preference_sync_footer">Veľkosť textu a hlasitosť vždy zostávajú na každom zariadení.</string>
@@ -2200,7 +2200,7 @@
 
     <!-- Keyboard shortcuts sheet: every shortcut, grouped by where it is heard, and its Settings → About entry -->
     <string name="keyboard_shortcuts">Klávesové skratky</string>
-    <string name="settings_keyboard_shortcuts_description">Všetky klávesy, na ktoré aplikácia na tomto zariadení reaguje</string>
+    <string name="settings_keyboard_shortcuts_description">Všetky klávesy, na ktoré aplikácia v tomto zariadení reaguje</string>
     <string name="shortcut_group_app">Kdekoľvek</string>
     <string name="shortcut_group_main_screens">Hlavné obrazovky</string>
     <string name="shortcut_group_lists">Piesne a setlisty</string>
