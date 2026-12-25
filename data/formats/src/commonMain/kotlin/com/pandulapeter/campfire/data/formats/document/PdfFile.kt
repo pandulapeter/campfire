@@ -46,6 +46,7 @@ internal class PdfFile(input: ByteArray) {
     private var encrypted = false
     /** Found by a lazy recovery scan too, from inside whatever page or font asked, which must not read on regardless. */
     val isEncrypted get() = encrypted
+    val fontPrograms = PdfFontPrograms(this)
     private val streamEnds = PdfStreamEnds(bytes)
     /** Shared by every object parsed, the recovery scan's included, which bounds the memory the parsed objects take. */
     private val syntaxBudget = PdfSyntaxBudget()

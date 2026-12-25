@@ -125,6 +125,13 @@ class PdfFuzzTest {
             add("<< $courier >>")
             stream(zlib(song.encodeToByteArray()), "/Filter /FlateDecode")
         }
+        val shownByProgram = "BT /F1 10 Tf 50 700 Td [(\\001) 500 (\\002\\003)] TJ ET"
+        val compact = PdfTestFonts.compact(
+            glyphs = 4,
+            charset = byteArrayOf(1, 0, 125, 0, 0, 66, 0, 1, 0x87.toByte(), 0),
+            encoding = byteArrayOf(0, 3, 1, 2, 3),
+            strings = listOf("flat"),
+        )
         return listOf(
             PdfTestWriter.song(song),
             PdfTestWriter.song(song, brokenXref = true),
@@ -134,6 +141,8 @@ class PdfFuzzTest {
             type0,
             differences,
             flate.write(),
+            PdfTestFonts.document(shownByProgram, PdfTestFonts.type1(PdfTestFonts.type1Array(1 to "acute", 2 to "a", 3 to "flat"))),
+            PdfTestFonts.document(shownByProgram, compact, key = "FontFile3"),
         )
     }
 
@@ -156,7 +165,7 @@ class PdfFuzzTest {
         val NAMES = listOf(
             "/Type", "/Pages", "/Page", "/Kids", "/Contents", "/Font", "/Filter", "/FlateDecode", "/LZWDecode", "/ASCII85Decode", "/ObjStm", "/XRef",
             "/Prev", "/XRefStm", "/Length", "/Resources", "/XObject", "/Form", "/Subtype", "/DecodeParms", "/Predictor", "/W", "/Index", "/First", "/N",
-            "/ToUnicode", "/DescendantFonts", "/Encoding", "/Differences", "/Root", "/Encrypt", "/Parent", "/MediaBox", "/Matrix", "/Type0", "/Identity-H",
+            "/ToUnicode", "/FontDescriptor", "/FontFile", "/FontFile3", "/Type1C", "/DescendantFonts", "/Encoding", "/Differences", "/Root", "/Encrypt", "/Parent", "/MediaBox", "/Matrix", "/Type0", "/Identity-H",
         )
         val OPENERS = listOf("[", "<<", "(", "q ", "BT ", "/Span << /ActualText (x) >> BDC ", "<< /Type /Pages /Kids [", "1 0 obj\n")
     }

@@ -44,6 +44,19 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
     private var encodedLength = if (cid) 2 else 1
     private var hasStandardMetrics = false
 
+    /** The codes `Differences` names a glyph for, which is what they mean even where that name is of no character. */
+    private val namedCodes = mutableSetOf<Int>()
+
+    /**
+     * Whether the font's own program may say what a code means: only where the PDF gives the font neither a `ToUnicode` map
+     * nor an encoding by name, that of a standard font included; `Differences` alone are differences from the program's own.
+     * A glyph such a map leaves out is left out on purpose.
+     */
+    private var isProgramAsked = false
+
+    /** Read for the first code that asks for it, so that a document whose PDF says it all opens no font program. */
+    private val programEncoding by lazy(LazyThreadSafetyMode.NONE) { file.fontPrograms.encoding(descriptor) }
+
     init {
         file.stream(dictionary["ToUnicode"])?.let(::cmap)
         if (cid) cidWidths() else simpleWidths()
@@ -51,14 +64,11 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
             val specified = file.resolve(dictionary["Encoding"])
             val encodingDictionary = specified as? PdfDictionary
             val name = specified.name() ?: encodingDictionary?.get("BaseEncoding").name() ?: if (isStandardFont()) "StandardEncoding" else null
+            isProgramAsked = name == null && unicode.isEmpty()
             when (name) {
                 "WinAnsiEncoding" -> for (code in 0..255) encoding[code] = winAnsi(code)
                 "MacRomanEncoding" -> for (code in 32..255) encoding[code] = if (code < 128) code.toChar().toString() else macRoman[code - 128].toString()
-                "StandardEncoding" -> {
-                    for (code in 32..126) encoding[code] = code.toChar().toString()
-                    encoding[39] = "\u2019"; encoding[96] = "\u2018"
-                    standardNames.forEach { (code, name) -> encoding[code] = glyphName(name) }
-                }
+                "StandardEncoding" -> standardEncoding.copyInto(encoding)
             }
             var code = 0
             val differences = file.array(encodingDictionary?.get("Differences"))
@@ -66,7 +76,7 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
             file.chargeFontTables(differences.size)
             for (value in differences) when (val item = file.resolve(value)) {
                 is PdfNumber -> code = item.value.toInt()
-                is PdfName -> { if (code in 0..255) encoding[code] = glyphName(item.value); code++ }
+                is PdfName -> { if (code in 0..255) { encoding[code] = glyphName(item.value); namedCodes += code }; code++ }
                 else -> Unit
             }
             accentedWidths()
@@ -97,11 +107,13 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
                 if (mapped != null) break
             }
             val value = code(bytes, index, length)
-            val text = mapped ?: if (length == 1) encoding.getOrNull(value) else null
+            val text = mapped ?: if (length == 1) encoding[value] ?: programText(value) else null
             yield(Glyph(value, text, widths[value] ?: defaultWidth))
             index += length
         }
     }
+
+    private fun programText(code: Int) = if (isProgramAsked && code !in namedCodes) programEncoding[code] else null
 
     private fun isStandardFont() = baseName.startsWith("Helvetica") || baseName.startsWith("Times-") || baseName.startsWith("Courier")
     private fun simpleWidths() {
@@ -243,7 +255,7 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
         internal fun glyphName(name: String): String? {
             val base = name.substringBefore('.')
             if ('_' in base) return base.split('_').map { glyphName(it) ?: return null }.joinToString("")
-            pdfGlyphNames[base]?.let { return it }
+            (pdfGlyphNames[base] ?: pdfSymbolNames[base])?.let { return it }
             if (base.startsWith("uni") && (base.length - 3) % 4 == 0 && base.length > 3) {
                 val codes = base.drop(3).chunked(4).map { it.toIntOrNull(16) ?: return null }
                 return codes.joinToString("") { it.toChar().toString() }
@@ -283,6 +295,16 @@ internal class PdfFont(private val file: PdfFile, dictionary: PdfDictionary) {
             207 to "caron", 208 to "emdash", 225 to "AE", 227 to "ordfeminine", 232 to "Lslash", 233 to "Oslash", 234 to "OE", 235 to "ordmasculine",
             241 to "ae", 245 to "dotlessi", 248 to "lslash", 249 to "oslash", 250 to "oe", 251 to "germandbls",
         )
+
+        /** Adobe's standard encoding, the built-in one of most Type 1 fonts of Latin text. Never written to. */
+        internal val standardEncoding: Array<String?> = Array(256) { code ->
+            when (code) {
+                39 -> "\u2019"
+                96 -> "\u2018"
+                in 32..126 -> code.toChar().toString()
+                else -> standardNames[code]?.let(::glyphName)
+            }
+        }
         private val helveticaWidths = "278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584".split(' ').map(String::toInt)
         private val timesWidths = "250 333 408 500 500 833 778 180 333 333 500 564 250 333 250 278 500 500 500 500 500 500 500 500 500 500 278 278 564 564 564 444 921 722 667 667 722 611 556 722 722 333 389 722 611 889 722 722 556 722 667 556 611 722 722 944 722 722 611 333 278 333 469 500 333 444 500 444 500 444 333 500 500 278 278 500 278 778 500 500 500 500 333 389 278 500 500 722 500 500 444 480 200 480 541".split(' ').map(String::toInt)
     }

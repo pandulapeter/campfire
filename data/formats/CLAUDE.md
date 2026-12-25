@@ -19,7 +19,11 @@ kept.
 
 ## `document/`
 
-- Images and font programs are never decoded. `DocxTextExtractor` opens only `word/document.xml` and `word/styles.xml`;
+- Images are never decoded. A font program is opened only for its own encoding, and only where the PDF gives the font
+  neither a `ToUnicode` map nor a named encoding: what the PDF says wins, and glyphs it leaves unmapped stay out. The
+  programs have a budget of their own, past which they say nothing, so that they never cost a book that reads without them. A program that
+  only numbers its glyphs (`G24`) says nothing, and its text stays unreadable: guessing the letters from a shift would be a
+  rule for one producer. `DocxTextExtractor` opens only `word/document.xml` and `word/styles.xml`;
   the XML parser passes over a DOCTYPE naming an external DTD (every MusicXML file has one; it is never fetched) and
   refuses one with declarations of its own, whose entities could grow without bound. Deleted text and external parts are left out.
 - **Every limit bounds untrusted input; keep them all**, including the per-document work budget (re-reading a shared

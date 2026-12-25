@@ -1224,3 +1224,24 @@ zstroke;01B6
     val (name, codes) = line.split(';')
     name to codes.split(' ').joinToString("") { it.toInt(16).toChar().toString() }
 }
+
+/**
+ * The names of signs a chord sheet is drawn with that the subset above leaves out: Adobe's own, and those TeX's fonts give
+ * the accidentals and the dotless j.
+ */
+internal val pdfSymbolNames: Map<String, String> = mapOf(
+    "Delta" to "\u2206",
+    "arrowboth" to "\u2194",
+    "arrowdown" to "\u2193",
+    "arrowleft" to "\u2190",
+    "arrowright" to "\u2192",
+    "arrowup" to "\u2191",
+    "asteriskmath" to "\u2217",
+    "dotlessj" to "\u0237",
+    "flat" to "\u266d",
+    "minus" to "\u2212",
+    "natural" to "\u266e",
+    "openbullet" to "\u25e6",
+    "sharp" to "\u266f",
+    "similar" to "\u223c",
+)

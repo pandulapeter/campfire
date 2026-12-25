@@ -33,7 +33,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.yield
 import kotlin.math.abs
 
-/** Text-only PDF interpreter. Images, paths and embedded font programs are never opened. */
+/** Text-only PDF interpreter. Images and paths are never opened, an embedded font program only for its encoding. */
 object PdfTextExtractor {
     /**
      * Every glyph that is kept becomes a span of its own until the lines are built, so this is what bounds the memory
