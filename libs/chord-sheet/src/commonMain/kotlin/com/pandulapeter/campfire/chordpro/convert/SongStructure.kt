@@ -218,7 +218,7 @@ internal object SongStructure {
                 LineKind.TAB -> { if (!isInTab) openTab(); add(Line.Raw(" ".repeat(tabIndents[index] ?: 0) + if (candidates[index] == null) line.text else line.text.replace("((", "(").replace("))", ")  ").trimEnd())) }
                 LineKind.CHORD -> {
                     openUnlabelled(index + 1)
-                    if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && holdsChordsOver(lines[index + 1]) && !isInColumn(index + 1) && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1))) {
+                    if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && holdsChordsOver(lines[index + 1]) && (line.isBehindWords || !isInColumn(index + 1) && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1)))) {
                         closeInstrumental()
                         follow(index + 1)
                         addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1))

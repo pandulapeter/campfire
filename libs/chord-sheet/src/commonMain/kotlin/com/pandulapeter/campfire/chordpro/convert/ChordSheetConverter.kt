@@ -92,7 +92,9 @@ public object ChordSheetConverter {
         val titleCounts = HashMap<String, Int>().apply { titles.forEach { title -> if (title != null) this[title] = (this[title] ?: 0) + 1 } }
         return songs.filterIndexed { index, song -> songs.size < 3 || !isContents(song, titles[index], titleCounts) }
             .map { song ->
-                val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(ChordSheetBracketedRows.unbracketed(song)))
+                val read = ChordSheetBracketedRows.unbracketed(song)
+                val rows = ChordSheetChordsBehind.split(read, opensWithTitle = guessesTitle)
+                val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(rows))
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
                 normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist)))
             }.filter { it.isNotBlank() }
@@ -167,7 +169,7 @@ public object ChordSheetConverter {
      */
     public fun convertFragment(text: String, normalize: (String) -> String = { it }): String? {
         if (isChordPro(text)) return null
-        val lines = expandLabels(ChordSheetLooseRows.tidied(ChordSheetBracketedRows.unbracketed(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) })))
+        val lines = expandLabels(ChordSheetLooseRows.tidied(ChordSheetChordsBehind.split(ChordSheetBracketedRows.unbracketed(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) }), opensWithTitle = false)))
         val candidates = chordCandidates(lines)
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates).map { if (it == LineKind.METADATA) LineKind.LYRIC else it }
@@ -424,6 +426,7 @@ public object ChordSheetConverter {
         val hasRicherChords = rows.any { row -> row?.any { rowChord(it.text) && !isBareLetter(it.text) } == true }
         val hasHeading = lines.any { ChordSheetHeadings.parse(it.text) != null }
         return rows.mapIndexed { index, row ->
+            if (lines[index].isBehindWords) return@mapIndexed row
             row?.takeUnless { it.isNotEmpty() && !hasLatinChords && !isPositioned(it) && it.filter { word -> rowChord(word.text) }.all { word -> isBareLatinNote(word.text) } }
                 ?.takeUnless {
                     !hasRicherChords && !hasHeading && it.size >= 2 && isCharacterColumns(lines[index]) && !isPositioned(it) &&

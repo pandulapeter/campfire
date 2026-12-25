@@ -47,9 +47,10 @@ internal object ChordSheetLooseRows {
     fun tidied(lines: List<Rendered>): List<Rendered> {
         val spelling = ChordSheetSpellings.of(lines)
         val texts = lines.map { line -> line.text.takeIf { isReadable(line) } }
-        val firstRead = texts.map { text -> text?.let { read(it, spelling = spelling) } }
+        val spellings = lines.map { spelling ?: if (it.isBehindWords) ChordSheetSpellings.any else null }
+        val firstRead = texts.mapIndexed { index, text -> text?.let { read(it, spelling = spellings[index]) } }
         val isMinusMinor = isMinusMinor(firstRead)
-        val rows = if (isMinusMinor) texts.map { text -> text?.let { read(it, isMinusMinor = true, spelling) } } else firstRead
+        val rows = if (isMinusMinor) texts.mapIndexed { index, text -> text?.let { read(it, isMinusMinor = true, spellings[index]) } } else firstRead
         val names = rows.flatMap { it?.words.orEmpty() }.map { it.text }.filter { rowChord(it) }
         val isLatin = names.any(::isLatinChordBeyondNote)
         val hasFullerNames = names.any { !isBare(it) }
@@ -57,13 +58,13 @@ internal object ChordSheetLooseRows {
         return lines.mapIndexed { index, line ->
             val row = rows[index]?.takeIf { it.isChanged } ?: return@mapIndexed line
             val isPlainRow = chordRow(line) != null
-            if (isPlainRow && spelling == null && !isMinusMinor) return@mapIndexed line
+            if (isPlainRow && spellings[index] == null && !isMinusMinor) return@mapIndexed line
             val chords = row.words.filter { rowChord(it.text) }
             // A name that is a word as well is asked after as it is written, before its spelling is changed.
             val written = chords.map { line.text.substring(it.index, it.end) }
             val areNotes = written.all { isBareLatinNote(it.trim { sign -> !sign.isLetter() && sign != '#' }.replaceFirstChar(Char::uppercaseChar)) }
             val areSyllables = areNotes && written.all { it.first().isLowerCase() }
-            if (areSyllables && !(if (chords.size > 1) isPositioned(chords) && written.distinct().size > 1 else line.text.startsWith(' '))) return@mapIndexed line
+            if (areSyllables && !line.isBehindWords && !(if (chords.size > 1) isPositioned(chords) && written.distinct().size > 1 else line.text.startsWith(' '))) return@mapIndexed line
             val isLone = row.chords == 1 && row.words.size == 1 && spelling != null && if (rows.getOrNull(index + 1) == null) {
                 lines.getOrNull(index + 1)?.text?.isNotBlank() == true
             } else {
@@ -71,14 +72,14 @@ internal object ChordSheetLooseRows {
                 !isBareLatinNote(chords.single().text) && !ChordSheetSpellings.isWordLike(written.single())
             }
             val isShown = when {
-                isPlainRow || row.words.any { it.text in joiningSevenths } -> true
+                isPlainRow || line.isBehindWords || row.words.any { it.text in joiningSevenths } -> true
                 // Names joined in pairs and nothing else are a legend (`H = B`).
                 '=' in line.text && chords.size == line.text.count { it == '=' } * 2 -> false
                 areNotes -> isLatin && written.distinctBy { name -> name.lowercase().filter(Char::isLetter) }.size > 1
                 else -> hasFullerNames || chords.any { !isBare(it.text) }
             }
             val isValue = index > 0 && lines[index - 1].text.trimEnd().endsWith(':') && ChordSheetHeadings.parse(lines[index - 1].text) == null
-            if (!isLone && (row.chords < 2 || !isShown || isValue)) return@mapIndexed line
+            if (!isLone && !line.isBehindWords && (row.chords < 2 || !isShown || isValue)) return@mapIndexed line
             val words = if (isSecondKey) row.words - row.others.map { it.second }.toSet() else row.words
             line.rewritten(words).takeIf { chordRow(it.text) != null } ?: line
         }

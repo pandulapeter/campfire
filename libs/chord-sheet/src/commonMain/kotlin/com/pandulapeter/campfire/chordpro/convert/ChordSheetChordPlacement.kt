@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
 import com.pandulapeter.campfire.chordpro.language.isEuropeanAlphabet
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
@@ -172,7 +173,9 @@ internal object ChordSheetChordPlacement {
         for (index in spans.indices) prefixMaxEnd[index] = maxOf(spans[index].end, prefixMaxEnd.getOrNull(index - 1) ?: Double.NEGATIVE_INFINITY)
         var previous = 0
         val row = chordRow(chords)
-        val notes = row?.notes.orEmpty().toSet()
+        // Behind the words a repeat count stands past them all, where it is the whole line that is sung again.
+        val counts = if (chords.isBehindWords) row?.tokens.orEmpty().filter { ChordProRowMarks.repeatCount.matches(it.text) } else emptyList()
+        val notes = (row?.notes.orEmpty() + counts).toSet()
         val lyricsEnd = lyrics.source.spans.lastOrNull { it.text.isNotBlank() }?.end
         // A chord is hung from its syllable by eye, or by the columns of a plain text, so the edge it hangs from is looked
         // for within an em of the lyric's type.

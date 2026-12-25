@@ -185,6 +185,9 @@ internal data class LineFeatures(
         /** How far short of its column's edge, in ems, a line ends that nothing wrapped. */
         private const val SHORT_OF_EDGE = 4.0
 
+        /** Whether [text] holds a word somebody could sing. */
+        fun isSung(text: String) = sungWord.containsMatchIn(text)
+
         private val sungWord = Regex("\\p{L}{2}")
     }
 }

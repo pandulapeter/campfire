@@ -151,6 +151,15 @@ internal object ChordSheetSpellings {
     private val trailingSign = Regex("(sol|do|re|mi|fa|la|si)(m7?|7)([#b])(/.*)?", RegexOption.IGNORE_CASE)
     private val markedMinor = Regex("^(?:SOL|DO|RE|MI|FA|LA|SI|[SDRMFL][oeiaóéá]l?)[#b]?(?:-|m(?!a))")
 
+    /** Every way a song may write its names at once, for a row that something other than its names shows to be one. */
+    val any = ChordSheetSpelling { word -> spelledOut(word) ?: majorSeventh(word) ?: smallLatin(word, isBareMinor = false) }
+
+    /** Whether [text] is a row of chords in any spelling. */
+    fun isRow(text: String) = ChordSheetConverter.isChordRow(text) || ChordSheetLooseRows.read(text, spelling = any)?.let { it.chords > 0 } == true
+
+    /** Whether [text] is a row of two different chords or more in any spelling. */
+    fun isRowOfSeveral(text: String) = ChordSheetLooseRows.read(text, spelling = any)?.words?.filter { rowChord(it.text) }?.distinctBy { it.text }.orEmpty().size > 1
+
     fun isWordLike(name: String) = name.lowercase() in wordLike
 
     /** The spelled notes that are words too, so that a lone row of them proves nothing. */

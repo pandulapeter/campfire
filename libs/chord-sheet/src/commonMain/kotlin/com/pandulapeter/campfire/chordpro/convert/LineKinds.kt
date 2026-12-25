@@ -159,6 +159,7 @@ internal object LineKinds {
      * the row as the bar line would, and a word or two after the last one (`x2`, `(twice)`).
      */
     private fun grid(context: Context, index: Int): Evidence? {
+        if (context.lines[index].isBehindWords) return null
         val words = tokens(context.lines[index].text).map { it.text }
         val first = words.indexOfFirst(::isGridBar)
         val last = words.indexOfLast(::isGridBar)
@@ -277,7 +278,7 @@ internal object LineKinds {
 
     private fun severalChords(context: Context, index: Int): Evidence? {
         val candidate = context.candidates[index] ?: return null
-        return (candidate.count { rowChord(it.text) } > 1).gives(LineKind.CHORD)
+        return (candidate.count { rowChord(it.text) } > 1 || context.lines[index].isBehindWords).gives(LineKind.CHORD)
     }
 
     /**
