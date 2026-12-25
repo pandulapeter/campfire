@@ -73,9 +73,11 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   label naming none (`Part 1 of 2`) is the tab's own. A note in parentheses on a line of its own right over a staff
   (`(let ring)`) is a comment there, not a lyric ending that section; one over a lyric is a backing vocal.
 
-- `convert` hands ChordPro back untouched. Only the import of a plain text file reads the plain lines naming its song
-  (`withPlainHeader`), and only where a labelled line stands right under them: a lone first line may be a lyric, and of two
-  names no label follows either may be the artist, so those stay in the song.
+- `convert` hands ChordPro back untouched, a document only where it writes directives: one with chords in brackets among
+  its words is a book like any other, split and converted, its brackets kept (`ChordSheetInlineBrackets`). Only the
+  import of a plain text file reads the plain lines naming its song (`withPlainHeader`), and only where a labelled line
+  stands right under them: a lone first line may be a lyric, and of two names no label follows either may be the artist,
+  so those stay in the song.
 
 ## Words any sheet may print
 

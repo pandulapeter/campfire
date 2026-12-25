@@ -73,6 +73,8 @@ internal object ChordSheetChordPlacement {
         val restored = StringBuilder(plain)
         for (bracket in ChordProDirectives.brackets(text)) {
             val name = bracket.content.trim('(', ')', ',', ' ', '\'', '*')
+            // A sheet's own signs (`[F♯]`) are written the way the song's other chords are.
+            if (chord(bracket.content)) chordName(bracket.content).takeIf { it.length == bracket.content.length }?.forEachIndexed { index, char -> restored[bracket.range.first + 1 + index] = char }
             if (bracket.content.startsWith(ANNOTATION_MARKER) || name.none(Char::isLetter) || name.length == 1 || name in noChord || chord(name)) {
                 restored[bracket.range.first] = '['
                 restored[bracket.range.last] = ']'
@@ -122,7 +124,7 @@ internal object ChordSheetChordPlacement {
             var cursor = 0
             for ((start, end, value) in replacements.sortedBy { it.first }) {
                 // A replacement overlapping the one before it would rewrite text that is already a chord, so it is dropped.
-                if (start < cursor || end > text.length || !Graphemes.isBoundary(text, start) || !Graphemes.isBoundary(text, end)) continue
+                if (start < cursor || end > text.length || text.getOrNull(start - 1) == '[' || !Graphemes.isBoundary(text, start) || !Graphemes.isBoundary(text, end)) continue
                 append(text, cursor, start)
                 append("[$value]")
                 cursor = end
