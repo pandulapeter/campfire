@@ -1289,7 +1289,7 @@
     <string name="scales_labels_show_notes">הצגת שמות הצלילים</string>
     <string name="scales_labels_show_degrees">הצגת הדרגות</string>
     <!-- The steps between a scale's notes, e.g. "W W H W W W H": a whole step, a half step, and three semitones. A language may
-         write them as numbers, as Hungarian does: "1 1 ½", and "1½" for three semitones. -->
+         write them as numbers, as Hungarian does: "1 – 1 – ½", and "1½" for three semitones; the app parts numbers with dashes. -->
     <string name="scales_steps_whole">1</string>
     <string name="scales_steps_half">½</string>
     <string name="scales_steps_augmented">1½</string>

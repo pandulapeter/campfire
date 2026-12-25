@@ -30,4 +30,5 @@ switch (`areScalesEnabled`), not the chord ones, and is offered in read only mod
   catalogue's English ones stay as search terms.
 - **The name strings hold the form a title uses** ("C major", "C-dúr", Hungarian hyphenated); German names start with a
   capital, the noun first where an adjective qualifies it (`A-Moll harmonisch`); a name standing alone is capitalized in
-  code (`standaloneScaleName`). Hungarian steps are "1 1 ½", not letters that read as notes.
+  code (`standaloneScaleName`). Hungarian steps are "1 – 1 – ½", not letters that
+  read as notes, and steps in figures are parted by dashes, since "1 ½" reads as "1½".

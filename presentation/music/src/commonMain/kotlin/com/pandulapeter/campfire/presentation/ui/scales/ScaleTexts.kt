@@ -68,18 +68,30 @@ fun scaleDiagramDescription(scale: Scale, rootName: String, notation: ChordNotat
     shownScaleNoteNames(scale, rootName, notation).joinToString(" "),
 )
 
-/** The steps between the notes of [scale], the last closing the octave, as a chart writes them: `W W H W W W H`, or in Hungarian `1 1 ½ 1 1 1 ½`. */
+/** The steps between the notes of [scale], the last closing the octave, in the app's language, see [joinScaleSteps]. */
 @Composable
-internal fun scaleStepsText(scale: Scale): String {
-    val whole = stringResource(Res.string.scales_steps_whole)
-    val half = stringResource(Res.string.scales_steps_half)
-    val augmented = stringResource(Res.string.scales_steps_augmented)
-    return Scales.steps(scale).joinToString(" ") { step ->
-        when (step) {
-            1 -> half
-            2 -> whole
-            3 -> augmented
-            else -> step.toString()
-        }
+internal fun scaleStepsText(scale: Scale) = joinScaleSteps(
+    steps = Scales.steps(scale),
+    whole = stringResource(Res.string.scales_steps_whole),
+    half = stringResource(Res.string.scales_steps_half),
+    augmented = stringResource(Res.string.scales_steps_augmented),
+)
+
+/**
+ * The [steps], in semitones, as a chart writes them: `W W H W W W H`, or in a language that writes them as figures
+ * `1 – 1 – ½ – 1 – 1 – 1 – ½`, where a blank alone would leave a whole step and a half one ("1 ½") looking like the one step
+ * of three semitones ("1½"). No line starts with a dash.
+ */
+internal fun joinScaleSteps(
+    steps: List<Int>,
+    whole: String,
+    half: String,
+    augmented: String,
+) = steps.joinToString(if (whole.first().isDigit()) "\u00A0– " else " ") { step ->
+    when (step) {
+        1 -> half
+        2 -> whole
+        3 -> augmented
+        else -> step.toString()
     }
 }
