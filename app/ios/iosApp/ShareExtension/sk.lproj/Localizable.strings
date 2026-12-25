@@ -12,10 +12,10 @@
 "share_saving" = "Ukladá sa do Campfire…";
 "share_waiting_named" = "„%@“ čaká v Campfire";
 "share_waiting_unnamed" = "Tvoje zdieľanie čaká v Campfire";
-"share_open_app" = "Otvor Campfire a pridaj ho.";
-"share_open_app_several" = "Otvor Campfire a pridaj ich.";
-"share_open_notification" = "Otvor upozornenie alebo Campfire a pridaj ho.";
-"share_open_notification_several" = "Otvor upozornenie alebo Campfire a pridaj ich.";
+"share_open_app" = "Ak ho chceš pridať, otvor Campfire.";
+"share_open_app_several" = "Ak ich chceš pridať, otvor Campfire.";
+"share_open_notification" = "Ak ho chceš pridať, otvor upozornenie alebo Campfire.";
+"share_open_notification_several" = "Ak ich chceš pridať, otvor upozornenie alebo Campfire.";
 "share_unsupported" = "Toto Campfire nevie importovať.";
 "share_unsupported_detail" = "Importuje piesne, obyčajný text, dokumenty PDF a Word a archívy zip.";
 "share_too_large" = "Toto je na import príliš veľké.";
