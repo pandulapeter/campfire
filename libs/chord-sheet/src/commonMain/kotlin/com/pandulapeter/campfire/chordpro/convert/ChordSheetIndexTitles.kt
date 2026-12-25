@@ -20,19 +20,25 @@ package com.pandulapeter.campfire.chordpro.convert
 internal class ChordSheetIndexTitles(val pages: Set<Int>, val titles: Set<ChordSheetSongSplit.Place>) {
     companion object {
         fun of(pages: List<List<ChordSheetSongSplit.Line>>, key: (String) -> String?): ChordSheetIndexTitles? {
-            val entries = pages.mapIndexed { pageIndex, page ->
+            val written = pages.mapIndexed { pageIndex, page ->
+                var previous: ChordSheetSongSplit.Line? = null
                 page.indices.mapNotNull { lineIndex ->
                     val line = page[lineIndex]
-                    if (!line.isTitleShaped) return@mapNotNull null
-                    key(line.text)?.let { Entry(ChordSheetSongSplit.Place(pageIndex, lineIndex), it, page.subList(0, lineIndex).lastOrNull { it.text.isNotBlank() }) }
+                    val above = previous
+                    if (line.text.isNotBlank()) previous = line
+                    if (line.isTitleShaped) key(line.text)?.let { Entry(ChordSheetSongSplit.Place(pageIndex, lineIndex), it, titleOfCredited(line.text)?.let(key), above) } else null
                 }
             }
+            // A page may have the artist beside its title too.
+            val pagesByWhole = written.flatten().groupBy({ it.key }, { it.place.page }).mapValues { it.value.toSet() }
+            val entries = written.map { page -> page.map { if (it.title == null || pagesByWhole.getValue(it.key).size > 1) it else Entry(it.place, it.title, null, it.previous) } }
             val pagesByKey = entries.flatten().groupBy({ it.key }, { it.place.page }).mapValues { it.value.toSet() }
             val indexPages = entries.indices.filter { pageIndex ->
-                val matched = entries[pageIndex].filter { entry -> pagesByKey.getValue(entry.key).any { it != pageIndex } }
-                val pointed = matched.count { entry -> (pagesByKey.getValue(entry.key) - pageIndex).size <= 2 }
+                // Its own page is among an entry's, which are counted, never copied: a refrain may stand on every page.
+                val matched = entries[pageIndex].map { entry -> pagesByKey.getValue(entry.key) }.filter { it.size > 1 }
+                val pointed = matched.count { it.size <= 3 }
                 matched.size >= 3 && matched.size * 2 >= entries[pageIndex].size && pointed * 2 > matched.size &&
-                    matched.flatMap { entry -> pagesByKey.getValue(entry.key) - pageIndex }.toSet().size >= 3
+                    matched.asSequence().flatten().filter { it != pageIndex }.distinct().take(3).count() == 3
             }.toSet()
             if (indexPages.isEmpty()) return null
             val listed = indexPages.flatMap { pageIndex -> entries[pageIndex].map { it.key } }.toSet()
@@ -41,7 +47,22 @@ internal class ChordSheetIndexTitles(val pages: Set<Int>, val titles: Set<ChordS
             val titles = candidates.groupBy { it.key }.values.map { named -> (named.firstOrNull { it.previous == null } ?: named.first()).place }.toSet()
             return if (titles.size >= 2) ChordSheetIndexTitles(indexPages, titles) else null
         }
+
+        /**
+         * The title of an entry with its artist behind it and the page it points to (`Title (Artist) . . . . 12`), which the
+         * song's page has on a line of its own; null for any other line.
+         */
+        private fun titleOfCredited(text: String): String? {
+            val entry = text.trimEnd()
+            val number = entry.indexOfLast { !it.isDigit() } + 1
+            val end = entry.substring(0, number).indexOfLast { !it.isWhitespace() && it !in LEADERS }
+            if (number == entry.length || end < 0 || entry[end] != ')') return null
+            return entry.substring(0, maxOf(0, entry.lastIndexOf('(', end))).takeIf { it.isNotBlank() }
+        }
+
+        private const val LEADERS = ".\u2026\u00b7_"
     }
 
-    private class Entry(val place: ChordSheetSongSplit.Place, val key: String, val previous: ChordSheetSongSplit.Line?)
+    /** A line that may be a title, by the [key] of its text and of the [title] in it where an artist stands behind that. */
+    private class Entry(val place: ChordSheetSongSplit.Place, val key: String, val title: String?, val previous: ChordSheetSongSplit.Line?)
 }

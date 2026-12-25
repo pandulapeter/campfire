@@ -18,6 +18,8 @@ package com.pandulapeter.campfire.chordpro.convert
  * of a page, as a typeset songbook runs one song after another; a bold title of the body's size, which many sheets set a
  * chorus in too, only at the top of a page.
  *
+ * A book is looked at as a whole first ([ChordSheetTitleTypes]), and by the above only where no type opens songs all through it.
+ *
  * Its contents tell a title where the type cannot: a line listed together with the others on a page of their own
  * ([ChordSheetIndexTitles]) opens a song where it stands on another page, in the titles' type where they have one, so a
  * title of the body's size with a bold chorus under it opens its song too. A songbook set in one type throughout tells
@@ -32,27 +34,38 @@ internal object ChordSheetSongSplit {
     class Line(val text: String, val line: ChordSheet.Line, val isChordRow: Boolean, val isTitleShaped: Boolean, val isTitle: Boolean)
 
     /** A place in the document: the [line]th line of page [page]. */
-    data class Place(val page: Int, val line: Int)
+    data class Place(val page: Int, val line: Int) {
+        companion object {
+            val ORDER = compareBy<Place>({ it.page }, { it.line })
+        }
+    }
 
     /**
-     * The song openings and the repeated titles left out, by place, the document's first line always an opening.
-     * [numbers] is how many characters of an opening's text, from its first that is not blank, are the number the
-     * songbook counts its songs by.
+     * The song openings and the lines left out (a repeated title, a chapter's name), by place, the document's first line
+     * always an opening. [numbers] is how many characters of an opening's text, from its first that is not blank, are the
+     * number the songbook counts its songs by, [titles] the openings a book's type or its contents name as titles whatever their look.
      */
-    class Cuts(val opens: Set<Place>, val dropped: Set<Place>, val numbers: Map<Place, Int>)
+    class Cuts(val opens: Set<Place>, val dropped: Set<Place>, val numbers: Map<Place, Int>, val titles: Set<Place>)
 
     fun cuts(pages: List<List<Line>>, profile: ChordSheetProfile): Cuts {
         val leads = pages.mapIndexed { pageIndex, page -> page.indexOfFirst { it.text.isNotBlank() }.takeIf { it >= 0 }?.let { lead(pages, Place(pageIndex, it)) } }
         val index = ChordSheetIndexTitles.of(pages, ::key)
-        val reference = reference(leads.filterNotNull().filter { it.line.isTitle }, profile, index?.titles.orEmpty())
+        val types = ChordSheetTitleTypes.of(pages, profile)
+        val reference = if (types != null) null else reference(leads.filterNotNull().filter { it.line.isTitle }, profile, index?.titles.orEmpty())
         val typed = reference?.let { typedOpenings(pages, leads, it, profile) }.orEmpty()
         val byType = typed.distinctBy { words(it.line.text) }.size >= 2
         // An index of artists names the credit under each title too, which is never in the titles' type, and an entry
         // wrapped by its column names the rest of a title wrapped by its own.
         val listed = index?.titles.orEmpty().filter { place ->
+            // An index of first lines names one inside a song too, set as every other line of it, and the one under each title.
+            if (types != null) return@filter (standsOut(lead(pages, place), profile) || isCounted(pages, place)) && printedAbove(pages, place, count = 3).none { it in types.titles }
             reference == null || !byType || isSameType(pages[place.page][place.line].line, reference.line.line) && !isWrapped(pages, place, reference)
         }
-        val openings = (if (byType) typed.map { it.place } else emptyList()).toSet() + listed
+        // A type that a few of a book's titles happen to stand out by does not outweigh contents naming a song atop page after page.
+        val atop = index?.titles.orEmpty().filter { it == leads[it.page]?.place }.toSet()
+        val told = atop.takeIf { it.size >= FEWEST_ATOP && it.size > (types?.titles ?: typed).size * 2 }.orEmpty()
+        val titles = types?.titles.orEmpty() + told + if (told.isEmpty()) emptyList() else listed
+        val openings = titles + (if (byType) typed.map { it.place } else emptyList()) + listed
         val opens = mutableSetOf(Place(0, 0))
         val dropped = mutableSetOf<Place>()
         var title = leads.firstOrNull()?.takeIf { it.line.isTitle || it.place in openings }
@@ -69,42 +82,32 @@ internal object ChordSheetSongSplit {
             }
             pages[pageIndex].indices.filter { it > lead.place.line }.map { Place(pageIndex, it) }.filter { it in openings }.forEach { place ->
                 val opening = lead(pages, place)
+                // The page's running title stands over its song's own.
+                if (lead.place !in openings && printedAbove(pages, place, count = 2).singleOrNull() == lead.place && words(lead.line.text) == words(opening.line.text)) dropped += lead.place
                 if (title?.let { repeatsTitle(opening, it) } != true) {
                     opens += place
                     title = opening
                 }
             }
         }
-        return Cuts(opens, dropped, numbers(pages, opens))
+        // The document's first place is an opening even where its first page has no line at all (a PDF's blank cover).
+        val songs = opens.sortedWith(Place.ORDER).associateWith { pages.getOrNull(it.page)?.getOrNull(it.line)?.text.orEmpty() }
+        if (opens.size > 1) pages.forEachIndexed { pageIndex, page -> page.forEachIndexed { lineIndex, line -> if (isContinuation(line.text)) dropped += Place(pageIndex, lineIndex) } }
+        return Cuts(opens, dropped + types?.headings.orEmpty(), ChordSheetSongNumbers.leading(songs), titles)
     }
+
+    /** Whether [lead] is set apart from the text around it by its look, whatever the type of the book's other titles. */
+    private fun standsOut(lead: Lead, profile: ChordSheetProfile) =
+        lead.line.line.isHeading || profile.isLarger(size(lead.line.line)) || isBold(lead.line.line) && !lead.isFollowedByBold
 
     /**
-     * The numbers the titles open with where the songbook counts its songs: the songs after the front matter, whatever
-     * its title starts with, each have one, rising from song to song, by one at most steps (a song the reading lost
-     * skips one). Titles that merely start with a number (`7 Years`, `99 Problems`) do not count like that, and keep it.
+     * Whether the line at [place] is a title numbered as in the contents rather than one more of their entries, which another
+     * follows. A first verse is numbered too, so a 1 says nothing.
      */
-    private fun numbers(pages: List<List<Line>>, opens: Set<Place>): Map<Place, Int> {
-        // The document's first place is an opening even where its first page has no line at all (a PDF's blank cover).
-        val songs = opens.sortedWith(compareBy({ it.page }, { it.line })).map { place ->
-            place to pages.getOrNull(place.page)?.getOrNull(place.line)?.let { number(it.text) }
-        }
-        val counted = mutableListOf<Pair<Place, Pair<Int, Int>>>()
-        for ((place, number) in songs.asReversed()) {
-            if (number == null || counted.lastOrNull()?.let { it.second.first <= number.first } == true) break
-            counted += place to number
-        }
-        val steps = counted.zipWithNext { next, previous -> next.second.first - previous.second.first }
-        if (counted.size < 3 || steps.count { it == 1 } * 5 < steps.size * 4) return emptyMap()
-        return counted.associate { (place, number) -> place to number.second }
-    }
-
-    /** The number [text] opens with (`12`, `12.`, `12)`) and its length with the blanks after it, where words follow. */
-    private fun number(text: String): Pair<Int, Int>? {
-        val digits = text.takeWhile { it in '0'..'9' }
-        if (digits.isEmpty() || digits.length > 4) return null
-        val end = digits.length + if (text.getOrNull(digits.length) == '.' || text.getOrNull(digits.length) == ')') 1 else 0
-        val blanks = text.drop(end).takeWhile(Char::isWhitespace).length
-        return if (blanks == 0 || end + blanks == text.length) null else digits.toInt() to end + blanks
+    private fun isCounted(pages: List<List<Line>>, place: Place): Boolean {
+        val page = pages[place.page]
+        if ((ChordSheetSongNumbers.of(page[place.line].text)?.value ?: return false) <= 1) return false
+        return (place.line + 1..page.lastIndex).firstOrNull { page[it].text.isNotBlank() }?.let { ChordSheetSongNumbers.of(page[it].text) == null } != false
     }
 
     /** A line with what the type rules ask of the lines under it. */
@@ -112,7 +115,7 @@ internal object ChordSheetSongSplit {
 
     private fun lead(pages: List<List<Line>>, place: Place): Lead {
         val page = pages[place.page]
-        val next = page.drop(place.line + 1).firstOrNull { it.text.isNotBlank() && !it.isChordRow }
+        val next = (place.line + 1..page.lastIndex).firstOrNull { page[it].text.isNotBlank() && !page[it].isChordRow }?.let(page::get)
         return Lead(place, page[place.line], next != null && isBold(next.line))
     }
 
@@ -159,8 +162,12 @@ internal object ChordSheetSongSplit {
     }
 
     /** Whether the line at [index] of [page] is sung under the chord row right above it, set in its size, bold or not. */
-    private fun isUnderChordRow(page: List<Line>, index: Int) = page.getOrNull(index - 1)
+    fun isUnderChordRow(page: List<Line>, index: Int) = page.getOrNull(index - 1)
         ?.let { it.isChordRow && ChordSheetProfile.isSameSize(size(it.line), size(page[index].line)) } == true
+
+    /** The [count] printed lines but chord rows above [place] on its page. */
+    private fun printedAbove(pages: List<List<Line>>, place: Place, count: Int): List<Place> =
+        (place.line - 1 downTo 0).asSequence().filter { pages[place.page][it].let { line -> line.text.isNotBlank() && !line.isChordRow } }.take(count).map { Place(place.page, it) }.toList()
 
     /** Whether the line at [place] goes on with a title wrapped by its column, which it does in the title's type. */
     private fun isWrapped(pages: List<List<Line>>, place: Place, reference: Lead) =
@@ -186,6 +193,9 @@ internal object ChordSheetSongSplit {
             words.drop(titleWords.size).all { it in continuationWords || it.all(Char::isDigit) }
     }
 
+    /** Whether [text] only says that the song goes on over the page (`(cont.)`). */
+    private fun isContinuation(text: String) = text.startsWith('(') && text.endsWith(')') && words(text).let { words -> words.isNotEmpty() && words.all { it in continuationWords } }
+
     /**
      * A repeated title is left out when it is marked as one or set in the title's type. Bare and in the body's type it
      * is as likely the song's first lyric on the page, a chorus singing the title, which is kept.
@@ -204,14 +214,19 @@ internal object ChordSheetSongSplit {
         return words.subList(start, maxOf(start, end)).takeIf { it.isNotEmpty() }?.joinToString(" ")
     }
 
-    private fun size(line: ChordSheet.Line) = line.spans.filter { it.text.isNotBlank() }.maxOfOrNull { it.size } ?: 0.0
+    fun size(line: ChordSheet.Line) = line.spans.filter { it.text.isNotBlank() }.maxOfOrNull { it.size } ?: 0.0
 
-    private fun isBold(line: ChordSheet.Line) = line.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } }
+    fun isBold(line: ChordSheet.Line) = line.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } }
 
-    private fun words(text: String) = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+    fun words(text: String) = text.lowercase().split(wordGap).filter { it.isNotEmpty() }
+
+    private val wordGap = Regex("[^\\p{L}\\p{N}]+")
+
+    /** How many pages contents name the first line of at least, for them to tell a book by themselves. */
+    private const val FEWEST_ATOP = 5
 
     private val continuationWords = setOf(
-        "cont", "contd", "continued", "continuation", "page", "p", "pg",
+        "cont", "contd", "continued", "continuation", "continua", "page", "p", "pg",
         "folyt", "folytatás", "oldal", "fortsetzung", "seite", "suite", "continuare", "pagina", "página",
     )
 }

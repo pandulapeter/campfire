@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ChordSheetSongSplitTest {
@@ -35,4 +37,247 @@ class ChordSheetSongSplitTest {
         val songs = ChordSheetConverter.convert(ChordSheet(pages), guessesTitle = false)
         assertTrue(songs.any { "[Am]Walking down the road\n[G]Under the stars\n[C]Singing" in it }, songs.joinToString("\n---\n"))
     }
+
+    /** A song's lines, [verses] chord rows over a lyric each, in the body's size. */
+    private fun song(name: String, verses: Int = 4) = (1..verses).flatMap { listOf(line("G    D", 10.0, 0.0), line("Words of $name sung in line $it", 10.0, 0.0)) }
+
+    private fun titles(pages: List<List<ChordSheet.Line>>) = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
+        .map { Regex("\\{title: (.*?)\\}").find(it)?.groupValues?.get(1) }
+
+    private val names = listOf("Alder", "Birch", "Cedar", "Dogwood", "Elm", "Fir", "Ginkgo", "Hazel", "Ivy", "Juniper", "Larch", "Maple")
+
+    @Test
+    fun `titles a little larger than the text open their songs anywhere in a book`() {
+        val pages = names.chunked(2).map { (first, second) -> song("before").take(2) + line(first, 11.5, 0.0, bold = true) + song(first) + line(second, 11.5, 0.0, bold = true) + song(second) }
+        assertEquals(names, titles(pages).drop(1))
+    }
+
+    @Test
+    fun `bold titles of the text’s size open their songs anywhere in a book`() {
+        val pages = names.chunked(2).map { (first, second) -> listOf(line(first, 10.0, 0.0, bold = true)) + song(first) + line("", 10.0, 0.0) + line(second, 10.0, 0.0, bold = true) + song(second) }
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `a song whose sections have bold labels in no known language is one song`() {
+        val labels = listOf("Ensisäe", "Kertosäe", "Toinen säe", "Silta", "Kolmas säe", "Loppusoitto")
+        val pages = labels.chunked(3).map { part -> part.flatMap { listOf(line(it, 11.5, 0.0, bold = true)) + song(it) } }.toMutableList()
+        pages[0] = listOf(line("Rowan", 16.0, 0.0, bold = true)) + pages[0]
+        assertEquals(1, titles(pages).size)
+    }
+
+    @Test
+    fun `a page of words over many sheets with headings of its own is one song`() {
+        val prose = List(9) { line("What a reader of the page has to say about it, $it", 10.0, 0.0) }
+        val pages = listOf(listOf(line("Rowan", 16.0, 0.0, bold = true)) + prose) +
+            listOf("The meaning", "Rate it", "The band", "More of them", "Your comments", "The author").map { prose + line(it, 11.5, 0.0, bold = true) + prose }
+        assertEquals(1, ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) })).size)
+    }
+
+    @Test
+    fun `a long document that breaks into no pages is cut by its titles too`() {
+        val songs = names + names.map { "$it tree" }
+        assertEquals(songs, titles(listOf(songs.flatMap { listOf(line(it, 11.5, 0.0, bold = true)) + song(it, verses = 6) })))
+    }
+
+    @Test
+    fun `the credit in bold under every title opens no song`() {
+        val pages = names.mapIndexed { index, name ->
+            (if (index == 0) listOf(line("Songs to sing", 10.0, 0.0, bold = true)) else emptyList()) + line(name, 14.0, 0.0, bold = true) + line("Writer of $name", 10.0, 0.0, bold = true) + song(name)
+        }
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `the line a song goes on under past its page’s end is left out`() {
+        val pages = names.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) }
+        val songs = ChordSheetConverter.convert(ChordSheet((pages + listOf(listOf(line("(continued)", 10.0, 0.0)) + song("Maple"))).map { ChordSheet.Page(it) }))
+
+        assertEquals(names.size, songs.size)
+        assertTrue("(continued)" !in songs.last() && Regex("sung in line 4").findAll(songs.last()).count() == 2, songs.last())
+    }
+
+    @Test
+    fun `the chords and the address under a title are nobody’s name`() {
+        val under = listOf("P.: C F G C", "https://songs.example/watch")
+        val pages = names.mapIndexed { index, name -> listOf(line(name, 14.0, 0.0, bold = true), line(under[index % 2], 9.0, 0.0), line("", 10.0, 0.0)) + song(name) }
+        val songs = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
+
+        assertEquals(names.size, songs.size)
+        assertTrue(songs.none { "{artist" in it || "{subtitle" in it }, songs.take(2).joinToString("\n---\n"))
+    }
+
+    /** A book of [names], their titles larger than the text, after an index naming them and [others]. */
+    private fun indexedBook(others: List<String>, song: (String) -> List<ChordSheet.Line>) =
+        listOf((names + others).sorted().mapIndexed { index, entry -> line("$entry ........ ${index + 2}", 10.0, 0.0) }) +
+            names.map { listOf(line(it, 14.0, 0.0, bold = true)) + song(it) }
+
+    @Test
+    fun `an index of first lines opens no song in the middle of another`() {
+        val inside = names.map { "The $it stands alone" }
+        val pages = indexedBook(inside) { name -> song(name) + line("", 10.0, 0.0) + line("The $name stands alone", 10.0, 0.0) + song(name) }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `a song the index names opens in a type of its own or with its number`() {
+        val pages = indexedBook(listOf("Willow", "Yew")) { name -> song(name) + if (name == "Fir") listOf(line("Willow", 10.0, 0.0, bold = true)) + song("Willow") + line("7. Yew", 10.0, 0.0) + song("Yew") else emptyList() }
+
+        assertEquals(names.flatMap { if (it == "Fir") listOf(it, "Willow", "Yew") else listOf(it) }, titles(pages))
+    }
+
+    @Test
+    fun `the name in small type under a shorter title is its artist`() {
+        val pages = names.map { listOf(line(it, 18.0, 0.0, bold = true), line("The Invented Band", 12.0, 0.0)) + song(it) }
+        val songs = ChordSheetConverter.convert(ChordSheet(pages.map { ChordSheet.Page(it) }))
+
+        assertTrue(songs.all { "{artist: The Invented Band}" in it }, songs.first())
+    }
+
+    @Test
+    fun `a bold section’s name before its chords opens no song`() {
+        val pages = names.map { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) + line("Interlude: G D", 10.0, 0.0, bold = true) + song(it) }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `a chapter’s name before a title is no song`() {
+        val pages = names.mapIndexed { index, name ->
+            (if (index % 2 == 0) listOf(line("Chapter ${"ABCDEF"[index / 2]}", 20.0, 0.0, bold = true)) else emptyList()) + line(name, 13.0, 0.0, bold = true) + song(name)
+        }
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `a book in one type counting its songs is split by its numbers and their titles lose them`() {
+        val songs = (1..24).map { "$it. ${names[it % 12]} ${names[it / 2 % 12]}" }
+        val pages = songs.chunked(3).map { part -> part.flatMap { listOf(line(it, 10.0, 0.0)) + song(it.substringAfter(' ')) + line("", 10.0, 0.0) } }
+        assertEquals(songs.map { it.substringAfter(' ') }, titles(pages))
+    }
+
+    @Test
+    fun `a long text whose stanzas are numbered is one song`() {
+        val pages = (1..24).chunked(4).map { part -> part.flatMap { listOf(line("$it. The first line of a stanza", 10.0, 0.0), line("And its second line", 10.0, 0.0), line("And its third", 10.0, 0.0), line("", 10.0, 0.0)) } }
+        assertEquals(1, titles(pages).size)
+    }
+
+    @Test
+    fun `every line in a type of its own is counted in proportion to the lines`() = assertTakesTimeInProportion(
+        wholeSize = 64_000,
+        inputOf = { size -> List(8) { page -> List(size / 8) { splitLine("${it % 900} Title of line $it", 10.0 * (1 + (page * size / 8 + it) * 0.001)) } } },
+    ) { pages -> ChordSheetTitleTypes.of(pages, ChordSheetProfile(10.0)) }
+
+    @Test
+    fun `a title at every fifth line is counted in proportion to the lines`() = assertTakesTimeInProportion(
+        wholeSize = 64_000,
+        inputOf = { size -> List(8) { page -> List(size / 8) { splitLine("${page * size / 8 + it} Line", if (it % 6 == 0) 14.0 else 10.0) } } },
+    ) { pages -> ChordSheetTitleTypes.of(pages, ChordSheetProfile(10.0)) }
+
+    @Test
+    fun `contents naming the artist too open the song of the title alone atop each page`() {
+        val contents = names.mapIndexed { index, name -> line("$name Road (The ${name}s) ........ ${index + 2}", 10.0, 0.0) }
+        val songs = names.map { listOf(line("$it Road", 10.0, 0.0), line("(The ${it}s)", 10.0, 0.0)) + song(it) }
+
+        assertEquals(names.map { "$it Road" }, titles(listOf(contents) + songs))
+    }
+
+    @Test
+    fun `contents outweigh a type a few of the titles are set in`() {
+        val contents = names.mapIndexed { index, name -> line("$name Road ........ ${index + 2}", 10.0, 0.0) }
+        val songs = names.mapIndexed { index, name -> listOf(line("$name Road", if (index % 2 == 0 && index < 10) 14.0 else 10.0, 0.0)) + song(name) }
+
+        assertEquals(names.map { "$it Road" }, titles(listOf(contents) + songs))
+    }
+
+    @Test
+    fun `a title with plain text behind it opens its song among bold ones`() {
+        val pages = names.mapIndexed { index, name ->
+            val title = line("The $name tree", 14.0, 0.0, bold = true)
+            listOf(if (index == 7) title.copy(spans = title.spans + line("          G  D", 10.0, 0.0).spans.map { it.copy(start = it.start + 100, end = it.end + 100) }) else title) + song(name)
+        }
+
+        assertEquals(names.size, titles(pages.chunked(2).map { it.flatten() }).size)
+    }
+
+    @Test
+    fun `contents and pages naming the artist beside the title open its song`() {
+        val contents = names.mapIndexed { index, name -> line("$name Road (The ${name}s) ........ ${index + 2}", 10.0, 0.0) }
+        val songs = names.map { listOf(line("$it Road (The ${it}s)", 10.0, 0.0)) + song(it) }
+
+        assertEquals(names.size, titles(listOf(contents) + songs).size)
+    }
+
+    @Test
+    fun `who sings a verse in the titles’ type opens no song`() {
+        val pages = names.map { listOf(line(it, 14.0, 0.0, bold = true)) + song(it) + line("All:", 14.0, 0.0, bold = true) + song(it) }
+
+        assertEquals(names, titles(pages))
+    }
+
+    @Test
+    fun `chords and a capo far behind a numbered title are no part of it wherever it stands`() {
+        fun title(index: Int, tail: String) = line("${index + 1}.", 14.0, 0.0, bold = true).let { number ->
+            number.copy(spans = number.spans + line("The ${names[index]} tree", 14.0, 0.0, bold = true).shifted(80.0) + line(tail, 10.0, 0.0).shifted(400.0))
+        }
+        val pages = names.indices.map { listOf(title(it, if (it % 2 == 0) "G  D" else "Capo 2")) + song(names[it], verses = 5) }
+
+        assertEquals(names.map { "The $it tree" }, titles(pages.chunked(2).map { it.flatten() }))
+    }
+
+    @Test
+    fun `verses behind bold labels open no song in a book of words`() {
+        fun verse(label: String, text: String) = line(label, 10.0, 0.0, bold = true).let { it.copy(spans = it.spans + line(text, 10.0, 0.0).shifted(60.0)) }
+        val pages = names.map { name -> listOf(line("The $name tree", 14.0, 0.0, bold = true)) + (1..4).flatMap { listOf(verse("$it.", "Of the $name $it we sing")) + List(4) { line("And sing on of it again", 10.0, 0.0) } } }
+
+        assertEquals(names.size, titles(pages).size)
+    }
+
+    @Test
+    fun `a song whose sections have bold labels in no known language is one song over many pages too`() {
+        val labels = listOf("Ensisäe", "Kertosäe", "Toinen säe", "Silta", "Kolmas säe", "Loppusoitto")
+        val pages = List(6) { page -> labels.drop(page % 3).take(2).flatMap { listOf(line(it, 10.0, 0.0, bold = true)) + song(it) } }.toMutableList()
+        pages[0] = listOf(line("Rowan", 16.0, 0.0, bold = true)) + pages[0]
+
+        assertEquals(1, titles(pages).size)
+    }
+
+    @Test
+    fun `contents telling a book name the second song of a page too`() {
+        val all = names + "Willow"
+        val contents = all.mapIndexed { index, name -> line("$name Road ........ ${index + 2}", 10.0, 0.0) }
+        val songs = names.map { listOf(line("$it Road", 10.0, 0.0)) + song(it) }
+        val last = songs.last() + line("", 10.0, 0.0) + line("Willow Road", 10.0, 0.0) + song("Willow")
+
+        assertEquals(all.map { "$it Road" }, titles(listOf(contents) + songs.dropLast(1) + listOf(last)))
+    }
+
+    @Test
+    fun `a numbered title may end in a colon`() {
+        val pages = names.mapIndexed { index, name -> listOf(line("${index + 1}. The $name says" + if (index == 7) ":" else "", 14.0, 0.0, bold = true)) + song(name) }
+
+        assertEquals(names.size, titles(pages.chunked(2).map { it.flatten() }).size)
+    }
+
+    @Test
+    fun `a book’s contents and songs are cut in proportion to their lines`() = assertTakesTimeInProportion(
+        wholeSize = 64_000,
+        inputOf = { size ->
+            val songs = size / 32
+            listOf(List(songs) { splitLine("Song number $it of all (Singer) .... ${it + 2}", 10.0) }) +
+                List(songs) { song -> List(31) { splitLine(if (it == 0) "Song number $song of all" else "Line $it of song $song", 10.0) } }
+        },
+    ) { pages -> ChordSheetSongSplit.cuts(pages, ChordSheetProfile(10.0)) }
+
+    @Test
+    fun `one long page of titles and songs is cut in proportion to its lines`() = assertTakesTimeInProportion(
+        wholeSize = 64_000,
+        inputOf = { size -> listOf(List(size) { splitLine(if (it % 8 == 0) "Title $it" else "Line $it", if (it % 8 == 0) 14.0 else 10.0) }) },
+    ) { pages -> ChordSheetSongSplit.cuts(pages, ChordSheetProfile(10.0)) }
+
+    private fun ChordSheet.Line.shifted(x: Double) = spans.map { it.copy(start = it.start + x, end = it.end + x) }
+
+    private fun splitLine(text: String, size: Double) =
+        ChordSheetSongSplit.Line(text, ChordSheet.Line(listOf(ChordSheet.Span(text, 0.0, 100.0, size))), isChordRow = false, isTitleShaped = true, isTitle = false)
 }

@@ -18,7 +18,8 @@ import com.pandulapeter.campfire.chordpro.convert.PlacedLine.Companion.text
  * The lines heading a page that are printed in parts, the way the ChordPro app sets each line of its header as a left,
  * a centre, and a right part (the title in the middle, the subtitle at the right margin). Only the lines above the
  * first chord row are read, and only a gap of [GAP] ems splits one: no line of text or of a song leaves one that wide, but
- * a chord row does, and a lyric whose chords are printed at the right margin, neither of which is split.
+ * a chord row does, and a lyric whose chords are printed at the right margin, neither of which is split. A book's titles
+ * lose what stands behind them on any line of a page ([titleAndTail]).
  */
 internal object ChordSheetHeaderParts {
     private const val GAP = 3.0
@@ -51,6 +52,18 @@ internal object ChordSheetHeaderParts {
     /** Whether [part] is a row of chords, in small letters or in brackets (`[Am] [C]`) too. */
     private fun isOfChords(part: String) = part.startsWith('[') && part.endsWith(']') && ChordSheetConverter.isChordRow(part.replace("[", "").replace("]", "")) ||
         ChordSheetConverter.isChordRow(part) || rowTokens(part).all { rowChord(it.text.replaceFirstChar(Char::uppercaseChar)) }
+
+    /**
+     * A book's title [line], and as a line of its own what is printed far behind the title and is none of it: the song's
+     * chords, its capo, or figures. What stands before the title, its number as a rule, stays with it.
+     */
+    fun titleAndTail(line: ChordSheet.Line): List<ChordSheet.Line> {
+        val parts = parts(line, origin = 0).map { it.line.spans }
+        val end = if (parts.size == 1) 1 else parts.indexOfLast { !isTail(clean(text(it))) } + 1
+        return if (end == 0 || end == parts.size) listOf(line) else listOf(parts.take(end), parts.drop(end)).map { line.copy(spans = it.flatten()) }
+    }
+
+    private fun isTail(part: String) = part.none(Char::isLetter) || ChordSheetConverter.isSongPart(part) || ChordSheetSpellings.isRow(part)
 
     /** [line] cut at each gap of [GAP] ems, all but its first part flagged. */
     private fun parts(line: ChordSheet.Line, origin: Int): List<PlacedLine> {

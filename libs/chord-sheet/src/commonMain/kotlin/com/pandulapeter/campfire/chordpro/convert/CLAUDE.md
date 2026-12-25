@@ -63,8 +63,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   or a sign after a number there would be read as a bass or an alteration. Chords joined by arrows pointing left (`Am <-
   C`) stay text: their order alone would say the opposite. A minus set a space behind its name (`FA# -`) is a minor only
   in a song whose rows set no dash between two names; a `-7` or `+7` that joins the chord before it stays as a note.
-- A header line is cut at its gaps only until the first line that holds chords (`ChordSheetHeaderParts`): a first row in
-  small Latin names is no chord row by itself yet, and cut up it would be a lone chord a line.
+- A header line is cut at its gaps only until the first line that holds chords, a book's title anywhere, before the
+  chords, the capo, or the figures far behind it (`ChordSheetHeaderParts`): a first row in small Latin names is no chord
+  row by itself yet, and cut up it would be a lone chord a line.
 - **A web page with chords in brackets among its words is converted only where it is mixed** (`isMixed`): a chord row, a
   tab, or a heading beside them, and no directive. Its bracketed chords stay as they are. A pasted
   or opened file of the same text stays byte for byte.
@@ -92,16 +93,22 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   their chords would land in the opposite order. A chord row exactly as long as the lyric under it was padded by a page
   that sets its rows left to right, so its spaces stay where they were typed; so do every chord row's where two or
   more end in spaces and none starts with one (laminor.org, copied).
-- A document is cut into songs by a title type that stands out, else by a contents page. A type that stands out only
-  from small print around the song (a consent box) opens no song past a page's first line. A chordless part naming two
-  other songs' titles is the contents, no song.
-- **Then each song is cropped** by the page model's scores of the whole document's lines (`pageScores`, read through
-  `ChordSheetPageLines`, the one mapping the model was trained on: **change it only with a retrain**), held to the
-  model's crop rule on its own lines, so the contents page still splits. Above the song a line with a 2% chance of being
-  the title or artist is kept (the header the converter reads; below it such a line is a printed page's running
-  header). A chord row straight after the song is kept (the model reads a lone closing chord as a page number). A song
-  the model sees none in is converted whole. `METADATA` lines are kept, so the rules below find a key or capo the
-  clutter around it hid.
+- A book of five pages or more is cut by the types that open songs all through it (`ChordSheetTitleTypes`), or by the
+  numbers it counts them by, five of its songs at least playing chords, or forty titles: a web page's own headings do as
+  much. Contents naming the first line of five pages or more, twice as many as that type opens, name its songs too. Any
+  other document is cut by a title type that stands out, else by a contents page. A type that stands out only from small
+  print around the song (a consent box) opens no song past a page's first line. A page half of whose lines name other
+  songs' titles is a list of them (`ChordSheetContents`), no song, nor is a cover on the first page or an imprint before
+  the first title. **No song is left out silently**: whatever else stands there, words without chords or a preface,
+  stays a part of its own to untick.
+- **Then each song is cropped**, but for a book's (cut by its titles' type, its numbers, or five page tops its contents
+  name, which the model, trained on one song a page, reads mostly as clutter, scored song by song too), by the page
+  model's scores of the whole document's lines (`pageScores`, read through `ChordSheetPageLines`, the one mapping the
+  model was trained on: **change it only with a retrain**), held to the model's crop rule on its own lines, so the
+  contents page still splits. Above the song a line with a 2% chance of being the title or artist is kept (the header
+  the converter reads; below it such a line is a printed page's running header). A chord row straight after the song is
+  kept (the model reads a lone closing chord as a page number). A song the model sees none in is converted whole.
+  `METADATA` lines are kept, so the rules below find a key or capo the clutter around it hid.
 - A section set apart by look (`ChordSheetLook`: bold, italic, or inset) ends where the lyrics return to the verses'
   look, not only at the next heading; with no heading, a run of bold or italic lyrics is a chorus. An inset alone is
   not one (a second column or a bridge starts further in too), and a run right under the title is the header's (a

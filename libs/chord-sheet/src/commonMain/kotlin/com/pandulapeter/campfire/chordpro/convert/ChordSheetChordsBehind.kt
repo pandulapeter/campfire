@@ -36,7 +36,7 @@ internal object ChordSheetChordsBehind {
      */
     fun split(lines: List<Rendered>, opensWithTitle: Boolean = true): List<Rendered> {
         val first = if (opensWithTitle) lines.indexOfFirst { it.text.isNotBlank() } else -1
-        val tails = lines.mapIndexed { index, line -> if (index == first) null else tail(line) }
+        val tails = lines.mapIndexed { index, line -> if (index == first || line.isSongTitle) null else tail(line) }
         if (!isWrittenIn(lines, tails)) return lines
         // The longest line of a verse may reach the column its chords stand in, which is then all that tells them.
         val columns = tails.filterNotNull().filter { it.isApart }.groupingBy { it.x.roundToInt() }.eachCount()

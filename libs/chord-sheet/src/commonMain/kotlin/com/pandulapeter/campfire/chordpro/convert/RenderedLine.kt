@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 /**
- * [isFromLabel] is the chord row a heading's label was followed by on its line, which no lyric is written under. [origin]
+ * [isFromLabel] is the chord row a heading's label or a book's title was followed by on its line, which no lyric is written under. [origin]
  * is the index of the sheet's line it was read from among all the document's lines, in [ChordSheetPageLines]' order.
  * [isDetail] marks a line the caller knows to be one of the song's details ([ChordSheetDetailLines]).
  */
@@ -25,6 +25,8 @@ internal data class Rendered(
     val isDetail: Boolean = false,
     /** Whether its chords in brackets among the words are the page's own notation, and no text to be escaped. */
     val hasInlineChords: Boolean = false,
+    /** Whether the book this line is from names it a title by its type, its number, or its contents, whatever its look on its page. */
+    val isSongTitle: Boolean = false,
     /** Whether this is the row of the chords printed behind the lyric under it ([ChordSheetChordsBehind]), and so surely one. */
     val isBehindWords: Boolean = false,
     /** Where the chords over a row holding right-to-left text in reading order hang from. */

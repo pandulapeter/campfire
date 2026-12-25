@@ -43,7 +43,9 @@ internal object SongHeader {
      * The header the title makes: [leading] goes before every other entry (the title, an artist split off it, a
      * subtitle), [trailing] after the metadata's (a credit).
      */
-    data class TitleLines(val leading: List<String>, val trailing: List<String>, val omitted: Set<Int>)
+    data class TitleLines(val leading: List<String>, val trailing: List<String>, val omitted: Set<Int>) {
+        fun withoutCredit() = if (trailing.isEmpty()) this else TitleLines(leading, emptyList(), omitted - omitted.max())
+    }
 
     /** No title: a song whose caller knows its title from elsewhere, or whose first lines name none. */
     val noTitle = TitleLines(emptyList(), emptyList(), emptySet())
@@ -54,7 +56,7 @@ internal object SongHeader {
      */
     fun isTitle(line: Rendered, lines: List<Rendered>, profile: ChordSheetProfile): Boolean {
         if (line.text.isBlank() || line.isMarginLabel || isHeading(line.text) || metadata(line.text) != null || chordTokens(line) != null) return false
-        return line.source.isHeading || line.source.spans.any { profile.isLarger(it.size) } ||
+        return line.isSongTitle || line.source.isHeading || line.source.spans.any { profile.isLarger(it.size) } ||
             line.source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } } && lines.any { chordTokens(it) != null }
     }
 
@@ -202,7 +204,8 @@ internal object SongHeader {
         // so there a name longer than the title is the artist all the same.
         val isOverMetadata = kinds.getOrNull(artist + 1) == LineKind.METADATA
         val isSung = credit == null && lines.getOrNull(artist)?.let { creditName(it.text.trim()) } != null
-        if (named == null && kinds.getOrNull(artist) == LineKind.LYRIC && (credit != null || isOverMetadata || !isSung && lines[artist].text.length < title.length &&
+        if (credit == null && kinds.getOrNull(artist) == LineKind.LYRIC && namesNobody(lines[artist].text.trim())) return TitleLines(leading, trailing, omitted)
+        if (named == null && kinds.getOrNull(artist) == LineKind.LYRIC && (credit != null || isOverMetadata || !isSung && !ChordSheetConverter.showsInlineChords(lines[artist]) && (lines[artist].text.length < title.length || isNameApart(lines[artist], profile)) &&
                 lines[artist].source.spans.maxOfOrNull { it.size }?.let { it < (lines[first].source.spans.maxOfOrNull { span -> span.size } ?: 1.0) } == true)) {
             trailing += "{artist: ${headerValue(credit ?: nameOf(lines[artist].text))}}"
             omitted += artist
@@ -244,7 +247,7 @@ internal object SongHeader {
         val apart = if (named == null) creditApart(lines, kinds, first + 1) else null
         val credit = creditOf(lines, kinds, apart ?: (first + 1))
         val isSung = credit == null && creditName(under) != null
-        val isFurniture = kinds.getOrNull(first + 1) == LineKind.LYRIC && (ChordSheetConverter.showsInlineChords(lines[first + 1]) || isAboutChords(under) || ChordSheetArtistLine.isFurniture(under))
+        val isFurniture = kinds.getOrNull(first + 1) == LineKind.LYRIC && (ChordSheetConverter.showsInlineChords(lines[first + 1]) || namesNobody(under))
         val creditAt = apart ?: (first + 1).takeIf {
             named == null && kinds.getOrNull(it) == LineKind.LYRIC && !isFurniture && !isSung && (credit != null || when (kinds.getOrNull(it + 1)) {
                 LineKind.METADATA -> true
@@ -343,6 +346,13 @@ internal object SongHeader {
         artist?.let { header.add(0, "{artist: ${headerValue(it)}}") }
         header.add(0, "{title: ${headerValue(title)}}")
     }
+
+    /** Whether [line] is a name in a type of its own, which no lyric under a title is set in: the artist, however long its name. */
+    private fun isNameApart(line: Rendered, profile: ChordSheetProfile) = ChordSheetArtistLine.isName(line.text.trim()) &&
+        line.source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.none { ChordSheetProfile.isSameSize(it.size, profile.bodySize) } }
+
+    /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, or a rule. */
+    private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text)
 
     /**
      * `Chords used: G D Em C`: a label whose value is mostly chords lists them rather than naming the song or its artist,

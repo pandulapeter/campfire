@@ -78,22 +78,29 @@ public object ChordSheetConverter {
         val original = sheet.originalText ?: all.joinToString("\n") { it.text }
         if (isKept(original)) return listOf(original)
         val profile = ChordSheetProfile.of(all.map { it.source })
-        val cuts = ChordSheetSongSplit.cuts(pages.map { splitLines(it, profile) }, profile)
+        val spelling = ChordSheetSpellings.of(all)
+        val cuts = ChordSheetSongSplit.cuts(pages.map { splitLines(it, profile, spelling) }, profile)
         val groups = mutableListOf<MutableList<Rendered>>()
         pages.forEachIndexed { pageIndex, page ->
             page.forEachIndexed { lineIndex, line ->
                 val place = ChordSheetSongSplit.Place(pageIndex, lineIndex)
                 if (groups.isEmpty() || place in cuts.opens) groups += mutableListOf<Rendered>()
-                if (place !in cuts.dropped) groups.last() += cuts.numbers[place]?.let { length -> withoutNumber(line, length) } ?: line
+                if (place in cuts.dropped) return@forEachIndexed
+                val parts = if (place in cuts.titles) ChordSheetHeaderParts.titleAndTail(line.source) else emptyList()
+                val title = if (parts.size > 1) line.renderedAs(parts.first(), normalize) else line
+                groups.last() += (cuts.numbers[place]?.let { length -> withoutNumber(title, length) } ?: title).copy(isSongTitle = place in cuts.titles)
+                parts.drop(1).mapTo(groups.last()) { line.renderedAs(it, normalize).copy(isFromLabel = true) }
             }
         }
-        val songs = groups.map { ChordSheetSongCrop.cropped(it, pageScores) }
-        val titles = songs.map { song -> song.firstNotNullOfOrNull { line -> contentsWords(line.text).takeIf { it.isNotEmpty() }?.joinToString(" ") } }
-        val titleCounts = HashMap<String, Int>().apply { titles.forEach { title -> if (title != null) this[title] = (this[title] ?: 0) + 1 } }
-        return songs.filterIndexed { index, song -> songs.size < 3 || !isContents(song, titles[index], titleCounts) }
+        // The model learned to see one song on a page: in a book it reads most of the others as clutter, verses and titles alike.
+        // A web page cut at its own headings is no book, and there it finds the song.
+        val isBook = cuts.titles.isNotEmpty()
+        val songs = groups.map { if (isBook) it else ChordSheetSongCrop.cropped(it, pageScores) }
+        val kept = ChordSheetContents.songs(songs, firstLines)
+        return kept
             .map { song ->
                 val read = ChordSheetBracketedRows.unbracketed(song)
-                val rows = ChordSheetChordsBehind.split(read, opensWithTitle = guessesTitle)
+                val rows = ChordSheetChordsBehind.split(read, opensWithTitle = guessesTitle && (!isBook || read.any { it.isSongTitle }))
                 val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(rows))
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
                 normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist)))
@@ -101,40 +108,6 @@ public object ChordSheetConverter {
     }
 
     private fun singleSpaced(lines: List<Rendered>) = ChordSheetLineSpacing.singleSpaced(lines, chordCandidates(lines))
-
-    /**
-     * Whether [song], one of a document's three or more, is its contents rather than a song: it plays no chord, at least
-     * half of its lines (two at least) start or end with another part's title (`1. Red River Valley ....... 2`,
-     * `Newton – Amazing Grace 3`), and they name two titles at least. [titleCounts] counts the parts each title (a part's
-     * first line with words, [ownTitle] this one's) opens, so a title the part shares with another song still counts. A
-     * stanza singing titles ("Alleluia, alleluia, amen") is one line among many, which keeps the hymns of a lyrics-only
-     * book. The split already reads a contents page for where songs start; the page itself is no song to import.
-     */
-    private fun isContents(song: List<Rendered>, ownTitle: String?, titleCounts: Map<String, Int>): Boolean {
-        if (chordCandidates(song).any { it != null }) return false
-        val lines = song.filter { it.text.isNotBlank() }
-        val named = HashSet<String>()
-        val entries = lines.count { line ->
-            entryTitle(contentsWords(line.text)) { title -> (titleCounts[title] ?: 0) > if (title == ownTitle) 1 else 0 }?.also { named += it } != null
-        }
-        return entries >= 2 && entries * 2 >= lines.size && named.size >= 2
-    }
-
-    /**
-     * The longest title [isTitle] accepts that the [words] of a line start with, else the longest they end with. The
-     * prefixes and suffixes are probed one by one, never a title scanned per line, so a book of thousands of songs is
-     * read in linear time; a line longer than [MAX_ENTRY_WORDS] is a lyric, never an entry.
-     */
-    private fun entryTitle(words: List<String>, isTitle: (String) -> Boolean): String? {
-        if (words.isEmpty() || words.size > MAX_ENTRY_WORDS) return null
-        val prefix = StringBuilder()
-        val prefixes = words.map { word -> prefix.apply { if (isNotEmpty()) append(' ') }.append(word).toString() }
-        prefixes.lastOrNull(isTitle)?.let { return it }
-        val suffix = StringBuilder()
-        return words.asReversed().map { word -> suffix.insert(0, if (suffix.isEmpty()) word else "$word ").toString() }.lastOrNull(isTitle)
-    }
-
-    private fun contentsWords(text: String) = text.lowercase().split(nonLetters).filter { it.isNotEmpty() }
 
     /**
      * The lines a lyrics site puts into a copy of its page, Genius's "You might also like" and the "12Embed" its
@@ -324,6 +297,9 @@ public object ChordSheetConverter {
     /** Whether [text] is a row of chords, the notes a songbook prints among them included. */
     internal fun isChordRow(text: String) = chordRow(text) != null
 
+    /** Whether [text] is what a song is made of besides its words: a row of chords, a section's heading, or a field with its value. */
+    public fun isSongPart(text: String): Boolean = isChordRow(text) || isHeading(text) || metadata(text) != null
+
     /** A heading that is one without the lines around it to tell, which is what a single line can be judged by. */
     internal fun isHeading(text: String) = ChordSheetHeadings.parse(text)?.isAmbiguous == false
 
@@ -360,19 +336,33 @@ public object ChordSheetConverter {
         return end.takeIf { isHeading(line.text.substring(0, end)) }
     }
 
+    /** The [part] of this line as a line of its own at its place. */
+    private fun Rendered.renderedAs(part: ChordSheet.Line, normalize: (String) -> String) = render(part, normalize).copy(origin = origin, isDetail = isDetail, hasInlineChords = hasInlineChords)
+
     /** The [line] without the [length] characters after its leading blanks that number its song in a songbook. */
     private fun withoutNumber(line: Rendered, length: Int): Rendered {
         val start = line.text.indexOfFirst { !it.isWhitespace() }
-        val end = start + length
+        // A title cut off its chords (`12)    G  D`) ends before the blanks counted behind its number do.
+        val end = minOf(start + length, line.text.length)
         return line.copy(text = line.text.substring(0, start) + line.text.substring(end), positions = line.positions.copyOf(start) + line.positions.copyOfRange(end, line.positions.size), bidi = null)
     }
 
+    /**
+     * Whether [text] names what follows it and says its chords (`Interlude: G D`) or is mostly chords, some of them run together (`D A D GD`).
+     */
+    private fun isLabelOrChords(text: String): Boolean {
+        val words = tokens(text.substringAfterLast(':'))
+        val chords = words.count { rowChord(it.text) }
+        return chords > 0 && if (':' in text) chords * 2 >= words.size else chords > 2 && chords * 3 >= words.size * 2 && !words.all { isBareLatinNote(it.text) }
+    }
+
     /** The [page]'s lines for [ChordSheetSongSplit], which asks whether a line is a title by its type only of the page's first. */
-    private fun splitLines(page: List<Rendered>, profile: ChordSheetProfile): List<ChordSheetSongSplit.Line> {
+    private fun splitLines(page: List<Rendered>, profile: ChordSheetProfile, spelling: ChordSheetSpelling?): List<ChordSheetSongSplit.Line> {
         val lead = page.indexOfFirst { it.text.isNotBlank() }
         return page.mapIndexed { index, line ->
-            val isChordRow = line.text.isNotBlank() && chordTokens(line) != null
-            val isTitleShaped = line.text.isNotBlank() && !isChordRow && !line.isMarginLabel && !isHeading(line.text) && metadata(line.text) == null
+            val isChordRow = line.text.isNotBlank() && (chordTokens(line) != null ||
+                spelling != null && ChordSheetLooseRows.isReadable(line) && ChordSheetLooseRows.read(line.text, spelling = spelling)?.let { row -> row.chords > 1 && row.words.distinctBy { it.text }.size > 1 } == true)
+            val isTitleShaped = line.text.isNotBlank() && !isChordRow && !line.isMarginLabel && !isHeading(line.text) && !isLabelOrChords(line.text) && metadata(line.text) == null
             ChordSheetSongSplit.Line(line.text.trim(), line.source, isChordRow, isTitleShaped, isTitleShaped && index == lead && SongHeader.isTitle(line, page, profile))
         }
     }
@@ -386,8 +376,10 @@ public object ChordSheetConverter {
         if (kinds.none { it.isSongStructure } && !convertParentheses && !styled && lines.none(::showsInlineChords)) {
             // With no chord or heading to tell the song by, a line is read as a detail only where the caller says it is one.
             val details = SongHeader.fields(lines, features, kinds.mapIndexed { index, kind -> if (lines[index].isDetail) kind else LineKind.LYRIC })
-            val text = lines.filterIndexed { index, _ -> index !in details.omitted }.map { ChordProLiteralText.escape(it.text) }
-            return collapse(SongHeader.entries(SongHeader.noTitle, details.entries, knownArtist).distinct().let { if (it.isEmpty()) text else it + "" + text })
+            // A book's own title needs no chords to be one. What stands under it may as well be sung as its credit.
+            val title = if (guessesTitle && lines.any { it.isSongTitle }) SongHeader.title(lines, kinds, profile).withoutCredit() else SongHeader.noTitle
+            val text = lines.filterIndexed { index, _ -> index !in details.omitted && index !in title.omitted }.map { ChordProLiteralText.escape(it.text) }
+            return collapse(SongHeader.entries(title, details.entries, knownArtist).distinct().let { if (it.isEmpty()) text else it + "" + text })
         }
         val fields = SongHeader.fields(lines, features, kinds)
         val title = if (guessesTitle) SongHeader.title(lines, kinds, profile) else SongHeader.noTitle
@@ -417,7 +409,7 @@ public object ChordSheetConverter {
      * the way chords are set over the syllables they fall on, which a sung line never is. Names parted by commas right
      * under a label that is no heading (`Key:` over `C, Am`) are its value.
      */
-    private fun chordCandidates(lines: List<Rendered>): List<List<Token>?> {
+    internal fun chordCandidates(lines: List<Rendered>): List<List<Token>?> {
         val hasLatinChords = lines.any { line -> tokens(line.text).any { isLatinChordBeyondNote(it.text) } }
         val rows = lines.map(::chordTokens)
         // A row of bare capitals typed one space apart is as likely a lettered list ("A B C D"); a chord beyond a bare
@@ -472,12 +464,6 @@ public object ChordSheetConverter {
 
     /** What a regular expression's `\s` matches, the characters that tell a sung "we embed" from a glued count. */
     private const val REGEX_WHITESPACE = " \t\n\u000B\u000C\r"
-
-    /** What separates the words a contents entry is compared by, so numbers, dot leaders, and page numbers drop out. */
-    private val nonLetters = Regex("[^\\p{L}]+")
-
-    /** The most words a contents entry holds; a longer line is a lyric. */
-    private const val MAX_ENTRY_WORDS = 24
 
     /** The most words of a heading written straight before its chords. */
     private const val MAX_LABEL_WORDS = 3
