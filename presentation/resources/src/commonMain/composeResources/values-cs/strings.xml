@@ -269,7 +269,7 @@
         <item quantity="few">%1$d soubory už jsou v knihovně a zůstanou beze změny</item>
         <item quantity="other">%1$d souborů už je v knihovně a zůstane beze změny</item>
     </plurals>
-    <string name="import_review_left_out_count">Vynecháno tebou: %1$d</string>
+    <string name="import_review_left_out_count">Vynecháno podle tvé volby: %1$d</string>
     <string name="import_review_tags">Štítky pro importované písně</string>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d název už je obsazený</item>
@@ -650,14 +650,14 @@
     <string name="settings_chord_names_sounding">Jak zní</string>
     <string name="settings_capo_keeps_key">Kapodastr zachová tóninu</string>
     <string name="settings_capo_keeps_key_description">Kapodastr nasazený na píseň mění jen hmaty a píseň zůstává ve své tónině. Kapodastr zapsaný v souboru písně její tóninu dál určuje.</string>
-    <string name="settings_metronome_description">Karta Metronom a klikání na obrazovce písně spolu s tempem a taktem každé písně</string>
+    <string name="settings_metronome_description">Karta Metronom a metronom na obrazovce písně, spolu s tempem a taktem každé písně</string>
     <string name="settings_tuner_description">Karta Ladička a mikrofon, přes který poslouchá</string>
     <string name="settings_scales_description">Karta Stupnice: všechny stupnice a mody, které aplikace zná, zakreslené na tvém nástroji</string>
     <string name="settings_chord_library_description">Karta Akordy: všechny akordy, které aplikace zná, zakreslené na tvém nástroji</string>
     <string name="settings_scale_suggestions">Návrhy stupnic</string>
     <string name="settings_scale_suggestions_description">Ukazovat stupnice, které se hodí ke každé části písně, a na kartě akordu stupnice, které se hodí k němu.</string>
     <string name="settings_group_dock">Dock</string>
-    <string name="settings_dock_metronome_description">Ukazovat tempo písně a přehrávat její klikání přímo u písně. Karty Metronom se to netýká.</string>
+    <string name="settings_dock_metronome_description">Ukazovat tempo písně a spouštět metronom přímo u písně. Karty Metronom se to netýká.</string>
     <string name="settings_dock_tuner_description">Ukazovat ladičku vedle nástroje v docku. Když je vypnuto, je ladička v nabídce písně.</string>
     <string name="settings_setlists_description">Karta Setlisty a přidávání písní do setlistů. Když je vypnuto, jsou jen skryté: žádný setlist se nesmaže.</string>
     <string name="settings_random_picks_description">Pět náhodných písní na začátku seznamu s více než 20 písněmi, každou hodinu nové</string>
@@ -710,7 +710,7 @@
     <string name="settings_group_help">Nápověda</string>
     <string name="settings_group_legal">Právní informace</string>
     <string name="settings_confirm_next_song">Potvrzovat další píseň</string>
-    <string name="settings_confirm_next_song_description">V setlistu krok za konec písně nejprve ukáže, která přijde dál, a teprve další krok na ni přejde</string>
+    <string name="settings_confirm_next_song_description">V setlistu krok za konec písně nejprve ukáže, která píseň následuje, a teprve další krok na ni přejde</string>
     <string name="settings_auto_scroll_through_setlist">Posouvat dál i v setlistu</string>
     <string name="settings_auto_scroll_through_setlist_description">V jednom sloupci pokračuje automatické posouvání i po přechodu na další píseň setlistu. Samo na ni nikdy nepřejde</string>
     <string name="settings_number_sections">Číslovat části</string>
@@ -752,7 +752,7 @@
     <string name="settings_accidentals_sharps">Křížky (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Vybrat nástroj</string>
-    <string name="instrument_tuning_standard">Standard</string>
+    <string name="instrument_tuning_standard">Standardní</string>
     <string name="instrument_tuning_choose">Vybrat ladění</string>
     <string name="instrument_guitar">Kytara</string>
     <string name="instrument_guitar_strings">%1$dstrunná kytara</string>
@@ -922,7 +922,7 @@
     <string name="backing_drums">Bicí</string>
     <string name="backing_melodic_instruments">Melodické nástroje</string>
     <string name="backing_bass">Basa</string>
-    <string name="backing_pad">Plocha</string>
+    <string name="backing_pad">Pad</string>
     <string name="backing_keys">Klávesy</string>
     <string name="backing_organ">Varhany</string>
     <string name="backing_vibraphone">Vibrafon</string>
@@ -952,7 +952,7 @@
     <string name="backing_click_silence">Ztlumit metronom</string>
     <string name="backing_track_locked">Zde nelze upravit</string>
     <string name="backing_style">Styl doprovodu</string>
-    <string name="backing_style_for_part">Styl doprovodu pro %1$s</string>
+    <string name="backing_style_for_part">Styl doprovodu – %1$s</string>
     <string name="backing_styles">Styly</string>
     <string name="backing_chart">Akordy</string>
     <string name="backing_view_visual">Vizuálně</string>
@@ -997,7 +997,7 @@
     <string name="backing_section_untitled">Část %1$d</string>
     <string name="backing_add_section">Přidat část</string>
     <string name="backing_reorder_sections">Změnit pořadí částí</string>
-    <string name="backing_section_edit">Upravit %1$s</string>
+    <string name="backing_section_edit">Upravit: %1$s</string>
     <string name="backing_section_name">Název</string>
     <string name="backing_section_name_reserved">„none“ znamená bez doprovodu, zvol proto jiný název.</string>
     <string name="backing_section_other_name">Jiný…</string>
@@ -1122,7 +1122,7 @@
         <item quantity="few">%1$d části mají akordy mřížky %2$s</item>
         <item quantity="other">%1$d částí má akordy mřížky %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Zahrát na %1$s</string>
+    <string name="backing_sung_suggestion_action">Hrát na mřížku %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Mřížka z akordů</string>
@@ -1572,7 +1572,7 @@
     <string name="page_turn_column">Sloupec</string>
     <string name="chord_names_title">Jak čteš akordy s kapodastrem?</string>
     <string name="chord_names_example">S kapodastrem na pražci %1$s lze akordy této písně pojmenovat podle hmatů, které hraješ, nebo podle toho, jak znějí. Píseň také může zůstat ve své tónině a kapodastr změní jen hmaty.</string>
-    <string name="chord_names_shapes_description">Akordy, které hmatáš nad kapodastrem, jak se zapisují ve zpěvnících s kapodastrem</string>
+    <string name="chord_names_shapes_description">Akordy, které hmatáš nad kapodastrem, zapsané tak, jak se píšou u písní s kapodastrem</string>
     <string name="chord_names_sounding_description">Akordy, které je slyšet, pro hraní bez kapodastru</string>
     <string name="chord_names_keep_key">Zachovat tóninu</string>
     <string name="chord_names_keep_key_description">Píseň zůstane ve své tónině, kapodastr mění jen hmaty a akordy jsou pojmenované tak, jak znějí</string>
@@ -1952,14 +1952,14 @@
     <string name="onboarding_chords_within_background">V textu, s pozadím</string>
     <string name="onboarding_notation_title">Jak zapisuješ akordy?</string>
     <string name="onboarding_notation_message">Vyber, jak se mají akordy zobrazovat. Písně se vždy ukládají standardním způsobem, takže se v každé aplikaci čtou stejně.</string>
-    <string name="onboarding_feature_chords_description">Akordy nad textem v libovolné tónině, s diagramy pro tvůj nástroj. Jen zpíváš? Odškrtni to a uvidíš jen text.</string>
+    <string name="onboarding_feature_chords_description">Akordy nad textem v libovolné tónině, s diagramy pro tvůj nástroj. Jen zpíváš? Zruš zaškrtnutí a uvidíš jen text.</string>
     <string name="onboarding_feature_metronome_description">Drží rytmus v tempu každé písně, přímo v písních i na vlastní obrazovce</string>
     <string name="onboarding_feature_tuner_description">Naladí tvůj nástroj přes mikrofon, přímo v písních i na vlastní obrazovce</string>
     <string name="onboarding_feature_scales_description">Všechny stupnice a mody nakreslené pro tvůj nástroj a ty, které sedí ke každé písni</string>
     <string name="onboarding_sync_title">Tvoje písně všude</string>
-    <string name="onboarding_sync_message">Připoj Dropbox a měj stejnou knihovnu na všech svých zařízeních. Mezi tím není žádný server: soubory jdou přímo do tvého vlastního úložiště.</string>
-    <string name="onboarding_sync_message_google_drive">Připoj Disk Google a měj stejnou knihovnu na všech svých zařízeních. Mezi tím není žádný server: soubory jdou přímo do tvého vlastního úložiště.</string>
-    <string name="onboarding_sync_message_any">Připoj Dropbox nebo Disk Google a měj stejnou knihovnu na všech svých zařízeních. Mezi tím není žádný server: soubory jdou přímo do tvého vlastního úložiště.</string>
+    <string name="onboarding_sync_message">Připoj Dropbox a měj stejnou knihovnu na všech svých zařízeních. Campfire nemá žádný server: soubory jdou přímo do tvého vlastního úložiště.</string>
+    <string name="onboarding_sync_message_google_drive">Připoj Disk Google a měj stejnou knihovnu na všech svých zařízeních. Campfire nemá žádný server: soubory jdou přímo do tvého vlastního úložiště.</string>
+    <string name="onboarding_sync_message_any">Připoj Dropbox nebo Disk Google a měj stejnou knihovnu na všech svých zařízeních. Campfire nemá žádný server: soubory jdou přímo do tvého vlastního úložiště.</string>
     <string name="onboarding_clipboard_link_question">Poslal ti někdo píseň nebo setlist?</string>
     <string name="onboarding_clipboard_link_open">Otevřít</string>
     <string name="welcome_get_started">Začít</string>
@@ -2227,7 +2227,7 @@
     <string name="shortcut_song_step_column">Předchozí nebo další sloupec</string>
     <string name="shortcut_song_step_nudge">Posunout kousek nahoru nebo dolů</string>
     <string name="shortcut_song_neighbours">Předchozí nebo další píseň setlistu</string>
-    <string name="shortcut_metronome">Spustit nebo zastavit klikání</string>
+    <string name="shortcut_metronome">Spustit nebo zastavit metronom</string>
     <string name="shortcut_backing_play">Spustit nebo zastavit doprovod</string>
     <string name="shortcut_tap_tempo">Vyťukat tempo</string>
     <string name="shortcut_tuner">Otevřít ladičku</string>
