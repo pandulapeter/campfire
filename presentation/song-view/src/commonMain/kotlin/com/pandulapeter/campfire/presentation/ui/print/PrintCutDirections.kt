@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
+import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
+import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songLayout.bidiMarkFor
 
 /**
@@ -64,7 +66,8 @@ internal fun List<String>.readAsCut(direction: WritingDirection?): List<String> 
  * [readAsCut] for a line chords, pictures, or spans point into, whose every character has to keep its offset: the mark takes
  * the place of the space (or the zero-width one) the line is cut at, which the end of a line does not show, and that place
  * goes over to the next piece where that is the one to open with the mark. One place holds one mark, so where a piece
- * ends in punctuation, a quote or a dash opening the next has none. The isolates are left alone, a song's own texts having none.
+ * ends in punctuation, a quote or a dash opening the next has none, and the mark goes after the room a chord's word is
+ * moved along by, which has to stay out of the run. The isolates are left alone, a song's own texts having none.
  */
 internal fun List<String>.readAsCutInPlace(direction: WritingDirection?): List<String> {
     if (size < 2) return this
@@ -78,12 +81,21 @@ internal fun List<String>.readAsCutInPlace(direction: WritingDirection?): List<S
         val mark = markBetween(before, after, lineDirection) ?: continue
         if (!words.last().isLetter()) {
             pieces[index] = words + mark + before.substring(words.length + 1)
-        } else if (after.firstOrNull()?.isLetter() == false) {
+        } else {
+            val room = after.chordRoom()
+            if (after.getOrNull(room.length)?.isLetter() != false) continue
             pieces[index] = before.dropLast(1)
-            pieces[index + 1] = mark + after
+            pieces[index + 1] = room + mark + after.substring(room.length)
         }
     }
     return pieces
+}
+
+/** The padding a chord's word is moved along by, where [this] opens with it: a picture's room, closed by a mark, is none. */
+private fun String.chordRoom(): String {
+    if (!startsWith(PADDING_MARK)) return ""
+    val end = (1 until length).firstOrNull { this[it] != PADDING } ?: length
+    return if (getOrNull(end) == PADDING_MARK) "" else take(end)
 }
 
 /** [this], a text somebody else wrote, set apart in its own direction where it holds letters read from the right, for a line around it. */

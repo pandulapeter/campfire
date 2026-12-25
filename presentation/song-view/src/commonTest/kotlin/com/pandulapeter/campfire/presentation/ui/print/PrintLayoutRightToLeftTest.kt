@@ -94,8 +94,8 @@ internal class PrintLayoutRightToLeftTest {
         assertTrue(names.map { it.y }.distinct().size > 1)
     }
 
-    @Test fun `a left-to-right run starts at its first letter and a number that none leads at itself`() {
-        listOf("שלום hello river" to 5, "שלום hello 12 river" to 5, "hello river" to 0, "שלום 12 34" to 8, "שיר 12 river" to 7, "שלוםhello" to 4).forEach { (text, start) ->
+    @Test fun `a left-to-right run starts at its first word and a number that none leads at itself`() {
+        listOf("שלום hello river" to 5, "שלום (hello river" to 5, "שלום hello 12 river" to 5, "hello river" to 0, "שלום 12 34" to 8, "שיר 12 river" to 7, "שלוםhello" to 4).forEach { (text, start) ->
             assertEquals(start, text.leftToRightRunStart(text.lastIndexOf(' ').let { if (text == "שלוםhello") 4 else it + 1 }), text)
         }
     }

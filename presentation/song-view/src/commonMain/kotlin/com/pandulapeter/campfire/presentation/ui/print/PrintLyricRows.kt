@@ -164,9 +164,10 @@ internal class PrintLyricRows(
                                 positionOf(index)
                             } else {
                                 // Of two chords over one run the later read stands to the right, so the room goes between the two.
-                                val runStart = rooms.line.text.leftToRightRunStart(positionOf(index))
+                                val rowStart = rooms.line.text.rowStartOf(positionOf(index), row = lyrics.text.substring(start, chord.position))
+                                val runStart = rooms.line.text.leftToRightRunStart(positionOf(index), rowStart)
                                 placingOrder.getOrNull(step - 1)
-                                    ?.takeIf { it > index && !layout.anchors[it].isRightToLeft && rooms.line.text.leftToRightRunStart(positionOf(it)) == runStart }
+                                    ?.takeIf { it > index && !layout.anchors[it].isRightToLeft && rooms.line.text.leftToRightRunStart(positionOf(it), rowStart) == runStart }
                                     ?.let(::positionOf) ?: runStart
                             }
                             missingPadding[before] = ceil(overlap / measure(" ", lyricStyle)).toInt()
@@ -233,14 +234,29 @@ internal class PrintLyricRows(
 internal fun String.isPrintBlank() = all { it.isWhitespace() || it == ' ' || it == '​' || it == '‎' || it == '‏' || it == PADDING_MARK }
 
 /**
- * Where the left-to-right run holding [offset] of a right-to-left line starts: at its first letter after the last
- * right-to-left one, whatever words and numbers are between. A number no such letter leads is a run of its own, two of them
- * standing from the right, so it starts where its word does.
+ * Where in [this], a line before its padding, the first word of a row of the padded one stands, [row] being the padded
+ * row up to the character at [offset] of the line.
  */
-internal fun String.leftToRightRunStart(offset: Int): Int {
+private fun String.rowStartOf(offset: Int, row: String): Int {
     var start = offset.coerceAtMost(length)
-    val lastRightToLeft = (start - 1 downTo 0).firstOrNull { isStrongRtl(this[it].code) } ?: -1
-    (lastRightToLeft + 1..minOf(offset, lastIndex)).firstOrNull { this[it].isLetter() && !isStrongRtl(this[it].code) }?.let { return it }
+    repeat(row.count { it.isLetterOrDigit() }) {
+        start = (start - 1 downTo 0).firstOrNull { this[it].isLetterOrDigit() } ?: return 0
+    }
+    while (start > 0 && !this[start - 1].isWhitespace()) start--
+    return start
+}
+
+/**
+ * Where the left-to-right run holding [offset] of a right-to-left line starts: at its first word after the last
+ * right-to-left one, whatever words and numbers are between. A number no such letter leads is a run of its own, two of them
+ * standing from the right, so it starts where its word does. A run that goes on from an earlier row starts at
+ * [rowStart], where the row [offset] is on does.
+ */
+internal fun String.leftToRightRunStart(offset: Int, rowStart: Int = 0): Int {
+    var start = offset.coerceAtMost(length)
+    val lastRightToLeft = (start - 1 downTo rowStart).firstOrNull { isStrongRtl(this[it].code) } ?: (rowStart - 1)
+    if (lastRightToLeft < rowStart && (0 until rowStart).lastOrNull { this[it].isLetter() }?.let { isStrongRtl(this[it].code) } == false) return rowStart
+    (lastRightToLeft + 1..minOf(offset, lastIndex)).firstOrNull { this[it].isLetter() && !isStrongRtl(this[it].code) }?.let { start = it }
     while (start > 0 && !this[start - 1].isWhitespace() && !isStrongRtl(this[start - 1].code)) start--
     return start
 }

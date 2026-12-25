@@ -44,8 +44,10 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -208,6 +210,24 @@ class PdfRoundTripTest {
                 assertEquals(lyricsOf(song), lyricsOf(roundTrip(song, PrintSettings())), line)
             }
         }
+    }
+
+    @Test
+    fun `a wide chord wherever it stands in a phrase read against its song hangs from its word with no more room on a row than its name is wide`() = runBlocking {
+        val failures = listOf("river", "(river)", "12").flatMap { word -> (0 until 40).map { word to it } }.mapNotNull { (word, index) ->
+            val line = "שלום hello " + (0 until 40).joinToString(" ") { if (it == index) "$word [F#m7b5/C#]o" else "$word o" }
+            val song = songRenderer.transposedSong("{title: River song}\n{meta: language he}\n\n{start_of_verse}\n$line\n{end_of_verse}\n", transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+            val document = layoutPrintDocument(PrintSource("River song", songs = listOf(PrintSong("song.cho", "River song", null, song = song))), PrintSettings(), labels, renderer::width, measureLyric = renderer::lyricLayout)
+            val texts = document.pages.single().texts
+            val name = texts.single { it.text == "F#m7b5/C#" }
+            val row = texts.filter { " o" in it.text && it.y > name.y }.minBy { it.y }
+            val letters = row.text.indices.filter { row.text[it] == 'o' }
+            val anchors = renderer.lyricLayout(row.text, row.style, row.formatting, letters).anchors
+            val room = texts.maxOf { text -> text.text.count { it == PADDING } } * renderer.width(" ", row.style)
+            val nameWidth = renderer.width(name.text + " ", name.style)
+            "$word $index: $room of $nameWidth".takeIf { room > nameWidth || anchors.none { abs(row.x + it.x - name.x) < 1f } }
+        }
+        assertEquals(emptyList(), failures)
     }
 
     /** The labels the export screen resolves in [language], from the strings themselves. */

@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
+import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -17,6 +19,12 @@ internal class PrintCutDirectionsTest {
 
     @Test fun `a text that fits a line is left as it is`() =
         assertEquals(listOf("\u2067הטאב מוסתר\u2069"), listOf("\u2067הטאב מוסתר\u2069").readAsCut(WritingDirection.LEFT_TO_RIGHT))
+
+    @Test fun `the room before a word of a run read against the line stays out of the run`() {
+        val room = "$PADDING_MARK$PADDING$PADDING"
+        assertEquals(listOf("hello ", "${room}world"), listOf("hello ", "${room}world").readAsCutInPlace(WritingDirection.RIGHT_TO_LEFT))
+        assertEquals(listOf("hello", "$room\u200E(world"), listOf("hello ", "$room(world").readAsCutInPlace(WritingDirection.RIGHT_TO_LEFT))
+    }
 
     @Test fun `every piece of an isolated text is isolated`() = assertEquals(
         listOf("\u2067מוצג כפי \u2069", "\u2067שנכתב: אי \u2069", "\u2067אפשר\u2069"),
