@@ -1895,7 +1895,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">עצירת הסנכרון</string>
-    <string name="settings_sync_progress">מסנכרנים {completed} מתוך {total}…</string>
+    <string name="settings_sync_progress">מסנכרנים {completed} מתוך {total} קבצים…</string>
     <string name="settings_sync_preparing">מחפשים שינויים…</string>
     <string name="settings_sync_checking">בודקים {completed} מתוך {total} קבצים…</string>
     <string name="settings_sync_interrupted">הסנכרון האחרון נעצר לפני שהסתיים. כל מה שכבר הועבר נשמר.</string>

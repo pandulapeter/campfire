@@ -1886,7 +1886,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">Zatrzymaj synchronizację</string>
-    <string name="settings_sync_progress">Synchronizacja: {completed} z {total}…</string>
+    <string name="settings_sync_progress">Synchronizacja plików: {completed} z {total}…</string>
     <string name="settings_sync_preparing">Szukanie zmian…</string>
     <string name="settings_sync_checking">Sprawdzanie plików: {completed} z {total}…</string>
     <string name="settings_sync_interrupted">Ostatnia synchronizacja została zatrzymana przed końcem. Wszystko, co zdążyło zostać przesłane, zostało zachowane.</string>

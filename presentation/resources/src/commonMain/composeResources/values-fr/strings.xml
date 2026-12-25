@@ -1835,7 +1835,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">Arrêter la synchronisation</string>
-    <string name="settings_sync_progress">Synchronisation de {completed} sur {total}…</string>
+    <string name="settings_sync_progress">Synchronisation de {completed} fichiers sur {total}…</string>
     <string name="settings_sync_preparing">Recherche de modifications…</string>
     <string name="settings_sync_checking">Vérification de {completed} fichiers sur {total}…</string>
     <string name="settings_sync_interrupted">La dernière synchronisation a été arrêtée avant la fin. Tout ce qui avait déjà été transféré a été conservé.</string>

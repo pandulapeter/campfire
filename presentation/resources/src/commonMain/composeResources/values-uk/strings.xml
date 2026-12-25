@@ -1898,7 +1898,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">Зупинити синхронізацію</string>
-    <string name="settings_sync_progress">Синхронізація: {completed} з {total}…</string>
+    <string name="settings_sync_progress">Синхронізація файлів: {completed} з {total}…</string>
     <string name="settings_sync_preparing">Пошук змін…</string>
     <string name="settings_sync_checking">Перевірка файлів: {completed} з {total}…</string>
     <string name="settings_sync_interrupted">Останню синхронізацію зупинено до завершення. Усе, що вже було передано, збережено.</string>

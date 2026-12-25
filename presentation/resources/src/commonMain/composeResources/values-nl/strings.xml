@@ -1831,7 +1831,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">Synchroniseren stoppen</string>
-    <string name="settings_sync_progress">{completed} van {total} synchroniseren…</string>
+    <string name="settings_sync_progress">{completed} van {total} bestanden synchroniseren…</string>
     <string name="settings_sync_preparing">Zoeken naar wijzigingen…</string>
     <string name="settings_sync_checking">{completed} van {total} bestanden controleren…</string>
     <string name="settings_sync_interrupted">De laatste synchronisatie is gestopt voordat die klaar was. Wat al was overgezet, is bewaard.</string>

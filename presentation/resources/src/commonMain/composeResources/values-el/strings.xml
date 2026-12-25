@@ -1831,7 +1831,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">Διακοπή συγχρονισμού</string>
-    <string name="settings_sync_progress">Συγχρονισμός: {completed} από {total}…</string>
+    <string name="settings_sync_progress">Συγχρονισμός αρχείων: {completed} από {total}…</string>
     <string name="settings_sync_preparing">Αναζήτηση αλλαγών…</string>
     <string name="settings_sync_checking">Έλεγχος αρχείων: {completed} από {total}…</string>
     <string name="settings_sync_interrupted">Ο τελευταίος συγχρονισμός διακόπηκε πριν ολοκληρωθεί. Όσα είχαν ήδη μεταφερθεί κρατήθηκαν.</string>

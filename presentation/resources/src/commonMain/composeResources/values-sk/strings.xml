@@ -1895,7 +1895,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">Zastaviť synchronizáciu</string>
-    <string name="settings_sync_progress">Synchronizuje sa {completed} z {total}…</string>
+    <string name="settings_sync_progress">Synchronizujú sa súbory: {completed} z {total}…</string>
     <string name="settings_sync_preparing">Hľadajú sa zmeny…</string>
     <string name="settings_sync_checking">Kontrolujú sa súbory: {completed} z {total}…</string>
     <string name="settings_sync_interrupted">Posledná synchronizácia sa zastavila skôr, než sa dokončila. Všetko, čo sa už preniesť stihlo, zostalo zachované.</string>

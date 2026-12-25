@@ -1841,7 +1841,7 @@
     </plurals>
 
     <string name="settings_sync_cancel">توقف همگام‌سازی</string>
-    <string name="settings_sync_progress">همگام‌سازی {completed} از {total}…</string>
+    <string name="settings_sync_progress">همگام‌سازی {completed} از {total} فایل…</string>
     <string name="settings_sync_preparing">در حال یافتن تغییرات…</string>
     <string name="settings_sync_checking">بررسی {completed} از {total} فایل…</string>
     <string name="settings_sync_interrupted">آخرین همگام‌سازی پیش از پایان متوقف شد. هر چه تا آن زمان منتقل شده بود نگه داشته شد.</string>
