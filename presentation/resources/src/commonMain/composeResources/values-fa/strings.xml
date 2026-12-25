@@ -340,7 +340,7 @@
     <string name="add_songs_tip_paste_hint_with_links">پیوند یا محتوای یک آهنگ را کپی کنید و اینجا بچسبانید، یا صفحه را با Campfire به اشتراک بگذارید. فقط خود آهنگ نگه داشته می‌شود، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">پیوند یا محتوای یک آهنگ را کپی کنید و اینجا بچسبانید. Campfire فقط خود آهنگ را نگه می‌دارد، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>
     <string name="add_songs_tip_import_title">آهنگ‌هایتان را از برنامهٔ دیگری بیاورید</string>
-    <string name="add_songs_tip_import_hint">آهنگ‌هایتان را از برنامهٔ آهنگ‌نامهٔ دیگری، ترجیحاً به‌صورت فایل zip یا پشتیبان، خروجی بگیرید و اینجا وارد کنید. فایل‌های ChordPro، PDF، Word و متنی هم کار می‌کنند.</string>
+    <string name="add_songs_tip_import_hint">آهنگ‌هایتان را از برنامهٔ آهنگ‌نامهٔ دیگری، ترجیحاً به‌صورت فایل zip یا پشتیبان، خروجی بگیرید و اینجا وارد کنید. فایل‌های &#x2066;ChordPro&#x2069;، &#x2066;PDF&#x2069;، Word و متنی هم کار می‌کنند.</string>
     <string name="add_songs_tip_write_hint">کلمه‌ها را بنویسید و بعد آکوردها را بالایشان بگذارید.</string>
     <string name="songs_paste_converted">از آکوردهای نوشته‌شده بالای متن تبدیل شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
     <string name="songs_paste_chordpro">به همان شکل ChordPro که نوشته شده نگه داشته شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
@@ -368,7 +368,7 @@
     <string name="shared_link_from_newer_version">این پیوند با نسخهٔ جدیدتری از Campfire ساخته شده است. برای باز کردنش Campfire را به‌روز کنید.</string>
     <string name="clipboard_not_campfire_link">این یک پیوند Campfire نیست.</string>
     <string name="paste_refused_ios">به Campfire اجازهٔ چسباندن داده نشد. می‌توانید با گزینهٔ «Paste from Other Apps» زیر Campfire در برنامهٔ Settings اجازه دهید.</string>
-    <string name="paste_refused_web">مرورگر به Campfire اجازهٔ خواندن کلیپ‌بورد را نداد. به‌جای آن روی فهرست آهنگ‌ها Ctrl+V (در Mac، Cmd+V) را بزنید.</string>
+    <string name="paste_refused_web">مرورگر به Campfire اجازهٔ خواندن کلیپ‌بورد را نداد. به‌جای آن روی فهرست آهنگ‌ها Ctrl+V (در &#x2066;Mac&#x2069;، Cmd+V) را بزنید.</string>
     <string name="songs_new_song">آهنگ تازه</string>
     <string name="app_shortcut_paste_song">چسباندن آهنگ</string>
     <string name="app_shortcut_withdrawn">در تنظیمات Campfire خاموش است</string>
@@ -665,7 +665,7 @@
     <string name="settings_group_help">راهنما</string>
     <string name="settings_group_legal">حقوقی</string>
     <string name="settings_confirm_next_song">تأیید آهنگ بعدی</string>
-    <string name="settings_confirm_next_song_description">در یک فهرست اجرا، قدمی فراتر از پایان آهنگ ابتدا نشان می‌دهد کدام آهنگ بعدی است، و فقط قدم بعدی به آن می‌رود</string>
+    <string name="settings_confirm_next_song_description">در فهرست اجرا، وقتی در پایان آهنگ باز هم جلو بروید، ابتدا آهنگ بعدی نشان داده می‌شود و فقط با یک بار دیگر جلو رفتن به آن می‌روید</string>
     <string name="settings_auto_scroll_through_setlist">ادامهٔ پیمایش در فهرست اجرا</string>
     <string name="settings_auto_scroll_through_setlist_description">در حالت یک‌ستونی، آهنگی که خودش پیمایش می‌کند وقتی فهرست اجرا به آهنگ بعدی می‌رود به پیمایش ادامه می‌دهد. هرگز خودش به آهنگ بعدی نمی‌رود</string>
     <string name="settings_number_sections">شماره‌گذاری بخش‌ها</string>
@@ -680,7 +680,7 @@
     <string name="settings_line_spacing_description">فاصلهٔ خطوط آهنگ از هم. فاصلهٔ کمتر بخش بیشتری از آهنگ را در صفحه جا می‌دهد.</string>
     <string name="settings_bold_lyrics">متن پررنگ</string>
     <string name="settings_bold_lyrics_description">متن همهٔ آهنگ‌ها پررنگ نمایش داده می‌شود تا از دور هم خوانده شود.</string>
-    <string name="settings_page_turn">ورق زدن با</string>
+    <string name="settings_page_turn">واحد ورق زدن</string>
     <string name="settings_page_turn_description">با چند ستون در صفحه، «ستون» آهنگ را هر بار یک ستون جلو می‌برد، تا ستون بعدی همیشه در دید باشد.</string>
     <string name="settings_auto_scroll_lead_in">مکث پیش از پیمایش</string>
     <string name="settings_auto_scroll_lead_in_description">آهنگی که از ابتدایش شروع شود، تا وقتی خطوط بالای صفحه نواخته می‌شوند ثابت می‌ماند، تا پیش از هر حرکتی مقدمه تمام شود</string>
@@ -699,7 +699,7 @@
     <string name="settings_notation_roman">اعداد رومی</string>
     <string name="settings_notation_roman_description">I IV V vi، شمرده از گام آهنگ: حروف بزرگ برای آکوردهای ماژور و حروف کوچک برای مینور. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_notation_sargam">سرگم</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سواراهای کومال (بمل) با حروف کوچک (re، ga، dha و ni)، و Ma تیورا به‌صورت &#x2066;Ma♯&#x2069;. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سواراهای کومال (بمل) با حروف کوچک (&#x2066;re&#x2069;، &#x2066;ga&#x2069;، dha و ni)، و Ma تیورا به‌صورت &#x2066;Ma♯&#x2069;. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_accidentals">علامت‌های عرضی</string>
     <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (&#x2066;%1$s&#x2069;) نوشته شود یا با دیز (&#x2066;%2$s&#x2069;). با گزینهٔ «مانند متن»، آکوردها همان‌طور که در فایل آهنگ نوشته شده‌اند می‌مانند و پس از تغییر گام، به شکلی که با گام جور باشد نوشته می‌شوند.</string>
     <string name="settings_accidentals_original">مانند متن</string>
@@ -1309,7 +1309,7 @@
     <string name="scale_man_gong">مان گونگ</string>
     <string name="scale_ritusen">ریتوسن</string>
     <string name="scale_hirajoshi">هیراجوشی</string>
-    <string name="scale_in">این</string>
+    <string name="scale_in">این (In)</string>
     <string name="scale_insen">اینسن</string>
     <string name="scale_iwato">ایواتو</string>
     <string name="scale_kumoi">کومویی</string>
@@ -1774,7 +1774,7 @@
     <string name="picture_link_missing">در آن نشانی تصویری برای دانلود نیست.</string>
     <string name="picture_link_not_picture">آن نشانی به یک صفحه می‌رسد، نه به یک تصویر. از نشانی خود تصویر استفاده کنید.</string>
     <string name="picture_link_unreachable">تصویر دانلود نشد: سایت پاسخ نداد یا اجازه نمی‌دهد. تصویر را ذخیره کنید، سپس از فایل‌هایتان بیفزایید.</string>
-    <string name="song_image_refused_format">این نوع تصویر در همهٔ دستگاه‌ها نمایش داده نمی‌شود. به‌جای آن فایل PNG، JPEG، GIF یا WebP انتخاب کنید.</string>
+    <string name="song_image_refused_format">این نوع تصویر در همهٔ دستگاه‌ها نمایش داده نمی‌شود. به‌جای آن فایل &#x2066;PNG&#x2069;، &#x2066;JPEG&#x2069;، GIF یا WebP انتخاب کنید.</string>
     <string name="song_image_refused_too_large">این تصویر بزرگ‌تر از 8 مگابایت است، بیشترین اندازه‌ای که یک آهنگ می‌پذیرد.</string>
     <string name="song_image_refused_too_many_pixels">این تصویر بیش از 25 مگاپیکسل دارد، بیش از آنچه یک آهنگ می‌تواند نشان دهد.</string>
     <string name="song_image_refused_not_image">این فایل تصویر نیست.</string>
