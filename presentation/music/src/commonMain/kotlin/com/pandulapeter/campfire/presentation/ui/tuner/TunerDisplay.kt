@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.tuner
 
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
+import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -401,11 +403,12 @@ private fun TunerFrequencies(
     isTone: Boolean,
 ) = Row(
     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-    horizontalArrangement = Arrangement.SpaceBetween,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     val style = MaterialTheme.typography.labelMedium
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Text(
+        modifier = Modifier.weight(1f),
         text = when {
             isTone -> stringResource(Res.string.tuner_reference_tone)
             heard != null -> stringResource(Res.string.tuner_frequency, oneDecimal(heard))
@@ -413,11 +416,19 @@ private fun TunerFrequencies(
         },
         style = style,
         color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = style.fontSize.shrinkToFit(),
     )
     Text(
+        modifier = Modifier.weight(1f),
         text = target?.let { stringResource(Res.string.tuner_target_frequency, oneDecimal(it)) }.orEmpty(),
         style = style,
         color = color,
+        textAlign = TextAlign.End,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = style.fontSize.shrinkToFit(),
     )
 }
 
