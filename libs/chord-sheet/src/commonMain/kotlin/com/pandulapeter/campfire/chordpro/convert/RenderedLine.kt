@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.convert
 /**
  * [isFromLabel] is the chord row a heading's label was followed by on its line, which no lyric is written under. [origin]
  * is the index of the sheet's line it was read from among all the document's lines, in [ChordSheetPageLines]' order.
+ * [isDetail] marks a line the caller knows to be one of the song's details ([ChordSheetDetailLines]).
  */
 internal data class Rendered(
     val text: String,
@@ -21,6 +22,7 @@ internal data class Rendered(
     val isMarginLabel: Boolean = false,
     val isHeaderPart: Boolean = false,
     val origin: Int? = null,
+    val isDetail: Boolean = false,
     /** Where the chords over a row holding right-to-left text in reading order hang from. */
     val bidi: ChordSheetBidiAnchors? = null,
 )

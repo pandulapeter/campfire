@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.CAPO_SOUNDI
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.CREDIT
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.NO_CAPO
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.TRANSPOSITION
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.WRITERS
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.capo
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.metadata
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.shapesKeyOf
@@ -84,7 +85,7 @@ internal object SongHeader {
         // written there, as Campfire's own PDF prints one. A second key row stays in the header, more likely a
         // repetition or a second notation than a change.
         val changes = mutableMapOf<Int, List<String>>()
-        val declared = mutableSetOf<String>()
+        val current = mutableMapOf<String, String>()
         var soundingCapo = 0
         var shapesKey: String? = null
         kinds.forEachIndexed { index, kind -> if (kind == LineKind.METADATA) {
@@ -94,15 +95,19 @@ internal object SongHeader {
                     // The standard tuning goes without saying; another is kept in the file, where the app has no field for it.
                     name == ChordSheetSiteDetails.TUNING -> if (!ChordSheetSiteDetails.isStandardTuning(value)) header += "{meta: $name ${headerValue(value)}}"
                     name == ChordSheetSiteDetails.CCLI -> header += "{meta: $name ${headerValue(value)}}"
-                    name in timingNames && !declared.add(name) -> changes[index] = changes[index].orEmpty() + "{$name: ${headerValue(value)}}"
-                    name == CREDIT || name == "artist" -> {
+                    name in timingNames && current[name] == value -> Unit
+                    // A page's second tempo or key around the song is another version's, no change at the line it stands by.
+                    lines[index].isDetail && (name in current || name == ChordProVocabulary.KEY && header.any { it.startsWith("{${ChordProVocabulary.KEY}: ") }) -> Unit
+                    name in timingNames && current.put(name, value) != null -> changes[index] = changes[index].orEmpty() + "{$name: ${headerValue(value)}}"
+                    name == CREDIT || name == WRITERS || name == "artist" -> {
+                        val field = if (name == WRITERS) WRITERS else "artist"
                         // An artist's name may end in a number (`The 1975`), so only a comma sets a year off it.
-                        val split = (if (name == CREDIT) creditYear else commaYear).matchEntire(value)
+                        val split = (if (name == "artist") commaYear else creditYear).matchEntire(value)
                         if (split == null) {
-                            header += "{artist: ${headerValue(value)}}"
+                            header += "{$field: ${headerValue(value)}}"
                         } else {
                             split.destructured.let { (artist, year) ->
-                                header += "{artist: ${headerValue(artist)}}"
+                                header += "{$field: ${headerValue(artist)}}"
                                 header += "{year: $year}"
                             }
                         }
@@ -133,6 +138,38 @@ internal object SongHeader {
         }
         return HeaderFields(header, omitted, changes, soundingCapo)
     }
+
+    /**
+     * The song's header entries in their order: the ones [title] makes around the metadata's [fields]. Who wrote both words
+     * and music ([WRITERS]) is the song's artist where the sheet names no other, as many name only them, and its composer and
+     * lyricist beside another ([knownArtist] where the caller knows one, themselves too then) or where it is nobody's (`Traditional`). A
+     * [PageCategory] is nobody's name and is left out, and so is an artist named twice, `Someone, The` after `The Someone` too.
+     */
+    fun entries(title: TitleLines, fields: List<String>, knownArtist: String? = null): List<String> {
+        // A labelled artist is surer than the half of a heading that may as well be the film or the album.
+        val isLabelled = fields.any { it.startsWith(ARTIST_ENTRY) }
+        val entries = (title.leading.filterNot { leading -> isLabelled && leading.startsWith(ARTIST_ENTRY) && fields.none { it.startsWith(ARTIST_ENTRY) && wordsOf(it) == wordsOf(leading) } } + fields + title.trailing).mapNotNull { entry ->
+            val name = nameEntries.firstOrNull(entry::startsWith) ?: return@mapNotNull entry
+            PageCategory.withoutCategory(entry.removePrefix(name).removeSuffix("}"))?.let { "$name$it}" }
+        }.distinctBy { entry -> if (nameEntries.any(entry::startsWith)) wordsOf(entry) else entry }
+        val artists = entries.filter { it.startsWith(ARTIST_ENTRY) }.map { it.removePrefix(ARTIST_ENTRY) }
+        return entries.flatMap { entry ->
+            val writers = if (entry.startsWith(WRITERS_ENTRY)) entry.removePrefix(WRITERS_ENTRY) else return@flatMap listOf(entry)
+            val both = listOf("{composer: $writers", "{lyricist: $writers")
+            when {
+                PageCategory.isTraditional(writers.removeSuffix("}")) -> both
+                // The artist was read off this very credit, or off one saying no more, unless the caller knows the name from elsewhere.
+                artists.any { wordsOf(it) == wordsOf(writers) } -> if (knownArtist == null) emptyList() else both
+                artists.isNotEmpty() -> both
+                knownArtist == null -> listOf(ARTIST_ENTRY + writers)
+                wordsOf(knownArtist) == wordsOf(writers) -> listOf(ARTIST_ENTRY + writers) + both
+                else -> both
+            }
+        }
+    }
+
+    /** The words of [name], whichever of a person's two stands first. */
+    private fun wordsOf(name: String) = name.lowercase().split(nameGap).filter { it.isNotEmpty() }.toSet()
 
     /** The title the song opens with, and the credit under it. */
     fun title(
@@ -167,7 +204,7 @@ internal object SongHeader {
         val isSung = credit == null && lines.getOrNull(artist)?.let { creditName(it.text.trim()) } != null
         if (named == null && kinds.getOrNull(artist) == LineKind.LYRIC && (credit != null || isOverMetadata || !isSung && lines[artist].text.length < title.length &&
                 lines[artist].source.spans.maxOfOrNull { it.size }?.let { it < (lines[first].source.spans.maxOfOrNull { span -> span.size } ?: 1.0) } == true)) {
-            trailing += "{artist: ${headerValue(credit ?: lines[artist].text.trim())}}"
+            trailing += "{artist: ${headerValue(credit ?: nameOf(lines[artist].text))}}"
             omitted += artist
         } else if (kinds.getOrNull(artist) == LineKind.LYRIC && (lines[artist].isHeaderPart && !ChordSheetTitles.isPageHeading(title) || isCenteredUnder(lines[artist], lines[first], lines))) {
             // The part printed beside the title, or the line centred under a centred one, is the subtitle the ChordPro
@@ -225,7 +262,7 @@ internal object SongHeader {
         addTitle(leading, name, named)
         omitted += first
         if (creditAt != null) {
-            trailing += "{artist: ${headerValue(credit ?: under)}}"
+            trailing += "{artist: ${headerValue(credit ?: nameOf(under))}}"
             omitted += creditAt
         }
         return TitleLines(leading, trailing, omitted)
@@ -274,6 +311,9 @@ internal object SongHeader {
      * the Machine", "Kispál és a Borz", but not "That saved a wretch like me"). A script without case passes.
      */
     private fun String.isNameShaped() = split(' ').none { word -> word.count(Char::isLetter) >= 4 && word.first(Char::isLetter).isLowerCase() }
+
+    /** The artist a line under the title names, without a label and the words for what a page holds; a [PageCategory] is left to [entries]. */
+    private fun nameOf(line: String) = PageTitle.artistOf(line) ?: line.trim()
 
     /** Whether [line] is centred under a centred [title], which a lyric set against the left margin never is. */
     private fun isCenteredUnder(line: Rendered, title: Rendered, lines: List<Rendered>): Boolean {
@@ -326,11 +366,15 @@ internal object SongHeader {
         ?: datedName.matchEntire(text)?.groupValues?.get(1)?.takeIf { name -> name.lowercase().split(' ').none { it in versionWords } }
 
     /** The words a recording's version is named with, which no author's name is. */
-    private val versionWords = setOf(
+    internal val versionWords = setOf(
         "mix", "remix", "version", "edit", "live", "remaster", "remastered", "demo", "acoustic", "single", "radio", "mono",
         "stereo", "session", "sessions", "unplugged", "instrumental",
     )
 
+    private const val ARTIST_ENTRY = "{artist: "
+    private const val WRITERS_ENTRY = "{$WRITERS: "
+    private val nameEntries = listOf(ARTIST_ENTRY, WRITERS_ENTRY, "{composer: ", "{lyricist: ")
+    private val nameGap = Regex("[^\\p{L}\\p{M}\\p{N}]+")
     private val pageWords = setOf("chords", "tab", "lyrics")
     /** A credit naming its author, `by Someone`, `Words and music by Someone`, or `Words: Someone`. */
     private val credit = Regex("^(?:(?:words|lyrics|music)(?:\\s*(?:and|&)\\s*(?:words|lyrics|music))?(?:\\s*:\\s*|\\s+by\\s+)|by\\s+)(.+)$", RegexOption.IGNORE_CASE)

@@ -25,6 +25,8 @@ import com.pandulapeter.campfire.pageSong.PageLineLabel
  * reads as its title and artist and leaves out of it; the others stay in the song, since they may be lines of it.
  * @param isCut `PageCrop.isCut`: lines past the model's cap were left out unread.
  * @param clutterLines the lines the model is certain are clutter (`PageLineScores.isCertainlyClutter`).
+ * @param detailLines the lines before the song's first and after its last that the model takes for one of its details (its key, a
+ * credit, its album) and gives next to no chance of being sung, which the import reads as one or leaves out.
  * @param clutterChances the model's chance of each line it read being clutter, by the line's position.
  */
 data class PageSongLines(
@@ -35,6 +37,7 @@ data class PageSongLines(
     val isCut: Boolean = false,
     val clutterLines: Set<Int> = emptySet(),
     val clutterChances: List<Float> = emptyList(),
+    val detailLines: Set<Int> = emptySet(),
 ) {
     companion object {
 
@@ -47,6 +50,16 @@ data class PageSongLines(
             isCut = crop.isCut,
             clutterLines = crop.scores.indices.filterTo(mutableSetOf()) { crop.scores[it].isCertainlyClutter },
             clutterChances = crop.scores.map { it[PageLineLabel.JUNK] },
+            detailLines = detailLinesOf(crop),
         )
+
+        private fun detailLinesOf(crop: PageCrop): Set<Int> {
+            val sung = crop.keptLines.filter { crop.scores[it].label == PageLineLabel.SONG }
+            if (sung.isEmpty()) return emptySet()
+            return crop.keptLines.filterTo(mutableSetOf()) { line ->
+                val scores = crop.scores[line]
+                (line < sung.first() || line > sung.last()) && scores.label == PageLineLabel.METADATA && !scores.isUnsure(PageLineLabel.SONG)
+            }
+        }
     }
 }

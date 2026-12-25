@@ -63,10 +63,11 @@ internal object ChordProPlainHeader {
         val fields = SongHeader.fields(valued, valued.map(::featuresOf), valued.map { LineKind.METADATA })
         // A second tempo is a change further on, and chords named as they sound over a capo would have to be moved.
         if (fields.changes.isNotEmpty() || fields.soundingCapo > 0) return null
-        val hasTitle = fields.entries.any { it.startsWith("{title: ") }
-        val hasArtist = fields.entries.any { it.startsWith("{artist: ") }
+        val entries = SongHeader.entries(SongHeader.noTitle, fields.entries)
+        val hasTitle = entries.any { it.startsWith("{title: ") }
+        val hasArtist = entries.any { it.startsWith("{artist: ") }
         if (hasTitle == names.isNotEmpty() || hasArtist && names.size == MAX_NAMES) return null
-        val directives = listOfNotNull(names.getOrNull(0)?.let { "{title: ${headerValue(it)}}" }, names.getOrNull(1)?.let { "{artist: ${headerValue(SongHeader.creditName(it) ?: it)}}" }) + fields.entries
+        val directives = listOfNotNull(names.getOrNull(0)?.let { "{title: ${headerValue(PageHeading.withoutKind(it))}}" }, names.getOrNull(1)?.let { "{artist: ${headerValue(SongHeader.creditName(it) ?: it)}}" }) + entries
         return Header(directives, kept = kept.map { lines[first + it] }, end = first + rows.size)
     }
 
@@ -106,7 +107,7 @@ internal object ChordProPlainHeader {
         row != null && under != null && isEmptyLabel(row.text) && ChordSheetSiteDetails.isValueOfLastLabel(row.text, under, after = null)
 
     /** Whether [line] names more after a comma (`Capo 2, Key: G`), which would be lost, since a label is read with one value. */
-    private fun isSeveralLabels(line: String) = line.split(',', ';').drop(1).any { ChordSheetMetadata.metadata(it) != null }
+    private fun isSeveralLabels(line: String) = line.split(',', ';').drop(1).any { ChordSheetMetadata.metadata(it) != null && ChordSheetDetailValues.unlabelled(it) == null }
 
     /** Whether [line] may be a title or an artist: words, and neither a label, a heading, music, a ChordPro remark, nor an aside in parentheses. */
     private fun isName(line: String) = line.any(Char::isLetter) && line.none { it in "[]{}|" } && !line.startsWith('#') && !(line.startsWith('(') && line.endsWith(')')) && !line.endsWith(':') && !isLabelled(line) &&

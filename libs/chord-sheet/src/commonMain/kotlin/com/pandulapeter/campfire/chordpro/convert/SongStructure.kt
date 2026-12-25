@@ -185,7 +185,7 @@ internal object SongStructure {
                     flushChanges()
                     val label = headerValue(headingLabel(line.text))
                     val type = types[index]
-                    val next = ((index + 1)..lines.lastIndex).firstOrNull { !isSpace(kinds[it]) }
+                    val next = ((index + 1)..lines.lastIndex).firstOrNull { !isSpace(kinds[it]) && it !in omitted }
                     // Under a chorus heading, lines neither set the way the song set its chorus apart nor singing its words
                     // are sung after it.
                     val lyric = ((index + 1)..lines.lastIndex).takeWhile { kinds[it] != LineKind.SECTION }.firstOrNull { kinds[it] == LineKind.LYRIC && it !in omitted }

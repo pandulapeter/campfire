@@ -28,6 +28,8 @@ internal object ChordSheetSiteDetails {
     /** What [detail] names a tuning, written as `{meta: tuning …}` unless it is the standard one ([isStandardTuning]). */
     const val TUNING = "tuning"
 
+    private const val TUNING_WORDS = 4
+
     /** What [detail] names a song's CCLI number, written as `{meta: ccli …}`. */
     const val CCLI = "ccli"
 
@@ -84,12 +86,24 @@ internal object ChordSheetSiteDetails {
         return line.split(nonLetters).any { it in tuningLabels } || detailLabels.any { ' ' in it && line.startsWith("$it ") }
     }
 
+    /** The tuning a line names in words of its own (`Accordage E-A-D-G-B-D`, `Drop D tuning`), as a labelled line; null for any other line. */
+    fun labelledTuning(text: String): String? {
+        val words = text.split(' ', ':').filter { it.isNotEmpty() && it != "-" }
+        val named = words.filterNot { it.lowercase() in tuningLabels }.joinToString(" ")
+        // More words around the notes than a tuning's name has are a sentence.
+        if (named.split(' ').count { it.length > 2 } > TUNING_WORDS) return null
+        return if (named.isNotEmpty() && words.any { it.lowercase() in tuningLabels } && tunedTo.containsMatchIn(named) && !gluedWord.containsMatchIn(named)) "Tuning: $named" else null
+    }
+
     /** Whether a tuning [value] names the standard one (`E A D G B E`, `Standard`, `Padrão (E A D G B E)`), written as nothing. */
     fun isStandardTuning(value: String): Boolean {
-        val words = value.lowercase().replace('(', ' ').replace(')', ' ').split(' ', ',').filter { it.isNotEmpty() }
+        val words = value.lowercase().replace('(', ' ').replace(')', ' ').split(' ', ',', '-').filter { it.isNotEmpty() }
         val notes = words.filter { it !in standardWords }
         return notes.size < words.size && notes.isEmpty() || notes.joinToString("") == "eadgbe"
     }
+
+    /** Whether a part of a details row is the site's word alone: a [rating], a tempo of none, or the standard tuning, with a label or not. */
+    fun isSilent(part: String) = rating.matches(part) || noTempo.matches(part) || isStandardTuning(part) || part.substringBefore(':').trim().lowercase() in rowTuningLabels && isStandardTuning(part.substringAfter(':'))
 
     /**
      * The [lines] of a song without the site's chrome: its calls to action and controls ([isCallToAction]), and the
@@ -192,10 +206,26 @@ internal object ChordSheetSiteDetails {
     }
 
     private val nonLetters = Regex("[^\\p{L}]+")
+
+    /** A string's note or a count of steps. */
+    private val tunedTo = Regex("(?:^|[^\\p{L}])[A-Ga-g][#b]?(?!\\p{L})|[0-9½]")
+
+    private val noTempo = Regex("bpm ?: ?0", RegexOption.IGNORE_CASE)
+
+    /** How hard a site finds the song and how many chords it counts in it, in the app's languages and with no label. */
+    private val rating = Regex(
+        "(?:niveau(?: \\p{L}+){1,2}|(?:level|nivel|nível|livello|poziom|úroveň|рівень|szint) \\p{L}+|[0-9]+ (?:chords|accords|acordes|accordi|akkorde|akkoorden|akordů|akordov|akordów|акордів)(?: \\p{L}+(?: [0-9]+)? \\p{L}+)?)",
+        RegexOption.IGNORE_CASE,
+    )
+    /** Another label the copy ran onto the notes (`BKey`). */
+    private val gluedWord = Regex("\\p{L}\\p{Lu}\\p{Ll}")
     private val tuningLabels = setOf(
         "tuning", "afinação", "afinación", "stimmung", "accordage", "accordatura", "hangolás", "acordaj", "strój",
         "strojenie", "ladění", "כיוונון",
     )
+
+    /** Those a row of details without colons between its parts opens with too, so that only [isSilent] may ask for them. */
+    private val rowTuningLabels = tuningLabels + setOf("ladenie", "stemming", "налаштування", "κούρδισμα", "کوک", "כיוון")
     private val detailLabels = setOf(
         "difficulty", "rating", "views", "last update", "last updated", "last edit", "speed", "autoscroll", "dificuldade",
         "colaboração e revisão", "dificultad", "schwierigkeit", "schwierigkeitsgrad", "difficulté", "difficoltà", "nehézség",

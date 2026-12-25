@@ -212,13 +212,13 @@ internal object LineKinds {
     }
 
     /**
-     * A detail in the song's header, a copyright or CCLI line anywhere, or a credit of its composer or lyricist ending it
+     * A detail in the song's header or on a line known to hold one ([Rendered.isDetail]), a copyright or CCLI line anywhere, or a credit of its composer or lyricist ending it
      * ([isFooterCredit]); any other detail past the header is as likely sung.
      */
     private fun metadata(context: Context, index: Int): Evidence? {
         val features = context.features[index]
         return (
-            ChordSheetProfile.isInHeader(index) && (features.metadata?.second?.isNotBlank() == true || features.headerRow != null) ||
+            (ChordSheetProfile.isInHeader(index) || context.lines[index].isDetail) && (features.metadata?.second?.isNotBlank() == true || features.headerRow != null) ||
                 isFooterCredit(context, index) ||
                 features.metadata?.first == "copyright" || features.metadata?.first == ChordSheetSiteDetails.CCLI ||
                 features.bodyRow != null

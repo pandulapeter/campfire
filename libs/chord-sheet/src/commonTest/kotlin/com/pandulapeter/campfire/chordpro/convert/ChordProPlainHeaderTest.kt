@@ -32,14 +32,17 @@ class ChordProPlainHeaderTest {
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nby The Invented Band\nKey: G\n\n$BODY"))
 
     @Test
+    fun `a labelled credit of words and music names the artist`() =
+        assertEquals("{title: Riverlight}\n{artist: Dana Levi}\n{key: G}\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nWords and music by: Dana Levi\nKey: G\n\n$BODY"))
+
+    @Test
     fun `labels left empty say nothing but stand under a title all the same`() {
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nThe Invented Band\nKey: \nTempo: \n\n$BODY"))
     }
 
     @Test
-    fun `a label left empty over its value is kept with it`() {
-        val text = "Riverlight\nTempo:\n96.5 bpm\n\n$BODY"
-        assertEquals(text, ChordSheetConverter.withPlainHeader(text))
+    fun `a label left empty over its value is left out where the value is read and kept where it is not`() {
+        assertEquals("{title: Riverlight}\n{tempo: 97}\n\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nTempo:\n96.5 bpm\n\n$BODY"))
         assertEquals("{title: Riverlight}\n\nDown by the river\n$BODY", ChordSheetConverter.withPlainHeader("Riverlight\nCapo:\nDown by the river\n$BODY"))
     }
 

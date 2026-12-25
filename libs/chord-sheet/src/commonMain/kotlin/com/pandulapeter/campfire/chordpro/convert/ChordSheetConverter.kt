@@ -48,6 +48,8 @@ public object ChordSheetConverter {
      * cropped to its lines before it is converted ([ChordSheetSongCrop]); null converts every line.
      * @param knownTitle the title and artist a caller read from elsewhere (a page's header), which a line before the song
      * restating them is left out by, as one restating the title the sheet's own first lines name is.
+     * @param knownArtist who performs the song where the caller knows it, so that a credit of anyone else for writing it is only that.
+     * @param detailLines the lines, by their index among all the sheet's, a caller knows to be about the song ([ChordSheetDetailLines]).
      */
     public fun convert(
         sheet: ChordSheet,
@@ -55,12 +57,15 @@ public object ChordSheetConverter {
         guessesTitle: Boolean = true,
         pageScores: List<PageLineScores>? = null,
         knownTitle: PageTitle? = null,
+        detailLines: Set<Int> = emptySet(),
+        knownArtist: String? = null,
     ): List<String> {
         sheet.originalText?.takeIf(::isWritten)?.let { return listOf(it) }
         val firstLines = sheet.pages.runningFold(0) { count, page -> count + page.lines.size }
         val pages = sheet.pages.mapIndexed { pageIndex, page ->
             ChordSheetMarginLabels.split(ChordSheetHeaderParts.split(page.lines)).map { placed ->
-                render(placed.line, normalize).copy(isMarginLabel = placed.isMarginLabel, isHeaderPart = placed.isHeaderPart, origin = firstLines[pageIndex] + placed.origin)
+                val origin = firstLines[pageIndex] + placed.origin
+                render(placed.line, normalize).copy(isMarginLabel = placed.isMarginLabel, isHeaderPart = placed.isHeaderPart, origin = origin, isDetail = origin in detailLines)
             }
         }
         val all = pages.flatten()
@@ -80,7 +85,10 @@ public object ChordSheetConverter {
         val titles = songs.map { song -> song.firstNotNullOfOrNull { line -> contentsWords(line.text).takeIf { it.isNotEmpty() }?.joinToString(" ") } }
         val titleCounts = HashMap<String, Int>().apply { titles.forEach { title -> if (title != null) this[title] = (this[title] ?: 0) + 1 } }
         return songs.filterIndexed { index, song -> songs.size < 3 || !isContents(song, titles[index], titleCounts) }
-            .map { normalize(convertSong(expandLabels(withoutInjections(singleSpaced(ChordSheetSiteDetails.withValuesJoined(ChordSheetRomanChords.named(ChordSheetBracketedRows.unbracketed(it)))))), guessesTitle, profile, knownTitle)) }.filter { it.isNotBlank() }
+            .map { song ->
+                val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(ChordSheetRomanChords.named(ChordSheetBracketedRows.unbracketed(song))))
+                normalize(details.withNotes(convertSong(expandLabels(withoutInjections(singleSpaced(details.lines))), guessesTitle, profile, knownTitle, knownArtist)))
+            }.filter { it.isNotBlank() }
     }
 
     private fun singleSpaced(lines: List<Rendered>) = ChordSheetLineSpacing.singleSpaced(lines, chordCandidates(lines))
@@ -351,21 +359,23 @@ public object ChordSheetConverter {
         }
     }
 
-    private fun convertSong(lines: List<Rendered>, guessesTitle: Boolean, profile: ChordSheetProfile, knownTitle: PageTitle?): String {
+    private fun convertSong(lines: List<Rendered>, guessesTitle: Boolean, profile: ChordSheetProfile, knownTitle: PageTitle?, knownArtist: String?): String {
         val candidates = chordCandidates(lines)
         val convertParentheses = convertsParentheses(lines)
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates)
         val styled = lines.any { line -> !isChordLine(line.text) && line.source.spans.any { (it.isBold || it.isRaised) && chord(it.text.trim()) } }
         if (kinds.none { it.isSongStructure } && !convertParentheses && !styled) {
-            return collapse(lines.map { ChordProLiteralText.escape(it.text) })
+            // With no chord or heading to tell the song by, a line is read as a detail only where the caller says it is one.
+            val details = SongHeader.fields(lines, features, kinds.mapIndexed { index, kind -> if (lines[index].isDetail) kind else LineKind.LYRIC })
+            val text = lines.filterIndexed { index, _ -> index !in details.omitted }.map { ChordProLiteralText.escape(it.text) }
+            return collapse(SongHeader.entries(SongHeader.noTitle, details.entries, knownArtist).distinct().let { if (it.isEmpty()) text else it + "" + text })
         }
         val fields = SongHeader.fields(lines, features, kinds)
         val title = if (guessesTitle) SongHeader.title(lines, kinds, profile) else SongHeader.noTitle
-        val named = (title.leading + fields.entries + title.trailing).let { header ->
-            knownTitle ?: PageTitle(headerEntry(header, "title") ?: "", headerEntry(header, "artist"))
-        }
-        val restated = if (named.title.isBlank()) emptySet() else ChordSheetTitles.restated(lines, kinds, named.title, named.artist)
+        val header = SongHeader.entries(title, fields.entries, knownArtist)
+        val named = knownTitle ?: PageTitle(headerEntry(header, "title") ?: "", headerEntry(header, "artist"))
+        val restated = if (named.title.isBlank()) emptySet() else ChordSheetTitles.restated(lines, kinds, named.title, named.artist, title.omitted)
         val omitted = fields.omitted + title.omitted + restated
         val definitions = ChordSheetDefinitions.definitions(
             lines = lines.map { it.text },
@@ -374,7 +384,7 @@ public object ChordSheetConverter {
         )
         val song = SongStructure.Song(
             // A credit printed both under the title and as a labelled line names the song once.
-            header = (title.leading + fields.entries + title.trailing + definitions.defines.values).distinct(),
+            header = (header + definitions.defines.values).distinct(),
             parts = SongStructure.of(lines, features, kinds, candidates, omitted + definitions.defines.keys + definitions.dropped, fields.changes, convertParentheses),
         )
         val output = SongWriter.write(song)

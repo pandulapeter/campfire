@@ -39,8 +39,8 @@ internal object PageTextCrop {
      * ([PageSongLines.clutterLines], [isMenuRow]). [headClutterChance] is the model's chance of the page's first printed line
      * being the page's own where it is left out, 0 where it is kept. [cutAfterLines] is the
      * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
-     * nothing was cut. [isChordPro] is a page that read as ChordPro before the crop, [tempo] the one the
-     * page draws the song's strumming at ([PageStrumming]), if any.
+     * nothing was cut. [isChordPro] is a page that read as ChordPro before the crop, [tempo] the one the page draws the song's strumming at ([PageStrumming]), if any.
+     * [details] are, by each of the texts above, which of its lines are about the song rather than in it ([PageSongLines.detailLines]).
      */
     data class CroppedPage(
         val text: String,
@@ -54,6 +54,7 @@ internal object PageTextCrop {
         val cutAfterLines: Int?,
         val isChordPro: Boolean,
         val tempo: Int?,
+        val details: Map<String, Set<Int>>,
     )
 
     /**
@@ -104,20 +105,32 @@ internal object PageTextCrop {
             null
         } ?: return null
         val cropped = croppedLines(lines, found, isChordPro) ?: return null
-        val title = found.titleLine?.takeIf { it in cropped.heading }?.let { PageTitle.of(lines[it]) }
+        val artist = found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) }
+        val title = found.titleLine?.takeIf { it in cropped.heading }?.let { PageTitle.ofHeading(lines[it], isArtistKnown = artist != null) }
+        val isLabelled = artist != null && !artist.equals(title?.artist, ignoreCase = true) && found.artistLine?.let { ':' in lines[it] } == true && ':' !in artist
+        // A shelf of songs where the artist stands is neither the artist nor sung.
+        val withHeader = cropped.withHeader.filter { artist != null || it != found.artistLine || it !in cropped.heading }
+        // With no title line found, the first line may be the title however the model labels it.
+        val detailLines = if (found.titleLine == null) found.detailLines - setOfNotNull(withHeader.firstOrNull()) else found.detailLines
+        val details = mutableMapOf<String, Set<Int>>()
+        fun textOf(indices: List<Int>) = indices.joinToString("\n") { lines[it] }.also { joined ->
+            details[joined] = indices.indices.filterTo(mutableSetOf()) { indices[it] in detailLines }
+        }
         if (found.isCut) logger.log("Page crop: cut after ${PageSong.MAX_LINES} of ${lines.size} lines")
         return CroppedPage(
-            text = cropped.withHeader.joinToString("\n") { lines[it] },
-            body = cropped.body?.joinToString("\n") { lines[it] },
-            titledText = cropped.withHeader.filter { it != found.artistLine || it !in cropped.heading }.joinToString("\n") { lines[it] },
-            creditedText = droppedCreditOf(lines, cropped.withHeader, found)?.let { credit -> (cropped.withHeader + credit).sorted().joinToString("\n") { lines[it] } },
+            text = textOf(withHeader),
+            body = cropped.body?.let(::textOf),
+            titledText = textOf(withHeader.filter { it != found.artistLine || it !in cropped.heading }),
+            creditedText = droppedCreditOf(lines, cropped.withHeader, found)?.let { credit -> textOf((cropped.withHeader + credit).sorted()) },
             title = title?.title,
-            artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
+            // A label is surer than the half of a heading that may as well be the film or the album.
+            artist = if (isLabelled) artist else title?.artist ?: artist,
             droppedHead = droppedHeadOf(lines, cropped.withHeader, found.clutterLines),
             headClutterChance = lines.indexOfFirst { it.isNotBlank() }.let { if (it in cropped.withHeader) 0f else found.clutterChances.getOrNull(it) ?: 0f },
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
             isChordPro = isChordPro,
             tempo = if (isChordPro) null else PageStrumming.of(lines).tempo,
+            details = details,
         )
     }
 
@@ -290,7 +303,14 @@ internal object PageTextCrop {
     private fun convert(page: CroppedPage, text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null): List<String>? {
         // Without the directive or the glued chord the crop left out, brackets set apart from the words would be escaped.
         val songs = if (page.isChordPro && ChordSheetConverter.holdsInlineChords(text)) listOf(text) else {
-            ChordSheetConverter.convert(ChordSheet.ofPlainText(text), String::normalizedToNfc, guessesTitle = guessesTitle, knownTitle = knownTitle)
+            val sheet = ChordSheet.ofPlainText(text)
+            // A sheet whose lines were joined as it was read (chords spoken out in the lyric) no longer counts them as the page does.
+            val details = page.details[text].orEmpty().takeIf { sheet.pages.sumOf { it.lines.size } == text.lines().size }.orEmpty()
+            // The title repeated is no artist, though the cropper may take it for one.
+            val named = page.artist?.takeUnless { it.equals(page.title, ignoreCase = true) }
+            // Known from nothing but the credit itself (`Autor: Dana Levi`), the name says no more than that line does.
+            val knownArtist = named?.takeUnless { name -> page.text.lines().filter { name in it }.let { it.isNotEmpty() && it.all(PageTitle::isWritersCredit) } }
+            ChordSheetConverter.convert(sheet, String::normalizedToNfc, guessesTitle = guessesTitle, knownTitle = knownTitle, detailLines = details, knownArtist = knownArtist)
         }
         return (if (guessesTitle && songs == listOf(text)) listOf(ChordSheetConverter.withPlainHeader(text)) else songs).takeIf { it.any(String::isNotBlank) }
     }

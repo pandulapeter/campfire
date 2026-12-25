@@ -68,10 +68,20 @@ class ChordSheetTitlesTest {
     }
 
     @Test
-    fun `a Persian title starting with chords but not of the song stays whole`() {
-        // "Chords of the heart", a title of its own.
-        val title = "آکورد دل"
-        assertEquals(title to null, ChordSheetTitles.split(title))
+    fun `two names joined by a dash are the artist and the title`() {
+        assertEquals("Riverlight" to "The Invented Band", ChordSheetTitles.split("The Invented Band - Riverlight"))
+        assertEquals("Riverlight" to null, ChordSheetTitles.split("Riverlight - song sheet"))
+        assertEquals("Three Chords and the River" to "The Millers", ChordSheetTitles.split("The Millers - Three Chords and the River"))
+        assertEquals("Psalm 23: The Lord" to null, ChordSheetTitles.split("Psalm 23: The Lord"))
+        assertEquals("Riverlight" to "The Invented Band", ChordSheetTitles.split("The Invented Band - Riverlight Chords"))
+    }
+
+    @Test
+    fun `the title standing alone again before the song is left out and sung on it is a lyric`() {
+        fun convert(text: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText(text)).single()
+        assertEquals("{title: Riverlight}\n\n[G]Lantern[C]s on the hill\n", convert("Riverlight Chords\n\nRiverlight\n\nG      C\nLanterns on the hill"))
+        assertEquals(true, "\nRiverlight\nand" in convert("Riverlight Chords\n\nRiverlight\nand rain\n\nG      C\nLanterns on the hill"))
+        assertEquals(true, "\nRiverlight\n\n" in convert("Riverlight Chords\n\nSwing along the shore\nand sing\n\nRiverlight\n\nG      C\nLanterns on the hill"))
     }
 
     @Test

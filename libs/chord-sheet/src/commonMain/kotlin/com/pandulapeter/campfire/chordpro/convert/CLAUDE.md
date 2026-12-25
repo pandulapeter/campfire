@@ -108,25 +108,33 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   (an offscreen web view's `innerText`), has its pieces joined first, up to the row's last chord and the piece after it.
 - Genius's injected `You might also like` and closing `12Embed` are left out of a song (never of prose).
 - **A chord site's details and chrome** (`ChordSheetSiteDetails`, by labels and words in every app language, never a
-  site's name): a details block whose labels the copy glued onto the values before them (`Tuning: E A D G B EKey: G`)
-  is cut back into a row, and one whose last label's value fell onto the next line (`…Capo:` over `2nd fret`) gets it
-  back where that line is only a value of the field's shape. Values that are the site's (difficulty, a transcriber's
-  credit) and whole
-  lines that are its controls or calls to action (`Autoscroll`, `1,234 views`) are left out only before the first chord
-  row, after the last, or alone between blank lines: between two lyrics they are as likely sung. `Author:` alone stays,
-  and goes only glued into a row beside a site's value (`52Difficulty:`). A list of the chords the song plays, one a
-  line or on its label's (`ChordSheetChordList`), goes only corroborated: three or more, each once, all played in the
-  song (before it, of four or more, three in four), outside it and under no heading, with a short label right above it
-  naming chords in an app language. Any detail past the header but a closing composer's credit stays.
-- A Hebrew heading naming the page's kind first, `אקורדים לשיר <title> של <artist>` ("chords for the song … of …",
-  lyrics or tabs too), gives the title and the artist after the last "of" (`ChordSheetTitles.kindFirst`, `PageTitle`
-  too); "for the song" is required.
+  site's name): a details block whose labels the copy glued onto the values before them (`Tuning: E A D G B EKey: G`) is
+  cut back into a row, and one whose last label's value fell onto the next line (`…Capo:` over `2nd fret`) gets it back
+  where that line is only a value of the field's shape. Values that are the site's (difficulty, a transcriber's credit)
+  and whole lines that are its controls or calls to action (`Autoscroll`, `1,234 views`) are left out only before the
+  first chord row, after the last, or alone between blank lines: between two lyrics they are as likely sung. `Author:`
+  alone stays (`Autor:` and its like name who wrote the song), and goes only glued into a row beside a site's value
+  (`52Difficulty:`). A list of the chords the song plays, one a line or on its label's (`ChordSheetChordList`), goes
+  only corroborated: three or more, each once, all played in the song (before it, of four or more, three in four),
+  outside it and under no heading, with a short label right above it naming chords in an app language. Any detail past
+  the header but a closing composer's credit stays.
+- **One reader of a line heading a page** (`PageHeading`) serves the converter, the crop, and the browser's title. A
+  word that is an ordinary one too (`text`, `letra`) names the page's kind only beside another or before "the song";
+  `by` names the artist only after the kind or a quoted title; `de` and its like never do. A Persian heading opening
+  with "chords" needs no "song" after it.
+- A page's lines the model calls details (`Rendered.isDetail`) are read wherever they stand, by labels and sentences too
+  ordinary for any other line, and a comment where nothing reads them, never sung nor lost. A row of values with no
+  labels gives no key: it is the recording's, and disagreed with the chords on half of the pages read. A document or a
+  paste has no such marks, and keeps the rules above; there a bare `3/4` is no time signature, since it may count the
+  page.
 - A right-to-left row whose words are spaced with no-break spaces too (no plain space between two words) keeps them:
   there only a run a chord before it reaches into, past the letter before it by more than a rounding, is padding
   (`withoutBidiPadding`); in a row spaced with plain spaces every such run inside a word is. A right-to-left row is never
   read as the wrapped rest of the one above (`LineFeatures`), which is measured from the left and by capitals.
-- **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web, and two bare
-  lines title first; a title ending in a page word with no credit after it (`Three Chords`) loses that word.
+- **Documented limits**: `Artist - Title` and `Artist: Title` are read artist first, since both orders are common on the
+  web (a category, `PageCategory`, is on neither side the artist), and two bare lines title first; a title ending in a
+  page word with no credit after it (`Three Chords`) loses that word, and a title alone once more between blank lines
+  right under the header is left out, sung or not.
 - Under the title of a plain text, a line longer than it is the artist only where its capitals show a name
   (`ChordSheetArtistLine`): a lyric taken for the artist would leave the song, which is worse than an artist missed, so
   a line in a script without case, in capitals only, or of one word stays in the song. So does one opening with "by"

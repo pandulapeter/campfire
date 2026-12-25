@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.pageSong.PageSong
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -223,6 +224,51 @@ class PageTextCropTest {
         assertEquals("90", ChordProParser.parseMetadata(named).tempo)
         assertNull(ChordProParser.parseMetadata(listed).tempo)
         assertTrue("Lantern Road 84 bpm" in listed, listed)
+    }
+
+    @Test
+    fun `the lines the model takes for details are read as the song’s header or kept as a comment`() = runTest {
+        val page = "Menu\nLantern Hill\nOriginal key\n\nG major\nFrom the album Shorelines\n\nEm7      G\nLanterns swing along the hill\n\nMenu"
+        val converted = PageTextCrop.cropped(page, null, FakePageCropper { songLines(1, 2, 4, 5, 7, 8, titleLine = 1, detailLines = setOf(2, 4, 5)) }, Logger { })?.let(PageTextCrop::converted)
+        val song = converted?.songs?.single().orEmpty()
+
+        assertEquals("G", ChordProParser.parseMetadata(song).key)
+        assertTrue("{comment: From the album Shorelines}" in song && "Original" !in song && "swing along" in song, song)
+    }
+
+    @Test
+    fun `a page naming its artist reads who wrote the song as its composer and lyricist`() = runTest {
+        val page = "Menu\nLantern Hill\nThe Millers\n\nWriter(s): Dana Levi Lyrics powered by example.com\n\nEm7      G\nLanterns swing along the hill\n\nMenu"
+        val converted = PageTextCrop.cropped(page, null, FakePageCropper { songLines(4, 6, 7, titleLine = 1, artistLine = 2, headerLines = listOf(1, 2), detailLines = setOf(4)) }, Logger { })
+            ?.let(PageTextCrop::converted)
+        val metadata = ChordProParser.parseMetadata(converted?.songs?.single().orEmpty())
+
+        assertEquals("The Millers", metadata.artist?.ifBlank { null } ?: converted?.artist)
+        assertTrue("{composer: Dana Levi}" in converted?.songs?.single().orEmpty(), converted.toString())
+
+        val labelled = PageTextCrop.cropped("Lantern Hill\nAutor: Levi Dana\n\nEm7      G\nLanterns swing along the hill\n\nMenu", null, FakePageCropper { songLines(3, 4, titleLine = 0, artistLine = 1, headerLines = listOf(0, 1), detailLines = setOf(1)) }, Logger { })
+            ?.let(PageTextCrop::converted)
+        assertEquals("Levi Dana", ChordProParser.parseMetadata(labelled?.songs?.single().orEmpty()).artist?.ifBlank { null } ?: labelled?.artist)
+        assertFalse("{composer" in labelled?.songs?.single().orEmpty(), labelled.toString())
+
+        val both = PageTextCrop.cropped("Lantern Hill\nLevi Dana\nWords and music: Levi Dana\n\nEm7      G\nLanterns swing along the hill\n\nMenu", null, FakePageCropper { songLines(2, 4, 5, titleLine = 0, artistLine = 1, headerLines = listOf(0, 1), detailLines = setOf(2)) }, Logger { })
+            ?.let(PageTextCrop::converted)
+        assertTrue("{composer: Levi Dana}" in both?.songs?.single().orEmpty(), both.toString())
+    }
+
+    @Test
+    fun `a labelled performer is the artist whatever else the heading or a credit names`() = runTest {
+        // The label is one the converter does not know, so only the crop tells whose name it holds.
+        suspend fun songOf(heading: String) = PageTextCrop.cropped("$heading\nCantado con: The Millers\nAutor: Dana Levi\n\nEm7      G\nLanterns swing along the hill\n\nMenu", null, FakePageCropper { songLines(2, 4, 5, titleLine = 0, artistLine = 1, headerLines = listOf(0, 1), detailLines = setOf(2)) }, Logger { })
+        for (heading in listOf("Lantern Hill", "Lantern Hill Chords - Shorelines (2012)")) {
+            val converted = songOf(heading)?.let(PageTextCrop::converted)
+            val song = converted?.songs?.single().orEmpty()
+            assertEquals("The Millers", ChordProParser.parseMetadata(song).artist?.ifBlank { null } ?: converted?.artist, song)
+            assertTrue("{composer: Dana Levi}" in song, song)
+        }
+
+        val glued = PageTextCrop.cropped("Lantern Hill Chords by The Millers\nThe Millers\t\tParole,Musique:D Levi\n\nEm7      G\nLanterns swing along the hill\n\nMenu", null, FakePageCropper { songLines(3, 4, titleLine = 0, artistLine = 1, headerLines = listOf(0, 1)) }, Logger { })
+        assertEquals("The Millers", glued?.artist)
     }
 
     @Test

@@ -44,7 +44,8 @@ class PageTitleTest {
             PageTitle.of("The Lost Chord Chords by The Invented Band @ Ultimate-Guitar.Com"),
         )
         assertEquals("Three Chords and the Truth", PageTitle.of("Three Chords and the Truth Chords by The Invented Band")?.title)
-        assertEquals("Riverlight - The Invented Band", PageTitle.of("Riverlight Chords - The Invented Band")?.title)
+        // A site puts its own name there as often as the artist's.
+        assertEquals(PageTitle("Riverlight", artist = null), PageTitle.of("Riverlight Chords - The Invented Band"))
         assertEquals("Riverlight", PageTitle.of("Chords: Riverlight")?.title)
     }
 
@@ -71,6 +72,9 @@ class PageTitleTest {
     fun `an artist line loses a leading by or a short label or the page kind and keeps any other name whole`() {
         assertEquals("Eagles", PageTitle.artistOf("by Eagles"))
         assertEquals("Oasis", PageTitle.artistOf("  Artist:  Oasis "))
+        assertEquals("The Kettles", PageTitle.artistOf("As recorded by The Kettles"))
+        assertEquals("The Kettles", PageTitle.artistOf("von The Kettles"))
+        assertEquals("Von Kettle", PageTitle.artistOf("Von Kettle"))
         assertEquals("Omega", PageTitle.artistOf("Előadó: Omega"))
         assertEquals("Ben E. King", PageTitle.artistOf("Performed by: Ben E. King"))
         assertEquals("Stand by Me", PageTitle.artistOf("Stand by Me"))
@@ -78,5 +82,13 @@ class PageTitleTest {
         assertEquals("Words and music: Someone", PageTitle.artistOf("Words and music: Someone"))
         assertEquals("Kispál és a Borz", PageTitle.artistOf("Kispál és a Borz Chords & Tabs"))
         assertNull(PageTitle.artistOf(" - "))
+    }
+
+    @Test
+    fun `a line heading the song names its artist first unless another line names the artist`() {
+        assertEquals(PageTitle("Riverlight", "The Invented Band"), PageTitle.ofHeading("The Invented Band - Riverlight Chords", isArtistKnown = false))
+        assertEquals(PageTitle("Riverlight - The Invented Band", artist = null), PageTitle.ofHeading("Riverlight - The Invented Band", isArtistKnown = true))
+        assertNull(PageTitle.ofHeading(" ", isArtistKnown = false))
+        assertNull(PageTitle.artistOf("Christmas Carols"))
     }
 }

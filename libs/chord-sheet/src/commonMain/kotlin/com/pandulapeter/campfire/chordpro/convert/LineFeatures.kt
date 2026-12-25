@@ -63,7 +63,7 @@ internal data class LineFeatures(
             return lines.mapIndexed { index, line ->
                 val left = line.positions.getOrNull(line.text.indexOfFirst { c -> !c.isWhitespace() })
                 val metadata = metadata(line.text)
-                val headerRow = labelledRow(line.text, isHeader = ChordSheetProfile.isInHeader(index))
+                val headerRow = labelledRow(line.text, isHeader = ChordSheetProfile.isInHeader(index) || line.isDetail) ?: if (line.isDetail) ChordSheetDetailValues.summary(line.text, isDetail = true) else null
                 val bodyRow = labelledRow(line.text, isHeader = false)
                 LineFeatures(
                     heading = ChordSheetHeadings.parse(line.text),

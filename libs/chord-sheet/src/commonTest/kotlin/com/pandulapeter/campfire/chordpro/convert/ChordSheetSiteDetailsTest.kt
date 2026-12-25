@@ -283,11 +283,12 @@ class ChordSheetSiteDetailsTest {
     @Test
     fun `a capo the song is played with is never taken for a site’s picker or tip`() {
         val song = "\n\n[Verse]\nG      C\nHello world"
-        // A details field printed as a label over its single value stays, as does a capo named in any other sentence.
-        for (details in listOf("CAPO\n2", "CAPO\nNone", "CAPO\n4th (optional)", "Play with a capo on the 3rd fret", "Standard tuning - capo on 3rd fret")) {
+        // A details field printed as a label over its single value stays, and a capo named in a sentence is read.
+        for (details in listOf("CAPO\n2", "CAPO\nNone", "CAPO\n4th (optional)")) {
             val result = convert("Riverlight\n$details$song")
             for (line in details.lines()) assertTrue(line in result, "$line\n$result")
         }
+        for (details in listOf("Play with a capo on the 3rd fret", "Standard tuning - capo on 3rd fret")) assertTrue("{capo: 3}" in convert("Riverlight\n$details$song"), details)
         assertTrue("{capo: 2}" in convert("Riverlight\nCapo:\n2nd fret$song"))
         // Between two lyrics the same words are as likely sung.
         val verses = List(8) { "G      C\nHello world" }.joinToString("\n")
