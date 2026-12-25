@@ -1299,7 +1299,7 @@
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
     <string name="scales_mode_of">Modul %1$s din %2$s</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
-    <string name="scales_also_called">Numită și %1$s</string>
+    <string name="scales_also_called">Alte denumiri: %1$s</string>
     <string name="scales_relative_minor">Relativa minoră: %1$s</string>
     <string name="scales_chords">Acordurile gamei</string>
     <string name="scales_sevenths">Acorduri de septimă</string>

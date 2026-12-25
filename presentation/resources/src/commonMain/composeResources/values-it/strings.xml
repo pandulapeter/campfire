@@ -1242,7 +1242,7 @@
     <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
     <string name="scales_mode_of">Modo %1$s di %2$s</string>
     <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
-    <string name="scales_also_called">Nota anche come %1$s</string>
+    <string name="scales_also_called">Altri nomi: %1$s</string>
     <string name="scales_relative_minor">Relativa minore: %1$s</string>
     <string name="scales_chords">Accordi della scala</string>
     <string name="scales_sevenths">Accordi di settima</string>
