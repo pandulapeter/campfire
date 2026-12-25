@@ -68,9 +68,9 @@
         <item quantity="other">%1$d plików jest już w bibliotece</item>
     </plurals>
     <plurals name="import_status_left_out">
-        <item quantity="one">%1$d plik pominięty z twojego wyboru</item>
-        <item quantity="few">%1$d pliki pominięte z twojego wyboru</item>
-        <item quantity="other">%1$d plików pominiętych z twojego wyboru</item>
+        <item quantity="one">%1$d plik pominięty przez ciebie</item>
+        <item quantity="few">%1$d pliki pominięte przez ciebie</item>
+        <item quantity="other">%1$d plików pominiętych przez ciebie</item>
     </plurals>
     <plurals name="import_status_skipped">
         <item quantity="one">%1$d nieobsługiwany lub nieprawidłowy plik</item>
@@ -381,7 +381,7 @@
     <string name="add_songs_tip_import_hint">Wyeksportuj piosenki z innej aplikacji śpiewnikowej, najlepiej jako archiwum zip lub kopię zapasową, i zaimportuj je tutaj. Pliki ChordPro, PDF, Word i tekstowe też działają.</string>
     <string name="add_songs_tip_write_hint">Wpisz słowa, a potem dodaj nad nimi akordy.</string>
     <string name="songs_paste_converted">Przekonwertowano z akordów zapisanych nad tekstem. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>
-    <string name="songs_paste_chordpro">Zachowano w formacie ChordPro, w którym jest zapisana. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>
+    <string name="songs_paste_chordpro">Piosenkę zachowano w formacie ChordPro, w którym jest zapisana. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>
     <string name="songs_paste_no_chords">Nie znaleziono akordów, więc to piosenka z samym tekstem. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>
     <string name="songs_paste_notation_without_chords">Nie znaleziono akordów, więc zapis nutowy pozostaje taki, jak jest. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>
     <string name="new_song_placeholder_title">Nowa piosenka</string>
@@ -626,7 +626,7 @@
     <string name="settings_everything_off">Wszystko jest wyłączone, więc Campfire jest teraz aplikacją do zmieniania ustawień Campfire. Włącz coś z powrotem, aby znów była przydatna.</string>
     <string name="settings_chords">Akordy</string>
     <string name="settings_show_chords">Pokazuj akordy</string>
-    <string name="settings_chords_description">Razem z tonacją, transpozycją i kapodastrem. Po wyłączeniu piosenki pokazują sam tekst, a na setliście także tonację.</string>
+    <string name="settings_chords_description">Razem z tonacją, transpozycją i kapodastrem. Gdy opcja jest wyłączona, piosenki pokazują sam tekst, a na setliście także tonację.</string>
     <string name="settings_show_chords_inline">Pokazuj akordy w tekście</string>
     <string name="settings_show_chords_inline_description">Pokazuje akordy w tekście piosenki zamiast nad nim. Przydatne na małych ekranach.</string>
     <string name="settings_chord_backgrounds">Tło za akordami</string>
@@ -670,7 +670,7 @@
     <string name="settings_attachments_description">Załączaj pliki do piosenek, na przykład PDF z nutami lub nagranie, i otwieraj je z poziomu piosenki</string>
     <string name="settings_drawings">Rysunki</string>
     <string name="settings_drawings_description">Zakreślanie i wyróżnianie wersów piosenki oraz wyświetlanie tego, co na nich narysowano. Po wyłączeniu rysunki są tylko ukryte: pozostają w plikach piosenek.</string>
-    <string name="settings_audience_screen_description">Pokazywanie tekstu piosenki dużymi literami na projektorze, telewizorze lub innym ekranie, gdy jest grana z tego</string>
+    <string name="settings_audience_screen_description">Pokazywanie tekstu piosenki dużymi literami na projektorze, telewizorze lub innym ekranie, gdy grasz z tego urządzenia</string>
     <string name="settings_audience_background">Tło</string>
     <string name="settings_audience_background_description">Jasne pasuje do telewizora lub projektora w oświetlonej sali. W ciemnej sali razi.</string>
     <string name="settings_audience_background_dark">Ciemne</string>
@@ -1585,8 +1585,8 @@
     <string name="song_details_capo_increase">Kapodaster wyżej</string>
     <string name="song_details_capo_reset">Resetuj kapodaster</string>
     <string name="song_details_playing_edit">Ustawienia domyślne</string>
-    <string name="song_details_playing_description_setlist">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je tylko dla tej setlisty.</string>
-    <string name="song_details_playing_description_library">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je, gdy jest otwierana z biblioteki, bez zmiany żadnej setlisty.</string>
+    <string name="song_details_playing_description_setlist">Te wartości są zapisane w pliku piosenki i wszędzie stanowią dla niej punkt wyjścia. Przyciski przy piosence zmieniają je tylko dla tej setlisty.</string>
+    <string name="song_details_playing_description_library">Te wartości są zapisane w pliku piosenki i wszędzie stanowią dla niej punkt wyjścia. Przyciski przy piosence zmieniają je, gdy jest otwierana z biblioteki, bez zmiany żadnej setlisty.</string>
     <string name="song_details_playing_override_setlist">Zmienione dla tej setlisty</string>
     <string name="song_details_playing_override_library">Zmienione w bibliotece</string>
     <string name="song_details_overrides_none">Jak w pliku piosenki</string>
