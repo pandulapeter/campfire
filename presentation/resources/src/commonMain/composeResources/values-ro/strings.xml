@@ -2007,7 +2007,7 @@
     <string name="print_as_written_left_out_description">Fiecare fișier cum e în biblioteca ta, fără ce este dezactivat</string>
     <string name="print_extras">Include</string>
     <string name="print_extras_images">Imagini și copertă</string>
-    <string name="print_extras_backing_description">Stiluri, cum se cântă secțiunile, tabulaturile și melodiile, precum și grilele ascunse pe pagină</string>
+    <string name="print_extras_backing_description">Stiluri, cum se cântă secțiunile, tabulaturile și melodiile, precum și grilele ținute în afara paginii</string>
     <string name="print_extras_kept_description">Lasă deoparte ce nu le trebuie altor aplicații, pentru fișiere mai curate. Cântecele din biblioteca ta nu se schimbă.</string>
     <string name="print_extras_left_out_description">Ce este dezactivat lipsește din fișier. Cântecele din biblioteca ta nu se schimbă.</string>
     <plurals name="print_files_setlist_description">
