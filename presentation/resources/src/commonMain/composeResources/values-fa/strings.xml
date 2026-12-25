@@ -231,8 +231,8 @@
         <item quantity="one">وارد کردن %1$d فایل</item>
         <item quantity="other">وارد کردن %1$d فایل</item>
     </plurals>
-    <string name="import_review_summary_counts">آهنگ‌های واردشدنی: %1$d · فهرست‌های اجرا: %2$d</string>
-    <string name="import_review_summary_counts_with_styles">آهنگ‌های واردشدنی: %1$d · فهرست‌های اجرا: %2$d · سبک‌ها: %3$d</string>
+    <string name="import_review_summary_counts">آهنگ‌هایی که وارد می‌شوند: %1$d · فهرست‌های اجرا: %2$d</string>
+    <string name="import_review_summary_counts_with_styles">آهنگ‌هایی که وارد می‌شوند: %1$d · فهرست‌های اجرا: %2$d · سبک‌ها: %3$d</string>
     <string name="import_review_name_taken_counts">نام‌های تکراری: جایگزینی %1$d · نگه داشتن هر دو %2$d</string>
     <plurals name="import_review_already_there">
         <item quantity="one">%1$d فایل از قبل در کتابخانهٔ شما است و دست‌نخورده می‌ماند</item>
@@ -301,7 +301,7 @@
     <string name="import_preview_import_as_copy">وارد کردن به‌صورت رونوشت</string>
     <string name="import_preview_importing">در حال وارد کردن آهنگ</string>
     <string name="import_preview_imported">به کتابخانهٔ شما افزوده شد</string>
-    <string name="import_preview_open">خواندن آهنگ</string>
+    <string name="import_preview_open">نمایش آهنگ</string>
 
     <!-- Errors -->
     <string name="error_no_data">چیزی بارگذاری نشد</string>
@@ -345,11 +345,11 @@
     <string name="songs_paste_converted">از آکوردهای نوشته‌شده بالای متن تبدیل شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
     <string name="songs_paste_chordpro">به همان شکل ChordPro که نوشته شده نگه داشته شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
     <string name="songs_paste_no_chords">آکوردی پیدا نشد، پس این آهنگی فقط با متن است. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
-    <string name="songs_paste_notation_without_chords">آکوردی پیدا نشد، پس نت‌نویسی همان‌طور که نوشته شده نگه داشته شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
+    <string name="songs_paste_notation_without_chords">آکوردی پیدا نشد، پس نت‌نوشت همان‌طور که نوشته شده نگه داشته شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
     <string name="new_song_placeholder_title">آهنگ تازه</string>
     <string name="new_song_placeholder_artist">هنرمند ناشناس</string>
     <string name="paste_clipboard_empty">متنی در کلیپ‌بورد برای چسباندن نیست.</string>
-    <string name="paste_only_links">پیوند آهنگ نیست و Campfire صفحه‌ها را باز نمی‌کند. خود آکوردها و متن را کپی کنید.</string>
+    <string name="paste_only_links">پیوند به‌تنهایی آهنگ نیست و Campfire صفحه‌ها را باز نمی‌کند. خود آکوردها و متن را کپی کنید.</string>
     <string name="page_links_switched_off">خواندن صفحه‌ها از پیوند خاموش است. «%1$s» را در %2$s ← %3$s روشن کنید و دوباره امتحان کنید.</string>
     <string name="page_link_title">از مرورگرتان کپی کنید</string>
     <string name="page_link_intro">Campfire خودش نمی‌تواند این صفحه را بخواند، اما مرورگرتان می‌تواند. آهنگ را از آنجا بیاورید:</string>
@@ -366,7 +366,7 @@
     <string name="page_not_read">Campfire در این صفحه آهنگی پیدا نکرد، اما هنوز می‌توانید آن را از مرورگرتان کپی کنید.</string>
     <string name="page_unreachable">Campfire به این صفحه دسترسی پیدا نکرد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="shared_link_from_newer_version">این پیوند با نسخهٔ جدیدتری از Campfire ساخته شده است. برای باز کردنش Campfire را به‌روز کنید.</string>
-    <string name="clipboard_not_campfire_link">این پیوند Campfire نیست.</string>
+    <string name="clipboard_not_campfire_link">این یک پیوند Campfire نیست.</string>
     <string name="paste_refused_ios">به Campfire اجازهٔ چسباندن داده نشد. می‌توانید با گزینهٔ «Paste from Other Apps» زیر Campfire در برنامهٔ Settings اجازه دهید.</string>
     <string name="paste_refused_web">مرورگر به Campfire اجازهٔ خواندن کلیپ‌بورد را نداد. به‌جای آن روی فهرست آهنگ‌ها Ctrl+V (در Mac، Cmd+V) را بزنید.</string>
     <string name="songs_new_song">آهنگ تازه</string>
@@ -377,7 +377,7 @@
     <string name="widget_songs_off">آهنگ‌ها در Campfire خاموش هستند</string>
     <string name="widget_setlists_off">فهرست‌های اجرا در Campfire خاموش هستند</string>
     <string name="widget_next_gig">اجرای بعدی</string>
-    <string name="widget_next_gig_description">فهرست اجرایی که تاریخش از امروز نزدیک‌تر است</string>
+    <string name="widget_next_gig_description">فهرست اجرا با نزدیک‌ترین تاریخ از امروز به بعد</string>
     <string name="widget_no_upcoming_setlist">فهرست اجرایی در پیش نیست</string>
     <string name="widget_setlist_missing">این فهرست اجرا دیگر در کتابخانه نیست</string>
     <string name="widget_choose_setlist">انتخاب فهرست اجرا</string>
@@ -397,7 +397,7 @@
     <string name="songs_update_file_name_partly">نام فایل تغییر کرد، اما یک فهرست اجرا یا تغییر گام ذخیره‌شده هنوز به نام قبلی اشاره دارد</string>
     <string name="songs_delete_song_partly">آهنگ حذف شد، اما یک فهرست اجرا یا تغییر گام ذخیره‌شده هنوز نامش را دارد</string>
     <string name="songs_song_deleted">«%1$s» حذف شد</string>
-    <string name="songs_restore_song_partly">آهنگ برگشت، اما نه در همهٔ فهرست‌های اجرا یا نه با همهٔ تنظیمات قبلی‌اش</string>
+    <string name="songs_restore_song_partly">آهنگ برگشت، اما نه در همهٔ فهرست‌های اجرا یا با همهٔ تنظیمات قبلی‌اش</string>
     <string name="songs_delete_song">حذف آهنگ</string>
     <string name="songs_share_song">اشتراک‌گذاری آهنگ</string>
     <string name="songs_delete_song_confirmation">«%1$s» حذف شود؟ فایل از کتابخانه و از همهٔ فهرست‌های اجرا برداشته می‌شود.</string>
@@ -438,7 +438,7 @@
     <string name="followed_unfollow_confirmation">دنبال کردن «%1$s» متوقف شود؟ همراه با آنچه هنگام نواختن تنظیم کرده‌اید از Campfire برداشته می‌شود. تا وقتی پیوند کار می‌کند می‌توانید دوباره دنبالش کنید.</string>
     <string name="followed_unfollow_setlist_confirmation">دنبال کردن «%1$s» متوقف شود؟ فهرست اجرایی که دنبال می‌کنید فقط به‌طور کامل برداشته می‌شود: آهنگ‌هایش هم همراه با آنچه هنگام نواختن تنظیم کرده‌اید از Campfire ناپدید می‌شوند. تا وقتی پیوند کار می‌کند می‌توانید دوباره دنبالش کنید.</string>
     <string name="followed_follow">دنبال کردن</string>
-    <string name="followed_follow_explanation">دنبال کردن تغییرات فرستنده را هم‌زمان و فقط برای خواندن نشان می‌دهد. وارد کردن رونوشتی از آنِ خودتان اضافه می‌کند که همان‌طور می‌ماند.</string>
+    <string name="followed_follow_explanation">«دنبال کردن» تغییرات فرستنده را هم‌زمان و فقط برای خواندن نشان می‌دهد. «وارد کردن» رونوشتی برای خودتان اضافه می‌کند که همان‌طور می‌ماند.</string>
     <string name="followed_follow_held_title">این پیوند دنبال شود؟</string>
     <string name="followed_follow_held">هرچه می‌آورد از قبل در کتابخانهٔ شما است و رونوشت شما همان‌طور می‌ماند. اگر پیوند را هم دنبال کنید، نسخهٔ فرستنده فقط برای خواندن کنار نسخهٔ شما ظاهر می‌شود و تغییراتش را هم‌زمان نشان می‌دهد.</string>
     <string name="followed_keep_copy_only">فقط رونوشت خودم</string>
@@ -550,14 +550,14 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">تصویرهای جلدی که روی این دستگاه نگه داشته شده‌اند حذف می‌شوند. هر کدام دفعهٔ بعد که نمایش داده شود دوباره دانلود می‌شود.</string>
     <string name="settings_library_cover_art_cache_clear_action">پاک کردن</string>
     <string name="recently_deleted">حذف‌شده‌های اخیر</string>
-    <string name="recently_deleted_note">آهنگ‌ها و فهرست‌های اجرا که روی این دستگاه حذف کنید، ۳۰ روز اینجا می‌مانند.</string>
+    <string name="recently_deleted_note">آهنگ‌ها و فهرست‌های اجرایی که روی این دستگاه حذف کنید، 30 روز اینجا می‌مانند.</string>
     <string name="recently_deleted_song">آهنگ</string>
     <string name="recently_deleted_setlist">فهرست اجرا</string>
     <string name="recently_deleted_restore">بازگرداندن</string>
     <string name="recently_deleted_delete_all">حذف همه</string>
     <string name="recently_deleted_delete_confirmation">«%1$s» برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</string>
     <string name="recently_deleted_delete_all_confirmation">همهٔ موارد این فهرست برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
-    <string name="recently_deleted_kept">یک نسخه ۳۰ روز در تنظیمات، در زبانهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
+    <string name="recently_deleted_kept">یک نسخه 30 روز در تنظیمات، در زبانهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
     <string name="recently_deleted_not_kept">«%1$s» حذف شد، اما نگه‌داشتن نسخه‌ای از آن ممکن نشد</string>
     <string name="settings_library_delete">حذف کتابخانه</string>
     <string name="settings_library_delete_confirmation">همهٔ آهنگ‌ها، فهرست‌های اجرا و سبک‌های این دستگاه، همراه با هر چه در «حذف‌شده‌های اخیر» است، حذف می‌شوند. این کار برگشت‌پذیر نیست و چیزی برای بازیابی بعدی نمی‌ماند.</string>
@@ -588,7 +588,7 @@
     <string name="settings_show_chords">نمایش آکوردها</string>
     <string name="settings_chords_description">همراه با گام، تغییر گام و کاپو. خاموش که باشد، آهنگ‌ها فقط متنشان را نشان می‌دهند و در فهرست اجرا، گامشان را هم.</string>
     <string name="settings_show_chords_inline">نمایش آکوردها درون متن</string>
-    <string name="settings_show_chords_inline_description">آکوردها را به‌جای بالای متن، درون متن ترانه نشان می‌دهد. برای صفحه‌های کوچک مفید است.</string>
+    <string name="settings_show_chords_inline_description">آکوردها را به‌جای بالای متن، درون متن ترانه نشان می‌دهد. برای نمایشگرهای کوچک مفید است.</string>
     <string name="settings_chord_backgrounds">پس‌زمینه پشت آکوردها</string>
     <string name="settings_chord_backgrounds_description">هر آکورد را روی پس‌زمینه‌ای گرد به رنگ خودش می‌کشد تا از متن ترانه متمایز شود.</string>
     <string name="settings_chord_distance">فاصلهٔ آکوردها</string>
@@ -636,7 +636,7 @@
     <string name="settings_audience_background_dark">تیره</string>
     <string name="settings_audience_background_light">روشن</string>
     <string name="settings_group_audience_contents">محتوا</string>
-    <string name="settings_audience_chords_description">نمایش آکوردها همان‌طور که شنیده می‌شوند و یادداشت‌های آهنگ، برای گروهی که همراه شما می‌خواند</string>
+    <string name="settings_audience_chords_description">نمایش آکوردها همان‌طور که شنیده می‌شوند و یادداشت‌های آهنگ، برای گروهی که از روی آن‌ها همراه شما می‌نوازد</string>
     <string name="settings_audience_section_names">نام بخش‌ها</string>
     <string name="settings_audience_section_names_description">نمایش نام بخش‌های آهنگ، مثل بند و ترجیع‌بند</string>
     <string name="settings_audience_wordless_sections">بخش‌های بدون آواز</string>
@@ -645,7 +645,7 @@
     <string name="settings_audience_title_description">نمایش عنوان و هنرمند بالای نخستین صفحهٔ هر آهنگ. صفحهٔ بدون متن همیشه آن‌ها را نشان می‌دهد.</string>
     <string name="settings_audience_played_section">برجسته کردن بخش در حال پخش</string>
     <string name="settings_audience_played_section_description">کم‌رنگ کردن بقیهٔ صفحه وقتی همراهی یکی از بخش‌های آن را می‌نوازد</string>
-    <string name="settings_group_song_page">خواندن</string>
+    <string name="settings_group_song_page">صفحهٔ آهنگ</string>
     <string name="settings_group_sections">بخش‌ها</string>
     <string name="preferences_page_song">آهنگ</string>
     <string name="preferences_page_audience">تماشاگران</string>
@@ -728,7 +728,7 @@
     <string name="instrument_strings_pairs">چهار جفت سیم</string>
     <string name="instrument_strings_six_pairs">شش جفت سیم</string>
     <string name="instrument_no_chord_diagrams">%1$s · بدون نمودار آکورد</string>
-    <string name="instrument_keyboard_description">نت‌های هر آکورد، با کاپو حساب‌شده در تغییر گام</string>
+    <string name="instrument_keyboard_description">نت‌های هر آکورد، با در نظر گرفتن کاپو در تغییر گام</string>
     <string name="instrument_other_description">بدون سیم، بدون نمودار آکورد</string>
     <string name="settings_general">عمومی</string>
     <string name="settings_onboarding">راه‌اندازی دوبارهٔ Campfire</string>
@@ -866,7 +866,7 @@
     <string name="metronome_stopped_interrupted">مترونوم به‌خاطر یک تماس یا برنامهٔ دیگری متوقف شد.</string>
     <string name="metronome_stopped_disconnected">مترونوم متوقف شد، چون دستگاه صوتی قطع شد.</string>
     <string name="metronome_stopped_failed">مترونوم متوقف شد، چون خروجی صدا از کار افتاد.</string>
-    <string name="metronome_stopped_silent">مترونوم وقتی Campfire از دید خارج شد متوقف شد، چون با صدای صفر یا همهٔ ضرب‌های بی‌صدا چیزی برای شنیدن نبود.</string>
+    <string name="metronome_stopped_silent">مترونوم وقتی Campfire از دید خارج شد متوقف شد، چون بلندی صدا صفر بود یا همهٔ ضرب‌ها بی‌صدا بودند و چیزی برای شنیدن نبود.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">مترونوم و ترک‌های همراهی</string>
     <string name="backing_notification_title">ترک همراهی</string>
@@ -1012,7 +1012,7 @@
     <string name="style_plays_nowhere">هیچ بخشی آن را نمی‌نوازد</string>
     <string name="style_same_as">همانند %1$s</string>
     <string name="backing_show_in_song">نمایش در آهنگ</string>
-    <string name="backing_show_in_song_off">پنهان: فقط زیر بخش‌هایی شنیده می‌شود که رویشان نواخته می‌شوند.</string>
+    <string name="backing_show_in_song_off">پنهان: فقط زیر بخش‌هایی شنیده می‌شود که روی آن نواخته می‌شوند.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines, the hint of a section with no line yet, the title of naming bars added (a grid section) and Add's entry
          for them, a section sheet's
@@ -1044,7 +1044,7 @@
     <string name="visual_part_text_block">بلوک متن</string>
     <string name="visual_content_grid">جدول آکورد</string>
     <string name="visual_content_tab_for">تبلچر · %1$s</string>
-    <string name="visual_content_tune_for">نغمه · %1$s</string>
+    <string name="visual_content_tune_for">ملودی · %1$s</string>
     <string name="visual_content_other">خطوط دیگر</string>
     <plurals name="visual_written_more">
         <item quantity="one">%1$s خط دیگر</item>
@@ -1192,7 +1192,7 @@
     <string name="tuner_notice_busy">میکروفون در اختیار یک تماس یا برنامهٔ دیگری است.</string>
     <string name="tuner_notice_not_supported">این مرورگر به صفحه اجازهٔ استفاده از میکروفون نمی‌دهد.</string>
     <string name="tuner_notice_failed">میکروفون باز نشد.</string>
-    <string name="tuner_notice_silent">هنوز چیزی شنیده نمی‌شود. اگر سیمی در حال نواختن است، بررسی کنید که میکروفون بی‌صدا یا کاملاً کم نشده باشد و Campfire اجازهٔ استفاده از آن را داشته باشد.</string>
+    <string name="tuner_notice_silent">هنوز چیزی شنیده نمی‌شود. اگر سیمی در حال صدا دادن است، بررسی کنید که میکروفون بی‌صدا یا کاملاً کم نشده باشد و Campfire اجازهٔ استفاده از آن را داشته باشد.</string>
     <string name="tuner_notice_waiting">هر چیزی را در صفحه انتخاب کنید یا کلیدی را بزنید تا مرورگر اجازهٔ شنیدن بدهد.</string>
     <string name="tuner_use_microphone">استفاده از میکروفون</string>
     <string name="tuner_notice_silent_enhancements">بررسی کنید که میکروفون بی‌صدا نباشد و Campfire اجازهٔ استفاده از آن را داشته باشد. Windows هم ممکن است نت کشیده را به‌عنوان نویز حذف کند: در تنظیمات صدا، «بهبودهای صدا» را برای این میکروفون خاموش کنید.</string>
@@ -1472,7 +1472,7 @@
     <string name="field_problem_needs_newer_version">این سبک به نسخهٔ جدیدتری از Campfire نیاز دارد، پس سبک خودکار به‌جایش نواخته می‌شود.</string>
     <string name="field_problem_bar_off_resolution">قدم‌های این میزان با قدم‌های هر ضرب جور نیستند، پس همان‌طور که نوشته شده نواخته می‌شود اما در جدول قدم‌ها ویرایش‌پذیر نیست.</string>
     <string name="field_problem_meter_not_filled">میزان‌های هیچ ترکی با این میزان‌نما جور نیستند.</string>
-    <string name="field_problem_unreadable_meter">این میزان‌نما نیست، پس سبک همان‌طور که برای 4/4 نوشته شده نواخته می‌شود.</string>
+    <string name="field_problem_unreadable_meter">این یک میزان‌نما نیست، پس سبک همان‌طور که برای 4/4 نوشته شده نواخته می‌شود.</string>
     <string name="field_problem_unreadable_track">در این خط پیش از دونقطه نام هیچ سازی نیامده، پس هیچ بخشی از آن نواخته نمی‌شود.</string>
     <string name="field_problem_line_outside_style">این خط بیرون از یک سبک است، پس هیچ بخشی از آن نواخته نمی‌شود.</string>
     <string name="field_problem_unreadable_cell">این نه آکورد است و نه زخمه، پس به‌صورت سکوت نواخته می‌شود.</string>
@@ -1604,7 +1604,7 @@
     <string name="song_details_tag_create">ساختن برچسب «%1$s»</string>
     <string name="song_details_tag_color">رنگ برچسب «%1$s»</string>
     <string name="song_details_tag_color_none">بی‌رنگ</string>
-    <string name="song_details_tag_color_lime">لیمویی</string>
+    <string name="song_details_tag_color_lime">سبز لیمویی</string>
     <string name="song_details_tag_color_cyan">فیروزه‌ای</string>
     <string name="song_details_tag_color_indigo">نیلی</string>
     <string name="song_details_tag_color_brown">قهوه‌ای</string>
@@ -1626,13 +1626,13 @@
     <string name="audience_screen">صفحهٔ تماشاگران</string>
     <string name="audience_screen_hint">تماشاگران سطرهای صفحهٔ شما را تا جای ممکن بزرگ می‌بینند. صفحهٔ آن‌ها همراه صفحهٔ شما ورق می‌خورد.</string>
     <string name="audience_screen_none">هیچ نمایشگر دیگری وصل نیست</string>
-    <string name="audience_screen_none_hint">یک پروژکتور، تلویزیون یا نمایشگر را با کابل یا بی‌سیم از تنظیمات سیستم وصل کنید تا اینجا ظاهر شود. اگر سیستم پرسید، این صفحه را روی آن گسترش دهید، نه اینکه تکرارش کنید.</string>
-    <string name="audience_screen_none_hint_ios">Control Center را باز کنید، Screen Mirroring را انتخاب کنید و یک Apple TV یا تلویزیون دیگری با AirPlay را برگزینید تا اینجا ظاهر شود. صفحه‌ای که با کابل وصل شود هم اینجا ظاهر می‌شود.</string>
-    <string name="audience_screen_none_hint_mac">یک صفحه را با کابل وصل کنید، یا در Control Center گزینهٔ Screen Mirroring و یک تلویزیون با AirPlay را انتخاب کنید. از آن به‌عنوان نمایشگر جداگانه استفاده کنید، نه آینه‌ای، تا اینجا ظاهر شود.</string>
+    <string name="audience_screen_none_hint">یک پروژکتور، تلویزیون یا مانیتور را با کابل یا بی‌سیم از تنظیمات سیستم وصل کنید تا اینجا ظاهر شود. اگر سیستم پرسید، این نمایشگر را روی آن گسترش دهید، نه اینکه تکرارش کنید.</string>
+    <string name="audience_screen_none_hint_ios">Control Center را باز کنید، Screen Mirroring را انتخاب کنید و یک Apple TV یا تلویزیون دیگری با AirPlay را برگزینید تا اینجا ظاهر شود. نمایشگری که با کابل وصل شود هم اینجا ظاهر می‌شود.</string>
+    <string name="audience_screen_none_hint_mac">یک نمایشگر را با کابل وصل کنید، یا در Control Center گزینهٔ Screen Mirroring و یک تلویزیون با AirPlay را انتخاب کنید. از آن به‌عنوان نمایشگر جداگانه استفاده کنید، نه آینه‌ای، تا اینجا ظاهر شود.</string>
     <string name="audience_screen_none_hint_android">یک تلویزیون یا پروژکتور را با مبدل USB-C به HDMI، یا اگر هر دو دستگاه از Miracast پشتیبانی می‌کنند بی‌سیم، وصل کنید تا اینجا ظاهر شود. همهٔ گوشی‌ها و تبلت‌ها نمی‌توانند تصویر را با کابل بفرستند.</string>
-    <string name="audience_screen_unlisted_browser">این مرورگر نمی‌تواند فهرست صفحه‌های شما را نشان دهد. در Chrome یا Edge روی رایانه، آن‌ها اینجا ظاهر می‌شوند و Campfire صفحه‌ای را که انتخاب کنید پر می‌کند.</string>
-    <string name="audience_screen_unlisted_permission">برای دیدن صفحه‌های دیگرتان در اینجا، در تنظیمات مرورگر به این سایت اجازه دهید پنجره‌ها را در همهٔ نمایشگرهای شما مدیریت کند.</string>
-    <string name="audience_screen_unlisted_system">سیستم شما اجازه نمی‌دهد برنامه‌ها صفحه را انتخاب کنند، پس خودتان پنجره را به صفحهٔ دیگر ببرید.</string>
+    <string name="audience_screen_unlisted_browser">این مرورگر نمی‌تواند فهرست نمایشگرهای شما را نشان دهد. در Chrome یا Edge روی رایانه، آن‌ها اینجا ظاهر می‌شوند و Campfire نمایشگری را که انتخاب کنید پر می‌کند.</string>
+    <string name="audience_screen_unlisted_permission">برای دیدن نمایشگرهای دیگرتان در اینجا، در تنظیمات مرورگر به این سایت اجازه دهید پنجره‌ها را در همهٔ نمایشگرهای شما مدیریت کند.</string>
+    <string name="audience_screen_unlisted_system">سیستم شما اجازه نمی‌دهد برنامه‌ها نمایشگر را انتخاب کنند، پس خودتان پنجره را به نمایشگر دیگر ببرید.</string>
     <string name="audience_screen_new_window">پنجرهٔ جدید</string>
     <string name="audience_screen_new_window_description">آن را به نمایشگر دیگر ببرید و آن نمایشگر را با آن پر کنید</string>
     <string name="audience_screen_unnamed">نمایشگر وصل‌شده</string>
@@ -1729,7 +1729,7 @@
     <string name="song_details_dock_open_tempo">باز کردن تنظیمات تمپو</string>
     <string name="song_details_chord_tuning">کوک: %1$s</string>
     <string name="song_details_chord_defined_standard_tuning">در این آهنگ برای کوک استاندارد تعریف شده</string>
-    <string name="song_details_chord_defined_standard_tuning_show">نمایش شکل آهنگ</string>
+    <string name="song_details_chord_defined_standard_tuning_show">نمایش شکل تعریف‌شده در آهنگ</string>
     <string name="song_details_chord_defined_standard_tuning_hide">نمایش شکل‌ها برای کوک شما</string>
     <string name="song_details_chord_diagram">%1$s: %2$s</string>
     <string name="song_details_chord_diagram_none">%1$s: بدون نمودار</string>
@@ -1914,7 +1914,7 @@
 
     <!-- In-app updates, which only the Play build ever has anything to show -->
     <string name="app_update_available">به‌روزرسانی موجود است</string>
-    <string name="app_update_available_hint">نسخهٔ جدیدتری از Campfire آمادهٔ دانلود است. در پس‌زمینه می‌رسد، پس در این میان می‌توانید ادامه دهید.</string>
+    <string name="app_update_available_hint">نسخهٔ جدیدتری از Campfire آمادهٔ دانلود است. دانلود در پس‌زمینه انجام می‌شود، پس در این میان می‌توانید به کارتان ادامه دهید.</string>
     <string name="app_update_update">به‌روزرسانی</string>
     <string name="app_update_continue_offline">ادامه به‌صورت آفلاین</string>
     <string name="app_update_later">بعداً</string>
@@ -2012,7 +2012,7 @@
     <string name="share_create">ساختن پیوند</string>
     <string name="share_copy">کپی پیوند</string>
     <string name="share_send">فرستادن پیوند</string>
-    <string name="share_followed_link">این پیوند خود فرستنده است: هر کس بازش کند تازه‌ترین نسخهٔ فرستنده را می‌گیرد.</string>
+    <string name="share_followed_link">این همان پیوند خود فرستنده است: هر کس بازش کند تازه‌ترین نسخهٔ فرستنده را می‌گیرد.</string>
     <string name="share_not_shared_song">هر کسی که پیوند را داشته باشد می‌تواند این آهنگ را مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز کند. تغییرات شما به همهٔ کسانی که پیوند را دنبال می‌کنند می‌رسد، و رونوشت‌هایی که وارد شده‌اند همان‌طور می‌مانند.</string>
     <string name="share_not_shared_setlist">هر کسی که پیوند را داشته باشد می‌تواند این فهرست اجرا و آهنگ‌هایش را مستقیم در Campfire، یا در مرورگری بدون نیاز به نصب چیزی، باز کند. تغییرات شما به همهٔ کسانی که پیوند را دنبال می‌کنند می‌رسد، و رونوشت‌هایی که وارد شده‌اند همان‌طور می‌مانند.</string>
     <string name="share_shared_on">تاریخ اشتراک‌گذاری: %1$s</string>
@@ -2143,7 +2143,7 @@
     <string name="shortcut_group_app">همه‌جا</string>
     <string name="shortcut_group_main_screens">صفحه‌های اصلی</string>
     <string name="shortcut_group_lists">آهنگ‌ها و فهرست‌های اجرا</string>
-    <string name="shortcut_group_song">خواندن آهنگ</string>
+    <string name="shortcut_group_song">صفحهٔ آهنگ</string>
     <string name="shortcut_group_metronome">مترونوم</string>
     <string name="shortcut_group_editor">ویرایشگر آهنگ</string>
     <string name="shortcut_group_print_preview">پیش‌نمایش چاپ</string>
@@ -2244,7 +2244,7 @@
     <string name="backing_style_automatic">خودکار</string>
     <string name="backing_tab_played">نواختن در آهنگ</string>
     <string name="backing_tab_not_played">در آهنگ نواخته نمی‌شود</string>
-    <string name="backing_tab_played_choose">انتخاب کنید آهنگ این تبلچر را بنوازد یا نه</string>
+    <string name="backing_tab_played_choose">انتخاب کنید این تبلچر در آهنگ نواخته شود یا نه</string>
     <string name="tab_silent">بی‌صدا</string>
     <string name="tab_silent_reasons">چرا نت‌ها بی‌صدا هستند</string>
     <plurals name="tab_silent_bars">
