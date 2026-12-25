@@ -59,6 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.menuShortcutHint
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.withShrinkingLetterSpacing
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.ControlPillFrame
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockControlPill
@@ -150,7 +151,7 @@ private fun Pill(
                     Column(modifier = Modifier.widthIn(max = LABEL_WIDTH)) {
                         Text(
                             text = if (isBlackedOut) blackout else name,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.withShrinkingLetterSpacing(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             autoSize = MaterialTheme.typography.labelMedium.fontSize.shrinkToFit(),

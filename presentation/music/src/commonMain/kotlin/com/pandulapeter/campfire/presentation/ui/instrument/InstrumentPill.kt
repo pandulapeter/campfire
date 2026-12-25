@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -77,6 +76,7 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.rememberSh
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.controls.songControlHeight
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.withShrinkingLetterSpacing
 import com.pandulapeter.campfire.presentation.ui.tuner.tuningLabel
 import com.pandulapeter.campfire.presentation.ui.tuner.TuningName
 import com.pandulapeter.campfire.presentation.ui.tuner.tuningNameOf
@@ -137,8 +137,7 @@ fun InstrumentPill(
     onInstrumentClicked: () -> Unit,
     onTuningClicked: () -> Unit,
 ) {
-    // In a unit that shrinks with the names: a fixed tracking would take a sixth of a short half's room at their smallest.
-    val nameStyle = if (style.letterSpacing.isSp) style.copy(letterSpacing = (style.letterSpacing.value / style.fontSize.value).em) else style
+    val nameStyle = style.withShrinkingLetterSpacing()
     // Dimmed the way the list items of Settings are while their section is switched off. The container a tab swap draws
     // is outside the dimmed layer, so it is given the dimmed color, which an opaque one drawn at half its alpha is.
     val alpha = if (isEnabled) 1f else DISABLED_ALPHA

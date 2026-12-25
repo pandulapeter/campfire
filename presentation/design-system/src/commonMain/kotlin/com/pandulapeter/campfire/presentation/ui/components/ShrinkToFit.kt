@@ -13,10 +13,12 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import kotlin.math.ceil
 
@@ -77,6 +79,12 @@ data class ShrinkToFit(
 /** [ShrinkToFit] for a text of [this] size, down to [minScale] of it. */
 fun TextUnit.shrinkToFit(minScale: Float = MIN_LABEL_SCALE, wrapsFirst: Boolean = false, linesFirst: Int = Int.MAX_VALUE) =
     ShrinkToFit(minFontSize = this * minScale, maxFontSize = this, wrapsFirst = wrapsFirst, linesFirst = linesFirst)
+
+/**
+ * This style with its letter spacing in the letters' own size, so that it shrinks with them under [ShrinkToFit], which
+ * sets the size alone: a fixed spacing is a sixth of a short label's width at its smallest. The same at the style's own size.
+ */
+fun TextStyle.withShrinkingLetterSpacing() = if (letterSpacing.isSp && fontSize.isSp) copy(letterSpacing = (letterSpacing.value / fontSize.value).em) else this
 
 /** The smallest size [ShrinkToFit] tries for a text of at least [minFontSize]: that size with the system's text size taken off. */
 fun Density.smallestShrunkSize(minFontSize: TextUnit): TextUnit = minOf(minFontSize.value.dp.toPx(), minFontSize.toPx()).toSp()
