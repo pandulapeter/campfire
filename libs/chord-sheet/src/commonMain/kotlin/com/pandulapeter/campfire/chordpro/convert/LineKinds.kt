@@ -117,10 +117,11 @@ internal object LineKinds {
     )
 
     fun of(lines: List<Rendered>, features: List<LineFeatures>, candidates: List<List<Token>?>): List<LineKind> {
-        val strings = tabStrings(lines.map { it.text.trim() })
+        val strings = ChordSheetStaves.tabStrings(lines.map { it.text })
         fun isString(index: Int) = strings.getOrElse(index) { false }
+        fun isInStaff(index: Int) = isString(index) && (isString(index - 1) || isString(index + 1))
         val isStaff = lines.indices.map { index ->
-            (isString(index) || tabMarks.matches(lines[index].text.trim())) && (isString(index - 1) || isString(index + 1))
+            if (isString(index)) isInStaff(index) else (isInStaff(index - 1) || isInStaff(index + 1)) && isMarkOfStaff(lines[index].text, features[index], candidates[index])
         }
         val isOfPlayedBook = isOfPlayedBook(lines, candidates)
         val context = Context(lines, features, candidates, isStaff, hasStructure(lines, candidates), isOfPlayedBook || candidates.any(::isRowOfSeveral), isOfPlayedBook || hasUnambiguousChords(lines, candidates), italicComments(lines, features, candidates))
@@ -379,61 +380,14 @@ internal object LineKinds {
     private val parenthesizedLine = Regex("^\\([^()]*\\)$")
 
     /**
-     * A string's name, then its staff: after a bar line (`e|---`), or straight after the name (`e-----`), as many sites
-     * print it. The B string is named `H` in a sheet written in German or Hungarian (`H|---`). The second needs the dash to touch the name and at least three dashes on the line, since a chord written
-     * with dashes for its beats (`A - - -`, `E - x2`) is otherwise a staff too, two such lines a tab, its chords lost. Its
-     * techniques are written as letters too: hammer-on, pull-off, bend, release, dead note, and slide (`4s5`), and as
-     * marks: an artificial harmonic (`3*`), a natural one (`<12>`, `[12]`), a tap (`t`), a vibrato bar (`v`, `^`), and a note
-     * held (`5==`); an `o` is a repeat's dot (`|o---`).
-     *
-     * A string may carry a short note of its own, in parentheses inside the staff (`-0(let ring)|`) or in the margin
-     * after its last bar line (`|(repeat`, `|  5x)`, `| repeat once`), as a sheet prints a repeat beside the middle
-     * strings: read as a lyric, that string would cut the staff in two. The note stays on the line as it stands.
-     *
-     * The notes are swapped for a mark of the staff's own before [tab] reads the line rather than being a second
-     * alternative inside its repetition: `(x)` and `(hp)` are staff letters too, and the two ways of reading each would
-     * be tried against each other on a line that fails, twice the time for every note, which no engine without atomic
-     * groups (JavaScript's, the web build's) cuts short.
-     *
-     * Some sheets write the techniques in capitals (`3H5P3`). A capital is read as one only between two frets, where no
-     * chord or word stands, and only inside a line that is a staff by every other rule: so a row of chords between bars
-     * (`B | H | E`, `H7 | E`) never becomes one, and the letter, part of the staff, never says what notation a sheet is in.
+     * Whether a line against a staff's first or last string is the staff's own: playing marks (`PM---|   PM`, `let ring`), or
+     * a row with no word, no two letters standing together (strumming arrows, note lengths `Q E E`, `H.N. . .`, frets `(1) (2)`).
+     * Written as a lyric it would cut the tab in two or lose its columns. Dashes and bars alone are the wrapped end of
+     * each string, a colon names what follows or tells the time, and a line opening with `#` would be a comment in the file.
      */
-    private fun isTabString(text: String) = tab.matches(withoutNotes(text))
+    private fun isMarkOfStaff(text: String, features: LineFeatures, candidate: List<Token>?) = tabMarks.matches(text.trim()) ||
+        text.isNotBlank() && candidate == null && features.heading == null && !features.isLabel && ':' !in text && text.trimStart().first() != '#' && text.any { it !in "-| " } && !ChordSheetVerseNumbers.isAlone(text) &&
+        text.zipWithNext().none { (one, next) -> one.isLetter() && next.isLetter() }
 
-    /** [text] with what a string carries besides its frets and techniques swapped for marks of the staff's own, see [isTabString], and bar lines drawn as a box is (`e╫-0-┼`) for the usual ones. */
-    private fun withoutNotes(text: String) = capitalTechnique.replace(staffNote.replace(drawnBar.replace(text, "|"), "~"), "$1h")
-
-    /**
-     * Which of [texts] are strings of a tab: the named ones ([isTabString]), and those of a staff that names none, as some
-     * sites print theirs (`|--0--2--|`): four lines or more in a row, as few as an instrument has, each opening with a
-     * bar line and holding nothing but a staff's marks, which no table and no chord grid is written as.
-     */
-    internal fun tabStrings(texts: List<String>): List<Boolean> {
-        val strings = texts.map(::isTabString).toMutableList()
-        var runStart = 0
-        for (index in 0..texts.size) {
-            if (index < texts.size && DASHES in texts[index] && unnamedTab.matches(withoutNotes(texts[index]))) continue
-            if (index - runStart >= FEWEST_STRINGS) (runStart until index).forEach { strings[it] = true }
-            runStart = index + 1
-        }
-        return strings
-    }
-
-    private const val DASHES = "--"
-    private const val FEWEST_STRINGS = 4
-    private const val STAFF_MARKS = "[-0-9|hpbrsxXtvo=/\\\\~(). :*<>^\\[\\]]+(?:\\|\\s*[^|\\s][^|]{0,23})?$"
-    private val tab = Regex("^[a-hA-H](?:[#b])?(?:\\s*\\||-(?=(?:[^-]*-){2}))$STAFF_MARKS")
-    private val unnamedTab = Regex("^\\|$STAFF_MARKS")
-
-    private val staffNote = Regex("\\([A-Za-z][A-Za-z .]{0,15}\\)")
-
-    private val drawnBar = Regex("[\u2502\u2503\u2551\u251c\u2524\u253c\u256a\u256b\u256c]")
-    private val capitalTechnique = Regex("([0-9])[HPBRS](?=[0-9])")
-
-    /**
-     * A row of playing marks printed against a staff's first or last string (`PM---|   PM`, `let ring`, `N.H.`), the
-     * staff's own: written as a lyric it would cut the tab in two.
-     */
     private val tabMarks = Regex("^[-|.~* ]*(?:(?:P\\.?M\\.?|N\\.?H\\.?|A\\.?H\\.?|let ring|harm\\.?)[-|.~* ]*)+$", RegexOption.IGNORE_CASE)
 }

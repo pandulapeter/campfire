@@ -101,7 +101,8 @@ public object ChordSheetConverter {
         val writing = if (kept.size > 1) ChordSheetWriting.of(kept) else null
         return kept
             .map { song ->
-                val read = if (sheet.originalText == null) ChordSheetInlineBrackets.read(song, isWrittenInline) else ChordSheetBracketedRows.unbracketed(song)
+                val lines = ChordSheetStaves.hyphenated(song)
+                val read = if (sheet.originalText == null) ChordSheetInlineBrackets.read(lines, isWrittenInline) else ChordSheetBracketedRows.unbracketed(lines)
                 val rows = ChordSheetChordsBehind.split(read, isBook = writing?.isBehindWords == true, opensWithTitle = guessesTitle && (!isBook || read.any { it.isSongTitle })).let { rows -> if (writing == null) rows else rows.map { it.copy(writing = writing) } }
                 val tidied = ChordSheetLooseRows.tidied(ChordSheetRomanChords.named(rows), writing)
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
@@ -109,7 +110,7 @@ public object ChordSheetConverter {
             }.filter { it.isNotBlank() }
     }
 
-    private fun singleSpaced(lines: List<Rendered>) = ChordSheetLineSpacing.singleSpaced(lines, chordCandidates(lines))
+    private fun singleSpaced(lines: List<Rendered>) = ChordSheetStaves.closedUp(ChordSheetLineSpacing.singleSpaced(lines, chordCandidates(lines)))
 
     /**
      * The lines a lyrics site puts into a copy of its page, Genius's "You might also like" and the "12Embed" its
@@ -144,7 +145,7 @@ public object ChordSheetConverter {
      */
     public fun convertFragment(text: String, normalize: (String) -> String = { it }): String? {
         if (isChordPro(text)) return null
-        val lines = expandLabels(ChordSheetLooseRows.tidied(ChordSheetChordsBehind.split(ChordSheetBracketedRows.unbracketed(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) }), opensWithTitle = false)))
+        val lines = expandLabels(ChordSheetLooseRows.tidied(ChordSheetChordsBehind.split(ChordSheetBracketedRows.unbracketed(ChordSheetStaves.hyphenated(ChordSheet.ofPlainText(text).pages.single().lines.map { render(it, normalize) })), opensWithTitle = false)))
         val candidates = chordCandidates(lines)
         val features = LineFeatures.of(lines)
         val kinds = LineKinds.of(lines, features, candidates).map { if (it == LineKind.METADATA) LineKind.LYRIC else it }
@@ -304,7 +305,7 @@ public object ChordSheetConverter {
      * row, a tab, or a heading no sung line would be. One with a directive is somebody's ChordPro all the same.
      */
     private fun isMixed(lines: List<String>) = lines.none { ChordProDirectives.isKnownDirective(it.trim()) } &&
-        (lines.any { it.isNotBlank() && (isChordLine(it) || ChordSheetHeadings.parse(it)?.isAmbiguous == false) } || LineKinds.tabStrings(lines).any { it })
+        (lines.any { it.isNotBlank() && (isChordLine(it) || ChordSheetHeadings.parse(it)?.isAmbiguous == false) } || ChordSheetStaves.tabStrings(lines).any { it })
 
     internal fun showsInlineChords(line: Rendered) = line.hasInlineChords && ChordProDirectives.brackets(line.text).any { chord(it.content) }
 

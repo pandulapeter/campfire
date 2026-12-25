@@ -53,8 +53,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   otherwise read as chords.
 - Over a lyric, the bar lines and repeat counts of any other chord row are dropped, but `N.C.` stays where it stands. A
   `\` among a row's chords is a strum mark, dropped. A row of chord names (or playing marks, `PM`) against a tab staff
-  is a line of the tab, kept as it stands in its columns against the strings; a German or Hungarian staff names its B
-  string `H`.
+  is a line of the tab, kept as it stands in its columns against the strings, and so is a row there with no two letters
+  together. A staff is told by its block (`ChordSheetStaves`), never by one more pattern for how a site names a string.
 - **Signs round chords and a song's own spelling of them are rewritten before anything else reads the song**
   (`ChordSheetLooseRows`, `ChordSheetSpellings`, `ChordSheetRomanChords`), never read by a rule of their own further on.
   Every word of such a row has to be accounted for; names run together (`DMCA`) prove nothing. A chord in brackets

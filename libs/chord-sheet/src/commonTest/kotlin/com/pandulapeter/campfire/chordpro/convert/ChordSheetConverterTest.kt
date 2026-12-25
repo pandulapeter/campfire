@@ -643,7 +643,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a staff naming no string is a tab from four lines on`() {
+    fun `a staff naming no string is a tab from three lines on`() {
         val staff = "|-----0---|\n|---1---1-|\n|---------|\n|-3-------|"
         assertEquals("{start_of_tab}\n$staff\n{end_of_tab}\n", convert(staff))
         assertTrue("{start_of_tab}" !in convert("|---------|---------|\n| Verse   | Am C    |\n|---------|---------|"))
