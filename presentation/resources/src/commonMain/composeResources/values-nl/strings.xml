@@ -340,10 +340,10 @@
     <string name="add_songs_tip_paste_hint_with_links">Kopieer de link of de inhoud van een nummer en plak die hier, of deel de pagina met Campfire. De app houdt alleen het nummer over, zonder advertenties of rommel, helemaal op je apparaat.</string>
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Kopieer de link of de inhoud van een nummer en plak die hier. Campfire houdt alleen het nummer over, zonder advertenties of rommel, helemaal op je apparaat.</string>
     <string name="add_songs_tip_import_title">Haal je nummers uit een andere app</string>
-    <string name="add_songs_tip_import_hint">Exporteer je nummers uit een andere songbook-app, het liefst als zip-archief of back-up, en importeer ze hier. ChordPro-, PDF-, Word- en tekstbestanden werken ook.</string>
+    <string name="add_songs_tip_import_hint">Exporteer je nummers uit een andere songboek-app, het liefst als zip-archief of back-up, en importeer ze hier. ChordPro-, PDF-, Word- en tekstbestanden werken ook.</string>
     <string name="add_songs_tip_write_hint">Typ de tekst en zet daarna de akkoorden erboven.</string>
     <string name="songs_paste_converted">Omgezet vanuit akkoorden boven de songtekst. Controleer de titel en de artiest en sla dan op.</string>
-    <string name="songs_paste_chordpro">Behouden als de ChordPro waarin het is geschreven. Controleer de titel en de artiest en sla dan op.</string>
+    <string name="songs_paste_chordpro">Dit nummer stond al in ChordPro en is zo overgenomen. Controleer de titel en de artiest en sla dan op.</string>
     <string name="songs_paste_no_chords">Er zijn geen akkoorden gevonden, dus dit is een nummer met alleen songtekst. Controleer de titel en de artiest en sla dan op.</string>
     <string name="songs_paste_notation_without_chords">Er zijn geen akkoorden gevonden, dus de notatie blijft zoals die is geschreven. Controleer de titel en de artiest en sla dan op.</string>
     <string name="new_song_placeholder_title">Nieuw nummer</string>
@@ -672,7 +672,7 @@
     <string name="settings_number_sections_description">Onderscheid herhaalde secties zonder eigen naam, zoals Couplet 1 en Couplet 2</string>
     <string name="settings_collapsible_sections">Inklapbare secties</string>
     <string name="settings_collapsible_sections_description">Klap secties die je niet hoeft te zien in tot alleen hun naam. Staat dit uit, dan wordt elke sectie helemaal getoond en wordt onthouden welke je had ingeklapt.</string>
-    <string name="settings_title_links">Links naast de titel</string>
+    <string name="settings_title_links">Links en bijlagen naast de titel</string>
     <string name="settings_title_links_description">Toon de links en bijlagen van een nummer naast de titel als er ruimte is. Ze staan altijd in ‘Over het nummer’.</string>
     <string name="settings_song_layout">Indeling</string>
     <string name="settings_song_layout_description">‘Pagina\'s’ toont zoveel van een nummer als er op het scherm past. ‘Doorlopend’ is één kolom die vanzelf kan scrollen in het tempo van het nummer.</string>
@@ -985,7 +985,7 @@
     <string name="backing_sung_over_title">Gespeeld over</string>
     <string name="backing_sung_matching">Heeft de akkoorden van deze sectie</string>
     <string name="backing_grids_style">Stijl van het raster</string>
-    <string name="backing_bars_style">Zelfde als zijn maten</string>
+    <string name="backing_bars_style">Dezelfde stijl als de maten</string>
     <string name="backing_add">Begeleiding toevoegen</string>
     <string name="backing_add_to">Begeleiding toevoegen aan %1$s</string>
     <string name="backing_offer_matching">Maten met de akkoorden van deze sectie</string>
@@ -1005,7 +1005,7 @@
     <string name="backing_go_to_part">Ga naar %1$s</string>
     <string name="style_plays_in">Speelt in %1$s</string>
     <string name="style_plays_nowhere">Geen sectie speelt hem</string>
-    <string name="style_same_as">Zelfde als %1$s</string>
+    <string name="style_same_as">Gelijk aan %1$s</string>
     <string name="backing_show_in_song">Tonen in het nummer</string>
     <string name="backing_show_in_song_off">Verborgen: klinkt alleen onder de secties die erover worden gespeeld.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -1072,7 +1072,7 @@
         <item quantity="one">%1$d sectie heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d secties hebben de akkoorden van %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Speel over %1$s</string>
+    <string name="backing_sung_suggestion_action">Over %1$s spelen</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Raster uit akkoorden</string>
@@ -1161,7 +1161,7 @@
     <string name="tuner_strings_description">Selecteer een snaar om de toon te horen, en nog een keer om hem te stoppen.</string>
     <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
     <string name="tuner_string">Snaar %1$d, %2$s</string>
-    <string name="tuner_string_pair">Snarenpaar %1$d, %2$s</string>
+    <string name="tuner_string_pair">Tweede snaar van paar %1$d, %2$s</string>
     <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
          Latin notation, "Do sharp". -->
     <string name="tuner_note_sharp_letter">%1$sis</string>
@@ -1477,14 +1477,14 @@
     <string name="field_problem_reserved_grid_label">‘none’ betekent geen begeleiding, dus geen enkele sectie kan worden gespeeld over een raster met die naam. Geef het een andere naam.</string>
     <string name="field_problem_reserved_style_label">‘none’ betekent geen stijl, dus er speelt nooit een stijl met die naam. Geef hem een andere naam.</string>
     <string name="field_problem_unknown_grid">Geen enkel raster heeft deze naam, dus de begeleiding slaat deze sectie over.</string>
-    <string name="field_problem_shadowed_grid">Een raster hierboven heeft al deze naam, dus secties die erover gespeeld worden krijgen dat raster. Geef een van beide een andere naam.</string>
+    <string name="field_problem_shadowed_grid">Een raster hierboven heeft deze naam al, dus secties die erover gespeeld worden krijgen dat raster. Geef een van beide een andere naam.</string>
     <string name="field_problem_unknown_style">Geen enkele stijl heeft deze naam, dus in plaats daarvan speelt de automatische.</string>
     <string name="field_problem_shadowed_style">Een stijl hierboven heeft deze naam al, dus deze stijl speelt nooit. Geef hem een andere naam.</string>
     <string name="field_problem_unreadable_tab_bar">De noten staan hier niet op gelijke afstand, dus het is niet duidelijk wanneer ze gespeeld worden. Geef elke tel van de maat evenveel streepjes.</string>
     <string name="field_problem_tab_without_bar_lines">Er staan hier geen maatstrepen, dus het is niet duidelijk waar elke maat begint. Zet op elke snaar een | tussen de maten.</string>
     <string name="field_problem_uneven_tab_bar_lines">De maatstrepen staan niet op alle snaren onder elkaar, dus de noten misschien ook niet. Voeg streepjes toe of haal ze weg tot ze gelijk staan.</string>
     <string name="field_problem_unsettled_tab_tuning">Geen instrument heeft zoveel snaren, dus het is niet duidelijk hoe deze noten klinken. Schrijf elke snaar op, ook een zonder noten.</string>
-    <string name="field_problem_unnamed_tab_strings">Maar een deel van de snaren heeft een naam, dus het is niet duidelijk hoe de andere gestemd zijn. Zet de naam van elke snaar voor de eerste |.</string>
+    <string name="field_problem_unnamed_tab_strings">Slechts een deel van de snaren heeft een naam, dus het is niet duidelijk hoe de andere gestemd zijn. Zet de naam van elke snaar vóór de eerste |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire leest deze herhaling in een tab niet, dus die klinkt als een gewone maatstreep.</string>
 
     <!-- Song details screen -->
@@ -1614,7 +1614,7 @@
     <string name="drawing_color_green">Kleur: groen</string>
     <string name="drawing_color_blue">Kleur: blauw</string>
     <string name="audience_screen">Publieksscherm</string>
-    <string name="audience_screen_hint">Het publiek ziet de regels van jouw pagina, zo groot als ze passen. Hun pagina slaat om met die van jou.</string>
+    <string name="audience_screen_hint">Het publiek ziet de regels van jouw pagina, zo groot mogelijk. Hun pagina slaat tegelijk om met die van jou.</string>
     <string name="audience_screen_none">Geen ander scherm aangesloten</string>
     <string name="audience_screen_none_hint">Sluit een beamer, een tv of een monitor aan met een kabel, of draadloos in de systeeminstellingen, en hij verschijnt hier. Als het systeem erom vraagt, breid dit scherm dan uit in plaats van het te dupliceren.</string>
     <string name="audience_screen_none_hint_ios">Open het bedieningspaneel, selecteer Synchrone weergave en kies een Apple TV of een andere tv met AirPlay, en hij verschijnt hier. Een scherm dat met een kabel is aangesloten, verschijnt hier ook.</string>
@@ -1667,7 +1667,7 @@
     <string name="song_details_set_cover_art">Albumhoes instellen</string>
     <string name="song_details_change_cover_art">Albumhoes wijzigen</string>
     <string name="cover_art_search">Zoeken</string>
-    <string name="cover_art_search_hint">Noem het album, of alleen het nummer, om de platen te vinden waarop het is verschenen</string>
+    <string name="cover_art_search_hint">Vul het album in, of alleen het nummer, om de platen te vinden waarop het is verschenen</string>
     <string name="cover_art_search_loading">Zoeken in MusicBrainz en iTunes…</string>
     <string name="cover_art_search_busy">MusicBrainz is bezet, zo meteen opnieuw proberen…</string>
     <string name="cover_art_search_no_results">Geen plaat met een hoes gevonden. Probeer de naam van het album of minder woorden.</string>
@@ -1680,7 +1680,7 @@
     <string name="cover_art_address_failed">Er kon geen afbeelding van dit adres worden geladen</string>
     <string name="song_details_lookup">Gegevens online zoeken</string>
     <string name="song_details_lookup_fill_in">Invullen</string>
-    <string name="song_details_lookup_hint">Noem het nummer, en de artiest als je die weet, om de opnames te vinden die erbij passen</string>
+    <string name="song_details_lookup_hint">Vul de titel van het nummer in, en de artiest als je die weet, om de opnames te vinden die erbij passen</string>
     <string name="song_details_lookup_no_results">Geen opname van dit nummer gevonden. Probeer minder woorden of laat het album weg.</string>
     <string name="song_details_lookup_now">Nu: %1$s</string>
     <string name="song_details_lookup_credits_loading">MusicBrainz vragen naar de songschrijvers…</string>
@@ -1695,11 +1695,11 @@
     <string name="song_details_key_change">Toonsoort: %1$s</string>
     <string name="tab_notice_octave_up">Een octaaf omhoog verplaatst om op de hals te blijven</string>
     <string name="tab_notice_octave_down">Een octaaf omlaag verplaatst om op de hals te blijven</string>
-    <string name="tab_notice_other_instrument">Tab voor %1$s, omgezet naar jouw instrument</string>
+    <string name="tab_notice_other_instrument">Tab (%1$s), omgezet naar jouw instrument</string>
     <string name="tab_notice_not_moved">Weergegeven zoals geschreven: kan niet naar jouw stemming worden omgezet</string>
-    <string name="tab_notice_not_moved_instrument">Tab voor %1$s, weergegeven zoals geschreven: kan niet naar jouw instrument worden omgezet</string>
+    <string name="tab_notice_not_moved_instrument">Tab (%1$s), weergegeven zoals geschreven: kan niet naar jouw instrument worden omgezet</string>
     <string name="tab_notice_hidden">Tab verborgen</string>
-    <string name="tab_notice_hidden_instrument">Tab voor %1$s verborgen</string>
+    <string name="tab_notice_hidden_instrument">Tab (%1$s) verborgen</string>
     <string name="song_details_svg_not_shown">SVG-afbeelding niet weergegeven</string>
     <string name="song_details_dock_playing">Spelen</string>
     <string name="song_details_dock_tempo">Tempo</string>
@@ -1862,7 +1862,7 @@
     <string name="spread_the_word_message">Hoi! Ik ben degene achter Campfire, dat helemaal gratis is en blijft, zonder advertenties en zonder account. Deze app bereikt nieuwe muzikanten bijna alleen als iemand die hem gebruikt erover vertelt.\n\nAls Campfire nuttig voor je is geweest, helpt het meer dan alles wat ik zelf kan doen als je een bevriende muzikant erover vertelt of een beoordeling achterlaat. Bedankt dat je hem gebruikt!</string>
     <string name="spread_the_word_message_without_rating">Hoi! Ik ben degene achter Campfire, dat helemaal gratis is en blijft, zonder advertenties en zonder account. Deze app bereikt nieuwe muzikanten bijna alleen als iemand die hem gebruikt erover vertelt.\n\nAls Campfire nuttig voor je is geweest, helpt het meer dan alles wat ik zelf kan doen als je een bevriende muzikant erover vertelt. Bedankt dat je hem gebruikt!</string>
     <string name="spread_the_word_rate">Beoordelen %1$s</string>
-    <string name="spread_the_word_share_text">Campfire is een gratis songbook-app voor songteksten en akkoorden, zonder advertenties en zonder account: %1$s</string>
+    <string name="spread_the_word_share_text">Campfire is een gratis songboek-app voor songteksten en akkoorden, zonder advertenties en zonder account: %1$s</string>
 
     <!-- Onboarding, shown once on the first run and again from Settings -->
     <string name="onboarding_skip">Overslaan</string>
@@ -1925,25 +1925,25 @@
     <string name="print_format_pdf">PDF</string>
     <string name="print_format_chordpro">ChordPro</string>
     <string name="print_format_zip">Zip</string>
-    <string name="print_format_pdf_description">Het best om te printen, en voor iedereen zonder songbook-app</string>
-    <string name="print_format_chordpro_description">Standaard bestandsformaat dat werkt met de meeste songbook-apps</string>
-    <string name="print_format_zip_description">ChordPro-bestanden in één archief, voor de meeste songbook-apps</string>
+    <string name="print_format_pdf_description">Het best om te printen, en voor iedereen zonder songboek-app</string>
+    <string name="print_format_chordpro_description">Standaard bestandsformaat dat werkt met de meeste songboek-apps</string>
+    <string name="print_format_zip_description">ChordPro-bestanden in één archief, voor de meeste songboek-apps</string>
     <string name="print_files_song_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
     <string name="print_files_song_with_pictures_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, gezipt met de afbeeldingen die het nummer toont, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
     <string name="print_files_song_with_attachments_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, gezipt met de bijlagen van het nummer, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
     <string name="print_as_played">Zoals hier gespeeld</string>
     <string name="print_as_played_songs_description">Elk nummer met de transpositie, capo en het tempo waarmee het hier wordt gespeeld, zoals de PDF het afdrukt</string>
     <string name="print_as_written">Zoals geschreven</string>
-    <string name="print_as_written_description">Elk bestand precies zoals je bibliotheek het bewaart, zoals een link het deelt</string>
+    <string name="print_as_written_description">Elk bestand precies zoals je bibliotheek het bewaart en zoals een link het deelt</string>
     <string name="print_as_written_left_out_description">Elk bestand zoals je bibliotheek het bewaart, zonder wat is uitgeschakeld</string>
-    <string name="print_extras">Opnemen</string>
+    <string name="print_extras">Inclusief</string>
     <string name="print_extras_images">Afbeeldingen en albumhoes</string>
     <string name="print_extras_backing_description">Stijlen, hoe secties, tabs en melodieën worden gespeeld, en de rasters die op de pagina verborgen zijn</string>
     <string name="print_extras_kept_description">Laat weg wat andere apps niet nodig hebben, voor schonere bestanden. De nummers in je bibliotheek veranderen niet.</string>
     <string name="print_extras_left_out_description">Wat is uitgeschakeld, ontbreekt in het bestand. De nummers in je bibliotheek veranderen niet.</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">%1$d nummer van de setlist als ChordPro-bestand voor elke songbook-app, met de volgorde die Campfire weer als setlist inleest.</item>
-        <item quantity="other">De %1$d nummers van de setlist als ChordPro-bestanden voor elke songbook-app, met de volgorde die Campfire weer als setlist inleest.</item>
+        <item quantity="one">%1$d nummer van de setlist als ChordPro-bestand voor elke songboek-app, met de volgorde die Campfire weer als setlist inleest.</item>
+        <item quantity="other">De %1$d nummers van de setlist als ChordPro-bestanden voor elke songboek-app, met de volgorde die Campfire weer als setlist inleest.</item>
     </plurals>
     <plurals name="print_files_songs_description">
         <item quantity="one">%1$d nummer als ChordPro-bestand, voor elke app die ChordPro leest, Campfire inbegrepen.</item>
@@ -2042,7 +2042,7 @@
     <string name="share_qr_code">QR-code van de link</string>
     <string name="share_save_qr_code">QR-code opslaan</string>
     <string name="share_stop">Delen stoppen</string>
-    <string name="share_stop_confirmation">Stoppen met het delen van ‘%1$s’? De link werkt dan voor niemand meer. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie volgt, houdt de laatste versie.</string>
+    <string name="share_stop_confirmation">Stoppen met het delen van ‘%1$s’? De link werkt dan voor niemand meer. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie de link volgt, houdt de laatste versie.</string>
     <string name="share_link_copied">Link gekopieerd</string>
     <string name="share_link_not_copied">De link kon niet worden gekopieerd. Probeer het opnieuw.</string>
     <string name="share_qr_code_saved">QR-code opgeslagen</string>
@@ -2062,12 +2062,12 @@
     <string name="settings_sharing_orphaned">Niet meer in je bibliotheek</string>
     <string name="settings_sharing_copy_missing">Link werkt niet meer</string>
     <string name="settings_sharing_too_large">Te groot om bij te werken</string>
-    <string name="settings_sharing_actions">Deelacties</string>
+    <string name="settings_sharing_actions">Acties voor gedeelde link</string>
     <string name="settings_sharing_show_qr_code">QR-code tonen</string>
     <string name="settings_sharing_stop_all">Stoppen met alles delen</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Stoppen met het delen van %1$d item? De link werkt dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie volgt, houdt de laatste versie.</item>
-        <item quantity="other">Stoppen met het delen van alle %1$d items? Hun links werken dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie volgt, houdt de laatste versie.</item>
+        <item quantity="one">Stoppen met het delen van %1$d item? De link werkt dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie de link volgt, houdt de laatste versie.</item>
+        <item quantity="other">Stoppen met het delen van alle %1$d items? Hun links werken dan voor niemand meer, net als links die zijn achtergebleven van mislukte deelpogingen. Kopieën die mensen al hebben geïmporteerd, blijven van hen, en wie een link volgt, houdt de laatste versie.</item>
     </plurals>
     <string name="share_stop_all_failed">Het delen kon niet voor alles worden gestopt. De links die nog in de lijst staan, werken nog.</string>
     <string name="share_stop_all_failed_network">Om het delen te stoppen is een verbinding met Dropbox nodig. De links die nog in de lijst staan, werken nog.</string>
@@ -2167,7 +2167,7 @@
     <string name="shortcut_blackout">Het publieksscherm zwart maken, of weer tonen</string>
     <string name="shortcut_audience_window">Wisselen tussen Campfire en het publieksscherm</string>
     <string name="shortcut_find_step">Volgend of vorig resultaat</string>
-    <string name="shortcut_find_step_from_query">Volgend of vorig resultaat, vanuit de zoektekst</string>
+    <string name="shortcut_find_step_from_query">Volgend of vorig resultaat, vanuit het zoekveld</string>
     <string name="shortcut_preview_turn">Vorige of volgende pagina</string>
     <string name="shortcut_preview_ends">Eerste of laatste pagina</string>
     <string name="shortcut_preview_zoom">Pagina zoomen</string>
