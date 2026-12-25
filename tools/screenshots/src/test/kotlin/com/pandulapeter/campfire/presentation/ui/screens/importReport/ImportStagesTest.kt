@@ -17,12 +17,12 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.pandulapeter.campfire.data.model.importing.ImportProgress
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.decimal_separator
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.import_failed_no_space
 import com.pandulapeter.campfire.presentation.resources.import_failed_no_space_import_again
 import com.pandulapeter.campfire.presentation.resources.import_progress_bytes_unpacking
 import com.pandulapeter.campfire.presentation.resources.retry
-import com.pandulapeter.campfire.presentation.resources.settings_library_size_decimal_separator
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_gigabytes
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_megabytes
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportFailure
@@ -56,7 +56,7 @@ internal class ImportStagesTest {
         val text = string(
             Res.string.import_progress_bytes_unpacking,
             string(Res.string.settings_library_size_megabytes, "340"),
-            string(Res.string.settings_library_size_gigabytes, "1" + string(Res.string.settings_library_size_decimal_separator) + "2"),
+            string(Res.string.settings_library_size_gigabytes, "1" + string(Res.string.decimal_separator) + "2"),
         )
         awaitText(text)
         val fraction = (UNPACKED_BYTES.toDouble() / ARCHIVE_BYTES).toFloat()
@@ -72,7 +72,7 @@ internal class ImportStagesTest {
                 ImportReport.Failed(reason = ImportFailure.NO_SPACE, sourceName = "library.zip", neededBytes = NEEDED_BYTES),
             )
         }
-        val needed = string(Res.string.settings_library_size_gigabytes, "2" + string(Res.string.settings_library_size_decimal_separator) + "4")
+        val needed = string(Res.string.settings_library_size_gigabytes, "2" + string(Res.string.decimal_separator) + "4")
         awaitText(string(Res.string.import_failed_no_space, needed))
         onNodeWithContentDescription(string(Res.string.retry)).assertHasClickAction()
     }
@@ -84,7 +84,7 @@ internal class ImportStagesTest {
                 ImportReport.Failed(reason = ImportFailure.NO_SPACE, sourceName = "library.zip", neededBytes = NEEDED_BYTES, canRetry = false),
             )
         }
-        val needed = string(Res.string.settings_library_size_gigabytes, "2" + string(Res.string.settings_library_size_decimal_separator) + "4")
+        val needed = string(Res.string.settings_library_size_gigabytes, "2" + string(Res.string.decimal_separator) + "4")
         awaitText(string(Res.string.import_failed_no_space_import_again, needed))
         onNodeWithContentDescription(string(Res.string.done)).assertHasClickAction()
         onNodeWithContentDescription(string(Res.string.retry)).assertDoesNotExist()

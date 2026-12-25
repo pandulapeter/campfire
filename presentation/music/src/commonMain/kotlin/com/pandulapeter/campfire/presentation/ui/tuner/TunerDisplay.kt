@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.tuner
 
+import com.pandulapeter.campfire.presentation.resources.decimal_separator
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
 import androidx.compose.animation.AnimatedContent
@@ -407,11 +408,12 @@ private fun TunerFrequencies(
 ) {
     val style = MaterialTheme.typography.labelMedium
     val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val decimalSeparator = stringResource(Res.string.decimal_separator)
     Text(
         modifier = Modifier.weight(1f),
         text = when {
             isTone -> stringResource(Res.string.tuner_reference_tone)
-            heard != null -> stringResource(Res.string.tuner_frequency, oneDecimal(heard))
+            heard != null -> stringResource(Res.string.tuner_frequency, oneDecimal(heard, decimalSeparator))
             else -> ""
         },
         style = style,
@@ -422,7 +424,7 @@ private fun TunerFrequencies(
     )
     Text(
         modifier = Modifier.weight(1f),
-        text = target?.let { stringResource(Res.string.tuner_target_frequency, oneDecimal(it)) }.orEmpty(),
+        text = target?.let { stringResource(Res.string.tuner_target_frequency, oneDecimal(it, decimalSeparator)) }.orEmpty(),
         style = style,
         color = color,
         textAlign = TextAlign.End,
@@ -432,8 +434,11 @@ private fun TunerFrequencies(
     )
 }
 
-/** A frequency to a tenth of a hertz, which is a cent and a half at the low E and what the readings are steady to. */
-internal fun oneDecimal(value: Float): String {
+/**
+ * A frequency to a tenth of a hertz, which is a cent and a half at the low E and what the readings are steady to, the tenth
+ * after [decimalSeparator], the app language's own.
+ */
+internal fun oneDecimal(value: Float, decimalSeparator: String): String {
     val tenths = (value * 10).roundToInt()
-    return "${tenths / 10}.${tenths % 10}"
+    return "${tenths / 10}$decimalSeparator${tenths % 10}"
 }

@@ -15,9 +15,9 @@ import com.pandulapeter.campfire.data.model.importing.ImportProgress
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
+import com.pandulapeter.campfire.presentation.resources.decimal_separator
 import com.pandulapeter.campfire.presentation.resources.import_notification_channel
 import com.pandulapeter.campfire.presentation.resources.import_progress_title
-import com.pandulapeter.campfire.presentation.resources.settings_library_size_decimal_separator
 import com.pandulapeter.campfire.presentation.ui.components.SIZE_UNITS
 import com.pandulapeter.campfire.presentation.ui.dialogs.bytesOfTotalLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.bytesSoFarLabel
@@ -50,7 +50,7 @@ internal fun ImportNotificationEffect() {
         finishing = stringResource(ImportProgress.Phase.FINISHING.label),
         readingPage = stringResource(ImportProgress.Phase.READING_PAGE.label),
         sizeUnits = SIZE_UNITS.map { stringResource(it, SIZE) },
-        decimalSeparator = stringResource(Res.string.settings_library_size_decimal_separator),
+        decimalSeparator = stringResource(Res.string.decimal_separator),
         cancelLabel = stringResource(Res.string.cancel),
     )
     LaunchedEffect(importNotifier, notification) { importNotifier.onImportNotificationChanged(notification) }

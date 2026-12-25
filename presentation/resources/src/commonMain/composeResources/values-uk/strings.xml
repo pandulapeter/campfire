@@ -588,7 +588,7 @@
     <string name="settings_library_size_kilobytes">%1$s КБ</string>
     <string name="settings_library_size_megabytes">%1$s МБ</string>
     <string name="settings_library_size_gigabytes">%1$s ГБ</string>
-    <string name="settings_library_size_decimal_separator">,</string>
+    <string name="decimal_separator">,</string>
     <string name="settings_library_size_songs">Пісні: %1$s</string>
     <string name="settings_library_size_setlists">Сетлисти: %1$s</string>
     <string name="settings_library_size_styles">Стилі: %1$s</string>

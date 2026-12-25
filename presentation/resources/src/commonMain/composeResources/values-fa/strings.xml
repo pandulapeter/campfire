@@ -539,7 +539,7 @@
     <string name="settings_library_size_kilobytes">%1$s کیلوبایت</string>
     <string name="settings_library_size_megabytes">%1$s مگابایت</string>
     <string name="settings_library_size_gigabytes">%1$s گیگابایت</string>
-    <string name="settings_library_size_decimal_separator">.</string>
+    <string name="decimal_separator">.</string>
     <string name="settings_library_size_songs">آهنگ‌ها %1$s</string>
     <string name="settings_library_size_setlists">فهرست‌های اجرا %1$s</string>
     <string name="settings_library_size_styles">سبک‌ها %1$s</string>

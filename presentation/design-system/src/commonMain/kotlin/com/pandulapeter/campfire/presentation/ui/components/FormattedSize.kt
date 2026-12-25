@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.components
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.decimal_separator
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_bytes
-import com.pandulapeter.campfire.presentation.resources.settings_library_size_decimal_separator
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_gigabytes
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_kilobytes
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_megabytes
@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library_size_me
 @Composable
 fun formattedSize(bytes: Long): String {
     val size = byteSizeOf(bytes)
-    return stringResource(SIZE_UNITS[size.unit], size.numberWith(stringResource(Res.string.settings_library_size_decimal_separator)))
+    return stringResource(SIZE_UNITS[size.unit], size.numberWith(stringResource(Res.string.decimal_separator)))
 }
 
 /**
