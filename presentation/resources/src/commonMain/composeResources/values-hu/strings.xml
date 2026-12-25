@@ -691,7 +691,7 @@
     <string name="settings_notation_standard">Szabványos</string>
     <string name="settings_notation_standard_description">C D E F G A B</string>
     <string name="settings_notation_german">Német</string>
-    <string name="settings_notation_german_description">H a B helyett, és B a Bb helyett, ahogy a közép-európai és skandináv akkordfüzetekben szokás</string>
+    <string name="settings_notation_german_description">H a B helyett, és B a B♭ helyett, ahogy a közép-európai és skandináv akkordfüzetekben szokás</string>
     <string name="settings_notation_latin">Latin</string>
     <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, ahogy a dél-európai és latin-amerikai akkordfüzetekben szokás</string>
     <string name="settings_notation_nashville">Nashville-számok</string>

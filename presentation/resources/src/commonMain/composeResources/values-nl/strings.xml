@@ -691,7 +691,7 @@
     <string name="settings_notation_standard">Standaard</string>
     <string name="settings_notation_standard_description">C D E F G A B</string>
     <string name="settings_notation_german">Duits</string>
-    <string name="settings_notation_german_description">H voor B en B voor Bb, zoals in akkoordenschema\'s in Centraal-Europa en Scandinavië</string>
+    <string name="settings_notation_german_description">H voor B en B voor B♭, zoals in akkoordenschema\'s in Centraal-Europa en Scandinavië</string>
     <string name="settings_notation_latin">Latijns</string>
     <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, zoals in akkoordenschema\'s in Zuid-Europa en Latijns-Amerika</string>
     <string name="settings_notation_nashville">Nashville-cijfers</string>
