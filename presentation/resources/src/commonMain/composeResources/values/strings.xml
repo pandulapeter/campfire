@@ -1012,7 +1012,7 @@
     <string name="style_plays_nowhere">No section plays it</string>
     <string name="style_same_as">Same as %1$s</string>
     <string name="backing_show_in_song">Show in the song</string>
-    <string name="backing_show_in_song_off">Hidden: heard only under the sections played over them.</string>
+    <string name="backing_show_in_song_off">Hidden: heard only under the sections played over it.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines, the hint of a section with no line yet, the title of naming bars added (a grid section) and Add's entry
          for them, a section sheet's

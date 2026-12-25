@@ -1051,15 +1051,15 @@
     <string name="backing_add_everywhere">Adaugă acompaniament la fiecare secțiune</string>
     <string name="backing_hidden">Ascunde în cântec</string>
     <string name="backing_toggle_hidden">Afișează sau ascunde în cântec</string>
-    <string name="backing_hidden_note">Ascunse în cântec</string>
-    <string name="backing_hidden_unsung">Încă nu se aud sub nicio secțiune</string>
-    <string name="backing_played_under">Se aud sub %1$s</string>
+    <string name="backing_hidden_note">Ascunsă în cântec</string>
+    <string name="backing_hidden_unsung">Încă nu se aude sub nicio secțiune</string>
+    <string name="backing_played_under">Se aude sub %1$s</string>
     <string name="backing_go_to_part">Mergi la %1$s</string>
     <string name="style_plays_in">Se aude în %1$s</string>
     <string name="style_plays_nowhere">Nicio secțiune nu îl cântă</string>
     <string name="style_same_as">Același ca %1$s</string>
     <string name="backing_show_in_song">Afișează în cântec</string>
-    <string name="backing_show_in_song_off">Ascunse: se aud doar sub secțiunile acompaniate de ele.</string>
+    <string name="backing_show_in_song_off">Ascunsă: se aude doar sub secțiunile acompaniate de ea.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetă</string>

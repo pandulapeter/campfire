@@ -1002,15 +1002,15 @@
     <string name="backing_add_everywhere">Ajouter un accompagnement à chaque section</string>
     <string name="backing_hidden">Masquer dans la chanson</string>
     <string name="backing_toggle_hidden">Afficher ou masquer dans la chanson</string>
-    <string name="backing_hidden_note">Masquées dans la chanson</string>
-    <string name="backing_hidden_unsung">Pas encore entendues sous une section</string>
-    <string name="backing_played_under">Entendues sous %1$s</string>
+    <string name="backing_hidden_note">Masquée dans la chanson</string>
+    <string name="backing_hidden_unsung">Pas encore entendue sous une section</string>
+    <string name="backing_played_under">Entendue sous %1$s</string>
     <string name="backing_go_to_part">Aller à %1$s</string>
     <string name="style_plays_in">Joué dans %1$s</string>
     <string name="style_plays_nowhere">Aucune section ne le joue</string>
     <string name="style_same_as">Identique à %1$s</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
-    <string name="backing_show_in_song_off">Masquées : ne s’entendent que sous les sections jouées dessus.</string>
+    <string name="backing_show_in_song_off">Masquée : ne s’entend que sous les sections jouées dessus.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Répéter</string>

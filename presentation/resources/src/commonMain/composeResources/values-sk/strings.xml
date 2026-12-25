@@ -1048,7 +1048,7 @@
     <string name="backing_add_everywhere">Pridať sprievod ku každej časti</string>
     <string name="backing_hidden">Skryť v piesni</string>
     <string name="backing_toggle_hidden">Zobraziť alebo skryť v piesni</string>
-    <string name="backing_hidden_note">Skryté v piesni</string>
+    <string name="backing_hidden_note">Skrytá v piesni</string>
     <string name="backing_hidden_unsung">Zatiaľ neznie pod žiadnou časťou</string>
     <string name="backing_played_under">Znie pod: %1$s</string>
     <string name="backing_go_to_part">Prejsť na: %1$s</string>

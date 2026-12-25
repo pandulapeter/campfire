@@ -1047,7 +1047,7 @@
     <string name="backing_add_everywhere">Přidat doprovod ke každé části</string>
     <string name="backing_hidden">Skrýt v písni</string>
     <string name="backing_toggle_hidden">Zobrazit nebo skrýt v písni</string>
-    <string name="backing_hidden_note">Skryté v písni</string>
+    <string name="backing_hidden_note">Skrytá v písni</string>
     <string name="backing_hidden_unsung">Zatím nezní pod žádnou částí</string>
     <string name="backing_played_under">Zní pod: %1$s</string>
     <string name="backing_go_to_part">Přejít na: %1$s</string>

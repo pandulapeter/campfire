@@ -1007,7 +1007,7 @@
     <string name="style_plays_nowhere">Egyik rész sem játssza</string>
     <string name="style_same_as">Ugyanaz, mint: %1$s</string>
     <string name="backing_show_in_song">Megjelenítés a dalban</string>
-    <string name="backing_show_in_song_off">Rejtve: csak az általuk kísért részek alatt szólnak.</string>
+    <string name="backing_show_in_song_off">Rejtve: csak az általa kísért részek alatt szól.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Ismétlés</string>

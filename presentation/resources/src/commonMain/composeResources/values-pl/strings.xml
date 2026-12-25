@@ -1042,8 +1042,8 @@
     <string name="backing_add_everywhere">Dodaj podkład do każdej sekcji</string>
     <string name="backing_hidden">Ukryj w piosence</string>
     <string name="backing_toggle_hidden">Pokaż lub ukryj w piosence</string>
-    <string name="backing_hidden_note">Ukryte w piosence</string>
-    <string name="backing_hidden_unsung">Na razie nie słychać ich pod żadną sekcją</string>
+    <string name="backing_hidden_note">Ukryta w piosence</string>
+    <string name="backing_hidden_unsung">Na razie nie słychać jej pod żadną sekcją</string>
     <string name="backing_played_under">Słychać pod: %1$s</string>
     <string name="backing_go_to_part">Przejdź do: %1$s</string>
     <string name="style_plays_in">Grany w sekcjach: %1$s</string>
