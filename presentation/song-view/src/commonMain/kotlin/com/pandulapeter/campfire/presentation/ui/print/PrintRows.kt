@@ -128,7 +128,7 @@ internal class PrintRows(
      * never in the text layer: read back, it would be a line of the song.
      */
     private fun imageRows(image: ChordProBlock.Image, width: Float, maxHeight: Float): List<Row> {
-        val size = image.sizeAmong(imageSizes) as? SongImageSize.Known ?: return wrapped(labels.imageNotFound(image.src), commentStyle, width, isSelectable = false, isInAppWords = true)
+        val size = image.sizeAmong(imageSizes) as? SongImageSize.Known ?: return wrapped(labels.inAppDirection(labels.imageNotFound(image.src), direction), commentStyle, width, isSelectable = false)
         val fitted = fittedImageSize(image, size.width, size.height, unit = 1f, columnWidth = width, maxHeight = maxHeight)
         if (fitted.width <= 0f || fitted.height <= 0f) return emptyList()
         val x = imageLeftEdge(image.alignment, width, fitted.width)
@@ -314,7 +314,7 @@ internal class PrintRows(
     fun detailRows(details: List<String>, width: Float = columnWidth): List<Row> = details.fold(emptyList<String>()) { lines, detail ->
         val joined = lines.lastOrNull()?.let { it + METADATA_SEPARATOR + detail }
         if (joined != null && measure(joined, detailStyle) <= width) lines.dropLast(1) + joined else lines + detail
-    }.flatMap { line -> wrapped(line, detailStyle, width) }
+    }.flatMap { line -> wrapped(labels.labelledLine(line, direction), detailStyle, width) }
 
     private fun commentRows(comment: ChordProBlock.Comment, width: Float): List<Row> = when {
         !options.showComments || (comment.isInTabOrGrid && !(if (comment.isInTab) options.showTabs else options.showChords)) -> emptyList()
@@ -369,10 +369,8 @@ internal class PrintRows(
         style: PrintStyle = lyricStyle,
         width: Float = columnWidth,
         isSelectable: Boolean = true,
-        isInAppWords: Boolean = false,
     ): List<Row> = text.lines().flatMap { line ->
-        val fragments = wrapPrintText(line, width) { measure(it, style) }.map { if (isInAppWords) labels.inAppDirection(it) else it }
-        fragments.map { fragment ->
+        wrapPrintText(line, width) { measure(it, style) }.readAsCut(style.direction).map { fragment ->
             val x = if (style.isRightToLeft) width - drawnWidth(fragment, style, emptyList()) { measure(fragment, style) } else 0f
             Row(listOf(Part(fragment, x = x, style = style, isSelectable = isSelectable)), style.size * 1.45f)
         }

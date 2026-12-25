@@ -87,7 +87,10 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 - "Key: Am" is put together by a string (`print_label_value`), which a language may space or order otherwise. In a
   right-to-left app language each is wrapped in a right-to-left isolate, so it reads in its language's order inside a row
   set in the song's direction; the three spaces stay outside, and the isolates never reach the text layer. So is each
-  line of the app's other words (a missing picture's sentence, a scale, a setlist's date: `wrapped`'s `isInAppWords`).
+  line of the app's other words (a missing picture's sentence, a scale, a tuning, a setlist's date).
+  In any other app language a right-to-left song's row of them is wrapped whole: values set apart one by one would swap.
+- **A wrapped text is cut before it is laid out**, a paragraph a row, so `readAsCut` marks each piece to read as it does in
+  the whole line. A lyric and a comment with markup go without: chords, pictures, and spans point into their offsets.
 
 ### Renderer
 

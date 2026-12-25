@@ -407,8 +407,21 @@ data class PrintLabels(
      */
     fun labelled(label: String, value: String) = inAppDirection(labelledValue.replace(LABELLED_LABEL, label).replace(LABELLED_VALUE, value))
 
-    /** [text], in the app's words, set apart in a right-to-left language, so that a left-to-right song's direction leaves its order alone. */
-    fun inAppDirection(text: String) = if (isRightToLeft) RIGHT_TO_LEFT_ISOLATE + text + POP_DIRECTIONAL_ISOLATE else text
+    /**
+     * [text], in the app's words, set apart in a right-to-left language, and in any other among the lines of a right-to-left
+     * song, so that the [songDirection] leaves its order alone.
+     */
+    fun inAppDirection(text: String, songDirection: WritingDirection? = null) = when {
+        isRightToLeft -> "$RIGHT_TO_LEFT_ISOLATE$text$POP_ISOLATE"
+        songDirection == WritingDirection.RIGHT_TO_LEFT -> "$LEFT_TO_RIGHT_ISOLATE$text$POP_ISOLATE"
+        else -> text
+    }
+
+    /**
+     * [line], of values from [labelled], as [inAppDirection] sets a text apart: in a right-to-left language each value is
+     * already, and in any other the line is as one, since values set apart one by one would swap places in the song's direction.
+     */
+    fun labelledLine(line: String, songDirection: WritingDirection?) = if (isRightToLeft) line else inAppDirection(line, songDirection)
 
     /** [capo] followed by the key of the shapes played above it, as [capoWithShapes] puts it. */
     fun capoWithShapes(capo: String, key: String) = capoWithShapes.replace(LABELLED_VALUE, capo).replace(SHAPES_KEY, key)
@@ -428,9 +441,6 @@ const val LABELLED_LABEL = "\u0002"
 
 /** What [PrintLabels.labelledValue] holds in place of the value. */
 const val LABELLED_VALUE = "\u0003"
-
-private const val RIGHT_TO_LEFT_ISOLATE = "\u2067"
-private const val POP_DIRECTIONAL_ISOLATE = "\u2069"
 
 /** What [PrintLabels.capoWithShapes] holds in place of the key of the shapes. */
 const val SHAPES_KEY = "\u0004"

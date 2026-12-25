@@ -947,8 +947,24 @@ internal class PrintLayoutTest {
         val untitled = entry.copy(scales = listOf(PrintScaleRow(title = null, text = "A مینور")), song = sung.copy(blocks = listOf(ChordProBlock.Image("chart.png"))))
         val sentences = layoutPrintDocument(source(untitled), settings, persian.copy(imageNotFound = "$LABELLED_VALUE پیدا نشد."), ::measure).pages.single().texts.map { it.text }
         assertTrue("\u2067A مینور\u2069" in sentences && "\u2067chart.png پیدا نشد.\u2069" in sentences, sentences.toString())
+        val tuned = layoutPrintDocument(source(entry), settings, persian.copy(chordTuning = "کوک: Drop D"), ::measure).pages.single().texts.map { it.text }
+        assertTrue("\u2067کوک: Drop D\u2069" in tuned, tuned.toString())
         val english = layoutPrintDocument(source(entry), settings, labels, ::measure).pages.single().texts.map { it.text }
         assertTrue(english.none { text -> text.any { it in '\u2066'..'\u2069' } }, english.toString())
+    }
+
+    @Test fun `a notice of the app’s that wraps is set apart on every line`() = runTest {
+        val notice = "\u2067" + List(40) { "מוצג" }.joinToString(" ") + "\u2069"
+        val entry = song(lyrics(1), blocks = listOf(ChordProBlock.Comment(notice, CommentStyle.ITALIC)))
+        val lines = layout(source(entry)).pages.single().texts.map { it.text }.filter { "מוצג" in it }
+        assertTrue(lines.size > 1 && lines.all { it.startsWith('\u2067') && it.endsWith('\u2069') }, lines.toString())
+    }
+
+    @Test fun `the app’s own lines are set apart whole in a right-to-left song`() = runTest {
+        val sung = ChordProSong(ChordProMetadata(key = "Am", time = "6/8", languages = listOf("he")), listOf(ChordProBlock.Image("chart.png")))
+        val entry = PrintSong("song.cho", "שיר", "אמן", song = sung, scales = listOf(PrintScaleRow(title = "Over E7", text = "B♭")))
+        val texts = layout(source(entry), PrintSettings(showScales = true)).pages.single().texts.map { it.text }
+        listOf("Key: Am${METADATA_SEPARATOR}Time: 6/8", "Over E7: B♭", "Image not found: chart.png").forEach { assertTrue("\u2066$it\u2069" in texts, texts.toString()) }
     }
 
     @Test fun `suggested scales are printed under the diagrams only when asked for and with or without the chords and are not selectable`() = runTest {

@@ -62,7 +62,7 @@ internal class PrintLayoutRightToLeftTest {
     @Test fun `a right-to-left song’s heading and details end at the right edge`() = runTest {
         val document = layout(listOf(verse(ChordProLine.Lyrics("שלום", emptyList()))))
         val right = document.width - margin
-        listOf("שיר", "אמן", "Key: Am", "Verse").forEach { text ->
+        listOf("שיר", "אמן", "\u2066Key: Am\u2069", "Verse").forEach { text ->
             assertEquals(right, document.pages.single().texts.single { it.text == text }.end(), 0.01f, text)
         }
     }

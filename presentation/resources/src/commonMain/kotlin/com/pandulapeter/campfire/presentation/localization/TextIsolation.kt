@@ -29,11 +29,14 @@ internal fun String.isolated() = when {
 }
 
 /**
- * [this], a sentence of the interface's, in a right-to-left isolate (U+2067 … U+2069) where the app's language is written
- * from the right, so that it keeps its order in a text laid out from the left (an English song's), and as it is in any
- * other language.
+ * [this], a sentence of the interface's, in an isolate of the direction the app's language is written in (U+2067 or U+2066 …
+ * U+2069), so that it keeps its order in a text laid out from the other side (a song's of another direction).
  */
-fun String.isolatedInAppDirection() = if (isEmpty() || !isAppRightToLeft) this else "$RIGHT_TO_LEFT_ISOLATE$this$POP_DIRECTIONAL_ISOLATE"
+fun String.isolatedInAppDirection() = when {
+    isEmpty() -> this
+    isAppRightToLeft -> "$RIGHT_TO_LEFT_ISOLATE$this$POP_DIRECTIONAL_ISOLATE"
+    else -> isolatedLeftToRight()
+}
 
 /** [this] in a left-to-right isolate (U+2066 … U+2069), for music (a list of note names) in a sentence of any direction. */
 fun String.isolatedLeftToRight() = if (isEmpty()) this else "$LEFT_TO_RIGHT_ISOLATE$this$POP_DIRECTIONAL_ISOLATE"

@@ -47,6 +47,19 @@ class TextResourceTest {
         assertEquals("\u2068Oasis\u2069 · \u2068אלבום\u2069", listOf("Oasis", "אלבום").joinIsolated(" · "))
 
     @Test
+    fun `a sentence of the app’s is isolated in the direction of its language`() {
+        val language = currentLanguage.value
+        try {
+            currentLanguage.value = AppLocale.HE
+            assertEquals("\u2067הטאב מוסתר\u2069", "הטאב מוסתר".isolatedInAppDirection())
+            currentLanguage.value = AppLocale.DEFAULT
+            assertEquals("\u2066Tab hidden\u2069", "Tab hidden".isolatedInAppDirection())
+        } finally {
+            currentLanguage.value = language
+        }
+    }
+
+    @Test
     fun `a text of isolated parts goes into a sentence in the direction of the app’s language`() {
         val names = listOf("Oasis", "Blur").joinIsolated(", ")
         val language = currentLanguage.value

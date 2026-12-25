@@ -35,7 +35,7 @@ internal class PrintDiagramRows(
     fun songRows(chords: List<PrintChord>): List<Row> {
         val diagramRows = rows(chords.filter { it.places.isEmpty() })
         if (diagramRows.isEmpty()) return diagramRows
-        return labels.chordTuning?.let { printRows.wrapped(it, printRows.detailStyle, isSelectable = false) + diagramRows } ?: diagramRows
+        return labels.chordTuning?.let { printRows.wrapped(labels.inAppDirection(it, printRows.direction), printRows.detailStyle, isSelectable = false) + diagramRows } ?: diagramRows
     }
 
     /** The diagrams a `{chord}` asks for where it stands ([PrintChord.places]), from the [first]th of the song's on. */
@@ -106,7 +106,7 @@ internal class PrintDiagramRows(
 
     /** [text] in [style] broken into the lines of a diagram's name, each inside the column like every other text of the page. */
     private fun wrappedNameLines(text: String, style: PrintStyle) =
-        wrapPrintText(text, columnWidth) { printRows.measure(it, style) }.map { listOf(DiagramNamePart(it, style)) }
+        wrapPrintText(text, columnWidth) { printRows.measure(it, style) }.readAsCut(style.direction).map { listOf(DiagramNamePart(it, style)) }
 }
 
 /**
