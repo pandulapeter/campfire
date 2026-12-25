@@ -1591,8 +1591,8 @@
     <string name="song_details_capo_increase">Kapodaster vyššie</string>
     <string name="song_details_capo_reset">Resetovať kapodaster</string>
     <string name="song_details_playing_edit">Upraviť predvolené hodnoty</string>
-    <string name="song_details_playing_description_setlist">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia len pre tento setlist.</string>
-    <string name="song_details_playing_description_library">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia, keď ju otvoríš z knižnice, a žiadny setlist nemenia.</string>
+    <string name="song_details_playing_description_setlist">Tieto hodnoty sú uložené v súbore piesne a všade sú pre ňu východiskom. Ovládacie prvky pri piesni ich menia len pre tento setlist.</string>
+    <string name="song_details_playing_description_library">Tieto hodnoty sú uložené v súbore piesne a všade sú pre ňu východiskom. Ovládacie prvky pri piesni ich menia, keď ju otvoríš z knižnice, a žiadny setlist nemenia.</string>
     <string name="song_details_playing_override_setlist">Upravené pre tento setlist</string>
     <string name="song_details_playing_override_library">Upravené v knižnici</string>
     <string name="song_details_overrides_none">Ako v súbore piesne</string>
