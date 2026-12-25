@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PdfLineLayoutTest {
 
@@ -29,10 +30,20 @@ class PdfLineLayoutTest {
     fun `a superscript belongs to the word it follows - never a line of its own`() = runTest {
         val content = "BT /F1 20 Tf 1 0 0 1 50 700 Tm ([Capo 2) Tj /F1 13 Tf 1 0 0 1 134 707 Tm (nd) Tj " +
             "/F1 20 Tf 1 0 0 1 149.6 700 Tm (]) Tj 1 0 0 1 50 670 Tm (H) Tj /F1 13 Tf 1 0 0 1 62 666 Tm (2) Tj " +
-            "/F1 20 Tf 1 0 0 1 69.8 670 Tm (O) Tj 1 0 0 1 50 640 Tm (Lyric line) Tj ET"
+            "/F1 20 Tf 1 0 0 1 69.8 670 Tm (O) Tj 1 0 0 1 50 640 Tm (Lyric line) Tj " +
+            // Half of the type's size above it, the most a chord's suffix is raised, and a rounding more.
+            "1 0 0 1 50 600 Tm (D) Tj /F1 13 Tf 1 0 0 1 62 610.2 Tm (4) Tj ET"
         val lines = PdfTextExtractor.extract(PdfTestWriter.song(content)).pages.single().lines
 
-        assertEquals(listOf("[Capo 2nd]", "H2O", "Lyric line"), lines.map { line -> line.spans.joinToString("") { it.text } })
+        assertEquals(listOf("[Capo 2nd]", "H2O", "Lyric line", "D4"), lines.map { line -> line.spans.joinToString("") { it.text } })
+    }
+
+    @Test
+    fun `a line of text starting where one beside the huge letters of a banner ends is no part of it`() {
+        val beside = glyphs("Sign up", 50.0, 100.0, isMonospace = false) + PdfLineLayout.Positioned(ChordSheet.Span("80%", 300.0, 360.0, 36.0), 100.0)
+        val line = glyphs("Paper boat", 85.0, 119.0, isMonospace = false)
+
+        assertEquals("Paper boat", texts(PdfLineLayout.rows(beside + line) {}).last())
     }
 
     @Test
@@ -43,6 +54,15 @@ class PdfLineLayoutTest {
         val lyric = listOf(glyph("l", 50.0, 110.0, 12.0), glyph("a", 56.0, 110.0, 12.0))
 
         assertEquals(listOf("SI\u266d", "la"), PdfLineLayout.rows(chord + lyric) {}.map { it.text })
+    }
+
+    @Test
+    fun `a seventh raised over its chord belongs to it in a line starting with a letter as tall as two and after a blank`() {
+        val row = glyphs("Sing it   H", 50.0, 100.0, isMonospace = false) + PdfLineLayout.Positioned(ChordSheet.Span("1", 30.0, 45.0, 31.0), 100.0)
+        fun suffix(text: String, start: Double) = text.mapIndexed { index, character -> PdfLineLayout.Positioned(ChordSheet.Span(character.toString(), start + index * 3.0, start + (index + 1) * 3.0, 5.0), 96.0) }
+
+        assertTrue(texts(PdfLineLayout.rows(row + suffix("7", 105.0)) {}).single().endsWith("H7"))
+        assertTrue(texts(PdfLineLayout.rows(row + suffix(" Maj7", 105.0)) {}).single().endsWith("HMaj7"))
     }
 
     @Test
