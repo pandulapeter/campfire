@@ -167,14 +167,14 @@ internal class EditorVisualTest {
 
         openSectionSheet(CHORUS)
         tapScrolled(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
-        closeSheet()
+        // It closes by itself, as the copy lands under it.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         assertEquals(2, onAllNodes(pencilOf(CHORUS)).fetchSemanticsNodes().size, "The chorus was not duplicated.")
         undo()
         assertEquals(1, onAllNodes(pencilOf(CHORUS)).fetchSemanticsNodes().size, "Undo did not take the copy away.")
 
         openSectionSheet(CHORUS)
         tapScrolled(hasText(string(Res.string.visual_section_repeat)) and hasClickAction() and inSheet)
-        // It closes by itself, as the repeat lands under it.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         val recall = text(Res.string.visual_part_repeated, string(Res.string.song_editor_section_chorus))
         assertDrawn(pencilOf(recall))

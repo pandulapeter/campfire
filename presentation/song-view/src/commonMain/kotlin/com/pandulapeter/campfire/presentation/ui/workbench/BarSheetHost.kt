@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.BackingBarSheet
 import com.pandulapeter.campfire.presentation.ui.chart.editableCellsOf
 import com.pandulapeter.campfire.presentation.ui.chart.chordBefore
+import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -22,7 +23,8 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlock
 
 /**
  * The sheet of the bar at [opened], drawn from [removedFrom] (the lane before Remove) until it has slid out, offering
- * first the chords the draft's blocks ([blocksOf], read only while a bar is open) and the lane's grids most likely want there (`ChordSuggestions`, in [key]).
+ * first the chords the draft's blocks ([blocksOf], read only while a bar is open) and the lane's grids most likely want there (`ChordSuggestions`, in [key]). A
+ * section a bar was repeated in flashes once the sheet has slid out, as one whose length was changed does.
  */
 @Composable
 internal fun BarSheetHost(
@@ -37,6 +39,7 @@ internal fun BarSheetHost(
     onRemoved: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val aftermath = rememberSheetAftermath()
     val shown = removedFrom ?: lane
     val bar = opened?.let(shown.bars::getOrNull)
     if (opened == null || bar == null) return
@@ -55,6 +58,7 @@ internal fun BarSheetHost(
         onRepeat = {
             println("Backing bar repeated")
             change { current -> withBarRepeated(current, opened) }
+            lane.sectionOf(opened)?.let { section -> aftermath.flash { PartJump.Grid(section) } }
         },
         onRemove = {
             if (removedFrom == null) {
@@ -63,6 +67,9 @@ internal fun BarSheetHost(
                 onRemoved()
             }
         },
-        onDismiss = onDismiss,
+        onDismiss = {
+            aftermath.closed(standingOn = null)
+            onDismiss()
+        },
     )
 }

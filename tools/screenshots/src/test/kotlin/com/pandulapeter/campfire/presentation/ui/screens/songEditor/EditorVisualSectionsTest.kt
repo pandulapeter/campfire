@@ -9,6 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.setlists_move_down
+import com.pandulapeter.campfire.presentation.resources.duplicate
+import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -161,6 +167,8 @@ internal class EditorVisualSectionsTest {
         openSheetOf(SECOND)
         tap(hasText(string(Res.string.visual_merge_above)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val (flashed) = flashesSeenAt(pencilOf(FIRST))
+        assertTrue(flashed, "The part merged into did not flash once the sheet had closed.")
         save()
         val blocks = ChordProSongBlocks.blocksOf(songFile().readText())
         assertEquals(listOf(FIRST_LINE, SECOND_WORDS), blocks.single().lines.map { it.lyrics?.text?.let { _ -> songFile().readText().lines()[it.line] } })
@@ -207,6 +215,58 @@ internal class EditorVisualSectionsTest {
     }
 
     @Test
+    fun `Duplicate closes the sheet and flashes the copy alone`() = runSectionsTest(UNNAMED_PARTS) {
+        val untitled = { number: Int -> string(Res.string.backing_section_untitled, number) }
+        openSheetOf(untitled(1))
+        val duplicate = hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet
+        onNode(duplicate).performScrollTo()
+        tap(duplicate)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val (copy, original) = flashesSeenAt(pencilOf(untitled(2)), pencilOf(untitled(1)))
+        assertTrue(copy, "The copy did not flash once the sheet had closed.")
+        assertTrue(!original, "The part copied flashed in its copy's place.")
+        save()
+        assertEquals(3, ChordProSongBlocks.blocksOf(songFile().readText()).size)
+    }
+
+    @Test
+    fun `Duplicate pressed again as the sheet slides out makes no second copy`() = runSectionsTest {
+        openSheetOf(SECOND)
+        val duplicate = hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet
+        onNode(duplicate).performScrollTo()
+        mainClock.autoAdvance = false
+        repeat(2) {
+            onNode(duplicate).performSemanticsAction(SemanticsActions.OnClick)
+            mainClock.advanceTimeByFrame()
+        }
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        save()
+        assertEquals(3, ChordProSongBlocks.blocksOf(songFile().readText()).size)
+    }
+
+    @Test
+    fun `bars added from a part’s sheet flash once it has closed`() = runSectionsTest {
+        openSheetOf(FIRST)
+        tap(hasText(string(Res.string.visual_add)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.visual_bars)) and hasClickAction() and inMenu)
+        tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val (flashed) = flashesSeenAt(pencilOf(string(Res.string.song_editor_section_bridge)))
+        assertTrue(flashed, "The bars added did not flash once the sheet had closed.")
+    }
+
+    @Test
+    fun `a part moved keeps its sheet and flashes where it stands once that is closed`() = runSectionsTest {
+        openSheetOf(FIRST)
+        tap(hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet)
+        closeSheet()
+        val (moved, passed) = flashesSeenAt(pencilOf(FIRST), pencilOf(SECOND))
+        assertTrue(moved, "The part moved did not flash once its sheet had closed.")
+        assertTrue(!passed, "The part it passed flashed in its place.")
+    }
+
+    @Test
     fun `the chip of the kind a part already is clears a label that only spells it`() = runSectionsTest(LOWERCASE_CHORUS) {
         openSheetOf("chorus")
         tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inSheet)
@@ -238,6 +298,10 @@ internal class EditorVisualSectionsTest {
         openSheetOf(SECOND)
         tap(hasText(string(Res.string.visual_use_chords_of)) and hasClickAction() and inSheet)
         tap(hasText(FIRST) and hasClickAction() and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val (given, source) = flashesSeenAt(pencilOf(SECOND), pencilOf(FIRST))
+        assertTrue(given, "The part given chords did not flash once the sheet had closed.")
+        assertTrue(!source, "The part the chords are of flashed in its place.")
         save()
         assertEquals("[G]Fire [C]light", songFile().readText().lines().first { "light" in it })
     }
@@ -256,9 +320,11 @@ internal class EditorVisualSectionsTest {
         return onNode(typedField)
     }
 
+    private fun AppTestScope.pencilOf(title: String) = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction() and !inSheet
+
     /** Opens the sheet of the part titled [title], by its pencil. */
     private fun AppTestScope.openSheetOf(title: String) {
-        val pencil = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction() and !inSheet
+        val pencil = pencilOf(title)
         onNode(pencil).performScrollTo()
         onNode(pencil).performTouchInput { click() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_section_below)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
@@ -304,6 +370,7 @@ internal class EditorVisualSectionsTest {
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_verse: label=\"$FIRST\"}\n$FIRST_LINE\n{end_of_verse}\n\n" +
             "{start_of_verse: label=\"$SECOND\"}\n$SECOND_WORDS\n{end_of_verse}\n"
+        val UNNAMED_PARTS = "{title: $TITLE}\n{artist: Campfire Tests}\n\n$FIRST_LINE\n\n$SECOND_WORDS\n"
         const val THIRD = "Third"
         const val GRID = "Riff"
         const val RENAMED_GRID = "Groundwork"

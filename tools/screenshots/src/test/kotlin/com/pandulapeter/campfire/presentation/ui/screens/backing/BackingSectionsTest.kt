@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.screenshots.flashesSeenAt
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
@@ -194,9 +195,12 @@ internal class BackingSectionsTest {
         onNode(choice(2)).assertIsSelected()
         waitForLibrary { sections().singleOrNull()?.passes == 2 }
         tap(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
-        waitForLibrary { sections().map { it.passes } == listOf(2, 2) }
-        pressBack()
+        // It closes by itself, as the copy stands under it.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val (copy, original) = flashesSeenAt(editButton(string(Res.string.backing_section_untitled, 2)), editButton(first))
+        assertTrue(copy, "The copy did not flash once the sheet had closed.")
+        assertTrue(!original, "The section copied flashed in its copy's place.")
+        waitForLibrary { sections().map { it.passes } == listOf(2, 2) }
 
         val bars = sections().first().bars.size
         val addBar = onAllNodes(hasContentDescription(string(Res.string.backing_add_bar)) and hasClickAction())[0]
@@ -215,6 +219,9 @@ internal class BackingSectionsTest {
         val repeatBar = hasText(string(Res.string.backing_repeat_bar)) and hasClickAction() and inSheet
         onNode(repeatBar).performScrollTo()
         tap(repeatBar)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val (flashed) = flashesSeenAt(editButton(first))
+        assertTrue(flashed, "The section did not flash once the repeated bar's sheet had closed.")
         waitForLibrary { sections().first().bars.size == bars + 2 }
     }
 

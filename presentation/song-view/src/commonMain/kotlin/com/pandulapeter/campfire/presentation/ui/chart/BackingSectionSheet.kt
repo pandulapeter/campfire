@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -48,8 +49,8 @@ import org.jetbrains.compose.resources.painterResource
  * ([players], a song's grid's), whether the song shows it where that can be chosen,
  * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), its chords made half or twice as
  * long ([SectionLengthControls]), how many times it plays (where its repeats are not written in its bars, which it then
- * says), Duplicate, Move up and Move down where the section can move, with Remove in the header while another section is
- * left. No style: the Backing screen's chart plays the one its Style part picks, and a song's part picks its own from
+ * says), Duplicate, closing the sheet over the copy, Move up and Move down where the section can move, with Remove in the
+ * header while another section is left. No style: the Backing screen's chart plays the one its Style part picks, and a song's part picks its own from
  * the style chip on its head. Nothing to save: every pick is written at once and heard from the next beat, so the close
  * button only closes it.
  *
@@ -153,12 +154,13 @@ fun BackingSectionSheet(
         SectionActions(
             canMoveUp = canMoveUp,
             canMoveDown = canMoveDown,
-            onDuplicate = onDuplicate,
+            onDuplicate = { onDuplicate().also { sheet.close() } },
             onMoved = onMoved,
         )
     }
 }
 
+/** An action of a sheet as a pill, pressed once where it closes the sheet, which stays tappable while it slides out. */
 @Composable
 internal fun SectionAction(
     modifier: Modifier = Modifier,
@@ -166,10 +168,13 @@ internal fun SectionAction(
     label: StringResource,
     isEnabled: Boolean = true,
     onClick: () -> Unit,
-) = FilledTonalButton(modifier = modifier, enabled = isEnabled, onClick = onClick) {
-    Icon(modifier = Modifier.size(18.dp), painter = painterResource(icon), contentDescription = null)
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(stringResource(label))
+) {
+    val isClosing = LocalIsSheetClosing.current
+    FilledTonalButton(modifier = modifier, enabled = isEnabled, onClick = { if (!isClosing()) onClick() }) {
+        Icon(modifier = Modifier.size(18.dp), painter = painterResource(icon), contentDescription = null)
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(label))
+    }
 }
 
 /** The times offered: one to four, and the section's own where it plays more. */

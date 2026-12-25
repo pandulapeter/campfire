@@ -47,12 +47,13 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
  * What a bar of the chord lane opens: how many parts the bar is divided into, its parts to pick one of, whether that one
  * is split in halves, and the chord it holds ([ChordPicker], the song's likely chords there first, Previous chord where
- * one sounds before it, a held half written as `withPart` says), then Repeat bar,
+ * one sounds before it, a held half written as `withPart` says), then Repeat bar, closing the sheet over the copy,
  * with Remove in the header while the grid keeps another bar. Nothing to save: every pick is written at once and heard
  * from the next beat, so the close button only closes it; a suggestion or a typed chord also closes it.
  *
@@ -86,6 +87,7 @@ fun BackingBarSheet(
 ) { contentPadding ->
     CountAsOverlay()
     val sheet = this
+    val isClosing = LocalIsSheetClosing.current
     val scrollState = rememberScrollState()
     var picked by remember { mutableStateOf(BarPart(cell = 0, part = 0)) }
     val selected = picked.within(cells)
@@ -145,7 +147,12 @@ fun BackingBarSheet(
         )
         FilledTonalButton(
             modifier = Modifier.padding(start = 16.dp, top = 16.dp),
-            onClick = onRepeat,
+            onClick = {
+                if (!isClosing()) {
+                    onRepeat()
+                    sheet.close()
+                }
+            },
         ) { Text(stringResource(Res.string.backing_repeat_bar)) }
     }
 }

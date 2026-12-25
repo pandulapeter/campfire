@@ -13,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
@@ -22,7 +22,6 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
-import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
@@ -36,12 +35,13 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionSheet
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
-import kotlinx.coroutines.launch
+import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 
 /**
  * The sheet of the part at [opened] of the Visual pane's song ([VisualSectionSheet]), a part that is no grid: every edit
  * written through `ChordProSongBlocks` into the draft's text as it is when it runs ([edits]), the part found again by
- * its place. A recall and a block handed to another program offer Duplicate, Move up, Move down, and Remove alone. A
+ * its place. A recall and a block handed to another program offer Duplicate, Move up, Move down, and Remove alone. What
+ * an action wrote, and a part moved, flash on the page once the sheet has slid out ([SheetAftermath]). A
  * lyric section's own actions ([LyricSectionActions]) close the sheet once done; a section added below, or a tab or a
  * tune added after it, is typed into once the sheet has slid out ([editing]), so the field's focus is not the closing
  * sheet's. The sheet follows a moved part, and one given bars of its own, which then stands a place further on
@@ -64,11 +64,9 @@ internal fun VisualSectionSheetHost(
 ) {
     // The part gone and the parts it was among, so that its title, a place's name, is the one it had.
     var gone by remember { mutableStateOf<Pair<SongChartParts, SongPart.Lyrics>?>(null) }
-    var typedAfterClose by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val jumps = LocalPartJumps.current
-    val scope = rememberCoroutineScope()
-    // Shown once the sheet, which stood over it, has slid out.
-    val shownAfterClose = { written: Int -> typedAfterClose = { scope.launch { jumps?.flash(PartJump.Lyrics(written)) } } }
+    val aftermath = rememberSheetAftermath()
+    val currentParts by rememberUpdatedState(parts)
+    val shownAfterClose = { written: Int -> aftermath.flash { jumpTargetOf(currentParts, written) } }
     val shownParts = gone?.first ?: parts
     val part = gone?.second ?: opened?.let(parts.parts::getOrNull) as? SongPart.Lyrics ?: return
     val isGone = gone != null
@@ -87,7 +85,10 @@ internal fun VisualSectionSheetHost(
         canMoveUp = blockOffsetOf(shownBlocks, part.block, -1) != null,
         canMoveDown = blockOffsetOf(shownBlocks, part.block, 1) != null,
         canRemove = isGone || parts.parts.size > 1,
-        onDuplicate = { edit("duplicated") { ChordProSongBlocks.withBlockDuplicated(it, part.block) } },
+        onDuplicate = {
+            edit("duplicated") { ChordProSongBlocks.withBlockDuplicated(it, part.block) }
+            if (!isGone) shownAfterClose(part.block + 1)
+        },
         onMadeRepeat = if (isOwnLyrics && !isGone && remember(reading.text, part.block) { ChordProBlockSections.withChorusRepeated(reading.text, part.block) != null }) {
             {
                 edit("made a repeat") { ChordProBlockSections.withChorusRepeated(it, part.block)?.text ?: it }
@@ -110,7 +111,7 @@ internal fun VisualSectionSheetHost(
         onMoved = { offset ->
             blockOffsetOf(shownBlocks, part.block, offset)?.let { by ->
                 edit("moved") { ChordProSongBlocks.withBlockMoved(it, part.block, by) }
-                if (!isGone) onOpened(part.block + by)
+                if (!isGone) onOpened(part.block + by).also { aftermath.moved() }
             }
         },
         onRemove = {
@@ -120,8 +121,7 @@ internal fun VisualSectionSheetHost(
         onDismiss = {
             gone = null
             onOpened(null)
-            typedAfterClose?.invoke()
-            typedAfterClose = null
+            aftermath.closed(standingOn = jumpTargetOf(currentParts, part.block).takeUnless { isGone })
         },
         names = if (isOwnLyrics) partNamesOf(block, rename = { environment, label -> edit("renamed") { ChordProSongBlocks.withBlockRenamed(it, part.block, environment, label) } }) { environment, label ->
             // A run of typing into the name is one undo step, as a typed line is.
@@ -142,7 +142,7 @@ internal fun VisualSectionSheetHost(
                     editing = editing,
                     isBackingShown = isBackingShown,
                     onNoteAdded = onNoteAdded,
-                    onTypedAfterClose = { typedAfterClose = it },
+                    onTypedAfterClose = aftermath::perform,
                     onShownAfterClose = shownAfterClose,
                     onMerged = { gone = parts to part },
                     close = close,
@@ -172,8 +172,8 @@ internal fun VisualSectionSheetHost(
 
 /**
  * What a lyric section of the song's own can have done to it and around it ([LyricSectionActions]), each closing the sheet
- * ([close]): what is added typed into once it has slid out ([onTypedAfterClose]), a chorus repeated shown then
- * ([onShownAfterClose], the repeat's place), the part merged away gone at once ([onMerged]).
+ * ([close]): what is added typed into once it has slid out ([onTypedAfterClose]), anything else it wrote or changed shown
+ * then ([onShownAfterClose], its place), the part merged away gone at once ([onMerged]).
  */
 @Composable
 private fun OwnLyricActions(
@@ -209,12 +209,14 @@ private fun OwnLyricActions(
         isBarsOffered = isBackingShown,
         onAdded = { addition ->
             onTypedAfterClose(edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { { editing.startSource(it.first, it.count()) } })
+            if (addition is PartAddition.Bars) onShownAfterClose(part.block + 1)
             close()
         },
         onMerged = if (remember(reading.text, part.block) { ChordProBlockSections.withBlockMerged(reading.text, part.block) != null }) {
             {
                 edits.sectionMerged(part.block)
                 onMerged()
+                onShownAfterClose(part.block - 1)
                 close()
             }
         } else {
@@ -223,10 +225,15 @@ private fun OwnLyricActions(
         chordSources = remember(parts, part) { chordSourcesOf(parts, part) }.map { it.block to visualPartTitleOf(parts, it) },
         onChordsCopied = { source ->
             edits.chordsCopied(source, part.block)
+            onShownAfterClose(part.block)
             close()
         },
     )
 }
+
+/** Where the page shows the part at [block] of [parts]: a block holding grids is drawn as the lane's sections. */
+private fun jumpTargetOf(parts: SongChartParts, block: Int): PartJump =
+    (parts.parts.getOrNull(block) as? SongPart.Grids)?.sections?.firstOrNull()?.let(PartJump::Grid) ?: PartJump.Lyrics(block)
 
 /**
  * Who [block] is for on its sheet ([VisualPartPlayers]), where it [isOffered] and its own start line can take a selector
