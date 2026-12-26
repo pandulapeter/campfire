@@ -40,6 +40,9 @@ appId: com.pandulapeter.campfire
 - extendedWaitUntil:
     visible: "How should songs be laid out?"
     timeout: 30000
+# The sheet is still sliding up when its title is found, and a press aimed at a moving button misses it.
+- waitForAnimationToEnd:
+    timeout: 10000
 - tapOn: "Confirm"
 - extendedWaitUntil:
     visible: ".*Typed by the flow"
