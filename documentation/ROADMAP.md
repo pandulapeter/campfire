@@ -11,21 +11,24 @@
 
 What's planned for Campfire, grouped by area.
 
-## After 6.3.0
+## Short-term
 
-The import on sites nobody has seen. Both ship only where they are clearly better, judged blind on pages never trained
-or tuned on: of the 110 pages of 65 sites in the page corpus (`unseen-2026-12-26`), the half no fix was developed on.
-
-- **A page's own data read for its title and artist**: many sites state both for search engines (JSON-LD and the page's
-  meta tags), which needs no guessing and no rule for a site. First count how many of the collected pages have it.
-- **The page model trained on many sites instead of many pages of a few**: the collection holds 230 sites, but 239 of its
-  pages are of one. A few pages each of several hundred more, in every language of the app, for the songs still refused
-  whole and the clutter still kept.
+- The PDF export screen should contain all customization options (inline chord, chord backgrounds) and should be independent
+  from the preferences set for the app's song viewer.
+- Shared songs or setlists should be marked as such (even on the details screen)
+- Followed songs or setlists should be marked as such (even on the details screen)
+- The import on sites nobody has seen. Both ship only where they are clearly better, judged blind on pages never trained 
+  or tuned on: of the 110 pages of 65 sites in the page corpus (`unseen-2026-12-26`), the half no fix was developed on.
+  - **A page's own data read for its title and artist**: many sites state both for search engines (JSON-LD and the page's
+    meta tags), which needs no guessing and no rule for a site. First count how many of the collected pages have it.
+  - **The page model trained on many sites instead of many pages of a few**: the collection holds 230 sites, but 239 of its
+    pages are of one. A few pages each of several hundred more, in every language of the app, for the songs still refused
+    whole and the clutter still kept.
+- **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
+  windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 
 ## Long-term
 
-- **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
-  windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into
