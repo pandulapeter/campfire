@@ -20,7 +20,7 @@ class ChordSheetSungHeadingsTest {
         val lines = ChordSheet.ofPlainText(texts.joinToString("\n")).pages.single().lines.mapIndexed { index, line ->
             Rendered(texts[index], DoubleArray(texts[index].length) { it.toDouble() }, line)
         }
-        return ChordSheetSungHeadings(lines, LineFeatures.of(lines))
+        return ChordSheetSungHeadings(lines)
     }
 
     @Test

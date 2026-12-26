@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.folded
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.isSpaceOrMark
@@ -112,13 +111,13 @@ internal object ChordSheetSiteDetails {
      * lyric lines a line of the same words is as likely sung, so it stays.
      */
     fun withoutChrome(lines: List<Rendered>): List<Rendered> {
-        val chordRows = lines.indices.filter { lines[it].text.isNotBlank() && chordTokens(lines[it]) != null }
+        val chordRows = lines.indices.filter { lines[it].row != null }
         val first = chordRows.firstOrNull() ?: return lines
         val last = chordRows.last()
         val capoChrome = capoChrome(lines.map { it.text.trim() }, first)
         fun isBlank(index: Int) = lines.getOrNull(index)?.text?.isBlank() ?: true
         return lines.filterIndexed { index, line ->
-            val isChrome = isCallToAction(line.text) || ChordSheetMetadata.metadata(line.text)?.first == DETAIL
+            val isChrome = isCallToAction(line.text) || line.metadata?.first == DETAIL
             index !in capoChrome && (!isChrome || index in first..last && !(isBlank(index - 1) && isBlank(index + 1)))
         }
     }

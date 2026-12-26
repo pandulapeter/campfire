@@ -10,14 +10,13 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordInItalics
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isRowOfSeveral
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 
 /** What a line of a song is to the converter, decided for each line before the song is written. */
@@ -88,7 +87,7 @@ internal object LineKinds {
             above
         }
 
-        val sungHeadings = ChordSheetSungHeadings(lines, features)
+        val sungHeadings = ChordSheetSungHeadings(lines)
 
         val isLoneChord: BooleanArray by lazy { if (hasUnambiguousChords) ChordSheetLoneChords.of(lines, features, candidates, singleChordRuns) else BooleanArray(lines.size) }
     }
@@ -136,14 +135,12 @@ internal object LineKinds {
         return kinds
     }
 
-    private fun isRowOfSeveral(candidate: List<Token>?) = candidate != null && candidate.count { rowChord(it.text) } > 1
-
     private fun hasUnambiguousChords(lines: List<Rendered>, candidates: List<List<Token>?>) =
         candidates.any(::isRowOfSeveral) || ChordSheetLoneChords.areUnambiguous(lines, candidates)
 
     /** Whether a sheet reads as a song rather than prose: rows that can only be chords, or a heading that is one on its own. */
     internal fun hasStructure(lines: List<Rendered>, candidates: List<List<Token>?>) =
-        hasUnambiguousChords(lines, candidates) || lines.any { isHeading(it.text) }
+        hasUnambiguousChords(lines, candidates) || lines.any { it.isHeading }
 
     /** Whether [lines] hold rows of chords by what their book shows, where they show no more than single ones: two chords at least, not all of them syllables. */
     private fun isOfPlayedBook(lines: List<Rendered>, candidates: List<List<Token>?>) = lines.any { it.writing?.isPlayed == true } &&
@@ -196,7 +193,7 @@ internal object LineKinds {
      * ([isSungUnderRow]), but where the song's other lines settle it ([ChordSheetSungHeadings]).
      */
     private fun heading(context: Context, index: Int): Evidence? {
-        val heading = context.features[index].heading
+        val heading = context.lines[index].heading
         return when {
             context.lines[index].isMarginLabel -> Evidence(LineKind.SECTION, isStrong = true)
             heading?.isAmbiguous == true && isSungUnderRow(context, index) -> null
@@ -222,12 +219,12 @@ internal object LineKinds {
      * ([isFooterCredit]); any other detail past the header is as likely sung.
      */
     private fun metadata(context: Context, index: Int): Evidence? {
-        val features = context.features[index]
+        val metadata = context.lines[index].metadata
         return (
-            (ChordSheetProfile.isInHeader(index) || context.lines[index].isDetail) && (features.metadata?.second?.isNotBlank() == true || features.headerRow != null) ||
+            (ChordSheetProfile.isInHeader(index) || context.lines[index].isDetail) && (metadata?.second?.isNotBlank() == true || context.features[index].headerRow != null) ||
                 isFooterCredit(context, index) ||
-                features.metadata?.first == "copyright" || features.metadata?.first == ChordSheetSiteDetails.CCLI ||
-                features.bodyRow != null
+                metadata?.first == "copyright" || metadata?.first == ChordSheetSiteDetails.CCLI ||
+                context.features[index].bodyRow != null
             ).gives(LineKind.METADATA)
     }
 
@@ -239,7 +236,7 @@ internal object LineKinds {
     private fun isFooterCredit(context: Context, index: Int) = isCredit(context, index) && index > context.footerStart
 
     private fun isCredit(context: Context, index: Int) = context.lines[index].text.contains(':') &&
-        context.features[index].metadata?.takeIf { it.second.isNotBlank() }?.first in footerCredits
+        context.lines[index].metadata?.takeIf { it.second.isNotBlank() }?.first in footerCredits
 
     private val footerCredits = setOf("composer", "lyricist")
 
@@ -276,14 +273,14 @@ internal object LineKinds {
             val above = filled.getOrNull(at - 1)
             val isUnderTitle = at < 2 || filled.subList(maxOf(0, at - 2), at).any { other -> lines[other].source.spans.any { profile.isLarger(it.size) } }
             val below = filled.getOrNull(at + 1)
-            val opensPart = below != null && (candidates[below] != null || features[below].heading != null || features[below].isLabel || lines[below].isMarginLabel)
+            val opensPart = below != null && (candidates[below] != null || lines[below].heading != null || features[below].isLabel || lines[below].isMarginLabel)
             isItalic[index] && above?.let { isItalic[it] || candidates[it] != null } != true && opensPart && !isUnderTitle
         }
     }
 
     private fun severalChords(context: Context, index: Int): Evidence? {
-        val candidate = context.candidates[index] ?: return null
-        return (candidate.count { rowChord(it.text) } > 1 || context.lines[index].isBehindWords).gives(LineKind.CHORD)
+        val candidate = context.candidates[index]
+        return (isRowOfSeveral(candidate) || candidate != null && context.lines[index].isBehindWords).gives(LineKind.CHORD)
     }
 
     /**
@@ -293,7 +290,7 @@ internal object LineKinds {
     private fun singleChordUnderHeading(context: Context, index: Int): Evidence? {
         val chords = context.candidates[index]?.filter { rowChord(it.text) } ?: return null
         // `Refrain: Am sung again` in italics from its first word is a lyric, whatever it opens with.
-        if (chordRow(context.lines[index])?.notes?.isNotEmpty() == true && isChordInItalics(context.lines[index])) return null
+        if (context.lines[index].row?.notes?.isNotEmpty() == true && isChordInItalics(context.lines[index])) return null
         return if (chords.size == 1 && chords.all { it.text.first().isUpperCase() }) Evidence(LineKind.CHORD, isStrong = false) else null
     }
 
@@ -307,8 +304,8 @@ internal object LineKinds {
         val run = context.singleChordRuns[index] ?: return null
         val last = run.last
         val above = context.singleChordRunAbove[run.first]
-        val opens = above >= 0 && ((context.candidates[above]?.count { rowChord(it.text) } ?: 0) > 1 || context.features[above].heading != null || context.features[above].isLabel)
-        val closes = context.lines.getOrNull(last + 1)?.let { it.text.isBlank() || context.features[last + 1].heading != null } ?: true
+        val opens = above >= 0 && (isRowOfSeveral(context.candidates[above]) || context.lines[above].heading != null || context.features[above].isLabel)
+        val closes = context.lines.getOrNull(last + 1)?.let { it.text.isBlank() || it.heading != null } ?: true
         return if (opens && closes) Evidence(LineKind.CHORD, isStrong = false) else null
     }
 

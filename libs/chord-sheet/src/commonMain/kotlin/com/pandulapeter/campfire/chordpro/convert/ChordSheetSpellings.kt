@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
@@ -165,7 +164,7 @@ internal object ChordSheetSpellings {
 
     /** Whether any of [lines] is a row of chords named by letters. */
     fun hasLetterRows(lines: List<Rendered>) = lines.any { line ->
-        chordTokens(line).orEmpty().count { rowChord(it.text) && ChordProChordNames.latinExpanded(rowChordName(it.text)) == null } > 1
+        line.row?.tokens.orEmpty().count { rowChord(it.text) && ChordProChordNames.latinExpanded(rowChordName(it.text)) == null } > 1
     }
 
     /** [word] with the sharp or flat some type at a Latin name's end (`fam#`, `SOL7#`) put behind its root, where it belongs. */

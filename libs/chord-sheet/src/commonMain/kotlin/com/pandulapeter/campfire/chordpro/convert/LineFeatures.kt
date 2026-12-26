@@ -9,16 +9,12 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.labelledRow
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.metadata
 
 /**
- * What a line of a song says on its own, read once: every decision about the song (its kinds, its header, its sections)
- * reads these rather than parsing the line again.
+ * What a line says by its place in its song, besides what it says on its own ([Rendered]), read once for every decision
+ * about the song (its kinds, its header, its sections).
  *
- * @property heading The heading the line reads as, ambiguous or not ([ChordSheetHeadings.parse]).
- * @property metadata The field and value the line names, where it is one labelled value.
  * @property headerRow The values the line names as a row of labelled values, read as the header reads them where the
  *   line is in its reach ([ChordSheetProfile.isInHeader]), else as the body does.
  * @property bodyRow The values the line names as a row of labelled values read anywhere in the song.
@@ -34,8 +30,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.metadata
  *   own ([ChordSheetWrappedLines]).
  */
 internal data class LineFeatures(
-    val heading: ChordSheetHeadings.Heading?,
-    val metadata: Pair<String, String>?,
     val headerRow: List<Pair<String, String>>?,
     val bodyRow: List<Pair<String, String>>?,
     val look: ChordSheetLook?,
@@ -58,17 +52,14 @@ internal data class LineFeatures(
                 .mapValues { (_, column) -> column.minOf(ChordSheetWrappedLines::start) }
             return lines.mapIndexed { index, line ->
                 val left = line.positions.getOrNull(line.text.indexOfFirst { c -> !c.isWhitespace() })
-                val metadata = metadata(line.text)
                 val headerRow = labelledRow(line.text, isHeader = ChordSheetProfile.isInHeader(index) || line.isDetail) ?: if (line.isDetail) ChordSheetDetailValues.summary(line.text, isDetail = true) else null
                 val bodyRow = labelledRow(line.text, isHeader = false)
                 LineFeatures(
-                    heading = ChordSheetHeadings.parse(line.text),
-                    metadata = metadata,
                     headerRow = headerRow,
                     bodyRow = bodyRow,
                     look = ChordSheetLook.of(line.source, left?.minus(columnStarts[line.source.column] ?: 0.0)),
                     isSung = !isWrapped[index] && sungWord.containsMatchIn(line.text),
-                    isLabel = index != first && index != last && metadata == null && headerRow == null && bodyRow == null && isLabel(line, bodySize),
+                    isLabel = index != first && index != last && line.metadata == null && headerRow == null && bodyRow == null && isLabel(line, bodySize),
                     isWrapped = isWrapped[index],
                 )
             }
@@ -78,7 +69,7 @@ internal data class LineFeatures(
             val spans = line.source.ink
             return spans.isNotEmpty() && line.text.any { it.isLetter() } && line.text.trim().split(' ').count { it.isNotEmpty() } <= LABEL_WORDS &&
                 spans.all { it.isBold && !it.isItalic && !it.isMonospace && it.size < bodySize && !ChordSheetProfile.isSameSize(it.size, bodySize) } &&
-                chordTokens(line) == null
+                line.row == null
         }
 
         private const val LABEL_WORDS = 4

@@ -10,9 +10,9 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isRowOfSeveral
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
@@ -33,7 +33,7 @@ internal object ChordSheetLabelledRows {
     /** [lines], a song's whose names are in its [spelling], with each such row on a line of its own after its label's. */
     fun expanded(lines: List<Rendered>, spelling: ChordSheetSpelling?): List<Rendered> {
         val isSong by lazy { LineKinds.hasStructure(lines, ChordSheetConverter.chordCandidates(lines)) || lines.any(ChordSheetConverter::showsInlineChords) }
-        val hasRows by lazy { lines.any { line -> (chordTokens(line)?.count { rowChord(it.text) } ?: 0) > 1 } }
+        val hasRows by lazy { lines.any { isRowOfSeveral(it.row?.tokens) } }
         return lines.flatMapIndexed { index, line ->
             val label = labelOf(line, isOverStaff = { isOverStaff(lines, index) }) ?: return@flatMapIndexed listOf(line)
             val end = if (label.isWrapped) line.text.trimEnd().length - 1 else line.text.length
@@ -79,7 +79,7 @@ internal object ChordSheetLabelledRows {
         val text = line.text
         return !line.isDetail && line.bidi == null && "--" !in text && isNameOfWords(text.substring(label.start, label.end)) &&
             LineKinds.isBracketedHeading("[${text.substring(label.start, label.end)}]") &&
-            ChordSheetMetadata.metadata(text) == null && ChordSheetMetadata.labelledRow(text, isHeader = true) == null && !ChordSheetSiteDetails.isTuningOrTranscriber(text)
+            line.metadata == null && ChordSheetMetadata.labelledRow(text, isHeader = true) == null && !ChordSheetSiteDetails.isTuningOrTranscriber(text)
     }
 
     /** Whether [name] says which verse or chorus it is for (`Chords for verse 1 and 2`) in a word that is not sung. */
@@ -105,14 +105,14 @@ internal object ChordSheetLabelledRows {
         val lead = rest.text.indexOfFirst { it !in LEADING_SIGNS }
         if (lead < 0) return null
         val row = rest.copy(text = " ".repeat(lead) + rest.text.substring(lead))
-        val plain = row.takeIf { chordTokens(it) != null }
+        val plain = row.takeIf { it.row != null }
         if (plain != null && spelling == null || !isReadLoosely) return plain
         val read = ChordSheetLooseRows.read(row.text, spelling = spelling)
             ?: ChordSheetLooseRows.read(row.text.replace('[', ' ').replace(']', ' '), spelling = spelling)
         val written = read?.words?.filter { rowChord(it.text) }.orEmpty().map { row.text.substring(it.index, it.end) }
         // One syllable sung over and over behind a chorus's label (`Refr.: la la la`) is no row.
         val isSung = written.all { it.first().isLowerCase() && isBareLatinNote(it.replaceFirstChar(Char::uppercaseChar)) } && written.distinct().size < 2
-        return read?.takeUnless { it.chords == 0 || isSung }?.let { row.rewritten(it.words) }?.takeIf { chordTokens(it) != null } ?: plain
+        return read?.takeUnless { it.chords == 0 || isSung }?.let { row.rewritten(it.words) }?.takeIf { it.row != null } ?: plain
     }
 
     /** Whether [row] is one by its names alone: two or more with one saying more than a note, and one a capital where it was read from ([rest]), but no singer's range. */
@@ -132,7 +132,7 @@ internal object ChordSheetLabelledRows {
         val first = words.drop(1).take(MAX_LABEL_WORDS).firstOrNull { rowChord(it.text) || furniture(it.text) || opensRow(it) }?.takeIf { rowChord(it.text) || opensRow(it) } ?: return null
         val rest = text.substring(first.index)
         val row = chordRow(rest)?.tokens ?: if (opensRow(first)) ChordSheetLooseRows.read(rest, spelling = null)?.words else null
-        if (row == null || row.count { rowChord(it.text) } < 2) return null
+        if (!isRowOfSeveral(row)) return null
         return first.index.takeIf { isHeading(text.substring(0, first.index)) }
     }
 

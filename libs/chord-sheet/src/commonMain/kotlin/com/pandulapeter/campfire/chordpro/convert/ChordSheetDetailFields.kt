@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 
@@ -47,7 +45,7 @@ internal object ChordSheetDetailFields {
 
     /** Those of a song's [lines] that are read after its conversion, by their indices. */
     fun taken(lines: List<Rendered>): Map<Int, ChordSheetDetail> {
-        val firstRow = lines.indexOfFirst { !it.isDetail && (chordTokens(it) != null || isHeading(it.text)) }
+        val firstRow = lines.indexOfFirst { !it.isDetail && (it.row != null || it.isHeading) }
         // How many of the song's own lines open with each label: one telling who sings what names no artist (`Singer: Amen`).
         val cues by lazy { (firstRow.coerceAtLeast(0) until lines.size).filter { !lines[it].isDetail }.groupingBy { labelOf(lines[it]) }.eachCount() }
         fun isCue(index: Int) = labelOf(lines[index]).let { label -> label != null && (cues[label] ?: 0) > 1 }
@@ -64,10 +62,10 @@ internal object ChordSheetDetailFields {
      */
     private fun besideDetail(lines: List<Rendered>, index: Int): ChordSheetDetail? {
         val line = lines[index]
-        fun isDetail(at: Int) = lines.getOrNull(at)?.let { it.isDetail && it.text.isNotBlank() && chordTokens(it) == null } == true
-        if (line.isDetail || line.text.isBlank() || !isDetail(index - 1) && !isDetail(index + 1) || chordTokens(line) != null || isHeading(line.text)) return null
+        fun isDetail(at: Int) = lines.getOrNull(at)?.let { it.isDetail && it.text.isNotBlank() && it.row == null } == true
+        if (line.isDetail || line.text.isBlank() || !isDetail(index - 1) && !isDetail(index + 1) || line.row != null || line.isHeading) return null
         val text = line.text.trim()
-        val labelled = ChordSheetMetadata.metadata(text)?.takeIf { it.second.isNotBlank() }
+        val labelled = line.metadata?.takeIf { it.second.isNotBlank() }
         if (labelled != null && ChordSheetProfile.isInHeader(index)) return null
         val (name, value) = labelled ?: performedBy.matchEntire(text)?.let { "artist" to it.groupValues[1].replace(fullStop, "$1") } ?: return null
         if (name == "capo" && lines.indices.any { it != index && ChordSheetDetailValues.namesCapo(lines[it].text) }) return null
@@ -113,7 +111,7 @@ internal object ChordSheetDetailFields {
         val (index, key) = keys.singleOrNull() ?: return null
         val text = lines[index].text.trim()
         val isBesideDetail = at(index - 1)?.isDetail == true || at(index + 1)?.isDetail == true
-        if (at(index + 1)?.let { !it.isDetail && !isHeading(it.text) } == true || !isBesideDetail && ' ' !in text) return null
+        if (at(index + 1)?.let { !it.isDetail && !it.isHeading } == true || !isBesideDetail && ' ' !in text) return null
         return index to ChordSheetDetail(text, mapOf(Field.KEY to key), isNote = ChordSheetDetailValues.isModal(text))
     }
 

@@ -128,12 +128,11 @@ internal object ChordSheetChordWords {
      * its column.
      */
     private const val STRUM_MARK = "\\"
-    internal fun chordTokens(line: Rendered): List<Token>? = chordRow(line)?.tokens
 
     /**
-     * A sheet that prints a song's annotations (`[*twice]`) in italics among a row's chords makes a run of italic words
-     * there a note wherever it stands, in parentheses or not; a chord name or a bar line in italics is no note, nor
-     * is any word of a row set in italics throughout. Where the only chord is in italics too the words are sung, and it is
+     * The row [line] is, which it keeps ([Rendered.row]). A sheet that prints a song's annotations (`[*twice]`) in
+     * italics among a row's chords makes a run of italic words there a note wherever it stands, in parentheses or not; a
+     * chord name or a bar line in italics is no note, nor is any word of a row set in italics throughout. Where the only chord is in italics too the words are sung, and it is
      * a small one of them; behind a section's label they stay apart from it either way.
      */
     internal fun chordRow(line: Rendered): ChordRow? {
@@ -271,6 +270,9 @@ internal object ChordSheetChordWords {
     /** A chord of a chord row, where a star marks the one a footnote under the song explains (`C*`). */
     internal fun rowChord(value: String) = chord(value.removeSuffix("*").removeSuffix("*"))
     internal fun rowChordName(value: String) = chordName(value.removeSuffix("*").removeSuffix("*").removeSurrounding("(", ")"))
+
+    /** Whether the [row] of a line, null where it is none, holds two chords or more. */
+    internal fun isRowOfSeveral(row: List<Token>?) = row.orEmpty().count { rowChord(it.text) } > 1
 
     internal fun isBareLetter(value: String) = value.length == 1 && value[0] in 'A'..'G'
 

@@ -63,7 +63,7 @@ internal object ChordSheetLooseRows {
         val isSecondKey = isSecondKey(rows.flatMap { it?.others.orEmpty() })
         return lines.mapIndexed { index, line ->
             val row = rows[index]?.takeIf { it.isChanged } ?: return@mapIndexed line
-            val isPlainRow = chordRow(line) != null
+            val isPlainRow = line.row != null
             if (isPlainRow && spellings[index] == null && !isMinusMinor) return@mapIndexed line
             val chords = row.words.filter { rowChord(it.text) }
             // A name that is a word as well is asked after as it is written, before its spelling is changed.
@@ -89,7 +89,7 @@ internal object ChordSheetLooseRows {
             }
             // One chord with a mark behind it (`B  (2x)`) is written as its song's others are, and one line of a lone `Lá...` kept.
             val isRespelled = isPlainRow && written != chords.map { it.text }
-            val isValue = index > 0 && isLabelled(lines[index - 1].text, lines.getOrNull(index + 1)?.text?.takeIf { rows[index + 1] == null })
+            val isValue = index > 0 && isLabelled(lines[index - 1], lines.getOrNull(index + 1)?.takeIf { rows[index + 1] == null })
             if (!isLone && !line.isBehindWords && (row.chords < 2 && !isRespelled || !isShown || isValue)) return@mapIndexed line
             val words = if (isSecondKey) row.words - row.others.map { it.second }.toSet() else row.words
             line.rewritten(words).takeIf { chordRow(it.text) != null } ?: line
@@ -101,10 +101,10 @@ internal object ChordSheetLooseRows {
      * label (`Keys to try:`) rather than played: one over sung words is played, whatever the line above it leads to
      * (`Then he said:`), but for a list of the chords the song uses.
      */
-    private fun isLabelled(above: String, below: String?): Boolean {
-        if (!above.trimEnd().endsWith(':') || ChordSheetHeadings.parse(above) != null) return false
-        val isSungOver = below != null && LineFeatures.isSung(below) && ChordSheetHeadings.parse(below) == null && ChordSheetMetadata.metadata(below) == null
-        return !isSungOver || ChordSheetChordList.isLabel(above)
+    private fun isLabelled(above: Rendered, below: Rendered?): Boolean {
+        if (!above.text.trimEnd().endsWith(':') || above.heading != null) return false
+        val isSungOver = below != null && LineFeatures.isSung(below.text) && below.heading == null && below.metadata == null
+        return !isSungOver || ChordSheetChordList.isLabel(above.text)
     }
 
     /** Whether [rows] mark their minor chords with a minus, or where they mark none at all, whether their book does ([writing]). */
@@ -152,7 +152,7 @@ internal object ChordSheetLooseRows {
 
     private fun Chord.moved(distance: Int) = copy(root = (root + distance) % SEMITONES, bass = bass?.let { (it + distance) % SEMITONES })
 
-    internal fun isReadable(line: Rendered) = line.bidi == null && !line.isMarginLabel && line.text.isNotBlank() && ChordSheetHeadings.parse(line.text) == null
+    internal fun isReadable(line: Rendered) = line.bidi == null && !line.isMarginLabel && line.text.isNotBlank() && line.heading == null
 
     /**
      * [text] as a row of chords, with the names [spelling] knows written the usual way, or null where a word of it is none.

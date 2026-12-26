@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isRowOfSeveral
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
 
@@ -29,15 +29,15 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordN
 internal object ChordSheetChordList {
 
     fun withoutList(lines: List<Rendered>): List<Rendered> {
-        val rows = lines.map { line -> line.text.takeIf { it.isNotBlank() }?.let { chordRow(line) } }
-        val songRows = rows.indices.filter { index -> (rows[index]?.tokens?.count { rowChord(it.text) } ?: 0) >= 2 }
+        val rows = lines.map { it.row }
+        val songRows = rows.indices.filter { isRowOfSeveral(rows[it]?.tokens) }
         if (songRows.isEmpty()) return lines
         val last = songRows.last()
         val lastPrinted = lines.indexOfLast { it.text.isNotBlank() }
         // A staff's string is named by a chord's letter too (`A-----`).
         fun single(index: Int) = rows[index]?.takeIf { "--" !in lines[index].text }?.takeIf { it.annotation == null && it.notes.isEmpty() }?.tokens?.singleOrNull()?.takeIf { rowChord(it.text) }
         // The song has started where a chord alone stands straight over a lyric too.
-        val first = minOf(songRows.first(), rows.indices.firstOrNull { at -> single(at) != null && lines.getOrNull(at + 1)?.text?.trim().let { it != null && it.any(Char::isLetter) && it.none(Char::isDigit) && rows[at + 1] == null && !fret.matches(it) && ChordSheetMetadata.metadata(it) == null } } ?: songRows.first())
+        val first = minOf(songRows.first(), rows.indices.firstOrNull { at -> single(at) != null && lines.getOrNull(at + 1)?.let { it.text.any(Char::isLetter) && it.text.none(Char::isDigit) && it.row == null && !fret.matches(it.text.trim()) && it.metadata == null } == true } ?: songRows.first())
         fun playedIn(index: Int) = rows[index]?.tokens.orEmpty().filter { rowChord(it.text) }.map { name(it.text) }
         // Counted once for the sheet and less each run's own, as a sheet of thousands of runs would read every row again for each.
         val playedCounts = rows.indices.flatMap(::playedIn).groupingBy { it }.eachCount()
@@ -61,13 +61,13 @@ internal object ChordSheetChordList {
             val names = run.mapNotNull(::single).map { name(it.text) }
             val playedInRun = run.flatMap(::playedIn).groupingBy { it }.eachCount()
             val above = (start - 1 downTo 0).firstOrNull { lines[it].text.isNotBlank() }
-            val isParted = lines.getOrNull(end + 1)?.text?.let { it.isBlank() || ChordSheetMetadata.metadata(it) != null } != false
+            val isParted = lines.getOrNull(end + 1)?.let { it.text.isBlank() || it.metadata != null } != false
             val isBefore = end < first && isParted
             val label = above?.takeIf { it == start - 1 && isLabel(lines[it].text) }
             fun namesMost() = names.size * 4 >= playedCounts.count { (name, count) -> count > (playedInRun[name] ?: 0) } * 3
             // One a blank line apart after the song's rows is a list only where nothing more is sung: bars are set so too.
             if (isPlayed(names, playedInRun, isBefore) && (isBefore || start > last && isParted && (!isSpaced || end == lastPrinted) && (label != null || namesMost())) &&
-                above?.let { ChordSheetHeadings.parse(lines[it].text) } == null
+                above?.let { lines[it].heading } == null
             ) {
                 dropped += run
                 label?.let { dropped += it }

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.isUnaligned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.noChord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isRowOfSeveral
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
@@ -47,7 +48,7 @@ internal object ChordSheetRowColumns {
     fun withLostSetApart(lines: List<Rendered>, kinds: List<LineKind>, candidates: List<List<Token>?>): List<Rendered> {
         val rows = lines.indices.filter { kinds[it] == LineKind.CHORD && !lines[it].isFromLabel && !lines[it].isBehindWords }
         fun lyricUnder(index: Int) = lines.getOrNull(index + 1)?.takeIf { kinds[index + 1] == LineKind.LYRIC }
-        val several = rows.filter { index -> candidates[index].orEmpty().count { rowChord(it.text) } > 1 }.toSet()
+        val several = rows.filter { isRowOfSeveral(candidates[it]) }.toSet()
         if (several.size < FEWEST_ROWS || rows.any { index -> isPositioned(candidates[index].orEmpty()) || lyricUnder(index)?.let { isSetIn(lines[index], it) } == true }) return lines
         return lines.mapIndexed { index, line ->
             val isLost = index in several && lyricUnder(index)?.let { Graphemes.width(it.text.trim()) > line.text.trim().length } == true

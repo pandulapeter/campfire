@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.noBreakSpaces
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
 import kotlin.math.abs
@@ -114,7 +113,7 @@ internal object ChordSheetWrappedLines {
 
     /** The rows of [lines] that may go on with the lyric above them, null for each of the others. */
     private fun rows(lines: List<Rendered>): List<Row?> {
-        val isChordRow = lines.map { chordTokens(it) != null }
+        val isChordRow = lines.map { it.row != null }
         return lines.mapIndexed { index, line ->
             val above = if (index > 0 && isChordRow[index - 1]) index - 2 else index - 1
             val lyric = lines.getOrNull(above) ?: return@mapIndexed null
@@ -153,7 +152,7 @@ internal object ChordSheetWrappedLines {
     }
 
     /** How far the chords of [row] standing from [from] to [to] reach, [to] where none does. */
-    private fun chordReach(row: Rendered, from: Double, to: Double) = chordTokens(row).orEmpty()
+    private fun chordReach(row: Rendered, from: Double, to: Double) = row.row?.tokens.orEmpty()
         .filter { row.positions.getOrNull(it.index)?.let { x -> x >= from - 0.01 && x < to } == true }
         .maxOfOrNull { token ->
             val last = row.positions[(token.index + token.text.length - 1).coerceAtMost(row.positions.lastIndex)]
@@ -168,7 +167,7 @@ internal object ChordSheetWrappedLines {
      */
     private class Columns(val starts: Map<Int, Double>, val filledWidth: Double?, private val body: Map<Int, List<Rendered>>, private val bodySize: Double) {
 
-        val ends by lazy { body.mapNotNull { (column, rows) -> rows.filter { chordTokens(it) == null }.maxOfOrNull(::end)?.let { column to it } }.toMap() }
+        val ends by lazy { body.mapNotNull { (column, rows) -> rows.filter { it.row == null }.maxOfOrNull(::end)?.let { column to it } }.toMap() }
 
         /** How far the lines of any column reach from where it starts. */
         val width by lazy { ends.maxOfOrNull { (column, end) -> end - starts.getValue(column) } ?: 0.0 }

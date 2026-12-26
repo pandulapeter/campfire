@@ -21,7 +21,7 @@ internal object ChordSheetUnsung {
     /** Whether [text] is a rule, a chart, or a string of a tab: a tab's signs alone, or more dashes than anything and no word. */
     private fun isDrawing(text: String): Boolean {
         val printed = text.count { !it.isWhitespace() }
-        return printed >= 6 && ("------" in text && !word.containsMatchIn(text) && text.count { it == '-' } * 2 > printed ||
+        return printed >= 6 && ("------" in text && !LineFeatures.isSung(text) && text.count { it == '-' } * 2 > printed ||
             '|' in text && text.all { it.isWhitespace() || it in "-|" || it in '0'..'9' })
     }
 
@@ -32,7 +32,6 @@ internal object ChordSheetUnsung {
     private fun isDirection(text: String) = noChord.matches(text) || meter.matches(text) || ChordSheetVerseNumbers.isAlone(text) ||
         ChordSheetHeadings.isCount(text) || text.startsWith('(') && text.indexOf(')') == text.lastIndex && ChordSheetHeadings.opensWithCount(text.drop(1))
 
-    private val word = Regex("\\p{L}{2}")
     private val noChord = Regex("\\(?N\\. ?C\\.?\\)?|NC")
     private val meter = Regex("\\(?[0-9]{1,2}/[0-9]{1,2}\\)?")
 }

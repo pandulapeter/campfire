@@ -11,10 +11,8 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.CAPO_SHAPES
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.CAPO_SOUNDING
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.CREDIT
@@ -22,7 +20,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.NO_CAPO
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.TRANSPOSITION
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.WRITERS
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.capo
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.metadata
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.shapesKeyOf
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.timingNames
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headerValue
@@ -55,9 +52,9 @@ internal object SongHeader {
      * in a song with chord rows.
      */
     fun isTitle(line: Rendered, lines: List<Rendered>, profile: ChordSheetProfile): Boolean {
-        if (line.text.isBlank() || line.isMarginLabel || isHeading(line.text) || metadata(line.text) != null || chordTokens(line) != null) return false
+        if (line.text.isBlank() || line.isMarginLabel || line.isHeading || line.metadata != null || line.row != null) return false
         return line.isSongTitle || line.source.isHeading || line.source.spans.any { profile.isLarger(it.size) } ||
-            line.source.ink.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } } && lines.any { chordTokens(it) != null }
+            line.source.ink.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } } && lines.any { it.row != null }
     }
 
     /**
@@ -95,7 +92,7 @@ internal object SongHeader {
         var soundingCapo = 0
         var shapesKey: String? = null
         kinds.forEachIndexed { index, kind -> if (kind == LineKind.METADATA) {
-            (features[index].headerRow ?: listOf(features[index].metadata!!)).forEach { (name, value) ->
+            (features[index].headerRow ?: listOf(lines[index].metadata!!)).forEach { (name, value) ->
                 when {
                     value.isBlank() || name == TRANSPOSITION || name == NO_CAPO || name == ChordSheetSiteDetails.DETAIL -> Unit
                     // The standard tuning goes without saying; another is kept in the file, where the app has no field for it.

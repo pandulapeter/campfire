@@ -160,7 +160,7 @@ class ChordSheetLoneChordsTest {
         val lines = ChordSheet.ofPlainText(texts.joinToString("\n")).pages.single().lines.mapIndexed { index, line ->
             Rendered(texts[index], DoubleArray(texts[index].length) { it.toDouble() }, line)
         }
-        val candidates = lines.map(ChordSheetChordWords::chordTokens)
+        val candidates = lines.map { it.row?.tokens }
         val runs = Array(lines.size) { index -> if (candidates[index] == null) null else index..index }
         return ChordSheetLoneChords.of(lines, LineFeatures.of(lines), candidates, runs).toList().withIndex().filter { it.value }.map { it.index }
     }

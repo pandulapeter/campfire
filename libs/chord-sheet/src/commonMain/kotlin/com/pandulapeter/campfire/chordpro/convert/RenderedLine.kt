@@ -14,6 +14,9 @@ package com.pandulapeter.campfire.chordpro.convert
  * no lyric is written under, or one of a song whose rows lost their columns ([ChordSheetRowColumns]). [origin]
  * is the index of the sheet's line it was read from among all the document's lines, in [ChordSheetPageLines]' order.
  * [isDetail] marks a line the caller knows to be one of the song's details ([ChordSheetDetailLines]).
+ *
+ * What the line says on its own, whatever stands around it, is read from it once, by whoever asks first. A copy is read
+ * again, so a line is only copied where it changes.
  */
 internal data class Rendered(
     val text: String,
@@ -36,7 +39,22 @@ internal data class Rendered(
     val isBehindWords: Boolean = false,
     /** Where the chords over a row holding right-to-left text in reading order hang from. */
     val bidi: ChordSheetBidiAnchors? = null,
-)
+) {
+    /** The row of chords the line is by its words and its type; null for any other line. */
+    val row by lazy(LazyThreadSafetyMode.NONE) { ChordSheetChordWords.chordRow(this) }
+
+    /** The heading the line reads as, ambiguous or not. */
+    val heading by lazy(LazyThreadSafetyMode.NONE) { ChordSheetHeadings.parse(text) }
+
+    /** Whether the line is a heading without the lines around it to tell. */
+    val isHeading get() = heading?.isAmbiguous == false
+
+    /** The field and value the line names, where it is one labelled value. */
+    val metadata by lazy(LazyThreadSafetyMode.NONE) { ChordSheetMetadata.metadata(text) }
+
+    /** The chords printed behind the line's words, where it may end in some. */
+    val tail by lazy(LazyThreadSafetyMode.NONE) { ChordSheetChordsBehind.tail(this) }
+}
 
 /** The spaces before the line's first character. */
 internal val Rendered.indent get() = text.length - text.trimStart().length

@@ -62,7 +62,7 @@ internal class ChordSheetStaffRows(
      */
     private fun isPlayer(index: Int, isTouching: Boolean): Boolean {
         val text = lines[index].text.trim()
-        return index > 0 && text.isNotEmpty() && !text.startsWith('(') && features[index].heading == null && !features[index].isLabel && !isDetail(index) &&
+        return index > 0 && text.isNotEmpty() && !text.startsWith('(') && lines[index].heading == null && !features[index].isLabel && !isDetail(index) &&
             text.split(' ').count(String::isNotEmpty) <= MOST_PLAYER_WORDS && (isMark(index - 1) || !isTouching && candidates[index - 1] != null)
     }
 
@@ -77,7 +77,7 @@ internal class ChordSheetStaffRows(
         if (strings[index]) return false
         if (tabMarks.matches(text)) return true
         if (text.none { it !in "-| " } || candidates[index] != null) return false
-        if (features[index].heading != null || features[index].isLabel || isDetail(index)) return false
+        if (lines[index].heading != null || features[index].isLabel || isDetail(index)) return false
         if (':' in text) return false
         return isBarred(text) || text.first() != '#' && !ChordSheetVerseNumbers.isAlone(text) &&
             text.zipWithNext().none { (one, next) -> one.isLetter() && next.isLetter() }
@@ -91,7 +91,7 @@ internal class ChordSheetStaffRows(
     }
 
     /** Whether the line is one of the song's details (`Tempo: 90`). A meter alone counts the staff under it. */
-    private fun isDetail(index: Int) = features[index].metadata != null || features[index].headerRow != null && lines[index].text.any(Char::isLetter)
+    private fun isDetail(index: Int) = lines[index].metadata != null || features[index].headerRow != null && lines[index].text.any(Char::isLetter)
 
     private companion object {
         const val MOST_PLAYER_WORDS = 3

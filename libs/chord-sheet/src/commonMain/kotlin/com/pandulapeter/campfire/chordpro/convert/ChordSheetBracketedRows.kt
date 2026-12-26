@@ -54,7 +54,7 @@ internal object ChordSheetBracketedRows {
     }
 
     /** Whether [line] is sung words, and not a remark on how the row over it is played (`(repeat)`, `x2 times`). */
-    private fun isLyric(line: String) = '[' !in line && !line.trimStart().startsWith('#') && sungWord.containsMatchIn(line) &&
+    private fun isLyric(line: String) = '[' !in line && !line.trimStart().startsWith('#') && LineFeatures.isSung(line) &&
         !line.trim().let { it.startsWith('(') && it.endsWith(')') } && !repeatCount.containsMatchIn(line) && chordRow(line) == null && !ChordSheetConverter.isHeading(line)
 
     /** Each of [lines] that is such a row without its brackets, null for any other. */
@@ -80,6 +80,5 @@ internal object ChordSheetBracketedRows {
     }
 
     private val repeatCount = Regex("(?:^|\\s)(?:x\\s?[0-9]+|[0-9]+\\s?x)(?:\\s|$)", RegexOption.IGNORE_CASE)
-    private val sungWord = Regex("\\p{L}{2}")
     private val bracket = Regex("""\[([^\[\]\s]+)]""")
 }

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLetter
@@ -35,11 +34,11 @@ import kotlin.math.roundToInt
 internal object ChordSheetChordsBehind {
 
     /** A line's words up to [wordsEnd] and the chords from [start], both indexes of its text, the chords printed at [x], [isApart] by a gap no words leave. */
-    private class Tail(val wordsEnd: Int, val start: Int, val x: Double, val isApart: Boolean)
+    class Tail(val wordsEnd: Int, val start: Int, val x: Double, val isApart: Boolean)
 
     /** The rows a book of [lines] prints behind its words, read from it as [split] reads a song's; none where it prints them otherwise. */
     fun rowsOf(lines: List<Rendered>): List<Rendered> {
-        val tails = lines.map(::tail)
+        val tails = lines.map { it.tail }
         val behind = tails.count { it?.isApart == true }
         // A book of any size has a few lines that look so.
         if (!isWrittenIn(lines, tails, FEWEST_LINES) || behind * MOST_LINES_PER_TAIL < lines.count { LineFeatures.isSung(it.text) }) return emptyList()
@@ -53,7 +52,7 @@ internal object ChordSheetChordsBehind {
      */
     fun split(lines: List<Rendered>, isBook: Boolean = false, opensWithTitle: Boolean = true): List<Rendered> {
         val first = if (opensWithTitle) lines.indexOfFirst { it.text.isNotBlank() } else -1
-        val tails = lines.mapIndexed { index, line -> if (index == first || line.isSongTitle) null else tail(line) }
+        val tails = lines.mapIndexed { index, line -> if (index == first || line.isSongTitle) null else line.tail }
         if (!isWrittenIn(lines, tails, if (isBook) 1 else FEWEST_LINES)) return withEndsSet(lines, tails)
         // The longest line of a verse may reach the column its chords stand in, which is then all that tells them.
         val columns = tails.filterNotNull().filter { it.isApart }.groupingBy { it.x.roundToInt() }.eachCount()
@@ -67,7 +66,7 @@ internal object ChordSheetChordsBehind {
      * stand are only typed twice.
      */
     private fun withEndsSet(lines: List<Rendered>, tails: List<Tail?>): List<Rendered> {
-        val isRow = lines.map { !it.isBehindWords && ChordSheetLooseRows.isReadable(it) && (chordTokens(it) != null || ChordSheetSpellings.isRow(it.text)) }
+        val isRow = lines.map { !it.isBehindWords && ChordSheetLooseRows.isReadable(it) && (it.row != null || ChordSheetSpellings.isRow(it.text)) }
         val played = lines.indices.filter { isRow[it] }.flatMapTo(HashSet()) { index ->
             namesIn(lines[index].text).takeIf { names -> names.size > 1 || lines.getOrNull(index + 1)?.let { LineFeatures.isSung(it.text) } == true }.orEmpty()
         }
@@ -179,14 +178,14 @@ internal object ChordSheetChordsBehind {
 
     private fun isOverWords(lines: List<Rendered>, index: Int): Boolean {
         val words = lines.getOrNull(index + 1) ?: return false
-        return LineFeatures.isSung(words.text) && lines[index].text.isNotBlank() && chordTokens(lines[index]) != null && chordTokens(words) == null
+        return LineFeatures.isSung(words.text) && lines[index].row != null && words.row == null
     }
 
     /** Where the chords behind the words of [line] start: at the leftmost wide gap only chords follow, else at the first of the chords ending it. */
-    private fun tail(line: Rendered): Tail? {
+    fun tail(line: Rendered): Tail? {
         // Brackets hold chords where they are played, those ending the line too. A right-to-left line ends at its left.
         if (ChordProDirectives.brackets(line.text).any { chord(it.content) } || writingDirectionOf(line.text) == WritingDirection.RIGHT_TO_LEFT) return null
-        if (!ChordSheetLooseRows.isReadable(line) || !LineFeatures.isSung(line.text) || ChordSheetMetadata.metadata(line.text) != null) return null
+        if (!ChordSheetLooseRows.isReadable(line) || !LineFeatures.isSung(line.text) || line.metadata != null) return null
         val words = tokens(line.text)
         var narrow: Tail? = null
         for (index in maxOf(1, words.size - MOST_WORDS) until words.size) {

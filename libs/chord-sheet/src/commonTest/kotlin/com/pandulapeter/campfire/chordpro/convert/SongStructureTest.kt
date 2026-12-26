@@ -127,7 +127,7 @@ class SongStructureTest {
                 }
                 val kinds = listOf(LineKind.CHORD, LineKind.LYRIC, LineKind.BLANK, LineKind.SECTION) + List(size) { LineKind.BLANK } + LineKind.LYRIC
                 val features = LineFeatures.of(lines)
-                val candidates = lines.map(ChordSheetChordWords::chordTokens)
+                val candidates = lines.map { it.row?.tokens }
                 val structure = { SongStructure.of(lines, features, kinds, candidates, emptySet(), emptyMap(), convertParentheses = false) }
                 structure
             },

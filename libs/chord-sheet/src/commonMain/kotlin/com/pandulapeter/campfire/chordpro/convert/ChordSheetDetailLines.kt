@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isHeading
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headerValue
 
 /**
@@ -62,8 +60,8 @@ internal object ChordSheetDetailLines {
                 notes += detail
                 return@mapIndexedNotNull written(line, "")
             }
-            val isSong = !line.isDetail || line.text.isBlank() || ChordSheetDefinitions.isShape(line.text) || chordTokens(line) != null ||
-                isHeading(line.text) || index - 1 !in taken && joined.getOrNull(index - 1)?.let { it.text.isNotBlank() && chordTokens(it) != null } == true
+            val isSong = !line.isDetail || line.text.isBlank() || ChordSheetDefinitions.isShape(line.text) || line.row != null ||
+                line.isHeading || index - 1 !in taken && joined.getOrNull(index - 1)?.row != null
             if (isSong) return@mapIndexedNotNull line
             if (isRead(line.text)) return@mapIndexedNotNull line.also { unreadParts(line.text)?.let { notes += ChordSheetDetail(it) } }
             val reworded = reworded(line.text)?.takeUnless { isArtistNamed && isArtist(it) }

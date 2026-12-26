@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.brack
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.inline
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.isUnaligned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.merge
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
@@ -89,7 +88,7 @@ internal object SongStructure {
         convertParentheses: Boolean,
     ): List<Part> = with(SongStructureBuilder()) {
         val marginLabels = lines.filter { it.isMarginLabel }.map { it.text }
-        val types = lines.indices.map { if (kinds[it] == LineKind.SECTION) type(lines[it], features[it], marginLabels) else null }
+        val types = lines.indices.map { if (kinds[it] == LineKind.SECTION) type(lines[it], features[it].isLabel, marginLabels) else null }
         val verseNumbers = ChordSheetVerseNumbers.of(lines, kinds)
         val headsVerse = headsVerse(types, kinds, omitted)
         namesParagraphs = verseNumbers.isEmpty() && !headsVerse
@@ -129,7 +128,7 @@ internal object SongStructure {
             ChordSheetHeadings.playedType(headingLabel(lines[at].text)) !in partsOfTheirOwn &&
             !isSpace(kinds.getOrNull(at - 1)) && kinds.getOrNull(at + 1).let { it == LineKind.LYRIC || it == LineKind.CHORD }
         val chorusCalls = ChordSheetChorusCalls(
-            lines, features, kinds, omitted, verseNumbers.keys, chorusLabels, headsVerse,
+            lines, kinds, omitted, verseNumbers.keys, chorusLabels, headsVerse,
             headings = lines.indices.filter { types[it] == "chorus" && it !in omitted },
             isCue = ::isCue,
         )
@@ -229,7 +228,7 @@ internal object SongStructure {
                         follow(index + 1)
                         addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1))
                         index++
-                    } else add(Line.Chords(bracketed(ChordSheetRowColumns.inPlayedOrder(line, candidates[index]!!, lines.getOrNull(index + 1)?.takeIf { kinds[index + 1] == LineKind.LYRIC }), chordRow(line))))
+                    } else add(Line.Chords(bracketed(ChordSheetRowColumns.inPlayedOrder(line, candidates[index]!!, lines.getOrNull(index + 1)?.takeIf { kinds[index + 1] == LineKind.LYRIC }), line.row)))
                 }
                 LineKind.LYRIC -> {
                     if (isWords(line.text)) closeInstrumental()
@@ -274,10 +273,10 @@ internal object SongStructure {
     private fun isSpace(kind: LineKind?) = kind == LineKind.BLANK || kind == LineKind.RULE
 
     /** The section the heading on [line] opens, null for one written as a comment. */
-    private fun type(line: Rendered, features: LineFeatures, marginLabels: List<String>) = when {
+    private fun type(line: Rendered, isLabel: Boolean, marginLabels: List<String>) = when {
         line.isMarginLabel -> ChordSheetMarginLabels.type(line.text, marginLabels)
-        features.isLabel -> ChordSheetHeadings.sectionType(headerValue(headingLabel(line.text)))
-        else -> features.heading?.type
+        isLabel -> ChordSheetHeadings.sectionType(headerValue(headingLabel(line.text)))
+        else -> line.heading?.type
     }
 
     /** Whether [text] is sung rather than what stands beside a staff (a voice's name, a string's end): two words or more. */

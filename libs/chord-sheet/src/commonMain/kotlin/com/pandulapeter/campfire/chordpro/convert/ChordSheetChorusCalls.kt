@@ -19,7 +19,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.headingLabel
  */
 internal class ChordSheetChorusCalls(
     private val lines: List<Rendered>,
-    private val features: List<LineFeatures>,
     private val kinds: List<LineKind>,
     private val omitted: Set<Int>,
     private val verseNumbers: Set<Int>,
@@ -53,7 +52,7 @@ internal class ChordSheetChorusCalls(
     }
 
     /** A heading asking for the chorus in words or in dots, which stand for a chorus only once there is a [first] one, or apart from what follows. */
-    private fun asks(at: Int, form: Form, first: Form?) = features[at].heading?.let { it.isRepeat || it.trailsOff && (first != null || form.isApart) } == true
+    private fun asks(at: Int, form: Form, first: Form?) = lines[at].heading?.let { it.isRepeat || it.trailsOff && (first != null || form.isApart) } == true
 
     /**
      * Whether the heading at [at], right under a line of the song and apart from what follows, belongs to the verse it

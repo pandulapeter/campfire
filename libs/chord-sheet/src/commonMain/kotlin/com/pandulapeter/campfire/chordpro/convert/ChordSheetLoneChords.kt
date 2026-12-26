@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isCharacterColumns
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isLatinChordBeyondNote
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isRowOfSeveral
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
 
@@ -68,7 +69,7 @@ internal object ChordSheetLoneChords {
         val names = candidates.map(::nameOf)
         if (candidates.none(::isRowOfSeveral) && !areNamesFull(lines, candidates) && isSheet(lines, candidates)) return BooleanArray(lines.size) { names[it] != null && isCharacterColumns(lines[it]) }
         val opens = lines.indices.firstOrNull { index ->
-            isRowOfSeveral(candidates[index]) || features[index].heading != null || features[index].isLabel || names[index] != null && isOverText(lines, candidates, index)
+            isRowOfSeveral(candidates[index]) || lines[index].heading != null || features[index].isLabel || names[index] != null && isOverText(lines, candidates, index)
         } ?: return BooleanArray(lines.size)
         val overText = lines.indices.filter { isOverText(lines, candidates, it) || isRowOfSeveral(candidates[it]) }
         val played = overText.flatMapTo(HashSet()) { index -> candidates[index].orEmpty().map { rowChordName(it.text) } }
@@ -87,9 +88,9 @@ internal object ChordSheetLoneChords {
             val isList = isApart && run.first > (overText.lastOrNull() ?: -1) && run.any { differs[it] }
             val label = lines.getOrNull(above[run.first])?.text?.trim().orEmpty()
             val isOverLyric = isSeveral && isOverText(lines, candidates, run.last)
-            val isValue = features.getOrNull(above[run.first])?.heading == null && (label.endsWith(':') && !isOverLyric || ChordSheetChordList.isLabel(label))
-            val next = lines.getOrNull(run.last + 1)?.text
-            val isLeading = if (isSeveral) !next.isNullOrBlank() && ChordSheetMetadata.metadata(next) == null else candidates.getOrNull(run.last + 1) != null
+            val isValue = lines.getOrNull(above[run.first])?.heading == null && (label.endsWith(':') && !isOverLyric || ChordSheetChordList.isLabel(label))
+            val next = lines.getOrNull(run.last + 1)
+            val isLeading = if (isSeveral) next != null && next.text.isNotBlank() && next.metadata == null else candidates.getOrNull(run.last + 1) != null
             val first = below[run.last].let { under -> if (under < lines.size && ChordSheetVerseNumbers.isLine(lines[under].text)) below[under] else under }
             val isOpening = !isSeveral && first == opens && names[run.first]?.let { it in played && !isBare(it, isLatin) } == true
             isNoRow.fill(isList || isValue || run.last < opens && !isLeading && !isOpening, run.first, run.last + 1)
@@ -107,11 +108,9 @@ internal object ChordSheetLoneChords {
 
     private fun isPrintedAt(isPrinted: BooleanArray, index: Int) = isPrinted.getOrElse(index) { false }
 
-    private fun isRowOfSeveral(candidate: List<Token>?) = candidate != null && candidate.count { rowChord(it.text) } > 1
-
     private fun isOverText(lines: List<Rendered>, candidates: List<List<Token>?>, index: Int) =
         nameOf(candidates[index]) != null && index < lines.lastIndex && candidates[index + 1] == null &&
-            lines[index + 1].text.trim().let { it.isNotEmpty() && !it.startsWith('[') && ChordSheetHeadings.parse(it)?.isAmbiguous != false && ChordSheetMetadata.metadata(it) == null }
+            lines[index + 1].let { it.text.isNotBlank() && !it.text.trimStart().startsWith('[') && !it.isHeading && it.metadata == null }
 
     private fun nameOf(candidate: List<Token>?) =
         candidate?.filter { rowChord(it.text) }?.singleOrNull()?.text?.takeIf { it.first().isUpperCase() }?.let(::rowChordName)

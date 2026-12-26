@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isRowOfSeveral
 
 /**
  * The blank lines a page's layout puts between a song's lines, told from the ones that part its stanzas: a page that sets
@@ -39,13 +39,13 @@ internal object ChordSheetLineSpacing {
      */
     fun singleSpaced(lines: List<Rendered>, candidates: List<List<Token>?>): List<Rendered> {
         val printed = lines.indices.filter { lines[it].text.isNotBlank() }
-        if (printed.size < FEWEST_LINES || candidates.none { row -> row != null && row.count { rowChord(it.text) } >= 2 }) return lines
+        if (printed.size < FEWEST_LINES || candidates.none(::isRowOfSeveral)) return lines
         val kinds = printed.mapIndexed { at, index ->
             val text = lines[index].text.trim()
             when {
                 candidates[index] != null -> Kind.ROW
                 STAFF_DASHES in text -> Kind.STAFF
-                isHeading(text, isUnderRow = at > 0 && printed[at - 1].let { LineKinds.isSungUnder(lines[it], candidates[it], text, isRowNext = printed.getOrNull(at + 1)?.let(candidates::get) != null) }) || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
+                isHeading(lines[index], isUnderRow = at > 0 && printed[at - 1].let { LineKinds.isSungUnder(lines[it], candidates[it], text, isRowNext = printed.getOrNull(at + 1)?.let(candidates::get) != null) }) || text.startsWith('[') && text.endsWith(']') -> Kind.HEADING
                 else -> Kind.LYRIC
             }
         }
@@ -74,7 +74,7 @@ internal object ChordSheetLineSpacing {
     }
 
     /** A word as likely sung is a heading here unless it stands [isUnderRow], as [LineKinds] reads it. */
-    private fun isHeading(text: String, isUnderRow: Boolean) = ChordSheetHeadings.parse(text)?.let { !it.isAmbiguous || !isUnderRow } == true
+    private fun isHeading(line: Rendered, isUnderRow: Boolean) = line.heading?.let { !it.isAmbiguous || !isUnderRow } == true
 
     /**
      * Closes the [gaps] between the chord rows and their lyrics where a sheet sets a blank line there and none after the

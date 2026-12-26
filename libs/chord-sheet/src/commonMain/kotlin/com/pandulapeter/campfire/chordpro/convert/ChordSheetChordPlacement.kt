@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordName
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isCharacterColumns
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.noChord
@@ -145,7 +144,7 @@ internal object ChordSheetChordPlacement {
         val start = text.indexOfLast { it != '-' } + 1
         if (text.length - start < 2 || start > 0 && text[start - 1] == ' ') return lyrics
         val x = lyrics.positions.getOrNull(start) ?: return lyrics
-        val chordPositions = chordRow(chords)?.tokens.orEmpty().filter { rowChord(it.text) }.mapNotNull { chords.positions.getOrNull(it.index) }
+        val chordPositions = chords.row?.tokens.orEmpty().filter { rowChord(it.text) }.mapNotNull { chords.positions.getOrNull(it.index) }
         if (chordPositions.none { it >= x - 0.01 }) return lyrics
         return lyrics.slice(0, start).copy(source = lyrics.source.copy(spans = lyrics.source.spans.filter { it.start < x - 0.01 }))
     }
@@ -173,7 +172,7 @@ internal object ChordSheetChordPlacement {
         val prefixMaxEnd = DoubleArray(spans.size)
         for (index in spans.indices) prefixMaxEnd[index] = maxOf(spans[index].end, prefixMaxEnd.getOrNull(index - 1) ?: Double.NEGATIVE_INFINITY)
         var previous = 0
-        val row = chordRow(chords)
+        val row = chords.row
         // Behind the words a repeat count stands past them all, where it is the whole line that is sung again.
         val counts = if (chords.isBehindWords) row?.tokens.orEmpty().filter { ChordProRowMarks.repeatCount.matches(it.text) } else emptyList()
         // One closing any other row does too, and says so after the line it is printed over, whatever syllable it stands at;
@@ -320,7 +319,7 @@ internal object ChordSheetChordPlacement {
         val noBreakSpaces = noBreakSpaces(lyrics)
         val isPadding = lyrics.text.indices.map { it in noBreakSpaces }
         val chordEnds = ChordRowEnds(chords)
-        val placed = chordRow(chords)?.tokens.orEmpty().filter { rowChord(it.text) }
+        val placed = chords.row?.tokens.orEmpty().filter { rowChord(it.text) }
             .mapNotNull { word -> chords.positions.getOrNull(word.index)?.let { it to chordEnds.of(word) } }
         val dropped = mutableSetOf<Int>()
         var index = 0
@@ -348,7 +347,7 @@ internal object ChordSheetChordPlacement {
     private fun withoutChordGaps(chords: Rendered, lyrics: Rendered): Rendered {
         if (lyrics.bidi != null) return lyrics
         val spans = lyrics.source.spans
-        val starts = chordRow(chords)?.tokens.orEmpty().filter { rowChord(it.text) }.mapNotNull { chords.positions.getOrNull(it.index) }
+        val starts = chords.row?.tokens.orEmpty().filter { rowChord(it.text) }.mapNotNull { chords.positions.getOrNull(it.index) }
         if (starts.isEmpty()) return lyrics
         val drawnSpaces = spans.filter { it.text.length == 1 && it.text.isBlank() }.map { it.end - it.start }.sorted()
         // Every gap is first measured against the widest space any span of the line could allow, so that a long line of

@@ -19,7 +19,7 @@ class ChordSheetLoneMarksTest {
         val lines = ChordSheet.ofPlainText(texts.joinToString("\n")).pages.single().lines.mapIndexed { index, line ->
             Rendered(texts[index], DoubleArray(texts[index].length) { it.toDouble() }, line)
         }
-        return LineKinds.of(lines, LineFeatures.of(lines), lines.map(ChordSheetChordWords::chordTokens))
+        return LineKinds.of(lines, LineFeatures.of(lines), lines.map { it.row?.tokens })
     }
 
     private val verse = arrayOf("Am       C", "The river runs along")

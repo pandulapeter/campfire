@@ -12,9 +12,8 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isRowOfSeveral
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 
 /**
@@ -77,10 +76,10 @@ internal object ChordSheetRomanChords {
 
     /** How [lines] are read as a song written in numerals, or null where they are not one. */
     private fun plan(lines: List<Rendered>): Plan? {
-        val rows = lines.map { line -> line.takeUnless { it.isMarginLabel || ChordSheetHeadings.parse(it.text) != null }?.let { numeralRow(it.text) } }
+        val rows = lines.map { line -> line.takeUnless { it.isMarginLabel || it.heading != null }?.let { numeralRow(it.text) } }
         val strong = rows.filterNotNull().filter { row -> row.count(::isNumeral) >= 2 && row.any { isNumeral(it) && it.text !in pronouns } }
         if (strong.size < MIN_ROWS) return null
-        if (lines.any { line -> (chordTokens(line)?.count { rowChord(it.text) } ?: 0) >= 2 }) return null
+        if (lines.any { isRowOfSeveral(it.row?.tokens) }) return null
         val numerals = strong.flatten().filter(::isNumeral).map { it.text }
         val hasSmall = numerals.any { letters(it).first().isLowerCase() }
         val hasCapital = numerals.any { letters(it).first().isUpperCase() }
@@ -133,7 +132,7 @@ internal object ChordSheetRomanChords {
      */
     private fun keys(lines: List<Rendered>): List<String?> {
         val named = lines.map { line ->
-            val field = ChordSheetMetadata.metadata(line.text)?.takeIf { it.first == "key" }
+            val field = line.metadata?.takeIf { it.first == "key" }
                 ?: ChordSheetMetadata.labelledRow(line.text, isHeader = true)?.firstOrNull { it.first == "key" }
             field?.second?.trim()?.split(gap)?.first()?.let(::ascii)
                 ?.let { ChordProChordNames.latinExpanded(it) ?: it }

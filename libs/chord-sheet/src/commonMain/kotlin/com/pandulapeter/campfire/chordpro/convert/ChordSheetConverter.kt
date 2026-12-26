@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordRow
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLetter
@@ -106,7 +105,7 @@ public object ChordSheetConverter {
                 if (place in cuts.dropped) return@forEachIndexed
                 val parts = if (place in cuts.titles) ChordSheetHeaderParts.titleParts(line.source) else emptyList()
                 val title = if (parts.size > 1) line.renderedAs(parts.first().line, normalize) else line
-                groups.last() += (cuts.numbers[place]?.let { length -> withoutNumber(title, length) } ?: title).copy(isSongTitle = place in cuts.titles)
+                groups.last() += (cuts.numbers[place]?.let { length -> withoutNumber(title, length) } ?: title).let { if (place in cuts.titles) it.copy(isSongTitle = true) else it }
                 parts.drop(1).mapTo(groups.last()) { line.renderedAs(it.line, normalize).copy(isFromLabel = !it.isHeaderPart, isHeaderPart = it.isHeaderPart) }
             }
         }
@@ -202,7 +201,7 @@ public object ChordSheetConverter {
         val lines = ChordSheet.ofPlainText(text).pages.single().lines.mapIndexed { index, line ->
             render(if (index in chordRows) ChordSheetMarkedRows.withNotes(line) else line, normalize)
         }
-        val candidates = lines.map(::chordTokens)
+        val candidates = lines.map { it.row?.tokens }
         val kinds = lines.indices.map { index ->
             when {
                 lines[index].text.isBlank() -> LineKind.BLANK
@@ -319,7 +318,7 @@ public object ChordSheetConverter {
     private fun splitLines(page: List<Rendered>, profile: ChordSheetProfile, spelling: ChordSheetSpelling?): List<ChordSheetSongSplit.Line> {
         val lead = page.indexOfFirst { it.text.isNotBlank() }
         return page.mapIndexed { index, line ->
-            val isChordRow = line.text.isNotBlank() && (chordTokens(line) != null ||
+            val isChordRow = line.row != null || (
                 spelling != null && ChordSheetLooseRows.isReadable(line) && ChordSheetLooseRows.read(line.text, spelling = spelling)?.let { row -> row.chords > 1 && row.words.distinctBy { it.text }.size > 1 } == true)
             // What a book prints far behind a title says nothing of it.
             val title = ChordSheetHeaderParts.titleAndTail(line.source).first().takeIf { !isChordRow && PlacedLine.text(it.spans).count(Char::isLetter) > 1 } ?: line.source
@@ -352,7 +351,7 @@ public object ChordSheetConverter {
         val omitted = fields.omitted + title.omitted + restated
         val definitions = ChordSheetDefinitions.definitions(lines.map { it.text }, kinds, omitted)
         val dropped = omitted + definitions.dropped
-        val stacks = if (isTyped) ChordSheetStacks.of(ChordSheetRowColumns.withLostSetApart(lines, kinds, candidates), kinds, candidates, dropped) else ChordSheetStacks.asPrinted(lines, candidates, dropped)
+        val stacks = if (isTyped) ChordSheetStacks.of(ChordSheetRowColumns.withLostSetApart(lines, kinds, candidates), kinds, candidates, dropped) else ChordSheetStacks(lines, candidates, dropped)
         val song = SongStructure.Song(
             // A credit printed both under the title and as a labelled line names the song once.
             header = (header + definitions.entries).distinct(),
@@ -372,12 +371,12 @@ public object ChordSheetConverter {
      */
     internal fun chordCandidates(lines: List<Rendered>): List<List<Token>?> {
         val hasLatinChords = lines.any { line -> line.writing?.isLatin == true || tokens(line.text).any { isLatinChordBeyondNote(it.text) } }
-        val rows = lines.map(::chordTokens)
+        val rows = lines.map { it.row?.tokens }
         // A row of bare capitals typed one space apart is as likely a lettered list ("A B C D"); a chord beyond a bare
         // letter elsewhere, or a heading, says the sheet is a song. Measured rows (a PDF's, a Word document's) are
         // spaced by their glyphs' positions rather than their text, so the guard reads character columns only.
         val hasRicherChords = rows.any { row -> row?.any { rowChord(it.text) && !isBareLetter(it.text) } == true }
-        val hasHeading = lines.any { ChordSheetHeadings.parse(it.text) != null }
+        val hasHeading = lines.any { it.heading != null }
         val isSheet = ChordSheetLoneChords.isSheet(lines, rows)
         return rows.mapIndexed { index, row ->
             if (lines[index].isBehindWords) return@mapIndexed row
@@ -386,18 +385,18 @@ public object ChordSheetConverter {
                     !hasRicherChords && !hasHeading && !isSheet && it.size >= 2 && isCharacterColumns(lines[index]) && !isPositioned(it) &&
                         it.all { word -> isBareLetter(word.text) }
                 }
-                ?.takeUnless { it.any { word -> word.end > word.index + word.text.length } && index > 0 && isLabelOnly(lines[index - 1].text) }
+                ?.takeUnless { it.any { word -> word.end > word.index + word.text.length } && index > 0 && isLabelOnly(lines[index - 1]) }
         }
     }
 
-    private fun isLabelOnly(text: String) = text.trimEnd().endsWith(':') && ChordSheetHeadings.parse(text) == null
+    private fun isLabelOnly(line: Rendered) = line.text.trimEnd().endsWith(':') && line.heading == null
 
     /** The value of the first of [header]'s entries naming [name]. */
     private fun headerEntry(header: List<String>, name: String) = header.firstOrNull { it.startsWith("{$name: ") }?.removePrefix("{$name: ")?.removeSuffix("}")
 
     /** Chords written in parentheses inside the lyrics, `(Am)`, are taken for chords only where most parentheses hold one. */
     private fun convertsParentheses(lines: List<Rendered>): Boolean {
-        val parenthesized = lines.filter { chordTokens(it) == null }.flatMap { parentheses.findAllInOnePass(it.text).toList() }
+        val parenthesized = lines.filter { it.row == null }.flatMap { parentheses.findAllInOnePass(it.text).toList() }
         return parenthesized.isNotEmpty() && parenthesized.count { chord(it.groupValues[1]) } * 2 > parenthesized.size
     }
 

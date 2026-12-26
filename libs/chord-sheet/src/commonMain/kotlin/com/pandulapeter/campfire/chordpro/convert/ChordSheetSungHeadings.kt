@@ -13,11 +13,11 @@ package com.pandulapeter.campfire.chordpro.convert
  * What the rest of a song says of a line that is a heading's word and as likely sung ([ChordSheetHeadings.Heading.isAmbiguous]):
  * one typed and set as the song's sure headings are is a heading.
  */
-internal class ChordSheetSungHeadings(private val lines: List<Rendered>, private val features: List<LineFeatures>) {
+internal class ChordSheetSungHeadings(private val lines: List<Rendered>) {
 
     /** Whether the song's bare sure headings over their words are written in lowercase, and in capitals only, each where two are. */
     private val sureCases: Set<Boolean> by lazy {
-        lines.indices.filter { features[it].heading?.isAmbiguous == false && isBareOverWords(it) }
+        lines.indices.filter { lines[it].isHeading && isBareOverWords(it) }
             .groupingBy { hasLowercase(it) }.eachCount().filterValues { it > 1 }.keys
     }
 
