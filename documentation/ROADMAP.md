@@ -15,11 +15,24 @@ What's planned for Campfire, grouped by area.
 
 In progress, unattended, in this order, before 6.3.0.
 
-- **Songs read rightly from any page or document**: what landed on 2026-12-24 and 25 takes the web pages clearly wrong
-  from 72 % to 36 % on pages nobody had tuned for. Left: chord rows, choruses, titles, and tabs of web pages, being
-  tested; then the blind comparison once more. Plan: [import-quality.md](plans/import-quality.md)
+- **Songs read rightly from any page or document**: against 6.2.0, pages clearly wrong fell from 73 % to 31 % on unseen
+  pages of our own collection, but only from 89 % to 80 % on 110 pages of sites the collection lacks. Left: large
+  songbook PDFs, which take 13 to 20 seconds on Android and freeze the web page, and rows of chords left as text for one
+  piece of the row that is not read. Plan: [import-quality.md](plans/import-quality.md)
 - **The translations read on the screens they are drawn on**, in all 15 languages: read and corrected once, with what
-  large text cut off. Left: a second reading of every screen once the rest has landed. Plan: [translations-in-context.md](plans/translations-in-context.md)
+  large text cut off. Left: the last languages of the second reading, and its corrections.
+  Plan: [translations-in-context.md](plans/translations-in-context.md)
+
+## After 6.3.0
+
+The import on sites nobody has seen. Both are judged blind on the 110 pages of 65 sites kept for it in the page corpus
+(`unseen-2026-12-26`), which are never trained or tuned on, and ship only where they are clearly better.
+
+- **A page's own data read for its title and artist**: many sites state both for search engines (JSON-LD and the page's
+  meta tags), which needs no guessing and no rule for a site. First count how many of the collected pages have it.
+- **The page model trained on many sites instead of many pages of a few**: the collection holds 230 sites, but 239 of its
+  pages are of one. A few pages each of several hundred more, in every language of the app, for the songs still refused
+  whole and the clutter still kept.
 
 ## Long-term
 
