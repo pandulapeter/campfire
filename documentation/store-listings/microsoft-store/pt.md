@@ -42,15 +42,17 @@ Quem traz as músicas é você: cole uma cifra, importe seus arquivos ou escreva
 Traga suas músicas
 • Cole uma cifra ou arraste-a para a janela, e ela abre no editor. Os acordes escritos sobre a letra viram acordes de verdade que você pode transpor
 • Cole uma página da web inteira, ou só o link dela, e o Campfire fica só com a música, sem o resto da página, como faz com PDFs e documentos do Word
-• Importe arquivos ChordPro, de texto simples, PDF, Word e ABC, arquivos zip inteiros e backups de outros apps de cancioneiro, revisados antes de qualquer coisa ser salva
+• Importe arquivos ChordPro, de texto simples, PDF, Word, ABC e MusicXML, arquivos zip inteiros e backups de outros apps de cancioneiro, revisados antes de qualquer coisa ser salva
 
 Leia sem usar as mãos
 • Vire página ou coluna com um clique, as setas do teclado ou um pedal Bluetooth de virar página, e chegue a cada linha só com Cima e Baixo
 • Ou rolagem automática: uma coluna que rola sozinha, na velocidade definida para cada música
-• Melodias ABC desenhadas como partitura, também no PDF
+• Desenhe na música com caneta, marca-texto e borracha; os desenhos ficam guardados no arquivo da música e são impressos no PDF
+• Tela do público: a letra da sua página, bem grande, numa segunda tela ou numa janela própria, virando junto com a sua página
+• Melodias ABC e partituras MusicXML desenhadas em notação musical, também no PDF
 • Imagens nas páginas da música, como uma foto da partitura, também no PDF
 • Tamanho do texto ajustável, letra em negrito, seções que você pode recolher, e capa e links para gravações em cada música
-• Desative os acordes para quem na sala só canta
+• Acordes acima da letra ou dentro dela, sobre um fundo se você quiser, ou desativados para quem na sala só canta
 • O modo Somente leitura impede que um clique sem querer altere uma música no meio do show
 
 Transposição, acordes e escalas
@@ -66,12 +68,13 @@ Repertórios
 • Cada repertório guarda seu próprio tom, capotraste e andamento para cada música
 • Dê uma data ao show, veja a contagem regressiva e a duração total do repertório
 • Arquive um repertório depois do show em vez de excluí-lo
+• Restaure uma música ou um repertório excluído por até 30 dias, no dispositivo em que você o excluiu
 
 Imprimir, compartilhar e sincronizar
 • Salve uma cifra ou um repertório inteiro como PDF pronto para imprimir, com o seu tamanho de papel e suas colunas
-• Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire, sempre atualizado com as suas alterações
+• Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire, ou segue para receber suas alterações futuras, somente para leitura
 • Faça backup da biblioteca inteira num arquivo zip
-• Sincronização opcional pelo seu próprio Dropbox ou Google Drive, automática a cada alteração
+• Sincronização opcional pelo seu próprio Dropbox ou Google Drive, automática a cada alteração, incluindo os ajustes do app, se você quiser
 
 Afinador
 • Afine violão, baixo, ukulele, violino, bandolim ou banjo corda por corda, em várias afinações, ou qualquer instrumento no modo cromático
@@ -105,7 +108,7 @@ Do seu jeito
 • Inglês, húngaro, romeno, alemão, espanhol, francês, italiano, hebraico, português, polonês, tcheco, eslovaco, ucraniano, holandês, grego e persa, alternáveis dentro do app
 
 Suas músicas são suas
-Sua biblioteca é uma pasta de arquivos de texto ChordPro comuns no seu dispositivo. O Campfire funciona offline, não precisa de conta e não coleta nada pessoal: sem anúncios e sem rastreamento. Ele só se conecta para uma verificação diária e anônima de atualizações e para o que você pede: sincronizar e compartilhar pelo seu próprio Dropbox ou Google Drive, sem nenhum servidor no meio, abrir um link compartilhado, buscar capas, detalhes das músicas e as imagens que as músicas indicam por link, e ler no seu dispositivo a página da web cujo link você cola. Você pode exportar tudo a qualquer momento.
+Sua biblioteca é uma pasta de arquivos de texto ChordPro comuns no seu dispositivo. O Campfire funciona offline, não precisa de conta e não coleta nada pessoal: sem anúncios e sem rastreamento. Ele só se conecta para uma verificação diária e anônima de atualizações e para o que você pede: sincronizar e compartilhar pelo seu próprio Dropbox ou Google Drive, sem nenhum servidor no meio, abrir um link compartilhado ou verificar se um link que você segue mudou, buscar capas, detalhes das músicas e as imagens que as músicas indicam por link, e ler no seu dispositivo a página da web cujo link você cola. Você pode exportar tudo a qualquer momento.
 
 O Campfire é de código aberto, sob a Mozilla Public License 2.0.
 ```
@@ -137,10 +140,10 @@ Letras e cifras dispostas em tantas colunas quanto couberem na janela, para cada
 Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nos formatos que você realmente toca
 ```
 ```
-Uma aba Acordes com os acordes comuns de cada tom, e qualquer acorde encontrado pelo nome
+Uma aba Acordes com os acordes comuns de cada tom, e uma aba Escalas que desenha e toca todas as escalas e modos no seu instrumento, com as escalas que combinam com cada música
 ```
 ```
-Uma aba Escalas que desenha e toca todas as escalas e modos no seu instrumento, e as escalas que combinam com cada música
+Desenhe na música com caneta, marca-texto e borracha; os desenhos ficam guardados no arquivo da música e são impressos no PDF
 ```
 ```
 Um afinador para violão, baixo, ukulele, violino, bandolim ou banjo, com notas de referência e modo cromático
@@ -149,7 +152,7 @@ Um afinador para violão, baixo, ukulele, violino, bandolim ou banjo, com notas 
 Um metrônomo que começa no andamento, no compasso e nos acentos de cada música, com tap tempo e cinco sons
 ```
 ```
-Selecione várias músicas de uma vez para adicioná-las a repertórios, marcá-las com tags, definir os idiomas ou exportá-las
+Tela do público: a letra da sua página, bem grande, numa segunda tela ou numa janela própria, virando junto com a sua página
 ```
 ```
 Imagens nas páginas da música, como uma foto da partitura, e PDFs, gravações ou vídeos anexados a ela
@@ -158,10 +161,10 @@ Imagens nas páginas da música, como uma foto da partitura, e PDFs, gravações
 Edite uma música como ela aparece na página, arrastando os acordes para as sílabas, ou como texto ChordPro com destaque de sintaxe e marcas de erro
 ```
 ```
-Importe arquivos ChordPro, de texto simples, PDF, Word e ABC (desenhados como partitura), arquivos zip e backups de outros apps de cancioneiro
+Importe arquivos ChordPro, de texto simples, PDF e Word, melodias ABC e partituras MusicXML (desenhadas em notação musical), arquivos zip e backups de outros apps de cancioneiro
 ```
 ```
-Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire
+Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire, ou segue para receber suas alterações futuras
 ```
 ```
 Sincronização opcional pelo seu próprio Dropbox ou Google Drive, sem nenhum outro servidor no meio

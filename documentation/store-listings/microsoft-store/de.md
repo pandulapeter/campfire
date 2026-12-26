@@ -41,15 +41,17 @@ Die Songs bringst du mit: Füge ein Akkordblatt ein, importiere deine Dateien od
 Bring deine Songs mit
 • Füge ein Akkordblatt ein oder zieh es ins Fenster, und es öffnet sich im Editor. Akkorde über dem Text werden zu echten Akkorden, die du transponieren kannst
 • Füge eine ganze Webseite oder nur ihren Link ein, und Campfire behält nur den Song und lässt den Rest der Seite weg, wie bei PDF- und Word-Dokumenten
-• Importiere ChordPro-, Text-, PDF-, Word- und ABC-Dateien, ganze Zip-Archive und Backups anderer Songbook-Apps, alles zum Durchsehen, bevor etwas gespeichert wird
+• Importiere ChordPro-, Text-, PDF-, Word-, ABC- und MusicXML-Dateien, ganze Zip-Archive und Backups anderer Songbook-Apps, alles zum Durchsehen, bevor etwas gespeichert wird
 
 Freihändig lesen
 • Blättere per Klick, Pfeiltasten oder Bluetooth-Blätterpedal seiten- oder spaltenweise um und erreiche jede Zeile allein mit Hoch und Runter
 • Oder Auto-Scroll: eine einzige Spalte, die von selbst scrollt, mit eigener Geschwindigkeit für jeden Song
-• ABC-Melodien als Noten gezeichnet, auch im PDF
+• Mit Stift, Textmarker und Radierer auf Songs zeichnen; die Zeichnungen bleiben in der Song-Datei und werden im PDF mitgedruckt
+• Publikumsbildschirm: der Text deiner Seite in großer Schrift auf einem zweiten Bildschirm oder in einem eigenen Fenster; er blättert mit deiner Seite um
+• ABC-Melodien und MusicXML-Partituren als Noten gezeichnet, auch im PDF
 • Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, auch im PDF
 • Einstellbare Textgröße, fetter Songtext, einklappbare Abschnitte sowie zu jedem Song Cover und Links zu Aufnahmen
-• Schalte die Akkorde ab für alle im Raum, die nur singen
+• Akkorde über dem Text oder im Text, auf Wunsch mit Hintergrund, oder abgeschaltet für alle im Raum, die nur singen
 • Der Modus „Nur lesen“ verhindert, dass ein versehentlicher Klick mitten im Set einen Song ändert
 
 Transponieren, Akkorde und Tonleitern
@@ -65,12 +67,13 @@ Setlists
 • Jede Setlist merkt sich für jeden Song ihre eigene Tonart, ihren Capo und ihr Tempo
 • Gib dem Auftritt ein Datum und sieh den Countdown bis dahin sowie die Gesamtdauer des Sets
 • Archiviere eine Setlist nach dem Auftritt, statt sie zu löschen
+• Stell gelöschte Songs und Setlists 30 Tage lang wieder her, auf dem Gerät, auf dem du sie gelöscht hast
 
 Drucken, teilen und synchronisieren
 • Speichere ein Akkordblatt oder eine ganze Setlist als druckfertiges PDF, mit deinem Papierformat und deinen Spalten
-• Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, immer auf dem Stand deiner Änderungen
+• Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, oder dem man folgt, um schreibgeschützt auch deine späteren Änderungen zu bekommen
 • Sichere die ganze Bibliothek als Zip
-• Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, automatisch nach jeder Änderung
+• Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, automatisch nach jeder Änderung, auf Wunsch auch für die Einstellungen der App
 
 Stimmgerät
 • Stimme Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo Saite für Saite, in vielen Stimmungen, oder jedes Instrument chromatisch
@@ -104,7 +107,7 @@ Ganz nach deinem Geschmack
 • Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch, Griechisch und Persisch, in der App umschaltbar
 
 Deine Songs gehören dir
-Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur für eine anonyme tägliche Update-Prüfung und für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox oder dein eigenes Google Drive, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Laden von Coverbildern, Song-Details und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
+Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur für eine anonyme tägliche Update-Prüfung und für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox oder dein eigenes Google Drive, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Abrufen von Änderungen an Links, denen du folgst, zum Laden von Coverbildern, Song-Details und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
 
 Campfire ist Open Source unter der Mozilla Public License 2.0.
 ```
@@ -136,10 +139,10 @@ Texte und Akkorde in so vielen Spalten, wie das Fenster Platz bietet, damit ein 
 Akkorddiagramme für Gitarre, Ukulele, Mandoline, Banjo oder Keyboard, auch in alternativen Stimmungen, in den Griffen, die du wirklich spielst
 ```
 ```
-Unter „Akkorde“ die gängigen Akkorde jeder Tonart, und jeder Akkord über seinen Namen zu finden
+Unter „Akkorde“ die gängigen Akkorde jeder Tonart, unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument, und zu jedem Song die passenden Tonleitern
 ```
 ```
-Unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument, und die Tonleitern, die zu jedem Song passen
+Mit Stift, Textmarker und Radierer auf Songs zeichnen; die Zeichnungen bleiben in der Song-Datei und werden im PDF mitgedruckt
 ```
 ```
 Ein Stimmgerät für Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo, mit Referenztönen und chromatischem Modus
@@ -148,7 +151,7 @@ Ein Stimmgerät für Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo, mit Re
 Ein Metronom, das mit Tempo, Taktart und Akzenten jedes Songs startet, mit Tempo-Eintappen und fünf Klängen
 ```
 ```
-Wähle mehrere Songs auf einmal aus, um sie zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
+Publikumsbildschirm: der Text deiner Seite in großer Schrift auf einem zweiten Bildschirm oder in einem eigenen Fenster; er blättert mit deiner Seite um
 ```
 ```
 Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, und an ihn angehängte PDFs, Aufnahmen oder Videos
@@ -157,10 +160,10 @@ Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, und an ihn angehäng
 Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung und Fehlermarkierungen
 ```
 ```
-Importiere ChordPro-, Text-, PDF-, Word- und ABC-Dateien (als Noten gezeichnet), Zip-Archive und Backups anderer Songbook-Apps
+Importiere ChordPro-, Text-, PDF- und Word-Dateien, ABC-Melodien und MusicXML-Partituren (als Noten gezeichnet), Zip-Archive und Backups anderer Songbook-Apps
 ```
 ```
-Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann
+Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, oder dem man folgt, um auch deine späteren Änderungen zu bekommen
 ```
 ```
 Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, ohne weiteren Server dazwischen

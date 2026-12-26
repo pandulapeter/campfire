@@ -41,15 +41,17 @@ Cântecele le aduci tu: lipește o fișă de acorduri, importă-ți fișierele s
 Adu-ți cântecele
 • Lipește o fișă de acorduri sau trage-o în fereastră, iar ea se deschide în editor. Acordurile scrise deasupra versurilor devin acorduri adevărate, pe care le poți transpune
 • Lipește o pagină web întreagă, ori doar linkul ei, iar Campfire păstrează doar cântecul, fără restul paginii, ca la PDF-uri și documente Word
-• Importă fișiere ChordPro, text simplu, PDF, Word și ABC, arhive zip întregi și backupuri ale altor aplicații de cântece, verificate înainte să se salveze ceva
+• Importă fișiere ChordPro, text simplu, PDF, Word, ABC și MusicXML, arhive zip întregi și backupuri ale altor aplicații de cântece, verificate înainte să se salveze ceva
 
 Citire cu mâinile pe instrument
 • Întoarce o pagină sau o coloană cu un clic, cu tastele săgeți sau cu o pedală Bluetooth de întors pagini și ajungi la fiecare rând doar cu Sus și Jos
 • Sau derulare automată: o coloană care se mișcă singură, cu o viteză proprie pentru fiecare cântec
-• Melodii ABC desenate ca partitură, și în PDF
+• Desenează pe un cântec cu un stilou, un evidențiator și o radieră; desenele se păstrează în fișierul cântecului și apar în PDF
+• Ecranul publicului: versurile de pe pagina ta, cu litere mari, pe un al doilea ecran sau într-o fereastră separată, cu paginile întoarse odată cu ale tale
+• Melodii ABC și fișiere MusicXML desenate ca partitură, și în PDF
 • Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și în PDF
 • Mărimea textului reglabilă, versuri îngroșate, secțiuni pe care le poți plia, iar la fiecare cântec coperta și linkuri spre înregistrări
-• Ascunde acordurile pentru cei din încăpere care cântă doar din voce
+• Acorduri deasupra versurilor sau în interiorul lor, pe un fundal dacă vrei, ori ascunse pentru cei din încăpere care cântă doar din voce
 • Modul Doar citire nu lasă un clic accidental să schimbe un cântec în mijlocul concertului
 
 Transpunere, acorduri și game
@@ -65,12 +67,13 @@ Liste
 • Fiecare listă păstrează propria tonalitate, propriul capodastru și propriul tempo pentru fiecare cântec
 • Dă-i concertului o dată, vezi numărătoarea inversă până la el și durata totală a setului
 • Arhivează o listă după concert în loc s-o ștergi
+• Restaurează un cântec sau o listă ștearsă, timp de 30 de zile, pe dispozitivul de pe care ai șters
 
 Tipărire, partajare, sincronizare
 • Salvează o fișă de acorduri sau o listă întreagă ca PDF gata de tipar, cu formatul de hârtie și coloanele alese de tine
-• Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire, ținut la zi cu modificările tale
+• Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire sau îl urmărește ca să primească modificările tale ulterioare, doar pentru citire
 • Fă backup întregii biblioteci într-o arhivă zip
-• Sincronizare opțională prin propriul tău Dropbox sau Google Drive, automată după fiecare modificare
+• Sincronizare opțională prin propriul tău Dropbox sau Google Drive, automată după fiecare modificare, inclusiv pentru setările aplicației, dacă alegi asta
 
 Acordor
 • Acordează coardă cu coardă chitara, basul, ukulele, vioara, mandolina sau banjo, în multe acordaje, sau orice instrument în modul cromatic
@@ -104,7 +107,7 @@ Pe gustul tău
 • Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză, greacă și persană, de ales din aplicație
 
 Cântecele tale sunt ale tale
-Biblioteca ta este un dosar cu fișiere text ChordPro obișnuite, pe dispozitivul tău. Campfire funcționează offline, nu cere cont și nu colectează nimic personal: fără reclame și fără urmărire. Iese pe internet doar pentru o verificare zilnică anonimă a actualizărilor și pentru ce îi ceri: ca să sincronizeze și să partajeze prin propriul tău Dropbox sau Google Drive, fără niciun server la mijloc, ca să deschidă un link partajat, ca să descarce coperte, detalii despre cântece și imaginile spre care trimit cântecele și ca să citească, pe dispozitivul tău, pagina web al cărei link îl lipești. Poți exporta totul oricând.
+Biblioteca ta este un dosar cu fișiere text ChordPro obișnuite, pe dispozitivul tău. Campfire funcționează offline, nu cere cont și nu colectează nimic personal: fără reclame și fără urmărire. Iese pe internet doar pentru o verificare zilnică anonimă a actualizărilor și pentru ce îi ceri: ca să sincronizeze și să partajeze prin propriul tău Dropbox sau Google Drive, fără niciun server la mijloc, ca să deschidă un link partajat sau să verifice dacă s-a modificat unul pe care îl urmărești, ca să descarce coperte, detalii despre cântece și imaginile spre care trimit cântecele și ca să citească, pe dispozitivul tău, pagina web al cărei link îl lipești. Poți exporta totul oricând.
 
 Campfire este open source, sub licența Mozilla Public License 2.0.
 ```
@@ -136,10 +139,10 @@ Versuri și acorduri așezate pe atâtea coloane câte încap în fereastră, ca
 Diagrame de acorduri pentru chitară, ukulele, mandolină, banjo sau claviatură, și în acordaje alternative, în pozițiile pe care chiar le folosești
 ```
 ```
-O filă Acorduri cu acordurile uzuale din fiecare tonalitate și orice acord găsit după nume
+O filă Acorduri cu acordurile uzuale din fiecare tonalitate și o filă Game care desenează și cântă orice gamă și orice mod pe instrumentul tău, cu gamele potrivite fiecărui cântec
 ```
 ```
-O filă Game care desenează și cântă orice gamă și orice mod pe instrumentul tău, plus gamele potrivite fiecărui cântec
+Desenează pe un cântec cu un stilou, un evidențiator și o radieră; desenele se păstrează în fișierul cântecului și apar în PDF
 ```
 ```
 Un acordor pentru chitară, bas, ukulele, vioară, mandolină sau banjo, cu tonuri de referință și mod cromatic
@@ -148,7 +151,7 @@ Un acordor pentru chitară, bas, ukulele, vioară, mandolină sau banjo, cu tonu
 Un metronom care pornește în tempoul, măsura și accentele fiecărui cântec, cu tempo bătut cu degetul și cinci sunete
 ```
 ```
-Selectează mai multe cântece deodată ca să le adaugi în liste, să le etichetezi, să le setezi limbile sau să le exporți
+Ecranul publicului: versurile de pe pagina ta, cu litere mari, pe un al doilea ecran sau într-o fereastră separată, cu paginile întoarse odată cu ale tale
 ```
 ```
 Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și PDF-uri, înregistrări sau videoclipuri atașate lui
@@ -157,10 +160,10 @@ Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și PDF-
 Editezi un cântec așa cum e desenat, trăgând acordurile peste silabele lor, sau ca text ChordPro cu sintaxă colorată și erori marcate
 ```
 ```
-Importă fișiere ChordPro, text simplu, PDF, Word și ABC (desenate ca partitură), arhive zip și backupuri ale altor aplicații de cântece
+Importă fișiere ChordPro, text simplu, PDF și Word, melodii ABC și fișiere MusicXML (desenate ca partitură), arhive zip și backupuri ale altor aplicații de cântece
 ```
 ```
-Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire
+Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire sau îl urmărește ca să primească modificările tale ulterioare
 ```
 ```
 Sincronizare opțională prin propriul tău Dropbox sau Google Drive, fără niciun alt server la mijloc

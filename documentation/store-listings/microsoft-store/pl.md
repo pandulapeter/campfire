@@ -41,15 +41,17 @@ Piosenki dodajesz ty: wklej tekst z akordami, zaimportuj swoje pliki albo napisz
 Dodaj swoje piosenki
 • Wklej tekst z akordami lub przeciągnij go na okno, a otworzy się w edytorze. Akordy zapisane nad tekstem staną się prawdziwymi akordami, które możesz transponować
 • Wklej całą stronę internetową albo tylko jej link, a Campfire zachowa samą piosenkę, bez reszty strony, tak jak w plikach PDF i Word
-• Importuj pliki ChordPro, zwykłe pliki tekstowe, PDF, Word i ABC, całe archiwa zip oraz kopie zapasowe innych aplikacji ze śpiewnikami, a przed zapisaniem czegokolwiek wszystko przejrzysz
+• Importuj pliki ChordPro, zwykłe pliki tekstowe, PDF, Word, ABC i MusicXML, całe archiwa zip oraz kopie zapasowe innych aplikacji ze śpiewnikami, a przed zapisaniem czegokolwiek wszystko przejrzysz
 
 Czytanie bez użycia rąk
 • Przewracaj stronę lub kolumnę kliknięciem, z klawiatury albo pedałem Bluetooth do przewracania stron, a do każdej linijki dotrzesz samymi strzałkami w górę i w dół
 • Albo autoprzewijanie: jedna kolumna, która przewija się sama, z prędkością ustawioną dla każdej piosenki
-• Melodie ABC rysowane jako nuty
+• Rysuj na piosence piórem i zakreślaczem, a poprawiaj gumką; rysunki są zapisywane w pliku piosenki i drukowane w PDF
+• Ekran dla publiczności: duże słowa z twojej strony na drugim ekranie lub w osobnym oknie, zmieniające się razem z twoją stroną
+• Melodie ABC i partytury MusicXML rysowane jako nuty, także w PDF
 • Obrazy na stronach piosenki, na przykład zdjęcie nut
 • Regulowany rozmiar tekstu, pogrubiony tekst, sekcje, które możesz zwinąć, a przy każdej piosence okładka i linki do nagrań
-• Wyłącz akordy dla tych, którzy tylko śpiewają
+• Akordy nad tekstem lub w tekście, z tłem, jeśli chcesz, albo wyłączone dla tych, którzy tylko śpiewają
 • Tryb tylko do odczytu: przypadkowe kliknięcie nie zmieni piosenki w trakcie koncertu
 
 Transpozycja, akordy i skale
@@ -65,12 +67,13 @@ Setlisty
 • Każda setlista pamięta własną tonację, kapodaster i tempo każdej piosenki
 • Nadaj koncertowi datę, śledź odliczanie i łączny czas trwania setu
 • Po koncercie zarchiwizuj setlistę, zamiast ją usuwać
+• Przywracaj usuniętą piosenkę lub setlistę przez 30 dni na urządzeniu, na którym ją usunięto
 
 Druk, udostępnianie i synchronizacja
 • Zapisz tekst z akordami lub całą setlistę jako PDF gotowy do druku, z twoim formatem papieru i kolumnami
-• Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze z twoimi najnowszymi zmianami
+• Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire albo zacznie obserwować, by dostawać twoje późniejsze zmiany, tylko do odczytu
 • Zrób kopię zapasową całej biblioteki w pliku zip
-• Opcjonalna synchronizacja przez twojego Dropboksa albo twój Dysk Google, automatyczna po każdej zmianie
+• Opcjonalna synchronizacja przez twojego Dropboksa albo twój Dysk Google, automatyczna po każdej zmianie, a jeśli chcesz, także z ustawieniami aplikacji
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument w trybie chromatycznym
@@ -104,7 +107,7 @@ Po twojemu
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki, grecki i perski, do przełączenia w aplikacji
 
 Twoje piosenki należą do ciebie
-Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera żadnych danych osobowych: bez reklam i bez śledzenia. Łączy się z internetem tylko raz dziennie, by anonimowo sprawdzić aktualizacje, i wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboksa albo twój Dysk Google, bez żadnego serwera pośrodku, by otworzyć udostępniony link, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
+Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera żadnych danych osobowych: bez reklam i bez śledzenia. Łączy się z internetem tylko raz dziennie, by anonimowo sprawdzić aktualizacje, i wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboksa albo twój Dysk Google, bez żadnego serwera pośrodku, by otworzyć udostępniony link lub sprawdzić, czy zmienił się ten, który obserwujesz, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
 
 Campfire jest open source na licencji Mozilla Public License 2.0.
 ```
@@ -136,10 +139,10 @@ Teksty i akordy rozłożone na tyle kolumn, ile zmieści okno, więc piosenka za
 Diagramy akordów na gitarę, ukulele, mandolinę, banjo i klawisze, także w alternatywnych strojach, w chwytach, których naprawdę używasz
 ```
 ```
-Karta Akordy z popularnymi akordami każdej tonacji, a każdy akord znajdziesz po nazwie
+Karta Akordy z popularnymi akordami każdej tonacji oraz karta Skale, która rysuje i odgrywa każdą skalę i każdy modus na twoim instrumencie, wraz ze skalami pasującymi do każdej piosenki
 ```
 ```
-Karta Skale, która rysuje i odgrywa każdą skalę i każdy modus na twoim instrumencie, oraz skale pasujące do każdej piosenki
+Rysuj na piosence piórem i zakreślaczem, a poprawiaj gumką; rysunki są zapisywane w pliku piosenki i drukowane w PDF
 ```
 ```
 Tuner do gitary, basu, ukulele, skrzypiec, mandoliny i banjo, z dźwiękami wzorcowymi i trybem chromatycznym
@@ -148,7 +151,7 @@ Tuner do gitary, basu, ukulele, skrzypiec, mandoliny i banjo, z dźwiękami wzor
 Metronom, który startuje z tempem, metrum i akcentami każdej piosenki, z wystukiwaniem tempa i pięcioma dźwiękami
 ```
 ```
-Zaznacz kilka piosenek naraz, by dodać je do setlist, otagować, ustawić ich języki lub wyeksportować
+Ekran dla publiczności: duże słowa z twojej strony na drugim ekranie lub w osobnym oknie, zmieniające się razem z twoją stroną
 ```
 ```
 Obrazy na stronach piosenki, na przykład zdjęcie nut, oraz załączone do niej pliki PDF, nagrania lub wideo
@@ -157,10 +160,10 @@ Obrazy na stronach piosenki, na przykład zdjęcie nut, oraz załączone do niej
 Edytuj piosenkę tak, jak wygląda, przeciągając akordy na ich sylaby, albo jako tekst ChordPro z podświetlaniem składni i znacznikami błędów
 ```
 ```
-Importuj pliki ChordPro, tekstowe, PDF, Word i ABC (rysowane jako nuty), archiwa zip oraz kopie zapasowe innych aplikacji ze śpiewnikami
+Importuj pliki ChordPro, tekstowe, PDF i Word, melodie ABC i partytury MusicXML (rysowane jako nuty), archiwa zip oraz kopie zapasowe innych aplikacji ze śpiewnikami
 ```
 ```
-Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire
+Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire albo zacznie obserwować, by dostawać twoje późniejsze zmiany
 ```
 ```
 Opcjonalna synchronizacja przez twojego Dropboksa albo twój Dysk Google, bez żadnego innego serwera pośrodku

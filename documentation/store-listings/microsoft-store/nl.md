@@ -41,15 +41,17 @@ De nummers breng je zelf mee: plak een akkoordenblad, importeer je bestanden of 
 Neem je nummers mee
 • Plak een akkoordenblad of sleep het naar het venster, en het opent in de editor. Akkoorden boven de songtekst worden echte akkoorden die je kunt transponeren
 • Plak een hele webpagina, of alleen de link, en Campfire houdt alleen het nummer over en laat de rest van de pagina weg, net als bij PDF- en Word-documenten
-• Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden, hele zip-archieven en back-ups van andere songboek-apps, die je nakijkt voordat er iets wordt opgeslagen
+• Importeer ChordPro-, tekst-, PDF-, Word-, ABC- en MusicXML-bestanden, hele zip-archieven en back-ups van andere songboek-apps, die je nakijkt voordat er iets wordt opgeslagen
 
 Handsfree lezen
 • Sla een pagina of kolom om met een klik, de pijltoetsen of een Bluetooth-bladerpedaal, en bereik elke regel met alleen Omhoog en Omlaag
 • Of automatisch scrollen: één kolom die vanzelf doorloopt, per nummer in eigen tempo
-• ABC-melodieën getekend als bladmuziek, ook in de PDF
+• Teken op een nummer met een pen, een markeerstift en een gum; de tekeningen worden in het nummerbestand bewaard en in de PDF afgedrukt
+• Een publieksscherm toont de tekst van je pagina groot op een tweede scherm of in een eigen venster, en slaat tegelijk met jouw pagina om
+• ABC-melodieën en MusicXML-partituren getekend als bladmuziek, ook in de PDF
 • Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, ook in de PDF
 • Instelbare tekstgrootte, vetgedrukte tekst, secties die je kunt inklappen, en bij elk nummer een albumhoes en links naar opnames
-• Zet de akkoorden uit voor iedereen in de zaal die alleen zingt
+• Akkoorden boven de songtekst of erin, desgewenst op een achtergrond, of uitgezet voor iedereen in de zaal die alleen zingt
 • ‘Alleen lezen’ voorkomt dat een verdwaalde klik midden in een set een nummer verandert
 
 Transponeren, akkoorden en toonladders
@@ -65,12 +67,13 @@ Setlists
 • Elke setlist bewaart per nummer zijn eigen toonsoort, capo en tempo
 • Geef het optreden een datum, zie het aftellen ernaartoe en de totale speelduur van de set
 • Archiveer een setlist na het optreden in plaats van hem te verwijderen
+• Herstel een verwijderd nummer of een verwijderde setlist, 30 dagen lang, op het apparaat waarop je die hebt verwijderd
 
 Printen, delen en synchroniseren
 • Bewaar een akkoordenblad of een hele setlist als printklare PDF, met jouw papierformaat en kolommen
-• Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, altijd bijgewerkt met je wijzigingen
+• Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, of volgt om je latere wijzigingen te krijgen, alleen-lezen
 • Maak een back-up van de hele bibliotheek als zip
-• Optionele synchronisatie via je eigen Dropbox of Google Drive, automatisch na elke wijziging
+• Optionele synchronisatie via je eigen Dropbox of Google Drive, automatisch na elke wijziging, desgewenst ook van de instellingen van de app
 
 Tuner
 • Stem een gitaar, bas, ukelele, viool, mandoline of banjo snaar voor snaar, in allerlei stemmingen, of elk instrument chromatisch
@@ -104,7 +107,7 @@ Helemaal van jou
 • Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens, Nederlands, Grieks en Perzisch, te wisselen in de app
 
 Je nummers zijn van jou
-Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt niets persoonlijks: geen advertenties en geen tracking. Het gaat alleen online voor een anonieme dagelijkse updatecheck en voor wat je zelf vraagt: om te synchroniseren en te delen via je eigen Dropbox of Google Drive, zonder server ertussen, om een gedeelde link te openen, om albumhoezen, gegevens van nummers en de afbeeldingen waar nummers naar linken op te halen, en om op je apparaat een webpagina te lezen waarvan je de link plakt. Je kunt alles op elk moment exporteren.
+Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt niets persoonlijks: geen advertenties en geen tracking. Het gaat alleen online voor een anonieme dagelijkse updatecheck en voor wat je zelf vraagt: om te synchroniseren en te delen via je eigen Dropbox of Google Drive, zonder server ertussen, om een gedeelde link te openen of een link die je volgt op wijzigingen te controleren, om albumhoezen, gegevens van nummers en de afbeeldingen waar nummers naar linken op te halen, en om op je apparaat een webpagina te lezen waarvan je de link plakt. Je kunt alles op elk moment exporteren.
 
 Campfire is open source onder de Mozilla Public License 2.0.
 ```
@@ -136,10 +139,10 @@ Songteksten en akkoorden in zoveel kolommen als er in het venster passen, zodat 
 Akkoorddiagrammen voor gitaar, ukelele, mandoline, banjo of keyboard, ook in andere stemmingen, in de grepen die je echt speelt
 ```
 ```
-Een tabblad ‘Akkoorden’ met de gangbare akkoorden van elke toonsoort, en elk akkoord te vinden op zijn naam
+Een tabblad ‘Akkoorden’ met de gangbare akkoorden van elke toonsoort, en een tabblad ‘Toonladders’ dat elke toonladder en modus tekent en speelt op je instrument, met passende toonladders per nummer
 ```
 ```
-Een tabblad ‘Toonladders’ dat elke toonladder en modus tekent en speelt op je instrument, en de toonladders die bij elk nummer passen
+Teken op een nummer met een pen, een markeerstift en een gum; de tekeningen worden in het nummerbestand bewaard en in de PDF afgedrukt
 ```
 ```
 Een tuner voor gitaar, bas, ukelele, viool, mandoline of banjo, met referentietonen en een chromatische modus
@@ -148,7 +151,7 @@ Een tuner voor gitaar, bas, ukelele, viool, mandoline of banjo, met referentieto
 Een metronoom die start met het tempo, de maatsoort en de accenten van elk nummer, met tempo tikken en vijf geluiden
 ```
 ```
-Selecteer meerdere nummers tegelijk om ze aan setlists toe te voegen, te taggen, hun talen in te stellen of te exporteren
+Een publieksscherm toont de tekst van je pagina groot op een tweede scherm of in een eigen venster, en slaat tegelijk met jouw pagina om
 ```
 ```
 Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, en gekoppelde PDF's, opnames of video's
@@ -157,10 +160,10 @@ Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, en
 Bewerk een nummer direct op de pagina, met akkoorden die je op hun lettergrepen sleept, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
 ```
 ```
-Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden (getekend als bladmuziek), zip-archieven en back-ups van andere songboek-apps
+Importeer ChordPro-, tekst-, PDF- en Word-bestanden, ABC-melodieën en MusicXML-partituren (getekend als bladmuziek), zip-archieven en back-ups van andere songboek-apps
 ```
 ```
-Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent
+Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, of volgt om je latere wijzigingen te krijgen
 ```
 ```
 Optionele synchronisatie via je eigen Dropbox of Google Drive, zonder andere server ertussen

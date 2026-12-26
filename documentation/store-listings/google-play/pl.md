@@ -32,69 +32,68 @@ Teksty i akordy z transpozycją, setlisty, metronom i stroik. Działa offline.
 ```
 Campfire to aplikacja-śpiewnik na teksty i akordy. Trzymaj piosenki w jednym miejscu, transponuj pod swój głos i czytaj, gdy ręce są zajęte instrumentem. Do każdej masz metronom, tuner i zespół, który gra razem z tobą.
 
-Piosenka zajmuje tyle kolumn, ile zmieści ekran, więc przewracasz jak najmniej stron.
+Piosenka zajmuje tyle kolumn, ile zmieści ekran.
 
 Piosenki dodajesz ty: wklej tekst z akordami, zaimportuj pliki albo napisz własne. Campfire nie ma katalogu piosenek.
 
 Dodaj swoje piosenki
 • Wklej, upuść lub udostępnij tekst z akordami, stronę internetową albo sam link do niej: reszta strony odpada, a akordy da się transponować
-• Importuj pliki ChordPro, tekstowe, PDF, Word i ABC, archiwa zip oraz kopie zapasowe innych aplikacji
+• Importuj pliki ChordPro, tekstowe, PDF, Word, ABC i MusicXML, archiwa zip oraz kopie zapasowe innych aplikacji
 
 Czytanie bez użycia rąk
 • Przewracaj stronę lub kolumnę dotknięciem, klawiszem albo pedałem Bluetooth
-• Albo autoprzewijanie: jedna kolumna w tempie piosenki
+• Albo autoprzewijanie w tempie piosenki
+• Rysuj na piosence: pióro, zakreślacz i gumka, także w PDF
+• Ekran dla publiczności: duże słowa z twojej strony na podłączonym telewizorze lub projektorze
 • Melodie ABC rysowane jako nuty
-• Obrazy na stronach piosenki, np. zdjęcie nut
+• Obrazy na stronach piosenki oraz załączone PDF-y, nagrania i wideo
 • Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań
-• Widok „Tylko tekst” dla wokalistów
+• Akordy nad tekstem, w tekście albo ukryte dla wokalistów
 • Tryb tylko do odczytu: przypadkowe dotknięcie nie zmieni piosenki na scenie
 
 Transpozycja, akordy i skale
 • Transponuj i załóż kapodaster: Campfire poda tonację, którą słyszy zespół, albo zmieni same chwyty i zachowa tonację
-• Diagramy akordów na gitarę, ukulele, mandolinę, banjo i klawisze, także w innych strojach
-• Popularne akordy każdej tonacji i każda skala, narysowana i zagrana na twoim instrumencie
-• Każda piosenka podpowiada pasujące skale, a tabulatury trafiają na twój instrument
+• Diagramy akordów na gitarę, ukulele, mandolinę, banjo i klawisze, także w innych strojach, a tabulatury trafiają na twój instrument
+• Popularne akordy każdej tonacji, każda skala narysowana i zagrana oraz skale pasujące do każdej piosenki
 • Zapis akordów: standardowy, niemiecki (H), łaciński (Do Re Mi), Nashville, rzymski lub Sargam
 
 Setlisty
 • Zagraj cały set, a tempo zmieni się od następnego taktu lub miary
 • Każda setlista ma własną tonację, kapodaster i tempo każdej piosenki
-• Data koncertu z odliczaniem i łączny czas trwania setu
+• Data koncertu z odliczaniem i łączny czas setu
 
 Druk, udostępnianie i synchronizacja
 • Teksty z akordami i setlisty w PDF gotowym do druku, z twoim formatem papieru i kolumnami
-• Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze aktualny
-• Opcjonalna automatyczna synchronizacja z twoim Dropboksem albo Dyskiem Google
+• Udostępnij piosenkę lub setlistę jako link albo kod QR: do importu lub obserwowania z późniejszymi zmianami
+• Opcjonalna automatyczna synchronizacja piosenek i ustawień z twoim Dropboksem albo Dyskiem Google
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie
-• Dźwięki wzorcowe do strojenia ze słuchu
 • Słucha tylko, gdy jest na ekranie, i niczego nie zachowuje
 
 Metronom i podkłady
-• Każda piosenka ma własne tempo, metrum i akcenty oraz zmiany tempa
+• Każda piosenka ma własne tempo, metrum, akcenty i zmiany tempa
 • Wystukiwanie tempa, podziały i pięć dźwięków
 • Błysk na każdej mierze, a przy zablokowanym ekranie klika dalej
-• Ćwicz z podkładami: zespół gra akordy i tabulatury albo progresję, w stylach do edycji
+• Podkłady: zespół gra akordy i tabulatury albo progresję, w stylach do edycji
 
 Porządkowanie i edycja
 • Szukaj po tytule, wykonawcy, tagu lub słowach
-• Zaznacz kilka piosenek, by dodać je do setlist, otagować lub wyeksportować
-• Tagi i języki zapisane w plikach piosenek, z 14 kolorami tagów
-• Okładki i szczegóły piosenek z internetu, tylko na życzenie
+• Dodawaj do setlist, taguj i eksportuj kilka piosenek naraz
+• Przywracaj usunięte piosenki i setlisty przez 30 dni
+• Okładki i szczegóły piosenek z internetu
 • Edytuj piosenkę tak, jak wygląda, albo jako tekst ChordPro
-• Załącz PDF, nagranie lub wideo i otwieraj je z piosenki
 
 Po twojemu
-• Jasny i ciemny motyw, suwak sepii i dziesięć schematów kolorów albo kolory twojej tapety
+• Jasny i ciemny motyw, suwak sepii i dziesięć schematów kolorów albo kolory tapety
 • Wyłącz każdą funkcję, której nie używasz
 • Widżety i skróty pod ikoną aplikacji
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki, grecki i perski, przełączane w aplikacji
 
 Twoje piosenki należą do ciebie
-Twoja biblioteka to folder plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych osobowych: bez reklam i śledzenia. Łączy się z siecią tylko na twoją prośbę, po obrazy piosenek i raz dziennie, by anonimowo sprawdzić aktualizacje. Możesz wszystko wyeksportować.
+Twoja biblioteka to folder plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych osobowych: bez reklam i śledzenia. Łączy się z siecią tylko na twoją prośbę, po obrazy piosenek, dla obserwowanych linków i raz dziennie, by anonimowo sprawdzić aktualizacje. Możesz wszystko wyeksportować.
 
 Także na iPhonie, iPadzie, Macu, Windowsie, Linuksie i w przeglądarce: https://campfire-songbook.com
 
-Open source na licencji Mozilla Public License 2.0: https://github.com/pandulapeter/campfire
+Open source (Mozilla Public License 2.0): https://github.com/pandulapeter/campfire
 ```

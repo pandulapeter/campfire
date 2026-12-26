@@ -41,15 +41,17 @@ Les chansons, c'est toi qui les apportes : colle des paroles avec accords, impor
 Apporte tes chansons
 • Colle des paroles avec accords ou fais-les glisser sur la fenêtre, et elles s'ouvrent dans l'éditeur. Les accords écrits au-dessus des paroles deviennent de vrais accords transposables
 • Colle une page web entière, ou juste son lien : Campfire n'en garde que la chanson, sans le superflu de la page, comme pour les PDF et les documents Word
-• Importe des fichiers ChordPro, texte brut, PDF, Word et ABC, des archives zip entières et les sauvegardes d'autres apps de recueil, à vérifier avant que rien ne soit enregistré
+• Importe des fichiers ChordPro, texte brut, PDF, Word, ABC et MusicXML, des archives zip entières et les sauvegardes d'autres apps de recueil, à vérifier avant que rien ne soit enregistré
 
 Lecture mains libres
 • Tourne une page ou une colonne d'un clic, avec les flèches du clavier ou avec une pédale tourne-page Bluetooth, et atteins chaque ligne rien qu'avec Haut et Bas
 • Ou défilement automatique : une seule colonne qui avance toute seule, à la vitesse de chaque chanson
-• Les airs ABC dessinés en partition, dans le PDF aussi
+• Dessine sur une chanson avec un stylo, un surligneur et une gomme ; les dessins sont conservés dans le fichier de la chanson et imprimés dans le PDF
+• Un écran du public : les paroles de ta page, en grand, sur un second écran ou dans leur propre fenêtre, qui tourne les pages avec toi
+• Les airs ABC et les partitions MusicXML dessinés en notation musicale, dans le PDF aussi
 • Des images sur les pages d'une chanson, comme une photo de la partition, dans le PDF aussi
 • Taille du texte réglable, paroles en gras, sections repliables, et pour chaque chanson une pochette et des liens vers des enregistrements
-• Masque les accords pour celles et ceux qui ne font que chanter
+• Accords au-dessus des paroles ou dans le texte, sur un fond si tu veux, ou masqués pour celles et ceux qui ne font que chanter
 • Le mode Lecture seule empêche un clic malencontreux de modifier une chanson en plein concert
 
 Transposition, accords et gammes
@@ -65,12 +67,13 @@ Setlists
 • Chaque setlist garde sa propre tonalité, son capo et son tempo pour chaque chanson
 • Donne une date au concert, avec un compte à rebours et la durée totale de la setlist
 • Archive une setlist après le concert au lieu de la supprimer
+• Pendant 30 jours, restaure une chanson ou une setlist supprimée, sur l'appareil où tu l'as supprimée
 
 Impression, partage et synchronisation
 • Enregistre une chanson ou toute une setlist en PDF prêt à imprimer, avec ton format de papier et tes colonnes
-• Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, tenu à jour avec tes modifications
+• Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, ou suivre pour recevoir tes modifications ultérieures, en lecture seule
 • Sauvegarde toute la bibliothèque dans un zip
-• Synchronisation facultative via ton propre Dropbox ou Google Drive, automatique après chaque modification
+• Synchronisation facultative via ton propre Dropbox ou Google Drive, automatique après chaque modification, avec les réglages de l'app aussi si tu le souhaites
 
 Accordeur
 • Accorde une guitare, une basse, un ukulélé, un violon, une mandoline ou un banjo corde par corde, dans de nombreux accordages, ou n'importe quel instrument en mode chromatique
@@ -104,7 +107,7 @@ Organisation
 • Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais, grec et persan, au choix dans l'app
 
 Tes chansons t'appartiennent
-Ta bibliothèque est un dossier de simples fichiers texte ChordPro sur ton appareil. Campfire fonctionne hors ligne, ne demande aucun compte et ne collecte rien de personnel : ni publicité, ni pistage. Il ne se connecte que pour une vérification anonyme quotidienne des mises à jour et pour ce que tu lui demandes : synchroniser et partager via ton propre Dropbox ou Google Drive, sans serveur intermédiaire, ouvrir un lien partagé, récupérer des pochettes, des infos sur les chansons et les images vers lesquelles elles renvoient, et lire sur ton appareil la page web dont tu colles le lien. Tu peux tout exporter à tout moment.
+Ta bibliothèque est un dossier de simples fichiers texte ChordPro sur ton appareil. Campfire fonctionne hors ligne, ne demande aucun compte et ne collecte rien de personnel : ni publicité, ni pistage. Il ne se connecte que pour une vérification anonyme quotidienne des mises à jour et pour ce que tu lui demandes : synchroniser et partager via ton propre Dropbox ou Google Drive, sans serveur intermédiaire, ouvrir un lien partagé ou vérifier si un lien que tu suis a changé, récupérer des pochettes, des infos sur les chansons et les images vers lesquelles elles renvoient, et lire sur ton appareil la page web dont tu colles le lien. Tu peux tout exporter à tout moment.
 
 Campfire est open source, sous licence Mozilla Public License 2.0.
 ```
@@ -136,10 +139,10 @@ Paroles et accords répartis sur autant de colonnes que la fenêtre peut en cont
 Diagrammes d'accords pour guitare, ukulélé, mandoline, banjo ou clavier, aussi en accordages alternatifs, avec les doigtés que tu joues vraiment
 ```
 ```
-Un onglet Accords avec les accords courants de chaque tonalité, et n'importe quel accord trouvé par son nom
+Un onglet Accords avec les accords courants de chaque tonalité, et un onglet Gammes qui dessine et joue chaque gamme et chaque mode sur ton instrument, avec les gammes qui vont à chaque chanson
 ```
 ```
-Un onglet Gammes qui dessine et joue chaque gamme et chaque mode sur ton instrument, et les gammes qui vont avec chaque chanson
+Dessine sur une chanson avec un stylo, un surligneur et une gomme ; les dessins sont conservés dans le fichier de la chanson et imprimés dans le PDF
 ```
 ```
 Un accordeur pour guitare, basse, ukulélé, violon, mandoline ou banjo, avec sons de référence et mode chromatique
@@ -148,7 +151,7 @@ Un accordeur pour guitare, basse, ukulélé, violon, mandoline ou banjo, avec so
 Un métronome qui démarre au tempo, à la mesure et aux accents de chaque chanson, avec tap tempo et cinq sons
 ```
 ```
-Sélectionne plusieurs chansons à la fois pour les ajouter à des setlists, les étiqueter, définir leurs langues ou les exporter
+Un écran du public : les paroles de ta page, en grand, sur un second écran ou dans leur propre fenêtre, qui tourne les pages avec toi
 ```
 ```
 Des images sur les pages d'une chanson, comme une photo de la partition, et des PDF, enregistrements ou vidéos qui lui sont joints
@@ -157,10 +160,10 @@ Des images sur les pages d'une chanson, comme une photo de la partition, et des 
 Modifie une chanson telle qu'elle s'affiche, en faisant glisser les accords sur leurs syllabes, ou en texte ChordPro avec coloration syntaxique et erreurs signalées
 ```
 ```
-Importe des fichiers ChordPro, texte brut, PDF, Word et ABC (dessinés en partition), des archives zip et les sauvegardes d'autres apps de recueil
+Importe des fichiers ChordPro, texte brut, PDF et Word, des airs ABC et des partitions MusicXML (dessinés en notation musicale), des archives zip et les sauvegardes d'autres apps de recueil
 ```
 ```
-Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire
+Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, ou suivre pour recevoir tes modifications ultérieures
 ```
 ```
 Synchronisation facultative via ton propre Dropbox ou Google Drive, sans aucun autre serveur intermédiaire

@@ -21,7 +21,7 @@ Paste into App Store Connect's pl localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 6.2: szukanie po słowach piosenek, podkład wstrzymywany i wznawiany od tego samego taktu, zmiany tempa i tonacji w pliku piosenki i pogrubiony tekst.
+Nowość w 6.3: rysowanie na piosenkach, słowa na drugim ekranie, obserwowanie udostępnionych setlist, przywracanie usuniętych piosenek i import partytur MusicXML.
 ```
 
 ## Description (4,000 characters max)
@@ -29,60 +29,58 @@ Nowość w 6.2: szukanie po słowach piosenek, podkład wstrzymywany i wznawiany
 ```
 Campfire to aplikacja-śpiewnik na teksty i akordy. Trzymaj piosenki w jednym miejscu, transponuj pod swój głos i czytaj, gdy ręce są zajęte instrumentem. Do każdej masz metronom, tuner i zespół, który gra razem z tobą.
 
-Piosenka zajmuje tyle kolumn, ile zmieści ekran, więc przewracasz jak najmniej stron.
+Piosenka zajmuje tyle kolumn, ile zmieści ekran.
 
 Piosenki dodajesz ty: wklej tekst z akordami, zaimportuj pliki albo napisz własne. Campfire nie ma katalogu piosenek.
 
 Dodaj swoje piosenki
 • Wklej tekst z akordami, stronę internetową albo sam link do niej lub przeciągnij je na okno: reszta strony odpada, a akordy da się transponować
-• Importuj pliki ChordPro, tekstowe, PDF, Word i ABC, archiwa zip oraz kopie zapasowe innych aplikacji
+• Importuj pliki ChordPro, tekstowe, PDF, Word, ABC i MusicXML, archiwa zip oraz kopie zapasowe innych aplikacji
 
 Czytanie bez użycia rąk
 • Przewracaj stronę lub kolumnę kliknięciem, z klawiatury albo pedałem Bluetooth
-• Albo autoprzewijanie: jedna kolumna w tempie piosenki
+• Albo autoprzewijanie w tempie piosenki
+• Rysuj na piosence: pióro, zakreślacz i gumka, także w PDF
+• Ekran dla publiczności: duże słowa z twojej strony na drugim ekranie lub w oknie
 • Melodie ABC rysowane jako nuty
-• Obrazy na stronach piosenki, np. zdjęcie nut
+• Obrazy na stronach piosenki oraz załączone PDF-y, nagrania i wideo
 • Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań
-• Widok „Tylko tekst” dla wokalistów
+• Akordy nad tekstem, w tekście albo ukryte dla wokalistów
 • Tryb tylko do odczytu: przypadkowe kliknięcie nie zmieni piosenki na scenie
 
 Transpozycja, akordy i skale
 • Transponuj i załóż kapodaster: Campfire poda tonację, którą słyszy zespół, albo zmieni same chwyty i zachowa tonację
-• Diagramy akordów na gitarę, ukulele, mandolinę, banjo i klawisze, także w innych strojach
-• Popularne akordy każdej tonacji i każda skala, narysowana i zagrana na twoim instrumencie
-• Każda piosenka podpowiada pasujące skale, a tabulatury trafiają na twój instrument
+• Diagramy akordów na gitarę, ukulele, mandolinę, banjo i klawisze, także w innych strojach, a tabulatury trafiają na twój instrument
+• Popularne akordy każdej tonacji, każda skala narysowana i zagrana oraz skale pasujące do każdej piosenki
 • Zapis akordów: standardowy, niemiecki (H), łaciński (Do Re Mi), Nashville, rzymski lub Sargam
 
 Setlisty
 • Zagraj cały set, a tempo zmieni się od następnego taktu lub miary
 • Każda setlista ma własną tonację, kapodaster i tempo każdej piosenki
 • Data koncertu z odliczaniem i łączny czas trwania setu
-• Po koncercie zarchiwizuj setlistę, zamiast ją usuwać
+• Po koncercie zarchiwizuj setlistę, a usuniętą piosenkę lub setlistę przywróć w ciągu 30 dni
 
 Druk, udostępnianie i synchronizacja
 • Teksty z akordami i setlisty w PDF gotowym do druku, z twoim formatem papieru i kolumnami
-• Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze aktualny
-• Opcjonalna automatyczna synchronizacja z twoim Dropboksem albo Dyskiem Google
+• Udostępnij piosenkę lub setlistę jako link albo kod QR: do importu lub obserwowania z późniejszymi zmianami
+• Opcjonalna automatyczna synchronizacja piosenek i ustawień z twoim Dropboksem albo Dyskiem Google
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie
-• Dźwięki wzorcowe do strojenia ze słuchu
 • Słucha tylko, gdy jest na ekranie, i niczego nie zachowuje
 
 Metronom i podkłady
 • Każda piosenka ma własne tempo, metrum i akcenty oraz zmiany tempa
 • Wystukiwanie tempa, podziały i pięć dźwięków
 • Błysk na każdej mierze i klikanie także w tle
-• Ćwicz z podkładami: zespół gra akordy i tabulatury albo progresję, w stylach do edycji
+• Podkłady: zespół gra akordy i tabulatury albo progresję, w stylach do edycji
 
 Porządkowanie i edycja
 • Szukaj po tytule, wykonawcy, tagu lub słowach
-• Zaznacz kilka piosenek, by dodać je do setlist, otagować lub wyeksportować
-• Tagi i języki zapisane w plikach piosenek, z 14 kolorami tagów
-• Okładki i szczegóły piosenek z internetu, tylko na życzenie
+• Dodawaj do setlist, taguj i eksportuj kilka piosenek naraz
+• Okładki i szczegóły piosenek z internetu
 • Menu piosenki lub setlisty pod prawym przyciskiem myszy
 • Edytuj piosenkę tak, jak wygląda, albo jako tekst ChordPro
-• Załącz PDF, nagranie lub wideo i otwieraj je z piosenki
 
 Po twojemu
 • Jasny i ciemny motyw, suwak sepii i dziesięć schematów kolorów
@@ -91,7 +89,7 @@ Po twojemu
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki, grecki i perski, przełączane w aplikacji
 
 Twoje piosenki należą do ciebie
-Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych osobowych: bez reklam i śledzenia. Łączy się z siecią tylko na twoją prośbę, po obrazy piosenek i raz dziennie, by anonimowo sprawdzić aktualizacje. Możesz wszystko wyeksportować.
+Twoja biblioteka to folder plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych osobowych: bez reklam i śledzenia. Łączy się z siecią tylko na twoją prośbę, po obrazy piosenek, dla obserwowanych linków i raz dziennie, by anonimowo sprawdzić aktualizacje. Możesz wszystko wyeksportować.
 
 Campfire jest open source na licencji Mozilla Public License 2.0.
 ```

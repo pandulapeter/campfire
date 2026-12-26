@@ -41,15 +41,17 @@ Písně přinášíš ty: vlož text s akordy, importuj své soubory nebo napiš
 Přines si své písně
 • Vlož text s akordy nebo ho přetáhni do okna a otevře se v editoru. Akordy zapsané nad textem se změní na skutečné akordy, které můžeš transponovat
 • Vlož celou webovou stránku, nebo jen její odkaz, a Campfire si nechá jen píseň bez zbytku stránky, stejně jako u PDF a dokumentů Word
-• Importuj soubory ChordPro, prosté textové soubory, PDF, Word a ABC, celé archivy zip i zálohy jiných zpěvníkových aplikací, a než se cokoli uloží, všechno si prohlédneš
+• Importuj soubory ChordPro, prosté textové soubory, PDF, Word, ABC a MusicXML, celé archivy zip i zálohy jiných zpěvníkových aplikací, a než se cokoli uloží, všechno si prohlédneš
 
 Čtení s rukama na nástroji
 • Listuj po stránkách nebo sloupcích kliknutím, šipkami na klávesnici nebo pedálem Bluetooth na otáčení stránek a ke každému řádku se dostaneš jen šipkami nahoru a dolů
 • Nebo automatické posouvání: jeden sloupec, který se posouvá sám, u každé písně vlastní rychlostí
-• Melodie ABC vykreslené jako noty
+• Kresli do písně perem a zvýrazňovačem a mazej gumou; kresby se uloží v souboru písně a vytisknou v PDF
+• Obrazovka pro publikum: text z tvé stránky velkým písmem na druhé obrazovce nebo ve vlastním okně, stránky se otáčejí s tvými
+• Melodie ABC a partitury MusicXML vykreslené jako noty, i v PDF
 • Obrázky na stránkách písně, například fotka not
 • Nastavitelná velikost písma, tučný text, části, které můžeš sbalit, a u každé písně obal a odkazy na nahrávky
-• Vypni akordy pro ty, kdo jen zpívají
+• Akordy nad textem nebo přímo v něm, podle chuti i na pozadí, nebo vypnuté pro ty, kdo jen zpívají
 • Režim jen pro čtení: náhodné kliknutí nezmění píseň uprostřed vystoupení
 
 Transpozice, akordy a stupnice
@@ -65,12 +67,13 @@ Setlisty
 • Každý setlist si pamatuje vlastní tóninu, kapodastr a tempo každé písně
 • Dej koncertu datum a sleduj odpočet i celkovou délku setu
 • Po koncertě setlist archivuj, nemusíš ho mazat
+• Smazanou píseň nebo setlist můžeš 30 dní obnovit v zařízení, kde ke smazání došlo
 
 Tisk, sdílení a synchronizace
 • Ulož text s akordy nebo celý setlist jako PDF připravené k tisku, se svým formátem papíru a sloupci
-• Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, vždy s tvými posledními změnami
+• Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, nebo ho začne sledovat a uvidí i tvé pozdější změny, jen pro čtení
 • Zálohuj celou knihovnu do souboru zip
-• Volitelná synchronizace přes tvůj vlastní Dropbox nebo Disk Google, automaticky po každé změně
+• Volitelná synchronizace přes tvůj vlastní Dropbox nebo Disk Google, automaticky po každé změně, a pokud chceš, i s nastavením aplikace
 
 Ladička
 • Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo strunu po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
@@ -104,7 +107,7 @@ Po tvém
 • Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština, řečtina a perština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
-Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Na internet se připojí jen jednou denně k anonymní kontrole aktualizací a kvůli tomu, o co ho požádáš: aby synchronizoval a sdílel přes tvůj vlastní Dropbox nebo Disk Google, bez jakéhokoli dalšího serveru, aby otevřel sdílený odkaz, aby stáhl obaly, údaje o písních a obrázky, na které písně odkazují, a aby ve tvém zařízení přečetl webovou stránku, jejíž odkaz vložíš. Všechno můžeš kdykoli exportovat.
+Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Na internet se připojí jen jednou denně k anonymní kontrole aktualizací a kvůli tomu, o co ho požádáš: aby synchronizoval a sdílel přes tvůj vlastní Dropbox nebo Disk Google, bez jakéhokoli dalšího serveru, aby otevřel sdílený odkaz nebo zjistil změny u odkazu, který sleduješ, aby stáhl obaly, údaje o písních a obrázky, na které písně odkazují, a aby ve tvém zařízení přečetl webovou stránku, jejíž odkaz vložíš. Všechno můžeš kdykoli exportovat.
 
 Campfire je open source pod licencí Mozilla Public License 2.0.
 ```
@@ -136,10 +139,10 @@ Texty a akordy rozložené do tolika sloupců, kolik se jich vejde do okna, tak�
 Diagramy akordů pro kytaru, ukulele, mandolínu, banjo a klávesy, i v alternativních laděních, v hmatech, které opravdu hraješ
 ```
 ```
-Karta Akordy s běžnými akordy každé tóniny, kde najdeš i jakýkoli akord podle názvu
+Karta Akordy s běžnými akordy každé tóniny a karta Stupnice, která nakreslí a zahraje každou stupnici a každý modus na tvém nástroji, i stupnice, které sedí ke každé písni
 ```
 ```
-Karta Stupnice, která nakreslí a zahraje každou stupnici a každý modus na tvém nástroji, a stupnice, které sedí ke každé písni
+Kresli do písně perem a zvýrazňovačem a mazej gumou; kresby se uloží v souboru písně a vytisknou v PDF
 ```
 ```
 Ladička pro kytaru, baskytaru, ukulele, housle, mandolínu a banjo, s referenčními tóny a chromatickým režimem
@@ -148,7 +151,7 @@ Ladička pro kytaru, baskytaru, ukulele, housle, mandolínu a banjo, s referenč
 Metronom, který začne v tempu, taktu a s přízvuky každé písně, s vyťukáním tempa a pěti zvuky
 ```
 ```
-Vyber několik písní najednou a přidej je do setlistů, označ štítky, nastav jejich jazyky nebo je exportuj
+Obrazovka pro publikum: text z tvé stránky velkým písmem na druhé obrazovce nebo ve vlastním okně, stránky se otáčejí s tvými
 ```
 ```
 Obrázky na stránkách písně, například fotka not, a k ní přiložená PDF, nahrávky nebo videa
@@ -157,10 +160,10 @@ Obrázky na stránkách písně, například fotka not, a k ní přiložená PDF
 Uprav píseň tak, jak je vykreslená, přetažením akordů na jejich slabiky, nebo jako text ChordPro se zvýrazněním syntaxe a označením chyb
 ```
 ```
-Importuj soubory ChordPro, textové soubory, PDF, Word a ABC (vykreslené jako noty), archivy zip i zálohy jiných zpěvníkových aplikací
+Importuj soubory ChordPro, textové soubory, PDF a Word, melodie ABC a partitury MusicXML (vykreslené jako noty), archivy zip i zálohy jiných zpěvníkových aplikací
 ```
 ```
-Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire
+Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, nebo ho začne sledovat a uvidí i tvé pozdější změny
 ```
 ```
 Volitelná synchronizace přes tvůj vlastní Dropbox nebo Disk Google, bez jakéhokoli dalšího serveru

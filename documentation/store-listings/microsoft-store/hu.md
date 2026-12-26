@@ -41,15 +41,17 @@ A dalokat te hozod: illessz be egy akkordlapot, importáld a fájljaidat, vagy �
 Hozd a dalaidat
 • Illessz be egy akkordlapot, vagy húzd rá az ablakra, és megnyílik a szerkesztőben. A dalszöveg fölé írt akkordokból valódi, transzponálható akkordok lesznek
 • Illessz be egy teljes weboldalt, vagy csak a linkjét, és a Campfire csak a dalt tartja meg, a lap sallangjai nélkül, ahogy a PDF- és Word-dokumentumoknál is
-• ChordPro-, egyszerű szöveg-, PDF-, Word- és ABC-fájlok, teljes zip-archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása; mentés előtt mindent átnézhetsz
+• ChordPro-, egyszerű szöveg-, PDF-, Word-, ABC- és MusicXML-fájlok, teljes zip-archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása; mentés előtt mindent átnézhetsz
 
 Olvasás kéz nélkül
 • Lapozz oldalanként vagy hasábonként kattintással, a nyílbillentyűkkel vagy Bluetooth-pedállal; minden sor elérhető csak a fel és le nyíllal
 • Vagy automatikus görgetés: egy hasáb, amely magától gördül, dalonként saját sebességgel
-• ABC-dallamok kottaként, a PDF-ben is
+• Rajzolj a dalra tollal és szövegkiemelővel, és javíts radírral; a rajzok a dal fájljában maradnak, és a PDF-be is belekerülnek
+• Közönségképernyő: az oldalad szövege nagy betűkkel, egy második képernyőn vagy külön ablakban, amely veled együtt lapoz
+• ABC-dallamok és MusicXML-kották kottaként megjelenítve, a PDF-ben is
 • Képek a dal oldalain, például a kotta fényképe, a PDF-ben is
 • Állítható szövegméret, félkövér dalszöveg, összecsukható részek, és minden dalhoz borítókép és linkek a felvételekhez
-• Az akkordok kikapcsolhatók azoknak, akik csak énekelnek
+• Akkordok a dalszöveg fölött vagy a szövegben, akár háttérrel, vagy kikapcsolva azoknak, akik csak énekelnek
 • Csak olvasás módban egy véletlen kattintás sem írja át a dalt fellépés közben
 
 Transzponálás, akkordok és skálák
@@ -65,12 +67,13 @@ Listák
 • Minden lista dalonként megőrzi a saját hangnemét, capóját és tempóját
 • Adj dátumot a fellépésnek, kövesd a visszaszámlálást, és lásd a lista teljes játékidejét
 • A fellépés után törlés helyett archiválhatod a listát
+• A törölt dalokat és listákat 30 napig visszaállíthatod azon az eszközön, amelyen törölted őket
 
 Nyomtatás, megosztás, szinkronizálás
 • Ments el egy akkordlapot vagy egy egész listát nyomtatásra kész PDF-ként, a választott papírmérettel és hasábszámmal
-• Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, és a link követi a változtatásaidat
+• Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, vagy követheti, és akkor a későbbi változtatásaidat is megkapja, csak olvasásra
 • A teljes könyvtár biztonsági mentése egyetlen zip-fájlba
-• Opcionális szinkronizálás a saját Dropboxodon vagy Google Drive-odon keresztül, minden változtatás után automatikusan
+• Opcionális szinkronizálás a saját Dropboxodon vagy Google Drive-odon keresztül, minden változtatás után automatikusan, és ha szeretnéd, az alkalmazás beállításaival együtt
 
 Hangoló
 • Gitár, basszusgitár, ukulele, hegedű, mandolin vagy bendzsó hangolása húronként, sokféle hangolásban, vagy bármilyen hangszeré kromatikusan
@@ -104,7 +107,7 @@ Szabd magadra
 • Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland, görög és perzsa nyelv, az appon belül váltható
 
 A dalaid a tieid
-A könyvtárad egy mappa az eszközödön, tele közönséges ChordPro-szövegfájlokkal. A Campfire offline is működik, nem kell hozzá fiók, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak naponta egyszer megy online, hogy névtelenül frissítést keressen, és akkor, ha kéred: szinkronizáláshoz és megosztáshoz a saját Dropboxodon vagy Google Drive-odon át, köztes szerver nélkül, megosztott link megnyitásához, borítóképek, daladatok és a dalokban linkelt képek letöltéséhez, és hogy az eszközödön beolvassa a weboldalt, amelynek a linkjét beilleszted. Bármikor mindent exportálhatsz.
+A könyvtárad egy mappa az eszközödön, tele közönséges ChordPro-szövegfájlokkal. A Campfire offline is működik, nem kell hozzá fiók, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak naponta egyszer megy online, hogy névtelenül frissítést keressen, és akkor, ha kéred: szinkronizáláshoz és megosztáshoz a saját Dropboxodon vagy Google Drive-odon át, köztes szerver nélkül, megosztott link megnyitásához vagy egy követett link változásainak lekéréséhez, borítóképek, daladatok és a dalokban linkelt képek letöltéséhez, és hogy az eszközödön beolvassa a weboldalt, amelynek a linkjét beilleszted. Bármikor mindent exportálhatsz.
 
 A Campfire nyílt forráskódú, a Mozilla Public License 2.0 alatt.
 ```
@@ -136,10 +139,10 @@ Dalszöveg és akkordok annyi hasábban, amennyi kifér az ablakba, így egy dal
 Akkordábrák gitárra, ukulelére, mandolinra, bendzsóra vagy billentyűre, alternatív hangolásban is, a valóban használt fogásokkal
 ```
 ```
-Akkordok fül minden hangnem gyakori akkordjaival, és bármelyik akkord megtalálható a neve alapján
+Akkordok fül minden hangnem gyakori akkordjaival, és Skálák fül, amely minden skálát és modust megmutat és lejátszik a hangszereden, az egyes dalokhoz illő skálákkal együtt
 ```
 ```
-Skálák fül, amely minden skálát és modust megmutat és lejátszik a hangszereden, és minden dalhoz javasolja az illő skálákat
+Rajzolj a dalra tollal és szövegkiemelővel, és javíts radírral; a rajzok a dal fájljában maradnak, és a PDF-be is belekerülnek
 ```
 ```
 Hangoló gitárhoz, basszusgitárhoz, ukuleléhez, hegedűhöz, mandolinhoz vagy bendzsóhoz, referenciahangokkal és kromatikus móddal
@@ -148,7 +151,7 @@ Hangoló gitárhoz, basszusgitárhoz, ukuleléhez, hegedűhöz, mandolinhoz vagy
 Metronóm, amely minden dal saját tempójával, ütemmutatójával és hangsúlyaival indul, tempómegadással koppintásra és ötféle hanggal
 ```
 ```
-Több dal kijelölése egyszerre, hogy listákhoz add, felcímkézd, beállítsd a nyelvüket vagy exportáld őket
+Közönségképernyő: az oldalad szövege nagy betűkkel, egy második képernyőn vagy külön ablakban, amely veled együtt lapoz
 ```
 ```
 Képek a dal oldalain, például a kotta fényképe, és a dalhoz csatolt PDF-ek, felvételek vagy videók
@@ -157,10 +160,10 @@ Képek a dal oldalain, például a kotta fényképe, és a dalhoz csatolt PDF-ek
 Szerkeszd a dalt úgy, ahogy megjelenik, az akkordokat a szótagjaikra húzva, vagy ChordPro-szövegként, szintaxiskiemeléssel és hibajelzéssel
 ```
 ```
-ChordPro-, egyszerű szöveg-, PDF-, Word- és ABC-fájlok (kottaként megjelenítve), zip-archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása
+ChordPro-, egyszerű szöveg-, PDF- és Word-fájlok, ABC-dallamok és MusicXML-kották (kottaként megjelenítve), zip-archívumok és más daloskönyv-alkalmazások biztonsági mentéseinek importálása
 ```
 ```
-Ossz meg egy dalt vagy listát linkként vagy QR-kóddal, amelyet bárki megnyithat a Campfire-ben
+Ossz meg egy dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, vagy követheti, hogy a későbbi változtatásaidat is megkapja
 ```
 ```
 Opcionális szinkronizálás a saját Dropboxodon vagy Google Drive-odon keresztül, köztes szerver nélkül
