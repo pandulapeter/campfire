@@ -211,7 +211,7 @@ internal object ChordSheetMetadata {
     }
 
     /** The fret a capo value names, in digits or in the Roman numerals many sites write it in; blank where it names none. */
-    internal fun capo(value: String): String = Regex("[0-9]+").find(value)?.value
+    internal fun capo(value: String): String = number.find(value)?.value
         ?: (romanCapo.matchEntire(value.uppercase()) ?: romanInSentence.find(value))?.groupValues?.get(1)?.let { roman -> (romanNumerals.indexOf(roman) + 1).toString() }
         ?: ""
 

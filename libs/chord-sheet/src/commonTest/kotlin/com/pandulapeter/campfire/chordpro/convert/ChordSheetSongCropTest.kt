@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.pageSong.PageLineScores
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -226,6 +227,17 @@ class ChordSheetSongCropTest {
         val song = lines.mapIndexed { index, (text, _) -> Rendered(text, DoubleArray(0), ChordSheet.Line(emptyList()), origin = index) }
 
         assertEquals(song.take(4), ChordSheetSongCrop.cropped(song, lines.map { it.second }))
+    }
+
+    @Test
+    fun `a long document is cropped in proportion to its lines`() = assertTakesTimeInProportion(
+        wholeSize = 64_000,
+        inputOf = { size ->
+            val lines = List(size) { Rendered("la la", DoubleArray(5), ChordSheet.Line(emptyList()), origin = it) }
+            lines to lines.map { song }
+        },
+    ) { (lines, scores) ->
+        val _ = ChordSheetSongCrop.cropped(lines, scores)
     }
 
     private fun converted(lines: List<Pair<String, PageLineScores>>, cropped: Boolean = false): List<String> {

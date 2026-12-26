@@ -92,7 +92,7 @@ internal class SongStructureBuilder {
      */
     fun addComment(label: String) {
         if (endsInText()) add(Line.Blank)
-        add(Line.Comment(label, isBoxed = false))
+        add(Line.Comment(label))
     }
 
     fun openTab() {

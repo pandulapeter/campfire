@@ -41,8 +41,9 @@ internal object ChordSheetSongCrop {
         if (origins.isEmpty() || origins.any { it !in scores.indices }) return song
         val printed = song.filter { it.origin != null && it.text.isNotBlank() }.mapTo(mutableSetOf()) { it.origin }
         val blankLines = origins.indices.filterTo(mutableSetOf()) { origins[it] !in printed }
-        val texts = origins.map { origin -> song.firstOrNull { it.origin == origin }?.text.orEmpty() }
-        val crop = PageCrop.of(origins.map { scores[it] }, blankLines, texts)
+        // A sheet's line cut in several is read by the first of them.
+        val texts = song.asReversed().associate { it.origin to it.text }
+        val crop = PageCrop.of(origins.map { scores[it] }, blankLines, origins.map(texts::getValue))
         if (!crop.holdsSong) return song
         val firstSongLine = crop.scores.indices.first { it !in blankLines && crop.scores[it].label == PageLineLabel.SONG }
         val header = crop.scores.indices.filter { it !in blankLines && isHeader(crop.scores[it], isAboveSong = it < firstSongLine) }

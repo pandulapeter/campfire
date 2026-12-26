@@ -213,7 +213,7 @@ internal object SongHeader {
                 lines[artist].source.spans.maxOfOrNull { it.size }?.let { it < (lines[first].source.spans.maxOfOrNull { span -> span.size } ?: 1.0) } == true)) {
             trailing += "{artist: ${headerValue(credit ?: nameOf(lines[artist].text))}}"
             omitted += artist
-        } else if (kinds.getOrNull(artist) == LineKind.LYRIC && (lines[artist].isHeaderPart && !ChordSheetTitles.isPageHeading(title) || isCenteredUnder(lines[artist], lines[first], lines) && !isSungOn(artist, lines[first], lines, kinds))) {
+        } else if (kinds.getOrNull(artist) == LineKind.LYRIC && (lines[artist].isHeaderPart && !ChordSheetTitles.isPageHeading(title) || isCenteredUnder(lines[artist], lines[first], marginOf(lines)) && !isSungOn(artist, lines[first], lines, kinds))) {
             // The part printed beside the title, or the line centred under a centred one, is the subtitle the ChordPro
             // app sets there.
             leading += "{subtitle: ${headerValue(lines[artist].text.trim())}}"
@@ -329,16 +329,18 @@ internal object SongHeader {
     /** The artist a line under the title names, without a label and the words for what a page holds; a [PageCategory] is left to [entries]. */
     private fun nameOf(line: String) = PageTitle.artistOf(line) ?: line.trim()
 
-    /** Whether [line] is centred under a centred [title], which a lyric set against the left margin never is. */
-    private fun isCenteredUnder(line: Rendered, title: Rendered, lines: List<Rendered>): Boolean {
+    /** Whether [line] is centred under a centred [title], which a lyric set against the left [margin] never is. */
+    private fun isCenteredUnder(line: Rendered, title: Rendered, margin: Double): Boolean {
         fun ink(rendered: Rendered) = rendered.source.spans.filter { it.text.isNotBlank() }.takeIf { spans -> spans.isNotEmpty() && spans.none { it.isMonospace } }
         val titleInk = ink(title) ?: return false
         val lineInk = ink(line) ?: return false
         val size = titleInk.maxOf { it.size }
-        val margin = lines.mapNotNull { rendered -> rendered.source.spans.firstOrNull { it.text.isNotBlank() }?.start }.minOrNull() ?: return false
         return titleInk.first().start > margin + size * 2 && lineInk.first().start > margin + size * 2 &&
             abs((lineInk.first().start + lineInk.last().end) - (titleInk.first().start + titleInk.last().end)) / 2 <= size
     }
+
+    /** Where the leftmost of [lines] starts. */
+    private fun marginOf(lines: List<Rendered>) = lines.minOf { line -> line.source.spans.firstOrNull { it.text.isNotBlank() }?.start ?: Double.MAX_VALUE }
 
     /**
      * Whether the line at [index] is as likely the first of a song centred as a whole under its [title], which the lyric after it
@@ -347,7 +349,8 @@ internal object SongHeader {
     private fun isSungOn(index: Int, title: Rendered, lines: List<Rendered>, kinds: List<LineKind>): Boolean {
         val next = (index + 1..lines.lastIndex).firstOrNull { kinds[it] != LineKind.BLANK } ?: return false
         val sung = (next..lines.lastIndex).filter { kinds[it] == LineKind.LYRIC }
-        return next in sung && isCenteredUnder(lines[next], title, lines) && sung.count { isCenteredUnder(lines[it], title, lines) } * 2 > sung.size
+        val margin = marginOf(lines)
+        return next in sung && isCenteredUnder(lines[next], title, margin) && sung.count { isCenteredUnder(lines[it], title, margin) } * 2 > sung.size
     }
 
     /**

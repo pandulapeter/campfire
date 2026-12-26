@@ -57,7 +57,7 @@ internal object SongStructure {
 
         /** A row of chords no lyric is written under, each bracketed. */
         data class Chords(val text: String) : Line
-        data class Comment(val text: String, val isBoxed: Boolean) : Line
+        data class Comment(val text: String) : Line
 
         /** A line of a tab or a grid, kept as it stands. */
         data class Raw(val text: String) : Line
@@ -184,7 +184,7 @@ internal object SongStructure {
                         closeSection()
                         if (endsInText()) add(Line.Blank)
                     }
-                    add(Line.Comment(headerValue((index..end).joinToString(" ") { lines[it].text.trim() }), isBoxed = false))
+                    add(Line.Comment(headerValue((index..end).joinToString(" ") { lines[it].text.trim() })))
                     index = end
                 }
                 LineKind.GRID -> {
@@ -196,7 +196,7 @@ internal object SongStructure {
                     add(Line.Raw(cells.joinToString(" ")))
                 }
                 // What is played under the words of an open section, named in brackets among them, is a note inside it.
-                LineKind.SECTION -> if (isInSection && isCue(index)) add(Line.Comment(headerValue(headingLabel(line.text)), isBoxed = false)) else {
+                LineKind.SECTION -> if (isInSection && isCue(index)) add(Line.Comment(headerValue(headingLabel(line.text)))) else {
                     closeSection()
                     flushChanges()
                     val label = headerValue(headingLabel(line.text))
@@ -204,7 +204,7 @@ internal object SongStructure {
                     val next = ((index + 1)..lines.lastIndex).firstOrNull { !isSpace(kinds[it]) && it !in omitted }
                     // Under a chorus heading, lines neither set the way the song set its chorus apart nor singing its words
                     // are sung after it.
-                    val lyric = ((index + 1)..lines.lastIndex).takeWhile { kinds[it] != LineKind.SECTION }.firstOrNull { kinds[it] == LineKind.LYRIC && it !in omitted }
+                    val lyric = ((index + 1)..lines.lastIndex).asSequence().takeWhile { kinds[it] != LineKind.SECTION }.firstOrNull { kinds[it] == LineKind.LYRIC && it !in omitted }
                     val isRecall = type == "chorus" && (lyric != null && sections.isRecall(features[lyric].look, lines[lyric].text) ||
                         chorusCalls.isCall(index, isOwn = lyric != null && sections.isOfChorus(lines[lyric].text), hasChorus = sections.hasChorus))
                     val content = contentAfter[index]
