@@ -50,17 +50,7 @@ internal class LaidOutDocumentProducerTest {
         val text = "{title: Song}\nLa la"
         val source = PrintSource("Song", songs = listOf(PrintSong("song.cho", "Song", "Artist", song = ChordProParser.parse(text), text = text)))
         val settings = PrintSettings(format = PrintSettings.Format.PDF)
-        val state = ExportState(
-            settings = mutableStateOf(settings),
-            pickedFormat = mutableStateOf(null),
-            source = mutableStateOf(source),
-            failed = mutableStateOf(false),
-            attempt = mutableIntStateOf(0),
-            page = mutableIntStateOf(0),
-            pageView = mutableStateOf(PageView()),
-            layoutFailed = mutableStateOf(false),
-            leftOut = mutableStateOf(emptySet()),
-        )
+        val state = stateOf(source, settings)
         var fonts by mutableIntStateOf(0)
         var laidOut: LaidOutDocument? = null
         var isCurrent = false
@@ -96,4 +86,46 @@ internal class LaidOutDocumentProducerTest {
             scene.close()
         }
     }
+
+    @Test
+    fun `frames go on being drawn while a songbook is laid out`() = runBlocking {
+        val text = "{title: Song}\n" + (1..40).joinToString("\n\n") { "{sov}\n[C]La la la [G]la la\n[Am]La la la [F]la la\n{eov}" }
+        val song = PrintSong("song.cho", "Song", "Artist", song = ChordProParser.parse(text), text = text)
+        val source = PrintSource("Songs", songs = List(100) { song })
+        val settings = PrintSettings(format = PrintSettings.Format.PDF)
+        val state = stateOf(source, settings)
+        var isLaidOut = false
+        val scene = ImageComposeScene(width = 100, height = 100, coroutineContext = coroutineContext) {
+            val newRenderer = rememberPrintRendererFactory()
+            val renderer = remember(newRenderer) { newRenderer() }
+            val document by produceLaidOutDocument(state, source, settings, labels, renderer, newRenderer, abcRenderer = null)
+            isLaidOut = document != null
+        }
+        try {
+            var framesMeanwhile = 0
+            withTimeout(60.seconds) {
+                while (!isLaidOut) {
+                    scene.render()
+                    framesMeanwhile++
+                    delay(1.milliseconds)
+                }
+            }
+
+            assertTrue(framesMeanwhile > 3, "Drawn $framesMeanwhile frames")
+        } finally {
+            scene.close()
+        }
+    }
+
+    private fun stateOf(source: PrintSource, settings: PrintSettings) = ExportState(
+        settings = mutableStateOf(settings),
+        pickedFormat = mutableStateOf(null),
+        source = mutableStateOf(source),
+        failed = mutableStateOf(false),
+        attempt = mutableIntStateOf(0),
+        page = mutableIntStateOf(0),
+        pageView = mutableStateOf(PageView()),
+        layoutFailed = mutableStateOf(false),
+        leftOut = mutableStateOf(emptySet()),
+    )
 }

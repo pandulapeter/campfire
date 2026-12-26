@@ -22,7 +22,9 @@ import com.pandulapeter.campfire.presentation.ui.pictures.withPictureSizes
 import com.pandulapeter.campfire.presentation.ui.songLayout.joinCutSections
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
-import kotlinx.coroutines.yield
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 /**
  * [this] with what the app's own feature switches take away left out too: the tablature, the sheet music, the diagrams, the
@@ -51,8 +53,8 @@ fun PrintSettings.printsChords(areChordsEnabled: Boolean) = areChordsEnabled || 
  * both. A lyric/chord pair is indivisible; a section that fits in a column is kept together. Longer sections flow
  * through columns and pages without reducing the requested size or clipping the remainder.
  *
- * It suspends between songs and every few dozen blocks: on the web the layout shares the page's one thread, and only
- * while it is suspended can the page paint and a newer choice of options cancel a stale layout.
+ * It suspends every few milliseconds: the layout shares the main thread with the app it is shown in, and only while it is
+ * suspended can a frame be drawn and a newer choice of options cancel a stale layout.
  */
 suspend fun layoutPrintDocument(
     source: PrintSource,
@@ -85,6 +87,7 @@ internal fun printNotationUnit(settings: PrintSettings) = settings.fontSize / Ab
 
 private val PrintSettings.marginPoints get() = marginMm * 72f / 25.4f
 private const val COLUMN_GUTTER = 18f
+private val LAYOUT_SLICE = 8.milliseconds
 
 /**
  * One layout run: the geometry and the styles the options give, and the cursor ([column] and [y] on the last page) that
@@ -126,7 +129,7 @@ private class PrintLayouter(
     private val pages = mutableListOf<PageContent>()
     private var column = 0
     private var y = margin
-    private var placedGroups = 0
+    private var sliceStart = TimeSource.Monotonic.markNow()
 
     suspend fun layout(source: PrintSource): PrintDocument {
         page()
@@ -139,11 +142,22 @@ private class PrintLayouter(
             if (hasSongSheets) newPage()
         }
         if (hasSongSheets) source.songs.forEachIndexed { index, entry ->
-            yield()
+            pauseIfDue()
             if (index > 0 && options.startSongsOnNewPage) newPage()
             song(entry, showsTitle = options.showTitle || source.hasSeveralSongs)
         }
         return finish()
+    }
+
+    /**
+     * Lets a frame be drawn once [LAYOUT_SLICE] has gone by since the last one. A delay rather than a `yield()`: the
+     * layout runs on the dispatcher of the composition that shows it, which runs everything queued on it, a coroutine
+     * that yielded included, before it goes on to the frame, so a songbook would be laid out whole with the app frozen.
+     */
+    private suspend fun pauseIfDue() {
+        if (sliceStart.elapsedNow() < LAYOUT_SLICE) return
+        delay(1)
+        sliceStart = TimeSource.Monotonic.markNow()
     }
 
     private fun columnWidthFor(count: Int) = (width - 2 * margin - gutter * (count - 1)) / count
@@ -302,7 +316,7 @@ private class PrintLayouter(
         } else if (firstGroup >= 0) {
             var timingRows = emptyList<Row>()
             groups.forEachIndexed { index, group ->
-                if (++placedGroups % 50 == 0) yield()
+                pauseIfDue()
                 when {
                     index < firstGroup -> Unit
                     group.isBreak() -> if (y > margin) nextColumn()
