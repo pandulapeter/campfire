@@ -25,6 +25,9 @@ internal enum class LineKind {
 
     /** Whether a line of this kind is a song's own and no page's: what a header stands over, and prose has none of. */
     val isSongStructure get() = this == CHORD || this == SECTION || this == TAB || this == GRID
+
+    /** Whether a line of this kind parts what stands around it and holds nothing itself. */
+    val isSpace get() = this == BLANK || this == RULE
 }
 
 /**

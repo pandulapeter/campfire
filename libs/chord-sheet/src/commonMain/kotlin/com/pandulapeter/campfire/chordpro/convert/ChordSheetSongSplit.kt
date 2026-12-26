@@ -53,7 +53,7 @@ internal object ChordSheetSongSplit {
         val types = ChordSheetTitleTypes.of(pages, profile)
         val reference = if (types != null) null else reference(leads.filterNotNull().filter { it.line.isTitle }, profile, index?.titles.orEmpty())
         val typed = reference?.let { typedOpenings(pages, leads, it, profile) }.orEmpty()
-        val byType = typed.distinctBy { words(it.line.text) }.size >= 2
+        val byType = typed.distinctBy { comparableWords(it.line.text) }.size >= 2
         val typeTitles = types?.titles.orEmpty().map { pages[it.page][it.line] }
         val named = typeTitles.mapTo(mutableSetOf()) { key(it.text) }
         val looks = typeTitles.map { it.line }.distinctBy { Triple(size(it), isBold(it), it.isHeading) }
@@ -88,7 +88,7 @@ internal object ChordSheetSongSplit {
             pages[pageIndex].indices.filter { it > lead.place.line }.map { Place(pageIndex, it) }.filter { it in openings }.forEach { place ->
                 val opening = lead(pages, place)
                 // The page's running title stands over its song's own.
-                if (lead.place !in openings && printedAbove(pages, place, count = 2).singleOrNull() == lead.place && words(lead.line.text) == words(opening.line.text)) dropped += lead.place
+                if (lead.place !in openings && printedAbove(pages, place, count = 2).singleOrNull() == lead.place && comparableWords(lead.line.text) == comparableWords(opening.line.text)) dropped += lead.place
                 if (title?.let { repeatsTitle(opening, it) && !(place in types?.titles.orEmpty() && isAnotherSong(pages, opening, it, profile)) } != true) {
                     opens += place
                     title = opening
@@ -143,7 +143,7 @@ internal object ChordSheetSongSplit {
         return titles.firstOrNull { candidate ->
             val opened = titles.filter { opensSong(it, candidate, profile) }
             val standsOut = candidate.line.line.isHeading || profile.isLarger(size(candidate.line.line))
-            (standsOut || opened.count { it.place in listed } >= 2) && opened.distinctBy { words(it.line.text) }.size >= 2
+            (standsOut || opened.count { it.place in listed } >= 2) && opened.distinctBy { comparableWords(it.line.text) }.size >= 2
         } ?: first
     }
 
@@ -216,8 +216,8 @@ internal object ChordSheetSongSplit {
 
     /** Whether [lead] names the song [title] opened: its words, then nothing but a continuation's or a page's marks. */
     private fun repeatsTitle(lead: Lead, title: Lead): Boolean {
-        val words = words(lead.line.text)
-        val titleWords = words(title.line.text)
+        val words = comparableWords(lead.line.text)
+        val titleWords = comparableWords(title.line.text)
         return lead.place != title.place && titleWords.isNotEmpty() && words.take(titleWords.size) == titleWords &&
             words.drop(titleWords.size).all { it in continuationWords || it.all(Char::isDigit) }
     }
@@ -229,17 +229,17 @@ internal object ChordSheetSongSplit {
      */
     private fun isAnotherSong(pages: List<List<Line>>, lead: Lead, title: Lead, profile: ChordSheetProfile): Boolean {
         val above = pages[lead.place.page].subList(if (title.place.page == lead.place.page) title.place.line + 1 else 0, lead.place.line)
-        return (lead.line.line.isHeading || profile.isLarger(size(lead.line.line))) && words(lead.line.text) == words(title.line.text) && above.asSequence().filter { it.text.isNotBlank() }.take(FEWEST_LINES_BETWEEN).count() == FEWEST_LINES_BETWEEN
+        return (lead.line.line.isHeading || profile.isLarger(size(lead.line.line))) && comparableWords(lead.line.text) == comparableWords(title.line.text) && above.asSequence().filter { it.text.isNotBlank() }.take(FEWEST_LINES_BETWEEN).count() == FEWEST_LINES_BETWEEN
     }
 
     /** Whether [text] only says that the song goes on over the page (`(cont.)`). */
-    private fun isContinuation(text: String) = text.startsWith('(') && text.endsWith(')') && words(text).let { words -> words.isNotEmpty() && words.all { it in continuationWords } }
+    private fun isContinuation(text: String) = text.startsWith('(') && text.endsWith(')') && comparableWords(text).let { words -> words.isNotEmpty() && words.all { it in continuationWords } }
 
     /**
      * A repeated title is left out when it is marked as one or set in the title's type. Bare and in the body's type it
      * is as likely the song's first lyric on the page, a chorus singing the title, which is kept.
      */
-    private fun isRunningTitle(lead: Lead, title: Lead, profile: ChordSheetProfile) = words(lead.line.text).size > words(title.line.text).size ||
+    private fun isRunningTitle(lead: Lead, title: Lead, profile: ChordSheetProfile) = comparableWords(lead.line.text).size > comparableWords(title.line.text).size ||
         isSameType(lead.line.line, title.line.line) && (lead.line.line.isHeading || profile.isLarger(size(lead.line.line)))
 
     /**
@@ -247,7 +247,7 @@ internal object ChordSheetSongSplit {
      * by and the page or song number an index ends an entry in (`Song . . . . 12`). Null for a line of numbers alone.
      */
     private fun key(text: String): String? {
-        val words = words(text)
+        val words = comparableWords(text)
         val start = if (words.firstOrNull()?.all(Char::isDigit) == true) 1 else 0
         val end = words.indexOfLast { word -> !word.all(Char::isDigit) } + 1
         return words.subList(start, maxOf(start, end)).takeIf { it.isNotEmpty() }?.joinToString(" ")
@@ -257,10 +257,7 @@ internal object ChordSheetSongSplit {
 
     fun isBold(line: ChordSheet.Line) = line.ink.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } }
 
-    fun words(text: String) = text.lowercase().split(wordGap).filter { it.isNotEmpty() }
-
     private val bareNumber = Regex("[0-9]{1,4}[.)]?")
-    private val wordGap = Regex("[^\\p{L}\\p{N}]+")
 
     /** How many pages contents name the first line of at least, for them to tell a book by themselves. */
     private const val FEWEST_ATOP = 5

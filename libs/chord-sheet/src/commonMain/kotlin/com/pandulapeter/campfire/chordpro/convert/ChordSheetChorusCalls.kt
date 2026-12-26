@@ -89,7 +89,7 @@ internal class ChordSheetChorusCalls(
     /** The next written line under the heading at [at] that is still the song's. */
     private fun under(at: Int) = (at + 1..lines.lastIndex).firstOrNull { !isSpace(it) && it !in omitted }
 
-    private fun isSpace(at: Int) = kinds.getOrNull(at).let { it == LineKind.BLANK || it == LineKind.RULE }
+    private fun isSpace(at: Int) = kinds.getOrNull(at)?.isSpace == true
 
     private companion object {
         /** How a chorus set apart by its look alone stands: right over its words, saying nothing of what a heading would. */

@@ -172,7 +172,7 @@ internal object SongHeader {
     }
 
     /** The words of [name], whichever of a person's two stands first. */
-    private fun wordsOf(name: String) = name.lowercase().split(nameGap).filter { it.isNotEmpty() }.toSet()
+    private fun wordsOf(name: String) = comparableWords(name).toSet()
 
     /** The title the song opens with, and the credit under it. */
     fun title(
@@ -183,7 +183,7 @@ internal object SongHeader {
         val leading = mutableListOf<String>()
         val trailing = mutableListOf<String>()
         val omitted = mutableSetOf<Int>()
-        val first = kinds.indexOfFirst { it != LineKind.BLANK && it != LineKind.RULE }
+        val first = kinds.indexOfFirst { !it.isSpace }
         if (first < 0 || kinds[first] != LineKind.LYRIC) return noTitle
         if (isChordLine(lines[first].text)) return noTitle
         if (!isTitle(lines[first], lines, profile)) return plainTitle(lines, kinds, first)
@@ -409,7 +409,6 @@ internal object SongHeader {
     private const val WRITERS_ENTRY = "{$WRITERS: "
     private val nameEntries = listOf(ARTIST_ENTRY, WRITERS_ENTRY, "{composer: ", "{lyricist: ")
     private val numbered = Regex("[(\\[]?[0-9]{1,2}[.)\\]]\\s")
-    private val nameGap = Regex("[^\\p{L}\\p{M}\\p{N}]+")
     private val pageWords = setOf("chords", "tab", "lyrics")
     /** A credit naming its author, `by Someone`, `Words and music by Someone`, or `Words: Someone`. */
     private val credit = Regex("^(?:(?:words|lyrics|music)(?:\\s*(?:and|&)\\s*(?:words|lyrics|music))?(?:\\s*:\\s*|\\s+by\\s+)|by\\s+)(.+)$", RegexOption.IGNORE_CASE)

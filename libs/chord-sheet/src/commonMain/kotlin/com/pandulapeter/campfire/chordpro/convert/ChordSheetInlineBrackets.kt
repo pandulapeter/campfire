@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /**
@@ -41,6 +42,9 @@ internal object ChordSheetInlineBrackets {
             }
         }
     }
+
+    /** Whether any brackets of [text] hold a chord, whatever stands around them. */
+    fun holdsChord(text: String) = ChordProDirectives.brackets(text).any { chord(it.content) }
 
     private fun chords(text: String) = if ('[' !in text) emptySequence() else bracket.findAllInOnePass(text).filter { chord(it.groupValues[1]) }
 

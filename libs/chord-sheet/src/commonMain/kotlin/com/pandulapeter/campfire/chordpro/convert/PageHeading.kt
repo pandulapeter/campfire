@@ -107,7 +107,7 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
         fun isSameName(first: String, second: String) = comparable(first).removePrefix("the ").let { it.isNotEmpty() && it == comparable(second).removePrefix("the ") }
 
         /** The words of [text] alone, for telling whether two lines name the same. */
-        fun comparable(text: String) = text.filterNot { it in APOSTROPHES }.lowercase().split(wordGap).filter { it.isNotEmpty() }.joinToString(" ")
+        fun comparable(text: String) = comparableWords(text.filterNot { it in APOSTROPHES }).joinToString(" ")
 
         fun spaced(text: String) = text.replace(whitespace, " ").trim()
 
@@ -201,8 +201,6 @@ internal data class PageHeading(val title: String, val artist: String?, val isOf
         private val joint = Regex(" +[-–—]+ +|: +")
         private val nameInFront = Regex("^ ?[-–—:|,•] ?(.+)$")
         private val nameBehind = Regex("^(.+?)(?: ?[-–—|,•] ?| (?:$BY) | ?[\\[(])$", RegexOption.IGNORE_CASE)
-
-        private val wordGap = Regex("[^\\p{L}\\p{M}\\p{N}]+")
 
         /** The no-break space is named, since the JVM's `\s` leaves it out. */
         private val whitespace = Regex("[\\s\\u00A0]+")

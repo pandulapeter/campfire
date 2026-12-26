@@ -28,13 +28,11 @@ internal object ChordSheetDetailLines {
             val written = filled.song.trimEnd().lines()
             val header = written.takeWhile { line -> headerLine.containsMatchIn(line) }
             // A page names its song once more in its links and tabs, which is no note on it.
-            val names = listOf("title", "artist").mapNotNull { name -> header.firstOrNull { it.startsWith("{$name: ") }?.substringAfter(": ")?.let(::wordsOf) }
-            fun notes(details: List<ChordSheetDetail>) = details.mapNotNull(filled::noteOf).filter { wordsOf(PageHeading.withoutKind(it)) !in names + setOf(names.flatten().toSet()) }.map(::comment)
+            val names = listOf("title", "artist").mapNotNull { name -> header.firstOrNull { it.startsWith("{$name: ") }?.substringAfter(": ")?.let(::comparableWords)?.toSet() }
+            fun notes(details: List<ChordSheetDetail>) = details.mapNotNull(filled::noteOf).filter { comparableWords(PageHeading.withoutKind(it)).toSet() !in names + setOf(names.flatten().toSet()) }.map(::comment)
             val parts = listOf(header, notes(before), written.drop(header.size).dropWhile(String::isBlank), notes(after))
             return parts.filter { it.isNotEmpty() }.joinToString("\n\n", postfix = "\n") { it.joinToString("\n") }
         }
-
-        private fun wordsOf(text: String) = text.lowercase().split(wordGap).filter { it.isNotEmpty() }.toSet()
 
         private fun comment(note: String) = "{comment: ${headerValue(note)}}"
     }
@@ -175,7 +173,6 @@ internal object ChordSheetDetailLines {
     private val names = setOf(WRITERS, COMPOSER, LYRICIST)
     private val gap = Regex("\t|  ")
     private val dash = Regex(" [-–—] ")
-    private val wordGap = Regex("[^\\p{L}\\p{M}\\p{N}]+")
     private val year = Regex("(?:1[89]|20)[0-9]{2}")
     private val headerLine = Regex("^\\{(?:title|subtitle|artist|composer|lyricist|album|year|copyright|key|capo|tempo|time|meta|define): ")
 

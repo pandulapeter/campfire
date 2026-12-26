@@ -23,7 +23,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.metadata
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.clean
 import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.pageSong.PageLineScores
@@ -282,7 +281,7 @@ public object ChordSheetConverter {
      */
     public fun withPlainHeader(text: String): String = if (isChordPro(text)) ChordProPlainHeader.written(text) ?: text else text
 
-    internal fun showsInlineChords(line: Rendered) = line.hasInlineChords && ChordProDirectives.brackets(line.text).any { chord(it.content) }
+    internal fun showsInlineChords(line: Rendered) = line.hasInlineChords && ChordSheetInlineBrackets.holdsChord(line.text)
 
     /** Whether [text] is a row of chords, the notes a songbook prints among them included. */
     internal fun isChordRow(text: String) = chordRow(text) != null

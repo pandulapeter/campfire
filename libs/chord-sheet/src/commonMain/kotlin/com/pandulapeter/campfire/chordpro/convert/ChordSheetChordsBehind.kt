@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.furniture
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLatinNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLetter
@@ -18,7 +17,6 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -184,7 +182,7 @@ internal object ChordSheetChordsBehind {
     /** Where the chords behind the words of [line] start: at the leftmost wide gap only chords follow, else at the first of the chords ending it. */
     fun tail(line: Rendered): Tail? {
         // Brackets hold chords where they are played, those ending the line too. A right-to-left line ends at its left.
-        if (ChordProDirectives.brackets(line.text).any { chord(it.content) } || writingDirectionOf(line.text) == WritingDirection.RIGHT_TO_LEFT) return null
+        if (ChordSheetInlineBrackets.holdsChord(line.text) || writingDirectionOf(line.text) == WritingDirection.RIGHT_TO_LEFT) return null
         if (!ChordSheetLooseRows.isReadable(line) || !LineFeatures.isSung(line.text) || line.metadata != null) return null
         val words = tokens(line.text)
         var narrow: Tail? = null

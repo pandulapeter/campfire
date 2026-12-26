@@ -199,7 +199,7 @@ internal class ChordSheetTitleTypes private constructor(
         private fun opensSongs(openings: List<Entry>, lineCount: Int): Boolean {
             if (openings.distinctBy { it.sheet }.size < FEWEST_PAGES) return false
             val followed = openings.indices.count { index -> (openings.getOrNull(index + 1)?.index ?: lineCount) - openings[index].index > FEWEST_LINES }
-            return followed * 4 >= openings.size * 3 && openings.distinctBy { ChordSheetSongSplit.words(it.line.text) }.size * 4 >= openings.size * 3
+            return followed * 4 >= openings.size * 3 && openings.distinctBy { comparableWords(it.line.text) }.size * 4 >= openings.size * 3
         }
 
         /**

@@ -48,7 +48,7 @@ internal class SongSections {
     /** Whether [text] is a line of the song's first chorus, for one written out again. */
     fun isOfChorus(text: String) = chorus?.let { words(text) in it } == true
 
-    private fun words(text: String) = text.lowercase().split(wordGap).filter { it.isNotEmpty() }.joinToString(" ")
+    private fun words(text: String) = comparableWords(text).joinToString(" ")
 
     fun opened() {
         sectionLooks.clear()
@@ -164,9 +164,5 @@ internal class SongSections {
             setApart = sectionLooks.first() to sectionWords.toSet()
         }
         sectionLooks.clear()
-    }
-
-    private companion object {
-        val wordGap = Regex("[^\\p{L}\\p{N}]+")
     }
 }

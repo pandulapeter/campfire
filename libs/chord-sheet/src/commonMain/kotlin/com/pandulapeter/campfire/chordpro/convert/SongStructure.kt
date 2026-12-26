@@ -97,7 +97,7 @@ internal object SongStructure {
         val looks = lines.indices.map { at -> features[at].look.takeIf { kinds[at] == LineKind.LYRIC && at !in omitted && features[at].isSung } }
         val unlabelled = ChordSheetLook.unlabelled(
             looks,
-            breaks = kinds.map { it == LineKind.BLANK || it == LineKind.RULE || it == LineKind.SECTION || it == LineKind.COMMENT || it == LineKind.TAB || it == LineKind.GRID },
+            breaks = kinds.map { it.isSpace || it == LineKind.SECTION || it == LineKind.COMMENT || it == LineKind.TAB || it == LineKind.GRID },
             rows = kinds.map { it == LineKind.CHORD },
         )
         val chorusLabels = ChordSheetChorusLabels.of(lines, kinds, types, verseNumbers.keys, looks, unlabelled)
@@ -112,21 +112,21 @@ internal object SongStructure {
         /** The lyric under the blank lines at [at], with or without a chord row over it. */
         fun lyricAfter(at: Int): Int? {
             var next = at
-            while (isSpace(kinds.getOrNull(next))) next++
+            while (kinds.getOrNull(next)?.isSpace == true) next++
             if (kinds.getOrNull(next) == LineKind.CHORD) next++
             return next.takeIf { kinds.getOrNull(it) == LineKind.LYRIC }
         }
         // Found once for the song: the next line after each that is written and no comment.
         val contentAfter = arrayOfNulls<Int>(lines.size)
-        for (at in lines.lastIndex - 1 downTo 0) contentAfter[at] = if (isSpace(kinds[at + 1]) || kinds[at + 1] == LineKind.COMMENT || at + 1 in omitted) contentAfter[at + 1] else at + 1
+        for (at in lines.lastIndex - 1 downTo 0) contentAfter[at] = if (kinds[at + 1].isSpace || kinds[at + 1] == LineKind.COMMENT || at + 1 in omitted) contentAfter[at + 1] else at + 1
         // A staff under the blank lines is the section's next line of music, whose words are printed under each.
         fun isStaffAfter(at: Int) = contentAfter[at]?.let { kinds[it] } == LineKind.TAB
         // Decided at the first of a run of blank lines, for all of them.
-        fun endStanza(at: Int) { if (!isSpace(kinds.getOrNull(at - 1))) closeStanza { isStaffAfter(at) || lyricAfter(at)?.let { sections.goesOnIn(features[it].look, lyricAt(it).text) } == true } }
+        fun endStanza(at: Int) { if (kinds.getOrNull(at - 1)?.isSpace != true) closeStanza { isStaffAfter(at) || lyricAfter(at)?.let { sections.goesOnIn(features[it].look, lyricAt(it).text) } == true } }
         fun isPlayed(at: Int) = kinds[at] == LineKind.TAB || kinds[at] == LineKind.GRID || kinds[at] == LineKind.CHORD && kinds.getOrNull(at + 1) != LineKind.LYRIC
         fun isCue(at: Int) = lines[at].text.trimStart().startsWith('(') && types[at] == null &&
             ChordSheetHeadings.playedType(headingLabel(lines[at].text)) !in partsOfTheirOwn &&
-            !isSpace(kinds.getOrNull(at - 1)) && kinds.getOrNull(at + 1).let { it == LineKind.LYRIC || it == LineKind.CHORD }
+            kinds.getOrNull(at - 1)?.isSpace != true && kinds.getOrNull(at + 1).let { it == LineKind.LYRIC || it == LineKind.CHORD }
         val chorusCalls = ChordSheetChorusCalls(
             lines, kinds, omitted, verseNumbers.keys, chorusLabels, headsVerse,
             headings = lines.indices.filter { types[it] == "chorus" && it !in omitted },
@@ -165,7 +165,7 @@ internal object SongStructure {
                 // A number on a line of its own heads the verse under it and is no line of it.
                 if (ChordSheetVerseNumbers.isLine(line.text)) {
                     index++
-                    while (isSpace(kinds.getOrNull(index))) index++
+                    while (kinds.getOrNull(index)?.isSpace == true) index++
                     continue
                 }
             }
@@ -200,7 +200,7 @@ internal object SongStructure {
                     flushChanges()
                     val label = headerValue(headingLabel(line.text))
                     val type = types[index]
-                    val next = ((index + 1)..lines.lastIndex).firstOrNull { !isSpace(kinds[it]) && it !in omitted }
+                    val next = ((index + 1)..lines.lastIndex).firstOrNull { !kinds[it].isSpace && it !in omitted }
                     // Under a chorus heading, lines neither set the way the song set its chorus apart nor singing its words
                     // are sung after it.
                     val lyric = ((index + 1)..lines.lastIndex).asSequence().takeWhile { kinds[it] != LineKind.SECTION }.firstOrNull { kinds[it] == LineKind.LYRIC && it !in omitted }
@@ -265,13 +265,11 @@ internal object SongStructure {
      */
     private fun headsVerse(types: List<String?>, kinds: List<LineKind>, omitted: Set<Int>) = types.indices.any { index ->
         types[index] == "verse" && index !in omitted &&
-            (index + 1..kinds.lastIndex).firstOrNull { !isSpace(kinds[it]) && kinds[it] != LineKind.COMMENT }
+            (index + 1..kinds.lastIndex).firstOrNull { !kinds[it].isSpace && kinds[it] != LineKind.COMMENT }
                 ?.let { kinds[it] == LineKind.LYRIC || kinds[it] == LineKind.CHORD || kinds[it] == LineKind.GRID } == true
     }
 
     /** Whether a line of [kind] only parts what stands around it. */
-    private fun isSpace(kind: LineKind?) = kind == LineKind.BLANK || kind == LineKind.RULE
-
     /** The section the heading on [line] opens, null for one written as a comment. */
     private fun type(line: Rendered, isLabel: Boolean, marginLabels: List<String>) = when {
         line.isMarginLabel -> ChordSheetMarginLabels.type(line.text, marginLabels)

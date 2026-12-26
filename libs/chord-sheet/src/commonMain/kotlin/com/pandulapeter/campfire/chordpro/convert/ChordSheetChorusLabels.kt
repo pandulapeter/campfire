@@ -123,7 +123,7 @@ internal object ChordSheetChorusLabels {
         private fun isNumbered(at: Int) = at in verseNumbers || kinds[at] == LineKind.LYRIC && numbered.containsMatchIn(lines[at].text)
 
         /** Whether the line at [at] only parts what stands around it, as the song's own edges do. */
-        private fun isSpace(at: Int) = kinds.getOrNull(at).let { it == null || it == LineKind.BLANK || it == LineKind.RULE }
+        private fun isSpace(at: Int) = kinds.getOrNull(at)?.isSpace != false
     }
 
     private fun isField(lines: List<Rendered>, at: Int) = lines.getOrNull(at)?.let { field.containsMatchIn(it.text) } == true

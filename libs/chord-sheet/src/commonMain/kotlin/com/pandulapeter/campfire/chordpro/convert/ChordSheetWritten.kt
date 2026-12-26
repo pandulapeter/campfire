@@ -32,7 +32,7 @@ internal object ChordSheetWritten {
                         } == true
                 }
             }) return true
-        val inline = lines.count { line -> ChordProDirectives.brackets(line).any { chord(it.content) } }
+        val inline = lines.count(ChordSheetInlineBrackets::holdsChord)
         if (inline == 0 || inline * 2 < lines.size) return false
         return (inline - countOverLyrics(text.lines())) * 2 >= lines.size
     }
@@ -97,7 +97,7 @@ internal object ChordSheetWritten {
     fun sheetOf(text: String): Sheet? {
         val lines = text.lines()
         val directives = lines.indices.filter { ChordProDirectives.isKnownDirective(lines[it].trim()) }
-        if (directives.isEmpty() || lines.any { line -> ChordProDirectives.brackets(line).any { chord(it.content) } }) return null
+        if (directives.isEmpty() || lines.any(ChordSheetInlineBrackets::holdsChord)) return null
         val firstRow = lines.indexOfFirst(::isChordLine)
         val header = directives.mapNotNull { index ->
             val (name, value) = directive(lines[index]) ?: return null
