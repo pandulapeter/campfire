@@ -11,15 +11,6 @@
 
 What's planned for Campfire, grouped by area.
 
-## Top priority
-
-In progress, unattended, in this order, before 6.3.0.
-
-- **Songs read rightly from any page or document**: against 6.2.0, pages clearly wrong fell from 73 % to 31 % on unseen
-  pages of our own collection, but only from 89 % to 80 % on 110 pages of sites the collection lacks. Left: large
-  songbook PDFs, which take 13 to 20 seconds on Android and freeze the web page, and rows of chords left as text for one
-  piece of the row that is not read. Plan: [import-quality.md](plans/import-quality.md)
-
 ## After 6.3.0
 
 The import on sites nobody has seen. Both ship only where they are clearly better, judged blind on pages never trained
