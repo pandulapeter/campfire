@@ -81,12 +81,12 @@ internal object ChordSheetChordWords {
     private val dots = Regex("[^.]+(?:\\.(?!\\.)[^.]*)*")
 
     /**
-     * [value] with the typed signs for a sharp and a flat. A sharp in front of its letter (`#Fm`), where an editor laying
+     * [value] with the typed signs for a sharp and a flat, one of a wide keyboard (`F\uff03`) included. A sharp in front of its letter (`#Fm`), where an editor laying
      * out text from the right shows one typed after it, is put back behind it; in front of a letter that has a sign of its
      * own (`#F#`) it belongs to no note and is dropped.
      */
     internal fun ascii(value: String): String {
-        val name = value.replace('\u266f', '#').replace('\u266d', 'b')
+        val name = value.replace('\u266f', '#').replace('\uff03', '#').replace('\u266d', 'b')
         if (name.length < 2 || name[0] != '#' || name[1] !in 'A'..'G') return name
         val rest = name.substring(2)
         return if (rest.startsWith('#') || rest.startsWith('b')) name.substring(1) else "${name[1]}#$rest"
@@ -292,6 +292,15 @@ internal object ChordSheetChordWords {
 
     /** Text laid out in characters, whose columns are where its chords stand; a measured row's spacing says nothing. */
     internal fun isCharacterColumns(line: Rendered) = line.source.spans.all { it.isMonospace }
+
+    /**
+     * Whether [char], stuck to a chord, is plain punctuation, a line drawn beside it, or a mark nobody sees, and no part of a
+     * name, a bar, or a sentence. Any other sign may say which chord it is (`F\u266e`), as may punctuation in a form of its
+     * own (a wide minus), and is never dropped.
+     */
+    internal fun isSign(char: Char) = char in PLAIN_SIGNS || char in '\u2500'..'\u257f' || char.category in punctuation && char !in "#-*/%:!?\u00a1\u00bf" && char < '\ufe10'
+    private const val PLAIN_SIGNS = "=~<>`\u00b4\u2190\u2192"
+    private val punctuation = setOf(CharCategory.CONNECTOR_PUNCTUATION, CharCategory.DASH_PUNCTUATION, CharCategory.OTHER_PUNCTUATION, CharCategory.FORMAT)
 
     internal val noChord = setOf("N.C.", "NC")
     private val rowMarks = setOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "-", "%", "(", ")", "...", "\u2026", ".", STRUM_MARK)

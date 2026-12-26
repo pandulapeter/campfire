@@ -45,7 +45,7 @@ public object ChordSheetStructure {
     }
 
     private fun chordCount(line: String) = line.split(' ', '\t').count { word ->
-        word.isNotEmpty() && ChordSheetChordWords.isChordOrLatinName(word.replace('♯', '#').replace('♭', 'b').removeSurrounding("(", ")"))
+        word.isNotEmpty() && ChordSheetChordWords.isChordOrLatinName(ChordSheetChordWords.ascii(word).removeSurrounding("(", ")"))
     }
 
     private const val MAX_LINES = 400

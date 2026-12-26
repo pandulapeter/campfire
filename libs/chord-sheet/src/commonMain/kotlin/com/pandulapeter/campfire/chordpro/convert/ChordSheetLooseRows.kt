@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isBareLat
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isCharacterColumns
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isLatinChordBeyondNote
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isPositioned
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isSign
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChord
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowChordName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.rowTokens
@@ -460,9 +461,6 @@ internal object ChordSheetLooseRows {
         return if (start < end) Token(text.substring(start, end), word.index + start) else null
     }
 
-    /** Whether [char] is no part of a name, a bar, a bracket, or a sentence. */
-    private fun isSign(char: Char) = !char.isLetterOrDigit() && char.category != CharCategory.OTHER_NUMBER && char !in NAME_SIGNS
-
     private fun isInSquareBrackets(word: String) = word.startsWith('[') && word.endsWith(']')
 
     /** Whether [name] says no more than a note, which a letter in a list or a sung syllable may be. */
@@ -482,7 +480,6 @@ internal object ChordSheetLooseRows {
 
     /** No few chords run together are longer, in names a song spells its own way. */
     private const val LONGEST_RUN = 24
-    private const val NAME_SIGNS = "#+-*/|%:!?()[]{}^\u00b0\u266f\u266d\u2212\u25b3\u2018\u2019\u201c\u201d\u201e\u00ab\u00bb\u2669\u266a\u266b\u266c"
     private const val OPENING = "([{"
     private const val CLOSING = ")]}"
     private val latinName = Regex("(?:sol|do|re|mi|fa|la|si)[#b]?(?:m(?!i)|dim|sus|aug|add)?(?:aj)?[0-9+]*(?:/(?:sol|do|re|mi|fa|la|si)[#b]?)?", RegexOption.IGNORE_CASE)

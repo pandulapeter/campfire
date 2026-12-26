@@ -396,6 +396,18 @@ class ChordSheetLooseRowsTest {
     }
 
     @Test
+    fun `a sharp typed in full width is the sharp it is`() = assertRead("F\uff03     C\uff03m7     B", "F#", "C#m7", "B")
+
+    @Test
+    fun `an invisible mark or a drawn line stuck to a chord is no part of it`() = assertRead("Am7\u200e     G     C\u2500\u2524     D", "Am7", "G", "C", "D")
+
+    @Test
+    fun `a sign that may say which chord it is stays on its name`() = listOf("\u266e", "\u2205", "\u25cb", "\uff0b", "\uff0d", "\u02da", "\u207a", "\uf023").forEach { sign ->
+        assertRead("Am7     G     C     D$sign", "Am7", "G", "C", "*D$sign")
+        assertRead("Am7     G     C     ${sign}D", "Am7", "G", "C", "*${sign}D")
+    }
+
+    @Test
     fun `chords printed among the words of their lines make no rows of them`() {
         val song = convert("The Mill\n\nDm      A\n\nDm River A7 Dm running A7\nDm Under A7 Dm bridges A7\n\nDm      A")
 
