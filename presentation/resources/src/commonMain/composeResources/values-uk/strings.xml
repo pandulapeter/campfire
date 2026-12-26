@@ -699,7 +699,7 @@
     <string name="settings_audience_wordless_sections">Частини, де не співають</string>
     <string name="settings_audience_wordless_sections_description">Підписувати також соло та програші, де ніхто не співає</string>
     <string name="settings_audience_title">Назва пісні</string>
-    <string name="settings_audience_title_description">Показувати назву й виконавця над першою сторінкою пісні. Сторінка без слів показує їх завжди.</string>
+    <string name="settings_audience_title_description">Показувати назву й виконавця над першою сторінкою пісні. На сторінці без слів назву й виконавця видно завжди.</string>
     <string name="settings_audience_played_section">Виділяти частину, що грає</string>
     <string name="settings_audience_played_section_description">Приглушувати решту сторінки, поки акомпанемент грає одну з її частин</string>
     <string name="settings_group_song_page">Читання</string>

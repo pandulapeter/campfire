@@ -649,7 +649,7 @@
     <string name="settings_audience_wordless_sections">Μέρη χωρίς στίχους</string>
     <string name="settings_audience_wordless_sections_description">Εμφάνιση ονόματος και στα σόλο και στα ιντερλούδια, όπου δεν τραγουδά κανείς</string>
     <string name="settings_audience_title">Τίτλος τραγουδιού</string>
-    <string name="settings_audience_title_description">Εμφάνιση του τίτλου και του καλλιτέχνη πάνω από την πρώτη σελίδα ενός τραγουδιού. Μια σελίδα χωρίς στίχους τους δείχνει πάντα.</string>
+    <string name="settings_audience_title_description">Εμφάνιση του τίτλου και του καλλιτέχνη πάνω από την πρώτη σελίδα ενός τραγουδιού. Σε μια σελίδα χωρίς στίχους εμφανίζονται πάντα.</string>
     <string name="settings_audience_played_section">Επισήμανση του μέρους που παίζεται</string>
     <string name="settings_audience_played_section_description">Η υπόλοιπη σελίδα ξεθωριάζει όσο η συνοδεία παίζει ένα μέρος της</string>
     <string name="settings_group_song_page">Ανάγνωση</string>

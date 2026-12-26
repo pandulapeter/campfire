@@ -652,7 +652,7 @@
     <string name="settings_audience_wordless_sections">Sections sans rien à chanter</string>
     <string name="settings_audience_wordless_sections_description">Nomme aussi les solos et les interludes, où personne ne chante</string>
     <string name="settings_audience_title">Titre de la chanson</string>
-    <string name="settings_audience_title_description">Affiche le titre et l’artiste au-dessus de la première page d’une chanson. Une page sans paroles les affiche toujours.</string>
+    <string name="settings_audience_title_description">Affiche le titre et l’artiste au-dessus de la première page d’une chanson. Sur une page sans paroles, ils s’affichent toujours.</string>
     <string name="settings_audience_played_section">Mettre en valeur la section jouée</string>
     <string name="settings_audience_played_section_description">Estompe le reste de la page pendant qu’un accompagnement en joue une section</string>
     <string name="settings_group_song_page">Lecture</string>
