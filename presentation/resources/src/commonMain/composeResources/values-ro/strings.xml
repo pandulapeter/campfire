@@ -400,7 +400,7 @@
     <string name="songs_paste_notation_without_chords">Nu s-au găsit acorduri, așa că notația e păstrată așa cum e scrisă. Verifică titlul și artistul, apoi salvează.</string>
     <string name="new_song_placeholder_title">Cântec nou</string>
     <string name="new_song_placeholder_artist">Artist necunoscut</string>
-    <string name="paste_clipboard_empty">Nu există text în clipboard de lipit.</string>
+    <string name="paste_clipboard_empty">În clipboard nu există text de lipit.</string>
     <string name="paste_only_links">Un link nu este un cântec, iar Campfire nu deschide pagini. Copiază chiar acordurile și versurile.</string>
     <string name="page_links_switched_off">Citirea paginilor din linkuri este dezactivată. Activează „%1$s” în %2$s → %3$s, apoi încearcă din nou.</string>
     <string name="page_link_title">Copiază din browser</string>
@@ -415,7 +415,7 @@
     <string name="page_not_copied_yet">În clipboard este încă linkul. Copiază chiar pagina, apoi lipește-o.</string>
     <string name="paste_too_large">Textul depășește cei 8 MB pe care îi poate prelua un import.</string>
     <string name="shared_link_not_imported">Campfire nu deschide pagini web. Selectează textul fișei de acorduri și partajează-l pe acela.</string>
-    <string name="page_not_read">Campfire nu a găsit niciun cântec pe această pagină, dar îl poți copia în continuare din browser.</string>
+    <string name="page_not_read">Campfire nu a găsit niciun cântec pe această pagină, dar poți copia pagina din browser.</string>
     <string name="page_unreachable">Campfire nu a putut accesa această pagină. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="shared_link_from_newer_version">Acest link a fost creat de o versiune mai nouă de Campfire. Actualizează Campfire ca să-l deschizi.</string>
     <string name="clipboard_not_campfire_link">Acesta nu este un link Campfire.</string>
@@ -796,7 +796,7 @@
     <string name="settings_user_interface_theme_light">Deschisă</string>
     <string name="settings_user_interface_theme_color">Culoare</string>
     <string name="settings_accent_color">Culoare de accent</string>
-    <string name="settings_accent_color_description">Culoarea acordurilor, a tonalităților și a titlurilor din lista de cântece și din setări</string>
+    <string name="settings_accent_color_description">Culoarea acordurilor, a tonalităților și a titlurilor din Cântece, din Liste și din Setări</string>
     <string name="settings_background_warmth">Sepia</string>
     <string name="settings_background_warmth_description">Duce fundalul spre culoarea caldă a hârtiei vechi, care poate fi mai odihnitoare pentru ochi. Contrastul rămâne același la fiecare treaptă.</string>
     <string name="settings_app_icon_launcher">Colorează pictograma din launcher</string>
@@ -1374,7 +1374,7 @@
     <string name="scale_major_hexatonic">hexatonic major</string>
     <string name="scale_minor_hexatonic">hexatonic minor</string>
     <string name="scale_prometheus">Prometeu</string>
-    <string name="scale_tritone">tritonic</string>
+    <string name="scale_tritone">triton</string>
     <string name="scale_whole_tone">hexatonal (tonuri întregi)</string>
     <string name="scale_augmented">mărit</string>
     <string name="scale_diminished">micșorat (ton–semiton)</string>
@@ -1512,7 +1512,7 @@
     <string name="song_editor_revert_confirmation">Vrei să revii la ultima versiune salvată a acestui cântec? Tot ce ai scris de atunci se va pierde.</string>
     <string name="song_editor_unsaved_changes">Modificări nesalvate</string>
     <string name="song_editor_unsaved_changes_confirmation">Vrei să salvezi ce ai scris înainte să ieși din editor?</string>
-    <string name="song_editor_discard">Renunță</string>
+    <string name="song_editor_discard">Nu salva</string>
     <string name="song_editor_save_failed">Cântecul nu a putut fi salvat</string>
     <string name="song_editor_draft_lost">Modificările nesalvate nu au putut fi restaurate</string>
     <string name="song_editor_draft_restored">Modificările nesalvate au fost restaurate</string>
@@ -2086,7 +2086,7 @@
     <!-- Export: whether a shared link carries the latest changes -->
     <string name="share_status_up_to_date">Linkul este actualizat</string>
     <string name="share_status_updating">Se actualizează linkul…</string>
-    <string name="share_status_waiting">Așteaptă o conexiune ca să actualizeze linkul</string>
+    <string name="share_status_waiting">Se așteaptă o conexiune pentru actualizarea linkului</string>
     <string name="share_status_orphaned">Nu mai este în biblioteca ta; linkul oferă ultima versiune.</string>
     <string name="share_status_attention">Sincronizarea are nevoie de atenția ta, așa că linkul poate să nu aibă ultimele tale modificări.</string>
     <string name="share_status_open_settings">Deschide setările</string>
@@ -2245,7 +2245,7 @@
     <string name="shortcut_blackout">Înnegrește ecranul publicului sau afișează-l din nou</string>
     <string name="shortcut_audience_window">Comută între Campfire și ecranul publicului</string>
     <string name="shortcut_find_step">Rezultatul următor sau anterior</string>
-    <string name="shortcut_find_step_from_query">Rezultatul următor sau anterior, din textul căutat</string>
+    <string name="shortcut_find_step_from_query">Rezultatul următor sau anterior, din câmpul de căutare</string>
     <string name="shortcut_preview_turn">Pagina anterioară sau următoare</string>
     <string name="shortcut_preview_ends">Prima sau ultima pagină</string>
     <string name="shortcut_preview_zoom">Mărește sau micșorează pagina</string>
