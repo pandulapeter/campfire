@@ -90,7 +90,7 @@ internal object SongStructure {
         val marginLabels = lines.filter { it.isMarginLabel }.map { it.text }
         val types = lines.indices.map { if (kinds[it] == LineKind.SECTION) type(lines[it], features[it].isLabel, marginLabels) else null }
         val verseNumbers = ChordSheetVerseNumbers.of(lines, kinds)
-        val headsVerse = headsVerse(types, kinds, omitted)
+        val headsVerse = headsVerse(lines, types, kinds, omitted)
         namesParagraphs = verseNumbers.isEmpty() && !headsVerse
         fun continues(at: Int) = features[at].isWrapped
         // A line with no word (a tab's string or a stray accidental the reading took for a lyric) is not sung.
@@ -261,15 +261,15 @@ internal object SongStructure {
     /**
      * Whether a sheet heads any of its verses by a word, with a line of the song under it. One that does
      * heads its other parts too, so each runs to the next heading; one that does not leaves its verses unlabelled, so a
-     * heading names only the paragraph under it, and the next one is a verse.
+     * heading names only the paragraph under it, and the next one is a verse. A staff alone is the song's under the name of a
+     * verse, and what is played beside it under a riff's (`Verse riff`).
      */
-    private fun headsVerse(types: List<String?>, kinds: List<LineKind>, omitted: Set<Int>) = types.indices.any { index ->
+    private fun headsVerse(lines: List<Rendered>, types: List<String?>, kinds: List<LineKind>, omitted: Set<Int>) = types.indices.any { index ->
         types[index] == "verse" && index !in omitted &&
             (index + 1..kinds.lastIndex).firstOrNull { !kinds[it].isSpace && kinds[it] != LineKind.COMMENT }
-                ?.let { kinds[it] == LineKind.LYRIC || kinds[it] == LineKind.CHORD || kinds[it] == LineKind.GRID } == true
+                ?.let { kinds[it] == LineKind.LYRIC || kinds[it] == LineKind.CHORD || kinds[it] == LineKind.GRID || kinds[it] == LineKind.TAB && ChordSheetHeadings.playedType(lines[index].text) == null } == true
     }
 
-    /** Whether a line of [kind] only parts what stands around it. */
     /** The section the heading on [line] opens, null for one written as a comment. */
     private fun type(line: Rendered, isLabel: Boolean, marginLabels: List<String>) = when {
         line.isMarginLabel -> ChordSheetMarginLabels.type(line.text, marginLabels)

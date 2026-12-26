@@ -194,6 +194,15 @@ class SongStructureTest {
     }
 
     @Test
+    fun `a sheet that heads its verses over staves alone keeps every stanza to the next heading`() {
+        val staff = "e|--0--2--|\nB|--1--3--|"
+        fun chorusUnder(heading: String) = converted("[$heading]\n$staff\n\n[Chorus]\nC       G\nSing it out\n\nC       G\nSing it in").substringAfter("{start_of_chorus: Chorus}").substringBefore("{end_of_chorus}")
+
+        assertEquals(true, "Sing it [G]in" in chorusUnder("Verse 1"))
+        assertEquals(false, "Sing it [G]in" in chorusUnder("Verse riff"))
+    }
+
+    @Test
     fun `a chorus heading standing apart from another verse recalls the chorus`() {
         val sheet = """
                 |Verse 1:
