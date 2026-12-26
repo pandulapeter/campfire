@@ -1900,7 +1900,7 @@
     <string name="onboarding_instrument_message">نمودارهای آکورد و تیونر از انتخاب شما پیروی می‌کنند.</string>
     <string name="onboarding_instrument_strings">تیونر به %1$s گوش می‌دهد</string>
     <string name="onboarding_chords_title">آکوردها چگونه دیده شوند؟</string>
-    <string name="onboarding_chords_message">آنی را انتخاب کنید که هنگام نواختن راحت‌تر می‌خوانید.</string>
+    <string name="onboarding_chords_message">چیزی را انتخاب کنید که هنگام نواختن راحت‌تر می‌خوانید.</string>
     <string name="onboarding_notation_title">آکوردها را چگونه می‌نویسید؟</string>
     <string name="onboarding_notation_message">انتخاب کنید آکوردها چگونه نشان داده شوند. آهنگ‌ها همیشه به شیوهٔ استاندارد ذخیره می‌شوند تا در هر برنامه‌ای یکسان خوانده شوند.</string>
     <string name="onboarding_feature_chords_description">آکوردها بالای متن، در هر گامی، با نمودارهایی برای ساز شما. فقط می‌خوانید؟ تیکش را بردارید تا فقط متن بماند.</string>
