@@ -14,6 +14,12 @@ appId: com.pandulapeter.campfire
 - tapOn: "Visual"
 - waitForAnimationToEnd:
     timeout: 10000
+# On a small phone the pane opens with the line under its lower edge.
+- scrollUntilVisible:
+    element: ".*Typed by the flow"
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 10000
 # On the words: the line starts with its chords, over them, where a tap asks for a chord.
 - tapOn:
     text: ".*Typed by the flow"
