@@ -431,15 +431,7 @@ class CampfireViewModel(
         dialogHost = dialogHost,
     )
 
-    internal val importReportState: ImportReportState = ImportReportState(
-        scope = viewModelScope,
-        dialogHost = dialogHost,
-        backStack = navigator.backStack,
-        updateBackStack = { navigator.updateBackStack(update = it) },
-        songTexts = songTextStore.songTexts,
-        editorDraft = editorSession.editorDraft,
-        hasUnsavedEditorText = { editorSession.hasUnsavedEditorText() },
-    )
+    internal val importReportState: ImportReportState = importReportState()
 
     internal val importController: ImportController = ImportController(
         scope = viewModelScope,

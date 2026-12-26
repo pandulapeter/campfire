@@ -34,6 +34,7 @@
     <string name="app_link_closes_form">Coś, co wypełniasz, jest nadal otwarte. Jeśli przejdziesz dalej, zostanie zamknięte, a niezapisane tam dane przepadną.</string>
 
     <!-- Import and export -->
+    <string name="import_waits_for_editor">Import otworzy się po zapisaniu lub zamknięciu tej piosenki</string>
     <string name="import_progress_title">Importowanie plików</string>
     <string name="import_progress_unpacking">Otwieranie wybranych plików i archiwów</string>
     <string name="import_progress_reading">Odczytywanie i konwertowanie piosenek</string>

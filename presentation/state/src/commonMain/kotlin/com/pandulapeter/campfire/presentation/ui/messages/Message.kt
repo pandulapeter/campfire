@@ -29,6 +29,9 @@ sealed interface Message {
 
     data object ImportFailed : Message
 
+    /** An import arrived over an editor with unsaved text, which it opens after. */
+    data object ImportWaitsForEditor : Message
+
     /** A restored process found that the one before it ended behind an import that had not been written yet. */
     data object ImportInterrupted : Message
 

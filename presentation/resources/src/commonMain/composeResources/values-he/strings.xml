@@ -34,6 +34,7 @@
     <string name="app_link_closes_form">משהו שהיה בעריכה עדיין פתוח. המשך יסגור אותו, ומה שלא נשמר שם יאבד.</string>
 
     <!-- Import and export -->
+    <string name="import_waits_for_editor">הייבוא ייפתח אחרי ששומרים או סוגרים את השיר הזה</string>
     <string name="import_progress_title">ייבוא קבצים</string>
     <string name="import_progress_unpacking">פותחים את הקבצים והארכיונים שנבחרו</string>
     <string name="import_progress_reading">קוראים וממירים את השירים</string>

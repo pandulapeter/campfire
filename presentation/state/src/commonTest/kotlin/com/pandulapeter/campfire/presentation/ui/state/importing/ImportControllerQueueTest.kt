@@ -268,6 +268,7 @@ class ImportControllerQueueTest {
             songTexts = MutableStateFlow(emptyMap()),
             editorDraft = MutableStateFlow<SongContent?>(null),
             hasUnsavedEditorText = { false },
+            onWaitingForEditor = {},
         )
         controller = ImportController(
             scope = viewScope,

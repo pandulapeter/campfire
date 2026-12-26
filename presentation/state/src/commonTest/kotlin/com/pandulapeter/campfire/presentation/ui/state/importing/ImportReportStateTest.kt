@@ -37,6 +37,9 @@ class ImportReportStateTest {
 
     private val backStack = mutableStateListOf<CampfireDestination>(CampfireDestination.Songs)
     private val leaves = mutableListOf<Boolean>()
+    private var hasUnsavedEditorText = false
+    private var waitsSaid = 0
+    private val editorDraft = MutableStateFlow<SongContent?>(SongContent(fileName = "artist-title.cho", text = "unsaved"))
     private lateinit var dialogHost: DialogHost
     private lateinit var state: ImportReportState
 
@@ -51,8 +54,9 @@ class ImportReportStateTest {
                 leaves += state.onBackStackChanged()
             },
             songTexts = MutableStateFlow(emptyMap()),
-            editorDraft = MutableStateFlow<SongContent?>(null),
-            hasUnsavedEditorText = { false },
+            editorDraft = editorDraft,
+            hasUnsavedEditorText = { hasUnsavedEditorText },
+            onWaitingForEditor = { waitsSaid++ },
         )
     }
 
@@ -73,6 +77,35 @@ class ImportReportStateTest {
         dialogHost.dismissDialog()
         settle()
         assertEquals(1, reportCount)
+    }
+
+    @Test
+    fun `a review that waits for unsaved editor text says so and goes up once it is saved`() = runTest {
+        startState()
+        backStack += CampfireDestination.SongEditor(fileName = "artist-title.cho")
+        hasUnsavedEditorText = true
+        state.show(ImportReport.Loading(sourceName = "sheet.pdf"))
+        settle()
+        assertEquals(0, waitsSaid)
+        state.show(songPreview)
+        settle()
+        assertEquals(1, waitsSaid)
+        assertEquals(2, backStack.size)
+        hasUnsavedEditorText = false
+        editorDraft.value = null
+        settle()
+        assertEquals(3, backStack.size)
+        assertEquals(1, waitsSaid)
+    }
+
+    @Test
+    fun `a batch over an editor with nothing unsaved says nothing`() = runTest {
+        startState()
+        backStack += CampfireDestination.SongEditor(fileName = "artist-title.cho")
+        state.show(ImportReport.Importing)
+        settle()
+        assertEquals(1, reportCount)
+        assertEquals(0, waitsSaid)
     }
 
     @Test

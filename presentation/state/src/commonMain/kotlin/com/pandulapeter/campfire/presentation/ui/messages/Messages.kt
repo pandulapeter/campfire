@@ -70,6 +70,7 @@ import com.pandulapeter.campfire.presentation.resources.import_preview_imported
 import com.pandulapeter.campfire.presentation.resources.import_converted
 import com.pandulapeter.campfire.presentation.resources.import_details
 import com.pandulapeter.campfire.presentation.resources.import_status_stopped
+import com.pandulapeter.campfire.presentation.resources.import_waits_for_editor
 import com.pandulapeter.campfire.presentation.resources.import_preview_already_there
 import com.pandulapeter.campfire.presentation.resources.import_result_setlists_already_there
 import com.pandulapeter.campfire.presentation.resources.import_result_files_restored
@@ -244,6 +245,7 @@ private fun messageText(current: Message?): String? =
         ).joinToString("\n")
 
         Message.ImportFailed -> stringResource(Res.string.import_failed)
+        Message.ImportWaitsForEditor -> stringResource(Res.string.import_waits_for_editor)
         Message.ImportInterrupted -> stringResource(Res.string.import_interrupted)
         Message.PreviewedSongImported -> stringResource(Res.string.import_preview_imported)
         is Message.AlreadyInLibrary -> stringResource(Res.string.import_preview_already_there)

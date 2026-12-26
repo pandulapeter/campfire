@@ -40,6 +40,7 @@ import kotlin.time.Duration
  *
  * @param updateBackStack Changes the back stack, see `Navigator.updateBackStack`.
  * @param hasUnsavedEditorText Whether the editor holds text that is not written yet, which the import screen waits for.
+ * @param onWaitingForEditor Told where something to be opened starts that wait, which nothing else on screen says.
  */
 class ImportReportState(
     private val scope: CoroutineScope,
@@ -49,6 +50,7 @@ class ImportReportState(
     private val songTexts: StateFlow<Map<String, String>>,
     private val editorDraft: StateFlow<SongContent?>,
     private val hasUnsavedEditorText: () -> Boolean,
+    private val onWaitingForEditor: () -> Unit,
 ) {
 
     /**
@@ -103,7 +105,8 @@ class ImportReportState(
         val request = ++request
         _importReport.value = report
         scope.launch {
-            awaitNothingInTheWay()
+            // What is still loading may yet turn out to be in the library already, which opens nothing.
+            awaitNothingInTheWay(isWaitSaid = report !is ImportReport.Loading)
             val shown = _importReport.value
             if (this@ImportReportState.request == request && shown != null && !isOnBackStack) {
                 updateBackStack { add(screenOf(shown)) }
@@ -194,8 +197,11 @@ class ImportReportState(
     /**
      * Suspends until nothing [show] waits for is in the way: no dialog, no editor holding unsaved text on the back stack,
      * and no onboarding. Also what the New song form of a pasted or shared text waits for, see `ImportController.startQueue`.
+     *
+     * @param isWaitSaid Whether the user is told of a wait for the editor, once something is certain to open after it.
      */
-    suspend fun awaitNothingInTheWay() {
+    suspend fun awaitNothingInTheWay(isWaitSaid: Boolean = false) {
+        if (isWaitSaid && isUnsavedEditorOpen(backStack, hasUnsavedEditorText)) onWaitingForEditor()
         combine(dialogHost.visibleDialog, editorDraft, songTexts, snapshotFlow { backStack.toList() }) { dialog, _, _, stack ->
             dialog == null && !isUnsavedEditorOpen(stack, hasUnsavedEditorText) &&
                 stack.none { it is CampfireDestination.Onboarding }

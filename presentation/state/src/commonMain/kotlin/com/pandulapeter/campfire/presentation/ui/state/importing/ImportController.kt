@@ -772,7 +772,7 @@ class ImportController(
      * on. Until then only the memory does, and an editor left open under the app can hold the wait for hours.
      */
     private suspend fun showNewSongEditor(song: ImportPlan.SongEntry, request: ImportRequest) {
-        reportState.awaitNothingInTheWay()
+        reportState.awaitNothingInTheWay(isWaitSaid = true)
         // A result reopened from the snackbar's Details is a report the queue did not start; it is waited out too.
         awaitImportSettled()
         if (isLeaving()) return reportState.close()
