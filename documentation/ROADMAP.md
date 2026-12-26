@@ -18,9 +18,6 @@ In progress, unattended, in this order, before 6.3.0.
 - **Songs read rightly from any page or document**: what landed on 2026-12-24 and 25 takes the web pages clearly wrong
   from 72 % to 36 % on pages nobody had tuned for. Left: chord rows, choruses, titles, and tabs of web pages, being
   tested; then the blind comparison once more. Plan: [import-quality.md](plans/import-quality.md)
-- **The real Android and iOS apps driven further**: more flows on the release builds, a random walk on the emulator and
-  the simulator, and live sync with Dropbox and Google Drive on every platform.
-  Plan: [device-testing.md](plans/device-testing.md)
 - **The translations read on the screens they are drawn on**, in all 15 languages: read and corrected once, with what
   large text cut off. Left: a second reading of every screen once the rest has landed. Plan: [translations-in-context.md](plans/translations-in-context.md)
 
