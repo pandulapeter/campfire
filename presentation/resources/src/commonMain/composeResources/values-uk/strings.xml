@@ -309,7 +309,7 @@
         <item quantity="few">%1$d пісні</item>
         <item quantity="other">%1$d пісень</item>
     </plurals>
-    <string name="import_review_setlist_songs_in_import">З них у цьому імпорті: %1$d</string>
+    <string name="import_review_setlist_songs_in_import">Із них у цьому імпорті: %1$d</string>
     <plurals name="import_review_repeated">
         <item quantity="one">Трапляється у файлах %1$d раз</item>
         <item quantity="few">Трапляється у файлах %1$d рази</item>
@@ -1011,7 +1011,7 @@
     <string name="backing_reorder_sections">Змінити порядок частин</string>
     <string name="backing_section_edit">Редагувати: %1$s</string>
     <string name="backing_section_name">Назва</string>
-    <string name="backing_section_name_reserved">«none» означає без акомпанементу, тож вибери іншу назву.</string>
+    <string name="backing_section_name_reserved">«none» означає «без акомпанементу», тож вибери іншу назву.</string>
     <string name="backing_section_other_name">Інша…</string>
     <string name="backing_section_times">Скільки разів звучить</string>
     <string name="backing_section_times_automatic">Авто (%1$d)</string>
@@ -1540,8 +1540,8 @@
     <string name="field_problem_grid_shape_without_cells">Сітка не може мати 0 клітинок, тож інші застосунки ChordPro пропускають цей рядок і його назву. Прибери форму.</string>
     <string name="field_problem_uneven_bar">Клітинки цього такту ділять його долі нерівномірно, на відміну від решти сітки, тож його акорди не потрапляють на долю.</string>
     <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, під які її виконують, тож жоден із них не підсвічується, поки вона звучить.</string>
-    <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодна частина не може виконуватися під сітку з такою назвою. Перейменуй її.</string>
-    <string name="field_problem_reserved_style_label">«none» означає без стилю, тож жоден стиль ніколи не грає під такою назвою. Перейменуй його.</string>
+    <string name="field_problem_reserved_grid_label">«none» означає «без акомпанементу», тож жодна частина не може виконуватися під сітку з такою назвою. Перейменуй її.</string>
+    <string name="field_problem_reserved_style_label">«none» означає «без стилю», тож жоден стиль ніколи не грає під такою назвою. Перейменуй його.</string>
     <string name="field_problem_unknown_grid">Жодна сітка не має такої назви, тож акомпанемент пропускає цю частину.</string>
     <string name="field_problem_shadowed_grid">Сітка вище вже має цю назву, тож частини, які мали б виконуватися під цю, отримують ту. Перейменуй одну з них.</string>
     <string name="field_problem_unknown_style">Жоден стиль не має такої назви, тож замість нього грає автоматичний.</string>
@@ -2255,7 +2255,7 @@
     <!-- Backing styles: the picker and saving -->
     <string name="backing_style_built_in">Вбудовані</string>
     <string name="backing_style_yours">Твої</string>
-    <string name="backing_style_from_songs">З пісень</string>
+    <string name="backing_style_from_songs">Із пісень</string>
     <string name="backing_style_yours_empty">Ще немає збережених стилів. Збережені стилі з’являються тут.</string>
     <string name="backing_style_yours_none_for_meter">Жоден із твоїх стилів не написаний у розмірі %1$s.</string>
     <string name="backing_style_songs_empty">Жодна пісня бібліотеки не має власного стилю.</string>
@@ -2294,7 +2294,7 @@
     <string name="edit_style">Редагувати стиль</string>
     <string name="style_starting_point">Початкова точка</string>
     <string name="style_replace_title">Замінити стиль</string>
-    <string name="style_from_scratch">З нуля</string>
+    <string name="style_from_scratch">Почати з нуля</string>
     <string name="style_of_section">Стиль – %1$s</string>
     <string name="style_main_name">Основний стиль</string>
     <string name="style_extra_name">Додатковий стиль</string>
@@ -2309,8 +2309,8 @@
     <string name="backing_discard_changes_title">Відкинути зміни?</string>
     <string name="backing_discard_changes_text">Твої зміни в стилі «%1$s» буде втрачено.</string>
     <string name="backing_style_automatic">Автоматичний</string>
-    <string name="backing_tab_played">Грати в пісні</string>
-    <string name="backing_tab_not_played">Не грати в пісні</string>
+    <string name="backing_tab_played">Звучить у пісні</string>
+    <string name="backing_tab_not_played">Не звучить у пісні</string>
     <string name="backing_tab_played_choose">Вибери, чи пісня грає цю табулатуру</string>
     <string name="tab_silent">Не звучить</string>
     <string name="tab_silent_reasons">Чому ноти не звучать</string>
