@@ -34,7 +34,7 @@
     <string name="app_link_closes_form">Iets wat je aan het invullen was, staat nog open. Als je doorgaat, wordt het gesloten en ben je kwijt wat je daar niet hebt opgeslagen.</string>
 
     <!-- Import and export -->
-    <string name="import_waits_for_editor">De import opent zodra je dit nummer opslaat of sluit</string>
+    <string name="import_waits_for_editor">De import opent zodra je dit nummer sluit</string>
     <string name="import_progress_title">Bestanden importeren</string>
     <string name="import_progress_unpacking">Geselecteerde bestanden en archieven openen</string>
     <string name="import_progress_reading">Nummers lezen en omzetten</string>

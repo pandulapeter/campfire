@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
-import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.data.model.importing.ImportBookkeeping
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
@@ -157,6 +156,7 @@ class ImportController(
     fun enqueueImport(request: ImportRequest): CompletableDeferred<Unit> {
         if (request.source.isEmpty) return CompletableDeferred(Unit)
         work.enqueue(request)
+        reportState.onBatchQueued()
         return request.settled
     }
 
@@ -780,7 +780,7 @@ class ImportController(
         work.handedOver(request)
         if (!isOpened) return reportState.close()
         song.newSongMessage()?.let(messageSink::sendMessage)
-        snapshotFlow { backStack.none { it is CampfireDestination.SongEditor } }.first { it }
+        reportState.awaitNewSongEditorLeft()
     }
 
     /** Notes whether the import screen is still on the back stack, and lets go of what it asked once it is not. */

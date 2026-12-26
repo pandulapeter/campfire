@@ -34,7 +34,7 @@
     <string name="app_link_closes_form">Ceva ce completai este încă deschis. Dacă mergi mai departe, se închide, iar ce nu ai salvat acolo se pierde.</string>
 
     <!-- Import and export -->
-    <string name="import_waits_for_editor">Importul se deschide după ce salvezi sau închizi acest cântec</string>
+    <string name="import_waits_for_editor">Importul se deschide după ce închizi acest cântec</string>
     <string name="import_progress_title">Se importă fișierele</string>
     <string name="import_progress_unpacking">Se deschid fișierele și arhivele selectate</string>
     <string name="import_progress_reading">Se citesc și se convertesc cântecele</string>

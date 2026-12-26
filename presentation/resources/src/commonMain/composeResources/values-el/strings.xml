@@ -34,7 +34,7 @@
     <string name="app_link_closes_form">Κάτι που συμπλήρωνες είναι ακόμα ανοιχτό. Αν συνεχίσεις, θα κλείσει και ό,τι δεν έχεις αποθηκεύσει εκεί θα χαθεί.</string>
 
     <!-- Import and export -->
-    <string name="import_waits_for_editor">Η εισαγωγή θα ανοίξει μόλις αποθηκεύσεις ή κλείσεις αυτό το τραγούδι</string>
+    <string name="import_waits_for_editor">Η εισαγωγή θα ανοίξει μόλις κλείσεις αυτό το τραγούδι</string>
     <string name="import_progress_title">Εισαγωγή αρχείων</string>
     <string name="import_progress_unpacking">Άνοιγμα των επιλεγμένων αρχείων</string>
     <string name="import_progress_reading">Ανάγνωση και μετατροπή τραγουδιών</string>

@@ -34,7 +34,7 @@
     <string name="app_link_closes_form">چیزی که در حال پر کردنش بودید هنوز باز است. اگر ادامه دهید بسته می‌شود و آنچه را آنجا ذخیره نکرده‌اید از دست می‌رود.</string>
 
     <!-- Import and export -->
-    <string name="import_waits_for_editor">وارد کردن پس از ذخیره یا بستن این آهنگ باز می‌شود</string>
+    <string name="import_waits_for_editor">وارد کردن پس از بستن این آهنگ باز می‌شود</string>
     <string name="import_progress_title">وارد کردن فایل‌ها</string>
     <string name="import_progress_unpacking">باز کردن فایل‌ها و بایگانی‌های انتخاب‌شده</string>
     <string name="import_progress_reading">خواندن و تبدیل آهنگ‌ها</string>

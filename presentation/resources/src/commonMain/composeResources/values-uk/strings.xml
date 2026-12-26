@@ -34,7 +34,7 @@
     <string name="app_link_closes_form">Те, що ти заповнюєш, ще відкрите. Якщо продовжити, воно закриється, а все незбережене там буде втрачено.</string>
 
     <!-- Import and export -->
-    <string name="import_waits_for_editor">Імпорт відкриється, щойно збережеш або закриєш цю пісню</string>
+    <string name="import_waits_for_editor">Імпорт відкриється, щойно закриєш цю пісню</string>
     <string name="import_progress_title">Імпорт файлів</string>
     <string name="import_progress_unpacking">Відкриття вибраних файлів і архівів</string>
     <string name="import_progress_reading">Читання й перетворення пісень</string>

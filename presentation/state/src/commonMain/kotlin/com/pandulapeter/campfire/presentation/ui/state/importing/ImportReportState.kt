@@ -194,6 +194,24 @@ class ImportReportState(
         return true
     }
 
+    /** Whether the editor of an import's own new song holds the batches behind it, see [awaitNewSongEditorLeft]. */
+    private var isHeldByNewSongEditor = false
+
+    /** Suspends until no editor is left on the back stack, telling of every batch that arrives meanwhile ([onBatchQueued]). */
+    suspend fun awaitNewSongEditorLeft() {
+        isHeldByNewSongEditor = true
+        try {
+            snapshotFlow { backStack.none { it is CampfireDestination.SongEditor } }.first { it }
+        } finally {
+            isHeldByNewSongEditor = false
+        }
+    }
+
+    /** Says that a batch just queued waits for the editor, where it is not even read before that is left. */
+    fun onBatchQueued() {
+        if (isHeldByNewSongEditor) onWaitingForEditor()
+    }
+
     /**
      * Suspends until nothing [show] waits for is in the way: no dialog, no editor holding unsaved text on the back stack,
      * and no onboarding. Also what the New song form of a pasted or shared text waits for, see `ImportController.startQueue`.

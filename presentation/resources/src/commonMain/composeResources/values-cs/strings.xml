@@ -34,7 +34,7 @@
     <string name="app_link_closes_form">Něco, co vyplňuješ, je ještě otevřené. Když budeš pokračovat, zavře se a o vše, co tam není uložené, přijdeš.</string>
 
     <!-- Import and export -->
-    <string name="import_waits_for_editor">Import se otevře, jakmile tuto píseň uložíš nebo zavřeš</string>
+    <string name="import_waits_for_editor">Import se otevře, jakmile tuto píseň zavřeš</string>
     <string name="import_progress_title">Import souborů</string>
     <string name="import_progress_unpacking">Otevírání vybraných souborů a archivů</string>
     <string name="import_progress_reading">Čtení a převod písní</string>

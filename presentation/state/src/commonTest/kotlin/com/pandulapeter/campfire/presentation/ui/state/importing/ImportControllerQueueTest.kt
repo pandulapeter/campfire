@@ -96,6 +96,7 @@ class ImportControllerQueueTest {
 
     private val backStack = mutableStateListOf<CampfireDestination>(CampfireDestination.Songs)
     private var prepareCount = 0
+    private var waitsSaid = 0
     private var importCount = 0
     private val openedSongs = mutableListOf<String>()
     private val openedSetlists = mutableListOf<String>()
@@ -268,7 +269,7 @@ class ImportControllerQueueTest {
             songTexts = MutableStateFlow(emptyMap()),
             editorDraft = MutableStateFlow<SongContent?>(null),
             hasUnsavedEditorText = { false },
-            onWaitingForEditor = {},
+            onWaitingForEditor = { waitsSaid++ },
         )
         controller = ImportController(
             scope = viewScope,
@@ -812,13 +813,16 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `texts arriving together are opened one editor at a time - the next once the editor is left`() = runTest {
+    fun `texts arriving together are opened one editor at a time - the next said to wait and opened once the editor is left`() = runTest {
         nextPlans += listOf(songEntry("first.cho", text = "{title: First}\n[G]Hello"))
         nextPlans += listOf(songEntry("second.cho", text = "{title: Second}\n[G]Hello"))
         startController()
         val firstSettled = enqueuePaste()
+        runCurrent()
+        assertEquals(0, waitsSaid)
         val secondSettled = enqueuePaste()
         runCurrent()
+        assertEquals(1, waitsSaid)
         assertEquals(listOf("{title: First}\n[G]Hello"), newSongTexts)
         assertEquals(1, prepareCount)
         assertTrue(firstSettled.isCompleted)

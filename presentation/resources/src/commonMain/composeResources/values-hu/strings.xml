@@ -34,7 +34,7 @@
     <string name="app_link_closes_form">Még nyitva van valami, amit kitöltöttél. Ha továbblépsz, bezárul, és elvész, amit ott nem mentettél.</string>
 
     <!-- Import and export -->
-    <string name="import_waits_for_editor">Az importálás megnyílik, amint mented vagy bezárod ezt a dalt</string>
+    <string name="import_waits_for_editor">Az importálás megnyílik, amint bezárod ezt a dalt</string>
     <string name="import_progress_title">Fájlok importálása</string>
     <string name="import_progress_unpacking">Kijelölt fájlok és archívumok megnyitása</string>
     <string name="import_progress_reading">Dalok beolvasása és átalakítása</string>
