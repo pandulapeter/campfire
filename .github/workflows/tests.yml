@@ -417,6 +417,8 @@ jobs:
         with:
           name: android-flows
           path: ${{ runner.temp }}/android-flows
+          # Maestro keeps the pictures and hierarchies of a failed step in a folder named .maestro.
+          include-hidden-files: true
           retention-days: 7
           if-no-files-found: ignore
 
@@ -796,6 +798,8 @@ jobs:
         with:
           name: ios-flows
           path: ${{ runner.temp }}/ios-flows
+          # Maestro keeps the pictures and hierarchies of a failed step in a folder named .maestro.
+          include-hidden-files: true
           retention-days: 7
           if-no-files-found: ignore
       # What ios-release-inputs looks for. Only a push to main leaves one, as only main's entries are found by every

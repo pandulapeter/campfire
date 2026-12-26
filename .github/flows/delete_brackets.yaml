@@ -14,9 +14,10 @@ appId: com.pandulapeter.campfire
 - tapOn: "Text"
 - waitForAnimationToEnd:
     timeout: 10000
-# Below the last line, where a tap puts the cursor at the end of the text.
+# Below the last line and past its end, where a tap puts the cursor at the end of the text: one within the line's width
+# goes to the nearer end of the word above it, which depends on how wide the phone is.
 - tapOn:
-    point: "50%,85%"
+    point: "90%,70%"
 - waitForAnimationToEnd:
     timeout: 10000
 # A device whose keyboard comes up for the first time shows how to slide over it.
