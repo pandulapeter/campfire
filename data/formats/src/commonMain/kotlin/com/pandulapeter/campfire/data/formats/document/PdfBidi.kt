@@ -68,19 +68,32 @@ internal object PdfBidi {
          * starts from, so a line flush with one edge of the column and short of the other reads from that edge (an
          * English line in a Hebrew sheet, a Hebrew one in an English sheet), and one flush with both or neither, a full
          * or a centred line, reads as most of its column does. A line's own letters are no witness: a Hebrew paragraph
-         * opening with a Latin title holds more Latin letters than Hebrew ones.
+         * opening with a Latin title holds more Latin letters than Hebrew ones. But where all of them read from the
+         * right, the mark that closes the line stands at its end, wherever the column's edges are.
          */
         fun directionOf(spans: List<ChordSheet.Span>): WritingDirection {
             val em = spans.maxOf { it.size }
             val isFlushLeft = spans.first().start - left < em
             val isFlushRight = right - spans.last().end < em
-            return when {
+            return directionByClosingMark(spans) ?: when {
                 isFlushRight && !isFlushLeft -> WritingDirection.RIGHT_TO_LEFT
                 isFlushLeft && !isFlushRight -> WritingDirection.LEFT_TO_RIGHT
                 else -> direction
             }
         }
     }
+
+    /** The direction a line of [spans] with no letter read from the left ends in by the one mark at either end of it; null for any other. */
+    private fun directionByClosingMark(spans: List<ChordSheet.Span>): WritingDirection? {
+        val text = spans.joinToString("") { it.text }.trim()
+        if (text.any { it.isLetter() && !isStrongRtl(it.code) }) return null
+        // Several dots trail off at the end or lead in at the start.
+        val isAtLeft = text.first() in CLOSING_MARKS && text.getOrNull(1) != '.'
+        val isAtRight = text.last() in CLOSING_MARKS && text.getOrNull(text.lastIndex - 1) != '.'
+        return if (isAtLeft == isAtRight) null else if (isAtLeft) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
+    }
+
+    private const val CLOSING_MARKS = ".,;:!?\u060c\u061b\u061f"
 
     /** How many of the brackets of the text [pieces] spell close nothing or are never closed. */
     private fun unpaired(pieces: List<ChordSheet.Span>): Int {

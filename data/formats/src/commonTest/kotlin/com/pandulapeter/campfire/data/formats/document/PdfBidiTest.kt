@@ -47,6 +47,12 @@ class PdfBidiTest {
     }
 
     @Test
+    fun `a line of Hebrew alone ends in its comma wherever its column ends`() {
+        assertEquals("שלום,", PdfBidi.readingOrder(glyphs(",םולש"), column(45.0)).single().text)
+        assertEquals("שלום,", PdfBidi.readingOrder(glyphs("םולש,"), column(30.0)).single().text)
+    }
+
+    @Test
     fun `a line flush with the right edge of a Latin column reads from the right whatever its letters`() {
         val line = PdfBidi.readingOrder(glyphs("(Hine ma tov) בוט", left = 200.0), column(302.0, WritingDirection.LEFT_TO_RIGHT)).single()
 
