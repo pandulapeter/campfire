@@ -596,7 +596,7 @@
     <string name="settings_chords_description">همراه با گام، تغییر گام و کاپو. خاموش که باشد، آهنگ‌ها فقط متنشان را نشان می‌دهند و در فهرست اجرا، گامشان را هم.</string>
     <string name="settings_show_chords_inline">نمایش آکوردها درون متن</string>
     <string name="settings_show_chords_inline_description">آکوردها را به‌جای بالای متن، درون متن ترانه نشان می‌دهد. برای نمایشگرهای کوچک مفید است.</string>
-    <string name="settings_chord_backgrounds">پس‌زمینه پشت آکوردها</string>
+    <string name="settings_chord_backgrounds">پس‌زمینهٔ پشت آکوردها</string>
     <string name="settings_chord_backgrounds_description">هر آکورد را روی پس‌زمینه‌ای گرد به رنگ خودش می‌کشد تا از متن ترانه متمایز شود.</string>
     <string name="settings_chord_distance">فاصلهٔ آکوردها</string>
     <string name="settings_chord_distance_description">فاصلهٔ آکوردهای آهنگ از کلمه‌های زیرشان.</string>
@@ -674,7 +674,7 @@
     <string name="settings_confirm_next_song">تأیید آهنگ بعدی</string>
     <string name="settings_confirm_next_song_description">در فهرست اجرا، وقتی در پایان آهنگ باز هم جلو بروید، ابتدا آهنگ بعدی نشان داده می‌شود و فقط با یک بار دیگر جلو رفتن به آن می‌روید</string>
     <string name="settings_auto_scroll_through_setlist">ادامهٔ پیمایش در فهرست اجرا</string>
-    <string name="settings_auto_scroll_through_setlist_description">در حالت یک‌ستونی، آهنگی که خودش پیمایش می‌کند وقتی فهرست اجرا به آهنگ بعدی می‌رود به پیمایش ادامه می‌دهد. هرگز خودش به آهنگ بعدی نمی‌رود</string>
+    <string name="settings_auto_scroll_through_setlist_description">در حالت یک‌ستونی، آهنگی که خودبه‌خود پیمایش می‌شود وقتی فهرست اجرا به آهنگ بعدی می‌رود به پیمایش ادامه می‌دهد. هرگز خودش به آهنگ بعدی نمی‌رود</string>
     <string name="settings_number_sections">شماره‌گذاری بخش‌ها</string>
     <string name="settings_number_sections_description">تشخیص بخش‌های تکراری که نام خودشان را ندارند، مثل بند 1 و بند 2</string>
     <string name="settings_collapsible_sections">بخش‌های جمع‌شدنی</string>
@@ -682,7 +682,7 @@
     <string name="settings_title_links">پیوندها کنار عنوان</string>
     <string name="settings_title_links_description">نمایش پیوندها و پیوست‌های آهنگ کنار عنوان آن، هر جا که فضا باشد. همیشه در «دربارهٔ آهنگ» هستند.</string>
     <string name="settings_song_layout">چیدمان</string>
-    <string name="settings_song_layout_description">«صفحه‌ها» هر قدر از آهنگ را که روی نمایشگر جا شود نشان می‌دهد. «پیوسته» یک ستون است که می‌تواند با سرعت آهنگ خودش پیمایش کند.</string>
+    <string name="settings_song_layout_description">«صفحه‌ها» هر قدر از آهنگ را که روی نمایشگر جا شود نشان می‌دهد. «پیوسته» یک ستون است که می‌تواند خودبه‌خود با سرعت آهنگ پیمایش شود.</string>
     <string name="settings_line_spacing">فاصلهٔ خطوط</string>
     <string name="settings_line_spacing_description">فاصلهٔ خطوط آهنگ از هم. فاصلهٔ کمتر بخش بیشتری از آهنگ را در صفحه جا می‌دهد.</string>
     <string name="settings_bold_lyrics">متن پررنگ</string>
@@ -1191,8 +1191,8 @@
     <string name="tuner_reference_pitch_reset">بازنشانی زیر و بمی مرجع به 440 هرتز</string>
     <string name="tuner_play_reference">پخش صدای مرجع %1$s</string>
     <string name="tuner_notice_not_asked">Campfire برای شنیدن ساز از میکروفون گوش می‌دهد. صدا روی همین دستگاه تحلیل می‌شود و هرگز ضبط یا به جایی فرستاده نمی‌شود.</string>
-    <string name="tuner_notice_refused">میکروفون برای Campfire خاموش است. صداهای زیر را هنوز می‌توان پخش کرد.</string>
-    <string name="tuner_notice_refused_web">میکروفون برای Campfire خاموش است. اجازه‌اش در تنظیمات سایت مرورگر، کنار نشانی، داده می‌شود. صداهای زیر را هنوز می‌توان پخش کرد.</string>
+    <string name="tuner_notice_refused">میکروفون برای Campfire خاموش است. صداهای پایین صفحه را هنوز می‌توان پخش کرد.</string>
+    <string name="tuner_notice_refused_web">میکروفون برای Campfire خاموش است. اجازه‌اش در تنظیمات سایت مرورگر، کنار نشانی، داده می‌شود. صداهای پایین صفحه را هنوز می‌توان پخش کرد.</string>
     <string name="tuner_notice_refused_no_strings">میکروفون برای Campfire خاموش است.</string>
     <string name="tuner_notice_refused_web_no_strings">میکروفون برای Campfire خاموش است. اجازه‌اش در تنظیمات سایت مرورگر، کنار نشانی، داده می‌شود.</string>
     <string name="tuner_notice_no_microphone">میکروفونی پیدا نشد.</string>
@@ -1529,7 +1529,7 @@
     <string name="song_layout_pages">صفحه‌ها</string>
     <string name="song_layout_pages_description">بیشترین بخش آهنگ یک‌جا روی صفحه، در ستون‌هایی که صفحه به صفحه ورق می‌خورند</string>
     <string name="song_layout_continuous">پیوسته</string>
-    <string name="song_layout_continuous_description">یک ستون که با سرعت آهنگ خودش پیمایش می‌کند، با سرعتی که برای هر آهنگ تعیین می‌کنید</string>
+    <string name="song_layout_continuous_description">یک ستون که خودبه‌خود با سرعت آهنگ پیمایش می‌شود، با سرعتی که برای هر آهنگ تعیین می‌کنید</string>
     <string name="page_turn_page">صفحه</string>
     <string name="page_turn_column">ستون</string>
     <string name="chord_names_title">آکوردها را با کاپو چگونه می‌خوانید؟</string>
