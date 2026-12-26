@@ -90,7 +90,8 @@ internal object ChordSheetMetadata {
      * `Key: A   Transposition: +2   Capo: 2   Tempo: 96 BPM   Time: 3/4` Campfire's PDF heads a song with ([isHeader]),
      * or `Tempo: 90   Time: 3/4`, which anywhere in a song is the change the PDF prints one as. Labelled with a colon
      * and with a value of the field's shape, since anywhere in a song a line starting with "Time" is far more likely sung
-     * than credited. A transposition is among them for the caller to leave out rather than write: the chords it is
+     * than credited; in the song's header a value of its field's own shape needs no colon (`Capo 2   Key: G   tempo 92`).
+     * A transposition is among them for the caller to leave out rather than write: the chords it is
      * printed over are already in the key it took them to. A chord site's details block, read with its elements'
      * boundaries lost, is such a row with its labels glued onto the values before them ([ChordSheetSiteDetails.parts]);
      * its tuning, the capo it says there is none of, and the values that are the site's (an author's credit beside them
@@ -104,7 +105,7 @@ internal object ChordSheetMetadata {
             val folded = folded(part.trim(::isSpaceOrMark))
             transposition.matchEntire(folded)?.let { TRANSPOSITION to it.groupValues[2] }
                 ?: ChordSheetSiteDetails.transcriber(part)?.takeIf { hasSiteValue }
-                ?: metadata(part)?.takeIf { metadata.matchEntire(folded) != null || it.first in siteNames }
+                ?: metadata(part)?.takeIf { (isHeader && parts.size > 1) || metadata.matchEntire(folded) != null || it.first in siteNames }
         }.takeIf { entries ->
             entries.size == parts.size && entries.all { (name, value) ->
                 when (name) {

@@ -153,6 +153,20 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a header row is read whole where some of its labels have no colon`() {
+        val body = "Verse 1\nG D\nHello world"
+        for (row in listOf("Capo 2      Key: G   tempo 92", "Capo 2   Key G   Tempo 92 BPM", "Key: G\tCapo 2\tTempo: 92")) {
+            val result = convert("The Crooked Ferry\n\n$row\n\n$body")
+            for (value in listOf("{key: G}", "{capo: 2}", "{tempo: 92}")) assertTrue(value in result, "$row gave $result")
+        }
+        // A line with no gap between its values is read as a summary of them, not as the first one alone.
+        val summary = convert("The Crooked Ferry\n\nCapo 3, 120 bpm, 3/4\n\n$body")
+        for (value in listOf("{capo: 3}", "{tempo: 120}", "{time: 3/4}")) assertTrue(value in summary, summary)
+        // Sung words that open as a label does are no value of its field.
+        assertTrue("Time after time   Key of my heart" in convert("The Crooked Ferry\n\nTime after time   Key of my heart\n\n$body"))
+    }
+
+    @Test
     fun `the row campfires PDF heads a song with is read in every language the app prints it in`() {
         // The labels as each language's strings.xml has them: key, transposition, capo, tempo, and time.
         val languages = listOf(
