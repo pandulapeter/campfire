@@ -69,5 +69,5 @@ Waiting for a fix in Compose Multiplatform.
   be worked around: it waits for a Material release that fixes it.
 - **The month above a setlist's date calendar in the wrong order on the desktop** where the language writes the year first
   ("október 2026" for "2026. október" in Hungarian): Compose's desktop code writes it as month and year in every language
-  (`PlatformDateFormat.formatWithSkeleton`, with a TODO on it). No ticket found in CMP: written, not yet posted. Not to be
-  worked around: it waits for a Compose release that fixes it.
+  (`PlatformDateFormat.formatWithSkeleton`, with a TODO on it; reported as CMP-11349). Not to be worked around: it waits
+  for a Compose release that fixes it.
