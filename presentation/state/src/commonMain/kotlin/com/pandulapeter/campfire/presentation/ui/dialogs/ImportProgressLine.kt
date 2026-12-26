@@ -34,7 +34,8 @@ internal sealed interface ImportProgressLine {
 
 /**
  * The line [progress] is shown with: its bytes where its phase reports them, else its file count where it has one, else
- * none. Bytes win over files, since an archive's phases spend their time on its bytes rather than on its file count.
+ * none. Bytes win over files, since an archive's phases spend their time on its bytes rather than on its file count. A count
+ * of one file says nothing until it is over, and would hold the bar still for all the seconds a songbook takes.
  */
 internal fun importProgressLineOf(progress: ImportProgress): ImportProgressLine? = progress.reportedBytes?.let { completed ->
     ImportProgressLine.Bytes(
@@ -43,4 +44,4 @@ internal fun importProgressLineOf(progress: ImportProgress): ImportProgressLine?
         total = progress.totalBytes?.takeIf { it > 0 },
         fraction = progress.byteFraction,
     )
-} ?: progress.total?.takeIf { it > 0 }?.let { total -> ImportProgressLine.Files(completed = progress.completed, total = total) }
+} ?: progress.total?.takeIf { it > 1 }?.let { total -> ImportProgressLine.Files(completed = progress.completed, total = total) }

@@ -49,6 +49,11 @@ class ImportProgressContentTest {
     }
 
     @Test
+    fun `a single file being read keeps the bar moving rather than counting none of one`() {
+        assertNull(importProgressLineOf(ImportProgress(ImportProgress.Phase.READING, completed = 0, total = 1)))
+    }
+
+    @Test
     fun `an unpacking that counts bytes against a total says so and fills by them`() {
         val progress = ImportProgress(
             ImportProgress.Phase.UNPACKING,
