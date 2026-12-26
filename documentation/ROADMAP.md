@@ -65,8 +65,8 @@ Waiting for a fix in Compose Multiplatform.
   sheet is covered too. Not to be worked around.
 - **Most two-digit days of a setlist's date calendar losing their second digit at the largest text size** (20 and 22 to 26
   all read 2): Material's `DatePicker` lays every day out in a fixed 40 dp, where a wider number breaks between its digits.
-  Google's code, so its ticket goes to Google's Issue Tracker (Jetpack Compose, Material3): written, not yet posted. Not to
-  be worked around: it waits for a Material release that fixes it.
+  Google's code, reported in Google's Issue Tracker (issuetracker.google.com/issues/600040408). Not to be worked around: it
+  waits for a Material release that fixes it.
 - **The month above a setlist's date calendar in the wrong order on the desktop** where the language writes the year first
   ("október 2026" for "2026. október" in Hungarian): Compose's desktop code writes it as month and year in every language
   (`PlatformDateFormat.formatWithSkeleton`, with a TODO on it; reported as CMP-11349). Not to be worked around: it waits
