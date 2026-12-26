@@ -2039,8 +2039,8 @@
     <string name="share_newer_version">Los enlaces de esta cuenta de Dropbox se modificaron por última vez con una versión más reciente de Campfire. Actualiza Campfire para compartir desde aquí.</string>
     <string name="share_newer_version_google_drive">Los enlaces de esta cuenta de Google Drive se modificaron por última vez con una versión más reciente de Campfire. Actualiza Campfire para compartir desde aquí.</string>
     <string name="share_missing">Esto ya no está en tu biblioteca.</string>
-    <string name="share_copy_missing">Este enlace ya no funciona: su copia se eliminó de tu Dropbox. Crea un enlace nuevo para volver a compartirlo.</string>
-    <string name="share_copy_missing_google_drive">Este enlace ya no funciona: su copia se eliminó de tu Google Drive. Crea un enlace nuevo para volver a compartirlo.</string>
+    <string name="share_copy_missing">Este enlace ya no funciona: su copia se eliminó de tu Dropbox. Crea un enlace nuevo para volver a compartir.</string>
+    <string name="share_copy_missing_google_drive">Este enlace ya no funciona: su copia se eliminó de tu Google Drive. Crea un enlace nuevo para volver a compartir.</string>
     <string name="share_failed">No se pudo crear el enlace. Vuelve a intentarlo en un momento.</string>
     <string name="share_qr_code">Código QR del enlace</string>
     <string name="share_save_qr_code">Guardar código QR</string>

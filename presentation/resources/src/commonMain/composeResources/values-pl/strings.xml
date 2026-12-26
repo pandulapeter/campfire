@@ -2101,8 +2101,8 @@
     <string name="share_newer_version">Linki tego konta Dropbox zostały ostatnio zmienione przez nowszą wersję Campfire. Zaktualizuj Campfire, aby udostępniać stąd.</string>
     <string name="share_newer_version_google_drive">Linki tego konta Dysku Google zostały ostatnio zmienione przez nowszą wersję Campfire. Zaktualizuj Campfire, aby udostępniać stąd.</string>
     <string name="share_missing">Tego nie ma już w twojej bibliotece.</string>
-    <string name="share_copy_missing">Ten link już nie działa: jego kopia została usunięta z twojego Dropboksa. Utwórz nowy link, aby znów to udostępnić.</string>
-    <string name="share_copy_missing_google_drive">Ten link już nie działa: jego kopia została usunięta z twojego Dysku Google. Utwórz nowy link, aby znów to udostępnić.</string>
+    <string name="share_copy_missing">Ten link już nie działa: jego kopia została usunięta z twojego Dropboksa. Utwórz nowy link, aby udostępnić ponownie.</string>
+    <string name="share_copy_missing_google_drive">Ten link już nie działa: jego kopia została usunięta z twojego Dysku Google. Utwórz nowy link, aby udostępnić ponownie.</string>
     <string name="share_failed">Nie udało się utworzyć linku. Spróbuj ponownie za chwilę.</string>
     <string name="share_qr_code">Kod QR linku</string>
     <string name="share_save_qr_code">Zapisz kod QR</string>

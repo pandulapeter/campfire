@@ -2039,8 +2039,8 @@
     <string name="share_newer_version">Οι σύνδεσμοι αυτού του λογαριασμού Dropbox άλλαξαν τελευταία φορά από νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να κοινοποιήσεις από εδώ.</string>
     <string name="share_newer_version_google_drive">Οι σύνδεσμοι αυτού του λογαριασμού Google Drive άλλαξαν τελευταία φορά από νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να κοινοποιήσεις από εδώ.</string>
     <string name="share_missing">Δεν υπάρχει πια στη βιβλιοθήκη σου.</string>
-    <string name="share_copy_missing">Αυτός ο σύνδεσμος δεν λειτουργεί πια: το αντίγραφό του αφαιρέθηκε από το Dropbox σου. Δημιούργησε νέο σύνδεσμο για να το κοινοποιήσεις ξανά.</string>
-    <string name="share_copy_missing_google_drive">Αυτός ο σύνδεσμος δεν λειτουργεί πια: το αντίγραφό του αφαιρέθηκε από το Google Drive σου. Δημιούργησε νέο σύνδεσμο για να το κοινοποιήσεις ξανά.</string>
+    <string name="share_copy_missing">Αυτός ο σύνδεσμος δεν λειτουργεί πια: το αντίγραφό του αφαιρέθηκε από το Dropbox σου. Δημιούργησε νέο σύνδεσμο για νέα κοινοποίηση.</string>
+    <string name="share_copy_missing_google_drive">Αυτός ο σύνδεσμος δεν λειτουργεί πια: το αντίγραφό του αφαιρέθηκε από το Google Drive σου. Δημιούργησε νέο σύνδεσμο για νέα κοινοποίηση.</string>
     <string name="share_failed">Δεν ήταν δυνατή η δημιουργία του συνδέσμου. Δοκίμασε ξανά σε λίγο.</string>
     <string name="share_qr_code">Κωδικός QR του συνδέσμου</string>
     <string name="share_save_qr_code">Αποθήκευση κωδικού QR</string>

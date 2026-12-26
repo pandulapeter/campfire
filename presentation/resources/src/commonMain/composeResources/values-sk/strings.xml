@@ -2110,8 +2110,8 @@
     <string name="share_newer_version">Odkazy tohto účtu Dropbox naposledy zmenila novšia verzia Campfire. Ak chceš zdieľať odtiaľto, aktualizuj Campfire.</string>
     <string name="share_newer_version_google_drive">Odkazy tohto účtu Disku Google naposledy zmenila novšia verzia Campfire. Ak chceš zdieľať odtiaľto, aktualizuj Campfire.</string>
     <string name="share_missing">Toto už nie je v tvojej knižnici.</string>
-    <string name="share_copy_missing">Tento odkaz už nefunguje: jeho kópia bola z tvojho Dropboxu odstránená. Vytvor nový odkaz, ak to chceš znova zdieľať.</string>
-    <string name="share_copy_missing_google_drive">Tento odkaz už nefunguje: jeho kópia bola z tvojho Disku Google odstránená. Vytvor nový odkaz, ak to chceš znova zdieľať.</string>
+    <string name="share_copy_missing">Tento odkaz už nefunguje: jeho kópia bola z tvojho Dropboxu odstránená. Vytvor nový odkaz, ak chceš znova zdieľať.</string>
+    <string name="share_copy_missing_google_drive">Tento odkaz už nefunguje: jeho kópia bola z tvojho Disku Google odstránená. Vytvor nový odkaz, ak chceš znova zdieľať.</string>
     <string name="share_failed">Odkaz sa nepodarilo vytvoriť. Skús to znova o chvíľu.</string>
     <string name="share_qr_code">QR kód odkazu</string>
     <string name="share_save_qr_code">Uložiť QR kód</string>

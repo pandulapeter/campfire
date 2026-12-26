@@ -2045,8 +2045,8 @@
     <string name="share_newer_version">Une version plus récente de Campfire a modifié en dernier les liens de ce compte Dropbox. Mets Campfire à jour pour partager depuis cet appareil.</string>
     <string name="share_newer_version_google_drive">Une version plus récente de Campfire a modifié en dernier les liens de ce compte Google Drive. Mets Campfire à jour pour partager depuis cet appareil.</string>
     <string name="share_missing">Cet élément n\'est plus dans ta bibliothèque.</string>
-    <string name="share_copy_missing">Ce lien ne fonctionne plus : sa copie a été supprimée de ton Dropbox. Crée un nouveau lien pour le partager à nouveau.</string>
-    <string name="share_copy_missing_google_drive">Ce lien ne fonctionne plus : sa copie a été supprimée de ton Google Drive. Crée un nouveau lien pour le partager à nouveau.</string>
+    <string name="share_copy_missing">Ce lien ne fonctionne plus : sa copie a été supprimée de ton Dropbox. Crée un nouveau lien pour partager à nouveau.</string>
+    <string name="share_copy_missing_google_drive">Ce lien ne fonctionne plus : sa copie a été supprimée de ton Google Drive. Crée un nouveau lien pour partager à nouveau.</string>
     <string name="share_failed">Impossible de créer le lien. Réessaie dans un instant.</string>
     <string name="share_qr_code">Code QR du lien</string>
     <string name="share_save_qr_code">Enregistrer le code QR</string>

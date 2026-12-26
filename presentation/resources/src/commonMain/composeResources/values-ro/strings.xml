@@ -2113,8 +2113,8 @@
     <string name="share_newer_version">O versiune mai nouă de Campfire a modificat ultima oară linkurile acestui cont Dropbox. Actualizează Campfire ca să poți partaja de aici.</string>
     <string name="share_newer_version_google_drive">O versiune mai nouă de Campfire a modificat ultima oară linkurile acestui cont Google Drive. Actualizează Campfire ca să poți partaja de aici.</string>
     <string name="share_missing">Acest element nu mai este în biblioteca ta.</string>
-    <string name="share_copy_missing">Acest link nu mai funcționează: copia sa a fost eliminată din Dropboxul tău. Creează un link nou ca să-l partajezi din nou.</string>
-    <string name="share_copy_missing_google_drive">Acest link nu mai funcționează: copia sa a fost eliminată din Google Drive-ul tău. Creează un link nou ca să-l partajezi din nou.</string>
+    <string name="share_copy_missing">Acest link nu mai funcționează: copia sa a fost eliminată din Dropboxul tău. Creează un link nou ca să partajezi din nou.</string>
+    <string name="share_copy_missing_google_drive">Acest link nu mai funcționează: copia sa a fost eliminată din Google Drive-ul tău. Creează un link nou ca să partajezi din nou.</string>
     <string name="share_failed">Linkul nu a putut fi creat. Încearcă din nou peste puțin timp.</string>
     <string name="share_qr_code">Codul QR al linkului</string>
     <string name="share_save_qr_code">Salvează codul QR</string>

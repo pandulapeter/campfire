@@ -2039,8 +2039,8 @@
     <string name="share_newer_version">Een nieuwere versie van Campfire heeft de links van dit Dropbox-account het laatst gewijzigd. Update Campfire om vanaf hier te delen.</string>
     <string name="share_newer_version_google_drive">Een nieuwere versie van Campfire heeft de links van dit Google Drive-account het laatst gewijzigd. Update Campfire om vanaf hier te delen.</string>
     <string name="share_missing">Dit staat niet meer in je bibliotheek.</string>
-    <string name="share_copy_missing">Deze link werkt niet meer: de kopie is uit je Dropbox verwijderd. Maak een nieuwe link om het opnieuw te delen.</string>
-    <string name="share_copy_missing_google_drive">Deze link werkt niet meer: de kopie is uit je Google Drive verwijderd. Maak een nieuwe link om het opnieuw te delen.</string>
+    <string name="share_copy_missing">Deze link werkt niet meer: de kopie is uit je Dropbox verwijderd. Maak een nieuwe link om opnieuw te delen.</string>
+    <string name="share_copy_missing_google_drive">Deze link werkt niet meer: de kopie is uit je Google Drive verwijderd. Maak een nieuwe link om opnieuw te delen.</string>
     <string name="share_failed">De link kon niet worden gemaakt. Probeer het zo opnieuw.</string>
     <string name="share_qr_code">QR-code van de link</string>
     <string name="share_save_qr_code">QR-code opslaan</string>
