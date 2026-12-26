@@ -66,6 +66,15 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `what is raised left of a word read from the right belongs to it`() {
+        val word = glyphs("םולש", 50.0, 100.0, isMonospace = false)
+        val raised = PdfLineLayout.Positioned(ChordSheet.Span("2", 47.0, 50.0, 5.0), 96.0)
+
+        assertEquals(listOf("שלום2"), texts(PdfLineLayout.rows(word + raised) {}))
+        assertEquals(2, PdfLineLayout.rows(glyphs("mill", 50.0, 100.0, isMonospace = false) + raised) {}.size)
+    }
+
+    @Test
     fun `a line of text over a line of blanks in larger type is raised on nothing`() {
         fun blank(start: Double, size: Double) = PdfLineLayout.Positioned(ChordSheet.Span(" ", start, start + size / 4, size), 105.0)
 
