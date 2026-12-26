@@ -708,7 +708,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, με βάση τον τόνο του τραγουδιού, με το Sa ως τονική: οι komal (υφεσμένες) σβάρες με πεζά (re, ga, dha, ni) και το tivra Ma ως Ma♯. Αν ένα τραγούδι δεν αναφέρει τόνο, η αρίθμηση ακολουθεί τον τόνο που υποδεικνύουν οι συγχορδίες του. Ο επεξεργαστής χρησιμοποιεί πάντα γράμματα.</string>
     <string name="settings_accidentals">Αλλοιώσεις</string>
-    <string name="settings_accidentals_description">Αν μια συγχορδία σε μαύρο πλήκτρο γράφεται με ύφεση (%1$s) ή με δίεση (%2$s). Με την επιλογή «Όπως είναι», οι συγχορδίες μένουν όπως γράφονται στο αρχείο του τραγουδιού, και όσες αλλάζουν τόνο γράφονται όπως ταιριάζει στον τόνο.</string>
+    <string name="settings_accidentals_description">Οι συγχορδίες στα μαύρα πλήκτρα γράφονται με ύφεση (%1$s) ή με δίεση (%2$s). Με την επιλογή «Όπως είναι», οι συγχορδίες μένουν όπως γράφονται στο αρχείο του τραγουδιού, και όσες αλλάζουν τόνο γράφονται όπως ταιριάζει στον τόνο.</string>
     <string name="settings_accidentals_original">Όπως είναι</string>
     <string name="settings_accidentals_flats">Υφέσεις (♭)</string>
     <string name="settings_accidentals_sharps">Διέσεις (♯)</string>
@@ -1017,7 +1017,7 @@
     <string name="backing_show_in_song_off">Κρυμμένο: ακούγεται μόνο κάτω από τα μέρη που παίζονται πάνω του.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
-    <string name="visual_section_repeat">Εισαγωγή επανάληψης</string>
+    <string name="visual_section_repeat">Προσθήκη επανάληψης</string>
     <string name="visual_section_make_repeat">Μετατροπή σε επανάληψη</string>
     <string name="visual_add_line">Προσθήκη γραμμής</string>
     <string name="visual_type_the_words">Γράψε τους στίχους</string>
@@ -1086,7 +1086,7 @@
     <string name="backing_add_everywhere_suggestion">Φτιάξε μέτρα για τη συνοδεία από τις συγχορδίες του τραγουδιού.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Τιμή βήματος για %1$s</string>
-    <string name="backing_step_set">Ορισμός σε %1$s</string>
+    <string name="backing_step_set">Ορισμός: %1$s</string>
     <string name="backing_step_rest">Παύση</string>
     <string name="backing_step_hit">Χτύπημα</string>
     <string name="backing_step_accent">Τονισμός</string>
@@ -1946,7 +1946,7 @@
     <string name="print_extras_left_out_description">Ό,τι είναι απενεργοποιημένο λείπει από το αρχείο. Τα τραγούδια στη βιβλιοθήκη σου δεν αλλάζουν.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">Το μοναδικό τραγούδι της setlist ως αρχείο ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
-        <item quantity="other">%1$d τραγούδια της setlist ως αρχεία ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
+        <item quantity="other">Τα %1$d τραγούδια της setlist ως αρχεία ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
     </plurals>
     <plurals name="print_files_songs_description">
         <item quantity="one">%1$d τραγούδι ως αρχείο ChordPro, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</item>
@@ -2150,7 +2150,7 @@
     <string name="shortcut_screen">Μετάβαση σε: %1$s</string>
     <string name="shortcut_new">Νέο τραγούδι ή νέα setlist</string>
     <string name="shortcut_paste">Νέο τραγούδι από το αντιγραμμένο κείμενο</string>
-    <string name="shortcut_select_all">Επιλογή όλων των τραγουδιών της λίστας, κατά την επιλογή</string>
+    <string name="shortcut_select_all">Επιλογή όλων των τραγουδιών της λίστας, στη λειτουργία επιλογής</string>
     <string name="shortcut_edit">Επεξεργασία τραγουδιού</string>
     <string name="shortcut_zoom">Μεγαλύτερο ή μικρότερο κείμενο</string>
     <string name="shortcut_zoom_reset">Κείμενο στο κανονικό μέγεθος</string>

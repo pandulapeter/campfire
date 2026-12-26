@@ -1946,7 +1946,7 @@
     <string name="print_extras_left_out_description">Lo que está desactivado falta en el archivo. Las canciones de tu biblioteca no cambian.</string>
     <plurals name="print_files_setlist_description">
         <item quantity="one">%1$d canción del repertorio como archivo ChordPro para cualquier app de cancioneros, con el orden de canciones que Campfire vuelve a leer como repertorio.</item>
-        <item quantity="other">%1$d canciones del repertorio como archivos ChordPro para cualquier app de cancioneros, con el orden de canciones que Campfire vuelve a leer como repertorio.</item>
+        <item quantity="other">Las %1$d canciones del repertorio como archivos ChordPro para cualquier app de cancioneros, con el orden de canciones que Campfire vuelve a leer como repertorio.</item>
     </plurals>
     <plurals name="print_files_songs_description">
         <item quantity="one">%1$d canción como archivo ChordPro, para cualquier app que lea ChordPro, incluido Campfire.</item>
