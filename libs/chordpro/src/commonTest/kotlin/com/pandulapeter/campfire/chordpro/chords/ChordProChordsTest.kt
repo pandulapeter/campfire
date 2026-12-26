@@ -103,6 +103,12 @@ class ChordProChordsTest {
             "C7+5" to "C E G# A#",
             "Caugmaj7" to "C E G# B",
             "C7b5" to "C E F# A#",
+            "Cm7/5-" to "C D# F# A#",
+            "Cm7(5-)" to "C D# F# A#",
+            "C7/5+" to "C E G# A#",
+            "C7(9-, 13-)" to "C C# E G G# A#",
+            "C7/9+" to "C D# E G A#",
+            "C7(9)(11+)" to "C D E F# G A#",
             "C7b9" to "C C# E G A#",
             "C7(b9)" to "C C# E G A#",
             "C7-9" to "C C# E G A#",
@@ -219,7 +225,7 @@ class ChordProChordsTest {
         val roots = listOf("C", "C#", "Db", "H", "Bb", "(A", "f#", "a")
         val middles = listOf("", "m", "maj", "M", "min", "dim", "°", "ø", "aug", "+", "-", "sus", "add", "Δ", "mi", "x", "alt")
         val numbers = listOf("", "2", "4", "5", "6", "69", "7", "9", "11", "13", "1", "٣")
-        val tails = listOf("", "b5", "#5", "(b9)", "(#9, b13)", "/G", "/f#", "/9", "add9", "alt", "(no3)", "-5", "+", "/", "(", "()", "sus4", ")", "/E/G", "q")
+        val tails = listOf("", "b5", "#5", "(b9)", "(#9, b13)", "/G", "/f#", "/9", "add9", "alt", "(no3)", "-5", "/5-", "(9-)", "(11+)", "/9-/G", "+", "/", "(", "()", "sus4", ")", "/E/G", "q")
         roots.forEach { root ->
             middles.forEach { middle ->
                 numbers.forEach { number ->

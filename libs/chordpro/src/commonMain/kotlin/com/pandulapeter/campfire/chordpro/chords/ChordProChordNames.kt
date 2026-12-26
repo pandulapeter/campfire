@@ -53,10 +53,9 @@ public object ChordProChordNames {
             when (name[index]) {
                 '(' -> index = groupEnd(name, index + 1, reader)
                 '/' -> {
-                    val digits = digitsEnd(name, index + 1)
-                    if (digits > index + 1) {
-                        reader?.added(name.substring(index + 1, digits))
-                        index = digits
+                    val degree = degreeEnd(name, index + 1, reader)
+                    if (degree > index + 1) {
+                        index = degree
                     } else {
                         if (bassNoteEnd(name, index + 1) != name.length) return false
                         reader?.bass(name.substring(index + 1))
@@ -265,15 +264,24 @@ public object ChordProChordNames {
         reader?.alteration(word, name.substring(index + word.length, end))
         return end
     }
+
+    /** Past the degree at [index], added, or altered by a sign behind it (`Em7/5-`, `B7(9-)`) as by one before it; [index] for none. */
+    private fun degreeEnd(name: String, index: Int, reader: ChordNameReader?): Int {
+        val number = digitsEnd(name, index)
+        if (number == index) return index
+        val degree = name.substring(index, number)
+        val isAltered = name.getOrNull(number)?.let { it in "+-" } == true && name.getOrNull(number + 1)?.isAsciiDigit != true
+        if (isAltered) reader?.alteration(name[number].toString(), degree) else reader?.added(degree)
+        return if (isAltered) number + 1 else number
+    }
     private fun groupEnd(name: String, start: Int, reader: ChordNameReader?): Int {
         var index = start
         var requiresItem = true
         while (index < name.length && name[index] != ')') {
             if (!requiresItem && name[index] == ',') { index++; while (name.getOrNull(index) == ' ') index++; requiresItem = true; continue }
-            val number = digitsEnd(name, index)
-            index = if (number > index) {
-                reader?.added(name.substring(index, number))
-                number
+            val degree = degreeEnd(name, index, reader)
+            index = if (degree > index) {
+                degree
             } else if (omissionWordEnd(name, index) >= 0) {
                 omissionEnd(name, index, reader)
             } else {

@@ -33,6 +33,12 @@ class ChordProChordNamesTest {
     }
 
     @Test
+    fun `a sign behind a degree alters it as one before it does`() {
+        listOf("Em7/5-", "Em7(5-)", "B7/9-", "B7(9-)", "A7(13-)", "F7M(11+)", "G7/9-/B", "C#m7(5-)/G").forEach { assertTrue(ChordProChordNames.isChordName(it), it) }
+        listOf("Em7/-", "Em7(-)", "Em7/5--", "Em7(5-", "E/5-e").forEach { assertFalse(ChordProChordNames.isChordName(it), it) }
+    }
+
+    @Test
     fun `words and labels that start like a chord stay words`() {
         listOf(
             "Ah", "Eh", "Doh", "Bah", "Hah", "Ach", "Bach", "Dach", "Fach", "Each", "Halt", "Galt", "Alt", "Ano", "Eno", "Dano", "Amen", "Ema", "Ama", "Gama", "Dama",
