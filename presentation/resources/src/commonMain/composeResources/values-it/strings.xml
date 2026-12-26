@@ -1204,7 +1204,7 @@
     <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
     <string name="library_key_down">Abbassa la tonalità di un semitono</string>
     <string name="library_key_up">Alza la tonalità di un semitono</string>
-    <string name="chords_search">Cerca un accordo</string>
+    <string name="chords_search">Cerca accordi</string>
     <!-- Over the chords the picked key lists, e.g. "Common C chords": not every chord there is, which a search finds. -->
     <string name="chords_common">Accordi comuni in %1$s</string>
     <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->
@@ -2147,7 +2147,7 @@
     <string name="shortcut_find_on">Cerca in %1$s</string>
     <string name="shortcut_save">Salva, Crea o Fine</string>
     <string name="shortcut_export_setlist">Condividi o esporta la scaletta</string>
-    <string name="shortcut_screen">Vai a %1$s</string>
+    <string name="shortcut_screen">Apri %1$s</string>
     <string name="shortcut_new">Nuova canzone o scaletta</string>
     <string name="shortcut_paste">Nuova canzone dal testo copiato</string>
     <string name="shortcut_select_all">Seleziona tutte le canzoni elencate, durante la selezione</string>
