@@ -1891,10 +1891,6 @@
     <string name="onboarding_instrument_strings">El afinador escuchará %1$s</string>
     <string name="onboarding_chords_title">¿Cómo quieres ver los acordes?</string>
     <string name="onboarding_chords_message">Elige lo que leas con más facilidad mientras tocas.</string>
-    <string name="onboarding_chords_above">Sobre la letra</string>
-    <string name="onboarding_chords_above_background">Sobre la letra, con fondo</string>
-    <string name="onboarding_chords_within">Dentro de la letra</string>
-    <string name="onboarding_chords_within_background">Dentro de la letra, con fondo</string>
     <string name="onboarding_notation_title">¿Cómo escribes los acordes?</string>
     <string name="onboarding_notation_message">Elige cómo se muestran los acordes. Las canciones siempre se guardan en la notación estándar, para que se lean igual en cualquier app.</string>
     <string name="onboarding_feature_chords_description">Acordes sobre la letra, en cualquier tonalidad, con diagramas dibujados para tu instrumento. ¿Solo cantas? Desmárcalos para ver solo la letra.</string>

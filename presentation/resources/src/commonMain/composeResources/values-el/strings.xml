@@ -1891,10 +1891,6 @@
     <string name="onboarding_instrument_strings">Το κουρδιστήρι θα ακούει τις χορδές %1$s</string>
     <string name="onboarding_chords_title">Πώς θέλεις να φαίνονται οι συγχορδίες;</string>
     <string name="onboarding_chords_message">Διάλεξε αυτό που διαβάζεις πιο εύκολα όταν παίζεις.</string>
-    <string name="onboarding_chords_above">Πάνω από τους στίχους</string>
-    <string name="onboarding_chords_above_background">Από πάνω, με φόντο</string>
-    <string name="onboarding_chords_within">Μέσα στους στίχους</string>
-    <string name="onboarding_chords_within_background">Μέσα, με φόντο</string>
     <string name="onboarding_notation_title">Πώς γράφεις τις συγχορδίες;</string>
     <string name="onboarding_notation_message">Διάλεξε πώς εμφανίζονται οι συγχορδίες. Τα τραγούδια αποθηκεύονται πάντα με την τυπική γραφή, ώστε να διαβάζονται το ίδιο σε κάθε εφαρμογή.</string>
     <string name="onboarding_feature_chords_description">Συγχορδίες πάνω από τους στίχους, σε κάθε τόνο, με διαγράμματα για το όργανό σου. Μόνο τραγουδάς; Αποεπίλεξέ τες για να βλέπεις μόνο στίχους.</string>

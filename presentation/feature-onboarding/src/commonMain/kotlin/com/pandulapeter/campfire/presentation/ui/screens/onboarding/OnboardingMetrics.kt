@@ -23,8 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.components.preferences.THEME_CO
 internal val ONBOARDING_CONTENT_WIDTH = max(560.dp, THEME_COLOR_CHOICE_WIDTH)
 
 /**
- * The least width the answers about chords are laid out in two columns at: the chords' preview, and "Nashville numbers"
- * among the notations, on one line in each.
+ * The least width the notations are laid out in two columns at: "Nashville numbers" on one line in each.
  */
 internal val ONBOARDING_TWO_COLUMN_WIDTH = 480.dp
 

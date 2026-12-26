@@ -279,9 +279,6 @@ class PreferencesController(
 
     fun setChordChangeLinesShown(value: Boolean) = changeUserPreferences { copy(areChordChangeLinesShown = value) }
 
-    /** The onboarding's one question about both. */
-    fun setChordLook(areInline: Boolean, haveBackgrounds: Boolean) = changeUserPreferences { copy(areChordsShownInline = areInline, areChordBackgroundsShown = haveBackgrounds) }
-
     fun setChordBackgroundsShown(value: Boolean) = changeUserPreferences { copy(areChordBackgroundsShown = value) }
 
     fun setLyricsBold(value: Boolean) = changeUserPreferences { copy(areLyricsBold = value) }

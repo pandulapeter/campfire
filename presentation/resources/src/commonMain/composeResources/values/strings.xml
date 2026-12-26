@@ -1900,11 +1900,7 @@
     <string name="onboarding_instrument_message">The chord diagrams and the tuner follow what you pick.</string>
     <string name="onboarding_instrument_strings">The tuner will listen for %1$s</string>
     <string name="onboarding_chords_title">How should chords look?</string>
-    <string name="onboarding_chords_message">Pick the one you read most easily while you play.</string>
-    <string name="onboarding_chords_above">Above the lyrics</string>
-    <string name="onboarding_chords_above_background">Above, on a background</string>
-    <string name="onboarding_chords_within">Within the lyrics</string>
-    <string name="onboarding_chords_within_background">Within, on a background</string>
+    <string name="onboarding_chords_message">Pick what you read most easily while you play.</string>
     <string name="onboarding_notation_title">How do you write chords?</string>
     <string name="onboarding_notation_message">Pick how chords are shown. Songs are always saved the standard way, so they read the same in every app.</string>
     <string name="onboarding_feature_chords_description">Chords above the lyrics, in any key, with diagrams drawn for your instrument. Only singing? Uncheck this for lyrics only.</string>

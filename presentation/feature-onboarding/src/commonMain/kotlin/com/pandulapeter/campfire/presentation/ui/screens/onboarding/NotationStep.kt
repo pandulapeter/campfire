@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.components.ChoiceCard
 internal fun NotationStep(
     modifier: Modifier = Modifier,
     markModifier: Modifier,
+    previewModifier: Modifier,
     look: OnboardingChordLook,
     isCompact: Boolean,
     onNotationSelected: (UserPreferences.Notation) -> Unit,
@@ -42,8 +43,8 @@ internal fun NotationStep(
     title = stringResource(Res.string.onboarding_notation_title),
     message = stringResource(Res.string.onboarding_notation_message),
     isCompact = isCompact,
+    preview = { OnboardingSongPreview(modifier = previewModifier, look = look) },
 ) {
-    OnboardingSongPreview(look = look)
     val notations = UserPreferences.Notation.entries.map { it to it.label }
     // Two columns where they fit, since so many cards with a name each would otherwise make the longest page of the
     // onboarding out of the shortest answers.

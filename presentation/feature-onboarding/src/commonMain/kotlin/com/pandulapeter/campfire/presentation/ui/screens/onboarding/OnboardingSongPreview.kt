@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.ChordProParser
@@ -77,36 +78,36 @@ internal fun OnboardingSongPreview(
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-            SongLinesPreview(
+            Box(
                 modifier = Modifier.padding(16.dp),
-                lines = lines,
-                areChordsInline = look.areChordsInline,
-                hasChordBackgrounds = look.areChordBackgroundsShown,
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                // Never drawn: chords among the words take no line of their own, and the switch under the preview would
+                // move away from under the finger as it is flipped if the preview were as short as its lines then.
+                SongLinesPreview(
+                    modifier = Modifier.alpha(0f),
+                    lines = lines,
+                    areChordsInline = false,
+                    hasChordBackgrounds = look.areChordBackgroundsShown,
+                )
+                SongLinesPreview(
+                    lines = lines,
+                    areChordsInline = look.areChordsInline,
+                    hasChordBackgrounds = look.areChordBackgroundsShown,
+                )
+            }
         }
     }
 }
 
-/** The first words of the preview's song alone in [look], small enough for a card, on whatever is behind them. */
-@Composable
-internal fun OnboardingSongPhrase(
-    modifier: Modifier = Modifier,
-    look: OnboardingChordLook,
-) = SongLinesPreview(
-    modifier = modifier.clearAndSetSemantics { },
-    lines = remember(look.notation, look.accidentals) { onboardingPreviewLines(look.notation.toChordNotation(), look.accidentals, PREVIEW_PHRASE) },
-    areChordsInline = look.areChordsInline,
-    hasChordBackgrounds = look.areChordBackgroundsShown,
-)
-
 /** The lines of the preview with its chords spelled with [accidentals] first, as the song page does, then written in [notation]. */
-internal fun onboardingPreviewLines(notation: ChordNotation, accidentals: UserPreferences.Accidentals, text: String = PREVIEW_SONG): List<ChordProLine.Lyrics> {
+internal fun onboardingPreviewLines(notation: ChordNotation, accidentals: UserPreferences.Accidentals): List<ChordProLine.Lyrics> {
     val preferFlats = when (accidentals) {
         UserPreferences.Accidentals.ORIGINAL -> null
         UserPreferences.Accidentals.FLATS -> true
         UserPreferences.Accidentals.SHARPS -> false
     }
-    val song = ChordProParser.parse(ChordProTransposer.transposeText(text, 0, preferFlats))
+    val song = ChordProParser.parse(ChordProTransposer.transposeText(PREVIEW_SONG, 0, preferFlats))
     return ChordProNotation.withAccidentalSigns(ChordProNotation.toNotation(song, notation)).blocks
         .filterIsInstance<ChordProBlock.Section>()
         .flatMap { it.lines }
@@ -122,7 +123,5 @@ internal fun onboardingPreviewLines(notation: ChordNotation, accidentals: UserPr
 private const val PREVIEW_SONG = """{key: E}
 [E]Amazing [E7]grace, how [A]sweet the [E]sound
 That [E]saved a [C#m]wretch like [B]me"""
-
-private const val PREVIEW_PHRASE = "{key: E}\n[E]Amazing [E7]grace"
 
 private const val PREVIEW_LINE_COUNT = 2

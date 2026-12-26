@@ -20,8 +20,9 @@ opens it again.
   suggestions (one write each), and setlists are left to Settings, to keep the list short. No roles (singer / player):
   the page asks about features, not people.
 - **Chords** and **Notation**, only with chords on, are two pages, never one: a page asks one question with one answer.
-  Chords comes first, since every reader has a taste in how they look and few need another notation: its four cards are
-  the pairings of Show chords inline and Background behind chords, each drawn in its own look. Every preview is drawn by
+  Chords comes first, since every reader has a taste in how they look and few need another notation: its
+  answers are Settings' own two switches under one preview, never a card per look with a preview in each. The preview
+  stays put as the two pages turn into each other, and Look has one only while an accent is offered. It is drawn by
   the song view itself (`SongLinesPreview`), never by a copy of it. It is in E so German turns B into H and a C#m shows
   the accidentals; accidentals aren't asked, but the preview uses Settings'.
 - Not asked: the song layout (the first song opened asks it, where the choice can be seen), the chord names (once a capo

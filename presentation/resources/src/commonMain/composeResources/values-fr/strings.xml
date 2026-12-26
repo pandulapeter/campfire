@@ -1895,10 +1895,6 @@
     <string name="onboarding_instrument_strings">L\'accordeur écoutera %1$s</string>
     <string name="onboarding_chords_title">Comment veux-tu voir les accords ?</string>
     <string name="onboarding_chords_message">Choisis ce que tu lis le plus facilement en jouant.</string>
-    <string name="onboarding_chords_above">Au-dessus des paroles</string>
-    <string name="onboarding_chords_above_background">Au-dessus, avec un fond</string>
-    <string name="onboarding_chords_within">Dans les paroles</string>
-    <string name="onboarding_chords_within_background">Dans les paroles, avec un fond</string>
     <string name="onboarding_notation_title">Comment écris-tu les accords ?</string>
     <string name="onboarding_notation_message">Choisis comment les accords sont affichés. Les chansons sont toujours enregistrées en notation standard, pour se lire de la même façon dans toutes les apps.</string>
     <string name="onboarding_feature_chords_description">Les accords au-dessus des paroles, dans n\'importe quelle tonalité, avec des diagrammes pour ton instrument. Tu chantes seulement ? Décoche-les pour n\'avoir que les paroles.</string>

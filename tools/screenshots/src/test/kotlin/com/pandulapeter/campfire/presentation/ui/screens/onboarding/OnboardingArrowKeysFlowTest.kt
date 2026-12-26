@@ -13,18 +13,19 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_chords_title
-import com.pandulapeter.campfire.presentation.resources.onboarding_chords_within
 import com.pandulapeter.campfire.presentation.resources.onboarding_features_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_look_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_notation_title
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
+import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -48,7 +49,7 @@ internal class OnboardingArrowKeysFlowTest {
         // An answer picked holds the focus, on a page the arrows then turn away from.
         repeat(4) { tap(hasText(string(Res.string.onboarding_next)) and hasClickAction()) }
         waitForPage(Res.string.onboarding_chords_title)
-        tap(hasText(string(Res.string.onboarding_chords_within)) and hasClickAction())
+        tap(hasText(string(Res.string.settings_show_chords_inline)) and isToggleable())
         press(Key.DirectionRight)
         waitForPage(Res.string.onboarding_notation_title)
         repeat(2) { press(Key.DirectionLeft) }

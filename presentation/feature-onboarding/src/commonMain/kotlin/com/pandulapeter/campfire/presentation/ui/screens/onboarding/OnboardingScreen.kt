@@ -128,6 +128,7 @@ fun OnboardingScreen(
             // Where each page keeps the mark's place, in the window's coordinates, and where the pager itself is in them,
             // since the pages report while they slide and the mark is drawn over all of them.
             val markTops = remember { mutableStateMapOf<OnboardingStep, Float>() }
+            val previewTops = remember { mutableStateMapOf<OnboardingStep, Float>() }
             val scrollStates = remember { mutableStateMapOf<OnboardingStep, ScrollState>() }
             var pagerTop by remember { mutableFloatStateOf(0f) }
             Box(
@@ -153,11 +154,22 @@ fun OnboardingScreen(
                             waitingImportName = importReport?.waitingName?.takeUnless { destination.isOpenedFromSettings },
                             footer = if (step == steps.last()) lastPageFooter else NO_FOOTER,
                             markTops = markTops,
+                            previewTops = previewTops,
+                            isPreviewShared = { pagerState.onboardingFrame(currentSteps)?.let(::isOnboardingPreviewShared) == true },
                             scrollStates = scrollStates,
                             isCompact = isCompact,
                         )
                     }
                 }
+                OnboardingPreviewLayer(
+                    pagerState = pagerState,
+                    steps = steps,
+                    previewTops = previewTops,
+                    scrollStates = scrollStates,
+                    pagerTop = pagerTop,
+                    sideMargin = sideMargin,
+                    look = userPreferences.onboardingChordLook(),
+                )
                 OnboardingMarkLayer(
                     pagerState = pagerState,
                     steps = steps,
@@ -234,8 +246,9 @@ private val NO_FOOTER: @Composable () -> Unit = {}
 private class PagerFollowingStep(var isMoving: Boolean = false)
 
 /**
- * The page of [step] in the pager, telling the screen where it keeps the mark's place ([markTops]) and what it scrolls by
- * ([scrollStates]), since the mark drawn over the pages follows both.
+ * The page of [step] in the pager, telling the screen where it keeps the mark's place ([markTops]) and its preview
+ * ([previewTops]), and what it scrolls by ([scrollStates]), since what is drawn over the pages follows them. Its own
+ * preview is hidden while the one over the pages stands for it ([isPreviewShared]).
  */
 @Composable
 private fun OnboardingPagerPage(
@@ -246,6 +259,8 @@ private fun OnboardingPagerPage(
     waitingImportName: String?,
     footer: @Composable () -> Unit,
     markTops: MutableMap<OnboardingStep, Float>,
+    previewTops: MutableMap<OnboardingStep, Float>,
+    isPreviewShared: () -> Boolean,
     scrollStates: MutableMap<OnboardingStep, ScrollState>,
     isCompact: Boolean,
 ) {
@@ -265,6 +280,9 @@ private fun OnboardingPagerPage(
             step = step,
             waitingImportName = waitingImportName,
             markModifier = Modifier.onGloballyPositioned { markTops[step] = it.positionInRoot().y },
+            previewModifier = Modifier
+                .onGloballyPositioned { previewTops[step] = it.positionInRoot().y }
+                .graphicsLayer { alpha = if (isPreviewShared()) 0f else 1f },
             isCompact = isCompact,
         )
     }
@@ -287,7 +305,7 @@ private fun BoxScope.OnboardingMarkLayer(
     // grows back out of it the other way; a window that starts short starts without it rather than watching it leave.
     val presence by animateFloatAsState(if (isCompact) 0f else 1f, animationSpec = tween(ONBOARDING_MARK_RESIZE_MILLIS))
     if (presence == 0f) return
-    val frame = onboardingMarkFrame(steps, pagerState.currentPage + pagerState.currentPageOffsetFraction) ?: return
+    val frame = pagerState.onboardingFrame(steps) ?: return
     val top = onboardingMarkTop(frame, markTops) ?: return
     // A page that scrolls takes the mark up under the bar with it, so the mark fades into the top edge as the page does;
     // left out of that fade, it would be cut off in one line at the edge of the inset the page stays clear of.
@@ -319,6 +337,7 @@ private fun OnboardingStepPage(
     step: OnboardingStep,
     waitingImportName: String?,
     markModifier: Modifier,
+    previewModifier: Modifier,
     isCompact: Boolean,
 ) {
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
@@ -375,13 +394,16 @@ private fun OnboardingStepPage(
 
         OnboardingStep.CHORDS -> ChordsStep(
             markModifier = markModifier,
+            previewModifier = previewModifier,
             look = userPreferences.onboardingChordLook(),
             isCompact = isCompact,
-            onLookSelected = holders.preferencesController::setChordLook,
+            onChordsInlineChanged = holders.preferencesController::setChordsShownInline,
+            onChordBackgroundsChanged = holders.preferencesController::setChordBackgroundsShown,
         )
 
         OnboardingStep.NOTATION -> NotationStep(
             markModifier = markModifier,
+            previewModifier = previewModifier,
             look = userPreferences.onboardingChordLook(),
             isCompact = isCompact,
             onNotationSelected = holders.preferencesController::setNotation,

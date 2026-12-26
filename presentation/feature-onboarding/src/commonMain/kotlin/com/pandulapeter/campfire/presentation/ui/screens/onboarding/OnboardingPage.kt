@@ -59,6 +59,8 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
  * @param markModifier Goes on the empty place kept for the mark, which is how the screen learns where to draw it.
  * @param isCompact Collapses the mark's place away, in a window too short to give a decoration the room the answers need
  *   ([ONBOARDING_MARK_MIN_HEIGHT]).
+ * @param preview What the answers change, between the question and them. It turns with the question, whose layer is never
+ *   scaled, since what is drawn over its place in a turn follows where that is ([OnboardingPreviewLayer]).
  */
 @Composable
 internal fun OnboardingPage(
@@ -67,6 +69,7 @@ internal fun OnboardingPage(
     title: String,
     message: String,
     isCompact: Boolean,
+    preview: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = LocalOnboardingPageScrollState.current ?: rememberScrollState()
@@ -92,14 +95,19 @@ internal fun OnboardingPage(
                 modifier = Modifier.padding(horizontal = sideMargin).widthIn(max = ONBOARDING_CONTENT_WIDTH).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                OnboardingPageHeader(
-                    modifier = Modifier.onboardingLayerMotion(::onboardingHeaderMotion),
-                    markModifier = markModifier,
-                    title = title,
-                    message = message,
-                    isCompact = isCompact,
-                    gap = headerGap,
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth().onboardingLayerMotion(::onboardingHeaderMotion),
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    OnboardingPageHeader(
+                        markModifier = markModifier,
+                        title = title,
+                        message = message,
+                        isCompact = isCompact,
+                        gap = headerGap,
+                    )
+                    preview?.invoke()
+                }
                 // The answers are a layer of their own, so that a turn moves them apart from the question; spaced as the
                 // page's column spaces them, which is what they were laid out by before they had one.
                 val footer = LocalOnboardingPageFooter.current

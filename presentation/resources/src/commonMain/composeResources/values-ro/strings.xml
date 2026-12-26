@@ -1961,10 +1961,6 @@
     <string name="onboarding_instrument_strings">Acordorul va asculta corzile %1$s</string>
     <string name="onboarding_chords_title">Cum să arate acordurile?</string>
     <string name="onboarding_chords_message">Alege ce citești cel mai ușor în timp ce cânți.</string>
-    <string name="onboarding_chords_above">Deasupra versurilor</string>
-    <string name="onboarding_chords_above_background">Deasupra versurilor, cu fundal</string>
-    <string name="onboarding_chords_within">În versuri</string>
-    <string name="onboarding_chords_within_background">În versuri, cu fundal</string>
     <string name="onboarding_notation_title">Cum scrii acordurile?</string>
     <string name="onboarding_notation_message">Alege cum se afișează acordurile. Cântecele se salvează mereu în forma standard, ca să arate la fel în orice aplicație.</string>
     <string name="onboarding_feature_chords_description">Acorduri deasupra versurilor, în orice tonalitate, cu diagrame desenate pentru instrumentul tău. Cânți doar cu vocea? Debifează ca să vezi numai versurile.</string>
