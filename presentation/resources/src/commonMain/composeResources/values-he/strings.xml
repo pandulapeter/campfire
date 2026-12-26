@@ -1010,7 +1010,7 @@
     <string name="backing_reorder_sections">סידור הקטעים</string>
     <string name="backing_section_edit">עריכת %1$s</string>
     <string name="backing_section_name">שם</string>
-    <string name="backing_section_name_reserved">המילה “none” פירושה ללא ליווי, ולכן בחרו שם אחר.</string>
+    <string name="backing_section_name_reserved">המילה “none” פירושה “ללא ליווי”, ולכן בחרו שם אחר.</string>
     <string name="backing_section_other_name">אחר…</string>
     <string name="backing_section_times">מספר הפעמים שמתנגן</string>
     <string name="backing_section_times_automatic">אוטו׳ (%1$d)</string>
@@ -1538,8 +1538,8 @@
     <string name="field_problem_grid_shape_without_cells">לגריד לא יכולים להיות 0 תאים, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
     <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הגריד, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
     <string name="field_problem_sung_chords_unmatched">האקורדים של קטע זה אינם אלה של התיבות שעליהן הוא מנוגן, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
-    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף קטע לא יכול להתנגן על גריד בשם הזה. שנו את שמו.</string>
-    <string name="field_problem_reserved_style_label">המילה “none” פירושה ללא סגנון, ולכן אף סגנון לא מתנגן בשם הזה. שנו את שמו.</string>
+    <string name="field_problem_reserved_grid_label">המילה “none” פירושה “ללא ליווי”, ולכן אף קטע לא יכול להתנגן על גריד בשם הזה. שנו את שמו.</string>
+    <string name="field_problem_reserved_style_label">המילה “none” פירושה “ללא סגנון”, ולכן אף סגנון לא מתנגן בשם הזה. שנו את שמו.</string>
     <string name="field_problem_unknown_grid">אין גריד בשם הזה, ולכן הליווי מדלג על הקטע הזה.</string>
     <string name="field_problem_shadowed_grid">לגריד שמופיע מעל כבר יש את השם הזה, ולכן קטעים שמנוגנים עליו מקבלים את הגריד ההוא. שנו את השם של אחד מהם.</string>
     <string name="field_problem_unknown_style">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>

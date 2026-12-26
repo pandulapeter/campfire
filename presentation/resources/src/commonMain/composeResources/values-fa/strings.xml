@@ -963,7 +963,7 @@
     <string name="backing_reorder_sections">تغییر ترتیب بخش‌ها</string>
     <string name="backing_section_edit">ویرایش %1$s</string>
     <string name="backing_section_name">نام</string>
-    <string name="backing_section_name_reserved">«none» یعنی بدون همراهی، پس نام دیگری انتخاب کنید.</string>
+    <string name="backing_section_name_reserved">«none» یعنی «بدون همراهی»، پس نام دیگری انتخاب کنید.</string>
     <string name="backing_section_other_name">دیگر…</string>
     <string name="backing_section_times">دفعات نواختن</string>
     <string name="backing_section_times_automatic">خودکار (%1$d)</string>
@@ -1491,8 +1491,8 @@
     <string name="field_problem_grid_shape_without_cells">جدول نمی‌تواند 0 خانه داشته باشد، پس برنامه‌های دیگر ChordPro این خط و نامش را نادیده می‌گیرند. شکل را بردارید.</string>
     <string name="field_problem_uneven_bar">خانه‌های این میزان، برخلاف بقیهٔ جدولش، ضرب‌هایش را یکسان تقسیم نمی‌کنند، پس آکوردهایش از ضرب بیرون می‌افتند.</string>
     <string name="field_problem_sung_chords_unmatched">آکوردهای این بخش آکوردهای میزان‌هایی نیستند که رویشان نواخته می‌شود، پس هنگام نواختن هیچ‌کدام روشن نمی‌شود.</string>
-    <string name="field_problem_reserved_grid_label">«none» یعنی بدون همراهی، پس هیچ بخشی روی جدولی با این نام نواخته نمی‌شود. نامش را تغییر دهید.</string>
-    <string name="field_problem_reserved_style_label">«none» یعنی بدون سبک، پس هیچ سبکی با این نام نواخته نمی‌شود. نامش را تغییر دهید.</string>
+    <string name="field_problem_reserved_grid_label">«none» یعنی «بدون همراهی»، پس هیچ بخشی روی جدولی با این نام نواخته نمی‌شود. نامش را تغییر دهید.</string>
+    <string name="field_problem_reserved_style_label">«none» یعنی «بدون سبک»، پس هیچ سبکی با این نام نواخته نمی‌شود. نامش را تغییر دهید.</string>
     <string name="field_problem_unknown_grid">هیچ جدولی این نام را ندارد، پس همراهی از این بخش می‌گذرد.</string>
     <string name="field_problem_shadowed_grid">جدولی در بالا همین نام را دارد، پس بخش‌هایی که روی آن نواخته می‌شوند همان را می‌گیرند. نام یکی را تغییر دهید.</string>
     <string name="field_problem_unknown_style">هیچ سبکی این نام را ندارد، پس سبک خودکار به‌جایش نواخته می‌شود.</string>

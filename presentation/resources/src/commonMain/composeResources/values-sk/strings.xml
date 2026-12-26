@@ -1008,7 +1008,7 @@
     <string name="backing_reorder_sections">Zmeniť poradie častí</string>
     <string name="backing_section_edit">Upraviť %1$s</string>
     <string name="backing_section_name">Názov</string>
-    <string name="backing_section_name_reserved">„none“ znamená bez sprievodu, zvoľ preto iný názov.</string>
+    <string name="backing_section_name_reserved">„none“ znamená „bez sprievodu“, zvoľ preto iný názov.</string>
     <string name="backing_section_other_name">Iný…</string>
     <string name="backing_section_times">Koľkokrát zaznie</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
@@ -1537,8 +1537,8 @@
     <string name="field_problem_grid_shape_without_cells">Mriežka nemôže mať 0 políčok, a tak iné aplikácie pre ChordPro tento riadok aj jeho názov preskočia. Odstráň tvar.</string>
     <string name="field_problem_uneven_bar">Políčka tohto taktu nedelia jeho doby rovnomerne, na rozdiel od zvyšku mriežky, a tak jeho akordy padajú mimo doby.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy tejto časti nie sú akordmi taktov, na ktoré sa hrá, a tak sa žiadny z nich počas hrania nerozsvieti.</string>
-    <string name="field_problem_reserved_grid_label">„none“ znamená bez sprievodu, a tak sa na mriežku s týmto názvom nemôže hrať žiadna časť. Premenuj ju.</string>
-    <string name="field_problem_reserved_style_label">„none“ znamená bez štýlu, a tak sa žiadny štýl pod týmto názvom nikdy nehrá. Premenuj ho.</string>
+    <string name="field_problem_reserved_grid_label">„none“ znamená „bez sprievodu“, a tak sa na mriežku s týmto názvom nemôže hrať žiadna časť. Premenuj ju.</string>
+    <string name="field_problem_reserved_style_label">„none“ znamená „bez štýlu“, a tak sa žiadny štýl pod týmto názvom nikdy nehrá. Premenuj ho.</string>
     <string name="field_problem_unknown_grid">Žiadna mriežka nemá tento názov, a tak sprievod túto časť preskočí.</string>
     <string name="field_problem_shadowed_grid">Tento názov už má mriežka vyššie, a tak sa časti, ktoré ho uvádzajú, hrajú na ňu. Jednu z mriežok premenuj.</string>
     <string name="field_problem_unknown_style">Žiadny štýl nemá tento názov, a tak namiesto neho hrá automatický.</string>

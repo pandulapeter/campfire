@@ -960,7 +960,7 @@
     <string name="backing_reorder_sections">Reordenar seções</string>
     <string name="backing_section_edit">Editar %1$s</string>
     <string name="backing_section_name">Nome</string>
-    <string name="backing_section_name_reserved">“none” significa sem base, por isso escolha outro nome.</string>
+    <string name="backing_section_name_reserved">“none” significa “sem base”, por isso escolha outro nome.</string>
     <string name="backing_section_other_name">Outra…</string>
     <string name="backing_section_times">Vezes que toca</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
@@ -1482,8 +1482,8 @@
     <string name="field_problem_grid_shape_without_cells">Uma grade não pode ter 0 células, por isso outros apps de ChordPro ignoram esta linha e o nome dela. Remova a forma.</string>
     <string name="field_problem_uneven_bar">As células deste compasso não dividem os tempos dele por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
     <string name="field_problem_sung_chords_unmatched">Os acordes desta seção não são os dos compassos sobre os quais é tocada, por isso nenhum se acende enquanto toca.</string>
-    <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma seção pode ser tocada sobre uma grade com este nome. Renomeie-a.</string>
-    <string name="field_problem_reserved_style_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Renomeie-o.</string>
+    <string name="field_problem_reserved_grid_label">“none” significa “sem base”, por isso nenhuma seção pode ser tocada sobre uma grade com este nome. Renomeie-a.</string>
+    <string name="field_problem_reserved_style_label">“none” significa “sem estilo”, por isso nenhum estilo toca com este nome. Renomeie-o.</string>
     <string name="field_problem_unknown_grid">Nenhuma grade tem este nome, por isso a base pula esta seção.</string>
     <string name="field_problem_shadowed_grid">Uma grade mais acima já tem este nome, por isso as seções que o usam são tocadas sobre aquela. Renomeie uma das duas.</string>
     <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso o automático toca no lugar dele.</string>

@@ -959,7 +959,7 @@
     <string name="backing_reorder_sections">Reordenar secciones</string>
     <string name="backing_section_edit">Editar %1$s</string>
     <string name="backing_section_name">Nombre</string>
-    <string name="backing_section_name_reserved">«none» significa sin base, así que elige otro nombre.</string>
+    <string name="backing_section_name_reserved">«none» significa «sin base», así que elige otro nombre.</string>
     <string name="backing_section_other_name">Otra…</string>
     <string name="backing_section_times">Veces que suena</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
@@ -1481,8 +1481,8 @@
     <string name="field_problem_grid_shape_without_cells">Una cuadrícula no puede tener 0 celdas, así que otras apps de ChordPro ignoran esta línea y su nombre. Quita la forma.</string>
     <string name="field_problem_uneven_bar">Las celdas de este compás no dividen sus pulsos por igual, a diferencia del resto de la cuadrícula, así que sus acordes caen fuera del pulso.</string>
     <string name="field_problem_sung_chords_unmatched">Los acordes de esta sección no son los de los compases sobre los que se toca, así que ninguno se ilumina mientras suena.</string>
-    <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna sección puede tocarse sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
-    <string name="field_problem_reserved_style_label">«none» significa sin estilo, así que ningún estilo suena nunca con ese nombre. Cámbiale el nombre.</string>
+    <string name="field_problem_reserved_grid_label">«none» significa «sin base», así que ninguna sección puede tocarse sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
+    <string name="field_problem_reserved_style_label">«none» significa «sin estilo», así que ningún estilo suena nunca con ese nombre. Cámbiale el nombre.</string>
     <string name="field_problem_unknown_grid">Ninguna cuadrícula tiene este nombre, así que la base se salta esta sección.</string>
     <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya tiene este nombre, así que las secciones que lo usan se tocan sobre esa. Cámbiale el nombre a una de las dos.</string>
     <string name="field_problem_unknown_style">Ningún estilo tiene este nombre, así que en su lugar suena el automático.</string>

@@ -962,7 +962,7 @@
     <string name="backing_reorder_sections">Réordonner les sections</string>
     <string name="backing_section_edit">Modifier %1$s</string>
     <string name="backing_section_name">Nom</string>
-    <string name="backing_section_name_reserved">« none » signifie sans accompagnement, choisis donc un autre nom.</string>
+    <string name="backing_section_name_reserved">« none » signifie « sans accompagnement », choisis donc un autre nom.</string>
     <string name="backing_section_other_name">Autre…</string>
     <string name="backing_section_times">Nombre de fois jouée</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
@@ -1485,7 +1485,7 @@
     <string name="field_problem_grid_shape_without_cells">Une grille ne peut pas avoir 0 case, d’autres apps ChordPro ignorent donc cette ligne et son nom. Retire la forme.</string>
     <string name="field_problem_uneven_bar">Les cases de cette mesure ne divisent pas ses temps de façon égale, contrairement au reste de la grille, ses accords tombent donc à côté du temps.</string>
     <string name="field_problem_sung_chords_unmatched">Les accords de cette section ne sont pas ceux des mesures sur lesquelles elle est jouée, aucun ne s’allume donc pendant qu’elle joue.</string>
-    <string name="field_problem_reserved_grid_label">« none » signifie sans accompagnement, aucune section ne peut donc être jouée sur une grille portant ce nom. Renomme-la.</string>
+    <string name="field_problem_reserved_grid_label">« none » signifie « sans accompagnement », aucune section ne peut donc être jouée sur une grille portant ce nom. Renomme-la.</string>
     <string name="field_problem_reserved_style_label">« none » signifie aucun style, aucun style n’est donc jamais joué sous ce nom. Renomme-le.</string>
     <string name="field_problem_unknown_grid">Aucune grille ne porte ce nom, l’accompagnement saute donc cette section.</string>
     <string name="field_problem_shadowed_grid">Une grille plus haut porte déjà ce nom, les sections jouées dessus prennent donc celle-là. Renomme l’une des deux.</string>
