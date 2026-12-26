@@ -125,6 +125,8 @@ object PdfTextExtractor {
             // A crop box that is none or lies off the page is ignored.
             val cropped = PdfClip.of(crop.map { file.number(it) }, ::point)?.within(sheet)?.takeIf { it.left < it.right && it.top < it.bottom }
             interpreter.interpret(data, resources, State(clip = cropped ?: sheet))
+            // Laying a page out takes as long as reading it.
+            yield()
             val height = if (rotate in listOf(90, 270)) x1 - x0 else y1 - y0
             val glyphs = PdfChordDiagrams.withoutDiagrams(PdfAccents.composed(PdfClip.visible(interpreter.glyphs)))
             val edges = rows(glyphs.filter { isEdge(it.y, height) }, budget::chargeText)

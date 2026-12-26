@@ -704,6 +704,24 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a songbook is converted without waiting for the page model which its songs are not cropped by`() = runTest {
+        fun line(text: String, size: Double) = ChordSheet.Line(listOf(ChordSheet.Span(text = text, start = 0.0, end = text.length * size / 2, size = size, isMonospace = true)))
+        val titles = listOf("Alder", "Birch", "Cedar", "Dogwood", "Elm", "Fir")
+        val book = ChordSheet(
+            titles.map { title ->
+                val lines = listOf("G         D", "Down by the $title light", "C         G", "We sang until morning")
+                ChordSheet.Page(listOf(line(title, size = 20.0)) + lines.map { line(it, size = 10.0) })
+            },
+        )
+        val cropper = FakePageCropper()
+
+        assertEquals(titles, prepare(pageCropper = cropper, extract = { book })(listOf(ImportedFile("book.pdf", byteArrayOf(1)))).songs.map { it.title })
+        assertTrue(cropper.askedDocuments.isEmpty())
+        prepare(pageCropper = cropper, extract = { ChordSheet(book.pages.take(1)) })(listOf(ImportedFile("song.pdf", byteArrayOf(1))))
+        assertEquals(1, cropper.askedDocuments.size)
+    }
+
+    @Test
     fun `a file that a full device or a cancellation stops from being read ends the preparation`() = runTest {
         assertFailsWith<OutOfSpaceException> { prepare(extract = { throw OutOfSpaceException() })(listOf(ImportedFile("chart.pdf", byteArrayOf(1)))) }
         assertFailsWith<CancellationException> { prepare(extract = { throw CancellationException("Left") })(listOf(ImportedFile("chart.pdf", byteArrayOf(1)))) }

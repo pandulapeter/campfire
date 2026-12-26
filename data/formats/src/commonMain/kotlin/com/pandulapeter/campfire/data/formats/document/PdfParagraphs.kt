@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.formats.document
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
+import kotlinx.coroutines.yield
 
 /**
  * The blank lines a PDF draws only as space: a gap over [ABSOLUTE_GAP] ems whatever the document's leading (unless its
@@ -28,9 +29,11 @@ internal object PdfParagraphs {
      * The document's [pages] of lines as the converter reads them, a blank line wherever a gap stands out. Steps are
      * measured in ems of the larger type of the two lines, so a heading's bigger type does not read as a gap.
      */
-    fun lines(pages: List<List<Line>>): List<List<ChordSheet.Line>> {
+    suspend fun lines(pages: List<List<Line>>): List<List<ChordSheet.Line>> {
         val usual = usualStep(pages)
-        return pages.map { withoutUnseen(it, usual) }.map { lines ->
+        return pages.map { page ->
+            yield()
+            val lines = withoutUnseen(page, usual)
             val columns = lines.mapNotNull { it.column }.distinct()
             val absoluteGaps = absoluteGaps(lines)
             val result = mutableListOf<ChordSheet.Line>()

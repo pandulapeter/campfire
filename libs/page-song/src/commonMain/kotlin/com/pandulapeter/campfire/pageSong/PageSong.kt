@@ -21,7 +21,8 @@ import kotlin.math.exp
  * probabilities: one model's mistakes are mostly its own, so the mean loses far fewer of the song's lines at the same
  * threshold. [crop] holds no state between calls and may be called from several threads at once. The work grows with the
  * lines' characters and the models' count (about a tenth of a second a model for a page of three hundred lines on a
- * desktop, so two for a file of two), so call it off the main thread.
+ * desktop, so two for a file of two), so call it off the main thread, or, where there is no other, with a pause that gives
+ * way to its other work.
  *
  * @param weights the weights file's bytes, parsed once here.
  * @throws IllegalArgumentException when [weights] is not a page model's weights of the version this library reads, names
@@ -36,12 +37,15 @@ public class PageSong(
      * Labels the first [MAX_LINES] of [lines] and crops them; lines past that are kept only in a crop holding no song, which
      * keeps every line, as a song is rarely that far down a page, and a crop leaving printed ones out says so
      * ([PageCrop.isCut]). An empty list answers a crop holding no song.
+     *
+     * [pause] is called every few milliseconds of the work, and may suspend or throw. Where it suspends, a browser also runs
+     * the rest of a long pass in its optimized code, which it only ever enters anew.
      */
-    public fun crop(lines: List<PageLine>, source: PageLineSource): PageCrop {
+    public suspend fun crop(lines: List<PageLine>, source: PageLineSource, pause: suspend () -> Unit = {}): PageCrop {
         val read = lines.take(MAX_LINES)
         val isUnreadPrinted = (MAX_LINES until lines.size).any { index -> !lines[index].text.all { isSpace(it.code) } }
         return cropOf(
-            scores = scoresOf(logitsOf(read, source)),
+            scores = scoresOf(logitsOf(read, source, pause)),
             lineCount = lines.size,
             blankLines = blankLinesOf(read),
             staffLines = staffLinesOf(read.map { it.text }),
@@ -50,7 +54,7 @@ public class PageSong(
     }
 
     /** Each model's logits for each line, in the weights file's order. */
-    internal fun logitsOf(lines: List<PageLine>, source: PageLineSource) = models.map { it.logitsOf(lines, source) }
+    internal suspend fun logitsOf(lines: List<PageLine>, source: PageLineSource, pause: suspend () -> Unit = {}) = models.map { it.logitsOf(lines, source, pause) }
 
     /**
      * The lines the gate does not score: those `strip()` empties, every character Python's `isspace` (read on the raw

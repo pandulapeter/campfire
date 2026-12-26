@@ -47,6 +47,9 @@ internal object ChordSheetSpellings {
         return germanOf(texts) ?: latinOf(texts, isBareMinor)
     }
 
+    /** Reads what [of] asks each of [lines] first, which the line keeps, so that a whole book can be asked at once. */
+    fun prepare(lines: List<Rendered>) = lines.filter(ChordSheetLooseRows::isReadable).forEach { it.spelledRow }
+
     /**
      * Accidentals spelled out, one row proving it by a name that is no word (`cis`), two where every one may be (`As`,
      * `Es`), beside a chord written with its letter alone. A name in small letters is a minor chord. Such a song's `B` is

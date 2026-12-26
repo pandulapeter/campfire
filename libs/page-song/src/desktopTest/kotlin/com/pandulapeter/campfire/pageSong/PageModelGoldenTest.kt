@@ -13,6 +13,7 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 /**
  * The library against what the trainer's PyTorch side computed for the same lines (`tools/page-model/export.py
@@ -38,7 +39,7 @@ class PageModelGoldenTest {
     }
 
     @Test
-    fun `each tiny model's logits are PyTorch's for a page and a document`() {
+    fun `each tiny model's logits are PyTorch's for a page and a document`() = runTest {
         for (example in examples) {
             val logitsByModel = pageSong.logitsOf(example.lines, example.source)
             assertEquals(example.logits.size, logitsByModel.size)
@@ -55,7 +56,7 @@ class PageModelGoldenTest {
     }
 
     @Test
-    fun `a line's scores are the mean of the tiny models' probabilities as PyTorch averages them`() {
+    fun `a line's scores are the mean of the tiny models' probabilities as PyTorch averages them`() = runTest {
         for (example in examples) {
             val scores = pageSong.crop(example.lines, example.source).scores
             assertEquals(example.probabilities.size, scores.size)

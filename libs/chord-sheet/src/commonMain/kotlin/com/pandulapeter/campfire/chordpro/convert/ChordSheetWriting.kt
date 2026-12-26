@@ -52,21 +52,32 @@ internal class ChordSheetWriting(
         fun spellingOfPages(pages: List<List<Rendered>>): ChordSheetSpelling? = ChordSheetSpellings.of(pages.flatten())
             ?: ChordSheetSpellings.smallLatin(isBareMinor = false).takeIf { pages.count { ChordSheetSpellings.isSmallLatin(ChordSheetSpellings.of(it)) } >= FEWEST_ROWS }
 
-        fun of(songs: List<List<Rendered>>): ChordSheetWriting {
+        /** The writing of the book of [songs], each of them read first, with a [pause] between, since a line keeps what it was asked. */
+        suspend fun of(songs: List<List<Rendered>>, pause: suspend () -> Unit): ChordSheetWriting {
+            val songLines = songs.map { song ->
+                pause()
+                song + ChordSheetChordsBehind.rowsOf(song)
+            }
+            val songSpellings = songLines.mapNotNull { song ->
+                pause()
+                ChordSheetSpellings.of(song)
+            }
             val written = songs.flatten()
             val behind = ChordSheetChordsBehind.rowsOf(written)
             val lines = written + behind
             val spelling = ChordSheetSpellings.of(lines)
-            val songSpellings = songs.mapNotNull { ChordSheetSpellings.of(it + ChordSheetChordsBehind.rowsOf(it)) }
             val isBareMinor = songSpellings.count { it.nameOf("mi") == "Mim" }.let { minors -> minors >= FEWEST_ROWS && minors > songSpellings.count { it.nameOf("mi") == "Mi" } * 3 }
             val smallLatin = if (ChordSheetSpellings.isSmallLatin(spelling) || songSpellings.count(ChordSheetSpellings::isSmallLatin) < FEWEST_ROWS) null else ChordSheetSpellings.smallLatin(isBareMinor)
-            fun read(lines: List<Rendered>) = lines.filter(ChordSheetLooseRows::isReadable).map { ChordSheetLooseRows.read(it.text, spelling = smallLatin ?: spelling) }
+            suspend fun read(lines: List<Rendered>) = lines.filter(ChordSheetLooseRows::isReadable).mapIndexed { index, line ->
+                if (index % LINES_BETWEEN_PAUSES == 0) pause()
+                ChordSheetLooseRows.read(line.text, spelling = smallLatin ?: spelling)
+            }
             fun namesOf(rows: List<ChordSheetLooseRows.Row?>) = rows.mapNotNull { row -> row?.words?.map { it.text }?.filter(::rowChord)?.takeIf { it.size > 1 } }
             val read = read(lines)
             val rows = namesOf(read)
             // One word of a song (`Sim`, `Rem`) says nothing of a whole book.
             val latin = rows.count { row -> row.any(::isLatinChordBeyondNote) }
-            val roots = songs.map { song -> namesOf(read(song + ChordSheetChordsBehind.rowsOf(song))).flatten().mapTo(HashSet()) { it.first().uppercaseChar() } }
+            val roots = songLines.map { song -> namesOf(read(song)).flatten().mapTo(HashSet()) { it.first().uppercaseChar() } }
             val german = roots.count { 'H' in it }
             return ChordSheetWriting(
                 spelling = spelling,
@@ -84,5 +95,6 @@ internal class ChordSheetWriting(
         }
 
         private const val FEWEST_ROWS = 3
+        private const val LINES_BETWEEN_PAUSES = 128
     }
 }

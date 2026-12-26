@@ -232,8 +232,10 @@ internal class PrepareImportUseCaseImpl(
     ): List<ImportPlan.SongEntry> {
         val incoming = (files + documents).flatMapIndexed { index, (file, origin) ->
             onProgress(ImportProgress(ImportProgress.Phase.READING, index, files.size + documents.size, file.name))
-            // The web's default dispatcher is a queue on its only thread, so yielding between files and songs keeps
-            // the page painting and lets a preparation nobody awaits any more notice cancellation.
+            // The web's default dispatcher is a queue on its only thread, so yielding between files and songs, and between
+            // the pieces of the conversion and of the page model, keeps the page painting and lets a preparation nobody
+            // awaits any more notice cancellation. The queue lets the page in once in sixteen yields, so a piece is worth
+            // a few milliseconds at most.
             yield()
             try {
                 songsOf(incoming = IncomingFile(file, origin), isDocument = index >= files.size, triage = triage, linkedImages = linkedImages)
@@ -295,14 +297,14 @@ internal class PrepareImportUseCaseImpl(
                     triage.skip(file.name, SkippedFile.Reason.UNREADABLE_DOCUMENT)
                     return emptyList()
                 }
-                ChordSheetConverter.convert(extracted, String::normalizedToNfc, pageScores = PageDocumentCrop.scoresOf(extracted, pageCropper, logger))
+                ChordSheetConverter.convertInSteps(extracted, String::normalizedToNfc, pageScores = { PageDocumentCrop.scoresOf(extracted, pageCropper, logger) }, pause = ::yield)
             }
             file.name.endsWith(LibraryFiles.TEXT_EXTENSION, true) || file.isPlainTextByContent -> if (AbcText.isAbc(original!!)) {
                 // Asked first: the chord sheet converter would read ABC's bracketed note groups (`[CEG]`) as chords
                 // and the rest as prose, where each tune is a song with a chord grid and the tune kept whole.
                 AbcTunes.split(original).map { tune -> AbcToChordPro.convert(tune).text }
             } else {
-                val read = ChordSheetConverter.convert(ChordSheet.ofPlainText(original, PageDirection.of(original, file.pageMarks)), String::normalizedToNfc, isPage = file.pageMarks != null)
+                val read = ChordSheetConverter.convertInSteps(ChordSheet.ofPlainText(original, PageDirection.of(original, file.pageMarks)), String::normalizedToNfc, isPage = file.pageMarks != null, pause = ::yield)
                 val isChordPro = read == listOf(original) || ChordSheetConverter.isWritten(original)
                 val whole = if (read == listOf(original)) listOf(ChordSheetConverter.withPlainHeader(original)) else read
                 val tunes = if (file.pageMarks != null) tunesAmong(original) else null

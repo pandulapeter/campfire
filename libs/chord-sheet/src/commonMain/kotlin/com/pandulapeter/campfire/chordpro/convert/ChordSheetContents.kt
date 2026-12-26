@@ -24,7 +24,7 @@ internal object ChordSheetContents {
      * parts before the first and after the last of those are read for a cover and for lists by their page numbers, though a line
      * of theirs is set as the titles are: a cover's first page has nothing in the type of the text ([bodySize]).
      */
-    fun songs(parts: List<List<Rendered>>, firstLines: List<Int>, bodySize: Double): List<List<Rendered>> {
+    suspend fun songs(parts: List<List<Rendered>>, firstLines: List<Int>, bodySize: Double, pause: suspend () -> Unit): List<List<Rendered>> {
         if (parts.size < 3) return parts
         val titles = parts.map(::titleOf)
         val counts = HashMap<String, Int>()
@@ -33,7 +33,10 @@ internal object ChordSheetContents {
         val fewestNamed = (parts.size * 3 / 5).coerceIn(2, FEWEST_NAMED)
         // The contents open a part of their own, so what stands before the first title may be several.
         val firstTitled = parts.indexOfFirst { part -> part.firstOrNull { it.text.isNotBlank() }?.isSongTitle == true }
-        val pagesOfParts = parts.mapIndexed { index, part -> pagesOf(part, firstLines).map { lines -> Page(lines, entriesOf(lines, titles[index], counts)) } }
+        val pagesOfParts = parts.mapIndexed { index, part ->
+            pause()
+            pagesOf(part, firstLines).map { lines -> Page(lines, entriesOf(lines, titles[index], counts)) }
+        }
         val played = pagesOfParts.indices.filter { index -> pagesOfParts[index].any { it.isPlayed } }
         val book = if (played.size * 2 >= parts.size) played.first()..played.last() else parts.indices
         val firstPage = Page(parts.flatten().takeWhile { line -> line.origin?.let { it < firstLines[1] } != false }, emptyMap())

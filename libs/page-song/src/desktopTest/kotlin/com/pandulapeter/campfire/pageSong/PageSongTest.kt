@@ -14,6 +14,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 
 class PageSongTest {
 
@@ -21,14 +23,14 @@ class PageSongTest {
     private val pageSong = PageSong(weights)
 
     @Test
-    fun `an empty page holds no song and keeps nothing`() {
+    fun `an empty page holds no song and keeps nothing`() = runTest {
         val crop = pageSong.crop(emptyList(), PageLineSource.PAGE)
 
         assertEquals(PageCrop(holdsSong = false, keptLines = emptyList(), titleLine = null, artistLine = null, headerLines = emptyList(), scores = emptyList()), crop)
     }
 
     @Test
-    fun `a page of one line is scored and kept whole for holding no song`() {
+    fun `a page of one line is scored and kept whole for holding no song`() = runTest {
         val crop = pageSong.crop(listOf(PageLine("Amazing grace, how sweet the sound")), PageLineSource.PAGE)
 
         assertEquals(1, crop.scores.size)
@@ -38,7 +40,7 @@ class PageSongTest {
     }
 
     @Test
-    fun `lines past the cap are neither read nor kept`() {
+    fun `lines past the cap are neither read nor kept`() = runTest {
         val lines = List(PageSong.MAX_LINES + 20) { PageLine(if (it % 2 == 0) "G   D   Em   C" else "Line $it of the song") }
         val crop = pageSong.crop(lines, PageLineSource.PAGE)
 
@@ -53,7 +55,20 @@ class PageSongTest {
     }
 
     @Test
-    fun `blank lines past the cap cut nothing`() {
+    fun `a long page is scored in small pieces with the same answer`() = runTest {
+        val lines = List(PageSong.MAX_LINES) { PageLine(if (it % 2 == 0) "G   D   Em   C" else "Line $it of the song") }
+        var pauses = 0
+        val crop = pageSong.crop(lines, PageLineSource.DOCUMENT) {
+            pauses++
+            yield()
+        }
+
+        assertEquals(pageSong.crop(lines, PageLineSource.DOCUMENT), crop)
+        assertTrue(pauses > PageSong.MAX_LINES / 10, "$pauses pauses")
+    }
+
+    @Test
+    fun `blank lines past the cap cut nothing`() = runTest {
         val lines = List(PageSong.MAX_LINES) { PageLine(if (it % 2 == 0) "G   D   Em   C" else "Line $it of the song") } +
             List(20) { PageLine(" \t") }
 
@@ -102,7 +117,7 @@ class PageSongTest {
     }
 
     @Test
-    fun `a repeated line is labelled as its neighbours make it rather than as its first copy`() {
+    fun `a repeated line is labelled as its neighbours make it rather than as its first copy`() = runTest {
         val lines = listOf(PageLine("Chorus"), PageLine("Home"), PageLine("Chorus"))
         val crop = pageSong.crop(lines, PageLineSource.PAGE)
 

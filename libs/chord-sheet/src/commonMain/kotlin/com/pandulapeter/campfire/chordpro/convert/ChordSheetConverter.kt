@@ -64,11 +64,33 @@ public object ChordSheetConverter {
         knownArtist: String? = null,
         isPage: Boolean = false,
         isPageOfH: Boolean = false,
+    ): List<String> = withoutPauses {
+        convertInSteps(sheet, normalize, guessesTitle, { pageScores }, knownTitle, detailLines, knownArtist, isPage, isPageOfH, pause = {})
+    }
+
+    /**
+     * [convert] for a caller whose thread has other work to go on with, as a web page's only one has: a book of hundreds of
+     * songs takes seconds, so [pause] is called between the pages, the songs, and the parts of each, and may suspend or throw.
+     *
+     * @param pageScores [convert]'s, asked for only once a song is to be cropped by them, and at most once: the model takes
+     * seconds too, and a book's songs are never cropped.
+     */
+    public suspend fun convertInSteps(
+        sheet: ChordSheet,
+        normalize: (String) -> String = { it },
+        guessesTitle: Boolean = true,
+        pageScores: suspend () -> List<PageLineScores>? = { null },
+        knownTitle: PageTitle? = null,
+        detailLines: Set<Int> = emptySet(),
+        knownArtist: String? = null,
+        isPage: Boolean = false,
+        isPageOfH: Boolean = false,
+        pause: suspend () -> Unit,
     ): List<String> {
         sheet.originalText?.takeIf(::isWritten)?.let { text ->
             val within = if (isPage) ChordSheetWritten.sheetOf(text) else null
             // A page of several songs has no one song its directives would head.
-            val song = if (within == null) null else convert(
+            val song = if (within == null) null else convertInSteps(
                 sheet = ChordSheet.ofPlainText(within.text, sheet.direction),
                 normalize = normalize,
                 guessesTitle = guessesTitle && within.title == null,
@@ -78,6 +100,7 @@ public object ChordSheetConverter {
                 knownArtist = knownArtist,
                 isPage = true,
                 isPageOfH = isPageOfH,
+                pause = pause,
             ).singleOrNull()
             if (within != null && song != null) return listOf(normalize(within.headed(song)))
             if (!isPage || !ChordSheetWritten.isMixed(text.lines())) return listOf(text)
@@ -85,17 +108,25 @@ public object ChordSheetConverter {
         val hasInlineChords = isPage && sheet.originalText?.let { isWritten(it) || ChordSheetWritten.holdsInlineChords(it) } == true
         val firstLines = sheet.pages.runningFold(0) { count, page -> count + page.lines.size }
         val pages = sheet.pages.mapIndexed { pageIndex, page ->
+            pause()
             ChordSheetMarginLabels.split(ChordSheetHeaderParts.split(page.lines)).map { placed ->
                 val origin = firstLines[pageIndex] + placed.origin
                 render(placed.line, normalize).copy(isMarginLabel = placed.isMarginLabel, isHeaderPart = placed.isHeaderPart, origin = origin, isDetail = origin in detailLines, hasInlineChords = hasInlineChords)
-            }
+            }.also(ChordSheetSpellings::prepare)
         }
         val all = pages.flatten()
         if (sheet.originalText == null && ChordSheetWritten.isPrinted(all)) return listOf(all.joinToString("\n") { it.text })
         val isWrittenInline = sheet.originalText == null && ChordSheetInlineBrackets.areWrittenIn(all)
         val profile = ChordSheetProfile.of(all.map { it.source })
         val spelling = ChordSheetWriting.spellingOfPages(pages)
-        val cuts = ChordSheetSongSplit.cuts(pages.map { splitLines(it, profile, spelling) }, profile)
+        val cuts = ChordSheetSongSplit.cuts(
+            pages = pages.map { page ->
+                pause()
+                splitLines(page, profile, spelling)
+            },
+            profile = profile,
+        )
+        pause()
         val groups = mutableListOf<MutableList<Rendered>>()
         pages.forEachIndexed { pageIndex, page ->
             page.forEachIndexed { lineIndex, line ->
@@ -111,20 +142,26 @@ public object ChordSheetConverter {
         // The model learned to see one song on a page: in a book it reads most of the others as clutter, verses and titles alike.
         // A web page cut at its own headings is no book, and there it finds the song.
         val isBook = cuts.titles.isNotEmpty()
-        val songs = groups.map { if (isBook) it else ChordSheetSongCrop.cropped(it, pageScores) }
-        val kept = ChordSheetContents.songs(songs, firstLines, profile.bodySize)
+        val scores = if (isBook) null else pageScores()
+        val songs = groups.map { ChordSheetSongCrop.cropped(it, scores) }
+        val kept = ChordSheetContents.songs(songs, firstLines, profile.bodySize, pause)
         // A short song may not show how its chords are written, which the others of its book do.
-        val writing = if (kept.size > 1) ChordSheetWriting.of(kept) else null
+        val writing = if (kept.size > 1) ChordSheetWriting.of(kept, pause) else null
         return kept
             .map { song ->
+                pause()
                 val lines = ChordSheetStaves.read(song)
                 val read = if (sheet.originalText == null) ChordSheetInlineBrackets.read(lines, isWrittenInline) else ChordSheetBracketedRows.unbracketed(lines)
                 val rows = ChordSheetChordsBehind.split(read, isBook = writing?.isBehindWords == true, opensWithTitle = guessesTitle && (!isBook || read.any { it.isSongTitle })).let { rows -> if (writing == null) rows else rows.map { it.copy(writing = writing) } }
                 val named = ChordSheetRomanChords.named(rows)
+                pause()
                 val spelled = ChordSheetLooseRows.spellingOf(named, writing, isPageOfH)
                 val tidied = ChordSheetLooseRows.tidied(named, writing, spelled)
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
-                normalize(details.withNotes(convertSong(titled(ChordSheetLabelledRows.expanded(withoutInjections(singleSpaced(details.lines)), spelled), guessesTitle, profile), guessesTitle, profile, knownTitle, knownArtist, isTyped = sheet.originalText != null)))
+                pause()
+                val expanded = titled(ChordSheetLabelledRows.expanded(withoutInjections(singleSpaced(details.lines)), spelled), guessesTitle, profile)
+                pause()
+                normalize(details.withNotes(convertSong(expanded, guessesTitle, profile, knownTitle, knownArtist, isTyped = sheet.originalText != null, pause)))
             }.filter { it.isNotBlank() }
     }
 
@@ -334,10 +371,11 @@ public object ChordSheetConverter {
     }
 
     /** [isTyped] is whether the [lines] are a plain text's, whose spaces place its chords, and no document's printed at a position. */
-    private fun convertSong(lines: List<Rendered>, guessesTitle: Boolean, profile: ChordSheetProfile, knownTitle: PageTitle?, knownArtist: String?, isTyped: Boolean): String {
+    private suspend fun convertSong(lines: List<Rendered>, guessesTitle: Boolean, profile: ChordSheetProfile, knownTitle: PageTitle?, knownArtist: String?, isTyped: Boolean, pause: suspend () -> Unit): String {
         val candidates = chordCandidates(lines)
         val convertParentheses = convertsParentheses(lines)
         val features = LineFeatures.of(lines)
+        pause()
         val kinds = LineKinds.of(lines, features, candidates)
         val styled = lines.any { line -> !isChordLine(line.text) && line.source.spans.any { (it.isBold || it.isRaised) && chord(it.text.trim()) } }
         if (kinds.none { it.isSongStructure } && !convertParentheses && !styled && lines.none(::showsInlineChords)) {

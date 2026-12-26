@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.pageSong.PageLineSource
 import com.pandulapeter.campfire.presentation.resources.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import org.koin.core.annotation.Single
 
 /**
@@ -37,13 +38,13 @@ internal class PageCropperImpl : PageCropper {
     private val memo = PageSongLinesMemo { lines ->
         // No model is no reason to say a page holds no song, which would refuse a page read from its address.
         val (pageSong, read) = models.forPage(lines) ?: throw IllegalStateException("The page model is not there")
-        PageSongLines.of(withContext(Dispatchers.Default) { pageSong.crop(read, PageLineSource.PAGE) })
+        PageSongLines.of(withContext(Dispatchers.Default) { pageSong.crop(read, PageLineSource.PAGE, pause = ::yield) })
     }
 
     override suspend fun songLinesOf(lines: List<PageLine>): PageSongLines? = memo.songLinesOf(lines)
 
     override suspend fun documentScoresOf(lines: List<PageLine>): List<PageLineScores>? {
         val pageSong = models.plain() ?: return null
-        return withContext(Dispatchers.Default) { pageSong.crop(lines, PageLineSource.DOCUMENT).scores }
+        return withContext(Dispatchers.Default) { pageSong.crop(lines, PageLineSource.DOCUMENT, pause = ::yield).scores }
     }
 }

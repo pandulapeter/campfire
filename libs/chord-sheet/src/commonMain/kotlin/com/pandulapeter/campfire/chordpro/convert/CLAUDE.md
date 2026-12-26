@@ -148,7 +148,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   name, which the model, trained on one song a page, reads mostly as clutter, scored song by song too), by the page
   model's scores of the whole document's lines (`pageScores`, read through `ChordSheetPageLines`, the one mapping the
   model was trained on: **change it only with a retrain**), held to the model's crop rule on its own lines, so the
-  contents page still splits. Above the song a line with a 2% chance of being the title or artist is kept (the header
+  contents page still splits. A book never asks for the scores, which cost seconds (`convertInSteps`).
+  Above the song a line with a 2% chance of being the title or artist is kept (the header
   the converter reads; below it such a line is a printed page's running header). A chord row straight after the song is
   kept (the model reads a lone closing chord as a page number). A song the model sees none in is converted whole.
   `METADATA` lines are kept, so the rules below find a key or capo the clutter around it hid.

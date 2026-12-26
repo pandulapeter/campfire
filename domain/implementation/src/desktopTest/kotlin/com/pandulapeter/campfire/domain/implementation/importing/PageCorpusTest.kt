@@ -124,7 +124,7 @@ class PageCorpusTest {
     }
 
     private fun score(id: String, text: String, lines: List<String>, marks: List<PageLineMarks?>?, labels: List<String>, isNoSong: Boolean, pageSong: PageSong): PageScore {
-        val crop = pageSong.crop(pageTextLinesOf(text, marks), PageLineSource.PAGE)
+        val crop = runBlocking { pageSong.crop(pageTextLinesOf(text, marks), PageLineSource.PAGE) }
         val found = PageSongLines.of(crop)
         val cropped = found?.let { PageTextCrop.croppedLines(lines, it) }
         val withHeader = cropped?.withHeader?.toSet() ?: lines.indices.toSet()
