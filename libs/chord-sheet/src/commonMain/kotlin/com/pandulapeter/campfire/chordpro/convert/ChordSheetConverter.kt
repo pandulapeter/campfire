@@ -124,8 +124,14 @@ public object ChordSheetConverter {
                 val spelled = ChordSheetLooseRows.spellingOf(named, writing, isPageOfH)
                 val tidied = ChordSheetLooseRows.tidied(named, writing, spelled)
                 val details = ChordSheetDetailLines.settled(ChordSheetSiteDetails.withValuesJoined(tidied))
-                normalize(details.withNotes(convertSong(ChordSheetLabelledRows.expanded(withoutInjections(singleSpaced(details.lines)), spelled), guessesTitle, profile, knownTitle, knownArtist, isTyped = sheet.originalText != null)))
+                normalize(details.withNotes(convertSong(titled(ChordSheetLabelledRows.expanded(withoutInjections(singleSpaced(details.lines)), spelled), guessesTitle, profile), guessesTitle, profile, knownTitle, knownArtist, isTyped = sheet.originalText != null)))
             }.filter { it.isNotBlank() }
+    }
+
+    /** The song in [lines] with its first one marked as the title, where that says a detail but is set in a title's type. */
+    private fun titled(lines: List<Rendered>, guessesTitle: Boolean, profile: ChordSheetProfile): List<Rendered> {
+        val first = lines.firstOrNull { it.text.isNotBlank() }?.takeIf { guessesTitle && !it.isDetail && it.metadata != null && SongHeader.isTitle(it, lines, profile) } ?: return lines
+        return lines.map { if (it === first) it.copy(isSongTitle = true) else it }
     }
 
     private fun singleSpaced(lines: List<Rendered>) = ChordSheetLineSpacing.singleSpaced(lines, chordCandidates(lines))
@@ -322,7 +328,7 @@ public object ChordSheetConverter {
             // What a book prints far behind a title says nothing of it.
             val title = ChordSheetHeaderParts.titleAndTail(line.source).first().takeIf { !isChordRow && PlacedLine.text(it.spans).count(Char::isLetter) > 1 } ?: line.source
             val text = if (title === line.source) line.text else clean(PlacedLine.text(title.spans))
-            val isTitleShaped = text.isNotBlank() && !isChordRow && !line.isMarginLabel && !isHeading(text) && !isLabelOrChords(text) && metadata(text) == null
+            val isTitleShaped = text.isNotBlank() && !isChordRow && !line.isMarginLabel && !isHeading(text) && !isLabelOrChords(text) && !ChordSheetMetadata.isDetailInAnyType(text)
             ChordSheetSongSplit.Line(text.trim(), title, isChordRow, isTitleShaped, isTitleShaped && index == lead && SongHeader.isTitle(line, page, profile))
         }
     }

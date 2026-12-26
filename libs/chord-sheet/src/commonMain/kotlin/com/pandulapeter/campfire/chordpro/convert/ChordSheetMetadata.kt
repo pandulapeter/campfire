@@ -18,6 +18,9 @@ import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /** The labelled values a sheet names its key, capo, tempo, time, and credits with, read from a line of it. */
 internal object ChordSheetMetadata {
+    /** Whether [text] is a detail of its song whatever type it is set in, which a capo said behind other words is not. */
+    fun isDetailInAnyType(text: String) = metadata(text)?.let { it.first != "capo" || !ChordSheetDetailValues.saysCapoBehindWords(text) } == true
+
     /**
      * A label with a colon (or the semicolon some sites print instead) is metadata whatever follows it, except a label of
      * another language that is an ordinary word too ("Tom", "Metro", "Mesure"), which takes a value of its field's shape

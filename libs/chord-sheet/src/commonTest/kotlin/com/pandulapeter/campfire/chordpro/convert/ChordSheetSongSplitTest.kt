@@ -89,6 +89,18 @@ class ChordSheetSongSplitTest {
     }
 
     @Test
+    fun `titles with a strumming style and a capo and an artist behind them open their songs`() {
+        val titled = names.map { "$it folk strum capo 3 Dana Levi" }
+        assertEquals(titled, titles(titled.map { listOf(line(it, 14.0, 0.0, bold = true)) + song("one") }))
+    }
+
+    @Test
+    fun `a line in a title’s type that says its capo behind other words is the title of the only song`() {
+        assertEquals(listOf<String?>("Lantern Hill capo 3"), titles(listOf(listOf(line("Lantern Hill capo 3", 14.0, 0.0, bold = true)) + song("one"))))
+        assertTrue("{capo: 3}" in songs(listOf(listOf(line("Lantern Hill", 14.0, 0.0, bold = true), line("Standard tuning, capo 3", 10.0, 0.0)) + song("one"))).single())
+    }
+
+    @Test
     fun `the credit in bold under every title opens no song`() {
         val pages = names.mapIndexed { index, name ->
             (if (index == 0) listOf(line("Songs to sing", 10.0, 0.0, bold = true)) else emptyList()) + line(name, 14.0, 0.0, bold = true) + line("Writer of $name", 10.0, 0.0, bold = true) + song(name)

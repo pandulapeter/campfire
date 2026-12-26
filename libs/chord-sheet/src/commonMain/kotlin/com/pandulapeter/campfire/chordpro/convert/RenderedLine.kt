@@ -31,7 +31,7 @@ internal data class Rendered(
     val isDetail: Boolean = false,
     /** Whether its chords in brackets among the words are the page's own notation, and no text to be escaped. */
     val hasInlineChords: Boolean = false,
-    /** Whether the book this line is from names it a title by its type, its number, or its contents, whatever its look on its page. */
+    /** Whether the line is its song's title, which nothing in its words then makes a detail: by the book it is from, or by its type on its page. */
     val isSongTitle: Boolean = false,
     /** How the book this line is from writes its songs, or null where its document is one song. */
     val writing: ChordSheetWriting? = null,
@@ -50,7 +50,7 @@ internal data class Rendered(
     val isHeading get() = heading?.isAmbiguous == false
 
     /** The field and value the line names, where it is one labelled value. */
-    val metadata by lazy(LazyThreadSafetyMode.NONE) { ChordSheetMetadata.metadata(text) }
+    val metadata by lazy(LazyThreadSafetyMode.NONE) { if (isSongTitle) null else ChordSheetMetadata.metadata(text) }
 
     /** The line as a row of names with their accidentals spelled out, or null where it is none. */
     val spelledRow by lazy(LazyThreadSafetyMode.NONE) { ChordSheetSpellings.spelledRow(text) }

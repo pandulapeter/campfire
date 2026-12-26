@@ -52,7 +52,7 @@ internal object SongHeader {
      * in a song with chord rows.
      */
     fun isTitle(line: Rendered, lines: List<Rendered>, profile: ChordSheetProfile): Boolean {
-        if (line.text.isBlank() || line.isMarginLabel || line.isHeading || line.metadata != null || line.row != null) return false
+        if (line.text.isBlank() || line.isMarginLabel || line.isHeading || line.metadata != null && ChordSheetMetadata.isDetailInAnyType(line.text) || line.row != null) return false
         return line.isSongTitle || line.source.isHeading || line.source.spans.any { profile.isLarger(it.size) } ||
             line.source.ink.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } } && lines.any { it.row != null }
     }

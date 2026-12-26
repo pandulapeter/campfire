@@ -90,10 +90,8 @@ internal object ChordSheetDetailValues {
         (bareTempo.matchEntire(line) ?: notedTempo.matchEntire(line))?.let { return tempo(it.groupValues[1])?.let { beats -> "tempo" to beats } }
         // The note's sign lost on copy leaves the number alone, which a chart of something else has too where it is small.
         bareCount.matchEntire(line)?.let { return tempo(it.groupValues[1])?.takeIf { beats -> beats.toInt() >= SLOW }?.let { beats -> "tempo" to beats } }
-        // In a line of the header, not known to be a detail, a second number may count something else, and a book writes its
-        // capo so behind a title (`The Mill [A Capo2]`).
-        val isPlain = wordsIn(line) <= CAPO_WORDS && number.findAllInOnePass(line).singleOrNull()?.let { line.getOrNull(it.range.first - 1)?.isLetter() } == false
-        return saidCapo(line)?.takeIf { isPlain }?.let { "capo" to it }
+        // In a line of the header, not known to be a detail, a second number may count something else.
+        return saidCapo(line)?.takeIf { wordsIn(line) <= CAPO_WORDS && number.findAllInOnePass(line).count() == 1 }?.let { "capo" to it }
     }
 
     /** The time signature a line holds alone (`6/8`), which only a line known to hold a detail does: elsewhere it may count the page. */
@@ -128,6 +126,12 @@ internal object ChordSheetDetailValues {
 
     /** The first tempo a line names among other words, by its unit or the word before it (`Style: 4/4 Tempo 102`). */
     fun saidTempo(text: String): String? = saidTempo.find(folded(text))?.let { it.groupValues[1] + it.groupValues[2] }?.let { tempo(it) }
+
+    /**
+     * Whether [text], a header line read for its capo, says it behind other words. A book prints the capo so behind a title
+     * (`The Mill capo 2`), and a page a remark on it (`Standard tuning, capo 2`), so only the line's type tells which it is.
+     */
+    fun saysCapoBehindWords(text: String) = capoWord.find(folded(text))?.let { word -> text.substring(0, word.range.first).any(Char::isLetter) } == true
 
     /** Whether [text] names a capo at all, in any words. */
     fun namesCapo(text: String) = capoWord.containsMatchIn(folded(text))
