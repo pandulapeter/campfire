@@ -7,8 +7,9 @@
 # https://mozilla.org/MPL/2.0/.
 
 # A stroke drawn over a song's words with a finger, saved, and there again at the next start: only then is there a
-# drawing to remove. Whether a button can be pressed is asked of the button: on Android it holds its label in a child,
-# which is enabled either way, and Maestro finds that child for an enabled button, so only a disabled one is asked for.
+# drawing to remove. Whether a button can be pressed is asked of the button, never of its label: that is a child of its
+# own, enabled either way, so `enabled: true` finds it for a button that cannot be pressed too. And only a disabled
+# button is asked for, since on Android Maestro never finds an enabled one by its child.
 appId: com.pandulapeter.campfire
 ---
 - runFlow: open_typed_song.yaml
@@ -23,28 +24,19 @@ appId: com.pandulapeter.campfire
     start: "35%,45%"
     end: "75%,50%"
     duration: 800
-- tapOn:
-    text: "Save"
-    enabled: true
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - extendedWaitUntil:
-          visible:
-            enabled: false
-            containsChild:
-              text: "Save"
-          timeout: 10000
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible:
-            text: "Save"
-            enabled: false
-          timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      enabled: false
+      containsChild:
+        text: "Save"
+    timeout: 10000
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible:
+      enabled: false
+      containsChild:
+        text: "Save"
+    timeout: 10000
 - tapOn: "Close"
 - runFlow: open_typed_song.yaml
 - tapOn: "Draw on the song"
@@ -59,26 +51,13 @@ appId: com.pandulapeter.campfire
       notVisible: "Remove all drawings"
     commands:
       - tapOn: "Pen"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertVisible: "Remove all drawings"
-      - extendedWaitUntil:
-          notVisible:
-            enabled: false
-            containsChild:
-              text: "Remove all drawings"
-          timeout: 10000
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible:
-            text: "Remove all drawings"
-            enabled: true
-          timeout: 10000
+- assertVisible: "Remove all drawings"
+- extendedWaitUntil:
+    notVisible:
+      enabled: false
+      containsChild:
+        text: "Remove all drawings"
+    timeout: 10000
 # The menu closes, and the drawing is left.
 - tapOn: "Pen"
 - tapOn: "Close"
