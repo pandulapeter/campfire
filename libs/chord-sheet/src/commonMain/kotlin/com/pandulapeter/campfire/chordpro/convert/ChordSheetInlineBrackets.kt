@@ -60,8 +60,7 @@ internal object ChordSheetInlineBrackets {
             val isSpaced = line.text.getOrNull(match.range.first - 1)?.isWhitespace() != false && line.text.getOrNull(match.range.last + 1)?.isWhitespace() == true
             for (index in match.range.first..match.range.last + if (isSpaced) 1 else 0) dropped[index] = true
         }
-        val kept = line.text.indices.filterNot { dropped[it] }
-        return line.copy(text = kept.map { line.text[it] }.joinToString(""), positions = DoubleArray(kept.size) { line.positions[kept[it]] }, bidi = null)
+        return line.without { dropped[it] }
     }
 
     private const val LINES_PER_INLINE_LINE = 4

@@ -263,7 +263,7 @@ internal object LineKinds {
      */
     private fun italicComments(lines: List<Rendered>, features: List<LineFeatures>, candidates: List<List<Token>?>): List<Boolean> {
         val isItalic = lines.indices.map { index ->
-            candidates[index] == null && lines[index].source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.all { it.isItalic } }
+            candidates[index] == null && lines[index].source.ink.let { spans -> spans.isNotEmpty() && spans.all { it.isItalic } }
         }
         val lyrics = lines.indices.filter { features[it].isSung && candidates[it] == null }
         if (lyrics.count { isItalic[it] } * 2 > lyrics.size) return lines.map { false }
@@ -351,7 +351,7 @@ internal object LineKinds {
      * on another font than the chords' (a right-to-left script) is written larger than they are.
      */
     private fun isStyledChordLine(line: Rendered, tokens: List<Token>, next: Rendered?): Boolean {
-        val spans = line.source.spans.filter { it.text.isNotBlank() }
+        val spans = line.source.ink
         val lyrics = next?.source?.spans.orEmpty().filter { it.text.isNotBlank() && !it.isBold }
         return spans.isNotEmpty() && spans.all { it.isBold } && lyrics.isNotEmpty() &&
             tokens.all { furniture(it.text) || it.text.first().isUpperCase() } &&

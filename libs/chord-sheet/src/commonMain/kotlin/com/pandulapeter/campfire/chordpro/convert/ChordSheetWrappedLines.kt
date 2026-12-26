@@ -134,7 +134,7 @@ internal object ChordSheetWrappedLines {
 
     /** Whether [line] ends in chords set in another type than its words. */
     private fun endsInChords(line: Rendered): Boolean {
-        val printed = line.source.spans.filter { it.text.isNotBlank() }
+        val printed = line.source.ink
         val tail = printed.takeLastWhile { it.isBold != printed.first().isBold || it.isItalic != printed.first().isItalic }
         return tail.isNotEmpty() && ChordSheetSpellings.isRow(PlacedLine.text(tail).trim())
     }
@@ -197,9 +197,9 @@ internal object ChordSheetWrappedLines {
     /** How many spaces end [line]: a PDF keeps the one a soft wrap broke a line at on the row it breaks. */
     private fun spacesEnding(line: Rendered) = line.source.spans.joinToString("") { it.text }.let { it.length - it.trimEnd().length }
 
-    private fun end(line: Rendered) = line.source.spans.filter { it.text.isNotBlank() }.maxOfOrNull { it.end } ?: 0.0
+    private fun end(line: Rendered) = line.source.ink.maxOfOrNull { it.end } ?: 0.0
 
-    private fun type(line: Rendered) = line.source.spans.filter { it.text.isNotBlank() }.map { Triple(it.isBold, it.isItalic, it.isMonospace) }.toSet()
+    private fun type(line: Rendered) = line.source.ink.map { Triple(it.isBold, it.isItalic, it.isMonospace) }.toSet()
 
     /**
      * A word's gap and the widest gutter of a column whose text wraps, as shares of the type's size; and how far apart two

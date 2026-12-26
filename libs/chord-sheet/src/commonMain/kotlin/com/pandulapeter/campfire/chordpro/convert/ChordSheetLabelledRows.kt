@@ -42,7 +42,7 @@ internal object ChordSheetLabelledRows {
             val rest = line.copy(text = " ".repeat(label.after - start) + line.text.substring(label.after, end), positions = line.positions.copyOfRange(start, end), isFromLabel = true, bidi = null)
             if (label.isKnown) {
                 val row = rowOf(rest, spelling, isReadLoosely = line.bidi == null && !isInBracket(line, label)) ?: return@flatMapIndexed listOf(line)
-                return@flatMapIndexed listOf(line.copy(text = line.text.substring(label.start, label.end), positions = line.positions.copyOfRange(label.start, label.end)), row)
+                return@flatMapIndexed listOf(line.slice(label.start, label.end), row)
             }
             val name = named(line, label)
             val isListed = ChordSheetChordList.isLabel(line.text.substring(0, label.end)) && hasRows
@@ -93,9 +93,8 @@ internal object ChordSheetLabelledRows {
 
     /** The [label] no list holds as the line in square brackets that is a heading whatever it names ([LineKinds.isBracketedHeading]). */
     private fun named(line: Rendered, label: Label): Rendered {
-        val places = line.positions.copyOfRange(label.start, label.end)
-        val positions = doubleArrayOf(places.first()) + places + doubleArrayOf(places.last())
-        return line.copy(text = "[${line.text.substring(label.start, label.end)}]", positions = positions)
+        val name = line.slice(label.start, label.end)
+        return name.copy(text = "[${name.text}]", positions = doubleArrayOf(name.positions.first()) + name.positions + name.positions.last())
     }
 
     /**

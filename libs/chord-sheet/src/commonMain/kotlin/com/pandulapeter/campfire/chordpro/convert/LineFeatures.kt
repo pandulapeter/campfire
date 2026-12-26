@@ -75,7 +75,7 @@ internal data class LineFeatures(
         }
 
         private fun isLabel(line: Rendered, bodySize: Double): Boolean {
-            val spans = line.source.spans.filter { it.text.isNotBlank() }
+            val spans = line.source.ink
             return spans.isNotEmpty() && line.text.any { it.isLetter() } && line.text.trim().split(' ').count { it.isNotEmpty() } <= LABEL_WORDS &&
                 spans.all { it.isBold && !it.isItalic && !it.isMonospace && it.size < bodySize && !ChordSheetProfile.isSameSize(it.size, bodySize) } &&
                 chordTokens(line) == null

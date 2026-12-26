@@ -44,8 +44,7 @@ internal object ChordSheetChorusLabels {
     fun isLabelled(text: String) = label(text).let { it != null && it.name.length > 1 }
 
     /** [line] without the [label] it opens with. */
-    fun withoutLabel(line: Rendered, label: Label): Rendered =
-        line.copy(text = line.text.substring(label.end), positions = line.positions.copyOfRange(label.end, line.positions.size))
+    fun withoutLabel(line: Rendered, label: Label) = line.slice(label.end)
 
     /**
      * Where the choruses labelled on the lines in [labels] end: at the blank line under them, at a line that opens with a

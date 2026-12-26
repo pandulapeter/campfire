@@ -57,7 +57,7 @@ internal object SongHeader {
     fun isTitle(line: Rendered, lines: List<Rendered>, profile: ChordSheetProfile): Boolean {
         if (line.text.isBlank() || line.isMarginLabel || isHeading(line.text) || metadata(line.text) != null || chordTokens(line) != null) return false
         return line.isSongTitle || line.source.isHeading || line.source.spans.any { profile.isLarger(it.size) } ||
-            line.source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } } && lines.any { chordTokens(it) != null }
+            line.source.ink.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } } && lines.any { chordTokens(it) != null }
     }
 
     /**
@@ -66,12 +66,12 @@ internal object SongHeader {
      * counts its songs by, and a sign after it, may be set in another type than the words behind them.
      */
     private fun isTitleContinuation(line: Rendered, title: Rendered, profile: ChordSheetProfile): Boolean {
-        val printed = title.source.spans.filter { it.text.isNotBlank() }
+        val printed = title.source.ink
         val number = title.text.trimStart().takeWhile { !it.isWhitespace() }.takeIf { it.any(Char::isDigit) }?.length ?: 0
         var length = 0
         val titleSpans = printed.dropWhile { span -> (length < number || span.text.none(Char::isLetter)).also { length += span.text.count { !it.isWhitespace() } } }.ifEmpty { printed }
         val titleSize = titleSpans.maxOfOrNull { it.size } ?: return false
-        val spans = line.source.spans.filter { it.text.isNotBlank() }
+        val spans = line.source.ink
         return profile.isLarger(titleSize) && spans.isNotEmpty() &&
             spans.all { ChordSheetProfile.isSameSize(it.size, titleSize) && it.isBold == titleSpans.first().isBold }
     }
@@ -331,7 +331,7 @@ internal object SongHeader {
 
     /** Whether [line] is centred under a centred [title], which a lyric set against the left [margin] never is. */
     private fun isCenteredUnder(line: Rendered, title: Rendered, margin: Double): Boolean {
-        fun ink(rendered: Rendered) = rendered.source.spans.filter { it.text.isNotBlank() }.takeIf { spans -> spans.isNotEmpty() && spans.none { it.isMonospace } }
+        fun ink(rendered: Rendered) = rendered.source.ink.takeIf { spans -> spans.isNotEmpty() && spans.none { it.isMonospace } }
         val titleInk = ink(title) ?: return false
         val lineInk = ink(line) ?: return false
         val size = titleInk.maxOf { it.size }
@@ -361,7 +361,7 @@ internal object SongHeader {
     private fun isCutWord(row: Rendered, lines: List<Rendered>, rows: IntRange): Boolean {
         val text = row.text.trim()
         if (text.isEmpty() || text.any { it.isWhitespace() } || !text.last().isLetterOrDigit()) return false
-        fun end(line: Rendered) = line.source.spans.filter { it.text.isNotBlank() }.maxOfOrNull { it.end }
+        fun end(line: Rendered) = line.source.ink.maxOfOrNull { it.end }
         val reach = lines.filterIndexed { index, line -> index !in rows && line.source.column == row.source.column }.mapNotNull(::end).maxOrNull() ?: return false
         return (end(row) ?: return false) >= reach
     }
@@ -373,7 +373,7 @@ internal object SongHeader {
 
     /** Whether [line] is a name in a type of its own, which no lyric under a title is set in: the artist, however long its name. */
     private fun isNameApart(line: Rendered, profile: ChordSheetProfile) = ChordSheetArtistLine.isName(line.text.trim()) &&
-        line.source.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.none { ChordSheetProfile.isSameSize(it.size, profile.bodySize) } }
+        line.source.ink.let { spans -> spans.isNotEmpty() && spans.none { ChordSheetProfile.isSameSize(it.size, profile.bodySize) } }
 
     /** Whether [text], under a title, is neither its artist nor its subtitle: the song's chords, an address, a rule, a rhythm drawn in signs, which has no letter or digit, a numbered verse, or a labelled chorus. */
     private fun namesNobody(text: String) = isAboutChords(text) || ChordSheetArtistLine.isFurniture(text) || nameOf(text).none(Char::isLetterOrDigit) || numbered.matchesAt(text, 0) || ChordSheetChorusLabels.isLabelled(text) || isChordRow(text)

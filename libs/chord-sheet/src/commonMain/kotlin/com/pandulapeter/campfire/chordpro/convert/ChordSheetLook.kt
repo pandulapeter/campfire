@@ -84,7 +84,7 @@ internal data class ChordSheetLook(val isBold: Boolean, val isItalic: Boolean, v
 
         /** The look of [line] whose text starts at [left]; null for a line with nothing printed. */
         fun of(line: ChordSheet.Line, left: Double?): ChordSheetLook? {
-            val spans = line.spans.filter { it.text.isNotBlank() }
+            val spans = line.ink
             if (spans.isEmpty() || left == null) return null
             return ChordSheetLook(spans.all { it.isBold }, spans.all { it.isItalic }, left, spans.maxOf { it.size })
         }

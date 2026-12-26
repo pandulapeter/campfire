@@ -147,11 +147,7 @@ internal object ChordSheetChordPlacement {
         val x = lyrics.positions.getOrNull(start) ?: return lyrics
         val chordPositions = chordRow(chords)?.tokens.orEmpty().filter { rowChord(it.text) }.mapNotNull { chords.positions.getOrNull(it.index) }
         if (chordPositions.none { it >= x - 0.01 }) return lyrics
-        return lyrics.copy(
-            text = text.substring(0, start),
-            positions = lyrics.positions.copyOf(start),
-            source = lyrics.source.copy(spans = lyrics.source.spans.filter { it.start < x - 0.01 }),
-        )
+        return lyrics.slice(0, start).copy(source = lyrics.source.copy(spans = lyrics.source.spans.filter { it.start < x - 0.01 }))
     }
 
     internal fun merge(chords: Rendered, lyricLine: Rendered, convertParentheses: Boolean): String {
@@ -339,9 +335,7 @@ internal object ChordSheetChordPlacement {
                 placed.any { (start, end) -> start < from && end + size * CHORD_GAP > from }
             if (isPadded) dropped += first until index
         }
-        if (dropped.isEmpty()) return lyrics
-        val kept = lyrics.text.indices.filter { it !in dropped }
-        return lyrics.copy(text = kept.map { lyrics.text[it] }.joinToString(""), positions = DoubleArray(kept.size) { lyrics.positions[kept[it]] })
+        return if (dropped.isEmpty()) lyrics else lyrics.without { it in dropped }
     }
 
     /**
@@ -371,9 +365,7 @@ internal object ChordSheetChordPlacement {
             spans.none { from >= it.start - 0.01 && from < it.end - 0.01 } && to - from < space * WORD_SPACE &&
                 starts.any { abs(it - to) <= size * CHORD_ANCHOR }
         }.toSet()
-        if (dropped.isEmpty()) return lyrics
-        val kept = lyrics.text.indices.filter { it !in dropped }
-        return lyrics.copy(text = kept.map { lyrics.text[it] }.joinToString(""), positions = DoubleArray(kept.size) { lyrics.positions[kept[it]] })
+        return if (dropped.isEmpty()) lyrics else lyrics.without { it in dropped }
     }
 
     /**

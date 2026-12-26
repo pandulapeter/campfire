@@ -165,8 +165,8 @@ internal object ChordSheetChordsBehind {
     private fun parts(line: Rendered, tail: Tail): List<Rendered> {
         val (words, chords) = line.source.spans.flatMap { cut(it, tail.x) }.partition { it.start < tail.x - TOLERANCE }
         return listOf(
-            line.copy(text = line.text.substring(tail.start), positions = line.positions.copyOfRange(tail.start, line.positions.size), source = line.source.copy(spans = chords), isBehindWords = true),
-            line.copy(text = line.text.substring(0, tail.wordsEnd), positions = line.positions.copyOf(tail.wordsEnd), source = line.source.copy(spans = words.dropLastWhile { it.text.isBlank() })),
+            line.slice(tail.start).copy(source = line.source.copy(spans = chords), isBehindWords = true),
+            line.slice(0, tail.wordsEnd).copy(source = line.source.copy(spans = words.dropLastWhile { it.text.isBlank() })),
         )
     }
 

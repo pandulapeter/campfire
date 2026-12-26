@@ -55,10 +55,7 @@ internal object ChordSheetVerseNumbers {
     fun isAlone(text: String) = alone.matches(text)
 
     /** [line] without the number it opens with. */
-    fun withoutNumber(line: Rendered): Rendered {
-        val start = number.find(line.text)?.range?.last?.plus(1) ?: return line
-        return line.copy(text = line.text.substring(start), positions = line.positions.copyOfRange(start, line.positions.size))
-    }
+    fun withoutNumber(line: Rendered) = number.find(line.text)?.let { line.slice(it.range.last + 1) } ?: line
 
     private val number = Regex("^\\s*(\\(?)([1-9][0-9]?)(?:(\\.\\)|[.):])\\s+(?=\\S)|([.])(?=\\p{Lu}\\p{Ll}))")
     private val bare = Regex("^\\s*()([1-9][0-9]?)\\s*$")

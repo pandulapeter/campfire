@@ -101,8 +101,8 @@ internal object ChordSheetMarginLabels {
      */
     private fun isLabelApart(line: PlacedLine, next: PlacedLine): Boolean {
         if (line.line.baseline == null || line.line.baseline != next.line.baseline || line.origin == next.origin) return false
-        val ink = line.line.spans.filter { it.text.isNotBlank() }
-        val nextInk = next.line.spans.filter { it.text.isNotBlank() }
+        val ink = line.line.ink
+        val nextInk = next.line.ink
         if (ink.isEmpty() || nextInk.isEmpty() || ink.any { it.isMonospace } || nextInk.any { !it.isMonospace }) return false
         if (ink.last().end >= nextInk.first().start) return false
         val label = label(joined(line.line, next.line)) ?: return false

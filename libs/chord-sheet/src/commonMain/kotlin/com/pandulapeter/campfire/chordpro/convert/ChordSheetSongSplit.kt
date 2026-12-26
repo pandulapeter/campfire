@@ -181,8 +181,8 @@ internal object ChordSheetSongSplit {
         ?.let { it.isChordRow && ChordSheetProfile.isSameSize(size(it.line), size(page[index].line)) && standsOver(it.line, page[index].line) } == true
 
     private fun standsOver(row: ChordSheet.Line, line: ChordSheet.Line): Boolean {
-        val chords = row.spans.filter { it.text.isNotBlank() }
-        val words = line.spans.filter { it.text.isNotBlank() }
+        val chords = row.ink
+        val words = line.ink
         return chords.isNotEmpty() && words.isNotEmpty() && chords.minOf { it.start } < words.maxOf { it.end } && chords.maxOf { it.end } > words.minOf { it.start }
     }
 
@@ -253,9 +253,9 @@ internal object ChordSheetSongSplit {
         return words.subList(start, maxOf(start, end)).takeIf { it.isNotEmpty() }?.joinToString(" ")
     }
 
-    fun size(line: ChordSheet.Line) = line.spans.filter { it.text.isNotBlank() }.maxOfOrNull { it.size } ?: 0.0
+    fun size(line: ChordSheet.Line) = line.ink.maxOfOrNull { it.size } ?: 0.0
 
-    fun isBold(line: ChordSheet.Line) = line.spans.filter { it.text.isNotBlank() }.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } }
+    fun isBold(line: ChordSheet.Line) = line.ink.let { spans -> spans.isNotEmpty() && spans.all { it.isBold } }
 
     fun words(text: String) = text.lowercase().split(wordGap).filter { it.isNotEmpty() }
 

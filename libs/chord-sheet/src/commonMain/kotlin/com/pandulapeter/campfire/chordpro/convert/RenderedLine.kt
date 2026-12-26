@@ -44,6 +44,18 @@ internal val Rendered.indent get() = text.length - text.trimStart().length
 /** Where the line's first character is printed, in a plain text its column: the spaces typed before it are no part of the line's text. */
 internal val Rendered.left get() = positions.getOrElse(indent) { 0.0 }
 
+/** The glyphs of the line that leave ink on the page, which its spaces do not. */
+internal val ChordSheet.Line.ink get() = spans.filter { it.text.isNotBlank() }
+
+/** The stretch of this line from [start] until [end], each of its characters staying where it is printed. */
+internal fun Rendered.slice(start: Int, end: Int = text.length) = copy(text = text.substring(start, end), positions = positions.copyOfRange(start, end))
+
+/** This line without the characters at which [isDropped], those left staying where they are printed. */
+internal inline fun Rendered.without(isDropped: (Int) -> Boolean): Rendered {
+    val kept = text.indices.filterNot(isDropped)
+    return copy(text = kept.map { text[it] }.joinToString(""), positions = DoubleArray(kept.size) { positions[kept[it]] }, bidi = null)
+}
+
 /**
  * This row with [words] on it instead of its own, each standing where the stretch of this one it was read from did
  * ([Token.index] to [Token.end]), its letters spread over that stretch's width, so that a measured row still meets the

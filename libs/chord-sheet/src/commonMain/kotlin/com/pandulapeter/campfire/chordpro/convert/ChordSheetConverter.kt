@@ -147,9 +147,7 @@ public object ChordSheetConverter {
                 line.text.trim().equals("You might also like", ignoreCase = true) -> null
                 index != last -> line
                 embed.matches(line.text.trim()) -> null
-                else -> gluedEmbedStart(line.text)?.let { end ->
-                    line.copy(text = line.text.substring(0, end), positions = line.positions.copyOf(end))
-                } ?: line
+                else -> gluedEmbedStart(line.text)?.let { end -> line.slice(0, end) } ?: line
             }
         }
     }
@@ -305,9 +303,7 @@ public object ChordSheetConverter {
     /** The [line] without the [length] characters after its leading blanks that number its song in a songbook. */
     private fun withoutNumber(line: Rendered, length: Int): Rendered {
         val start = line.text.indexOfFirst { !it.isWhitespace() }
-        // A title cut off its chords (`12)    G  D`) ends before the blanks counted behind its number do.
-        val end = minOf(start + length, line.text.length)
-        return line.copy(text = line.text.substring(0, start) + line.text.substring(end), positions = line.positions.copyOf(start) + line.positions.copyOfRange(end, line.positions.size), bidi = null)
+        return line.without { it in start until start + length }
     }
 
     /**

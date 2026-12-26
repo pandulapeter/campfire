@@ -32,7 +32,7 @@ internal data class ChordSheetProfile(val bodySize: Double) {
 
         /** The profile of the document whose text, every line of every page, is [lines]. */
         fun of(lines: List<ChordSheet.Line>): ChordSheetProfile {
-            val sizes = lines.flatMap { line -> line.spans.filter { it.text.isNotBlank() }.map { it.size } }.sorted()
+            val sizes = lines.flatMap { line -> line.ink.map { it.size } }.sorted()
             return ChordSheetProfile(sizes.getOrNull(sizes.size / 2) ?: 1.0)
         }
 

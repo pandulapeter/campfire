@@ -28,7 +28,7 @@ public object ChordSheetPageLines {
      * column, its page, and whether the document marks it a heading.
      */
     public fun of(sheet: ChordSheet): List<PageLine> {
-        val sizes = sheet.pages.flatMap { page -> page.lines.flatMap { line -> line.spans.filter { it.text.isNotBlank() }.map { it.size } } }.sorted()
+        val sizes = sheet.pages.flatMap { page -> page.lines.flatMap { line -> line.ink.map { it.size } } }.sorted()
         val body = sizes.getOrNull(sizes.size / 2)?.takeIf { it > 0 } ?: 1.0
         return sheet.pages.flatMapIndexed { pageIndex, page ->
             val left = page.lines.flatMap { it.spans }.minOfOrNull { it.start } ?: 0.0
