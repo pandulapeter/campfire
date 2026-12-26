@@ -70,7 +70,8 @@ object PdfTextExtractor {
 
     /**
      * Throws a [SheetMusicException] for engraved music, whose letters are fewer than its notes: a song's words outnumber
-     * them, and a [ProtectedDocumentException] for an encrypted document.
+     * them, a [ProtectedDocumentException] for an encrypted document, and an [UnreadableDocumentException] for a whole one
+     * with no text to read.
      */
     suspend fun extract(bytes: ByteArray): ChordSheet {
         val file = PdfFile(bytes)
@@ -173,10 +174,10 @@ object PdfTextExtractor {
         walk(file.catalog()["Pages"], null, listOf(PdfNumber(0.0), PdfNumber(0.0), PdfNumber(612.0), PdfNumber(792.0)), emptyList(), 0)
         // Before the fonts are judged, since a music font often maps its glyphs to nothing.
         if (budget.music * 2 > budget.shown) throw SheetMusicException()
-        require(budget.shown > 0 && budget.unreadable * 2 <= budget.shown) { "PDF has no readable font mapping" }
-        require(failedPages * 2 <= pages.size) { "Most PDF pages are unreadable" }
+        requireReadable(budget.shown > 0 && budget.unreadable * 2 <= budget.shown) { "PDF has no readable font mapping" }
+        requireReadable(failedPages * 2 <= pages.size) { "Most PDF pages are unreadable" }
         val lines = pages.sumOf { page -> page.lines.count { it.text.isNotBlank() } }
-        require(!PdfPictureRows.isDrawn(pages.sumOf { it.pictureRows }, lines)) { "PDF draws its text as pictures" }
+        requireReadable(!PdfPictureRows.isDrawn(pages.sumOf { it.pictureRows }, lines)) { "PDF draws its text as pictures" }
         val laidOut = withSharedMargins(pages)
         val repeated = runningLines(laidOut)
         val stretches = stretches(laidOut)

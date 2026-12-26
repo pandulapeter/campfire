@@ -18,9 +18,9 @@ import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 /** Stateless offline extraction. No document bytes or source format are retained after importing its text. */
 interface DocumentRepository {
     /**
-     * Null for a malformed, unsupported, or textless document; cancellation propagates, an encrypted PDF is a
-     * [ProtectedDocumentException], engraved music a [SheetMusicException], and a Word document whose archive is damaged or
-     * cut off a [DamagedDocumentException].
+     * Null for an unsupported or textless document, a scan's PDF among them; cancellation propagates, an encrypted PDF is a
+     * [ProtectedDocumentException], engraved music a [SheetMusicException], and a document that
+     * is damaged, cut off, or no document at all a [DamagedDocumentException].
      */
     suspend fun extract(file: ImportedFile): ChordSheet?
 }

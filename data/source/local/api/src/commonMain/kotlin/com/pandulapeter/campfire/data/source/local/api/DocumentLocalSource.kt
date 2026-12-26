@@ -18,9 +18,9 @@ import com.pandulapeter.campfire.data.model.importing.SheetMusicException
 /** Extracts positioned text on the computation dispatcher, with the same bounds and result on every platform. */
 interface DocumentLocalSource {
     /**
-     * Null for unsupported, malformed, or textless documents. Cancellation still propagates, an encrypted PDF is a
-     * [ProtectedDocumentException], engraved music a [SheetMusicException], and a Word document whose archive is damaged or
-     * cut off a [DamagedDocumentException].
+     * Null for unsupported or textless documents, a scan's PDF among them. Cancellation still propagates, an encrypted PDF is
+     * a [ProtectedDocumentException], engraved music a [SheetMusicException], and a document that
+     * is damaged, cut off, or no document at all a [DamagedDocumentException].
      */
     suspend fun extract(file: ImportedFile): ChordSheet?
 }

@@ -60,9 +60,21 @@ class DocumentLocalSourceImplTest {
     }
 
     @Test
-    fun `a document the extractor fails on is none`() = runTest {
-        assertNull(localSource.extract(ImportedFile("song.pdf", "not a pdf".encodeToByteArray())))
-        assertNull(localSource.extract(ImportedFile("song.docx", "%PDF-1.7".encodeToByteArray())))
+    fun `a file that is no document whatever its name says is damaged`() = runTest {
+        listOf("song.pdf" to "not a pdf", "empty.pdf" to "", "song.docx" to "%PDF-1.7", "empty.docx" to "").forEach { (name, text) ->
+            assertFailsWith<DamagedDocumentException>("$name holding \"$text\"") { localSource.extract(ImportedFile(name, text.encodeToByteArray())) }
+        }
+    }
+
+    @Test
+    fun `a PDF cut off on its way is damaged and a scan has no text`() = runTest {
+        val whole = pdf("BT /F1 12 Tf 50 700 Td (Readable) Tj ET")
+        assertEquals("Readable", localSource.extract(ImportedFile("song.pdf", whole))?.pages?.single()?.lines?.single()?.spans?.joinToString("") { it.text })
+
+        listOf(whole.size / 2, whole.size / 10).forEach { length ->
+            assertFailsWith<DamagedDocumentException>("Cut to $length bytes") { localSource.extract(ImportedFile("song.pdf", whole.copyOf(length))) }
+        }
+        assertNull(localSource.extract(ImportedFile("scan.pdf", pdf("q 612 0 0 792 0 0 cm Q"))))
     }
 
     @Test
@@ -74,6 +86,31 @@ class DocumentLocalSourceImplTest {
     }
 
     private fun paragraph(text: String) = "<w:p><w:r><w:t xml:space='preserve'>$text</w:t></w:r></w:p>"
+
+    /** One page showing [content], without the table of where its objects are, which is found again by reading the file through. */
+    private fun pdf(content: String) = """
+        %PDF-1.4
+        1 0 obj
+        << /Length ${content.length} >>
+        stream
+        $content
+        endstream
+        endobj
+        2 0 obj
+        << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+        endobj
+        3 0 obj
+        << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Contents 1 0 R /Resources << /Font << /F1 2 0 R >> >> >>
+        endobj
+        4 0 obj
+        << /Type /Pages /Kids [3 0 R] /Count 1 >>
+        endobj
+        5 0 obj
+        << /Type /Catalog /Pages 4 0 R >>
+        endobj
+        trailer
+        << /Root 5 0 R >>
+    """.trimIndent().encodeToByteArray()
 
     private suspend fun docx(body: String, vararg extraEntries: ZipEntry) = ZipWriter.write(
         listOf(ZipEntry("word/document.xml", "<w:document xmlns:w='urn:test'><w:body>$body</w:body></w:document>".encodeToByteArray())) +

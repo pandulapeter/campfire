@@ -10,11 +10,10 @@
 package com.pandulapeter.campfire.data.formats.document
 
 /**
- * A document-wide budget ran out, as opposed to one object being malformed. It is an [IllegalArgumentException] so that
- * every caller that reports a damaged document reports this one too, while a caller that can skip a malformed part
- * still knows that the next part would run into the same budget.
+ * A document-wide budget ran out, as opposed to one object being malformed: a caller that can skip a malformed part knows
+ * by it that the next part would run into the same budget.
  */
-internal class PdfLimitException(message: String) : IllegalArgumentException(message)
+internal class PdfLimitException(message: String) : UnreadableDocumentException(message)
 
 /** Like `require`, for a budget rather than for the format. */
 internal inline fun requireWithinLimit(condition: Boolean, message: () -> String) {

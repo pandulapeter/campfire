@@ -19,8 +19,8 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.local.api.DocumentLocalSource
 import com.pandulapeter.campfire.data.formats.document.DocxTextExtractor
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
+import com.pandulapeter.campfire.data.formats.document.UnreadableDocumentException
 import com.pandulapeter.campfire.data.formats.zip.ArchiveLimitException
-import com.pandulapeter.campfire.data.formats.zip.ZipException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,12 +49,12 @@ internal class DocumentLocalSourceImpl(
             // Whole, but larger inside than a document is read.
             logFailure(file, exception)
             null
-        } catch (exception: ZipException) {
-            logFailure(file, exception)
-            throw DamagedDocumentException()
-        } catch (exception: Exception) {
+        } catch (exception: UnreadableDocumentException) {
             logFailure(file, exception)
             null
+        } catch (exception: Exception) {
+            logFailure(file, exception)
+            throw DamagedDocumentException()
         }
     }
 

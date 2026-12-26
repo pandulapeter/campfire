@@ -45,11 +45,11 @@ object DocxTextExtractor {
         val body = requireNotNull(root.child("body"))
         val pages = mutableListOf<MutableList<ChordSheet.Line>>(mutableListOf())
         var characters = 0L
-        fun page() { require(pages.size < 2000); pages += mutableListOf<ChordSheet.Line>() }
+        fun page() { requireReadable(pages.size < 2000) { "Word page limit" }; pages += mutableListOf<ChordSheet.Line>() }
         fun append(line: ChordSheet.Line) {
             characters += line.spans.sumOf { it.text.length }.toLong()
-            require(characters <= ImportLimits.MAX_TEXT_FILE_SIZE / 3)
-            require(pages.last().size < 100_000)
+            requireReadable(characters <= ImportLimits.MAX_TEXT_FILE_SIZE / 3) { "Word text limit" }
+            requireReadable(pages.last().size < 100_000) { "Word line limit" }
             pages.last() += line
         }
 
