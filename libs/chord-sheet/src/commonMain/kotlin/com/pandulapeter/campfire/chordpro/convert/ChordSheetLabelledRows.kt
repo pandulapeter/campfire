@@ -37,9 +37,10 @@ internal object ChordSheetLabelledRows {
         return lines.flatMapIndexed { index, line ->
             val label = labelOf(line, isOverStaff = { isOverStaff(lines, index) }) ?: return@flatMapIndexed listOf(line)
             val end = if (label.isWrapped) line.text.trimEnd().length - 1 else line.text.length
-            // Over a staff, where chords are read by their columns, the row keeps the label's room before it.
-            val start = if (isOverStaff(lines, index)) 0 else label.after
-            val rest = line.copy(text = " ".repeat(label.after - start) + line.text.substring(label.after, end), positions = line.positions.copyOfRange(start, end), isFromLabel = true, bidi = null)
+            // Over a staff, or words set in as far as the row, chords are read by their columns, so the row keeps the label's room before it.
+            val isOverWords = isOverWordsSetIn(lines, index, label)
+            val start = if (isOverWords || isOverStaff(lines, index)) 0 else label.after
+            val rest = line.copy(text = " ".repeat(label.after - start) + line.text.substring(label.after, end), positions = line.positions.copyOfRange(start, end), isFromLabel = !isOverWords, bidi = null)
             if (label.isKnown) {
                 val row = rowOf(rest, spelling, isReadLoosely = line.bidi == null && !isInBracket(line, label)) ?: return@flatMapIndexed listOf(line)
                 return@flatMapIndexed listOf(line.slice(label.start, label.end), row)
@@ -125,7 +126,22 @@ internal object ChordSheetLabelledRows {
     /** Whether the next line written under [index] is a tab's string. */
     private fun isOverStaff(lines: List<Rendered>, index: Int) = (index + 1..lines.lastIndex).firstOrNull { lines[it].text.isNotBlank() }?.let { "--" in lines[it].text } == true
 
-    /** Where a heading written straight before a row of two chords or more, in brackets or not, ends on its line, or null where there is none; a row over a staff names its bars. */
+    /**
+     * Whether the line right under the row at [index] is words sung to it: they start under its first chord, clear of its
+     * [label], and go on under every other one but the last. A remark on how the row is played is shorter, stands anywhere, or
+     * names chords itself.
+     */
+    private fun isOverWordsSetIn(lines: List<Rendered>, index: Int, label: Label): Boolean {
+        val under = lines.getOrNull(index + 1)?.takeIf { LineFeatures.isSung(it.text) && it.bidi == null && it.row == null && it.heading == null && !isRowOfSeveral(tokens(it.text)) } ?: return false
+        val line = lines[index]
+        val chords = tokens(line.text.substring(label.after)).filter { rowChord(it.text) }.map { line.positions[label.after + it.index] }
+        return chords.size > 1 && under.left >= line.positions[label.after] && under.left < chords[1] && under.positions.last() > chords[chords.lastIndex - 1]
+    }
+
+    /**
+     * Where a heading written straight before a row of two chords or more, in brackets or not, ends on its line, or null where
+     * there is none; a row over a staff names its bars. A word that is also sung is one where a gap sets the row apart from it.
+     */
     private fun bareLabelEnd(text: String): Int? {
         val words = tokens(text)
         fun opensRow(word: Token) = word.text in OPENING || word.text.first() in OPENING && rowChord(word.text.drop(1))
@@ -133,7 +149,7 @@ internal object ChordSheetLabelledRows {
         val rest = text.substring(first.index)
         val row = chordRow(rest)?.tokens ?: if (opensRow(first)) ChordSheetLooseRows.read(rest, spelling = null)?.words else null
         if (!isRowOfSeveral(row)) return null
-        return first.index.takeIf { isHeading(text.substring(0, first.index)) }
+        return first.index.takeIf { text.substring(0, it).let { label -> isHeading(label) || label.endsWith("  ") && ChordSheetHeadings.parse(label) != null } }
     }
 
     /** The two notes a song is sung between, with their octaves (`A2 - C6`), of which the higher ones are chords' names too. */

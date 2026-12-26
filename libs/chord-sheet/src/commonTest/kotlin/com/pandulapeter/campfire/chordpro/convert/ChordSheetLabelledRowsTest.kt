@@ -94,6 +94,24 @@ class ChordSheetLabelledRowsTest {
     }
 
     @Test
+    fun `a row behind a label is set into words that start where it does`() {
+        val sheet = "The Mill\n\n$SONG\n\nR/     G           C\n       Sing it out loud\n\nEm           D\nAnd nobody is home\n\nR/\n\nEm           D\nNow the lamps are out"
+        val song = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet)).single()
+
+        assertTrue("{start_of_chorus: R}\n[G]Sing it out [C]loud\n{end_of_chorus}" in song.lines().joinToString("\n") { it.trim() }, song)
+        assertTrue("{chorus}\n\n[Em]Now" in song, song)
+    }
+
+    @Test
+    fun `a remark under a row behind a label is no lyric of it`() {
+        for (remark in listOf("        Strum", "                   two beats for each", "        G then C twice and slower")) {
+            val song = ChordSheetConverter.convert(ChordSheet.ofPlainText("The Mill\n\n$SONG\n\nIntro:  G   C   D   G\n$remark\n\nEm           D\nAnd nobody is home")).single()
+
+            assertTrue(song.lines().any { it.trim() == remark.trim() } && "[G] [C] [D] [G]" in song, song)
+        }
+    }
+
+    @Test
     fun `a sign alone in brackets is no label`() {
         val song = ChordSheetConverter.convert(ChordSheet.ofPlainText("The Mill\n\n$SONG\n['] [D]\nAnd nobody is home")).single()
 
