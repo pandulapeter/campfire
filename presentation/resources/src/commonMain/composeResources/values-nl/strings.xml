@@ -372,7 +372,7 @@
     <string name="shared_link_not_imported">Campfire opent geen webpagina\'s. Selecteer de tekst van het akkoordenblad en deel die in plaats daarvan.</string>
     <string name="page_not_read">Campfire kon geen nummer op deze pagina vinden, maar je kunt het nog steeds kopiëren vanuit je browser.</string>
     <string name="page_unreachable">Campfire kon deze pagina niet bereiken. Controleer de internetverbinding en probeer het opnieuw.</string>
-    <string name="shared_link_from_newer_version">Deze link is gemaakt met een nieuwere versie van Campfire. Werk Campfire bij om hem te openen.</string>
+    <string name="shared_link_from_newer_version">Deze link is gemaakt met een nieuwere versie van Campfire. Update Campfire om hem te openen.</string>
     <string name="clipboard_not_campfire_link">Dat is geen Campfire-link.</string>
     <string name="paste_refused_ios">Campfire mocht niet plakken. Je kunt dit toestaan met ‘Plak uit andere apps’, onder Campfire in de app Instellingen.</string>
     <string name="paste_refused_web">De browser liet Campfire het klembord niet lezen. Druk in plaats daarvan op Ctrl+V (Cmd+V op een Mac) in de lijst met nummers.</string>
@@ -564,7 +564,7 @@
     <string name="recently_deleted_delete_all">Alles verwijderen</string>
     <string name="recently_deleted_delete_confirmation">‘%1$s’ definitief verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="recently_deleted_delete_all_confirmation">Alles in deze lijst wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in de Instellingen, op het tabblad Bibliotheek, onder ‘Recent verwijderd’.</string>
+    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in Instellingen, op het tabblad Bibliotheek, onder ‘Recent verwijderd’.</string>
     <string name="recently_deleted_not_kept">‘%1$s’ verwijderd, maar er kon geen kopie worden bewaard</string>
     <string name="settings_library_delete">Bibliotheek verwijderen</string>
     <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd, samen met alles onder ‘Recent verwijderd’. Dit kan niet ongedaan worden gemaakt en er blijft niets bewaard om later te herstellen.</string>
@@ -690,7 +690,7 @@
     <string name="settings_page_turn">Omslaan per</string>
     <string name="settings_page_turn_description">Met meerdere kolommen op het scherm schuift ‘Kolom’ het nummer één kolom tegelijk op, zodat de volgende altijd in beeld is.</string>
     <string name="settings_auto_scroll_lead_in">Wachten voor het scrollen</string>
-    <string name="settings_auto_scroll_lead_in_description">Een nummer dat vanaf het begin start, staat stil terwijl de regels bovenaan het scherm worden gespeeld, zodat een intro wordt afgewacht voordat er iets beweegt</string>
+    <string name="settings_auto_scroll_lead_in_description">Een nummer dat vanaf het begin start, staat stil terwijl de regels boven aan het scherm worden gespeeld, zodat een intro wordt afgewacht voordat er iets beweegt</string>
     <string name="settings_notation">Akkoordnotatie</string>
     <string name="settings_notation_description">Hoe akkoorden worden geschreven terwijl je nummers leest en bewerkt. Nummers worden altijd in standaardnotatie opgeslagen, zodat ze er in elke app hetzelfde uitzien.</string>
     <string name="settings_notation_choose">Notatie kiezen</string>
@@ -1312,7 +1312,7 @@
     <string name="scale_kumoi">Kumoi</string>
     <string name="scale_chinese">Chinees</string>
     <string name="scale_blues">blues</string>
-    <string name="scale_major_blues">majeur-blues</string>
+    <string name="scale_major_blues">majeurblues</string>
     <string name="scale_major_hexatonic">majeur hexatonisch</string>
     <string name="scale_minor_hexatonic">mineur hexatonisch</string>
     <string name="scale_prometheus">Prometheus</string>
@@ -1913,7 +1913,7 @@
     <string name="app_update_later">Later</string>
     <string name="app_update_new_version">Campfire %1$s is uit</string>
     <string name="app_update_new_version_hint">Je kunt de nieuwere versie downloaden op de plek waar je Campfire vandaan hebt.</string>
-    <string name="app_update_new_version_hint_microsoft_store">Er staat een nieuwere versie klaar in de Microsoft Store. Sluit Campfire voordat je bijwerkt, zodat de update kan worden voltooid.</string>
+    <string name="app_update_new_version_hint_microsoft_store">Er staat een nieuwere versie klaar in de Microsoft Store. Sluit Campfire voordat je updatet, zodat de update kan worden voltooid.</string>
     <string name="app_update_requires_os">Campfire %1$s heeft %2$s of nieuwer nodig</string>
     <string name="app_update_downloaded">Update gedownload</string>
     <string name="app_update_downloaded_hint">Campfire moet opnieuw opstarten om de installatie af te ronden.</string>
@@ -1929,7 +1929,7 @@
     <string name="print_format_chordpro">ChordPro</string>
     <string name="print_format_zip">Zip</string>
     <string name="print_format_pdf_description">Het best om te printen, en voor iedereen zonder songboek-app</string>
-    <string name="print_format_chordpro_description">Standaard bestandsformaat dat werkt met de meeste songboek-apps</string>
+    <string name="print_format_chordpro_description">Standaardformaat dat werkt met de meeste songboek-apps</string>
     <string name="print_format_zip_description">ChordPro-bestanden in één archief, voor de meeste songboek-apps</string>
     <string name="print_files_song_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
     <string name="print_files_song_with_pictures_description">Songtekst en akkoorden als platte tekst die bewerkbaar en transponeerbaar blijft, gezipt met de afbeeldingen die het nummer toont, voor elke app die ChordPro leest, Campfire inbegrepen.</string>
