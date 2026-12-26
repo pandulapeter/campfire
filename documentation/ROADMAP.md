@@ -19,9 +19,6 @@ In progress, unattended, in this order, before 6.3.0.
   pages of our own collection, but only from 89 % to 80 % on 110 pages of sites the collection lacks. Left: large
   songbook PDFs, which take 13 to 20 seconds on Android and freeze the web page, and rows of chords left as text for one
   piece of the row that is not read. Plan: [import-quality.md](plans/import-quality.md)
-- **The translations read on the screens they are drawn on**, in all 15 languages: read and corrected once, with what
-  large text cut off. Left: the last languages of the second reading, and its corrections.
-  Plan: [translations-in-context.md](plans/translations-in-context.md)
 
 ## After 6.3.0
 
