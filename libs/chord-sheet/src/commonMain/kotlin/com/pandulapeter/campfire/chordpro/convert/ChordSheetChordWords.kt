@@ -17,7 +17,19 @@ import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
 
 /** What the converter takes for a chord, and which rows of a sheet are rows of chords. */
 internal object ChordSheetChordWords {
-    internal fun tokens(text: String): List<Token> = token.findAllInOnePass(text).map { Token(it.value, it.range.first) }.toList()
+    /** The words of [text], each where it stands. The pattern matters to bar lines alone, and is too slow for every line of a book. */
+    internal fun tokens(text: String): List<Token> = if ('|' in text) token.findAllInOnePass(text).map { Token(it.value, it.range.first) }.toList() else buildList {
+        var start = -1
+        for (index in 0..text.length) {
+            val isInWord = index < text.length && text[index] !in SPACES
+            if (isInWord) {
+                if (start < 0) start = index
+            } else if (start >= 0) {
+                add(Token(text.substring(start, index), start))
+                start = -1
+            }
+        }
+    }
 
     /**
      * The words of a row that may be one of chords, a chord held with a run of dashes (`Dm7-----`, `Am----Am7`) read as
@@ -282,12 +294,15 @@ internal object ChordSheetChordWords {
     internal val noChord = setOf("N.C.", "NC")
     private val rowMarks = setOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "-", "%", "(", ")", "...", "\u2026", ".", STRUM_MARK)
 
+    /** What parts two words, named, since what `\s` means is not the same on Android: a no-break space stays inside its word. */
+    private const val SPACES = " \t\n\u000B\u000C\r"
+
     /**
      * A word, or a bar line or repeat sign standing for itself even where a chord is glued to it (`||:Am`). A final bar
      * (`|.`) and a volta (`|1`, `:|2>`) are one only where a space or the line's end follows them, which a glued chord or
      * a tab's frets never are.
      */
-    private val token = Regex("\\|\\.(?=\\s|$)|:?\\|\\d+>?(?=\\s|$)|\\|\\|:?|:\\|:|:\\|\\|?|\\|:?|[^\\s|]+")
+    private val token = Regex("\\|\\.(?=[$SPACES]|$)|:?\\|\\d+>?(?=[$SPACES]|$)|\\|\\|:?|:\\|:|:\\|\\|?|\\|:?|[^$SPACES|]+")
 
     internal val parentheses = Regex("\\(([^()]+)\\)")
 }
