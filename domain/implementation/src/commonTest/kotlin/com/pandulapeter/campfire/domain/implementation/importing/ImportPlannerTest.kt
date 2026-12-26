@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.domain.implementation.importing.ImportPlanner.withSongFileNames
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDate
@@ -759,6 +760,26 @@ internal class ImportPlannerTest {
         // A loose setlist still finds a song that arrived in an archive.
         val loose = ImportPlanner.SongFileNames(mapOf(0 to mapOf("Only.cho" to "only.cho"))).forOrigin(null)
         assertEquals("only.cho", named.copy(entries = listOf(Setlist.Entry(songFileName = "Only.cho"))).withSongFileNames(loose).entries.single().songFileName)
+    }
+
+    @Test
+    fun `other work goes on between the songs held against the library`() = runTest {
+        val library = (1..200).associate { "title_$it.cho" to "{title: Title $it}\n" }
+        var turns = 0
+        val other = launch {
+            while (true) {
+                turns++
+                yield()
+            }
+        }
+        ImportPlanner.planSongs(
+            incoming = library.map { (fileName, text) -> ImportPlanner.IncomingSong(fileName = fileName, text = text, sourceFileName = fileName) },
+            libraryFileNames = library.keys,
+            readLibraryText = library::get,
+        )
+        other.cancel()
+
+        assertTrue(turns >= library.size, "$turns turns")
     }
 
     private fun song(text: String, sourceFileName: String? = null) =

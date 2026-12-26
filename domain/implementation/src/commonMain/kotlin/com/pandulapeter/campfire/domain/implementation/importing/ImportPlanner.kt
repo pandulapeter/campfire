@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.yield
 
 /**
  * What an import does with each song and setlist of a batch, as a function of the batch and of what the library
@@ -150,6 +151,8 @@ internal object ImportPlanner {
         )
         val arrivedAsComparables = mutableMapOf<String, String?>()
         val libraryMatches = songs.mapIndexed { index, song ->
+            // Two texts are formatted and folded for each song of a backup coming back, on the web's only thread.
+            yield()
             val family = families.getOrPut(song.fileName) {
                 songFamilyOf(
                     desired = song.fileName,
