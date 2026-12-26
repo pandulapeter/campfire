@@ -435,7 +435,7 @@
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Tags</string>
     <string name="songs_tags_none">Sem tags</string>
-    <string name="songs_tags_followed">Seguido</string>
+    <string name="songs_tags_followed">Seguindo</string>
     <string name="followed_updated_on">Atualizado em %1$s</string>
     <string name="followed_needs_newer_campfire">Atualize o Campfire para ver as alterações de quem compartilhou</string>
     <string name="followed_save_copy">Salvar uma cópia</string>
@@ -450,7 +450,7 @@
     <string name="followed_follow_held">Tudo o que ele traz já está na sua biblioteca, e a sua cópia continua como está. Se você também seguir o link, a versão de quem compartilhou aparece ao lado da sua, somente para leitura, e mostra as alterações conforme são feitas.</string>
     <string name="followed_keep_copy_only">Só a minha cópia</string>
     <string name="followed_follow_failed">Não foi possível seguir o link.</string>
-    <string name="songs_tags_no_longer_updated">Não é mais atualizado</string>
+    <string name="songs_tags_no_longer_updated">Não recebe mais atualizações</string>
     <string name="songs_filters_show_all">Mostrar tudo (%1$d)</string>
     <string name="songs_filters_show_less">Mostrar menos</string>
     <string name="songs_tags_search">Buscar uma tag</string>
@@ -675,7 +675,7 @@
     <string name="settings_confirm_next_song">Confirmar a próxima música</string>
     <string name="settings_confirm_next_song_description">Em um repertório, um passo além do fim de uma música mostra primeiro qual vem a seguir, e só o passo seguinte passa para ela</string>
     <string name="settings_auto_scroll_through_setlist">Continuar rolando pelo repertório</string>
-    <string name="settings_auto_scroll_through_setlist_description">Numa coluna, uma música que rola sozinha continua rolando quando o repertório passa para a seguinte. Nunca avança sozinho</string>
+    <string name="settings_auto_scroll_through_setlist_description">Numa coluna, uma música que rola sozinha continua rolando quando o repertório passa para a seguinte. O repertório nunca avança sozinho</string>
     <string name="settings_number_sections">Numerar seções</string>
     <string name="settings_number_sections_description">Diferencia seções repetidas que não têm seu próprio nome, como Estrofe 1 e Estrofe 2</string>
     <string name="settings_collapsible_sections">Seções recolhíveis</string>
@@ -1485,7 +1485,7 @@
     <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma seção pode ser tocada sobre uma grade com este nome. Renomeie-a.</string>
     <string name="field_problem_reserved_style_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Renomeie-o.</string>
     <string name="field_problem_unknown_grid">Nenhuma grade tem este nome, por isso a base pula esta seção.</string>
-    <string name="field_problem_shadowed_grid">Uma grade mais acima já tem este nome, por isso as seções tocadas sobre ele usam essa. Renomeie uma delas.</string>
+    <string name="field_problem_shadowed_grid">Uma grade mais acima já tem este nome, por isso as seções que o usam são tocadas sobre aquela. Renomeie uma das duas.</string>
     <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso o automático toca no lugar dele.</string>
     <string name="field_problem_shadowed_style">Um estilo mais acima já tem este nome, por isso este nunca toca. Renomeie-o.</string>
     <string name="field_problem_unreadable_tab_bar">As notas aqui não estão espaçadas por igual, por isso nada diz quando tocá-las. Dê a cada tempo do compasso o mesmo número de hifens.</string>
