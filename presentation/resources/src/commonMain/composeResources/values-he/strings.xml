@@ -731,7 +731,7 @@
     <string name="settings_title_links">קישורים ליד הכותרת</string>
     <string name="settings_title_links_description">הצגת הקישורים והקבצים המצורפים של שיר ליד הכותרת שלו כשיש מקום. הם תמיד נמצאים תחת “על השיר”.</string>
     <string name="settings_song_layout">פריסה</string>
-    <string name="settings_song_layout_description">“עמודים” מציג על המסך כמה שיותר מהשיר בבת אחת. “רציף” הוא טור אחד שיכול לגלול מעצמו בקצב של השיר.</string>
+    <string name="settings_song_layout_description">“עמודים” מציג על המסך כמה שיותר מהשיר בבת אחת. “רציף” הוא טור אחד שיכול להיגלל מעצמו בקצב של השיר.</string>
     <string name="settings_line_spacing">ריווח שורות</string>
     <string name="settings_line_spacing_description">המרחק בין שורות השיר. ריווח צפוף יותר מציג יותר מהשיר על המסך.</string>
     <string name="settings_bold_lyrics">מילים מודגשות</string>
@@ -1069,7 +1069,7 @@
     <string name="backing_show_in_song_off">מוסתר: נשמע רק מתחת לקטעים המנוגנים עליו.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
-    <string name="visual_section_repeat">חזרה</string>
+    <string name="visual_section_repeat">חזרה על הקטע</string>
     <string name="visual_section_make_repeat">הפיכה לחזרה</string>
     <string name="visual_add_line">הוספת שורה</string>
     <string name="visual_type_the_words">כתבו את המילים</string>
@@ -1103,7 +1103,7 @@
     </plurals>
     <string name="visual_edit_source">עריכת הטקסט</string>
     <string name="visual_note">הערה</string>
-    <string name="visual_note_plain">רגילה</string>
+    <string name="visual_note_plain">רגיל</string>
     <string name="visual_note_boxed">במסגרת</string>
     <string name="visual_note_edit">עריכת ההערה</string>
     <string name="visual_picture_replace">החלפה</string>
@@ -1402,7 +1402,7 @@
     <string name="scale_aliases_melodic_minor">מינור ג׳אז</string>
     <string name="scale_aliases_dorian_flat_2">פריגי ♮6</string>
     <string name="scale_aliases_lydian_dominant">אקוסטי, סולם העליונים, לידי ♭7, מיקסולידי ♯4</string>
-    <string name="scale_aliases_mixolydian_flat_6">איאולי דומיננטי, הינדי</string>
+    <string name="scale_aliases_mixolydian_flat_6">איאולי דומיננטי, הינדואי</string>
     <string name="scale_aliases_locrian_natural_2">חצי מוקטן</string>
     <string name="scale_aliases_altered">סופר לוקרי, טון שלם מוקטן</string>
     <string name="scale_aliases_double_harmonic">ביזנטי, חיג׳אז כאר, ערבי, מז׳ור צועני</string>
