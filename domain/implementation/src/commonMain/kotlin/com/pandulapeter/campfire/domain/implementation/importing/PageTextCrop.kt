@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.PageTextRepair
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
+import com.pandulapeter.campfire.chordpro.convert.PageTitleLines
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -26,6 +27,7 @@ import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
 import com.pandulapeter.campfire.domain.api.importing.pageLineDirectionsOf
 import com.pandulapeter.campfire.domain.api.importing.pageTextLinesOf
+import com.pandulapeter.campfire.pageSong.PageLine
 import com.pandulapeter.campfire.pageSong.PageSong
 import kotlinx.coroutines.CancellationException
 
@@ -48,7 +50,8 @@ internal object PageTextCrop {
      * [details] are, by each of the texts above, which of its lines are about the song rather than in it
      * ([PageSongLines.detailLines]), [direction] is the side the page counts the song's columns from, where its marks say
      * ([PageDirection]), [pageTitle] is the page's own title, where it came with one, and [isOfH] is whether the
-     * page's own scale, which the crop leaves out, calls the natural B `H` ([ChordSheetConverter.namesH]).
+     * page's own scale, which the crop leaves out, calls the natural B `H` ([ChordSheetConverter.namesH]). [headed] is the
+     * same page under the lines its own title names, null where it names none.
      */
     data class CroppedPage(
         val text: String,
@@ -68,6 +71,13 @@ internal object PageTextCrop {
         val direction: WritingDirection?,
         val pageTitle: String?,
         val isOfH: Boolean,
+        val headed: HeadedPage? = null,
+    )
+
+    /** A [page] whose title and artist lines are [names], which its own title tells, in place of the cropper's. */
+    data class HeadedPage(
+        val names: PageTitleLines,
+        val page: CroppedPage,
     )
 
     /**
@@ -119,9 +129,45 @@ internal object PageTextCrop {
         // The model reads the page as it came, which is what it learned from; ChordPro is its author's, whatever it holds.
         val lines = pageLines.map { it.text }.let { if (isChordPro) it else PageTextRepair.repaired(it) }
         val ownTitle = pageTitle?.let { PageTextRepair.repaired(listOf(it)).single() }
+        if (found.isCut) logger.log("Page crop: cut after ${PageSong.MAX_LINES} of ${lines.size} lines")
+        val direction = { kept: List<Int> -> pageLineDirectionsOf(text, marks).let { directions -> PageDirection.of(kept.map { lines[it] }, kept.map { directions[it] }) } }
+        val page = croppedPage(lines, found, isChordPro, isPage = marks != null, ownTitle, direction) ?: return null
+        val names = if (isChordPro || ownTitle == null) null else titleLinesOf(pageLines, lines, found, ownTitle)
+        val headed = names?.let { croppedPage(lines, headedBy(it, found), isChordPro, isPage = marks != null, ownTitle, direction, isHeaded = true) }
+        return if (names == null || headed?.title == null) page else page.copy(headed = HeadedPage(names, headed))
+    }
+
+    /** The lines of a page naming its song that its [ownTitle] names too, of its [lines] as [pageLines] marks them. */
+    private fun titleLinesOf(pageLines: List<PageLine>, lines: List<String>, found: PageSongLines, ownTitle: String): PageTitleLines? {
+        val kept = found.keptLines.toSet() - found.headerLines.toSet()
+        return PageTitleLines.of(
+            pageTitle = ownTitle,
+            lines = lines.mapIndexed { index, line ->
+                val marks = pageLines[index].marks
+                PageTitleLines.Line(text = line, size = marks?.size, isHeading = marks?.isHeading == true, isKept = index in kept)
+            },
+        )
+    }
+
+    /** [found] with [names] for its title and artist lines, the line it took for the title left out where it headed the song. */
+    private fun headedBy(names: PageTitleLines, found: PageSongLines): PageSongLines {
+        val artistLine = names.artist ?: found.artistLine?.takeIf { it != names.title }
+        return found.copy(
+            keptLines = found.keptLines - found.headerLines.toSet(),
+            titleLine = names.title,
+            artistLine = artistLine,
+            headerLines = listOfNotNull(names.title, artistLine?.takeIf { it == names.artist || it in found.headerLines }).sorted(),
+        )
+    }
+
+    /**
+     * The page of [lines] cropped to what [found] names; null where that is all of it. Where it [isHeaded] by lines chosen for
+     * standing in its [ownTitle], that title is no witness of what a colon in them joins.
+     */
+    private fun croppedPage(lines: List<String>, found: PageSongLines, isChordPro: Boolean, isPage: Boolean, ownTitle: String?, direction: (List<Int>) -> WritingDirection?, isHeaded: Boolean = false): CroppedPage? {
         val cropped = croppedLines(lines, found, isChordPro) ?: return null
         val artist = found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) }
-        val title = found.titleLine?.takeIf { it in cropped.heading }?.let { PageTitle.ofHeading(lines[it], isArtistKnown = artist != null, pageTitle = ownTitle) }
+        val title = found.titleLine?.takeIf { it in cropped.heading }?.let { PageTitle.ofHeading(lines[it], isArtistKnown = artist != null, pageTitle = ownTitle.takeUnless { isHeaded }) }
         val isLabelled = artist != null && !artist.equals(title?.artist, ignoreCase = true) && found.artistLine?.let { ':' in lines[it] } == true && ':' !in artist
         // A shelf of songs where the artist stands is neither the artist nor sung.
         val withHeader = cropped.withHeader.filter { artist != null || it != found.artistLine || it !in cropped.heading }
@@ -132,7 +178,6 @@ internal object PageTextCrop {
         fun textOf(indices: List<Int>) = indices.joinToString("\n") { lines[it] }.also { joined ->
             details[joined] = indices.indices.filterTo(mutableSetOf()) { indices[it] in detailLines }
         }
-        if (found.isCut) logger.log("Page crop: cut after ${PageSong.MAX_LINES} of ${lines.size} lines")
         return CroppedPage(
             text = textOf(withHeader),
             body = cropped.body?.let(::textOf),
@@ -145,11 +190,11 @@ internal object PageTextCrop {
             headClutterChance = lines.indexOfFirst { it.isNotBlank() }.let { if (it in cropped.withHeader) 0f else found.clutterChances.getOrNull(it) ?: 0f },
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
             isChordPro = isChordPro,
-            isPage = marks != null,
+            isPage = isPage,
             tempo = if (isChordPro) null else PageStrumming.of(lines).tempo,
             names = lines.filterIndexed { index, line -> line.isNotBlank() && (index !in kept || ':' in line) },
             details = details,
-            direction = pageLineDirectionsOf(text, marks).let { directions -> PageDirection.of(withHeader.map { lines[it] }, withHeader.map { directions[it] }) },
+            direction = direction(withHeader),
             pageTitle = ownTitle,
             isOfH = ChordSheetConverter.namesH(lines),
         )
@@ -225,9 +270,20 @@ internal object PageTextCrop {
     /**
      * [page] converted ([convertedSongs]). Where it is one song, its title and artist are checked against the page's own
      * title and the page's other names ([PageTitle.witnessed]), and it is told the [CroppedPage.tempo] if it names none.
+     * The page is read under the lines its own title names where they tell the two better than what was read
+     * ([PageTitleLines.isBetterThan]).
      */
     fun converted(page: CroppedPage): ConvertedPage? {
-        val converted = convertedSongs(page) ?: return null
+        val converted = settled(page, convertedSongs(page) ?: return null)
+        val headed = page.headed ?: return converted
+        val song = converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return converted
+        val metadata = ChordProParser.parseMetadata(song)
+        if (!headed.names.isBetterThan(title = metadata.title?.ifBlank { null } ?: converted.title, artist = metadata.artist?.ifBlank { null } ?: converted.artist)) return converted
+        return bodySongs(headed.page, headed.page.body ?: headed.page.text)?.let { settled(headed.page, it) } ?: converted
+    }
+
+    /** [converted], read from [page], with its title and artist settled. */
+    private fun settled(page: CroppedPage, converted: ConvertedPage): ConvertedPage {
         val song = converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return converted
         val metadata = ChordProParser.parseMetadata(song)
         val isNamed = !metadata.title.isNullOrBlank()
@@ -275,9 +331,12 @@ internal object PageTextCrop {
         if (!title.isNullOrBlank() && title.equals(page.title, ignoreCase = true)) return if (metadata.artist.isNullOrBlank() || isArtistLeftIn(page, metadata, song)) withCropperArtist(page, asItIs, metadata) else asItIs
         val isWrongOrder = page.title != null && title.equals(page.artist, ignoreCase = true)
         if (!title.isNullOrBlank() && !(isWrongOrder && convert(page, page.text, guessesTitle = false).orEmpty().none(::hasTitle))) return asItIs
-        val bodySongs = convert(page, body, guessesTitle = false, knownTitle = page.title?.let { PageTitle(it, page.artist) }) ?: return asItIs
-        return ConvertedPage(songs = bodySongs, title = page.title, artist = page.artist)
+        return bodySongs(page, body) ?: asItIs
     }
+
+    /** The [body] of [page] converted under the names of the lines heading it. */
+    private fun bodySongs(page: CroppedPage, body: String): ConvertedPage? =
+        convert(page, body, guessesTitle = false, knownTitle = page.title?.let { PageTitle(it, page.artist) })?.let { ConvertedPage(songs = it, title = page.title, artist = page.artist) }
 
     /**
      * [page], whose [song] neither a line heading it nor the converter titles, converted under the names its own title and

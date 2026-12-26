@@ -268,6 +268,42 @@ class PageTextCropTest {
     }
 
     @Test
+    fun `the lines set apart over the song that the page’s own title names title it where none was read as well`() = runTest {
+        val page = "Menu\nRiverlight\nDana Levi\nHarbour lights\n\nEm7      G\nLanterns swing along the hill\n\nMenu"
+        val sizes = mapOf(1 to 1.8f, 2 to 1.2f, 3 to 0.8f)
+        val marks = page.lines().mapIndexed { index, line ->
+            if (line.isBlank()) null else PageLineMarks(size = sizes[index] ?: 1f, isBold = false, isItalic = false, isMonospace = false, isHeading = false, isLink = false, isNewBlock = true, isLandmark = false)
+        }
+
+        suspend fun converted(pageTitle: String, titleLine: Int?) = PageTextCrop.cropped(page, marks, FakePageCropper { songLines(5, 6, titleLine = titleLine, headerLines = listOfNotNull(titleLine)) }, Logger { }, pageTitle = pageTitle)
+            ?.let(PageTextCrop::converted)
+
+        fun named(converted: PageTextCrop.ConvertedPage?) = ChordProParser.parseMetadata(converted?.songs?.single().orEmpty()).let {
+            (it.title?.ifBlank { null } ?: converted?.title) to (it.artist?.ifBlank { null } ?: converted?.artist)
+        }
+
+        listOf(null, 3).forEach { titleLine ->
+            val headed = converted("Riverlight - Dana Levi | Songbook", titleLine)
+            assertEquals("Riverlight" to "Dana Levi", named(headed))
+            assertEquals("[Em7]Lanterns [G]swing along the hill", headed?.songs?.single()?.lines()?.filterNot { it.startsWith('{') }?.joinToString("\n")?.trim())
+        }
+        // The page's own title names the line read as the song's title, or none of its lines.
+        assertEquals("Harbour lights" to null, named(converted("Harbour lights - Songbook", titleLine = 3)))
+        assertEquals("Harbour lights" to null, named(converted("Songbook", titleLine = 3)))
+    }
+
+    @Test
+    fun `a line the page’s own title names keeps its colon as that title says nothing more of it`() = runTest {
+        val page = "Menu\nLantern song: Riverlight\n\nEm7      G\nLanterns swing along the hill\n\nMenu"
+        val marks = page.lines().map { line ->
+            if (line.isBlank()) null else PageLineMarks(size = 1f, isBold = false, isItalic = false, isMonospace = false, isHeading = "song:" in line, isLink = false, isNewBlock = true, isLandmark = false)
+        }
+        val converted = PageTextCrop.cropped(page, marks, FakePageCropper { songLines(3, 4) }, Logger { }, pageTitle = "Lantern song: Riverlight (Dana Levi)")?.let(PageTextCrop::converted)
+
+        assertEquals("Lantern song: Riverlight" to null, converted?.let { it.title to it.artist })
+    }
+
+    @Test
     fun `the lines the model takes for details are read as the song’s header or kept as a comment`() = runTest {
         val page = "Menu\nLantern Hill\nOriginal key\n\nG major\nFrom the album Shorelines\n\nEm7      G\nLanterns swing along the hill\n\nMenu"
         val converted = PageTextCrop.cropped(page, null, FakePageCropper { songLines(1, 2, 4, 5, 7, 8, titleLine = 1, detailLines = setOf(2, 4, 5)) }, Logger { })?.let(PageTextCrop::converted)

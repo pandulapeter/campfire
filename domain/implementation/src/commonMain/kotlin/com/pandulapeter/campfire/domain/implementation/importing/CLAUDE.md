@@ -67,7 +67,10 @@
   could then only be a lyric). Where both name the same title and the converter read no artist, the model's is
   suggested; and where it names none, a line left out right under the title is still the artist if the converter reads
   it so and the model hardly takes it for clutter, whatever else the crop leaves out. The page's own title and its lines
-  left out settle what the heading runs together or puts the other way round (`PageTitle.witnessed`, `ordered`). A tempo
+  left out settle what the heading runs together or puts the other way round (`PageTitle.witnessed`, `ordered`). A line
+  set apart over the song that the page's own title sets apart too (`PageTitleLines`) names it only where no title or no
+  artist was read, or where the title read stands on smaller lines and shares no word with it: anywhere else the model's
+  line is right more often. No site's words are listed for it. A tempo
   beside the song is its own only over a strumming pattern's beats (`PageStrumming`): elsewhere it is a player's
   default. No readable text is `UNREADABLE_DOCUMENT`, not unsupported, and an encrypted PDF `PROTECTED_DOCUMENT`.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
