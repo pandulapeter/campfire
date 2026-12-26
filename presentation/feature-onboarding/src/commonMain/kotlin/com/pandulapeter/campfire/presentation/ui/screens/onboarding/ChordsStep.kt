@@ -10,12 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_chords_above
@@ -57,7 +55,6 @@ internal fun ChordsStep(
                 title = stringResource(title),
                 picture = {
                     OnboardingSongPhrase(
-                        modifier = Modifier.padding(bottom = 4.dp),
                         look = look.copy(areChordsInline = isInline, areChordBackgroundsShown = isOnBackground),
                     )
                 },

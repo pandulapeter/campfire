@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -49,7 +50,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param detail A line under the [description] showing what the answer means in the case at hand (a song's own chords
  *   named that way), in the content color, since it is read as part of the answer.
- * @param picture What the answer looks like, over the [title]; decoration only, as the [icon] is.
+ * @param picture What the answer looks like, on a panel of the screen's own background over the [title], so that words in it
+ *   are not read on into the card's own; decoration only, as the [icon] is.
  * @param icon Drawn in the content color at the start, decoration only: the title says what the card is.
  */
 @Composable
@@ -85,36 +87,61 @@ fun ChoiceCard(
         contentColor = contentColor,
         border = BorderStroke(borderWidth, borderColor),
     ) {
-        Row(
-            modifier = Modifier.defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            icon?.invoke()
-            Column(modifier = Modifier.weight(1f)) {
-                picture?.invoke()
-                WholeWordText(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                description?.let {
+        Column {
+            picture?.let { PicturePanel(modifier = Modifier.weight(1f), picture = it) }
+            Row(
+                modifier = Modifier.defaultMinSize(minHeight = if (picture == null) 56.dp else 0.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                icon?.invoke()
+                Column(modifier = Modifier.weight(1f)) {
                     WholeWordText(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isSelected) contentColor else colors.onSurfaceVariant,
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
                     )
+                    description?.let {
+                        WholeWordText(
+                            text = it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isSelected) contentColor else colors.onSurfaceVariant,
+                        )
+                    }
+                    detail?.let {
+                        Text(
+                            modifier = Modifier.padding(top = 2.dp),
+                            text = it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
                 }
-                detail?.let {
-                    Text(
-                        modifier = Modifier.padding(top = 2.dp),
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
+                SelectionMark(isSelected = isSelected)
             }
-            SelectionMark(isSelected = isSelected)
         }
+    }
+}
+
+/**
+ * The [picture] inset into the top of its card, in a border, since an unselected card is nearly the background's color. It takes the height a card is stretched by to match its neighbours, so
+ * that the titles of a row of cards stay on one line.
+ */
+@Composable
+private fun PicturePanel(
+    modifier: Modifier = Modifier,
+    picture: @Composable () -> Unit,
+) = Surface(
+    modifier = modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 8.dp),
+    shape = MaterialTheme.shapes.small,
+    color = MaterialTheme.colorScheme.background,
+    contentColor = MaterialTheme.colorScheme.onBackground,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+) {
+    Box(
+        modifier = Modifier.padding(8.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        picture()
     }
 }
 
