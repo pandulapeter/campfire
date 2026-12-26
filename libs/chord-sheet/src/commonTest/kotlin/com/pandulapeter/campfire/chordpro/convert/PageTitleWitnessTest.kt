@@ -83,6 +83,14 @@ class PageTitleWitnessTest {
     }
 
     @Test
+    fun `the words crediting an artist go where the page’s own title sets the name apart without them`() {
+        assertEquals("Riverlight" to "Dana Levi", settled("Riverlight", artist = "de Dana Levi", pageTitle = "Riverlight - Dana Levi | Letra", names = listOf("de Dana Levi")))
+        assertEquals("Riverlight" to "Dana Levi", settled("Riverlight", artist = "Versión de Dana Levi", pageTitle = "Riverlight - Dana Levi"))
+        assertEquals("Riverlight" to "Dana de Levi", settled("Riverlight", artist = "Dana de Levi", pageTitle = "Riverlight - Dana de Levi"))
+        assertEquals("Riverlight" to "Dana Levi", settled("Riverlight", artist = "Dana Levi", pageTitle = "Riverlight - Levi"))
+    }
+
+    @Test
     fun `the side of a heading that opens with the page’s kind is the title`() {
         assertEquals("Riverlight" to "Dana Levi", settled("Dana Levi", artist = "Versuri Riverlight", names = listOf("Riverlight")))
         assertEquals("Calling Home" to "Lyrics Borne", settled("Calling Home", artist = "Lyrics Borne", names = listOf("Calling Home")))

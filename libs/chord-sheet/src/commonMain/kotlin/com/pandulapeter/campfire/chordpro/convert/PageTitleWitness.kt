@@ -100,9 +100,14 @@ internal class PageTitleWitness(pageTitle: String?, names: List<String>) {
             .firstOrNull { it.last() !in JOINTS && (comparable(it) in partNames || artist != null && isCredited(it, artist)) } ?: title
     }
 
-    /** [artist] without what the page runs on behind the name (an album, a link, a remark), where the page shows the name without it too and nowhere the two as one. */
+    /** [artist] without the words crediting the name, and without what the page runs on behind it (an album, a link, a remark), where the page shows the name without it too and nowhere the two as one. */
     private fun trimmedArtist(artist: String): String {
-        if (artist.length > MAX_TITLE || isAlone(artist)) return artist
+        if (artist.length > MAX_TITLE) return artist
+        // A credit's word before the name (`de Dana Levi`) in whatever language: small, where the page's own title sets the name apart without it.
+        val words = PageHeading.spaced(artist).split(' ')
+        words.indices.drop(1).firstOrNull { at -> words[at - 1].first().isLowerCase() && !words[at].first().isLowerCase() && comparable(words.drop(at).joinToString(" ")) in partNames }
+            ?.let { return words.drop(it).joinToString(" ") }
+        if (isAlone(artist)) return artist
         return artistTail.findAllInOnePass(artist).map { artist.substring(0, it.range.first).trim() }.firstOrNull { front -> front.any(Char::isLetter) && (isAlone(front) || isPerformer(front)) } ?: artist
     }
 
