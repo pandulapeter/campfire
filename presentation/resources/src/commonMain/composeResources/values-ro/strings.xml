@@ -30,7 +30,7 @@
     <string name="import_exit_message">Campfire încă citește fișierele de importat. Dacă ieși acum, importul se oprește și nimic din el nu ajunge în biblioteca ta.</string>
     <string name="import_exit_confirm">Oprește și ieși</string>
     <string name="import_exit_keep">Continuă importul</string>
-    <string name="app_link_drops_import">Nimic din acest import nu este încă în biblioteca ta. Dacă mergi mai departe, se pierde.</string>
+    <string name="app_link_drops_import">Nimic din acest import nu este încă în biblioteca ta. Dacă îl oprești, se pierde.</string>
     <string name="app_link_closes_form">Ceva ce completai este încă deschis. Dacă mergi mai departe, se închide, iar ce nu ai salvat acolo se pierde.</string>
 
     <!-- Import and export -->

@@ -30,7 +30,7 @@
     <string name="import_exit_message">Campfire ešte číta súbory na import. Ak teraz Campfire zavrieš, import sa zastaví a nič z neho sa do knižnice nepridá.</string>
     <string name="import_exit_confirm">Zastaviť a zavrieť</string>
     <string name="import_exit_keep">Pokračovať v importe</string>
-    <string name="app_link_drops_import">Z tohto importu ešte v knižnici nič nie je. Ak budeš pokračovať, zahodí sa.</string>
+    <string name="app_link_drops_import">Z tohto importu ešte v knižnici nič nie je. Ak ho zastavíš, zahodí sa.</string>
     <string name="app_link_closes_form">Niečo, čo vypĺňaš, je ešte otvorené. Ak budeš pokračovať, zavrie sa a o všetko, čo tam nie je uložené, prídeš.</string>
 
     <!-- Import and export -->
