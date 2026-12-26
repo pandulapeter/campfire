@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.pageSong.textLinesOf
 internal object ChordSheetPlainText {
     /** The lines of [text] in the columns of a display of [direction], which its letters tell where it is null. */
     fun lines(text: String, direction: WritingDirection?): List<ChordSheet.Line> {
-        val lines = ChordSheetSpelledChords.lines(ChordProTextExport.lines(textLinesOf(text)))
+        val lines = ChordSheetSpelledChords.lines(ChordProTextExport.lines(textLinesOf(text).map(::withoutMarks)))
         // Chord names are music, written from the left in any sheet, and would otherwise outvote a short Hebrew lyric.
         val words = lines.filterNot { ChordSheetConverter.isChordLine(it.replace('\u00a0', ' ')) }.joinToString("\n")
         return when (direction ?: writingDirectionOf(words)) {
@@ -39,6 +39,12 @@ internal object ChordSheetPlainText {
             WritingDirection.RIGHT_TO_LEFT -> fromTheRight(lines)
         }
     }
+
+    /**
+     * [line] without the direction marks a page may write behind each name of a row (`G\u200e   A7\u200e`), which order
+     * nothing where no letter reads from the right and would leave the name unread.
+     */
+    private fun withoutMarks(line: String) = if (line.any { it != RIGHT_TO_LEFT_MARK && isStrongRtl(it.code) }) line else line.filter { it != LEFT_TO_RIGHT_MARK && it != RIGHT_TO_LEFT_MARK }
 
     /**
      * [lines] of a page as the left-to-right display it is known to have shows them, which draws the right-to-left words of a
@@ -221,6 +227,8 @@ internal object ChordSheetPlainText {
         )
     }
 
+    private const val LEFT_TO_RIGHT_MARK = '\u200e'
+    private const val RIGHT_TO_LEFT_MARK = '\u200f'
     private const val SHARPS = "#\u266f"
     private const val SIGNS = SHARPS + "b\u266d"
 

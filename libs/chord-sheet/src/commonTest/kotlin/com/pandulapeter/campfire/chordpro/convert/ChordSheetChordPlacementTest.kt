@@ -124,6 +124,7 @@ class ChordSheetChordPlacementTest {
         fun converted(pair: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText("$verse\n\n$pair", WritingDirection.LEFT_TO_RIGHT), guessesTitle = false).single().trim().lines().last()
 
         assertEquals("[Am]הנה מה טוב ומה [Dm]נעים", converted("  Dm             Am\nהנה מה טוב ומה נעים"))
+        assertEquals("[Am]הנה מה טוב ומה [Dm]נעים", converted("  Dm\u200e             Am\u200e\nהנה מה טוב ומה נעים"))
         assertEquals("הנה מה טוב ומה נעים", converted("הנה מה טוב ומה נעים"))
         assertEquals("[C]Sing [G]שלום to the world", converted("C    G\nSing שלום to the world"))
         assertEquals("[C]Sing [Gmaj7]שלום to the world", converted("C    Gmaj7\nSing שלום to the world"))
