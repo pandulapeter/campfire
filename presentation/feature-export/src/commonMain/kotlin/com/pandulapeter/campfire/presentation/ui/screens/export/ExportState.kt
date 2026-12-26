@@ -54,7 +54,7 @@ internal class ExportState(
      */
     var pickedFormat by pickedFormat
 
-    /** The snapshot the PDF is made of, null until it has been read. */
+    /** The snapshot of what is exported, null until it has been read, and with what only the PDF prints once that is on, see [readSource]. */
     var source by source
 
     /** Whether reading [source] failed, which the screen offers to try again. */

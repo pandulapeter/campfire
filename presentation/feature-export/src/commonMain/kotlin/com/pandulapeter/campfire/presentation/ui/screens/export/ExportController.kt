@@ -10,27 +10,19 @@
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
-import com.pandulapeter.campfire.data.model.follow.FollowedName
-import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
-import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.library.ExportSink
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
-import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.presentation.CAMPFIRE_VERSION_NAME
-import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
-import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
-import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
 import com.pandulapeter.campfire.presentation.ui.messages.Message
-import com.pandulapeter.campfire.presentation.ui.state.SongSections
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.platform.DEVELOPER_EMAIL
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
@@ -40,30 +32,10 @@ import com.pandulapeter.campfire.presentation.ui.platform.canShareProcessLog
 import com.pandulapeter.campfire.presentation.ui.platform.readProcessLog
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
-import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.playing.Transpositions
-import com.pandulapeter.campfire.presentation.ui.playing.isCapoShownFor
-import com.pandulapeter.campfire.presentation.ui.playing.songAsPlayedOf
-import com.pandulapeter.campfire.presentation.ui.playing.shapeCapoFor
-import com.pandulapeter.campfire.presentation.ui.playing.shapeNamesOf
-import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
-import com.pandulapeter.campfire.presentation.ui.playing.tabCapoFor
-import com.pandulapeter.campfire.presentation.ui.playing.shownSongOf
-import com.pandulapeter.campfire.presentation.ui.playing.songReadingOf
-import com.pandulapeter.campfire.presentation.ui.playing.withCapo
-import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
 import com.pandulapeter.campfire.presentation.ui.print.PdfExportProgress
-import com.pandulapeter.campfire.presentation.ui.print.PrintSong
-import com.pandulapeter.campfire.presentation.ui.print.PrintSource
-import com.pandulapeter.campfire.presentation.ui.print.printChordsOf
-import com.pandulapeter.campfire.presentation.ui.print.printScaleAnalysisOf
-import com.pandulapeter.campfire.presentation.ui.print.printScaleGroupsOf
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
-import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.tabs.TabNoticeLabels
-import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
-import com.pandulapeter.campfire.presentation.ui.tabs.tabReadingOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -87,13 +59,13 @@ class ExportController(
     private val scope: CoroutineScope,
     private val dialogHost: DialogHost,
     private val messageSink: MessageSink,
-    private val screenData: StateFlow<DataState<ScreenData>>,
-    private val userPreferencesState: StateFlow<DataState<UserPreferences>>,
-    private val transpositions: StateFlow<Transpositions>,
-    private val effectiveTempoOf: (songFileName: String, setlistFileName: String?) -> EffectiveTempo,
-    private val effectiveCapoOf: (songFileName: String, setlistFileName: String?) -> EffectiveCapo,
-    private val songRenderer: SongRenderer,
-    private val getSongContent: GetSongContentUseCase,
+    screenData: StateFlow<DataState<ScreenData>>,
+    userPreferencesState: StateFlow<DataState<UserPreferences>>,
+    transpositions: StateFlow<Transpositions>,
+    effectiveTempoOf: (songFileName: String, setlistFileName: String?) -> EffectiveTempo,
+    effectiveCapoOf: (songFileName: String, setlistFileName: String?) -> EffectiveCapo,
+    songRenderer: SongRenderer,
+    getSongContent: GetSongContentUseCase,
     private val useCases: ExportUseCases,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     pendingWrites: PendingWrites,
@@ -106,6 +78,18 @@ class ExportController(
      * screen composed again within that moment, as a rotation does, starts from this rather than a step back.
      */
     private val printSettingsPreference = pendingWrites.preference<PrintSettings> { copy(printSettings = it) }
+
+    /** Reads what the export screen shows and prints. */
+    val printSources = PrintSourceReader(
+        screenData = screenData,
+        userPreferencesState = userPreferencesState,
+        transpositions = transpositions,
+        effectiveTempoOf = effectiveTempoOf,
+        effectiveCapoOf = effectiveCapoOf,
+        songRenderer = songRenderer,
+        getSongContent = getSongContent,
+        isExportedWithPictures = useCases.isExportedWithPictures,
+    )
 
     private val saver = ExportSaver(messageSink = messageSink, discardExportedFile = useCases.discardExportedFile)
 
@@ -152,122 +136,6 @@ class ExportController(
         job.invokeOnCompletion { if (fileTransferJob === job) _isFileTransferActive.value = false }
         job.start()
         return job
-    }
-
-    suspend fun preparePrintSource(dialog: DialogType.Export, tabNoticeLabels: TabNoticeLabels, sectionLabels: DefaultSectionLabels): PrintSource {
-        val preferences = userPreferencesState.value.data
-        val setlist = dialog.setlist
-        val entries = when {
-            setlist != null -> setlist.entries
-            dialog.songs.isNotEmpty() -> dialog.songs.map { Setlist.Entry(it.fileName) }
-            else -> listOf(Setlist.Entry(requireNotNull(dialog.song).fileName))
-        }
-        val songs = screenData.value.data?.run { unfilteredSongs + followedSongs }.orEmpty().associateBy { it.fileName }
-        // Read the way the viewer reads it, so that the page is in the key the screen shows: wrapped, and for a song a
-        // setlist names more than once, the one amount the viewer settles on rather than whichever entry comes first.
-        val setlistFileName = setlist?.fileName ?: dialog.songSetlistFileName
-        val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
-        // Collected whether or not the export asks for the diagrams, so that ticking them lays the pages out again rather
-        // than reading the songs again; with the feature switched off the export does not offer them at all.
-        val sections = SongSections.of(preferences)
-        val chordTuning = preferences?.takeIf { sections.areDiagramsShown }?.chordTuning()
-        val storedChordShapes = chordTuning?.let { preferences.storedChordShapes(it) }.orEmpty()
-        // Read whether or not the export asks for them, as the chords are, and only where the song details screen suggests
-        // them, which is also where the export offers them.
-        val suggestsScales = sections.areScaleSuggestionsShown
-        // The diagrams name their degrees in print wherever they do on the screen.
-        val showsDegrees = sections.areDegreesShown
-        val capoKeepsKey = preferences?.capoKeepsKey == true
-        // The tabs are printed for the reader as the screen shows them: theirs, moved to their strings.
-        val tabs = preferences?.let { tabReadingOf(preferences = it, labels = tabNoticeLabels) }
-        val printSongs = entries.mapIndexed { index, entry ->
-            val song = songs[entry.songFileName] ?: dialog.songs.firstOrNull { it.fileName == entry.songFileName } ?: dialog.song
-            val content = getSongContent(entry.songFileName)
-            val playedTransposition = transpositions.value[entry.songFileName, setlistFileName]
-            // Tempo and capo are printed as the screen shows them, as the key is: the setlist's, else the reader's own,
-            // else the file's.
-            val effectiveTempo = effectiveTempoOf(entry.songFileName, setlistFileName)
-            val tempo = effectiveTempo.takeUnless { it.isDefault }?.bpm
-            val effectiveCapo = effectiveCapoOf(entry.songFileName, setlistFileName)
-            val capo = effectiveCapo.takeUnless { it.isDefault }?.fret
-            val playback = SongPlayback(transposition = playedTransposition, capo = effectiveCapo, tempo = effectiveTempo, capoKeepsKey = capoKeepsKey)
-            // The pages name the chords as the screen does, what sounds or the shapes above the capo ([shapeNames]); the diagrams
-            // are the shapes played above the capo, none on the keyboard, which prints the capo where the screen shows it.
-            val transposition = playback.soundingTransposition
-            val shapeCapo = playback.shapeCapoFor(preferences)
-            val tabCapo = playback.tabCapoFor(preferences)
-            // A file that names no key is named by the one its chords are in, as on the screen; that key is already in the
-            // reader's notation, so it is set after the notation rather than before.
-            val inferred = if (song != null && song.key.isNullOrBlank() && content != null) {
-                withContext(Dispatchers.Default) { songRenderer.inferredKeyOfText(content.text) }
-            } else {
-                null
-            }
-            val shapeNames = song?.let { songRenderer.shapeNamesOf(song = it, playback = playback, preferences = preferences, spelling = spelling, inferredKey = inferred) }
-            val inferredKey = if (song != null && inferred != null) songRenderer.renderKey(song = song, transposition = transposition, spelling = spelling, inferredKey = inferred) else null
-            // A numbering counts the chords of a song naming no key from that key, in the frame of the printed chords.
-            val inferredChordsKey = inferred?.let { songRenderer.movedKey(inferredKey = it, transposition = transposition, spelling = spelling) }
-            // The scales and the degrees read the file's own capo, which says how its key is meant, as on the screen.
-            val (reading, rendered) = withContext(Dispatchers.Default) {
-                val reading = content?.let { songRenderer.songReadingOf(it.text, transposition, tabCapo, spelling, tabs, shapeNames, inferredChordsKey) }
-                reading to reading?.let { songRenderer.shownSongOf(it, spelling, tempo, capo, inferredKey).withCapo(null, isShown = playback.isCapoShownFor(preferences)) }
-            }
-            // One walk answers the scales, the keys the chords are grouped by, and the degrees, as on the screen.
-            val analysis = if (reading != null && (suggestsScales || chordTuning != null)) {
-                withContext(Dispatchers.Default) { printScaleAnalysisOf(reading.transposed, sectionLabels) }
-            } else {
-                null
-            }
-            val chords = if (reading != null && chordTuning != null) {
-                withContext(Dispatchers.Default) {
-                    printChordsOf(
-                        song = reading.transposed,
-                        notation = spelling.notation.toChordNotation(),
-                        tuning = chordTuning,
-                        storedShapes = storedChordShapes,
-                        showsDegrees = showsDegrees,
-                        analysis = analysis,
-                        capo = shapeCapo,
-                        inferredKey = inferredChordsKey,
-                        namedSong = reading.named,
-                        nameCapo = reading.nameCapo,
-                        namedInferredKey = reading.namedInferredKey,
-                    )
-                }
-            } else {
-                emptyList()
-            }
-            val scaleGroups = if (reading != null && suggestsScales) {
-                withContext(Dispatchers.Default) {
-                    printScaleGroupsOf(reading.transposed, sectionLabels, spelling.notation.toChordNotation(), analysis, inferredChordsKey,
-                        namedSong = reading.named, nameCapo = reading.nameCapo, namedInferredKey = reading.namedInferredKey)
-                }
-            } else {
-                emptyList()
-            }
-            PrintSong(entry.songFileName, song?.title ?: FollowedName.shownFileName(entry.songFileName).substringBeforeLast('.'), song?.artist,
-                filedArtist = song?.filedArtist, index = if (setlist == null) null else index + 1, transposition = playedTransposition, song = rendered, text = content?.text, chords = chords,
-                scaleGroups = scaleGroups, asPlayed = songAsPlayedOf(playback, preferences, isKeyShown = setlistFileName != null),
-                shapesKey = shapeNames?.shapesKey,
-                // A capo printed over chords that have no shape names is one they are named as they sound over.
-                areChordsSounding = shapeNames == null,
-                notationChords = NotationChordSpelling(
-                    semitones = (reading?.named?.metadata?.transpose ?: 0) + transposition,
-                    preferFlats = spelling.accidentals.toPreferFlats(),
-                    notation = spelling.notation.toChordNotation(),
-                    nameCapo = shapeNames?.capo ?: 0,
-                    tablature = tabs?.abcTablature(capo = tabCapo),
-                ))
-        }
-        // Several songs are titled by the screen, which counts them in the app's language.
-        return PrintSource(
-            title = setlist?.title ?: dialog.song?.title.orEmpty(),
-            description = setlist?.description.orEmpty(),
-            kind = if (setlist != null) PrintSource.Kind.SETLIST else if (dialog.songs.isNotEmpty()) PrintSource.Kind.SONGS else PrintSource.Kind.SONG,
-            songs = printSongs,
-            instrument = preferences?.instrument,
-            areDrawingsShown = preferences?.areDrawingsEnabled != false,
-        ).withExtras(useCases.isExportedWithPictures)
     }
 
     fun setPrintSettings(value: PrintSettings) = printSettingsPreference.set(value.normalized())

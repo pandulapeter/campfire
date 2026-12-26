@@ -88,6 +88,8 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 
 ## State
 
+- **Nothing but the PDF waits for the songs to be analysed** (rendered, their chords and scales found), which takes
+  seconds for a whole library: it starts once the PDF is on, and the options are shown meanwhile.
 - Preview page and zoom survive rotation; options, source, and Retry count start over.
 - The previous document stays up while the next is laid out (debounced). **Save only takes a document laid out from
   what is on screen**: an earlier tap (a FAB has no disabled look) is kept and carried out once it is.

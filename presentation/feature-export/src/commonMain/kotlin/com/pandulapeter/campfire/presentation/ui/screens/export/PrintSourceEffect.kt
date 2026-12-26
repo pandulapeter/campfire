@@ -11,10 +11,18 @@ package com.pandulapeter.campfire.presentation.ui.screens.export
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.presentation.ui.components.LOADING_INDICATOR_DELAY
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.print.PrintLabels
+import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.tabs.TabNoticeLabels
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Reads what [dialog] exports into [state], again on every Retry, and as the song comes to be played another way while the
@@ -30,10 +38,34 @@ internal fun PrintSourceEffect(
 ) = LaunchedEffect(dialog, state.attempt, rememberExportedPlayback(holders, dialog)) {
     state.failed = false
     try {
-        state.source = holders.exportController.preparePrintSource(dialog, tabNoticeLabels, labels.sections)
+        val sources = holders.exportController.printSources
+        state.readSource(
+            read = { sources.read(dialog) },
+            analysed = { sources.analysed(it, dialog, tabNoticeLabels, labels.sections) },
+        )
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
         state.failed = true
     }
+}
+
+/**
+ * Shows what [read] answers and waits with [analysed], which takes seconds for a whole library, until the PDF, which alone
+ * needs it, is the format picked. Read with the PDF on already, the source is shown without it only once it is found to
+ * take a moment, as the options for what the songs hold would otherwise fold out right after the rest.
+ */
+internal suspend fun ExportState.readSource(
+    read: suspend () -> PrintSource,
+    analysed: suspend (PrintSource) -> PrintSource,
+) = coroutineScope {
+    val unanalysed = read()
+    val showing = launch {
+        if (settings.format == PrintSettings.Format.PDF) delay(LOADING_INDICATOR_DELAY)
+        source = unanalysed
+    }
+    snapshotFlow { settings.format }.first { it == PrintSettings.Format.PDF }
+    val printed = analysed(unanalysed)
+    showing.cancel()
+    source = printed
 }

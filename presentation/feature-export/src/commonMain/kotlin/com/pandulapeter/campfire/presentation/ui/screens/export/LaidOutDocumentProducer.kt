@@ -56,7 +56,8 @@ internal fun produceLaidOutDocument(
         }
         // An export of the library's own files has no pages, and the ones laid out for the PDF are kept for the format being switched back,
         // which then lays out nothing again.
-        if (inputSettings.format != PrintSettings.Format.PDF) return@produceState
+        // One not analysed yet has none either, and the ones on screen stay until it is.
+        if (inputSettings.format != PrintSettings.Format.PDF || !input.isAnalysed) return@produceState
         if (value?.isLaidOutFrom(input, inputSettings, labels, renderer) == true) return@produceState
         // A burst of steps is one layout, but the first one, with nothing on screen yet, starts at once.
         if (value != null) delay(LAYOUT_DEBOUNCE)

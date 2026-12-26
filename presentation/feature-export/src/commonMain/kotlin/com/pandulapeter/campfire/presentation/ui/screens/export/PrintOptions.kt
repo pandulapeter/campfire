@@ -115,7 +115,7 @@ internal fun PrintOptions(
                 )
             }
         }
-        if (!source.hasSeveralSongs && source.songs.any { it.song == null }) {
+        if (!source.hasSeveralSongs && source.songs.any { it.text == null }) {
             item(key = "missing") {
                 Text(
                     text = stringResource(Res.string.print_missing),

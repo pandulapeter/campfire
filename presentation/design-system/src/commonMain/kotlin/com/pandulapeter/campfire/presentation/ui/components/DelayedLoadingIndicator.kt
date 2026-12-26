@@ -71,4 +71,4 @@ fun DelayedLoadingIndicator(
     }
 }
 
-private val LOADING_INDICATOR_DELAY = 300.milliseconds
+val LOADING_INDICATOR_DELAY = 300.milliseconds

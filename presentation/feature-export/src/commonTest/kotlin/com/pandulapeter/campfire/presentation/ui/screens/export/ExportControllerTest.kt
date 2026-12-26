@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -284,7 +286,7 @@ class ExportControllerTest {
             capo = EffectiveCapo(fret = 2, songFret = 2),
             songFiles = FakeSongFiles(mapOf("a.cho" to text)),
         )
-        val printed = controller.preparePrintSource(DialogType.Export(song = song), tabNoticeLabels, sectionLabels).songs.single()
+        val printed = DialogType.Export(song = song).let { controller.printSources.analysed(controller.printSources.read(it), it, tabNoticeLabels, sectionLabels) }.songs.single()
         assertEquals("Em", printed.shapesKey)
         assertEquals(2, printed.song?.metadata?.capo)
         // The notes are moved to the pitch that sounds, the chord symbols named back by the capo, as the lyrics' are.
@@ -298,8 +300,8 @@ class ExportControllerTest {
             visibleDialog = null,
             songFiles = FakeSongFiles(mapOf("a.cho" to "{title: A}\n{image: src=$LIBRARY_PICTURE}", "b.cho" to "{title: B}\n[G]Hello")),
         )
-        assertTrue(controller.preparePrintSource(DialogType.Export(song = song("a.cho")), tabNoticeLabels, sectionLabels).isSongWithPictures)
-        assertFalse(controller.preparePrintSource(DialogType.Export(song = song("b.cho")), tabNoticeLabels, sectionLabels).isSongWithPictures)
+        assertTrue(controller.printSources.read(DialogType.Export(song = song("a.cho"))).isSongWithPictures)
+        assertFalse(controller.printSources.read(DialogType.Export(song = song("b.cho"))).isSongWithPictures)
     }
 
     @Test
@@ -308,13 +310,37 @@ class ExportControllerTest {
             visibleDialog = null,
             songFiles = FakeSongFiles(mapOf("a.cho" to "{title: A}\n{tag: Slow}\n{image: src=$LIBRARY_PICTURE}", "b.cho" to "{title: B}\n{x_campfire_style: folk}")),
         )
-        val lone = controller.preparePrintSource(DialogType.Export(song = song("a.cho")), tabNoticeLabels, sectionLabels)
+        val lone = controller.printSources.read(DialogType.Export(song = song("a.cho")))
         assertEquals(setOf(ChordProExtra.TAGS, ChordProExtra.IMAGES), lone.extras)
         assertTrue(lone.without(setOf(ChordProExtra.TAGS)).isSongWithPictures)
         assertFalse(lone.without(setOf(ChordProExtra.IMAGES)).isSongWithPictures)
 
-        val several = controller.preparePrintSource(DialogType.Export(songs = listOf(song("a.cho"), song("b.cho"))), tabNoticeLabels, sectionLabels)
+        val several = controller.printSources.read(DialogType.Export(songs = listOf(song("a.cho"), song("b.cho"))))
         assertEquals(setOf(ChordProExtra.TAGS, ChordProExtra.IMAGES, ChordProExtra.BACKING), several.extras)
+    }
+
+    @Test
+    fun `the options and the files are answered before the songs are analysed - and the pages are of the same texts`() = runTest {
+        val songFiles = FakeSongFiles(mapOf("a.cho" to "{title: A}\n{tag: Slow}\n[Em]Home"))
+        val (controller, _, _) = controller(
+            visibleDialog = null,
+            capo = EffectiveCapo(fret = 2, songFret = 0),
+            songFiles = songFiles,
+        )
+        val dialog = DialogType.Export(songs = listOf(song("a.cho"), song("b.cho")))
+        val read = controller.printSources.read(dialog)
+        assertFalse(read.isAnalysed)
+        assertEquals(setOf(ChordProExtra.TAGS), read.extras)
+        assertEquals(listOf(true, false), read.songs.map { it.text != null })
+        assertEquals(2, read.songs.first().asPlayed?.capo)
+
+        songFiles.files["a.cho"] = "{title: A}\n[C]Changed meanwhile"
+        val analysed = controller.printSources.analysed(read, dialog, tabNoticeLabels, sectionLabels)
+        assertTrue(analysed.isAnalysed)
+        assertEquals(read.songs.map { it.text }, analysed.songs.map { it.text })
+        val lines = analysed.songs.first().song?.blocks.orEmpty().filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }
+        assertEquals(listOf("Home"), lines.filterIsInstance<ChordProLine.Lyrics>().map { it.text })
+        assertNull(analysed.songs.last().song)
     }
 
     private val tabNoticeLabels = TabNoticeLabels(

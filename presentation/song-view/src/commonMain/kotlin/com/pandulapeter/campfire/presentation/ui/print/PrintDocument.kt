@@ -48,6 +48,8 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
  * [extras] is what the songs' own files can be exported without; [filedExtras] is which of them name files of the library
  * that make the one song of a [Kind.SONG] a zip of itself and them rather than its file (`IsExportedWithPicturesUseCase`). [areDrawingsShown] is whether the strokes drawn on the
  * songs may be printed, as the Drawings switch shows them; [PrintSettings.showDrawings] can still leave them out.
+ * Until [isAnalysed], the songs are their texts and how they are played alone, which is all but the pages need: no
+ * [PrintSong.song] has been read yet, and nothing may be laid out.
  */
 data class PrintSource(
     val title: String,
@@ -59,6 +61,7 @@ data class PrintSource(
     val extras: Set<ChordProExtra> = emptySet(),
     val filedExtras: Set<ChordProExtra> = emptySet(),
     val areDrawingsShown: Boolean = true,
+    val isAnalysed: Boolean = true,
 ) {
     /** What is being exported: one song, a setlist, or several songs ticked in the songs screen's selection mode. */
     enum class Kind { SONG, SETLIST, SONGS }
@@ -91,7 +94,10 @@ data class PrintSong(
     val transposition: Int = 0,
     val shapesKey: String? = null,
     val areChordsSounding: Boolean = false,
-    /** Null for an unreadable or missing file; its place remains visible in the running order. */
+    /**
+     * Null for an unreadable or missing file, whose place remains visible in the running order, and for every song of a
+     * source not analysed yet, where a null [text] is what tells one ([PrintSource.isAnalysed]).
+     */
     val song: ChordProSong?,
     /** The file as it is stored, which the library's own files are written from, and null when it could not be read. */
     val text: String? = null,

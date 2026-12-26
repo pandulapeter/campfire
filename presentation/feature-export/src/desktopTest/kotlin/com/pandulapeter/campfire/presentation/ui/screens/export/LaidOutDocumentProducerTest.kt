@@ -88,6 +88,38 @@ internal class LaidOutDocumentProducerTest {
     }
 
     @Test
+    fun `no page is laid out before the songs are analysed`() = runBlocking {
+        val text = "{title: Song}\nLa la"
+        val analysed = PrintSource("Song", songs = listOf(PrintSong("song.cho", "Song", "Artist", song = ChordProParser.parse(text), text = text)))
+        val unanalysed = analysed.copy(songs = analysed.songs.map { it.copy(song = null) }, isAnalysed = false)
+        val settings = PrintSettings(format = PrintSettings.Format.PDF)
+        val state = stateOf(unanalysed, settings)
+        val laidOut = mutableSetOf<PrintSource>()
+        val scene = ImageComposeScene(width = 100, height = 100, coroutineContext = coroutineContext) {
+            val newRenderer = rememberPrintRendererFactory()
+            val renderer = remember(newRenderer) { newRenderer() }
+            val document by produceLaidOutDocument(state, state.source, settings, labels, renderer, newRenderer, abcRenderer = null)
+            document?.let { laidOut += it.source }
+        }
+        try {
+            repeat(50) {
+                scene.render()
+                delay(10.milliseconds)
+            }
+            state.source = analysed
+            withTimeout(20.seconds) {
+                while (analysed !in laidOut) {
+                    scene.render()
+                    delay(10.milliseconds)
+                }
+            }
+            assertEquals(setOf(analysed), laidOut)
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
     fun `frames go on being drawn while a songbook is laid out`() = runBlocking {
         val text = "{title: Song}\n" + (1..40).joinToString("\n\n") { "{sov}\n[C]La la la [G]la la\n[Am]La la la [F]la la\n{eov}" }
         val song = PrintSong("song.cho", "Song", "Artist", song = ChordProParser.parse(text), text = text)
