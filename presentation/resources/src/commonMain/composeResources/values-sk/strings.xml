@@ -1929,9 +1929,9 @@
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Čo je nové v Campfire %1$s</string>
     <string name="whats_new_message">• **Vyhľadávanie nájde aj slová piesní** Napíš pár slov z piesne a nájdeš ju podľa textu; zoznam ukáže zodpovedajúci riadok a zvýrazní, čo hľadáš.\n• **Čitateľnejšie piesne** Nový prepínač Tučný text pomôže pri čítaní z diaľky, dlhé riadky majú na širokých obrazovkách širšie stĺpce a takty mriežky sú rovnako široké.\n• **Vylepšenia sprievodu** Sprievod piesne sa dá pozastaviť a pokračuje od toho istého taktu, odohrané takty vyblednú a Sprievod sa z Pomôcok presunul na vlastnú kartu.\n• **Vylepšenia editora piesní** Na paneli Vizuálne vložíš akord napísaním do hranatých zátvoriek a posunieš ho po písmenách; pri rýchlom písaní sa už nestrácajú písmená.\n• **Presun zmien do súboru piesne** Tempo, transpozíciu alebo kapodaster zmenené pri hraní teraz môžeš zapísať do súboru piesne a hneď to vrátiť späť.\n• **Vylepšenia importu** Načíta sa viac vložených tabulatúr, nadpis ako Refrén x2 si zachová počet a tabulatúry už nespôsobia, že sa pieseň číta v nemeckom zápise.</string>
-    <string name="whats_new_card_title">Christmas by the Campfire</string>
-    <string name="whats_new_card_message">Osem klasických kolied v angličtine s textom, akordmi a sprievodom, zadarmo na stiahnutie.</string>
-    <string name="whats_new_card_button">Získať setlist</string>
+    <string name="whats_new_card_title"></string>
+    <string name="whats_new_card_message"></string>
+    <string name="whats_new_card_button"></string>
     <string name="spread_the_word_title">Pár slov od Pétera</string>
     <string name="spread_the_word_message">Ahoj! Som ten, kto stojí za Campfire, ktorý je a zostane úplne zadarmo, bez reklám a bez účtu. K novým muzikantom sa dostane takmer len vtedy, keď o ňom niekto, kto ho používa, povie.\n\nAk ti bol Campfire užitočný, povedz o ňom kamarátovi muzikantovi alebo ho ohodnoť: pomôže mu to viac než čokoľvek, čo by som mohol urobiť sám. Ďakujem, že ho používaš!</string>
     <string name="spread_the_word_message_without_rating">Ahoj! Som ten, kto stojí za Campfire, ktorý je a zostane úplne zadarmo, bez reklám a bez účtu. K novým muzikantom sa dostane takmer len vtedy, keď o ňom niekto, kto ho používa, povie.\n\nAk ti bol Campfire užitočný, povedz o ňom kamarátovi muzikantovi: pomôže mu to viac než čokoľvek, čo by som mohol urobiť sám. Ďakujem, že ho používaš!</string>

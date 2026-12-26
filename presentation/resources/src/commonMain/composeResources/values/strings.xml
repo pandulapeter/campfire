@@ -1872,9 +1872,9 @@
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">What's new in Campfire %1$s</string>
     <string name="whats_new_message">• **Search finds lyrics** Type a few words of a song to find it by its lyrics; the list shows the matching line and highlights what you searched for.\n• **Easier-to-read songs** A new Bold lyrics switch helps you read from a distance, long lines get wider columns on wide screens, and a grid\'s bars are all equally wide.\n• **Backing improvements** A song\'s backing pauses and resumes from the same bar, with played bars dimmed, and Backing moved from Tools to a tab of its own.\n• **Song editor improvements** On the Visual pane, type a chord in brackets to place it and move chords letter by letter; fast typing no longer drops letters.\n• **Move changes to the song file** A tempo, transposition, or capo you changed while playing can now be written into the song\'s file, with Undo right after.\n• **Import improvements** More pasted tabs are read, a heading such as Chorus x2 keeps its count, and tabs no longer make a song read as German notation.</string>
-    <string name="whats_new_card_title">Christmas by the Campfire</string>
-    <string name="whats_new_card_message">Eight classic carols with lyrics, chords, and backing, free to download.</string>
-    <string name="whats_new_card_button">Get the setlist</string>
+    <string name="whats_new_card_title"></string>
+    <string name="whats_new_card_message"></string>
+    <string name="whats_new_card_button"></string>
     <string name="spread_the_word_title">A word from Péter</string>
     <string name="spread_the_word_message">Hi! I'm the guy behind Campfire, which is and will remain completely free, with no ads and no account. This app reaches new musicians almost only when someone who uses it mentions it.\n\nIf Campfire has been useful to you, telling a musician friend about it, or leaving a rating, would help it more than anything I could do myself. Thank you for using it!</string>
     <string name="spread_the_word_message_without_rating">Hi! I'm the guy behind Campfire, which is and will remain completely free, with no ads and no account. This app reaches new musicians almost only when someone who uses it mentions it.\n\nIf Campfire has been useful to you, telling a musician friend about it would help it more than anything I could do myself. Thank you for using it!</string>

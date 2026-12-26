@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.christmas_painting
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_button
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_message
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_title
@@ -29,7 +28,7 @@ import org.jetbrains.compose.resources.painterResource
 private const val WHATS_NEW_CARD_URL = "${WEBSITE_URL}s/#2.site.setlist.christmas.Christmas%20by%20the%20Campfire"
 
 /** The painting the card stands on, set with its texts too, or null for the plain card. */
-private val WHATS_NEW_CARD_PAINTING: DrawableResource? = Res.drawable.christmas_painting
+private val WHATS_NEW_CARD_PAINTING: DrawableResource? = null
 
 /**
  * The one thing a release sets apart from its list of changes, such as something to get from the website. A release
