@@ -112,11 +112,12 @@ val KeyShortcut.rowLead: KeyShortcut
         KeyShortcut.PREVIEW_PAGE_DOWN -> KeyShortcut.PREVIEW_PAGE_UP
         KeyShortcut.PREVIEW_END -> KeyShortcut.PREVIEW_HOME
         KeyShortcut.PREVIEW_LEFT, KeyShortcut.PREVIEW_RIGHT -> KeyShortcut.PREVIEW_PAGE_UP
+        KeyShortcut.ONBOARDING_RIGHT -> KeyShortcut.ONBOARDING_LEFT
         else -> this
     }
 
 private fun ShortcutFeatures.lists(scope: ShortcutScope) = when (scope) {
-    ShortcutScope.APP, ShortcutScope.MAIN_SCREENS -> true
+    ShortcutScope.APP, ShortcutScope.MAIN_SCREENS, ShortcutScope.ONBOARDING -> true
     ShortcutScope.LISTS, ShortcutScope.SONG, ShortcutScope.PRINT_PREVIEW -> areSongsEnabled
     ShortcutScope.METRONOME -> isMetronomeEnabled
     ShortcutScope.BACKING -> areBackingTracksEnabled

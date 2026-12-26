@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.presentation.resources.shortcut_tuner
 import com.pandulapeter.campfire.presentation.resources.shortcut_zoom
 import com.pandulapeter.campfire.presentation.resources.shortcut_zoom_reset
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
+import com.pandulapeter.campfire.presentation.resources.settings_onboarding
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
 import com.pandulapeter.campfire.presentation.resources.song_editor_format_bold
 import com.pandulapeter.campfire.presentation.resources.song_editor_format_italic
@@ -125,7 +126,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.TUNER -> Res.string.shortcut_tuner
     KeyShortcut.BLACKOUT -> Res.string.shortcut_blackout
     KeyShortcut.AUDIENCE_WINDOW -> Res.string.shortcut_audience_window
-    KeyShortcut.PREVIEW_PAGE_UP -> Res.string.shortcut_preview_turn
+    KeyShortcut.PREVIEW_PAGE_UP, KeyShortcut.ONBOARDING_LEFT -> Res.string.shortcut_preview_turn
     KeyShortcut.PREVIEW_HOME -> Res.string.shortcut_preview_ends
     KeyShortcut.SCREEN_1,
     KeyShortcut.SCREEN_2,
@@ -153,7 +154,8 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.PREVIEW_PAGE_DOWN,
     KeyShortcut.PREVIEW_END,
     KeyShortcut.PREVIEW_LEFT,
-    KeyShortcut.PREVIEW_RIGHT -> null
+    KeyShortcut.PREVIEW_RIGHT,
+    KeyShortcut.ONBOARDING_RIGHT -> null
 }
 
 /** What a group of the shortcuts sheet is headed with. */
@@ -167,6 +169,7 @@ val ShortcutScope.title
         ShortcutScope.BACKING -> Res.string.backing
         ShortcutScope.EDITOR -> Res.string.shortcut_group_editor
         ShortcutScope.PRINT_PREVIEW -> Res.string.shortcut_group_print_preview
+        ShortcutScope.ONBOARDING -> Res.string.settings_onboarding
     }
 
 /** What Ctrl / Cmd + the scroll wheel does in a group that lists it ([ShortcutGroup.isCommandScrollListed]). */

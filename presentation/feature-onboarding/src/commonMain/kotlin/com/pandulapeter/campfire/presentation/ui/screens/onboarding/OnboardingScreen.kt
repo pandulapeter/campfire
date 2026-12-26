@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntOffset
+import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import com.pandulapeter.campfire.presentation.ui.navigation.nextOnboardingStep
 import com.pandulapeter.campfire.presentation.ui.navigation.onboardingSteps
@@ -86,24 +87,7 @@ fun OnboardingScreen(
     val currentStep = holders.navigator.onboardingStep
     val currentSteps by rememberUpdatedState(steps)
     val pagerState = rememberPagerState(initialPage = steps.indexOf(currentStep).coerceAtLeast(0)) { currentSteps.size }
-    // Claims the back gesture while there is a page to go back to, rather than leaving it to the back stack's handler,
-    // which would preview the screen under the onboarding while the finger is down and then only change the page once it
-    // lifts. Registered whether or not it is enabled, since a handler that comes and goes changes the order the
-    // dispatcher picks between handlers in.
-    val backGesture = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
-    NavigationBackHandler(
-        state = backGesture,
-        isBackEnabled = holders.navigator.isOnboardingBackToPreviousStep,
-        onBackCompleted = holders.navigator::navigateBack,
-    )
-    val backProgress = remember(backGesture) {
-        {
-            (backGesture.transitionState as? NavigationEventTransitionState.InProgress)
-                ?.takeIf { it.direction == NavigationEventTransitionState.TRANSITIONING_BACK }
-                ?.latestEvent
-                ?.progress
-        }
-    }
+    val backProgress = rememberBackGestureProgress(holders.navigator)
     // The pager follows the step, and a back gesture moves it with the finger towards the page before, inside one scroll
     // that lasts the gesture (as the settings screen's tabs do); letting go animates on from wherever it left the pages,
     // to the page before, which the handler has just made the step, or back where it was for a cancelled gesture.
@@ -127,7 +111,10 @@ fun OnboardingScreen(
         }
     }
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.contentEdges.withMinTopEdge),
+        modifier = Modifier
+            .onboardingKeyboardShortcuts(navigator = holders.navigator, dialogHost = holders.dialogHost, steps = steps)
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.contentEdges.withMinTopEdge),
     ) {
         val isCompact = maxHeight < ONBOARDING_MARK_MIN_HEIGHT
         val sideMargin = onboardingSideMargin(maxWidth)
@@ -193,6 +180,32 @@ fun OnboardingScreen(
                 onClose = holders.navigator::closeOnboarding,
                 onNext = { holders.navigator.showNextOnboardingStep(screenAfter = holders.importReportState.screenAfterOnboarding()) },
             )
+        }
+    }
+}
+
+/**
+ * How far a back gesture to the page before has got, null while there is none.
+ *
+ * Claims the back gesture while there is a page to go back to, rather than leaving it to the back stack's handler, which
+ * would preview the screen under the onboarding while the finger is down and then only change the page once it lifts.
+ * Registered whether or not it is enabled, since a handler that comes and goes changes the order the dispatcher picks
+ * between handlers in.
+ */
+@Composable
+private fun rememberBackGestureProgress(navigator: Navigator): () -> Float? {
+    val backGesture = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = backGesture,
+        isBackEnabled = navigator.isOnboardingBackToPreviousStep,
+        onBackCompleted = navigator::navigateBack,
+    )
+    return remember(backGesture) {
+        {
+            (backGesture.transitionState as? NavigationEventTransitionState.InProgress)
+                ?.takeIf { it.direction == NavigationEventTransitionState.TRANSITIONING_BACK }
+                ?.latestEvent
+                ?.progress
         }
     }
 }

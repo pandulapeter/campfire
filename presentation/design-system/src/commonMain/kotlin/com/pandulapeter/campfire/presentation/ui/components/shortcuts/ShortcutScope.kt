@@ -37,4 +37,7 @@ enum class ShortcutScope {
 
     /** The export screen's print preview. */
     PRINT_PREVIEW,
+
+    /** The onboarding, on a first run or opened again from Settings. */
+    ONBOARDING,
 }

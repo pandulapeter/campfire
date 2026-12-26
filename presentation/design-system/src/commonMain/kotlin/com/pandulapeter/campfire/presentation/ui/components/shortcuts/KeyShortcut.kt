@@ -194,6 +194,10 @@ enum class KeyShortcut(
     PREVIEW_LEFT(KeyChord.plain(Key.DirectionLeft, "←"), ShortcutScope.PRINT_PREVIEW),
     PREVIEW_RIGHT(KeyChord.plain(Key.DirectionRight, "→"), ShortcutScope.PRINT_PREVIEW),
 
+    /** The onboarding's pages: the one lying either way, as Back and Next go to them, but never out of it. */
+    ONBOARDING_LEFT(KeyChord.plain(Key.DirectionLeft, "←"), ShortcutScope.ONBOARDING),
+    ONBOARDING_RIGHT(KeyChord.plain(Key.DirectionRight, "→"), ShortcutScope.ONBOARDING),
+
     /** The main screens switched on, in the chrome's order, Settings included. */
     SCREEN_1(KeyChord.command(Key.One, "1", alternates = setOf(Key.NumPad1)), ShortcutScope.MAIN_SCREENS, ShortcutPlatforms.DESKTOP_AND_WEB),
     SCREEN_2(KeyChord.command(Key.Two, "2", alternates = setOf(Key.NumPad2)), ShortcutScope.MAIN_SCREENS, ShortcutPlatforms.DESKTOP_AND_WEB),

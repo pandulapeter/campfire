@@ -110,7 +110,7 @@ class ShortcutListingTest {
     @Test
     fun `a feature switched off takes its keys and read only mode every key whose control it hides`() {
         val withoutSongs = listed(AppBuild.WINDOWS, everything.copy(areSongsEnabled = false))
-        assertEquals(listOf(ShortcutScope.APP, ShortcutScope.MAIN_SCREENS, ShortcutScope.METRONOME, ShortcutScope.BACKING), withoutSongs.map { it.scope })
+        assertEquals(listOf(ShortcutScope.APP, ShortcutScope.MAIN_SCREENS, ShortcutScope.METRONOME, ShortcutScope.BACKING, ShortcutScope.ONBOARDING), withoutSongs.map { it.scope })
         assertFalse(ShortcutScope.METRONOME in listed(AppBuild.WINDOWS, everything.copy(isMetronomeEnabled = false)).map { it.scope })
         val tunerOff = listed(AppBuild.WINDOWS, everything.copy(isTunerEnabled = false)).flatMap { group -> group.rows.flatMap { it.shortcuts } }
         assertFalse(KeyShortcut.TUNER in tunerOff)
