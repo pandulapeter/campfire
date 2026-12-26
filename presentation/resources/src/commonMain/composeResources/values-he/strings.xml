@@ -368,7 +368,7 @@
     <string name="songs_sort">מיון שירים</string>
     <string name="songs_filter">סינון שירים</string>
     <string name="songs_filter_active">סינון שירים, יש מסננים פעילים</string>
-    <string name="songs_unsorted_label">0 - 9</string>
+    <string name="songs_unsorted_label">&#x2066;0 - 9&#x2069;</string>
     <string name="songs_unknown_artist">אמן לא ידוע</string>
     <string name="songs_random_picks">בחירות אקראיות</string>
     <string name="songs_random_picks_refresh">בחירה חדשה</string>
@@ -558,7 +558,7 @@
     <!-- A setlist's total duration, as a show's length is named: how long its songs take to play. -->
     <string name="setlists_total_duration">משך ההופעה: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
-    <string name="setlists_total_duration_minimum">%1$s+</string>
+    <string name="setlists_total_duration_minimum">&#x2066;%1$s+&#x2069;</string>
     <string name="setlists_duplicate_setlist">שכפול הסט־ליסט</string>
     <string name="setlists_duplicate_title">%1$s (עותק)</string>
     <string name="setlists_archive">העברה לארכיון</string>
@@ -1978,10 +1978,10 @@
     <string name="app_update_update">עדכון</string>
     <string name="app_update_continue_offline">המשך במצב לא מקוון</string>
     <string name="app_update_later">אחר כך</string>
-    <string name="app_update_new_version">Campfire %1$s יצא</string>
+    <string name="app_update_new_version">&#x2066;Campfire %1$s&#x2069; יצא</string>
     <string name="app_update_new_version_hint">אפשר להוריד את הגרסה החדשה מהמקום שממנו הגיע Campfire.</string>
     <string name="app_update_new_version_hint_microsoft_store">גרסה חדשה יותר מחכה ב־Microsoft Store. יש לסגור את Campfire לפני העדכון, כדי שהעדכון יוכל להסתיים.</string>
-    <string name="app_update_requires_os">Campfire %1$s דורש %2$s ומעלה</string>
+    <string name="app_update_requires_os">&#x2066;Campfire %1$s&#x2069; דורש %2$s ומעלה</string>
     <string name="app_update_downloaded">העדכון הורד</string>
     <string name="app_update_downloaded_hint">Campfire צריך להפעיל את עצמו מחדש כדי להשלים את ההתקנה.</string>
     <string name="app_update_restart">הפעלה מחדש</string>

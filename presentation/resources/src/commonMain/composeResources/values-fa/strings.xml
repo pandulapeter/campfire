@@ -324,7 +324,7 @@
     <string name="songs_sort">مرتب‌سازی آهنگ‌ها</string>
     <string name="songs_filter">فیلتر آهنگ‌ها</string>
     <string name="songs_filter_active">فیلتر آهنگ‌ها، فیلترها روشن‌اند</string>
-    <string name="songs_unsorted_label">0 - 9</string>
+    <string name="songs_unsorted_label">&#x2066;0 - 9&#x2069;</string>
     <string name="songs_unknown_artist">هنرمند ناشناس</string>
     <string name="songs_random_picks">انتخاب‌های تصادفی</string>
     <string name="songs_random_picks_refresh">انتخاب‌های تازه</string>
@@ -509,7 +509,7 @@
     <!-- A setlist's total duration, as a show's length is named: how long its songs take to play. -->
     <string name="setlists_total_duration">مدت اجرا: %1$s</string>
     <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
-    <string name="setlists_total_duration_minimum">%1$s+</string>
+    <string name="setlists_total_duration_minimum">&#x2066;%1$s+&#x2069;</string>
     <string name="setlists_duplicate_setlist">رونوشت از فهرست اجرا</string>
     <string name="setlists_duplicate_title">%1$s (رونوشت)</string>
     <string name="setlists_archive">بایگانی فهرست اجرا</string>
@@ -1921,10 +1921,10 @@
     <string name="app_update_update">به‌روزرسانی</string>
     <string name="app_update_continue_offline">ادامه به‌صورت آفلاین</string>
     <string name="app_update_later">بعداً</string>
-    <string name="app_update_new_version">Campfire %1$s منتشر شد</string>
+    <string name="app_update_new_version">&#x2066;Campfire %1$s&#x2069; منتشر شد</string>
     <string name="app_update_new_version_hint">نسخهٔ جدیدتری از همان جایی که Campfire را گرفته‌اید آمادهٔ دانلود است.</string>
     <string name="app_update_new_version_hint_microsoft_store">نسخهٔ جدیدتری در Microsoft Store آماده است. پیش از به‌روزرسانی، Campfire را ببندید تا به‌روزرسانی کامل شود.</string>
-    <string name="app_update_requires_os">Campfire %1$s به %2$s یا جدیدتر نیاز دارد</string>
+    <string name="app_update_requires_os">&#x2066;Campfire %1$s&#x2069; به %2$s یا جدیدتر نیاز دارد</string>
     <string name="app_update_downloaded">به‌روزرسانی دانلود شد</string>
     <string name="app_update_downloaded_hint">Campfire برای پایان نصب باید دوباره راه‌اندازی شود.</string>
     <string name="app_update_restart">راه‌اندازی دوباره</string>
