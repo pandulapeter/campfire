@@ -43,7 +43,7 @@ Pridaj svoje piesne
 Čítanie bez použitia rúk
 • Listuj po stranách alebo stĺpcoch ťuknutím, klávesom alebo pedálom Bluetooth
 • Alebo automatické posúvanie vlastnou rýchlosťou každej piesne
-• Pero, zvýrazňovač a guma na kreslenie do piesne, aj v PDF
+• Kresli do piesne perom a zvýrazňovačom, aj v PDF
 • Obrazovka pre publikum: slová zobrazenej strany veľkým písmom na pripojenom televízore či projektore
 • Melódie ABC vykreslené ako noty
 • Obrázky v piesni a priložené PDF, nahrávky či videá
@@ -80,7 +80,7 @@ Metronóm a sprievodné stopy
 Organizácia a úpravy
 • Hľadaj podľa názvu, interpreta, štítku alebo textu
 • Vyber viac piesní a pridaj ich do setlistov, označ štítkami alebo exportuj
-• Obnova zmazaných piesní a setlistov do 30 dní
+• Obnova odstránených piesní a setlistov do 30 dní
 • Obaly a údaje o piesňach z internetu
 • Uprav pieseň tak, ako je vykreslená, alebo ako text ChordPro
 

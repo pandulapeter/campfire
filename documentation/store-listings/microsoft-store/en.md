@@ -45,7 +45,7 @@ Read hands-free
 • Turn a page or a column with a click, the arrow keys, or a Bluetooth page-turner pedal, and reach every line with Up and Down alone
 • Or auto-scroll: one column that moves by itself at each song's own speed
 • Draw on a song with a pen, a highlighter, and an eraser; the drawings are kept in the song file and printed in the PDF
-• An audience screen: the words of your page, large, on a second screen or in a window of their own, turning with your page
+• An audience screen: the lyrics on your page in large text, on a second screen or in a window of its own, turning pages when you do
 • ABC tunes and MusicXML scores drawn as sheet music, in the PDF too
 • Pictures on a song's pages, such as a photo of the sheet music, in the PDF too
 • Adjustable text size, bold lyrics, sections you can fold, and cover art and links to recordings with every song
@@ -63,13 +63,13 @@ Transpose, chords, and scales
 Setlists
 • Put songs in order and play through the whole set without stopping, the tempo changing on the next bar or beat
 • Every setlist keeps its own key, capo, and tempo for each song
-• Give the gig a date, see a countdown to it, and the set's total running time
+• Give the gig a date, and see a countdown to it and the set's total running time
 • Archive a setlist after the gig instead of deleting it
-• Restore a deleted song or setlist for 30 days on the device you deleted it on
+• Restore a deleted song or setlist within 30 days, on the device where you deleted it
 
 Print, share, and sync
 • Save a chord sheet or a whole setlist as a print-ready PDF, with your paper size and columns
-• Share a song or setlist as a link or QR code that anyone opens in Campfire, or follows to get your later changes, read only
+• Share a song or setlist as a link or QR code that anyone can open in Campfire, or follow to get your later changes
 • Back up the whole library as a zip
 • Optional sync through your own Dropbox or Google Drive, automatic after every change, with the app's settings too if you choose
 
@@ -149,7 +149,7 @@ A tuner for guitar, bass, ukulele, violin, mandolin, or banjo, with reference to
 A metronome that starts at every song's own tempo, time signature, and accents, with tap tempo and five sounds
 ```
 ```
-An audience screen: the words of your page, large, on a second screen or in a window of their own, turning with your page
+An audience screen: the lyrics on your page in large text, on a second screen or in a window of its own, turning pages when you do
 ```
 ```
 Pictures on a song's pages, such as a photo of the sheet music, and PDFs, recordings, or videos attached to it
@@ -161,7 +161,7 @@ Edit a song as it is drawn, dragging chords onto their syllables, or as ChordPro
 Import ChordPro, plain text, PDF, and Word files, ABC tunes and MusicXML scores (drawn as sheet music), zip archives, and other songbook apps' backups
 ```
 ```
-Share a song or setlist as a link or QR code that anyone opens in Campfire, or follows to get your later changes
+Share a song or setlist as a link or QR code that anyone can open in Campfire, or follow to get your later changes
 ```
 ```
 Optional sync through your own Dropbox or Google Drive, with no other server in between

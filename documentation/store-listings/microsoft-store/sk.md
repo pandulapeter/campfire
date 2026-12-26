@@ -67,11 +67,11 @@ Setlisty
 • Každý setlist si pamätá vlastnú tóninu, kapodaster a tempo každej piesne
 • Daj koncertu dátum a sleduj odpočítavanie aj celkovú dĺžku setu
 • Po koncerte setlist archivuj, nemusíš ho mazať
-• Odstránenú pieseň alebo setlist môžeš do 30 dní obnoviť v zariadení, v ktorom prebehlo odstránenie
+• Odstránenú pieseň alebo setlist môžeš do 30 dní obnoviť v zariadení, kde boli odstránené
 
 Tlač, zdieľanie a synchronizácia
 • Ulož pieseň alebo celý setlist ako PDF pripravené na tlač, s tvojím formátom papiera a stĺpcami
-• Zdieľaj pieseň alebo setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire alebo ho sleduje a dostáva aj tvoje neskoršie zmeny, len na čítanie
+• Zdieľaj pieseň alebo setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire alebo ho sleduje a dostáva aj tvoje neskoršie zmeny
 • Zálohuj celú knižnicu do súboru zip
 • Voliteľná synchronizácia cez tvoj vlastný Dropbox alebo Disk Google, automaticky po každej zmene, a ak chceš, aj s nastaveniami aplikácie
 

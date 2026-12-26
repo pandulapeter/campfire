@@ -18,7 +18,7 @@ sheet, or the wallpaper's colors.
 ## Promotional text (170 characters max)
 
 ```
-New in 6.3: draw on your songs, show the words on a second screen, follow shared setlists, restore deleted songs, and import MusicXML scores.
+New in 6.3: draw on your songs, show lyrics on a second screen, follow shared setlists, restore deleted songs, and import MusicXML scores.
 ```
 
 ## Description (4,000 characters max)
@@ -37,8 +37,8 @@ Bring your songs
 Read hands-free
 • Turn a page or a column with a click, the arrow keys, or a Bluetooth page-turner pedal
 • Or auto-scroll at each song's own speed
-• Draw on a song with a pen, a highlighter, and an eraser, in the PDF too
-• An audience screen: your page's words, large, on a second screen or in a window
+• Draw on a song with a pen and a highlighter, and your drawings appear in its PDF too
+• An audience screen: the lyrics on your page in large text, on a second screen or in a window
 • ABC tunes drawn as sheet music
 • Pictures on a song's pages, and PDFs, recordings, or videos attached to it
 • Adjustable text size, foldable sections, cover art, and links to recordings
@@ -59,7 +59,7 @@ Setlists
 
 Print, share, and sync
 • Save a chord sheet or a setlist as a print-ready PDF, with your paper size and columns
-• Share a song or setlist as a link or QR code, to import or to follow with your later changes
+• Share a song or setlist as a link or QR code: others can import it, or follow it to get your later changes
 • Optional automatic sync of songs and settings through your own Dropbox or Google Drive
 
 Tuner
@@ -104,7 +104,7 @@ Campfire has no account and nothing to sign in to. Two public-domain demo songs 
 
 New in 6.3.0:
 • Draw on the song, in the menu of a song's page: a pen, a highlighter, and an eraser take the toolbar's place; Save writes the drawing into the song's file.
-• Audience screen, in the same menu: pick a connected display, or New window on a Mac with one screen, to show the page's words large there, turning with the page. Settings → Features → Audience screen turns it off.
+• Audience screen, in the same menu: pick a connected display, or New window on a Mac with one screen, to show the page's lyrics large there, following the page. Settings → Features → Audience screen turns it off.
 • Follow, in the review a shared Dropbox or Google Drive link opens: the song or setlist stays read only and gets its sender's later changes. It needs a link somebody else shared.
 • Delete song, in a song's menu on the Songs screen: the message that follows offers Undo, and Settings → Library → Recently deleted restores it for 30 days.
 • Import files, in the New button's menu on the Songs screen, reads MusicXML scores too.

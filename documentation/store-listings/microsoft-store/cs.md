@@ -71,7 +71,7 @@ Setlisty
 
 Tisk, sdílení a synchronizace
 • Ulož text s akordy nebo celý setlist jako PDF připravené k tisku, se svým formátem papíru a sloupci
-• Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, nebo ho začne sledovat a uvidí i tvé pozdější změny, jen pro čtení
+• Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, nebo ho začne sledovat a uvidí i tvé pozdější změny
 • Zálohuj celou knihovnu do souboru zip
 • Volitelná synchronizace přes tvůj vlastní Dropbox nebo Disk Google, automaticky po každé změně, a pokud chceš, i s nastavením aplikace
 

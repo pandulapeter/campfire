@@ -71,7 +71,7 @@ Repertorios
 
 Imprimir, compartir y sincronizar
 • Guarda una hoja de acordes o un repertorio entero como PDF listo para imprimir, con tu tamaño de papel y tus columnas
-• Comparte una canción o un repertorio como enlace o código QR que cualquiera puede abrir en Campfire, o seguir para recibir tus cambios posteriores, en solo lectura
+• Comparte una canción o un repertorio como enlace o código QR que cualquiera puede abrir en Campfire, o seguir para recibir tus cambios posteriores
 • Haz una copia de seguridad de toda la biblioteca en un zip
 • Sincronización opcional con tu propio Dropbox o Google Drive, automática tras cada cambio, también de los ajustes de la app si quieres
 

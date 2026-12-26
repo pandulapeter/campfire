@@ -71,7 +71,7 @@ Setlists
 
 Drucken, teilen und synchronisieren
 • Speichere ein Akkordblatt oder eine ganze Setlist als druckfertiges PDF, mit deinem Papierformat und deinen Spalten
-• Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, oder dem man folgt, um schreibgeschützt auch deine späteren Änderungen zu bekommen
+• Teile einen Song oder eine Setlist als Link oder QR-Code: Jeder kann ihn in Campfire öffnen oder ihm folgen, um auch deine späteren Änderungen zu bekommen
 • Sichere die ganze Bibliothek als Zip
 • Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, automatisch nach jeder Änderung, auf Wunsch auch für die Einstellungen der App
 
@@ -163,7 +163,7 @@ Einen Song direkt auf der Seite bearbeiten, mit Akkorden, die du auf ihre Silben
 Importiere ChordPro-, Text-, PDF- und Word-Dateien, ABC-Melodien und MusicXML-Partituren (als Noten gezeichnet), Zip-Archive und Backups anderer Songbook-Apps
 ```
 ```
-Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, oder dem man folgt, um auch deine späteren Änderungen zu bekommen
+Teile einen Song oder eine Setlist als Link oder QR-Code: Jeder kann ihn in Campfire öffnen oder ihm folgen, um auch deine späteren Änderungen zu bekommen
 ```
 ```
 Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, ohne weiteren Server dazwischen

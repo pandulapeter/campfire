@@ -71,7 +71,7 @@ Scalette
 
 Stampa, condividi e sincronizza
 • Salva una canzone o un'intera scaletta come PDF pronto per la stampa, con il tuo formato di carta e le tue colonne
-• Condividi una canzone o una scaletta come link o codice QR che chiunque può aprire in Campfire, o seguire per ricevere le tue modifiche successive, in sola lettura
+• Condividi una canzone o una scaletta come link o codice QR che chiunque può aprire in Campfire, o seguire per ricevere le tue modifiche successive
 • Fai il backup dell'intera libreria in un file zip
 • Sincronizzazione facoltativa tramite il tuo Dropbox o Google Drive, automatica dopo ogni modifica, anche delle impostazioni dell'app se vuoi
 

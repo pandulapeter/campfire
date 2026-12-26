@@ -39,7 +39,7 @@ Hozd a dalaidat
 Olvasás kéz nélkül
 • Lapozz oldalt vagy hasábot kattintással, nyilakkal vagy Bluetooth-pedállal
 • Vagy automatikus görgetés, dalonként saját sebességgel
-• Rajzolás a dalra tollal, szövegkiemelővel és radírral, a PDF-ben is
+• Rajzolj a dalra tollal és szövegkiemelővel, a PDF-ben is látszik
 • Közönségképernyő: az oldalad szövege nagyban, egy második képernyőn vagy ablakban
 • ABC-dallamok kottaként
 • Képek a dal oldalain, csatolt PDF-ek, felvételek vagy videók

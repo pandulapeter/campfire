@@ -72,7 +72,7 @@ Repertórios
 
 Imprimir, compartilhar e sincronizar
 • Salve uma cifra ou um repertório inteiro como PDF pronto para imprimir, com o seu tamanho de papel e suas colunas
-• Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire, ou segue para receber suas alterações futuras, somente para leitura
+• Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire, ou segue para receber suas alterações futuras
 • Faça backup da biblioteca inteira num arquivo zip
 • Sincronização opcional pelo seu próprio Dropbox ou Google Drive, automática a cada alteração, incluindo os ajustes do app, se você quiser
 

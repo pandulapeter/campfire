@@ -43,8 +43,8 @@ Dodaj swoje piosenki
 Czytanie bez użycia rąk
 • Przewracaj stronę lub kolumnę dotknięciem, klawiszem albo pedałem Bluetooth
 • Albo autoprzewijanie w tempie piosenki
-• Rysuj na piosence: pióro, zakreślacz i gumka, także w PDF
-• Ekran dla publiczności: duże słowa z twojej strony na podłączonym telewizorze lub projektorze
+• Rysuj na piosence piórem i zakreślaczem, także w PDF
+• Ekran dla publiczności: twoja strona dużymi literami na podłączonym telewizorze lub projektorze
 • Melodie ABC rysowane jako nuty
 • Obrazy na stronach piosenki oraz załączone PDF-y, nagrania i wideo
 • Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań

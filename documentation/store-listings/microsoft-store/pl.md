@@ -47,7 +47,7 @@ Czytanie bez użycia rąk
 • Przewracaj stronę lub kolumnę kliknięciem, z klawiatury albo pedałem Bluetooth do przewracania stron, a do każdej linijki dotrzesz samymi strzałkami w górę i w dół
 • Albo autoprzewijanie: jedna kolumna, która przewija się sama, z prędkością ustawioną dla każdej piosenki
 • Rysuj na piosence piórem i zakreślaczem, a poprawiaj gumką; rysunki są zapisywane w pliku piosenki i drukowane w PDF
-• Ekran dla publiczności: duże słowa z twojej strony na drugim ekranie lub w osobnym oknie, zmieniające się razem z twoją stroną
+• Ekran dla publiczności: twoja strona dużymi literami na drugim ekranie lub w osobnym oknie; zmienia się, gdy ty zmieniasz stronę
 • Melodie ABC i partytury MusicXML rysowane jako nuty, także w PDF
 • Obrazy na stronach piosenki, na przykład zdjęcie nut
 • Regulowany rozmiar tekstu, pogrubiony tekst, sekcje, które możesz zwinąć, a przy każdej piosence okładka i linki do nagrań
@@ -71,7 +71,7 @@ Setlisty
 
 Druk, udostępnianie i synchronizacja
 • Zapisz tekst z akordami lub całą setlistę jako PDF gotowy do druku, z twoim formatem papieru i kolumnami
-• Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire albo zacznie obserwować, by dostawać twoje późniejsze zmiany, tylko do odczytu
+• Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire albo zacznie obserwować, by dostawać twoje późniejsze zmiany
 • Zrób kopię zapasową całej biblioteki w pliku zip
 • Opcjonalna synchronizacja przez twojego Dropboksa albo twój Dysk Google, automatyczna po każdej zmianie, a jeśli chcesz, także z ustawieniami aplikacji
 
@@ -151,7 +151,7 @@ Tuner do gitary, basu, ukulele, skrzypiec, mandoliny i banjo, z dźwiękami wzor
 Metronom, który startuje z tempem, metrum i akcentami każdej piosenki, z wystukiwaniem tempa i pięcioma dźwiękami
 ```
 ```
-Ekran dla publiczności: duże słowa z twojej strony na drugim ekranie lub w osobnym oknie, zmieniające się razem z twoją stroną
+Ekran dla publiczności: twoja strona dużymi literami na drugim ekranie lub w osobnym oknie; zmienia się, gdy ty zmieniasz stronę
 ```
 ```
 Obrazy na stronach piosenki, na przykład zdjęcie nut, oraz załączone do niej pliki PDF, nagrania lub wideo

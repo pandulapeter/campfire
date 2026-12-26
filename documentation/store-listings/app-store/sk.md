@@ -51,7 +51,7 @@ Pridaj svoje piesne
 Čítanie bez použitia rúk
 • Listuj po stranách alebo stĺpcoch ťuknutím, klávesom alebo pedálom Bluetooth
 • Alebo automatické posúvanie vlastnou rýchlosťou každej piesne
-• Pero, zvýrazňovač a guma na kreslenie do piesne, aj v PDF
+• Kresli do piesne perom a zvýrazňovačom, aj v PDF
 • Obrazovka pre publikum: slová zobrazenej strany veľkým písmom na pripojenom televízore či projektore (iOS 27)
 • Melódie ABC vykreslené ako noty
 • Obrázky na stranách piesne a k nej priložené PDF, nahrávky či videá

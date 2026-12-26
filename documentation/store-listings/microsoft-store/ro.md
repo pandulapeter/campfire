@@ -47,7 +47,7 @@ Citire cu mâinile pe instrument
 • Întoarce o pagină sau o coloană cu un clic, cu tastele săgeți sau cu o pedală Bluetooth de întors pagini și ajungi la fiecare rând doar cu Sus și Jos
 • Sau derulare automată: o coloană care se mișcă singură, cu o viteză proprie pentru fiecare cântec
 • Desenează pe un cântec cu un stilou, un evidențiator și o radieră; desenele se păstrează în fișierul cântecului și apar în PDF
-• Ecranul publicului: versurile de pe pagina ta, cu litere mari, pe un al doilea ecran sau într-o fereastră separată, cu paginile întoarse odată cu ale tale
+• Ecranul publicului: versurile de pe pagina ta, cu litere mari, pe un al doilea ecran sau într-o fereastră separată, care întoarce pagina odată cu tine
 • Melodii ABC și fișiere MusicXML desenate ca partitură, și în PDF
 • Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și în PDF
 • Mărimea textului reglabilă, versuri îngroșate, secțiuni pe care le poți plia, iar la fiecare cântec coperta și linkuri spre înregistrări
@@ -67,11 +67,11 @@ Liste
 • Fiecare listă păstrează propria tonalitate, propriul capodastru și propriul tempo pentru fiecare cântec
 • Dă-i concertului o dată, vezi numărătoarea inversă până la el și durata totală a setului
 • Arhivează o listă după concert în loc s-o ștergi
-• Restaurează un cântec sau o listă ștearsă, timp de 30 de zile, pe dispozitivul de pe care ai șters
+• Restaurează în cel mult 30 de zile un cântec sau o listă ștearsă, pe dispozitivul de pe care ai șters
 
 Tipărire, partajare, sincronizare
 • Salvează o fișă de acorduri sau o listă întreagă ca PDF gata de tipar, cu formatul de hârtie și coloanele alese de tine
-• Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire sau îl urmărește ca să primească modificările tale ulterioare, doar pentru citire
+• Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire sau îl urmărește ca să primească modificările tale ulterioare
 • Fă backup întregii biblioteci într-o arhivă zip
 • Sincronizare opțională prin propriul tău Dropbox sau Google Drive, automată după fiecare modificare, inclusiv pentru setările aplicației, dacă alegi asta
 
@@ -151,7 +151,7 @@ Un acordor pentru chitară, bas, ukulele, vioară, mandolină sau banjo, cu tonu
 Un metronom care pornește în tempoul, măsura și accentele fiecărui cântec, cu tempo bătut cu degetul și cinci sunete
 ```
 ```
-Ecranul publicului: versurile de pe pagina ta, cu litere mari, pe un al doilea ecran sau într-o fereastră separată, cu paginile întoarse odată cu ale tale
+Ecranul publicului: versurile de pe pagina ta, cu litere mari, pe un al doilea ecran sau într-o fereastră separată, care întoarce pagina odată cu tine
 ```
 ```
 Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și PDF-uri, înregistrări sau videoclipuri atașate lui

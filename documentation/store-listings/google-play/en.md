@@ -41,8 +41,8 @@ Bring your songs
 Read hands-free
 • Turn a page or a column with a tap, a key, or a Bluetooth page-turner pedal
 • Or auto-scroll at each song's own speed
-• Draw on a song with a pen, a highlighter, and an eraser, in the PDF too
-• An audience screen: your page's words, large, on a connected TV or projector
+• Draw on a song with a pen and a highlighter, and your drawings appear in its PDF too
+• An audience screen: the lyrics on your page in large text, on a connected TV or projector
 • ABC tunes drawn as sheet music
 • Pictures on a song's pages, and PDFs, recordings, or videos attached to it
 • Adjustable text size, foldable sections, cover art, and links to recordings
@@ -62,7 +62,7 @@ Setlists
 
 Print, share, and sync
 • Save a chord sheet or a setlist as a print-ready PDF, with your paper size and columns
-• Share a song or setlist as a link or QR code, to import or to follow with your later changes
+• Share a song or setlist as a link or QR code: others can import it, or follow it to get your later changes
 • Optional automatic sync of songs and settings through your own Dropbox or Google Drive
 
 Tuner
@@ -78,7 +78,7 @@ Metronome and backing tracks
 Organizing and editing
 • Search by title, artist, tag, or lyrics
 • Select several songs to add to setlists, tag, or export
-• Restore deleted songs and setlists for 30 days
+• Restore deleted songs and setlists within 30 days
 • Find a song's cover art and details online
 • Edit a song as it is drawn, or as ChordPro text
 

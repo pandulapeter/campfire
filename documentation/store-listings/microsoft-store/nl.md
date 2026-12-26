@@ -67,11 +67,11 @@ Setlists
 • Elke setlist bewaart per nummer zijn eigen toonsoort, capo en tempo
 • Geef het optreden een datum, zie het aftellen ernaartoe en de totale speelduur van de set
 • Archiveer een setlist na het optreden in plaats van hem te verwijderen
-• Herstel een verwijderd nummer of een verwijderde setlist, 30 dagen lang, op het apparaat waarop je die hebt verwijderd
+• Herstel een verwijderd nummer of een verwijderde setlist binnen 30 dagen, op het apparaat waarop je die hebt verwijderd
 
 Printen, delen en synchroniseren
 • Bewaar een akkoordenblad of een hele setlist als printklare PDF, met jouw papierformaat en kolommen
-• Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, of volgt om je latere wijzigingen te krijgen, alleen-lezen
+• Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, of volgt om je latere wijzigingen te krijgen
 • Maak een back-up van de hele bibliotheek als zip
 • Optionele synchronisatie via je eigen Dropbox of Google Drive, automatisch na elke wijziging, desgewenst ook van de instellingen van de app
 

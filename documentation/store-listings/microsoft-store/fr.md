@@ -71,7 +71,7 @@ Setlists
 
 Impression, partage et synchronisation
 • Enregistre une chanson ou toute une setlist en PDF prêt à imprimer, avec ton format de papier et tes colonnes
-• Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, ou suivre pour recevoir tes modifications ultérieures, en lecture seule
+• Partage une chanson ou une setlist par un lien ou un code QR que tout le monde peut ouvrir dans Campfire, ou suivre pour recevoir tes modifications ultérieures
 • Sauvegarde toute la bibliothèque dans un zip
 • Synchronisation facultative via ton propre Dropbox ou Google Drive, automatique après chaque modification, avec les réglages de l'app aussi si tu le souhaites
 

@@ -71,7 +71,7 @@ Listák
 
 Nyomtatás, megosztás, szinkronizálás
 • Ments el egy akkordlapot vagy egy egész listát nyomtatásra kész PDF-ként, a választott papírmérettel és hasábszámmal
-• Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, vagy követheti, és akkor a későbbi változtatásaidat is megkapja, csak olvasásra
+• Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, vagy követheti, és akkor a későbbi változtatásaidat is megkapja
 • A teljes könyvtár biztonsági mentése egyetlen zip-fájlba
 • Opcionális szinkronizálás a saját Dropboxodon vagy Google Drive-odon keresztül, minden változtatás után automatikusan, és ha szeretnéd, az alkalmazás beállításaival együtt
 
