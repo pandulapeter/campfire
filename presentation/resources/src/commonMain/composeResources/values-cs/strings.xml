@@ -1519,7 +1519,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Notace: %1$s</string>
     <string name="field_problem_unknown_instrument">Tento nástroj Campfire nezná, a tak tato stopa zůstane potichu.</string>
-    <string name="field_problem_unknown_tune_instrument">Na tento nástroj Campfire melodie nehraje, a tak ji hraje vibrafon.</string>
+    <string name="field_problem_unknown_tune_instrument">Na tento nástroj Campfire melodii nehraje, a tak ji hraje vibrafon.</string>
     <string name="field_problem_unreadable_step">Tento krok nelze přečíst, a tak zazní jako pauza.</string>
     <string name="field_problem_needs_newer_version">Tento styl potřebuje novější verzi Campfire, a tak místo něj hraje automatický.</string>
     <string name="field_problem_bar_off_resolution">Kroky tohoto taktu nesedí do počtu kroků na dobu, a tak zazní tak, jak je zapsán, ale v mřížce kroků ho upravit nelze.</string>

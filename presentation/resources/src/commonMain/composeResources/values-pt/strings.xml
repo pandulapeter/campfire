@@ -1465,7 +1465,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Notação: %1$s</string>
     <string name="field_problem_unknown_instrument">O Campfire não conhece este instrumento, por isso esta faixa fica em silêncio.</string>
-    <string name="field_problem_unknown_tune_instrument">O Campfire não toca melodias neste instrumento, por isso é o vibrafone que a toca.</string>
+    <string name="field_problem_unknown_tune_instrument">O Campfire não toca a melodia neste instrumento, por isso é o vibrafone que a toca.</string>
     <string name="field_problem_unreadable_step">Este passo não pode ser lido, por isso soa como uma pausa.</string>
     <string name="field_problem_needs_newer_version">Este estilo precisa de uma versão mais recente do Campfire, por isso o automático toca no lugar dele.</string>
     <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam nos passos por tempo, por isso ele soa como está escrito, mas não pode ser editado na grade de passos.</string>

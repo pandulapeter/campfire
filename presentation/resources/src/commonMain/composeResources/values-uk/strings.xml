@@ -1523,7 +1523,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Ноти: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire не знає цього інструмента, тож ця доріжка мовчить.</string>
-    <string name="field_problem_unknown_tune_instrument">Campfire не грає мелодій на цьому інструменті, тож її грає вібрафон.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire не грає мелодію на цьому інструменті, тож її грає вібрафон.</string>
     <string name="field_problem_unreadable_step">Цей крок не вдається прочитати, тож він звучить як пауза.</string>
     <string name="field_problem_needs_newer_version">Цей стиль потребує новішої версії Campfire, тож замість нього грає автоматичний.</string>
     <string name="field_problem_bar_off_resolution">Кроки цього такту не відповідають кількості кроків на долю, тож він звучить, як записано, але редагувати його в сітці кроків не можна.</string>
