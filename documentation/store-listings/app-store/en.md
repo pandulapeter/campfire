@@ -30,7 +30,7 @@ Lyrics, setlists, and a tuner
 ## Promotional text (170 characters max)
 
 ```
-New in 6.2: find songs by their lyrics, pause a song's backing and resume from the same bar, move a changed tempo or key into the song file, and read lyrics in bold.
+New in 6.3: draw on your songs, show the words on a TV or projector (iOS 27), follow shared setlists, restore deleted songs, and import MusicXML scores.
 ```
 
 ## Description (4,000 characters max)
@@ -38,59 +38,57 @@ New in 6.2: find songs by their lyrics, pause a song's backing and resume from t
 ```
 Campfire is a songbook app for lyrics and chords. Keep your chord sheets in one place, transpose them to a key you can sing, and read them while your hands are busy with an instrument. A metronome, a tuner, and a band to play along with come with every song.
 
-A song flows into as many columns as the screen has room for, so you turn as few pages as possible.
+A song flows into as many columns as the screen has room for.
 
 You bring the songs: paste a chord sheet, import your files, or write your own. Campfire has no song catalog.
 
 Bring your songs
-• Paste, drop, or share a chord sheet, a web page, or just its link: the page's clutter is left out, and the chords become chords you can transpose
-• Import ChordPro, text, PDF, Word, and ABC files, zip archives, and other songbook apps' backups
+• Paste, drop, or share a chord sheet, a web page, or just its link: the clutter is left out, and the chords can be transposed
+• Import ChordPro, text, PDF, Word, ABC, and MusicXML files, zip archives, and other songbook apps' backups
 
 Read hands-free
 • Turn a page or a column with a tap, a key, or a Bluetooth page-turner pedal
-• Or auto-scroll: one column that moves by itself at each song's own speed
+• Or auto-scroll at each song's own speed
+• Draw on a song with a pen, a highlighter, and an eraser, in the PDF too
+• An audience screen: your page's words, large, on a connected TV or projector (iOS 27)
 • ABC tunes drawn as sheet music
-• Pictures on a song's pages, such as a photo of the sheet music
+• Pictures on a song's pages, and PDFs, recordings, or videos attached to it
 • Adjustable text size, foldable sections, cover art, and links to recordings
-• A lyrics-only view for singers
+• Chords above the lyrics, inside them, or hidden for singers
 • Read only mode keeps a stray tap from changing a song mid-set
 
 Transpose, chords, and scales
 • Transpose a song and set the capo: Campfire names the key the band hears, or moves only the shapes and keeps the key
-• Chord diagrams for guitar, ukulele, mandolin, banjo, or keyboard, in alternate tunings too
-• Every key's common chords, and every scale drawn and played on your instrument
-• Every song suggests the scales that fit it, and its tabs are moved to your instrument
+• Chord diagrams for guitar, ukulele, mandolin, banjo, or keyboard, in alternate tunings too, and tabs moved to your instrument
+• Every key's common chords, every scale drawn and played, and the scales that fit each song
 • Chords in standard, German (H), Latin (Do Re Mi), Nashville, Roman, or Sargam notation
 
 Setlists
 • Play through the whole set, the tempo changing on the next bar or beat
 • Every setlist keeps its own key, capo, and tempo for each song
 • A gig date with a countdown, and the set's total running time
-• Archive a setlist after the gig instead of deleting it
+• Archive a setlist after the gig, or restore a deleted song or setlist within 30 days
 
 Print, share, and sync
 • Save a chord sheet or a setlist as a print-ready PDF, with your paper size and columns
-• Share a song or setlist as a link or QR code that anyone opens in Campfire, kept up to date
-• Optional automatic sync through your own Dropbox or Google Drive
+• Share a song or setlist as a link or QR code, to import or to follow with your later changes
+• Optional automatic sync of songs and settings through your own Dropbox or Google Drive
 
 Tuner
 • Tune a guitar, bass, ukulele, violin, mandolin, or banjo string by string, in many tunings, or any instrument chromatically
-• Reference tones to tune by ear
 • It listens only while it is on screen, and keeps nothing it hears
 
 Metronome and backing tracks
 • Every song keeps its own tempo, time signature, and accents, tempo changes included
 • Tap tempo, subdivisions, and five sounds
 • A flash on every beat, and it keeps clicking with the screen locked
-• Practice with backing tracks: a band plays a song's chords and tabs, or a progression, in styles you edit
+• Backing tracks: a band plays a song's chords and tabs, or a progression, in styles you edit
 
 Organizing and editing
 • Search by title, artist, tag, or lyrics
-• Select several songs at once to add them to setlists, tag them, or export them
-• Tags and languages stored in the song files, with 14 tag colors
-• Find a song's cover art and details online, only when you ask
+• Select several songs to add to setlists, tag, or export
+• Find a song's cover art and details online
 • Edit a song as it is drawn, or as ChordPro text
-• Attach a PDF, a recording, or a video to a song and open it there
 
 Make it yours
 • Light and dark themes, a sepia slider, and ten color schemes
@@ -100,7 +98,7 @@ Make it yours
 • English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, Ukrainian, Dutch, Greek, and Persian, switchable inside the app
 
 Your songs are yours
-Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects nothing personal: no ads and no tracking. It goes online only when you ask, for your songs' pictures, and for an anonymous daily update check. You can export everything at any time.
+Your library is a folder of ChordPro text files on your device. Campfire works offline, needs no account, and collects nothing personal: no ads and no tracking. It goes online only when you ask, for your songs' pictures, for links you follow, and for an anonymous daily update check. You can export everything.
 
 Campfire is open source under the Mozilla Public License 2.0.
 ```
@@ -134,18 +132,19 @@ https://campfire-songbook.com/
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
-New in 6.2.0:
-• The search on the Songs screen finds lyrics too, from three letters: search for "Orleans" to find the demo "House of the Rising Sun", with the matching line under it.
-• That song's page has its own backing button beside the page buttons (Settings → Features → Backing tracks, on by default): it plays, pauses, and resumes from the same bar, with a stop button beside it while it plays.
-• In a song, tap the key in the toolbar or the tempo at the bottom, change a value, then tap Move to song file to write it into the song's file; the message that follows offers Undo.
-• Backing is now a tab of its own after Setlists.
-• Settings → Song: Bold lyrics.
+New in 6.3.0:
+• Draw on the song, in the menu of a song's page: a pen, a highlighter, and an eraser take the toolbar's place; Save writes the drawing into the song's file.
+• Audience screen, in the same menu, from iOS 27 and iPadOS 27 on: shows the page's words large on an external display connected by cable or AirPlay, turning with the page; without one, it says how to connect it.
+• Follow, in the review a shared Dropbox or Google Drive link opens: the song or setlist stays read only and gets its sender's later changes. It needs a link somebody else shared.
+• Delete song, in a song's menu on the Songs screen: the message that follows offers Undo, and Settings → Library → Recently deleted restores it for 30 days.
+• Import files, in the New button's menu on the Songs screen, reads MusicXML scores too.
+• Settings → Song: Show chords inline, Background behind chords, and Chord distance.
 
 The microphone is used only by the Tuner tab (and the tuner sheet opened from a song), and is asked for only when the user taps the button on that page. It is listened to only while that page is on screen; nothing it hears is recorded, kept, or sent anywhere.
 
 The one request the app makes on its own is the update check: at most once a day it downloads a small file from campfire-songbook.com (the app's own website) whose address names only the platform and the app's version, and, if a newer version is out, says so and offers to open the App Store page. Nothing else is sent but the app's name and version in the request's User-Agent: no identifier and nothing of the user, the device, the settings, or the library. Settings → Features → Update check turns it off.
 
-Every other network use is a feature the user starts: optional sync with the user's own Dropbox or Google Drive account (Settings → Library, not needed to review anything else); sharing a song or setlist as a public link in that same Dropbox or Google Drive; opening a shared link, which downloads it from dl.dropboxusercontent.com, www.googleapis.com, or, for a setlist the app's own website offers, campfire-songbook.com, with no account; cover art for songs, an image downloaded from the address a song names and a search of MusicBrainz and the iTunes Search API, opened by tapping the cover in the "About the song" sheet; the same cover images for the songs a placed Home Screen widget can show, as its thumbnails (Settings → Features → Cover art turns covers off); the song details lookup, which searches the same two services; pictures named by an https address, downloaded once into the library when the user enters one with From a link in the editor's Image menu, taps Download on a missing picture, or opens the review of an import whose songs name one (Settings → Features → Pictures from links turns that off); and a web page shared to Campfire from the share sheet or pasted as its address alone, read once on the device, offscreen in the system's own web view (WKWebView), keeping only its text for the import (public https hosts only, never the local network; Settings → Features → Pages from links turns that off). Everything else works offline.
+Every other network use is a feature the user starts: optional sync with the user's own Dropbox or Google Drive account (Settings → Library, not needed to review anything else); sharing a song or setlist as a public link in that same Dropbox or Google Drive; opening a shared link, which downloads it from dl.dropboxusercontent.com, www.googleapis.com, or, for a setlist the app's own website offers, campfire-songbook.com, with no account; following a shared Dropbox or Google Drive link instead, which asks the same service for its changes, at most once a minute and only with the app in front, until Unfollow; cover art for songs, an image downloaded from the address a song names and a search of MusicBrainz and the iTunes Search API, opened by tapping the cover in the "About the song" sheet; the same cover images for the songs a placed Home Screen widget can show, as its thumbnails (Settings → Features → Cover art turns covers off); the song details lookup, which searches the same two services; pictures named by an https address, downloaded once into the library when the user enters one with From a link in the editor's Image menu, taps Download on a missing picture, or opens the review of an import whose songs name one (Settings → Features → Pictures from links turns that off); and a web page shared to Campfire from the share sheet or pasted as its address alone, read once on the device, offscreen in the system's own web view (WKWebView), keeping only its text for the import (public https hosts only, never the local network; Settings → Features → Pages from links turns that off). Everything else works offline.
 
 The "audio" background mode keeps the metronome clicking, or a backing track playing, while the screen is locked; it plays only after the user starts it, and stops when they leave the screen it was started on.
 

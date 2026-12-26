@@ -39,15 +39,17 @@ You bring the songs: paste a chord sheet, import your files, or write your own. 
 Bring your songs
 • Paste a chord sheet or drag it onto the window, and it opens in the editor. Chords written above the lyrics become real chords you can transpose
 • Paste a whole web page, or just its link, and Campfire keeps only the song, leaving out the page's clutter, as it does for PDFs and Word documents
-• Import ChordPro, plain text, PDF, Word, and ABC files, whole zip archives, and other songbook apps' backups, reviewed before anything is saved
+• Import ChordPro, plain text, PDF, Word, ABC, and MusicXML files, whole zip archives, and other songbook apps' backups, reviewed before anything is saved
 
 Read hands-free
 • Turn a page or a column with a click, the arrow keys, or a Bluetooth page-turner pedal, and reach every line with Up and Down alone
 • Or auto-scroll: one column that moves by itself at each song's own speed
-• ABC tunes drawn as sheet music, in the PDF too
+• Draw on a song with a pen, a highlighter, and an eraser; the drawings are kept in the song file and printed in the PDF
+• An audience screen: the words of your page, large, on a second screen or in a window of their own, turning with your page
+• ABC tunes and MusicXML scores drawn as sheet music, in the PDF too
 • Pictures on a song's pages, such as a photo of the sheet music, in the PDF too
 • Adjustable text size, bold lyrics, sections you can fold, and cover art and links to recordings with every song
-• Switch the chords off for the people in the room who only sing
+• Chords above the lyrics or inside them, on a background if you like, or switched off for the people in the room who only sing
 • Read only mode keeps a stray click from changing a song mid-set
 
 Transpose, chords, and scales
@@ -63,12 +65,13 @@ Setlists
 • Every setlist keeps its own key, capo, and tempo for each song
 • Give the gig a date, see a countdown to it, and the set's total running time
 • Archive a setlist after the gig instead of deleting it
+• Restore a deleted song or setlist for 30 days on the device you deleted it on
 
 Print, share, and sync
 • Save a chord sheet or a whole setlist as a print-ready PDF, with your paper size and columns
-• Share a song or setlist as a link or QR code that anyone opens in Campfire, kept up to date with your changes
+• Share a song or setlist as a link or QR code that anyone opens in Campfire, or follows to get your later changes, read only
 • Back up the whole library as a zip
-• Optional sync through your own Dropbox or Google Drive, automatic after every change
+• Optional sync through your own Dropbox or Google Drive, automatic after every change, with the app's settings too if you choose
 
 Tuner
 • Tune a guitar, bass, ukulele, violin, mandolin, or banjo string by string, in many tunings, or any instrument chromatically
@@ -102,7 +105,7 @@ Make it yours
 • English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, Ukrainian, Dutch, Greek, and Persian, switchable inside the app
 
 Your songs are yours
-Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects nothing personal: no ads and no tracking. It goes online only for an anonymous daily update check and for what you ask of it: to sync and share through your own Dropbox or Google Drive, with no server in between, to open a shared link, to fetch cover images, song details, and the pictures songs link to, and to read, on your device, a web page whose link you paste. You can export everything at any time.
+Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects nothing personal: no ads and no tracking. It goes online only for an anonymous daily update check and for what you ask of it: to sync and share through your own Dropbox or Google Drive, with no server in between, to open a shared link or check one you follow for changes, to fetch cover images, song details, and the pictures songs link to, and to read, on your device, a web page whose link you paste. You can export everything at any time.
 
 Campfire is open source under the Mozilla Public License 2.0.
 ```
@@ -134,10 +137,10 @@ Lyrics and chords laid out in as many columns as the window has room for, so a s
 Chord diagrams for guitar, ukulele, mandolin, banjo, or keyboard, in alternate tunings too, in the shapes you actually play
 ```
 ```
-A Chords tab with every key's common chords, and any chord found by its name
+A Chords tab with every key's common chords, and a Scales tab that draws and plays every scale and mode on your instrument, with the scales that fit each song
 ```
 ```
-A Scales tab that draws and plays every scale and mode on your instrument, and the scales that fit each song
+Draw on a song with a pen, a highlighter, and an eraser; the drawings are kept in the song file and printed in the PDF
 ```
 ```
 A tuner for guitar, bass, ukulele, violin, mandolin, or banjo, with reference tones and a chromatic mode
@@ -146,7 +149,7 @@ A tuner for guitar, bass, ukulele, violin, mandolin, or banjo, with reference to
 A metronome that starts at every song's own tempo, time signature, and accents, with tap tempo and five sounds
 ```
 ```
-Select several songs at once to add them to setlists, tag them, set their languages, or export them
+An audience screen: the words of your page, large, on a second screen or in a window of their own, turning with your page
 ```
 ```
 Pictures on a song's pages, such as a photo of the sheet music, and PDFs, recordings, or videos attached to it
@@ -155,10 +158,10 @@ Pictures on a song's pages, such as a photo of the sheet music, and PDFs, record
 Edit a song as it is drawn, dragging chords onto their syllables, or as ChordPro text with syntax highlighting and error marks
 ```
 ```
-Import ChordPro, plain text, PDF, Word, and ABC files (drawn as sheet music), zip archives, and other songbook apps' backups
+Import ChordPro, plain text, PDF, and Word files, ABC tunes and MusicXML scores (drawn as sheet music), zip archives, and other songbook apps' backups
 ```
 ```
-Share a song or setlist as a link or QR code that anyone opens in Campfire
+Share a song or setlist as a link or QR code that anyone opens in Campfire, or follows to get your later changes
 ```
 ```
 Optional sync through your own Dropbox or Google Drive, with no other server in between
