@@ -62,16 +62,19 @@ public class PageTitleLines private constructor(
             val whole = PageHeading.comparable(pageTitle)
 
             fun isName(line: Line) = line.text.length <= MAX_NAME && line.text.any(Char::isLetter) && !PageHeading.isOnlyKind(line.text) && !PageCategory.isCategory(line.text) &&
-                partsOf(line.text).let { parts -> parts.isNotEmpty() && parts.all { part -> names.any { it == part || it.startsWith("$part ") || it.endsWith(" $part") } } } &&
+                partsOf(line.text).let { parts -> parts.isNotEmpty() && parts.all { part -> names.any { it.isNamedBy(part) } } } &&
                 // The whole of a title that runs the song's name into the site's says no more than that title does.
                 (line.words != whole || names.size == 1)
+
+            fun partOf(line: Line) = partsOf(line.text).minOf { part -> names.indexOfFirst { it.isNamedBy(part) } }
 
             // Whom the page's title credits the song to is its artist.
             fun isCredited(line: Line) = PageHeading.BY.split('|').any { "$it ${line.words}" isIn whole }
 
             val named = opening.indices.filter { at -> lines[opening[at]].let { it.isProminent && isName(it) && !isCredited(it) } }
             val nearest = named.lastOrNull() ?: return null
-            val at = named.filter { nearest - it <= MAX_OVER }.maxWith(compareBy({ lines[opening[it]].size ?: 1f }, { it }))
+            // Of two as large the page's own title settles which is the song, naming it in an earlier part.
+            val at = named.filter { nearest - it <= MAX_OVER }.maxWith(compareBy({ lines[opening[it]].size ?: 1f }, { -partOf(lines[opening[it]]) }, { it }))
             val title = lines[opening[at]]
 
             fun isArtist(line: Line) = isName(line) && line.text.none(Char::isDigit) && !(line.words isIn title.words) && !(title.words isIn line.words) &&
@@ -85,6 +88,8 @@ public class PageTitleLines private constructor(
 
         /** What [text] sets apart between its marks, without what it adds in brackets. */
         private fun partsOf(text: String) = text.replace(bracketed, " ").split(joint).map(PageHeading::comparable).filter(String::isNotEmpty)
+
+        private fun String.isNamedBy(part: String) = this == part || startsWith("$part ") || endsWith(" $part")
 
         private infix fun String.isIn(words: String) = " $this " in " $words "
 

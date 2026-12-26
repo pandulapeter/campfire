@@ -51,6 +51,17 @@ class PageTitleLinesTest {
     }
 
     @Test
+    fun `of two lines as large the one the page’s own title names first is its title`() {
+        val title = line("Riverlight", size = 2f, isHeading = true)
+        val artist = line("Dana Levi", size = 2f, isHeading = true)
+
+        assertEquals("Riverlight" to "Dana Levi", named("Riverlight - Dana Levi | Songbook", title, artist))
+        assertEquals("Riverlight" to "Dana Levi", named("Riverlight - Dana Levi | Songbook", artist, title))
+        // Both in one part of it say nothing by their order, and the nearer one is the song's.
+        assertEquals("Riverlight" to null, named("Akordi do pesme Riverlight - Dana Levi", line("Akordi do pesme", size = 2f), line("Riverlight", size = 2f)))
+    }
+
+    @Test
     fun `a line that is not set apart or that the page’s title does not set apart names nothing`() {
         assertNull(named("Riverlight - Songbook", line("Riverlight")))
         assertNull(named("Riverlight - Songbook", line("Lantern Hill", size = 2f)))
