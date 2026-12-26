@@ -1624,7 +1624,7 @@
     <string name="audience_screen_hint">Il pubblico vede le righe della tua pagina, grandi quanto possibile. La sua pagina cambia insieme alla tua.</string>
     <string name="audience_screen_none">Nessun altro schermo collegato</string>
     <string name="audience_screen_none_hint">Collega un proiettore, un televisore o un monitor via cavo, oppure senza fili dalle impostazioni di sistema, e apparirà qui. Se il sistema lo chiede, estendi questo schermo invece di duplicarlo.</string>
-    <string name="audience_screen_none_hint_ios">Apri il Centro di Controllo, seleziona Duplica schermo e scegli una Apple TV o un altro televisore con AirPlay, che apparirà qui. Anche uno schermo collegato via cavo appare qui.</string>
+    <string name="audience_screen_none_hint_ios">Apri il Centro di Controllo, seleziona Duplica schermo e scegli un\'Apple TV o un altro televisore con AirPlay, che apparirà qui. Anche uno schermo collegato via cavo appare qui.</string>
     <string name="audience_screen_none_hint_mac">Collega uno schermo via cavo, oppure seleziona Duplica schermo nel Centro di Controllo e scegli un televisore con AirPlay. Usalo come schermo separato, non duplicato, e apparirà qui.</string>
     <string name="audience_screen_none_hint_android">Collega un televisore o un proiettore con un adattatore da USB-C a HDMI, oppure senza fili se entrambi i dispositivi supportano Miracast, e apparirà qui. Non tutti i telefoni e i tablet possono inviare l’immagine via cavo.</string>
     <string name="audience_screen_unlisted_browser">Questo browser non può elencare i tuoi schermi. In Chrome o Edge, su un computer, appaiono qui, e Campfire riempie quello che scegli.</string>

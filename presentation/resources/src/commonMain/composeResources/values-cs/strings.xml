@@ -1681,7 +1681,7 @@
     <string name="audience_screen">Obrazovka pro publikum</string>
     <string name="audience_screen_hint">Publikum vidí řádky z tvé stránky, tak velké, jak se vejdou. Jeho stránka se otáčí s tvou.</string>
     <string name="audience_screen_none">Není připojena žádná další obrazovka</string>
-    <string name="audience_screen_none_hint">Připoj projektor, televizi nebo monitor kabelem, nebo bezdrátově v nastavení systému, a objeví se tady. Pokud se systém zeptá, rozšiř na něj tuto obrazovku, neduplikuj ji.</string>
+    <string name="audience_screen_none_hint">Připoj projektor, televizi nebo monitor kabelem, nebo bezdrátově v nastavení systému, a objeví se tady. Pokud se systém zeptá, rozšiř tuto obrazovku, neduplikuj ji.</string>
     <string name="audience_screen_none_hint_ios">Otevři Ovládací centrum, vyber Zrcadlení obrazovky a pak Apple TV nebo jinou televizi s AirPlay, a objeví se tady. Obrazovka připojená kabelem se tu objeví také.</string>
     <string name="audience_screen_none_hint_mac">Připoj obrazovku kabelem, nebo v Ovládacím centru vyber Zrcadlení obrazovky a televizi s AirPlay. Použij ji jako samostatný displej, ne zrcadlený, a objeví se tady.</string>
     <string name="audience_screen_none_hint_android">Připoj televizi nebo projektor adaptérem z USB-C na HDMI, nebo bezdrátově, pokud obě zařízení podporují Miracast, a objeví se tady. Ne každý telefon nebo tablet umí posílat obraz kabelem.</string>
