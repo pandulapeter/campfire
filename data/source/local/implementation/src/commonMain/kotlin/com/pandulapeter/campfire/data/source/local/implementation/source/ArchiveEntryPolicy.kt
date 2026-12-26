@@ -167,7 +167,7 @@ internal object ArchiveEntryPolicy {
      * titled by where it names no title itself, and which the import counts as a song where it decides whether an
      * archive known only by its bytes held anything to import.
      */
-    fun foreignSongs(file: ImportedFile): List<ImportedFile>? {
+    suspend fun foreignSongs(file: ImportedFile): List<ImportedFile>? {
         if (file.bytes.isEmpty()) return null
         if (!LibraryFiles.isImportableFileName(file.name) && LibraryFiles.isBinaryPropertyList(file.bytes)) {
             return OnSongArchive.files(file.bytes, maxSize = ImportLimits.MAX_IMPORT_SIZE, timeZone = TimeZone.currentSystemDefault())

@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -43,7 +44,7 @@ import kotlinx.serialization.json.JsonPrimitive
 internal object JsonSongs {
 
     /** The songs of [text] as ChordPro files under names unique within the batch, empty where there are none. */
-    fun read(text: String): List<ImportedFile> {
+    suspend fun read(text: String): List<ImportedFile> {
         if (text.length > ImportLimits.MAX_TEXT_FILE_SIZE) return emptyList()
         val root = ShallowJson.parse(text) ?: return emptyList()
         return Walk().apply { visit(root, depth = 0, nesting = 0) }.files
@@ -54,14 +55,20 @@ internal object JsonSongs {
         private val usedNames = BatchNames()
         private var nodes = 0
 
-        fun visit(element: JsonElement, depth: Int, nesting: Int) {
+        suspend fun visit(element: JsonElement, depth: Int, nesting: Int) {
             if (++nodes > MAX_NODES || depth > MAX_DEPTH) return
             when (element) {
                 is JsonArray -> element.forEach { visit(it, depth + 1, nesting) }
                 // An object that is a song is not looked inside: its versions or its history would be read twice.
                 is JsonObject -> {
                     val song = song(element)
-                    if (song != null) files += song else element.values.forEach { visit(it, depth + 1, nesting) }
+                    if (song == null) {
+                        element.values.forEach { visit(it, depth + 1, nesting) }
+                    } else {
+                        files += song
+                        // A backup of hundreds of songs takes seconds in a browser, whose page has only the one thread.
+                        yield()
+                    }
                 }
                 is JsonPrimitive -> {
                     // SongbookPro and others write some nested values as JSON inside a string.

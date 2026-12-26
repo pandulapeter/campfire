@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.source.local.implementation.source.ArchiveEntryPolicy
 import kotlin.random.Random
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -44,13 +45,13 @@ class OnSongArchiveTest {
     }
 
     @Test
-    fun `a property list of another program is none`() {
+    fun `a property list of another program is none`() = runTest {
         assertNull(OnSongArchive.files(keyedArchive(mapOf("\$class" to "Drawing", "title" to "Evening")), ImportLimits.MAX_IMPORT_SIZE, TimeZone.UTC))
         assertNull(ArchiveEntryPolicy.foreignSongs(ImportedFile("Drawing.archive", keyedArchive(mapOf("\$class" to "Drawing")))))
     }
 
     @Test
-    fun `an archive is read under any unknown name and only within its limit`() {
+    fun `an archive is read under any unknown name and only within its limit`() = runTest {
         val bytes = set(listOf(item(0, song("a", "Riverlight", "[G]Down by the [D]river", key = "G"))))
 
         assertEquals(ImportIntake.Decision.ReadWhole(ImportLimits.MAX_PROPERTY_LIST_SIZE), ImportIntake.decide("Evening.archive", bytes.size.toLong(), bytes))

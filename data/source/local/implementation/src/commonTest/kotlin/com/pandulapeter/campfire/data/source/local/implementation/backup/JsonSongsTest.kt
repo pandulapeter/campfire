@@ -10,38 +10,56 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class JsonSongsTest {
 
-    private fun texts(json: String) = JsonSongs.read(json).map { it.bytes.decodeToString() }
+    private suspend fun texts(json: String) = JsonSongs.read(json).map { it.bytes.decodeToString() }
 
     private fun song(title: String, extra: String = "") = """{"title": "$title", "content": "$SHEET"$extra}"""
 
     @Test
-    fun `reads a root array of songs`() {
+    fun `reads a root array of songs`() = runTest {
         val files = JsonSongs.read("[${song("One")}, ${song("Two")}]")
 
         assertEquals(listOf("One.cho", "Two.cho"), files.map { it.name })
     }
 
     @Test
-    fun `reads the songs inside a wrapper`() {
+    fun `other work goes on between the songs of a backup`() = runTest {
+        var turns = 0
+        val other = launch {
+            while (true) {
+                turns++
+                yield()
+            }
+        }
+        JsonSongs.read((1..50).joinToString(prefix = "[", postfix = "]") { song("Song $it") })
+        other.cancel()
+
+        assertTrue(turns >= 50, "$turns turns")
+    }
+
+    @Test
+    fun `reads the songs inside a wrapper`() = runTest {
         assertEquals(listOf("One.cho"), JsonSongs.read("""{"data": {"items": [${song("One")}]}}""").map { it.name })
     }
 
     @Test
-    fun `reads a song whose fields are JSON inside a string`() {
+    fun `reads a song whose fields are JSON inside a string`() = runTest {
         val inner = song("One").replace("\\", "\\\\").replace("\"", "\\\"")
 
         assertEquals(listOf("One.cho"), JsonSongs.read("""{"songs": "[$inner]"}""").map { it.name })
     }
 
     @Test
-    fun `the artist an entry names wins over the line under the title its text repeats - which stays in the song`() {
-        fun textOf(second: String, artist: String?) = texts(
+    fun `the artist an entry names wins over the line under the title its text repeats - which stays in the song`() = runTest {
+        suspend fun textOf(second: String, artist: String?) = texts(
             """[{"title": "Lantern Road by Night"${artist?.let { ", \"artist\": \"$it\"" }.orEmpty()}, "content": "Lantern Road by Night\n$second\n\nG       D\nDown by the river\nC       G\nWe sang until morning"}]""",
         ).single()
 
@@ -57,7 +75,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `reads numbers written as text`() {
+    fun `reads numbers written as text`() = runTest {
         val text = texts(song("One", extra = """, "capo": "2", "bpm": "96.0"""")).single()
 
         val metadata = ChordProParser.parseMetadata(text)
@@ -66,7 +84,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `bracketed headings over inline chords open sections`() {
+    fun `bracketed headings over inline chords open sections`() = runTest {
         val text = texts(
             """[{"title": "Riverlight", "lyrics_with_chords": "[VERSE]\n[G]Down by the [D]river\n[C]We [A]sang\n\n[CHORUS]\n[C]Carry me [G]over"}]""",
         ).single()
@@ -76,7 +94,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `a text with bracketed headings keeps its other lines as they are`() {
+    fun `a text with bracketed headings keeps its other lines as they are`() = runTest {
         val lines = "# A remark\\n[Coro]\\n[Do]Down by the [Fa]river\\n\\n[Sol]Carry me [La]over\\n\\n[*softly]Water [N.C.]"
         val text = texts("""[{"title": "Riverlight", "content": "$lines"}]""").single()
         assertEquals(
@@ -89,12 +107,12 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `a content of prose with a title yields nothing`() {
+    fun `a content of prose with a title yields nothing`() = runTest {
         assertEquals(emptyList(), JsonSongs.read("""{"title": "Notes", "content": "Buy milk.\nCall the plumber about the sink."}"""))
     }
 
     @Test
-    fun `a notes export yields nothing while four lines of lyrics do`() {
+    fun `a notes export yields nothing while four lines of lyrics do`() = runTest {
         val prose = "First line of a note\\nSecond line of it\\nThird line of it\\nFourth line of it"
 
         assertEquals(emptyList(), JsonSongs.read("""[{"title": "Note", "content": "$prose"}]"""))
@@ -104,13 +122,13 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `a Campfire setlist and a preferences document yield nothing`() {
+    fun `a Campfire setlist and a preferences document yield nothing`() = runTest {
         assertEquals(emptyList(), JsonSongs.read("""{"title": "Gig", "date": "2026-01-01", "songs": [{"file": "a.cho"}, {"file": "b.cho"}]}"""))
         assertEquals(emptyList(), JsonSongs.read("""{"themeColor": "purple", "language": "en", "instrument": {"name": "guitar"}}"""))
     }
 
     @Test
-    fun `the depth and node caps stop cleanly`() {
+    fun `the depth and node caps stop cleanly`() = runTest {
         val deep = "[".repeat(40) + song("Deep") + "]".repeat(40)
         val wide = "[" + List(250_000) { "0" }.joinToString(",") + ", ${song("Late")}]"
 
@@ -120,7 +138,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `brackets nested past the parser’s stack read as nothing and brackets inside a text do not count`() {
+    fun `brackets nested past the parser’s stack read as nothing and brackets inside a text do not count`() = runTest {
         val bracketsInText = song("One", extra = """, "notes": "${"[".repeat(5_000)}"""")
 
         assertEquals(emptyList(), JsonSongs.read("[".repeat(200_000)))
@@ -129,7 +147,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `chords over lyrics come out as ChordPro with the title and artist in the header`() {
+    fun `chords over lyrics come out as ChordPro with the title and artist in the header`() = runTest {
         val text = texts(song("Riverlight", extra = """, "author": "The Invented Band"""")).single()
 
         val metadata = ChordProParser.parseMetadata(text)
@@ -139,12 +157,12 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `two songs of one title are numbered`() {
+    fun `two songs of one title are numbered`() = runTest {
         assertEquals(listOf("One.cho", "One 2.cho"), JsonSongs.read("[${song("One")}, ${song("One")}]").map { it.name })
     }
 
     @Test
-    fun `a lyric over the first chord row stays a lyric under the object’s own title`() {
+    fun `a lyric over the first chord row stays a lyric under the object’s own title`() = runTest {
         val content = "Hum along softly now\\nG        D\\nWalking down the road\\nC        G\\nSinging all the way"
         val text = texts("""{"title": "Riverlight", "content": "$content"}""").single()
 
@@ -153,7 +171,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `content repeating the object’s title is not written twice`() {
+    fun `content repeating the object’s title is not written twice`() = runTest {
         val content = "Riverlight\\n\\nG        D\\nWalking down the road\\nC        G\\nSinging all the way"
         val text = texts("""{"title": "Riverlight", "content": "$content"}""").single()
 
@@ -161,7 +179,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `the object’s spelling of its title wins over the content’s`() {
+    fun `the object’s spelling of its title wins over the content’s`() = runTest {
         val content = "RIVERLIGHT\\nby The Invented Band\\n\\nG        D\\nWalking down the road\\nC        G\\nSinging all the way"
         val text = texts("""{"title": "Riverlight", "content": "$content"}""").single()
 
@@ -172,7 +190,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `content naming the song differently keeps that line`() {
+    fun `content naming the song differently keeps that line`() = runTest {
         val content = "Riverlight - The Invented Band\\n\\nG        D\\nWalking down the road\\nC        G\\nSinging all the way"
         val text = texts("""{"title": "Riverlight", "content": "$content"}""").single()
 

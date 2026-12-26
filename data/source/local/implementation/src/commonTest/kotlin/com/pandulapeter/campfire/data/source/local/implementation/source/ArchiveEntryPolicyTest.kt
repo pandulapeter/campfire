@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.formats.zip.EntryPolicy
 import com.pandulapeter.campfire.data.formats.zip.UnreadZipEntry
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,7 +34,7 @@ class ArchiveEntryPolicyTest {
     }
 
     @Test
-    fun `a style is known by its name and never taken for a text read for its bytes`() {
+    fun `a style is known by its name and never taken for a text read for its bytes`() = runTest {
         val style = ArchiveEntryPolicy.importedFileOf("styles/folk_strum.style", "{x_campfire_start_of_style: label=\"Folk strum\"}\n".encodeToByteArray())
 
         assertEquals("folk_strum.style", style.name)
