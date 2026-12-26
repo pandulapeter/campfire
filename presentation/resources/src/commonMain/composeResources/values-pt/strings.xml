@@ -2096,7 +2096,7 @@
     <string name="preference_sync_question">Estes ajustes são diferentes neste dispositivo e nas preferências compartilhadas: %1$s. Quais devem ser usados?</string>
     <string name="preference_sync_use_shared">Usar as preferências compartilhadas</string>
     <string name="preference_sync_use_device">Usar as deste dispositivo em todos</string>
-    <string name="preference_sync_footer">O tamanho do texto e o volume sempre ficam em cada dispositivo.</string>
+    <string name="preference_sync_footer">O tamanho do texto e o volume são sempre próprios de cada dispositivo.</string>
     <string name="preference_sync_colors">Cores</string>
     <string name="preference_sync_colors_description">Cor do tema, cor de destaque, sépia e ícone do app</string>
     <string name="preference_sync_light_or_dark">Claro ou escuro</string>

@@ -2170,7 +2170,7 @@
     <string name="preference_sync_question">Acestea diferă între acest dispozitiv și preferințele comune: %1$s. Care să fie folosite?</string>
     <string name="preference_sync_use_shared">Folosește preferințele comune</string>
     <string name="preference_sync_use_device">Folosește-le peste tot pe ale acestui dispozitiv</string>
-    <string name="preference_sync_footer">Mărimea textului și volumul rămân mereu pe fiecare dispozitiv.</string>
+    <string name="preference_sync_footer">Mărimea textului și volumul sunt mereu separate pe fiecare dispozitiv.</string>
     <string name="preference_sync_colors">Culori</string>
     <string name="preference_sync_colors_description">Culoarea temei, culoarea de accent, sepia și pictograma aplicației</string>
     <string name="preference_sync_light_or_dark">Deschis sau întunecat</string>

@@ -2163,7 +2163,7 @@
     <string name="preference_sync_question">Tato nastavení se na tomto zařízení liší od společných předvoleb: %1$s. Která se mají použít?</string>
     <string name="preference_sync_use_shared">Použít společné předvolby</string>
     <string name="preference_sync_use_device">Použít všude předvolby tohoto zařízení</string>
-    <string name="preference_sync_footer">Velikost textu a hlasitost vždy zůstávají na každém zařízení.</string>
+    <string name="preference_sync_footer">Velikost textu a hlasitost si každé zařízení vždy drží zvlášť.</string>
     <string name="preference_sync_colors">Barvy</string>
     <string name="preference_sync_colors_description">Barva motivu, barva zvýraznění, sépie a ikona aplikace</string>
     <string name="preference_sync_light_or_dark">Světlý nebo tmavý vzhled</string>

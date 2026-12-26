@@ -2095,7 +2095,7 @@
     <string name="preference_sync_question">Αυτές διαφέρουν ανάμεσα σε αυτή τη συσκευή και τις κοινές προτιμήσεις: %1$s. Ποιες να χρησιμοποιηθούν;</string>
     <string name="preference_sync_use_shared">Χρήση των κοινών προτιμήσεων</string>
     <string name="preference_sync_use_device">Χρήση αυτών της συσκευής παντού</string>
-    <string name="preference_sync_footer">Το μέγεθος κειμένου και η ένταση μένουν πάντα σε κάθε συσκευή.</string>
+    <string name="preference_sync_footer">Το μέγεθος κειμένου και η ένταση ρυθμίζονται πάντα χωριστά σε κάθε συσκευή.</string>
     <string name="preference_sync_colors">Χρώματα</string>
     <string name="preference_sync_colors_description">Χρώμα θέματος, χρώμα έμφασης, σέπια και εικονίδιο εφαρμογής</string>
     <string name="preference_sync_light_or_dark">Ανοιχτό ή σκούρο</string>
