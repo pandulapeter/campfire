@@ -53,10 +53,7 @@ internal object ChordSheetSpellings {
      * the German one, a B flat, where it spells flats only and writes neither the `H` that would say so nor a `Bb`.
      */
     private fun germanOf(lines: List<Rendered>): ChordSheetSpelling? {
-        val names = lines.mapNotNull { line ->
-            ChordSheetLooseRows.read(line.text) { word -> spelledOut(word) }?.takeIf { it.chords > 1 }
-                ?.let { row -> row.words.map { line.text.substring(it.index, it.end) to it.text }.filter { rowChord(it.second) } }
-        }.map { row -> row.map { (written, name) -> written.takeIf { spelledOut(it) != null } to name } }
+        val names = lines.mapNotNull { it.spelledRow }
         val spelled = names.filter { row -> row.any { it.first != null } }
         val isProven = spelled.any { row -> row.any { (written, _) -> written != null && spelledRoot(written) !in wordLike } } ||
             spelled.size > 1 && spelled.any { row -> row.any { (written, name) -> written == null && name.first().isUpperCase() } }
@@ -122,10 +119,7 @@ internal object ChordSheetSpellings {
      */
     private fun latinOf(lines: List<Rendered>, isBareMinorInBook: Boolean): ChordSheetSpelling? {
         if (hasLetterRows(lines)) return null
-        val rows = lines.mapNotNull { line ->
-            ChordSheetLooseRows.read(line.text) { word -> smallLatin(word, isBareMinor = false) ?: flatInCapitals(word) }?.takeIf { it.chords > 1 }
-                ?.let { row -> row.words.filter { rowChord(it.text) }.map { it.copy(text = line.text.substring(it.index, it.end)) } }
-        }
+        val rows = lines.mapNotNull { it.smallLatinRow }
         val names = rows.flatten().map { it.text }
         val isSmall = rows.count { row ->
             // One syllable sung over and over (`La la la`) is no row, whatever chords stand among it.
@@ -146,6 +140,14 @@ internal object ChordSheetSpellings {
         if (!isSmall && !hasFlatInCapitals && names.none { majorSeventh(it) != null && ChordProChordNames.latinExpanded(it) != null }) return null
         return latin(isSmall, isBareMinor)
     }
+
+    /** The names of [text] with the accidentals they spell out as signs, each with the word that spells one, where it is a row of two or more. */
+    fun spelledRow(text: String) = ChordSheetLooseRows.read(text, spelling = ::spelledOut)?.takeIf { it.chords > 1 }
+        ?.let { row -> row.words.filter { rowChord(it.text) }.map { word -> text.substring(word.index, word.end).takeIf { spelledOut(it) != null } to word.text } }
+
+    /** The words of [text] that are Latin names once their small letters or a flat in capitals are read, as written, where it is a row of two or more. */
+    fun smallLatinRow(text: String) = ChordSheetLooseRows.read(text) { word -> smallLatin(word, isBareMinor = false) ?: flatInCapitals(word) }?.takeIf { it.chords > 1 }
+        ?.let { row -> row.words.filter { rowChord(it.text) }.map { it.copy(text = text.substring(it.index, it.end)) } }
 
     private fun latin(isSmall: Boolean, isBareMinor: Boolean): ChordSheetSpelling = ShownSpelling { word ->
         val signed = withSignMoved(word)

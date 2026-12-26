@@ -52,6 +52,12 @@ internal data class Rendered(
     /** The field and value the line names, where it is one labelled value. */
     val metadata by lazy(LazyThreadSafetyMode.NONE) { ChordSheetMetadata.metadata(text) }
 
+    /** The line as a row of names with their accidentals spelled out, or null where it is none. */
+    val spelledRow by lazy(LazyThreadSafetyMode.NONE) { ChordSheetSpellings.spelledRow(text) }
+
+    /** The line as a row of Latin names in small letters or with a flat in capitals, as they are written, or null where it is none. */
+    val smallLatinRow by lazy(LazyThreadSafetyMode.NONE) { ChordSheetSpellings.smallLatinRow(text) }
+
     /** The chords printed behind the line's words, where it may end in some. */
     val tail by lazy(LazyThreadSafetyMode.NONE) { ChordSheetChordsBehind.tail(this) }
 }
