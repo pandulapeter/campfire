@@ -2173,7 +2173,7 @@
     <string name="shortcut_find_step_from_query">Επόμενο ή προηγούμενο αποτέλεσμα, από το πεδίο αναζήτησης</string>
     <string name="shortcut_preview_turn">Προηγούμενη ή επόμενη σελίδα</string>
     <string name="shortcut_preview_ends">Πρώτη ή τελευταία σελίδα</string>
-    <string name="shortcut_preview_zoom">Μεγέθυνση της σελίδας</string>
+    <string name="shortcut_preview_zoom">Μεγέθυνση ή σμίκρυνση της σελίδας</string>
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s και %2$s</string>
     <string name="list_with_last">%1$s και %2$s</string>

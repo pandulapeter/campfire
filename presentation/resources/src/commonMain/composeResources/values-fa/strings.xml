@@ -2183,7 +2183,7 @@
     <string name="shortcut_find_step_from_query">مورد بعدی یا قبلی، از متن مورد جستجو</string>
     <string name="shortcut_preview_turn">صفحهٔ قبلی یا بعدی</string>
     <string name="shortcut_preview_ends">صفحهٔ اول یا آخر</string>
-    <string name="shortcut_preview_zoom">بزرگ‌نمایی صفحه</string>
+    <string name="shortcut_preview_zoom">بزرگ‌نمایی یا کوچک‌نمایی صفحه</string>
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s و %2$s</string>
     <string name="list_with_last">%1$s و %2$s</string>
