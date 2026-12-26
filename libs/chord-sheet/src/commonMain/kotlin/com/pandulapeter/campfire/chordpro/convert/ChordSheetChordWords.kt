@@ -151,7 +151,9 @@ internal object ChordSheetChordWords {
         val isItalic = italicWordsOf(line)
         val hasUpright = line.source.spans.any { !it.isItalic && it.text.isNotBlank() }
         val hasNotes = hasUpright && (line.isFromLabel || !isChordInItalics(line))
-        return chordRow(line.text, isNote = if (hasNotes) { word -> !rowChord(word.text) && !furniture(word.text) && isItalic(word) } else null)
+        fun isRemark(word: Token) = line.remarks.isNotEmpty() && line.positions[word.index].let { x -> line.remarks.any { x in it } }
+        val isNote = { word: Token -> !rowChord(word.text) && !furniture(word.text) && (hasNotes && isItalic(word) || isRemark(word)) }
+        return chordRow(line.text, isNote.takeIf { hasNotes || line.remarks.isNotEmpty() })
     }
 
     /** Whether the only chord of [line] is in italics, where the words beside it are sung if they are too, and it is one of them. */

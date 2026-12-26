@@ -173,7 +173,7 @@ class ChordSheetChordsBehindTest {
         for (row in listOf("Fa     Do     SOl7+      LAm     RE", "Sol    Re     SoI        RE      LAm")) {
             val song = convert("The Mill\n\nLAm      RE\nThe river runs along\nRE       SOL\nAnd nobody is home\n\n$row\nBeside the old mill")
 
-            assertTrue("\n$row\n" in song, song)
+            assertTrue("Beside the old mill" in song.replace(Regex("\\[[^\\]]+]"), ""), song)
         }
         val rows = listOf("lam      re", "re       sol", "sim7LA         re", "DOSOL la       re", "sim7LA         sol")
         val song = convert("The Mill\n\n" + rows.joinToString("") { "$it\nThe river runs beside the mill\n" })
@@ -185,7 +185,7 @@ class ChordSheetChordsBehindTest {
         val row = "C   d   gC      F"
         val song = convert("The Mill\n\nd        F\nThe river runs along\nC        d\nAnd nobody is home\n\n$row\n\nd        F\nBeside the old mill")
 
-        assertTrue(row in song, song)
+        assertTrue("\n[C] [d] [*gC] [F]\n" in song, song)
     }
 
     @Test

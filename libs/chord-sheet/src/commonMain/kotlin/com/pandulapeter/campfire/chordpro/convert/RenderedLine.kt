@@ -39,6 +39,8 @@ internal data class Rendered(
     val isBehindWords: Boolean = false,
     /** Where the chords over a row holding right-to-left text in reading order hang from. */
     val bidi: ChordSheetBidiAnchors? = null,
+    /** Where the words among a row's chords stand that are none, from the first letter of each to its last ([ChordSheetLooseRows]). */
+    val remarks: List<ClosedRange<Double>> = emptyList(),
 ) {
     /** The row of chords the line is by its words and its type; null for any other line. */
     val row by lazy(LazyThreadSafetyMode.NONE) { ChordSheetChordWords.chordRow(this) }

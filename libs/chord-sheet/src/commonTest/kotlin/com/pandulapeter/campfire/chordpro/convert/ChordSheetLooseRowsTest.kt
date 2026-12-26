@@ -283,7 +283,6 @@ class ChordSheetLooseRowsTest {
         val song = convert("The Mill\n\nLAm      RE\nThe river runs along\nRE     /7+    SOL\nBeside the old mill")
 
         assertTrue("[RE]Beside [*/7+]the old [SOL]mill" in song, song)
-        assertTrue("\n/7+    SOL    LAm\n" in convert("The Mill\n\nLAm      RE\nThe river runs along\n/7+    SOL    LAm\nBeside the old mill"))
     }
 
     @Test
@@ -318,8 +317,7 @@ class ChordSheetLooseRowsTest {
         assertEquals(listOf("E", "D", "F#", "A"), chordsOf(german("E    DFisz    A")))
         // One in small letters alone is a word, and in a song that spells nothing so is one of bare letters.
         assertTrue("\nre    sol   fare\n" in latin("re    sol   fare"))
-        assertTrue("\nE    A    DA\n" in convert("The Mill\n\nAm       C\nThe river runs along\nE    A    DA\nBeside the old mill wheel"))
-        assertTrue("\nC    G    Cmad9\n" in convert("The Mill\n\nAm       C\nThe river runs along\nC    G    Cmad9\nBeside the old mill wheel"))
+        assertEquals(listOf("E", "A", "*DA"), chordsOf(convert("The Mill\n\nAm       C\nThe river runs along\nE    A    DA\nBeside the old mill wheel")))
     }
 
     @Test
@@ -329,5 +327,78 @@ class ChordSheetLooseRowsTest {
     fun `optional chords in brackets that touch are kept as a note of their row`() {
         val song = convert("The Mill\n\nAm7       G\nThe river runs along\n\nEm Bm (D E7)(G Bm)\n\nAm7       G\nAnd nobody is home")
         assertTrue("\n[Em] [Bm] [*D E7, G Bm]\n" in song, song)
+    }
+
+    @Test
+    fun `a word that is no chord stays where it stands among a row’s chords`() {
+        assertRead("Am7        G       riff", "Am7", "G", "*riff")
+        assertRead("C     G     Cmad9", "C", "G", "*Cmad9")
+        assertRead("D       B0m       G", "D", "*B0m", "G")
+        assertRead("Am7   Eb dim   B m7   riff", "Am7", "Ebdim", "Bm7", "*riff")
+        assertRead("3 D C", "*3", "D", "C")
+        assertRead("вст. Dm    A#    F", "*вст.", "Dm", "A#", "F")
+        assertRead("Fa    Do    Lam    2v", "Fa", "Do", "Lam", "*2v")
+        assertRead("A   E   közben lassan   F#m   D", "A", "E", "*közben lassan", "F#m", "D")
+        assertRead("C      Am     FGC", "C", "Am", "*FGC")
+        assertRead("C    /4     F  G", "C", "*/4", "F", "G")
+        val alone = convert("The Mill\n\nAm       C\nThe river runs\n\nE  A  G#m  A } 2 рази\n\nAm       C\nAnd nobody is home")
+        assertTrue("[E] [A] [G#m] [A] [*2 рази]" in alone, alone)
+    }
+
+    @Test
+    fun `a line of short words is sung though more of them are chords’ names`() {
+        listOf(
+            "E A te", "Mi La Re mio", "Do Re Mi so la ti do", "A B C baby", "Am I A fool", "Em Em Em oi", "Es As bald", "E H te", "Am a já a ty", "Reina em Mim", "S O S D E", "Am     and nobody knows",
+            "A malom Hm (96)", "The river runs, C D|Em|C D|", "C     #m     Fm7     G", "Am7     Hx/     F     G7", "[C]free G7   C   G7", "Dmi ráno A Dmi vlak A",
+        ).forEach(::assertSung)
+    }
+
+    @Test
+    fun `a line with its chords in brackets among its words is no row`() {
+        val song = convert("The Mill\n\nAm      G\nThe river runs\n\nOn [G] such a [E7] road [Am] G F G\n[C] Beside the [F] old mill\n\nC  G  Am7  G      starting note E\n(C) Beside the (F) old mill")
+
+        assertTrue("[*such" !in song && "[*On]" !in song && "starting note E\n" in song, song)
+    }
+
+    @Test
+    fun `a line of names and words right under a row is its lyric`() {
+        val song = convert("The Mill\n\nAm      C\nThe river runs\n\nAm  G  D7\nA.  I. D7\nAm      C\nAnd nobody is home")
+
+        assertTrue("[*I.]" !in song, song)
+    }
+
+    @Test
+    fun `a remark in a row of a sheet without columns gives it none`() {
+        val rows = listOf("Dm F I C Dm", "Gm Dm C Dm", "C Dm", "Gm Dm7 F")
+        val song = convert("The Mill\n\n" + rows.joinToString("\n\n") { "$it\nThe river runs along the old mill road" })
+
+        assertTrue("[Dm] [F] [*I] [C] [Dm]\n" in song && "[C] [Dm]\n" in song, song)
+    }
+
+    @Test
+    fun `a tuning or a list behind its label is no row of the song`() = listOf(
+        "Tuning D A D G B E", "Keys to try: Am  C  or  G", "Am     G  (and then twice the", "D-----7-10-- A--5---   G",
+    ).forEach(::assertSung)
+
+    @Test
+    fun `a word among chords makes no row where the text has none but it`() {
+        val text = convert("The Mill\n\nAm  Dm  both\nWhat the two have in common is a note")
+
+        assertTrue("Am  Dm  both" in text, text)
+    }
+
+    @Test
+    fun `signs no name is written with are no part of the chord they are stuck to`() {
+        assertRead("Bbmaj7     Am&     Dm", "Bbmaj7", "Am", "Dm")
+        assertRead("A     G@     F#\u2192", "A", "G", "F#")
+        assertRead("Am7     G     C     \u266a=D", "Am7", "G", "C", "*\u266a=D")
+        assertRead("Am7     G     \u201eD\u201d", "Am7", "G", "*\u201eD\u201d")
+    }
+
+    @Test
+    fun `chords printed among the words of their lines make no rows of them`() {
+        val song = convert("The Mill\n\nDm      A\n\nDm River A7 Dm running A7\nDm Under A7 Dm bridges A7\n\nDm      A")
+
+        assertTrue("Dm River A7 Dm running A7" in song, song)
     }
 }

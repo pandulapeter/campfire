@@ -49,7 +49,7 @@ internal object ChordSheetRowColumns {
         val rows = lines.indices.filter { kinds[it] == LineKind.CHORD && !lines[it].isFromLabel && !lines[it].isBehindWords }
         fun lyricUnder(index: Int) = lines.getOrNull(index + 1)?.takeIf { kinds[index + 1] == LineKind.LYRIC }
         val several = rows.filter { isRowOfSeveral(candidates[it]) }.toSet()
-        if (several.size < FEWEST_ROWS || rows.any { index -> isPositioned(candidates[index].orEmpty()) || lyricUnder(index)?.let { isSetIn(lines[index], it) } == true }) return lines
+        if (several.size < FEWEST_ROWS || rows.any { index -> isSpaced(lines[index], candidates[index].orEmpty()) || lyricUnder(index)?.let { isSetIn(lines[index], it) } == true }) return lines
         return lines.mapIndexed { index, line ->
             val isLost = index in several && lyricUnder(index)?.let { Graphemes.width(it.text.trim()) > line.text.trim().length } == true
             if (isLost) line.copy(isFromLabel = true, hasLostColumns = true) else line
@@ -67,6 +67,11 @@ internal object ChordSheetRowColumns {
         fun isPlayed(word: Token) = rowChord(word.text) || word.text in noChord
         val names = tokens.filter(::isPlayed).asReversed().iterator()
         return tokens.map { if (isPlayed(it)) it.copy(text = names.next().text) else it }
+    }
+
+    /** Whether two neighbours of the [names] of a [row] stand apart with no remark of the row between them, which parts them by its own width. */
+    private fun isSpaced(row: Rendered, names: List<Token>) = names.zipWithNext().any { (name, next) ->
+        isPositioned(listOf(name, next)) && row.remarks.none { it.start > row.positions[name.index] && it.start < row.positions[next.index] }
     }
 
     private const val FEWEST_ROWS = 3
