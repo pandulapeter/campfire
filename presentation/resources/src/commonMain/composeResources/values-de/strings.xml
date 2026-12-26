@@ -1350,7 +1350,7 @@
     <string name="scale_aliases_locrian_natural_2">Halbvermindert</string>
     <string name="scale_aliases_altered">Superlokrisch, Vermindert-Ganzton</string>
     <string name="scale_aliases_double_harmonic">Byzantinisch, Hijaz Kar, Arabisch, Gypsy Major</string>
-    <string name="scale_aliases_hungarian_minor">Gypsy Minor, Doppelt harmonisch Moll</string>
+    <string name="scale_aliases_hungarian_minor">Gypsy Minor, Doppelharmonisch Moll</string>
     <string name="scale_aliases_egyptian">Suspendierte Pentatonik</string>
     <string name="scale_aliases_man_gong">Blues-Moll-Pentatonik</string>
     <string name="scale_aliases_minor_6_pentatonic">Moll-Sext-Pentatonik, Dorische Pentatonik</string>
@@ -2039,8 +2039,8 @@
     <string name="share_newer_version">Eine neuere Version von Campfire hat die Links dieses Dropbox-Kontos zuletzt geändert. Aktualisiere Campfire, um von hier aus zu teilen.</string>
     <string name="share_newer_version_google_drive">Eine neuere Version von Campfire hat die Links dieses Google-Drive-Kontos zuletzt geändert. Aktualisiere Campfire, um von hier aus zu teilen.</string>
     <string name="share_missing">Das ist nicht mehr in deiner Bibliothek.</string>
-    <string name="share_copy_missing">Dieser Link funktioniert nicht mehr: Seine Kopie wurde aus deiner Dropbox entfernt. Erstelle einen neuen Link, um es wieder zu teilen.</string>
-    <string name="share_copy_missing_google_drive">Dieser Link funktioniert nicht mehr: Seine Kopie wurde aus deinem Google Drive entfernt. Erstelle einen neuen Link, um es wieder zu teilen.</string>
+    <string name="share_copy_missing">Dieser Link funktioniert nicht mehr: Seine Kopie wurde aus deiner Dropbox entfernt. Erstelle zum erneuten Teilen einen neuen Link.</string>
+    <string name="share_copy_missing_google_drive">Dieser Link funktioniert nicht mehr: Seine Kopie wurde aus deinem Google Drive entfernt. Erstelle zum erneuten Teilen einen neuen Link.</string>
     <string name="share_failed">Der Link konnte nicht erstellt werden. Versuche es gleich noch einmal.</string>
     <string name="share_qr_code">QR-Code des Links</string>
     <string name="share_save_qr_code">QR-Code speichern</string>
@@ -2167,7 +2167,7 @@
     <string name="shortcut_backing_play">Begleitung starten oder stoppen</string>
     <string name="shortcut_tap_tempo">Tempo eintappen</string>
     <string name="shortcut_tuner">Stimmgerät öffnen</string>
-    <string name="shortcut_blackout">Publikumsbildschirm schwarz schalten oder wieder zeigen</string>
+    <string name="shortcut_blackout">Schwarzbild fürs Publikum ein- oder ausschalten</string>
     <string name="shortcut_audience_window">Zwischen Campfire und dem Publikumsbildschirm wechseln</string>
     <string name="shortcut_find_step">Nächster oder vorheriger Treffer</string>
     <string name="shortcut_find_step_from_query">Nächster oder vorheriger Treffer, vom Suchfeld aus</string>

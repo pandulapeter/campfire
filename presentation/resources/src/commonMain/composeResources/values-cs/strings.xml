@@ -1745,7 +1745,7 @@
     <string name="cover_art_address_failed">Z této adresy se nepodařilo načíst žádný obrázek</string>
     <string name="song_details_lookup">Najít údaje o písni online</string>
     <string name="song_details_lookup_fill_in">Doplnit</string>
-    <string name="song_details_lookup_hint">Zadej název písně, a pokud ho znáš, i interpreta, a najdi nahrávky, které jí odpovídají</string>
+    <string name="song_details_lookup_hint">Zadej název písně a také interpreta, pokud ho znáš, a najdi nahrávky, které jí odpovídají</string>
     <string name="song_details_lookup_no_results">Žádná nahrávka této písně se nenašla. Zkus méně slov nebo vynech album.</string>
     <string name="song_details_lookup_now">Teď: %1$s</string>
     <string name="song_details_lookup_credits_loading">Zjišťování autorů z MusicBrainz…</string>

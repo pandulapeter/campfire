@@ -617,14 +617,14 @@
     <string name="settings_scales_description">La pestaña Escalas: todas las escalas y modos que conoce la app, dibujados en tu instrumento</string>
     <string name="settings_chord_library_description">La pestaña Acordes: todos los acordes que conoce la app, dibujados en tu instrumento</string>
     <string name="settings_scale_suggestions">Sugerencias de escalas</string>
-    <string name="settings_scale_suggestions_description">Muestra las escalas que encajan con cada sección de una canción y, en la hoja de un acorde, las que encajan con ese acorde.</string>
+    <string name="settings_scale_suggestions_description">Muestra las escalas que encajan con cada sección de una canción y, al abrir un acorde, las que encajan con ese acorde.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Muestra el tempo de la canción y reproduce su clic desde la canción. La pestaña Metrónomo no se ve afectada.</string>
     <string name="settings_dock_tuner_description">Muestra el afinador junto al instrumento en el dock. Desactivado, el afinador está en el menú de la canción.</string>
     <string name="settings_setlists_description">La pestaña Repertorios y la opción de añadir canciones a repertorios. Si se desactiva, solo se ocultan: no se elimina ningún repertorio.</string>
     <string name="settings_random_picks_description">Cinco canciones al azar al principio de una lista de más de 20, nuevas cada hora</string>
     <string name="settings_song_details_lookup">Detalles en línea de las canciones</string>
-    <string name="settings_song_details_lookup_description">Ofrece buscar en MusicBrainz e iTunes el artista, el álbum, el año y los compositores de una canción mientras se editan sus detalles</string>
+    <string name="settings_song_details_lookup_description">Ofrece buscar en MusicBrainz e iTunes el artista, el álbum, el año y los autores de una canción mientras se editan sus detalles</string>
     <string name="settings_cover_art">Portadas</string>
     <string name="settings_cover_art_description">Muestra junto a cada canción la portada del álbum que indica, descargándola una vez y guardando una copia en este dispositivo</string>
     <string name="settings_picture_links">Imágenes desde enlaces</string>

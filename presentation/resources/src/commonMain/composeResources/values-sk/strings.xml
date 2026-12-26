@@ -1746,7 +1746,7 @@
     <string name="cover_art_address_failed">Z tejto adresy sa nepodarilo načítať žiadny obrázok</string>
     <string name="song_details_lookup">Nájsť údaje o piesni online</string>
     <string name="song_details_lookup_fill_in">Doplniť</string>
-    <string name="song_details_lookup_hint">Zadaj názov piesne, a ak ho poznáš, aj interpreta, a nájdi nahrávky, ktoré jej zodpovedajú</string>
+    <string name="song_details_lookup_hint">Zadaj názov piesne a tiež interpreta, ak ho poznáš, a nájdi nahrávky, ktoré jej zodpovedajú</string>
     <string name="song_details_lookup_no_results">Nenašla sa žiadna nahrávka tejto piesne. Skús menej slov alebo vynechaj album.</string>
     <string name="song_details_lookup_now">Teraz: %1$s</string>
     <string name="song_details_lookup_credits_loading">Zisťujú sa autori z MusicBrainz…</string>
@@ -2148,7 +2148,7 @@
     <string name="share_stop_all_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network_google_drive">Na zastavenie zdieľania je potrebné pripojenie k Disku Google. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="settings_sync_disconnect_shared_links">Zdieľané odkazy budú fungovať ďalej, ale prestanú sa aktualizovať. Ak ich chceš aktualizovať a spravovať, pripoj znova ten istý účet.</string>
-    <string name="settings_sync_disconnect_pending_stops">Niektoré piesne alebo setlisty odstránené v tomto zariadení ešte neboli synchronizované. Ak je niektorá z nich zdieľaná, jej odkaz bude fungovať ďalej, pokiaľ pred odpojením nesynchronizuješ.</string>
+    <string name="settings_sync_disconnect_pending_stops">Niektoré piesne alebo setlisty odstránené v tomto zariadení ešte neboli synchronizované. Ak je niečo z toho zdieľané, odkaz bude fungovať ďalej, pokiaľ pred odpojením nesynchronizuješ.</string>
     <string name="settings_sync_disconnect_stop_sharing">Najprv zastaviť zdieľanie všetkého</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Dropbox sa nepodarilo znova pripojiť. Pôvodné pripojenie stále funguje.</string>

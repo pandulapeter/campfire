@@ -623,7 +623,7 @@
     <string name="settings_scale_suggestions_description">Montre les gammes qui conviennent à chaque section d\'une chanson et, dans la fiche d\'un accord, celles qui conviennent à cet accord.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Montre le tempo de la chanson et joue son clic depuis la chanson. L\'onglet Métronome n\'est pas concerné.</string>
-    <string name="settings_dock_tuner_description">Montre l\'accordeur à côté de l\'instrument dans le dock. Désactivé, l\'accordeur est dans le menu de la chanson.</string>
+    <string name="settings_dock_tuner_description">Montre l\'accordeur à côté de l\'instrument dans le dock. Si l\'option est désactivée, l\'accordeur est dans le menu de la chanson.</string>
     <string name="settings_setlists_description">L\'onglet Setlists et l\'ajout de chansons aux setlists. Désactivées, elles sont seulement masquées : aucune setlist n\'est supprimée.</string>
     <string name="settings_random_picks_description">Cinq chansons au hasard en tête d\'une liste de plus de 20, renouvelées chaque heure</string>
     <string name="settings_song_details_lookup">Infos en ligne des chansons</string>
@@ -870,7 +870,7 @@
     <string name="metronome_volume">Volume</string>
     <string name="metronome_animate">Animer sur le temps</string>
     <string name="metronome_vibrate">Vibrer sur le temps</string>
-    <string name="metronome_audio_unavailable">Aucune sortie audio, le temps est donc seulement affiché.</string>
+    <string name="metronome_audio_unavailable">Aucune sortie audio, les temps sont donc seulement affichés.</string>
     <string name="metronome_audio_waiting">Sélectionne n\'importe quoi sur la page ou appuie sur une touche pour que le navigateur puisse jouer le son.</string>
     <string name="metronome_stopped_refused">Le métronome n\'a pas pu jouer de son pour l\'instant, peut-être à cause d\'un appel.</string>
     <string name="metronome_stopped_interrupted">Le métronome s\'est arrêté à cause d\'un appel ou d\'une autre app.</string>
@@ -1409,7 +1409,7 @@
     <string name="picture_source_files">Fichiers</string>
     <string name="picture_source_link">Depuis un lien</string>
     <string name="picture_link_address">Adresse de l\'image</string>
-    <string name="picture_link_hint">L\'adresse d\'une image sur le web. Campfire la télécharge une seule fois et en garde une copie dans la chanson, qui s\'affiche donc aussi hors ligne.</string>
+    <string name="picture_link_hint">L\'adresse d\'une image sur le web. Campfire la télécharge une seule fois et en garde une copie dans la chanson : elle s\'affiche donc aussi hors ligne.</string>
     <string name="picture_link_invalid">Saisis une adresse qui commence par https://</string>
     <string name="song_editor_insert_chorus_recall">Reprise du refrain</string>
     <string name="song_editor_insert_comment">Commentaire</string>
