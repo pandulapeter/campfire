@@ -60,6 +60,14 @@ internal object ChordSheetDetailValues {
         return if (bareKey.matches(name) || keyWithMode.matchEntire(name)?.groupValues?.get(3).orEmpty().isNotEmpty()) oneKey(name) else null
     }
 
+    /** The [value] of the field [name] as the file keeps it, null for a key, a time signature, or a tempo of any other form. */
+    fun kept(name: String?, value: String): String? = when (name) {
+        "key" -> key(value.trim())
+        "time" -> time(value)
+        "tempo" -> tempo(value)
+        else -> value
+    }
+
     /** Whether [text] is a [loneKey] in a mode besides major and minor. */
     fun isModal(text: String) = modalKey.matches(ascii(text.trim()))
 
@@ -213,7 +221,7 @@ internal object ChordSheetDetailValues {
 
     /** A capo's name inside a line, its ending a case's or a compound's (`capóval`, `kapodastr`). */
     private val capoWord = Regex(
-        "(?:^|[^\\p{L}])(?:capo|capó|kapo|kápo|cejill[ao]|capotraste|capotasto|capodastro|capodastre|capodastru|kapodaster|kapodastr|קאפו|کاپو|каподастр|καπό)\\p{L}{0,3}(?!\\p{L})",
+        "(?:^|[^\\p{L}])(?:${ChordSheetMetadata.anyOf(ChordSheetMetadata.capoLabels)}|capó|kápo|cejillo|capodastro)\\p{L}{0,3}(?!\\p{L})",
         RegexOption.IGNORE_CASE,
     )
     private val negation = Regex("(?:^|[^\\p{L}])(?:no|without|da|sin|senza|nincs|sem|ohne|kein|sans|fără|bez|zonder|geen|без|χωρίς|ללא)[^\\p{L}]", RegexOption.IGNORE_CASE)

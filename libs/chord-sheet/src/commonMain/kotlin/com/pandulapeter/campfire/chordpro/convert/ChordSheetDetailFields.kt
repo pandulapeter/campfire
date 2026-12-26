@@ -76,17 +76,8 @@ internal object ChordSheetDetailFields {
 
     /** The field [ChordSheetMetadata.metadata]'s [name] fills and the [value] a file keeps for it; null where it has not its shape. */
     private fun fieldOf(name: String, value: String): Pair<Field, String>? {
-        val (field, kept) = when (name) {
-            "key" -> Field.KEY to ChordSheetDetailValues.key(value)
-            "time" -> Field.TIME to ChordSheetDetailValues.time(value)
-            "tempo" -> Field.TEMPO to ChordSheetDetailValues.tempo(value)
-            "capo" -> Field.CAPO to value
-            "album" -> Field.ALBUM to value
-            "artist" -> Field.ARTIST to value.takeIf { ChordSheetDetailLines.isName(it) && !isChordLine(it) }
-            "composer" -> Field.COMPOSER to value.takeIf(ChordSheetDetailLines::isName)
-            "lyricist" -> Field.LYRICIST to value.takeIf(ChordSheetDetailLines::isName)
-            else -> return null
-        }
+        val field = fields[name] ?: return null
+        val kept = ChordSheetDetailValues.kept(name, value)?.takeIf { field !in people || ChordSheetDetailLines.isName(it) && (field != Field.ARTIST || !isChordLine(it)) }
         return if (kept == null) null else field to kept
     }
 
@@ -119,5 +110,12 @@ internal object ChordSheetDetailFields {
 
     /** The full stop of a sentence, not an initial's. */
     private val fullStop = Regex("(\\p{L}{3})\\.$")
-    private val names = setOf(Field.ARTIST, Field.COMPOSER, Field.LYRICIST, Field.ALBUM)
+    private val people = setOf(Field.ARTIST, Field.COMPOSER, Field.LYRICIST)
+    private val names = people + Field.ALBUM
+
+    /** What [ChordSheetMetadata.metadata] calls the fields read here. */
+    private val fields = mapOf(
+        "key" to Field.KEY, "time" to Field.TIME, "tempo" to Field.TEMPO, "capo" to Field.CAPO, "album" to Field.ALBUM,
+        "artist" to Field.ARTIST, "composer" to Field.COMPOSER, "lyricist" to Field.LYRICIST,
+    )
 }

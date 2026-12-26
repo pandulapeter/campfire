@@ -110,12 +110,7 @@ internal object ChordSheetDetailLines {
     }
 
     /** Whether [value] has the shape its label's field needs: these labels are ordinary words too (`Time`). */
-    private fun isValue(labelled: String, value: String) = when (ChordSheetMetadata.metadata(labelled)?.first) {
-        "key" -> ChordSheetDetailValues.key(value.trim()) != null
-        "time" -> ChordSheetDetailValues.time(value) != null
-        "tempo" -> ChordSheetDetailValues.tempo(value) != null
-        else -> true
-    }
+    private fun isValue(labelled: String, value: String) = ChordSheetDetailValues.kept(ChordSheetMetadata.metadata(labelled)?.first, value) != null
 
     private fun isLabel(text: String) = text.lowercase() in fields || ChordSheetMetadata.isLabel(text)
 

@@ -49,21 +49,8 @@ internal object ChordSheetMetadata {
             }
         }
         if (match != null) {
-            val label = match.groupValues[1].lowercase().replace(" & ", " and ")
-            val name = when (label) {
-                in keyLabels -> "key"
-                in capoLabels -> "capo"
-                "temp\u00f3", "bpm", "\u05d8\u05de\u05e4\u05d5", "\u062a\u0645\u067e\u0648", "andamento", "\u0442\u0435\u043c\u043f", "\u03c4\u03ad\u03bc\u03c0\u03bf" -> "tempo"
-                "\u00fctemmutat\u00f3", in foreignTimeLabels -> "time"
-                "band", in artistLabels -> "artist"
-                "by" -> CREDIT
-                "words and music by", "words and music", in writerLabels -> WRITERS
-                in composerLabels -> "composer"
-                in lyricistLabels -> "lyricist"
-                "time signature" -> "time"
-                "song" -> "title"
-                else -> label
-            }
+            val label = match.groupValues[1].lowercase()
+            val name = names[label] ?: label
             val value = match.groupValues[2].trim(::isSpaceOrMark)
             // The value is the line's end in both regexes, and folding moves no character, so it is as long as written.
             val written = trimmed.takeLast(match.groupValues[2].length).trim(::isSpaceOrMark).removePrefix("- ").trimStart()
@@ -215,14 +202,15 @@ internal object ChordSheetMetadata {
         ?: (romanCapo.matchEntire(value.uppercase()) ?: romanInSentence.find(value))?.groupValues?.get(1)?.let { roman -> (romanNumerals.indexOf(roman) + 1).toString() }
         ?: ""
 
-    private val keyLabels = setOf(
-        "key", "key of", "hangnem", "t\u00f3nina", "tom", "tono", "tonalidad", "tonart", "tonalit\u00e9", "tonalit\u00e0", "tonacja", "toonsoort",
-        "original key", "کلید اصلی", "song key", "key signature", "scale", "tonalit\u00e0 della canzone", "tonalitate", "\u05e1\u05d5\u05dc\u05dd", "\u06af\u0627\u0645 \u0627\u0635\u0644\u06cc", "\u06af\u0627\u0645 \u062a\u0631\u0627\u0646\u0647", "\u06af\u0627\u0645 \u0627\u0635\u0644\u06cc \u062a\u0631\u0627\u0646\u0647", "\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea", "\u06af\u0627\u0645", "\u0442\u043e\u043d\u0430\u043b\u044c\u043d\u0456\u0441\u0442\u044c", "\u03c4\u03cc\u03bd\u03bf\u03c2",
+    /** The labels of a key and of a capo that are read without a colon too, being no other word of any language ([unlabelledMetadata]). */
+    private val plainKeyLabels = setOf("key of", "key", "hangnem", "t\u00f3nina", "tonalidad", "tonart", "tonalit\u00e9", "tonalit\u00e0", "tonacja", "toonsoort", "tonalitate", "\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea")
+    private val plainCapoLabels = setOf("capo", "capotraste", "cejilla", "kapodaster", "kapodastr", "capodastre", "kapo", "capodastru", "capotasto", "\u05e7\u05d0\u05e4\u05d5")
+    private val keyLabels = plainKeyLabels + setOf(
+        "tom", "tono", "original key", "کلید اصلی", "song key", "key signature", "scale", "tonalit\u00e0 della canzone", "\u05e1\u05d5\u05dc\u05dd", "\u06af\u0627\u0645 \u0627\u0635\u0644\u06cc",
+        "\u06af\u0627\u0645 \u062a\u0631\u0627\u0646\u0647", "\u06af\u0627\u0645 \u0627\u0635\u0644\u06cc \u062a\u0631\u0627\u0646\u0647", "\u06af\u0627\u0645", "\u0442\u043e\u043d\u0430\u043b\u044c\u043d\u0456\u0441\u0442\u044c", "\u03c4\u03cc\u03bd\u03bf\u03c2",
     )
-    internal val capoLabels = setOf(
-        "capo", "capotraste", "cejilla", "kapodaster", "kapodastr", "capodastre", "kapo", "capodastru", "capotasto", "\u05e7\u05d0\u05e4\u05d5", "\u06a9\u0627\u067e\u0648",
-        "\u043a\u0430\u043f\u043e\u0434\u0430\u0441\u0442\u0440", "\u03ba\u03b1\u03c0\u03cc",
-    )
+    internal val capoLabels = plainCapoLabels + setOf("\u06a9\u0627\u067e\u0648", "\u043a\u0430\u043f\u043e\u0434\u0430\u0441\u0442\u0440", "\u03ba\u03b1\u03c0\u03cc")
+    private val tempoLabels = setOf("tempo", "temp\u00f3", "bpm", "\u05d8\u05de\u05e4\u05d5", "\u062a\u0645\u067e\u0648", "andamento", "\u0442\u0435\u043c\u043f", "\u03c4\u03ad\u03bc\u03c0\u03bf")
 
     /**
      * The words Campfire's PDF puts in parentheses after a capo whose chords are named as they sound, in every language
@@ -271,27 +259,27 @@ internal object ChordSheetMetadata {
 
     /** The labels of a song's performer in the app's languages; Czech and Slovak pages credit one who wrote it too in one label. */
     private val artistLabels = setOf(
-        "el\u0151ad\u00f3", "artists", "artist(s)", "singers", "singer(s)", "performer", "performed by", "recorded by", "sung by", "singer", "artista", "artiste", "artiest", "interpret", "interpr\u00e8te", "int\u00e9rprete",
+        "artist", "band", "el\u0151ad\u00f3", "artists", "artist(s)", "singers", "singer(s)", "performer", "performed by", "recorded by", "sung by", "singer", "artista", "artiste", "artiest", "interpret", "interpr\u00e8te", "int\u00e9rprete",
         "interprete", "wykonawca", "wykonanie", "zesp\u00f3\u0142", "\u0432\u0438\u043a\u043e\u043d\u0430\u0432\u0435\u0446\u044c", "\u03ba\u03b1\u03bb\u03bb\u03b9\u03c4\u03ad\u03c7\u03bd\u03b7\u03c2", "\u062e\u0648\u0627\u0646\u0646\u062f\u0647", "\u05de\u05d1\u05e6\u05e2", "\u05d6\u05de\u05e8",
         "interpret a autor hudby i textu", "interpret a autor hudby a textu", "interpret a autor hudby",
     )
 
     /** `Words and music` in the app's languages, a credit naming who wrote the song. */
     private val writerLabels = setOf(
-        "written by", "writer", "writers", "writer(s)", "songwriter", "songwriters", "songwriter(s)", "music and lyrics", "lyrics and music", "autor hudby a textu",
+        "words and music by", "words & music by", "words and music", "words & music", "written by", "writer", "writers", "writer(s)", "songwriter", "songwriters", "songwriter(s)", "music and lyrics", "lyrics and music", "autor hudby a textu",
         "autor textu a hudby", "hudba a text", "muzyka i s\u0142owa", "muzic\u0103 \u0219i versuri", "\u05de\u05d7\u05d1\u05e8 \u05d5\u05de\u05dc\u05d7\u05d9\u05df", "autor", "autores", "autore", "autori", "auto\u0159i", "compositores", "compositeurs",
         "tekst en melodie", "text und melodie", "words / music", "words/music", "paroles & musique", "paroles and musique",
         "letra e m\u00fasica", "letra y m\u00fasica", "text und musik", "paroles et musique", "testo e musica", "sz\u00f6veg \u00e9s zene",
         "versuri \u0219i muzic\u0103", "s\u0142owa i muzyka", "text a hudba", "\u05de\u05d9\u05dc\u05d9\u05dd \u05d5\u05dc\u05d7\u05df",
     )
 
-    /** The composer and lyricist labels of the app's languages besides English, which `{composer}` and `{lyricist}` hold. */
+    /** The composer and lyricist labels of the app's languages, which `{composer}` and `{lyricist}` hold. */
     private val composerLabels = setOf(
-        "music by", "composed by", "\u05de\u05dc\u05d7\u05d9\u05df", "\u0430\u0432\u0442\u043e\u0440 \u043c\u0443\u0437\u0438\u043a\u0438", "autor muzica", "autor muzic\u0103", "muzica", "composition", "hudba", "autor hudby", "muzyka", "muzic\u0103", "\u043c\u0443\u0437\u0438\u043a\u0430", "\u03bc\u03bf\u03c5\u03c3\u03b9\u03ba\u03ae", "composi\u00e7\u00e3o", "composici\u00f3n", "compositor", "komponist", "compositeur", "compositore", "zeneszerz\u0151", "compozitor", "kompozytor",
+        "composer", "music by", "composed by", "\u05de\u05dc\u05d7\u05d9\u05df", "\u0430\u0432\u0442\u043e\u0440 \u043c\u0443\u0437\u0438\u043a\u0438", "autor muzica", "autor muzic\u0103", "muzica", "composition", "hudba", "autor hudby", "muzyka", "muzic\u0103", "\u043c\u0443\u0437\u0438\u043a\u0430", "\u03bc\u03bf\u03c5\u03c3\u03b9\u03ba\u03ae", "composi\u00e7\u00e3o", "composici\u00f3n", "compositor", "komponist", "compositeur", "compositore", "zeneszerz\u0151", "compozitor", "kompozytor",
         "skladatel", "\u05dc\u05d7\u05df", "\u0622\u0647\u0646\u06af\u0633\u0627\u0632", "\u0622\u0647\u0646\u06af\u200c\u0633\u0627\u0632", "\u0622\u0647\u0646\u06af \u0633\u0627\u0632",
     )
     private val lyricistLabels = setOf(
-        "lyrics by", "words by", "\u05de\u05d7\u05d1\u05e8", "\u0430\u0432\u0442\u043e\u0440 \u0441\u043b\u0456\u0432", "\u0441\u043b\u043e\u0432\u0430 \u043f\u0456\u0441\u043d\u0456", "autor versuri", "auteur", "autor textu", "s\u0142owa", "versuri", "\u0441\u043b\u043e\u0432\u0430", "\u03c3\u03c4\u03af\u03c7\u03bf\u03b9", "letrista", "textdichter", "parolier", "paroliere", "sz\u00f6veg\u00edr\u00f3", "textier", "autor tekstu", "texta\u0159",
+        "lyricist", "lyrics by", "words by", "\u05de\u05d7\u05d1\u05e8", "\u0430\u0432\u0442\u043e\u0440 \u0441\u043b\u0456\u0432", "\u0441\u043b\u043e\u0432\u0430 \u043f\u0456\u0441\u043d\u0456", "autor versuri", "auteur", "autor textu", "s\u0142owa", "versuri", "\u0441\u043b\u043e\u0432\u0430", "\u03c3\u03c4\u03af\u03c7\u03bf\u03b9", "letrista", "textdichter", "parolier", "paroliere", "sz\u00f6veg\u00edr\u00f3", "textier", "autor tekstu", "texta\u0159",
         "\u05de\u05d9\u05dc\u05d9\u05dd", "\u062a\u0631\u0627\u0646\u0647\u200c\u0633\u0631\u0627", "\u062a\u0631\u0627\u0646\u0647 \u0633\u0631\u0627",
     )
 
@@ -303,25 +291,31 @@ internal object ChordSheetMetadata {
 
     /** The space around a label's colon, with the direction marks a right-to-left editor may put on either side of it. */
     private const val SPACES = "[\\s\\u200E\\u200F\\u061C]*"
-    private val metadata = Regex(
-        "^(Capo|Capotraste|Cejilla|Kapodaster|Kapodastr|Capodastre|Kapo|Capodastru|Capotasto|\u05e7\u05d0\u05e4\u05d5|\u06a9\u0627\u067e\u0648|\u041a\u0430\u043f\u043e\u0434\u0430\u0441\u0442\u0440|\u039a\u03b1\u03c0\u03cc|" +
-            "Key|Hangnem|T\u00f3nina|Tom|Tono|Tonalidad|Tonart|Tonalit\u00e9|Tonalit\u00e0|Tonacja|Toonsoort|Tonalitate|\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea|\u06af\u0627\u0645|\u0422\u043e\u043d\u0430\u043b\u044c\u043d\u0456\u0441\u0442\u044c|\u03a4\u03cc\u03bd\u03bf\u03c2|" +
-            "Tempo|Temp\u00f3|BPM|\u05d8\u05de\u05e4\u05d5|\u062a\u0645\u067e\u0648|Andamento|\u0422\u0435\u043c\u043f|\u03a4\u03ad\u03bc\u03c0\u03bf|Time signature|Time|\u00dctemmutat\u00f3|" +
-            "Artist|Band|Song|Title|Album|Year|Composer|Lyricist|words (?:and|&) music by|words (?:and|&) music|by|" +
-            (foreignTimeLabels + keyLabels + artistLabels + writerLabels + composerLabels + lyricistLabels).sortedByDescending { it.length }
-                .joinToString("|") { it.replace("(", "\\(").replace(")", "\\)") } + ")" +
-            "$SPACES[:;]$SPACES(.+)$",
-        RegexOption.IGNORE_CASE,
-    )
+    /** The name of the field each label stands for. */
+    private val names = mapOf(
+        "key" to keyLabels,
+        "capo" to capoLabels,
+        "tempo" to tempoLabels,
+        "time" to foreignTimeLabels + setOf("time", "time signature", "\u00fctemmutat\u00f3"),
+        "artist" to artistLabels,
+        CREDIT to setOf("by"),
+        WRITERS to writerLabels,
+        "composer" to composerLabels,
+        "lyricist" to lyricistLabels,
+        "title" to setOf("title", "song"),
+        "album" to setOf("album"),
+        "year" to setOf("year"),
+    ).flatMap { (name, labels) -> labels.map { it to name } }.toMap()
+    private val metadata = Regex("^(${anyOf(names.keys)})$SPACES[:;]$SPACES(.+)$", RegexOption.IGNORE_CASE)
+
+    /** The pattern of any of [labels], a longer one before the one it opens with. */
+    internal fun anyOf(labels: Set<String>) = labels.sortedByDescending { it.length }.joinToString("|") { it.replace("(", "\\(").replace(")", "\\)") }
+
     /** Whether [value] is names: a short one, or a list of short ones however long. */
     private fun isNames(value: String) = value.length <= MAX_NAMES || value.split(',', '/', '&').all { name -> name.trim().split(' ').size <= NAME_WORDS }
 
     private const val MAX_CREDITS = 4
-    private val creditLabel = Regex(
-        "(?:^|[\\s,;|])(?:composer|lyricist|" +
-            (composerLabels + lyricistLabels).sortedByDescending { it.length }.joinToString("|") + ")$SPACES:",
-        RegexOption.IGNORE_CASE,
-    )
+    private val creditLabel = Regex("(?:^|[\\s,;|])(?:${anyOf(composerLabels + lyricistLabels)})$SPACES:", RegexOption.IGNORE_CASE)
 
     /** What a site says behind the names it credits, a sentence of its own (`Dana Levi. Something wrong? Tell us.`); an initial ends in a full stop too. */
     private val sentenceAfterName = Regex("^(.*?\\p{L}{3})\\. (?:[^?!]*[?!].*|(?:[^ ]+ ){5,}[^ ]+)$")
@@ -338,12 +332,7 @@ internal object ChordSheetMetadata {
             "\u05d8\u05e8\u05e0\u05e1\u05e4\u05d5\u05d6\u05d9\u05e6\u05d9\u05d4)$SPACES:$SPACES([+-]?[0-9]+)$",
         RegexOption.IGNORE_CASE,
     )
-    private val unlabelledMetadata = Regex(
-        "^(Capo|Capotraste|Cejilla|Kapodaster|Kapodastr|Capodastre|Kapo|Capodastru|Capotasto|\u05e7\u05d0\u05e4\u05d5|" +
-            "Key of|Key|Hangnem|T\u00f3nina|Tonalidad|Tonart|Tonalit\u00e9|Tonalit\u00e0|Tonacja|Toonsoort|Tonalitate|\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea|" +
-            "Tempo|Time|words (?:and|&) music by)\\s+(.+)$",
-        RegexOption.IGNORE_CASE,
-    )
+    private val unlabelledMetadata = Regex("^(${anyOf(plainCapoLabels + plainKeyLabels + setOf("tempo", "time", "words and music by", "words & music by"))})\\s+(.+)$", RegexOption.IGNORE_CASE)
     private val capoPreposition = Regex("^(?:on|at|na|no|en|in|im|am|auf|au|sur|al|pe|\u00e0|\u05e2\u05dc(?:\\s+\u05e9\u05e8\u05d9\u05d2)?|\u05d1\u05e9\u05e8\u05d9\u05d2)\\s+", RegexOption.IGNORE_CASE)
     private val romanNumerals = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
     private val romanCapo = Regex("^(XII|XI|X|IX|IV|V?I{1,3}|V)(?:\\s+(?:FRET|TRASTE|TASTO|BUND|BUNDSTAB))?$")
@@ -358,14 +347,10 @@ internal object ChordSheetMetadata {
     private val wholeTempo = Regex("^[0-9]+\\s*(?:BPM|b\\.\\s?p\\.\\s?m\\.?|/\\s?min\\.?|beats (?:per|a) minute)?$", RegexOption.IGNORE_CASE)
     private val meterAfterTempo = Regex("\\s[0-9]{1,2}/(?:2|4|8|16)(?![0-9])")
     private val number = Regex("[0-9]+")
-    private val noCapo = Regex(
-        "^(?:no|sin|senza|nincs|sem|ohne|kein|sans|f\u0103r\u0103|bez)\\s+(?:capo|capotraste|cejilla|capotasto|kapodaster|kapodastr|kapodastru|" +
-            "capodastre|capodastru|kapo)$",
-        RegexOption.IGNORE_CASE,
-    )
+    private val noCapo = Regex("^(?:no|sin|senza|nincs|sem|ohne|kein|sans|f\u0103r\u0103|bez)\\s+(?:${anyOf(plainCapoLabels)}|kapodastru)$", RegexOption.IGNORE_CASE)
 
     private const val OFF = "off"
-    private val capoOff = Regex("^(?:${capoLabels.joinToString("|")})$SPACES:?$SPACES$OFF$", RegexOption.IGNORE_CASE)
+    private val capoOff = Regex("^(?:${anyOf(capoLabels)})$SPACES:?$SPACES$OFF$", RegexOption.IGNORE_CASE)
 
     /**
      * A capo's value saying there is none, in the app's languages: a word of none, alone or before the capo's own name
@@ -373,7 +358,7 @@ internal object ChordSheetMetadata {
      */
     internal val noCapoValue = Regex(
         "^(?:no|none|nincs|sin|senza|nessuno|ninguna|ninguno|sem|nenhum|nenhuma|ohne|kein|keiner|aucun|aucune|sans|\u017e\u00e1dn\u00fd|\u017caden|f\u0103r\u0103|fara|brak|bez|\u05dc\u05dc\u05d0|\u05d0\u05d9\u05df|-|\u2013|\u2014)" +
-            "(?:\\s+(?:capo|capotraste|cejilla|capotasto|kapodaster|kapodastr|kapodastru|capodastre|capodastru|kapo|\u05e7\u05d0\u05e4\u05d5))?$",
+            "(?:\\s+(?:${anyOf(plainCapoLabels)}|kapodastru))?$",
         RegexOption.IGNORE_CASE,
     )
 
