@@ -31,14 +31,14 @@ class ArchiveImportTest {
     fun `every archive the unpack tests build imports`() {
         val archives = ArchiveCases.recorded()
         assertTrue(archives.size > 50, "Only ${archives.size} archives recorded from the unpack tests")
-        runBlocking { imports.checkAll(archives) }
+        runBlocking { imports.checkAll(archives.asSequence()) }
         report("Unpack tests' archives", archives.size)
     }
 
     @Test
     fun `libraries and backups and archives of many megabytes of pictures and attachments import`() = runBlocking {
         val archives = ArchiveCases.built()
-        imports.checkAll(archives)
+        imports.checkAll(archives.asSequence())
         val outcomes = imports.outcomes
         fun problems(label: String) = outcomes.getValue(label).plan?.songs.orEmpty().flatMap { song -> song.images.filter { !it.source.startsWith("https:") }.map { it.problem } }
         assertEquals(List(9) { null }, problems("pictures past 64 MiB"))
@@ -61,9 +61,9 @@ class ArchiveImportTest {
     @Test
     fun `seeded mutants of every small archive import or are skipped`() {
         val archives = (ArchiveCases.recorded() + runBlocking { ArchiveCases.built() } + ArchiveCases.realWriters()).filter { it.bytes.size <= MAX_MUTATED_SIZE }
-        val mutants = archives.flatMapIndexed { index, archive -> ArchiveMutants.of(archive, count = MUTANTS_PER_ARCHIVE, seed = index) }
+        val mutants = archives.asSequence().flatMapIndexed { index, archive -> ArchiveMutants.of(archive, count = MUTANTS_PER_ARCHIVE, seed = index) }
         runBlocking { imports.checkAll(mutants) }
-        report("Mutants of ${archives.size} archives", mutants.size)
+        report("Mutants of ${archives.size} archives", archives.size * MUTANTS_PER_ARCHIVE)
     }
 
     @Test
@@ -76,9 +76,11 @@ class ArchiveImportTest {
         val corpus = File(path)
         if (!corpus.isDirectory) fail("The import corpus $path is not a folder")
         val archives = runBlocking { ArchiveCases.corpus(corpus) }
-        val mutants = archives.flatMapIndexed { index, archive -> ArchiveMutants.of(archive, count = CORPUS_MUTANTS_PER_ARCHIVE, seed = index) }
-        runBlocking { imports.checkAll(archives + mutants) }
-        report("Corpus archives (${archives.size}) and their mutants", archives.size + mutants.size)
+        // The corpus's folders packed whole are left as they are: importing twenty copies of each takes longer than the rest together.
+        val mutated = archives.filter { it.bytes.size <= MAX_MUTATED_SIZE }
+        val mutants = mutated.asSequence().flatMapIndexed { index, archive -> ArchiveMutants.of(archive, count = CORPUS_MUTANTS_PER_ARCHIVE, seed = index) }
+        runBlocking { imports.checkAll(archives.asSequence() + mutants) }
+        report("Corpus archives (${archives.size}) and the mutants of ${mutated.size}", archives.size + mutated.size * CORPUS_MUTANTS_PER_ARCHIVE)
     }
 
     private fun report(what: String, count: Int) = println("$what imported: $count, ${imports.verdicts}, ${imports.songsPlanned} songs planned")

@@ -14,13 +14,14 @@ import kotlin.random.Random
 /**
  * Damaged copies of an archive from a fixed seed, aimed where the reader has the most to decide: a byte flipped
  * anywhere, bytes flipped in the headers near the end (the central directory and the end records, where most of an
- * archive's numbers are), a header field set to the ZIP64 marker, a field zeroed, and the archive cut short.
+ * archive's numbers are), a header field set to the ZIP64 marker, a field zeroed, and the archive cut short. Each is made
+ * as it is asked for, since the copies of a large corpus do not fit the heap together.
  */
 internal object ArchiveMutants {
 
-    fun of(archive: ArchiveCase, count: Int, seed: Int): List<ArchiveCase> {
+    fun of(archive: ArchiveCase, count: Int, seed: Int): Sequence<ArchiveCase> {
         val random = Random(seed)
-        return (0 until count).map { index ->
+        return (0 until count).asSequence().map { index ->
             val bytes = archive.bytes.copyOf()
             val kind = index % KINDS
             val tail = maxOf(0, bytes.size - minOf(bytes.size, TAIL))

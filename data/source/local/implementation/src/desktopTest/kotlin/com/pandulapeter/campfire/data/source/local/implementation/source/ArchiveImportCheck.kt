@@ -38,17 +38,19 @@ internal class ArchiveImportCheck {
     suspend fun check(archive: ArchiveCase): Verdict = judge(archive).also { verdicts[it] = (verdicts[it] ?: 0) + 1 }
 
     /** Every one of [archives] checked, failing once all have been, with each failure found, so one run shows them all. */
-    suspend fun checkAll(archives: List<ArchiveCase>) {
-        val failures = archives.mapNotNull { archive ->
+    suspend fun checkAll(archives: Sequence<ArchiveCase>) {
+        var count = 0
+        val failures = mutableListOf<AssertionError>()
+        for (archive in archives) {
+            count++
             try {
                 check(archive)
-                null
             } catch (failure: AssertionError) {
-                failure
+                failures += failure
             }
         }
         if (failures.isNotEmpty()) {
-            fail("${failures.size} of ${archives.size} archives failed:\n" + failures.joinToString("\n\n") { it.message.orEmpty().take(MAX_REPORTED_LENGTH) })
+            fail("${failures.size} of $count archives failed:\n" + failures.joinToString("\n\n") { it.message.orEmpty().take(MAX_REPORTED_LENGTH) })
         }
     }
 
