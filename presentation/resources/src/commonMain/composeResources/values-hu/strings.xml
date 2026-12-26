@@ -68,8 +68,8 @@
         <item quantity="other">%1$d fájl már a könyvtárban</item>
     </plurals>
     <plurals name="import_status_left_out">
-        <item quantity="one">%1$d fájl döntésed alapján kihagyva</item>
-        <item quantity="other">%1$d fájl döntésed alapján kihagyva</item>
+        <item quantity="one">%1$d általad kihagyott fájl</item>
+        <item quantity="other">%1$d általad kihagyott fájl</item>
     </plurals>
     <plurals name="import_status_skipped">
         <item quantity="one">%1$d nem támogatott vagy érvénytelen fájl</item>
@@ -880,7 +880,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Kísérősávok</string>
-    <string name="settings_backing_tracks_description">Szintetizált zenekar ismétlődve egy akkordmenet alatt, egy saját képernyőn</string>
+    <string name="settings_backing_tracks_description">Szintetizált zenekar, amely egy akkordmenetet ismétel, saját képernyőn</string>
     <string name="backing_drums">Dob</string>
     <string name="backing_melodic_instruments">Dallamhangszerek</string>
     <string name="backing_bass">Basszus</string>
@@ -1906,7 +1906,7 @@
 
     <!-- In-app updates, which only the Play build ever has anything to show -->
     <string name="app_update_available">Elérhető frissítés</string>
-    <string name="app_update_available_hint">A Campfire újabb verziója letölthető. A háttérben érkezik, így addig is folytathatod.</string>
+    <string name="app_update_available_hint">A Campfire újabb verziója letölthető. A háttérben érkezik, így közben is használhatod az alkalmazást.</string>
     <string name="app_update_update">Frissítés</string>
     <string name="app_update_continue_offline">Folytatás offline</string>
     <string name="app_update_later">Később</string>
@@ -1915,7 +1915,7 @@
     <string name="app_update_new_version_hint_microsoft_store">Újabb verzió vár a Microsoft Store-ban. Frissítés előtt zárd be a Campfire-t, hogy a frissítés befejeződhessen.</string>
     <string name="app_update_requires_os">A Campfire %1$s használatához %2$s vagy újabb kell</string>
     <string name="app_update_downloaded">A frissítés letöltődött</string>
-    <string name="app_update_downloaded_hint">A telepítés befejezéséhez a Campfire újraindul.</string>
+    <string name="app_update_downloaded_hint">A telepítés befejezéséhez újra kell indítani a Campfire-t.</string>
     <string name="app_update_restart">Újraindítás</string>
     <string name="app_update_required">Frissítés szükséges</string>
     <string name="app_update_required_hint">A Campfire ezen verziója már nem használható. A könyvtárad pontosan ott marad, ahol van. A frissítéshez internetkapcsolat kell.</string>
