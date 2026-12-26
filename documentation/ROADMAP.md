@@ -25,8 +25,8 @@ In progress, unattended, in this order, before 6.3.0.
 
 ## After 6.3.0
 
-The import on sites nobody has seen. Both are judged blind on the 110 pages of 65 sites kept for it in the page corpus
-(`unseen-2026-12-26`), which are never trained or tuned on, and ship only where they are clearly better.
+The import on sites nobody has seen. Both ship only where they are clearly better, judged blind on pages never trained
+or tuned on: of the 110 pages of 65 sites in the page corpus (`unseen-2026-12-26`), the half no fix was developed on.
 
 - **A page's own data read for its title and artist**: many sites state both for search engines (JSON-LD and the page's
   meta tags), which needs no guessing and no rule for a site. First count how many of the collected pages have it.
