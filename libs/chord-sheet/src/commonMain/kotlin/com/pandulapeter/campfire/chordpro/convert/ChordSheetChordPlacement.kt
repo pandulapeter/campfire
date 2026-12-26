@@ -174,10 +174,10 @@ internal object ChordSheetChordPlacement {
         var previous = 0
         val row = chords.row
         // Behind the words a repeat count stands past them all, where it is the whole line that is sung again.
-        val counts = if (chords.isBehindWords) row?.tokens.orEmpty().filter { ChordProRowMarks.repeatCount.matches(it.text) } else emptyList()
+        val counts = if (chords.isBehindWords) row?.tokens.orEmpty().filter { ChordProRowMarks.isRepeatCount(it.text) } else emptyList()
         // One closing any other row does too, and says so after the line it is printed over, whatever syllable it stands at;
         // one of three figures or more is a chord's fingering (`x342`).
-        val closing = if (chords.isBehindWords) emptyList() else row?.tokens.orEmpty().takeLastWhile { ChordProRowMarks.repeatCount.matches(it.text) && it.text.count(Char::isDigit) <= MOST_COUNT_DIGITS }
+        val closing = if (chords.isBehindWords) emptyList() else row?.tokens.orEmpty().takeLastWhile { ChordProRowMarks.isRepeatCount(it.text) && it.text.count(Char::isDigit) <= MOST_COUNT_DIGITS }
         val notes = (row?.notes.orEmpty() + counts).toSet()
         val lyricsEnd = lyrics.source.spans.lastOrNull { it.text.isNotBlank() }?.end
         // A chord is hung from its syllable by eye, or by the columns of a plain text, so the edge it hangs from is looked

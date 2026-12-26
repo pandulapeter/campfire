@@ -87,6 +87,7 @@ internal object ChordSheetDetailValues {
      */
     fun unlabelled(text: String): Pair<String, String>? {
         val line = folded(text.trim(::isSpaceOrMark))
+        if (line.none { it in '0'..'9' }) return null
         (bareTempo.matchEntire(line) ?: notedTempo.matchEntire(line))?.let { return tempo(it.groupValues[1])?.let { beats -> "tempo" to beats } }
         // The note's sign lost on copy leaves the number alone, which a chart of something else has too where it is small.
         bareCount.matchEntire(line)?.let { return tempo(it.groupValues[1])?.takeIf { beats -> beats.toInt() >= SLOW }?.let { beats -> "tempo" to beats } }

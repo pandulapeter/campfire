@@ -37,7 +37,7 @@ public object ChordProRowTokens {
 
     /** The count of the repeat count [mark] (`3` of `x3` or `(3x)`), or null where it is no repeat count. */
     public fun repeatCountOf(mark: String): Int? =
-        mark.takeIf { ChordProRowMarks.repeatCount.matches(it) }?.filter { it.isDigit() }?.toIntOrNull()
+        mark.takeIf { ChordProRowMarks.isRepeatCount(it) }?.filter { it.isDigit() }?.toIntOrNull()
 
     /** The repeat count [mark] counting [count] instead, written as it was (`(2x)` to `(3x)`). */
     public fun withRepeatCount(mark: String, count: Int): String = if (repeatCountOf(mark) == null) {

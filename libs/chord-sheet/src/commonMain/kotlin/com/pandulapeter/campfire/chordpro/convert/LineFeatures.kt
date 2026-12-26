@@ -52,8 +52,9 @@ internal data class LineFeatures(
                 .mapValues { (_, column) -> column.minOf(ChordSheetWrappedLines::start) }
             return lines.mapIndexed { index, line ->
                 val left = line.positions.getOrNull(line.text.indexOfFirst { c -> !c.isWhitespace() })
-                val headerRow = labelledRow(line.text, isHeader = ChordSheetProfile.isInHeader(index) || line.isDetail) ?: if (line.isDetail) ChordSheetDetailValues.summary(line.text, isDetail = true) else null
                 val bodyRow = labelledRow(line.text, isHeader = false)
+                val isHeader = ChordSheetProfile.isInHeader(index) || line.isDetail
+                val headerRow = (if (isHeader) labelledRow(line.text, isHeader = true) else bodyRow) ?: if (line.isDetail) ChordSheetDetailValues.summary(line.text, isDetail = true) else null
                 LineFeatures(
                     headerRow = headerRow,
                     bodyRow = bodyRow,

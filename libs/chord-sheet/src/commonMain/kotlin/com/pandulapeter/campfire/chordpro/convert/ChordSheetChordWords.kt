@@ -132,7 +132,7 @@ internal object ChordSheetChordWords {
     internal fun isBareLatinNote(value: String) = ascii(value).removeSurrounding("(", ")").let { ChordProChordNames.latinNoteLength(it) == it.length }
     internal fun isLatinChordBeyondNote(value: String) = chordName(value).removeSurrounding("(", ")").let { ChordProChordNames.latinExpanded(it) != null && !isBareLatinNote(it) }
     internal fun isPositioned(row: List<Token>) = row.zipWithNext().any { (a, b) -> b.index - a.end >= 2 }
-    internal fun furniture(value: String) = value in rowMarks || value in noChord || value.isNotEmpty() && value.all { it == '/' } || ChordProRowMarks.repeatCount.matches(value)
+    internal fun furniture(value: String) = value in rowMarks || value in noChord || value.isNotEmpty() && value.all { it == '/' } || ChordProRowMarks.isRepeatCount(value)
 
     /**
      * A backslash a sheet ends a chord row with, or sets among its chords, to mark a strum or a chord let ring (`F  \`).
@@ -229,7 +229,7 @@ internal object ChordSheetChordWords {
                 (index until minOf(start, index + longest)).firstOrNull { words[it].text.endsWith(')') }
                     ?.takeIf { end -> isRemark(words.subList(index, end + 1)) }
                     // A repeat count ending the row whose parenthesis was never closed, `Am F C (x2`, is the same note.
-                    ?: index.takeIf { it == start - 1 && ChordProRowMarks.repeatCount.matches(word.text) }
+                    ?: index.takeIf { it == start - 1 && ChordProRowMarks.isRepeatCount(word.text) }
             } else null
             if (end == null) {
                 val group = if (word.text.startsWith('(') && !rowChord(word.text)) chordsInParentheses(words, index, minOf(start, index + longest)) else null

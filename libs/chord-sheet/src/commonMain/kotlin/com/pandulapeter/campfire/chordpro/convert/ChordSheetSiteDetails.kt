@@ -43,7 +43,7 @@ internal object ChordSheetSiteDetails {
      */
     fun parts(text: String): List<String> {
         val trimmed = text.trim()
-        if (!rowStart.containsMatchIn(trimmed)) return listOf(trimmed)
+        if (':' !in trimmed || !rowStart.containsMatchIn(trimmed)) return listOf(trimmed)
         val starts = rowLabel.findAllInOnePass(trimmed).map { it.range.first }.filter { it > 0 }.toList()
         return (listOf(0) + starts).zip(starts + trimmed.length) { from, until -> trimmed.substring(from, until).trim() }
     }
@@ -55,6 +55,7 @@ internal object ChordSheetSiteDetails {
      */
     fun detail(text: String): Pair<String, String>? {
         val trimmed = text.trim()
+        if (':' !in trimmed && trimmed.lastOrNull()?.let { it in '0'..'9' } != true) return null
         ccliSong.matchEntire(trimmed)?.let { return CCLI to it.groupValues[1] }
         if (ccliLicence.matches(trimmed)) return DETAIL to trimmed
         val match = labelled.matchEntire(trimmed) ?: return null
@@ -74,7 +75,7 @@ internal object ChordSheetSiteDetails {
      * Null for any other part.
      */
     fun transcriber(part: String): Pair<String, String>? =
-        labelled.matchEntire(part.trim())?.takeIf { it.groupValues[1].lowercase() in authorLabels }?.let { DETAIL to it.groupValues[2].trim() }
+        part.takeIf { ':' in it }?.let { labelled.matchEntire(it.trim()) }?.takeIf { it.groupValues[1].lowercase() in authorLabels }?.let { DETAIL to it.groupValues[2].trim() }
 
     /**
      * Whether [text] says, with no colon, how the song is tuned (`Drop D tuning`) or who wrote it down for the site

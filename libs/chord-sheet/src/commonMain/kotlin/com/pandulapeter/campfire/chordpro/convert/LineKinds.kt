@@ -183,7 +183,7 @@ internal object LineKinds {
         return if (isGrid) Evidence(LineKind.GRID, isStrong = opensWithBar) else null
     }
 
-    private fun isGridBar(word: String) = word in gridBars || gridVolta.matches(word)
+    private fun isGridBar(word: String) = word in gridBars || '|' in word && gridVolta.matches(word)
 
     private fun isGridCell(word: String) = isGridBar(word) || word in gridBeats || rowChord(word)
 

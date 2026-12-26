@@ -24,12 +24,14 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
  */
 public object ChordProRowMarks {
 
-    /** One repeat count, `x2`, `(2x)` or `×2`, as a mark of a chord row and after a heading the converter reads. */
-    public val repeatCount: Regex = Regex("\\(?(?:[0-9]+[x\u00d7]|[x\u00d7][0-9]+)\\)?", RegexOption.IGNORE_CASE)
+    private val repeatCount = Regex("\\(?(?:[0-9]+[x\u00d7]|[x\u00d7][0-9]+)\\)?", RegexOption.IGNORE_CASE)
 
     private val signs = setOf("|", "||", "|:", ":|", "||:", ":||", ":|:", "%", "%%", "/", "-", "N.C.", "NC", ".", "...", "\u2026")
 
-    internal fun isMark(word: String) = word in signs || repeatCount.matches(word)
+    /** Whether [word] is one repeat count, `x2`, `(2x)` or `×2`, as a mark of a chord row and after a heading the converter reads. */
+    public fun isRepeatCount(word: String): Boolean = word.any { it in '0'..'9' } && repeatCount.matches(word)
+
+    internal fun isMark(word: String) = word in signs || isRepeatCount(word)
 
     /**
      * The ranges of [text] that are marks, where [text] is the text of a line with chords at [chordPositions] that makes

@@ -103,6 +103,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   import of a plain text file reads the plain lines naming its song (`withPlainHeader`), and only where a labelled line
   stands right under them: a lone first line may be a lyric, and of two names no label follows either may be the artist,
   so those stay in the song.
+- A regex asked of every word or line stands behind a plain test for a character it cannot match without (a digit, a
+  colon, a sign; never a letter where case is ignored): on Android each question costs a native matcher, matched or not.
 
 ## Words any sheet may print
 

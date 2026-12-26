@@ -28,7 +28,7 @@ internal class ChordSheetStacks(val lines: List<Rendered>, val candidates: List<
         /** The [lines] of a typed song, each of the kind in [kinds], those at [omitted] being its header's. */
         fun of(lines: List<Rendered>, kinds: List<LineKind>, candidates: List<List<Token>?>, omitted: Set<Int>): ChordSheetStacks {
             fun isSingle(index: Int) = kinds[index] == LineKind.CHORD && index !in omitted && !lines[index].isFromLabel && !lines[index].isBehindWords &&
-                lines[index].bidi == null && candidates[index].orEmpty().let { row -> row.count { rowChord(it.text) } == 1 && row.none { ChordProRowMarks.repeatCount.matches(it.text) } }
+                lines[index].bidi == null && candidates[index].orEmpty().let { row -> row.count { rowChord(it.text) } == 1 && row.none { ChordProRowMarks.isRepeatCount(it.text) } }
             val written = lines.toMutableList()
             val rows = candidates.toMutableList()
             val dropped = mutableSetOf<Int>()

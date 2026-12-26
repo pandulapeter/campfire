@@ -161,7 +161,7 @@ internal object ChordSheetLooseRows {
     internal fun read(text: String, isMinusMinor: Boolean = false, spelling: ChordSheetSpelling?): Row? {
         val source = text.replace('\u00a6', '|')
         // Chords joined by arrows pointing left are played from the right, which their order alone would no longer say.
-        if (leftArrow.findAllInOnePass(source).any { chordsIn(Token(it.groupValues[1], 0), spelling) != null }) return null
+        if (source.any { it in LEFT_ARROWS } && leftArrow.findAllInOnePass(source).any { chordsIn(Token(it.groupValues[1], 0), spelling) != null }) return null
         val typed = tokens(source)
         val words = joined(if (isMinusMinor && spelling != null) typed.flatMap { minusParted(it, spelling) } else typed, spelling, isMinusMinor).toMutableList()
         val isBarred = words.any { it.text.startsWith('|') || it.text.endsWith('|') }
@@ -186,9 +186,9 @@ internal object ChordSheetLooseRows {
                     row += word.copy(text = "(${word.text})")
                     chords++
                 }
-                figure.matches(word.text) && row.lastOrNull()?.let { rowChord(it.text) } == true -> row += word.copy(text = "(${word.text})")
-                index == 0 && words.size > 2 && songNumber.matches(word.text) -> row += word.copy(text = "(${word.text})")
-                bare != null && ChordProRowMarks.repeatCount.matches(bare.text) -> row += if (word.text == bare.text || word.text == "(${bare.text})") word else bare.copy(text = "(${bare.text})")
+                word.text.first() == '/' && figure.matches(word.text) && row.lastOrNull()?.let { rowChord(it.text) } == true -> row += word.copy(text = "(${word.text})")
+                index == 0 && words.size > 2 && word.text.first().isDigit() && songNumber.matches(word.text) -> row += word.copy(text = "(${word.text})")
+                bare != null && ChordProRowMarks.isRepeatCount(bare.text) -> row += if (word.text == bare.text || word.text == "(${bare.text})") word else bare.copy(text = "(${bare.text})")
                 word.text.uppercase().filter(Char::isLetterOrDigit) == "NC" -> row += word.copy(text = "N.C.")
                 wasAfterPlainChord && isInSquareBrackets(word.text) && bare != null && nameOf(bare.text, spelling) != null -> {
                     val other = word.copy(text = "((${nameOf(bare.text, spelling)}))")
@@ -449,6 +449,7 @@ internal object ChordSheetLooseRows {
     private val nameAndMi = Regex("(?:SOL|DO|RE|MI|FA|LA|SI)[#b]?mi(?!n)")
     private val minusPart = Regex("[^-]*-|[^-]+")
     private val part = Regex("[^=~<>,;\u2026\u2013\u2014\u00b7_\\\\]+")
+    private const val LEFT_ARROWS = "<\u2190\u21d0\u27f5"
     private val leftArrow = Regex("(?:<[-=]+|[\u2190\u21d0\u27f5])\\s*(\\S+)")
     private val songNumber = Regex("[0-9]{1,3}[.)]?")
     private val minorName = Regex("^(?:(?:[A-H]|[SDRMFL][oeiaOEIA][lL]?)[#b]?m(?!a)|[a-h][#b]?(?![a-z#-]))")

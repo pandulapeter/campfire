@@ -97,6 +97,7 @@ internal object ChordSheetSpellings {
 
     /** The note [name] opens with, its accidental a sign, and what is left of it; null where it spells none out. */
     private fun noteOf(name: String): Pair<String, String>? {
+        if (name.length < 2 || name[1] !in "eis") return null
         val match = spelledNote.find(name) ?: return null
         val (letter, ending) = match.destructured
         val note = letter.uppercase()
@@ -173,7 +174,7 @@ internal object ChordSheetSpellings {
     }
 
     /** [word] with the sharp or flat some type at a Latin name's end (`fam#`, `SOL7#`) put behind its root, where it belongs. */
-    private fun withSignMoved(word: String) = trailingSign.matchEntire(word)?.destructured?.let { (root, quality, sign, bass) -> root + sign + quality + bass } ?: word
+    private fun withSignMoved(word: String) = word.takeIf { it.any { character -> character in "#bB" } }?.let(trailingSign::matchEntire)?.destructured?.let { (root, quality, sign, bass) -> root + sign + quality + bass } ?: word
 
     private fun smallLatin(word: String, isBareMinor: Boolean): String? {
         if (word.firstOrNull()?.isLowerCase() != true || ChordProChordNames.latinExpanded(word, isLowercaseRead = true) == null) return null
@@ -184,12 +185,12 @@ internal object ChordSheetSpellings {
 
     /** [word] with the flat of its Latin root in the capital the rest of it is typed in (`SIB`, `MIB7`) written as a sign, or null where it has none. */
     private fun flatInCapitals(word: String): String? =
-        capitalFlat.matchEntire(word)?.destructured?.let { (root, rest) -> root + "b" + rest }?.takeIf { ChordProChordNames.latinExpanded(it) != null }
+        word.takeIf { it.indexOf('B', startIndex = 2) >= 0 }?.let(capitalFlat::matchEntire)?.destructured?.let { (root, rest) -> root + "b" + rest }?.takeIf { ChordProChordNames.latinExpanded(it) != null }
 
     private fun capitalized(word: String) = word.replaceFirstChar { it.uppercaseChar() }
 
     /** [name] with the `7+` its songbooks write for a major seventh (`DO7+`, `A7+/E`) spelled as one, or null where it has none. */
-    private fun majorSeventh(name: String): String? = name.replace(raisedSeventh, "maj7").takeIf { it != name && isChordOrLatinName(it) }
+    private fun majorSeventh(name: String): String? = name.takeIf { "7+" in it }?.replace(raisedSeventh, "maj7")?.takeIf { it != name && isChordOrLatinName(it) }
 
     /** What an accidental is spelled out as behind its note, in German and in Hungarian, the longer of two first. */
     const val SPELLED_SIGNS = "isz|is|esz|es|sz|s"
