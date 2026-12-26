@@ -637,7 +637,7 @@
     <string name="settings_attachments_description">Attach files to songs, such as a PDF of the sheet music or a recording, and open them from the song</string>
     <string name="settings_drawings">Drawings</string>
     <string name="settings_drawings_description">Circle and highlight a song\'s lines, and show what is drawn on them. Off, drawings are only hidden: they stay in the song files.</string>
-    <string name="settings_audience_screen_description">Show a song\'s words in big letters on a projector, a TV, or another screen, while it is played from this one</string>
+    <string name="settings_audience_screen_description">Show a song\'s lyrics in large text on a projector, a TV, or another screen, while it is played from this one</string>
     <string name="settings_audience_background">Background</string>
     <string name="settings_audience_background_description">Light suits a TV or a projector in a lit room. In a dark room it glares.</string>
     <string name="settings_audience_background_dark">Dark</string>
