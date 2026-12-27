@@ -240,7 +240,16 @@ them. If a change has no effect a user could notice, it is not in the notes.
      certification (each published as soon as it passes), and attaches the Linux packages to the release
      itself — so the notes list no downloads beyond the fixed store badges at their bottom.
 
-12. **Do not create the tag or the release, and never commit the release-notes draft** (it is pasted into GitHub,
+12. **Where the draft says `screenshots: true`, have every image rendered before the release exists.** A push renders the
+    scenes in English on Linux alone (`tests.yml`), which shows neither a label only one language breaks, nor Apple's
+    chrome, nor the framing. Once the version's commit is pushed, tell the user to run it (or run it if they ask), and
+    not to publish before it has passed:
+    ```bash
+    gh workflow run screenshots.yml --ref main -f part=all
+    ```
+    It takes about an hour, three of the account's five macOS runners, and publishes nothing.
+
+13. **Do not create the tag or the release, and never commit the release-notes draft** (it is pasted into GitHub,
     not kept). The resources, listings, and generated profiles are committed and landed as the `commit-messages`
     skill says; the version's tag must include them before publishing.
 
