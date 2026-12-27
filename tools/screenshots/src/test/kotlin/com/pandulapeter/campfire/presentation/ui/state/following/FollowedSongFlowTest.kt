@@ -102,8 +102,8 @@ internal class FollowedSongFlowTest {
         val folder = SharedFolder(setlist = null, SONG)
         runAppTest(extraFakes = listOf(folder.module())) {
             follow()
-            // What the song says about itself says how its link is doing, as nothing else on its screen does.
-            awaitNode(hasClickLabel(string(Res.string.song_details_song_info)))
+            // The title carries the mark, and what the song says about itself says how its link is doing.
+            awaitNode(hasClickLabel(string(Res.string.song_details_song_info)) and hasText(string(Res.string.songs_tags_followed)))
             onNode(hasClickLabel(string(Res.string.song_details_song_info))).performSemanticsAction(SemanticsActions.OnClick)
             awaitNode(hasText("Updated on", substring = true) and hasAnyAncestor(isDialog()))
             pressBack()
@@ -112,7 +112,7 @@ internal class FollowedSongFlowTest {
             tap(hasText(string(Res.string.songs_tags_followed)) and hasClickAction() and hasAnyAncestor(isDialog()))
             pressBack()
             waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(RISING_SUN_TITLE)).fetchSemanticsNodes().isEmpty() }
-            awaitNode(hasText(SONG) and hasClickAction())
+            awaitNode(hasText(SONG) and hasText(string(Res.string.songs_tags_followed)) and hasClickAction())
         }
     }
 

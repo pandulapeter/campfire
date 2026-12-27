@@ -11,7 +11,15 @@ package com.pandulapeter.campfire.presentation.ui.components.songCard
 
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
+import com.pandulapeter.campfire.presentation.ui.components.NameMark
+import com.pandulapeter.campfire.presentation.ui.components.drawnLineHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
@@ -20,9 +28,25 @@ import androidx.compose.ui.text.style.TextOverflow
  * second.
  *
  * @param isSearched False for a name the list's search does not look at, which it is then never marked in.
+ * @param marks What stands before the title, each a [NameMark], centered on its first line.
  */
 @Composable
 fun ListItemHeadline(
     title: String,
     isSearched: Boolean = true,
-) = SearchableText(text = title, searched = if (isSearched) title else "", style = nameStyle(title), maxLines = if (isNarrowSongCardWindow) 2 else 1, overflow = TextOverflow.Ellipsis)
+    marks: @Composable () -> Unit = {},
+) = Row {
+    Row(
+        modifier = Modifier.height(with(LocalDensity.current) { drawnLineHeight(LocalTextStyle.current) }),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        marks()
+    }
+    SearchableText(
+        text = title,
+        searched = if (isSearched) title else "",
+        style = nameStyle(title),
+        maxLines = if (isNarrowSongCardWindow) 2 else 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}

@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_archived
 import com.pandulapeter.campfire.presentation.resources.shared_link_mark
 import com.pandulapeter.campfire.presentation.ui.components.labels.icon
 import com.pandulapeter.campfire.presentation.ui.components.labels.label
-import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderIcon
+import com.pandulapeter.campfire.presentation.ui.components.NameMark
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -32,16 +32,16 @@ internal fun SetlistMarks(
     isShared: Boolean,
     followedMark: FollowedMark?,
 ) {
-    SectionHeaderIcon(
+    NameMark(
         icon = if (isArchived) painterResource(Res.drawable.ic_archive) else null,
-        contentDescription = stringResource(Res.string.setlists_archived),
+        description = stringResource(Res.string.setlists_archived),
     )
-    SectionHeaderIcon(
+    NameMark(
         icon = if (isShared) painterResource(Res.drawable.ic_link) else null,
-        contentDescription = stringResource(Res.string.shared_link_mark),
+        description = stringResource(Res.string.shared_link_mark),
     )
-    SectionHeaderIcon(
+    NameMark(
         icon = followedMark?.let { painterResource(it.icon) },
-        contentDescription = stringResource((followedMark ?: FollowedMark.FOLLOWED).label),
+        description = stringResource((followedMark ?: FollowedMark.FOLLOWED).label),
     )
 }

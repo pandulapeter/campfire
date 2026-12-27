@@ -16,6 +16,7 @@ import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.shared_link_mark
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -23,7 +24,7 @@ import com.pandulapeter.campfire.screenshots.sharedLinksMirror
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 
-/** The link that marks what is shared: on the shared song's card, and on the shared setlist's header, never on the songs it names. */
+/** The link that marks what is shared: on the shared song's card, and on the shared setlist's header, never on the songs it names there, but on each of them once it is opened. */
 @OptIn(ExperimentalTestApi::class)
 internal class SharedLinkMarkTest {
 
@@ -40,6 +41,23 @@ internal class SharedLinkMarkTest {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         waitUntil { onAllNodes(mark, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(mark, useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun `a song opened from a shared setlist is marked by its title, and opened from the library it is not`() = runAppTest(
+        setlists = listOf(TWO_SONGS),
+        preferenceFiles = mapOf(sharedLinksMirror(TWO_SONGS)),
+    ) {
+        val markedTitle = hasText(string(Res.string.shared_link_mark)) and hasText(RISING_SUN_TITLE)
+        tap(hasText(RISING_SUN_TITLE) and hasClickAction())
+        waitUntil { viewModel.navigator.backStack.last() is CampfireDestination.SongDetails }
+        waitForIdle()
+        onNode(markedTitle).assertDoesNotExist()
+        pressBack()
+
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasText(RISING_SUN_TITLE) and hasClickAction())
+        waitUntil { onAllNodes(markedTitle).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private companion object {

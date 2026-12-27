@@ -71,6 +71,7 @@ import org.jetbrains.compose.resources.painterResource
  *   `InferredSongKeys`).
  * @param keyChipOf What the app bar's key chip says for a song ([keyChipTextOf]), which decides whether the subtitle
  *   names the key too ([subtitleKeyOf]).
+ * @param marksOf What stands before a song's title ([SongDetailsLinkMarks]).
  */
 @Composable
 internal fun SongDetailsTitle(
@@ -84,6 +85,7 @@ internal fun SongDetailsTitle(
     openCurrentSongInfo: SongInfoOpener?,
     inferredKeyOf: (fileName: String) -> String?,
     keyChipOf: (Song) -> KeyChipText?,
+    marksOf: @Composable (Song) -> Unit,
 ) {
     AnimatedContent(
         modifier = Modifier.appBarTitleTouchTarget(
@@ -121,6 +123,7 @@ internal fun SongDetailsTitle(
             showsCoverInBar = showsCoverInBar,
             hasChevron = openCurrentSongInfo != null,
             isAttachmentMissing = isAttachmentMissing,
+            marks = { song?.let { marksOf(it) } },
         )
     }
 }
@@ -175,6 +178,7 @@ internal data class SubtitleKey(val key: String, val transposition: String?)
  * @param hasChevron Whether the chevron saying that the title opens the sheet is there, which it is wherever the sheet is
  *   offered.
  * @param isAttachmentMissing Whether a warning takes the chevron's place, the sheet being where the file is added.
+ * @param marks What stands before the title.
  */
 @Composable
 private fun SongTitleBlock(
@@ -184,6 +188,7 @@ private fun SongTitleBlock(
     showsCoverInBar: Boolean,
     hasChevron: Boolean,
     isAttachmentMissing: Boolean,
+    marks: @Composable () -> Unit,
 ) = Row(
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -212,6 +217,7 @@ private fun SongTitleBlock(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            marks()
             // Edited in place (Edit song details) rather than paged to, so it fades in place.
             AnimatedContent(
                 modifier = Modifier.weight(1f, fill = false),

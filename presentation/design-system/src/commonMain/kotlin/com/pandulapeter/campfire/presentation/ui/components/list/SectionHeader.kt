@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.list
 
+import com.pandulapeter.campfire.presentation.ui.components.NameMark
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
@@ -76,7 +77,7 @@ import kotlin.math.roundToInt
  * @param isSearched False for a name the list's search does not look at, the app's own words or a letter of the alphabet,
  *   which it is then never marked in ([SearchableText]). Such a name is also made smaller as the pill narrows rather than
  *   cut, which only a name somebody typed is.
- * @param marks What stands before the name, each a [SectionHeaderIcon].
+ * @param marks What stands before the name, each a [NameMark].
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
  * @param isChevronShown False while a click does something other than fold the section away or open it, as on a header

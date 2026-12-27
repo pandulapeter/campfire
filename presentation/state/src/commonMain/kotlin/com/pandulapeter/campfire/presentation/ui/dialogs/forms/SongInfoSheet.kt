@@ -33,6 +33,8 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.ui.share.followedStatusText
+import com.pandulapeter.campfire.presentation.ui.share.isSongShared
+import com.pandulapeter.campfire.presentation.resources.shared_link_mark
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
@@ -67,6 +69,8 @@ fun SongInfoSheet(
     songAttachmentEditing: SongAttachmentEditing,
     songRenderer: SongRenderer,
     playingOverrides: PlayingOverrides,
+    sharedSongKeysFlow: StateFlow<Set<String>>,
+    sharedSetlistKeysFlow: StateFlow<Set<String>>,
     onDismiss: () -> Unit,
     dialog: DialogType.SongInfo,
     urlOpener: (String) -> Unit,
@@ -81,6 +85,13 @@ fun SongInfoSheet(
     val setlists by libraryState.setlists.collectAsStateWithLifecycle()
     // The editor's own song is the text being typed, which neither has the overrides of a setlist nor is read only.
     val setlistFileName = if (isDraft) null else (backStack.lastOrNull() as? CampfireDestination.SongDetails)?.setlistFileName
+    val sharedSongKeys by sharedSongKeysFlow.collectAsStateWithLifecycle()
+    val sharedSetlistKeys by sharedSetlistKeysFlow.collectAsStateWithLifecycle()
+    val linkStatus = when {
+        followedLink != null -> followedStatusText(followedLink)
+        isSongShared(dialog.song.fileName, setlistFileName, sharedSongKeys, sharedSetlistKeys) -> stringResource(Res.string.shared_link_mark)
+        else -> null
+    }
     val isReadOnly = !isDraft && (isPerformanceModeEnabled || FollowedName.isFollowed(dialog.song.fileName) || setlists.any { it.fileName == setlistFileName && it.isArchived })
     val text = if (isDraft) editorDraft?.takeIf { it.fileName == dialog.song.fileName }?.text else songTexts[dialog.song.fileName]
     val metadata = remember(text) { text?.let(songMetadataEditing::songMetadataOf) }
@@ -107,14 +118,7 @@ fun SongInfoSheet(
         subtitle = songLabel(song),
         onDismiss = onDismiss,
     ) { contentPadding ->
-        followedLink?.let { link ->
-            Text(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                text = followedStatusText(link),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        linkStatus?.let { SongLinkStatus(it) }
         if (metadata != null) {
             val scrollState = rememberScrollState()
             SongInfoBody(
@@ -152,3 +156,12 @@ fun SongInfoSheet(
         }
     }
 }
+
+/** What the mark before the song's title stands for: that it is shared as a link, or how the followed link it comes from is doing. */
+@Composable
+private fun SongLinkStatus(text: String) = Text(
+    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    text = text,
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)

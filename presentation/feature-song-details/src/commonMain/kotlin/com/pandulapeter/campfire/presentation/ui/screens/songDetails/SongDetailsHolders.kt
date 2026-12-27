@@ -57,6 +57,8 @@ data class SongDetailsHolders(
     val pendingWrites: PendingWrites,
     val preferencesController: PreferencesController,
     val sharedLinkFollowing: SharedLinkFollowing,
+    val sharedSetlistKeys: StateFlow<Set<String>>,
+    val sharedSongKeys: StateFlow<Set<String>>,
     val songAttachmentEditing: SongAttachmentEditing,
     val songFilesController: SongFilesController,
     val songImages: LibrarySongImages,

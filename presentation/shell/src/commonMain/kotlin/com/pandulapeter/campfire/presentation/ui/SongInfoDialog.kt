@@ -30,6 +30,8 @@ internal fun SongInfoDialog(
     songAttachmentEditing = viewModel.songAttachmentEditing,
     songRenderer = viewModel.songRenderer,
     playingOverrides = viewModel.overrides,
+    sharedSongKeysFlow = viewModel.shareLinkController.sharedSongKeys,
+    sharedSetlistKeysFlow = viewModel.shareLinkController.sharedSetlistKeys,
     onDismiss = onDismiss,
     dialog = dialog,
     urlOpener = urlOpener,

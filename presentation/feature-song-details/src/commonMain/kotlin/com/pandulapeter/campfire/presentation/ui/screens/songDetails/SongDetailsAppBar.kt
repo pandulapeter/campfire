@@ -122,6 +122,7 @@ internal fun SongDetailsAppBar(
                         // Read through a lambda, so that a key arriving recomposes the title alone rather than the whole bar.
                         inferredKeyOf = { fileName -> inferredKeys[fileName] },
                         keyChipOf = keyChipOf,
+                        marksOf = { song -> SongDetailsLinkMarks(holders, destination, song.fileName) },
                     )
                 },
                 links = {
