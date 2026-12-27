@@ -60,10 +60,11 @@ internal class AudiencePageReader(
             artist = song.artist,
             inputs = content?.inputs,
             sections = rows.sections,
-            shown = shown.toShownItems(),
+            shown = shown.toShownItems(rows.pieces),
             isRightToLeft = content?.model?.textDirection == WritingDirection.RIGHT_TO_LEFT,
             isFirstPage = shown.isEmpty() || shown.first() == rows.pieces.firstOrNull(),
             playedSection = playedSection,
+            tunes = rows.tunes,
         )
     }
 

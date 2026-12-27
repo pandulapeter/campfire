@@ -47,7 +47,7 @@ public object AbcToChordPro {
     }
 
     /** The index of the first line of the tune body: the one after the `K:` that ends the header, or the first line of music. */
-    private fun headerEnd(lines: List<String>): Int {
+    internal fun headerEnd(lines: List<String>): Int {
         lines.forEachIndexed { index, line ->
             val field = AbcLines.field(line)
             if (field?.letter == 'K') return index + 1

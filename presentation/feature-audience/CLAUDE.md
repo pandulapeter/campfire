@@ -20,6 +20,8 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
   follows no theme, light or dark, which can change by itself in the middle of a song.
 - **It is never cut short.** A page too long for the audience's screen is set smaller, never
   clipped or paged: the performer has nothing to steer it with.
+- **A tab or a staff is never drawn, only the chords written over it, as a grid, and only with the chords on**: one with
+  none keeps its heading alone, never chords guessed from its notes or frets.
 - **It shows the performer's whole page and nothing smaller** (the owner's): a section or a line shown alone follows the
   song only while something plays it, and whoever plays without a backing had to keep telling the screen where they are.
 - **The section played stands out only while a backing plays it, never by a guess**: the others dim, nothing moves or

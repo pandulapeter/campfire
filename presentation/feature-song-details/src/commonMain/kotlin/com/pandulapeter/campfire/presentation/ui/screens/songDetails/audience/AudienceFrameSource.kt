@@ -10,22 +10,30 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
 
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
+import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.buildSongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 
 /** Makes [AudienceFrame]s of [AudienceSource]s, keeping the song with its chords for as long as its pages are asked for. */
 internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
 
-    private var chorded: Pair<SongLyricsInputs, List<RenderSection>>? = null
+    private var chorded: Pair<SongLyricsInputs, SongLyricsModel>? = null
 
     fun frameOf(source: AudienceSource, look: AudienceLook): AudienceFrame {
-        val withChords = if (look.settings.areChordsShown) source.inputs?.let { chordedSectionsOf(it.forTheBand()) }.orEmpty() else null
+        val model = if (look.settings.areChordsShown) source.inputs?.let { chordedModelOf(it.forTheBand()) } else null
+        val withChords = if (look.settings.areChordsShown) model?.sections.orEmpty() else null
         val sections = withChords ?: source.sections
         val isSameLayout = withChords == null || source.sections.isLaidOutAs(withChords)
         val shown = if (isSameLayout) source.shown else shownWithChords(source.sections, sections, source.shown)
-        val placed = audienceSectionsOf(sections, shown, look.settings)
+        val placed = audienceSectionsOf(
+            sections = sections,
+            shown = shown,
+            settings = look.settings,
+            runChords = AudienceRunChords(spelling = model?.notationChords ?: NotationChordSpelling.AS_WRITTEN, sections = source.sections, tunes = source.tunes),
+        )
         val played = source.playedSection?.let { if (isSameLayout) it else sectionWithChords(source.sections, sections, it) }
         return AudienceFrame(
             title = source.title,
@@ -40,9 +48,9 @@ internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
         )
     }
 
-    private fun chordedSectionsOf(inputs: SongLyricsInputs): List<RenderSection> {
+    private fun chordedModelOf(inputs: SongLyricsInputs): SongLyricsModel {
         chorded?.takeIf { it.first == inputs }?.let { return it.second }
-        return buildSongLyrics(songRenderer, inputs, searchesShapes = false).sections.also { chorded = inputs to it }
+        return buildSongLyrics(songRenderer, inputs, searchesShapes = false).also { chorded = inputs to it }
     }
 }
 

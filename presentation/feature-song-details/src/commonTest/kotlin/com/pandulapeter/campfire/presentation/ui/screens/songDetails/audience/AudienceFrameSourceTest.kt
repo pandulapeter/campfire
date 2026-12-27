@@ -17,7 +17,11 @@ import com.pandulapeter.campfire.presentation.ui.playing.ShapeNames
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.buildSongLyrics
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.GridLinePlace
+import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
+import com.pandulapeter.campfire.presentation.ui.songView.TunePlaces
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -206,10 +210,61 @@ internal class AudienceFrameSourceTest {
     }
 
     @Test
-    fun `tablature and sheet music are left to the player who reads them`() = assertEquals(
+    fun `tablature with no chords written over it is left to the player who reads it`() = assertEquals(
         listOf(section("Verse", "Words")),
         frameOf("{start_of_verse}\nWords\n{start_of_tab}\ne|--1--|\nB|--1--|\n{end_of_tab}\n{end_of_verse}", true, areChordsShown = true).sections,
     )
+
+    @Test
+    fun `the chords over a tab and a tune are a grid for the band alone`() {
+        val tab = "{start_of_tab: Riff}\n  Am    C\ne|-0---|-0---|\nB|-1---|-1---|\n\n  G\ne|-3---|-3---|\nB|-0---|-0---|\n{end_of_tab}\n\n$TUNE"
+        listOf(true, false).forEach { performerHasChords ->
+            val shown = frameOf(tab, performerHasChords, areChordsShown = true)
+            assertEquals(listOf(listOf("| Am | C |", "| G | % |"), listOf("| G | D7 |", "| C | % |")), shown.sections.map { section -> section.lines.map { it.text } })
+            assertTrue(shown.sections.flatMap { it.lines }.all { it.kind == AudienceFrame.LineKind.CHORDS })
+            assertTrue(frameOf(tab, performerHasChords, areChordsShown = false).sections.all { it.lines.isEmpty() })
+        }
+    }
+
+    @Test
+    fun `the chords of a tab and a tune are transposed as the page is`() {
+        val inputs = inputsOf("{key: G}\n{start_of_tab}\n  G\ne|-3---|\n{end_of_tab}\n\n$TUNE", performerHasChords = true).copy(transposition = 2)
+        assertEquals(listOf("| A |", "| A | E7 |", "| D | % |"), textsOf(frameOf(inputs, areChordsShown = true)))
+    }
+
+    @Test
+    fun `a tune whose very grid is on the page is not written twice`() {
+        val grid = "{start_of_grid}\n| G | D7 |\n| C | % |\n{end_of_grid}\n\n"
+        assertEquals(listOf("| G | D7 |", "| C | % |"), textsOf(frameOf(grid + TUNE, true, areChordsShown = true)))
+        assertEquals(listOf("| G | D7 |", "| C | G |", "| G | D7 |", "| C | % |"), textsOf(frameOf(grid.replace("%", "G") + TUNE, true, areChordsShown = true)))
+    }
+
+    @Test
+    fun `a page that ends in the middle of a tune has the chords of its own staves`() {
+        val inputs = inputsOf(TUNE, performerHasChords = true)
+        val sections = buildSongLyrics(songRenderer, inputs, searchesShapes = false).sections
+        val tune = ((sections.single() as RenderSection.Lines).sectionItems.first() as SectionItem.RunSlot).tune!!.text
+        val notes = mapOf(tune.indexOf("GABc") to GridLinePlace(0, 0), tune.indexOf("d4") to GridLinePlace(0, 0), tune.indexOf("c4") to GridLinePlace(0, 1), tune.indexOf("e4") to GridLinePlace(0, 1))
+        val tunes = mapOf(tune.trim() to TunePlaces(first = GridLinePlace(0, 0), notes = notes))
+        fun pageOf(items: IntRange) = textsOf(
+            frames.frameOf(
+                source = AudienceSource("Song", "", inputs, sections, listOf(ShownItems(0, items)), isRightToLeft = false, isFirstPage = false, tunes = tunes),
+                look = AudienceLook(settings = AudienceSettings(areChordsShown = true)),
+            ),
+        )
+        assertEquals(listOf("| G | D7 |"), pageOf(0..0))
+        assertEquals(listOf("| C | % |"), pageOf(1..1))
+    }
+
+    @Test
+    fun `the empty rows of a tab part neither its section nor the page`() {
+        val pieces = listOf(0 to 10, 10 to 20, 20 to 20, 20 to 20, 20 to 30, 30 to 40).mapIndexed { item, (start, end) -> SongPiece(start = start, end = end, section = 0, items = item..item) }
+        assertEquals(listOf(ShownItems(0, 0..5)), pieces.filter { it.end > it.start }.toShownItems(pieces))
+        assertEquals(listOf(ShownItems(0, 0..3)), pieces.take(2).toShownItems(pieces))
+        assertEquals(listOf(ShownItems(0, 0..0), ShownItems(0, 4..4)), listOf(pieces[0], pieces[4]).toShownItems(pieces))
+    }
+
+    private fun textsOf(frame: AudienceFrame) = frame.sections.flatMap { section -> section.lines.map { it.text } }
 
     private fun section(heading: String?, vararg lines: String) = AudienceFrame.Section(heading = heading, lines = lines.map { AudienceFrame.Line(text = it) })
 
@@ -283,6 +338,8 @@ internal class AudienceFrameSourceTest {
 
             [E]  [E7]
         """.trimIndent()
+
+        const val TUNE = "{start_of_abc}\nX:1\nM:4/4\nK:G\n\"G\"GABc|\"D7\"d4|\n\"C\"c4|e4|\n{end_of_abc}"
 
         val LABELS = DefaultSectionLabels(
             chorus = "Chorus",

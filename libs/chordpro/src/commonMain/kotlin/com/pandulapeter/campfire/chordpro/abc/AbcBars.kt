@@ -34,6 +34,9 @@ internal object AbcBars {
         data object Note : Token
     }
 
+    /** A [token], and where in the text it was read from its first character stands. */
+    class Placed(val token: Token, val at: Int)
+
     private const val BAR_CHARACTERS = "|:"
     private const val ANNOTATION_MARKS = "^_<>@"
     private const val ABOVE_MARK = '^'
@@ -47,18 +50,24 @@ internal object AbcBars {
      * otherwise read as rows of bars of their own. Where the first voice has no chord symbol, the first voice that has
      * one is read instead, since the chords are then written over it.
      */
-    fun lines(body: List<String>): List<List<Token>> {
+    fun lines(body: List<String>): List<List<Token>> = placedLines(body).map { line -> line.map { it.token } }
+
+    /** [lines] with the place of each token in the text, whose line breaks are one character and whose [body] starts at [start]. */
+    fun placedLines(body: List<String>, start: Int = 0): List<List<Placed>> {
         val voices = Voices(read = null)
-        val lines = lines(body, voices)
+        val lines = placedLines(body, start, voices)
         val chordVoice = voices.chordVoice
-        return if (chordVoice == null || lines.any { line -> line.any { it is Token.Chord } }) lines else lines(body, Voices(read = chordVoice))
+        return if (chordVoice == null || lines.any { line -> line.any { it.token is Token.Chord } }) lines else placedLines(body, start, Voices(read = chordVoice))
     }
 
-    private fun lines(body: List<String>, voices: Voices): List<List<Token>> {
-        val lines = mutableListOf<List<Token>>()
-        var pending = mutableListOf<Token>()
+    private fun placedLines(body: List<String>, start: Int, voices: Voices): List<List<Placed>> {
+        val lines = mutableListOf<List<Placed>>()
+        var pending = mutableListOf<Placed>()
         var block: String? = null
+        var nextStart = start
         for (line in body) {
+            val lineStart = nextStart
+            nextStart += line.length + 1
             val openBlock = block
             if (openBlock != null) {
                 if (AbcLines.closesBlock(line, openBlock)) block = null
@@ -67,11 +76,11 @@ internal object AbcBars {
             block = AbcLines.blockOpenedBy(line)
             val field = AbcLines.field(line)
             if (field?.letter == 'V') voices.switchTo(field.value)
-            if (field?.letter == 'P' && field.value.isNotBlank() && voices.isRead) pending += Token.Part(field.value.trim())
+            if (field?.letter == 'P' && field.value.isNotBlank() && voices.isRead) pending += Placed(Token.Part(field.value.trim()), lineStart)
             if (block != null || line.isBlank() || AbcLines.isComment(line) || field != null) continue
             val music = AbcLines.withoutComment(line).trimEnd()
             val isContinued = music.endsWith('\\')
-            tokenize(if (isContinued) music.dropLast(1) else music, pending, voices)
+            tokenize(if (isContinued) music.dropLast(1) else music, lineStart, pending, voices)
             if (!isContinued) {
                 lines += pending
                 pending = mutableListOf()
@@ -81,14 +90,15 @@ internal object AbcBars {
         return lines
     }
 
-    private fun tokenize(line: String, lineTokens: MutableList<Token>, voices: Voices) {
-        val skipped = mutableListOf<Token>()
+    private fun tokenize(line: String, lineStart: Int, lineTokens: MutableList<Placed>, voices: Voices) {
+        val tokens = mutableListOf<Token>()
         var index = 0
         while (index < line.length) {
             val isRead = voices.isRead
-            val tokens = if (isRead) lineTokens else skipped.apply { clear() }
+            val at = lineStart + index
+            tokens.clear()
             index = next(line, index, tokens, voices)
-            if (!isRead && skipped.any { it is Token.Chord }) voices.skippedChord()
+            if (isRead) tokens.mapTo(lineTokens) { Placed(it, at) } else if (tokens.any { it is Token.Chord }) voices.skippedChord()
         }
     }
 

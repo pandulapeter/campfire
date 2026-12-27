@@ -20,15 +20,24 @@ internal data class ShownItems(
     val items: IntRange,
 )
 
-/** What the [pieces][SongPiece] on the performer's page hold, a section cut into several of them named once for each run. */
-internal fun List<SongPiece>.toShownItems(): List<ShownItems> = fold(mutableListOf()) { shown, piece ->
-    val last = shown.lastOrNull()
-    if (last != null && last.section == piece.section && last.items.last + 1 == piece.items.first) {
-        shown[shown.lastIndex] = last.copy(items = last.items.first..piece.items.last)
-    } else {
-        shown += ShownItems(section = piece.section, items = piece.items)
+/**
+ * What the [pieces][SongPiece] on the performer's page hold, a section cut into several of them named once for each run. A
+ * tab or a tune has pieces of no height for the rows it might have had on a narrower page, which are on no page themselves:
+ * those of [all] the song's go with the piece before them, so that what stands around them is still one run.
+ */
+internal fun List<SongPiece>.toShownItems(all: List<SongPiece>): List<ShownItems> {
+    val emptyPieces = all.filter { it.end <= it.start }.associateBy { it.section to it.items.first }
+    return fold(mutableListOf()) { shown, piece ->
+        var end = piece.items.last
+        while (true) end = emptyPieces[piece.section to end + 1]?.items?.last ?: break
+        val last = shown.lastOrNull()
+        if (last != null && last.section == piece.section && last.items.last + 1 == piece.items.first) {
+            shown[shown.lastIndex] = last.copy(items = last.items.first..end)
+        } else {
+            shown += ShownItems(section = piece.section, items = piece.items.first..end)
+        }
+        shown
     }
-    shown
 }
 
 /**
@@ -64,6 +73,7 @@ internal fun sectionWithChords(bare: List<RenderSection>, chorded: List<RenderSe
 
 /** The items of [chorded] that go with [items] of [bare], the same section without its chords. */
 private fun itemsWithChords(bare: RenderSection.Lines, chorded: RenderSection.Lines, items: IntRange): IntRange {
+    if (bare.itemKinds == chorded.itemKinds) return items
     val sung = chorded.sectionItems.indices.filter { chorded.sectionItems[it].isSung }
     val before = (0 until items.first.coerceAtMost(bare.itemCount)).count { bare.sectionItems[it].isSung }
     val shown = items.count { bare.sectionItems.getOrNull(it)?.isSung == true }
