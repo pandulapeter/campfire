@@ -14,6 +14,7 @@ from pathlib import Path
 
 import release_outcome
 from job_verdict import WAITING_STEP
+from release_description import ReleaseDescriptionError
 
 NOW = datetime(2026, 12, 3, 20, 0, tzinfo=timezone.utc)
 WORKFLOWS = Path(__file__).parents[1] / "workflows"
@@ -165,11 +166,18 @@ class NextStepTest(unittest.TestCase):
     def test_a_submission_the_description_switches_off_later_is_held_back_and_none_is_switched_on(self):
         jobs = passed_tests() + [entry for entry in store_jobs() if not entry["name"].startswith(("Android", "iOS", "macOS"))]
         description = "<!-- mac-app-store submit: false -->\n<!-- app-store submit: true -->"
+        description += "\n<!-- play-store submit: true -->\n<!-- play-store submit: false -->"
         _, actions = self.next_step(Repo(jobs, description=description))
         submits = {action["workflow"]: action["inputs"].get("submit") for action in actions}
         self.assertEqual("false", submits["publish-macos.yml"])
         self.assertEqual("false", submits["publish-ios.yml"])
-        self.assertEqual("true", submits["publish-android.yml"])
+        self.assertEqual("false", submits["publish-android.yml"])
+
+    def test_a_switch_mistyped_into_the_description_later_dispatches_nothing(self):
+        jobs = passed_tests() + [entry for entry in store_jobs() if not entry["name"].startswith("iOS")]
+        for comment in ["<!-- app-store submit: flase -->", "<!-- appstore submit: false -->", "<!-- app-store submit : false -->"]:
+            with self.assertRaises(ReleaseDescriptionError):
+                self.next_step(Repo(jobs, description=comment))
 
     def test_an_app_store_build_already_uploaded_is_not_built_again(self):
         steps = [{"name": "Set up job", "conclusion": "success"}, {"name": WAITING_STEP, "conclusion": "failure"}]

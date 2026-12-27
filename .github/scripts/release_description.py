@@ -91,6 +91,28 @@ def unreadable_instructions(body):
     return messages
 
 
+def store_switches(body):
+    """What each switch of the description says for each store, true where it says nothing, and every problem in them."""
+    errors = []
+    # Listings off writes only the notes into that store, for a release made while a listing is reworked in its console.
+    switches = {switch: {store: "true" for store in STORES} for switch in SWITCHES}
+    seen = set()
+    for store, switch, value in SWITCH.findall(body):
+        if store not in STORES:
+            errors.append(f"The release names a store I do not know: \"{store} {switch}: {value}\". It knows {', '.join(STORES)}.")
+        elif store == "microsoft-store" and switch == "submit":
+            # Partner Center applies nothing in a draft made through the API before the API commits it, and a draft
+            # finished in Partner Center by hand is one Microsoft says the API may never commit again.
+            errors.append(f"The release says \"microsoft-store submit: {value}\"; the Microsoft Store is always "
+                          "submitted, since Partner Center applies a draft only when the run commits it. Take it out.")
+        elif value.lower() not in {"true", "false"}:
+            errors.append(f"The release says \"{store} {switch}: {value}\"; it takes true or false.")
+        elif (store, switch) not in seen:
+            switches[switch][store] = value.lower()
+            seen.add((store, switch))
+    return switches, errors
+
+
 def read(body, languages=None, previous_languages=None):
     """
     The notes, in English and per language of the app (`languages`, the app's own by default), the update priority,
@@ -137,22 +159,8 @@ def read(body, languages=None, previous_languages=None):
     # A language without a block, or with an empty one, gets the English notes.
     by_language = {code: blocks.get(code) or notes for code in languages}
 
-    # Listings off writes only the notes into that store, for a release made while a listing is reworked in its console.
-    switches = {switch: {store: "true" for store in STORES} for switch in SWITCHES}
-    seen = set()
-    for store, switch, value in SWITCH.findall(body):
-        if store not in STORES:
-            errors.append(f"The release names a store I do not know: \"{store} {switch}: {value}\". It knows {', '.join(STORES)}.")
-        elif store == "microsoft-store" and switch == "submit":
-            # Partner Center applies nothing in a draft made through the API before the API commits it, and a draft
-            # finished in Partner Center by hand is one Microsoft says the API may never commit again.
-            errors.append(f"The release says \"microsoft-store submit: {value}\"; the Microsoft Store is always "
-                          "submitted, since Partner Center applies a draft only when the run commits it. Take it out.")
-        elif value.lower() not in {"true", "false"}:
-            errors.append(f"The release says \"{store} {switch}: {value}\"; it takes true or false.")
-        elif (store, switch) not in seen:
-            switches[switch][store] = value.lower()
-            seen.add((store, switch))
+    switches, switch_errors = store_switches(body)
+    errors += switch_errors
 
     screenshots = None
     for value in SCREENSHOTS.findall(body):

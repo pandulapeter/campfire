@@ -48,7 +48,7 @@ import zipfile
 from datetime import datetime, timedelta, timezone
 
 from job_verdict import FAILED, PASSED, RUNNING, expected_tests, outcome, tests_verdict, units
-from release_description import SWITCH
+from release_description import SWITCH, ReleaseDescriptionError, store_switches, unreadable_instructions
 from unacquired_jobs import NOT_SETTLED
 
 GIVE_UP_AFTER = timedelta(hours=24)
@@ -121,7 +121,15 @@ def store_inputs(store, tag, plan, screenshots_run, attempts):
 
 
 def without_held_back(plan, description):
-    """The plan without the submissions the description switches off now; it never switches one on."""
+    """
+    The plan without the submissions the description switches off now; it never switches one on. A description edited into
+    something unreadable raises ReleaseDescriptionError, as the release itself stops on one, rather than submit a store it
+    may have meant to hold back.
+    """
+    description = description.replace("\r\n", "\n")
+    errors = unreadable_instructions(description) + store_switches(description)[1]
+    if errors:
+        raise ReleaseDescriptionError(errors)
     held = {f"{store.replace('-', '_')}_submit": "false" for store, switch, value in SWITCH.findall(description)
             if switch == "submit" and value.lower() == "false"}
     return {**plan, **{key: value for key, value in held.items() if key in plan}}
@@ -280,7 +288,12 @@ def main(arguments):
         if missing:
             print(f"::error::Not released: {', '.join(missing)}.")
         return 1 if missing else 0
-    step, actions = next_step(GitHub(os.environ["GITHUB_REPOSITORY"]), datetime.now(timezone.utc))
+    try:
+        step, actions = next_step(GitHub(os.environ["GITHUB_REPOSITORY"]), datetime.now(timezone.utc))
+    except ReleaseDescriptionError as error:
+        for message in error.messages:
+            print(f"::error::{message}", file=sys.stderr)
+        return 1
     print(json.dumps({"next": step, "dispatch": actions}))
     return 0
 
