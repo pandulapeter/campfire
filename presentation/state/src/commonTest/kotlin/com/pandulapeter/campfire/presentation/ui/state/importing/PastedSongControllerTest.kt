@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateListOf
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.paste_refused_web
@@ -129,6 +130,13 @@ class PastedSongControllerTest {
         val (files, isNewSongFromText) = queued.single()
         assertEquals("page_title.txt", files.single().name)
         assertTrue(isNewSongFromText)
+    }
+
+    @Test
+    fun `the songs a shared page states go with its one text`() = runTest {
+        val songs = listOf(StatedSong("Riverlight", "Dana Levi"))
+        controller().importSharedText(SharedTextPayload(texts = listOf("Am  C\nHello"), subject = "Riverlight", statedSongs = songs))
+        assertEquals(songs, queued.single().first.single().statedSongs)
     }
 
     @Test

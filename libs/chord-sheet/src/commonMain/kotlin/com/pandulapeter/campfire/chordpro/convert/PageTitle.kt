@@ -31,7 +31,16 @@ public data class PageTitle(
      */
     public fun ordered(text: String, pageTitle: String?, song: String): PageTitle = PageTitleOrder.settled(this, text, pageTitle, song)
 
+    /** Whether this title and [other] are the same words, however each is written. */
+    public fun isSameTitle(other: String): Boolean = PageHeading.comparable(title) == PageHeading.comparable(other)
+
     public companion object {
+
+        /**
+         * The song a page states in its own data for search engines, of the ones [stated] there in the page's order: the
+         * first that the page's own title [pageTitle] names too ([PageStatedTitle]); null where it names none of them.
+         */
+        public fun ofStated(stated: List<PageTitle>, pageTitle: String): PageTitle? = PageStatedTitle.of(stated, pageTitle)
 
         /**
          * What [text], a page's own title, names, as [PageHeading] reads it once the site's name is left off its end: the

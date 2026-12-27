@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
 
 import com.pandulapeter.campfire.data.model.importing.LoadedPage
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -75,6 +76,14 @@ class PageSnapshotTest {
         assertNull(PageSnapshot.decode(null))
         assertNull(PageSnapshot.decode("not json"))
         assertNull(PageSnapshot.decode("[]"))
+    }
+
+    @Test
+    fun `the songs the page states are read and ones it broke cost it nothing else`() {
+        fun songs(json: String) = (PageSnapshot.decode("""{"text":"Am\nHello","title":"t","address":"https://x.example.com/","songs":$json}""")?.toLoadedPage() as LoadedPage.Read).statedSongs
+
+        assertEquals(listOf(StatedSong("Riverlight", "Dana Levi"), StatedSong("Lantern Hill", null)), songs("""[{"title":"Riverlight","artist":"Dana Levi"},{"title":"Lantern Hill","artist":""}]"""))
+        assertEquals(emptyList(), songs("""[{"title":7},{"name":"x"}]"""))
     }
 
     @Test

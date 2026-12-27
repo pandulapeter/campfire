@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
@@ -51,7 +52,8 @@ internal object PageTextCrop {
      * ([PageSongLines.detailLines]), [direction] is the side the page counts the song's columns from, where its marks say
      * ([PageDirection]), [pageTitle] is the page's own title, where it came with one, and [isOfH] is whether the
      * page's own scale, which the crop leaves out, calls the natural B `H` ([ChordSheetConverter.namesH]). [headed] is the
-     * same page under the lines its own title names, null where it names none.
+     * same page under the lines its own title names, null where it names none. [stated] is the song the page's data for search
+     * engines states and its own title names too, null for none.
      */
     data class CroppedPage(
         val text: String,
@@ -72,6 +74,7 @@ internal object PageTextCrop {
         val pageTitle: String?,
         val isOfH: Boolean,
         val headed: HeadedPage? = null,
+        val stated: PageTitle? = null,
     )
 
     /** A [page] whose title and artist lines are [names], which its own title tells, in place of the cropper's. */
@@ -111,7 +114,7 @@ internal object PageTextCrop {
      * of [text]'s lines (`pageTextLinesOf`); [logger] hears whether there were any and how many lines took them.
      * [isChordPro] is a page whose song is written in ChordPro already, see [croppedLines].
      */
-    suspend fun cropped(text: String, marks: List<PageLineMarks?>?, cropper: PageCropper, logger: Logger, isChordPro: Boolean = false, pageTitle: String? = null): CroppedPage? {
+    suspend fun cropped(text: String, marks: List<PageLineMarks?>?, cropper: PageCropper, logger: Logger, isChordPro: Boolean = false, pageTitle: String? = null, statedSongs: List<StatedSong> = emptyList()): CroppedPage? {
         val pageLines = pageTextLinesOf(text, marks)
         if (marks == null) {
             logger.log("Page crop: ${pageLines.size} lines, no structure marks")
@@ -131,7 +134,7 @@ internal object PageTextCrop {
         val ownTitle = pageTitle?.let { PageTextRepair.repaired(listOf(it)).single() }
         if (found.isCut) logger.log("Page crop: cut after ${PageSong.MAX_LINES} of ${lines.size} lines")
         val direction = { kept: List<Int> -> pageLineDirectionsOf(text, marks).let { directions -> PageDirection.of(kept.map { lines[it] }, kept.map { directions[it] }) } }
-        val page = croppedPage(lines, found, isChordPro, isPage = marks != null, ownTitle, direction) ?: return null
+        val page = croppedPage(lines, found, isChordPro, isPage = marks != null, ownTitle, direction)?.copy(stated = ownTitle?.let { own -> PageTitle.ofStated(statedSongs.map { PageTitle(it.title, it.artist) }, own) }) ?: return null
         val names = if (isChordPro || ownTitle == null) null else titleLinesOf(pageLines, lines, found, ownTitle)
         val headed = names?.let { croppedPage(lines, headedBy(it, found), isChordPro, isPage = marks != null, ownTitle, direction, isHeaded = true) }
         return if (names == null || headed?.title == null) page else page.copy(headed = HeadedPage(names, headed))
@@ -268,12 +271,36 @@ internal object PageTextCrop {
     }
 
     /**
+     * [page] converted ([convertedAsRead]) under the names it states itself ([CroppedPage.stated]) where another title, or
+     * no artist, was read. An artist printed beside the right title stays, as it is spelled with more care than the page's
+     * data, which may name the writer; and so does whatever ChordPro names itself.
+     */
+    fun converted(page: CroppedPage): ConvertedPage? {
+        val converted = convertedAsRead(page) ?: return null
+        val stated = page.stated?.takeUnless { page.isChordPro } ?: return converted
+        val metadata = ChordProParser.parseMetadata(converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return converted)
+        val title = metadata.title?.ifBlank { null } ?: converted.title
+        val artist = metadata.artist?.ifBlank { null } ?: converted.artist
+        val isTitleRead = title != null && stated.isSameTitle(title)
+        if (isTitleRead && (artist != null || stated.artist == null)) return converted
+        val named = PageTitle(title = if (isTitleRead) title else stated.title, artist = stated.artist ?: artist?.takeUnless(stated::isSameTitle))
+        val song = convert(page, page.body ?: page.text, guessesTitle = false, knownTitle = named)?.flatMap(ChordProSplitter::split)?.singleOrNull() ?: return converted
+        val declared = ChordProParser.parseMetadata(song)
+        val fields = buildMap {
+            if (page.tempo != null && declared.tempo.isNullOrBlank()) put(ChordProMetadataFields.Field.TEMPO, page.tempo.toString())
+            if (!declared.title.isNullOrBlank()) put(ChordProMetadataFields.Field.TITLE, named.title)
+            if (!declared.artist.isNullOrBlank()) named.artist?.let { put(ChordProMetadataFields.Field.ARTIST, it) }
+        }
+        return ConvertedPage(songs = listOf(if (fields.isEmpty()) song else ChordProMetadataFields.set(song, fields)), title = named.title, artist = named.artist)
+    }
+
+    /**
      * [page] converted ([convertedSongs]). Where it is one song, its title and artist are checked against the page's own
      * title and the page's other names ([PageTitle.witnessed]), and it is told the [CroppedPage.tempo] if it names none.
      * The page is read under the lines its own title names where they tell the two better than what was read
      * ([PageTitleLines.isBetterThan]).
      */
-    fun converted(page: CroppedPage): ConvertedPage? {
+    private fun convertedAsRead(page: CroppedPage): ConvertedPage? {
         val converted = settled(page, convertedSongs(page) ?: return null)
         val headed = page.headed ?: return converted
         val song = converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return converted

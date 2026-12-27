@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -98,9 +99,17 @@ class PastedSongController(
 
     /**
      * [newSongFromText], [onlyLinks] saying why a text of addresses alone is no song where it is not one page, and
-     * [marks] the structure marks of its lines where it is a page the system's browser read (`SharedTextPayload.marks`).
+     * [marks] the structure marks of its lines where it is a page the system's browser read (`SharedTextPayload.marks`),
+     * [statedSongs] the songs that page states.
      */
-    private fun newSongFromText(text: String, subject: String?, onlyLinks: Message, marks: List<PageLineMarks?>?, isHeldBySender: Boolean): Deferred<Unit> {
+    private fun newSongFromText(
+        text: String,
+        subject: String?,
+        onlyLinks: Message,
+        marks: List<PageLineMarks?>?,
+        isHeldBySender: Boolean,
+        statedSongs: List<StatedSong> = emptyList(),
+    ): Deferred<Unit> {
         sharedLinkIn(text)?.let { return importSharedLink(it, isHeldBySender) }
         val pageAddress = pageAddressIn(text)
         return when {
@@ -115,13 +124,13 @@ class PastedSongController(
                 answered(if (pageAddress != null) Message.PageLinksSwitchedOff else onlyLinks)
             }
             !text.fitsImport() -> answered(Message.PastedTextTooLarge)
-            else -> pageTextImport(text = text, subject = subject, marks = marks, isHeldBySender = isHeldBySender)
+            else -> pageTextImport(text = text, subject = subject, marks = marks, isHeldBySender = isHeldBySender, statedSongs = statedSongs)
         }
     }
 
     /** From a web page or another app, so its page clutter is cropped (`ImportedFile.isPageText`). */
-    private fun pageTextImport(text: String, subject: String?, marks: List<PageLineMarks?>?, isHeldBySender: Boolean) = newSongImport(
-        ImportSource.Files(sharedTextsToImportedFiles(listOf(text), subject).map { it.copy(isPageText = true, pageMarks = marks, pageTitle = subject) }),
+    private fun pageTextImport(text: String, subject: String?, marks: List<PageLineMarks?>?, isHeldBySender: Boolean, statedSongs: List<StatedSong> = emptyList()) = newSongImport(
+        ImportSource.Files(sharedTextsToImportedFiles(listOf(text), subject).map { it.copy(isPageText = true, pageMarks = marks, pageTitle = subject, statedSongs = statedSongs) }),
         subject,
         isHeldBySender,
     )
@@ -154,6 +163,7 @@ class PastedSongController(
                 onlyLinks = Message.SharedLinkNotImported,
                 marks = payload.marks.takeIf { payload.texts.size == 1 },
                 isHeldBySender = isHeldBySender,
+                statedSongs = payload.statedSongs.takeIf { payload.texts.size == 1 }.orEmpty(),
             )
             texts.all { it.isOnlyLinks() || it.isLinkWithTitle() } -> answered(Message.SharedLinkNotImported)
             else -> filesImport(texts, payload.subject, isHeldBySender)

@@ -15,13 +15,15 @@ sealed interface LoadedPage {
     /**
      * The page as a reader saw it once it settled: its body's `innerText`, its title (null where it has none), the
      * address it ended up at after its redirects, and [marks], one for each line of [text] split at `\n` (null where the
-     * read gave none), which the page model reads only where their count is that of the text's lines.
+     * read gave none), which the page model reads only where their count is that of the text's lines. [statedSongs] are the
+     * songs its data for search engines names, in the page's order.
      */
     data class Read(
         val text: String,
         val title: String?,
         val address: String,
         val marks: List<PageLineMarks?>? = null,
+        val statedSongs: List<StatedSong> = emptyList(),
     ) : LoadedPage
 
     /** No page to convert, for [reason], which decides what the user is told to do about it. */

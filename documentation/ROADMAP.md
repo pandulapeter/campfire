@@ -13,10 +13,8 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- The import on sites nobody has seen. Both ship only where they are clearly better, judged blind on pages never trained 
+- The import on sites nobody has seen. What follows ships only where it is clearly better, judged blind on pages never trained 
   or tuned on: of the 110 pages of 65 sites in the page corpus (`unseen-2026-12-26`), the half no fix was developed on.
-  - **A page's own data read for its title and artist**: many sites state both for search engines (JSON-LD and the page's
-    meta tags), which needs no guessing and no rule for a site. First count how many of the collected pages have it.
   - **The page model trained on many sites instead of many pages of a few**: the collection holds 230 sites, but 239 of its
     pages are of one. A few pages each of several hundred more, in every language of the app, for the songs still refused
     whole and the clutter still kept.

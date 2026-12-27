@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.importing
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
 import com.pandulapeter.campfire.pageSong.PageSong
 import kotlinx.coroutines.test.runTest
@@ -424,6 +425,30 @@ class PageTextCropTest {
         val cropped = PageTextCrop.croppedLines(HEADED_PAGE.lines(), songLines(2, 4, 5, 7, 8, titleLine = 1, headerLines = listOf(1)))
 
         assertEquals(PageTextCrop.CroppedLines(withHeader = (1..8).toList(), body = (2..8).toList(), heading = setOf(1)), cropped)
+    }
+
+    @Test
+    fun `the song a page states names it where the heading holds more or no artist was read`() = runTest {
+        suspend fun converted(heading: String, vararg stated: StatedSong) = PageTextCrop.cropped(
+            text = "Menu\n$heading\n\nEm7      G\nLanterns swing along the hill\n\nMenu",
+            marks = null,
+            cropper = FakePageCropper { songLines(3, 4, titleLine = 1, headerLines = listOf(1)) },
+            logger = Logger { },
+            pageTitle = "$heading | Songbook",
+            statedSongs = stated.toList(),
+        )?.let(PageTextCrop::converted)!!
+        // As the import names the song: by its own header, else by what the page suggests.
+        fun PageTextCrop.ConvertedPage.names() = ChordProParser.parseMetadata(songs.single()).let { (it.title ?: title) to (it.artist ?: artist) }
+        val other = StatedSong("Lantern Road", "The Invented Band")
+        val named = converted("Pieśń Lantern Hill", other, StatedSong("Lantern Hill", "Dana Levi"))
+
+        assertEquals("Lantern Hill" to "Dana Levi", named.names())
+        assertEquals("[Em7]Lanterns [G]swing along the hill", named.songs.single().trim())
+        assertEquals("Lantern Hill" to "Dana Levi", converted("Lantern Hill", StatedSong("LANTERN HILL", "Dana Levi")).names())
+        // Another song's name is not the page's.
+        assertEquals("Lantern Hill" to null, converted("Lantern Hill", other).names())
+        // The artist printed beside the right title stays.
+        assertEquals("Lantern Hill" to "Dána Levi", converted("Lantern Hill Chords by Dána Levi", StatedSong("Lantern Hill", "A Writer")).names())
     }
 
     private fun marks(isLink: Boolean, isNewBlock: Boolean = false, isRightToLeft: Boolean? = null) = PageLineMarks(

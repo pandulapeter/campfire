@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.platform
 
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -26,6 +27,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
  * @param marks Where the share is a page Safari read (`PageText.js`), its one text's structure marks, one per line split
  *   at `\n`, as the script wrote them; absent from any other share and from an older extension's, which needs no new
  *   [version] since a manifest without them is read as before.
+ * @param songs The songs such a page states for search engines, as the script wrote them, absent as [marks] are.
  */
 @Serializable
 data class ShareInboxManifest(
@@ -34,6 +36,7 @@ data class ShareInboxManifest(
     val files: List<String> = emptyList(),
     val texts: List<String> = emptyList(),
     val marks: JsonArray? = null,
+    val songs: JsonArray? = null,
 ) {
 
     /**
@@ -61,6 +64,15 @@ data class ShareInboxManifest(
         null
     }
 
+    /** [songs] decoded as `PageSnapshot` decodes the app's own page read's: none where any is not what the script writes. */
+    fun statedSongs(): List<StatedSong> = try {
+        songs?.let { manifestJson.decodeFromJsonElement<List<SharedSong>>(it) }.orEmpty().map { StatedSong(title = it.title, artist = it.artist.ifEmpty { null }) }
+    } catch (_: SerializationException) {
+        emptyList()
+    } catch (_: IllegalArgumentException) {
+        emptyList()
+    }
+
     companion object {
         const val VERSION = 1
     }
@@ -78,6 +90,12 @@ fun encodeShareInboxManifest(manifest: ShareInboxManifest): String = manifestJso
 
 /** A field a newer extension adds is not a reason to refuse the share; [ShareInboxManifest.version] is. */
 private val manifestJson = Json { ignoreUnknownKeys = true }
+
+@Serializable
+private data class SharedSong(
+    val title: String,
+    val artist: String = "",
+)
 
 /** One line's marks as `PageText.js` writes them: numbers, each flag 0 or 1, and no `rtl` where the page does not say. */
 @Serializable

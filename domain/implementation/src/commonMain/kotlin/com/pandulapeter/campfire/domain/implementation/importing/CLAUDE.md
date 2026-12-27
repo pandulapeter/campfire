@@ -70,7 +70,9 @@
   left out settle what the heading runs together or puts the other way round (`PageTitle.witnessed`, `ordered`). A line
   set apart over the song that the page's own title sets apart too (`PageTitleLines`) names it only where no title or no
   artist was read, or where the title read stands on smaller lines and shares no word with it: anywhere else the model's
-  line is right more often. No site's words are listed for it. A tempo
+  line is right more often. Over both stands the song the page's own data for search engines states (JSON-LD,
+  `PageStatedTitle`), where its own title names it too, since a page states the songs it links to the same way; `og:title`
+  is not read, as it only repeats the page's title or holds an address's words. No site's words are listed for it. A tempo
   beside the song is its own only over a strumming pattern's beats (`PageStrumming`): elsewhere it is a player's
   default. No readable text is `UNREADABLE_DOCUMENT`, not unsupported, and an encrypted PDF `PROTECTED_DOCUMENT`.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the

@@ -25,6 +25,20 @@ import kotlin.test.assertTrue
 class PageSnapshotScriptTest {
 
     @Test
+    fun `the songs a page states for search engines are read wherever its data holds them`() {
+        fun data(json: String) = "<script type=\"application/ld+json\">$json</script>"
+        val songs = songsOf(
+            data("{ not json") +
+                data("""{"@graph":[{"@type":"WebPage","name":"Songbook"},{"@type":["CreativeWork","MusicComposition"],"name":"Lantern &amp;amp; Hill","composer":[{"name":"Dana Levi"},{"name":"Noa Bar"}],"recordedAs":{"@type":"MusicRecording","byArtist":{"name":"The Invented Band"}}}]}""") +
+                data("[{\"@type\":\"http://schema.org/SheetMusic\",\"name\":\"River\nlight\"},{\"@type\":\"MusicGroup\",\"name\":\"The Invented Band\"}]") +
+                "<p>Am</p>",
+        )
+
+        assertEquals("Lantern & Hill / The Invented Band | River light / ", songs)
+        assertEquals("", songsOf("<p>Am</p>"))
+    }
+
+    @Test
     fun `a chord in a box lifted over a zero-width anchor inside a word is written whole in a chord row over its syllable`() {
         val text = snapshotTextOf(
             """
@@ -474,6 +488,9 @@ private fun snapshotTextOf(html: String): String = snapshotTextOf(html, PAGE_SNA
 /** The `rtl` mark of each printed line of [html], a `-` for one with none, whatever else the page around it prints. */
 private fun directionsOf(html: String): String = directionsOf(html, PAGE_SNAPSHOT_SCRIPT)
 
+/** The songs [html] states, `title / artist` each. */
+private fun songsOf(html: String): String = songsOf(html, PAGE_SNAPSHOT_SCRIPT)
+
 private fun readWithReplacedBuiltinsOf(html: String): String = readWithReplacedBuiltinsOf(html, PAGE_SNAPSHOT_SCRIPT)
 
 private fun snapshotTextOf(html: String, script: String): String = js(
@@ -483,6 +500,19 @@ private fun snapshotTextOf(html: String, script: String): String = js(
         document.body.appendChild(holder);
         try {
             return JSON.parse(eval(script)).text;
+        } finally {
+            holder.remove();
+        }
+    })()"""
+)
+
+private fun songsOf(html: String, script: String): String = js(
+    """(() => {
+        const holder = document.createElement('div');
+        holder.innerHTML = html;
+        document.body.appendChild(holder);
+        try {
+            return JSON.parse(eval(script)).songs.map((song) => song.title + ' / ' + song.artist).join(' | ');
         } finally {
             holder.remove();
         }

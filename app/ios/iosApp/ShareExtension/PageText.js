@@ -16,7 +16,8 @@
 // chunk of its own) written as a chord row over its line instead of glued into the word or left a chunk a line, a
 // right-to-left sheet innerText reads out of its drawn order read again from where its characters are drawn
 // (PageDrawnLinesScript.kt), its title and address, and per line of it the structure marks the page model reads
-// and the side its columns are counted from (PageLineMarksScript.kt), all on the browser's own builtins whatever library
+// and the side its columns are counted from (PageLineMarksScript.kt), and the songs the page states for
+// search engines (PageStatedSongsScript.kt), all on the browser's own builtins whatever library
 // the page loads (PageBuiltinsScript.kt). The constants those files hold are written in here as one.
 // .github/scripts/check_page_scripts.py holds the two equal but for this wrapper, the returned object, and document.location.
 function readPage() {
@@ -334,9 +335,9 @@ function readPage() {
         for (const sentinel of sentinels) if (sentinel.data[0] === '\uE002' || sentinel.data === '\uE003') sentinel.remove();
         const lines = read.split('\n');
         const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans, drawn) : [{}];
-        if (!sentinels.length) return {text: read, title: document.title || '', address: document.location.href, marks: lineMarks};
+        if (!sentinels.length) return {text: read, title: document.title || '', address: document.location.href, marks: lineMarks, songs: statedSongs()};
         const chordRows = chordRowsOf(lines, lineMarks);
-        return {text: chordRows.text, title: document.title || '', address: document.location.href, marks: chordRows.marks};
+        return {text: chordRows.text, title: document.title || '', address: document.location.href, marks: chordRows.marks, songs: statedSongs()};
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         restore(lifted);
@@ -1246,6 +1247,30 @@ function readPage() {
         const row = new Array(width).fill(' ');
         for (const chord of placed) for (let index = 0; index < chord.name.length; index++) row[width + chord.start + index] = chord.name[index];
         return [row.join(''), lyric + ' '.repeat(width - total)];
+    }
+    function statedSongs() {
+        const songs = [];
+        const nameOf = (value) => {
+            if (typeof value === 'string') return decodeReferences(decodeReferences(value)).replace(/\s+/g, ' ').trim();
+            if (Array.isArray(value)) return value.map(nameOf).filter((name) => name).join(', ');
+            return value && typeof value === 'object' ? nameOf(value.name) : '';
+        };
+        const visit = (node) => {
+            if (!node || typeof node !== 'object' || songs.length >= 8) return;
+            const isSong = [].concat(node['@type']).some((type) => /(?:^|\/)(?:MusicRecording|MusicComposition|SheetMusic)$/.test(type));
+            const title = isSong ? nameOf(node.name) : '';
+            if (title && title.length <= 300) {
+                const recorded = [].concat(node.recordedAs).map((recording) => recording && recording.byArtist);
+                const artist = [node.byArtist, recorded, node.author, node.creator, node.composer].map(nameOf).find((name) => name) || '';
+                songs.push({title: title, artist: artist.length <= 300 ? artist : ''});
+            }
+            Object.values(node).forEach(visit);
+        };
+        for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+            // A line break inside a name, which many sites write, is no JSON.
+            try { visit(JSON.parse(script.textContent.replace(/[\u0000-\u001F]+/g, ' '))); } catch (unreadable) { continue; }
+        }
+        return songs;
     }
 }
 

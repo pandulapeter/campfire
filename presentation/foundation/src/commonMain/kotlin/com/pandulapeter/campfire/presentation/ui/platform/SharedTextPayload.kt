@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.platform
 
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 
 /**
  * The texts of one share, handed over by a phone's shell as they arrived: Android's `EXTRA_TEXT`, or the texts the iOS
@@ -21,9 +22,11 @@ import com.pandulapeter.campfire.data.model.importing.PageLineMarks
  *   that declares no title.
  * @param marks The structure marks of the lines of a share's one text where it is a page the system's browser read
  *   itself (the iOS share extension's Safari page, `ShareInboxManifest.marks`); null for any other share.
+ * @param statedSongs The songs that page states for search engines (`ShareInboxManifest.songs`), none for any other share.
  */
 data class SharedTextPayload(
     val texts: List<String>,
     val subject: String?,
     val marks: List<PageLineMarks?>? = null,
+    val statedSongs: List<StatedSong> = emptyList(),
 )

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
 
 import com.pandulapeter.campfire.data.model.importing.LoadedPage
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import com.pandulapeter.campfire.data.source.remote.implementation.network.isPublicHttpsAddress
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -19,9 +20,9 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
 
 /**
- * One look at a page an offscreen web view is drawing: what [PAGE_SNAPSHOT_SCRIPT] answers. Its [marks] are kept as the
- * script wrote them and decoded only for the look that is taken ([toLoadedPage]); one the page broke is no reason to lose
- * the text.
+ * One look at a page an offscreen web view is drawing: what [PAGE_SNAPSHOT_SCRIPT] answers. Its [marks] and
+ * [songs] are kept as the script wrote them and decoded only for the look that is taken ([toLoadedPage]); one the page
+ * broke is no reason to lose the text.
  */
 @Serializable
 internal data class PageSnapshot(
@@ -29,6 +30,7 @@ internal data class PageSnapshot(
     val title: String = "",
     val address: String = "",
     val marks: JsonArray? = null,
+    val songs: JsonArray? = null,
 ) {
 
     /** Whether the page has text worth waiting on to settle: some, and not a bot check standing in for the page. */
@@ -46,14 +48,20 @@ internal data class PageSnapshot(
     }
 
     /**
-     * Whether [other] reads as this look: the same text, title, and address. The marks are left out, since a style
+     * Whether [other] reads as this look: the same text, title, and address. The marks and songs are left out, since a style
      * changing alone (an animation's weight or size) is no page still drawing its text.
      */
     fun readsAs(other: PageSnapshot?) = other != null && text == other.text && title == other.title && address == other.address
 
     /** The page as a [LoadedPage]: [LoadedPage.NotRead] where it is not [isReadable] or ended up off a public host. */
     fun toLoadedPage(): LoadedPage = if (isReadable && isPublicHttpsAddress(address)) {
-        LoadedPage.Read(text = text, title = title.trim().takeIf { it.isNotEmpty() }, address = address, marks = marks?.let(::decodedMarks))
+        LoadedPage.Read(
+            text = text,
+            title = title.trim().takeIf { it.isNotEmpty() },
+            address = address,
+            marks = marks?.let(::decodedMarks),
+            statedSongs = songs?.let(::decodedSongs).orEmpty(),
+        )
     } else {
         LoadedPage.NotRead(LoadedPage.NotRead.Reason.UNREADABLE)
     }
@@ -106,6 +114,21 @@ private fun decodedMarks(marks: JsonArray): List<PageLineMarks?>? = try {
 } catch (_: IllegalArgumentException) {
     null
 }
+
+/** The script's songs, none of them where any is not what it writes, as [decodedMarks]. */
+private fun decodedSongs(songs: JsonArray): List<StatedSong>? = try {
+    snapshotJson.decodeFromJsonElement<List<SnapshotSong>>(songs).map { StatedSong(title = it.title, artist = it.artist.ifEmpty { null }) }
+} catch (_: SerializationException) {
+    null
+} catch (_: IllegalArgumentException) {
+    null
+}
+
+@Serializable
+private data class SnapshotSong(
+    val title: String,
+    val artist: String = "",
+)
 
 /** One line's marks as [PAGE_SNAPSHOT_SCRIPT] writes them: numbers, each flag 0 or 1, and no `rtl` where the page does not say. */
 @Serializable

@@ -399,9 +399,9 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
         for (const sentinel of sentinels) if (sentinel.data[0] === '\uE002' || sentinel.data === '\uE003') sentinel.remove();
         const lines = read.split('\n');
         const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans, drawn) : [{}];
-        if (!sentinels.length) return JSON.stringify({text: read, title: document.title || '', address: location.href, marks: lineMarks});
+        if (!sentinels.length) return JSON.stringify({text: read, title: document.title || '', address: location.href, marks: lineMarks, songs: statedSongs()});
         const chordRows = chordRowsOf(lines, lineMarks);
-        return JSON.stringify({text: chordRows.text, title: document.title || '', address: location.href, marks: chordRows.marks});
+        return JSON.stringify({text: chordRows.text, title: document.title || '', address: location.href, marks: chordRows.marks, songs: statedSongs()});
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         restore(lifted);
@@ -433,5 +433,6 @@ $PAGE_STACKED_RUNS_SCRIPT
 $PAGE_COLUMNS_SCRIPT
 $PAGE_LINE_MARKS_SCRIPT
 $PAGE_DRAWN_LINES_SCRIPT
+$PAGE_STATED_SONGS_SCRIPT
 })()
 """

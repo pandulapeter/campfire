@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.platform
 
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -86,6 +87,15 @@ class ShareInboxManifestTest {
         )
 
         assertEquals(listOf(true, false, null), manifest.pageMarks()?.map { it?.isRightToLeft })
+    }
+
+    @Test
+    fun `the songs a page states are decoded and ones it broke are none`() {
+        fun songs(json: String) = assertNotNull(decodeShareInboxManifest("""{"version": 1, "texts": ["texts/0.txt"]$json}""")).statedSongs()
+
+        assertEquals(listOf(StatedSong("Riverlight", "Dana Levi"), StatedSong("Lantern Hill", null)), songs(""", "songs": [{"title": "Riverlight", "artist": "Dana Levi"}, {"title": "Lantern Hill", "artist": ""}]"""))
+        assertEquals(emptyList(), songs(""", "songs": [{"artist": "Dana Levi"}]"""))
+        assertEquals(emptyList(), songs(""))
     }
 
     @Test

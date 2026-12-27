@@ -27,7 +27,8 @@ enum ShareOutcome {
 /// Each share is one folder, `ShareInbox/<time>-<UUID>`, written under a `.partial` name and renamed only once
 /// everything is in it, so the app never reads half a share. In it, `files/<n>/<name>` per file, `texts/<n>.txt` per
 /// text and `share.json`, which `decodeShareInboxManifest` in `:presentation` reads; keep the two in step. A page Safari
-/// read adds its text's structure marks (`PageText.js`) to the manifest as `marks`, for the app's page model.
+/// read adds its text's structure marks and the songs the page states (`PageText.js`) to the manifest as `marks` and
+/// `songs`, for the app's page model and its reading of the title.
 struct ShareInboxWriter {
 
     /// Nil in a build signed without the App Group, where there is nowhere to write to.
@@ -45,6 +46,7 @@ struct ShareInboxWriter {
         let pages = attachments.compactMap { if case let .page(provider) = $0 { return provider } else { return nil } }
         var texts: [String] = []
         var marks: [Any]?
+        var songs: [Any]?
         var subject = Self.subject(of: items)
         // A text next to a file is its caption - the file's name, a "sent from" line - as it is on Android.
         if files.isEmpty, let page = await firstPage(pages) {
@@ -56,6 +58,7 @@ struct ShareInboxWriter {
                 if Int64(page.text.utf8.count) > ShareLimits.maxTextSize { return .tooLarge }
                 texts = [page.text]
                 marks = page.marks
+                songs = page.songs
                 subject = subject ?? page.title
             }
         } else if files.isEmpty {
@@ -103,7 +106,7 @@ struct ShareInboxWriter {
         if waiting.count >= Self.maxWaitingShares { return .inboxFull }
         let name = "\(Self.timestamp())-\(UUID().uuidString)"
         let partial = inbox.appendingPathComponent(name + Self.partialSuffix, isDirectory: true)
-        let outcome = await writeShare(files: files, texts: texts, marks: marks, subject: subject, id: name, into: partial, waitingBytes: waiting.bytes)
+        let outcome = await writeShare(files: files, texts: texts, marks: marks, songs: songs, subject: subject, id: name, into: partial, waitingBytes: waiting.bytes)
         guard case .saved = outcome else {
             try? fileManager.removeItem(at: partial)
             return outcome
@@ -132,7 +135,7 @@ struct ShareInboxWriter {
         (bundle.object(forInfoDictionaryKey: "CampfireAppGroup") as? String).map { "\($0).share-inbox" }
     }
 
-    private func writeShare(files: [(NSItemProvider, String)], texts: [String], marks: [Any]?, subject: String?, id: String, into folder: URL, waitingBytes: Int64) async -> ShareOutcome {
+    private func writeShare(files: [(NSItemProvider, String)], texts: [String], marks: [Any]?, songs: [Any]?, subject: String?, id: String, into folder: URL, waitingBytes: Int64) async -> ShareOutcome {
         let fileManager = FileManager.default
         var remaining = ShareLimits.maxShareSize
         var filePaths: [String] = []
@@ -160,16 +163,22 @@ struct ShareInboxWriter {
                 try data.write(to: folder.appendingPathComponent(path))
                 textPaths.append(path)
             }
-            // The marks only help the crop, so a share without room for them (or with marks the page broke) goes without.
+            // Both only help the import, so a share without room for them (or with ones the page broke) goes without.
             var markedLines: [Any]?
+            var statedSongs: [Any]?
             if let marks, JSONSerialization.isValidJSONObject(marks), let data = try? JSONSerialization.data(withJSONObject: marks), Int64(data.count) <= remaining {
                 remaining -= Int64(data.count)
                 markedLines = marks
+            }
+            if let songs, JSONSerialization.isValidJSONObject(songs), let data = try? JSONSerialization.data(withJSONObject: songs), Int64(data.count) <= remaining {
+                remaining -= Int64(data.count)
+                statedSongs = songs
             }
             if waitingBytes + ShareLimits.maxShareSize - remaining > ShareLimits.maxWaitingBytes { return .inboxFull }
             var manifest: [String: Any] = ["version": Self.manifestVersion, "files": filePaths, "texts": textPaths]
             manifest["subject"] = subject
             manifest["marks"] = markedLines
+            manifest["songs"] = statedSongs
             try JSONSerialization.data(withJSONObject: manifest).write(to: folder.appendingPathComponent("share.json"))
             let name: SharedName = fileNames.count > 1 ? .files(fileNames.count) : (fileNames.first ?? subject).map(SharedName.titled) ?? .unnamed
             return .saved(SavedShare(id: id, name: name))
@@ -253,6 +262,8 @@ struct ShareInboxWriter {
         let address: String
         /// One per line of [text] split at `\n`, as `PageText.js` wrote them; nil where it wrote none.
         let marks: [Any]?
+        /// The songs the page states for search engines, as the script wrote them; nil where it wrote none.
+        let songs: [Any]?
     }
 
     /// The first page Safari read for the extension (`PageText.js`, under `NSExtensionJavaScriptPreprocessingResultsKey`)
@@ -268,7 +279,8 @@ struct ShareInboxWriter {
                     let title = (results?["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
                     let address = (results?["address"] as? String) ?? ""
                     let marks = results?["marks"] as? [Any]
-                    continuation.resume(returning: SharedPage(text: text, title: title?.isEmpty == false ? title : nil, address: address, marks: marks))
+                    let songs = results?["songs"] as? [Any]
+                    continuation.resume(returning: SharedPage(text: text, title: title?.isEmpty == false ? title : nil, address: address, marks: marks, songs: songs))
                 }
             }
             if let page { return page }

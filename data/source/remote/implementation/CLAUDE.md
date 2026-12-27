@@ -164,7 +164,8 @@ shared link's address is its own `downloadUrl`, Drive's with the generated API k
   never taken. The view is let go of however the read ends. An `http` address is read by its `https` form.
 - The snapshot script reads `innerText` with `content-visibility` forced visible, since a page never scrolled would
   leave out what it skips, and writes a chord drawn above its syllable as a chord row, never glued into the word. Its
-  marks are none where any is malformed.
+  marks are none where any is malformed, and so are the songs the page states in its JSON-LD, read in the page's order,
+  its own among the ones it links to.
 - **The script is a value, not a constant**, being past the 64 KB the JVM allows a constant string; it is assembled from
   parts that `tools/page-model/collect.py` and the iOS share extension's `PageText.js` assemble the same way. It runs on
   the browser's own builtins, whatever library the page loads replaces (Prototype.js's).

@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.importing.LoadedPage
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
+import com.pandulapeter.campfire.data.model.importing.StatedSong
 import com.pandulapeter.campfire.data.model.importing.ReceivedArchive
 import com.pandulapeter.campfire.data.model.importing.ReceivingArchive
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
@@ -1563,11 +1564,12 @@ class ImportControllerQueueTest {
             null,
             null,
         )
-        loadedPage = LoadedPage.Read(text = "Menu\nG\nHello", title = "Example", address = PAGE, marks = marks)
+        loadedPage = LoadedPage.Read(text = "Menu\nG\nHello", title = "Example", address = PAGE, marks = marks, statedSongs = listOf(StatedSong("Hello", "Dana Levi")))
         startController()
         enqueuePage()
         runCurrent()
         assertEquals(marks, preparedFiles.single().single().pageMarks)
+        assertEquals(listOf(StatedSong("Hello", "Dana Levi")), preparedFiles.single().single().statedSongs)
     }
 
     @Test

@@ -123,8 +123,9 @@ private suspend fun importShare(folderPath: String) {
         val share = InboxShare(
             files = files,
             texts = texts.takeIf { files.isEmpty() }?.let {
-                // A page Safari read is its one text, and its marks are that text's lines'.
-                SharedTextPayload(texts = it, subject = manifest.subject, marks = manifest.pageMarks().takeIf { manifest.texts.size == 1 })
+                // A page Safari read is its one text, and its marks and songs are that text's.
+                val isPage = manifest.texts.size == 1
+                SharedTextPayload(texts = it, subject = manifest.subject, marks = manifest.pageMarks().takeIf { isPage }, statedSongs = if (isPage) manifest.statedSongs() else emptyList())
             },
             taken = CompletableDeferred(),
         )
