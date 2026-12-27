@@ -115,7 +115,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git fetch --depth 1 origin "$WORKFLOW_SHA"
-          git checkout FETCH_HEAD -- .github/scripts .github/actions tools/screenshots/src/main
+          git checkout --no-overlay FETCH_HEAD -- .github/scripts .github/actions tools/screenshots/src/main
       - name: Set up JDK 21 and Gradle
         uses: ./.github/actions/setup-jdk
       - name: Set up Python
