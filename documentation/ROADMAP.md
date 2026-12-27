@@ -13,11 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- The import on sites nobody has seen. What follows ships only where it is clearly better, judged blind on pages never trained 
-  or tuned on: of the 110 pages of 65 sites in the page corpus (`unseen-2026-12-26`), the half no fix was developed on.
-  - **The page model trained on many sites instead of many pages of a few**: the collection holds 230 sites, but 239 of its
-    pages are of one. A few pages each of several hundred more, in every language of the app, for the songs still refused
-    whole and the clutter still kept.
 - **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
   windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 - **The website after the Settings redesign**, with the release that ships it: sync, Sync preferences, and shared links are
