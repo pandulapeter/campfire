@@ -320,10 +320,6 @@ jobs:
             --class-load "$RUNNER_TEMP/class-load.txt" --min-shared-percent 80 \
             -- xvfb-run --auto-servernum "$APP"
 
-  # Kotlin/Wasm has its own regular expressions, number and text formatting, and string identity, and the browser runs
-  # the code single-threaded: every module's common tests run again there, in headless Chrome, the web's file storage's
-  # contract over the origin private file system among them, which only a browser has. Unqualified, so a module that
-  # gains tests is run with no change here; --continue reports every module's failures rather than the first.
   # A release asked for its screenshots publishes no store that shows images until every one is rendered, by which time the
   # web and Linux builds are out. Each scene finds its way by the names of the app's buttons, so a moved or renamed one
   # fails here instead, in one language of the app: the rest, and Apple's chrome (SF Pro is only on macOS), are left to
@@ -357,6 +353,10 @@ jobs:
             exit 1
           fi
 
+  # Kotlin/Wasm has its own regular expressions, number and text formatting, and string identity, and the browser runs
+  # the code single-threaded: every module's common tests run again there, in headless Chrome, the web's file storage's
+  # contract over the origin private file system among them, which only a browser has. Unqualified, so a module that
+  # gains tests is run with no change here; --continue reports every module's failures rather than the first.
   test-web:
     name: Run the unit tests in headless Chrome
     if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests in headless Chrome') }}
