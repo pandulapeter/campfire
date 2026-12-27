@@ -54,13 +54,22 @@ suspend fun layoutPrintDocument(
     measureLyric: PrintLyricMeasure? = null,
     imageSizes: Map<String, SongImageSize> = emptyMap(),
 ): PrintDocument = PrintLayouter(
-    options = settings.normalized(),
+    options = settings.normalized().withoutLooksOfHiddenChords(),
     labels = labels,
     measureText = measureText,
     measureLyric = measureLyric,
     notations = notations,
     imageSizes = imageSizes,
 ).layout(source)
+
+/**
+ * [this] with how the chords are drawn left out along with the chords, as the boxes of both fold away with them: a tab's
+ * and a staff's chords, and the remarks among the words, are otherwise drawn by a choice nothing on the screen can change.
+ */
+private fun PrintSettings.withoutLooksOfHiddenChords() = copy(
+    showChordsInline = showChordsInline && showChords,
+    showChordBackgrounds = showChordBackgrounds && showChords,
+)
 
 /** How wide a column of the song sheets is, in PDF points: what an engraved tune is rendered for. */
 internal fun printColumnWidth(settings: PrintSettings): Float = settings.normalized().let { options ->

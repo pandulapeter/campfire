@@ -102,6 +102,26 @@ internal class PrintChordLooksTest {
     }
 
     @Test
+    fun `a row of chords inline standing side by side ends between two of them`() = runTest {
+        listOf(false, true).forEach { hasBackgrounds ->
+            val page = pageOf("{sov}\n" + "[Dsus4]".repeat(40) + "\n{eov}", settings.copy(showChordsInline = true, showChordBackgrounds = hasBackgrounds))
+            val rows = page.texts.map { it.written() }.filter { "sus" in it }
+            assertTrue(rows.size > 1)
+            assertEquals(40, rows.sumOf { it.split("[Dsus4]").size - 1 })
+            assertTrue(rows.all { it.replace("[Dsus4]", "").isBlank() }, rows.toString())
+        }
+    }
+
+    @Test
+    fun `a tab’s chords have no backgrounds and remarks stand over the words once the chords are hidden`() = runTest {
+        val looks = settings.copy(showChordsInline = true, showChordBackgrounds = true)
+        val tab = "{sot}\n   Am      C\ne|-0---0---0-|\nB|-1---1---1-|\n{eot}"
+        assertTrue(pageOf(tab, looks).boxes.size > pageOf(tab, settings).boxes.size)
+        assertEquals(pageOf(tab, settings.copy(showChords = false)).boxes.size, pageOf(tab, looks.copy(showChords = false)).boxes.size)
+        assertTrue(pageOf("{sov}\n[Am]There [*slowly]is\n{eov}", looks.copy(showChords = false)).texts.none { "[slowly]" in it.written() })
+    }
+
+    @Test
     fun `hidden chords have neither backgrounds nor brackets`() = runTest {
         val page = pageOf("{sov}\n[Am]There is a [C]house\n{eov}", settings.copy(showChords = false, showChordsInline = true, showChordBackgrounds = true))
         assertEquals("There is a house", page.texts.single { "There" in it.text }.written())
