@@ -108,6 +108,7 @@ class PrintSourceEffectTest {
         layoutFailed = mutableStateOf(false),
         leftOut = mutableStateOf(emptySet()),
         player = mutableStateOf(PrintPlayer()),
+        analysedPlayer = mutableStateOf(PrintPlayer()),
     ).also { state ->
         backgroundScope.launch {
             state.readSource(
