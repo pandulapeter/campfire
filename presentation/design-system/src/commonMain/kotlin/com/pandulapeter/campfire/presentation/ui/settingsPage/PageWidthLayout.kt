@@ -67,7 +67,7 @@ data class PageWidthLayout(
     }
 }
 
-/** Below this a column is too narrow for a switch next to two lines of description, so a tab stacks its sections. */
+/** Below this a column is too narrow for a switch next to two lines of description, so a page stacks its sections. */
 internal val MIN_COLUMN_WIDTH = 380.dp
 
 /**

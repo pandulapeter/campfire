@@ -50,7 +50,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
  * on the same spring, rather than having them jump to their new places.
  *
  * It is a plain scrolling layout rather than a lazy list. A lazy list has no notion of a section that holds several
- * rows, a tab is a few dozen rows that are cheap to keep composed, and rows that come and go inside a section
+ * rows, a page is a few dozen rows that are cheap to keep composed, and rows that come and go inside a section
  * ([AnimatedSettingsRow]) are first composed in the state they are in - where an item added to a lazy list a frame
  * late is animated in, which is a screen rearranging itself while it is still arriving.
  *

@@ -56,7 +56,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.label
 /**
  * The switch between the tools behind the Tools item of the navigation bar or of a rail too short for every item (see
  * [areToolsGrouped]): a connected button group rather than a row of tabs, so that it does not read as the pages of one
- * screen that a swipe would turn, as the settings screen's tabs are. The selected button fills and morphs in place
+ * screen that a swipe would turn. The selected button fills and morphs in place
  * instead of an indicator travelling across the row, matching the tool screens fading through under it rather than
  * sliding. It is capped at a settings page's width and starts where the lists start, at the bottom of the tool screens.
  *
