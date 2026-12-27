@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.screenshots
 
 import androidx.compose.ui.geometry.Offset
-import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
@@ -78,12 +77,9 @@ internal val guideShots: List<Triple<String, Device, Shot>> = listOf(
         tapAt(centersOf(string("setlists_actions")).first())
         tap(string("share_or_export"))
     },
-    // The Library tab of the settings, the last but one of a row of tabs wider than the screen, with an account connected.
+    // The Library tab of the settings, with an account connected.
     guide("guide-sync-devices", shows = "settings_sync_now") {
         tap(string("settings"))
-        val tabs = checkNotNull(centerOf(string("chords"))) { "The settings show no tabs." }
-        val direction = if (language.layoutDirection == AppLanguage.Direction.LEFT_TO_RIGHT) -1 else 1
-        repeat(3) { drag(tabs, tabs + Offset(direction * device.widthPx * TAB_SWIPE, 0f)) }
         tap(string("settings_library"))
     },
 )
@@ -132,9 +128,6 @@ private val PROJECTOR = AudienceTarget.Screen(id = "guide", name = "Projector", 
 private const val LYRICS = "bright eyes"
 private const val LOWEST_PLACE = 0.7f
 private const val MAX_SWIPES = 8
-
-/** How far a finger moves the settings' tabs at a time, as a fraction of the screen's width. */
-private const val TAB_SWIPE = 0.4f
 
 /** Where in the lyric line, in dp from its corner, a chord is added. */
 private const val PLACE_X = 90f
