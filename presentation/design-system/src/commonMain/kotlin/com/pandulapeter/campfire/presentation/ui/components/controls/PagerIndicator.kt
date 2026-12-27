@@ -17,26 +17,3 @@ import kotlin.math.abs
  * indicator follows a swipe frame by frame rather than jumping once the pages pass the halfway point.
  */
 fun pagerSelection(position: Float, index: Int) = (1f - abs(position - index)).coerceIn(0f, 1f)
-
-/** Where an indicator starts and how wide it is, in pixels. */
-data class IndicatorSpan(
-    val start: Float,
-    val width: Float,
-)
-
-/**
- * The indicator under a row of tabs at the pager's [position]: over the tab of the page shown, or between the [spans] of
- * the two tabs a turn is between, as far along as the turn, null for a row with no tabs.
- */
-fun pagerIndicatorSpan(position: Float, spans: List<IndicatorSpan>): IndicatorSpan? {
-    if (spans.isEmpty()) return null
-    val clamped = position.coerceIn(0f, spans.lastIndex.toFloat())
-    val index = clamped.toInt()
-    val fraction = clamped - index
-    val from = spans[index]
-    val to = spans.getOrElse(index + 1) { from }
-    return IndicatorSpan(
-        start = from.start + (to.start - from.start) * fraction,
-        width = from.width + (to.width - from.width) * fraction,
-    )
-}
