@@ -62,7 +62,7 @@ fun PreferencesSheet(
         title = stringResource(Res.string.settings_preferences),
         onDismiss = { dialogHost.dismissSheet(dialog) },
     ) { contentPadding ->
-        // One per page, so that a page picked opens where it was left (at its top the first time), as Settings' tabs do.
+        // One per page, so that a page picked opens where it was left (at its top the first time), as Settings' pages do.
         val scrollStates = PreferencesPage.entries.associateWith { rememberScrollState() }
         val coroutineScope = rememberCoroutineScope()
         PreferencesFrame(

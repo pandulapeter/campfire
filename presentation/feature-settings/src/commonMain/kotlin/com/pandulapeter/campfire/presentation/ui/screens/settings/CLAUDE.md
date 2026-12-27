@@ -10,21 +10,24 @@
 
 # :presentation — ui/screens/settings
 
-Nine tabs under a tab row, else, past `SETTINGS_TAB_ROW_MAX_WIDTH` + `SETTINGS_CATEGORY_PANE_WIDTH`, a category pane
-beside the selected page; the layouts crossfade across the breakpoint.
+Ten categories in three groups (App, Playing, Campfire): a list whose pages open in its place, else, past
+`MAX_COLUMN_WIDTH` + `SETTINGS_CATEGORY_PANE_WIDTH`, a category pane beside the open page; the layouts crossfade across
+the breakpoint. **Never a row of tabs** (the owner's): a phone's showed three of them, and none says what it holds. No
+search either: the list's lines show where everything is, and a search would need synonyms in every language.
 
-## Tab contents
+## Contents
 
 - **General**, **Song**, **Chords**, **Metronome**, **Backing**, **Audience** are the Preferences' pages, the same
-  component and name as in the Preferences sheet, so Settings has one tab row and nothing nested. Which show is
-  `settingsTabs` (tested);
-  old addresses (`settings/preferences`, `settings/songs`, `settings/sharing`) still open a tab.
-- **Library**: On this device last, since its rows can't be undone (Import / export comes before a shared links list
-  that can grow long). Deleting the library wants `DELETE` typed in every language. Its size lists `library/files`,
+  component, name, and icon as in the Preferences sheet: the sheet is General and the Playing group. Which show is
+  `settingsCategories` (tested); old addresses (`settings/preferences`, `settings/songs`, `settings/sharing`) still open
+  one.
+- **Sync** is a category of its own, never part of Library (the owner's): it syncs the preferences too. Shared links are
+  on it, under the account they live in. Its line in the list is its status, never a description.
+- **Library**: On this device last, since its rows can't be undone. Deleting the library wants `DELETE` typed in every language. Its size lists `library/files`,
   never reads it; styles that could not be read count as none. **Recently deleted** is there only while it holds
   something, and not in read only mode or with the songs off.
-- **Shared links**: there only while an account is connected. The list is read once per visit as the Library tab
-  settles into view (not as the pager composes it); the mirror shows meanwhile and offline. A row being stopped shrinks
+- **Shared links**: there only while an account is connected. The list is read once per visit, as the page opens;
+  the mirror shows meanwhile and offline. A row being stopped shrinks
   in place, or comes back with a snackbar saying why where the stop fails.
 - **About**: Help starts with Keyboard shortcuts on a desktop or web build, elsewhere only while a keyboard is attached.
 - **Features**: the switches that make requests are found together in an Online group; Pages from links is left out
@@ -32,29 +35,27 @@ beside the selected page; the layouts crossfade across the breakpoint.
 
 ## Layout invariants
 
-- No app bar; everything start-aligned. **Tabs stay flat**, no divider: pages fade into them; the tab row has no fade at
-  its ends.
-- The pressed tab's name lights at once; **the indicator follows the pages**, so swipe, press, and predictive back move
-  it identically.
-- **Each page is one column**, capped at `THEME_COLOR_CHOICE_WIDTH`, at every width: two columns made tabs look unlike
+- No app bar; everything start-aligned. A narrow window's page has a header naming it, with the way back, which takes the
+  screen's own insets (an app bar would add the window's).
+- A page opens from the list with a short slide and a fade, and the pane's change in place; predictive back seeks either.
+- **Each page is one column**, capped at `THEME_COLOR_CHOICE_WIDTH`, at every width: two columns made pages look unlike
   each other and change with window width. Sections may sit side by side (`ui/settingsPage/`).
-- Every section is titled, has no background, and no tab uses a card.
+- Every section is titled, has no background, and no page uses a card.
 - **A section's title is pinned** while its rows are read (the owner's, as the lists' section headers are; the
   Preferences sheet's pages and the Metronome's too, `ui/settingsPage`'s `StickySectionTitles`): it paints the page's
   color behind itself and fades it out below, so the page has no top fade of its own. A press takes the page to the
   section's start, with no feedback and no focus stop: a title, never a control.
 - A `verticalScroll`, not a lazy list: **every row is first composed in its current state**; rows that come and go use
   `AnimatedSettingsRow`, which keeps the last value while leaving.
-- Sync waiting for the user puts a dot on the Library tab instead of opening it, read through a flow of its own so
+- Sync waiting for the user puts a dot on the Sync category instead of opening it, read through a flow of its own so
   per-file progress doesn't recompose the screen.
 
 ## Navigation and scroll
 
-- The tab and each page's scroll last the session, so Settings reopens where it was left. Only a press of its own item
-  scrolls to the top, then goes to General.
-- Back from any other tab goes to General first, so predictive back previews General.
-- A wheel or trackpad scroll that runs mostly vertically stays in its page: one the page cannot use would reach the
-  pager, which turns pages by a trackpad swipe's sideways drift.
+- The open category and each page's scroll last the session, so Settings reopens where it was left. Only a press of its
+  own item scrolls to the top, then goes to where the screen starts: the list, or General beside the pane.
+- Back from a category goes there first, so predictive back previews it. **The wide layout never keeps General as the
+  open category** (`Navigator.settingsCategory` is null then), or Back would have a step that changes nothing.
 - Scroll-to-top requests are collected with **`collectLatest`**: a touch interrupting the scroll throws
   `CancellationException`, which would end a plain `collect` and every later press.
 

@@ -17,13 +17,13 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsPage
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
 
 /**
- * One tab of the settings screen: a single column of titled [SettingsSection]s, the same on every tab and at every
+ * One page of the settings screen: a single column of titled [SettingsSection]s, the same on every page and at every
  * width. A second column would put two lists side by side that are read one after the other, and it would come and go
- * with the width of the window, so that the same tab looked different from one size to the next; the room a wide
+ * with the width of the window, so that the same page looked different from one size to the next; the room a wide
  * window has left is what the category pane next to the page is for.
  */
 @Composable
-internal fun SettingsTabPage(
+internal fun SettingsCategoryPage(
     modifier: Modifier = Modifier,
     scrollState: ScrollState,
     contentPadding: PaddingValues,

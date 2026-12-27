@@ -31,7 +31,7 @@ internal fun routeInputsOf(
     isSetlistReordering = setlistsController.isSetlistReordering,
     isSongSelecting = songSelection.isSongSelecting,
     isPlaying = navigator.playback.isPlaying,
-    settingsTab = navigator.settingsTab,
+    settingsCategory = navigator.settingsCategory,
     currentSongFileNames = navigator.backStack.filterIsInstance<CampfireDestination.SongDetails>().associate { it.id to navigator.currentSongFileName(it) },
     hasOverlay = RouteInputs.hasOverlay(dialog = dialogHost.visibleDialog.value, isAnyMenuOpen = dialogHost.overlayState.isAnyMenuOpen),
 )

@@ -56,7 +56,7 @@ drop D).
 ## One screen, one pager
 
 - Back steps through pages first (`isOnboardingBackToPreviousStep` for Escape; a screen-owned `NavigationBackHandler`
-  for gestures and browser Back, following predictive back as the settings tabs do).
+  for gestures and browser Back, following predictive back as the settings' pages do).
 - Left and Right turn the pages (a focused slider keeps them), and never skip or finish the onboarding.
 - The page a swipe settles on becomes the step, but not one passed while the pager is heading to the step, or a second
   Next would be turned back.

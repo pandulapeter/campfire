@@ -618,7 +618,7 @@
     <string name="recently_deleted_delete_all">מחיקת הכול</string>
     <string name="recently_deleted_delete_confirmation">למחוק את “%1$s” לצמיתות? אי אפשר לבטל את הפעולה.</string>
     <string name="recently_deleted_delete_all_confirmation">כל מה שברשימה הזאת יימחק לצמיתות. אי אפשר לבטל את הפעולה.</string>
-    <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, בלשונית “ספרייה”, תחת “נמחקו לאחרונה”.</string>
+    <string name="recently_deleted_kept">עותק נשמר למשך 30 יום בהגדרות, בדף “ספרייה”, תחת “נמחקו לאחרונה”.</string>
     <string name="recently_deleted_not_kept">“%1$s” נמחק, אבל לא היה אפשר לשמור עותק</string>
     <string name="settings_library_delete">מחיקת הספרייה</string>
     <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והסגנונות במכשיר הזה יימחקו, יחד עם כל מה שנמצא תחת “נמחקו לאחרונה”. אי אפשר לבטל את הפעולה, ולא נשמר דבר שאפשר לשחזר אחר כך.</string>
@@ -710,7 +710,6 @@
     <string name="settings_group_sections">קטעים</string>
     <string name="preferences_page_song">שיר</string>
     <string name="preferences_page_audience">קהל</string>
-    <string name="settings_group_diagrams">דיאגרמות</string>
     <string name="settings_group_chord_names">שמות</string>
     <string name="settings_instrument">כלי נגינה</string>
     <string name="settings_instrument_description">הכלי שבידיכם והכיוון שלו, שלפיהם מוצגים הדיאגרמות, הטאבים והטיונר</string>
@@ -791,6 +790,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · בלי דיאגרמות אקורדים</string>
     <string name="instrument_keyboard_description">הצלילים של כל אקורד, כשהקאפו נכלל בטרנספוזיציה</string>
     <string name="instrument_other_description">בלי מיתרים, בלי דיאגרמות אקורדים</string>
+    <string name="settings_category_group_app">אפליקציה</string>
+    <string name="settings_category_group_playing">נגינה</string>
+    <string name="settings_summary_general">קריאה בלבד, ערכת נושא ושפה</string>
+    <string name="settings_summary_library">ייבוא, ייצוא, אחסון ופריטים שנמחקו לאחרונה</string>
+    <string name="settings_summary_features">מסכים, תוספות ושירותים מקוונים</string>
+    <string name="settings_summary_song">פריסה, טקסט, אקורדים וסרגל הנגינה</string>
+    <string name="settings_summary_chords">כלי נגינה, כיוון, כתיב אקורדים וקאפו</string>
+    <string name="settings_summary_metronome">צליל, עוצמה וחלוקה</string>
+    <string name="settings_summary_backing">ספירת כניסה ועוצמות</string>
+    <string name="settings_summary_audience">רקע ותוכן</string>
+    <string name="settings_summary_about">עזרה, דירוג ורישיונות</string>
     <string name="settings_general">כללי</string>
     <string name="settings_onboarding">הגדרת Campfire מחדש</string>
     <string name="settings_onboarding_description">בחירה מחדש של המראה, הכלי והתכונות, צעד אחר צעד</string>
@@ -1869,6 +1879,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">לנתק את חשבון ה־&#x2066;Google Drive&#x2069;? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
     <string name="settings_sync_now">סנכרון עכשיו</string>
     <string name="settings_sync_never">עדיין לא סונכרן</string>
+    <string name="settings_sync_not_connected">לא מחובר</string>
     <string name="settings_sync_last_synced_moments_ago">הסנכרון האחרון הצליח לפני רגע</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">הסנכרון האחרון הצליח לפני דקה</item>
@@ -2166,7 +2177,7 @@
     <string name="settings_sync_library_moved">מכשיר אחר העביר את הספרייה הזו לשירות סנכרון אחר ב־%1$s. כדי להמשיך לסנכרן איתו, נתקו כאן וחברו את השירות ההוא.</string>
     <string name="settings_sync_library_moved_keep">המשך סנכרון כאן</string>
     <string name="preference_sync_title">סנכרון העדפות</string>
-    <string name="preference_sync_off">לכל מכשיר העדפות משלו</string>
+    <string name="preference_sync_off">תכונות, צבעים, פריסת השירים ועוד</string>
     <string name="preference_sync_on">משותפות עם שאר המכשירים שלכם</string>
     <string name="preference_sync_waiting">בהמתנה לבחירה שלכם</string>
     <string name="preference_sync_switch">סנכרון במכשיר הזה</string>

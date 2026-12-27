@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_delete_song
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.libraryName
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.png
 import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
@@ -53,7 +53,7 @@ internal class RecentlyDeletedFlowTest {
 
         restart()
         val row = hasText(string(Res.string.recently_deleted)) and hasClickAction()
-        openSettingsTab(string(Res.string.settings_library))
+        openSettingsCategory(string(Res.string.settings_library))
         awaitNode(row)
         tap(row)
         val restore = hasContentDescription(string(Res.string.recently_deleted_restore)) and hasClickAction()
@@ -71,7 +71,7 @@ internal class RecentlyDeletedFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { records().size == 1 }
         // The message about the deletion, which would be over the row, goes with the process.
         restart()
-        openSettingsTab(string(Res.string.settings_library))
+        openSettingsCategory(string(Res.string.settings_library))
         awaitNode(row)
         tap(row)
         val deleteAll = hasText(string(Res.string.recently_deleted_delete_all)) and hasClickAction()

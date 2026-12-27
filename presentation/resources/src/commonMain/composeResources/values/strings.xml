@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">Delete all</string>
     <string name="recently_deleted_delete_confirmation">Delete \"%1$s\" for good? This cannot be undone.</string>
     <string name="recently_deleted_delete_all_confirmation">Everything in this list will be deleted for good. This cannot be undone.</string>
-    <string name="recently_deleted_kept">A copy is kept for 30 days in Settings, on the Library tab, under Recently deleted.</string>
+    <string name="recently_deleted_kept">A copy is kept for 30 days in Settings, on the Library page, under Recently deleted.</string>
     <string name="recently_deleted_not_kept">Deleted \"%1$s\", but no copy could be kept</string>
     <string name="settings_library_delete">Delete library</string>
     <string name="settings_library_delete_confirmation">Every song, setlist, and style on this device will be deleted, along with everything in Recently deleted. This cannot be undone, and nothing is kept to restore later.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">Sections</string>
     <string name="preferences_page_song">Song</string>
     <string name="preferences_page_audience">Audience</string>
-    <string name="settings_group_diagrams">Diagrams</string>
     <string name="settings_group_chord_names">Names</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">The instrument in your hands and its tuning, which the diagrams, the tabs, and the tuner follow</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · No chord diagrams</string>
     <string name="instrument_keyboard_description">The notes of each chord, with the capo counted into the transposition</string>
     <string name="instrument_other_description">No strings, no chord diagrams</string>
+    <string name="settings_category_group_app">App</string>
+    <string name="settings_category_group_playing">Playing</string>
+    <string name="settings_summary_general">Read only, theme, and language</string>
+    <string name="settings_summary_library">Import, export, storage, and recently deleted</string>
+    <string name="settings_summary_features">Screens, extras, and online services</string>
+    <string name="settings_summary_song">Layout, text, chords, and dock</string>
+    <string name="settings_summary_chords">Instrument, tuning, notation, and capo</string>
+    <string name="settings_summary_metronome">Sound, volume, and subdivision</string>
+    <string name="settings_summary_backing">Count-in and volumes</string>
+    <string name="settings_summary_audience">Background and contents</string>
+    <string name="settings_summary_about">Help, rating, and licenses</string>
     <string name="settings_general">General</string>
     <string name="settings_onboarding">Set up Campfire again</string>
     <string name="settings_onboarding_description">Choose your look, instrument, and features again, step by step</string>
@@ -1818,6 +1828,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Disconnect the Google Drive account? Campfire forgets the account and stops syncing. Nothing is removed from the library or from the cloud folder.</string>
     <string name="settings_sync_now">Sync now</string>
     <string name="settings_sync_never">Not synced yet</string>
+    <string name="settings_sync_not_connected">Not connected</string>
     <string name="settings_sync_last_synced_moments_ago">Last synced successfully moments ago</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Last synced successfully a minute ago</item>
@@ -2103,7 +2114,7 @@
     <string name="settings_sync_library_moved">Another device moved this library to a different sync service on %1$s. To keep syncing with it, disconnect here and connect that service.</string>
     <string name="settings_sync_library_moved_keep">Keep syncing here</string>
     <string name="preference_sync_title">Sync preferences</string>
-    <string name="preference_sync_off">Each device keeps its own</string>
+    <string name="preference_sync_off">Features, colors, song layout, and more</string>
     <string name="preference_sync_on">Shared with your other devices</string>
     <string name="preference_sync_waiting">Waiting for your choice</string>
     <string name="preference_sync_switch">Sync on this device</string>

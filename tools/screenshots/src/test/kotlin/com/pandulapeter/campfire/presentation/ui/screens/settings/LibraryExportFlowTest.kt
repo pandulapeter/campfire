@@ -12,13 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.chordpro.edit.ChordProExtra
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -31,7 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.songs_tags
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
@@ -83,8 +80,8 @@ internal class LibraryExportFlowTest {
     }
 
     private fun AppTestScope.askForExport() {
-        openSettingsTab(string(Res.string.settings_library))
-        onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(exportRow())).onLast().performScrollToNode(exportRow())
+        openSettingsCategory(string(Res.string.settings_library))
+        onNode(exportRow()).performScrollTo()
         tap(exportRow())
     }
 

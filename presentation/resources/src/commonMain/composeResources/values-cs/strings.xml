@@ -615,7 +615,7 @@
     <string name="recently_deleted_delete_all">Smazat vše</string>
     <string name="recently_deleted_delete_confirmation">Smazat „%1$s“ natrvalo? Tuto akci nelze vrátit zpět.</string>
     <string name="recently_deleted_delete_all_confirmation">Vše v tomto seznamu bude natrvalo smazáno. Tuto akci nelze vrátit zpět.</string>
-    <string name="recently_deleted_kept">Kopie zůstane 30 dní v Nastavení, na kartě Knihovna, v části Nedávno smazané.</string>
+    <string name="recently_deleted_kept">Kopie zůstane 30 dní v Nastavení, na stránce Knihovna, v části Nedávno smazané.</string>
     <string name="recently_deleted_not_kept">„%1$s“: smazáno, ale kopii se nepodařilo uchovat</string>
     <string name="settings_library_delete">Smazat knihovnu</string>
     <string name="settings_library_delete_confirmation">Všechny písně, setlisty a styly v tomto zařízení budou smazány, stejně jako vše v části Nedávno smazané. Tuto akci nelze vrátit zpět a nezůstane nic, co by šlo později obnovit.</string>
@@ -707,7 +707,6 @@
     <string name="settings_group_sections">Části</string>
     <string name="preferences_page_song">Píseň</string>
     <string name="preferences_page_audience">Publikum</string>
-    <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Názvy</string>
     <string name="settings_instrument">Nástroj</string>
     <string name="settings_instrument_description">Nástroj, na který hraješ, a jeho ladění, podle kterých se řídí diagramy, tabulatury a ladička</string>
@@ -788,6 +787,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Bez diagramů akordů</string>
     <string name="instrument_keyboard_description">Tóny každého akordu, s kapodastrem započteným do transpozice</string>
     <string name="instrument_other_description">Bez strun a diagramů akordů</string>
+    <string name="settings_category_group_app">Aplikace</string>
+    <string name="settings_category_group_playing">Hraní</string>
+    <string name="settings_summary_general">Jen pro čtení, motiv a jazyk</string>
+    <string name="settings_summary_library">Import, export, úložiště a nedávno smazané</string>
+    <string name="settings_summary_features">Obrazovky, doplňky a online služby</string>
+    <string name="settings_summary_song">Rozvržení, text, akordy a dock</string>
+    <string name="settings_summary_chords">Nástroj, ladění, zápis akordů a kapodastr</string>
+    <string name="settings_summary_metronome">Zvuk, hlasitost a dělení doby</string>
+    <string name="settings_summary_backing">Odpočítání a hlasitosti</string>
+    <string name="settings_summary_audience">Pozadí a obsah</string>
+    <string name="settings_summary_about">Nápověda, hodnocení a licence</string>
     <string name="settings_general">Obecné</string>
     <string name="settings_onboarding">Nastavit Campfire znovu</string>
     <string name="settings_onboarding_description">Vyber si znovu vzhled, nástroj a funkce, krok za krokem</string>
@@ -1868,6 +1878,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Odpojit účet Disku Google? Campfire zapomene účet a přestane synchronizovat. Z knihovny ani ze složky v cloudu se nic neodstraní.</string>
     <string name="settings_sync_now">Synchronizovat</string>
     <string name="settings_sync_never">Zatím nesynchronizováno</string>
+    <string name="settings_sync_not_connected">Nepřipojeno</string>
     <string name="settings_sync_last_synced_moments_ago">Naposledy úspěšně synchronizováno před chvílí</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Naposledy úspěšně synchronizováno před minutou</item>
@@ -2162,7 +2173,7 @@
     <string name="settings_sync_library_moved">Jiné zařízení přesunulo tuto knihovnu do jiné synchronizační služby dne %1$s. Pokud s ním chceš dál synchronizovat, odpoj se tady a připoj tamtu službu.</string>
     <string name="settings_sync_library_moved_keep">Synchronizovat dál tady</string>
     <string name="preference_sync_title">Synchronizovat předvolby</string>
-    <string name="preference_sync_off">Každé zařízení má vlastní</string>
+    <string name="preference_sync_off">Funkce, barvy, rozvržení písní a další</string>
     <string name="preference_sync_on">Společné s ostatními zařízeními</string>
     <string name="preference_sync_waiting">Čeká na tvoje rozhodnutí</string>
     <string name="preference_sync_switch">Synchronizovat na tomto zařízení</string>

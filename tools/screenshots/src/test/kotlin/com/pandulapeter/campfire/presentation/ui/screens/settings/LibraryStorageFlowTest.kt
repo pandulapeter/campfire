@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library_size_at
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_bytes
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_pictures
 import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlin.test.Test
 
@@ -34,7 +34,7 @@ internal class LibraryStorageFlowTest {
             "files/$ATTACHMENT" to ByteArray(ATTACHMENT_BYTES),
         ),
     ) {
-        openSettingsTab(string(Res.string.settings_library))
+        openSettingsCategory(string(Res.string.settings_library))
         // Named apart within the line under the library's size, which shows once more than one part takes up space.
         val pictures = string(Res.string.settings_library_size_pictures, bytes(PICTURE_BYTES))
         val attachments = string(Res.string.settings_library_size_attachments, bytes(ATTACHMENT_BYTES))

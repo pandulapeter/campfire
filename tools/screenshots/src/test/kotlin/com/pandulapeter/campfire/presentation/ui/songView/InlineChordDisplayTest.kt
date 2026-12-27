@@ -39,7 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inl
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
@@ -104,7 +104,7 @@ internal class InlineChordDisplayTest {
 
     @Test
     fun `the Song settings page offers Show chords inline below Show chords and off by default`() = runAppTest {
-        openSettingsTab(string(Res.string.preferences_page_song))
+        openSettingsCategory(string(Res.string.preferences_page_song))
 
         waitForText(string(Res.string.settings_show_chords_inline))
         onNode(inlineSwitch()).assertIsOff()
@@ -116,7 +116,7 @@ internal class InlineChordDisplayTest {
 
     @Test
     fun `the Song settings Show chords inline switch turns inline chords on and off`() = runAppTest {
-        openSettingsTab(string(Res.string.preferences_page_song))
+        openSettingsCategory(string(Res.string.preferences_page_song))
         waitForText(string(Res.string.settings_show_chords_inline))
 
         onNode(inlineSwitch()).assertIsOff()
@@ -129,7 +129,7 @@ internal class InlineChordDisplayTest {
 
     @Test
     fun `the Show chords inline switch hides with the Show chords switch`() = runAppTest {
-        openSettingsTab(string(Res.string.preferences_page_song))
+        openSettingsCategory(string(Res.string.preferences_page_song))
         waitForText(string(Res.string.settings_show_chords_inline))
 
         tap(hasText(string(Res.string.settings_show_chords)) and hasClickAction())
@@ -141,7 +141,7 @@ internal class InlineChordDisplayTest {
 
     @Test
     fun `the chord change lines switch is there only while the chords are over the words`() = runAppTest {
-        openSettingsTab(string(Res.string.preferences_page_song))
+        openSettingsCategory(string(Res.string.preferences_page_song))
         waitForText(string(Res.string.settings_chord_change_lines))
 
         tap(inlineSwitch())
@@ -209,7 +209,7 @@ internal class InlineChordDisplayTest {
     private fun AppTestScope.inlineSwitch(): SemanticsMatcher = hasText(string(Res.string.settings_show_chords_inline)) and isToggleable()
 
     private fun AppTestScope.openInlineSong(title: String) {
-        openSettingsTab(string(Res.string.preferences_page_song))
+        openSettingsCategory(string(Res.string.preferences_page_song))
         tap(inlineSwitch())
         tapSongsTab()
         tap(hasText(title) and hasClickAction())

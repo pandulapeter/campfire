@@ -15,18 +15,17 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_new_setlist
-import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.settings_tooltips
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.resources.songs_choose_setlists
@@ -38,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.hover
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
@@ -83,11 +83,10 @@ internal class TooltipTest {
 
     @Test
     fun `with tooltips switched off a long press presses the button`() = runAppTest {
-        tap(hasText(string(Res.string.settings)) and hasClickAction())
+        openSettingsCategory(string(Res.string.settings_general))
         val tooltipsSwitch = hasText(string(Res.string.settings_tooltips)) and hasClickAction()
-        onNode(hasScrollToIndexAction()).performScrollToNode(tooltipsSwitch)
+        onNode(tooltipsSwitch).performScrollTo()
         tap(tooltipsSwitch)
-        // The navigation item, not Features' Songs switch beside it on a wide settings page.
         tap(hasText(string(Res.string.songs)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
         sortButton().performTouchInput { longClick() }
         // No tooltip takes the press, so the sort menu opens and lists its orders.

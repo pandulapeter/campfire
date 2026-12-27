@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.sync
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
-import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
+import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
 import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
@@ -110,8 +110,8 @@ class SyncConsentOrigins(
 
 /**
  * Shows the answer to a consent page the app was sent away to, which is where the user was when they left
- * ([SyncConsentOrigins.take]): the onboarding's Dropbox page, over the settings screen's About tab where that was what
- * opened it, Settings, on the tab holding the sync section, or the export screen on the Link format ([openExport]). Only onto a stack nobody has built on since the app started - the
+ * ([SyncConsentOrigins.take]): the onboarding's Dropbox page, over the settings screen's About category where that was what
+ * opened it, Settings, on its Sync category, or the export screen on the Link format ([openExport]). Only onto a stack nobody has built on since the app started - the
  * home screen the app opens on, the settings screen Android brings back after reclaiming the process behind the browser, or
  * an owed onboarding still on its first page, which a start up that still owes it opens while the
  * code is being exchanged and which is moved on to its Dropbox page (see [syncConsentAnswerOf]); an onboarding
@@ -125,18 +125,18 @@ fun Navigator.showSyncConsentAnswer(origin: SyncConsentOrigin?, openExport: (Sha
         SyncConsentAnswer.NOTHING -> Unit
         SyncConsentAnswer.ONBOARDING -> openOnboarding(isOpenedFromSettings = false, step = OnboardingStep.SYNC)
         SyncConsentAnswer.ONBOARDING_FROM_SETTINGS -> {
-            openSettingsOn(SettingsTab.ABOUT)
+            openSettingsOn(SettingsCategory.ABOUT)
             openOnboarding(isOpenedFromSettings = true, step = OnboardingStep.SYNC)
         }
-        SyncConsentAnswer.SETTINGS -> openSettingsOn(SettingsTab.LIBRARY)
+        SyncConsentAnswer.SETTINGS -> openSettingsOn(SettingsCategory.SYNC)
         SyncConsentAnswer.ONBOARDING_ON_SYNC_PAGE -> showOnboardingStepIfOpen(OnboardingStep.SYNC)
         SyncConsentAnswer.EXPORT -> (origin as? SyncConsentOrigin.Export)?.let { openExport(it.target) }
     }
 }
 
-/** Opens the settings screen on [tab], whatever page it was left on. */
-fun Navigator.openSettingsOn(tab: SettingsTab) {
-    // Not through the re-selection of an open settings screen, which would send it back to General a moment after.
+/** Opens the settings screen on [category], whatever page it was left on. */
+fun Navigator.openSettingsOn(category: SettingsCategory) {
+    // Not through the re-selection of an open settings screen, which would send it back to its list a moment after.
     if (backStack.lastOrNull() != CampfireDestination.Settings) selectTopLevelDestination(CampfireDestination.Settings)
-    settingsTab = tab
+    settingsCategory = category
 }

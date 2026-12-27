@@ -77,10 +77,10 @@ internal val guideShots: List<Triple<String, Device, Shot>> = listOf(
         tapAt(centersOf(string("setlists_actions")).first())
         tap(string("share_or_export"))
     },
-    // The Library tab of the settings, with an account connected.
+    // The Sync page of the settings, with an account connected.
     guide("guide-sync-devices", shows = "settings_sync_now") {
         tap(string("settings"))
-        tap(string("settings_library"))
+        tap(string("settings_group_sync"))
     },
 )
 

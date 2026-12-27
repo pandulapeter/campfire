@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -76,22 +77,22 @@ internal fun AppTestScope.scrollIntoView(matcher: SemanticsMatcher) {
 }
 
 /**
- * Opens Settings on the tab named [tab]: found by its role, as a page composed beside it may have a row of that name,
- * and scrolled into view first, as the tab row is wider than a phone.
+ * Opens Settings on the category named [category], from its list or its pane, whichever the window has: the only things of
+ * that name that scroll, as the navigation's items (the Backing screen's is one) do not.
  */
-internal fun AppTestScope.openSettingsTab(tab: String) {
+internal fun AppTestScope.openSettingsCategory(category: String) {
     tap(hasText(string(Res.string.settings)) and hasClickAction())
-    // The navigation's items are tabs too, the Backing screen's named as Settings' Backing tab is: Settings' tabs are the
-    // ones at the top.
-    val tabs = onAllNodes(hasText(tab) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
-    val settingsTab = tabs[tabs.fetchSemanticsNodes().withIndex().minBy { it.value.boundsInRoot.top }.index]
-    // A desktop window shows every tab, its row scrolling nowhere.
-    if (generateSequence(settingsTab.fetchSemanticsNode().parent) { it.parent }.any { SemanticsActions.ScrollBy in it.config }) settingsTab.performScrollTo()
-    settingsTab.performTouchInput { click() }
+    waitForIdle()
+    // Left open by an earlier visit, a category's page is in the list's place, and in a wide window may have rows of that name.
+    if (runOnIdle { viewModel.navigator.settingsCategory } != null) pressBack()
+    waitForIdle()
+    val item = onAllNodes(hasText(category) and hasClickAction() and hasAnyAncestor(hasScrollAction())).onFirst()
+    item.performScrollTo()
+    item.performTouchInput { click() }
     waitForIdle()
 }
 
-/** Flips the switch named [title] of the Settings tab on screen, scrolled into view first: the last rows start under the navigation bar. */
+/** Flips the switch named [title] of the Settings page on screen, scrolled into view first: the last rows start under the navigation bar. */
 internal fun AppTestScope.flipSwitch(title: StringResource) {
     val switch = onNode(hasText(string(title)) and isToggleable())
     switch.performScrollTo()
@@ -99,9 +100,9 @@ internal fun AppTestScope.flipSwitch(title: StringResource) {
     waitForIdle()
 }
 
-/** Flips the switch named [title] on Settings' Features tab from a main screen, and goes back there. */
+/** Flips the switch named [title] on Settings' Features page from a main screen, and goes back there. */
 internal fun AppTestScope.flipFeature(title: StringResource) {
-    openSettingsTab(string(Res.string.settings_features))
+    openSettingsCategory(string(Res.string.settings_features))
     flipSwitch(title)
     repeat(2) { pressBack() }
 }
@@ -204,7 +205,7 @@ internal fun AppTestScope.openTuner() {
     tap(toolButton(string(Res.string.tuner)))
 }
 
-/** Opens the Backing tab from its item of the navigation bar or rail, below Settings' Backing tab where that shows too. */
+/** Opens the Backing tab from its item of the navigation bar or rail, beside Settings' Backing category where that shows too. */
 internal fun AppTestScope.openBacking() {
     val items = onAllNodes(hasText(string(Res.string.backing)) and hasClickAction())
     items[items.fetchSemanticsNodes().withIndex().maxBy { it.value.boundsInRoot.top }.index].performTouchInput { click() }

@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.settings
-import com.pandulapeter.campfire.presentation.resources.settings_library
+import com.pandulapeter.campfire.presentation.resources.settings_group_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_move_hint
 import com.pandulapeter.campfire.presentation.resources.settings_sync_library_moved
@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_library_mo
 import com.pandulapeter.campfire.presentation.resources.settings_sync_move
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +53,7 @@ internal class LibraryMovedTest {
     fun `the sync section says another device moved the library, and keeping syncing here takes the notice away`() {
         val repository = TwoProviderSyncRepository(notice = LibraryMovedNotice(id = "moved", movedAt = 1_760_000_000_000))
         runAppTest(window = WIDE_WINDOW, extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openLibraryTab()
+            openSyncCategory()
             val notice = hasText(movedNoticeStart(), substring = true)
             onNode(notice).assertExists()
 
@@ -68,7 +68,7 @@ internal class LibraryMovedTest {
     fun `with a second service the disconnect confirmation explains and offers moving, which disconnects to move`() {
         val repository = TwoProviderSyncRepository(notice = null)
         runAppTest(window = WIDE_WINDOW, extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openLibraryTab()
+            openSyncCategory()
             onNode(hasText(movedNoticeStart(), substring = true)).assertDoesNotExist()
             openDisconnectConfirmation()
             onNode(hasText(string(Res.string.settings_sync_disconnect_move_hint), substring = true)).assertExists()
@@ -84,7 +84,7 @@ internal class LibraryMovedTest {
     fun `on a narrow window the disconnect confirmation wraps its buttons rather than squeezing Cancel beside Move`() {
         val repository = TwoProviderSyncRepository(notice = null)
         runAppTest(window = NARROW_WINDOW, extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_group_sync))
             openDisconnectConfirmation()
             onNode(hasText(string(Res.string.settings_sync_move)) and hasClickAction()).assertExists()
 
@@ -100,7 +100,7 @@ internal class LibraryMovedTest {
 
     @Test
     fun `with one service the disconnect confirmation stays as it was, with no move`() = runAppTest(window = WIDE_WINDOW) {
-        openLibraryTab()
+        openSyncCategory()
         openDisconnectConfirmation()
 
         onNode(hasText(string(Res.string.cancel)) and hasClickAction()).assertExists()
@@ -108,9 +108,9 @@ internal class LibraryMovedTest {
         onNode(hasText(string(Res.string.settings_sync_disconnect_move_hint), substring = true)).assertDoesNotExist()
     }
 
-    private fun AppTestScope.openLibraryTab() {
+    private fun AppTestScope.openSyncCategory() {
         tap(hasText(string(Res.string.settings)) and hasClickAction())
-        tap(hasText(string(Res.string.settings_library)) and hasClickAction())
+        tap(hasText(string(Res.string.settings_group_sync)) and hasClickAction())
     }
 
     private fun AppTestScope.openDisconnectConfirmation() {

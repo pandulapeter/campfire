@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">Διαγραφή όλων</string>
     <string name="recently_deleted_delete_confirmation">Να διαγραφεί οριστικά το «%1$s»; Η ενέργεια δεν αναιρείται.</string>
     <string name="recently_deleted_delete_all_confirmation">Όλα όσα υπάρχουν σε αυτή τη λίστα θα διαγραφούν οριστικά. Η ενέργεια δεν αναιρείται.</string>
-    <string name="recently_deleted_kept">Ένα αντίγραφο μένει για 30 ημέρες στις Ρυθμίσεις, στην καρτέλα «Βιβλιοθήκη», στα «Πρόσφατα διαγραμμένα».</string>
+    <string name="recently_deleted_kept">Ένα αντίγραφο μένει για 30 ημέρες στις Ρυθμίσεις, στη σελίδα «Βιβλιοθήκη», στα «Πρόσφατα διαγραμμένα».</string>
     <string name="recently_deleted_not_kept">Διαγράφηκε: «%1$s», αλλά δεν ήταν δυνατό να κρατηθεί αντίγραφο</string>
     <string name="settings_library_delete">Διαγραφή βιβλιοθήκης</string>
     <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα στιλ σε αυτή τη συσκευή θα διαγραφούν, μαζί με όσα υπάρχουν στα «Πρόσφατα διαγραμμένα». Η ενέργεια δεν αναιρείται και δεν μένει τίποτα για επαναφορά αργότερα.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">Μέρη</string>
     <string name="preferences_page_song">Τραγούδι</string>
     <string name="preferences_page_audience">Κοινό</string>
-    <string name="settings_group_diagrams">Διαγράμματα</string>
     <string name="settings_group_chord_names">Ονόματα</string>
     <string name="settings_instrument">Όργανο</string>
     <string name="settings_instrument_description">Το όργανο που κρατάς και το κούρδισμά του, που ακολουθούν τα διαγράμματα, οι ταμπλατούρες και το κουρδιστήρι</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Χωρίς διαγράμματα συγχορδιών</string>
     <string name="instrument_keyboard_description">Οι νότες κάθε συγχορδίας, με το καπό υπολογισμένο στην αλλαγή τόνου</string>
     <string name="instrument_other_description">Χωρίς χορδές και διαγράμματα συγχορδιών</string>
+    <string name="settings_category_group_app">Εφαρμογή</string>
+    <string name="settings_category_group_playing">Παίξιμο</string>
+    <string name="settings_summary_general">Μόνο για ανάγνωση, θέμα και γλώσσα</string>
+    <string name="settings_summary_library">Εισαγωγή, εξαγωγή, αποθηκευτικός χώρος και πρόσφατα διαγραμμένα</string>
+    <string name="settings_summary_features">Οθόνες, πρόσθετα και διαδικτυακές υπηρεσίες</string>
+    <string name="settings_summary_song">Διάταξη, κείμενο, συγχορδίες και μπάρα</string>
+    <string name="settings_summary_chords">Όργανο, κούρδισμα, γραφή συγχορδιών και καπό</string>
+    <string name="settings_summary_metronome">Ήχος, ένταση και υποδιαίρεση</string>
+    <string name="settings_summary_backing">Μέτρημα εισόδου και εντάσεις</string>
+    <string name="settings_summary_audience">Φόντο και περιεχόμενα</string>
+    <string name="settings_summary_about">Βοήθεια, αξιολόγηση και άδειες</string>
     <string name="settings_general">Γενικά</string>
     <string name="settings_onboarding">Ρύθμιση από την αρχή</string>
     <string name="settings_onboarding_description">Επίλεξε ξανά εμφάνιση, όργανο και λειτουργίες, βήμα βήμα</string>
@@ -1808,6 +1818,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Αποσύνδεση του λογαριασμού Google Drive; Το Campfire ξεχνά τον λογαριασμό και σταματά τον συγχρονισμό. Τίποτα δεν αφαιρείται από τη βιβλιοθήκη ή από τον φάκελο στο cloud.</string>
     <string name="settings_sync_now">Συγχρονισμός τώρα</string>
     <string name="settings_sync_never">Δεν έχει γίνει ακόμη συγχρονισμός</string>
+    <string name="settings_sync_not_connected">Χωρίς σύνδεση</string>
     <string name="settings_sync_last_synced_moments_ago">Τελευταίος επιτυχής συγχρονισμός: μόλις τώρα</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από ένα λεπτό</item>
@@ -2093,7 +2104,7 @@
     <string name="settings_sync_library_moved">Μια άλλη συσκευή μετέφερε αυτή τη βιβλιοθήκη σε άλλη υπηρεσία συγχρονισμού στις %1$s. Για να συνεχίσεις τον συγχρονισμό μαζί της, αποσυνδέσου εδώ και σύνδεσε εκείνη την υπηρεσία.</string>
     <string name="settings_sync_library_moved_keep">Συνέχιση συγχρονισμού εδώ</string>
     <string name="preference_sync_title">Συγχρονισμός προτιμήσεων</string>
-    <string name="preference_sync_off">Κάθε συσκευή κρατά τις δικές της</string>
+    <string name="preference_sync_off">Λειτουργίες, χρώματα, διάταξη τραγουδιών και άλλα</string>
     <string name="preference_sync_on">Κοινές με τις άλλες συσκευές σου</string>
     <string name="preference_sync_waiting">Αναμονή για την επιλογή σου</string>
     <string name="preference_sync_switch">Συγχρονισμός σε αυτή τη συσκευή</string>

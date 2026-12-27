@@ -263,7 +263,7 @@ private val SyncState.Connected.outcomeKey: KClass<out SyncOutcome>?
  * has got is already drawn by `WorkProgressBar` along the top of the window.
  */
 @Composable
-private fun SyncState.Connected.statusText(): String = when (val current = progress) {
+internal fun SyncState.Connected.statusText(): String = when (val current = progress) {
     null -> when (val outcome = lastOutcome) {
         SyncOutcome.Interrupted -> stringResource(Res.string.settings_sync_interrupted)
         is SyncOutcome.DeletionsNeedConfirmation -> pluralTextResource(

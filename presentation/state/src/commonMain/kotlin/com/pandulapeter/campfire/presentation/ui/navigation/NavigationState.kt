@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.navigation
 
 /**
  * Everything that decides where the user is in the app, which is more than the back stack: the search of a list
- * screen is closed by the back gesture before the screen is left, and the tab of the settings screen is what that
+ * screen is closed by the back gesture before the screen is left, and the category of the settings screen is what that
  * screen opens on. It is what the web build puts into the browser's address bar, one history entry per step a back
  * gesture would take, and what it hands back to the view model when an address is opened or the browser's Forward
  * returns to an entry.
@@ -23,7 +23,7 @@ data class NavigationState(
     val backStack: List<CampfireDestination>,
     val isSongsSearchOpen: Boolean,
     val isSetlistsSearchOpen: Boolean,
-    val settingsTab: SettingsTab,
+    val settingsCategory: SettingsCategory?,
 )
 
 /**

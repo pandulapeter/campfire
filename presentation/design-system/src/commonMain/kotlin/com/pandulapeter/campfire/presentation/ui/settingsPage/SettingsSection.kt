@@ -19,14 +19,14 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 
 /**
- * One group of settings, under its [title]: each tab of the settings screen is a column of these, and so are the
+ * One group of settings, under its [title]: each page of the settings screen is a column of these, and so are the
  * Metronome's and the Tuner's pages, so that every page of rows reads alike, and the title says what the rows have in
- * common rather than which tab they are on.
+ * common rather than which page they are on.
  *
  * The rows lie on the screen itself rather than on a card of their own, so a row's ripple and its text keep the
  * keylines of the app bar and of every list in the app.
  *
- * On a page that pins its titles ([LocalStickySectionTitles]: the settings tabs, the Preferences' pages, the
+ * On a page that pins its titles ([LocalStickySectionTitles]: the settings' pages, the Preferences' pages, the
  * Metronome) the title stays at the page's top while its rows are read ([StickySettingsSection]).
  */
 @Composable

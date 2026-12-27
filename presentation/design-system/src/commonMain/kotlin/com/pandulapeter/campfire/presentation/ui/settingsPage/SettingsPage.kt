@@ -37,14 +37,14 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 
 /**
- * The scrolling body of one tab of the settings screen: its [section], and the [secondSection] where it has one, side
+ * The scrolling body of one page of the settings screen: its [section], and the [secondSection] where it has one, side
  * by side where the window has room for both at [MIN_COLUMN_WIDTH] and stacked in that order where it does not, the
  * columns starting at the start edge and stopping at [MAX_COLUMN_WIDTH] so that a maximized window does not stretch a
  * switch a meter away from its label.
  *
  * A page holds no more than two sections, so the columns are either all of them or one: a section never moves to
  * another column because the one above it grew, which is what would happen to a staggered grid when a section changes
- * height. The settings tabs pass one column whatever the width (see `SettingsTabPage`); the Metronome and the Tuner,
+ * height. The settings' pages pass one column whatever the width (see `SettingsCategoryPage`); the Metronome and the Tuner,
  * whose two sections are both about the one instrument on screen, are the pages that spread out. A window resized
  * across the width that decides it slides the sections from one arrangement to the other, the header's width following
  * on the same spring, rather than having them jump to their new places.
@@ -64,7 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
  * @param headerColumns How many columns the header spans where the window has room for them, for a page whose header
  *   lines up with something wider than its sections (the Tuner tab's display); as many as the sections take otherwise.
  * @param isCentered Centers the header and the columns in a window wider than them, for a page under something centered
- *   (the Metronome's beats, the Tuner's display) rather than beside a category pane, as the settings tabs are.
+ *   (the Metronome's beats, the Tuner's display) rather than beside a category pane, as the settings' pages are.
  */
 @Composable
 fun SettingsPage(
@@ -145,7 +145,7 @@ private fun SectionColumns(
     )
     Layout(
         modifier = Modifier.fillMaxWidth(),
-        // A section may be several SettingsSections (a settings tab's), so each is a column of its own rather than a
+        // A section may be several SettingsSections (a settings page's), so each is a column of its own rather than a
         // child of this layout or of a Box, which would draw them over one another.
         content = { sections.forEach { section -> Column(verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) { section() } } },
     ) { measurables, constraints ->

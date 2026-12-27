@@ -69,7 +69,7 @@ fun ExportHost(
     val backGesture = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
     // Registered as the screen opens rather than with the app, the way a sheet's handler is: the dispatcher asks the
     // handler registered last first, and a screen composed after the app has one of its own that would otherwise take
-    // the back meant for this one (a settings tab going back to General, an open search closing under it). The menus
+    // the back meant for this one (a settings category going back to the list, an open search closing under it). The menus
     // and the question composed with the export screen register after this, so they still go first.
     if (target != null) {
         NavigationBackHandler(

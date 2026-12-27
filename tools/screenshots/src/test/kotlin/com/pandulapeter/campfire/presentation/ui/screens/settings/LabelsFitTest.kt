@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.isWhole
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
@@ -42,7 +42,7 @@ internal class LabelsFitTest {
     fun `the accidentals are named in full on the smallest phone in every language`() = APP_LANGUAGES.forEach { language ->
         listOf(1f, 1.3f).forEach { textScale ->
             runAppTest(appearance = TestAppearance(language = language, textScale = textScale)) {
-                openSettingsTab(string(Res.string.chords))
+                openSettingsCategory(string(Res.string.chords))
                 assertSegmentsWhole(
                     case = "${language.id} at $textScale",
                     labels = listOf(Res.string.settings_accidentals_original, Res.string.settings_accidentals_flats, Res.string.settings_accidentals_sharps).map { string(it) },
@@ -54,7 +54,7 @@ internal class LabelsFitTest {
     @Test
     fun `the theme choices are named in full at large text in every language`() = APP_LANGUAGES.forEach { language ->
         runAppTest(appearance = TestAppearance(language = language, textScale = 1.3f)) {
-            openSettingsTab(string(Res.string.settings_general))
+            openSettingsCategory(string(Res.string.settings_general))
             assertSegmentsWhole(
                 case = language.id,
                 labels = listOf(

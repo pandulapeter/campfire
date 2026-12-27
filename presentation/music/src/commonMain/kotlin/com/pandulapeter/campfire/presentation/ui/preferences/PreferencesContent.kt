@@ -42,7 +42,7 @@ import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
 /**
- * The page of the Preferences sheet that is picked, the same component Settings shows as the tab of that name,
+ * The page of the Preferences sheet that is picked, the same component Settings shows as the category of that name,
  * crossfading into another as it is picked, scrolled above those buttons ([PreferencesFrame]).
  *
  * @param scrollStates One for each page, so that each keeps its own position and the outgoing one fades out where it

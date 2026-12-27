@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import com.pandulapeter.campfire.presentation.ui.sync.openSettingsOn
-import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
+import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 import com.pandulapeter.campfire.presentation.ui.screens.chords.ChordsHolders
 import com.pandulapeter.campfire.presentation.ui.screens.export.ExportHolders
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ImportReportHolders
@@ -228,5 +228,5 @@ internal fun CampfireViewModel.exportHolders() = ExportHolders(
     syncController = syncController,
     userPreferences = userPreferences,
     connectSyncProvider = ::connectSyncProvider,
-    openLibrarySettings = { navigator.openSettingsOn(SettingsTab.LIBRARY) },
+    openSyncSettings = { navigator.openSettingsOn(SettingsCategory.SYNC) },
 )

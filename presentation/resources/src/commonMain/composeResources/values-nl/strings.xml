@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">Alles verwijderen</string>
     <string name="recently_deleted_delete_confirmation">‘%1$s’ definitief verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="recently_deleted_delete_all_confirmation">Alles in deze lijst wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in Instellingen, op het tabblad Bibliotheek, onder ‘Recent verwijderd’.</string>
+    <string name="recently_deleted_kept">Een kopie blijft 30 dagen bewaard in Instellingen, op de pagina Bibliotheek, onder ‘Recent verwijderd’.</string>
     <string name="recently_deleted_not_kept">‘%1$s’ verwijderd, maar er kon geen kopie worden bewaard</string>
     <string name="settings_library_delete">Bibliotheek verwijderen</string>
     <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd, samen met alles onder ‘Recent verwijderd’. Dit kan niet ongedaan worden gemaakt en er blijft niets bewaard om later te herstellen.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">Secties</string>
     <string name="preferences_page_song">Nummer</string>
     <string name="preferences_page_audience">Publiek</string>
-    <string name="settings_group_diagrams">Diagrammen</string>
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Het instrument in je handen en de stemming ervan, die de diagrammen, de tabs en de tuner volgen</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Geen akkoorddiagrammen</string>
     <string name="instrument_keyboard_description">De noten van elk akkoord, met de capo meegeteld in de transpositie</string>
     <string name="instrument_other_description">Geen snaren, geen akkoorddiagrammen</string>
+    <string name="settings_category_group_app">App</string>
+    <string name="settings_category_group_playing">Spelen</string>
+    <string name="settings_summary_general">Alleen lezen, thema en taal</string>
+    <string name="settings_summary_library">Importeren, exporteren, opslag en recent verwijderd</string>
+    <string name="settings_summary_features">Schermen, extra\'s en onlinediensten</string>
+    <string name="settings_summary_song">Indeling, tekst, akkoorden en dock</string>
+    <string name="settings_summary_chords">Instrument, stemming, notatie en capo</string>
+    <string name="settings_summary_metronome">Geluid, volume en onderverdeling</string>
+    <string name="settings_summary_backing">Aftellen en volumes</string>
+    <string name="settings_summary_audience">Achtergrond en inhoud</string>
+    <string name="settings_summary_about">Hulp, beoordeling en licenties</string>
     <string name="settings_general">Algemeen</string>
     <string name="settings_onboarding">Campfire opnieuw instellen</string>
     <string name="settings_onboarding_description">Kies stap voor stap opnieuw de weergave, je instrument en de functies</string>
@@ -1808,6 +1818,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Verbinding met Google Drive-account verbreken? Campfire vergeet het account en stopt met synchroniseren. Er wordt niets verwijderd uit de bibliotheek of uit de cloudmap.</string>
     <string name="settings_sync_now">Nu synchroniseren</string>
     <string name="settings_sync_never">Nog niet gesynchroniseerd</string>
+    <string name="settings_sync_not_connected">Niet verbonden</string>
     <string name="settings_sync_last_synced_moments_ago">Zojuist voor het laatst gesynchroniseerd</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Een minuut geleden voor het laatst gesynchroniseerd</item>
@@ -2093,7 +2104,7 @@
     <string name="settings_sync_library_moved">Een ander apparaat heeft deze bibliotheek op %1$s verhuisd naar een andere synchronisatiedienst. Om ermee te blijven synchroniseren, verbreek je hier de verbinding en verbind je die dienst.</string>
     <string name="settings_sync_library_moved_keep">Hier blijven synchroniseren</string>
     <string name="preference_sync_title">Voorkeuren synchroniseren</string>
-    <string name="preference_sync_off">Elk apparaat houdt zijn eigen voorkeuren</string>
+    <string name="preference_sync_off">Functies, kleuren, indeling van nummers en meer</string>
     <string name="preference_sync_on">Gedeeld met je andere apparaten</string>
     <string name="preference_sync_waiting">Wacht op je keuze</string>
     <string name="preference_sync_switch">Synchroniseren op dit apparaat</string>

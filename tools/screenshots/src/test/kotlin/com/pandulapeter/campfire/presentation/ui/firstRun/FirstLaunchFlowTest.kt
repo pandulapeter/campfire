@@ -41,7 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.whats_new_title
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.openOnboardingLastPage
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.boolean
@@ -81,7 +81,7 @@ internal class FirstLaunchFlowTest {
         onNodeWithText(string(Res.string.whats_new_title, System.getProperty("campfire.screenshots.versionName"))).assertDoesNotExist()
         onNodeWithText(HOME_TITLE, substring = true).assertDoesNotExist()
         assertTrue("songs/$HOME_ON_THE_RANGE" !in libraryFiles())
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         onNode(hasText(string(Res.string.metronome)) and isToggleable()).performScrollTo().assertIsOff()
     }
 

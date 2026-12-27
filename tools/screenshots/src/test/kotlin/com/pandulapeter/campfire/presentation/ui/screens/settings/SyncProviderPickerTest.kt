@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.settings_library
+import com.pandulapeter.campfire.presentation.resources.settings_group_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as_google_drive
@@ -38,7 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_move
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.jetbrains.compose.resources.StringResource
@@ -57,7 +57,7 @@ internal class SyncProviderPickerTest {
     fun `a build offering both services connects either`() {
         val repository = ConnectingSyncRepository(isConnected = false, availableProviders = bothSyncProviders)
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_group_sync))
 
             onNode(connect(Res.string.settings_sync_connect_dropbox)).assertExists()
             onNode(connect(Res.string.settings_sync_connect_google_drive)).performScrollTo()
@@ -72,7 +72,7 @@ internal class SyncProviderPickerTest {
     fun `a double click on the second service's Connect lands on nothing that cancels the connection`() {
         val repository = ConnectingSyncRepository(isConnected = false, availableProviders = bothSyncProviders)
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_group_sync))
             onNode(connect(Res.string.settings_sync_connect_google_drive)).performScrollTo()
             val position = onNode(connect(Res.string.settings_sync_connect_google_drive)).fetchSemanticsNode().boundsInRoot.center
 
@@ -91,7 +91,7 @@ internal class SyncProviderPickerTest {
     fun `a build offering one service offers it alone`() {
         val repository = ConnectingSyncRepository(isConnected = false)
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_group_sync))
 
             onNode(connect(Res.string.settings_sync_connect_dropbox)).assertExists()
             onNode(hasText(string(Res.string.settings_sync_connect_google_drive))).assertDoesNotExist()
@@ -106,7 +106,7 @@ internal class SyncProviderPickerTest {
             initialState = SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.AUTHORIZATION, isStored = true),
         )
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_group_sync))
 
             onNode(connect(Res.string.settings_sync_connect_google_drive)).assertExists()
             onNode(hasText(string(Res.string.settings_sync_connection_failed_authorization_google_drive))).assertExists()
@@ -142,7 +142,7 @@ internal class SyncProviderPickerTest {
             ),
         )
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_group_sync))
 
             onNode(hasText(text(Res.string.settings_sync_connected_as_google_drive, "Someone"))).assertExists()
             val disconnect = hasText(string(Res.string.settings_sync_disconnect)) and hasClickAction()

@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">Eliminar todo</string>
     <string name="recently_deleted_delete_confirmation">¿Eliminar «%1$s» para siempre? Esta acción no se puede deshacer.</string>
     <string name="recently_deleted_delete_all_confirmation">Todo lo que hay en esta lista se eliminará para siempre. Esta acción no se puede deshacer.</string>
-    <string name="recently_deleted_kept">Se conserva una copia durante 30 días en Ajustes, en la pestaña Biblioteca, en «Eliminado recientemente».</string>
+    <string name="recently_deleted_kept">Se conserva una copia durante 30 días en Ajustes, en la página Biblioteca, en «Eliminado recientemente».</string>
     <string name="recently_deleted_not_kept">Se eliminó «%1$s», pero no se pudo conservar una copia</string>
     <string name="settings_library_delete">Eliminar biblioteca</string>
     <string name="settings_library_delete_confirmation">Se eliminarán todas las canciones, todos los repertorios y todos los estilos de este dispositivo, junto con todo lo que haya en «Eliminado recientemente». Esta acción no se puede deshacer y no se conserva nada que restaurar más tarde.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">Secciones</string>
     <string name="preferences_page_song">Canción</string>
     <string name="preferences_page_audience">Público</string>
-    <string name="settings_group_diagrams">Diagramas</string>
     <string name="settings_group_chord_names">Nombres</string>
     <string name="settings_instrument">Instrumento</string>
     <string name="settings_instrument_description">El instrumento que tienes en las manos y su afinación, por los que se guían los diagramas, las tablaturas y el afinador</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Sin diagramas de acordes</string>
     <string name="instrument_keyboard_description">Las notas de cada acorde, con el capo incluido en la transposición</string>
     <string name="instrument_other_description">Sin cuerdas ni diagramas de acordes</string>
+    <string name="settings_category_group_app">Aplicación</string>
+    <string name="settings_category_group_playing">Tocar</string>
+    <string name="settings_summary_general">Solo lectura, tema e idioma</string>
+    <string name="settings_summary_library">Importar, exportar, almacenamiento y eliminados recientemente</string>
+    <string name="settings_summary_features">Pantallas, extras y servicios en línea</string>
+    <string name="settings_summary_song">Disposición, texto, acordes y dock</string>
+    <string name="settings_summary_chords">Instrumento, afinación, notación y capo</string>
+    <string name="settings_summary_metronome">Sonido, volumen y subdivisión</string>
+    <string name="settings_summary_backing">Cuenta previa y volúmenes</string>
+    <string name="settings_summary_audience">Fondo y contenido</string>
+    <string name="settings_summary_about">Ayuda, valoración y licencias</string>
     <string name="settings_general">General</string>
     <string name="settings_onboarding">Configurar Campfire de nuevo</string>
     <string name="settings_onboarding_description">Vuelve a elegir tu apariencia, tu instrumento y tus funciones paso a paso</string>
@@ -1808,6 +1818,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">¿Desconectar la cuenta de Google Drive? Campfire olvidará la cuenta y dejará de sincronizar. No se eliminará nada de la biblioteca ni de la carpeta en la nube.</string>
     <string name="settings_sync_now">Sincronizar ahora</string>
     <string name="settings_sync_never">Aún no se ha sincronizado</string>
+    <string name="settings_sync_not_connected">Sin conectar</string>
     <string name="settings_sync_last_synced_moments_ago">Última sincronización correcta hace unos instantes</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Última sincronización correcta hace un minuto</item>
@@ -2093,7 +2104,7 @@
     <string name="settings_sync_library_moved">Otro dispositivo pasó esta biblioteca a otro servicio de sincronización el %1$s. Para seguir sincronizando con él, desconecta aquí y conecta ese servicio.</string>
     <string name="settings_sync_library_moved_keep">Seguir sincronizando aquí</string>
     <string name="preference_sync_title">Sincronizar preferencias</string>
-    <string name="preference_sync_off">Cada dispositivo conserva las suyas</string>
+    <string name="preference_sync_off">Funciones, colores, disposición de las canciones y más</string>
     <string name="preference_sync_on">Compartidas con tus otros dispositivos</string>
     <string name="preference_sync_waiting">Esperando tu elección</string>
     <string name="preference_sync_switch">Sincronizar en este dispositivo</string>

@@ -14,14 +14,14 @@
 - The browser's history is the app's back stack. A dialog, sheet, or menu, the reorder mode, the selection mode, and the
   onboarding each get an entry repeating the address under it; the unsaved changes question gets none (it answers a
   Back). An address naming nothing in the library opens the home screen, resolved behind the launch screen.
-- The app decides, the history follows (`pushState`, `replaceState` for settings tabs, setlist paging, and a renamed
+- The app decides, the history follows (`pushState`, `replaceState` for settings categories, setlist paging, and a renamed
   file, or `history.go`). Each entry is stamped with its depth, which is how `popstate` tells where the browser went.
 - A `popstate` to a shallower entry is dispatched through a `DirectNavigationEventInput`, like Escape, so modals and the
   unsaved changes question answer first; the history is then reconciled. A Forward to a dialog entry is refused. A
   multi-entry Back is taken one step at a time, two frames apart.
 - **Chrome skips entries added without a user gesture**, so:
   - entries just left are gone forward to, never pushed again;
-  - a non-General settings tab sits on top of an existing `settings/general` entry (`isSettingsBackToHome`);
+  - an open settings category sits on top of an existing `settings` entry (`isSettingsBackToStart`);
   - a deep link's songs entry is skipped by Back until the user touches the page (unavoidable).
 - Forward restores the `NavigationState` recorded for the entry, trimmed to what the library still holds and never
   reopening a finished, skipped, or closed onboarding; an address is only used if it is exactly as deep as the entry

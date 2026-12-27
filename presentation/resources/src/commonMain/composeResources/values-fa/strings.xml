@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">حذف همه</string>
     <string name="recently_deleted_delete_confirmation">«%1$s» برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</string>
     <string name="recently_deleted_delete_all_confirmation">همهٔ حذف‌شده‌های اخیر برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
-    <string name="recently_deleted_kept">یک نسخه 30 روز در تنظیمات، در زبانهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
+    <string name="recently_deleted_kept">یک نسخه 30 روز در تنظیمات، در صفحهٔ «کتابخانه»، در بخش «حذف‌شده‌های اخیر»، می‌ماند.</string>
     <string name="recently_deleted_not_kept">«%1$s» حذف شد، اما نگه‌داشتن نسخه‌ای از آن ممکن نشد</string>
     <string name="settings_library_delete">حذف کتابخانه</string>
     <string name="settings_library_delete_confirmation">همهٔ آهنگ‌ها، فهرست‌های اجرا و سبک‌های این دستگاه، همراه با هر چه در «حذف‌شده‌های اخیر» است، حذف می‌شوند. این کار برگشت‌پذیر نیست و چیزی برای بازیابی بعدی نمی‌ماند.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">بخش‌ها</string>
     <string name="preferences_page_song">آهنگ</string>
     <string name="preferences_page_audience">تماشاگران</string>
-    <string name="settings_group_diagrams">نمودارها</string>
     <string name="settings_group_chord_names">نام‌ها</string>
     <string name="settings_instrument">ساز</string>
     <string name="settings_instrument_description">سازی که در دست دارید و کوکش، که نمودارها، تبلچرها و تیونر از آن پیروی می‌کنند</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · بدون نمودار آکورد</string>
     <string name="instrument_keyboard_description">نت‌های هر آکورد، با در نظر گرفتن کاپو در تغییر گام</string>
     <string name="instrument_other_description">بدون سیم، بدون نمودار آکورد</string>
+    <string name="settings_category_group_app">برنامه</string>
+    <string name="settings_category_group_playing">نواختن</string>
+    <string name="settings_summary_general">فقط خواندنی، پوسته و زبان</string>
+    <string name="settings_summary_library">وارد کردن، خروجی گرفتن، فضای ذخیره‌سازی و حذف‌شده‌های اخیر</string>
+    <string name="settings_summary_features">صفحه‌ها، افزوده‌ها و خدمات آنلاین</string>
+    <string name="settings_summary_song">چیدمان، متن، آکوردها و داک</string>
+    <string name="settings_summary_chords">ساز، کوک، نام‌گذاری آکوردها و کاپو</string>
+    <string name="settings_summary_metronome">صدا، بلندی و تقسیم ضرب</string>
+    <string name="settings_summary_backing">شمارش آغاز و بلندی صداها</string>
+    <string name="settings_summary_audience">پس‌زمینه و محتوا</string>
+    <string name="settings_summary_about">راهنما، امتیازدهی و مجوزها</string>
     <string name="settings_general">عمومی</string>
     <string name="settings_onboarding">راه‌اندازی دوبارهٔ Campfire</string>
     <string name="settings_onboarding_description">ظاهر، ساز و قابلیت‌ها را دوباره، قدم به قدم انتخاب کنید</string>
@@ -1818,6 +1828,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">اتصال حساب Google Drive قطع شود؟ Campfire حساب را فراموش می‌کند و همگام‌سازی را متوقف می‌کند. چیزی از کتابخانه یا پوشهٔ ابری برداشته نمی‌شود.</string>
     <string name="settings_sync_now">اکنون همگام‌سازی شود</string>
     <string name="settings_sync_never">هنوز همگام‌سازی نشده</string>
+    <string name="settings_sync_not_connected">متصل نیست</string>
     <string name="settings_sync_last_synced_moments_ago">آخرین همگام‌سازی موفق لحظاتی پیش</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">آخرین همگام‌سازی موفق %1$d دقیقه پیش</item>
@@ -2103,7 +2114,7 @@
     <string name="settings_sync_library_moved">دستگاه دیگری در %1$s این کتابخانه را به سرویس همگام‌سازی دیگری برد. برای ادامهٔ همگام‌سازی با آن، اینجا قطع اتصال کنید و آن سرویس را متصل کنید.</string>
     <string name="settings_sync_library_moved_keep">ادامهٔ همگام‌سازی اینجا</string>
     <string name="preference_sync_title">همگام‌سازی ترجیحات</string>
-    <string name="preference_sync_off">هر دستگاه ترجیحات خودش را دارد</string>
+    <string name="preference_sync_off">قابلیت‌ها، رنگ‌ها، چیدمان آهنگ‌ها و موارد دیگر</string>
     <string name="preference_sync_on">مشترک با دستگاه‌های دیگر شما</string>
     <string name="preference_sync_waiting">در انتظار انتخاب شما</string>
     <string name="preference_sync_switch">همگام‌سازی در این دستگاه</string>

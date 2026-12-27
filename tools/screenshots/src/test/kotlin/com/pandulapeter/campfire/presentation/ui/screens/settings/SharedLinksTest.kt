@@ -29,7 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.print_format_pdf
 import com.pandulapeter.campfire.presentation.resources.print_section_page
 import com.pandulapeter.campfire.presentation.resources.settings
-import com.pandulapeter.campfire.presentation.resources.settings_library
+import com.pandulapeter.campfire.presentation.resources.settings_group_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sharing_actions
 import com.pandulapeter.campfire.presentation.resources.settings_group_shared_links
 import com.pandulapeter.campfire.presentation.resources.settings_sharing_nothing_shared
@@ -47,7 +47,7 @@ import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -70,13 +70,13 @@ import kotlin.test.assertTrue
 internal class SharedLinksTest {
 
     @Test
-    fun `without an account the library tab lists no shared links, only the invitation to connect each service`() = runAppTest(
+    fun `without an account the sync page lists no shared links, only the invitation to connect each service`() = runAppTest(
         window = WIDE_WINDOW,
         isSyncConnected = false,
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
         extraFakes = listOf(disconnectedSyncFakesOfferingBoth),
     ) {
-        openLibraryTab()
+        openSyncCategory()
 
         onNode(hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()).assertExists()
         onNode(hasText(string(Res.string.settings_sync_connect_google_drive)) and hasClickAction()).assertExists()
@@ -85,11 +85,11 @@ internal class SharedLinksTest {
     }
 
     @Test
-    fun `the library tab lists what this device last read of the account's shares`() = runAppTest(
+    fun `the sync page lists what this device last read of the account's shares`() = runAppTest(
         window = WIDE_WINDOW,
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
     ) {
-        openLibraryTab()
+        openSyncCategory()
 
         onNodeWithText(RISING_SUN_TITLE).assertExists()
         onNodeWithText(GONE_SETLIST_TITLE).assertExists()
@@ -104,7 +104,7 @@ internal class SharedLinksTest {
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
         extraFakes = listOf(connectedSyncFakesOffering(bothSyncProviders)),
     ) {
-        openLibraryTab()
+        openSyncCategory()
         val disconnect = hasText(string(Res.string.settings_sync_disconnect)) and hasClickAction()
         onNode(disconnect).performScrollTo()
         tap(disconnect)
@@ -120,7 +120,7 @@ internal class SharedLinksTest {
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
         extraFakes = listOf(connectedSyncFakesOffering(bothSyncProviders)),
     ) {
-        openSettingsTab(string(Res.string.settings_library))
+        openSettingsCategory(string(Res.string.settings_group_sync))
         val disconnect = hasText(string(Res.string.settings_sync_disconnect)) and hasClickAction()
         onNode(disconnect).performScrollTo()
         tap(disconnect)
@@ -138,7 +138,7 @@ internal class SharedLinksTest {
         window = WIDE_WINDOW,
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
     ) {
-        openLibraryTab()
+        openSyncCategory()
 
         // The row itself shows the code; its menu keeps copying the link.
         onAllNodes(hasContentDescription(string(Res.string.settings_sharing_actions)))[0].performTouchInput { click() }
@@ -151,7 +151,7 @@ internal class SharedLinksTest {
     }
 
     @Test
-    fun `a link that could not be brought up to date says so and leads to the library tab, which says it too`() = runAppTest(
+    fun `a link that could not be brought up to date says so and leads to the sync page, which says it too`() = runAppTest(
         window = WIDE_WINDOW,
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
         extraFakes = listOf(connectedSyncFakesOffering(bothSyncProviders, SyncSummary(failedSteps = setOf(LibrarySyncSteps.SHARED_COPIES)))),
@@ -163,7 +163,7 @@ internal class SharedLinksTest {
 
         tap(hasText(string(Res.string.share_status_open_settings)) and hasClickAction())
 
-        assertLibraryTabUncovered()
+        assertSyncPageUncovered()
         onNodeWithText(string(Res.string.settings_sync_shared_links_failed), substring = true).assertExists()
     }
 
@@ -193,7 +193,7 @@ internal class SharedLinksTest {
 
         openQrCode()
         pressBack()
-        assertLibraryTabUncovered()
+        assertSyncPageUncovered()
 
         tap(hasText(string(Res.string.songs)) and hasClickAction())
         openSong()
@@ -225,7 +225,7 @@ internal class SharedLinksTest {
     }
 
     @Test
-    fun `a back over the qr code closes the export screen and leaves the library tab as it was`() = runAppTest(
+    fun `a back over the qr code closes the export screen and leaves the sync page as it was`() = runAppTest(
         window = WIDE_WINDOW,
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
     ) {
@@ -233,11 +233,11 @@ internal class SharedLinksTest {
 
         pressBack()
 
-        assertLibraryTabUncovered()
+        assertSyncPageUncovered()
     }
 
     @Test
-    fun `a back gesture over the qr code closes the export screen and leaves the library tab as it was`() = runAppTest(
+    fun `a back gesture over the qr code closes the export screen and leaves the sync page as it was`() = runAppTest(
         window = WIDE_WINDOW,
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
     ) {
@@ -245,24 +245,24 @@ internal class SharedLinksTest {
 
         swipeBack()
 
-        assertLibraryTabUncovered()
+        assertSyncPageUncovered()
     }
 
     private fun AppTestScope.openQrCode() {
-        openLibraryTab()
-        // Under the sync and import sections, which a short window leaves the list below.
+        openSyncCategory()
+        // Under the sync section, which a short window leaves the list below.
         onNode(hasText(RISING_SUN_TITLE) and hasClickAction()).performScrollTo().performTouchInput { click() }
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasContentDescription(string(Res.string.share_qr_code))).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun AppTestScope.assertLibraryTabUncovered() {
+    private fun AppTestScope.assertSyncPageUncovered() {
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasContentDescription(string(Res.string.share_qr_code))).fetchSemanticsNodes().isEmpty() }
         onNode(hasText(string(Res.string.settings_sharing_stop_all)) and hasClickAction()).assertExists()
     }
 
-    private fun AppTestScope.openLibraryTab() {
+    private fun AppTestScope.openSyncCategory() {
         tap(hasText(string(Res.string.settings)) and hasClickAction())
-        tap(hasText(string(Res.string.settings_library)) and hasClickAction())
+        tap(hasText(string(Res.string.settings_group_sync)) and hasClickAction())
     }
 
     private companion object {

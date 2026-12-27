@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.audience.isAudienceScreenOffere
 
 /**
  * One page of the Preferences, grouped by what it is about rather than by the screen it changes, so that one page serves
- * every screen it affects. The order is the same in the sheet's buttons and in Settings' tabs.
+ * every screen it affects. The order is the same in the sheet's buttons and in Settings' categories.
  */
 enum class PreferencesPage {
     GENERAL,
@@ -27,7 +27,7 @@ enum class PreferencesPage {
 
 /**
  * Where the Preferences sheet is opened from, which decides the pages it has: only those that change something on that
- * screen, a page that would change nothing there being left out rather than disabled (Settings has a tab for every
+ * screen, a page that would change nothing there being left out rather than disabled (Settings has a category for every
  * one). General changes every screen, so it is always there. Song details plays a song's backing from its grids, so it
  * has the Backing page, its count-in and mix, in read only mode too.
  * The song editor has the Song page, whose line spacing and chord change lines its Visual pane draws by, but never the

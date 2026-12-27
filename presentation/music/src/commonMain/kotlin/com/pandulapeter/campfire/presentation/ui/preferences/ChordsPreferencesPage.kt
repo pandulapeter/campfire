@@ -35,7 +35,6 @@ import com.pandulapeter.campfire.presentation.resources.settings_chord_names_sou
 import com.pandulapeter.campfire.presentation.resources.settings_chord_degrees
 import com.pandulapeter.campfire.presentation.resources.settings_chord_degrees_description
 import com.pandulapeter.campfire.presentation.resources.settings_group_chord_names
-import com.pandulapeter.campfire.presentation.resources.settings_group_diagrams
 import com.pandulapeter.campfire.presentation.resources.settings_instrument
 import com.pandulapeter.campfire.presentation.resources.settings_instrument_description
 import com.pandulapeter.campfire.presentation.resources.settings_notation
@@ -70,7 +69,7 @@ fun ChordsPreferencesPage(
     preferencesController: PreferencesController,
     showDialog: (DialogType) -> Unit,
 ) {
-    ChordDiagramsSection(userPreferences = userPreferences, preferencesController = preferencesController, showDialog = showDialog)
+    InstrumentSection(userPreferences = userPreferences, preferencesController = preferencesController, showDialog = showDialog)
     // With no Feature on that names a chord the section has no row left, so it goes with its heading.
     AnimatedVisibility(
         visible = areChordSpellingRowsShown(userPreferences),
@@ -83,14 +82,13 @@ fun ChordsPreferencesPage(
 
 /** The instrument the diagrams are drawn for, and whether they carry their degrees; whether a song shows them is the Song page's dock section. */
 @Composable
-private fun ChordDiagramsSection(
+private fun InstrumentSection(
     userPreferences: UserPreferences?,
     preferencesController: PreferencesController,
     showDialog: (DialogType) -> Unit,
-) = SettingsSection(title = stringResource(Res.string.settings_group_diagrams)) {
+) = SettingsSection(title = stringResource(Res.string.settings_instrument)) {
     val notation = (userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation()
     SettingsSubsection(
-        title = stringResource(Res.string.settings_instrument),
         description = stringResource(Res.string.settings_instrument_description),
     ) {
         InstrumentPill(

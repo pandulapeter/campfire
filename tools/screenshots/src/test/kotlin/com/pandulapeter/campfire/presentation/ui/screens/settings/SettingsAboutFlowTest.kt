@@ -9,11 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -29,17 +25,19 @@ import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_about
 import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.settings_open_source_licenses
+import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.hasClickLabel
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
-/** Settings' About tab: a component's license opened from the list of open-source licenses, and Settings picked again. */
+/** Settings' About page: a component's license opened from the list of open-source licenses, and Settings picked again. */
 @OptIn(ExperimentalTestApi::class)
 internal class SettingsAboutFlowTest {
 
@@ -51,27 +49,25 @@ internal class SettingsAboutFlowTest {
     }
 
     @Test
-    fun `a component of the open-source list shows its license, and Settings picked again goes back to its first tab`() = runAppTest {
+    fun `a component of the open-source list shows its license, and Settings picked again goes back to its list`() = runAppTest {
         openInterLicense()
         pressBack()
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
 
-        // Picking Settings again takes the About tab, scrolled down to the licenses, to its top, and only then to the first tab.
+        // Picking Settings again takes the About page, scrolled down to the licenses, to its top, and only then to the list.
         val settings = hasText(string(Res.string.settings)) and hasClickAction()
         tap(settings)
-        val about = hasText(string(Res.string.settings_about)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
-        onNode(about).assertIsSelected()
+        assertEquals(SettingsCategory.ABOUT, runOnIdle { viewModel.navigator.settingsCategory })
         tap(settings)
-        val general = hasText(string(Res.string.settings_general)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(general).fetchSemanticsNodes().any { it.config.getOrElse(SemanticsProperties.Selected) { false } }
+            onAllNodes(hasText(string(Res.string.settings_general)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         }
-        onNode(general).assertIsSelected()
+        assertNull(runOnIdle { viewModel.navigator.settingsCategory })
     }
 
     private fun AppTestScope.openInterLicense() {
-        openSettingsTab(string(Res.string.settings_about))
+        openSettingsCategory(string(Res.string.settings_about))
         val licenses = hasText(string(Res.string.settings_open_source_licenses)) and hasClickAction()
         onNode(licenses).performScrollTo()
         tap(licenses)

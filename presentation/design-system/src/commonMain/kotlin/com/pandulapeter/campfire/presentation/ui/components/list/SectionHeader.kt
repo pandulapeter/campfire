@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
  *
  * The list screens have no title in their app bar, and the header pinned at the top of the list is what stands in its
  * place, under the bar's buttons: so the pill is as tall as the bar's pill, its text on one line in the style of the
- * settings screen's tab labels, and the row as tall as the pill ([SECTION_HEADER_ROW_HEIGHT]), which leaves less room
+ * labels of Material's tabs, and the row as tall as the pill ([SECTION_HEADER_ROW_HEIGHT]), which leaves less room
  * around the name than the bar does; the content settles down onto the bar's center line as the row is pinned. The
  * pill is as wide as the cards, and narrows only to make room for the bar's buttons ([AppBarOverlap.reach]) as the
  * header comes into the pinned place ([SectionHeaderState.pinnedFraction], eased), so a pinned header never runs under
@@ -170,7 +170,7 @@ fun SectionHeader(
                         modifier = Modifier.semantics { heading() },
                         text = text,
                         searched = if (isSearched) text else "",
-                        // The settings screen's tab labels, the other thing that stands at the top of a top level screen.
+                        // The labels of Material's tabs, whose place at the top of a top level screen it has.
                         style = nameStyle(text, MaterialTheme.typography.titleSmall),
                         // The palette's second accent, as every section's title is: the headers the list is filed under
                         // stand apart from the controls around the list.

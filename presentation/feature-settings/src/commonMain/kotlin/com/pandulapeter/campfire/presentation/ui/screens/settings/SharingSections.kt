@@ -62,7 +62,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.linkCopyMessageOf
-import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
 import com.pandulapeter.campfire.presentation.ui.platform.copyText
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
@@ -78,12 +77,12 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The Library tab's shared links: everything shared as a link from the connected account, on any device, there only
- * while an account is connected, since the sync section at the tab's top is where one is. Its stages ([sharingStageOf]) crossfade,
+ * The Sync category's shared links: everything shared as a link from the connected account, on any device, there only
+ * while an account is connected, since the sync section above them is where one is. Its stages ([sharingStageOf]) crossfade,
  * each a user's tap or the connection's answer to one, except the list arriving over "Nothing shared yet", which is
  * data arriving and is simply there.
  *
- * The tab settling into view reads the account's list once per visit; until that lands, and where it cannot (offline),
+ * Opening the page reads the account's list, once per visit; until that lands, and where it cannot (offline),
  * the list this device last read is shown.
  */
 @Composable
@@ -93,7 +92,6 @@ internal fun SharingSections(
     libraryState: LibraryState,
     showDialog: (DialogType) -> Unit,
     sendMessage: (Message) -> Unit,
-    selectedTab: () -> SettingsTab,
     onConnectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
 ) {
     val syncState = syncController.syncState.collectAsStateWithLifecycle()
@@ -105,11 +103,7 @@ internal fun SharingSections(
     val isConnected by remember(syncState) { derivedStateOf { syncState.value is SyncState.Connected } }
     val provider by remember(syncState) { derivedStateOf { (syncState.value as? SyncState.Connected)?.account?.providerId } }
     val stage by remember(syncState) { derivedStateOf { sharingStageOf(syncState.value, refreshFailure, shares) } }
-    // The pager composes every tab with the screen, so the tab being composed is no sign of anybody looking at it.
-    val isShown = selectedTab() == SettingsTab.LIBRARY
-    LaunchedEffect(isShown, isConnected) {
-        if (!isConnected) refreshFailure = null else if (isShown) refreshFailure = controller.refresh()
-    }
+    LaunchedEffect(isConnected) { refreshFailure = if (isConnected) controller.refresh() else null }
     // Saved, so that a confirmation outlives the process being stopped behind it; by id, since a share is no saveable value.
     var shareIdAskedToStop by rememberSaveable { mutableStateOf<String?>(null) }
     var isStopEverythingAsked by rememberSaveable { mutableStateOf(false) }
@@ -170,8 +164,7 @@ internal fun SharingSections(
                 AnimatedSettingsRow(isVisible = isConnected && isStaleSharingList(refreshFailure)) {
                     SettingsMessage(text = stringResource(providerString(provider, Res.string.settings_sharing_stale, Res.string.settings_sharing_stale_google_drive)))
                 }
-                // The section's last row, under every link it stops, as the tab keeps the rows that cannot be undone at
-                // the ends of their sections (and the library's own at its end, On this device following this section).
+                // The section's last row, under every link it stops, since it cannot be undone.
                 if (shown == SharingStage.SHARED) {
                     ActionListItem(
                         title = stringResource(Res.string.settings_sharing_stop_all),

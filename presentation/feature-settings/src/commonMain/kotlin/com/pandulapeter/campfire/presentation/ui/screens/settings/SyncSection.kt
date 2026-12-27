@@ -24,7 +24,6 @@ import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 
 /**
  * Collects the sync state itself, so that a run reporting every file it moves recomposes this section and no other.
- * It is the first section of the library's tab, since it decides where the library lives beyond this device.
  */
 @Composable
 internal fun SyncSection(

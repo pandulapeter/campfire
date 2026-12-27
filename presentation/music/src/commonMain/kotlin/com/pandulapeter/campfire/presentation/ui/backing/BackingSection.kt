@@ -133,7 +133,7 @@ private fun BackingMixSection(
  *
  * The stepper comes without the tuners' play-A toggle: a tuner's tone is let start only on the Tuner tab or under the
  * tuner sheet (the web's audio waits for that rule) and is stopped as they go (`SoundLifetime`), neither of which
- * follows a Settings tab or a page of this sheet, and over the Backing screen it would sound beside a playing backing.
+ * follows a Settings category or a page of this sheet, and over the Backing screen it would sound beside a playing backing.
  */
 @Composable
 private fun BackingReferencePitch(

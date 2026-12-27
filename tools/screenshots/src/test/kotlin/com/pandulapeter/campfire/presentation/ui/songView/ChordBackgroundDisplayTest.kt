@@ -26,7 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_chord_backgroun
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
 import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
@@ -39,7 +39,7 @@ internal class ChordBackgroundDisplayTest {
 
     @Test
     fun `the switch is off by default and stays with inline chords but leaves with the chords`() = runAppTest {
-        openSettingsTab(string(Res.string.preferences_page_song))
+        openSettingsCategory(string(Res.string.preferences_page_song))
         val switch = hasText(string(Res.string.settings_chord_backgrounds)) and isToggleable()
         onNode(switch).assertIsOff()
         tap(switch)

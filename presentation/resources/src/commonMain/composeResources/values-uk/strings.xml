@@ -619,7 +619,7 @@
     <string name="recently_deleted_delete_all">Видалити все</string>
     <string name="recently_deleted_delete_confirmation">Видалити «%1$s» назавжди? Цю дію не можна скасувати.</string>
     <string name="recently_deleted_delete_all_confirmation">Усе в цьому списку буде видалено назавжди. Цю дію не можна скасувати.</string>
-    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у параметрах, на вкладці «Бібліотека», у розділі «Нещодавно видалені».</string>
+    <string name="recently_deleted_kept">Копія зберігатиметься 30 днів у параметрах, на сторінці «Бібліотека», у розділі «Нещодавно видалені».</string>
     <string name="recently_deleted_not_kept">Видалено «%1$s», але зберегти копію не вдалося</string>
     <string name="settings_library_delete">Видалити бібліотеку</string>
     <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та стилі на цьому пристрої буде видалено разом з усім, що є в розділі «Нещодавно видалені». Цю дію не можна скасувати, і нічого не залишиться для відновлення пізніше.</string>
@@ -711,7 +711,6 @@
     <string name="settings_group_sections">Частини</string>
     <string name="preferences_page_song">Пісня</string>
     <string name="preferences_page_audience">Глядачі</string>
-    <string name="settings_group_diagrams">Діаграми</string>
     <string name="settings_group_chord_names">Назви</string>
     <string name="settings_instrument">Інструмент</string>
     <string name="settings_instrument_description">Інструмент у твоїх руках і його стрій, під які підлаштовуються діаграми, табулатури й тюнер</string>
@@ -792,6 +791,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Без діаграм акордів</string>
     <string name="instrument_keyboard_description">Ноти кожного акорду, з каподастром, врахованим у транспонуванні</string>
     <string name="instrument_other_description">Без струн і діаграм акордів</string>
+    <string name="settings_category_group_app">Застосунок</string>
+    <string name="settings_category_group_playing">Гра</string>
+    <string name="settings_summary_general">Лише читання, тема та мова</string>
+    <string name="settings_summary_library">Імпорт, експорт, сховище та нещодавно видалені</string>
+    <string name="settings_summary_features">Екрани, додаткове та онлайн-служби</string>
+    <string name="settings_summary_song">Компонування, текст, акорди та панель</string>
+    <string name="settings_summary_chords">Інструмент, стрій, нотація та каподастр</string>
+    <string name="settings_summary_metronome">Звук, гучність і поділ долі</string>
+    <string name="settings_summary_backing">Відлік і гучність</string>
+    <string name="settings_summary_audience">Тло та вміст</string>
+    <string name="settings_summary_about">Довідка, оцінка та ліцензії</string>
     <string name="settings_general">Загальні</string>
     <string name="settings_onboarding">Налаштувати Campfire заново</string>
     <string name="settings_onboarding_description">Знову вибери вигляд, інструмент і функції, крок за кроком</string>
@@ -1872,6 +1882,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Відключити обліковий запис Google Диска? Campfire забуде обліковий запис і припинить синхронізацію. Нічого не буде видалено ні з бібліотеки, ні з хмарної папки.</string>
     <string name="settings_sync_now">Синхронізувати</string>
     <string name="settings_sync_never">Ще не синхронізовано</string>
+    <string name="settings_sync_not_connected">Не під’єднано</string>
     <string name="settings_sync_last_synced_moments_ago">Останню синхронізацію виконано щойно</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Останню синхронізацію виконано %1$d хвилину тому</item>
@@ -2169,7 +2180,7 @@
     <string name="settings_sync_library_moved">%1$s інший пристрій переніс цю бібліотеку до іншого сервісу синхронізації. Щоб і далі синхронізуватися з ним, відключися тут і підключи той сервіс.</string>
     <string name="settings_sync_library_moved_keep">Синхронізувати й далі тут</string>
     <string name="preference_sync_title">Синхронізувати налаштування</string>
-    <string name="preference_sync_off">Кожен пристрій має власні</string>
+    <string name="preference_sync_off">Функції, кольори, компонування пісень та інше</string>
     <string name="preference_sync_on">Спільні з іншими твоїми пристроями</string>
     <string name="preference_sync_waiting">Очікує на твій вибір</string>
     <string name="preference_sync_switch">Синхронізувати на цьому пристрої</string>

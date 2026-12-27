@@ -36,6 +36,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class NavigatorTest {
@@ -217,12 +218,12 @@ class NavigatorTest {
     }
 
     @Test
-    fun `back from another settings tab goes to the first tab first`() = runTest {
+    fun `back from a settings category goes to the list of them first`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)
-        navigator.settingsTab = SettingsTab.ABOUT
+        navigator.settingsCategory = SettingsCategory.ABOUT
         navigator.navigateBack()
-        assertEquals(SettingsTab.HOME, navigator.settingsTab)
+        assertNull(navigator.settingsCategory)
         assertEquals(2, navigator.backStack.size)
     }
 
@@ -443,13 +444,13 @@ class NavigatorTest {
     }
 
     @Test
-    fun `returning to settings from another screen keeps where each tab was scrolled to`() = runTest {
+    fun `returning to settings from another screen keeps where each category was scrolled to`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)
-        navigator.settingsSession.pages.getValue(SettingsTab.LIBRARY).offset = 420
+        navigator.settingsSession.pages.getValue(SettingsCategory.LIBRARY).offset = 420
         navigator.selectTopLevelDestination(CampfireDestination.Songs)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)
-        assertEquals(420, navigator.settingsSession.pages.getValue(SettingsTab.LIBRARY).offset)
+        assertEquals(420, navigator.settingsSession.pages.getValue(SettingsCategory.LIBRARY).offset)
     }
 
     @Test
@@ -476,7 +477,7 @@ class NavigatorTest {
             backStack = listOf(CampfireDestination.Songs, CampfireDestination.Settings),
             isSongsSearchOpen = false,
             isSetlistsSearchOpen = false,
-            settingsTab = SettingsTab.HOME,
+            settingsCategory = null,
         )
         assertFalse(navigator.restoreNavigationState(state))
         assertTrue(navigator.backStack.last() is CampfireDestination.SongEditor)
@@ -558,34 +559,34 @@ class NavigatorTest {
     }
 
     @Test
-    fun `a consent answered on the songs opens the settings on the library tab`() = runTest {
+    fun `a consent answered on the songs opens the settings on sync`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.showSyncConsentAnswer(SyncConsentOrigin.Settings) {}
         assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Settings), navigator.backStack.toList())
-        assertEquals(SettingsTab.LIBRARY, navigator.settingsTab)
+        assertEquals(SettingsCategory.SYNC, navigator.settingsCategory)
     }
 
     @Test
-    fun `a consent answered on the settings screen stays there and switches to the library tab`() = runTest {
+    fun `a consent answered on the settings screen stays there and switches to sync`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)
         val scrollToTopRequests = mutableListOf<ScrollToTopRequest>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { navigator.scrollToTopRequests.toList(scrollToTopRequests) }
         navigator.showSyncConsentAnswer(SyncConsentOrigin.Settings) {}
         assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Settings), navigator.backStack.toList())
-        assertEquals(SettingsTab.LIBRARY, navigator.settingsTab)
+        assertEquals(SettingsCategory.SYNC, navigator.settingsCategory)
         assertEquals(emptyList(), scrollToTopRequests)
     }
 
     @Test
-    fun `a consent asked from an onboarding opened in the settings reopens it on its sync page over the about tab`() = runTest {
+    fun `a consent asked from an onboarding opened in the settings reopens it on its sync page over about`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.showSyncConsentAnswer(SyncConsentOrigin.OnboardingFromSettings) {}
         assertEquals(
             listOf(CampfireDestination.Songs, CampfireDestination.Settings, CampfireDestination.Onboarding(isOpenedFromSettings = true)),
             navigator.backStack.toList(),
         )
-        assertEquals(SettingsTab.ABOUT, navigator.settingsTab)
+        assertEquals(SettingsCategory.ABOUT, navigator.settingsCategory)
         assertEquals(OnboardingStep.SYNC, navigator.onboardingStep)
     }
 

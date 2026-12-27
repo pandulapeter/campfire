@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">Összes törlése</string>
     <string name="recently_deleted_delete_confirmation">Véglegesen törlöd ezt: „%1$s”? Ez nem vonható vissza.</string>
     <string name="recently_deleted_delete_all_confirmation">Az összes nemrég törölt elem véglegesen törlődik. Ez nem vonható vissza.</string>
-    <string name="recently_deleted_kept">Egy másolat 30 napig megmarad a Beállítások Könyvtár fülén, a „Nemrég törölt” részben.</string>
+    <string name="recently_deleted_kept">Egy másolat 30 napig megmarad a Beállítások Könyvtár oldalán, a „Nemrég törölt” részben.</string>
     <string name="recently_deleted_not_kept">„%1$s” törölve, de másolatot nem sikerült megőrizni</string>
     <string name="settings_library_delete">Könyvtár törlése</string>
     <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal, lista és stílus törlődik, a „Nemrég törölt” rész teljes tartalmával együtt. Ez nem vonható vissza, és semmi sem marad meg, amit később vissza lehetne állítani.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">Részek</string>
     <string name="preferences_page_song">Dal</string>
     <string name="preferences_page_audience">Közönség</string>
-    <string name="settings_group_diagrams">Ábrák</string>
     <string name="settings_group_chord_names">Nevek</string>
     <string name="settings_instrument">Hangszer</string>
     <string name="settings_instrument_description">A kezedben lévő hangszer és a hangolása, amelyhez az ábrák, a tabulatúrák és a hangoló igazodnak</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Nincsenek akkordábrák</string>
     <string name="instrument_keyboard_description">Minden akkord hangjai, a capót a transzponálásba számolva</string>
     <string name="instrument_other_description">Nincsenek húrok és akkordábrák</string>
+    <string name="settings_category_group_app">Alkalmazás</string>
+    <string name="settings_category_group_playing">Zenélés</string>
+    <string name="settings_summary_general">Csak olvasás, téma és nyelv</string>
+    <string name="settings_summary_library">Importálás, exportálás, tárhely és nemrég törölt elemek</string>
+    <string name="settings_summary_features">Képernyők, extrák és online szolgáltatások</string>
+    <string name="settings_summary_song">Elrendezés, szöveg, akkordok és dokk</string>
+    <string name="settings_summary_chords">Hangszer, hangolás, akkordjelölés és capo</string>
+    <string name="settings_summary_metronome">Hang, hangerő és felosztás</string>
+    <string name="settings_summary_backing">Beszámolás és hangerők</string>
+    <string name="settings_summary_audience">Háttér és tartalom</string>
+    <string name="settings_summary_about">Súgó, értékelés és licencek</string>
     <string name="settings_general">Általános</string>
     <string name="settings_onboarding">A Campfire újbóli beállítása</string>
     <string name="settings_onboarding_description">Válaszd ki újra a megjelenést, a hangszered és a funkciókat, lépésről lépésre</string>
@@ -1807,6 +1817,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Leválasztod a Google Drive-fiókot? A Campfire elfelejti a fiókot, és nem szinkronizál tovább. Sem a könyvtárból, sem a felhőmappából nem törlődik semmi.</string>
     <string name="settings_sync_now">Szinkronizálás most</string>
     <string name="settings_sync_never">Még nem volt szinkronizálva</string>
+    <string name="settings_sync_not_connected">Nincs csatlakoztatva</string>
     <string name="settings_sync_last_synced_moments_ago">Legutóbb sikeresen szinkronizálva: pillanatokkal ezelőtt</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Legutóbb sikeresen szinkronizálva: egy perce</item>
@@ -2092,7 +2103,7 @@
     <string name="settings_sync_library_moved">%1$s: egy másik eszköz áthelyezte ezt a könyvtárat egy másik szinkronizáló szolgáltatásba. Ha vele együtt szeretnél szinkronizálni, itt válaszd le a fiókot, és csatlakoztasd azt a szolgáltatást.</string>
     <string name="settings_sync_library_moved_keep">Szinkronizálás folytatása itt</string>
     <string name="preference_sync_title">Preferenciák szinkronizálása</string>
-    <string name="preference_sync_off">Minden eszköz a sajátját használja</string>
+    <string name="preference_sync_off">Funkciók, színek, dalok elrendezése és egyebek</string>
     <string name="preference_sync_on">Közös a többi eszközöddel</string>
     <string name="preference_sync_waiting">A döntésedre vár</string>
     <string name="preference_sync_switch">Szinkronizálás ezen az eszközön</string>

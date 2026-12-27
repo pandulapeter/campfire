@@ -9,56 +9,80 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_PAGE_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.collapsingVertically
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
-import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
+import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 import com.pandulapeter.campfire.presentation.ui.settingsPage.PAGE_TOP_PADDING
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SETTINGS_CATEGORY_PANE_WIDTH
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
- * The tabs of the settings screen as a list at the start of the screen, for a window wide enough to hold the selected
- * page next to it: the way a tab is chosen where a row of tabs would be four words spread across the window. It is
- * [SETTINGS_CATEGORY_PANE_WIDTH] wide, so that the page beside it can be told how much room it has left.
+ * The categories of the settings screen at its start, for a window wide enough to hold the open one's page next to them,
+ * grouped as the [SettingsCategoryList] is but without its lines, the page itself saying what is in it. It is
+ * [SETTINGS_CATEGORY_PANE_WIDTH] wide, so that the page beside it can be told how much room it has left, and scrolls on
+ * its own where the window is too short for every category.
  *
  * @param isKeyboard Whether the Chords category's icon is the keyboard's, as the Chords screen's is.
- * @param badgedTab A tab holding something that waits for an answer, marked with a dot the way [SettingsTabRow] does.
+ * @param badgedCategory A category holding something that waits for an answer, marked with a dot.
  */
 @Composable
 internal fun SettingsCategoryPane(
     modifier: Modifier = Modifier,
-    tabs: List<SettingsTab>,
-    selectedTab: SettingsTab,
-    badgedTab: SettingsTab?,
+    scrollState: ScrollState,
+    contentPadding: PaddingValues,
+    categories: List<SettingsCategory>,
+    openCategory: SettingsCategory,
+    badgedCategory: SettingsCategory?,
     isKeyboard: Boolean,
-    onTabSelected: (SettingsTab) -> Unit,
+    onCategorySelected: (SettingsCategory) -> Unit,
 ) = Column(
-    modifier = modifier.width(SETTINGS_CATEGORY_PANE_WIDTH).padding(start = TOOL_PAGE_PADDING, end = 12.dp, top = PAGE_TOP_PADDING, bottom = PAGE_TOP_PADDING),
+    modifier = modifier
+        .fillMaxHeight()
+        .verticalScroll(scrollState)
+        .padding(contentPadding)
+        .width(SETTINGS_CATEGORY_PANE_WIDTH)
+        .padding(start = TOOL_PAGE_PADDING, end = 12.dp, top = PAGE_TOP_PADDING, bottom = PAGE_TOP_PADDING),
 ) {
-    rememberSettingsTabPresences(tabs).forEach { item ->
-        key(item.tab) {
-            NavigationDrawerItem(
-                // The gap is the item's own, so that it closes with the item. The first tab never leaves.
-                modifier = Modifier.collapsingVertically(item.presence).padding(top = if (item.tab == SettingsTab.HOME) 0.dp else 4.dp),
-                label = { Text(text = item.tab.label(), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = LocalTextStyle.current.fontSize.shrinkToFit()) },
-                icon = { SettingsTabIcon(tab = item.tab, isKeyboard = isKeyboard) },
-                selected = item.tab == selectedTab,
-                // A drawer item cannot be disabled, and a tab on its way out has no page left to open.
-                onClick = { if (item.isShown) onTabSelected(item.tab) },
-                badge = if (item.tab == badgedTab) ({ Badge() }) else null,
+    rememberSettingsCategoryPresences(categories).groupBy { it.category.group }.forEach { (group, items) ->
+        key(group) {
+            SettingsSectionTitle(
+                text = stringResource(group.title),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = if (group == SettingsCategoryGroup.entries.first()) 8.dp else 20.dp, bottom = 4.dp),
             )
+            items.forEach { item ->
+                key(item.category) {
+                    NavigationDrawerItem(
+                        // The gap is the item's own, so that it closes with the item.
+                        modifier = Modifier.collapsingVertically(item.presence).padding(top = 4.dp),
+                        label = {
+                            Text(text = item.category.label(), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = LocalTextStyle.current.fontSize.shrinkToFit())
+                        },
+                        icon = { SettingsCategoryIcon(category = item.category, isKeyboard = isKeyboard) },
+                        selected = item.category == openCategory,
+                        // A drawer item cannot be disabled, and a category on its way out has no page left to open.
+                        onClick = { if (item.isShown) onCategorySelected(item.category) },
+                        badge = if (item.category == badgedCategory) ({ Badge() }) else null,
+                    )
+                }
+            }
         }
     }
 }

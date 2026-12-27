@@ -26,7 +26,7 @@ data class RouteInputs(
     val isSetlistReordering: Boolean,
     val isSongSelecting: Boolean = false,
     val isPlaying: Boolean = false,
-    val settingsTab: SettingsTab,
+    val settingsCategory: SettingsCategory?,
     val currentSongFileNames: Map<String, String?>,
     val hasOverlay: Boolean,
 ) {

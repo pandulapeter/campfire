@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
-import com.pandulapeter.campfire.presentation.resources.settings_library
+import com.pandulapeter.campfire.presentation.resources.settings_group_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
@@ -39,7 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_progress
 import com.pandulapeter.campfire.presentation.ui.platform.withSyncCounts
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.dsl.module
@@ -61,7 +61,7 @@ internal class SyncConnectionFlowTest {
     fun `the last run is told in words, disconnecting offers Connect, and a connection waiting for consent is cancelled back to it`() {
         val repository = ConnectingSyncRepository(isConnected = true)
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_group_sync))
             // The last run is told in minutes, hours, and calendar days, whichever fits how long ago it finished.
             listOf(
                 5.minutes to pluralString(Res.plurals.settings_sync_last_synced_minutes_ago, 5),

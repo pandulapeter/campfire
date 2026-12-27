@@ -216,7 +216,7 @@ sealed interface CampfireDestination : NavKey {
 
     /**
      * The onboarding, one screen whose pages are a pager of its own: the page it is on is `Navigator.onboardingStep`,
-     * which a back steps through before it leaves the screen, the way the settings screen's tabs are. What each page
+     * which a back steps through before it leaves the screen, the way an open settings category is. What each page
      * shows is read from the preferences, so it carries nothing else.
      *
      * @param isOpenedFromSettings Whether it was opened from the settings screen rather than by a first run, which is

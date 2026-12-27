@@ -79,7 +79,7 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   following predictive back.
 - An opaque `Surface` under the host's `NavigationBackHandler` (Escape, browser Back, the gesture); a failed export's
   snackbar still shows over it. The handler registers as the screen opens: the dispatcher asks the newest first, and a
-  screen's own (a settings tab's, an open search's) would take the back.
+  screen's own (a settings category's, an open search's) would take the back.
 - A focus group cancels every exit while it is shown, so Tab never reaches the screen beneath (`clearAndSetSemantics`
   only hides that from screen readers).
 

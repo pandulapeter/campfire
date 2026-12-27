@@ -78,7 +78,7 @@ internal class MainScreensCombinationsTest {
                 // Worked out of the preferences on the app's own threads, so a moment after them.
                 val expected = CampfireDestination.TopLevel.entries.filter { it.isOn(screens) }
                 waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.preferencesController.topLevelDestinations.value == expected }
-                // Settings' tabs are named as some of the navigation's items are, so it is left first, and where it is all
+                // Settings' categories are named as some of the navigation's items are, so it is left first, and where it is all
                 // there is, the others are not looked for.
                 runOnIdle { viewModel.navigator.updateBackStack { if (size > 1) removeAll { it == CampfireDestination.Settings } } }
                 waitForIdle()
@@ -132,7 +132,7 @@ internal class MainScreensCombinationsTest {
         return (misplaced(nodes, test.windowSize) + cutTexts(nodes)).map { "$screen: $it" }
     }
 
-    /** The navigation's items called [name], none of Settings' tabs, which are above them and share some names. */
+    /** The navigation's items called [name], none of Settings' categories, which share some names. */
     private fun AppTestScope.navigationItems(name: String) = onAllNodes((hasText(name) or hasContentDescription(name)) and hasClickAction() and isChoice)
         .fetchSemanticsNodes()
 

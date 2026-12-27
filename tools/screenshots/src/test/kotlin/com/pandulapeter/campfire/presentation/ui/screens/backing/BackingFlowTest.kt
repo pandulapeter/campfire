@@ -113,7 +113,7 @@ import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.hover
 import com.pandulapeter.campfire.screenshots.openBacking
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -314,7 +314,7 @@ internal class BackingFlowTest {
     @Test
     fun `the Features switch takes the Backing screen away`() = runAppTest {
         openBacking()
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         val switch = hasText(string(Res.string.backing_tracks)) and isToggleable()
         onNode(switch).performScrollTo()
         onNode(switch).performSemanticsAction(SemanticsActions.OnClick)
@@ -328,7 +328,7 @@ internal class BackingFlowTest {
 
     @Test
     fun `two bars of count-in picked in the Settings reach a backing started from silence and a second start`() = runAppTest {
-        openSettingsTab(string(Res.string.backing))
+        openSettingsCategory(string(Res.string.backing))
         val twoBars = hasText(pluralString(Res.plurals.backing_count_in_bars, 2)) and hasClickAction()
         onNode(twoBars).performScrollTo()
         tap(twoBars)
@@ -341,7 +341,7 @@ internal class BackingFlowTest {
         assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment?.countInBars)
 
         restart()
-        openSettingsTab(string(Res.string.backing))
+        openSettingsCategory(string(Res.string.backing))
         onNode(twoBars).performScrollTo()
         onNode(twoBars).assertIsSelected()
     }

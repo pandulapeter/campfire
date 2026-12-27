@@ -22,7 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_capo_keeps_key
 import com.pandulapeter.campfire.presentation.resources.settings_general
-import com.pandulapeter.campfire.presentation.resources.settings_group_diagrams
+import com.pandulapeter.campfire.presentation.resources.settings_instrument
 import com.pandulapeter.campfire.presentation.resources.settings_group_performance
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -50,7 +50,7 @@ internal class PreferencesSheetScrollTest {
         onNode(hasText(string(Res.string.settings_group_performance))).assertIsDisplayed()
 
         openChordsPreferences()
-        onNode(hasText(string(Res.string.settings_group_diagrams))).assertIsNotDisplayed()
+        onNode(hasText(string(Res.string.settings_instrument))).assertIsNotDisplayed()
         onNode(hasText(string(Res.string.settings_capo_keeps_key))).assertIsDisplayed()
     }
 }

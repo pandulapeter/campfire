@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.NavigationState
-import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.state.setlists.ListedSetlists
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroup
@@ -160,7 +159,7 @@ class LaunchStateTest {
         backStack = listOf(CampfireDestination.Songs, CampfireDestination.Metronome),
         isSongsSearchOpen = false,
         isSetlistsSearchOpen = false,
-        settingsTab = SettingsTab.HOME,
+        settingsCategory = null,
     )
 
     private fun songGroups(isLibraryRead: Boolean, areRandomPicksAwaited: Boolean) = SongGroups(

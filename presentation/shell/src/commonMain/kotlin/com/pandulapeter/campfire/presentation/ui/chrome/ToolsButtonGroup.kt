@@ -50,7 +50,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.connectedBu
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.screenShortcutOf
-import com.pandulapeter.campfire.presentation.ui.settingsPage.SETTINGS_TAB_ROW_MAX_WIDTH
+import com.pandulapeter.campfire.presentation.ui.settingsPage.MAX_COLUMN_WIDTH
 import com.pandulapeter.campfire.presentation.ui.navigation.label
 
 /**
@@ -58,7 +58,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.label
  * [areToolsGrouped]): a connected button group rather than a row of tabs, so that it does not read as the pages of one
  * screen that a swipe would turn, as the settings screen's tabs are. The selected button fills and morphs in place
  * instead of an indicator travelling across the row, matching the tool screens fading through under it rather than
- * sliding. It is capped at the settings tabs' width and starts where the lists start, at the bottom of the tool screens.
+ * sliding. It is capped at a settings page's width and starts where the lists start, at the bottom of the tool screens.
  *
  * Each button carries its tool's icon, the one its navigation item would have ([DestinationIcon]), since the chrome's
  * own item shows only the wrench; only the selected one also shows its name, widening as it does, since five names
@@ -83,7 +83,7 @@ internal fun ToolsButtonGroup(
     onSelected: (CampfireDestination.TopLevel) -> Unit,
 ): Unit = BoxWithConstraints(
     modifier = modifier
-        .widthIn(max = SETTINGS_TAB_ROW_MAX_WIDTH)
+        .widthIn(max = MAX_COLUMN_WIDTH)
         .height(TOOLS_BUTTON_GROUP_HEIGHT)
         .background(MaterialTheme.colorScheme.background)
         // The tabs carried the gutter in their own padding; the buttons' containers reach their edges, so the group

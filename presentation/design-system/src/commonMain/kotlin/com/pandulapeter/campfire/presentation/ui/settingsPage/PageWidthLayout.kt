@@ -23,9 +23,9 @@ import com.pandulapeter.campfire.presentation.ui.components.preferences.THEME_CO
 
 /**
  * What the settings screen decides from the width it settles at without its insets, rather than the one it is being
- * measured at, which follows the navigation chrome while that animates: whether the tabs are a `SettingsCategoryPane`
- * or a row, and how many [MIN_COLUMN_WIDTH] wide columns a [SettingsPage] of the Metronome and the Tuner has room for
- * (the settings tabs themselves are always one column, see `SettingsTabPage`). The app's `CampfireScreens` works it out and hands it down in place of the width itself, so that a
+ * measured at, which follows the navigation chrome while that animates: whether the categories are a `SettingsCategoryPane`
+ * or a list, and how many [MIN_COLUMN_WIDTH] wide columns a [SettingsPage] of the Metronome and the Tuner has room for
+ * (the settings' own pages are always one column, see `SettingsCategoryPage`). The app's `CampfireScreens` works it out and hands it down in place of the width itself, so that a
  * window being resized recomposes the screen only in the frames one of these changes in.
  */
 @Immutable
@@ -60,7 +60,7 @@ data class PageWidthLayout(
         fun of(settledWidth: Dp, contentPadding: PaddingValues, layoutDirection: LayoutDirection): PageWidthLayout {
             val pageWidth = settledWidth - contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection)
             return PageWidthLayout(
-                isWide = pageWidth > SETTINGS_TAB_ROW_MAX_WIDTH + SETTINGS_CATEGORY_PANE_WIDTH,
+                isWide = pageWidth > MAX_COLUMN_WIDTH + SETTINGS_CATEGORY_PANE_WIDTH,
                 sectionColumns = (pageWidth / MIN_COLUMN_WIDTH).toInt(),
             )
         }
@@ -79,14 +79,11 @@ val MAX_COLUMN_WIDTH = THEME_COLOR_CHOICE_WIDTH
 /** The room between two sections, whether they are side by side or one above the other. */
 val SECTION_GAP = 16.dp
 
-/** What the first row of a page keeps free under the tabs. */
+/** What the first row of a page keeps free under the edge it scrolls to. */
 val PAGE_TOP_PADDING = 8.dp
 
-/** The page width the tabs want before the wide layout trades them for a category pane beside the page. */
-val SETTINGS_TAB_ROW_MAX_WIDTH = MAX_COLUMN_WIDTH
-
 /**
- * Leaves a full [MAX_COLUMN_WIDTH] for a page as soon as the tab row reaches its width cap, and is wide enough for each
+ * Leaves a full [MAX_COLUMN_WIDTH] for the page beside it, and is wide enough for each
  * category's icon beside its longest name ("Fonctionnalités", "Metronome").
  */
 val SETTINGS_CATEGORY_PANE_WIDTH = 220.dp

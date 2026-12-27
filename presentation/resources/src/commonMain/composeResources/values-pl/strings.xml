@@ -610,7 +610,7 @@
     <string name="recently_deleted_delete_all">Usuń wszystko</string>
     <string name="recently_deleted_delete_confirmation">Usunąć trwale „%1$s”? Tego nie da się cofnąć.</string>
     <string name="recently_deleted_delete_all_confirmation">Wszystko z tej listy zostanie trwale usunięte. Tego nie da się cofnąć.</string>
-    <string name="recently_deleted_kept">Kopia pozostanie przez 30 dni w Ustawieniach, na karcie Biblioteka, w sekcji „Ostatnio usunięte”.</string>
+    <string name="recently_deleted_kept">Kopia pozostanie przez 30 dni w Ustawieniach, na stronie Biblioteka, w sekcji „Ostatnio usunięte”.</string>
     <string name="recently_deleted_not_kept">Usunięto „%1$s”, ale nie udało się zachować kopii</string>
     <string name="settings_library_delete">Usuń bibliotekę</string>
     <string name="settings_library_delete_confirmation">Wszystkie piosenki, setlisty i style na tym urządzeniu zostaną usunięte, razem ze wszystkim w sekcji „Ostatnio usunięte”. Tego nie da się cofnąć i nie zostanie nic, co można by później przywrócić.</string>
@@ -702,7 +702,6 @@
     <string name="settings_group_sections">Sekcje</string>
     <string name="preferences_page_song">Piosenka</string>
     <string name="preferences_page_audience">Publiczność</string>
-    <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Nazwy</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Instrument, na którym grasz, i jego strój, do których dostosowują się diagramy, tabulatury i tuner</string>
@@ -783,6 +782,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Bez diagramów akordów</string>
     <string name="instrument_keyboard_description">Dźwięki każdego akordu, z kapodastrem wliczonym w transpozycję</string>
     <string name="instrument_other_description">Bez strun i diagramów akordów</string>
+    <string name="settings_category_group_app">Aplikacja</string>
+    <string name="settings_category_group_playing">Granie</string>
+    <string name="settings_summary_general">Tylko do odczytu, motyw i język</string>
+    <string name="settings_summary_library">Import, eksport, pamięć i ostatnio usunięte</string>
+    <string name="settings_summary_features">Ekrany, dodatki i usługi online</string>
+    <string name="settings_summary_song">Układ, tekst, akordy i dock</string>
+    <string name="settings_summary_chords">Instrument, strój, zapis akordów i kapodaster</string>
+    <string name="settings_summary_metronome">Dźwięk, głośność i podział</string>
+    <string name="settings_summary_backing">Odliczanie i głośności</string>
+    <string name="settings_summary_audience">Tło i zawartość</string>
+    <string name="settings_summary_about">Pomoc, ocena i licencje</string>
     <string name="settings_general">Ogólne</string>
     <string name="settings_onboarding">Skonfiguruj Campfire od nowa</string>
     <string name="settings_onboarding_description">Wybierz ponownie wygląd, instrument i funkcje, krok po kroku</string>
@@ -1863,6 +1873,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Odłączyć konto Dysku Google? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
     <string name="settings_sync_now">Synchronizuj teraz</string>
     <string name="settings_sync_never">Jeszcze nie zsynchronizowano</string>
+    <string name="settings_sync_not_connected">Nie połączono</string>
     <string name="settings_sync_last_synced_moments_ago">Ostatnia udana synchronizacja: przed chwilą</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Ostatnia udana synchronizacja: minutę temu</item>
@@ -2156,7 +2167,7 @@
     <string name="settings_sync_library_moved">Inne urządzenie przeniosło tę bibliotekę do innej usługi synchronizacji dnia %1$s. Aby dalej się z nim synchronizować, odłącz tutaj konto i połącz się z tamtą usługą.</string>
     <string name="settings_sync_library_moved_keep">Synchronizuj dalej tutaj</string>
     <string name="preference_sync_title">Synchronizuj preferencje</string>
-    <string name="preference_sync_off">Każde urządzenie ma własne</string>
+    <string name="preference_sync_off">Funkcje, kolory, układ piosenek i inne</string>
     <string name="preference_sync_on">Wspólne z pozostałymi urządzeniami</string>
     <string name="preference_sync_waiting">Czeka na twój wybór</string>
     <string name="preference_sync_switch">Synchronizuj na tym urządzeniu</string>

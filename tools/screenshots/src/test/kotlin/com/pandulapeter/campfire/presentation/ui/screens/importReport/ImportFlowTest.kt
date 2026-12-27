@@ -62,7 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.SharedTextPayload
 import com.pandulapeter.campfire.presentation.ui.platform.readAsImportedFiles
 import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlinx.serialization.json.JsonArray
@@ -155,7 +155,7 @@ internal class ImportFlowTest {
             waitForText(pluralString(Res.plurals.import_result_styles, 1))
             pressBack()
             val setlistCount = File(library, "setlists").list().orEmpty().size
-            openSettingsTab(string(Res.string.settings_library))
+            openSettingsCategory(string(Res.string.settings_library))
             waitForText(string(Res.string.settings_library_summary_with_styles, songFileNames().size, setlistCount, 1))
         }
 

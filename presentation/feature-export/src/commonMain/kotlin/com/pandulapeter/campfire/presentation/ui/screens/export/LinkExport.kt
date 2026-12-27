@@ -253,7 +253,7 @@ private fun rememberSharedLinkExport(
         onOpenSettings = {
             if (isOpenNow) {
                 holders.dialogHost.dismissSheet(dialog)
-                holders.openLibrarySettings()
+                holders.openSyncSettings()
             }
         },
     )

@@ -46,7 +46,7 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   `PageWidthLayout`), so a resize recomposes them only when a breakpoint flips and column counts never change
   mid-handover. The interpolated room (`NavigationChromeSize`) is read only in layout (`ChromeRoomPadding`,
   `KeyboardAwarePadding`), so the handover relayouts without recomposing; never read it while composing.
-- Settings' item carries its Library tab's dot while sync waits for the user (`SyncController.isWaitingForUser`): every
+- Settings' item carries its Sync category's dot while sync waits for the user (`SyncController.isWaitingForUser`): every
   automatic run stops there, and nothing else outside Settings says so.
 - **The bar names every item while every label fits** (the owner's), shrunk to 75% at most, else the selected item
   alone (Material's selected-only labels), 2.5 times as wide, the others named in tooltips: one mode for the whole bar,

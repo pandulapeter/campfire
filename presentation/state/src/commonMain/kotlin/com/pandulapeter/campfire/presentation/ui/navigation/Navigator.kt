@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 
 /**
- * Where the user is: the back stack, which every way of moving through the app changes, the settings tab, the page
+ * Where the user is: the back stack, which every way of moving through the app changes, the settings category, the page
  * each song details screen is on, and the scroll positions the top level screens keep while they are away. What
  * else a change of the back stack does - stopping a click, ending the setlist reorder mode - is registered by the
  * owner as a listener, see [addOnBackStackChanged].
@@ -96,7 +96,7 @@ class Navigator(
         private set
 
     /**
-     * Where each of these top level screens is scrolled to - the settings screen once per tab, since each of its
+     * Where each of these top level screens is scrolled to - the settings screen once per category, since each of its
      * tabs scrolls on its own - kept here because a tab that is left is taken off the back stack and loses everything
      * it remembered with it, see [ScrollPosition].
      */
@@ -107,15 +107,16 @@ class Navigator(
     val settingsSession = SettingsSession()
 
     /**
-     * Which tab of the settings screen is open, kept here so that the screen's own recompositions and the sync consent
-     * can reach it. Like the scroll positions above it lasts for the session. The screen only reads it as it is composed,
-     * but it is a state because the web build's address names the tab, and follows it.
+     * Which category of the settings screen is open, or null while none is picked: a narrow window then shows the list of
+     * them, a wide one [SettingsCategory.HOME] beside it (and never keeps that one as picked, so that Back has no step to
+     * take that changes nothing). Kept here so that the sync consent can reach it, and for the session, as the scroll
+     * positions above. It is a state because the web build's address names the category, and follows it.
      */
-    var settingsTab by mutableStateOf(SettingsTab.HOME)
+    var settingsCategory by mutableStateOf<SettingsCategory?>(null)
 
     /**
      * The tool that was on screen last, which the chrome's Tools item opens again (see `toolsItemDestination`),
-     * starting on the Metronome. Like [settingsTab] it lasts for the session.
+     * starting on the Metronome. Like [settingsCategory] it lasts for the session.
      */
     var lastTool by mutableStateOf(backStack.lastTool() ?: CampfireDestination.Metronome)
         private set
@@ -141,12 +142,11 @@ class Navigator(
     val isOnboardingOnLastStep get() = nextOnboardingStep(onboardingStep, onboardingSteps()) == null
 
     /**
-     * Whether a way back out of the settings screen goes to its first tab rather than leaving it: the tabs are the
-     * first thing on the screen, and [SettingsTab.HOME] is the one it opens on, so a Back from any other one is taken as a
-     * step back through them before it is a step back to the songs.
+     * Whether a way back out of the settings screen goes to where it starts rather than leaving it: a category picked is
+     * a step taken from the list, so a Back from it is a step back to that before it is one back to the songs.
      */
-    val isSettingsBackToHome
-        get() = backStack.lastOrNull() == CampfireDestination.Settings && settingsTab != SettingsTab.HOME
+    val isSettingsBackToStart
+        get() = backStack.lastOrNull() == CampfireDestination.Settings && settingsCategory != null
 
     /**
      * The song each song details screen on the back stack has settled on, by [CampfireDestination.SongDetails.id]: the
@@ -270,7 +270,7 @@ class Navigator(
             },
             isSongsSearchOpen = songsSearch().isOpen.value,
             isSetlistsSearchOpen = setlistsSearch().isOpen.value,
-            settingsTab = settingsTab,
+            settingsCategory = settingsCategory,
         )
 
     /**
@@ -286,7 +286,7 @@ class Navigator(
         // Read from the repository's own state, which the launch has waited for, rather than from userPreferences,
         // which may not have caught up with the read yet.
         val allowedState = state.withoutDisabledFeatures(FeatureSwitches.of(userPreferences()))
-        settingsTab = allowedState.settingsTab
+        settingsCategory = allowedState.settingsCategory
         listOf(songsSearch() to allowedState.isSongsSearchOpen, setlistsSearch() to allowedState.isSetlistsSearchOpen).forEach { (search, isOpen) ->
             if (isOpen != search.isOpen.value) if (isOpen) search.reopen() else search.close()
         }
@@ -455,8 +455,8 @@ class Navigator(
     /**
      * Every way out of a screen ends up here - the app bar's button, the system's back gesture and the desktop window's
      * Escape key - which is why this is where the editor's unsaved changes are caught: nothing the user made is thrown away
-     * without being asked about it first, and why a settings tab other than the first goes back to that one before the
-     * screen is left ([isSettingsBackToHome]), and why what plays on the screen is stopped first.
+     * without being asked about it first, and why a settings category goes back to the list of them before the
+     * screen is left ([isSettingsBackToStart]), and why what plays on the screen is stopped first.
      *
      * @param isPredictiveBackCompleted Whether this is the pop a predictive back gesture ends in, see [navigationGeneration].
      * @param isClosing Whether this is a Close button, which means to leave: what plays stops on the way, not instead.
@@ -480,7 +480,7 @@ class Navigator(
         val question = unsavedChangesQuestion(backStack.lastOrNull())
         when {
             question != null -> dialogHost.showDialog(question)
-            isSettingsBackToHome -> settingsTab = SettingsTab.HOME
+            isSettingsBackToStart -> settingsCategory = null
             isOnboardingBackToPreviousStep -> previousOnboardingStep(onboardingStep, onboardingSteps())?.let { showOnboardingStep(it) }
             else -> popBackStack(isPredictiveBackCompleted)
         }

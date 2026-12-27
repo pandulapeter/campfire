@@ -18,7 +18,7 @@ What every screen shares; each destination's package has its own notes.
   lists scroll edge to edge; a top level screen's carries the top inset too (at least `MIN_TOP_EDGE`), since
   `TopLevelScreenSurface` reaches the window's top.
 - **A top level screen places itself against that top**: pinned controls stand below it (Metronome's panel, Tuner's
-  instrument line, the settings tab row and category pane), and what scrolls from the top starts below it and goes on
+  instrument line, the settings' page header and category pane), and what scrolls from the top starts below it and goes on
   under the status bar, faded out through that room (`topEdgeFadeHeight`: the wide settings page, Chords, Scales). Songs
   and Setlists keep their lists below it (`belowTopInset`): their cards vanish under the header row, so above it they
   could only show in a strip of the status bar; the header pushed out goes on up under it, fading out by the window's

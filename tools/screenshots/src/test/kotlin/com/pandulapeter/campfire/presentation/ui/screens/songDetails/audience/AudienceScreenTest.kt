@@ -62,7 +62,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.flipSwitch
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -312,13 +312,13 @@ internal class AudienceScreenTest {
     }
 
     @Test
-    fun `Settings has a switch and a tab for it only where the platform can show one`() = runAppTest {
-        openSettingsTab(string(Res.string.settings_features))
+    fun `Settings has a switch and a page for it only where the platform can show one`() = runAppTest {
+        openSettingsCategory(string(Res.string.settings_features))
         waitForIdle()
         onNode(hasText(string(Res.string.audience_screen))).assertDoesNotExist()
         offerScreens()
         onNode(hasText(string(Res.string.audience_screen))).assertExists()
-        openSettingsTab(string(Res.string.preferences_page_audience))
+        openSettingsCategory(string(Res.string.preferences_page_audience))
         onNode(hasText(string(Res.string.settings_audience_background))).assertExists()
     }
 

@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
  * Whether sync waits for an answer only the user can give: a question about deletions, another device's move to keep
  * syncing despite, or a failed connection whose credentials are still stored. Every automatic run stops at the first and
  * none runs during the last, so edits stay on the device until the answer; the dot it puts on Settings, in the navigation
- * and on its Library tab, is the only sign of it outside the Sync section. A first connection that failed is not one: the
+ * and on its Sync category, is the only sign of it outside the Sync section. A first connection that failed is not one: the
  * user is looking at it, and nothing is stored that would sync.
  */
 val SyncState.isWaitingForUser

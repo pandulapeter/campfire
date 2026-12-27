@@ -13,10 +13,7 @@ import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
@@ -27,7 +24,6 @@ import com.pandulapeter.campfire.presentation.resources.app_update_later
 import com.pandulapeter.campfire.presentation.resources.app_update_new_version
 import com.pandulapeter.campfire.presentation.resources.app_update_requires_os
 import com.pandulapeter.campfire.presentation.resources.app_update_update
-import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_about
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_update_check
@@ -36,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.flipSwitch
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
@@ -91,8 +87,7 @@ internal class UpdatePromptFlowTest {
         assertEquals(1, requests.size)
 
         // Settings' About still names the version Later rested, as the way back to it.
-        tap(hasText(string(Res.string.settings)) and hasClickAction())
-        tap(hasText(string(Res.string.settings_about)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+        openSettingsCategory(string(Res.string.settings_about))
         val row = hasText(string(Res.string.app_update_update)) and hasText(text(Res.string.app_update_new_version, NEWER_VERSION)) and hasClickAction()
         waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
         tap(row)
@@ -150,10 +145,10 @@ internal class UpdatePromptFlowTest {
     ) {
         val prompt = hasText(string(Res.string.app_update_new_version, NEWER_VERSION))
         val row = hasText(string(Res.string.app_update_update)) and hasText(text(Res.string.app_update_new_version, NEWER_VERSION)) and hasClickAction()
-        openSettingsTab(string(Res.string.settings_about))
+        openSettingsCategory(string(Res.string.settings_about))
         onNode(prompt).assertDoesNotExist()
         onNode(row).assertDoesNotExist()
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         assertEquals(emptyList(), requests)
 
         flipSwitch(Res.string.settings_update_check)
@@ -164,11 +159,11 @@ internal class UpdatePromptFlowTest {
         waitUntil(timeoutMillis = 10_000) { requests.size == 1 && onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
         pressBack()
         waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isEmpty() }
-        openSettingsTab(string(Res.string.settings_about))
+        openSettingsCategory(string(Res.string.settings_about))
         waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         flipSwitch(Res.string.settings_update_check)
-        openSettingsTab(string(Res.string.settings_about))
+        openSettingsCategory(string(Res.string.settings_about))
         waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isEmpty() }
         assertEquals(NEWER_VERSION, storedLatestVersion())
     }
@@ -182,7 +177,7 @@ internal class UpdatePromptFlowTest {
             extraFakes = listOf(answeringRepository),
         ) {
             waitUntil(timeoutMillis = 10_000) { storedLatestVersion() == NEWER_VERSION }
-            openSettingsTab(string(Res.string.settings_about))
+            openSettingsCategory(string(Res.string.settings_about))
             val row = hasText(string(Res.string.app_update_update)) and hasText(text(Res.string.app_update_requires_os, NEWER_VERSION, "macOS 999"))
             waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
             onNode(row and hasClickAction()).assertDoesNotExist()

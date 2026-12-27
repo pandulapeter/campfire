@@ -36,7 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch_increase
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.openTuner
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -57,7 +57,7 @@ internal class BackingPageTest {
 
     @Test
     fun `a reference pitch raised on the Backing page is the one the tuner reads`() = runAppTest {
-        openSettingsTab(string(Res.string.backing))
+        openSettingsCategory(string(Res.string.backing))
         val increase = hasContentDescription(string(Res.string.tuner_reference_pitch_increase)) and hasClickAction()
         onNode(increase).performScrollTo()
         tap(increase)
@@ -71,7 +71,7 @@ internal class BackingPageTest {
 
     @Test
     fun `a kind switched off takes its volume slider away and switched on gets it back`() = runAppTest {
-        openSettingsTab(string(Res.string.backing))
+        openSettingsCategory(string(Res.string.backing))
         val drums = hasText(string(Res.string.backing_drums)) and isToggleable()
         onNode(drums).performScrollTo()
         val sliders = volumeSliderCount()
@@ -88,7 +88,7 @@ internal class BackingPageTest {
 
     @Test
     fun `the mix has the band’s section and the song’s own parts, which the Backing screen with neither leaves out`() = runAppTest {
-        openSettingsTab(string(Res.string.backing))
+        openSettingsCategory(string(Res.string.backing))
         val band = hasText(string(Res.string.backing_mix_band))
         val song = hasText(string(Res.string.backing_mix_song))
         onNode(band).performScrollTo().assertExists()

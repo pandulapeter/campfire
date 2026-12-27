@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">Elimina tutto</string>
     <string name="recently_deleted_delete_confirmation">Eliminare definitivamente «%1$s»? L\'operazione non può essere annullata.</string>
     <string name="recently_deleted_delete_all_confirmation">Tutto ciò che è in questo elenco verrà eliminato definitivamente. L\'operazione non può essere annullata.</string>
-    <string name="recently_deleted_kept">Una copia resta per 30 giorni nelle Impostazioni, nella scheda Libreria, in «Eliminati di recente».</string>
+    <string name="recently_deleted_kept">Una copia resta per 30 giorni nelle Impostazioni, nella pagina Libreria, in «Eliminati di recente».</string>
     <string name="recently_deleted_not_kept">Eliminazione di «%1$s» completata, ma non è stato possibile conservarne una copia</string>
     <string name="settings_library_delete">Elimina libreria</string>
     <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e gli stili su questo dispositivo verranno eliminati, insieme a tutto ciò che si trova in «Eliminati di recente». L\'operazione non può essere annullata e non resta nulla da ripristinare in seguito.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">Sezioni</string>
     <string name="preferences_page_song">Canzone</string>
     <string name="preferences_page_audience">Pubblico</string>
-    <string name="settings_group_diagrams">Diagrammi</string>
     <string name="settings_group_chord_names">Nomi</string>
     <string name="settings_instrument">Strumento</string>
     <string name="settings_instrument_description">Lo strumento che hai in mano e la sua accordatura, su cui si basano i diagrammi, le intavolature e l\'accordatore</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Nessun diagramma degli accordi</string>
     <string name="instrument_keyboard_description">Le note di ogni accordo, con il capotasto incluso nella trasposizione</string>
     <string name="instrument_other_description">Niente corde, niente diagrammi degli accordi</string>
+    <string name="settings_category_group_app">App</string>
+    <string name="settings_category_group_playing">Esecuzione</string>
+    <string name="settings_summary_general">Sola lettura, tema e lingua</string>
+    <string name="settings_summary_library">Importazione, esportazione, spazio ed eliminati di recente</string>
+    <string name="settings_summary_features">Schermate, extra e servizi online</string>
+    <string name="settings_summary_song">Layout, testo, accordi e dock</string>
+    <string name="settings_summary_chords">Strumento, accordatura, notazione e capotasto</string>
+    <string name="settings_summary_metronome">Suono, volume e suddivisione</string>
+    <string name="settings_summary_backing">Conteggio iniziale e volumi</string>
+    <string name="settings_summary_audience">Sfondo e contenuto</string>
+    <string name="settings_summary_about">Aiuto, valutazione e licenze</string>
     <string name="settings_general">Generali</string>
     <string name="settings_onboarding">Configura di nuovo Campfire</string>
     <string name="settings_onboarding_description">Scegli di nuovo aspetto, strumento e funzionalità, passo dopo passo</string>
@@ -1808,6 +1818,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Disconnettere l\'account Google Drive? Campfire dimentica l\'account e smette di sincronizzare. Non viene rimosso nulla né dalla libreria né dalla cartella cloud.</string>
     <string name="settings_sync_now">Sincronizza ora</string>
     <string name="settings_sync_never">Nessuna sincronizzazione finora</string>
+    <string name="settings_sync_not_connected">Non connesso</string>
     <string name="settings_sync_last_synced_moments_ago">Ultima sincronizzazione riuscita pochi istanti fa</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Ultima sincronizzazione riuscita un minuto fa</item>
@@ -2093,7 +2104,7 @@
     <string name="settings_sync_library_moved">Un altro dispositivo ha spostato questa libreria su un altro servizio di sincronizzazione in data %1$s. Per continuare a sincronizzare con esso, disconnettiti qui e connetti quel servizio.</string>
     <string name="settings_sync_library_moved_keep">Continua a sincronizzare qui</string>
     <string name="preference_sync_title">Sincronizza le preferenze</string>
-    <string name="preference_sync_off">Ogni dispositivo mantiene le proprie</string>
+    <string name="preference_sync_off">Funzionalità, colori, layout delle canzoni e altro</string>
     <string name="preference_sync_on">Condivise con gli altri tuoi dispositivi</string>
     <string name="preference_sync_waiting">In attesa della tua scelta</string>
     <string name="preference_sync_switch">Sincronizza su questo dispositivo</string>

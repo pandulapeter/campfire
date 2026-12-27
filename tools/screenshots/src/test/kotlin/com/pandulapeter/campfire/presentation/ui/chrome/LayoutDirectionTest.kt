@@ -21,17 +21,18 @@ import com.pandulapeter.campfire.presentation.localization.AppLocale
 import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_english
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.runAppTest
-import com.pandulapeter.campfire.screenshots.tap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import com.pandulapeter.campfire.presentation.ui.navigation.label
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 
 @OptIn(ExperimentalTestApi::class)
 internal class LayoutDirectionTest {
@@ -50,7 +51,7 @@ internal class LayoutDirectionTest {
 
     @Test
     fun `choosing a language written from the right in Settings turns the layout at once`() = runAppTest {
-        tap(hasText(string(Res.string.settings)) and hasClickAction())
+        openSettingsCategory(string(Res.string.settings_general))
         // The language chip names the language the app is set to, and opens the list of every one.
         onNode(hasText(string(Res.string.settings_user_interface_language_english)) and hasClickAction()).performScrollTo().performTouchInput { click() }
         waitForIdle()

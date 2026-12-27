@@ -77,9 +77,8 @@ import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The library tab after its sync section: what can be brought into the library and taken out of it, then the shared
- * links ([sharedLinks]), then what it holds on this device. Import and export come before the shared links, whose list
- * can grow long and would otherwise push them down. The rows that say what is on the device are also how it is taken
+ * The library's page: what can be brought into the library and taken out of it, then what it holds on this device.
+ * The rows that say what is on the device are also how it is taken
  * off, last on the page since they are the ones that cannot be undone: the library's row deletes every song and
  * setlist, behind a dialog that wants a word typed, and the cover cache's row deletes the copies of the covers, behind
  * an ordinary one. Between them is the way to what was deleted on purpose or by mistake (`RecentlyDeletedSheet`).
@@ -101,7 +100,6 @@ internal fun LibrarySections(
     areSongsEnabled: Boolean,
     isImporting: Boolean,
     isPerformanceModeEnabled: Boolean,
-    sharedLinks: @Composable () -> Unit,
 ) {
     ImportExportSection(
         firstRunController = firstRunController,
@@ -110,7 +108,6 @@ internal fun LibrarySections(
         isImporting = isImporting,
         isPerformanceModeEnabled = isPerformanceModeEnabled,
     )
-    sharedLinks()
     OnThisDeviceSection(
         showDialog = showDialog,
         librarySummaryFlow = librarySummary,

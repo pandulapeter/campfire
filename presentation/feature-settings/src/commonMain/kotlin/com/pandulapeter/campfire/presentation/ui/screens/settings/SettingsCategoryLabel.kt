@@ -19,22 +19,24 @@ import com.pandulapeter.campfire.presentation.resources.preferences_page_audienc
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.resources.settings_about
 import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.settings_group_sync
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_general
-import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
+import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 
-/** What a tab of the settings screen is called. */
+/** What a category of the settings screen is called. */
 @Composable
-internal fun SettingsTab.label() = stringResource(
+internal fun SettingsCategory.label() = stringResource(
     when (this) {
-        SettingsTab.GENERAL -> Res.string.settings_general
-        SettingsTab.SONG -> Res.string.preferences_page_song
-        SettingsTab.CHORDS -> Res.string.chords
-        SettingsTab.METRONOME -> Res.string.metronome
-        SettingsTab.BACKING -> Res.string.backing
-        SettingsTab.AUDIENCE -> Res.string.preferences_page_audience
-        SettingsTab.FEATURES -> Res.string.settings_features
-        SettingsTab.LIBRARY -> Res.string.settings_library
-        SettingsTab.ABOUT -> Res.string.settings_about
+        SettingsCategory.GENERAL -> Res.string.settings_general
+        SettingsCategory.SONG -> Res.string.preferences_page_song
+        SettingsCategory.CHORDS -> Res.string.chords
+        SettingsCategory.METRONOME -> Res.string.metronome
+        SettingsCategory.BACKING -> Res.string.backing
+        SettingsCategory.AUDIENCE -> Res.string.preferences_page_audience
+        SettingsCategory.FEATURES -> Res.string.settings_features
+        SettingsCategory.SYNC -> Res.string.settings_group_sync
+        SettingsCategory.LIBRARY -> Res.string.settings_library
+        SettingsCategory.ABOUT -> Res.string.settings_about
     }
 )

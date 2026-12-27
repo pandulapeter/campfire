@@ -60,7 +60,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
 /**
  * The Preferences' pages as a connected button group, the way the tools behind the Tools item are switched: it reads as
- * switching what is shown under it, where a row of tabs under Settings' own nested tabs in tabs, and a row of chips
+ * switching what is shown under it, where a row of tabs would be the only one in the app, and a row of chips
  * looked like one more setting. As in the tools' group each button carries an icon, and only the picked one also shows
  * its name, widening as it does, since six names side by side would cut "Metronome" short on a 360dp phone; the others
  * are named for accessibility services and by a tooltip.

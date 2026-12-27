@@ -36,19 +36,19 @@ import com.pandulapeter.campfire.presentation.resources.settings_song_details_lo
 import com.pandulapeter.campfire.presentation.resources.settings_songs_description
 import com.pandulapeter.campfire.presentation.resources.settings_tuner_description
 import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The titles of a settings tab's sections, pinned at the top of the page while their rows are read. */
+/** The titles of a settings page's sections, pinned at the top of the page while their rows are read. */
 @OptIn(ExperimentalTestApi::class)
 internal class SettingsStickyTitlesTest {
 
     @Test
-    fun `a section’s title stays at the top of its tab while its rows scroll under it and a press on it goes back to its start`() = runAppTest {
-        openSettingsTab(string(Res.string.settings_features))
+    fun `a section’s title stays at the top of its page while its rows scroll under it and a press on it goes back to its start`() = runAppTest {
+        openSettingsCategory(string(Res.string.settings_features))
         val screens = hasText(string(Res.string.settings_group_screens))
         val firstRow = hasText(string(Res.string.settings_songs_description))
         val firstRowTop = topOf(firstRow)
@@ -73,7 +73,7 @@ internal class SettingsStickyTitlesTest {
 
     @Test
     fun `a row reached by Shift+Tab under a pinned title is scrolled clear of it`() = runAppTest {
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         val online = hasText(string(Res.string.settings_group_online))
         onNode(online).performScrollTo()
         waitForIdle()
@@ -92,7 +92,7 @@ internal class SettingsStickyTitlesTest {
 
     @Test
     fun `a section’s first row reached by Shift+Tab brings its title to the pinned place`() = runAppTest {
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         val pinnedTop = topOf(hasText(string(Res.string.settings_group_screens)))
         val extras = hasText(string(Res.string.settings_group_extras))
         onNode(extras).performScrollTo()
@@ -112,7 +112,7 @@ internal class SettingsStickyTitlesTest {
 
     @Test
     fun `a mouse wheel over a pinned section title scrolls the page`() = runAppTest {
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         val screens = hasText(string(Res.string.settings_group_screens))
         val firstRow = hasText(string(Res.string.settings_songs_description))
         val firstRowTop = topOf(firstRow)

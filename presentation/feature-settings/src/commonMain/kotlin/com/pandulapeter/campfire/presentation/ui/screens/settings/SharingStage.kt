@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncState
 
-/** What the Library tab's shared links show while an account is connected, see [sharingStageOf]. */
+/** What the Sync page's shared links show while an account is connected, see [sharingStageOf]. */
 internal enum class SharingStage {
 
     /** Connected, but without the permission to make links, or with a connection the service no longer accepts. */

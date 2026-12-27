@@ -568,7 +568,7 @@
     <string name="recently_deleted_delete_all">Alle löschen</string>
     <string name="recently_deleted_delete_confirmation">„%1$s“ endgültig löschen? Das lässt sich nicht rückgängig machen.</string>
     <string name="recently_deleted_delete_all_confirmation">Alles in dieser Liste wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.</string>
-    <string name="recently_deleted_kept">Eine Kopie bleibt 30 Tage in den Einstellungen, im Tab „Bibliothek“ unter „Zuletzt gelöscht“.</string>
+    <string name="recently_deleted_kept">Eine Kopie bleibt 30 Tage in den Einstellungen, auf der Seite „Bibliothek“ unter „Zuletzt gelöscht“.</string>
     <string name="recently_deleted_not_kept">„%1$s“ gelöscht, aber es konnte keine Kopie aufbewahrt werden</string>
     <string name="settings_library_delete">Bibliothek löschen</string>
     <string name="settings_library_delete_confirmation">Alle Songs, Setlists und Stile auf diesem Gerät werden gelöscht, ebenso alles unter „Zuletzt gelöscht“. Das lässt sich nicht rückgängig machen, und es bleibt nichts, was sich später wiederherstellen ließe.</string>
@@ -660,7 +660,6 @@
     <string name="settings_group_sections">Abschnitte</string>
     <string name="preferences_page_song">Song</string>
     <string name="preferences_page_audience">Publikum</string>
-    <string name="settings_group_diagrams">Diagramme</string>
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Das Instrument in deinen Händen und seine Stimmung, nach denen sich die Diagramme, die Tabs und das Stimmgerät richten</string>
@@ -741,6 +740,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Keine Akkorddiagramme</string>
     <string name="instrument_keyboard_description">Die Töne jedes Akkords, wobei der Capo in die Transposition eingerechnet ist</string>
     <string name="instrument_other_description">Keine Saiten, keine Akkorddiagramme</string>
+    <string name="settings_category_group_app">App</string>
+    <string name="settings_category_group_playing">Spielen</string>
+    <string name="settings_summary_general">Nur lesen, Design und Sprache</string>
+    <string name="settings_summary_library">Import, Export, Speicher und zuletzt Gelöschtes</string>
+    <string name="settings_summary_features">Bildschirme, Extras und Online-Dienste</string>
+    <string name="settings_summary_song">Layout, Text, Akkorde und Dock</string>
+    <string name="settings_summary_chords">Instrument, Stimmung, Akkordschreibweise und Capo</string>
+    <string name="settings_summary_metronome">Klang, Lautstärke und Unterteilung</string>
+    <string name="settings_summary_backing">Einzähler und Lautstärken</string>
+    <string name="settings_summary_audience">Hintergrund und Inhalt</string>
+    <string name="settings_summary_about">Hilfe, Bewertung und Lizenzen</string>
     <string name="settings_general">Allgemein</string>
     <string name="settings_onboarding">Campfire neu einrichten</string>
     <string name="settings_onboarding_description">Wähle Aussehen, Instrument und Funktionen noch einmal, Schritt für Schritt</string>
@@ -1808,6 +1818,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Google-Drive-Konto trennen? Campfire vergisst das Konto und synchronisiert nicht mehr. Aus der Bibliothek und dem Cloud-Ordner wird nichts entfernt.</string>
     <string name="settings_sync_now">Jetzt synchronisieren</string>
     <string name="settings_sync_never">Noch nicht synchronisiert</string>
+    <string name="settings_sync_not_connected">Nicht verbunden</string>
     <string name="settings_sync_last_synced_moments_ago">Gerade eben erfolgreich synchronisiert</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Zuletzt vor einer Minute erfolgreich synchronisiert</item>
@@ -2093,7 +2104,7 @@
     <string name="settings_sync_library_moved">Ein anderes Gerät hat diese Bibliothek am %1$s zu einem anderen Sync-Dienst verschoben. Um weiter mit ihm zu synchronisieren, trenne die Verbindung hier und verbinde diesen Dienst.</string>
     <string name="settings_sync_library_moved_keep">Hier weiter synchronisieren</string>
     <string name="preference_sync_title">Präferenzen synchronisieren</string>
-    <string name="preference_sync_off">Jedes Gerät behält seine eigenen</string>
+    <string name="preference_sync_off">Funktionen, Farben, Song-Layout und mehr</string>
     <string name="preference_sync_on">Mit deinen anderen Geräten geteilt</string>
     <string name="preference_sync_waiting">Wartet auf deine Entscheidung</string>
     <string name="preference_sync_switch">Auf diesem Gerät synchronisieren</string>

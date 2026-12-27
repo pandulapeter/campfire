@@ -84,7 +84,7 @@ internal class NavigationLabelsTest {
         }
     }
 
-    /** The navigation items: tabs, as Settings' are too, which are above them, at the top of the window. */
+    /** The navigation items, at the bottom of the window. */
     private fun AppTestScope.barItems(): List<SemanticsNode> {
         val tabs = onAllNodes(isTab).fetchSemanticsNodes()
         val bottom = tabs.maxOf { it.boundsInRoot.bottom }
@@ -115,7 +115,7 @@ internal class NavigationLabelsTest {
     private companion object {
         val LARGE_TEXT_SCALES = listOf(1f, 1.3f)
 
-        /** Taller than the bar, shorter than the window above it, where Settings' tabs are. */
+        /** Taller than the bar, shorter than the window above it. */
         const val BAR_HEIGHT = 120f
     }
 }

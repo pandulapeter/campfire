@@ -9,7 +9,7 @@
 -->
 # :presentation:feature-settings
 
-Settings (`ui/screens/settings`: its tabs, the Features, Library, and About pages, the Preferences tabs drawn from
+Settings (`ui/screens/settings`: its categories, the Sync, Library, Features, and About pages, the Preferences' drawn from
 `:presentation:music`'s pages), the About dialogs and the open source licenses (`ui/dialogs/about`), the keyboard
 shortcuts sheet (`ui/dialogs/shortcuts`), and the update gate (`ui/update`: Play's in-app update flow on Android, and
 the daily update check of every native build, whose `UpdateChecker` is this module's one Koin definition,

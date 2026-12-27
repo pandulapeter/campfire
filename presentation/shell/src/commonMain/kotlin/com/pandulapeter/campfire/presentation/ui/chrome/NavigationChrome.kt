@@ -127,7 +127,7 @@ private const val SELECTED_NAVIGATION_BAR_ITEM_WEIGHT = 2.5f
  * @param isKeyboard Whether the player's instrument is a keyboard, which the Chords item's icon is drawn for.
  * @param onToolsItemSelected The Tools item, with the tool it opens, see `CampfireViewModel.selectToolsItem`.
  * @param badgedDestination The screen whose item carries a dot, as Settings does while sync waits for the user
- *   (`SyncController.isWaitingForUser`), the same dot its Library tab carries.
+ *   (`SyncController.isWaitingForUser`), the same dot its Sync category carries.
  */
 @Composable
 internal fun NavigationChrome(

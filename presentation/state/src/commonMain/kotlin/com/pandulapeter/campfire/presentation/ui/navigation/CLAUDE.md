@@ -62,7 +62,7 @@
   (`settleSynchronizationBeforeExit`). A start that finds it reopens the editor on it behind the launch screen with a
   snackbar, or hands it to a restored editor (`recoveredEditorField`); kept while it holds unsaved text.
 - Confirmations, the export screen, and the tuner are never reopened.
-- `NavigationState` is where the user is beyond the stack (searches, settings tab, each details screen's page);
+- `NavigationState` is where the user is beyond the stack (searches, settings category, each details screen's page);
   `restoreNavigationState` applies it in one step and refuses while the editor holds unsaved text.
 
 ## `BrowserRoutes.kt`

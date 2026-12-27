@@ -120,7 +120,7 @@ internal fun canShareExport(filePicker: FilePicker, format: PrintSettings.Format
     else -> filePicker.canShareFile(pdfFileName(source), ExportedFile.PDF_MIME_TYPE)
 }
 
-/** These options without what the Features tab switched off in [preferences], which is left out of the file whatever they say. */
+/** These options without what the Features page switched off in [preferences], which is left out of the file whatever they say. */
 internal fun PrintSettings.withinFeaturesOf(preferences: UserPreferences) = withinFeatures(
     areScalesEnabled = FeatureSwitches.of(preferences).areScalesEnabled,
     isMetronomeEnabled = preferences.isMetronomeEnabled,

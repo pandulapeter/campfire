@@ -12,14 +12,14 @@ package com.pandulapeter.campfire.presentation.ui.navigation
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 
 /**
- * What of the settings screen lasts the session besides its tab: where each tab's page is scrolled to, and the row of
- * tabs where they are wider than the window. The row is kept because it slides to
- * the open tab on its first layout unless it is already there, so one that starts at the first tab every time would
- * slide across whenever the screen reopens on a tab past the window's edge.
+ * What of the settings screen lasts the session besides its category: where each category's page is scrolled to, and the
+ * two ways the categories are listed, which are of different heights: the narrow window's list and the wide one's pane.
  */
 class SettingsSession {
 
-    val pages = SettingsTab.entries.associateWith { ScrollPosition() }
+    val pages = SettingsCategory.entries.associateWith { ScrollPosition() }
 
-    val tabRow = ScrollPosition()
+    val list = ScrollPosition()
+
+    val pane = ScrollPosition()
 }

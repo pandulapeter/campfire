@@ -23,10 +23,9 @@ import com.pandulapeter.campfire.data.model.song.Song
  * - `metronome`;
  * - `backing`;
  * - `tuner`;
- * - `settings/general`, directly on top of the home screen, and `settings/song`, `settings/chords`, `settings/library`,
- *   and the rest on top of that while another tab is open — a Back from any other tab goes to General before it leaves
- *   the screen, so General is a step of its own, while one tab picked after another replaces the entry rather
- *   than adding one (`settings` alone opens the tab that was open last);
+ * - `settings`, directly on top of the home screen, and `settings/general`, `settings/sync`, `settings/library`, and the
+ *   rest on top of that while a category is open — a Back from one goes to the list of them before it leaves the
+ *   screen, while one category picked after another replaces the entry rather than adding one;
  * - `song/{song}`, and `song/{song}/edit` for its editor;
  * - `setlist/{setlist}/{song}` — a song read from a setlist, which follows the pager from song to song;
  * - `setlist/{setlist}`, never written: the setlists screen with that setlist brought into sight
@@ -94,8 +93,8 @@ object BrowserRoutes {
                 CampfireDestination.Scales -> add(SCALES)
 
                 CampfireDestination.Settings -> {
-                    add("$SETTINGS/${SettingsTab.HOME.pathSegment}")
-                    if (inputs.settingsTab != SettingsTab.HOME) add("$SETTINGS/${inputs.settingsTab.pathSegment}")
+                    add(SETTINGS)
+                    inputs.settingsCategory?.let { add("$SETTINGS/${it.pathSegment}") }
                 }
                 // A preview names no file, and is the import's, as the import screen is.
                 is CampfireDestination.SongDetails -> if (destination.importPreview != null) {
@@ -125,20 +124,20 @@ object BrowserRoutes {
 
     /**
      * How many history entries [state] makes, which is the size [paths] has once the app is there: one per screen of
-     * the back stack, one more for each list screen whose search is open, and one more for a settings screen open on a
-     * tab other than its first. A dialog, the setlist reorder mode, the song selection mode, and what plays on a
+     * the back stack, one more for each list screen whose search is open, and one more for a settings screen with
+     * a category open. A dialog, the setlist reorder mode, the song selection mode, and what plays on a
      * screen are never part of [state], so Forward to the entry of one that was closed is refused, and the browser is taken back to the screen under it.
      */
     fun entryCount(state: NavigationState) = state.backStack.size + state.backStack.count { destination ->
         destination == CampfireDestination.Songs && state.isSongsSearchOpen ||
                 destination == CampfireDestination.Setlists && state.isSetlistsSearchOpen ||
-                destination == CampfireDestination.Settings && state.settingsTab != SettingsTab.HOME
+                destination == CampfireDestination.Settings && state.settingsCategory != null
     }
 
     /**
      * The place [path] names in the given library, or null for a path that is not one of the addresses above, or one
-     * naming a song or a setlist the library does not hold. Only the things a path names are looked up: whatever it
-     * leaves open - the tab of the settings screen, for a bare `settings` - is taken from [current]. An editor's address
+     * naming a song or a setlist the library does not hold. Whatever a path leaves open is taken from [current]; a bare
+     * `settings` leaves nothing open, being the address of the screen with no category picked. An editor's address
      * opens only the song under it while performance mode is on and for a followed song, since neither leaves a way into
      * the editor and an address typed or bookmarked is no exception.
      */
@@ -167,7 +166,7 @@ object BrowserRoutes {
                 TUNER -> home.copy(backStack = home.backStack + CampfireDestination.Tuner)
                 CHORDS -> home.copy(backStack = home.backStack + CampfireDestination.Chords)
                 SCALES -> home.copy(backStack = home.backStack + CampfireDestination.Scales)
-                SETTINGS -> home.copy(backStack = home.backStack + CampfireDestination.Settings)
+                SETTINGS -> home.copy(backStack = home.backStack + CampfireDestination.Settings, settingsCategory = null)
                 NEW, PASTE -> home
                 else -> null
             }
@@ -175,8 +174,8 @@ object BrowserRoutes {
             2 -> when (segments[0]) {
                 SONGS -> home.copy(isSongsSearchOpen = true).takeIf { segments[1] == SEARCH }
                 SETLISTS -> home.copy(backStack = home.backStack + CampfireDestination.Setlists, isSetlistsSearchOpen = true).takeIf { segments[1] == SEARCH }
-                SETTINGS -> settingsTabOf(segments[1])?.let { tab ->
-                    home.copy(backStack = home.backStack + CampfireDestination.Settings, settingsTab = tab)
+                SETTINGS -> settingsCategoryOf(segments[1])?.let { category ->
+                    home.copy(backStack = home.backStack + CampfireDestination.Settings, settingsCategory = category)
                 }
 
                 SONG -> songFileName(segments[1], songFileNames)?.let { fileName ->
@@ -328,7 +327,7 @@ object BrowserRoutes {
     fun setlistPathOf(setlistFileName: String, songFileName: String?) =
         "$SETLIST/${setlistPathSegment(setlistFileName)}" + songFileName?.let { "/${songPathSegment(it)}" }.orEmpty()
 
-    /** The address of [destination], a top level screen: the settings' without a tab, which opens the one open last. */
+    /** The address of [destination], a top level screen: the settings' without a category. */
     fun pathOf(destination: CampfireDestination.TopLevel) = when (destination) {
         CampfireDestination.Songs -> SONGS
         CampfireDestination.Setlists -> SETLISTS
@@ -368,17 +367,17 @@ object BrowserRoutes {
     /** The file names a decoded path segment may stand for: the one with the extension taken off it, or itself. */
     private fun candidates(segment: String, extension: String) = listOf(segment + extension, segment)
 
-    private val SettingsTab.pathSegment get() = name.lowercase()
+    private val SettingsCategory.pathSegment get() = name.lowercase()
 
     /**
-     * The tab a path segment names, where the addresses of tabs since split into others or folded into one are still in
-     * bookmarks: `songs`, how a song is read, is the Song tab's, `preferences`, which held every page, General's,
-     * and `sharing`, whose links are listed in the Library tab, Library's.
+     * The category a path segment names, where the addresses of ones since split into others or folded into one are still
+     * in bookmarks: `songs`, how a song is read, is Song's, `preferences`, which held every page, General's, and
+     * `sharing`, whose links are listed under the account they live in, Sync's.
      */
-    private fun settingsTabOf(segment: String) = SettingsTab.entries.firstOrNull { it.pathSegment == segment } ?: when (segment) {
-        SONGS -> SettingsTab.SONG
-        PREFERENCES -> SettingsTab.GENERAL
-        SHARING -> SettingsTab.LIBRARY
+    private fun settingsCategoryOf(segment: String) = SettingsCategory.entries.firstOrNull { it.pathSegment == segment } ?: when (segment) {
+        SONGS -> SettingsCategory.SONG
+        PREFERENCES -> SettingsCategory.GENERAL
+        SHARING -> SettingsCategory.SYNC
         else -> null
     }
 

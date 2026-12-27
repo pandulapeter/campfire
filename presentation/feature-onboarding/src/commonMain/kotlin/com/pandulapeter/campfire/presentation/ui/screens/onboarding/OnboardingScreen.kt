@@ -89,7 +89,7 @@ fun OnboardingScreen(
     val pagerState = rememberPagerState(initialPage = steps.indexOf(currentStep).coerceAtLeast(0)) { currentSteps.size }
     val backProgress = rememberBackGestureProgress(holders.navigator)
     // The pager follows the step, and a back gesture moves it with the finger towards the page before, inside one scroll
-    // that lasts the gesture (as the settings screen's tabs do); letting go animates on from wherever it left the pages,
+    // that lasts the gesture (as the settings screen's pages do); letting go animates on from wherever it left the pages,
     // to the page before, which the handler has just made the step, or back where it was for a cancelled gesture.
     val pagerFollowingStep = remember { PagerFollowingStep() }
     LaunchedEffect(pagerState) {

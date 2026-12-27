@@ -204,7 +204,7 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 
 - Songs can be switched off (Settings only), taking the setlists; the root is always the first main screen switched on,
   Settings once none is (Features then says so, with a wink): `ui/navigation`, `ui/chrome`.
-- Preferences are one component, shown as Settings tabs and as the sheet's pages: `ui/preferences`.
+- Preferences are one component, shown as Settings' own pages and as the sheet's pages: `ui/preferences`.
 - Over 20 songs the songs list starts with five random picks; under three it ends in a hint on importing:
   `ui/screens/songs`.
 - The demo library is planted once, on a fresh install, through the import; What's new shows once per version:

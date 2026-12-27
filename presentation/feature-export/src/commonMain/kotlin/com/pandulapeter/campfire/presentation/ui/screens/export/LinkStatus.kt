@@ -30,7 +30,7 @@ internal enum class LinkStatus {
 
     WAITING_FOR_CONNECTION,
 
-    /** Sync stopped, or could not move something the link carries: the Library tab of Settings says what. */
+    /** Sync stopped, or could not move something the link carries: the Sync page of Settings says what. */
     NEEDS_ATTENTION,
 
     UP_TO_DATE,

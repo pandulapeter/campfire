@@ -25,12 +25,12 @@ import com.pandulapeter.campfire.presentation.resources.preference_sync_switch
 import com.pandulapeter.campfire.presentation.resources.preference_sync_title
 import com.pandulapeter.campfire.presentation.resources.preference_sync_use_shared
 import com.pandulapeter.campfire.presentation.resources.preference_sync_waiting
-import com.pandulapeter.campfire.presentation.resources.settings_library
+import com.pandulapeter.campfire.presentation.resources.settings_group_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.flipSwitch
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonObject
@@ -81,7 +81,7 @@ internal class PreferenceSyncFlowTest {
             val repository = ConnectingSyncRepository(isConnected = false)
             runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
                 viewModel.preferencesController.changeUserPreferences { copy(preferenceSync = preferenceSync.withEnabled(isShared)) }
-                openSettingsTab(string(Res.string.settings_library))
+                openSettingsCategory(string(Res.string.settings_group_sync))
                 val connect = hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()
                 onNode(connect).performScrollTo()
                 tap(connect)
@@ -97,7 +97,7 @@ internal class PreferenceSyncFlowTest {
     }
 
     private fun AppTestScope.openSheet() {
-        openSettingsTab(string(Res.string.settings_library))
+        openSettingsCategory(string(Res.string.settings_group_sync))
         val row = hasText(string(Res.string.preference_sync_title)) and hasClickAction()
         onNode(row).performScrollTo()
         tap(row)

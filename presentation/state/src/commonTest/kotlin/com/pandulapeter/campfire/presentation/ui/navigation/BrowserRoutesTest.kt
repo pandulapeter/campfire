@@ -55,7 +55,7 @@ class BrowserRoutesTest {
         backStack = listOf(CampfireDestination.Songs),
         isSongsSearchOpen = false,
         isSetlistsSearchOpen = false,
-        settingsTab = SettingsTab.HOME,
+        settingsCategory = null,
     )
 
     private fun songDetails(vararg fileNames: String, setlistFileName: String? = null, index: Int = 0) =
@@ -74,7 +74,7 @@ class BrowserRoutesTest {
         isSetlistReordering = isSetlistReordering,
         isSongSelecting = isSongSelecting,
         isPlaying = isPlaying,
-        settingsTab = state.settingsTab,
+        settingsCategory = state.settingsCategory,
         currentSongFileNames = state.backStack.filterIsInstance<CampfireDestination.SongDetails>()
             .associate { it.id to it.songFileNames.getOrNull(it.initialIndex) },
         hasOverlay = hasOverlay,
@@ -92,9 +92,9 @@ class BrowserRoutesTest {
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Tuner)) to listOf("songs", "tuner"),
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Chords)) to listOf("songs", "chords"),
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Scales)) to listOf("songs", "scales"),
-        home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Settings)) to listOf("songs", "settings/general"),
-        home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Settings), settingsTab = SettingsTab.LIBRARY) to
-            listOf("songs", "settings/general", "settings/library"),
+        home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Settings)) to listOf("songs", "settings"),
+        home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Settings), settingsCategory = SettingsCategory.LIBRARY) to
+            listOf("songs", "settings", "settings/library"),
         home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho"))) to listOf("songs", "song/a"),
         home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("c.chopro"))) to listOf("songs", "song/c.chopro"),
         home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("катюша.cho"))) to
@@ -107,7 +107,7 @@ class BrowserRoutesTest {
     )
 
     @Test
-    fun `every screen - search and settings tab is an entry of its own`() =
+    fun `every screen - search and settings category is an entry of its own`() =
         statesWithPaths.forEach { (state, paths) -> assertEquals(paths, BrowserRoutes.paths(inputs(state))) }
 
     @Test
@@ -148,7 +148,7 @@ class BrowserRoutesTest {
             backStack = listOf(CampfireDestination.Songs, CampfireDestination.Settings, CampfireDestination.Onboarding(isOpenedFromSettings = true)),
         )
         val paths = BrowserRoutes.paths(inputs(state))
-        assertEquals(listOf("songs", "settings/general", "settings/general"), paths)
+        assertEquals(listOf("songs", "settings", "settings"), paths)
         assertEquals(paths.size, BrowserRoutes.entryCount(state))
         assertEquals(
             listOf<CampfireDestination>(CampfireDestination.Songs, CampfireDestination.Settings),
@@ -219,19 +219,23 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `the addresses of settings tabs since split open the tabs they became`() {
-        mapOf("settings/songs" to SettingsTab.SONG, "settings/preferences" to SettingsTab.GENERAL).forEach { (path, tab) ->
+    fun `the addresses of settings pages since split or folded open the categories they became`() {
+        mapOf(
+            "settings/songs" to SettingsCategory.SONG,
+            "settings/preferences" to SettingsCategory.GENERAL,
+            "settings/sharing" to SettingsCategory.SYNC,
+        ).forEach { (path, category) ->
             assertEquals(
-                tab,
-                BrowserRoutes.resolve(path = path, songs = songs, setlists = setlists, current = home, isPerformanceModeEnabled = false)?.settingsTab,
+                category,
+                BrowserRoutes.resolve(path = path, songs = songs, setlists = setlists, current = home, isPerformanceModeEnabled = false)?.settingsCategory,
             )
         }
     }
 
     @Test
-    fun `a bare settings address keeps the tab that was open`() = assertEquals(
-        SettingsTab.ABOUT,
-        BrowserRoutes.resolve(path = "settings", songs = songs, setlists = setlists, current = home.copy(settingsTab = SettingsTab.ABOUT), isPerformanceModeEnabled = false)?.settingsTab,
+    fun `a bare settings address opens the list of categories whichever was open`() = assertEquals(
+        null,
+        BrowserRoutes.resolve(path = "settings", songs = songs, setlists = setlists, current = home.copy(settingsCategory = SettingsCategory.ABOUT), isPerformanceModeEnabled = false)?.settingsCategory,
     )
 
     @Test
@@ -429,13 +433,13 @@ class BrowserRoutesTest {
     )
 
     @Test
-    fun `a settings tab’s address is opened forward with every main screen switched off`() {
+    fun `a settings category’s address is opened forward with every main screen switched off`() {
         val features = features(areSongsEnabled = false, areToolsEnabled = false)
-        val onFirstTab = home.copy(backStack = listOf(CampfireDestination.Settings))
-        val resolved = resolveForward("settings/library", depth = 1, features = features, current = onFirstTab)
+        val onList = home.copy(backStack = listOf(CampfireDestination.Settings))
+        val resolved = resolveForward("settings/library", depth = 1, features = features, current = onList)
         val restored = resolved?.withoutDisabledFeatures(features)
         assertEquals(listOf<CampfireDestination>(CampfireDestination.Settings), restored?.backStack)
-        assertEquals(SettingsTab.LIBRARY, restored?.settingsTab)
+        assertEquals(SettingsCategory.LIBRARY, restored?.settingsCategory)
     }
 
     @Test

@@ -35,7 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.tuner
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.flipSwitch
-import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -69,7 +69,7 @@ internal class FeaturesOffFlowTest {
 
         restart()
         awaitHome(CampfireDestination.Settings)
-        // The tab is not handed over, so Settings opens on General.
+        // The category is not handed over, so Settings opens on its list.
         tap(features())
         awaitText(string(Res.string.settings_everything_off))
         flipSwitch(Res.string.songs)
@@ -95,7 +95,7 @@ internal class FeaturesOffFlowTest {
     }
 
     /**
-     * Opens the screen named [title] where it is still a screen of its own, switches it off on Settings' Features tab
+     * Opens the screen named [title] where it is still a screen of its own, switches it off on Settings' Features page
      * (its row named [switchTitle] where the feature is named apart from its screen), and leaves Settings: its item is
      * gone, and the app is on [home], or on Settings where nothing else is left.
      */
@@ -106,7 +106,7 @@ internal class FeaturesOffFlowTest {
         switchTitle: StringResource = title,
     ) {
         if (onAllNodes(navigationItem(title)).fetchSemanticsNodes().isNotEmpty()) tap(navigationItem(title))
-        openSettingsTab(string(Res.string.settings_features))
+        openSettingsCategory(string(Res.string.settings_features))
         flipSwitch(switchTitle)
         waitForLibrary { stored(key) == false }
         if (home == null) return
@@ -137,7 +137,7 @@ internal class FeaturesOffFlowTest {
 
     private fun AppTestScope.features() = hasText(string(Res.string.settings_features)) and hasClickAction()
 
-    /** The navigation's item of a main screen, looked for only outside Settings, whose switches and tabs share its name. */
+    /** The navigation's item of a main screen, looked for only outside Settings, whose switches and categories share its name. */
     private fun AppTestScope.navigationItem(title: StringResource) = hasText(string(title)) and hasClickAction() and !isToggleable()
 }
 

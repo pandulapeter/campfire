@@ -23,15 +23,16 @@ import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
-import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_accent_color
 import com.pandulapeter.campfire.presentation.resources.settings_app_icon_launcher
+import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_blue
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_campfire
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_teal
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.flipSwitch
+import com.pandulapeter.campfire.screenshots.openSettingsCategory
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.contentOrNull
@@ -44,7 +45,7 @@ internal class AccentColorFlowTest {
 
     @Test
     fun `an accent and the icon switch are there beside a plain color alone, and what they hold is kept while Campfire is worn`() = runAppTest {
-        tap(navigationItem(Res.string.settings))
+        openSettingsCategory(string(Res.string.settings_general))
         assertNoAccents()
         assertNoIconSwitch()
 
@@ -66,7 +67,7 @@ internal class AccentColorFlowTest {
         assertNoIconSwitch()
 
         restart()
-        tap(navigationItem(Res.string.settings))
+        openSettingsCategory(string(Res.string.settings_general))
         pick(color(Res.string.settings_user_interface_theme_color_blue))
         waitForLibrary { stored("themeColor") == "blue" }
         accent(Res.string.settings_user_interface_theme_color_teal).assertIsSelected()
@@ -104,8 +105,6 @@ internal class AccentColorFlowTest {
         disc.performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
-
-    private fun AppTestScope.navigationItem(title: StringResource) = hasText(string(title)) and hasClickAction()
 
     private fun AppTestScope.stored(key: String) = storedPreferences()[key]?.jsonPrimitive?.contentOrNull
 }

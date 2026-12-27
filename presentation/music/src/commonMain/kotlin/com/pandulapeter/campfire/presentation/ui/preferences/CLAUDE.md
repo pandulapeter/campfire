@@ -11,7 +11,7 @@
 # :presentation — ui/preferences
 
 How the app looks and a song is read, played, clicked, backed, and shown to an audience: six pages, each drawn
-identically as a Settings tab of its own name and as a page of the Preferences sheet
+identically as a Settings category of its own name and as a page of the Preferences sheet
 (`dialogs/songDisplay/PreferencesSheet.kt`, `PreferencesContent`). **Never a second UI for the same setting**: a page is one component wherever it appears (the
 Metronome page is `ui/metronome`'s `MetronomePlaybackSection`, also the Metronome screen's second section, and the
 Backing page `ui/backing`'s `BackingSection`).
@@ -19,19 +19,19 @@ Backing page `ui/backing`'s `BackingSection`).
 ## Layout
 
 - The pages are picked by a connected button group (`PreferencesPageButtons`), as the tools are switched: an icon each,
-  the picked one named and wider (six of them, song details' most, are set tighter, to fit a 360 dp phone). Never a second
-  tab row (tabs nested in Settings') nor chips (read as a setting). A page switched off or on with the sheet open (the
+  the picked one named and wider (six of them, song details' most, are set tighter, to fit a 360 dp phone). Never tabs nor
+  chips (read as a setting). A page switched off or on with the sheet open (the
   toolbar's Metronome) narrows away or widens in, never snaps; a picked page leaving hands the pick to the first.
 - **The sheet's buttons are pinned at its bottom** (`PreferencesFrame`, over `ui/dialogs/sheet`'s `SheetFooterFrame`):
   the page scrolls above them and fades out at its bottom edge, so another page is picked from anywhere down this one,
   within the thumb's reach. The sheet takes each page's height, its top edge moving; the buttons stay on its bottom edge
   meanwhile (`SheetFooterFrame` places them itself, in the pass the page changes the lag in), and the page snaps to its
-  size so the sheet's own height animation is the only one. Settings has no buttons: its own tab row picks the page, as
-  nested navigation (tabs over buttons) read as two.
+  size so the sheet's own height animation is the only one. Settings has no buttons: its own list or pane picks the
+  page, as nested navigation read as two.
 - Pages: General, Song, Chords, Metronome, Backing, Audience, in the same order everywhere. Every switch that adds to song
   details' dock is in the Song page's Dock section. The Metronome page stays with the metronome off while the backing
   tracks are on, since a backing's click and count-in play in it.
-- Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
+- Pages crossfade; each keeps its own scroll position, as Settings' categories do, and the open page's button pressed again
   scrolls it to the top.
 - Nothing is typed into the Preferences, so the pinned buttons never meet the keyboard.
 

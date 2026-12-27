@@ -619,7 +619,7 @@
     <string name="recently_deleted_delete_all">Șterge tot</string>
     <string name="recently_deleted_delete_confirmation">Ștergi definitiv „%1$s”? Acțiunea nu poate fi anulată.</string>
     <string name="recently_deleted_delete_all_confirmation">Tot ce se află la „Șterse recent” va fi șters definitiv. Acțiunea nu poate fi anulată.</string>
-    <string name="recently_deleted_kept">O copie se păstrează 30 de zile în Setări, în fila Bibliotecă, la „Șterse recent”.</string>
+    <string name="recently_deleted_kept">O copie se păstrează 30 de zile în Setări, pe pagina Bibliotecă, la „Șterse recent”.</string>
     <string name="recently_deleted_not_kept">S-a șters „%1$s”, dar nu s-a putut păstra o copie</string>
     <string name="settings_library_delete">Șterge biblioteca</string>
     <string name="settings_library_delete_confirmation">Toate cântecele, listele și stilurile de pe acest dispozitiv vor fi șterse, împreună cu tot ce se află la „Șterse recent”. Acțiunea nu poate fi anulată și nu se păstrează nimic de restaurat mai târziu.</string>
@@ -711,7 +711,6 @@
     <string name="settings_group_sections">Secțiuni</string>
     <string name="preferences_page_song">Cântec</string>
     <string name="preferences_page_audience">Public</string>
-    <string name="settings_group_diagrams">Diagrame</string>
     <string name="settings_group_chord_names">Nume</string>
     <string name="settings_instrument">Instrument</string>
     <string name="settings_instrument_description">Instrumentul din mâinile tale și acordajul lui, după care se iau diagramele, tabulaturile și acordorul</string>
@@ -792,6 +791,17 @@
     <string name="instrument_no_chord_diagrams">%1$s · Fără diagrame de acorduri</string>
     <string name="instrument_keyboard_description">Notele fiecărui acord, cu capodastrul inclus în transpunere</string>
     <string name="instrument_other_description">Fără corzi, fără diagrame de acorduri</string>
+    <string name="settings_category_group_app">Aplicație</string>
+    <string name="settings_category_group_playing">Interpretare</string>
+    <string name="settings_summary_general">Doar citire, temă și limbă</string>
+    <string name="settings_summary_library">Import, export, stocare și elemente șterse recent</string>
+    <string name="settings_summary_features">Ecrane, extra și servicii online</string>
+    <string name="settings_summary_song">Dispunere, text, acorduri și dock</string>
+    <string name="settings_summary_chords">Instrument, acordaj, notație și capodastru</string>
+    <string name="settings_summary_metronome">Sunet, volum și subdiviziune</string>
+    <string name="settings_summary_backing">Numărătoare și volume</string>
+    <string name="settings_summary_audience">Fundal și conținut</string>
+    <string name="settings_summary_about">Ajutor, evaluare și licențe</string>
     <string name="settings_general">General</string>
     <string name="settings_onboarding">Configurează Campfire din nou</string>
     <string name="settings_onboarding_description">Alege din nou aspectul, instrumentul și funcțiile, pas cu pas</string>
@@ -1872,6 +1882,7 @@
     <string name="settings_sync_disconnect_confirmation_failed_google_drive">Deconectezi contul Google Drive? Campfire uită contul și oprește sincronizarea. Nu se șterge nimic nici din bibliotecă, nici din dosarul din cloud.</string>
     <string name="settings_sync_now">Sincronizează acum</string>
     <string name="settings_sync_never">Nesincronizat încă</string>
+    <string name="settings_sync_not_connected">Neconectat</string>
     <string name="settings_sync_last_synced_moments_ago">Ultima sincronizare reușită: acum câteva clipe</string>
     <plurals name="settings_sync_last_synced_minutes_ago">
         <item quantity="one">Ultima sincronizare reușită: acum un minut</item>
@@ -2169,7 +2180,7 @@
     <string name="settings_sync_library_moved">Un alt dispozitiv a mutat această bibliotecă la alt serviciu de sincronizare pe %1$s. Ca să sincronizezi în continuare cu el, deconectează-te aici și conectează acel serviciu.</string>
     <string name="settings_sync_library_moved_keep">Continuă sincronizarea aici</string>
     <string name="preference_sync_title">Sincronizează preferințele</string>
-    <string name="preference_sync_off">Fiecare dispozitiv le păstrează pe ale sale</string>
+    <string name="preference_sync_off">Funcții, culori, dispunerea cântecelor și altele</string>
     <string name="preference_sync_on">Comune cu celelalte dispozitive ale tale</string>
     <string name="preference_sync_waiting">Așteaptă alegerea ta</string>
     <string name="preference_sync_switch">Sincronizează pe acest dispozitiv</string>
