@@ -272,6 +272,8 @@ public object ChordSheetConverter {
         val positions = Positions(line.spans.sumOf { it.text.length })
         val bidi = if (line.spans.any { it.pieces.isNotEmpty() }) ChordSheetBidiAnchors.Builder() else null
         var previous: ChordSheet.Span? = null
+        // Kept beside the text: on the web every read of a StringBuilder being written copies all of it, once a word here.
+        var last = ' '
         for (span in line.spans) {
             val value = normalize(clean(span.text))
             if (value.isEmpty()) continue
@@ -283,7 +285,7 @@ public object ChordSheetConverter {
                 val gap = span.start - before.end
                 // The font size keeps letter spacing out of it: a PDF positions every glyph on its own, and a narrow
                 // one's own advance is less than the extra space a document may put between all of its letters.
-                if ((gap > maxOf(width * 0.3, span.size * 0.15) || span.start == before.start && chord(value) && chord(before.text)) && text.lastOrNull() != ' ' && value.first() != ' ') {
+                if ((gap > maxOf(width * 0.3, span.size * 0.15) || span.start == before.start && chord(value) && chord(before.text)) && last != ' ' && value.first() != ' ') {
                     val count = if (span.isMonospace) (gap / width).roundToInt().coerceIn(1, 1000) else 1
                     repeat(count) { index ->
                         text.append(' ')
@@ -297,6 +299,7 @@ public object ChordSheetConverter {
             value.forEachIndexed { index, c -> text.append(c); positions.add(drawn?.get(index) ?: (span.start + columns[index] * width)) }
             bidi?.span(span, { c, before, after -> clean(c, before, after) }, value, ((span.end - span.start) / value.length).coerceAtLeast(0.01))
             previous = span
+            last = value.last()
         }
         val result = text.toString().trimEnd()
         return Rendered(result, positions.take(result.length), line, bidi = bidi?.build())
