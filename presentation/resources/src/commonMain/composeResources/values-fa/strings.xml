@@ -515,7 +515,7 @@
     <string name="setlists_archive">بایگانی فهرست اجرا</string>
     <string name="setlists_unarchive">خارج کردن از بایگانی</string>
     <string name="setlists_archived">بایگانی‌شده</string>
-    <!-- Spoken for the share icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <!-- Spoken for the people icon on a setlist's header and a song's card, for one shared as a public link. -->
     <string name="shared_link_mark">به اشتراک گذاشته‌شده با پیوند</string>
     <string name="section_header_expanded">باز</string>
     <string name="section_header_collapsed">بسته</string>

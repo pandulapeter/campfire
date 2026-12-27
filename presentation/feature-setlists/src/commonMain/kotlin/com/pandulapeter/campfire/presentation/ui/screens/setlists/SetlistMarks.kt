@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.data.model.follow.FollowedMark
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_archive
-import com.pandulapeter.campfire.presentation.resources.ic_share
+import com.pandulapeter.campfire.presentation.resources.ic_people
 import com.pandulapeter.campfire.presentation.resources.setlists_archived
 import com.pandulapeter.campfire.presentation.resources.shared_link_mark
 import com.pandulapeter.campfire.presentation.ui.components.labels.icon
@@ -37,7 +37,7 @@ internal fun SetlistMarks(
         description = stringResource(Res.string.setlists_archived),
     )
     NameMark(
-        icon = if (isShared) painterResource(Res.drawable.ic_share) else null,
+        icon = if (isShared) painterResource(Res.drawable.ic_people) else null,
         description = stringResource(Res.string.shared_link_mark),
     )
     NameMark(

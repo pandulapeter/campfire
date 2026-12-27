@@ -561,7 +561,7 @@
     <string name="setlists_archive">Archivovat setlist</string>
     <string name="setlists_unarchive">Obnovit z archivu</string>
     <string name="setlists_archived">Archivovaný</string>
-    <!-- Spoken for the share icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <!-- Spoken for the people icon on a setlist's header and a song's card, for one shared as a public link. -->
     <string name="shared_link_mark">Sdíleno odkazem</string>
     <string name="section_header_expanded">Rozbaleno</string>
     <string name="section_header_collapsed">Sbaleno</string>

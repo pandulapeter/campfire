@@ -19,7 +19,8 @@
 - The title carries its `{subtitle}` in parentheses, as everywhere: a "Live" copy by the same artist is told apart by
   nothing else.
 - What is shared or followed is marked by an icon before the title (`SongLinkMarks`), as on a setlist's header and in
-  song details, never also by a label or on the details line. A setlist's rows leave it to the header.
+  song details, never also by a label or on the details line: people for shared, a person for followed, and not the share, link, or
+  sync icon, each of which is an action or another status elsewhere. A setlist's rows leave it to the header.
 - `CenteredSongCardContent` is laid out by hand, since a `ListItem` pins a three-line item to its top and grows it to
   88dp.
 - `DragHandle` is narrower than the overflow button, so the button lands exactly where it does on the songs screen.
