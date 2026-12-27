@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.components.labels
 import com.pandulapeter.campfire.data.model.follow.FollowedMark
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_cloud_off
-import com.pandulapeter.campfire.presentation.resources.ic_sync
+import com.pandulapeter.campfire.presentation.resources.ic_person
 import com.pandulapeter.campfire.presentation.resources.songs_tags_followed
 import com.pandulapeter.campfire.presentation.resources.songs_tags_no_longer_updated
 
@@ -26,6 +26,6 @@ val FollowedMark.label
 /** The icon of the mark, which tells it from a tag somebody gave that name. */
 val FollowedMark.icon
     get() = when (this) {
-        FollowedMark.FOLLOWED -> Res.drawable.ic_sync
+        FollowedMark.FOLLOWED -> Res.drawable.ic_person
         FollowedMark.NO_LONGER_UPDATED -> Res.drawable.ic_cloud_off
     }

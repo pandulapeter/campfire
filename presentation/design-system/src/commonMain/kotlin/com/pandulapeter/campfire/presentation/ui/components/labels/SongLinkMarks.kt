@@ -16,13 +16,13 @@ import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.data.model.follow.FollowedMark
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_link
+import com.pandulapeter.campfire.presentation.resources.ic_share
 import com.pandulapeter.campfire.presentation.resources.shared_link_mark
 import com.pandulapeter.campfire.presentation.ui.components.NameMark
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What stands before the title of a song that others see through a link, on its card and in song details alike: the link
+ * What stands before the title of a song that others see through a link, on its card and in song details alike: the share mark
  * of one the reader shares ([isShared]), or the mark of one somebody else shares with them ([followedMark]). It grows
  * with the text it stands before.
  */
@@ -33,7 +33,7 @@ fun SongLinkMarks(
 ) {
     val size = with(LocalDensity.current) { 18.sp.toDp() }
     NameMark(
-        icon = if (isShared) painterResource(Res.drawable.ic_link) else null,
+        icon = if (isShared) painterResource(Res.drawable.ic_share) else null,
         description = stringResource(Res.string.shared_link_mark),
         size = size,
         gap = 6.dp,

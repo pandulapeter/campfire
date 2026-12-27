@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.followed_follow
 import com.pandulapeter.campfire.presentation.resources.followed_follow_explanation
-import com.pandulapeter.campfire.presentation.resources.ic_sync
+import com.pandulapeter.campfire.presentation.resources.ic_person
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -58,7 +58,7 @@ internal fun ImportReviewFollow(
             onClick = onFollow,
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         ) {
-            Icon(modifier = Modifier.size(ButtonDefaults.IconSize), painter = painterResource(Res.drawable.ic_sync), contentDescription = null)
+            Icon(modifier = Modifier.size(ButtonDefaults.IconSize), painter = painterResource(Res.drawable.ic_person), contentDescription = null)
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
             Text(stringResource(Res.string.followed_follow))
         }

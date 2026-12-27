@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import com.pandulapeter.campfire.presentation.resources.followed_follow
-import com.pandulapeter.campfire.presentation.resources.ic_sync
+import com.pandulapeter.campfire.presentation.resources.ic_person
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -182,7 +182,7 @@ private val ImportPreviewAction.icon
         ImportPreviewAction.IMPORT, ImportPreviewAction.IMPORT_REVIEW -> Res.drawable.ic_import
         ImportPreviewAction.IMPORT_AS_COPY -> Res.drawable.ic_duplicate
         ImportPreviewAction.REPLACE -> Res.drawable.ic_update
-        ImportPreviewAction.FOLLOW -> Res.drawable.ic_sync
+        ImportPreviewAction.FOLLOW -> Res.drawable.ic_person
     }
 
 /**

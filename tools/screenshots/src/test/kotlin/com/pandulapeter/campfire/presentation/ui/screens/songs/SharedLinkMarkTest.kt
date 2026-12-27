@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.screenshots.sharedLinksMirror
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 
-/** The link that marks what is shared: on the shared song's card, and on the shared setlist's header, never on the songs it names there, but on each of them once it is opened. */
+/** The icon that marks what is shared: on the shared song's card, and on the shared setlist's header, never on the songs it names there, but on each of them once it is opened. */
 @OptIn(ExperimentalTestApi::class)
 internal class SharedLinkMarkTest {
 

@@ -515,7 +515,7 @@
     <string name="setlists_archive">Archivar repertorio</string>
     <string name="setlists_unarchive">Desarchivar repertorio</string>
     <string name="setlists_archived">Archivado</string>
-    <!-- Spoken for the link icon on a setlist's header and a song's card, for one shared as a public link. -->
+    <!-- Spoken for the share icon on a setlist's header and a song's card, for one shared as a public link. -->
     <string name="shared_link_mark">Enlace compartido</string>
     <string name="section_header_expanded">Expandido</string>
     <string name="section_header_collapsed">Contraído</string>
