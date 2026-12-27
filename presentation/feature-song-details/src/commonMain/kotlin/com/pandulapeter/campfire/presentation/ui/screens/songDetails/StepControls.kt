@@ -20,6 +20,9 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import com.pandulapeter.campfire.presentation.resources.song_details_back_to_top
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,19 +33,24 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -99,7 +107,9 @@ import org.jetbrains.compose.resources.painterResource
  * songs of a setlist with no backing too where another one has it, so that the press that steps on to a song never leaves
  * its play under the finger, where one press too many would start it. Its [stopButton]'s room opens while it has something
  * to stop ([hasStopButton]) on the other side of the step button beside it, for the same reason: the step buttons stay
- * where they are as a backing starts and stops, the dots and the controls of a song scrolling by itself giving way.
+ * where they are as a backing starts and stops, the dots and the controls of a song scrolling by itself giving way. A song
+ * that needs no step button there has the stop beside the play instead, sliding away as that button arrives
+ * ([rememberRoomBeforeStop]).
  */
 @Composable
 internal fun BoxScope.StepControls(
@@ -177,7 +187,7 @@ internal fun BoxScope.StepControls(
             forward = forward,
             contentPadding = contentPadding,
             rowDirection = rowDirection,
-            backing = BackingRooms(backingRoom, backingButton, stopRoom, stopButton),
+            backing = BackingRooms(backingRoom, backingButton, hasStopButton, stopRoom, stopButton),
         )
     } else {
         StepColumn(
@@ -185,7 +195,7 @@ internal fun BoxScope.StepControls(
             back = back,
             forward = forward,
             contentPadding = contentPadding,
-            backing = BackingRooms(backingRoom, backingButton, stopRoom, stopButton),
+            backing = BackingRooms(backingRoom, backingButton, hasStopButton, stopRoom, stopButton),
         )
     }
 }
@@ -194,10 +204,34 @@ internal fun BoxScope.StepControls(
 private class BackingRooms(
     val backingRoom: Dp,
     val backingButton: @Composable () -> Unit,
+    val hasStopButton: Boolean,
     val stopRoom: Dp,
     val stopButton: @Composable () -> Unit,
 ) {
     val room get() = backingRoom + stopRoom
+}
+
+/**
+ * The room between the backing's play and its stop: the step button's that stands there, none where that button is gone
+ * ([isStepButtonVisible]), so that the two are side by side. It opens and closes in step with that button's own arrival
+ * and leaving, but only while the stop is there ([hasStopButton]): one arriving comes where it belongs, and one leaving
+ * stays where it was, never sliding under the finger that has just stepped on to another song.
+ */
+@Composable
+private fun rememberRoomBeforeStop(hasStopButton: Boolean, isStepButtonVisible: Boolean): State<Dp> {
+    val target = if (isStepButtonVisible) STEP_BUTTON_ROOM else 0.dp
+    val room = remember { Animatable(target, Dp.VectorConverter) }
+    var isStopPlaced by remember { mutableStateOf(false) }
+    LaunchedEffect(hasStopButton, target) {
+        val wasStopPlaced = isStopPlaced
+        isStopPlaced = hasStopButton
+        when {
+            !hasStopButton -> Unit
+            wasStopPlaced -> room.animateTo(target, spring(stiffness = Spring.StiffnessMediumLow))
+            else -> room.snapTo(target)
+        }
+    }
+    return room.asState()
 }
 
 /**
@@ -244,8 +278,7 @@ private fun BoxScope.StepColumn(
             .fillMaxHeight(),
         stepper = stepper,
     )
-    // A song that fits has no next button for the stop to stand above.
-    val nextRoom by animateDpAsState(if (forward.isVisible) STEP_BUTTON_SIZE + STEP_BUTTON_GAP else 0.dp)
+    val nextRoom by rememberRoomBeforeStop(backing.hasStopButton, isStepButtonVisible = forward.isVisible)
     // Centred over the next button, narrower than the column; before the backing's button, which is read as the last.
     Box(
         modifier = Modifier
@@ -288,6 +321,12 @@ private fun BoxScope.StepRow(
     val layoutDirection = LocalLayoutDirection.current
     // The screen's end is the row's end where the row reads as the screen does, else its start.
     val isBackingLast = rowDirection == layoutDirection
+    val roomBeforeStop = rememberRoomBeforeStop(backing.hasStopButton, isStepButtonVisible = if (isBackingLast) forward.isVisible else back.isVisible)
+    // Moved over the step button's room rather than that room closed, which would move the dots.
+    val stopModifier = Modifier.offset {
+        val slide = (STEP_BUTTON_ROOM - roomBeforeStop.value).roundToPx()
+        IntOffset(x = if (isBackingLast) slide else -slide, y = 0)
+    }
     CompositionLocalProvider(LocalLayoutDirection provides rowDirection) {
         Row(
             modifier = Modifier
@@ -305,7 +344,7 @@ private fun BoxScope.StepRow(
             }
             // Each button keeps its room while it is gone, so the dots stay centered between where the two would be.
             Box(modifier = Modifier.size(STEP_BUTTON_SIZE)) { StepButton(look = back, icon = painterResource(Res.drawable.ic_move_up)) }
-            if (!isBackingLast) BackingSlot(room = backing.stopRoom, isGapAfter = false, button = backing.stopButton)
+            if (!isBackingLast) BackingSlot(modifier = stopModifier, room = backing.stopRoom, isGapAfter = false, button = backing.stopButton)
             StepProgressIndicator(
                 modifier = Modifier
                     .weight(1f)
@@ -314,7 +353,7 @@ private fun BoxScope.StepRow(
                 stepper = stepper,
                 isHorizontal = true,
             )
-            if (isBackingLast) BackingSlot(room = backing.stopRoom, isGapAfter = true, button = backing.stopButton)
+            if (isBackingLast) BackingSlot(modifier = stopModifier, room = backing.stopRoom, isGapAfter = true, button = backing.stopButton)
             Box(modifier = Modifier.size(STEP_BUTTON_SIZE)) { StepButton(look = forward, icon = painterResource(Res.drawable.ic_move_down)) }
             if (isBackingLast) BackingSlot(room = backing.backingRoom, isGapAfter = false, button = backing.backingButton)
         }
@@ -327,11 +366,12 @@ private fun BoxScope.StepRow(
  */
 @Composable
 private fun BackingSlot(
+    modifier: Modifier = Modifier,
     room: Dp,
     isGapAfter: Boolean,
     button: @Composable () -> Unit,
 ) = Box(
-    modifier = Modifier
+    modifier = modifier
         .width(room)
         .height(STEP_BUTTON_SIZE)
         .wrapContentWidth(align = if (isGapAfter) Alignment.Start else Alignment.End, unbounded = true)
@@ -339,8 +379,11 @@ private fun BackingSlot(
     contentAlignment = Alignment.CenterStart,
 ) { button() }
 
-/** How much room the backing's button takes beside the step buttons: its own and a gap. */
-private val BACKING_BUTTON_ROOM = STEP_BUTTON_SIZE + STEP_BUTTON_GAP
+/** How much room a step button takes beside the backing's buttons: its own and a gap. */
+private val STEP_BUTTON_ROOM = STEP_BUTTON_SIZE + STEP_BUTTON_GAP
+
+/** How much room the backing's button takes beside the step buttons, being as large as one of them. */
+private val BACKING_BUTTON_ROOM = STEP_BUTTON_ROOM
 
 @Composable
 private fun StepButton(

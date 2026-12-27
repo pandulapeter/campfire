@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -22,11 +23,13 @@ import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_next_section
 import com.pandulapeter.campfire.presentation.resources.song_details_scroll_down
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
@@ -95,6 +98,14 @@ internal class SongBackingFloatingButtonTest {
     }
 
     @Test
+    fun `a short song’s stop is right above its play and gives way as a larger text brings the next button`() =
+        stopBesidePlay(pageTurn = PageTurn.PAGE, isRow = false)
+
+    @Test
+    fun `in a row a short song’s stop is right beside its play and slides aside as a larger text brings the next button`() =
+        stopBesidePlay(pageTurn = PageTurn.COLUMN, isRow = true)
+
+    @Test
     fun `a song with no backing has no backing button`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n\n{start_of_verse}\nWords with no chords\n{end_of_verse}\n".encodeToByteArray()),
     ) {
@@ -102,6 +113,43 @@ internal class SongBackingFloatingButtonTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("Words with no chords", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
         onNode(playButton()).assertDoesNotExist()
+    }
+
+    private fun stopBesidePlay(pageTurn: PageTurn, isRow: Boolean) = runAppTest(
+        window = TestWindow.DESKTOP,
+        pageTurn = pageTurn,
+        libraryFiles = mapOf(SONG_PATH to SHORT_SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        onNode(nextButton()).assertDoesNotExist()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        onNode(playButton()).performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        onNode(pauseButton()).performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(resumeButton()).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        val play = onNode(resumeButton()).fetchSemanticsNode().boundsInRoot
+        val besidePlay = onNode(stopButton()).fetchSemanticsNode().boundsInRoot
+        assertEquals(isRow, besidePlay.right <= play.left, "The buttons are not laid out as the test means them to be.")
+        val gap = if (isRow) play.left - besidePlay.right else play.top - besidePlay.bottom
+        assertTrue(gap in 0f..play.width / 2, "The stop is not right beside the play: $besidePlay, $play.")
+
+        val fontScale = viewModel.fontScaleController.fontScale
+        viewModel.fontScaleController.setFontScale(LARGE_FONT_SCALE)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(nextButton()).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        val next = onNode(nextButton()).fetchSemanticsNode().boundsInRoot
+        val beyondNext = onNode(stopButton()).fetchSemanticsNode().boundsInRoot
+        assertTrue(if (isRow) beyondNext.right <= next.left else beyondNext.bottom <= next.top, "The stop did not make room for the next button: $beyondNext, $next.")
+        assertEquals(play, onNode(resumeButton()).fetchSemanticsNode().boundsInRoot, "The play moved.")
+
+        viewModel.fontScaleController.setFontScale(fontScale)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(nextButton()).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        assertEquals(besidePlay, onNode(stopButton()).fetchSemanticsNode().boundsInRoot, "The stop did not come back beside the play.")
     }
 
     private fun AppTestScope.playPauseAndResumeFromFloatingButton() {
@@ -133,6 +181,8 @@ internal class SongBackingFloatingButtonTest {
 
     private fun AppTestScope.resumeButton() = hasContentDescription(string(Res.string.song_details_backing_resume)) and hasClickAction()
 
+    private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+
     private fun AppTestScope.nextButton(): SemanticsMatcher = listOf(
         Res.string.song_details_next_section,
         Res.string.song_details_next_page,
@@ -144,6 +194,7 @@ internal class SongBackingFloatingButtonTest {
         const val TITLE = "Campfire floating backing test"
         const val SONG_PATH = "songs/campfire_tests-floating_backing.cho"
         const val INTRO = "Spark intro"
+        const val LARGE_FONT_SCALE = 2f
 
         private val VERSES = (1..12).joinToString("\n\n") { verse ->
             """
@@ -154,7 +205,7 @@ internal class SongBackingFloatingButtonTest {
             {end_of_verse}
             """.trimIndent()
         }
-        val SONG = """
+        private val HEAD = """
             {title: $TITLE}
             {artist: Campfire Tests}
             {key: G}
@@ -163,6 +214,8 @@ internal class SongBackingFloatingButtonTest {
             | G . . . | C . . . | D . . . | G . . . |
             {end_of_grid}
 
-        """.trimIndent() + "\n" + VERSES + "\n"
+        """.trimIndent() + "\n"
+        val SONG = HEAD + VERSES + "\n"
+        val SHORT_SONG = HEAD + VERSES.split("\n\n").take(2).joinToString("\n\n") + "\n"
     }
 }
