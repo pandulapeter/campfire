@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.preference_sync_waiting
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_unknown
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnecting
 import com.pandulapeter.campfire.presentation.resources.settings_sync_not_connected
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 
@@ -29,10 +30,15 @@ import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 internal fun syncSummary(syncController: SyncController): String {
     val syncState by syncController.syncState.collectAsStateWithLifecycle()
     val isWaitingForUser by syncController.isWaitingForUser.collectAsStateWithLifecycle()
+    val isDisconnecting by syncController.isDisconnecting.collectAsStateWithLifecycle()
     return when (val state = syncState) {
         SyncState.Disconnected -> stringResource(Res.string.settings_sync_not_connected)
         is SyncState.Connecting -> stringResource(Res.string.settings_sync_connecting)
         is SyncState.ConnectionFailed -> stringResource(Res.string.settings_sync_connection_failed_unknown)
-        is SyncState.Connected -> if (isWaitingForUser) stringResource(Res.string.preference_sync_waiting) else state.statusText()
+        is SyncState.Connected -> when {
+            isDisconnecting -> stringResource(Res.string.settings_sync_disconnecting)
+            isWaitingForUser -> stringResource(Res.string.preference_sync_waiting)
+            else -> state.statusText()
+        }
     }
 }
