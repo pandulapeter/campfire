@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,8 +27,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_PAGE_PADDING
+import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.collapsingVertically
+import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.shrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.topEdgeFadeHeight
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsCategory
 import com.pandulapeter.campfire.presentation.ui.settingsPage.PAGE_TOP_PADDING
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SETTINGS_CATEGORY_PANE_WIDTH
@@ -56,7 +59,8 @@ internal fun SettingsCategoryPane(
 ) = Column(
     modifier = modifier
         .fillMaxHeight()
-        .verticalScroll(scrollState)
+        .fadingTopEdge(scrollState, MaterialTheme.colorScheme.background, height = topEdgeFadeHeight(contentPadding.calculateTopPadding()))
+        .bounceVerticalScroll(scrollState)
         .padding(contentPadding)
         .width(SETTINGS_CATEGORY_PANE_WIDTH)
         .padding(start = TOOL_PAGE_PADDING, end = 12.dp, top = PAGE_TOP_PADDING, bottom = PAGE_TOP_PADDING),

@@ -465,4 +465,4 @@ val EDGE_FADE_SIZE = 24.dp
  * edge and the clock is read over the background, while what is below the inset is drawn whole. At least
  * [EDGE_FADE_SIZE], which is all a window with no status bar (the desktop, the web) has to fade through.
  */
-internal fun topEdgeFadeHeight(topInset: Dp) = maxOf(topInset, EDGE_FADE_SIZE)
+fun topEdgeFadeHeight(topInset: Dp) = maxOf(topInset, EDGE_FADE_SIZE)
