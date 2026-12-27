@@ -53,6 +53,9 @@ internal class PrintInlineChords(private val rooms: LineWithPictureRooms, isRigh
     /** Where the words of the line as the song writes it are in [line]. */
     val places = rooms.placesIn(words)
 
+    /** Each chord in [line] with its brackets, which a row's end never cuts in two: an import would read neither half. */
+    val chordRanges = inline.chordRanges
+
     /** Where each chord is written in [line], by its place in the words of the song's line. */
     val chordStarts = rooms.written.chords.indices.associate { rooms.written.chords[it].position to inline.chordRanges[it].first }
 

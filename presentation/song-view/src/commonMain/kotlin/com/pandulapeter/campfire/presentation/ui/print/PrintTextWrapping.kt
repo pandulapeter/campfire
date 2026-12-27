@@ -11,8 +11,11 @@ package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.chordpro.text.Graphemes
 
-/** Preserve every character (including spaces used as chord anchors), splitting at words where there is room. */
-internal fun wrapPrintText(text: String, width: Float, measure: (String) -> Float): List<String> {
+/**
+ * Preserve every character (including spaces used as chord anchors), splitting at words where there is room, and inside one
+ * of the [unbroken] ranges of the text only where it is wider than a line of its own.
+ */
+internal fun wrapPrintText(text: String, width: Float, unbroken: List<IntRange> = emptyList(), measure: (String) -> Float): List<String> {
     if (text.isEmpty()) return listOf("")
     if (measure(text) <= width) return listOf(text)
     val result = mutableListOf<String>()
@@ -50,6 +53,7 @@ internal fun wrapPrintText(text: String, width: Float, measure: (String) -> Floa
             // the start of the cluster, or past its end where the cluster is all the fragment has.
             val clusterStart = Graphemes.clusterStart(text, end)
             end = if (clusterStart > start) clusterStart else Graphemes.clusterEnd(text, start)
+            unbroken.firstOrNull { it.first < end && end <= it.last }?.let { if (it.first > start) end = it.first }
         }
         result += text.substring(start, end)
         start = end
