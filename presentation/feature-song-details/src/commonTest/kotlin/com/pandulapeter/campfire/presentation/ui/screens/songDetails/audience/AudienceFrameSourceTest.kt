@@ -260,6 +260,8 @@ internal class AudienceFrameSourceTest {
     fun `the empty rows of a tab part neither its section nor the page`() {
         val pieces = listOf(0 to 10, 10 to 20, 20 to 20, 20 to 20, 20 to 30, 30 to 40).mapIndexed { item, (start, end) -> SongPiece(start = start, end = end, section = 0, items = item..item) }
         assertEquals(listOf(ShownItems(0, 0..5)), pieces.filter { it.end > it.start }.toShownItems(pieces))
+        // A page that scrolls by itself is made of every piece it reaches over, the empty ones among them.
+        assertEquals(listOf(ShownItems(0, 0..5)), pieces.toShownItems(pieces))
         assertEquals(listOf(ShownItems(0, 0..3)), pieces.take(2).toShownItems(pieces))
         assertEquals(listOf(ShownItems(0, 0..0), ShownItems(0, 4..4)), listOf(pieces[0], pieces[4]).toShownItems(pieces))
     }

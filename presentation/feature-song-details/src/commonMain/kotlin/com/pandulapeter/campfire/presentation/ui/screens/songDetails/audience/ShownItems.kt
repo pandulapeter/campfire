@@ -22,12 +22,13 @@ internal data class ShownItems(
 
 /**
  * What the [pieces][SongPiece] on the performer's page hold, a section cut into several of them named once for each run. A
- * tab or a tune has pieces of no height for the rows it might have had on a narrower page, which are on no page themselves:
- * those of [all] the song's go with the piece before them, so that what stands around them is still one run.
+ * tab or a tune has pieces of no height for the rows it might have had on a narrower page, which are on no page themselves,
+ * whether or not they are among these: those of [all] the song's go with the piece before them, so that what stands around
+ * them is still one run.
  */
 internal fun List<SongPiece>.toShownItems(all: List<SongPiece>): List<ShownItems> {
     val emptyPieces = all.filter { it.end <= it.start }.associateBy { it.section to it.items.first }
-    return fold(mutableListOf()) { shown, piece ->
+    return filter { it.end > it.start }.fold(mutableListOf()) { shown, piece ->
         var end = piece.items.last
         while (true) end = emptyPieces[piece.section to end + 1]?.items?.last ?: break
         val last = shown.lastOrNull()
