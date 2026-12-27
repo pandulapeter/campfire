@@ -216,7 +216,7 @@ try {
     for (const [address, expectedPath] of [
         ['setlists', 'setlists'], ['metronome', 'metronome'], ['tuner', 'tuner'], ['chords', 'chords'],
         ['scales', 'scales'],
-        ['settings', 'settings/general'], ['settings/about', 'settings/about'], [`song/${song}`, `song/${song}`],
+        ['settings', 'settings'], ['settings/about', 'settings/about'], [`song/${song}`, `song/${song}`],
         [`setlist/${setlistSong}`, `setlist/${setlistSong}`], [`song/${song}/edit`, `song/${song}/edit`],
     ]) {
         await load(`?/${address}`, `/app/${expectedPath}`);
