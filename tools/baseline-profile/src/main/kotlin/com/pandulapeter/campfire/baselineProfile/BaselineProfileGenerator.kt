@@ -142,6 +142,9 @@ class BaselineProfileGenerator {
         }
         waitFor(By.text("Settings"))?.click()
         device.waitForIdle()
+        // A phone opens on the list of the categories, with none of their pages composed.
+        waitFor(By.text("General"))?.click()
+        device.waitForIdle()
     }
 
     @Test

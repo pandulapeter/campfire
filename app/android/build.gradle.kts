@@ -127,6 +127,7 @@ tasks.matching { it.name == "generateBaselineProfile" }.configureEach {
         "screens/chords/ChordsScreenKt",
         "screens/scales/ScalesScreenKt",
         "screens/settings/SettingsScreenKt",
+        "screens/settings/SettingsCategoryContentKt",
     ).map { "Lcom/pandulapeter/campfire/presentation/ui/$it;" }
     doLast {
         val rules = profile.asFile.readText()
