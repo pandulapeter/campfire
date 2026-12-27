@@ -70,8 +70,8 @@ import com.pandulapeter.campfire.presentation.ui.update.hasUpdateCheckSwitch
  * singer is not handed a metronome and a band that plays from one list is not handed a setlist tab. The Screens group is
  * the navigation's items in their order - songs, setlists, backing tracks, metronome, tuner, chords, scales - and the
  * Extras group the parts of the songs that are no screen of their own; how a song is read is none of theirs: that is
- * the Song and the Chords tabs'. The switches that let the app reach the network are a group of their own, so that what can make a
- * request is found in one place rather than among the rest.
+ * the Song and the Chords pages'. The switches that let the app reach the network are a group of their own, so that what
+ * can make a request is found in one place rather than among the rest.
  *
  * @param isAudienceScreenSupported Whether this platform can show the audience screen at all.
  * @param isPageLoadingSupported Whether this platform can read a page by its address at all; where it cannot, Pages from
