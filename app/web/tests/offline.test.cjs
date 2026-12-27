@@ -26,7 +26,7 @@ const route = (address, mode = 'cors', method = 'GET') => worker.campfireRoute(m
 const page = fs.readFileSync(path.join(resources, 'index.html'), 'utf8');
 const launchScript = page.match(/<script id="campfire-launch"[^>]*>([\s\S]*?)<\/script>/)[1];
 const window = {};
-vm.runInContext(launchScript, vm.createContext({ window, URL, URLSearchParams, JSON, Object }));
+vm.runInContext(launchScript, vm.createContext({ window, URL, URLSearchParams, JSON, Object, AbortController, setTimeout, clearTimeout }));
 const launch = window.campfireLaunch;
 
 const SCOPE = 'https://campfire-songbook.com/app/';
@@ -274,6 +274,48 @@ test('a page restored from the back/forward cache starts again only when another
     assert.equal(launch.isClaimedElsewhere('a', 'b'), true);
     assert.equal(launch.isClaimedElsewhere('a', null), true);
     assert.equal(launch.isClaimedElsewhere(null, 'a'), true);
+});
+
+/** The browser's lock manager for one lock, held by another page until [release] is called. */
+function heldLocks() {
+    const waiting = [];
+    return {
+        release: () => waiting.splice(0).forEach(grant => grant()),
+        request: (name, { ifAvailable, signal }, callback) => new Promise((resolve, reject) => {
+            if (ifAvailable) {
+                resolve(callback(null));
+                return;
+            }
+            waiting.push(() => resolve(callback({ name })));
+            signal.addEventListener('abort', () => {
+                waiting.length = 0;
+                reject(signal.reason);
+            });
+        }),
+    };
+}
+const claim = (locks, patience) => new Promise(resolve => {
+    launch.claimLibrary(locks, patience, () => resolve('granted'), () => resolve('refused'));
+});
+
+test('a starting page waits for the page before it to let go of the library', async () => {
+    const locks = heldLocks();
+    const answer = claim(locks, 60_000);
+    locks.release();
+    assert.equal(await answer, 'granted');
+});
+
+test('a library another tab keeps is refused once the patience is over', async () => {
+    assert.equal(await claim(heldLocks(), 1), 'refused');
+});
+
+test('a page without patience is refused a taken library at once', async () => {
+    assert.equal(await claim(heldLocks(), 0), 'refused');
+});
+
+test('a browser that has no locks, or refuses them, starts the app', async () => {
+    assert.equal(await claim(undefined, 60_000), 'granted');
+    assert.equal(await claim({ request: () => Promise.reject(new Error('SecurityError')) }, 60_000), 'granted');
 });
 
 const PAYLOAD = '1.setlist.abcdefghijklmnop.abc123def456ghi789jkl.0a1b2c3d4e5f6g7h8i9j0k1l2.Sunday%20Set';

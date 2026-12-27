@@ -17,7 +17,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   Needs a secure context (`https` or `localhost`); a distribution opened from `file://` starts and then reads nothing.
   Storage is evictable, so persistence is asked for at start and reported in Settings, not insisted on.
 - **One tab owns the library**: the page takes the `campfire-library` Web Lock (held by a never-settling promise) before
-  loading `campfire.js`, so OPFS never changes behind a running app's cached repositories. A second tab gets a localized
+  loading `campfire.js`, so OPFS never changes behind a running app's cached repositories. A starting page waits
+  two seconds for it, since the browser releases a reloaded page's lock late; then a second tab gets a localized
   "already open" page whose Retry asks again in place (keeping an OAuth answer in the address). A page restored from
   the back/forward cache reclaims the lock in `pageshow` and reloads if another tab holds it or another page launched
   the app meanwhile (`campfire-library-claim` in local storage).

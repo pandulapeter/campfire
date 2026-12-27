@@ -236,6 +236,7 @@
          session storage carry. -->
     <script id="campfire-launch" type="application/javascript">
         window.campfireLaunch = (function () {
+            var LOCK_NAME = 'campfire-library';
             'use strict';
 
             var ANSWER_TIMEOUT = 3000;
@@ -397,6 +398,42 @@
             }
 
             /**
+             * Asks [locks] (navigator.locks) for the library, waiting up to [patience] milliseconds for a page that has it, or
+             * not at all where that is 0. A lock is held for as long as the promise its callback returns is pending, and this
+             * one never settles: the library is this page's until the page is closed or navigates away, which is when the
+             * browser lets go of it. A browser without Web Locks, or one that refuses them here, starts the app all the same.
+             */
+            function claimLibrary(locks, patience, onGranted, onRefused) {
+                if (!locks || !locks.request) {
+                    onGranted();
+                    return;
+                }
+                var controller = new AbortController();
+                var isPatienceOver = false;
+                var timer = patience > 0 ? setTimeout(function () {
+                    isPatienceOver = true;
+                    controller.abort();
+                }, patience) : null;
+                // The two options exclude each other: a request with a signal may not also ask for the lock only if it is free.
+                locks.request(LOCK_NAME, patience > 0 ? { signal: controller.signal } : { ifAvailable: true }, function (lock) {
+                    clearTimeout(timer);
+                    if (!lock) {
+                        onRefused();
+                        return undefined;
+                    }
+                    onGranted();
+                    return new Promise(function () {});
+                }).catch(function () {
+                    clearTimeout(timer);
+                    if (isPatienceOver) {
+                        onRefused();
+                    } else {
+                        onGranted();
+                    }
+                });
+            }
+
+            /**
              * The language of the audience's window, which is this page at `?display=<language>`, or null for a page that is
              * the app.
              */
@@ -472,6 +509,7 @@
                 isComplete: isComplete,
                 answerWindow: answerWindow,
                 isClaimedElsewhere: isClaimedElsewhere,
+                claimLibrary: claimLibrary,
                 displayLanguage: displayLanguage,
                 sharedLinkPayload: sharedLinkPayload,
                 readSharedLinks: readSharedLinks,
@@ -1445,7 +1483,10 @@
         // second tab would take back what the first one saved. The Web Lock is asked for before anything of the
         // app is downloaded, which is why campfire.js is added from here rather than by a tag of its own - a tab
         // that is turned away has fetched this page and its icon, and nothing else.
-        var LOCK_NAME = 'campfire-library';
+        // The browser lets go of a page's lock only some time after the page that replaces it has started, so a reload or
+        // a navigation within the origin finds its own library still taken: a starting page waits this long, in
+        // milliseconds, before it takes the holder for another tab.
+        var LIBRARY_PATIENCE = 2000;
         var hasStarted = false;
         // Written by every launch that is granted the library, so that a page coming back from the back/forward cache can
         // tell whether another one had it in the meantime (local storage is shared by every tab of the origin).
@@ -1499,7 +1540,7 @@
             // turn it away; a refusal shows it again.
             retry.onclick = function () {
                 retry.hidden = true;
-                claimLibrary(launch, showAlreadyOpen);
+                window.campfireLaunch.claimLibrary(navigator.locks, LIBRARY_PATIENCE, launch, showAlreadyOpen);
             };
             retry.hidden = false;
         }
@@ -1960,35 +2001,15 @@
             });
         }
 
-        /**
-         * A lock is held for as long as the promise its callback returns is pending, and this one never settles:
-         * the library is this page's until the page is closed or navigates away, which is when the browser lets
-         * go of it. A browser without Web Locks, or one that refuses them here, starts the app as it always has.
-         */
-        function claimLibrary(onGranted, onRefused) {
-            if (!navigator.locks || !navigator.locks.request) {
-                onGranted();
-                return;
-            }
-            navigator.locks.request(LOCK_NAME, { ifAvailable: true }, function (lock) {
-                if (!lock) {
-                    onRefused();
-                    return undefined;
-                }
-                onGranted();
-                return new Promise(function () {});
-            }).catch(onGranted);
-        }
-
         // A page that is put into the back/forward cache loses its locks, and gets none back when it is restored -
         // pressing Back on the consent page is how that happens. It asks again, and if another tab has taken the
         // library in the meantime it reloads, which lands on the page above. It also reloads when the lock is free but
         // another page launched the app while this one was away, since it remembers every file as it was. A page with
         // unsaved text keeps a beforeunload listener, which keeps it out of the back/forward cache, so a reload here
-        // loses nothing.
+        // loses nothing. It does not wait for the lock, since its app is already running without it.
         window.addEventListener('pageshow', function (event) {
             if (event.persisted && hasStarted && window.campfireDisplay === undefined) {
-                claimLibrary(function () {
+                window.campfireLaunch.claimLibrary(navigator.locks, 0, function () {
                     // The lock is free again, but the library may have been another page's while this one was cached, and the
                     // app remembers it as it was: only a fresh start reads every file again.
                     if (window.campfireLaunch.isClaimedElsewhere(ownClaim, latestClaim())) {
@@ -2186,7 +2207,7 @@
             window.campfireDisplay = window.campfireLaunch.displayLanguage(window.location.search);
             startApp();
         } else {
-            claimLibrary(launch, showAlreadyOpen);
+            window.campfireLaunch.claimLibrary(navigator.locks, LIBRARY_PATIENCE, launch, showAlreadyOpen);
         }
     })();
 </script>
