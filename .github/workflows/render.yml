@@ -52,6 +52,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
+      # The tag decides which app is rendered, and the workflow's commit how, as in screenshots.yml's frames: a scene
+      # that fails is mended on main, and the release's renders are made again from there.
+      - name: Take the scripts, the actions, and the scenes from the workflow's commit
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          git fetch --depth 1 origin "$WORKFLOW_SHA"
+          git checkout FETCH_HEAD -- .github/scripts .github/actions tools/screenshots/src/main
       - name: Set up JDK 21 and Gradle
         uses: ./.github/actions/setup-jdk
       - name: Build the screenshot tool
