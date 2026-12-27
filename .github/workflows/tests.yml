@@ -16,6 +16,8 @@
 #     build's storage worker and offline support, and every Python script's tests (test_*.py).
 #   - The checks the pre-commit hook runs too: license headers, store listings, regular expressions, device-tested test
 #     names, file and function sizes, presentation modules' packages, and sync seams.
+#   - The store, README, and website screenshots, rendered in English alone, so that a scene the app has moved away from
+#     fails here rather than in a release.
 #   - A compilation of every platform's code, the iOS one on a macOS runner, since desktopTest compiles only the
 #     desktop target's.
 #   - The release builds, started as they ship: Android's on an emulator, iOS's on a simulator, the desktop's ProGuarded
@@ -322,6 +324,39 @@ jobs:
   # the code single-threaded: every module's common tests run again there, in headless Chrome, the web's file storage's
   # contract over the origin private file system among them, which only a browser has. Unqualified, so a module that
   # gains tests is run with no change here; --continue reports every module's failures rather than the first.
+  # A release asked for its screenshots publishes no store that shows images until every one is rendered, by which time the
+  # web and Linux builds are out. Each scene finds its way by the names of the app's buttons, so a moved or renamed one
+  # fails here instead, in one language of the app: the rest, and Apple's chrome (SF Pro is only on macOS), are left to
+  # screenshots.yml. Nothing is kept or cached: it reads the entry of the build cache that the unit tests save.
+  screenshot-scenes:
+    name: Render the screenshots in English
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Render the screenshots in English') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+        with:
+          build-cache: test
+      - name: Build the screenshot tool
+        run: bash .github/scripts/gradlew_retrying.sh :tools:screenshots:classes :tools:screenshots:downloadFonts
+      # As render.yml does: the daemons the build left behind would share the runner's memory with the render, and only the
+      # bash shell asked for by name has the pipefail that keeps tee from passing a failed render.
+      - name: Render
+        shell: bash
+        run: |
+          ./gradlew --stop
+          pkill -f KotlinCompileDaemon || true
+          bash .github/scripts/gradlew_retrying.sh --no-daemon -Dorg.gradle.jvmargs=-Xmx768m -Pkotlin.compiler.execution.strategy=in-process \
+            :tools:screenshots:run --args="--languages en --apple-chrome false --parallel 2 --out $RUNNER_TEMP/renders" 2>&1 \
+            | tee "$RUNNER_TEMP/render.log"
+          if grep -n 'Exception' "$RUNNER_TEMP/render.log"; then
+            echo "::error::The render printed an exception." >&2
+            exit 1
+          fi
+
   test-web:
     name: Run the unit tests in headless Chrome
     if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests in headless Chrome') }}
@@ -986,7 +1021,7 @@ jobs:
   # judges the push run it reuses and its own run together. Reading only, so it runs whatever came before.
   verdict:
     name: Every test passed
-    needs: [ test, compile, android-release, test-android, ios-tests-1, ios-tests-2, ios-tests-3, ios-release, ios-release-again,
+    needs: [ test, compile, screenshot-scenes, android-release, test-android, ios-tests-1, ios-tests-2, ios-tests-3, ios-release, ios-release-again,
              ios-release-third, test-windows, test-web, test-macos, test-macos-again, test-macos-third,
              desktop-release-windows, desktop-release-linux-arm64 ]
     if: ${{ always() && github.event_name != 'release' }}
