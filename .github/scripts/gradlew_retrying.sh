@@ -13,7 +13,8 @@
 # crashed under (seen once in the iOS release link, which ran on the same commit on a laptop) is run again at once, after
 # the crash report's summary is printed, so a crash that repeats can be read in the log. A failure whose output names
 # neither (a compilation, a test) is not retried. An artifact "not found" counts as a download too: Central has answered
-# 404 for one it had held for two weeks. So does an npm install yarn ended without doing (the root build.gradle.kts).
+# 404 for one it had held for two weeks. So does a file a task of the build's own downloads (the screenshot tool's fonts),
+# which Java's words report rather than Gradle's. So does an npm install yarn ended without doing (the root build.gradle.kts).
 # Stdout and stderr come out merged.
 #
 #     bash .github/scripts/gradlew_retrying.sh ARGUMENTS ...
@@ -21,7 +22,7 @@
 # Written for the bash 3.2 macOS ships and for Git Bash alike.
 
 ATTEMPTS=3
-NETWORK_ERROR="Could not (GET|HEAD) '|Received status code (408|429|5[0-9][0-9])|Read timed out|Connect timed out|Connection reset|Could not find [^ :]+:[^ :]+:[^ :]+|yarn ended without installing"
+NETWORK_ERROR="Could not (GET|HEAD) '|Received status code (408|429|5[0-9][0-9])|Server returned HTTP response code: (408|429|5[0-9][0-9])|Read timed out|Connect timed out|Connection reset|Could not find [^ :]+:[^ :]+:[^ :]+|yarn ended without installing"
 DAEMON_CRASH="Gradle build daemon disappeared unexpectedly"
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
