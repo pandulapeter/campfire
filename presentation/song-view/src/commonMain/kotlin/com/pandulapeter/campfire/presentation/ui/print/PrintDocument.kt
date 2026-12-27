@@ -44,8 +44,8 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 
 /**
  * What a PDF is made of, read once when the export screen opens: a snapshot, so that the preview and the file agree even
- * if the library changes underneath the screen. [date] is already formatted in the app's language. [instrument] is the
- * reader's, whose part of a score of several the PDF engraves alone, as the screen does (`abcPartFor`).
+ * if the library changes underneath the screen. [date] is already formatted in the app's language. [instrument] is that
+ * of the player it is for, whose part of a score of several the PDF engraves alone, as the screen does (`abcPartFor`).
  * [extras] is what the songs' own files can be exported without; [filedExtras] is which of them name files of the library
  * that make the one song of a [Kind.SONG] a zip of itself and them rather than its file (`IsExportedWithPicturesUseCase`). [areDrawingsShown] is whether the strokes drawn on the
  * songs may be printed, as the Drawings switch shows them; [PrintSettings.showDrawings] can still leave them out.
@@ -106,7 +106,7 @@ data class PrintSong(
     val asPlayed: SongAsPlayed? = null,
     /**
      * Every chord the song plays, in the order it is first played, with the shape its Chords section draws it with in
-     * the reader's tuning, whether or not the export asks for them.
+     * the player's tuning, whether or not the export asks for them.
      */
     val chords: List<PrintChord> = emptyList(),
     /**
