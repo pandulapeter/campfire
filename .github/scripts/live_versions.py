@@ -34,10 +34,12 @@ content stays the same.
 
 - iOS and macOS: App Store Connect's version of the platform that is READY_FOR_SALE (app_store_signing.py's key and
   environment). Not the public iTunes lookup, which answers one version for both.
-- Android: the `completed` release of Play's production track, in an edit deleted afterwards and never committed
-  (play_store_release.py's service account). A staged rollout's `inProgress` release is not yet every user's, so it
-  counts only once it is completed. Not asked while a job publishing to Play runs (GitHub's API, GITHUB_TOKEN): Play
-  keeps one edit of an app open, so opening this one deletes the release's, which then fails mid-upload.
+- Android: the release of Play's production track that is both `completed`, in an edit deleted afterwards and never
+  committed (play_store_release.py's service account), and published, in the track's list of releases. Neither says
+  enough alone: a release is `completed` from the moment it is sent for review, and a staged rollout's `inProgress` one,
+  which is not yet every user's, is published. While Play reviews a release the entry is kept. Not asked
+  while a job publishing to Play runs (GitHub's API, GITHUB_TOKEN): Play keeps one edit of an app open, so opening this
+  one deletes the release's, which then fails mid-upload.
 - Windows: the package of the Microsoft Store's last published submission (microsoft_store_submission.py's OIDC
   sign-in, hence the microsoft-store environment), its 4-part version written as the app's versionName (5.8.1.0 is
   5.8.1).
@@ -66,6 +68,8 @@ RUNS_ASKED = 30
 LINUX_PACKAGES = ("-linux-amd64.deb", "-linux-arm64.deb")
 # The platforms whose apps request an answer file; the web app checks its own build.json instead.
 ANSWERED = [platform for platform in PLATFORMS if platform != "web"]
+# What the summary of a Play release says once it is through its review and handed out, to everyone or to some.
+PLAY_PUBLISHED = "RELEASE_LIFECYCLE_STATE_PUBLISHED"
 VERSION = re.compile(r"\d+(?:\.\d+)+")
 # The oldest release whose version gets an answer file.
 FIRST_ANSWERED = (5, 0, 0)
@@ -94,14 +98,28 @@ def app_store_live_version(versions):
     return max(on_sale, key=version_key, default=None)
 
 
-def play_live_version(track):
+def play_release_version(name):
     """
-    The versionName of the production track's completed release, or None. Its name is play_store_release.py's
-    "5.8.1 (67)", or Play's own "67 (5.8.1)" for one made in the console, so the first dotted number in it is taken.
+    The versionName in the name of a Play release: play_store_release.py's "5.8.1 (67)", or Play's own "67 (5.8.1)" for
+    one made in the console, so the first dotted number in it is taken. None where it holds none.
     """
-    names = [release.get("name", "") for release in track.get("releases", []) if release.get("status") == "completed"]
-    found = [match.group() for match in (VERSION.search(name) for name in names) if match]
-    return max(found, key=version_key, default=None)
+    match = VERSION.search(name or "")
+    return match.group() if match else None
+
+
+def play_live_versions(track, summaries):
+    """
+    The Android entry the production track (an edit's, which knows how far a release is rolled out) and the summaries of
+    its releases (which know how far its review is) give: the highest version completed in the one and published in the
+    other. Android is left out of the answers while the completed release is not published, which keeps its previous
+    entry without an error, and None where the track has no completed release.
+    """
+    completed = {play_release_version(release.get("name")) for release in track.get("releases", [])
+                 if release.get("status") == "completed"} - {None}
+    published = {play_release_version(summary.get("releaseName")) for summary in summaries.get("releases", [])
+                 if summary.get("releaseLifecycleState") == PLAY_PUBLISHED}
+    live = max(completed & published, key=version_key, default=None)
+    return {} if completed and live is None else {"android": live}
 
 
 def version_name(package_version):
@@ -277,9 +295,14 @@ def ask_app_store(bundle_identifier):
 
 def ask_play(package_name):
     import play_store_release
+    summaries = play_store_release.request("GET", f"/{package_name}/tracks/production/releases") or {}
+    # The only trace of why an entry is kept, for a review that ended in a refusal too.
+    for summary in summaries.get("releases", []):
+        print(f"Play: {summary.get('releaseName')} is {summary.get('releaseLifecycleState')}")
     edit = play_store_release.request("POST", f"/{package_name}/edits", {})["id"]
     try:
-        return play_live_version(play_store_release.request("GET", f"/{package_name}/edits/{edit}/tracks/production") or {})
+        track = play_store_release.request("GET", f"/{package_name}/edits/{edit}/tracks/production") or {}
+        return play_live_versions(track, summaries)
     finally:
         # An edit that is never committed expires by itself, and another edit's commit (a release) invalidates it, so a
         # failed deletion costs nothing and must not cost the answer.
@@ -349,7 +372,7 @@ def ask(previous, bundle_identifier, package_name, identity_name, repository):
         # The web app is published with every GitHub release, as the Linux packages are.
         (["linux", "web"], lambda: ask_github(repository)),
         (["ios", "macos"], lambda: ask_app_store(bundle_identifier)),
-        (["android"], lambda: {} if is_publishing_to_play(repository) else {"android": ask_play(package_name)}),
+        (["android"], lambda: {} if is_publishing_to_play(repository) else ask_play(package_name)),
         (["windows"], lambda: {"windows": ask_microsoft_store(identity_name)}),
     ]
     answers = {}
@@ -365,7 +388,7 @@ def ask(previous, bundle_identifier, package_name, identity_name, repository):
             return {platform: answers["web"] for platform in ASKED}
     for platform in ASKED:
         if platform not in answers:
-            reason = "a release is being published to Play" if platform == "android" else "waiting for its packages"
+            reason = "a release is being published to Play or reviewed by it" if platform == "android" else "waiting for its packages"
             print(f"{platform}: {reason}; its previous entry is kept.")
         elif answers[platform] is None:
             print(f"::error::No live version of {platform}; its previous entry is kept.", file=sys.stderr)

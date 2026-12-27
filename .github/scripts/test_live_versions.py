@@ -14,10 +14,19 @@ from pathlib import Path
 from unittest import mock
 
 import live_versions
+import play_store_release
 
 
 def app_store_versions(*listed):
     return [{"attributes": {"versionString": version, "appStoreState": state}} for version, state in listed]
+
+
+def play_track(*releases):
+    return {"releases": [{"name": name, "status": status} for name, status in releases]}
+
+
+def play_summaries(*releases):
+    return {"releases": [{"releaseName": name, "releaseLifecycleState": f"RELEASE_LIFECYCLE_STATE_{state}"} for name, state in releases]}
 
 
 class LiveVersionsTest(unittest.TestCase):
@@ -29,16 +38,49 @@ class LiveVersionsTest(unittest.TestCase):
         self.assertIsNone(live_versions.app_store_live_version(app_store_versions(("1.0.0", "PREPARE_FOR_SUBMISSION"))))
 
     def test_play_counts_a_staged_rollout_only_once_it_is_completed(self):
-        track = {"releases": [
-            {"name": "5.8.2 (68)", "status": "inProgress", "userFraction": 0.2},
-            {"name": "5.8.1 (67)", "status": "completed"},
-        ]}
-        self.assertEqual("5.8.1", live_versions.play_live_version(track))
-        self.assertIsNone(live_versions.play_live_version({"releases": [{"name": "1.0.0 (1)", "status": "draft"}]}))
-        self.assertIsNone(live_versions.play_live_version({}))
+        track = play_track(("5.8.2 (68)", "inProgress"), ("5.8.1 (67)", "completed"))
+        summaries = play_summaries(("5.8.2 (68)", "PUBLISHED"), ("5.8.1 (67)", "PUBLISHED"))
+        self.assertEqual({"android": "5.8.1"}, live_versions.play_live_versions(track, summaries))
+
+    def test_a_completed_play_release_is_not_live_before_its_review_is_over(self):
+        track = play_track(("5.8.2 (68)", "completed"))
+        for state in ("NOT_SENT_FOR_REVIEW", "IN_REVIEW", "QUEUED", "APPROVED_NOT_PUBLISHED", "NOT_APPROVED"):
+            with self.subTest(state):
+                summaries = play_summaries(("5.8.2 (68)", state), ("5.8.1 (67)", "PUBLISHED"))
+                self.assertEqual({}, live_versions.play_live_versions(track, summaries))
+        self.assertEqual({"android": "5.8.2"}, live_versions.play_live_versions(track, play_summaries(("5.8.2 (68)", "PUBLISHED"))))
+
+    def test_a_play_track_without_a_completed_release_has_no_live_version(self):
+        self.assertEqual({"android": None}, live_versions.play_live_versions(play_track(("1.0.0 (1)", "draft")), {}))
+        self.assertEqual({"android": None}, live_versions.play_live_versions({}, {}))
 
     def test_play_reads_the_version_from_a_release_named_in_the_console(self):
-        self.assertEqual("5.8.1", live_versions.play_live_version({"releases": [{"name": "67 (5.8.1)", "status": "completed"}]}))
+        track, summaries = play_track(("67 (5.8.1)", "completed")), play_summaries(("67 (5.8.1)", "PUBLISHED"))
+        self.assertEqual({"android": "5.8.1"}, live_versions.play_live_versions(track, summaries))
+
+    def test_a_release_play_reviews_keeps_the_entry_and_the_run_green(self):
+        def answer(method, path, body=None):
+            if path.endswith("/edits"):
+                return {"id": "1"}
+            if path.endswith("/edits/1/tracks/production"):
+                return play_track(("5.8.2 (68)", "completed"))
+            if path.endswith("/package/tracks/production/releases"):
+                return play_summaries(("5.8.2 (68)", "IN_REVIEW"), ("5.8.1 (67)", "PUBLISHED"))
+            self.assertEqual("DELETE", method)
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.2", "macos": "5.8.2"}), \
+                mock.patch.object(play_store_release, "request", side_effect=answer), \
+                mock.patch.object(live_versions, "is_publishing_to_play", return_value=False), \
+                mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.2"), \
+                mock.patch.object(live_versions, "ask_github", return_value={"linux": "5.8.2", "web": "5.8.2"}), \
+                mock.patch("builtins.print"):
+            versions, answers = Path(folder) / "versions.json", Path(folder) / "answers.json"
+            versions.write_text(json.dumps({"android": {"version": "5.8.1"}}))
+            status = live_versions.main(["ask", str(answers), str(versions), "bundle", "package", "identity", "owner/repository"])
+            self.assertEqual(0, status)
+            live_versions.write_if_changed(folder, json.loads(answers.read_text()))
+            self.assertEqual("5.8.1", json.loads(versions.read_text())["android"]["version"])
 
     def test_a_windows_package_version_is_written_as_the_version_name(self):
         submission = {"applicationPackages": [
@@ -62,7 +104,7 @@ class LiveVersionsTest(unittest.TestCase):
     def test_a_release_still_waiting_for_its_packages_keeps_the_run_green(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.1", "macos": "5.8.1"}), \
-                mock.patch.object(live_versions, "ask_play", return_value="5.8.1"), \
+                mock.patch.object(live_versions, "ask_play", return_value={"android": "5.8.1"}), \
                 mock.patch.object(live_versions, "is_publishing_to_play", return_value=False), \
                 mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.1"), \
                 mock.patch.object(live_versions, "request_json", return_value={"tag_name": "5.8.2", "assets": []}), \
@@ -74,8 +116,9 @@ class LiveVersionsTest(unittest.TestCase):
             self.assertNotIn("linux", json.loads(answers.read_text()))
 
     def test_versions_compare_numerically(self):
-        track = {"releases": [{"name": "5.9.0", "status": "completed"}, {"name": "5.10.0", "status": "completed"}]}
-        self.assertEqual("5.10.0", live_versions.play_live_version(track))
+        track = play_track(("5.9.0", "completed"), ("5.10.0", "completed"))
+        summaries = play_summaries(("5.9.0", "PUBLISHED"), ("5.10.0", "PUBLISHED"))
+        self.assertEqual({"android": "5.10.0"}, live_versions.play_live_versions(track, summaries))
 
     def test_a_channel_not_read_keeps_its_previous_entry(self):
         previous = {"web": {"version": "5.8.1"}, "android": {"version": "5.8.0"}, "ios": {"version": "5.8.0"}}
@@ -219,7 +262,7 @@ class LiveVersionsTest(unittest.TestCase):
     def test_every_store_is_asked_once_a_channel_is_behind_the_latest_release(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.2", "macos": "5.8.2"}), \
-                mock.patch.object(live_versions, "ask_play", return_value="5.8.2"), \
+                mock.patch.object(live_versions, "ask_play", return_value={"android": "5.8.2"}), \
                 mock.patch.object(live_versions, "is_publishing_to_play", return_value=False), \
                 mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.2"), \
                 mock.patch.object(live_versions, "ask_github", return_value={"linux": "5.8.2", "web": "5.8.2"}), \
